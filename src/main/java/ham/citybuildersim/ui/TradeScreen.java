@@ -773,6 +773,11 @@ final class TradeScreen {
         return Kept.scope("note", () -> Statement.statementNote(text));
     }
 
+    /** "Open wide" over a table the wide page has under a fold (UX12): the press opens the fold too, so what it named is on show. */
+    HBox openWide(String line, String key) {
+        return PanelPieces.openWide(ui, line, null, () -> openLines.add(key));
+    }
+
     /** A fold kept on this screen: "details ▸ caption". */
     VBox fold(String key, String caption, java.util.function.Supplier<Node> inside) {
         // Kept (KP6): a fold is a scope keyed by its own key, its insides built only while it is open - they shift no node after it.
@@ -1463,7 +1468,7 @@ final class TradeScreen {
         targets.put(HOLDINGS, holdings);
         page.getChildren().add(holdings);
         // UX12: the statement is the wide page's; the panel has the line and the door.
-        if (ui.narrowNow()) page.getChildren().add(Kept.scope("ledger", () -> PanelPieces.openWide(ui, "The balance of payments, as the statement it was.", null)));
+        if (ui.narrowNow()) page.getChildren().add(Kept.scope("ledger", () -> openWide("The balance of payments, as the statement it was.", "month:ledger")));
         else page.getChildren().add(fold("month:ledger", "the balance of payments, as the statement it was",
                 () -> ledger()));
     }
@@ -1642,8 +1647,8 @@ final class TradeScreen {
         return c;
     }
 
-    /** The width of each side's words on the river in the panel (UX12): the ribbons keep what is left of the card's 494. */
-    static final double RIVER_LABEL = 120;
+    /** The width of each side's words on the river in the panel (UX12), where each band's name has its one line; the ribbons keep what is left of the card's 494. */
+    static final double RIVER_LABEL = 136;
 
     /** The hero's (i). */
     static final String MONTH_INFO = "Every dollar that crossed the city's edge this month, and which way. Steps: each "
@@ -2309,7 +2314,7 @@ final class TradeScreen {
                     Math.abs(world.getInflation()) * 100), WORLD_INFO)));
         }
         // UX12: the table of every good's prices is the wide page's.
-        if (ui.narrowNow()) c.getChildren().add(Kept.scope("prices wide", () -> PanelPieces.openWide(ui, "What the world pays and charges for each good.", null)));
+        if (ui.narrowNow()) c.getChildren().add(Kept.scope("prices wide", () -> openWide("What the world pays and charges for each good.", "goods:prices")));
         else c.getChildren().add(fold("goods:prices", "what the world pays and charges, good by good", this::priceGrid));
         return c;
     }
@@ -2430,7 +2435,7 @@ final class TradeScreen {
             c.getChildren().add(Kept.scope("no trade", () -> muted(NO_BAND_TRADE)));
         }
         if (!ui.game.getForeignAccounts().isMonthCounted()) c.getChildren().add(Kept.scope("after load", () -> muted(FREIGHT_AFTER_LOAD)));
-        if (ui.narrowNow()) c.getChildren().add(Kept.scope("band wide", () -> PanelPieces.openWide(ui, "Each good's gap, in legs.", null)));
+        if (ui.narrowNow()) c.getChildren().add(Kept.scope("band wide", () -> openWide("Each good's gap, in legs.", "goods:band")));
         else c.getChildren().add(fold("goods:band", "each good's gap in legs", () -> bandGoods(band)));
         return c;
     }
@@ -2736,7 +2741,7 @@ final class TradeScreen {
         targets.put(DEBT, debt);
         VBox held = Kept.scope("vault", this::vaultCard);
         page.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(debt, held)) : row(debt, held));
-        if (narrow) page.getChildren().add(Kept.scope("rule wide", () -> PanelPieces.openWide(ui, "The rule the rate follows.", null)));
+        if (narrow) page.getChildren().add(Kept.scope("rule wide", () -> openWide("The rule the rate follows.", "currency:rule")));
         else page.getChildren().add(fold("currency:rule", "the rule the rate follows",
                 () -> words(RULE, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
     }
@@ -3723,7 +3728,6 @@ final class TradeScreen {
         if (eight != null) {
             targets.put(EIGHT_CARD, eight);
             page.getChildren().add(eight);
-            if (vault.holdsAny()) page.getChildren().add(Kept.scope("eight wide", () -> PanelPieces.openWide(ui, "The move this month, the policy rates, what is owed in each money and the eight over the years.", null)));
         }
         VBox leave = Kept.scope("leave", this::leaveCard);
         targets.put(LEAVE, leave);
@@ -3732,7 +3736,7 @@ final class TradeScreen {
         VBox exchange = Kept.scope("exchange", this::exchangeCard);
         targets.put(EXCHANGE_CARD, exchange);
         page.getChildren().add(exchange);
-        page.getChildren().add(Kept.scope("claims", () -> PanelPieces.openWide(ui, "The two claims on the vault, side by side.", null)));
+        page.getChildren().add(Kept.scope("claims", () -> openWide("The two claims on the vault, side by side.", "reserves:claims")));
     }
 
     /**
@@ -3759,18 +3763,18 @@ final class TradeScreen {
         c.getChildren().add(Kept.scope("claims", () -> claimBar(gross, debt, parked, wholesale, own)));
         // UX12: in the panel a line that is nothing is left out.
         boolean narrow = ui.narrowNow();
-        if (!narrow || gross > 0) c.getChildren().add(cardLine("in the vault", usd(fx.getReservesUsd()) + " · " + d(gross), null));
-        if (!narrow || debt > 0) c.getChildren().add(cardLine("owed abroad on paper", d(debt) + (debt > 0 ? " · " + usd(fx.getForeignDebtUsd()) : ""), null));
-        if (!narrow || parked > 0) c.getChildren().add(cardLine("parked in the bank, free to leave", d(parked), null));
-        if (!narrow || wholesale > 0) c.getChildren().add(cardLine("bank wholesale debt, in local money", d(wholesale), null));
-        if (!narrow || own != 0) c.getChildren().add(cardLine("the city's own", d(own) + (own > 0 ? " · " + usd(fx.toUsd(own)) : ""),
-                own < 0 ? Palette.BAD : null));
-        if (!narrow || Math.abs(fx.netForeignPosition()) >= NOTHING) c.getChildren().add(cardLine("the treasury's position", signedD(fx.netForeignPosition()), null,
+        if (!narrow || gross > 0) c.getChildren().add(Kept.scope("row:vault", () -> cardLine("in the vault", usd(fx.getReservesUsd()) + " · " + d(gross), null)));
+        if (!narrow || debt > 0) c.getChildren().add(Kept.scope("row:paper", () -> cardLine("owed abroad on paper", d(debt) + (debt > 0 ? " · " + usd(fx.getForeignDebtUsd()) : ""), null)));
+        if (!narrow || parked > 0) c.getChildren().add(Kept.scope("row:parked", () -> cardLine("parked in the bank, free to leave", d(parked), null)));
+        if (!narrow || wholesale > 0) c.getChildren().add(Kept.scope("row:wholesale", () -> cardLine("bank wholesale debt, in local money", d(wholesale), null)));
+        if (!narrow || own != 0) c.getChildren().add(Kept.scope("row:own", () -> cardLine("the city's own", d(own) + (own > 0 ? " · " + usd(fx.toUsd(own)) : ""),
+                own < 0 ? Palette.BAD : null)));
+        if (!narrow || Math.abs(fx.netForeignPosition()) >= NOTHING) c.getChildren().add(Kept.scope("row:position", () -> cardLine("the treasury's position", signedD(fx.netForeignPosition()), null,
                 "The vault less the dollar paper - the figure a country is judged on. A city with "
                         + "deep reserves and deeper dollar debt is not rich, and the reserve line on its own says it is. "
-                        + "The parked money is not in it; the city's own, above, takes it off too."));
+                        + "The parked money is not in it; the city's own, above, takes it off too.")));
         if (fx.getRepudiated() > 0) {
-            c.getChildren().add(cardLine("walked away from, since founding", d(fx.getRepudiated()), Palette.BAD));
+            c.getChildren().add(Kept.scope("row:repudiated", () -> cardLine("walked away from, since founding", d(fx.getRepudiated()), Palette.BAD)));
         }
         double elsewhere = ui.game.getHeldAbroadPrivately();
         if (elsewhere > 0) {

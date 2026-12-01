@@ -38,7 +38,7 @@ final class TradePanel {
         trade.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
     }
 
-    /** The tab's five, the wide strip's own cells with their figure and note as the panel says them; the currency's says its move. */
+    /** The tab's five, the wide strip's own cells with their figure and note as the panel says them; the currency's says how far it is from parity. */
     List<PanelPieces.Figure> figures() {
         List<TradeScreen.Cell> cells = trade.kpiCells();
         Runnable[] go = trade.kpiDoors();

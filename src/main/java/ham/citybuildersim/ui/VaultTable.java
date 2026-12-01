@@ -79,12 +79,6 @@ final class VaultTable {
         return others;
     }
 
-    /** Whether the vault holds anything at all, in any of the eight or in gold (UX12: the panel draws the wide door only for a table with rows). */
-    boolean holdsAny() {
-        for (VaultView.Row r : VaultView.of(game()).rows()) if (r.held() > 0) return true;
-        return false;
-    }
-
     /** IN THE VAULT, IN EIGHT MONEYS AND GOLD; null where only the dollar can be held. */
     VBox eightCard() {
         if (!applies()) return null;
@@ -101,15 +95,37 @@ final class VaultTable {
         return c;
     }
 
-    /** The card in the panel (UX12): the moneys held with their units, worth and share; the month's move, the rates and what is owed are the wide page's. */
+    /** What the panel's card sends to the wide page's, whose fold of the eight over the years the press opens. */
+    static final String WIDE_LINE = "The move this month, the policy rates, what is owed in each money and the eight over the years.";
+
+    /**
+     * The card in the panel (UX12): the moneys held with their units, worth and share, and the moneys owed with none of them held; the
+     * month's move, the rates and what is owed in those held are the wide page's, where anything is held or owed.
+     */
     private VBox panelCard(VaultView v) {
         VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "IN THE VAULT, IN EIGHT MONEYS AND GOLD", EIGHT_INFO, null));
         List<VaultView.Row> held = new ArrayList<>();
         for (VaultView.Row r : v.rows()) if (r.held() > 0) held.add(r);
-        if (held.isEmpty()) {
-            c.getChildren().add(Kept.scope("nothing held", () -> muted("The vault holds nothing yet.")));
-            return c;
+        List<String> owed = new ArrayList<>();
+        boolean owes = false;
+        for (VaultView.Row r : v.rows()) {
+            owes |= r.owedOwn() > 0;
+            if (r.owedOwn() > 0 && !(r.held() > 0)) owed.add(TradeScreen.ownMoney(r.index(), r.owedOwn()) + " (" + usd(r.owedUsd()) + ")");
         }
+        if (held.isEmpty()) c.getChildren().add(Kept.scope("nothing held", () -> muted("The vault holds nothing yet.")));
+        else c.getChildren().add(Kept.scope("held", () -> heldTable(v, held)));
+        if (!owed.isEmpty()) c.getChildren().add(Kept.scope("owed", () -> line("Owed, with none of it in the vault: " + String.join(" · ", owed) + ".", null)));
+        String moved = revaluation(v);
+        if (moved != null) {
+            int cut = moved.indexOf(". Nothing was spent");
+            c.getChildren().add(Kept.scope("moved", () -> TradeScreen.noteLine(cut < 0 ? moved : moved.substring(0, cut) + ".", moved, PanelPieces.CARD_WIDE)));
+        }
+        if (!held.isEmpty() || owes) c.getChildren().add(Kept.scope("wide", () -> trade.openWide(WIDE_LINE, "reserves:eight")));
+        return c;
+    }
+
+    /** The panel's table: a row a money held, and the total where there are two. */
+    private static GridPane heldTable(VaultView v, List<VaultView.Row> held) {
         double[] widths = {160, 100, 100, 60};
         GridPane t = Pieces.grid(widths, rightAfterFirst(widths.length));
         t.setHgap(10);
@@ -135,13 +151,7 @@ final class VaultTable {
                 t.add(gridCell("100%", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 3, last);
             });
         }
-        c.getChildren().add(t);
-        String moved = revaluation(v);
-        if (moved != null) {
-            int cut = moved.indexOf(". Nothing was spent");
-            c.getChildren().add(Kept.scope("moved", () -> TradeScreen.noteLine(cut < 0 ? moved : moved.substring(0, cut) + ".", moved, PanelPieces.CARD_WIDE)));
-        }
-        return c;
+        return t;
     }
 
     /** The table: a row a money and a total row. */

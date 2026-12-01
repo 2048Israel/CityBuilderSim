@@ -896,7 +896,9 @@ final class PartnersPage {
     private void nationRows(VBox page, PartnersView.Page p) {
         page.getChildren().add(Kept.scope("head", () -> nationHead(p)));
         page.getChildren().add(Kept.scope("figures", () -> figureStrip(p)));
-        page.getChildren().add(Kept.scope("ours", () -> oursRows(p)));
+        // A card or a line: each a scope of its own, so neither is handed the other's nodes.
+        page.getChildren().add(traded(p) ? Kept.scope("ours", () -> oursRows(p)) : Kept.scope("no trade",
+                () -> PanelPieces.nothing("Nothing has been sold to " + p.name() + " or bought from it yet.")));
         List<Node> others = new ArrayList<>();
         others.add(Kept.scope("money", () -> moneyCard(p)));
         if (Double.isFinite(p.landFactor())) others.add(Kept.scope("land", () -> landCard(p)));
@@ -912,16 +914,20 @@ final class PartnersPage {
         page.getChildren().add(doors);
     }
 
+    /** What NationsMap writes for a figure the world file does not have: alone, in US$, and as each half of the year's growth and prices. */
+    private static final String NO_FIGURE = "-", NO_DOLLARS = "US$-", NO_GROWTH = "- real", NO_PRICES = "- prices";
+
     /** The nation's figures in one strip (UX12): the map card's rows that are one figure each, the year's growth and prices two; its money is the money card's. */
     private Node figureStrip(PartnersView.Page p) {
         List<PanelPieces.Figure> out = new ArrayList<>();
         for (NationsMap.Row r : p.figureRows()) {
             String v = r.value();
-            if (v == null || v.isEmpty() || "-".equals(v) || "Its money".equals(r.label()) || r.label().startsWith("Policy")) continue;
+            if (v == null || v.isEmpty() || NO_FIGURE.equals(v) || NO_DOLLARS.equals(v) || "Its money".equals(r.label()) || r.label().startsWith("Policy")) continue;
             if ("This year".equals(r.label())) {
                 String[] two = v.split(" · ", 2);
-                out.add(PanelPieces.Figure.of("Real growth", two[0].replace(" real", ""), Palette.TEXT_HEAD, "this year"));
-                if (two.length == 2 && !two[1].startsWith("-")) out.add(PanelPieces.Figure.of("Prices", two[1].replace(" prices", ""), Palette.TEXT_HEAD, "this year"));
+                // A figure the file does not have is the words "- real" or "- prices" (NationsMap.percent()); "-0.9% prices" is a fall.
+                if (!NO_GROWTH.equals(two[0])) out.add(PanelPieces.Figure.of("Real growth", two[0].replace(" real", ""), Palette.TEXT_HEAD, "this year"));
+                if (two.length == 2 && !NO_PRICES.equals(two[1])) out.add(PanelPieces.Figure.of("Prices", two[1].replace(" prices", ""), Palette.TEXT_HEAD, "this year"));
                 continue;
             }
             out.add(PanelPieces.Figure.of(r.label(), v, Palette.TEXT_HEAD, r.rank()));
@@ -933,12 +939,17 @@ final class PartnersPage {
         return box;
     }
 
-    /** OUR TRADE WITH IT in the panel (UX12): the lines that are something, the goods as sold and bought, the finished years; nothing is one line. */
+    /** Whether anything has crossed between the city and the nation: this month, this year or in a finished one. */
+    private static boolean traded(PartnersView.Page p) {
+        return p.monthSold() > 0 || p.monthBought() > 0 || p.yearSold() > 0 || p.yearBought() > 0 || !p.goods().isEmpty() || yearsTraded(p);
+    }
+
+    private static boolean yearsTraded(PartnersView.Page p) {
+        return p.years().stream().anyMatch(y -> y.valueOut() > 0 || y.valueIn() > 0);
+    }
+
+    /** OUR TRADE WITH IT in the panel (UX12): the lines that are something, the goods as sold and bought, the finished years. */
     private Node oursRows(PartnersView.Page p) {
-        boolean years = p.years().stream().anyMatch(y -> y.valueOut() > 0 || y.valueIn() > 0);
-        if (!(p.monthSold() > 0 || p.monthBought() > 0 || p.yearSold() > 0 || p.yearBought() > 0) && p.goods().isEmpty() && !years) {
-            return PanelPieces.nothing("Nothing has been sold to " + p.name() + " or bought from it yet.");
-        }
         VBox c = card(cardHead(Icons.LORRY, Palette.BUSINESS, "OUR TRADE WITH IT", oursInfo(), null));
         if (p.monthSold() > 0 || p.monthBought() > 0) {
             c.getChildren().add(Kept.scope("month", () -> cardLine("this month", "sold " + trade.d(p.monthSold()) + " · bought " + trade.d(p.monthBought()), null)));
@@ -955,11 +966,11 @@ final class PartnersPage {
                 List<PartnerTrade.Cell> top = p.goods().subList(0, Math.min(GOODS_SHOWN, p.goods().size()));
                 c.getChildren().add(Kept.scope("top", () -> goodsTable(top)));
                 if (p.goods().size() > top.size()) {
-                    c.getChildren().add(Kept.scope("rest", () -> PanelPieces.openWide(ui, (p.goods().size() - top.size()) + " more goods, and each good's bars.", null)));
+                    c.getChildren().add(Kept.scope("rest", () -> trade.openWide((p.goods().size() - top.size()) + " more goods, and each good's bars.", "partners:goods:" + p.nation())));
                 }
             });
         }
-        if (years) {
+        if (yearsTraded(p)) {
             Kept.scope("years", () -> {
                 c.getChildren().add(words("ITS FINISHED YEARS", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
                 c.getChildren().add(yearBars(p.years()));
@@ -1134,20 +1145,20 @@ final class PartnersPage {
             return c;
         }
         if (Nations.DOLLAR.equals(p.money())) {
-            c.getChildren().add(cardLine("the money", "the US dollar", null));
+            c.getChildren().add(Kept.scope("row:dollar", () -> cardLine("the money", "the US dollar", null)));
         } else if (Double.isFinite(p.unitsPerUsd())) {
-            c.getChildren().add(cardLine("the rate", fxRate(p.unitsPerUsd()) + " " + p.money() + " a US$", null));
+            c.getChildren().add(Kept.scope("row:rate", () -> cardLine("the rate", fxRate(p.unitsPerUsd()) + " " + p.money() + " a US$", null)));
         }
         if (Double.isFinite(p.dollarsPerUnit())) {
-            c.getChildren().add(cardLine("one of it is worth", Money.write(fxRate(p.dollarsPerUnit())), null));
+            c.getChildren().add(Kept.scope("row:worth", () -> cardLine("one of it is worth", Money.write(fxRate(p.dollarsPerUnit())), null)));
         }
         if (Double.isFinite(p.policyRate())) {
-            c.getChildren().add(cardLine("its policy rate", ratePct(p.policyRate()) + " a year", null));
+            c.getChildren().add(Kept.scope("row:policy", () -> cardLine("its policy rate", ratePct(p.policyRate()) + " a year", null)));
         }
         if (p.vaultIndex() >= 0) {
             // UX12: in the panel a line that is nothing is left out.
-            if (p.vaultHeld() > 0 || !ui.narrowNow()) c.getChildren().add(cardLine("the vault holds", p.vaultHeld() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.vaultHeld()) + " · ") + usd(p.vaultHeldUsd()) : "none", null));
-            if (p.owedOwn() > 0 || !ui.narrowNow()) c.getChildren().add(cardLine("the city owes in it", p.owedOwn() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.owedOwn()) + " · ") + usd(p.owedUsd()) : "nothing", null));
+            if (p.vaultHeld() > 0 || !ui.narrowNow()) c.getChildren().add(Kept.scope("row:held", () -> cardLine("the vault holds", p.vaultHeld() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.vaultHeld()) + " · ") + usd(p.vaultHeldUsd()) : "none", null)));
+            if (p.owedOwn() > 0 || !ui.narrowNow()) c.getChildren().add(Kept.scope("row:owed", () -> cardLine("the city owes in it", p.owedOwn() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.owedOwn()) + " · ") + usd(p.owedUsd()) : "nothing", null)));
         } else {
             c.getChildren().add(Kept.scope("not held", () -> muted("Not one of the eight moneys the vault can hold.")));
         }
@@ -1159,7 +1170,7 @@ final class PartnersPage {
         VBox c = card(cardHead(Icons.MAP, Palette.BUILDING, "ITS LAND", LAND_INFO, null));
         c.getChildren().add(cardLine("its land factor", String.format("%.2f×", p.landFactor()) + markWords(p.landMark()), null));
         if (Double.isFinite(p.landUsdPerHectare())) {
-            c.getChildren().add(cardLine("the published price a hectare", NationsMap.usd(p.landUsdPerHectare()), null));
+            c.getChildren().add(Kept.scope("row:hectare", () -> cardLine("the published price a hectare", NationsMap.usd(p.landUsdPerHectare()), null)));
         }
         c.getChildren().add(cardLine("the city bought from it", p.landKm2() > 0 ? String.format("%.2f km² · ", p.landKm2()) + NationsMap.usd(p.landUsd()) : "none yet", null));
         return c;

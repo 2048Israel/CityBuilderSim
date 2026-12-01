@@ -1082,6 +1082,11 @@ final class BankScreen {
         return c;
     }
 
+    /** "Open wide" over what the wide page has under its folds (UX12): the press opens them too, so what it named is on show. */
+    HBox openWide(String line, String... keys) {
+        return PanelPieces.openWide(ui, line, null, () -> openLines.addAll(List.of(keys)));
+    }
+
     /** A fold kept on this screen: "details ▸ caption". */
     VBox fold(String key, String caption, java.util.function.Supplier<Node> inside) {
         // Kept (KP5): a fold is a scope keyed by its own key, its insides built only while it is open - they shift no node after it.
@@ -1818,8 +1823,8 @@ final class BankScreen {
         if (deskShows(bank)) page.getChildren().add(Kept.scope("desk", () -> deskCard(bank)));
         if (narrow) {
             // UX12: the income statement line by line is the wide page's; the panel's own is the Statement view.
-            page.getChildren().add(Kept.scope("details", () -> PanelPieces.openWide(ui,
-                    "the income statement, every line opening, and the last twelve months", null)));
+            page.getChildren().add(Kept.scope("details", () -> openWide(
+                    "the income statement, every line opening, and the last twelve months", "profit:statement")));
             return;
         }
         VBox statement = fold("profit:statement",
@@ -2532,8 +2537,8 @@ final class BankScreen {
         page.getChildren().add(two);
         if (narrow) {
             // UX12: the sheet line by line is the wide page's; the panel's own is the Statement view.
-            page.getChildren().add(Kept.scope("details", () -> PanelPieces.openWide(ui,
-                    "the balance sheet, line by line, this month and a year ago", null)));
+            page.getChildren().add(Kept.scope("details", () -> openWide(
+                    "the balance sheet, line by line, this month and a year ago", "sheet:statement")));
             return;
         }
         VBox statement = fold("sheet:statement", "the balance sheet, line by line, this month and a year ago",
@@ -3162,9 +3167,9 @@ final class BankScreen {
         page.getChildren().add(pricing);
         if (narrow) {
             // UX12: the old tables, the shut-out sectors and the bonds it holds are the wide page's.
-            page.getChildren().add(Kept.scope("details", () -> PanelPieces.openWide(ui,
+            page.getChildren().add(Kept.scope("details", () -> openWide(
                     "the businesses one by one, who has stopped paying, what it lent this month, what a dollar of the "
-                            + "book weighs, what its concentration costs, and the businesses' bonds it holds", null)));
+                            + "book weighs, what its concentration costs, and the businesses' bonds it holds", "lending:tables", "lending:bonds")));
             return;
         }
         VBox tables = Kept.column(4,
@@ -4088,9 +4093,9 @@ final class BankScreen {
         page.getChildren().add(ui.narrowNow() ? PanelPieces.cards(true, 1, List.of(savers, central, carry)) : row(savers, central, carry));
         page.getChildren().add(Kept.scope("branches", () -> branchesCard(bank)));
         if (ui.narrowNow()) {
-            page.getChildren().add(Kept.scope("details", () -> PanelPieces.openWide(ui,
+            page.getChildren().add(Kept.scope("details", () -> openWide(
                     "what is banked, what it can lend against, savers, the central bank, how its lending is funded, what it can carry, "
-                            + "and its branches, line by line", null)));
+                            + "and its branches, line by line", "funding:lines")));
             return;
         }
         VBox lines = fold("funding:lines", "what is banked, what it can lend against, savers, the central bank, how "
@@ -4674,9 +4679,9 @@ final class BankScreen {
                         : row(rescues, Kept.scope("preferred", () -> preferredCard(bank))))
                 : rescues);
         if (narrow) {
-            page.getChildren().add(Kept.scope("details", () -> PanelPieces.openWide(ui,
+            page.getChildren().add(Kept.scope("details", () -> openWide(
                     "its capital, against everything it has lent, what it does with its profit, how its equity moved, its rescues "
-                            + "and the city's preferred, line by line", null)));
+                            + "and the city's preferred, line by line", "capital:lines")));
             return;
         }
         VBox lines = fold("capital:lines", "its capital, against everything it has lent, what it does with its profit, "
