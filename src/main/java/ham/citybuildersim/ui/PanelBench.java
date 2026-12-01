@@ -294,6 +294,16 @@ public final class PanelBench {
 
     public static String nothingSpent() { return ServicesScreen.HEALTH_BOOKS_NOTHING; }
 
+    /** The screen's own words for a city with no school (a figure's note), its books with nothing in them, and its ladder with no seat. */
+    public static String noSchool() { return ServicesScreen.NO_SCHOOL; }
+
+    public static String noSchoolBooks() { return ServicesScreen.EDUCATION_BOOKS_NOTHING; }
+
+    public String noLadder() throws Exception { return frame.read(() -> frame.ui.servicesScreen.noLadderWords()); }
+
+    /** What the gauges are, said once on the Professions page. */
+    public static String gaugesWords() { return ServicesScreen.GAUGES_WORDS; }
+
     /** How far the page's outer scroller can travel (px): 0 while the body scrolls under a head that stays. */
     public double outerTravel() throws Exception {
         return frame.read(() -> Kept.Places.run(frame.ui.menuScroller));

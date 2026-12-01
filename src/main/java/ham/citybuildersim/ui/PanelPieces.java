@@ -263,6 +263,40 @@ final class PanelPieces {
     /** The gap between the ring and the words beside it. */
     private static final double RING_GAP = 12;
 
+    /**
+     * The served ring, the one drawing of a share served in the panel (UX9): {@link #RING} across, in its tone, `figure`
+     * in the middle. A figure of four signs ("100%") is set a size smaller, so it stands clear of the stroke.
+     */
+    static Region ring(double arc, String tone, String figure) {
+        return Pieces.ring(arc, tone, RING, RING_STROKE, figure, figure.length() > RING_LONG ? RING_LABEL - 1 : RING_LABEL);
+    }
+
+    private static final int RING_LABEL = 12, RING_LONG = 3;
+
+    /** A ring with its words beside it, with no card round it: for a card that holds several. */
+    static HBox beside(Node ring, Node... said) {
+        VBox words = Kept.column(4);
+        for (Node n : said) if (n != null) words.getChildren().add(n);
+        words.setMinWidth(0);
+        words.setFillWidth(true);
+        HBox.setHgrow(words, Priority.ALWAYS);
+        HBox row = Kept.row(RING_GAP);
+        if (ring != null) row.getChildren().add(ring);
+        row.getChildren().add(words);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** How high a row of a section stands, so a ring row and a row with none are one height in it (an unbuilt school beside a built). */
+    static final double ROW = 80;
+
+    /** A row of a section whose rows stand level: at least {@link #ROW} high, its words in the middle of it. */
+    static VBox level(VBox row) {
+        row.setMinHeight(ROW);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
     /** The width beside the ring in a {@link #ringRow}: what a bar in it is drawn at. */
     static final double BESIDE_RING = CARD_WIDE - RING - RING_GAP;
 

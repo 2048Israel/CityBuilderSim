@@ -38,6 +38,11 @@ import java.util.List;
  *      not belong brings it in); the books page shows its statement's lines with no click, the chart above them; and a
  *      system with nothing spent shows one line and no picture.
  *
+ *   6. SERVICES > EDUCATION (slice A2): a city whose schools are all gone says "no school stands" in its first figure, in the
+ *      bad tone, and in one line on the ladder and the books page, with no chart; "held up by" is said only while a stage is
+ *      short and names it; the served ring of a school reads the model's served share; a course where nobody would come has
+ *      no build button; the seat's price stands once on Professions; the books' lines are on the page with no click.
+ *
  * {@code -Dpanel.tabs=services,land} runs the named tabs alone (a slice's own run; the suite runs all four).
  */
 public class PanelPagesCheck {
@@ -116,7 +121,10 @@ public class PanelPagesCheck {
         out.printf("the playtest's young town at month %d, %d people%n", g.getMonth(), (long) g.getCohorts().total());
 
         walk();
-        if (holds("services")) health();
+        if (holds("services")) {
+            health();
+            education();
+        }
     }
 
     /** A page this run walks: all of a tab's, or those whose name starts with a -Dpanel.pages prefix (a slice's own run). */
@@ -317,6 +325,199 @@ public class PanelPagesCheck {
         b.wide();
         check("books wide: the same one line, and no chart of costs", java.util.Collections.frequency(b.words(), PanelBench.nothingSpent()) == 1 && !b.says("it costs"));
         b.frame.key(KeyCode.ESCAPE);
+    }
+
+    /* ===== 6. Services > Education ===== */
+
+    static final String E_OVERVIEW = "services-education-overview", E_LADDER = "services-education-basic-ladder",
+            E_COLLEGE = "services-education-college", E_UNIVERSITY = "services-education-university",
+            E_PROFESSIONS = "services-education-professions", E_BOOKS = "services-education-books";
+
+    /** Every school of this kind (any, with null) the city can build, from the model's own list of buildings. */
+    static List<BuildingsTemplate> schools(EducationType only) {
+        List<BuildingsTemplate> out = new ArrayList<>();
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+            EducationType teaches = t.getTeaches();
+            if (teaches != null && teaches != EducationType.NONE && (only == null || teaches == only)) out.add(t);
+        }
+        return out;
+    }
+
+    /** Every school of this kind (any, with null) demolished by the model's own means (BuildingManager.retire), then a month, so the model measures what is left. */
+    static void retire(EducationType only) throws Exception {
+        BuildingManager bm = g.getBuildingManager();
+        PrintStream real = System.out;
+        System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+        try {
+            FollowBench.fx(() -> {
+                for (BuildingsTemplate t : schools(only)) {
+                    long n = bm.getQuantity(t.getId());
+                    if (n > 0) bm.retire(t, n);
+                }
+                return null;
+            });
+        } finally {
+            System.setOut(real);
+        }
+        month();
+        b.frame.redraw();
+    }
+
+    /** How many words on the page on show hold this part. */
+    static long saying(String part) throws Exception {
+        return b.words().stream().filter(w -> w.contains(part)).count();
+    }
+
+    /** The served share the model reads of a school, written as the page writes it. */
+    static String served(EducationType t) throws Exception {
+        return CityNeeds.servedPct(BuildAdvice.shown(g, BuildAdvice.Measure.school(t), needs()).share());
+    }
+
+    /** A school of this kind built on the spot (no construction), the treasury filled for it, quietly. */
+    static void raise(EducationType kind, long quantity) throws Exception {
+        BuildingsTemplate school = schools(kind).get(0);
+        PrintStream real = System.out;
+        System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+        try {
+            FollowBench.fx(() -> { g.setCashForTest(1e12); return g.buildStack(school, quantity, true); });
+        } finally {
+            System.setOut(real);
+        }
+    }
+
+    static void education() throws Exception {
+        out.println("--- 6. Services > Education ---");
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        BuildingManager bm = g.getBuildingManager();
+        Education ed = g.getEducation();
+        String build = PanelBench.buildFor(), bad = Palette.BAD;
+        EducationType[] stages = {EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH};
+        EducationType[] pros = {EducationType.MEDICAL, EducationType.LAW, EducationType.BUSINESS, EducationType.ENGINEERING};
+
+        // No school standing: every school the city has demolished by the model's own means, and a month for it to measure what is left.
+        retire(null);
+        check("fixture: no seat is built for any course, and the Alerts raise the schools",
+                java.util.Arrays.stream(bm.getBuiltEducationPlaces()).sum() <= 0 && alertHolds(Alerts.Kind.SCHOOLS), "built " + java.util.Arrays.toString(bm.getBuiltEducationPlaces()));
+        b.open(E_OVERVIEW);
+        String served = CityNeeds.servedPct(ed.basicCoverage());
+        check("no school: the first figure's note says \"" + PanelBench.noSchool() + "\", the ladder in the bad tone",
+                b.figureWords().contains(PanelBench.noSchool()) && b.figureStyle(served) != null && b.figureStyle(served).contains(bad), b.figureWords().toString());
+        check("...and it is the first thing on the page, above the ladder's rows", b.downPage(PanelBench.noSchool()) >= 0 && b.downPage(PanelBench.noSchool()) < b.downPage("THE BASIC LADDER"));
+        check("...and no stage of the ladder is a ring of 0%", !b.says("taught 0"), b.words().toString());
+        b.open(E_LADDER);
+        check("ladder: no school is one line, with no bar of a stage", saying(b.noLadder()) == 1 && b.pictures() == 0 && !b.says("to teach") && !b.says("seats ·"), b.words().toString());
+        b.wide();
+        check("ladder wide: the same one line, no empty track, and the first figure says no school stands", saying(b.noLadder()) == 1 && !b.says("to teach") && b.says(PanelBench.noSchool()));
+        b.frame.key(KeyCode.ESCAPE);
+        b.open(E_BOOKS);
+        check("books: no school and nothing spent is ONE line, and no picture", saying(PanelBench.noSchoolBooks()) == 1 && b.pictures() == 0
+                && !b.says("Gross cost") && !b.says("they cost"), b.words().toString());
+        b.wide();
+        check("books wide: the same one line, and no chart of costs", saying(PanelBench.noSchoolBooks()) == 1 && !b.says("they cost") && !b.says("Gross cost"));
+        b.frame.key(KeyCode.ESCAPE);
+
+        // The three stages built, so every stage is served; no school above them, and a college would be full where a university would not.
+        for (EducationType t : stages) raise(t, 1);
+        month();
+        month();
+        b.frame.redraw();
+        boolean wouldCollege = CityNeeds.wouldCome(g, EducationType.COLLEGE) >= .5, wouldUniversity = CityNeeds.wouldCome(g, EducationType.UNIVERSITY) >= .5;
+        check("fixture: three stages stand and are all served, no college stands, a college would be full and a university would not",
+                ed.basicCoverage() >= 1 && bm.getBuiltEducationPlaces()[EducationType.COLLEGE.ordinal()] <= 0 && wouldCollege && !wouldUniversity,
+                String.format("coverage %.2f, college would come %.1f, university %.1f", ed.basicCoverage(),
+                        CityNeeds.wouldCome(g, EducationType.COLLEGE), CityNeeds.wouldCome(g, EducationType.UNIVERSITY)));
+
+        // "Held up by" is said only while a stage is short.
+        b.open(E_OVERVIEW);
+        check("overview: every stage is served, so no word says what holds the ladder up", b.figureWords().stream().noneMatch(w -> w.contains("held up by")) && !b.says("held up by"));
+        for (EducationType t : stages) {
+            check("overview: " + t.getLabel() + "'s ring says what the model serves (" + served(t) + ")", b.words().contains(served(t)));
+        }
+        int doors = 3, courses = 0;
+        for (EducationType t : EducationType.values()) if (t.isAdult() && CityNeeds.wouldCome(g, t) >= .5) courses++;
+        check("overview: a build button for each stage and each school somebody would come to (" + (doors + courses) + "), none where nobody would",
+                java.util.Collections.frequency(b.buildButtons(), build) == doors + courses && b.says("nobody would come"), b.buildButtons().toString());
+        b.open(E_LADDER);
+        check("ladder: every stage is served, so it does not say it is held up", !b.says("held up by"));
+        b.wide();
+        check("ladder wide: nor does the wide page", !b.says("held up by") && !b.says("the narrowest stage"));
+        b.frame.key(KeyCode.ESCAPE);
+
+        // A course where nobody would come: the sentence first, and no build button beside "teaches nobody".
+        b.open(E_COLLEGE);
+        check("college: somebody would come, so it has its build button, and the seat's price is in the first card, above the sentence",
+                java.util.Collections.frequency(b.buildButtons(), build) == 1 && b.downPage("a seat") >= 0 && b.downPage("a seat") < b.downPage("The city has not built one"),
+                b.buildButtons() + " " + b.downPage("a seat") + " " + b.downPage("The city has not built one"));
+        int collegeHeads = heads(E_COLLEGE);
+        b.open(E_UNIVERSITY);
+        check("university: nobody would come, so it says so first and has no build button",
+                b.buildButtons().isEmpty() && b.downPage("would teach nobody") >= 0 && b.downPage("would teach nobody") < b.downPage("The city has not built one"),
+                b.buildButtons() + " " + b.downPage("would teach nobody"));
+        b.wide();
+        check("university wide: no build button in the card, only the head's own (the college's card has its door beside it)", b.buildButtons().size() == 1 && b.says("would teach nobody") && collegeHeads == 2, b.buildButtons().toString());
+        b.frame.key(KeyCode.ESCAPE);
+
+        // The professions: the seat's price and what the gauges are stand once, and "not built" once to a school.
+        String gauges = PanelBench.gaugesWords().substring(0, 40);
+        b.open(E_PROFESSIONS);
+        check("professions: the seat's price stands once", saying("a seat ") == 1, String.valueOf(saying("a seat ")));
+        check("...and so does what the gauges are, and each of the four says it is not built once", saying(gauges) == 1
+                && saying("not built") == pros.length && !b.says("The city has not built one"), saying(gauges) + " " + saying("not built"));
+        b.wide();
+        check("professions wide: the seat's price stands once, and what the gauges are", saying("a seat ") == 1 && saying(gauges) == 1, saying("a seat ") + " " + saying(gauges));
+        check("...and each school says it is not built once, not again in a sentence", saying("not built") == pros.length && !b.says("The city has not built one"), String.valueOf(saying("not built")));
+        b.frame.key(KeyCode.ESCAPE);
+
+        // The books: the statement's lines are on the page with no click, the chart above them.
+        b.open(E_BOOKS);
+        for (String line : List.of("What tuition raises", "Billed in tuition", "Teachers", "Buildings", "Gross cost", "Tuition collected", "Net cost to the city", "Which schools the money goes on")) {
+            check("books: the statement says \"" + line + "\" with no click", b.words().stream().anyMatch(w -> w.equalsIgnoreCase(line)));
+        }
+        check("...the chart is above the statement, and nothing hides behind \"details\"", b.pictures() > 0 && b.downPage("they cost") < b.downPage("Gross cost") && !b.says("details"));
+        b.wide();
+        check("books wide: the statement's lines are there too", b.words().contains("Gross cost") && b.words().contains("Net cost to the city") && !b.says("details"));
+        b.frame.key(KeyCode.ESCAPE);
+
+        // A college built: its card is a ring row, and the ring says what the model serves.
+        raise(EducationType.COLLEGE, 1);
+        month();
+        b.frame.redraw();
+        String collegeRing = served(EducationType.COLLEGE);
+        b.open(E_OVERVIEW);
+        check("fixture: a college stands", bm.getBuiltEducationPlaces()[EducationType.COLLEGE.ordinal()] > 0);
+        check("overview: the college's ring says what the model serves of it (" + collegeRing + "), and it is no longer a row of \"not built\"",
+                b.words().contains(collegeRing) && saying("not built") == 5, b.words().toString());
+
+        // One stage gone: the ladder is held up by it, and the strip and the ladder's heading say which.
+        retire(EducationType.HIGH);
+        check("fixture: the high schools are gone, and the narrowest stage is the high school, short",
+                ed.basicCoverage() < 1 && ed.basicBottleneck() == EducationType.HIGH, ed.basicCoverage() + " " + ed.basicBottleneck());
+        String held = "held up by " + EducationType.HIGH.getLabel().toLowerCase();
+        b.open(E_OVERVIEW);
+        check("overview: a stage is short, so the strip says what holds the ladder up, naming it", b.figureWords().stream().anyMatch(w -> w.contains(held)), b.figureWords().toString());
+        b.open(E_LADDER);
+        check("ladder: ...and so does the page's heading", b.says(held), b.words().toString());
+        b.wide();
+        check("ladder wide: ...and the wide page", b.says(held));
+        b.frame.key(KeyCode.ESCAPE);
+    }
+
+    /** How many build buttons a page shows wide, in the head and in its cards; the page is left folded back to the panel. */
+    static int heads(String page) throws Exception {
+        b.frame.key(KeyCode.ESCAPE);
+        b.open(page);
+        b.wide();
+        int n = b.buildButtons().size();
+        b.frame.key(KeyCode.ESCAPE);
+        return n;
+    }
+
+    /** Whether the Alerts model holds this kind of alert now. */
+    static boolean alertHolds(Alerts.Kind kind) throws Exception {
+        return FollowBench.fx(() -> {
+            for (Alerts.Reading r : Alerts.measure(g)) if (r.kind() == kind && r.holds()) return true;
+            return false;
+        });
     }
 
     static String first(List<String> lines, int n) {
