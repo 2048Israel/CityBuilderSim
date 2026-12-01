@@ -2,7 +2,6 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.BuildingsTemplate;
-import ham.citybuildersim.Game;
 import ham.citybuildersim.MapFrame;
 import javafx.event.Event;
 import javafx.scene.Node;
@@ -14,7 +13,7 @@ import javafx.scene.input.MouseEvent;
 import java.util.concurrent.Callable;
 
 /**
- * Placing on the map in the real window, for PlaceGhostCheck: a tile picked on Build's page and its card's button pressed, the pointer
+ * Placing on the map in the real window, for MapHooksCheck 14: a tile picked on Build's page and its card's button pressed, the pointer
  * put on the map, and what the ghost says there (UX7).
  *
  * <p>WHY BESIDE MapBench. MapBench presses the map's own hooks; this presses Build's page and the kind being placed, on the same window.
@@ -33,8 +32,8 @@ public final class PlaceBench {
     public final MapBench map;
     private final UserInterface ui;
 
-    public PlaceBench(Game g) throws Exception {
-        map = new MapBench(g);
+    public PlaceBench(MapBench map) {
+        this.map = map;
         ui = map.window();
     }
 

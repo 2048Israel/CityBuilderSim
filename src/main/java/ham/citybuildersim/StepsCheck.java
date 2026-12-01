@@ -173,6 +173,7 @@ public final class StepsCheck {
             try {
                 fx(() -> {
                     KeptBench bench = new KeptBench(game);
+                    bench.narrow(true);     // Build's page as the panel draws it
                     String building = "Walk-in Clinic";
                     KeptBench.Page page = bench.build("SZ1 large card", BuildAdvice.HEALTHCARE, Map.of(building, 23_000L));
                     bench.home(page);
@@ -180,13 +181,13 @@ public final class StepsCheck {
                     // UX7: the card's stepper is the count on the card at the foot, whose arrows step it by its leading unit.
                     bench.buildPick(building);
                     bench.drawKept(page);
-                    int card = bench.buildCardNames().indexOf(building);
+                    int card = bench.buildTileNames().indexOf(building);
                     check("fixture has the large clinic order on its actual card", card >= 0 && bench.buildOrdered(building) == 23_000
                             && bench.buildField() != null && "23000".equals(bench.buildField().getText()));
                     if (card >= 0 && bench.buildField() != null) {
                         check("the large order's count takes the arrow up", bench.buildArrow(true));
                         close("that press adds 10,000 buildings", bench.buildOrdered(building), 33_000);
-                        check("the tile says it in short", "×33k".equals(bench.buildMark(card)));
+                        check("the tile's corner says it", "×33,000".equals(bench.buildMark(card)));
                         check("the arrow down takes them off", bench.buildArrow(false));
                         close("...back to 23,000", bench.buildOrdered(building), 23_000);
                         for (int i = 0; i < 8; i++) bench.buildArrow(true);

@@ -2445,7 +2445,7 @@ public final class KeptBench {
     public String buildMark(int tile) {
         List<Region> tiles = tileNodes();
         if (tile >= tiles.size()) return null;
-        Label l = find(tiles.get(tile), Label.class, x -> x.getText() != null && x.getText().matches("×[0-9.]+[kMBTPE]?"));
+        Label l = find(tiles.get(tile), Label.class, x -> x.getText() != null && x.getText().matches("×[0-9.,]+[kMBTPE]?"));
         return l == null ? null : l.getText();
     }
 

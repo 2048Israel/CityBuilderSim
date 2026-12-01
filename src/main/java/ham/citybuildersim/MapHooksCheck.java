@@ -3,6 +3,7 @@ package ham.citybuildersim;
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.FrameBench;
 import ham.citybuildersim.ui.MapBench;
+import ham.citybuildersim.ui.PlaceBench;
 import ham.citybuildersim.ui.UserInterface;
 import ham.citybuildersim.sectors.Construction;
 import javafx.scene.input.KeyCode;
@@ -73,6 +74,12 @@ import java.util.Set;
  *      a Follow joined again mid-month has the log's card.
  *
  *  13. THE GLOBE HIDES THE CARD, whose building it does not draw, and the plane shows it again (REV-UX5).
+ *
+ *  14. A KIND IS PLACED ON THE MAP (UX7): the button on Build's card starts it, the page in the panel and the map where its buildings
+ *      are drawn one by one, every one of the kind lit; its tag says "fits" on the city's bare dry ground, and why not on a building,
+ *      on water, past the city's ground and too far out, in the Build button's words where the order is held, and that the map picks
+ *      where a road stands; a click where it fits orders one, and none where it does not, nor opens a card; another kind's tile goes
+ *      on with that kind; Esc, another category, another page and another city stop it, and from the bare ground it goes on there.
  */
 public class MapHooksCheck {
 
@@ -118,6 +125,10 @@ public class MapHooksCheck {
 
     /** How long section 12 waits for the recording's months to be written (ms). */
     static final long WRITTEN_MS = 60_000;
+
+    /** Section 14's scales, its buildings drawn one by one and not (pixels a plot), and how far out of the city it looks for water (plots). */
+    static final double PLACE_NEAR = 8, PLACE_FAR = 1.5;
+    static final int WATER_OUT = 4_000;
 
     /** The place on Earth section 13's city is founded at. */
     static final String EARTH_SPOT = "Rotterdam";
@@ -200,6 +211,7 @@ public class MapHooksCheck {
         pages(g, b);
         needs(g, b);
         key(b);
+        placing(g, b);
         // Last: another city forgets what was open.
         quiet(() -> { b.light(MapBuildings.works(g, g.getSectors().byKey(Sectors.MANUFACTURING))); return null; });
         out.println("--- 10. another city: nothing of the last one's is open or lit ---");
@@ -820,6 +832,144 @@ public class MapHooksCheck {
         b.order("Wind Farm", 0);
         b.order("Fabrication Shop", 0);
         b.frame.open("ground", null, null);
+    }
+
+    /* ----- 14: a kind is placed on the map (UX7) ----- */
+
+    /** The nearest wet plot to the city's centre on a ring of the points of a square, or null. */
+    static long[] water(CityLand land) {
+        World world = World.of(land.key());
+        long cx = land.siteX(), cy = land.siteY();
+        for (int r = World.DISTRICT; r < WATER_OUT; r += 16) for (int at = -r; at <= r; at += 16) {
+            for (long[] p : new long[][] { { cx + at, cy - r }, { cx + at, cy + r }, { cx - r, cy + at }, { cx + r, cy + at } }) {
+                if (!World.dry(world.terrainAt(p[0], p[1])) && !World.dry(world.terrainAt(p[0] + 8, p[1] + 8))) return p;
+            }
+        }
+        return null;
+    }
+
+    /** The view put so that a plot is at the middle of what the panel leaves in sight, and painted. */
+    static void look(PlaceBench b, long x, long y, double scale) throws Exception {
+        b.map.lookAt(x - ("panel".equals(b.map.frame.mode()) ? MapBench.panelWidth() / 2 / scale : 0), y, scale);
+        if (scale == PLACE_NEAR) b.painted();
+    }
+
+    static long onSite(Game g, BuildingsTemplate t) { return g.getBuildingManager().underConstructionByName(t.getName()); }
+
+    static void placing(Game g, MapBench m) throws Exception {
+        out.println("--- 14. a kind is placed on the map: its ghost fits or says why not, a click orders one, and what stops it ---");
+        PlaceBench b = new PlaceBench(m);
+        long[][] wet = new long[1][];
+        // Ground to place on about the centre, a piece with water in it, and the cash for an order.
+        quiet(() -> FollowBench.fx(() -> {
+            CityLand land = g.getCityLand();
+            wet[0] = water(land);
+            g.getLandManager().buyRectForTest(land.siteX() - World.DISTRICT, land.siteY() - World.DISTRICT, land.siteX() + World.DISTRICT, land.siteY() + World.DISTRICT, g.getMonth());
+            if (wet[0] != null) g.getLandManager().buyRectForTest(wet[0][0] - 16, wet[0][1] - 16, wet[0][0] + 32, wet[0][1] + 32, g.getMonth());
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            return null;
+        }));
+        double[] win = b.map.frame.window();
+        BuildingsTemplate school = kind(g, "Elementary School"), clinic = kind(g, "Walk-in Clinic"), shop = kind(g, "Fabrication Shop"), road = kind(g, "Paved Road");
+        long cx = g.getCityLand().siteX(), cy = g.getCityLand().siteY();
+
+        // 14.1: the card's button starts it, the page beside the map.
+        b.pick(school);
+        check("fixture: Build's page is in the panel with the school's card at its foot, and nothing is being placed", "panel".equals(b.map.frame.mode()) && b.placing() == null && !b.onMap(),
+                b.map.frame.mode());
+        look(b, cx, cy, PLACE_FAR);
+        check("fixture: the map is too far out to draw a building by itself", b.map.level() > 0, "level " + b.map.level());
+        check("the card has \"" + PlaceBench.placeWords() + "\"", b.place());
+        check("IT IS BEING PLACED, the page still in the panel and the map where its buildings are drawn one by one", "Elementary School".equals(b.placing()) && b.onMap()
+                && "panel".equals(b.map.frame.mode()) && b.map.level() == 0, b.placing() + " " + b.map.frame.mode() + " level " + b.map.level());
+        MapBuildings.Lit lit = b.map.lit();
+        check("every Elementary School is lit and no other kind", lit != null && lit.kinds().size() == 1 && lit.has(school.getId()), lit == null ? "none lit" : lit.title());
+        b.painted();
+
+        // 14.2: its tag: "fits", or why not.
+        double[] bare = b.find((w, f) -> f);
+        check("ON BARE GROUND OF THE CITY'S IT FITS", bare != null && PlaceBench.fitsWords().equals(b.words(bare[0], bare[1])), bare == null ? b.tags().toString() : b.words(bare[0], bare[1]));
+        b.hover(bare[0], bare[1]);
+        check("...and the pointer over the map is the crosshair", b.crosshair());
+        double[] on = b.find((w, f) -> w.endsWith(" is there"));
+        check("on a building it says what stands there", on != null && !b.fits(on[0], on[1]), on == null ? "no building in view" : b.words(on[0], on[1]));
+        // ...a building clicked at its own middle: the tag names it.
+        MapBench.Found found = b.map.find(new java.util.HashSet<>());
+        check("...by its name", found != null && b.words(found.at()[0], found.at()[1]).equals(g.getBuildingManager().getTemplate(found.building().type()).getName() + " is there"),
+                found == null ? "none" : b.words(found.at()[0], found.at()[1]));
+        look(b, cx + 40_000, cy, PLACE_NEAR);
+        check("past the city's ground it says so", "not the city's ground".equals(b.words(win[0] / 2, win[1] / 2)), b.words(win[0] / 2, win[1] / 2));
+        if (wet[0] != null) {
+            look(b, wet[0][0] + 4, wet[0][1] + 4, PLACE_NEAR);
+            double[] water = b.find((w, f) -> "water".equals(w));
+            check("on water of the city's it says so", water != null && !b.fits(water[0], water[1]));
+        } else check("fixture: a plot of water within " + WATER_OUT + " plots", false);
+        look(b, cx, cy, PLACE_FAR);
+        check("where buildings are not drawn one by one it asks for closer in", "closer in to place it".equals(b.words(win[0] / 2, win[1] / 2)) && !b.fits(win[0] / 2, win[1] / 2),
+                b.words(win[0] / 2, win[1] / 2));
+        look(b, cx, cy, PLACE_NEAR);
+
+        // 14.3: a click orders one where it fits, and nothing where it does not.
+        bare = b.find((w, f) -> f);
+        long before = onSite(g, school);
+        b.map.click(bare[0], bare[1]);
+        check("A CLICK WHERE IT FITS ORDERS ONE (" + before + " on site, now " + onSite(g, school) + ") and it goes on", onSite(g, school) == before + 1 && "Elementary School".equals(b.placing())
+                && "panel".equals(b.map.frame.mode()), b.placing() + " " + b.map.frame.mode());
+        check("...the city's, told apart on its tile", BuildCard.onSite(g, school).citys() == onSite(g, school));
+        b.painted();
+        on = b.find((w, f) -> w.endsWith(" is there"));
+        if (on != null) b.map.click(on[0], on[1]);
+        check("a click on a building orders none and opens no card", on != null && onSite(g, school) == before + 1 && b.map.opened() == null && "Elementary School".equals(b.placing()));
+        double cash = g.getCash();
+        // Ground all taken: the order itself is refused, and the tag says so in the button's words.
+        LandManager land = g.getLandManager();
+        double owned = land.getOwnedSqFt();
+        FollowBench.fx(() -> { land.setOwnedSqFt(owned - land.getAvailableSqFt()); return null; });
+        BuildCard.Verdict held = BuildCard.verdict(g, school, 1);
+        String words = b.words(bare[0], bare[1]);
+        boolean refused = !b.fits(bare[0], bare[1]);
+        long was = onSite(g, school);
+        b.map.click(bare[0], bare[1]);
+        check("an order the city cannot place says so everywhere, in the Build button's words, and orders none", held.kind() == BuildCard.VerdictKind.NO_LAND && refused
+                && (words.startsWith("No land free") || words.startsWith("Short ")) && onSite(g, school) == was, held.kind() + " \"" + words + "\"");
+        FollowBench.fx(() -> { land.setOwnedSqFt(owned); g.setCashForTest(0); return null; });
+        check("short of the cash it fits on credit, as its button says", BuildCard.verdict(g, school, 1).kind() == BuildCard.VerdictKind.BILL
+                && b.words(bare[0], bare[1]).equals(PlaceBench.fitsWords() + ", on credit"), b.words(bare[0], bare[1]) + " " + BuildCard.verdict(g, school, 1).kind());
+        FollowBench.fx(() -> { g.setCashForTest(cash); return null; });
+
+        // 14.4: what stops it, and what does not.
+        check("another kind's tile goes on with that kind, its own lit", b.tile("Middle School") && "Middle School".equals(b.placing()) && b.onMap()
+                && b.map.lit() != null && b.map.lit().has(kind(g, "Middle School").getId()), b.placing());
+        b.pick(clinic);
+        check("another category's page stops it", b.placing() == null && !b.onMap(), b.placing());
+        b.start(school);
+        check("fixture: it is being placed again", "Elementary School".equals(b.placing()) && b.onMap());
+        b.map.frame.key(KeyCode.ESCAPE);
+        check("ESC STOPS IT, the page still up", b.placing() == null && !b.onMap() && "panel".equals(b.map.frame.mode()), b.placing() + " " + b.map.frame.mode());
+        b.map.frame.key(KeyCode.ESCAPE);
+        b.map.frame.key(KeyCode.ESCAPE);
+        check("...and Esc again is the frame's: up to the Overview, and the page closed", "ground".equals(b.map.frame.mode()), b.map.frame.mode());
+        b.start(shop);
+        check("started from the bare ground it goes on over it, its kind lit", "Fabrication Shop".equals(b.placing()) && b.onMap() && "ground".equals(b.map.frame.mode())
+                && b.map.lit() != null && b.map.lit().has(shop.getId()) && b.map.lit().kinds().size() == 1);
+        b.start(road);
+        check("a road's tag says that the map picks where it stands, wherever the pointer is", "the map picks where it stands".equals(b.words(win[0] / 2, win[1] / 2))
+                && b.fits(win[0] / 2, win[1] / 2), b.words(win[0] / 2, win[1] / 2));
+        b.start(shop);
+        look(b, cx, cy, PLACE_NEAR);
+        bare = b.find((w, f) -> f);
+        was = onSite(g, shop);
+        if (bare != null) b.map.click(bare[0], bare[1]);
+        check("...and a click orders one, the player left on the ground", bare != null && onSite(g, shop) == was + 1 && "ground".equals(b.map.frame.mode()) && "Fabrication Shop".equals(b.placing()),
+                b.map.frame.mode() + " " + onSite(g, shop));
+        b.map.frame.open("finances", "The position", "Debt service");
+        check("another page stops it", b.placing() == null && !b.onMap());
+        b.map.frame.open("ground", null, null);
+        b.start(shop);
+        check("fixture: it is being placed on the ground", b.onMap());
+        b.map.frame.anotherCity();
+        check("another city stops it", b.placing() == null && !b.onMap());
+        b.map.frame.open("ground", null, null);
     }
 
     /* ----- 8 and 9 ----- */

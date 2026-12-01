@@ -1,0 +1,78 @@
+# UX7 - the build screen: notes
+
+Built 2026-12-01 on `batch/UX7`, cut at 0.9.244 (UX15). The brief is `docs/queue/UX7.md`; the look is UX1's P4 A, mockups 9 and 10
+(`docs/studies/ux1/`), the icons UX6's, the lit set and the map's hooks UX5's. No month moves: `BuildCard` gained read-only figures and
+nothing that a month runs reads them, so no ensemble is owed (section 5).
+
+## 1. What was found (the brief against main's source, at 0.9.244)
+
+Measured on main's classes, on copies of the saves in scratch: the young town (month 114) and the big city (months 605 and 2,405).
+
+- **The page.** Industry on the big city: 76 cards open at once, 13,162 nodes, 13,507 px tall (fourteen screens). Homes 2,328 nodes and
+  1,975 px, Utilities 463 and 984.
+- **"Adds the most per $" on a loser.** Young town: 91 market cards, 29 wear the chip, 11 of those would lose. Month 605: 103 cards, 29
+  chips, 9 lose. Month 2,405: 119 cards, 30 chips, **25 would lose** - the Bakery $15.2M a month, the Rail Terminal (the worst) about
+  $1.2B. The chip was the least of the group's first bar, whoever would lose.
+- **"You have N": the cause is not the brief's.** It is not that a count of the city's and a count of the market's are added up. The model
+  keeps **no owner per building**: a kind has one owner (`MapBuildings.ownerOf()`, as UX5 found), and what the city orders of a market
+  kind is its sector's once it stands. Only **what is on site** has a payer, on its contracts. So there is nothing to tell apart among
+  what stands of one kind, and the page is built to that: what stands is drawn in its owner's colour, and what is on site is split by
+  who pays (`BuildCard.onSite()`).
+- **No plot either.** The model gives a building no place; the map gives it one when it opens (`CityMap`). So a click on the map can order
+  one but cannot choose its plot. The ghost says so, and a row is left pending (section 4).
+- **F3** (the scroller hold) was mended by UX2, as the brief says; the page is drawn through `keepMenu` as before.
+
+## 2. What changed
+
+- **`BuildCard`** (read only): `cityGroups()` and `ringless()` (a city category's groups at once), `supply()`/`supplyOf()` (what the city
+  used and what is made here, the group's note's own two figures, a mine's by the same two getters), `needed()`, `staffed()`, `loses()`
+  (the LOSS gate's own test), `bestThatPays()` (★ among those that pay), `onSite()` (a site by its contracts' payer).
+- **`ui/BuildTiles`** (new, no toolkit): a category's page before it is drawn - families (`BuildingLook.Family`, never a second list), groups, a tile a kind, the
+  filters and the sorts. Each kind is figured once and weighed once a draw, as the old cards were.
+- **`ui/BuildPanel`** (new): the page in the panel. Two labelled sets of category buttons, each with its dot (UX4's reading, the Overview's
+  own `worst`); the families as folds that keep their counts; each group's supply line and bar; a tile a building; the filters, the toggle,
+  the sort and a search; and the one card at the foot.
+- **`ui/BuildCatalogue`** (new): the page opened wide, one sortable table by family and group with the same tiles as rows, the same card at its foot.
+- **`ui/PlaceGhost`** (new): the kind being placed. Its footprint follows the pointer, its tag says "fits" or why not, every one of its kind is lit, a
+  click where it fits orders one through `placeRun()`, Esc stops it.
+- **`ui/BuildScreen`**: the category page is these four; its old cards, the stepper, the constraints bar's cells and the page's strip of chips are cut (about
+  900 lines). The Overview stays, in the panel as a compact form of itself and wide as it was. Construction is reached from the head's "n on site" chip.
+  The refusal and funding pages stay wide, and are the same.
+- **The harnesses** say the same things of the new page: `KeptCheck` (36 to 39, 45 to 47, 97), `KeptTimingCheck`, `StepsCheck`, `NewUnitCheck`, with
+  `KeptBench`'s handles for tiles, the foot's count, filters, sorts and folds; `BuildCardCheck` 16 and `MapHooksCheck` 14 are new (section 5).
+
+## 3. For the batches that follow
+
+- **UX14, the console's place tool:** `ui.buildScreen.placing.start(template)` from anywhere on the ground. It needs no page: it brings the map
+  closer, lights the kind and takes the clicks; Esc stops it (`MapCards.escape()`), and `placing.on()`/`kind()` say what is being placed.
+  `BuildScreen.openCategory(name)` opens a category beside the map, `openOnBuilding(category, kind)` one with the kind's card at its foot.
+- **UX16, buying on credit:** one verdict and one button. `BuildScreen.orderPress(verdict, n, template)` says what a press does
+  (`BuildCard.VerdictKind.BILL` is the credit case, its look CREDIT), and the foot's Build button, the order bar's and the ghost's click
+  (`PlaceGhost.fit()`, "fits, on credit") all read it and all go through `BuildScreen.placeRun()`. A change there reaches every way in.
+- **UX14, the funds and the land beside the order:** the foot's idle lines are `BuildScreen`'s limits; nothing of them is kept.
+- **Shared pieces added beside what is there:** `MapView.Ghost`/`ghost()`/`ghosting()`/`standsUnder()`; `UserInterface.narrowNow()` and `benchNarrow`,
+  `ToastRoom.beside()`/`moved()`, `FrameBench.opensAs()` and `NeedsBarCheck`'s line are **UX9's and UX10's text, taken as it stands**, so whichever
+  ships second merges clean (`Frame.NARROW` is a set: the union). `KeptBench.narrow()` is UX10's shape.
+- **The borrow ticket** (UX15) is untouched: its place is judged on the ground's box, and the panel is the frame's own 560 px.
+
+## 4. The calls taken (★ a design choice, Jerus may overturn it)
+
+- ★ **Two counts by the kind's owner.** On a tile: what stands in Building pink (the city's) or Business violet (the market's); "+n" in its payer's colour
+  for what is on site; a family's head sums both. "The city's own" shows the city's kinds and every kind it has an order on.
+- ★ **The map picks the plot.** The ghost says "fits" where the map shows the city's bare, dry ground, and why not elsewhere; a kind the map places by a rule
+  of its own (a mine on its field, a road, a port, a work at sea) says "the map picks where it stands". One click, one order, and it goes on.
+- ★ **The best plot** is the card's second button, "Build n · $X / on the best plot"; where the order is held, "Place on the map" goes away and the button says
+  why, with the Land office's best offer beside it when land is what is short.
+- ★ **No stepper.** One field for how many (empty is one; "2k", "1.5m" and commas are read; Up and Down step it by its leading digit). Enter still builds
+  everything typed and Backspace clears it; the order bar shows in the foot while anything is.
+- ★ **Nothing is picked until the player picks it.** A category opens on its tiles with a line of hint and the land and cash limits at its foot; another category
+  puts the pick away. The picked kind is lit on the map (`MapCards.pageSet()`).
+- ★ **Families keep their order** under every sort (the groups move inside them, the tiles inside the groups), open at first, with the filter on All; all of it
+  is put back by another city. A fold's closing is the player's and is kept in the sitting.
+- ★ **The Overview** keeps its wide page as it was and has a compact form in the panel. Its city dots are the Building pink now, as everywhere on Build (they
+  were the money's blue).
+- ★ **A bar is empty where nothing is made or used** (it was full: the share of nothing). Its words: "none made, none used", "X made, none used", "X made of Y used" when short,
+  "X made, Y used" when not.
+- **Cut, and said elsewhere:** who builds this (the market set's label's tip), the constraints bar (the foot's limits), the page's key line (the wide Overview keeps it).
+- **The checks' `MapHooksCheck` 14** is the ghost's: a harness of its own would have made the pick ALL for one registry line. DM5 holds the map harnesses; the section is
+  one method and one call.
