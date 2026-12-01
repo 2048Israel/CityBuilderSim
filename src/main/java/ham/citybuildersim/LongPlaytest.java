@@ -9795,6 +9795,10 @@ public class LongPlaytest {
 
             Game g = new Game(GameFiles.scratch("moneycheck"));
             g.run();
+            // FOUNDED WITHOUT THE FOUNDING'S SCHOOLS (EDU2, 2026-12-01). Section 13's UnsettledIncome is the month the first college's first intake is paid its
+            // tuition grant with no student household yet counted, and a founded city has students, and so the household, from its first month since EDU2: 0 of 240
+            // months on the bundle. The city with no school of its own is the one whose first intake is the new college's. The founded city's schools are the played run's.
+            g.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
             // THE TREASURY THIS FIXTURE WAS WRITTEN AGAINST (0.7.10): its build list
             // is bought out of cash, and a city founds on D$100M since 0.7.10, not the
             // D$2.5B it assumed - so it is given that, the Wealthy preset's, explicitly.

@@ -177,7 +177,8 @@ final class ResearchScreen {
 
     static final String SCHOOLS_INFO = "The kinds of school that host research: the University, hosting every field, and the Institute of technology, "
             + "the Medical, Business and Law schools, each its own. A grant's posts are struck by field and not by school, so a kind carries its share "
-            + "of a field's posts by its share of the field's room.";
+            + "of a field's posts by its share of the field's room. The founding faculty were there before the city: they cost it nothing, and a school "
+            + "adds to them.";
 
     void overviewPage(VBox page) {
         Game g = ui.game;

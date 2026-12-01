@@ -93,6 +93,9 @@ public class GroundSkipCheck {
     /** The months the town is played before its look: past the founding's surge, when the businesses' forecast reads a town growing by the tenth of a percent a month and not by percents. */
     static final int TOWN_MONTHS = 240;
 
+    /** The months past TOWN_MONTHS the town may be played on until its growth is the look's premise (holdsTheHorizonNotTheSkip()). */
+    static final int TOWN_SEARCH = 36;
+
     /** The town's save, in its own scratch folder, which each section loads a copy of. */
     static GameFiles townFiles;
     static final int TOWN_SLOT = 1;
@@ -103,6 +106,7 @@ public class GroundSkipCheck {
         quietly(() -> {
             made[0] = LongPlaytest.probeTodayCity(GameFiles.scratch("groundskip-town"), null);
             LongPlaytest.probePlay(made[0], TOWN_MONTHS);
+            while (made[0].getMonth() < TOWN_MONTHS + TOWN_SEARCH && !holdsTheHorizonNotTheSkip(made[0])) LongPlaytest.probePlay(made[0], made[0].getMonth() + 1);
         });
         Game t = made[0];
         townFiles = t.getGameFiles();
@@ -110,6 +114,16 @@ public class GroundSkipCheck {
         quietly(() -> saved[0] = t.saveGame(TOWN_SLOT, "groundskip m" + t.getMonth()).ok);
         t.awaitSaves();
         check("premise: the playtest's town is played to month " + t.getMonth() + " and saved", saved[0] && t.getMonth() >= TOWN_MONTHS);
+    }
+
+    /**
+     * The look's premise: ground built on up to the player's line holds HORIZON months' growth with the slack and not the skip's. A town standing
+     * still (EDU2, 0.9.243: .04% a month at m242) outgrows its ground in no skip, so the town plays on to the first stop where it grows.
+     */
+    static boolean holdsTheHorizonNotTheSkip(Game g) {
+        double used = LongPlaytest.groundAheadUtilisation(g) - UNDER_THE_LINE;
+        return used * g.getBusinessInvestment().growthFactor(BuildAdvice.HORIZON) * (1 + BuildAdvice.SLACK) <= 1
+                && used * g.getBusinessInvestment().growthFactor(SKIP) > 1;
     }
 
     /**

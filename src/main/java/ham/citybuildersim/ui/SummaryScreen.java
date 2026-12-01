@@ -1131,16 +1131,19 @@ final class SummaryScreen {
                      * here. A number with no visible cause is indistinguishable
                      * from a number that is wrong.
                      */
+                    // What trains a worker: a high school or above, of which 1900's founding schools have none (EDU2).
                     double[] built = buildings.getBuiltEducationPlaces();
-                    double seats = 0;
+                    double seats = 0, below = built[EducationType.ELEMENTARY.ordinal()] + built[EducationType.MIDDLE.ordinal()];
                     for (double p : built) seats += p;
+                    seats -= below;
                     double trained = 0;
                     for (int i = 1; i < own.length; i++) trained += own[i];
 
                     if (seats <= 0 && trained > 0) {
                         b.getChildren().add(panelNote(
-                                "no schools - every trained worker here moved in,"
-                                + " and only as many as the jobs attract"));
+                                (below > 0 ? "no high school" : "no schools") + " - every trained worker here moved in"
+                                + (ui.game.foundedUnfitted() ? " or learned a trade at work" : "")
+                                + ", and only as many as the jobs attract"));
                     }
                     /*
                      * The other half of the same question, and the one the
