@@ -224,7 +224,7 @@ public final class HousingChoiceCheck {
             var original=List.of(d("host",1,1,0,0,10),d("family",1,1,0,0,0),d("rival",1,1,0,1,0));
             var before=doubleGuests(game,original,List.of(host),lease,3);
             double dust=FamilyModel.packingRounding(3)/4,real=4*FamilyModel.packingRounding(3);
-            double guestGap=0;boolean realGuest=false;
+            double guestGap=0;boolean realGuest=false,dustNone=true;
             for(int i=0;i<48;i++) {
                 String key="a-dust-"+i;
                 for(double n:new double[]{dust,real}) {
@@ -232,10 +232,11 @@ public final class HousingChoiceCheck {
                     var after=doubleGuests(game,guests,List.of(host),lease,3+n);
                     if(n==dust) {
                         guestGap=Math.max(guestGap,Math.abs(count(after,"family",null)-count(before,"family",null)));
-                        check("a census residue is no new guest in a later doubling",count(after,key,null)==0);
+                        dustNone&=count(after,key,null)==0;
                     } else realGuest|=count(after,key,null)>0;
                 }
             }
+            check("a census residue is no new guest in any later doubling",dustNone);
             near("a residual guest's key cannot reorder the real waiting cells",guestGap,0);
             check("a guest beyond the original census's packing bound is retained",realGuest);
         } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
@@ -244,8 +245,11 @@ public final class HousingChoiceCheck {
     static HousingChoice.Result doubleGuests(Game game,List<HousingChoice.Demand> demands,List<HousingChoice.Offer> offers,
                                              List<HousingChoice.Lease> leases,double source) throws ReflectiveOperationException {
         var market=new HousingMarket();
+        double doors=leases.stream().mapToDouble(HousingChoice.Lease::count).sum();
+        double housed=leases.stream().mapToDouble(HousingChoice.Lease::households).sum();
+        double waiting=demands.stream().mapToDouble(HousingChoice.Demand::count).sum()-housed;
         for(var entry:Map.<String,Object>of("demand",demands,"offers",offers,
-                "result",new HousingChoice.Result(leases,0,0,0,0,0,0)).entrySet()) {
+                "result",new HousingChoice.Result(leases,0,doors,housed-doors,0,0,waiting)).entrySet()) {
             var field=HousingMarket.class.getDeclaredField(entry.getKey());field.setAccessible(true);field.set(market,entry.getValue());
         }
         var method=HousingMarket.class.getDeclaredMethod("emergencyDoubling",Game.class,double.class);

@@ -81,6 +81,14 @@ world rows pass. The seven decade rows remain red: output 1.34e-7; annual output
 bank 5.17e-8. This is intermediate evidence, not a ship verdict. `HCT1-perf`
 also traces the first remaining split after saving its unchanged-main timing
 inputs. No outstanding HCT1 row is excused as a known red for shipping.
+
+HousingChoiceCheck after the mend: green, including HO1's paid-excess and
+`stillCrowded` sections, all prior conservation assertions, exact unaffordable
+edges and the new paid-door/guest residue contrasts. Compile 208 s, local suite
+under the script's 85% admission rule, Stale 0 firm findings. The extra later-guest
+fixture tries 48 prospective first keys, compares the same actual waiting cells
+with and without census dust, and requires a guest above the census's own bound
+to remain placeable. Source keys, not a fixed enum position, cause the condition.
 - New DenominationCheck section causes rationed normal and residual emergency
   allocations with equal budgets reached one ULP apart, and equivalent offers
   with one-ULP rent/recurring differences, over 24 rotations and five money units.

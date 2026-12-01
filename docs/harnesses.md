@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**291 harness files, 35,346 labelled assertions.** AllChecks runs 291 of them.
+**291 harness files, 35,349 labelled assertions.** AllChecks runs 291 of them.
 
 ## Which harnesses read which class
 
@@ -9869,134 +9869,134 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-  - L240 fixture: the treasury funds the driver's fuel buffer
-  - L248 fixture: the funded driver month conserves the money pools
-  - L250 fixture: the funded driver month conserves household money
-- **L268 1. THE UNIT**
-  - L272 a founding city is in founding money
-  - L273 ...and cannot reform, because nothing has inflated
-  - L275 ...nor at nine times
-  - L276 ...and can at ten
-  - L279 lopping two zeros makes a dollar a hundred old ones
-  - L280 ...so a founding price reads as a hundredth
-  - L283 ...and the money gets a new name
-  - L284 ...the city's own money's, renamed
-  - L286 ...and again
-  - L287 the unit compounds
-  - L291 it stops before a double runs out of digits
-- **L294 2. IT IS THE SAME CITY**
-- **L300 a reformed city is the same city**
-  - L305 fixture: the two cities really are identical to start with
-  - L317 fixture: a seller and buyer actually traded a financed used car
-  - L329 the reform goes through
-  - L331 cash divided
-  - L332 the exchange rate divided
-  - L335 the shelf price divided
-  - L337 rent divided
-  - L340 the used-car market has a positive mark to divide
-  - L341 used-car trade count is unchanged
-  - L342 used-car offered count is unchanged
-  - L343 used-car spending divided
-  - L344 used-car credit divided
-  - L345 used-car asset mark divided
-  - L346 the minimum wage divided
-  - L349 a House costs a hundredth as many dollars
-- **L352 ...AND THE SHARE DESK'S ROOM DOES NOT DIVIDE, WHICH IS THE POINT**
-  - L384 the desk's room in
-  - L449 fixture: there was a per-good breakdown to divide (
-  - L467 the price index did not move
-  - L469 nor the rent burden
-  - L472 nor the cost of living
-  - L475 nor the population
-- **L478 3. AND IT STAYS THE SAME CITY**
-- **L536 ...and the month after the reform is the same month**
-- **L544 ...and the same city a year later**
-- **L548 ...and the same city a decade later**
-- **L590 3a. POSITIONS HAVE FINANCIAL OWNERS**
-- **L600 no raw stock without a financial owner, reformed or not**
-  - L601 right after the reform, no absent household holds a position
-  - L604 fixture: the census left cells under half a household
-  - L605 ...and after no month did an absent household hold a position
-- **L607 4. AND NO MONEY WAS MADE OR LOST**
-- **L612 and the books still balance**
-  - L620 a reformed city conserves money like any other
-- **L622 5. AND IT SURVIVES A SAVE**
-  - L645 the unit came back
-  - L646 ...and the money with it
-  - L647 ...and the rent it was charging
-  - L648 ...and a House still costs what it cost
-- **L651 6. AND THE TRAMS (B6, 0.7.47)**
-- **L663 a reform and the buses**
-  - L667 fixture: two bus towns, identical, with riders and a transit bill and fares
-  - L670 fixture: the bus towns' builders raised the list of 400 houses they were given
-  - L681 fixture: the bus town's drivers burn fuel, struck, billed and paid
-  - L683 fixture: the reform by a thousand goes through
-  - L684 a reform scales the month's transit bill and fares
-  - L687 a reform divides the fuel struck and the fuel paid
-  - L691 ...and the fare dial's cap is the founding cap in the new unit
-  - L699 after a reform the riders are what the same real fare drew
-  - L712 no working row's income after fixed bills goes negative across a reform
-- **L715 7. THE TRADE BY PARTNER (DZ1, 2026-11-02)**
-- **L812 the trade by partner: its history's grid follows the unit**
-  - L819 fixture: the twelve months tallied are one calendar year and the next month is another's
-  - L832 fixture: the turn sent a year of four cells (two goods, two nations) to the history, off the grid
-  - L834 fixture: the month and the year held had trade with no partner to divide
-  - L844 a reformed record's history is the plain record's, divided: every cell's value out and in
-  - L846 ...and its units are the plain record's, exactly
-  - L865 a reform in mid-year divides the month held, with its trade that had no partner
-  - L873 ...and the year held: its exports and imports to date are the plain record's, divided
-  - L878 ...and the year it sends to the history is the plain record's, divided
-  - L885 fixture: the year is in the history before the reform
-  - L887 a reform divides the years already finished: their cells are the plain record's, divided
-  - L889 ...with the same year and the same units
-  - L897 fixture: the save's copy holds the finished year
-  - L898 a reform divides the save's trade by partner: its cells are the plain record's, divided
-- **L909 the lanes' floor in real terms: the price index and the currency's unit (TP1)**
-  - L911 at the founding's prices and money the floor is the board's D$0.3M priced at the founding's
-  - L912 prices twice as high double it
-  - L913 a reform by a hundred divides it by a hundred
-  - L914 ...and a reform with prices doubled is both
-  - L915 an index or a unit that is not a positive number reads 1
-  - L917 the feed with no money to read it from holds partners to the board's figure as written
-  - L926 unit
-  - L928 unit
-  - L929 unit
+  - L246 fixture: the treasury funds the driver's fuel buffer
+  - L254 fixture: the funded driver month conserves the money pools
+  - L256 fixture: the funded driver month conserves household money
+- **L274 1. THE UNIT**
+  - L278 a founding city is in founding money
+  - L279 ...and cannot reform, because nothing has inflated
+  - L281 ...nor at nine times
+  - L282 ...and can at ten
+  - L285 lopping two zeros makes a dollar a hundred old ones
+  - L286 ...so a founding price reads as a hundredth
+  - L289 ...and the money gets a new name
+  - L290 ...the city's own money's, renamed
+  - L292 ...and again
+  - L293 the unit compounds
+  - L297 it stops before a double runs out of digits
+- **L300 2. IT IS THE SAME CITY**
+- **L306 a reformed city is the same city**
+  - L311 fixture: the two cities really are identical to start with
+  - L323 fixture: a seller and buyer actually traded a financed used car
+  - L335 the reform goes through
+  - L337 cash divided
+  - L338 the exchange rate divided
+  - L341 the shelf price divided
+  - L343 rent divided
+  - L346 the used-car market has a positive mark to divide
+  - L347 used-car trade count is unchanged
+  - L348 used-car offered count is unchanged
+  - L349 used-car spending divided
+  - L350 used-car credit divided
+  - L351 used-car asset mark divided
+  - L352 the minimum wage divided
+  - L355 a House costs a hundredth as many dollars
+- **L358 ...AND THE SHARE DESK'S ROOM DOES NOT DIVIDE, WHICH IS THE POINT**
+  - L390 the desk's room in
+  - L455 fixture: there was a per-good breakdown to divide (
+  - L473 the price index did not move
+  - L475 nor the rent burden
+  - L478 nor the cost of living
+  - L481 nor the population
+- **L484 3. AND IT STAYS THE SAME CITY**
+- **L542 ...and the month after the reform is the same month**
+- **L550 ...and the same city a year later**
+- **L554 ...and the same city a decade later**
+- **L596 3a. POSITIONS HAVE FINANCIAL OWNERS**
+- **L606 no raw stock without a financial owner, reformed or not**
+  - L607 right after the reform, no absent household holds a position
+  - L610 fixture: the census left cells under half a household
+  - L611 ...and after no month did an absent household hold a position
+- **L613 4. AND NO MONEY WAS MADE OR LOST**
+- **L618 and the books still balance**
+  - L626 a reformed city conserves money like any other
+- **L628 5. AND IT SURVIVES A SAVE**
+  - L651 the unit came back
+  - L652 ...and the money with it
+  - L653 ...and the rent it was charging
+  - L654 ...and a House still costs what it cost
+- **L657 6. AND THE TRAMS (B6, 0.7.47)**
+- **L669 a reform and the buses**
+  - L673 fixture: two bus towns, identical, with riders and a transit bill and fares
+  - L676 fixture: the bus towns' builders raised the list of 400 houses they were given
+  - L687 fixture: the bus town's drivers burn fuel, struck, billed and paid
+  - L689 fixture: the reform by a thousand goes through
+  - L690 a reform scales the month's transit bill and fares
+  - L693 a reform divides the fuel struck and the fuel paid
+  - L697 ...and the fare dial's cap is the founding cap in the new unit
+  - L705 after a reform the riders are what the same real fare drew
+  - L718 no working row's income after fixed bills goes negative across a reform
+- **L721 7. THE TRADE BY PARTNER (DZ1, 2026-11-02)**
+- **L818 the trade by partner: its history's grid follows the unit**
+  - L825 fixture: the twelve months tallied are one calendar year and the next month is another's
+  - L838 fixture: the turn sent a year of four cells (two goods, two nations) to the history, off the grid
+  - L840 fixture: the month and the year held had trade with no partner to divide
+  - L850 a reformed record's history is the plain record's, divided: every cell's value out and in
+  - L852 ...and its units are the plain record's, exactly
+  - L871 a reform in mid-year divides the month held, with its trade that had no partner
+  - L879 ...and the year held: its exports and imports to date are the plain record's, divided
+  - L884 ...and the year it sends to the history is the plain record's, divided
+  - L891 fixture: the year is in the history before the reform
+  - L893 a reform divides the years already finished: their cells are the plain record's, divided
+  - L895 ...with the same year and the same units
+  - L903 fixture: the save's copy holds the finished year
+  - L904 a reform divides the save's trade by partner: its cells are the plain record's, divided
+- **L915 the lanes' floor in real terms: the price index and the currency's unit (TP1)**
+  - L917 at the founding's prices and money the floor is the board's D$0.3M priced at the founding's
+  - L918 prices twice as high double it
+  - L919 a reform by a hundred divides it by a hundred
+  - L920 ...and a reform with prices doubled is both
+  - L921 an index or a unit that is not a positive number reads 1
+  - L923 the feed with no money to read it from holds partners to the board's figure as written
+  - L932 unit
+  - L934 unit
   - L935 unit
-- **L951 the trade by partner: a city on the world fixture, reformed in mid-year**
-  - L953 fixture: the twelve-nation world file is beside the classes
-  - L1076 fixture: both cities have a world market and a trade by partner that has seen a year turn
-  - L1078 fixture: the two cities are the same city before the reform
-  - L1080 fixture: the year behind them has trade (
-  - L1087 fixture: the reform falls in mid-year, not in a January (
-  - L1093 fixture: the year held has trade by then, and so has the month
-  - L1096 fixture: the two cities are still the same city
-  - L1098 the reform took: a hundred old dollars to the new one
-  - L1105 a reform in mid-year divides the month and the year held, by nation and with no partner
-  - L1106 ...and leaves their tonnes and units as they were
-  - L1108 ...and divides the years already finished (
-  - L1109 ...and leaves their units as they were
-  - L1112 fixture: the save's copy holds the finished year in both cities
-  - L1113 ...and the save's copy of them is divided too
-  - L1120 both cities finished a second year, in
-  - L1124 fixture: the year just finished has trade (
-  - L1138 the year finished on the new grid is the plain one's, divided
-  - L1139 ...and its units are the plain one's
-  - L1140 ...and so is every year behind it, the save's copy too
-  - L1216 fixture: both cities are at the same month (
-  - L1226 fixture: the plain city has sold and bought this year (D$
-  - L1235 the plain city's floor is the board's in its prices (index
-  - L1236 the reformed city's is the same, in its money (unit
-  - L1251 fixture: every partner with trade stands apart from the place the lanes are drawn from (Halifax)
-  - L1256 fixture: the plain city's month has a partner with a lane and an arrow (
-  - L1259 the
-  - L1262 ...and the same arrows, in the same order (
-  - L1265 the fault: the floor a reform left undivided (D$
-  - L1270 the price index has moved (
-- **L1282 housing's served order is independent of its money unit (HCT1)**
-  - L1316 equivalent budget sums share normal homes in every unit and month
-  - L1317 the completion pass shares emergency homes in every unit and month
-  - L1318 equivalent rents and recurring costs share offered homes in every unit
-  - L1319 grouping retains every actual lease's rent in its original unit
+  - L941 unit
+- **L957 the trade by partner: a city on the world fixture, reformed in mid-year**
+  - L959 fixture: the twelve-nation world file is beside the classes
+  - L1082 fixture: both cities have a world market and a trade by partner that has seen a year turn
+  - L1084 fixture: the two cities are the same city before the reform
+  - L1086 fixture: the year behind them has trade (
+  - L1093 fixture: the reform falls in mid-year, not in a January (
+  - L1099 fixture: the year held has trade by then, and so has the month
+  - L1102 fixture: the two cities are still the same city
+  - L1104 the reform took: a hundred old dollars to the new one
+  - L1111 a reform in mid-year divides the month and the year held, by nation and with no partner
+  - L1112 ...and leaves their tonnes and units as they were
+  - L1114 ...and divides the years already finished (
+  - L1115 ...and leaves their units as they were
+  - L1118 fixture: the save's copy holds the finished year in both cities
+  - L1119 ...and the save's copy of them is divided too
+  - L1126 both cities finished a second year, in
+  - L1130 fixture: the year just finished has trade (
+  - L1144 the year finished on the new grid is the plain one's, divided
+  - L1145 ...and its units are the plain one's
+  - L1146 ...and so is every year behind it, the save's copy too
+  - L1222 fixture: both cities are at the same month (
+  - L1232 fixture: the plain city has sold and bought this year (D$
+  - L1241 the plain city's floor is the board's in its prices (index
+  - L1242 the reformed city's is the same, in its money (unit
+  - L1257 fixture: every partner with trade stands apart from the place the lanes are drawn from (Halifax)
+  - L1262 fixture: the plain city's month has a partner with a lane and an arrow (
+  - L1265 the
+  - L1268 ...and the same arrows, in the same order (
+  - L1271 the fault: the floor a reform left undivided (D$
+  - L1276 the price index has moved (
+- **L1288 housing's served order is independent of its money unit (HCT1)**
+  - L1322 equivalent budget sums share normal homes in every unit and month
+  - L1323 the completion pass shares emergency homes in every unit and month
+  - L1324 equivalent rents and recurring costs share offered homes in every unit
+  - L1325 grouping retains every actual lease's rent in its original unit
 
 ## DeskCheck.java - 242 labelled assertions
 
@@ -20950,7 +20950,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L1124 an exact packing leaves nobody doubled up**
   - L1140 ...and the match places them all: nobody doubled up (
 
-## HousingChoiceCheck.java - 104 labelled assertions
+## HousingChoiceCheck.java - 107 labelled assertions
 
 > Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing.
 > WHY (RES3): neither a pooled price nor a catalogue table proves who obtains an actual home.
@@ -21014,64 +21014,67 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L190 a household that can be evicted and cannot pay keeps no door
   - L192 ...nor does a sitter past the census line
 - **L197 a rounding residue is nobody in an emergency (HCT1)**
-  - L218 free guests retain one household between them
-  - L219 a paid residue creates no extra rent
-  - L220 a vacant share beyond packing rounding remains a real paid offer
-  - L222 emergency rounding keeps the resident's household and rent to the bit
-  - L224 emergency leases never consume more doors than stand
-  - L225 every guest is placed or remains counted
-  - L227 one ULP of a paid door cannot change either free guest's share
-- **L232 grouping money never crosses a hard budget boundary (HCT1)**
-  - L237 an adjacent affordable ask keeps its full eligible demand
-  - L238 an adjacent unaffordable ask is never funded
-  - L240 an adjacent budget below the ask gets no lease
-  - L241 the adjacent budget that can pay keeps the home
-- **L253 suitable placements before preferences; studios cannot take children**
-  - L257 all compatible households placed
-  - L257 child family receives family door
-  - L259 compact surplus does not erase family shortage
-  - L259 children never assigned a studio
-- **L261 full recurring budgets and premium vacancy**
-  - L266 ordinary home reserved for affordable household
-  - L267 wealthy family chooses space, finish and garden
-  - L268 unoccupied premium homes generate no bill
-  - L269 unaffordable vacancy has a reason
-  - L271 all recurring obligations count before a preference
-- **L273 retired accessibility and retained incumbents**
-  - L276 known accessibility wins for retired household
-  - L278 valid affordable incumbent remains
-  - L278 soft preference does not force a move
-  - L281 unaffordable incumbent can move
-- **L283 rationed fractional demand and genuinely equivalent ties**
-  - L286 equivalent demand split pro rata
-  - L286 larger equivalent demand gets its share
-  - L287 equivalent offers split pro rata
-  - L289 reversing input order changes no lease
-  - L291 budgets give no priority on a genuinely free offer
-  - L292 otherwise equivalent free guests split pro rata
-  - L294 partial placement is conserved
-  - L294 remaining demand counted once
-  - L296 count scaling creates no additional assignment rows
-  - L297 scaled equivalent allocation is still pro rata
-  - L301 decimal pro-rata quantities never exceed four physical homes
-  - L303 decimal allocations and residual demand conserve the source
-  - L309 incomparable ties rotate across months without enum entitlement
-- **L311 emergency crowding is explicit, suitable placements happen first**
-  - L312 smaller family home is emergency crowding
-  - L312 crowding still occupies one real door
-  - L313 emergency never bypasses adults-only rule
-  - L316 fixture adult softly prefers the family space
-  - L318 residual emergency reassignment preserves one normal placement
-  - L319 residual emergency reassignment places the large family
-  - L320 soft adult preference cannot strand a compatible family
-  - L321 adult moves to the compact normal door
-  - L322 large family uses the undersized family door explicitly
-  - L324 emergency reassignment is independent of input order
-  - L327 emergency does not evict a valid incumbent
-  - L328 incumbent's family door stays occupied by that incumbent
-  - L329 blocked family is counted when an incumbent cannot move
-  - L334 an incumbent's one-ULP remainder creates no extra normal mover
-  - L335 rounding residual eligibility never invents an incumbent or a door
+  - L212 free guests retain one household between them
+  - L213 a paid residue creates no extra rent
+  - L214 a vacant share beyond packing rounding remains a real paid offer
+  - L216 emergency rounding keeps the resident's household and rent to the bit
+  - L218 emergency leases never consume more doors than stand
+  - L219 every guest is placed or remains counted
+  - L221 one ULP of a paid door cannot change either free guest's share
+  - L239 a census residue is no new guest in any later doubling
+  - L240 a residual guest's key cannot reorder the real waiting cells
+  - L241 a guest beyond the original census's packing bound is retained
+- **L261 grouping money never crosses a hard budget boundary (HCT1)**
+  - L266 an adjacent affordable ask keeps its full eligible demand
+  - L267 an adjacent unaffordable ask is never funded
+  - L269 an adjacent budget below the ask gets no lease
+  - L270 the adjacent budget that can pay keeps the home
+- **L282 suitable placements before preferences; studios cannot take children**
+  - L286 all compatible households placed
+  - L286 child family receives family door
+  - L288 compact surplus does not erase family shortage
+  - L288 children never assigned a studio
+- **L290 full recurring budgets and premium vacancy**
+  - L295 ordinary home reserved for affordable household
+  - L296 wealthy family chooses space, finish and garden
+  - L297 unoccupied premium homes generate no bill
+  - L298 unaffordable vacancy has a reason
+  - L300 all recurring obligations count before a preference
+- **L302 retired accessibility and retained incumbents**
+  - L305 known accessibility wins for retired household
+  - L307 valid affordable incumbent remains
+  - L307 soft preference does not force a move
+  - L310 unaffordable incumbent can move
+- **L312 rationed fractional demand and genuinely equivalent ties**
+  - L315 equivalent demand split pro rata
+  - L315 larger equivalent demand gets its share
+  - L316 equivalent offers split pro rata
+  - L318 reversing input order changes no lease
+  - L320 budgets give no priority on a genuinely free offer
+  - L321 otherwise equivalent free guests split pro rata
+  - L323 partial placement is conserved
+  - L323 remaining demand counted once
+  - L325 count scaling creates no additional assignment rows
+  - L326 scaled equivalent allocation is still pro rata
+  - L330 decimal pro-rata quantities never exceed four physical homes
+  - L332 decimal allocations and residual demand conserve the source
+  - L338 incomparable ties rotate across months without enum entitlement
+- **L340 emergency crowding is explicit, suitable placements happen first**
+  - L341 smaller family home is emergency crowding
+  - L341 crowding still occupies one real door
+  - L342 emergency never bypasses adults-only rule
+  - L345 fixture adult softly prefers the family space
+  - L347 residual emergency reassignment preserves one normal placement
+  - L348 residual emergency reassignment places the large family
+  - L349 soft adult preference cannot strand a compatible family
+  - L350 adult moves to the compact normal door
+  - L351 large family uses the undersized family door explicitly
+  - L353 emergency reassignment is independent of input order
+  - L356 emergency does not evict a valid incumbent
+  - L357 incumbent's family door stays occupied by that incumbent
+  - L358 blocked family is counted when an incumbent cannot move
+  - L363 an incumbent's one-ULP remainder creates no extra normal mover
+  - L364 rounding residual eligibility never invents an incumbent or a door
 
 ## HousingDoorCheck.java - 20 labelled assertions
 

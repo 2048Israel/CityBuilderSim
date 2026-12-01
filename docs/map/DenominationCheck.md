@@ -1,4 +1,4 @@
-# DenominationCheck.java - 1,474 lines · 43 methods · 5 constants · harnesses
+# DenominationCheck.java - 1,480 lines · 44 methods · 5 constants · harnesses
 
 `ham/citybuildersim/DenominationCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -60,31 +60,31 @@
 
 | line | section |
 |---:|---|
-| 183 | · (untitled) |
-| 258 | · (untitled) |
-| 268 | · 1. THE UNIT |
-| 294 | · 2. IT IS THE SAME CITY |
-| 352 | · ...AND THE SHARE DESK'S ROOM DOES NOT DIVIDE, WHICH IS THE POINT |
-| 478 | · 3. AND IT STAYS THE SAME CITY |
-| 590 | · 3a. POSITIONS HAVE FINANCIAL OWNERS |
-| 607 | · 4. AND NO MONEY WAS MADE OR LOST |
-| 622 | · 5. AND IT SURVIVES A SAVE |
-| 651 | · 6. AND THE TRAMS (B6, 0.7.47) |
-| 715 | · 7. THE TRADE BY PARTNER (DZ1, 2026-11-02) |
-| 756 | · section 7: the trade by partner |
-| 902 | · section 7, third part: the lanes' floor (TP1, 2026-11-08) |
-| 941 | · section 7, second part: the Game's two lines, in a city |
-| 1274 | · helpers |
+| 189 | · (untitled) |
+| 264 | · (untitled) |
+| 274 | · 1. THE UNIT |
+| 300 | · 2. IT IS THE SAME CITY |
+| 358 | · ...AND THE SHARE DESK'S ROOM DOES NOT DIVIDE, WHICH IS THE POINT |
+| 484 | · 3. AND IT STAYS THE SAME CITY |
+| 596 | · 3a. POSITIONS HAVE FINANCIAL OWNERS |
+| 613 | · 4. AND NO MONEY WAS MADE OR LOST |
+| 628 | · 5. AND IT SURVIVES A SAVE |
+| 657 | · 6. AND THE TRAMS (B6, 0.7.47) |
+| 721 | · 7. THE TRADE BY PARTNER (DZ1, 2026-11-02) |
+| 762 | · section 7: the trade by partner |
+| 908 | · section 7, third part: the lanes' floor (TP1, 2026-11-08) |
+| 947 | · section 7, second part: the Game's two lines, in a city |
+| 1280 | · helpers |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 759 | `DenominationCheck.TRADE_STEP` | `1 / PartnerTrade.HISTORY_ROUND_MONEY` | The founding grid's step: what the history's money is rounded to before a reform. |
-| 944 | `DenominationCheck.TRADE_WORLD_SEED` | `2_026_102_8L` | The world seed of the second part's cities: ReadPathCheck's WN3 city's, so the fixture is one the repository already plays. |
-| 947 | `DenominationCheck.REFORM_MONTH_OF_YEAR` | `7` | The month of the year the reform is put in: July, the middle of the calendar year, six tallies behind it and five or six in front. |
-| 1161 | `DenominationCheck.LANES_FROM_LAT` | `44.65, LANES_FROM_LON = - 63.57` | Where the lanes of cardAndLanes() are drawn from: Halifax, as GlobeCheck's city. |
-| 1164 | `DenominationCheck.GIVEN_FLOORS` | `2` | How many times the plain city's floor a partner is given in the month the card and the lanes read (FS2, givePartner()). |
+| 765 | `DenominationCheck.TRADE_STEP` | `1 / PartnerTrade.HISTORY_ROUND_MONEY` | The founding grid's step: what the history's money is rounded to before a reform. |
+| 950 | `DenominationCheck.TRADE_WORLD_SEED` | `2_026_102_8L` | The world seed of the second part's cities: ReadPathCheck's WN3 city's, so the fixture is one the repository already plays. |
+| 953 | `DenominationCheck.REFORM_MONTH_OF_YEAR` | `7` | The month of the year the reform is put in: July, the middle of the calendar year, six tallies behind it and five or six in front. |
+| 1167 | `DenominationCheck.LANES_FROM_LAT` | `44.65, LANES_FROM_LON = - 63.57` | Where the lanes of cardAndLanes() are drawn from: Halifax, as GlobeCheck's city. |
+| 1170 | `DenominationCheck.GIVEN_FLOORS` | `2` | How many times the plain city's floor a partner is given in the month the card and the lanes read (FS2, givePartner()). |
 
 ## Fields (state)
 
@@ -95,90 +95,91 @@
 | 66 | `static PrintStream quiet` |  |
 | 68 | `static java.util.function.Consumer<Game> emptyScanObserver` | Optional readers used only by the bounded held-stock finding. |
 | 69 | `static java.util.function.BiConsumer<Game, Game> tp1WaitObserver` |  |
-| 1167 | `static int givenMonth` | The month givePartner() last gave the partner its trade in; a reform in that month has already divided it in the reformed city. |
-| 1277 | `static int emptyHolding` | Genuinely absent/nonpositive household counts holding raw stocks, over every scan. |
-| 1279 | `static int emptyHeldAfterReform` | ...and the same, as it stood right after the reform. |
-| 1322 | `static int looks` |  |
-| 1335 | `static boolean housingParted, housingAsksParted, exchangeParted, exchangeBookParted, exchangeQuoteParted` |  |
-| 1336 | `static boolean offeringParted` |  |
-| 1337 | `static String[] previousPlainInputs` |  |
+| 1173 | `static int givenMonth` | The month givePartner() last gave the partner its trade in; a reform in that month has already divided it in the reformed city. |
+| 1283 | `static int emptyHolding` | Genuinely absent/nonpositive household counts holding raw stocks, over every scan. |
+| 1285 | `static int emptyHeldAfterReform` | ...and the same, as it stood right after the reform. |
+| 1328 | `static int looks` |  |
+| 1341 | `static boolean housingParted, housingAsksParted, exchangeParted, exchangeBookParted, exchangeQuoteParted` |  |
+| 1342 | `static boolean offeringParted` |  |
+| 1343 | `static String[] previousPlainInputs` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 1413 | **type** `public class DenominationCheck` | A currency reform is a change of units, and this is how we know. |
+| 62 | 1419 | **type** `public class DenominationCheck` | A currency reform is a change of units, and this is how we know. |
 | 72 | 21 | `static Motoring.UsedTrade usedTradeFixture()` | A closed trade caused by an insolvent seller and a liquid buyer, as in CarCheck. |
 | 94 | 4 | `static void assertTrue(String label, boolean ok)` |  |
-| 114 | 23 | `static void sameCity(String when, Game plain, Game lopped, double factor, double band)` | Everything real to the person, everything nominal to the factor. |
-| 139 | 11 | `static void relative(String label, double actual, double expected, double band)` | Equal to within a RELATIVE band, so one helper works at any scale. |
-| 152 | 4 | `static double gap(double actual, double expected)` | How far apart two figures are, as a percentage of the expected one. |
-| 157 | 9 | `static void within(String label, double actual, double expected, double band)` |  |
-| 167 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
-| 177 | 5 | `static void quietly(Runnable work)` |  |
+| 114 | 25 | `static void sameCity(String when, Game plain, Game lopped, double factor, double band)` | Everything real to the person, everything nominal to the factor. |
+| 141 | 3 | `static void relative(String label, double actual, double expected, double band)` | Equal to within a RELATIVE band, so one helper works at any scale. |
+| 146 | 10 | `static void relative(String label, double actual, double expected, double band, double scale)` | An emptied till's subtraction error belongs against the month's takings, in the same money unit. |
+| 158 | 4 | `static double gap(double actual, double expected)` | How far apart two figures are, as a percentage of the expected one. |
+| 163 | 9 | `static void within(String label, double actual, double expected, double band)` |  |
+| 173 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
+| 183 | 5 | `static void quietly(Runnable work)` |  |
 
-### (untitled) (lines 183-257)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 186 | 1 | `static Game city(String name)` | A city with a bit of everything in it, so the reform has work to do. |
-| 189 | 68 | `static Game city(String name, boolean buses)` | ...with a bus network on its roads too (B6, 0.7.47): a fare, riders and the month's transit lines for a reform to carry. |
-
-### (untitled) (lines 258-755)
+### (untitled) (lines 189-263)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 260 | 495 | `public static void main(String[] args) throws Exception` |  |
+| 192 | 1 | `static Game city(String name)` | A city with a bit of everything in it, so the reform has work to do. |
+| 195 | 68 | `static Game city(String name, boolean buses)` | ...with a bus network on its roads too (B6, 0.7.47): a fare, riders and the month's transit lines for a reform to carry. |
 
-### section 7: the trade by partner (lines 756-901)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 768 | 7 | `static void tallyMonth(PartnerTrade t, int month, double by)` | One month of the fixture's trade, every money figure divided by `by` (the reformed copies' unit): crops and grains exported and imported to two nations (the first takes three quarters of the exports, each half the imp... |
-| 777 | 3 | `static double gapOf(double actual, double expected)` | How far apart two figures are, relative to the expected one; infinity where the expected is nothing and the actual is not. |
-| 782 | 6 | `static double arrayGap(double[] actual, double[] expected, double scale)` | The worst gap between two arrays, the expected one times `scale`. |
-| 790 | 10 | `static double cellGap(java.util.List<PartnerTrade.Cell> actual, java.util.List<PartnerTrade.Cell> expected, double scale)` | The worst gap between the money of two lists of cells, the expected times `scale`; infinity where they are not the same cells. |
-| 802 | 7 | `static boolean sameUnits(java.util.List<PartnerTrade.Cell> actual, java.util.List<PartnerTrade.Cell> expected)` | Whether two lists of cells have the same units, to the bit. |
-| 811 | 90 | `static void tradeByPartner()` | Section 7's first part, on bare PartnerTrade objects. |
-
-### section 7, third part: the lanes' floor (TP1, 2026-11-08) (lines 902-940)
+### (untitled) (lines 264-761)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 908 | 32 | `static void lanesFloor()` | The floor under which a partner has no lane, on bare TradeLanes: the board's D$0.3M at the founding's prices (times PriceLevel.FACTOR), moved by the price index and the currency's unit alone, and the lanes and arrows ... |
+| 266 | 495 | `public static void main(String[] args) throws Exception` |  |
 
-### section 7, second part: the Game's two lines, in a city (lines 941-1273)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 950 | 17 | `static void tradeByPartnerInGame(Path root) throws Exception` | Section 7's second part: two cities on the twelve-nation world fixture, one reformed in mid-year (the file is named for the property while they play). |
-| 969 | 14 | `static Game worldCity(Path root, String name)` | ReadPathCheck's WN3 city (120 houses, two convenience stores, a water treatment plant) on the fixture file, played until its trade by partner has finished a year. |
-| 985 | 3 | `static void monthOn(Game a, Game b)` | One month on both cities, quietly. |
-| 990 | 1 | `static PartnerTrade tradeOf(Game g)` | A city's live trade by partner, or null where it has none. |
-| 992 | 5 | `static double sum(double[] a)` |  |
-| 999 | 4 | `static boolean hasTrade(PartnerTrade.Table t)` | Whether a finished year's table holds any trade in money. |
-| 1005 | 5 | `static void gapWithin(String label, double gap, double band)` | A worst gap measured, held to a band, and said on its line: the margin is there for a reader to see. |
-| 1012 | 10 | `static double unitsGap(java.util.List<PartnerTrade.Cell> actual, java.util.List<PartnerTrade.Cell> expected)` | The worst gap between the units of two lists of cells, relative to the expected; infinity where they are not the same cells. |
-| 1024 | 8 | `static double stateMoneyGap(PartnerTrade.State actual, PartnerTrade.State expected, double scale)` | The worst gap between the money of two records' state, the expected times `scale`: the month and the year to date by nation, the trade with no partner, and the year's cells. |
-| 1034 | 8 | `static double stateRealGap(PartnerTrade.State actual, PartnerTrade.State expected)` | The worst gap between the real figures of two records' state, nothing scaled: the tonnes by nation (month and year, cargo too) and the year's units. |
-| 1044 | 9 | `static double historyMoneyGap(java.util.List<PartnerTrade.Table> actual, java.util.List<PartnerTrade.Table> expected, double sc...` | The worst gap between the money of two lists of finished years, the expected times `scale`; infinity where they are not the same years. |
-| 1055 | 6 | `static double historyUnitsGap(java.util.List<PartnerTrade.Table> actual, java.util.List<PartnerTrade.Table> expected)` | ...and the units of them. |
-| 1067 | 92 | `static void reformedInMidYear(Path root)` | Two cities on the fixture world, identical until the reform, side by side: the reform is put in July of their second year, with the January behind it (a year turned, so the history holds a year in the old money) and t... |
-| 1176 | 25 | `static void givePartner(Game plain, Game lopped, double scale)` | The lanes' fixture caused, not found (FS2): in the month the card and the lanes read, the partner with the most trade this year that stands apart from Halifax (else the first that does) is given exports of GIVEN_FLOOR... |
-| 1211 | 62 | `static void cardAndLanes(String when, Game plain, Game lopped, double scale, boolean reformed)` | What the screens read of two cities' trade by partner, the second the first reformed by 1 / scale (scale 1: the same city, before the reform): the nation card's year to date, the month's figures the lanes are made of,... |
-
-### helpers (lines 1274-1474)
+### section 7: the trade by partner (lines 762-907)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1281 | 40 | `static void housingOrderUnits()` | HCT1: a last digit in nominal money cannot give a cell priority over its equivalent neighbours. |
-| 1325 | 9 | `static void stepBoth(Game a, Game b, int months)` | Both cities a month at a time, each scanned after every month. |
-| 1338 | 8 | `static String offeringInputs(Game city, int company, double factor)` |  |
-| 1347 | 84 | `static void housingTrace(Game a, Game b)` | First differing cell/class allocation, beside the existing money trace. |
-| 1433 | 12 | `static void scanEmpty(Game g)` | Financial absence differs from the optional-action threshold; keep its contrasting positive census. |
-| 1447 | 5 | `static boolean force(Game g, double factor)` | Reforms regardless of the price-level gate, which is tested separately. |
-| 1454 | 7 | `static boolean same(Game a, Game b)` | The real city: who lives there and how much of everything there is. |
-| 1462 | 3 | `static double shelf(Game g)` |  |
-| 1466 | 3 | `static double rent(Game g)` |  |
-| 1470 | 4 | `static double cost(Game g, String name)` |  |
+| 774 | 7 | `static void tallyMonth(PartnerTrade t, int month, double by)` | One month of the fixture's trade, every money figure divided by `by` (the reformed copies' unit): crops and grains exported and imported to two nations (the first takes three quarters of the exports, each half the imp... |
+| 783 | 3 | `static double gapOf(double actual, double expected)` | How far apart two figures are, relative to the expected one; infinity where the expected is nothing and the actual is not. |
+| 788 | 6 | `static double arrayGap(double[] actual, double[] expected, double scale)` | The worst gap between two arrays, the expected one times `scale`. |
+| 796 | 10 | `static double cellGap(java.util.List<PartnerTrade.Cell> actual, java.util.List<PartnerTrade.Cell> expected, double scale)` | The worst gap between the money of two lists of cells, the expected times `scale`; infinity where they are not the same cells. |
+| 808 | 7 | `static boolean sameUnits(java.util.List<PartnerTrade.Cell> actual, java.util.List<PartnerTrade.Cell> expected)` | Whether two lists of cells have the same units, to the bit. |
+| 817 | 90 | `static void tradeByPartner()` | Section 7's first part, on bare PartnerTrade objects. |
+
+### section 7, third part: the lanes' floor (TP1, 2026-11-08) (lines 908-946)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 914 | 32 | `static void lanesFloor()` | The floor under which a partner has no lane, on bare TradeLanes: the board's D$0.3M at the founding's prices (times PriceLevel.FACTOR), moved by the price index and the currency's unit alone, and the lanes and arrows ... |
+
+### section 7, second part: the Game's two lines, in a city (lines 947-1279)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 956 | 17 | `static void tradeByPartnerInGame(Path root) throws Exception` | Section 7's second part: two cities on the twelve-nation world fixture, one reformed in mid-year (the file is named for the property while they play). |
+| 975 | 14 | `static Game worldCity(Path root, String name)` | ReadPathCheck's WN3 city (120 houses, two convenience stores, a water treatment plant) on the fixture file, played until its trade by partner has finished a year. |
+| 991 | 3 | `static void monthOn(Game a, Game b)` | One month on both cities, quietly. |
+| 996 | 1 | `static PartnerTrade tradeOf(Game g)` | A city's live trade by partner, or null where it has none. |
+| 998 | 5 | `static double sum(double[] a)` |  |
+| 1005 | 4 | `static boolean hasTrade(PartnerTrade.Table t)` | Whether a finished year's table holds any trade in money. |
+| 1011 | 5 | `static void gapWithin(String label, double gap, double band)` | A worst gap measured, held to a band, and said on its line: the margin is there for a reader to see. |
+| 1018 | 10 | `static double unitsGap(java.util.List<PartnerTrade.Cell> actual, java.util.List<PartnerTrade.Cell> expected)` | The worst gap between the units of two lists of cells, relative to the expected; infinity where they are not the same cells. |
+| 1030 | 8 | `static double stateMoneyGap(PartnerTrade.State actual, PartnerTrade.State expected, double scale)` | The worst gap between the money of two records' state, the expected times `scale`: the month and the year to date by nation, the trade with no partner, and the year's cells. |
+| 1040 | 8 | `static double stateRealGap(PartnerTrade.State actual, PartnerTrade.State expected)` | The worst gap between the real figures of two records' state, nothing scaled: the tonnes by nation (month and year, cargo too) and the year's units. |
+| 1050 | 9 | `static double historyMoneyGap(java.util.List<PartnerTrade.Table> actual, java.util.List<PartnerTrade.Table> expected, double sc...` | The worst gap between the money of two lists of finished years, the expected times `scale`; infinity where they are not the same years. |
+| 1061 | 6 | `static double historyUnitsGap(java.util.List<PartnerTrade.Table> actual, java.util.List<PartnerTrade.Table> expected)` | ...and the units of them. |
+| 1073 | 92 | `static void reformedInMidYear(Path root)` | Two cities on the fixture world, identical until the reform, side by side: the reform is put in July of their second year, with the January behind it (a year turned, so the history holds a year in the old money) and t... |
+| 1182 | 25 | `static void givePartner(Game plain, Game lopped, double scale)` | The lanes' fixture caused, not found (FS2): in the month the card and the lanes read, the partner with the most trade this year that stands apart from Halifax (else the first that does) is given exports of GIVEN_FLOOR... |
+| 1217 | 62 | `static void cardAndLanes(String when, Game plain, Game lopped, double scale, boolean reformed)` | What the screens read of two cities' trade by partner, the second the first reformed by 1 / scale (scale 1: the same city, before the reform): the nation card's year to date, the month's figures the lanes are made of,... |
+
+### helpers (lines 1280-1480)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1287 | 40 | `static void housingOrderUnits()` | HCT1: a last digit in nominal money cannot give a cell priority over its equivalent neighbours. |
+| 1331 | 9 | `static void stepBoth(Game a, Game b, int months)` | Both cities a month at a time, each scanned after every month. |
+| 1344 | 8 | `static String offeringInputs(Game city, int company, double factor)` |  |
+| 1353 | 84 | `static void housingTrace(Game a, Game b)` | First differing cell/class allocation, beside the existing money trace. |
+| 1439 | 12 | `static void scanEmpty(Game g)` | Financial absence differs from the optional-action threshold; keep its contrasting positive census. |
+| 1453 | 5 | `static boolean force(Game g, double factor)` | Reforms regardless of the price-level gate, which is tested separately. |
+| 1460 | 7 | `static boolean same(Game a, Game b)` | The real city: who lives there and how much of everything there is. |
+| 1468 | 3 | `static double shelf(Game g)` |  |
+| 1472 | 3 | `static double rent(Game g)` |  |
+| 1476 | 4 | `static double cost(Game g, String name)` |  |
 

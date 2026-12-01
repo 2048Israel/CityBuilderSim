@@ -1,11 +1,11 @@
-# HousingChoiceCheck.java - 338 lines · 16 methods · 0 constants · harnesses
+# HousingChoiceCheck.java - 367 lines · 17 methods · 0 constants · harnesses
 
 `ham/citybuildersim/HousingChoiceCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing.
 > WHY (RES3): neither a pooled price nor a catalogue table proves who obtains an actual home.
 
-**Uses:** [HousingChoice](HousingChoice.md) (118), [HousingMarket](HousingMarket.md) (10), [FamilyModel](FamilyModel.md) (9), [Game](Game.md) (3), [HousingInventory](HousingInventory.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [GameFiles](GameFiles.md) (1)
+**Uses:** [HousingChoice](HousingChoice.md) (126), [FamilyModel](FamilyModel.md) (11), [HousingMarket](HousingMarket.md) (10), [Game](Game.md) (4), [HousingInventory](HousingInventory.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [GameFiles](GameFiles.md) (1)
 
 ## Fields (state)
 
@@ -17,7 +17,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 9 | 330 | **type** `public final class HousingChoiceCheck` | Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing. |
+| 9 | 359 | **type** `public final class HousingChoiceCheck` | Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing. |
 | 11 | 1 | `static void check(String label, boolean yes)` |  |
 | 12 | 1 | `static void near(String label, double a, double b)` |  |
 | 13 | 1 | `static HousingChoice.Demand d(String key, double n, int size, int children, int tier, double budget)` |  |
@@ -31,7 +31,8 @@
 | 113 | 32 | `static void crowdedTotals()` | What is crowded still once the paid excess has doors of its own (HO1, 2026-12-01: KeptCheck's city stopped its month here on the gate box). |
 | 145 | 27 | `static void fractionalExcessBook()` |  |
 | 173 | 21 | `static void tenureFollowsThePeople()` | Tenure (RES3c, 2026-11-25): the doors follow the people across cells, and a sitter keeps its door within the census line. |
-| 196 | 34 | `static void emergencyRounding()` | A paid door's subtraction residue must not change the free host places' rationing. |
-| 231 | 12 | `static void groupingBoundaries()` |  |
-| 244 | 94 | `public static void main(String[] args)` |  |
+| 196 | 48 | `static void emergencyRounding()` | A paid door's subtraction residue must not change the free host places' rationing. |
+| 245 | 14 | `static HousingChoice.Result doubleGuests(Game game, List<HousingChoice.Demand> demands, List<HousingChoice.Offer> offers, List<...` |  |
+| 260 | 12 | `static void groupingBoundaries()` |  |
+| 273 | 94 | `public static void main(String[] args)` |  |
 
