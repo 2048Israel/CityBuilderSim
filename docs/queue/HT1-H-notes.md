@@ -753,6 +753,36 @@ keys under the resume rule, no fixture, bound, flow or save-law change.
 Evidence: `target/ht1-h/resume-baselines/CurrencyRegimeCheck/run-{1,2,3}/`,
 `mid-proof-matrix.tsv`, `mid-proof-lines.json`. All owned jobs terminal.
 
+### ScaleCheck — one row retired, no source mend
+
+Three complete unchanged native runs execute the exact owned growing-town
+premise green at m225 on the first attempt; native and wrapper exits 0/0/0.
+The existing HL2 savings law is also green (worst 0.00465 <0.016). The later
+"more homes" branch remains OBSERVED/not reached in all three runs; no
+downstream execution or repair is claimed for that separate path.
+★ Retire only the registered growing-town row, preserving every current
+scale, money, saving and continuation assertion, no source/bound change.
+Models/commits/machines match the CurrencyRegime group above, all credited
+executions laptop, stopped box attempt unscored, all shared stages pass.
+Evidence: `target/ht1-h/resume-baselines/ScaleCheck/run-{1,2,3}/`,
+`mid-proof-matrix.tsv`, `mid-proof-lines.json`. All owned jobs terminal.
+
+### BankCheck / CentralBankCheck — first baseline only, confirmations pending
+
+Named BankCheck also selects CentralBankCheck and YoungBankCheck by
+substring; source `AllChecks.selected` has no exact mode, and batch-check
+rejects regex anchors. ★ Use the standard named script; defer Bank/Central
+remaining confirmations together to the long tier instead of a direct-JVM
+workaround. Current full first group is terminal exit 0 on laptop:
+Bank 53.8s, CurrencyRegime 80.5s, CentralBank 4,387.6s, Scale 134.9s,
+YoungBank 11.2s; all shared stages pass. Central's long cost is its existing
+CB2 fixed 24-city m600/240-month controls, progress monitored, not a hang.
+Bank's two exact loss predicates are green at m20: claim 372.36k, retained
+-28.57k after 26.57k written off. Central's two exact all-held rollover
+predicates are green too. Each is ONE completed run, no retirement yet.
+Archives: `target/ht1-h/resume-baselines/{BankCheck,CentralBankCheck,YoungBankCheck}/run-1/`.
+All their former PIDs are ended; none is a process to stop.
+
 ## Checks and integration
 
 ### Successor / 0.9.245 integration — 2026-12-01
