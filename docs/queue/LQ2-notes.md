@@ -236,6 +236,11 @@ ceiling display, two new luxury-check sections and the study launcher repair.
 Its three study runs follow on the pinned, merged model; the ensemble and
 dry run remain subject to the requested review/orchestrator sequence.
 
+RB2's source checkpoint contains the shared reduced-value method, all three
+quote/settlement callers, FundCheck 9f and the two-phase save coverage. The
+restored checks above include its actual settlement, ledger, preview and
+save laws. Implementation commits so far: OP2 `1c36c49a7`, LQ2 `1101430aa`.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

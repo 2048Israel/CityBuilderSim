@@ -547,8 +547,9 @@ public final class PolicyPreview {
 
     /**
      * ...struck as TreasuryFund.payTransfer() strikes it: the due at the
-     * rate's whole steps on Game.fundValue() and the idle cash
-     * (Game.fundIdleCash(), RB1) - TreasuryFund.dueAt(), which is
+     * rate's whole steps on the value after last month's toRaise
+     * (TreasuryFund.valueAfterToRaise(value)) and the idle cash
+     * (Game.fundIdleCash(), RB1, RB2) - TreasuryFund.dueAt(), which is
      * Game.fundTransferDue() at the dial in force, to the bit; its cash
      * after what last month's sale still owes (getToRaise()), which the top
      * of the month pays first - the idle cash is read on the cash after it
@@ -560,7 +561,7 @@ public final class PolicyPreview {
      */
     public static Withdrawal fundWithdrawalAt(Game g, double rate) {
         TreasuryFund f = g.getFund();
-        double value = g.fundValue();
+        double value = f.valueAfterToRaise(g.fundValue());
         int steps = TreasuryFund.stepsFor(rate);
         double idle = g.fundIdleCash();
         double due = TreasuryFund.dueAt(steps, value, idle);

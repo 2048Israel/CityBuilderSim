@@ -72,6 +72,7 @@ import java.io.PrintStream;
  *      (IDLE_TRANSFER_SHARE), or the dial's share if that is more, and nothing
  *      at a dial of nothing: the figure on numbers written by hand, the due on
  *      the constants, a city paid in past its rooms, through a save.
+ *  9f. The value after last month's toRaise (RB2): the city, each preview dial and settlement strike dueAt() on the same reduced value.
  *  10. The hand: its orders at fair value, or at a price the player names,
  *      and one cancelled before the step (0.7.39); pay-in and draw-out off
  *      the surplus.
@@ -263,6 +264,7 @@ public class FundCheck {
         theIdleCash();
         theIdleCashAfterToRaise();
         theRealRun();
+        theValueAfterToRaise();
         theHand();
         theSave();
         insane();
@@ -1594,7 +1596,7 @@ public class FundCheck {
         check("...and less than the idle cash on the whole cash, which counted the toRaise as idle", idle < idleWhole);
 
         PolicyPreview.Withdrawal w = PolicyPreview.fundWithdrawalAt(g, g.getFundWithdrawal());
-        double value = g.fundValue();
+        double value = g.fundValue() - Math.max(0, toRaise);
         double due = TreasuryFund.dueAt(s, value, idle);
         check("the preview's due at the dial in force is the city's, and the model's on the idle cash after toRaise",
                 w.due() == g.fundTransferDue() && w.due() == due);
@@ -1840,6 +1842,68 @@ public class FundCheck {
         check("in every month the company bought back over the limit, it met the fund's ask first: the fund sold what it asked, or all that was retired (RB3)",
                 unmet == 0);
         check("no company was held past the fixed point", most <= fixedPoint * (1 + 1e-9));
+    }
+
+    /* ================= 9f. the value after last month's toRaise (RB2) ================= */
+
+    static void theValueAfterToRaise() {
+        out.println("\n--- 9f. the withdrawal's value excludes last month's toRaise (RB2) ---");
+        Game g = copy();
+        int[] two = holdTwoAndARescueBook(g);
+        TreasuryFund f = g.getFund();
+        int steps = TreasuryFund.MAX_WITHDRAWAL_STEPS;
+        g.setFundWithdrawal(steps * TreasuryFund.WITHDRAWAL_STEP);
+        check("fixture: two market holdings and a rescue book, with no cash at an over-default dial",
+                two[1] >= 0 && f.getCash() == 0 && g.fundRescueSharesValue() > 0 && f.sellsToPay());
+        play(g);
+        double carried = f.getToRaise();
+        double rooms = g.getExchange().fundShareRoom() + g.getBondMarket().fundBondRoom(g.getMonth());
+        double payIn = carried + 4 * Math.max(1, rooms);
+        g.setCashForTest(g.getCash() + payIn);
+        g.fundPayIn(payIn);
+        double cash = f.getCash(), raw = g.fundValue(), idle = g.fundIdleCash();
+        double value = raw - Math.max(0, carried);
+        double due = TreasuryFund.dueAt(steps, value, idle);
+        out.printf("   month %d: value %.9f, carried %.9f, adjusted %.9f, idle %.9f, due %.9f (raw %.9f)%n",
+                g.getMonth(), raw, carried, value, idle, due, TreasuryFund.dueAt(steps, raw, idle));
+        check("fixture: carried withdrawal, cash covering it, and positive invested value and idle cash",
+                carried > 0 && cash > carried && value > idle && idle > 0);
+        check("fixture: charging the raw value would charge the carried money again", TreasuryFund.dueAt(steps, raw, idle) > due);
+        close("the city's due excludes the carried withdrawal from value", g.fundTransferDue(), due, 0);
+        close("with the dial stopped the preview projects only the value after the carried withdrawal",
+                PolicyPreview.fundWithdrawalAt(g, 0).yearOn(), value, Math.ulp(value));
+        for (int dial : new int[]{steps, TreasuryFund.DEFAULT_WITHDRAWAL_STEPS}) {
+            PolicyPreview.Withdrawal preview = PolicyPreview.fundWithdrawalAt(g, dial * TreasuryFund.WITHDRAWAL_STEP);
+            double expected = TreasuryFund.dueAt(dial, value, idle);
+            close("the preview at " + dial + " steps excludes the carried withdrawal from value", preview.due(), expected, 0);
+            close("the preview pays that due from cash after the carried withdrawal", preview.fromCash(), Math.min(expected, cash - carried), 0);
+        }
+        // A disposable fixture settles the exact same inputs, before the month's markets can move them.
+        double paid = f.payTransfer(raw, idle, CityCalendar.yearOf(g.getMonth()));
+        close("settlement strikes the due on the value after the carried withdrawal", f.getTransferDue(), due, 0);
+        close("settlement pays last month's withdrawal first", f.getTransferPaidLate(), carried, 0);
+        close("settlement pays the new due from the remaining cash", f.getTransferPaid(), Math.min(due, cash - carried), 0);
+        close("the cash leaving is exactly the late payment and the new payment", paid, carried + f.getTransferPaid(), 0);
+        close("only the unpaid part of the new due is carried forward", f.getToRaise(), due - f.getTransferPaid(), 0);
+
+        // The illiquid book cannot fund the late payment: reserve the whole promise, not just cash actually paid late.
+        Game dryCity = copy();
+        holdTwoAndARescueBook(dryCity);
+        dryCity.setFundWithdrawal(steps * TreasuryFund.WITHDRAWAL_STEP);
+        TreasuryFund dry = dryCity.getFund();
+        double gross = dryCity.fundValue();
+        dry.payTransfer(gross, dryCity.fundIdleCash(), CityCalendar.yearOf(dryCity.getMonth()));
+        double owed = dry.getToRaise();
+        check("fixture: the illiquid book leaves a positive withdrawal unpaid and no cash", owed > 0 && dry.getCash() == 0);
+        dry.startMonth();
+        close("the unpaid withdrawal survives the fund's month opening", dry.getToRaise(), owed, 0);
+        double dryDue = TreasuryFund.dueAt(steps, gross - Math.max(0, owed), dryCity.fundIdleCash());
+        close("with no cash, the city's due still reserves the whole carried promise", dryCity.fundTransferDue(), dryDue, 0);
+        close("with no cash, the preview still reserves the whole carried promise",
+                PolicyPreview.fundWithdrawalAt(dryCity, dryCity.getFundWithdrawal()).due(), dryDue, 0);
+        dry.payTransfer(gross, dryCity.fundIdleCash(), CityCalendar.yearOf(dryCity.getMonth()));
+        close("fixture: no cash of last month's promise could be paid late", dry.getTransferPaidLate(), 0, 0);
+        close("settlement reserves the full promise even when none of it can be paid late", dry.getTransferDue(), dryDue, 0);
     }
 
     /* ================= 10. the hand ================= */

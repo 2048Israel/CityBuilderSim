@@ -77,7 +77,7 @@ public class SaveFileCheck {
     }
 
     /** A known earned record and a real market lot cause the withdrawal sale, independent of the played city's holdings. */
-    static Game controlledFundWithdrawal(GameFiles files) {
+    static Game controlledFundWithdrawal(GameFiles files) throws IOException {
         Game drawing = new Game(files);
         drawing.run();
         Equity reg = drawing.getEquity();
@@ -127,7 +127,7 @@ public class SaveFileCheck {
         OrderBook shares = ex.bookOf(company);
         double fundAsked = shares.resting(Exchange.FUND, OrderBook.Side.SELL), asking = 0;
         for (OrderBook.Order o : shares.asks()) if (o.who().equals(Exchange.FUND)) asking = Math.max(asking, o.price());
-        // This buyer spends at most half the actual shortfall: its proceeds cannot also pay the next month's whole due.
+        // This buyer spends at most half the old shortfall: its proceeds cannot discharge that carried withdrawal.
         double wanted = asking > 0 ? Math.min(fundAsked, owed / (2 * asking)) : 0;
         assertTrue("fixture: at the sale phase positive economic value, held shares and a real ask cover the buyer's order",
                 reg.getTrailingIncome(company) > 0 && !ex.atFloor(company) && wanted > OrderBook.DUST
@@ -149,9 +149,29 @@ public class SaveFileCheck {
         same("the exchange declares the world's exact payment for those shares", ex.getFundSoldAbroad(), proceeds);
         same("the sale removed exactly its filled quantity from the fund", lot - reg.getCityMarketShares(company), worldBought);
         assertTrue("fixture: sale proceeds are positive and cannot cover the whole unpaid transfer", proceeds > 0 && proceeds < owed);
+        System.out.println("--- RB2: a positive carried withdrawal crosses a save before its late settlement ---");
+        assertTrue("saved the fund with a positive carried withdrawal before settlement", drawing.saveGame(0, "before late settlement").ok);
+        Game carried = new Game(files);
+        carried.loadGameSave(0);
+        assertTrue("the positive carried withdrawal and its working cross a save",
+                carried.getFund().getToRaise() > 0 && carried.getFund().getToRaise() == owed
+                        && carried.getFundWithdrawal() == drawing.getFundWithdrawal()
+                        && carried.getFund().getWithdrawalSteps() == TreasuryFund.MAX_WITHDRAWAL_STEPS
+                        && carried.getFund().getCash() == fund.getCash()
+                        && carried.getFund().getTransferDue() == fund.getTransferDue()
+                        && carried.getFund().getTransferPaid() == fund.getTransferPaid()
+                        && carried.getFund().getTransferPaidLate() == fund.getTransferPaidLate()
+                        && carried.getFund().getTransferFromIdle() == fund.getTransferFromIdle()
+                        && carried.getFund().getTransfersFromIdle() == fund.getTransfersFromIdle());
+        double nextDue = TreasuryFund.dueAt(fund.getWithdrawalSteps(),
+                drawing.fundValue() - Math.max(0, owed), drawing.fundIdleCash());
+        same("fixture: reserving the old withdrawal exhausts the remaining value for a new due", nextDue, 0);
         fund.startMonth();
         same("the later transfer phase pays exactly the actual sale proceeds", controlledFundTransfer(drawing), proceeds);
         same("the late-payment counter is exactly those proceeds, not incidental cash", fund.getTransferPaidLate(), proceeds);
+        same("the new due uses the value after reserving the carried withdrawal", fund.getTransferDue(), nextDue);
+        same("the new due pays nothing in addition to the late proceeds", fund.getTransferPaid(), 0);
+        same("a zero new due carries no new withdrawal", fund.getToRaise(), 0);
         same("the two transfer phases and market trades conserve cash with the world",
                 drawing.getCash() + fund.getCash() + cost - proceeds, openingCash);
         return drawing;
@@ -3250,8 +3270,9 @@ public class SaveFileCheck {
         System.out.printf("   drawing %s a month: due $%,.2fk, paid $%,.2fk, to raise $%,.2fk, paid late $%,.2fk, cash $%,.2fk%n",
                 DecisionLog.pct2(drawing.getFundWithdrawal()), drawing.getFund().getTransferDue(), drawing.getFund().getTransferPaid(),
                 drawing.getFund().getToRaise(), drawing.getFund().getTransferPaidLate(), drawing.getFund().getCash());
-        assertTrue("fixture: over the default it owes what it sells for, and paid some late",
-                drawing.getFund().sellsToPay() && drawing.getFund().getToRaise() > 0 && drawing.getFund().getTransferPaidLate() > 0);
+        assertTrue("fixture: over the default it paid the old withdrawal late and owes no new due",
+                drawing.getFund().sellsToPay() && drawing.getFund().getToRaise() == 0
+                        && drawing.getFund().getTransferDue() == 0 && drawing.getFund().getTransferPaidLate() > 0);
         assertTrue("saved it drawing 10% a month", drawing.saveGame(9, "drawing").ok);
         Game drawn = new Game(drawing.getGameFiles());
         drawn.loadGameSave(9);
