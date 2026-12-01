@@ -329,6 +329,17 @@ public class BooksPanelCheck {
         }
         check("the four parts are GDP", Math.abs(sum - a.getGdp()) <= SAME * Math.max(1, Math.abs(a.getGdp())), sum + " for " + a.getGdp());
         check("the page's figure is GDP", String.valueOf(b.at("gov.gdp")).contains("GDP this month | " + BooksBench.money(a.getGdp())), b.at("gov.gdp"));
+        String[] called = {"Consumption", "Investment", "Government", "Net exports"};
+        String bar = String.valueOf(b.at("gov.bar"));
+        double less = 0;
+        boolean all = true;
+        for (int i = 0; i < parts.length; i++) {
+            less -= Math.min(0, parts[i]);
+            all &= bar.contains(called[i] + " " + BooksBench.signed(parts[i]));
+        }
+        check("the bar's key has the four parts", all, bar);
+        check(less > 0 ? "what is past the bar's mark is the parts below nothing" : "no part is below nothing, and the bar has no mark",
+                bar.contains("GDP " + BooksBench.money(a.getGdp()) + " ends at the mark: " + BooksBench.money(less) + " past it") == less > 0, bar);
     }
 
     /** One of the two lists: its headline, its rows, its total, the Overview's ring and bar. */

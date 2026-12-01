@@ -2824,6 +2824,7 @@ final class GovernmentScreen {
             javafx.scene.layout.FlowPane key = Kept.flow(14, 2);
             for (int i = 0; i < whole.names().length; i++) key.getChildren().add(keySwatch(whole.colours()[i], whole.names()[i] + " " + s(whole.values()[i])));
             VBox bar = Kept.column(4, caption("THIS MONTH, AS ONE BAR", null), segmentBar(parts, 0, mark, 0, 14), key);
+            bar.setId("gov.bar");
             if (whole.less() > 0) bar.getChildren().add(Kept.scope("less", () ->
                     words("GDP " + m(whole.gdp()) + " ends at the mark: " + m(whole.less()) + " past it came from abroad or out of stock",
                             Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
