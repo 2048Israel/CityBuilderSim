@@ -12,8 +12,9 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
   harness. Keep each existing law, threshold, conservation and save comparison.
   A missing premise must fail; it cannot become an Observation or an early pass.
 - ★ Reproduce the original fixture before editing; record the source commit,
-  phase/month and figures. For each completed harness retain a mutation that
-  makes its guarded law red, with all temporary model edits restored.
+  phase/month and figures. For each mended harness retain a mutation that
+  makes its guarded law red, with all temporary model edits restored. Unchanged
+  retirements use the resume's three executed green runs, no mend claim.
 - ★ Delegate diagnosis and source tracing to one foreground helper at a time,
   as the launch brief permits. The builder keeps decisions, diff review,
   records and commits. Helpers cannot commit or weaken assertions.
@@ -101,11 +102,23 @@ first three green3 rows are recorded below. PassThrough's fourth
 floor row stays OPEN: one native box green, two laptop greens, not three box
 proofs. Complete receipts are under `resume-baselines/`, including the
 machine-specific proof matrix and preserved scratch autosave warning.
-No owned helper/check is active. After Reload's eighteenth harness step,
-pushed `48e997795` and fetched: main is still `3f045f47b`, no merge needed.
-HomeRail and PassThrough are steps nineteen/twenty. Next dispatch the current
-HO1-model cheap CreditCrunch/OrderDoor/Holders baselines from
-`target/ht1-h/housing-current-baselines-brief.md`.
+After Reload's eighteenth harness step, pushed `48e997795` and fetched:
+main is still `3f045f47b`, no merge needed. HomeRail and PassThrough are
+steps nineteen/twenty, commits `865ac657c` / `070019d40`, both pushed.
+The current housing helper IS ACTIVE with CreditCrunch/OrderDoor/Holders
+under `target/ht1-h/housing-current-baselines-brief.md`; source `070019d40`,
+model `3f045f47b`. Controller Bash PID 1070587, owned timed batch PID 1070754,
+tool session 3876; receipts `resume-baselines/housing-current-run-1/`.
+At the 19:40 checkpoint no JVM or harness has started: guarded Maven waits
+while committed memory is about 90–92%, box occupied by UX11's dry run.
+This is an admission wait, not a red or a hang. Do not duplicate it; wait
+for terminal receipts before taking another check/helper. No source changed.
+The six current target labels exist, and prior 0b-model candidates remain
+historical. Next after this whole group: `monetary-current-brief.md`, then
+`price-current-baselines-brief.md`, then `kept-current-baselines-brief.md`
+(all in `target/ht1-h/`), then coupled Bank/Central confirmations. Main HO1
+gate times are scheduling hints only: Monetary 122.1s, PriceLevel 195.7s,
+Kept 410.6s, Bank/Central/YoungBank 19.1/801.1/5.3s, not our native proofs.
 After Float's twelfth harness commit, push/fetch still finds main
 `0b0ed123e`; no merge needed. Continue cheapest remaining harnesses;
 the FloatLink/Desk paid-tax patch stays unapplied until current-model
