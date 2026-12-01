@@ -171,6 +171,30 @@ public class ChildcareCheck {
     /** The Houses a copy of the town stands with (a door holds one household since RES3, so a town of more posts than people has more of them: see the overload below). */
     static final int TOWN_HOUSES = 900;
 
+    /** The site points a month withBuilders() leaves the town's builders past its repairs, at the least: an order's, whatever the next months' repairs take. */
+    static final int SPARE_POINTS = 100;
+
+    /**
+     * HO1 (2026-12-01): a town whose builders have points for an order past the repairs, for a section that orders in the months after. town() stands depots
+     * until they have any; on HO1's path that was 2 points a month, and the repairs had them all the month after. Paid, standing depots, on ground of their own, a month's labour after each.
+     */
+    static Game withBuilders(Game g) {
+        BuildingsTemplate depot = template(g, "Construction Depot");
+        LandManager land = g.getLandManager();
+        quietly(() -> {
+            for (int months = 0; g.getBuildingOutputAtEveryPost() < SPARE_POINTS && months < 12; months++) {
+                double cash = g.getCash();
+                g.setCashForTest(Math.max(cash, Founding.WEALTHY_CASH));
+                land.setOwnedSqFt(land.getOwnedSqFt() + (long) Math.ceil(depot.getLandSqFt()));
+                if (g.buildStack(depot, 1, true) != Game.BuildResult.SUCCESS) throw new AssertionError("the fixture could not stand its builders' depot");
+                g.setCashForTest(cash);
+                g.simulateMonths(1);
+            }
+        });
+        if (g.getBuildingOutputAtEveryPost() < SPARE_POINTS) throw new AssertionError("the fixture's builders have no points to spare after twelve added depots");
+        return g;
+    }
+
     /**
      * ...with `houses` Houses in each copy: the town's other buildings are the same, so a caller whose staffed site output
      * needs more people for the same posts (EssentialWorksCheck.professionalDemand, at four copies) asks for more doors.

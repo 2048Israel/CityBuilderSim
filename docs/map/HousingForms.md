@@ -8,7 +8,7 @@
 
 **Uses:** [HousingRecipe](HousingRecipe.md) (47), [BuildingsTemplate](BuildingsTemplate.md) (3), [BuildingType](BuildingType.md) (1), [Good](Good.md) (1), [JobType](JobType.md) (1)
 
-**Used by (9):** [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [DenominationCheck](DenominationCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [MonetaryCheck](MonetaryCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [ResearchCheck](ResearchCheck.md)
+**Used by (11):** [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [DenominationCheck](DenominationCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [MonetaryCheck](MonetaryCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [ResearchCheck](ResearchCheck.md)
 
 ## Constants
 

@@ -298,6 +298,66 @@ no supported bypass preserves every layout finding, and the separate
 banking WindowWatch is a money/collateral audit, not UI overhead. No audit,
 save/reload, finding or player policy is disabled.
 
+### Completed study results and current main
+
+The pinned study model is `154e8c846` on 0.9.246. Seed 0 completes month
+4,005 with 13,166,277 people in 5,308 seconds of primary simulation. Its raw
+native exit is **1**, solely for CL7's registered ring finding at month
+4,000: industry 74.72 km (23,178 boxes), homes 73.58 km (355,380), outer
+kinds 75.70 km (15,236). All final money fixtures pass; no money/save failure
+or unexplained layout move is recorded. Detailed packing causality for this
+city is not claimed. CL7 is a current queued owner and the same finding is
+already in the shared registry from independent main/RES2 runs.
+
+★ Judge the complete saved output through the common pipeline, preserving
+the raw native status. An ignored adapter uses AllChecks' own failure
+selector, report and summary, retaining every recognised failure and an
+identical full raw copy. `batch-check.sh --judge` returns **3, known-only**;
+`new-reds.txt` is empty. Evidence is in
+`target/lq2-luxury-154e8c846/seed0-judge/`, raw SHA-256
+`5655eaf1ea5bd7d6824f6e724115171bdede3ba67baccb3af277dacf8507ed2e`.
+This is an accepted known-finding run, not a native-green claim.
+
+Its closed annual files contain 333 city rows and 38,674 cell rows, months
+12–3,996; first period 11 samples and later periods 12, without missing or
+duplicate periods. All seven monthly traces close with 4,004 consecutive
+rows, months 2–4,005. The eighth stream has 20 borrow events, months 72–2,171;
+through month 400 there are four against main's six, first at 72 against 106.
+All eight early trace comparisons are therefore complete; the first overall
+change remains month 8's luxury margin.
+
+Seed 1 finishes natively **0**, month 2,405, 6,286,298 people, 1,631 seconds;
+every month's money audit and every reload pass, with no finding or
+conflicting failure. Its 200 annual city rows and 22,133 cell rows are
+complete. The common m240–m2400 window contains 181 years, using unchanged
+report.py `city_line` formulas and the median of yearly ratios:
+
+| Seed 1 statistic | Median |
+|---|---:|
+| Luxury Retail value added / GDP | 2.7164% |
+| Luxury Retail workers / staffed posts | 3.3686% |
+| Luxury Retail payroll / value added | 12.8065% |
+| Luxury spend / GDP | 6.5754% |
+| Household net worth / GDP | 1.9831 years |
+| Annual mean charged multiple | 1.867875 |
+
+These values **do not meet** the old study's 5–8% / 4–6% forecast bands or
+reproduce its seed-1 prototype (6.7% / 5.4%). No parameter, fixture or
+acceptance threshold is retuned. The historical comparison spans main
+0.9.139 and many intervening model/founding/player changes; a matched-control
+diagnosis is pending before any claim about that discrepancy's cause.
+Kept validation and medians: `seed1-final-validation.json` and
+`seed1-medians-m240-2400.json` in the study folder.
+
+HO1 ships as main `3f045f47b`, 0.9.247, still format 67, while these studies
+run. It moves the trace; the corrected ensemble baseline is
+`docs/ensemble/0.9.247.md`. Merge it into the source branch, keeping the study
+snapshot and resources immutable. All source hunks merge cleanly; twelve
+generated-document conflicts are regenerated. The merged `--fast` and
+PolicyOpenCheck pass, native 0. Remaining owning checks are still running
+under the 85% JVM-start guard; their final results follow below. No Maven
+dependency change lies between the pinned model and this integration.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

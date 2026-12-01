@@ -41,8 +41,8 @@ import java.io.PrintStream;
  *      moved), its households are asked under the stalled village's rent, at most DEAR_RENT times the target, and it draws more of
  *      the arrivals over the last two of the five years than the stalled village does (with the home off the two are one village)
  *   6. THE APPRENTICES (PopulationManager.APPRENTICES_1900): the five years' apprentices are the teens who came of age times the year's
- *      trade share (ArrivalMix.tradeShareAt()), there being no high school, and the village holds more diploma workers than the stalled
- *      one
+ *      trade share (ArrivalMix.tradeShareAt()), there being no high school, and the village holds more diploma-holders than it would
+ *      without them: that month's, every one
  *   7. TODAY'S CITY DOES NOT MOVE: today's twin played with both switches on is today's twin played with both off, to the bit
  *   8. THE WALK (Recipes.HOME_WALK; Jerus, 2026-11-20: the home's "cost moves with WAGES"): each month of the 1900 home's village takes the
  *      households' pay once (Recipes.homeScaleOfPay() as the month before ended), the window holding the last Recipes.PAY_MONTHS, and its
@@ -331,8 +331,35 @@ public class Village1900Check {
         check("as many as came of age times the year's trade share, there being no high school",
                 Math.abs(taught.apprentices - taught.apprenticesExpected) <= 1e-9 * Math.max(1, taught.apprenticesExpected),
                 String.format("%.9f against %.9f", taught.apprentices, taught.apprenticesExpected));
-        check("so the village holds more diploma workers than the stalled one", wTaught > wStalled,
-                String.format("%.2f against %.2f", wTaught, wStalled));
+        /*
+         * HO1 (2026-12-01): beside ITSELF without them, not beside the stalled village. Two villages founded two ways are two cities (712 people and 544 at month 60
+         * here), and five years' apprentices are 4.1 of 64 diploma workers: what came in somebody's head is fifteen times it, and the stalled village's 68.1 were
+         * no reading of the switch. The village is saved at its last month and its next is played twice from the save, the apprentices on and off.
+         */
+        Game[] next = new Game[2];
+        boolean was = PopulationManager.APPRENTICES_1900;
+        boolean[] kept = { false };
+        try {
+            quietly(() -> {
+                kept[0] = taught.g.saveGame(10, "apprentices").ok;
+                for (int i = 0; kept[0] && i < next.length; i++) {
+                    next[i] = new Game(taught.g.getGameFiles());
+                    next[i].loadGameSave(10);
+                    PopulationManager.APPRENTICES_1900 = i == 0;
+                    next[i].simulateMonths(1);
+                }
+            });
+        } finally {
+            PopulationManager.APPRENTICES_1900 = was;
+        }
+        check("fixture: the village's next month is played twice from one save, the apprentices on and off", kept[0] && next[1] != null
+                && next[0].getLoadFailure() == null && next[1].getLoadFailure() == null && next[0].getMonth() == taught.g.getMonth() + 1 && next[1].getMonth() == next[0].getMonth());
+        if (next[1] == null) return;
+        double learnt = next[0].getPopulationManager().getLastApprentices();
+        double with = next[0].getPopulationManager().getSkilledHeads()[diploma], without = next[1].getPopulationManager().getSkilledHeads()[diploma];
+        check("so the village holds more diploma-holders than it would without them: that month's apprentices, every one",
+                learnt > 0 && next[1].getPopulationManager().getLastApprentices() == 0 && Math.abs(with - without - learnt) <= 1e-9 * with,
+                String.format("%.6f against %.6f, %.6f learnt", with, without, learnt));
         check("and the stalled village, the switch off, made none", stalled.apprentices == 0, String.format("%.3f", stalled.apprentices));
     }
 
