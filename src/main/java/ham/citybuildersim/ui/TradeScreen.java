@@ -75,7 +75,7 @@ import static ham.citybuildersim.ui.Pieces.*;
 final class TradeScreen {
 
     /** The window this screen draws into: its game, its root, its clearMenu(). */
-    private final UserInterface ui;
+    final UserInterface ui;
 
     /** The Partners page and the nation's behind it (WN6): its choices - the nation, the span, the good - survive the redraw in its fields. */
     final PartnersPage partners;
@@ -181,7 +181,10 @@ final class TradeScreen {
     private final Map<String, Node> targets = new HashMap<>();
 
     /** The page's scroller. */
-    private javafx.scene.control.ScrollPane body;
+    javafx.scene.control.ScrollPane body;
+
+    /** The tab in the panel (UX12). */
+    final TradePanel panel = new TradePanel(this);
 
     /** The currency chart's window and the lines its legend has hidden, kept across the month's redraw so a chart dragged back stays where it was put. */
     private final ChartModel rateWindow = new ChartModel();
@@ -313,18 +316,17 @@ final class TradeScreen {
         // nation, 0 for its table), so another page or another nation shares no node with the last and opens at its top; the
         // river's and the goods' toggles are scopes of their own on their pages, so a toggle keeps the scroll. A month's
         // redraw of the same page keeps every node and the scroll.
-        Kept.scope(tradePage + (PARTNERS.equals(tradePage) ? "/" + partners.nation : ""), () -> {
+        // The panel and the wide page share no node (UX12).
+        String key = tradePage + (PARTNERS.equals(tradePage) ? "/" + partners.nation : "");
+        if (ui.narrowNow()) {
+            Kept.scope("panel/" + key, () -> panel.draw(fresh));
+            return;
+        }
+        Kept.scope(key, () -> {
             // ...the page itself in a scope of its own, so what its sections make shifts none of the frame's nodes.
             VBox page = Kept.scope("page", () -> {
                 VBox p = widePage();
-                switch (tradePage) {
-                    case MONTH    -> monthPage(p);
-                    case GOODS    -> goodsPage(p, fresh);
-                    case PARTNERS -> partners.page(p);
-                    case CURRENCY -> currencyPage(p);
-                    case RESERVES -> reservesPage(p);
-                    default       -> overviewPage(p, fresh);
-                }
+                sections(p, fresh);
                 return p;
             });
             FlowPane strip = Kept.scope("strip",
@@ -333,6 +335,18 @@ final class TradeScreen {
                     Kept.scope("five", () -> kpiStrip(fresh)));
             frameOver(frame, page);
         });
+    }
+
+    /** The page open, in the panel's column or the wide page's. */
+    void sections(VBox p, boolean fresh) {
+        switch (tradePage) {
+            case MONTH    -> monthPage(p);
+            case GOODS    -> goodsPage(p, fresh);
+            case PARTNERS -> partners.page(p);
+            case CURRENCY -> currencyPage(p);
+            case RESERVES -> reservesPage(p);
+            default       -> overviewPage(p, fresh);
+        }
     }
 
     /** One of the six pages, at its top: a chip picked, or a door. Partners opens on its table, not on the nation last looked at. */
@@ -455,22 +469,30 @@ final class TradeScreen {
      * at its right a door to City History on the page's own lines.
      */
     HBox head() {
-        HBox years = doorPill("Over the years", Icons.REPORTS, Palette.ACCENT, () -> {
-            switch (tradePage) {
-                case CURRENCY -> ui.historyScreen.openOn("fxRate", "fxParity");
-                case RESERVES -> ui.historyScreen.openOn("reservesUsd", "foreignDebtUsd");
-                case MONTH    -> ui.historyScreen.openOn("currentAccount", "tradeBalance");
-                default       -> ui.historyScreen.openOn("exportsAbroad", "importsAbroad");
-            }
-        });
+        HBox years = doorPill("Over the years", Icons.REPORTS, Palette.ACCENT, this::overTheYears);
         if (OVERVIEW.equals(tradePage)) return pageHead("Trade & the world", Palette.BUSINESS, null, null, LEAD_INFO, years);
         return pageHead("Trade", Palette.BUSINESS, this::openOverview, tradePage, pageInfo(tradePage), years);
     }
 
+    /** City History, on the open page's own lines. */
+    void overTheYears() {
+        switch (tradePage) {
+            case CURRENCY -> ui.historyScreen.openOn("fxRate", "fxParity");
+            case RESERVES -> ui.historyScreen.openOn("reservesUsd", "foreignDebtUsd");
+            case MONTH    -> ui.historyScreen.openOn("currentAccount", "tradeBalance");
+            default       -> ui.historyScreen.openOn("exportsAbroad", "importsAbroad");
+        }
+    }
+
     /* ------------------------------ the five figures ------------------------------ */
 
-    /** One figure of the strip, worked out without drawing it: its label, its figure, its note, its colour, and where its click goes. */
-    record Cell(String label, String value, String note, String tone, String where) { }
+    /** One figure of the strip, worked out without drawing it: its label, its figure, its note, its colour, and where its click goes; `figure` and `brief` are the figure and the note in the panel's width (UX12). */
+    record Cell(String label, String value, String note, String tone, String where, String figure, String brief) {
+        Cell(String label, String value, String note, String tone, String where) { this(label, value, note, tone, where, value, note); }
+
+        /** ...with the panel's own. */
+        Cell narrow(String figure, String brief) { return new Cell(label, value, note, tone, where, figure, brief); }
+    }
 
     /** What a figure of the month says until a month has turned since the city was loaded or founded (ForeignAccounts.isMonthCounted()). */
     static final String NOT_COUNTED = "not counted yet";
@@ -495,37 +517,42 @@ final class TradeScreen {
         out.add(counted
                 ? new Cell("SOLD ABROAD", d(fx.getExports()), fx.monthlyExports() > 0
                         ? d(fx.monthlyExports()) + " a month on average" + (to == null ? "" : ", " + to) : "nothing yet",
-                        Palette.TEXT_HEAD, "What we trade: every good, sold and bought")
+                        Palette.TEXT_HEAD, "What we trade: every good, sold and bought").narrow(d(fx.getExports()), to == null ? "this month" : to)
                 : new Cell("SOLD ABROAD", NOT_COUNTED, NOT_COUNTED_NOTE, Palette.TEXT_SPENT,
-                        "What we trade: every good, sold and bought"));
+                        "What we trade: every good, sold and bought").narrow("–", NOT_COUNTED));
         out.add(counted
                 ? new Cell("BOUGHT ABROAD", d(fx.tradeImports()), fx.monthlyImports() > 0
                         ? d(fx.monthlyImports()) + " a month on average" + (from == null ? "" : ", " + from) : "nothing yet",
-                        Palette.TEXT_HEAD, "What we trade: every good, sold and bought")
+                        Palette.TEXT_HEAD, "What we trade: every good, sold and bought").narrow(d(fx.tradeImports()), from == null ? "this month" : from)
                 : new Cell("BOUGHT ABROAD", NOT_COUNTED, NOT_COUNTED_NOTE, Palette.TEXT_SPENT,
-                        "What we trade: every good, sold and bought"));
+                        "What we trade: every good, sold and bought").narrow("–", NOT_COUNTED));
         out.add(counted
                 ? new Cell("THE MONTH", signedD(fx.balance()), (fx.balance() >= 0 ? "surplus" : "deficit")
                         + " · current " + signedD(fx.currentAccount()) + ", financial " + signedD(fx.financialAccount()),
-                        Palette.TEXT_HEAD, "The month: every dollar that crossed the edge")
+                        Palette.TEXT_HEAD, "The month: every dollar that crossed the edge").narrow(signedD(fx.balance()), fx.balance() >= 0 ? "surplus" : "deficit")
                 : new Cell("THE MONTH", NOT_COUNTED, NOT_COUNTED_NOTE, Palette.TEXT_SPENT,
-                        "The month: every dollar that crossed the edge"));
+                        "The month: every dollar that crossed the edge").narrow("–", NOT_COUNTED));
         out.add(new Cell("THE CURRENCY", perUsd(fx.getRate()), parityWords(fx),
                 fx.isPinned() ? Palette.TEXT_HEAD : parityTone(ForeignAccounts.parityLevel(fx.deviationFromParity())),
-                "The currency: the rate, its chart and the forces on it"));
+                "The currency: the rate, its chart and the forces on it").narrow(Money.write(fxRate(fx.getRate())), parityWords(fx)));
         boolean buying = fx.monthlyImports() > 0;
         out.add(new Cell("IN THE VAULT", usd(fx.getReservesUsd()), d(fx.getReserves()) + " · "
                 + (buying ? coverMonths(fx.importCover()) + " of imports" : "nothing bought abroad yet"),
                 buying ? coverTone(ForeignAccounts.coverLevel(fx.importCover())) : Palette.TEXT_HEAD,
-                "The reserves: whose it is and how long it would last"));
+                "The reserves: whose it is and how long it would last").narrow(usd(fx.getReservesUsd()),
+                        buying ? coverMonths(fx.importCover()) + " of imports" : "nothing bought abroad"));
         return out;
+    }
+
+    /** Where each of the five goes. */
+    Runnable[] kpiDoors() {
+        return new Runnable[] {() -> open(GOODS), () -> open(GOODS), () -> open(MONTH), () -> open(CURRENCY), () -> open(RESERVES)};
     }
 
     /** The strip: the five as limit cells, each a door; SOLD and BOUGHT count up from last month's when a month lands (the spec's section 5). */
     HBox kpiStrip(boolean fresh) {
         List<Cell> five = kpiCells();
-        Runnable[] go = {() -> open(GOODS), () -> open(GOODS), () -> open(MONTH),
-                () -> open(CURRENCY), () -> open(RESERVES)};
+        Runnable[] go = kpiDoors();
         VBox[] cells = new VBox[five.size()];
         for (int i = 0; i < cells.length; i++) {
             Cell c = five.get(i);
