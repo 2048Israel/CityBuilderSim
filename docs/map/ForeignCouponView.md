@@ -1,6 +1,6 @@
-# ForeignCouponView.java - 49 lines · 3 methods · 0 constants · model
+# ForeignCouponView.java - 50 lines · 3 methods · 0 constants · model
 
-`ham/citybuildersim/ForeignCouponView.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ForeignCouponView.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > What the Government screen says of the coupons the city pays abroad: the note on its "...of which paid abroad" row, from the moneys the
 > city's foreign paper is written in (FB13, CD9-G).
@@ -13,7 +13,7 @@
 > class beside the model, as LandmassView is, so that the words are written once and a harness can rebuild them from getters; the screen only
 > puts them on the row.
 
-**Uses:** [DebtManager](DebtManager.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [WorldMoneys](WorldMoneys.md) (1)
+**Uses:** [DebtManager](DebtManager.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [WorldMoneys](WorldMoneys.md) (1), [Currency](Currency.md) (1)
 
 **Used by (2):** [FB13Check](FB13Check.md), [GovernmentScreen](GovernmentScreen.md)
 
@@ -21,8 +21,8 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 30 | **type** `public final class ForeignCouponView` | What the Government screen says of the coupons the city pays abroad: the note on its "...of which paid abroad" row, from the moneys the city's foreign paper is written in (FB13, CD9-G). |
+| 20 | 31 | **type** `public final class ForeignCouponView` | What the Government screen says of the coupons the city pays abroad: the note on its "...of which paid abroad" row, from the moneys the city's foreign paper is written in (FB13, CD9-G). |
 | 22 | 1 | `private ForeignCouponView()` |  |
 | 28 | 8 | `public static List<String> moneys(DebtManager ledger)` | The moneys the city's foreign paper is written in, in WorldMoneys.EIGHT's order, as ForeignAccounts.MONEY_PLURAL names them ("US dollars", "euros", "Swiss francs"): the pieces on the books now (DebtManager.hasForeignD... |
-| 42 | 7 | `public static String note(DebtManager ledger)` | The row's note: "in D$, at the month's rates · paper held now in US dollars, euros and yen" - the figure's own money first, then the moneys the paper on the books is written in now (not the month's coupons: no split b... |
+| 42 | 8 | `public static String note(DebtManager ledger)` | The row's note: "in $, at the month's rates · paper held now in US dollars, euros and yen" - the figure's own money first, then the moneys the paper on the books is written in now (not the month's coupons: no split by... |
 

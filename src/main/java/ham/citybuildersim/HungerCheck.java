@@ -408,6 +408,7 @@ public class HungerCheck {
         // ...and before it: nobody has been to a sale here, which no screen may read as everybody eating (REV-MKR2).
         check("a city nobody has shopped in has no reading of hunger", !dh.isHungerMeasured() && dh.getHungerRate() == 0);
         CityNeeds.Need unread = CityNeeds.food(d);
+        check("...and the sidebar's circle shows no figure for it", CityNeeds.figure(unread, null).equals("—"), CityNeeds.figure(unread, null));
         check("...FOOD is not listed and does not say everybody is fed", unread.level() == 0 && !unread.reading().contains("fed"), unread.reading());
         Pieces.Hunger card = Pieces.hunger(d);
         check("...WHO GOES WITHOUT does not say nobody goes short", !card.figure().contains("nobody ate less") && !card.sentence().contains("Everybody"),

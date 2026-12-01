@@ -11,6 +11,7 @@ adds its line here, not in `CLAUDE.md`.
     src/main/java/ham/citybuildersim/
         Alerts.java                every open condition the game warns of, one entry a kind (38), its state, figure and steps, the page that mends it, and what the player has put away: measure() reads the city, takeMonth() moves the standings, view() is the row (UX3)
         AlertsCheck.java           one mark a kind, bad before warnings, eight then +N, a dismissed alert out while its figure holds and back a step worse or twelve months on, gone when its condition clears, the dismissed set through a save, and each kind caused on a founded city (UX3)
+        NeedsBarCheck.java         the needs sidebar (UX4): every kind's verdict from nothing met to three times over (its ring, colour and word agreeing, never "served" under a short ring nor red from 100%), the eleven circles on a town and on caused needs, and in the real window at 1,920 and 1,536 the bar's rows, hovers, clicks and lit circle, clear of the zoom, the map's key and its cards, the same need on Build and Services, and still through a month
         FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
@@ -19,6 +20,8 @@ adds its line here, not in `CLAUDE.md`.
         WaterPowerCheck.java       the water priced at its margin works' power, its bills once and its save, PW1-L's licence power and PW1-G's recipe surplus (PW1-W)
         PowerPlantsCheck.java      the oil, diesel, turbine, biomass and solar rows and the refigured coal and wind: the study's figures, the sun's hours, each fuel bought once, the cooling gate, the build-time floor and each row from its year (PW2)
         PowerPlanCheck.java        the power planner: the south's season and the sun by place and rack, the credit falling with its share, the firm supply, the reserve test by slice, wind never passing it, the spread and an order's ground assembled (PW3)
+        PowerDraw.java             a building's power draw at an activity (PL1): the standing share of each sector's draw that no output moves (MECS 2022, CBECS 2018, the DOE's mining study, ACEEE) and the rest in proportion to what it makes; the activity is Sector.settleActivity()'s
+        PowerDrawCheck.java        PL1: one works staffed then idle to 1e-9 (its draw, the load, the bill), a refinery's units and a coal preparation plant, a works' surplus and its high voltage share, staffing, a brownout, the planned load, the electrolysers' saving, every held figure against its bare reading over played months, the save
         CityBuilderSim.java        launcher (deliberately not an Application subclass; stays here for the jar's main class)
         Game.java                  the month, the seam every system meets at; over 17,000 lines, 45 banner sections
         Motoring.java, LuxuryCounter.java, Offending.java, CityBasket.java
@@ -229,7 +232,9 @@ adds its line here, not in `CLAUDE.md`.
                                    through Alerts) and the Build overview read one list;
                                    and SERVED (0.7.41), the one verdict every service gauge is read by -
                                    supply over demand, its lines turned over; since 0.7.106 a care row's
-                                   supply the staffed beds less the priced out
+                                   supply the staffed beds less the priced out; since UX4 every kind's
+                                   (met()), the eleven circles of the needs sidebar (rings()) and the one need
+                                   that speaks for a group (least())
         BuildAdvice.java           the Build tab's categories and measures, each measure's figure before and
                                    after an order by the model's own arithmetic, and the rule behind the
                                    overview's WHAT WOULD HELP MOST (0.7.24; since 0.7.51 priced with its
@@ -999,7 +1004,11 @@ adds its line here, not in `CLAUDE.md`.
                                    line on top, Esc and the number keys, the zoom in the map's gutter; the rail's minimap,
                                    0.7.134 to UX2, went with it, MiniMapFrame's arithmetic staying for the map) with
                                    FrameBench.java (the real window at 1920x1080 for FrameCheck, the frame read and pressed
-                                   from outside), and HeadlineRow.java and HeadlineTile.java (UX2: the strip's
+                                   from outside), and NeedsBar.java (UX4, 2026-11-30: the needs sidebar at the window's right
+                                   edge - eleven circles, words and figures, CityNeeds.rings(), each need's one verdict as
+                                   Build's and the Services rings read it - the circles alone in the gutter under the wide
+                                   sheet) with NeedsBench.java (its handles, and the other screens' rings, for
+                                   NeedsBarCheck), and HeadlineRow.java and HeadlineTile.java (UX2: the strip's
                                    figures, out of UserInterface; a figure's line yields to the tooltip when the
                                    row lacks the room, as at the laptop's 1,536 window), and AlertRow.java (UX3: a
                                    mark per open warning under the strip, red before amber, eight and then "+N", its

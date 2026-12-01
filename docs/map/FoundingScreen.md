@@ -1,6 +1,6 @@
 # FoundingScreen.java - 1,583 lines · 69 methods · 20 constants · interface
 
-`ham/citybuildersim/ui/FoundingScreen.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FoundingScreen.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Found a city: its name, its money, what the founders leave in the treasury and the vault, the ground it stands on and the world it is founded into.
 > 
@@ -217,7 +217,7 @@
 | 841 | 51 | `private VBox presetCard(Founding.Preset p)` | One of the four starts, as a card: its name, its money, and one line on how hard it is - never on what the money buys (Jerus: "even the screen shouldnt say what the money could buy"). |
 | 894 | 11 | `private String insaneWords()` | Insane's card's tip: the advances, and the land bond on the plots this world's centre holds (Founding.landBondUsd(), 0.7.106) - the default world's while the seed will not parse; on Earth (0.7.121) the spot's, once it... |
 | 907 | 4 | `private Currency chosenMoney()` | The money the page is choosing now: the typed one, the city's derived one, or the "$" before while a typed pair does not pass yet. |
-| 913 | 4 | `private String cardWords(Founding.Preset p)` | A card's figures, the treasury (with the money's qualified sign, as the vault is beside it) and the vault, written in the money being chosen. |
+| 913 | 4 | `private String cardWords(Founding.Preset p)` | A card's figures, the treasury and the vault, written in the money being chosen. |
 | 919 | 4 | `private String tipWords(Founding.Preset p)` | A card's tip: the same figures in full. |
 | 929 | 17 | `private String goldWords()` | The "start on gold" box's line (FB14): what the founding puts into gold, in the money being chosen - Founding.goldUsd() at the opening rate, the law's 40% of the treasury and never more than the vault, which is all of... |
 | 948 | 7 | `private String boundsWords()` | The Custom fields' bounds, in the money being chosen. |

@@ -276,7 +276,7 @@ public final class SpreadPlanner {
         return ownCosts(t, rate, factor, tariff, tariff);
     }
 
-    /** A works' consumables at `factor` and `rate`, less its power as the bill pays it (PW1-R): what replaces its draw at its class's `tariff`, its surplus past the draw at `worksTariff`. */
+    /** A works' consumables at `factor` and `rate`, less its power as the bill pays it (PW1-R): what replaces its draw at its class's `tariff`, its surplus past the draw at `worksTariff`; and at a rate short of full, the part of its draw it does not draw (PL1). */
     public static double ownCosts(BuildingsTemplate t, double rate, double factor, double tariff, double worksTariff) {
         return ownCosts(NewUnit.standing(t), rate, factor, tariff, worksTariff);
     }
@@ -285,6 +285,11 @@ public final class SpreadPlanner {
     public static double ownCosts(NewUnit t, double rate, double factor, double tariff, double worksTariff) {
         if (t == null) return 0;
         double c = t.getConsumables() > 0 ? t.getConsumables() * rate * factor : 0;
+        // ...and short of full, what its power bill comes to under the whole draw its running cost is charged (PL1): it draws, and
+        // makes, what its rate has it do (BuildingsTemplate.powerBought(activity)). At full, the figures below, to the bit.
+        if (ham.citybuildersim.PowerDraw.activity(rate) < 1) {
+            return c - ((t.getElectricityConsumption() - t.powerBought(rate)) * tariff + t.powerSold(rate) * worksTariff);
+        }
         double gen = t.getGen();
         if (gen <= 0) return c;
         if (worksTariff == tariff) return c - gen * tariff; // one price: the flat frame, to the bit

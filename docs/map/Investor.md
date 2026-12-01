@@ -1,6 +1,6 @@
 # Investor.java - 44 lines · 6 methods · 0 constants · model
 
-`ham/citybuildersim/Investor.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Investor.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Whoever is paying for a building.
 > 
@@ -10,7 +10,7 @@
 > addStack() are all indifferent. So making businesses build their own premises
 > is a matter of naming the payer, not of duplicating the build path.
 
-**Used by (12):** [BankFailureCheck](BankFailureCheck.md), [BuildingStackCheck](BuildingStackCheck.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [ER1Check](ER1Check.md), [FittingCheck](FittingCheck.md), [Forestry](Forestry.md), [Game](Game.md), [HousingMarketCheck](HousingMarketCheck.md), [MonetaryCheck](MonetaryCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [ResearchCheck](ResearchCheck.md)
+**Used by (13):** [BankFailureCheck](BankFailureCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildingStackCheck](BuildingStackCheck.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [ER1Check](ER1Check.md), [FittingCheck](FittingCheck.md), [Forestry](Forestry.md), [Game](Game.md), [HousingMarketCheck](HousingMarketCheck.md), [MonetaryCheck](MonetaryCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [ResearchCheck](ResearchCheck.md)
 
 ## Methods, in file order
 

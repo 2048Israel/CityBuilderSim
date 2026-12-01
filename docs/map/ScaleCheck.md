@@ -1,6 +1,6 @@
 # ScaleCheck.java - 2,476 lines · 70 methods · 31 constants · harnesses
 
-`ham/citybuildersim/ScaleCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ScaleCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > A city past 2^31 people (0.7.53): its counts read back whole, its posts,
 > doors and household places add up to the last one, and a save gives them
@@ -165,7 +165,7 @@
 | 634 | 93 | `static void historicalScale(Path root) throws Exception` | R1f: keep this historical fixture separate from the all-fitted scale laws above. |
 | 729 | 99 | `static void historicalTracks(Path root, GameFiles saved) throws Exception` | Whole posts have an absolute rounding bound, not today's town's empirical relative tolerances. |
 | 836 | 26 | `static void auditFloor()` | Section 8 (0.7.64, batch L; the floor itself since 0.7.63, at 8 steps; fixK-notes 7 d): MoneyAudit.tolerance()'s floor at the size of the figures. |
-| 864 | 14 | `static void reads()` | Section 7: Formats at ten billion - the quadrillion step, and cash() past the whole dollars a double holds. |
+| 864 | 14 | `static void reads()` | Section 7: Formats at ten billion - no unit past T (UX8; "Q" until then), and cash() past the whole dollars a double holds. |
 | 879 | 5 | `static void sameText(String label, String actual, String expected)` |  |
 | 886 | 3 | `static double takeHome(Game g)` | A city's households' take-home a person, the month just played: the rent burden's denominator (Game, Migration). |
 | 961 | 98 | `static void free(Path root, GameFiles small, long pop1, double target, Original original) throws Exception` | Section 6: a city's save (`small`, of `pop1` people) copied to `target` people and played with every sector free to build. |

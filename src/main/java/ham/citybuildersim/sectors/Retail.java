@@ -1397,9 +1397,9 @@ public final class Retail extends Sector {
                 + " of food, over " + SHELF.length + " goods"));
         // ...and what its suppliers are waiting for (0.7.44; SupplierCredit).
         if (supplierCredit.boughtTotal() > 0 || supplierCredit.owedTotal() > 0 || supplierCredit.repaidTotal() > 0) {
-            lines.add(Line.of("Bought this month on its suppliers' credit", f.amount(supplierCredit.boughtTotal())));
-            lines.add(Line.of("Owed to its suppliers", f.amount(supplierCredit.owedTotal())));
-            lines.add(Line.of("Its suppliers would wait for", f.amount(supplierCredit.getLimit())));
+            lines.add(Line.of("Bought this month on its suppliers' credit", f.sum(supplierCredit.boughtTotal())));
+            lines.add(Line.of("Owed to its suppliers", f.sum(supplierCredit.owedTotal())));
+            lines.add(Line.of("Its suppliers would wait for", f.sum(supplierCredit.getLimit())));
             lines.add(Line.note("A shop whose till cannot pay for the month's stock buys it on its suppliers' "
                     + "credit, up to a month of the stock it expects to sell, at what it costs to bring in, and pays "
                     + "for it out of the sale it stocks, at the next month's books."));
@@ -1422,7 +1422,7 @@ public final class Retail extends Sector {
                 if (rQueueLitres > 0) lines.add(Line.of("...and past the stations", f.amount(rQueuePrice), Line.Tone.WARN));
             }
             // ...and the city's fuel duty in it, the treasury's (0.7.103).
-            if (rFuelDuty > 0) lines.add(Line.of("Fuel duty, the city's", f.amount(rFuelDuty) + " on the drivers' litres"));
+            if (rFuelDuty > 0) lines.add(Line.of("Fuel duty, the city's", f.sum(rFuelDuty) + " on the drivers' litres"));
             lines.add(Line.note(String.format("The grocers draw the drivers' petrol at wholesale, the city's refineries first, "
                     + "and sell it at the pump for %.0f%% more with the sales tax and the city's fuel duty on top. Past what "
                     + "the stations can sell the drivers queue and pay %.0f%% more, and the grocers build another station.",

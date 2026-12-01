@@ -1,6 +1,6 @@
 # FrameBench.java - 986 lines · 118 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/FrameBench.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FrameBench.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail
 > button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed from outside.
@@ -10,9 +10,9 @@
 > (UserInterface.start at 1920x1080 on a transparent stage off the screen) with the frame's handles: every reading and
 > every press runs on the FX thread and is followed by the layout's pulses.
 
-**Uses:** [FollowBench](FollowBench.md) (21), [PagePictures](PagePictures.md) (12), [Frame](Frame.md) (9), [Alerts](Alerts.md) (6), [UserInterface](UserInterface.md) (4), [AlertRow](AlertRow.md) (4), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
+**Uses:** [FollowBench](FollowBench.md) (21), [PagePictures](PagePictures.md) (12), [Frame](Frame.md) (9), [Alerts](Alerts.md) (6), [UserInterface](UserInterface.md) (5), [AlertRow](AlertRow.md) (4), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
 
-**Used by (1):** [FrameCheck](FrameCheck.md)
+**Used by (3):** [FrameCheck](FrameCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md)
 
 ## Sections
 
@@ -46,7 +46,7 @@
 | line | field | says |
 |---:|---|---|
 | 37 | `private final Game g` |  |
-| 38 | `private UserInterface ui` |  |
+| 38 | `UserInterface ui` |  |
 | 39 | `private Stage stage` |  |
 | 507 | `private javafx.geometry.Insets padded` | The page column's padding before the first monthGrowing(), or null before it. |
 
@@ -74,11 +74,11 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 80 | 3 | `private<T> T read(Callable<T> c) throws Exception` |  |
+| 80 | 3 | `<T> T read(Callable<T> c) throws Exception` |  |
 | 85 | 1 | `public String screen() throws Exception` | The screen on show (UserInterface.currentScreen). |
 | 88 | 1 | `public String mode() throws Exception` | How the sheet is laid: "ground", "wide", "panel" or "menu" (Frame.modeName()). |
 | 91 | 1 | `public double[] window() throws Exception` | The window's size, as the stage has it. |
-| 94 | 5 | `private static double[] box(Node n)` | A node's box in the scene: {x, y, width, height}; null when it is not on the scene or not shown. |
+| 94 | 5 | `static double[] box(Node n)` | A node's box in the scene: {x, y, width, height}; null when it is not on the scene or not shown. |
 | 101 | 1 | `public double[] groundBox() throws Exception` | The stage's middle, the map's ground: its box. |
 | 104 | 1 | `public double[] sheetBox() throws Exception` | The page's sheet: its box, or null while it is put away. |
 | 107 | 1 | `public double[] pathBox() throws Exception` | The path line: its box, or null while it is not shown. |
@@ -92,7 +92,7 @@
 | 130 | 1 | `public boolean landTools() throws Exception` | Whether the land office's map has its own head on the ground (the old expanded map). |
 | 133 | 7 | `public double[] canvasOnGround() throws Exception` | Whether the map's canvas is drawn on the ground (under Frame.ground), and its box there. |
 | 142 | 7 | `public boolean canvasInHero() throws Exception` | Whether the map's canvas is in the office's hero (MapView.smallNode()), on the page. |
-| 150 | 8 | `private Node canvas()` |  |
+| 150 | 8 | `Node canvas()` |  |
 | 160 | 1 | `public double[] view() throws Exception` | The map's view: {1 on Earth else 0, a, b, scale, roll} (MapView.replayView()), or null when it is not on the ground. |
 | 163 | 1 | `public boolean legendShown() throws Exception` | Whether the map's key is out. |
 | 166 | 1 | `public long mapFrames() throws Exception` | Frames the map has drawn (MapView.framesDrawn()). |
@@ -123,7 +123,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 382 | 5 | `private void act(Runnable r) throws Exception` |  |
+| 382 | 5 | `void act(Runnable r) throws Exception` |  |
 | 389 | 1 | `public void rail(String key) throws Exception` | A rail button pressed, as the player's click does (its page again closes it). |
 | 392 | 6 | `public void key(KeyCode code) throws Exception` | A key pressed on the window, through the scene's filter as the keyboard's are; released after. |
 | 400 | 1 | `public void keyDown(KeyCode code) throws Exception` | A key pressed on the window and held (keyUp lets it go): W held while a number key opens a page. |
@@ -190,9 +190,9 @@
 | 930 | 1 | `public void change(Runnable r) throws Exception` | The city changed by the model's own hand on the FX thread, and the window drawn. |
 | 932 | 5 | `private static List<String> words(Node n)` |  |
 | 938 | 9 | `private static void click(Node n, boolean left)` |  |
-| 949 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
+| 949 | 6 | `static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
 | 956 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
-| 962 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 962 | 4 | `static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
 | 968 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
 | 983 | 3 | `public void shut() throws Exception` | The stage put away. |
 

@@ -1743,10 +1743,10 @@ public final class Oil extends Sector {
                 platformWellsInSlots() < slotsStanding() ? Line.Tone.WARN : Line.Tone.GOOD));
         if (platformWellsInSlots() > 0) lines.add(Line.of("Lifting at sea a month", f.count(getCapacityAtSea()) + " t"));
         Double shuttle = statement() == null ? null : statement().otherInputs.get(SHUTTLE_TANKERS);
-        lines.add(Line.of("Shuttle tankers last month", f.amount(shuttle == null ? 0 : shuttle)));
+        lines.add(Line.of("Shuttle tankers last month", f.sum(shuttle == null ? 0 : shuttle)));
         if (floatingPlatforms() > 0) {
             Double upkeep = statement() == null ? null : statement().otherInputs.get(DEEP_WATER_UPKEEP);
-            lines.add(Line.of("Deep-water upkeep last month", f.amount(upkeep == null ? 0 : upkeep)));
+            lines.add(Line.of("Deep-water upkeep last month", f.sum(upkeep == null ? 0 : upkeep)));
         }
         if (pipeKmStanding() > 0) {
             long[] at = site();

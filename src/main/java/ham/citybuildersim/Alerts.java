@@ -44,8 +44,8 @@ public final class Alerts {
     /** How many marks the row shows; the rest fold into one "+N". */
     public static final int SHOWN = 8;
 
-    /** Out of work past this share of the workforce is high, and an amber mark: the People page's line (PeopleScreen.OUT_OF_WORK_HIGH). */
-    public static final double OUT_OF_WORK = .07;
+    /** Out of work past this share of the workforce is high, and an amber mark: CityNeeds' line (UX4), the People page's and the sidebar's. */
+    public static final double OUT_OF_WORK = CityNeeds.JOBLESS_HIGH;
 
     /** A city that lost this share of its people in twelve months is shrinking: past it an amber mark (the strip's month net flickers; a year of it does not). */
     public static final double POPULATION_FALL = .005;
@@ -301,11 +301,11 @@ public final class Alerts {
             case NONE -> "";
             case SHARE -> f.percentage(v, "%.0f%%");
             case FINE_SHARE -> f.percentage(v, "%.1f%%");
-            case TIMES -> String.format(v >= 100 ? "%,.0fx" : "%.1fx", v);
+            case TIMES -> Formats.times(v);
             case COUNT -> f.count(v);
             case MONTHS -> String.format(v == Math.rint(v) ? "%,.0f mo" : "%,.1f mo", v);
             case YEARS -> String.format("%.1f years", v);
-            case MONEY -> f.amount(v);
+            case MONEY -> f.sum(v);
             case AREA -> LandManager.areaWords(v);
         };
     }
@@ -584,7 +584,7 @@ public final class Alerts {
             put(Kind.BANK_MINIMUM, under, true, capital, new double[] {least, least * .75, least * .5, least * .25, 0}, false, Unit.FINE_SHARE,
                     "The bank is under the minimum", !under ? "" : words(Unit.FINE_SHARE, capital) + " against the " + words(Unit.FINE_SHARE, least)
                             + " the city requires" + (bank.leverageBinds() ? ", of everything it has lent" : ""), 1, null,
-                    !under ? List.of() : List.of(Formats.INSTANCE.amount(bank.recapitalisationNeeded()) + " would take it back to its own target of "
+                    !under ? List.of() : List.of(Formats.INSTANCE.sum(bank.recapitalisationNeeded()) + " would take it back to its own target of "
                             + words(Unit.FINE_SHARE, bank.bindingTarget()) + "."), Page.BANK_CAPITAL);
 
             CityNeeds.Need borrowing = need(CityNeeds.Kind.BORROWING);
@@ -653,13 +653,13 @@ public final class Alerts {
             double cover = buys ? finite(fx.importCover()) : Double.NaN;
             put(Kind.IMPORT_COVER, buys && cover < ForeignAccounts.THIN_COVER, true, cover, new double[] {ForeignAccounts.THIN_COVER, 2, 1, .5, .25}, false, Unit.MONTHS,
                     String.format("Under %.0f months of import cover", ForeignAccounts.THIN_COVER),
-                    f.amount(fx.getReserves()) + " held against " + f.amount(fx.monthlyImports()) + " a month of imports", 1, null, List.of(), Page.RESERVES, Page.LEAVING);
+                    f.sum(fx.getReserves()) + " held against " + f.sum(fx.monthlyImports()) + " a month of imports", 1, null, List.of(), Page.RESERVES, Page.LEAVING);
 
             boolean stopped = hot.isStopped();
             double backing = hot.getStock() > 0 ? finite(fx.getReserves() / hot.getStock()) : Double.NaN;
             boolean thin = backing < CapitalFlows.PANIC_BACKING;
             int left = stopped ? hot.stopMonthsLeft() : 0;
-            String parked = f.amount(hot.getStock()) + " parked here against " + f.amount(fx.getReserves()) + " in the vault";
+            String parked = f.sum(hot.getStock()) + " parked here against " + f.sum(fx.getReserves()) + " in the vault";
             String gone = !stopped ? "" : hot.getStopReason() + " · " + left + " month" + (left == 1 ? "" : "s") + " before anybody abroad looks again";
             put(Kind.MONEY_LEAVING, stopped || thin, true, backing, new double[] {CapitalFlows.PANIC_BACKING, .15, .10, .05}, false, Unit.SHARE,
                     stopped ? "The money is leaving" : "The hot money is barely backed", stopped ? gone : parked, stopped && thin ? 2 : 1, null,
@@ -668,7 +668,7 @@ public final class Alerts {
             boolean owes = fx.netForeignPosition() < 0 && fx.getForeignDebt() > 0;
             double holds = fx.getForeignDebt() > 0 ? finite(fx.getReserves() / fx.getForeignDebt()) : Double.NaN;
             put(Kind.DOLLAR_DEBT, owes, false, holds, new double[] {1, .75, .50, .25, .10}, false, Unit.SHARE, "The city owes the world more than it holds",
-                    f.amount(fx.getForeignDebt()) + " of dollar paper against " + f.amount(fx.getReserves()) + " of reserves", 1, null, List.of(), Page.DOLLAR_DEBT);
+                    f.sum(fx.getForeignDebt()) + " of dollar paper against " + f.sum(fx.getReserves()) + " of reserves", 1, null, List.of(), Page.DOLLAR_DEBT);
         }
 
         /* ----- the files ----- */

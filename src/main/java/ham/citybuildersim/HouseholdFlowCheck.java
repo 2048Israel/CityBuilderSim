@@ -852,6 +852,7 @@ public class HouseholdFlowCheck {
         String missing = String.format("%,.0f not measured yet", 1000 * came.headcount());
         out.println("   " + food + " | " + note + " | " + card.figure() + " | " + card.sentence());
         assertTrue("FOOD calls only the ones measured fed, and shows how many are not", food.equals("everybody measured fed · " + missing));
+        assertTrue("...nor does the sidebar's circle call the city fed", CityNeeds.figure(CityNeeds.food(influx.bal), null).equals("measured fed"));
         assertTrue("GOING SHORT says it of them, and shows the rest", note.equals("everybody measured can eat · " + missing));
         assertTrue("WHO GOES WITHOUT the same, the figure and the sentence", card.figure().equals("nobody measured ate less than a basket")
                 && card.sentence().startsWith("Everybody measured") && card.sentence().contains(missing));
@@ -869,6 +870,7 @@ public class HouseholdFlowCheck {
         ate(came, 0, 0);
         influx.settle();
         assertTrue("...and once a sale fed them all, everybody is fed, with nobody left out of it", CityNeeds.food(influx.bal).reading().equals("everybody fed")
+                && CityNeeds.figure(CityNeeds.food(influx.bal), null).equals("all fed")
                 && Pieces.goingShortNote(influx.bal).equals("everybody can eat")
                 && Pieces.hunger(influx.bal).sentence().equals("Everybody was handed a basket a head or ate out."));
         Town founded = new Town();
