@@ -104,6 +104,12 @@ KeptCheck: sections 25 to 27's folds of the books pages are gone with the folds;
 prisons with none) has no fold, by the model's own word; `cityInThePanel` (new) draws the seven pages in the panel month after month,
 reshaped, wide and back, each redraw equal to a page built new.
 
+**After the review (60fce1081)**, on the box: 23 harnesses, all green: PanelPagesCheck, KeptCheck, UiSteadyCheck, FrameCheck,
+MapHooksCheck, NeedsBarCheck, MoneyWordsCheck, NewGameCheck, BooksPanelCheck, CausesOfDeathCheck, FreightViewCheck,
+InfrastructureCheck, HealthCheck, CrimeCheck, LandCheck, MapCheck, AlertsCheck, ChartFitCheck, HungerCheck, HouseholdFlowCheck,
+ToastCheck and OpeningPoliciesCheck (and one more their names match); Stale 0 firm. The whole walk of PanelPagesCheck with the bench that sees a cut, on
+the laptop: all OK. 20 mutants, each red (section 8).
+
 **On the merge with 0.9.243** (and UX10), all green, on the box or the laptop as it was free: KeptCheck, UiSteadyCheck (173 pages of
 the walk in both windows: `-services-` and `-infrastructure-` green, UX10's `-government-revenue` green, nothing new), FrameCheck,
 NeedsBarCheck, PanelPagesCheck, BooksPanelCheck, SchoolingPageCheck, SchoolingLadderCheck, CausesOfDeathCheck, FreightViewCheck,
