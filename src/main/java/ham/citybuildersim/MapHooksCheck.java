@@ -141,7 +141,6 @@ public class MapHooksCheck {
     /** How far from its centre the Earth city's steep ground is looked for (plots). */
     static final int STEEP_OUT = 1_000;
     /** Frames drawn with nothing moved, the most months waited for a map whose plots have moved, and the houses opened in each for one whose tile has. */
-    /** Frames drawn with nothing moved, and the most months waited for a map whose plots have moved. */
     static final int STILL_FRAMES = 5, MONTHS_MOVED = 3, MONTHS_BUILT = 6, HOMES_BUILT = 40;
 
     /** The share of the tag's middle that is another colour than the map's under it: its ground is all but opaque. */

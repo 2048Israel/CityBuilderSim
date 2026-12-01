@@ -1,4 +1,4 @@
-# MapHooksCheck.java - 1,914 lines · 53 methods · 20 constants · harnesses
+# MapHooksCheck.java - 1,913 lines · 53 methods · 20 constants · harnesses
 
 `ham/citybuildersim/MapHooksCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -70,17 +70,17 @@
 
 | line | section |
 |---:|---|
-| 283 | · 1 and 2: the model |
-| 411 | · 3: the map against the painter |
-| 511 | · 4 and 5: the card in the window |
-| 673 | · 6: a set lit |
-| 784 | · 7: what a page lights |
-| 864 | · 14: a kind is placed on the map (UX7) |
-| 1200 | · 14 in a replay |
-| 1220 | · 8 and 9 |
-| 1272 | · 11: a grown city |
-| 1635 | · 12: a sitting recorded and followed |
-| 1818 | · 13: the globe |
+| 282 | · 1 and 2: the model |
+| 410 | · 3: the map against the painter |
+| 510 | · 4 and 5: the card in the window |
+| 672 | · 6: a set lit |
+| 783 | · 7: what a page lights |
+| 863 | · 14: a kind is placed on the map (UX7) |
+| 1199 | · 14 in a replay |
+| 1219 | · 8 and 9 |
+| 1271 | · 11: a grown city |
+| 1634 | · 12: a sitting recorded and followed |
+| 1817 | · 13: the globe |
 
 ## Constants
 
@@ -101,11 +101,11 @@
 | 136 | `MapHooksCheck.WATER_OUT` | `4_000` |  |
 | 139 | `MapHooksCheck.EARTH_SPOT` | `"Medellin"` | The place on Earth section 13's city is founded at. |
 | 142 | `MapHooksCheck.STEEP_OUT` | `1_000` | How far from its centre the Earth city's steep ground is looked for (plots). |
-| 145 | `MapHooksCheck.STILL_FRAMES` | `5, MONTHS_MOVED = 3, MONTHS_BUILT = 6, HOMES_BUILT = 40` | Frames drawn with nothing moved, and the most months waited for a map whose plots have moved. |
-| 148 | `MapHooksCheck.TAG_SHARE` | `0.9` | The share of the tag's middle that is another colour than the map's under it: its ground is all but opaque. |
-| 151 | `MapHooksCheck.PAINTED_LEAST` | `150, CLICKED_LEAST = 100` | The least kinds the coast's map has to paint for section 3, and the young town's ground has to hold for section 4. |
-| 154 | `MapHooksCheck.IDLE_MS` | `8000` | How long the map is given to stop drawing before its picture is taken (ms). |
-| 1130 | `MapHooksCheck.OFF_MIDDLE` | `2.3` | How far off a building's middle the pointer is put (px). |
+| 144 | `MapHooksCheck.STILL_FRAMES` | `5, MONTHS_MOVED = 3, MONTHS_BUILT = 6, HOMES_BUILT = 40` | Frames drawn with nothing moved, the most months waited for a map whose plots have moved, and the houses opened in each for one whose tile has. |
+| 147 | `MapHooksCheck.TAG_SHARE` | `0.9` | The share of the tag's middle that is another colour than the map's under it: its ground is all but opaque. |
+| 150 | `MapHooksCheck.PAINTED_LEAST` | `150, CLICKED_LEAST = 100` | The least kinds the coast's map has to paint for section 3, and the young town's ground has to hold for section 4. |
+| 153 | `MapHooksCheck.IDLE_MS` | `8000` | How long the map is given to stop drawing before its picture is taken (ms). |
+| 1129 | `MapHooksCheck.OFF_MIDDLE` | `2.3` | How far off a building's middle the pointer is put (px). |
 
 ## Fields (state)
 
@@ -118,114 +118,114 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 89 | 1826 | **type** `public class MapHooksCheck` | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT S... |
+| 89 | 1825 | **type** `public class MapHooksCheck` | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT S... |
 | 94 | 1 | `static void check(String label, boolean ok)` |  |
 | 96 | 4 | `static void check(String label, boolean ok, String detail)` |  |
-| 156 | 15 | `public static void main(String[] args) throws Exception` |  |
-| 173 | 1 | **type** `interface Act<T>` | Run with the game's own lines to the console kept out of the check's. |
-| 173 | 1 | `T run() throws Exception` _(in MapHooksCheck.Act)_ |  |
-| 175 | 9 | `static<T> T quiet(Act<T> a) throws Exception` |  |
-| 185 | 4 | `static BuildingsTemplate kind(Game g, String name)` |  |
-| 190 | 59 | `static void run() throws Exception` |  |
-| 251 | 31 | `static List<String> keeps(MapBench b, Set<String> names) throws Exception` | What the map and the parts over it keep of a city (NewGameCheck 19's question, in a window shown): each number, flag, word and choice set to what it is not, another city opened as Found and Load open one, and what is ... |
+| 155 | 15 | `public static void main(String[] args) throws Exception` |  |
+| 172 | 1 | **type** `interface Act<T>` | Run with the game's own lines to the console kept out of the check's. |
+| 172 | 1 | `T run() throws Exception` _(in MapHooksCheck.Act)_ |  |
+| 174 | 9 | `static<T> T quiet(Act<T> a) throws Exception` |  |
+| 184 | 4 | `static BuildingsTemplate kind(Game g, String name)` |  |
+| 189 | 59 | `static void run() throws Exception` |  |
+| 250 | 31 | `static List<String> keeps(MapBench b, Set<String> names) throws Exception` | What the map and the parts over it keep of a city (NewGameCheck 19's question, in a window shown): each number, flag, word and choice set to what it is not, another city opened as Found and Load open one, and what is ... |
 
-### 1 and 2: the model (lines 283-410)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 285 | 25 | `static void whose(Game g)` |  |
-| 311 | 65 | `static void figures(Game g)` |  |
-| 378 | 32 | `static void layoffs(Game g)` | The builders laid off to a share that is no whole number of most kinds' posts: the cards add up to the books all the same (REV-UX5 3). |
-
-### 3: the map against the painter (lines 411-510)
+### 1 and 2: the model (lines 282-409)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 413 | 97 | `static void whatStandsWhere()` |  |
+| 284 | 25 | `static void whose(Game g)` |  |
+| 310 | 65 | `static void figures(Game g)` |  |
+| 377 | 32 | `static void layoffs(Game g)` | The builders laid off to a share that is no whole number of most kinds' posts: the cards add up to the books all the same (REV-UX5 3). |
 
-### 4 and 5: the card in the window (lines 511-672)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 513 | 3 | `static boolean inside(double[] inner, double[] view)` |  |
-| 518 | 3 | `static boolean clear(double[] card, double[] b)` | Whether a card's box {x, y, w, h} and a building's {left, top, right, bottom} have no point in common. |
-| 523 | 8 | `static List<CityMap.Standing> oneOfEach(Game g, MapBench b) throws Exception` | One building of each kind the city's map draws. |
-| 532 | 1 | `static BuildingsTemplate template(Game g, int type)` |  |
-| 534 | 46 | `static void clicks(Game g, MapBench b) throws Exception` |  |
-| 582 | 13 | `static boolean openOn(Game g, MapBench b, String name) throws Exception` | The card of a kind opened by a click; whether it opened. |
-| 596 | 76 | `static void closes(Game g, MapBench b) throws Exception` |  |
-
-### 6: a set lit (lines 673-783)
+### 3: the map against the painter (lines 410-509)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 675 | 4 | `static boolean of(MapBuildings.Lit set, List<CityMap.Standing> seen)` |  |
-| 681 | 5 | `static Set<CityMap.Standing> inView(MapBench b, MapBuildings.Lit set) throws Exception` | The buildings of a set whose boxes are in the view. |
-| 688 | 15 | `static CityMap.Standing carried(Game g, MapBench b) throws Exception` | A building in the plan of a district that counts none of its kind, or null. |
-| 704 | 79 | `static void lit(Game g, MapBench b) throws Exception` |  |
+| 412 | 97 | `static void whatStandsWhere()` |  |
 
-### 7: what a page lights (lines 784-863)
+### 4 and 5: the card in the window (lines 510-671)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 786 | 77 | `static void pages(Game g, MapBench b) throws Exception` |  |
+| 512 | 3 | `static boolean inside(double[] inner, double[] view)` |  |
+| 517 | 3 | `static boolean clear(double[] card, double[] b)` | Whether a card's box {x, y, w, h} and a building's {left, top, right, bottom} have no point in common. |
+| 522 | 8 | `static List<CityMap.Standing> oneOfEach(Game g, MapBench b) throws Exception` | One building of each kind the city's map draws. |
+| 531 | 1 | `static BuildingsTemplate template(Game g, int type)` |  |
+| 533 | 46 | `static void clicks(Game g, MapBench b) throws Exception` |  |
+| 581 | 13 | `static boolean openOn(Game g, MapBench b, String name) throws Exception` | The card of a kind opened by a click; whether it opened. |
+| 595 | 76 | `static void closes(Game g, MapBench b) throws Exception` |  |
 
-### 14: a kind is placed on the map (UX7) (lines 864-1199)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 867 | 10 | `static long[] water(CityLand land)` | The nearest wet plot to the city's centre on a ring of the points of a square, or null. |
-| 879 | 4 | `static void look(PlaceBench b, long x, long y, double scale) throws Exception` | The view put so that a plot is at the middle of what the panel leaves in sight, and painted. |
-| 884 | 1 | `static long onSite(Game g, BuildingsTemplate t)` |  |
-| 886 | 135 | `static void placing(Game g, MapBench m) throws Exception` |  |
-| 1023 | 26 | `static void overTheGround(Game g, PlaceBench b, BuildingsTemplate t, long cx, long cy) throws Exception` | What an order given on the bare ground leaves as it was: the ticket, a set lit by hand, the page Build was left on; and the tag clear of the ticket. |
-| 1051 | 34 | `static void ghost(PlaceBench b, BuildingsTemplate t, double[] on, double[] bare) throws Exception` | 14.5: the ghost on the map's own picture. |
-| 1087 | 22 | `static void tagStands(PlaceBench b, String label, double[] room, double[]...points) throws Exception` | The tag with the pointer at each point: nothing of it outside the map's room. |
-| 1111 | 7 | `static int edge(int[][] picture, double[] box, boolean fits)` | Pixels of the edge's colour along a box's left side, its outermost kept clear of the tag, which stands right of the pointer. |
-| 1120 | 8 | `static double changed(int[][] a, int[][] b, double[] box)` | The share of a box's pixels that two pictures differ in. |
-| 1133 | 66 | `static void kept(Game g, PlaceBench b) throws Exception` | 14.6: what it read of the plots under it is kept while they are as it read them, and read again when they are not. |
-
-### 14 in a replay (lines 1200-1219)
+### 6: a set lit (lines 672-782)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1202 | 17 | `static void inAReplay(Game g, MapBench m, Path folder) throws Exception` |  |
+| 674 | 4 | `static boolean of(MapBuildings.Lit set, List<CityMap.Standing> seen)` |  |
+| 680 | 5 | `static Set<CityMap.Standing> inView(MapBench b, MapBuildings.Lit set) throws Exception` | The buildings of a set whose boxes are in the view. |
+| 687 | 15 | `static CityMap.Standing carried(Game g, MapBench b) throws Exception` | A building in the plan of a district that counts none of its kind, or null. |
+| 703 | 79 | `static void lit(Game g, MapBench b) throws Exception` |  |
 
-### 8 and 9 (lines 1220-1271)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1222 | 35 | `static void needs(Game g, MapBench b) throws Exception` |  |
-| 1258 | 13 | `static void key(MapBench b) throws Exception` |  |
-
-### 11: a grown city (lines 1272-1634)
+### 7: what a page lights (lines 783-862)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1275 | 7 | `static MapBuildings.Lit every(List<BuildingsTemplate> catalog, long[] counts)` | A set of every kind a map counts, as a page's would be. |
-| 1284 | 4 | `static long[] read(CityMap m, long[] before)` | What was read since: {boxes, buildings made, times the yards and the shore's works were indexed, times sites were}. |
-| 1290 | 3 | `static CityMap.Standing tileOf(CityMap.Standing s)` | The tile a box's first plot is on, as a box of plots. |
-| 1294 | 122 | `static void grown() throws Exception` |  |
-| 1418 | 4 | `static long[] tilesOf(double[] v)` | The tiles a view's plots {left, top, right, bottom} lie on: {first column, first row, last column, last row}. |
-| 1424 | 4 | `static boolean onTiles(CityMap.Standing s, long[] t)` | Whether a box reaches over any tile of these. |
-| 1429 | 1 | `static boolean inView(CityMap.Standing s, double[] v)` |  |
-| 1432 | 168 | `static void inNoPlan(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception` | What stands in no plan - mines and wells on their sites, the shore's works, the railway's yard - is counted by the tile too, and made only to be outlined (REV-UX5 2). |
-| 1602 | 32 | `static void laterSites(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception` | Far out, every district with a site of a works that stands on several, not its first one's alone (REV-UX5 7). |
+| 785 | 77 | `static void pages(Game g, MapBench b) throws Exception` |  |
 
-### 12: a sitting recorded and followed (lines 1635-1817)
+### 14: a kind is placed on the map (UX7) (lines 863-1198)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1638 | 155 | `static Path followed(Game g, MapBench b) throws Exception` | Its recording's folder, or null. |
-| 1794 | 1 | `static List<Double> asList(double[] v)` |  |
-| 1797 | 1 | `static Path without(Path folder, List<InputLog.Event> log, Set<InputLog.Kind> kinds) throws Exception` | A copy of a recording whose log has none of the kinds. |
-| 1800 | 17 | `static Path without(Path folder, List<InputLog.Event> log, java.util.function.Predicate<InputLog.Event> left) throws Exception` | A copy of a recording whose log has none of the events left out. |
+| 866 | 10 | `static long[] water(CityLand land)` | The nearest wet plot to the city's centre on a ring of the points of a square, or null. |
+| 878 | 4 | `static void look(PlaceBench b, long x, long y, double scale) throws Exception` | The view put so that a plot is at the middle of what the panel leaves in sight, and painted. |
+| 883 | 1 | `static long onSite(Game g, BuildingsTemplate t)` |  |
+| 885 | 135 | `static void placing(Game g, MapBench m) throws Exception` |  |
+| 1022 | 26 | `static void overTheGround(Game g, PlaceBench b, BuildingsTemplate t, long cx, long cy) throws Exception` | What an order given on the bare ground leaves as it was: the ticket, a set lit by hand, the page Build was left on; and the tag clear of the ticket. |
+| 1050 | 34 | `static void ghost(PlaceBench b, BuildingsTemplate t, double[] on, double[] bare) throws Exception` | 14.5: the ghost on the map's own picture. |
+| 1086 | 22 | `static void tagStands(PlaceBench b, String label, double[] room, double[]...points) throws Exception` | The tag with the pointer at each point: nothing of it outside the map's room. |
+| 1110 | 7 | `static int edge(int[][] picture, double[] box, boolean fits)` | Pixels of the edge's colour along a box's left side, its outermost kept clear of the tag, which stands right of the pointer. |
+| 1119 | 8 | `static double changed(int[][] a, int[][] b, double[] box)` | The share of a box's pixels that two pictures differ in. |
+| 1132 | 66 | `static void kept(Game g, PlaceBench b) throws Exception` | 14.6: what it read of the plots under it is kept while they are as it read them, and read again when they are not. |
 
-### 13: the globe (lines 1818-1914)
+### 14 in a replay (lines 1199-1218)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1820 | 26 | `static void onTheGlobe() throws Exception` |  |
-| 1848 | 51 | `static void placedOnEarth(Game g, MapBench m) throws Exception` | 14's on Earth: steep ground is no place for a building, and on the globe, where no ghost is drawn, no click orders. |
-| 1901 | 13 | `static long[] steep(CityLand land)` | A plot of steep dry ground, with another beside it, near a city's centre; null for none. |
+| 1201 | 17 | `static void inAReplay(Game g, MapBench m, Path folder) throws Exception` |  |
+
+### 8 and 9 (lines 1219-1270)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1221 | 35 | `static void needs(Game g, MapBench b) throws Exception` |  |
+| 1257 | 13 | `static void key(MapBench b) throws Exception` |  |
+
+### 11: a grown city (lines 1271-1633)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1274 | 7 | `static MapBuildings.Lit every(List<BuildingsTemplate> catalog, long[] counts)` | A set of every kind a map counts, as a page's would be. |
+| 1283 | 4 | `static long[] read(CityMap m, long[] before)` | What was read since: {boxes, buildings made, times the yards and the shore's works were indexed, times sites were}. |
+| 1289 | 3 | `static CityMap.Standing tileOf(CityMap.Standing s)` | The tile a box's first plot is on, as a box of plots. |
+| 1293 | 122 | `static void grown() throws Exception` |  |
+| 1417 | 4 | `static long[] tilesOf(double[] v)` | The tiles a view's plots {left, top, right, bottom} lie on: {first column, first row, last column, last row}. |
+| 1423 | 4 | `static boolean onTiles(CityMap.Standing s, long[] t)` | Whether a box reaches over any tile of these. |
+| 1428 | 1 | `static boolean inView(CityMap.Standing s, double[] v)` |  |
+| 1431 | 168 | `static void inNoPlan(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception` | What stands in no plan - mines and wells on their sites, the shore's works, the railway's yard - is counted by the tile too, and made only to be outlined (REV-UX5 2). |
+| 1601 | 32 | `static void laterSites(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception` | Far out, every district with a site of a works that stands on several, not its first one's alone (REV-UX5 7). |
+
+### 12: a sitting recorded and followed (lines 1634-1816)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1637 | 155 | `static Path followed(Game g, MapBench b) throws Exception` | Its recording's folder, or null. |
+| 1793 | 1 | `static List<Double> asList(double[] v)` |  |
+| 1796 | 1 | `static Path without(Path folder, List<InputLog.Event> log, Set<InputLog.Kind> kinds) throws Exception` | A copy of a recording whose log has none of the kinds. |
+| 1799 | 17 | `static Path without(Path folder, List<InputLog.Event> log, java.util.function.Predicate<InputLog.Event> left) throws Exception` | A copy of a recording whose log has none of the events left out. |
+
+### 13: the globe (lines 1817-1913)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1819 | 26 | `static void onTheGlobe() throws Exception` |  |
+| 1847 | 51 | `static void placedOnEarth(Game g, MapBench m) throws Exception` | 14's on Earth: steep ground is no place for a building, and on the globe, where no ghost is drawn, no click orders. |
+| 1900 | 13 | `static long[] steep(CityLand land)` | A plot of steep dry ground, with another beside it, near a city's centre; null for none. |
 
