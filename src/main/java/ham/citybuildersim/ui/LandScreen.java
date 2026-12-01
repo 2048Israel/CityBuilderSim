@@ -367,8 +367,8 @@ final class LandScreen {
      * The four cells. GROUND FREE is coloured by NEEDS YOU's GROUND row
      * (CityNeeds.ground(): green, a block free or less amber, none red), as
      * Build's LAND FREE and the left panel are - not by the share used, which
-     * is in its line, in no colour. WAITING ON GROUND is red while any sector
-     * is; INVESTORS PAY is green or red by the margin's sign.
+     * is in its line, in no colour. WAITING ON GROUND is the ground's verdict, amber
+     * at least, while any sector is (waitingTone()); INVESTORS PAY is green or red by the margin's sign.
      */
     Cell[] strip() {
         Game g = ui.game;
@@ -382,10 +382,10 @@ final class LandScreen {
                 new Cell("GROUND FREE", LandManager.areaWords(free),
                         String.format("%.1f%%", land.getUtilisation() * 100)
                                 + " of " + LandManager.areaWords(land.getLinkedOwnedSqFt()) + " built on",
-                        BuildScreen.verdict(ground.level())),
+                        BuildScreen.verdict(ground.verdictLevel())),
                 new Cell("WAITING ON GROUND", waiting + (waiting == 1 ? " sector" : " sectors"),
                         waiting == 0 ? "every sector has room" : String.join(", ", waitingNames()),
-                        waiting > 0 ? Palette.BAD : Palette.TEXT_HEAD),
+                        waiting > 0 ? waitingTone() : Palette.TEXT_HEAD),
                 new Cell("THE WORLD ASKS", dollars(land.getGroundUsdPerSqFt()) + "/m²",
                         local(land.getAcquisitionCostPerSqFt()) + " today · crowding " + times(land.getCrowdingPremium()),
                         Palette.TEXT_HEAD),
@@ -1445,7 +1445,7 @@ final class LandScreen {
         mapView().refresh(side, place);
         javafx.scene.layout.GridPane figures = Kept.scope("figures", () -> PanelPieces.figures(panelFigures()));
         String alarm = alarmWords();
-        javafx.scene.Node alarmNode = alarm == null ? null : Kept.scope("alarm", () -> PanelPieces.sentence(alarm, Palette.BAD));
+        javafx.scene.Node alarmNode = alarm == null ? null : Kept.scope("alarm", () -> PanelPieces.sentence(alarm, waitingTone()));
         VBox column = PanelPieces.column();
         String receipt = ui.game.getLastLandReceipt();
         if (receipt != null && !receipt.isEmpty()) column.getChildren().add(Kept.scope("receipt", () -> receiptLine(receipt)));
@@ -1496,10 +1496,15 @@ final class LandScreen {
                 pays);
     }
 
+    /** What waiting on ground is coloured (UX17): the ground's own verdict, amber at least - the Land alert's, which says who waits, and the sidebar's circle's. It was red beside both while ground was free. */
+    private String waitingTone() {
+        return BuildScreen.verdict(Math.max(1, CityNeeds.ground(ui.game, SummaryScreen.WORDS).verdictLevel()));
+    }
+
     /** The alarm, one sentence, or null: who waits for room (waitingNames()), or that no ground is free (CityNeeds.ground()'s verdict); the panel's first row after the figures. */
     String alarmWords() {
         List<String> waiting = waitingNames();
-        boolean none = CityNeeds.ground(ui.game, SummaryScreen.WORDS).level() >= 2;
+        boolean none = CityNeeds.ground(ui.game, SummaryScreen.WORDS).verdictLevel() >= 2;
         if (!waiting.isEmpty()) return (none ? "No ground is free. " : "") + "Waiting for room: " + String.join(", ", waiting) + ".";
         return none ? "No ground is free: nobody can break ground until the city buys some." : null;
     }
@@ -2515,7 +2520,7 @@ final class LandScreen {
                 body.add(Kept.scope(key, () -> {
                     Label row = Kept.label(name + "  ›");
                     row.setWrapText(true);
-                    row.setStyle(Palette.words(Palette.SIZE_BODY, Palette.BAD) + " -fx-cursor: hand;");
+                    row.setStyle(Palette.words(Palette.SIZE_BODY, waitingTone()) + " -fx-cursor: hand;");
                     String word = Formats.INSTANCE.read(ui.game.getLastInvestment(key));
                     Kept.tip(row, (word == null || word.isEmpty() ? "No word recorded" : word)
                             + "\nClick for its investors.", 250);
@@ -2525,7 +2530,7 @@ final class LandScreen {
                 }));
             }
         }
-        return worthCard(Icons.ALERT, none ? Palette.TEXT_MUTED : Palette.BAD, "Waiting on ground", WAITING_INFO,
+        return worthCard(Icons.ALERT, none ? Palette.TEXT_MUTED : waitingTone(), "Waiting on ground", WAITING_INFO,
                 body.toArray(new javafx.scene.Node[0]));
     }
 

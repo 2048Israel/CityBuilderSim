@@ -48,6 +48,12 @@ import java.util.Set;
  *  12. WHAT TO DO is Build's suggestion for the alert's own need: its kind of care, its school, the wires or the
  *      plants, the burials or the plots.
  *
+ *  13. ONE VERDICT (UX17). A mark is red exactly while its need's circle, ring and row are: at every share of the streets,
+ *      the water and the power (a road at 104% served is an amber mark beside an amber "tight" circle), whatever is on site
+ *      for it, for the month's dispatch, for those a fee turns away and for the people out of work; no red circle is without
+ *      its mark and no listed row is; turning red is a step of its figure; and a building that opens brings back nothing
+ *      that was put away.
+ *
  * Every fixture CAUSES its condition on a city founded for it; none reads a played city.
  */
 public class AlertsCheck {
@@ -129,6 +135,7 @@ public class AlertsCheck {
         aReform();
         gaps();
         theAdviceIsTheNeeds();
+        oneVerdict();
 
         out.println(fails == 0 ? "\nOK" : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -571,6 +578,8 @@ public class AlertsCheck {
                 report("   its steps worsen one after the other, and the figure is past the first", rising && (after.crossed() >= 1 || after.atLeast() > 1),
                         Arrays.toString(after.steps()) + " at " + after.value());
             }
+            String apart = apart(city);
+            report("   the city's marks and its circles are one verdict", apart == null, apart == null ? "" : apart);
             if (after.holds()) caused.add(kind);
         }
         assertTrue("every kind was caused", caused.size() == Alerts.Kind.values().length);
@@ -583,12 +592,7 @@ public class AlertsCheck {
         int rows = 0;
         for (CityNeeds.Need n : CityNeeds.needsYou(town)) {
             rows++;
-            Alerts.Kind k = n.kind() == CityNeeds.Kind.CARE ? switch (n.care()) {
-                case GENERAL -> Alerts.Kind.GENERAL_CARE;
-                case CHILDCARE -> Alerts.Kind.CHILDCARE;
-                default -> Alerts.Kind.SENIOR_CARE;
-            } : NEEDS_YOU.get(n.kind()).get(0);
-            all &= holds.contains(k);
+            all &= holds.contains(markOf(n));
         }
         report("every row the list shows in a town of homes alone is an alert", all && rows > 1, rows + " rows, " + holds);
 
@@ -798,6 +802,214 @@ public class AlertsCheck {
         List<BuildAdvice.Suggestion> power = List.of(suggestion(BuildAdvice.Measure.of(BuildAdvice.Kind.POWER)));
         assertTrue("a reading with no need, or with one the city builds nothing for, has none", reads(null).answeredBy(power) == null
                 && reads(need(CityNeeds.Kind.TREASURY, no, none, false)).answeredBy(power) == null);
+    }
+
+    /* =====================================================================
+       13. ONE VERDICT: THE MARK, THE CIRCLE AND THE ROW (UX17)
+       ===================================================================== */
+
+    /** The mark a need is told by; null for the freight, which is the investors' and has a circle and no mark. */
+    static Alerts.Kind markOf(CityNeeds.Need n) {
+        switch (n.kind()) {
+            case FREIGHT: return null;
+            case JOBS:    return Alerts.Kind.OUT_OF_WORK;
+            case CARE:    return n.care() == CareType.GENERAL ? Alerts.Kind.GENERAL_CARE : n.care() == CareType.CHILDCARE ? Alerts.Kind.CHILDCARE : Alerts.Kind.SENIOR_CARE;
+            default:      return NEEDS_YOU.get(n.kind()).get(0);
+        }
+    }
+
+    static Map<Alerts.Kind, Alerts.Reading> marks(Game g) {
+        Map<Alerts.Kind, Alerts.Reading> all = new EnumMap<>(Alerts.Kind.class);
+        for (Alerts.Reading r : Alerts.measure(g)) all.put(r.kind(), r);
+        return all;
+    }
+
+    static String tone(boolean holds, boolean bad) { return !holds ? "none" : bad ? "red" : "amber"; }
+
+    /** Where a city's marks and its circles, rows and list part, or null: a mark red and its need not, or its need red and it not; a red circle over a mark that is not; a listed row with no mark. */
+    static String apart(Game g) {
+        Map<Alerts.Kind, Alerts.Reading> marks = marks(g);
+        for (Alerts.Reading r : marks.values()) {
+            if (r.holds() && r.need() != null && r.bad() != (r.need().verdictLevel() == 2)) {
+                return r.kind() + ": the mark is " + tone(true, r.bad()) + " over a verdict of " + r.need().verdictLevel() + " (" + r.line() + ")";
+            }
+        }
+        List<CityNeeds.Need> all = CityNeeds.measure(g, CityNeeds.PLAIN);
+        for (CityNeeds.Need n : all) {
+            Alerts.Reading r = marks.get(markOf(n));
+            if (n.verdictLevel() == 2 && !(r.holds() && r.bad())) return n.label() + " is red and its mark is " + tone(r.holds(), r.bad()) + " (" + n.reading() + ")";
+            if (n.level() > 0 && !r.holds()) return n.label() + " is listed and has no mark (" + n.reading() + ")";
+        }
+        for (CityNeeds.Ring ring : CityNeeds.rings(g, all, CityNeeds.PLAIN)) {
+            Alerts.Kind k = ring.need() == null ? null : markOf(ring.need());
+            if (k == null) continue;
+            Alerts.Reading r = marks.get(k);
+            if ((ring.met().level() == 2) != (r.holds() && r.bad())) {
+                return "the " + ring.circle() + " circle is " + (ring.met().level() == 2 ? "red" : "not red") + " (" + ring.figure() + ") and its mark " + tone(r.holds(), r.bad());
+            }
+        }
+        return null;
+    }
+
+    static CityNeeds.Need row(Game g, CityNeeds.Kind kind) {
+        for (CityNeeds.Need n : CityNeeds.measure(g, CityNeeds.PLAIN)) if (n.kind() == kind) return n;
+        throw new IllegalStateException("no row of " + kind);
+    }
+
+    static CityNeeds.Ring circle(Game g, CityNeeds.Circle c) {
+        for (CityNeeds.Ring r : CityNeeds.rings(g, CityNeeds.measure(g, CityNeeds.PLAIN), CityNeeds.PLAIN)) if (r.circle() == c) return r;
+        throw new IllegalStateException("no circle " + c);
+    }
+
+    /** The city's streets, water or power serving this share of what is asked of them. */
+    static void serve(Game g, CityNeeds.Kind kind, double share) {
+        UtilitiesHandler uh = g.getServicesManager().getUtilitiesHandler();
+        InfrastructureManager roads = g.getInfrastructureManager();
+        quietly(() -> {
+            switch (kind) {
+                case WATER -> set(uh, "waterConsumption", uh.getWaterProduction() / share);
+                case ROADS -> {
+                    double want = roads.getStreetCapacity() / share;
+                    set(roads, "load", want);
+                    for (int i = 0; i < 3; i++) set(roads, "load", AlertsCheck.<Double>get(roads, "load") * want / roads.getStreetLoad());
+                }
+                // The peak hour follows the month's draw: scaled to it until it serves the share.
+                default -> {
+                    uh.setWattsConsumption(uh.getProduction());
+                    for (int i = 0; i < 6; i++) {
+                        CityNeeds.PowerPeak p = CityNeeds.powerPeak(g);
+                        uh.setWattsConsumption(uh.getConsumption() * p.supply() / p.demand() / share);
+                    }
+                    uh.energyRatio = 1;
+                }
+            }
+        });
+    }
+
+    /** How many of a served row's steps a share has crossed, as Reading.crossed() counts them. */
+    static int crossed(double[] steps, double share) {
+        int n = 0;
+        for (double s : steps) if (share <= s) n++;
+        return n;
+    }
+
+    static void oneVerdict() {
+        out.println("\n--- 13. one verdict: the mark, the circle and the row ---");
+
+        // A month of it, so that its plants and its works have run.
+        Game served = founded("served");
+        quietly(() -> served.simulateMonths(1));
+        for (CityNeeds.Kind kind : List.of(CityNeeds.Kind.ROADS, CityNeeds.Kind.WATER, CityNeeds.Kind.POWER)) {
+            Alerts.Kind k = NEEDS_YOU.get(kind).get(0);
+            CityNeeds.Circle c = kind == CityNeeds.Kind.ROADS ? CityNeeds.Circle.STREETS : kind == CityNeeds.Kind.WATER ? CityNeeds.Circle.WATER : CityNeeds.Circle.POWER;
+            String wrong = null, stepless = null, off = null;
+            boolean red = false, amber = false, none = false;
+            Alerts.Reading was = null;
+            for (int p = 300; p >= 10; p--) {
+                serve(served, kind, p / 100.0);
+                if (p == 100) serve(served, kind, 1.0005);   // on the line a rounding decides it; its two sides are read
+                Alerts.Reading r = marks(served).get(k);
+                double share = row(served, kind).met().share();
+                if (Math.abs(share - p / 100.0) > .002 && off == null) off = p + "% reads " + share;
+                String a = apart(served);
+                if (a != null && wrong == null) wrong = "at " + p + "%: " + a;
+                if (was != null && r.bad() && !was.bad() && r.step() <= was.step() && stepless == null) stepless = "at " + p + "% red at step " + r.step();
+                red |= r.holds() && r.bad();
+                amber |= r.holds() && !r.bad();
+                none |= !r.holds();
+                was = r;
+            }
+            report("fixture: the " + c.word().toLowerCase() + " serve what they are set to, from 300% to 10%: no mark, an amber one and a red one", off == null && red && amber && none, off == null ? "" : off);
+            report("at every share the mark is red exactly while the circle and the row are", wrong == null, wrong == null ? "" : wrong);
+            report("...and turning red is a step of its figure", stepless == null, stepless == null ? "" : stepless);
+            double[] steps = was.steps();
+            report("...that step is crossed under 100% and not at it, where the circle is still tight", crossed(steps, 1) == crossed(steps, 1.01) && crossed(steps, .9999) == crossed(steps, 1) + 1,
+                    crossed(steps, 1.01) + " at 101%, " + crossed(steps, 1) + " at 100%, " + crossed(steps, .9999) + " under it");
+        }
+        for (double share : new double[] {1.04, 1.08, 1.10}) {
+            serve(served, CityNeeds.Kind.ROADS, share);
+            Alerts.Reading r = marks(served).get(Alerts.Kind.STREETS);
+            CityNeeds.Ring ring = circle(served, CityNeeds.Circle.STREETS);
+            report("streets at " + CityNeeds.servedPct(share) + ": an amber mark, \"tight\", beside the amber circle", r.holds() && !r.bad() && r.title().equals("The streets are tight")
+                    && ring.met().level() == 1 && ring.figure().endsWith(CityNeeds.TIGHT), tone(r.holds(), r.bad()) + " \"" + r.title() + "\" beside \"" + ring.figure() + "\" of level " + ring.met().level());
+        }
+
+        // Put away while it is tight, it is back under the whole of it, and not before.
+        serve(served, CityNeeds.Kind.ROADS, 1.08);
+        Alerts.Reading tight = marks(served).get(Alerts.Kind.STREETS);
+        Alerts away = new Alerts();
+        Inbox mail = new Inbox();
+        away.take(List.of(tight), 1, mail);
+        away.dismiss(tight, 1, mail);
+        serve(served, CityNeeds.Kind.ROADS, 1.01);
+        boolean held = putAway(away, marks(served).get(Alerts.Kind.STREETS), 2);
+        serve(served, CityNeeds.Kind.ROADS, .99);
+        assertTrue("streets put away at 108% are out at 101% and back at 99%, red", held && onRow(away, marks(served).get(Alerts.Kind.STREETS), 3) && marks(served).get(Alerts.Kind.STREETS).bad());
+
+        // What is on site for it changes the list, not the colour; and when it opens nothing that was put away comes back.
+        Map<Alerts.Kind, String> answers = new java.util.LinkedHashMap<>();
+        answers.put(Alerts.Kind.POWER, "Coal Power Plant");
+        answers.put(Alerts.Kind.WATER, "Water Treatment Plant");
+        answers.put(Alerts.Kind.STREETS, "Gravel Road");
+        answers.put(Alerts.Kind.DEAD, "Crematorium");
+        answers.put(Alerts.Kind.CRIME, "Police Station");
+        answers.put(Alerts.Kind.CELLS, "Jail");
+        answers.put(Alerts.Kind.HOMES, "House");
+        for (Map.Entry<Alerts.Kind, String> e : answers.entrySet()) {
+            Game g = founded("site-" + e.getKey().name().toLowerCase());
+            Alerts.Reading before = cause(g, e.getKey());
+            // Short of power by the wires, it is the grid's units that answer it.
+            String name = before.need().wires() ? g.getBuildingManager().getTemplate(Substations.DISTRIBUTION_ID).getName() : e.getValue();
+            quietly(() -> g.getBuildingManager().addStack(template(g, name), 1, false));
+            Alerts.Reading on = of(g, e.getKey());
+            String a = apart(g);
+            report(e.getKey() + ": red, and red with a " + name + " on site, which eases the list to amber", before.bad() && on.bad() && on.need().onSite() > 0
+                    && on.need().level() == 1 && a == null, "on site " + on.need().onSite() + ", listed at " + on.need().level() + ", " + tone(on.holds(), on.bad()) + (a == null ? "" : "; " + a));
+            Alerts put = new Alerts();
+            put.take(List.of(on), 1, mail);
+            put.dismiss(on, 1, mail);
+            assertTrue("...put away with it on site, it stays away when it has opened and the figure is what it was", putAway(put, before, 2));
+        }
+
+        // A month's dispatch that left load unserved, over a peak hour that is met.
+        Game dark = founded("dark");
+        quietly(() -> dark.simulateMonths(1));
+        serve(dark, CityNeeds.Kind.POWER, 3);
+        dark.getServicesManager().getUtilitiesHandler().energyRatio = .96;
+        Alerts.Reading power = marks(dark).get(Alerts.Kind.POWER);
+        CityNeeds.Ring ring = circle(dark, CityNeeds.Circle.POWER);
+        report("96% of the month's load delivered, 300% at the peak hour: a red mark and a red circle, both at 96%", power.holds() && power.bad() && ring.met().level() == 2
+                && power.figure().equals("96%") && ring.figure().equals("96% · short") && power.line().startsWith("96%") && apart(dark) == null,
+                tone(power.holds(), power.bad()) + " \"" + power.line() + "\" beside \"" + ring.figure() + "\"");
+
+        // The fee turns away most of a city whose beds are enough: served is who is treated, and the list reads the beds.
+        Game dear = founded("dear");
+        quietly(() -> dear.simulateMonths(1));
+        double people = CareType.GENERAL.populationServed(dear.getCohorts());
+        quietly(() -> dear.getBuildingManager().addStack(template(dear, "General Hospital"), 40, true));
+        double turned = people * .6;
+        AlertsCheck.<double[]>get(dear.getHealthcare(), "offered")[CareType.GENERAL.ordinal()] = people;
+        AlertsCheck.<double[]>get(dear.getHealthcare(), "served")[CareType.GENERAL.ordinal()] = people - turned;
+        CityNeeds.Need care = row(dear, CityNeeds.Kind.CARE);
+        Alerts.Reading doctor = marks(dear).get(Alerts.Kind.GENERAL_CARE);
+        report("fixture: general care is off the list and serves 40%, the rest priced out", care.care() == CareType.GENERAL && care.level() == 0 && care.value() >= Inbox.GENERAL_SAID
+                && Math.abs(care.met().share() - .4) < .01, care.reading() + ", covers " + care.value() + ", level " + care.level());
+        report("...its circle is red, and so is its mark", care.met().level() == 2 && doctor.holds() && doctor.bad() && apart(dear) == null,
+                "a verdict of " + care.met().level() + " and the mark " + tone(doctor.holds(), doctor.bad()));
+
+        // The Jobs circle's red is past the share at which nobody moves here for work, and so is the mark's.
+        Game idle = founded("idle");
+        Alerts.Reading many = cause(idle, Alerts.Kind.OUT_OF_WORK);
+        report("out of work past " + Alerts.words(Alerts.Unit.SHARE, CityNeeds.JOBLESS_FAR) + ": the Jobs circle is red and so is its mark",
+                circle(idle, CityNeeds.Circle.JOBS).met().level() == 2 && many.holds() && many.bad(), tone(many.holds(), many.bad()) + " beside " + circle(idle, CityNeeds.Circle.JOBS).figure());
+
+        // A first bank on site: what is wrong is still that there is none.
+        Game none = founded("no-bank");
+        retire(none, t -> t.getName().equals("Commercial Bank"));
+        quietly(() -> none.getBuildingManager().addStack(template(none, "Commercial Bank"), 1, false));
+        Alerts.Reading bank = marks(none).get(Alerts.Kind.BANK);
+        report("a first bank on site: the mark still says there is none, and not that it has lent all it can", bank.holds() && bank.need().onSite() > 0 && bank.title().equals("There is no bank"),
+                bank.title() + ", " + bank.line());
     }
 
     /* =====================================================================
