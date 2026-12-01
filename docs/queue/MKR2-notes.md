@@ -239,7 +239,7 @@ readings. None contains an old label.
 - What DK1 was filed on (a full share desk's room, main's path at HN1) was not
   seen on the branch: the twins' bank is equal to 1.5e-16 at the month they part.
 
-### D2. The decade's red (REV-MKR2 5)
+### D2. The decade's red (REV-MKR2 5; the path as reviewed, 2dbc7da97, without OX2)
 
 The month and the year are green. The twins are equal to about 1e-14 for fifteen
 months after the reform and **part at the sixteenth (month 137)**, in
@@ -299,6 +299,44 @@ apart, 7e-16 of money left of takings in the millions, against a band relative t
 itself. That is the check's band, not the model's; HCT1's row carries it (the band
 should be against the month's takings). None is DK1's.
 
+### D3. The decade on OX2's path
+
+OX2 moves who is in which household, so the decade parts elsewhere. Played month by
+month (Probe2) and clearing by clearing (Probe5b on instrumented copies, the money
+normalised):
+
+| Tree | The twins hold to | Decade lines red |
+|---|---|---|
+| OX2 merged (243ec7f86) | 4.4e-02 on output, and the people are apart | 8: the people, output, its year, rent, price level, currency, treasury, bank (the till green) |
+| ...with D2's signature counterfactual | 1.3e-02 | the same 8 |
+| ...and the door halves' and the groups' residues left out of the two emergency passes | 1e-11 to month +20, then an orphan cell (E2) | not run to the decade |
+| ...and E2's mend | 1e-11 to +41, 9e-09 at +42, 1e-04 at +57 | 7, at most 1.1e-06 |
+| **the branch: E2's mend, no counterfactual, on 0.9.237** | | **7**, at most 2.2e-06: the people are equal |
+| **...on 0.9.239 (UX4, PL1)** | | **7**, at most 6.6e-07 |
+
+**What parts them:**
+
+- D2's: a budget to the bit in `DemandSignature`.
+- `HousingMarket.emergencyDoubling()` offers a vacant door's halves wherever `n > 0`, where
+  its neighbours ask for more than `packingRounding`: 1.4e-14 of a door, with a rent,
+  turns `allocate()`'s `freeOffers` off, and the same guests are grouped by budget, 73
+  groups against 46 (+14, 25 of a family's homes). Its twin had no such door.
+- `emergencySharing()` the same on its groups: `groups > 0` of a residue, 5 demands
+  against 6 (+14).
+- At +57, 78 guests against 79 in the doubling; a second pass then runs on 1 demand and 16
+  offers in one twin and 99 and 32 in the other.
+- E2's: an orphan cell of 2^-47 households (+21).
+
+The first four are one class, the housing clearing's served order following a rounding:
+HCT1's row carries all of them. E2 is PH1's and is mended here. None is OX2's, PL1's or
+DK1's.
+
+**The seven lines on 0.9.239** (the people, the till and the debt are green; the band is
+1e-09): output 9.5320257077 != 9.5320287203 (3.16e-07), its year's 4.15e-08, rent 1.16e-08,
+the price level 6.57e-07, the currency 3.96e-07, the treasury 1.61e-09, the bank 7.27e-08.
+The treasury is red by a hair and may come and go with the path; its row stands while HCT1
+is open.
+
 The mend is HousingChoice's, not built here: the queue row HCT1.
 
 ## C. Owed
@@ -341,7 +379,51 @@ are FAR1's batch). Its two `DeathRecordCheck` approvals and DK1's nine dead ones
 census: OX2 moves who is in which household, PH1 what each brings there. One ensemble and
 one ALL dry run judge both; a fail takes them apart again.
 
-@@OX2RUN@@
+### E2. The orphan section's residue (PH1, found through OX2)
+
+With the arrivals' children placed, the builder takes every child of a band in many
+months; `rebuild()` section 5 read what the subtractions leave (2^-47, 7e-15 to 3e-14 of a
+household) as an orphan. At +21 of the decade the plain twin's ORPHAN:BABY had 7.1e-15
+households; 7.3e-05 of the month's income paid to it was 1.02e10 a household, and the
+month after, half a real household (0.376) was means tested on a twelfth of it: **8.5e8 of
+means income, so no food voucher for years**. Its twin had exactly nobody. That is PH1's
+fault on another pool. Mended where it arises: section 5 leaves a band out of the orphans
+at or under `packingRounding(the band)`, the rounding the packing already uses. A few
+orphans are still orphans.
+
+- `DeathRecordCheck` 5b, new: 60 seeded towns, 24 months of arrivals and leavers (1,440
+  months): 409 bands placed whole, 3,911 with orphans (the fewest 1.2e-04 of a child,
+  kept), **0 of rounding**. Red by mutation on the old line: 190 placed whole, **219 of
+  rounding**.
+- Not mended here, and main's: a cell's investment income is struck per household of its
+  holdings' month and the means test reads it on the next month's households
+  (`c.meansIncome += (investmentIncome - meansIncome) / 12`, after the census). At ordinary
+  sizes it is a small lag. Left as it is, so nobody's means test moves with a batch that
+  is about residues.
+
+### E3. The checks on the merged tree
+
+Before E2's mend, 38 harnesses on 0.9.237 with OX2: green, but DenominationCheck (8,
+above), and FundCheck (1, "a limit posts at its limit") and HousingDoorCheck (1, the
+fixture's refused order), both known.
+
+After it, on 0.9.237: DeathRecord 70 OK, Denomination 1,177 OK and 7 red, Outside 125,
+HouseholdFlow 182, Household 307, HouseholdMemory 40, HouseholdStage 92, Health 262,
+Hunger 112, CausesOfDeath 219, DeathCareFirst 82, ArrivalMix 86, Population 251,
+Housing 68, Reload 134, SaveFile 1,661, FundLedger 192, Grocery 57 OK, HousingChoice and
+HousingMarket clean, Fund (its known line).
+
+On 0.9.239 (main db8e5f5d5: UX4, PL1), 15 harnesses: Denomination 1,177 OK and the 7,
+HouseholdFlow 183, Hunger 113, NeedsBar 151, Alerts 253, GapOrder 34, MarketClear 108,
+Materials 236, Outside 125, DeathRecord 70, ReadPath 92, SaveFile 1,664, Reload 134,
+Housing 68, StaffingDraw 165 OK: exit 3, the decade's rows alone.
+
+### E4. Main's UX4 sidebar (0.9.238)
+
+`CityNeeds.figure()` said "all fed" of FOOD wherever its value was under .005, a founding
+city's circle too. It shows a dash for a city nobody has shopped in and "measured fed"
+where some came since the sale (REV-MKR2's rule on every reader). HungerCheck and
+HouseholdFlowCheck assert both; `NeedsBarCheck` is green.
 
 ## For the manual
 
