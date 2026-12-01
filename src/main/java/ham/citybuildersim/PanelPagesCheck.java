@@ -1,6 +1,7 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.ui.FollowBench;
+import ham.citybuildersim.ui.Money;
 import ham.citybuildersim.ui.FrameBench;
 import ham.citybuildersim.ui.PanelBench;
 import ham.citybuildersim.ui.Palette;
@@ -51,6 +52,14 @@ import java.util.List;
  *   8. SERVICES > SAFETY (slice A3): the crime figure is not green over Canada's rate, nor "caught, not held", nor the dot; no fraction
  *      of a person; no prison is one line and no chart; the police cost $0 only while the founding constabulary is said to be on shift;
  *      the forecast stands beside the officers' one Build button; many cells and few prisoners say the spare.
+ *
+ *   9. INFRASTRUCTURE > ROADS, TRANSIT, BOOKS (slice B1): FLOW's note in the first row says the share every business works at,
+ *      in the road's tone, in both forms, and no small line under the headline says it again; the second strip is gone and the trips with
+ *      nothing in them are one line; the works on site are the body's size; with no transit built the page is exactly one line and the one
+ *      build button, no dial and no zeros, and the fare is there once a line is on site or stands; the net has one label with its sign in
+ *      the figure, the statement's figures stand at the card's right, and no multiplier is drawn whatever the price level has drifted to; the
+ *      Books page says the roads' upkeep (the model's), transit's costs and fares, the ports' dues and upkeep and their sum, every line on
+ *      the page, and Services' books do not say the roads' upkeep.
  *
  * {@code -Dpanel.tabs=services,land} runs the named tabs alone (a slice's own run; the suite runs all four).
  */
@@ -126,6 +135,10 @@ public class PanelPagesCheck {
             utilities();
             fresh();
             safety();
+        }
+        if (holds("infrastructure")) {
+            fresh();
+            infrastructure();
         }
     }
 
@@ -715,6 +728,170 @@ public class PanelPagesCheck {
         b.wide();
         check("prisons wide: the spare is said too", b.says(spare) && !fractions());
         b.frame.key(KeyCode.ESCAPE);
+    }
+
+    /* ===== 9. Infrastructure > Roads, Transit, Books ===== */
+
+    static final String I_ROADS = "infrastructure-roads", I_TRANSIT = "infrastructure-transit", I_BOOKS = "infrastructure-books";
+
+    /** A share as the pages write it: a whole per cent. */
+    static String percent(double share) { return Formats.INSTANCE.percentage(share, "%.0f%%"); }
+
+    /** A multiplier drawn before its figure over a sane size ("x30698.129", "×30.7k"): the price level's drift written as a factor. */
+    static boolean rawMultiplier() throws Exception {
+        java.util.regex.Pattern raw = java.util.regex.Pattern.compile("(^|\\s)[x×](\\d{3,}|\\d+\\.\\d{3,}|\\d[\\d.]*[kMBT]\\b)");
+        for (String w : b.words()) if (raw.matcher(w).find()) return true;
+        return false;
+    }
+
+    /** A building ordered by the model's own means (Game.buildStack): it is on site until the months finish it. */
+    static void order(BuildingsTemplate t, long quantity) throws Exception {
+        PrintStream real = System.out;
+        System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+        try {
+            FollowBench.fx(() -> g.buildStack(t, quantity, false));
+        } finally {
+            System.setOut(real);
+        }
+        b.frame.redraw();
+    }
+
+    /** The page on show says this line exactly once (the words of a line that wraps are one label). */
+    static boolean once(String part) throws Exception { return saying(part) == 1; }
+
+    static void infrastructure() throws Exception {
+        out.println("--- 9. Infrastructure > Roads, Transit, Books ---");
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        InfrastructureManager roads = g.getInfrastructureManager();
+        EconomyManager econ = g.getEconomyManager();
+        TaxPolicy policy = econ.getTaxPolicy();
+        BuildingManager bm = g.getBuildingManager();
+        String minus = "−";
+
+        // ROADS: the consequence is the first row's, in the road's tone, in both forms.
+        double flow = roads.getThroughputRatio();
+        check("fixture: the road holds traffic back (flow " + percent(flow) + ")", flow < 1, String.valueOf(flow));
+        String every = "every business at " + percent(flow), served = CityNeeds.servedPct(roads.getServed());
+        b.open(I_ROADS);
+        check("roads: FLOW's figure is the model's throughput (" + percent(flow) + ") and its note says " + every + ", in the figures row",
+                b.figureWords().contains(percent(flow)) && b.figureWords().contains(every), b.figureWords().toString());
+        check("...in the tone of the road's verdict, which SERVED's figure has", b.figureStyle(percent(flow)) != null
+                && java.util.Objects.equals(b.figureStyle(percent(flow)), b.figureStyle(served)), b.figureStyle(percent(flow)) + " / " + b.figureStyle(served));
+        check("...and no small grey line under the headline says it again", !b.says("of its output") && saying(every) == 1);
+        CityNeeds.Need streets = null;
+        for (CityNeeds.Need n : needs()) if (n.kind() == CityNeeds.Kind.ROADS && n.verdictLevel() > 0) streets = n;
+        check("the streets short are an alert: Alerts raises STREETS while NEEDS YOU lists them short (" + (streets != null) + ")", alertHolds(Alerts.Kind.STREETS) == (streets != null));
+        check("roads: the three streams are rows with their ring, and the trips with nothing in them are ONE line naming them, no empty track",
+                saying("gets through") == 3 && b.words().stream().filter(w -> w.contains("no transit yet") && w.contains("nobody owns a car yet")
+                        && w.contains("no rail or highways yet")).count() == 1 && !b.says(minus + " on transit") && !b.says("+ the cars"), b.words().toString());
+        b.wide();
+        check("roads wide: FLOW says it once, no line under the headline", saying(every) == 1 && !b.says("of its output"), b.words().toString());
+        check("...one strip of figures: CARS once, none of the second strip", b.words().stream().filter(w -> w.startsWith("CARS")).count() == 1
+                && !b.says("CARS PER HOUSEHOLD") && !b.says("ROOM BEFORE IT SLOWS") && !b.says("BUILT FOR LORRIES") && b.says("room before it slows"));
+        check("...the trips with nothing are one line, not empty tracks", b.words().stream().filter(w -> w.contains("no transit yet") && w.contains("nobody owns a car yet")
+                && w.contains("no rail or highways yet")).count() == 1 && !b.says(minus + " on transit") && !b.says("+ the cars"), b.words().toString());
+        check("roads wide: the one build button says \"" + PanelBench.buildFor() + "\" and the history link is a door", b.buildButtons().equals(List.of(PanelBench.buildFor()))
+                && b.says("The road over the years"), b.buildButtons().toString());
+        b.frame.key(KeyCode.ESCAPE);
+
+        // Road works on site: their words are the body's size, not a 10 px line.
+        BuildAdvice.Measure roadMeasure = BuildAdvice.Measure.of(BuildAdvice.Kind.ROADS);
+        BuildingsTemplate street = null;
+        for (BuildingsTemplate t : bm.getTemplates()) if (street == null && roadMeasure.serves(t) && t.getCategory() == BuildingType.INFRASTRUCTURE && t.getCashCost() > 0) street = t;
+        order(street, 2);
+        check("fixture: road works are on site (" + street.getName() + ")", !BuildAdvice.onSite(g, roadMeasure).isEmpty());
+        b.open(I_ROADS);
+        check("roads: the works on site are written at the body's size (" + Palette.SIZE_BODY + " px)", b.typeSize("the hollow dot is where they leave it") >= Palette.SIZE_BODY,
+                String.valueOf(b.typeSize("the hollow dot is where they leave it")));
+
+        // TRANSIT with nothing built: one line and Build for it; no dial, no zeros.
+        BuildingsTemplate bus = bm.getTemplateByName("Bus Network");
+        check("fixture: no transit stands and none is on site", roads.getTransitCapacity() <= 0 && BuildAdvice.onSite(g, BuildAdvice.Measure.of(BuildAdvice.Kind.TRANSIT)).isEmpty());
+        b.open(I_TRANSIT);
+        check("transit: no line stands is exactly ONE line, and the one build button", once(PanelBench.noTransit()) && b.buildButtons().equals(List.of(PanelBench.buildFor())), b.words().toString());
+        check("...no fare dial, no \"what it would do\" of zeros, no ladder, no net of $0", b.sliders() == 0 && !b.says("WHAT IT WOULD DO") && !b.says("THE FARE")
+                && !b.says(PanelBench.netLabel()) && !b.says("Riders"), b.words().toString());
+        b.wide();
+        check("transit wide: the same one line, no dial, no zeros", once(PanelBench.noTransit()) && b.sliders() == 0 && !b.says("WHAT IT WOULD DO") && !b.says("details"), b.words().toString());
+        b.frame.key(KeyCode.ESCAPE);
+
+        // ...and Books with nothing built is one line; with a street, no line and no port, one line each, nothing of zeros.
+        b.open(I_BOOKS);
+        check("books: nothing built is one line and no chart", econ.getRoadUpkeep() > 0 || once("No road is kept") && b.pictures() == 0, b.words().toString());
+        stand(street, 1);
+        b.open(I_BOOKS);
+        double upkeep = econ.getRoadUpkeep();
+        check("fixture: the roads cost an upkeep (" + upkeep + ")", upkeep > 0);
+        check("books: the roads' upkeep line is the model's (" + Money.signedTight(upkeep, true) + ") and the chart is above it", b.says("Roads' upkeep")
+                && b.words().contains(Money.signedTight(upkeep, true)) && b.pictures() > 0 && !b.says("details"), b.words().toString());
+        check("...no transit line and no port are one line each, not lines of zeros", once(PanelBench.noTransit()) && once("No port stands; nothing is spent.")
+                && !b.says("Drivers and crews") && !b.says("ALL TOGETHER"), b.words().toString());
+
+        // A line on site: the fare is there to set before anybody rides.
+        order(bus, 1);
+        check("fixture: a transit line is on site and none stands yet", roads.getTransitCapacity() <= 0 && !BuildAdvice.onSite(g, BuildAdvice.Measure.of(BuildAdvice.Kind.TRANSIT)).isEmpty());
+        b.open(I_TRANSIT);
+        check("transit: with a line on site the fare's dial is there", b.sliders() >= 1 && b.says("THE FARE") && !b.says(PanelBench.noTransit()), b.words().toString());
+        for (int m = 0; m < 6 && roads.getTransitCapacity() <= 0; m++) month();
+        stand(bus, 2);
+        month();
+        b.frame.redraw();
+        check("fixture: transit stands (" + Math.round(roads.getTransitCapacity()) + " seats)", roads.getTransitCapacity() > 0);
+
+        // TRANSIT built: the fare in today's money and in per cent, one label for the net, the statement at the card's right.
+        b.open(I_TRANSIT);
+        double net = econ.getTransitNet();
+        String netFigure = Money.signedTight(Math.abs(net), net > 0);
+        check("transit: the fare's dial is there once there is something to ride", b.sliders() >= 1 && b.says("THE FARE") && b.says("WHAT IT WOULD DO"));
+        check("...the net has ONE label (\"" + PanelBench.netLabel() + "\") with the sign in the figure " + netFigure, saying(PanelBench.netLabel()) >= 1
+                && !b.says("Net cost to the city") && !b.says("Net profit to the city") && b.words().contains(netFigure), b.words().toString());
+        double fromRight = b.fromRight(netFigure);
+        check("...the statement's figures stand at the card's right (" + Math.round(fromRight) + " px from the sheet's side), not 560 px from their labels", fromRight >= 0 && fromRight < 90);
+        double fuel = roads.getFuelPerJourney();
+        check("...the ride is written in today's money (" + Money.unitPrice(policy.chargedFare()) + ") and against a drive's fuel in per cent", b.words().contains(Money.unitPrice(policy.chargedFare()) + " a ride")
+                && (fuel <= 0 || b.says("a ride costs " + percent(policy.chargedFare() / fuel) + " of a drive's fuel")), b.words().toString());
+        double was = policy.getExpectedLevel();
+        FollowBench.fx(() -> { policy.setExpectedLevel(30698.129); return null; });
+        b.frame.redraw();
+        check("...whatever the price level has drifted to (x30698), no multiplier is drawn", !rawMultiplier() && b.words().contains(Money.unitPrice(policy.chargedFare()) + " a ride"), b.words().toString());
+        b.wide();
+        check("transit wide: the same - one label for the net, no multiplier, the fare's dial", !rawMultiplier() && !b.says("Net cost to the city") && !b.says("Net profit to the city")
+                && b.words().contains(netFigure) && b.sliders() >= 1 && !b.buildButtons().isEmpty() && b.buildButtons().stream().allMatch(PanelBench.buildFor()::equals), b.buildButtons().toString());
+        b.frame.key(KeyCode.ESCAPE);
+        FollowBench.fx(() -> { policy.setExpectedLevel(was); return null; });
+        b.frame.redraw();
+
+        // BOOKS with a line and a port: the transit's costs and fares, the ports' dues and upkeep, and the sum, every line on the page.
+        BuildingsTemplate terminal = bm.getTemplateByName("Bulk Terminal");
+        stand(terminal, 1);
+        month();
+        b.frame.redraw();
+        double fares = econ.getTransitFares(), bill = econ.getTransitBill(), dues = econ.getPortDues(), portUp = econ.getPortUpkeep(), roadUp = econ.getRoadUpkeep();
+        check("fixture: a terminal stands and costs an upkeep (" + portUp + "), and the transit bill is " + bill, portUp > 0 && bill > 0);
+        double sum = econ.getInfrastructureNet();
+        check("the model's sum is its parts: fares + dues - roads - transit - ports", Math.abs(sum - (fares + dues - roadUp - bill - portUp)) < 1e-6, sum + "");
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? "books wide" : "books";
+            b.open(I_BOOKS);
+            if (wide) b.wide();
+            check(form + ": the roads' upkeep, " + Money.signedTight(roadUp, true) + ", and the chart", b.says("Roads' upkeep") && b.words().contains(Money.signedTight(roadUp, true)) && b.pictures() > 0, b.words().toString());
+            check(form + ": transit's costs and fares, with the sign in the net (" + Money.signedTight(fares, false) + " fares)", b.says("Drivers and crews") && b.says("Upkeep of the lines and terminals")
+                    && b.words().contains(Money.signedTight(fares, false)) && b.words().contains(Money.signedTight(econ.getTransitWages(), true)) && !b.says(PanelBench.noTransit()), b.words().toString());
+            check(form + ": the ports' dues and upkeep (" + Money.signedTight(portUp, true) + ")", b.says("Dues paid to the city") && b.says("Ports' upkeep") && b.words().contains(Money.signedTight(portUp, true))
+                    && b.words().contains(Money.signedTight(dues, false)) && !b.says("No port stands"), b.words().toString());
+            check(form + ": the sum of the three, " + Money.signedTight(Math.abs(sum), sum < 0), b.says("ALL TOGETHER") && b.words().contains(Money.signedTight(Math.abs(sum), sum < 0))
+                    && !b.says("details") && !b.says("Net cost to the city"), b.words().toString());
+            if (wide) b.frame.key(KeyCode.ESCAPE);
+        }
+
+        // Services' books no longer say the roads' upkeep.
+        for (String page : List.of(U_BOOKS, "services-health-books")) {
+            b.open(page);
+            check(page + ": the roads' upkeep is not said here, in the panel", !b.says("Roads' upkeep") && !b.words().contains(Money.signedTight(roadUp, true)), b.words().toString());
+            b.wide();
+            check(page + " wide: nor on the wide page", !b.says("Roads' upkeep") && !b.words().contains(Money.signedTight(roadUp, true)));
+            b.frame.key(KeyCode.ESCAPE);
+        }
     }
 
     /** How many build buttons a page shows wide, in the head and in its cards; the page is left folded back to the panel. */

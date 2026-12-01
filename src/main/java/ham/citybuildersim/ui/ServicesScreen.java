@@ -4410,7 +4410,7 @@ final class ServicesScreen {
     /**
      * The utilities' books, in both forms (UX9): what each plant sells against what it costs as two bars, the sum of the two,
      * and under them the statement, open, every line with its amount. With nothing sold and nothing spent, one line and no
-     * chart. The roads' upkeep is Infrastructure's, so it is not here (roadUpkeep() is the figure it reads).
+     * chart. The roads' upkeep is Infrastructure's, so it is not here (its Books page reads EconomyManager.getRoadUpkeep()).
      */
     void utilityBooksPage(VBox page) {
         UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
@@ -4481,25 +4481,6 @@ final class ServicesScreen {
                 ? "Power sells at the month's clearing price, and it cleared at $0: the founding grid runs free. "
                         + power(uh.getBilledElectricityDraw()) + " is billed, and nothing is charged for it."
                 : "Nothing was sold: none of the " + power(uh.getBilledElectricityDraw()) + " billed was served this month.";
-    }
-
-    /**
-     * THE ROADS' REPAIR BILL, which until 2026-09-09 could only ever read
-     * ZERO. This asked BuildingManager for the INFRASTRUCTURE category's
-     * `upkeep`, and no road has ever had an upkeep figure - the field was
-     * only ever filled in for healthcare and education. So the Services
-     * screen carried a line that was structurally incapable of being
-     * non-zero, which is worse than not carrying it: a player reads $0 and
-     * concludes roads are free to keep.
-     *
-     * They are not, and now the model says so. This is the real charge,
-     * from the same per-category maintenance the whole city pays.
-     *
-     * UX9: no page of Services draws it (the road is Infrastructure's); the figure stays here for that page to read.
-     */
-    double roadUpkeep() {
-        return ui.game.getEconomyManager().maintenanceBillFor(BuildingType.INFRASTRUCTURE,
-                Math.max(0, ui.game.getBuildingManager().getConstructionMaterialPrice()));
     }
 
     /** The share of a draw that is billed: the measured share, where the books said "four fifths" (0.7.28). */

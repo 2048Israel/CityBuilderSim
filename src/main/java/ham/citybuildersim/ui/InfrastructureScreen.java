@@ -121,12 +121,15 @@ final class InfrastructureScreen {
        money and the modes are categories.
        ===================================================================== */
 
-    /** The tab's four pages, in the strip's order; the first is the one it starts on, and falls back to for a page it does not know (FR4: "The railway" and "Freight" are one page, and the Ports a new one; open("The railway") still opens Freight on its Rail division). */
-    static final String[] INFRA_PAGES =
-            {"Roads", "Transit", "Freight", "Ports"};
+    /** The Books page's name (UX9): Infrastructure's own books, as Services' systems have theirs. */
+    static final String BOOKS = "Books";
 
-    /** Each page's icon on its chip (0.7.29; FR4): the road, the bus, the lorry and the ship. */
-    static final String[] INFRA_ICONS = {Icons.ROADS, Icons.BUS, Icons.LORRY, Icons.TANKER};
+    /** The tab's five pages, in the strip's order (UX9: the Books last); the first is the one it starts on, and falls back to for a page it does not know (FR4: "The railway" and "Freight" are one page, and the Ports a new one; open("The railway") still opens Freight on its Rail division). */
+    static final String[] INFRA_PAGES =
+            {"Roads", "Transit", "Freight", "Ports", BOOKS};
+
+    /** Each page's icon on its chip (0.7.29; FR4; UX9): the road, the bus, the lorry, the ship and the books. */
+    static final String[] INFRA_ICONS = {Icons.ROADS, Icons.BUS, Icons.LORRY, Icons.TANKER, Icons.BOOKS};
 
     /** The freight business's divisions, in the strip's order (FR4; spec-freight-and-infrastructure 6): All is today's Freight page, Haulage the trucks, Rail the railway, Ports the Ports page. */
     static final String[] DIVISIONS = {"All", "Haulage", "Rail", "Ports"};
@@ -208,10 +211,59 @@ final class InfrastructureScreen {
      * Freight, the division `freightDivision`) names. `all`: CityNeeds.measure(game, SummaryScreen.WORDS).
      */
     void drawPage(List<CityNeeds.Need> all) {
+        // UX9: the two forms each in a scope of their own, from the same view of the model (PanelPieces).
+        if (narrow()) Kept.scope("panel", () -> drawPanelPage(all));
+        else Kept.scope("wide", () -> drawWidePage(all));
+    }
+
+    /** Whether the page is drawn in the panel beside the map, so in its narrow form (UX9): the page methods ask this too. */
+    boolean narrow() { return ui.narrowNow(); }
+
+    /** The page's scope key: its name, Freight's with its division. */
+    private String pageKey() { return "Freight".equals(infraPage) ? "Freight/" + freightDivision : infraPage; }
+
+    /* ---------------------------------------------------------------------
+       THE PANEL'S FRAME (UX9, 2026-12-01)
+
+       Beside the map the page is a head that stays (its tabs) over a body that
+       scrolls: the five figures in one row, then the page. The path line over
+       it has the title and the Back and Wide buttons, so there is no title head
+       here. The Freight and Ports pages are still their wide content, under
+       the division strip as it draws today, until they have a panel form.
+       --------------------------------------------------------------------- */
+
+    /** The page drawn in the panel (UX9): PanelPieces' head over its body, the figures row and the page in its column. */
+    private void drawPanelPage(List<CityNeeds.Need> all) {
+        VBox column = PanelPieces.column();
+        Kept.scope(pageKey(), () -> {
+            column.getChildren().add(Kept.scope("figures", this::panelFigures));
+            if ("Freight".equals(infraPage) || "Ports".equals(infraPage)) column.getChildren().add(Kept.scope("divisions", this::divisionStrip));
+            switch (infraPage) {
+                case "Transit" -> transitPanel(column);
+                case "Freight" -> {
+                    switch (freightDivision) {
+                        case "Haulage" -> haulagePage(column);
+                        case "Rail"    -> railwayPage(column);
+                        default        -> freightPage(column);
+                    }
+                }
+                case "Ports"   -> portsPage(column);
+                case BOOKS     -> booksPage(column);
+                default        -> roadsPanel(column, all);
+            }
+        });
+        javafx.scene.layout.FlowPane tabs = Kept.scope("pages", () -> PanelPieces.tabs(INFRA_PAGES, infraPage, name -> open(name)));
+        javafx.scene.control.ScrollPane scroller = PanelPieces.body(ui, column);
+        body = scroller;
+        ui.setPage(PanelPieces.page(PanelPieces.head(tabs), scroller));
+    }
+
+    /** The wide page: today's, the frame over the page's own scroller. */
+    private void drawWidePage(List<CityNeeds.Need> all) {
         boolean freight = "Freight".equals(infraPage) || "Ports".equals(infraPage);
         // Kept (KP2): each page is a scope keyed by its name (Freight's by its division too), so nothing of one
         // page is handed to another, and a page opened has a scroller of its own, at its top.
-        Kept.scope("Freight".equals(infraPage) ? "Freight/" + freightDivision : infraPage, () -> {
+        Kept.scope(pageKey(), () -> {
             VBox page = widePage();
             switch (infraPage) {
                 case "Transit" -> transitPage(page);
@@ -223,6 +275,7 @@ final class InfrastructureScreen {
                     }
                 }
                 case "Ports"   -> portsPage(page);
+                case BOOKS     -> booksPage(page);
                 default        -> roadsPage(page, all);
             }
 
@@ -258,30 +311,29 @@ final class InfrastructureScreen {
     private static final String BOUND_TO_SCROLLER = "infrastructure.scroller";
 
     /**
-     * The head: "Infrastructure" with the people teal's swatch, and at its
-     * right the two doors every page has - Build's Infrastructure (Roads &
-     * transit until FR4), opened on the ring this page explains (transit's on
-     * Transit, the road's elsewhere; the Ports' on its category), or Build's
-     * Freight on the Freight page, in the building pink; and the road over the
-     * years, City History on its throughput line.
+     * The head, in Services' form (UX9): "Infrastructure › Roads" with the people teal's swatch - the title a way back to the
+     * first page - and at its right the one "Build for it", in the building pink, opening the category this page builds in
+     * (buildForPage()); and the road over the years, City History on its throughput line, a quiet door.
      */
     HBox head() {
-        HBox build;
-        if ("Freight".equals(infraPage)) {
-            build = doorPill("Build · Freight", Icons.BUILD, Palette.BUILDING,
-                    () -> ui.buildScreen.openCategory(BuildAdvice.RAIL));
-        } else if ("Ports".equals(infraPage)) {
-            build = doorPill("Build · Infrastructure", Icons.BUILD, Palette.BUILDING,
-                    () -> ui.buildScreen.openCategory(BuildAdvice.ROADS));
-        } else {
-            BuildAdvice.Measure m = BuildAdvice.Measure.of(
-                    "Transit".equals(infraPage) ? BuildAdvice.Kind.TRANSIT : BuildAdvice.Kind.ROADS);
-            build = doorPill("Build · Infrastructure", Icons.BUILD, Palette.BUILDING, () -> ui.buildScreen.openOn(m));
-        }
-        return pageHead("Infrastructure", Palette.PEOPLE, build,
+        return pageHead("Infrastructure", Palette.PEOPLE, () -> open(INFRA_PAGES[0]), infraPage, null,
+                PanelPieces.buildFor(this::buildForPage),
                 door("The road over the years", Palette.ACCENT, () -> ui.historyScreen.openOn("roadRatio")));
     }
 
+    /**
+     * Build opened on what this page builds in (UX9): the streets' ring on Roads and the Books, the transit ring on Transit, Freight's
+     * category on Freight. The Ports are built in Infrastructure's category (BuildingType.PORTS is among its types), not Freight's.
+     */
+    void buildForPage() {
+        switch (infraPage) {
+            case "Freight" -> ui.buildScreen.openCategory(BuildAdvice.RAIL);
+            case "Ports"   -> ui.buildScreen.openCategory(BuildAdvice.ROADS);
+            case "Transit" -> ui.buildScreen.openOn(BuildAdvice.Measure.of(BuildAdvice.Kind.TRANSIT));
+            default        -> ui.buildScreen.openOn(BuildAdvice.Measure.of(BuildAdvice.Kind.ROADS));
+        }
+
+    }
     /**
      * The division strip (FR4), under the page chips on the Freight and Ports
      * pages: All, Haulage, Rail and Ports, the open one lit. The Ports are the
@@ -311,8 +363,11 @@ final class InfrastructureScreen {
        carries its change on last month, from History's road throughput.
        --------------------------------------------------------------------- */
 
-    HBox vitals(List<CityNeeds.Need> all) {
+    /** One of the five figures, as both forms draw it (UX9: the wide strip's cells and the panel's row are made from the same five). */
+    record Reading(String scope, String label, String value, String note, String tone, String where, Runnable go) { }
 
+    /** The five figures: both road figures, who rides, who drives and what the railway carries. */
+    List<Reading> readings() {
         InfrastructureManager roads = ui.game.getInfrastructureManager();
         ham.citybuildersim.sectors.Freight rail = ui.game.getSectors().freight();
         CityNeeds.Served served = roadServed(roads);
@@ -323,46 +378,68 @@ final class InfrastructureScreen {
         // In today's money (0.7.45; the UI spec's B7, D13): what a rider is charged, the dial at the struck level.
         double fare = ui.game.getEconomyManager().getTaxPolicy().chargedFare();
 
-        // Kept (KP2): each cell a scope of its own; FLOW's change on last month comes and goes inside its cell's.
-        VBox full = Kept.scope("served", () -> limitCell("SERVED", CityNeeds.servedPct(served.share()),
-                BuildScreen.servedWords(served) + ": its capacity over the trips on it", tone,
-                "The road: how much of its traffic it serves, and what it lets through", () -> open("Roads")));
-        VBox flow = Kept.scope("flow", () -> {
-            VBox cell = limitCell("FLOW", pct(roads.getThroughputRatio()), flowWords(roads), tone,
-                    "The road: what every business gets through it", () -> open("Roads"));
-            String change = flowChange();
-            if (change != null) {
-                cell.getChildren().add(Kept.scope("change", () -> {
-                    Label c = Kept.label(change);
-                    c.setWrapText(true);
-                    c.setMaxWidth(LIMIT_CELL - 28);
-                    c.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-                    return c;
-                }));
-            }
-            return cell;
-        });
-        VBox riding = Kept.scope("riding", () -> limitCell("ON TRANSIT",
-                pct(commuters > 0 ? roads.getTransitRiders() / commuters : 0),
-                roads.getTransitCapacity() <= 0 ? "nothing built"
-                        : fare <= 0 ? "of commuters · riding free" : "of commuters · at " + unitPrice(fare) + " a ride",
-                roads.getTransitCapacity() <= 0 ? Palette.TEXT_MUTED : Palette.TEXT_HEAD,
-                "Transit: who rides, and the fare", () -> open("Transit")));
-        VBox cars = Kept.scope("cars", () -> limitCell("CARS", pct(owned),
-                owned <= 0 ? "nobody drives" : String.format("per household · %.2f× on the commute", roads.carRoadFactor()),
-                Palette.TEXT_HEAD, "The road: what the cars add to it", () -> open("Roads")));
-        VBox byRail = Kept.scope("by rail", () -> limitCell("BY RAIL", pct(roads.getRailShare(Traffic.BULK)),
-                rail.trackTonnes() <= 0 ? "no track"
-                        : "of bulk · quoting " + pct(rail.getQuote()) + " of a lorry",
-                rail.trackTonnes() <= 0 ? Palette.TEXT_MUTED : Palette.TEXT_HEAD,
-                "The railway", () -> open("The railway")));
-        return vitalsBar(full, flow, riding, cars, byRail);
+        return List.of(
+                new Reading("served", "SERVED", CityNeeds.servedPct(served.share()),
+                        BuildScreen.servedWords(served) + ": its capacity over the trips on it", tone,
+                        "The road: how much of its traffic it serves, and what it lets through", () -> open("Roads")),
+                new Reading("flow", "FLOW", pct(roads.getThroughputRatio()), flowWords(roads), tone,
+                        "The road: what every business gets through it", () -> open("Roads")),
+                new Reading("riding", "ON TRANSIT", pct(commuters > 0 ? roads.getTransitRiders() / commuters : 0),
+                        roads.getTransitCapacity() <= 0 ? "nothing built"
+                                : fare <= 0 ? "of commuters · riding free" : "of commuters · at " + unitPrice(fare) + " a ride",
+                        roads.getTransitCapacity() <= 0 ? Palette.TEXT_MUTED : Palette.TEXT_HEAD,
+                        "Transit: who rides, and the fare", () -> open("Transit")),
+                new Reading("cars", "CARS", pct(owned),
+                        owned <= 0 ? "nobody drives" : String.format("per household · %.2f× on the commute", roads.carRoadFactor()),
+                        Palette.TEXT_HEAD, "The road: what the cars add to it", () -> open("Roads")),
+                new Reading("by rail", "BY RAIL", pct(roads.getRailShare(Traffic.BULK)),
+                        rail.trackTonnes() <= 0 ? "no track"
+                                : "of bulk · quoting " + pct(rail.getQuote()) + " of a lorry",
+                        rail.trackTonnes() <= 0 ? Palette.TEXT_MUTED : Palette.TEXT_HEAD,
+                        "The railway", () -> open("The railway")));
     }
 
-    /** FLOW's note: the road's status in a word, with what it costs once it bites. */
+    HBox vitals(List<CityNeeds.Need> all) {
+        String change = flowChange();
+        // Kept (KP2): each cell a scope of its own; FLOW's change on last month comes and goes inside its cell's.
+        List<VBox> cells = new ArrayList<>();
+        for (Reading r : readings()) {
+            cells.add(Kept.scope(r.scope(), () -> {
+                VBox cell = limitCell(r.label(), r.value(), r.note(), r.tone(), r.where(), r.go());
+                if ("FLOW".equals(r.label()) && change != null) {
+                    cell.getChildren().add(Kept.scope("change", () -> {
+                        Label c = Kept.label(change);
+                        c.setWrapText(true);
+                        c.setMaxWidth(LIMIT_CELL - 28);
+                        c.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+                        return c;
+                    }));
+                }
+                return cell;
+            }));
+        }
+        return vitalsBar(cells.toArray(new VBox[0]));
+    }
+
+    /** The five figures as the panel's one row (UX9): each reading's label, figure, note and, on FLOW, its change on last month; each a door to its page. */
+    javafx.scene.layout.GridPane panelFigures() {
+        String change = flowChange();
+        List<PanelPieces.Figure> figures = new ArrayList<>();
+        for (Reading r : readings()) {
+            PanelPieces.Figure f = PanelPieces.Figure.of(r.label(), r.value(), r.tone(), r.note()).to(r.where(), r.go());
+            figures.add("FLOW".equals(r.label()) && change != null ? f.moved(change) : f);
+        }
+        return PanelPieces.figures(figures);
+    }
+
+    /**
+     * FLOW's note (UX9): what the flow does to the city, the page's consequence - every shop, plant and site works at the flow's
+     * share of its output - and, while the road is clear, that nothing is lost; "busy" while it is about to slow.
+     */
     static String flowWords(InfrastructureManager roads) {
-        if (roads.isCongested()) return "congested: output at " + pct(roads.getThroughputRatio());
-        return roads.isStrained() ? "busy: about to slow" : "clear";
+        double flow = roads.getThroughputRatio();
+        if (flow < 1) return "every business at " + pct(flow);
+        return roads.isStrained() ? "busy: about to slow" : "clear: full output";
     }
 
     /** FLOW's change on last month, from History's road throughput (its last two months kept): "▼ 0.6 pts on last month"; null with fewer than two. */
@@ -500,29 +577,104 @@ final class InfrastructureScreen {
         InfrastructureManager.RoadBreakdown walk = roads.roadBreakdown();
 
         // Kept (KP2): each part of the page a scope of its own, so what comes and goes inside one shifts nothing after it.
-        page.getChildren().add(Kept.scope("hero", () -> heroCard(roadHeroLeft(roads, all), 340, roadWalk(roads, walk))));
+        // UX9: one strip of figures at the top (the network's four joined the cards they belong to: the capacity and the room to the
+        // road's headline, the lorries' share to the freight streams' cards, the cars to the top strip's CARS).
+        page.getChildren().add(Kept.scope("hero", () -> heroCard(roadHeroLeft(roads, all, FlowCurve.W), 340, roadWalk(roads, walk))));
         page.getChildren().add(Kept.scope("on it head",
                 () -> sectionHead("WHAT IS ON IT", null, hint("a card opens the page that takes it off the road"))));
         page.getChildren().add(Kept.scope("streams", () -> streamCards(roads, walk)));
-        page.getChildren().add(Kept.scope("network", () -> networkStrip(roads)));
         page.getChildren().add(Kept.scope("details", () -> details("roads", "the network, the streams and the cars, line by line",
                 detailsOpen, ui::redraw, () -> roadsStatement(roads, walk))));
     }
 
-    /** The hero's left: THE ROAD, both figures as a pair, what the flow costs, the status chip, the curve and what is on site. */
-    VBox roadHeroLeft(InfrastructureManager roads, List<CityNeeds.Need> all) {
+    /* ---------------------------------------------------------------------
+       THE ROADS IN THE PANEL (UX9, 2026-12-01)
+
+       The headline and the curve at the card's width, the three streams as
+       rows with their ring - what gets through - and what a trip costs, the
+       walk from trips to the road as a short list, and the old statement
+       behind "Open wide".
+       --------------------------------------------------------------------- */
+
+    /** The Roads page in the panel (UX9). */
+    void roadsPanel(VBox page, List<CityNeeds.Need> all) {
+        InfrastructureManager roads = ui.game.getInfrastructureManager();
+        InfrastructureManager.RoadBreakdown walk = roads.roadBreakdown();
+        double plot = PanelPieces.CARD_WIDE - FlowCurve.LEFT - FlowCurve.RIGHT;
+
+        page.getChildren().add(Kept.scope("hero", () -> ServicesScreen.card(roadHeroLeft(roads, all, plot))));
+        page.getChildren().add(Kept.scope("on it head", () -> PanelPieces.heading("WHAT IS ON IT", null,
+                "a row opens the page that takes it off the road")));
+        for (Traffic s : Traffic.values()) page.getChildren().add(Kept.scope(s, () -> streamRow(roads, walk, s)));
+        page.getChildren().add(Kept.scope("trips head", () -> PanelPieces.heading("FROM TRIPS TO THE ROAD", WALK_INFO, null)));
+        page.getChildren().add(Kept.scope("trips", () -> tripsCard(roads, walk)));
+        page.getChildren().add(Kept.scope("statement", () -> PanelPieces.openWide(ui,
+                "The network, the streams and the cars, line by line", null)));
+    }
+
+    /** One stream as a row (UX9): the ring of what gets through, what it makes and puts on the road, what a trip costs, what relieves it. */
+    VBox streamRow(InfrastructureManager roads, InfrastructureManager.RoadBreakdown walk, Traffic s) {
+        int i = s.ordinal();
+        double gets = roads.throughputOf(s);
+        return PanelPieces.ringRow(PanelPieces.ring(gets, streamColour(s), pct(gets)), streamIcon(s), streamColour(s), s.label(), COSTS_INFO,
+                null, () -> open(reliefPage(s)), s == Traffic.COMMUTERS ? "Transit: who rides, and what the cars cost" : "The railway: what it carries",
+                figureLine(shortNumber(walk.raw()[i]), "trips made ·", shortNumber(walk.onRoad()[i]), "on the road"),
+                PanelPieces.note(String.format("gets through %s · costs the road %.2f× a trip", pct(gets), walk.costPerTrip(s)), Palette.TEXT_LABEL),
+                PanelPieces.note(reliefWords(roads, walk, s), Palette.TEXT_MUTED));
+    }
+
+    /** What relieves a stream, in a line (both forms): who rides and who drives, or what the railway and the highways carry. */
+    static String reliefWords(InfrastructureManager roads, InfrastructureManager.RoadBreakdown walk, Traffic s) {
+        if (s == Traffic.COMMUTERS) {
+            return (walk.transitOff() > 0 ? shortNumber(walk.transitOff()) + " ride transit" : "nobody rides transit")
+                    + " · " + (walk.carsAdd() > 0 ? "cars add " + shortNumber(walk.carsAdd()) : "nobody drives a car");
+        }
+        double off = walk.freightOff()[s.ordinal()];
+        boolean rail = roads.getRailShare(s) > 0, highways = roads.getHighwayShare() > 0;
+        if (!rail && !highways && off <= 0) return "no rail or highways yet";
+        return (rail ? "rail carries " + pct(roads.getRailShare(s)) : "no rail") + " · "
+                + (highways ? pct(roads.getHighwayShare()) + " of the network is built for lorries" : "no highways")
+                + " · rail and highways take " + shortNumber(off) + " trips off";
+    }
+
+    /** The walk from trips to the road as a short list (UX9): the rows with something in them, then one line for those with nothing. */
+    VBox tripsCard(InfrastructureManager roads, InfrastructureManager.RoadBreakdown walk) {
+        VBox lines = Kept.column(3, PanelPieces.line("Trips the city makes", people(walk.rawTotal()), null, false));
+        if (walk.transitOff() > 0) lines.getChildren().add(Kept.scope("transit", () -> PanelPieces.line("− on transit", "−" + people(walk.transitOff()), null, false)));
+        if (walk.carsAdd() > 0) lines.getChildren().add(Kept.scope("cars", () -> PanelPieces.line("+ the cars", "+" + people(walk.carsAdd()), null, false)));
+        if (walk.freightOffTotal() > 0) {
+            lines.getChildren().add(Kept.scope("freight", () -> PanelPieces.line("− rail and highways", "−" + people(walk.freightOffTotal()), null, false)));
+        }
+        lines.getChildren().add(PanelPieces.line("On the road", people(walk.effective()), Palette.TEXT_HEAD, true));
+        lines.getChildren().add(PanelPieces.line("Capacity", people(roads.getCapacity()) + " trips", null, false));
+        lines.getChildren().add(PanelPieces.line("Slows past", people(roads.getFreeFlowLoad()) + " trips", Palette.TEXT_MUTED, false));
+        VBox card = ServicesScreen.card(lines);
+        String nothing = nothingOnTheWalk(roads, walk);
+        if (!nothing.isEmpty()) card.getChildren().add(Kept.scope("nothing", () -> PanelPieces.note(nothing, Palette.TEXT_MUTED)));
+        return card;
+    }
+
+    /** The walk's rows with nothing in them, named in one line (UX9): "no transit yet · nobody owns a car yet · no rail or highways yet"; empty when every row has something. */
+    static String nothingOnTheWalk(InfrastructureManager roads, InfrastructureManager.RoadBreakdown walk) {
+        List<String> none = new ArrayList<>();
+        if (walk.transitOff() <= 0) none.add(roads.getTransitCapacity() <= 0 ? "no transit yet" : "nobody rides transit");
+        if (walk.carsAdd() <= 0) none.add("nobody owns a car yet");
+        if (walk.freightOffTotal() <= 0) none.add("no rail or highways yet");
+        return String.join(" · ", none);
+    }
+
+    /**
+     * The hero's left: THE ROAD, both figures as a pair, the status chip, the curve `plot` px across, what is on site, and the
+     * network's capacity and room (UX9: what the second strip said; what the flow costs is in the first strip's FLOW).
+     */
+    VBox roadHeroLeft(InfrastructureManager roads, List<CityNeeds.Need> all, double plot) {
         CityNeeds.Served served = roadServed(roads);
         String tone = BuildScreen.servedTone(served);
         double flow = roads.getThroughputRatio();
 
-        VBox left = Kept.column(6, caption("THE ROAD", null),
+        VBox left = Kept.column(6, caption("THE ROAD", FLOW_INFO + (roads.isCongested() ? "\n\n" + congestedWords(flow) : "")),
                 pairLine(CityNeeds.servedPct(served.share()), tone, BuildScreen.servedWords(served) + "  →",
                         pct(flow), Palette.TEXT_HEAD, "flow"));
-        left.getChildren().add(infoLine(flow < 1
-                        ? "every shop, plant and site works at " + pct(flow) + " of its output"
-                        : "flowing freely: every shop, plant and site works at its full output",
-                FLOW_INFO + (roads.isCongested() ? "\n\n" + congestedWords(flow) : ""), true,
-                Palette.SIZE_BODY, Palette.TEXT_LABEL, 340));
         // Kept (KP2): the status chip and the site line come and go, each a scope of its own.
         if (!"Clear".equals(roads.getStatus())) {
             left.getChildren().add(Kept.scope("status", () -> chip(roads.getStatus().toUpperCase(), tone)));
@@ -532,21 +684,25 @@ final class InfrastructureScreen {
         BuildAdvice.Measure m = BuildAdvice.Measure.of(BuildAdvice.Kind.ROADS);
         BuildScreen.RingWords ring = ui.buildScreen.ringWords(m, all);
         double then = ring.units() > 0 ? BuildAdvice.served(ui.game, m, BuildAdvice.onSite(ui.game, m)) : Double.NaN;
-        left.getChildren().add(flowCurve(served.share(), then, tone));
+        left.getChildren().add(flowCurve(served.share(), then, tone, plot));
         if (ring.units() > 0) {
             left.getChildren().add(Kept.scope("site", () -> {
                 HBox site = Kept.row(6, icon(Icons.CRANE, Palette.BUILDING, 13),
-                        words(ring.onSite() + " · the hollow dot is where they leave it", Palette.SIZE_LABEL, Palette.BUILDING));
+                        words(ring.onSite() + " · the hollow dot is where they leave it", Palette.SIZE_BODY, Palette.BUILDING));
                 site.setAlignment(Pos.CENTER_LEFT);
                 return site;
             }));
         }
+        left.getChildren().add(Kept.scope("capacity", () -> words("capacity " + people(roads.getCapacity()) + " trips a month: "
+                + people(roads.getBuiltCapacity()) + " built + " + people(InfrastructureManager.BASE_CAPACITY) + " always there · room before it slows: "
+                + (roads.getHeadroom() > 0 ? people(roads.getHeadroom()) + " trips, on the load the curve reads" : "none, past the free-flow line"),
+                Palette.SIZE_BODY, Palette.TEXT_LABEL)));
         return left;
     }
 
-    /** The flow curve, made once and told its figures (Kept; a curve outside a draw is a new one). */
-    static FlowCurve flowCurve(double served, double then, String tone) {
-        FlowCurve curve = Kept.of(FlowCurve.class, FlowCurve::new);
+    /** The flow curve, made once and told its figures (Kept; a curve outside a draw is a new one): `plot` px across, the wide page's or the card's. */
+    static FlowCurve flowCurve(double served, double then, String tone, double plot) {
+        FlowCurve curve = Kept.of(FlowCurve.class, () -> new FlowCurve(plot));
         curve.set(served, then, tone);
         return curve;
     }
@@ -583,28 +739,27 @@ final class InfrastructureScreen {
         List<ScaleRow> rows = new ArrayList<>();
         rows.add(ScaleRow.of("Trips the city makes", people(raw), streams(walk.raw())).strong()
                 .tip("The trips everything standing makes, by stream, before anything is taken off or added."));
-        rows.add(ScaleRow.of("− on transit", "−" + people(walk.transitOff()),
+        if (walk.transitOff() > 0) rows.add(ScaleRow.of("− on transit", "−" + people(walk.transitOff()),
                         List.of(Run.of(afterTransit, walk.transitOff(), Palette.PEOPLE).outlined()
                                 .tip("Commuters on a tram or a bus: " + people(walk.transitOff()) + " trips off the road")
                                 .go(() -> open("Transit"))))
-                .empty(roads.getTransitCapacity() <= 0 ? "no transit yet" : "nobody rides")
                 .go(() -> open("Transit")));
-        rows.add(ScaleRow.of("+ the cars", "+" + people(walk.carsAdd()),
+        if (walk.carsAdd() > 0) rows.add(ScaleRow.of("+ the cars", "+" + people(walk.carsAdd()),
                         List.of(Run.of(afterTransit, walk.carsAdd(), Palette.PEOPLE_LIGHT)
                                 .tip(String.format("%s commuters still driving, at %.2f trips of road each"
                                         + "\nwithout cars the road would carry %s", people(walk.driving()),
                                         walk.carFactor(), people(walk.withoutCars())))
                                 .go(() -> open("Transit"))))
-                .empty("nobody owns a car yet").info(roads.getCarOwnership() > 0 ? CARS_INFO : NO_CARS_INFO)
+                .info(CARS_INFO)
                 .go(() -> open("Transit")));
-        rows.add(ScaleRow.of("− rail and highways", "−" + people(walk.freightOffTotal()),
+        if (walk.freightOffTotal() > 0) rows.add(ScaleRow.of("− rail and highways", "−" + people(walk.freightOffTotal()),
                         List.of(Run.of(afterCars - walk.freightOff()[b] - walk.freightOff()[g], walk.freightOff()[g], Palette.BUSINESS)
                                         .outlined().tip("Goods taken off the road: " + people(walk.freightOff()[g]) + " trips")
                                         .go(() -> open("The railway")),
                                 Run.of(afterCars - walk.freightOff()[b], walk.freightOff()[b], Palette.ORE)
                                         .outlined().tip("Bulk taken off the road: " + people(walk.freightOff()[b]) + " trips")
                                         .go(() -> open("The railway"))))
-                .empty("no rail or highways yet").go(() -> open("The railway")));
+                .go(() -> open("The railway")));
         rows.add(ScaleRow.of("On the road", people(effective), streams(walk.onRoad())).strong()
                 .tip("The load the curve reads: " + people(effective) + " trips against a capacity of " + people(cap)));
 
@@ -628,6 +783,14 @@ final class InfrastructureScreen {
         key.getChildren().add(hollow);
         key.setAlignment(Pos.CENTER_LEFT);
         box.getChildren().add(key);
+        // UX9: the rows with nothing in them are one line naming them, not empty tracks.
+        String nothing = nothingOnTheWalk(roads, walk);
+        if (!nothing.isEmpty()) {
+            boolean noCars = walk.carsAdd() <= 0;
+            box.getChildren().add(Kept.<Node>scope("nothing", () -> noCars
+                    ? infoLine(nothing, NO_CARS_INFO, true, Palette.SIZE_BODY, Palette.TEXT_MUTED, 700)
+                    : words(nothing, Palette.SIZE_BODY, Palette.TEXT_MUTED)));
+        }
         return box;
     }
 
@@ -690,39 +853,12 @@ final class InfrastructureScreen {
                 c.getChildren().add(Kept.column(3, bar, words("gets through " + pct(gets), Palette.SIZE_LABEL, Palette.TEXT_LABEL)));
                 c.getChildren().add(infoLine(String.format("costs the road %.2f× a trip", walk.costPerTrip(s)),
                         COSTS_INFO, true, Palette.SIZE_BODY, Palette.TEXT_HEAD, 400));
-                String relief;
-                if (s == Traffic.COMMUTERS) {
-                    relief = (walk.transitOff() > 0 ? shortNumber(walk.transitOff()) + " ride transit" : "nobody rides transit")
-                            + " · " + (walk.carsAdd() > 0 ? "cars add " + shortNumber(walk.carsAdd()) : "nobody drives a car");
-                } else {
-                    relief = (roads.getRailShare(s) > 0 ? "rail carries " + pct(roads.getRailShare(s)) : "no rail")
-                            + " · rail and highways take " + shortNumber(walk.freightOff()[i]) + " trips off";
-                }
-                c.getChildren().add(words(relief, Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+                c.getChildren().add(words(reliefWords(roads, walk, s), Palette.SIZE_LABEL, Palette.TEXT_MUTED));
                 return c;
             });
             grid.add(card, at, 0);
         }
         return grid;
-    }
-
-    /** The network in four figures: what it can carry, the room before it slows (on the load the curve reads), the lorry share, the cars. */
-    HBox networkStrip(InfrastructureManager roads) {
-        double owned = roads.getCarOwnership();
-        HBox strip = vitalsBar(
-                Kept.scope("capacity", () -> limitCell("CAPACITY", people(roads.getCapacity()),
-                        "trips a month · " + people(roads.getBuiltCapacity()) + " built + "
-                        + people(InfrastructureManager.BASE_CAPACITY) + " always there", Palette.TEXT_HEAD)),
-                Kept.scope("room", () -> limitCell("ROOM BEFORE IT SLOWS", people(roads.getHeadroom()),
-                        roads.getHeadroom() > 0 ? "trips, on the load the curve reads" : "none: past the free-flow line",
-                        Palette.TEXT_HEAD)),
-                Kept.scope("lorries", () -> limitCell("BUILT FOR LORRIES", pct(roads.getHighwayShare()),
-                        "of the network is grade-separated", Palette.TEXT_HEAD)),
-                Kept.scope("cars", () -> limitCell("CARS PER HOUSEHOLD", pct(owned),
-                        owned <= 0 ? "nobody drives" : String.format("a driver asks %.2f trips of road", roads.carRoadFactor()),
-                        Palette.TEXT_HEAD)));
-        strip.setAlignment(Pos.CENTER_LEFT);
-        return strip;
     }
 
     /** The old Roads page, line by line, in its fold: the network, the streams' grid and the cars (B3's room and B6's costs fixed). */
@@ -793,8 +929,11 @@ final class InfrastructureScreen {
      * share moved. Its constructor makes its parts with new, never through Kept.
      */
     static final class FlowCurve extends javafx.scene.layout.Pane {
-        /** The plot's size, and the room for the axes' figures at its left and under it. */
-        private static final double W = 270, H = 104, LEFT = 38, TOP = 10, BOTTOM = 18, RIGHT = 16, DOT = 5;
+        /** The plot's width on the wide page (UX9: the panel's is its card's less the axes' room), its height, and the room for the axes' figures at its left and under it. */
+        static final double W = 270;
+        private static final double H = 104, LEFT = 38, TOP = 10, BOTTOM = 18, RIGHT = 16, DOT = 5;
+        /** The plot's width in this curve. */
+        private final double plot;
         private final Label useLabel, flowLabel, xLow, xHigh, yHigh, yLow, over;
         private final javafx.scene.shape.Line xAxis, yAxis, down, across;
         private final Region[] bands = new Region[3];
@@ -811,9 +950,10 @@ final class InfrastructureScreen {
         /** Whether the hollow dot is among the children, and whether the curve has been told anything yet. */
         private boolean hollowShown, told;
 
-        /** Its parts, made once in its life (Kept: a kept curve is told each month's figures by set()). */
-        FlowCurve() {
-            xAxis = new javafx.scene.shape.Line(LEFT, TOP + H + .5, LEFT + W, TOP + H + .5);
+        /** Its parts, made once in its life (Kept: a kept curve is told each month's figures by set()), its plot `plot` px across. */
+        FlowCurve(double plot) {
+            this.plot = plot;
+            xAxis = new javafx.scene.shape.Line(LEFT, TOP + H + .5, LEFT + plot, TOP + H + .5);
             yAxis = new javafx.scene.shape.Line(LEFT - .5, TOP, LEFT - .5, TOP + H);
             for (javafx.scene.shape.Line l : new javafx.scene.shape.Line[] {xAxis, yAxis}) {
                 l.setStroke(javafx.scene.paint.Color.web(Palette.EDGE));
@@ -858,7 +998,7 @@ final class InfrastructureScreen {
             yLow = label(Palette.TEXT_MUTED);
             over = label(Palette.TEXT_HEAD);
 
-            double wide = LEFT + W + RIGHT, tall = TOP + H + BOTTOM;
+            double wide = LEFT + plot + RIGHT, tall = TOP + H + BOTTOM;
             setMinSize(wide, tall);
             Pieces.prefSize(this, wide, tall);
             setMaxSize(wide, tall);
@@ -977,7 +1117,7 @@ final class InfrastructureScreen {
             return l;
         }
 
-        private static double x(double served) { return LEFT + W * Math.max(0, Math.min(CURVE_MAX, served)) / CURVE_MAX; }
+        private double x(double served) { return LEFT + plot * Math.max(0, Math.min(CURVE_MAX, served)) / CURVE_MAX; }
 
         private static double y(double flow, double span) {
             return TOP + H * (1 - flow) / span;
@@ -990,14 +1130,14 @@ final class InfrastructureScreen {
             place(useLabel, ux - useLabel.prefWidth(-1) / 2, baseY);
             place(flowLabel, LEFT - 4 - flowLabel.prefWidth(-1), fy - flowLabel.prefHeight(-1) / 2);
             place(xLow, LEFT - xLow.prefWidth(-1) / 2, baseY);
-            place(xHigh, LEFT + W - xHigh.prefWidth(-1) / 2, baseY);
+            place(xHigh, LEFT + plot - xHigh.prefWidth(-1) / 2, baseY);
             place(yHigh, LEFT - 4 - yHigh.prefWidth(-1), TOP - yHigh.prefHeight(-1) / 2);
             place(yLow, LEFT - 4 - yLow.prefWidth(-1), TOP + H - yLow.prefHeight(-1) / 2);
             Kept.give(xLow.visibleProperty(), Math.abs(ux - LEFT) > 24);
-            Kept.give(xHigh.visibleProperty(), Math.abs(ux - (LEFT + W)) > 28);
+            Kept.give(xHigh.visibleProperty(), Math.abs(ux - (LEFT + plot)) > 28);
             Kept.give(yHigh.visibleProperty(), Math.abs(fy - TOP) > 10);
             Kept.give(yLow.visibleProperty(), Math.abs(fy - (TOP + H)) > 10);
-            place(over, LEFT + W + 6, fy - over.prefHeight(-1) / 2);
+            place(over, LEFT + plot + 6, fy - over.prefHeight(-1) / 2);
         }
 
         private static void place(Label l, double x, double y) {
@@ -1031,33 +1171,40 @@ final class InfrastructureScreen {
         double fare = policy.chargedFare();   // today's money (0.7.45)
         BuildAdvice.Measure transit = BuildAdvice.Measure.of(BuildAdvice.Kind.TRANSIT);
 
+        // UX9: with nothing to ride and no line on site, one line and the one build button: no fare to set, no ceilings of zeros.
+        if (stock <= 0 && !transitComing()) {
+            page.getChildren().add(Kept.scope("none", this::noTransit));
+            return;
+        }
+
         // Kept (KP2): each part of the page a scope of its own; the hero is two different cards, keyed by which.
         VBox fareCard = Kept.scope("fare", () -> fareCard(roads, econ, policy));
 
         if (stock <= 0) {
+            // A line is on site: nobody rides yet, and the fare is the one thing to set before they do.
             page.getChildren().add(Kept.scope("hero none", () -> {
                 VBox left = Kept.column(8, caption("WHO RIDES", null), figure("nobody", 28, Palette.TEXT_HEAD),
-                        infoLine("No transit yet: a Bus Network is the cheap rung, a Metro Line carries a city.",
-                                NO_TRANSIT_INFO, true, Palette.SIZE_BODY, Palette.TEXT_LABEL, 300),
-                        doorPill("Build transit", Icons.BUILD, Palette.BUILDING, () -> ui.buildScreen.openOn(transit)));
+                        infoLine("A line is on site: nobody rides until it stands.", NO_TRANSIT_INFO, true, Palette.SIZE_BODY, Palette.TEXT_LABEL, 300),
+                        PanelPieces.buildFor(() -> ui.buildScreen.openOn(transit)));
                 List<ScaleRow> rows = List.of(ScaleRow.of("Commuters", people(commuters),
                         List.of(Run.of(0, commuters, Palette.PEOPLE + "59"))).strong());
                 return heroCard(left, 300, Kept.column(8, caption("FROM COMMUTERS TO RIDERS", null),
                         scaleRows(rows, Math.max(1, commuters), List.of(), 230, 84, 14)));
             }));
-        } else {
-            page.getChildren().add(Kept.scope("hero", () -> {
-                VBox left = Kept.column(4, caption("WHO RIDES", null),
-                        pairLine(people(riders), Palette.TEXT_HEAD, "ride", null, null, null),
-                        words(pct(commuters > 0 ? riders / commuters : 0) + " of the city's commuters",
-                                Palette.SIZE_BODY + 1, Palette.TEXT_HEAD),
-                        words("driving, they would add " + shortNumber(walk.ridersAsDrivers()) + " trips to the road",
-                                Palette.SIZE_BODY, Palette.TEXT_LABEL),
-                        words(fare <= 0 ? "free to ride" : unitPrice(fare) + " a ride · " + money(policy.monthlyFare()) + " a month",
-                                Palette.SIZE_BODY, Palette.TEXT_LABEL));
-                return heroCard(left, 300, transitFunnel(roads, policy, transit));
-            }));
+            page.getChildren().add(fareCard);
+            return;
         }
+        page.getChildren().add(Kept.scope("hero", () -> {
+            VBox left = Kept.column(4, caption("WHO RIDES", null),
+                    pairLine(people(riders), Palette.TEXT_HEAD, "ride", null, null, null),
+                    words(pct(commuters > 0 ? riders / commuters : 0) + " of the city's commuters",
+                            Palette.SIZE_BODY + 1, Palette.TEXT_HEAD),
+                    words("driving, they would add " + shortNumber(walk.ridersAsDrivers()) + " trips to the road",
+                            Palette.SIZE_BODY, Palette.TEXT_LABEL),
+                    words(fare <= 0 ? "free to ride" : unitPrice(fare) + " a ride · " + money(policy.monthlyFare()) + " a month",
+                            Palette.SIZE_BODY, Palette.TEXT_LABEL));
+            return heroCard(left, 300, transitFunnel(roads, policy, transit));
+        }));
 
         javafx.scene.layout.GridPane cards = equalColumns(2, TILE_GAP);
         cards.add(Kept.scope("books", () -> transitBooks(econ)), 0, 0);
@@ -1066,6 +1213,107 @@ final class InfrastructureScreen {
         page.getChildren().add(Kept.scope("details", () -> details("transit",
                 "the ceilings, the riders by reason, the books and the fare, line by line",
                 detailsOpen, ui::redraw, () -> transitStatement(roads, econ, policy))));
+    }
+
+    /** Whether a transit line is on site (UX9): the fare is drawn once there is something to ride, or a line coming. */
+    boolean transitComing() {
+        for (long n : BuildAdvice.onSite(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.TRANSIT)).values()) if (n > 0) return true;
+        return false;
+    }
+
+    /** What Transit says with no line standing and none on site (UX9): one line, in both forms. */
+    static final String NO_TRANSIT = "No transit line stands; nothing is spent and nobody rides.";
+
+    /** Transit with nothing built (UX9): the one line, its (i), and the one build button. */
+    VBox noTransit() {
+        return ServicesScreen.card(infoLine(NO_TRANSIT, NO_TRANSIT_INFO, true, Palette.SIZE_BODY, Palette.TEXT_LABEL,
+                        narrow() ? PanelPieces.CARD_WIDE : 700),
+                PanelPieces.buildFor(() -> ui.buildScreen.openOn(BuildAdvice.Measure.of(BuildAdvice.Kind.TRANSIT))));
+    }
+
+    /* ---------------------------------------------------------------------
+       TRANSIT IN THE PANEL (UX9, 2026-12-01)
+
+       Who rides, the fare as its card at the card's width, what it costs the
+       city as lines, then the three ceilings and the riders by reason as lists
+       of lines - every figure of the wide page's funnel.
+       --------------------------------------------------------------------- */
+
+    /** The Transit page in the panel (UX9). */
+    void transitPanel(VBox page) {
+        InfrastructureManager roads = ui.game.getInfrastructureManager();
+        EconomyManager econ = ui.game.getEconomyManager();
+        TaxPolicy policy = econ.getTaxPolicy();
+        BuildAdvice.Measure transit = BuildAdvice.Measure.of(BuildAdvice.Kind.TRANSIT);
+        if (roads.getTransitCapacity() <= 0 && !transitComing()) {
+            page.getChildren().add(Kept.scope("none", this::noTransit));
+            return;
+        }
+        if (roads.getTransitCapacity() <= 0) {
+            page.getChildren().add(Kept.scope("hero none", () -> ServicesScreen.card(
+                    infoLine("A line is on site: nobody rides until it stands.", NO_TRANSIT_INFO, true, Palette.SIZE_BODY, Palette.TEXT_LABEL,
+                            PanelPieces.CARD_WIDE),
+                    PanelPieces.buildFor(() -> ui.buildScreen.openOn(transit)))));
+            page.getChildren().add(Kept.scope("fare", () -> fareCard(roads, econ, policy)));
+            return;
+        }
+        page.getChildren().add(Kept.scope("riders", () -> ridersRow(roads, policy, transit)));
+        page.getChildren().add(Kept.scope("fare", () -> fareCard(roads, econ, policy)));
+        page.getChildren().add(Kept.scope("books", () -> transitBooks(econ)));
+        page.getChildren().add(Kept.scope("ceilings head", () -> PanelPieces.heading("FROM COMMUTERS TO RIDERS", CEILINGS_INFO,
+                "the lowest of three ceilings wins")));
+        page.getChildren().add(Kept.scope("ceilings", () -> ceilingsCard(roads, transit)));
+        page.getChildren().add(Kept.scope("reason head", () -> PanelPieces.heading("RIDERS BY REASON", RIDERS_INFO + "\n\n"
+                + carsRideInfo(roads, policy), null)));
+        page.getChildren().add(Kept.scope("reason", () -> reasonCard(roads, policy)));
+    }
+
+    /** Who rides, as a row (UX9): the ring of the commuters who ride, how many, what they would add driving, and the fare. */
+    VBox ridersRow(InfrastructureManager roads, TaxPolicy policy, BuildAdvice.Measure transit) {
+        double commuters = roads.getLoad(Traffic.COMMUTERS), riders = roads.getTransitRiders(), fare = policy.chargedFare();
+        double share = commuters > 0 ? riders / commuters : 0;
+        return PanelPieces.ringRow(PanelPieces.ring(share, Palette.PEOPLE, pct(share)), Icons.BUS, Palette.PEOPLE, "Who rides", null,
+                PanelPieces.buildFor(() -> ui.buildScreen.openOn(transit)), null, null,
+                figureLine(people(riders), "ride ·", pct(share), "of the city's commuters"),
+                PanelPieces.note("driving, they would add " + shortNumber(roads.roadBreakdown().ridersAsDrivers()) + " trips to the road", Palette.TEXT_LABEL),
+                PanelPieces.note(fare <= 0 ? "free to ride" : unitPrice(fare) + " a ride · " + money(policy.monthlyFare()) + " a month", Palette.TEXT_LABEL));
+    }
+
+    /** The three ceilings as lines (UX9): the commuters, the stock, the road under it and the share a city's lines reach, the lowest tagged; and Build's ring. */
+    VBox ceilingsCard(InfrastructureManager roads, BuildAdvice.Measure transit) {
+        double commuters = roads.getLoad(Traffic.COMMUTERS);
+        double stock = roads.getTransitCapacity(), road = roads.getTransitRoadCeiling(), share = roads.getTransitShareCeiling();
+        double lowest = roads.getTransitCeiling();
+        int binds = stock <= lowest ? 0 : road <= lowest ? 1 : 2;
+        String[] names = {"the stock could carry",
+                String.format("the road under it allows (%.0f× street capacity)", InfrastructureManager.TRANSIT_NEEDS_ROAD),
+                pct(InfrastructureManager.TRANSIT_MAX_SHARE) + " of each group, the most a city's lines reach"};
+        double[] at = {stock, road, share};
+        VBox lines = Kept.column(3, PanelPieces.line("Commuters", people(commuters), Palette.TEXT_HEAD, false));
+        for (int k = 0; k < 3; k++) {
+            final int row = k;
+            lines.getChildren().add(Kept.scope("ceiling " + k, () -> PanelPieces.line(names[row] + (row == binds ? "  · lowest" : ""),
+                    people(at[row]), row == binds ? Palette.PEOPLE : null, false)));
+        }
+        lines.getChildren().add(PanelPieces.line("Riders", people(roads.getTransitRiders()), Palette.TEXT_HEAD, true));
+        return ServicesScreen.card(lines, PanelPieces.note("Build's transit ring reads " + CityNeeds.servedPct(roads.getTransitServed()) + " " + CityNeeds.SERVED
+                + ": room on the stock for " + CityNeeds.servedPct(roads.getTransitServed()) + " of commuters.", Palette.TEXT_MUTED));
+    }
+
+    /** The riders by reason as lines (UX9): the commuters with no car of their own, the owners, who drives and who rides. */
+    VBox reasonCard(InfrastructureManager roads, TaxPolicy policy) {
+        double owners = roads.getOwnerCommuters();
+        VBox lines = Kept.column(3,
+                PanelPieces.line("No car of their own (" + pct(roads.getCaptiveShare()) + ")", people(roads.getCaptiveCommuters()), null, false),
+                PanelPieces.line("…in reach of a line", people(roads.getCaptiveDemand()), Palette.TEXT_MUTED, false),
+                PanelPieces.line("…riding, whatever the fare", people(roads.getCaptiveRiders()), null, false),
+                PanelPieces.line("…walking: no line near them or no seat", people(roads.getWalking()), Palette.TEXT_MUTED, false),
+                PanelPieces.line("With a car", people(owners), null, false),
+                PanelPieces.line("…in reach of a line", people(owners * InfrastructureManager.TRANSIT_MAX_SHARE), Palette.TEXT_MUTED, false),
+                PanelPieces.line("…chose the bus", people(roads.getChoiceRiders()), null, false),
+                PanelPieces.line("Drive (chose the car)", people(roads.getDrivers()), null, false),
+                PanelPieces.line("Riders", people(roads.getTransitRiders()), Palette.TEXT_HEAD, true));
+        return ServicesScreen.card(lines);
     }
 
     /** The no-transit card's (i) (P6). */
@@ -1130,7 +1378,7 @@ final class InfrastructureScreen {
                         + ": room on the stock for " + CityNeeds.servedPct(roads.getTransitServed()) + " of commuters. "
                         + pct(commuters > 0 ? roads.getTransitRiders() / commuters : 0)
                         + " ride.", Palette.SIZE_LABEL, Palette.TEXT_MUTED),
-                doorPill("Build transit", Icons.BUILD, Palette.BUILDING, () -> ui.buildScreen.openOn(transit)));
+                PanelPieces.buildFor(() -> ui.buildScreen.openOn(transit)));
         ring.setAlignment(Pos.CENTER_LEFT);
         box.getChildren().add(ring);
         return box;
@@ -1171,6 +1419,9 @@ final class InfrastructureScreen {
             + "there is a seat, and walk if not - the seats go to them first. Owners weigh a ride against a journey's "
             + "fuel. The same share of each group lives in reach of a line.";
 
+    /** The label of a net in the city's books, whichever way it falls (UX9): the sign is in the figure. */
+    static final String NET_TO_THE_CITY = "Net to the city";
+
     /** WHAT IT COSTS THE CITY: the bill as a bar, the fares in it, and the net - neutral, with signs: a net cost is a policy, not a failure. */
     VBox transitBooks(EconomyManager econ) {
         double bill = econ.getTransitBill(), fares = econ.getTransitFares(), net = econ.getTransitNet();
@@ -1183,11 +1434,11 @@ final class InfrastructureScreen {
                 figureLine(money(bill), "a month to run ·", money(fares), "back in fares"),
                 bar,
                 words(bill > 0 ? "fares cover " + pct(fares / bill) : "nothing to run yet", Palette.SIZE_LABEL, Palette.TEXT_LABEL),
-                figureLine(money(Math.abs(net)), net > 0 ? "net cost to the city a month" : "net profit to the city a month"),
-                column(statementLine("Drivers, crews and upkeep", signedTight(bill, true)),
-                        statementLine("Fares collected", signedTight(fares, false)),
-                        statementTotal(net > 0 ? "Net cost to the city" : "Net profit to the city",
-                                signedTight(Math.abs(net), net > 0), Palette.TEXT_HEAD)),
+                // UX9: the lines as wide as the card, so a figure stands at its right and not 560 px from its label; one label for the net,
+                // with the sign in the figure ("−" a cost to the city, "+" a profit).
+                Kept.column(3, PanelPieces.line("Drivers, crews and upkeep", signedTight(bill, true), null, false),
+                        PanelPieces.line("Fares collected", signedTight(fares, false), null, false),
+                        PanelPieces.line(NET_TO_THE_CITY, signedTight(Math.abs(net), net > 0), Palette.TEXT_HEAD, true)),
                 // ...and who pays it (0.7.49, B9): the treasury, a promise, on the budget's Transit line.
                 door("paid by the treasury every month · Government › Spending", Palette.ACCENT,
                         () -> ui.governmentScreen.open("Spending", null)));
@@ -1228,16 +1479,18 @@ final class InfrastructureScreen {
          */
         return dialCard(new Levers.DialCard(Icons.BUS, Palette.PEOPLE, "THE FARE", fareInfo(policy),
                         fare <= 0 ? "free" : unitPrice(policy.chargedFare()) + " a ride",
+                        // UX9: the ride in today's money (the reading above) and against a drive's fuel in per cent; the dial's founding price
+                        // and the price level it is scaled by - the drift of every price - stay in the (i), not as a multiplier on the card.
                         fare <= 0 ? "free: nobody pays to ride"
                                 : money(policy.monthlyFare()) + " a month for " + String.format("%.0f", TaxPolicy.JOURNEYS_A_MONTH)
-                                  + " journeys · set at " + unitPrice(fare) + " at founding prices, "
-                                  + Formats.factor(policy.getExpectedLevel()) + " the prices people expect",
-                        List.of(words(fareWeighs(roads, policy), Palette.SIZE_LABEL, Palette.TEXT_LABEL)),
+                                  + " journeys" + (roads.getFuelPerJourney() > 0
+                                        ? " · a ride costs " + pct(policy.chargedFare() / roads.getFuelPerJourney()) + " of a drive's fuel" : ""),
+                        List.of(words(fareWeighs(roads, policy), narrow() ? Palette.SIZE_BODY : Palette.SIZE_LABEL, Palette.TEXT_LABEL)),
                         ladder, want, fareEffects(roads, econ),
                         "this month's ceilings at the new fare - the second round is not in it", PREVIEW_INFO,
                         ui.policyScreen.applyFoot("fare", want <= 0 ? "Make it free" : "Set the fare to " + unitPrice(want * level),
                                 () -> policy.setTransitFare(want))),
-                FARE_LADDER, true);
+                narrow() ? PanelPieces.CARD_WIDE : FARE_LADDER, true);
     }
 
     /**
@@ -1342,7 +1595,7 @@ final class InfrastructureScreen {
                 statementHead("What it costs the city"),
                 statementLine("Drivers, crews and upkeep", signedTight(econ.getTransitBill(), true)),
                 statementLine("Fares collected", signedTight(econ.getTransitFares(), false)),
-                statementTotal(econ.getTransitNet() > 0 ? "Net cost to the city" : "Net profit to the city",
+                statementTotal(NET_TO_THE_CITY,
                         signedTight(Math.abs(econ.getTransitNet()), econ.getTransitNet() > 0), Palette.TEXT_HEAD),
                 statementHead("The fare"),
                 statementLine(String.format("...and what a month of riding costs one commuter (%.0f journeys)",
@@ -2214,5 +2467,106 @@ final class InfrastructureScreen {
                     Math.max(w.x0() + w.w(), ex + 1), Math.max(w.y0() + w.h(), ey + 1)));
         }
         ui.openMapOn(box == null ? null : MiniMapFrame.withMargin(box));
+    }
+
+    /* =====================================================================
+       THE BOOKS (UX9, 2026-12-01)
+
+       What the city's roads, its transit and its ports cost it and bring in,
+       as Services' systems have their books: the money as one chart, and
+       under it the books themselves, every line with its amount - not behind
+       "details". The roads' upkeep was Services > Utilities' books until the
+       road became Infrastructure's; it is EconomyManager.getRoadUpkeep(), the
+       repair bill of the INFRASTRUCTURE category. A part with nothing built is
+       one line, not lines of zeros; a city with none of the three is one line
+       and no chart.
+       ===================================================================== */
+
+    /** The Books with no road kept, no line and no port: one line and no chart. */
+    static final String BOOKS_NOTHING = "No road is kept, no transit line runs and no port stands; nothing is spent.";
+
+    /** ...and a part with nothing in it. */
+    static final String ROADS_BOOKS_NOTHING = "No road is built, so nothing is kept up.";
+    static final String PORTS_BOOKS_NOTHING = "No port stands; nothing is spent.";
+
+    /** Whether Infrastructure's books hold nothing: no upkeep, no bill, no fares, no dues. */
+    boolean booksEmpty() {
+        EconomyManager econ = ui.game.getEconomyManager();
+        return econ.getRoadUpkeep() <= 0 && econ.getTransitBill() <= 0 && econ.getTransitFares() <= 0
+                && econ.getPortDues() <= 0 && econ.getPortUpkeep() <= 0;
+    }
+
+    /** A net as the books write it, the sign in the figure (UX9): "−$1.2M" while it costs the city, "+$40k" while it brings money in. */
+    static String netFigure(double thousands) { return signedTight(Math.abs(thousands), thousands < 0); }
+
+    /** The Books page, in both forms (UX9): the money as two bars and the net, and under them the statement, open. */
+    void booksPage(VBox page) {
+        EconomyManager econ = ui.game.getEconomyManager();
+        if (booksEmpty()) {
+            page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(BOOKS_NOTHING)));
+            return;
+        }
+        ServicesScreen services = ui.servicesScreen;
+        double roads = econ.getRoadUpkeep(), bill = econ.getTransitBill(), fares = econ.getTransitFares();
+        double dues = econ.getPortDues(), ports = econ.getPortUpkeep(), net = econ.getInfrastructureNet();
+        final String about = "the roads, the transit lines and the ports, a month";
+        page.getChildren().add(Kept.scope("cost head", () -> narrow()
+                ? PanelPieces.heading("WHAT INFRASTRUCTURE COSTS, AND WHAT COMES BACK", null, about)
+                : sectionHead("WHAT INFRASTRUCTURE COSTS, AND WHAT COMES BACK", null, hint(about))));
+        List<Pieces.Slice> costs = new ArrayList<>(), back = new ArrayList<>();
+        if (roads > 0) costs.add(new Pieces.Slice("roads' upkeep", roads, Palette.MONEY));
+        if (bill > 0) costs.add(new Pieces.Slice("transit", bill, Palette.MONEY_LIGHT));
+        if (ports > 0) costs.add(new Pieces.Slice("ports' upkeep", ports, Palette.MONEY_DARK));
+        if (fares > 0) back.add(new Pieces.Slice("fares", fares, Palette.PEOPLE));
+        if (dues > 0) back.add(new Pieces.Slice("port dues", dues, Palette.PEOPLE_LIGHT));
+        page.getChildren().add(Kept.scope("cost", () -> services.moneyBars("it costs", costs, "comes back", back,
+                ServicesScreen.bottomLine(netFigure(net), "net to the city a month", net < 0 ? "the roads, lines and ports cost more than they bring in"
+                        : "they bring in more than they cost", Palette.TEXT_HEAD))));
+        // UX9: the books themselves are on the page, not behind "details": every line, with its amount.
+        page.getChildren().add(Kept.scope("statement", () -> booksStatement(services, econ)));
+    }
+
+    /** The books' lines (UX9): the roads' upkeep, transit's costs and fares, the ports' dues and upkeep, and the net of all three. */
+    VBox booksStatement(ServicesScreen s, EconomyManager econ) {
+        double roads = econ.getRoadUpkeep(), bill = econ.getTransitBill(), fares = econ.getTransitFares();
+        double dues = econ.getPortDues(), ports = econ.getPortUpkeep();
+        double transitNet = fares - bill, portsNet = dues - ports;
+        List<Node> rows = new ArrayList<>();
+        rows.add(s.sHead("The roads"));
+        if (roads > 0) rows.add(Kept.scope("roads", () -> s.sLine("Roads' upkeep", signedTight(roads, true))));
+        else rows.add(Kept.scope("no roads", () -> s.sNote(ROADS_BOOKS_NOTHING)));
+        rows.add(s.sHead("Transit"));
+        if (bill <= 0 && fares <= 0) {
+            rows.add(Kept.scope("no transit", () -> s.sNote(NO_TRANSIT)));
+        } else {
+            rows.add(Kept.scope("transit", () -> s.sColumn(
+                    s.sLine("Drivers and crews", signedTight(econ.getTransitWages(), true)),
+                    s.sLine("Upkeep of the lines and terminals", signedTight(econ.getTransitUpkeep(), true)),
+                    s.sLine("Fares collected", signedTight(fares, false)),
+                    s.sTotal(NET_TO_THE_CITY, netFigure(transitNet), Palette.TEXT_HEAD))));
+        }
+        rows.add(s.sHead("The ports"));
+        if (dues <= 0 && ports <= 0) {
+            rows.add(Kept.scope("no ports", () -> s.sNote(PORTS_BOOKS_NOTHING)));
+        } else {
+            rows.add(Kept.scope("ports", () -> s.sColumn(
+                    s.sLine("Dues paid to the city", signedTight(dues, false)),
+                    s.sLine("Ports' upkeep", signedTight(ports, true)),
+                    s.sTotal(NET_TO_THE_CITY, netFigure(portsNet), Palette.TEXT_HEAD))));
+        }
+        // The three together, of the parts that have something: with one part standing its own net is the whole, and is said above.
+        boolean hasTransit = bill > 0 || fares > 0, hasPorts = dues > 0 || ports > 0;
+        if ((roads > 0 ? 1 : 0) + (hasTransit ? 1 : 0) + (hasPorts ? 1 : 0) > 1) {
+            rows.add(s.sHead("All together"));
+            rows.add(Kept.scope("sum", () -> {
+                List<Node> sum = new ArrayList<>();
+                if (roads > 0) sum.add(Kept.scope("roads", () -> s.sLine("The roads", signedTight(roads, true))));
+                if (hasTransit) sum.add(Kept.scope("transit", () -> s.sLine("Transit", netFigure(transitNet))));
+                if (hasPorts) sum.add(Kept.scope("ports", () -> s.sLine("The ports", netFigure(portsNet))));
+                sum.add(s.sTotal(NET_TO_THE_CITY, netFigure(econ.getInfrastructureNet()), Palette.TEXT_HEAD));
+                return s.sColumn(sum.toArray(new Node[0]));
+            }));
+        }
+        return s.sColumn(rows.toArray(new Node[0]));
     }
 }

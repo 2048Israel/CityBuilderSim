@@ -363,4 +363,47 @@ public final class PanelBench {
             return out;
         });
     }
+
+    /* ===== Infrastructure (UX9, slice B1) ===== */
+
+    /** How many sliders the page on show draws: the fare's dial is the one control of its kind on Infrastructure. */
+    public int sliders() throws Exception {
+        return frame.read(() -> {
+            int[] n = {0};
+            FrameBench.walk(frame.ui.rootMenu, k -> { if (k instanceof javafx.scene.control.Slider && PagePictures.shown(k)) n[0]++; });
+            return n[0];
+        });
+    }
+
+    /** The size (px) of the type of the first words on the page that hold this part, or -1. */
+    public double typeSize(String part) throws Exception {
+        return frame.read(() -> {
+            double[] size = {-1};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (size[0] >= 0 || !PagePictures.shown(n) || !(n instanceof Labeled l) || l.getText() == null || !l.getText().contains(part)) return;
+                Text t = inner(l);
+                size[0] = t == null ? l.getFont().getSize() : t.getFont().getSize();
+            });
+            return size[0];
+        });
+    }
+
+    /** How far the right edge of the first words on the page that read exactly this lies from the sheet's right edge (px), or -1 where there are none. */
+    public double fromRight(String text) throws Exception {
+        return frame.read(() -> {
+            Node sheet = frame.ui.frame.sheet;
+            double edge = sheet.localToScene(sheet.getLayoutBounds()).getMaxX();
+            double[] at = {-1};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (at[0] >= 0 || !PagePictures.shown(n) || !(n instanceof Labeled l) || !text.equals(l.getText())) return;
+                at[0] = edge - l.localToScene(l.getLayoutBounds()).getMaxX();
+            });
+            return at[0];
+        });
+    }
+
+    /** The screen's own words: Infrastructure's books with nothing in them, a transit line with none standing, a net's label. */
+    public static String infraBooksNothing() { return InfrastructureScreen.BOOKS_NOTHING; }
+    public static String noTransit() { return InfrastructureScreen.NO_TRANSIT; }
+    public static String netLabel() { return InfrastructureScreen.NET_TO_THE_CITY; }
 }
