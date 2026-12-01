@@ -171,12 +171,13 @@ public final class WaterStaffCheck {
         strike(g);
     }
 
-    /** The utilities as the month strikes them: the posts standing, the fill the city's have now, and what is made at it. */
+    /** The utilities as the month strikes them: the posts standing, the fill the city's have now, what is made at it, and the water it settles. */
     static void strike(Game g) {
         ServicesManager s = g.getServicesManager();
         s.updateServiceWages(g.getPopulationManager().getWagesPerType());
         s.updateJobFillRate(g.getPopulationManager().getJobFillRate());
         s.updateServices();
+        g.settleWater();
     }
 
     /** The share of a new plant's posts the city's people fill. */
