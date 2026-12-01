@@ -37,14 +37,14 @@ The account was checked first on main 0.9.244 with `ui.PagePictures`, on the big
 - **`ui/WalkRows`** (new): the profit's waterfall as rows with bars, at the page's top.
 - **`BankScreen.actionCards()`**: whole on the choice, the Overview and Capital & owners; one line with the door to it on the bank's other
   pages; none on the central bank's. BKH1's rule is kept as it shipped: the offer's card stands with the plan, its words are BKH1's.
-- **`MoneyPagesCheck`** (new, 792 assertions) with **`ui/MoneyBench`**; **`KeptCheck`** 104-106 restated (section 5).
+- **`MoneyPagesCheck`** (new, COUNT assertions) with **`ui/MoneyBench`**; **`KeptCheck`** 104-106 restated (section 5).
 
 ## 3. The dials: setter, step, bounds, and what is refused
 
 | dial | setter | bounds and step | refused |
 |---|---|---|---|
-| Policy rate | staged `"policy"`, Apply → `DebtManager.takeTheDial(rate)` | `MIN_POLICY_RATE` 0 to `MAX_POLICY_RATE` 100%, .05 points | while `isTied()` (a peg, gold): no slider, the words say which holds it, a door to Policy |
-| Who holds it | `DebtManager.setAutopilot(bool)` | two chips | while tied |
+| Policy rate | staged `"policy"`, Apply → `DebtManager.takeTheDial(rate)` | `MIN_POLICY_RATE` 0 to `MAX_POLICY_RATE` 100%, .05 points | while `isTied()` or on gold (gold with the rule aiming at prices is untied, and the next month's top ties it again): no slider, the words say what holds it and whose the spread is, a door to Policy |
+| Who holds it | `DebtManager.setAutopilot(bool)` | two chips | never refused: while tied or on gold the chips are "In your hand" and "In the rule's hand", the spread's |
 | How the currency is set | staged `XR_REGIME`, Apply → `Game.setCurrencyRegime()` | five chips | gold while `goldPriced()` is false and it is not in force |
 | Inflation target | `DebtManager.setInflationTarget()` | 0 to 20%, half a point | – |
 | How strictly | `DebtManager.setStrictness()` | five chips | – |
@@ -60,20 +60,23 @@ that; no step past an end; what is refused has no control or a shut one.
 
 ## 4. Danger's lines, and where each is the model's
 
-Equity under 0 (`CentralBank.equity()`), a month's loss, the advances at `ceilingBound()`: red. Inflation off its target: amber past
-`Expectations.TOLERANCE`, red past `MISS_SCALE` more (where a miss costs trust at full speed). Trust: amber under `CityNeeds.TRUST_RED`.
+Equity under 0 (`CentralBank.equity()`), a month's loss, the advances at `ceilingBound()`: red. This year's inflation:
+the header's own colour (`UserInterface.inflationColour()`, Jerus's three lines), since the header's tile shows the same figure. The inflation
+smoothed over a year, which trust is judged on: amber past `Expectations.TOLERANCE`, red past `MISS_SCALE` more (where a miss costs trust at
+full speed). Trust: amber under `CityNeeds.TRUST_RED`.
 The rule past the dial's end (`MIN_POLICY_RATE`, `MAX_POLICY_RATE`): amber. The two ratios: red under `capitalMinimum()` /
 `leverageMinimum()`, amber under their targets. The bank's profit: green only while it pays or returns (`payoutStance()`), so never while it
-is on BKH1's plan. Money from abroad: red while `CapitalFlows.isStopped()`, amber under `PANIC_BACKING`, and the line says which; plain
-otherwise whatever its share. `MoneyPagesCheck` 5 asserts both sides of each line and the colour on the pages, panel and wide.
+is on BKH1's plan. Money from abroad: red while `CapitalFlows.isStopped()` or the vault holds under `PANIC_BACKING` of it (the
+alert's two reasons, and Trade's gauge's red: REV-UX12A 6), and the line says which; plain otherwise whatever its share. `MoneyPagesCheck` 5 asserts both sides of each line and the colour on the pages, panel and wide.
 
 ## 5. Checks
 
 - **MoneyPagesCheck**: all OK, whole: 1 nothing yet, 2 it fits (1920x1080 and 1536x864, after a month, a city of millions, banks in danger, a
-  peg, a band), 3 the dials, 4 the doors, 5 danger, 6 one alert, 7 kept. Ten mutations, each red in its own section: the rate's step (4 red),
+  peg, a band), 3 the dials, 4 the doors, 5 danger, 6 one alert, 7 kept,
+  8 Trade's figures and doors (REV-UX12B 3). Ten mutations, each red in its own section: the rate's step (4 red),
   the share rounded to another (3), the peg's staging left (1), the equity's line (5), trust's line (6), a door's target dropped (7), the cards
   whole everywhere (14), Holdings' line gone (2), the head not kept (9), the leverage's column too narrow (7).
-- **KeptCheck** 104-106, restated, not weakened: `CENTRAL_LONG` was two of the nine old pages typed in; the pages longer than the bench's
+MUTS- **KeptCheck** 104-106, restated, not weakened: `CENTRAL_LONG` was two of the nine old pages typed in; the pages longer than the bench's
   window are measured now and two at least are asked for. BKH1's held offer was driven on the central bank's income statement, which
   carries no card of the commercial bank's since this batch: it is driven on Capital & owners, the page that measures it, same assertions.
 - **KeptCheck 78**, restated once: main's harness held the profit tax's thumb through one month and asked that its card show a moved row. The
@@ -99,6 +102,10 @@ otherwise whatever its share. `MoneyPagesCheck` 5 asserts both sides of each lin
 - ★ "Reserves held there" on Funding is "Cash not lent, held there": the bank's unlent cash and the reserves on the central bank's sheet (M0)
   are two figures ($0 and $3.17T in the big city), and both were called reserves.
 - ★ Trade's five figures are not repeated on its Overview in the panel; each force on the rate is one row.
+- ★ REV-UX12A 1: the inflation at the top of the central bank's pages has the header's colour, not trust's line: one figure, one colour, on the
+  screen at once. It is called Inflation on every page, as the header calls it (the dials' page said "Deflation -3.5%").
+- ★ The panel's "Open wide" opens the fold its table is under on the wide page (REV-UX12B 4), and leaves it open: the player asked for it.
+- A nation's figures: "This year" is the file's "real" and "prices"; a fall is a figure (REV-UX12B 1), no figure is the file's "-" alone.
 - A borrower's leverage under .01 reads "under 0.01×" in its row (a ratio of 0.00855× was cut).
 - The central pages keep "—" for nothing, the statement view's own glyph.
 - `HoldingsRulesPane` and `BankRulesPane` stay for Policy (UX13's).
@@ -108,7 +115,9 @@ otherwise whatever its share. `MoneyPagesCheck` 5 asserts both sides of each lin
 - **Bundle D's, byte for byte** (main's since 0.9.246): `PanelPieces`, `Frame`, `StatementView`,
   `ToastRoom`, the pieces in `Pieces`, `KeptBench.narrow()`.
 - **Mine, beside what was there:** `Frame.NARROW` gains the two tabs; `PolicyScreen.dropForOther()`; `VaultTable`'s panel rows;
-  `MoneyBench.press`. No shared method's behaviour is changed for these pages alone.
+  `MoneyBench.press`. With the mends: `PanelPieces.openWide()` gains an overload that runs something first (the old one delegates),
+  `UserInterface.inflationColour()` is package-private, `MapView.tradeDoor()` is the map's card's door as a method of its own (the card draws
+  what it drew), `TradeScreen.targets` package-private. No shared method's behaviour is changed for these pages alone.
 
 ## 8. For the manual
 

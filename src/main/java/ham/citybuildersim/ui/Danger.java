@@ -89,9 +89,12 @@ public final class Danger {
         };
     }
 
-    /** The money from abroad in the bank's funding: red while it is leaving (CapitalFlows.isStopped()), amber while the vault holds less against it than CapitalFlows.PANIC_BACKING, the alert's own line; plain otherwise, whatever its share. */
+    /**
+     * The money from abroad in the bank's funding: red while it is leaving (CapitalFlows.isStopped()) or the vault holds less against it than
+     * CapitalFlows.PANIC_BACKING, the two things the alert is raised for (Alerts.Kind.MONEY_LEAVING) and the line Trade's gauge is red under.
+     */
     public static String foreignFunding(CapitalFlows hot, ForeignAccounts fx) {
-        if (hot.isStopped()) return Palette.BAD;
-        return hot.getStock() > 0 && fx.getReserves() < hot.getStock() * CapitalFlows.PANIC_BACKING ? Palette.WARN : NONE;
+        boolean thin = hot.getStock() > 0 && fx.getReserves() < hot.getStock() * CapitalFlows.PANIC_BACKING;
+        return hot.isStopped() || thin ? Palette.BAD : NONE;
     }
 }

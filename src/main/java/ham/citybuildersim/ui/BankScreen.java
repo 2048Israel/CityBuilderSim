@@ -4200,9 +4200,10 @@ final class BankScreen {
 
     /** The money from abroad in its funding, in the model's own tone (Danger.foreignFunding) with a door to Trade's reserves: the line that replaces the amber card (UX12). */
     private HBox foreignLine(Bank bank) {
-        String tone = Danger.foreignFunding(ui.game.getCapitalFlows(), ui.game.getForeignAccounts());
+        CapitalFlows hot = ui.game.getCapitalFlows();
+        String tone = Danger.foreignFunding(hot, ui.game.getForeignAccounts());
         // A colour says why: it is leaving, or the vault holds too little against it.
-        String why = Palette.BAD.equals(tone) ? ", leaving" : Palette.WARN.equals(tone) ? ", past what the vault can meet" : "";
+        String why = !Palette.BAD.equals(tone) ? "" : hot.isStopped() ? ", leaving" : ", past what the vault can meet";
         Label said = words("money from abroad " + m(bank.getForeignDeposits()) + ", " + share1(bank.hotFundingShare()) + " of its funding" + why,
                 Palette.SIZE_LABEL + 1, tone);
         HBox row = Kept.row(Palette.GAP, said, door("Trade's reserves", Palette.ACCENT, () -> ui.tradeScreen.open(TradeScreen.RESERVES)));

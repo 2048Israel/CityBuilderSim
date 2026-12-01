@@ -719,13 +719,14 @@ public class MoneyPagesCheck {
             change(() -> hot.setStockForTest(line * .99));
             String covered = Danger.foreignFunding(hot, fx);
             change(() -> hot.setStockForTest(line * 1.01));
-            line("money from abroad is amber once the vault holds less against it than PANIC_BACKING", covered, MoneyBench.NONE, Danger.foreignFunding(hot, fx), MoneyBench.WARN);
+            line("money from abroad is red once the vault holds less against it than PANIC_BACKING", covered, MoneyBench.NONE, Danger.foreignFunding(hot, fx), MoneyBench.BAD);
         } else {
             change(() -> hot.setStockForTest(1));
-            line("money from abroad with no vault against it is amber", none, MoneyBench.NONE, Danger.foreignFunding(hot, fx), MoneyBench.WARN);
+            line("money from abroad with no vault against it is red", none, MoneyBench.NONE, Danger.foreignFunding(hot, fx), MoneyBench.BAD);
         }
+        change(() -> hot.setStockForTest(0));
         change(() -> hot.startStopForTest("the fixture's"));
-        line("...and red while it is leaving", none, MoneyBench.NONE, Danger.foreignFunding(hot, fx), MoneyBench.BAD);
+        line("...and while it is leaving", none, MoneyBench.NONE, Danger.foreignFunding(hot, fx), MoneyBench.BAD);
         change(() -> hot.restore(flows));
     }
 
