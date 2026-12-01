@@ -1,4 +1,4 @@
-# HomeMarket.java - 2,149 lines · 155 methods · 27 constants · model
+# HomeMarket.java - 2,157 lines · 155 methods · 27 constants · model
 
 `ham/citybuildersim/HomeMarket.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -16,7 +16,7 @@
 > are (tenants of a class, or with no home), what each can borrow and pay (HomeLoan's regions of the cell) and which of the listed
 > homes they would take, shared among the cells in rounds (HomeLoan.allocate); the closing is the same one.
 
-**Uses:** [HomeLoan](HomeLoan.md) (48), [Game](Game.md) (40), [HousingInventory](HousingInventory.md) (24), [Parking](Parking.md) (18), [HousingChoice](HousingChoice.md) (16), [HousingForms](HousingForms.md) (11), [EconomyManager](EconomyManager.md) (10), [RealEstate](RealEstate.md) (10), [HousingRecipe](HousingRecipe.md) (10), [HouseholdBalance](HouseholdBalance.md) (10), [Bank](Bank.md) (8), [Household](Household.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (6), [HousingMarket](HousingMarket.md) (4), [BusinessDebtManager](BusinessDebtManager.md) (4), [BuildingManager](BuildingManager.md) (2), [HomeContracts](HomeContracts.md) (2), [WorkingHousehold](WorkingHousehold.md) (2), [AdultStage](AdultStage.md) (2), [TreasuryLine](TreasuryLine.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1), [RetiredHousehold](RetiredHousehold.md) (1), [CellSpread](CellSpread.md) (1)
+**Uses:** [HomeLoan](HomeLoan.md) (48), [Game](Game.md) (40), [HousingInventory](HousingInventory.md) (25), [Parking](Parking.md) (18), [HousingChoice](HousingChoice.md) (16), [HousingForms](HousingForms.md) (11), [EconomyManager](EconomyManager.md) (10), [RealEstate](RealEstate.md) (10), [HousingRecipe](HousingRecipe.md) (10), [HouseholdBalance](HouseholdBalance.md) (10), [Bank](Bank.md) (8), [Household](Household.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (6), [HousingMarket](HousingMarket.md) (4), [BusinessDebtManager](BusinessDebtManager.md) (4), [BuildingManager](BuildingManager.md) (2), [HomeContracts](HomeContracts.md) (2), [WorkingHousehold](WorkingHousehold.md) (2), [AdultStage](AdultStage.md) (2), [TreasuryLine](TreasuryLine.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1), [RetiredHousehold](RetiredHousehold.md) (1), [CellSpread](CellSpread.md) (1)
 
 **Used by (7):** [DataSave](DataSave.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [MoneyAudit](MoneyAudit.md), [ParkingCheck](ParkingCheck.md), [RealEstate](RealEstate.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -34,10 +34,10 @@
 | 708 | the lender's value, the quote and the listing pace |
 | 826 | the cohorts |
 | 930 | the closing |
-| 1170 | a home destroyed (REV-HO1 8) |
-| 1232 | the month |
-| 1234 | the household buyers |
-| 2071 | the save |
+| 1178 | a home destroyed (REV-HO1 8) |
+| 1240 | the month |
+| 1242 | the household buyers |
+| 2079 | the save |
 
 ## Enum constants
 
@@ -142,48 +142,49 @@
 | 1048 | `double tax, interest, principal, costs, service, lossInsured, lossUninsured, lossOther, gain, outbound` |  |
 | 1049 | `final Map<Integer, Double> fees` |  |
 | 1050 | `final Map<String, Double> heirs` |  |
-| 1051 | `int calls, cohorts` |  |
-| 1339 | `final Key key` |  |
-| 1340 | `final double price` |  |
-| 1341 | `final boolean occupied` |  |
-| 1342 | `boolean ownable` |  |
-| 1343 | `double supply` |  |
-| 1344 | `final List<Integer> listings` |  |
-| 1345 | `Door door` |  |
-| 1346 | `HomeLoan.Terms terms` |  |
-| 1354 | `final Key key` |  |
-| 1355 | `final HousingChoice.Offer offer` |  |
-| 1356 | `final Charge charge` |  |
-| 1357 | `final HousingRecipe.Dwelling dwelling` |  |
-| 1358 | `final int at` |  |
-| 1363 | `int mostRequests, mostSets, mostOffers, mostSuitable` | The largest figures a search has met, for the harnesses to print (not saved, not part of the model): the requests of one search, and of one cell the sets of homes its households can afford, the offers kept and the off... |
-| 1366 | `int lastSettlements, lastCohortsSettled, lastTitleMoves, lastPositions, lastClosed` | What the last aggregate closing did, for the harnesses to count (not saved, not part of the model): the cohort settlements it made, the cohorts they were of, the title moves, the positions added and the asks it closed. |
-| 1374 | `private final Search s` |  |
-| 1375 | `private final Offering[] offs` |  |
-| 1376 | `private final int classes` |  |
-| 1377 | `private final Parking parking` |  |
-| 1378 | `private final HomeLoan.Reach reach` |  |
-| 1379 | `private final double[] score` |  |
-| 1380 | `private final HomeLoan.Needs[] needs` |  |
-| 1381 | `private final boolean[] weighed, suits` |  |
-| 1382 | `private final double[] scoreOf` |  |
-| 1383 | `private final HomeLoan.Carry[] carryOf` |  |
-| 1384 | `private final java.util.Comparator<Integer> better` |  |
-| 1812 | `final double households` |  |
-| 1813 | `double cash, owners` |  |
-| 1815 | `final Bought[] groups` | What it buys, by class and by whether the loans are insured. |
-| 1821 | `final int at` |  |
-| 1822 | `final String cell` |  |
-| 1823 | `final Key key` |  |
-| 1824 | `final boolean insured` |  |
-| 1825 | `double homes, gross, loan, cash` |  |
-| 1831 | `double cash, outgoings, principal, mortgage, collateral` |  |
+| 1052 | `final Map<TitleKey, Double> rest` | What the sales of whole rows left of their titles, less than a rounding of each, by whose they are: Real Estate's, as what a remnant leaves is (settleRemnants()). |
+| 1053 | `int calls, cohorts` |  |
+| 1347 | `final Key key` |  |
+| 1348 | `final double price` |  |
+| 1349 | `final boolean occupied` |  |
+| 1350 | `boolean ownable` |  |
+| 1351 | `double supply` |  |
+| 1352 | `final List<Integer> listings` |  |
+| 1353 | `Door door` |  |
+| 1354 | `HomeLoan.Terms terms` |  |
+| 1362 | `final Key key` |  |
+| 1363 | `final HousingChoice.Offer offer` |  |
+| 1364 | `final Charge charge` |  |
+| 1365 | `final HousingRecipe.Dwelling dwelling` |  |
+| 1366 | `final int at` |  |
+| 1371 | `int mostRequests, mostSets, mostOffers, mostSuitable` | The largest figures a search has met, for the harnesses to print (not saved, not part of the model): the requests of one search, and of one cell the sets of homes its households can afford, the offers kept and the off... |
+| 1374 | `int lastSettlements, lastCohortsSettled, lastTitleMoves, lastPositions, lastClosed` | What the last aggregate closing did, for the harnesses to count (not saved, not part of the model): the cohort settlements it made, the cohorts they were of, the title moves, the positions added and the asks it closed. |
+| 1382 | `private final Search s` |  |
+| 1383 | `private final Offering[] offs` |  |
+| 1384 | `private final int classes` |  |
+| 1385 | `private final Parking parking` |  |
+| 1386 | `private final HomeLoan.Reach reach` |  |
+| 1387 | `private final double[] score` |  |
+| 1388 | `private final HomeLoan.Needs[] needs` |  |
+| 1389 | `private final boolean[] weighed, suits` |  |
+| 1390 | `private final double[] scoreOf` |  |
+| 1391 | `private final HomeLoan.Carry[] carryOf` |  |
+| 1392 | `private final java.util.Comparator<Integer> better` |  |
+| 1820 | `final double households` |  |
+| 1821 | `double cash, owners` |  |
+| 1823 | `final Bought[] groups` | What it buys, by class and by whether the loans are insured. |
+| 1829 | `final int at` |  |
+| 1830 | `final String cell` |  |
+| 1831 | `final Key key` |  |
+| 1832 | `final boolean insured` |  |
+| 1833 | `double homes, gross, loan, cash` |  |
+| 1839 | `double cash, outgoings, principal, mortgage, collateral` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 35 | 2115 | **type** `public final class HomeMarket` | The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a defaulter) list each month, at what price, to whom it closes, and who is paid what when it does. |
+| 35 | 2123 | **type** `public final class HomeMarket` | The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a defaulter) list each month, at what price, to whom it closes, and who is paid what when it does. |
 
 ### the dials (lines 37-88)
 
@@ -345,90 +346,90 @@
 | 907 | 8 | `private static Cohort owing(HomeFlow f, Kind kind, double homes)` | A flow's claims as a row of their own, of so many homes: what one settlement pays in their order (never a row of the market's). |
 | 917 | 12 | `void accrue()` | Each cohort owes a month more: the interest on its balance, and the charges on its homes, all of it owed to be paid from the sale; and is a month older. |
 
-### the closing (lines 930-1169)
+### the closing (lines 930-1177)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 942 | 6 | `Closed close(Game game, Listing l, double q, String buyerCell, int tier)` | ONE closing, for every sale: homes of a listing, sold to a household cell at a down payment tier (buyerCell, tier) or, for a cohort's listing, bought by Real Estate (buyerCell null). |
 | 950 | 87 | `Closed close(MonthContext m, Listing l, double q, String buyerCell, int tier)` | ...the same with the month's class facts given (struck once); it reads the inventory itself, so the context's titles are read again by the caller. |
 | 1039 | 4 | `private static HomeContracts.Contract contract(Game game, boolean insured, double rate)` | The contract of the loans a month's closings make at the posted rate (HomeContracts): the month's, one to a kind. |
-| 1045 | 8 | **type** `private static final class Posting` | What cohorts' sales pay out and book, summed over a closing's sales (or a month's), and posted once: post(). |
-| 1055 | 8 | `private void sellLot(HouseholdBalance balance, Listing l, double q, double gross, Posting p)` | A lot's sale of q homes for gross: each of its cohorts sells its share (its homes over the lot's) and is settled with it. |
-| 1065 | 1 | **type** `private record Paid(double tax, double interest, double principal, double fees, double costs, double left)` | What some money paid of a row's claims, in their order: the property tax, the loan's interest, its principal, the common fees, the costs; and what is left of it. |
-| 1068 | 13 | `private Paid pay(Cohort c, double f, double money, Posting p)` | Pays `money` on the share f of a row's claims in their order, booked for post(). |
-| 1083 | 12 | `private void settle(HouseholdBalance balance, Cohort c, double q, double gross, Posting p)` | A cohort's sale of q homes for gross: the claims on those homes' share of the row paid in priority from the proceeds, the shortfall on the loan, the net to its beneficiary (posted by post()). |
-| 1097 | 7 | `private static void net(HouseholdBalance balance, Cohort c, double net, Posting p)` | What is left to a row's beneficiary once its claims are paid: the heirs', the defaulted cell's, or out of the city's. |
-| 1106 | 27 | `private void post(Game game, Posting p)` | Pays what the sales settled owe and are owed, once each: the treasury its tax, the bank its loans, the accounts their fees, Real Estate its costs, the insured and uninsured losses, and the nets. |
-| 1139 | 30 | `private void settleRemnants(MonthContext m)` | What the closings left too little of to sell (DUST or less in a row: no listing holds it, so no later sale could reach it): Real Estate takes the title at what the row asks and the row is settled whole, its claims and... |
+| 1045 | 10 | **type** `private static final class Posting` | What cohorts' sales pay out and book, summed over a closing's sales (or a month's), and posted once: post(). |
+| 1057 | 8 | `private void sellLot(HouseholdBalance balance, Listing l, double q, double gross, Posting p)` | A lot's sale of q homes for gross: each of its cohorts sells its share (its homes over the lot's) and is settled with it. |
+| 1067 | 1 | **type** `private record Paid(double tax, double interest, double principal, double fees, double costs, double left)` | What some money paid of a row's claims, in their order: the property tax, the loan's interest, its principal, the common fees, the costs; and what is left of it. |
+| 1070 | 13 | `private Paid pay(Cohort c, double f, double money, Posting p)` | Pays `money` on the share f of a row's claims in their order, booked for post(). |
+| 1085 | 13 | `private void settle(HouseholdBalance balance, Cohort c, double q, double gross, Posting p)` | A cohort's sale of q homes for gross: the claims on those homes' share of the row paid in priority from the proceeds, the shortfall on the loan, the net to its beneficiary (posted by post()). |
+| 1100 | 7 | `private static void net(HouseholdBalance balance, Cohort c, double net, Posting p)` | What is left to a row's beneficiary once its claims are paid: the heirs', the defaulted cell's, or out of the city's. |
+| 1109 | 32 | `private void post(Game game, Posting p)` | Pays what the sales settled owe and are owed, once each: the treasury its tax, the bank its loans, the accounts their fees, Real Estate its costs, the insured and uninsured losses, and the nets. |
+| 1147 | 30 | `private void settleRemnants(MonthContext m)` | What the closings left too little of to sell (DUST or less in a row: no listing holds it, so no later sale could reach it): Real Estate takes the title at what the row asks and the row is settled whole, its claims and... |
 
-### a home destroyed (REV-HO1 8) (lines 1170-1231)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1185 | 46 | `double destroyed(Game game, BuildingsTemplate t, long structures, long exposed, double land)` | HOMES DESTROYED, WHOEVER OWNED THEM: the owners' side of `structures` of a template about to be lost out of the `exposed` ones standing that no demolition is ordered for (Game.homesDestroyed() is the whole of it). |
-
-### the month (lines 1232-1233)
-
-### the household buyers (lines 1234-2070)
+### a home destroyed (REV-HO1 8) (lines 1178-1239)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1237 | 1 | **type** `record Group(Key tenancy, double seekers)` | A tenancy group of a searching cell: the class its households rent in (null: they have no home of their own) and how many of them look to buy this month. |
-| 1240 | 1 | **type** `record Search(String cell, HousingChoice.Demand demand, HomeLoan.Buyer buyer, double cars, List<Group> groups)` | A renting cell's search as the books read it: its demand row (the renters' own), its mean household, its cars per household and its groups. |
-| 1243 | 6 | `static HousingChoice.Demand demandOf(Household c, double count, double budget)` | The demand row of a cell's households as Game.clearTypedHousing builds it for the renters' clearing: the same size, children, stage and tier. |
-| 1265 | 37 | `List<Search> searches(Game game)` | The cells that look to buy this month, read from the books. |
-| 1307 | 9 | `private static Map<String, List<HousingChoice.Lease>> leasesByCell(List<HousingChoice.Lease> leases)` | The leases by the cell they are of, in the book's order: a lease of cell "a#b" (an owner row of "a") is of "a#b" and of "a", as the test `cell equals the lease's or the lease's starts with the cell and '#'` reads it, ... |
-| 1318 | 6 | `private static HousingChoice.Offer doorOf(Info i, double count)` | A class's door as a buyer weighs it: the dwelling's own figures, at the class's rental ask (the renters' own offer for it), `count` of them. |
-| 1326 | 6 | `private Charge chargeOf(Key key, Map<Key, Charge> live)` | What a home of a class costs its owner a month: the struck charges, or the live ones before any were struck. |
-| 1338 | 11 | **type** `private static final class Offering` | What the kernel sees of the month's listings: listings of one class at one price and one occupancy are ONE offering (their carry is the class's one), its supply their sum, so a month of many cohorts' listings is as fe... |
-| 1347 | 1 | `Offering(Key key, double price, boolean occupied)` _(in HomeMarket.Offering)_ |  |
-| 1350 | 1 | **type** `private record OfferingKey(Key key, double price, boolean occupied)` |  |
-| 1353 | 8 | **type** `private static final class Door` | A class as the month's buyers weigh it, whatever its price: its door, what it costs its owner and its dwelling (struck once for every cell). |
-| 1359 | 1 | `Door(Info i, Charge charge, int at)` _(in HomeMarket.Door)_ |  |
-| 1373 | 138 | **type** `private final class Shopper` | A cell at the month's offerings: the homes it weighs and what its households can afford of them, as requests of the kernel's. |
-| 1386 | 16 | `Shopper(Search s, Offering[] offs, int classes, Parking parking)` _(in HomeMarket.Shopper)_ |  |
-| 1403 | 7 | `private boolean suits(Door d)` _(in HomeMarket.Shopper)_ |  |
-| 1412 | 12 | `private boolean affords(int oi)` _(in HomeMarket.Shopper)_ | Whether any household of the cell can afford the offering at any tier; what it needs and its score are kept if so. |
-| 1430 | 39 | `private List<Integer> weighed(java.util.Collection<Integer> owns)` _(in HomeMarket.Shopper)_ | The homes the cell weighs, best first: of the suitable offerings it could ever afford, the best scored MAX_CONSIDERED of those for sale and always the cheapest, the best few shadows, and each tenancy's own home if few... |
-| 1471 | 39 | `void ask(int cell, Map<Key, Integer> ownable, List<HomeLoan.Request> requests, List<Want> wants)` _(in HomeMarket.Shopper)_ | The cell's requests: per set of homes some of its households can afford, how many of its seekers those are, with the down payment tiers they would buy each of them at. |
-| 1513 | 1 | **type** `private record Want(int cell, double[][] down)` | Whose a request is, and of what each of its choices sells to it the share bought at each down payment tier. |
-| 1532 | 3 | `List<Purchase> search(Game game, List<Listing> listings, List<Search> searches)` | The households' asks for the month's listings, from the searches given: listings of one class, price and occupancy are one offer (Offering). |
-| 1537 | 87 | `List<Purchase> search(MonthContext m, List<Listing> listings, List<Search> searches)` | ...the same with the month's class facts given (struck once). |
-| 1638 | 3 | `List<Purchase> householdBuyers(Game game, List<Listing> listings)` | Step d's households: what the renting cells ask to buy of the month's listings (an index into them, the cell, the down payment tier, how many homes), as search() of searches() works it out. |
-| 1643 | 3 | `List<Purchase> householdBuyers(MonthContext m, List<Listing> listings)` | ...the same with the month's class facts given (struck once). |
-| 1652 | 13 | `public void month(Game game)` | One month of the market, steps a to h of the notes' "The month" 2 in order. |
-| 1667 | 1 | `List<Listing> list(Game game, Map<Key, Info> infos)` | Step c: lists Real Estate's homes above V_L at the pace and every cohort's at its asking price. |
-| 1670 | 3 | `private static void setListed(HousingInventory inv, Key key, Owner owner, double vacant, double occupied)` | Sets what an owner lists of a class in the inventory, when it is not what the inventory already lists. |
-| 1679 | 41 | `List<Listing> list(MonthContext m)` | ...from the month's facts. |
-| 1726 | 6 | `void closePurchases(Game game, List<Listing> listings, Map<Key, Info> infos, List<Purchase> asks)` | Steps d and e, closing one ask at a time through close(), the primitive: what the households ask, rationed pro rata first to what each listing has, then to what the bank can lend (the insured and the uninsured togethe... |
-| 1734 | 4 | `void closeMonth(MonthContext m, List<Listing> listings, List<Purchase> asks)` | Steps d and e as the month runs them: the same rationing, the closings applied in aggregate (closeBatch). |
-| 1744 | 51 | `double[] ration(MonthContext m, List<Listing> listings, List<Purchase> asks)` | What each ask may close: the asks pro rata to what its listing has left, then the loans to the bank's room, one pool for both kinds, then Real Estate's sales to what it can fund of the debt they release (the spare cas... |
-| 1796 | 4 | `private static double loanOf(Listing l, int tier, double q)` |  |
-| 1802 | 1 | **type** `private record Terms(double gross, double down, boolean insured, double loan, double premium, double tax, d...` | What a household closing moves: the price, the down payment's share, the financed loan and its premium, the closing tax and the cash the buyers put down. |
-| 1804 | 5 | `private static Terms terms(double price, int tier, double q)` |  |
-| 1811 | 7 | **type** `private static final class CellLeft` | What a buying cell can still pay and how many of its households can still own a home, while a month's closings are decided. |
-| 1816 | 1 | `CellLeft(Household c, int classes)` _(in HomeMarket.CellLeft)_ |  |
-| 1820 | 8 | **type** `private static final class Bought` | The homes of a class a cell buys in a month on loans of one kind: one position of its books. |
-| 1826 | 1 | `Bought(int at, String cell, Key key, boolean insured)` _(in HomeMarket.Bought)_ |  |
-| 1830 | 25 | **type** `private static final class ReBooks` | Real Estate's books while a month's sales to households are decided: what close() would read of them before each closing, kept as each sale would leave them. |
-| 1832 | 9 | `ReBooks(MonthContext m, double collateral)` _(in HomeMarket.ReBooks)_ |  |
-| 1841 | 1 | `double spare()` _(in HomeMarket.ReBooks)_ |  |
-| 1843 | 3 | `double released(Info i, double homes)` _(in HomeMarket.ReBooks)_ | What a sale of homes of a class releases of the mortgages (as released() reads it). |
-| 1847 | 7 | `void sold(Info i, double q, double gross, double released)` _(in HomeMarket.ReBooks)_ | The books after a sale of q homes of a class for gross that released `released`: the price in, the mortgages prepaid out, the titles' capital and the carry gone. |
-| 1856 | 1 | **type** `private record TitleKey(Key key, Owner from, boolean occupied)` |  |
-| 1869 | 163 | `double[] closeBatch(MonthContext m, List<Listing> listings, List<Purchase> asks, double[] q)` | The month's household closings in AGGREGATE, which agree with closing the asks one by one through close() to the cent. |
-| 2034 | 1 | `void realEstateBuys(Game game, List<Listing> listings, Map<Key, Info> infos)` | Step f: Real Estate buys, cheapest first, the cohorts' lots priced under V_L, with the cash it can spare, and none of its own. |
-| 2036 | 15 | `void realEstateBuys(MonthContext m, List<Listing> listings)` |  |
-| 2053 | 1 | `void strikeTrades(Game game, Map<Key, Info> infos)` | Step g: each class's trade (the price, count and value of the month's closings, or a stale month with its last price kept), then its quote leans toward demand, a lag at a time. |
-| 2055 | 15 | `void strikeTrades(MonthContext m)` |  |
+| 1193 | 46 | `double destroyed(Game game, BuildingsTemplate t, long structures, long exposed, double land)` | HOMES DESTROYED, WHOEVER OWNED THEM: the owners' side of `structures` of a template about to be lost out of the `exposed` ones standing that no demolition is ordered for (Game.homesDestroyed() is the whole of it). |
 
-### the save (lines 2071-2149)
+### the month (lines 1240-1241)
+
+### the household buyers (lines 1242-2078)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2073 | 9 | `public Snapshot snapshot()` |  |
-| 2084 | 3 | `private static void finite(double v, String what)` | ...a figure of the save: a number, and not less than nothing past what a subtraction of two equal sums leaves (DUST), which is no reason to lose a city. |
-| 2089 | 44 | `public void restore(Snapshot s)` | Validates the whole snapshot before replacing anything: a figure not finite or negative, a repeated key, a share past 1 or a row of nothing is refused. |
-| 2135 | 3 | `public void reset()` | A new city has sold no home. |
-| 2140 | 9 | `public void redenominate(double scale)` | The quotes, charges, cohorts' money, accounts and the month's flows are money; the counts are not. |
+| 1245 | 1 | **type** `record Group(Key tenancy, double seekers)` | A tenancy group of a searching cell: the class its households rent in (null: they have no home of their own) and how many of them look to buy this month. |
+| 1248 | 1 | **type** `record Search(String cell, HousingChoice.Demand demand, HomeLoan.Buyer buyer, double cars, List<Group> groups)` | A renting cell's search as the books read it: its demand row (the renters' own), its mean household, its cars per household and its groups. |
+| 1251 | 6 | `static HousingChoice.Demand demandOf(Household c, double count, double budget)` | The demand row of a cell's households as Game.clearTypedHousing builds it for the renters' clearing: the same size, children, stage and tier. |
+| 1273 | 37 | `List<Search> searches(Game game)` | The cells that look to buy this month, read from the books. |
+| 1315 | 9 | `private static Map<String, List<HousingChoice.Lease>> leasesByCell(List<HousingChoice.Lease> leases)` | The leases by the cell they are of, in the book's order: a lease of cell "a#b" (an owner row of "a") is of "a#b" and of "a", as the test `cell equals the lease's or the lease's starts with the cell and '#'` reads it, ... |
+| 1326 | 6 | `private static HousingChoice.Offer doorOf(Info i, double count)` | A class's door as a buyer weighs it: the dwelling's own figures, at the class's rental ask (the renters' own offer for it), `count` of them. |
+| 1334 | 6 | `private Charge chargeOf(Key key, Map<Key, Charge> live)` | What a home of a class costs its owner a month: the struck charges, or the live ones before any were struck. |
+| 1346 | 11 | **type** `private static final class Offering` | What the kernel sees of the month's listings: listings of one class at one price and one occupancy are ONE offering (their carry is the class's one), its supply their sum, so a month of many cohorts' listings is as fe... |
+| 1355 | 1 | `Offering(Key key, double price, boolean occupied)` _(in HomeMarket.Offering)_ |  |
+| 1358 | 1 | **type** `private record OfferingKey(Key key, double price, boolean occupied)` |  |
+| 1361 | 8 | **type** `private static final class Door` | A class as the month's buyers weigh it, whatever its price: its door, what it costs its owner and its dwelling (struck once for every cell). |
+| 1367 | 1 | `Door(Info i, Charge charge, int at)` _(in HomeMarket.Door)_ |  |
+| 1381 | 138 | **type** `private final class Shopper` | A cell at the month's offerings: the homes it weighs and what its households can afford of them, as requests of the kernel's. |
+| 1394 | 16 | `Shopper(Search s, Offering[] offs, int classes, Parking parking)` _(in HomeMarket.Shopper)_ |  |
+| 1411 | 7 | `private boolean suits(Door d)` _(in HomeMarket.Shopper)_ |  |
+| 1420 | 12 | `private boolean affords(int oi)` _(in HomeMarket.Shopper)_ | Whether any household of the cell can afford the offering at any tier; what it needs and its score are kept if so. |
+| 1438 | 39 | `private List<Integer> weighed(java.util.Collection<Integer> owns)` _(in HomeMarket.Shopper)_ | The homes the cell weighs, best first: of the suitable offerings it could ever afford, the best scored MAX_CONSIDERED of those for sale and always the cheapest, the best few shadows, and each tenancy's own home if few... |
+| 1479 | 39 | `void ask(int cell, Map<Key, Integer> ownable, List<HomeLoan.Request> requests, List<Want> wants)` _(in HomeMarket.Shopper)_ | The cell's requests: per set of homes some of its households can afford, how many of its seekers those are, with the down payment tiers they would buy each of them at. |
+| 1521 | 1 | **type** `private record Want(int cell, double[][] down)` | Whose a request is, and of what each of its choices sells to it the share bought at each down payment tier. |
+| 1540 | 3 | `List<Purchase> search(Game game, List<Listing> listings, List<Search> searches)` | The households' asks for the month's listings, from the searches given: listings of one class, price and occupancy are one offer (Offering). |
+| 1545 | 87 | `List<Purchase> search(MonthContext m, List<Listing> listings, List<Search> searches)` | ...the same with the month's class facts given (struck once). |
+| 1646 | 3 | `List<Purchase> householdBuyers(Game game, List<Listing> listings)` | Step d's households: what the renting cells ask to buy of the month's listings (an index into them, the cell, the down payment tier, how many homes), as search() of searches() works it out. |
+| 1651 | 3 | `List<Purchase> householdBuyers(MonthContext m, List<Listing> listings)` | ...the same with the month's class facts given (struck once). |
+| 1660 | 13 | `public void month(Game game)` | One month of the market, steps a to h of the notes' "The month" 2 in order. |
+| 1675 | 1 | `List<Listing> list(Game game, Map<Key, Info> infos)` | Step c: lists Real Estate's homes above V_L at the pace and every cohort's at its asking price. |
+| 1678 | 3 | `private static void setListed(HousingInventory inv, Key key, Owner owner, double vacant, double occupied)` | Sets what an owner lists of a class in the inventory, when it is not what the inventory already lists. |
+| 1687 | 41 | `List<Listing> list(MonthContext m)` | ...from the month's facts. |
+| 1734 | 6 | `void closePurchases(Game game, List<Listing> listings, Map<Key, Info> infos, List<Purchase> asks)` | Steps d and e, closing one ask at a time through close(), the primitive: what the households ask, rationed pro rata first to what each listing has, then to what the bank can lend (the insured and the uninsured togethe... |
+| 1742 | 4 | `void closeMonth(MonthContext m, List<Listing> listings, List<Purchase> asks)` | Steps d and e as the month runs them: the same rationing, the closings applied in aggregate (closeBatch). |
+| 1752 | 51 | `double[] ration(MonthContext m, List<Listing> listings, List<Purchase> asks)` | What each ask may close: the asks pro rata to what its listing has left, then the loans to the bank's room, one pool for both kinds, then Real Estate's sales to what it can fund of the debt they release (the spare cas... |
+| 1804 | 4 | `private static double loanOf(Listing l, int tier, double q)` |  |
+| 1810 | 1 | **type** `private record Terms(double gross, double down, boolean insured, double loan, double premium, double tax, d...` | What a household closing moves: the price, the down payment's share, the financed loan and its premium, the closing tax and the cash the buyers put down. |
+| 1812 | 5 | `private static Terms terms(double price, int tier, double q)` |  |
+| 1819 | 7 | **type** `private static final class CellLeft` | What a buying cell can still pay and how many of its households can still own a home, while a month's closings are decided. |
+| 1824 | 1 | `CellLeft(Household c, int classes)` _(in HomeMarket.CellLeft)_ |  |
+| 1828 | 8 | **type** `private static final class Bought` | The homes of a class a cell buys in a month on loans of one kind: one position of its books. |
+| 1834 | 1 | `Bought(int at, String cell, Key key, boolean insured)` _(in HomeMarket.Bought)_ |  |
+| 1838 | 25 | **type** `private static final class ReBooks` | Real Estate's books while a month's sales to households are decided: what close() would read of them before each closing, kept as each sale would leave them. |
+| 1840 | 9 | `ReBooks(MonthContext m, double collateral)` _(in HomeMarket.ReBooks)_ |  |
+| 1849 | 1 | `double spare()` _(in HomeMarket.ReBooks)_ |  |
+| 1851 | 3 | `double released(Info i, double homes)` _(in HomeMarket.ReBooks)_ | What a sale of homes of a class releases of the mortgages (as released() reads it). |
+| 1855 | 7 | `void sold(Info i, double q, double gross, double released)` _(in HomeMarket.ReBooks)_ | The books after a sale of q homes of a class for gross that released `released`: the price in, the mortgages prepaid out, the titles' capital and the carry gone. |
+| 1864 | 1 | **type** `private record TitleKey(Key key, Owner from, boolean occupied)` |  |
+| 1877 | 163 | `double[] closeBatch(MonthContext m, List<Listing> listings, List<Purchase> asks, double[] q)` | The month's household closings in AGGREGATE, which agree with closing the asks one by one through close() to the cent. |
+| 2042 | 1 | `void realEstateBuys(Game game, List<Listing> listings, Map<Key, Info> infos)` | Step f: Real Estate buys, cheapest first, the cohorts' lots priced under V_L, with the cash it can spare, and none of its own. |
+| 2044 | 15 | `void realEstateBuys(MonthContext m, List<Listing> listings)` |  |
+| 2061 | 1 | `void strikeTrades(Game game, Map<Key, Info> infos)` | Step g: each class's trade (the price, count and value of the month's closings, or a stale month with its last price kept), then its quote leans toward demand, a lag at a time. |
+| 2063 | 15 | `void strikeTrades(MonthContext m)` |  |
+
+### the save (lines 2079-2157)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2081 | 9 | `public Snapshot snapshot()` |  |
+| 2092 | 3 | `private static void finite(double v, String what)` | ...a figure of the save: a number, and not less than nothing past what a subtraction of two equal sums leaves (DUST), which is no reason to lose a city. |
+| 2097 | 44 | `public void restore(Snapshot s)` | Validates the whole snapshot before replacing anything: a figure not finite or negative, a repeated key, a share past 1 or a row of nothing is refused. |
+| 2143 | 3 | `public void reset()` | A new city has sold no home. |
+| 2148 | 9 | `public void redenominate(double scale)` | The quotes, charges, cohorts' money, accounts and the month's flows are money; the counts are not. |
 

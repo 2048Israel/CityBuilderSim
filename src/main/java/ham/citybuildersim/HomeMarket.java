@@ -1048,6 +1048,8 @@ public final class HomeMarket {
         double tax, interest, principal, costs, service, lossInsured, lossUninsured, lossOther, gain, outbound;
         final Map<Integer, Double> fees = new TreeMap<>();
         final Map<String, Double> heirs = new LinkedHashMap<>(), defaulted = new LinkedHashMap<>();
+        /** What the sales of whole rows left of their titles, less than a rounding of each, by whose they are: Real Estate's, as what a remnant leaves is (settleRemnants()). */
+        final Map<TitleKey, Double> rest = new LinkedHashMap<>();
         int calls, cohorts;
     }
 
@@ -1082,6 +1084,7 @@ public final class HomeMarket {
     /** A cohort's sale of q homes for gross: the claims on those homes' share of the row paid in priority from the proceeds, the shortfall on the loan, the net to its beneficiary (posted by post()). */
     private void settle(HouseholdBalance balance, Cohort c, double q, double gross, Posting p) {
         double f = c.homes > 0 && q < c.homes * (1 - ROUNDING) ? q / c.homes : 1;      // all of the row but a rounding is all of it: no remnant is left to settle
+        if (f == 1 && q < c.homes) p.rest.merge(new TitleKey(c.key(), c.owner(), false), c.homes - q, Double::sum);      // ...and its whole title goes
         Paid paid = pay(c, f, gross, p);
         double short1 = c.balance * f - paid.principal();
         if (short1 > 0) { if (c.insured && !p.physical) p.lossInsured += short1; else p.lossUninsured += short1; }
@@ -1128,6 +1131,11 @@ public final class HomeMarket {
         for (Map.Entry<String, Double> e : p.heirs.entrySet()) add(NET_HEIRS, e.getValue());
         for (Map.Entry<String, Double> e : p.defaulted.entrySet()) { balance.receiveCash(e.getKey(), e.getValue()); add(NET_DEFAULTED, e.getValue()); }
         add(NET_OUTBOUND, p.outbound);
+        HousingInventory inv = game.getBuildingManager().getHousingInventory();
+        for (Map.Entry<TitleKey, Double> e : p.rest.entrySet()) {
+            double title = Math.min(e.getValue(), inv.vacant(e.getKey().key(), e.getKey().from()));
+            if (title > 0) inv.transfer(e.getKey().key(), e.getKey().from(), Owner.REAL_ESTATE, title, 0);
+        }
         cohorts.values().removeIf(x -> !(x.homes > 0) && x.settled == p);
     }
 

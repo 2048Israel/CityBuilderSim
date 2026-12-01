@@ -3629,10 +3629,22 @@ public class HomeMarketCheck {
         hm.takeIn(g, List.of(new HomeFlow(source.key(), uninsuredKey, totalPosition(2, price, .5 * price, rate, .05 * price, 0, 0, 0))), HomeMarket.Kind.DEFAULT);
         HomeMarket.Cohort dw = cohortOf(hm, HomeMarket.Kind.DEFAULT, source.key(), key);
         HomeMarket.Listing dwl = listingOf(hm.list(g, hm.infos(g)), HomeMarket.Kind.DEFAULT, key);
-        double dwLoan = dw.balance, repaidW = bank.getHomeRepaid(), titlesW = hm.flow(HomeMarket.BOUGHT_HOMES);
+        double dwLoan = dw.balance, repaidW = bank.getHomeRepaid(), titlesW = hm.flow(HomeMarket.BOUGHT_HOMES), dwHomes = dw.homes;
+        double outW = inv.owned(key, HousingInventory.Owner.OUTBOUND), heldW = inv.owned(key, HousingInventory.Owner.HOUSEHOLD);
         HomeMarket.Closed whole = hm.close(g, dwl, dw.homes * (1 - 5e-13), buyer.key(), 0);
+        check("a whole row's title goes whole (" + (outW - inv.owned(key, HousingInventory.Owner.OUTBOUND)) + " of " + dwHomes + "): the buyer's what it bought, Real Estate's the rounding",
+                Math.abs(outW - inv.owned(key, HousingInventory.Owner.OUTBOUND) - dwHomes) <= 2e-14 && Math.abs(inv.owned(key, HousingInventory.Owner.HOUSEHOLD) - heldW - whole.homes()) <= 2e-14);
         check("all of a row's homes sold but a rounding (" + (dw.homes + whole.homes()) + " of 2) is the row sold: its loan repaid whole, no remnant for Real Estate to buy", whole.homes() > 1.99
                 && Math.abs(bank.getHomeRepaid() - repaidW - dwLoan) <= 1e-12 * dwLoan && cohortOf(hm, HomeMarket.Kind.DEFAULT, source.key(), key) == null && hm.flow(HomeMarket.BOUGHT_HOMES) == titlesW);
+
+        // ...and in a month's closings
+        hm.takeIn(g, List.of(new HomeFlow(source.key(), uninsuredKey, totalPosition(2, price, .5 * price, rate, .05 * price, 0, 0, 0))), HomeMarket.Kind.DEFAULT);
+        HomeMarket.Cohort db = cohortOf(hm, HomeMarket.Kind.DEFAULT, source.key(), key);
+        List<HomeMarket.Listing> dbl = List.of(listingOf(hm.list(g, hm.infos(g)), HomeMarket.Kind.DEFAULT, key));
+        double dbHomes = db.homes, outB = inv.owned(key, HousingInventory.Owner.OUTBOUND), heldB = inv.owned(key, HousingInventory.Owner.HOUSEHOLD);
+        hm.closePurchases(g, dbl, hm.infos(g), List.of(new HomeMarket.Purchase(0, buyer.key(), 0, dbHomes * (1 - 5e-13))));
+        check("...and in a month's closings (" + (outB - inv.owned(key, HousingInventory.Owner.OUTBOUND)) + " of " + dbHomes + ")", cohortOf(hm, HomeMarket.Kind.DEFAULT, source.key(), key) == null
+                && Math.abs(outB - inv.owned(key, HousingInventory.Owner.OUTBOUND) - dbHomes) <= 2e-14 && Math.abs(inv.owned(key, HousingInventory.Owner.HOUSEHOLD) - heldB - dbHomes * (1 - 5e-13)) <= 2e-14);
 
         // ---- Real Estate buys what is listed below V_L, with spare cash only, and never its own
         hm.takeIn(g, List.of(new HomeFlow(source.key(), insuredKey, totalPosition(6, price, .5 * price, rate, 0, 0, 0, 0))), HomeMarket.Kind.ESTATE);
@@ -6150,9 +6162,10 @@ public class HomeMarketCheck {
     static boolean arraysAgree(HomeContracts h) {
         for (boolean insured : new boolean[] {false, true}) {
             List<HomeContracts.Contract> of = h.of(insured);
-            if (h.owes(insured).length != of.size() || h.weighs(insured).length != of.size() || h.pays(insured).length != of.size()) return false;
+            if (h.owes(insured).length != of.size() || h.weighs(insured).length != of.size() || h.pays(insured).length != of.size() || h.repays(insured).length != of.size()) return false;
             for (int i = 0; i < of.size(); i++)
-                if (of.get(i).id != h.first(insured) + i || h.owes(insured)[i] != of.get(i).owes || h.weighs(insured)[i] != of.get(i).owes * of.get(i).rate || h.pays(insured)[i] != of.get(i).pays) return false;
+                if (of.get(i).id != h.first(insured) + i || h.owes(insured)[i] != of.get(i).owes || h.weighs(insured)[i] != of.get(i).owes * of.get(i).rate || h.pays(insured)[i] != of.get(i).pays
+                        || h.repays(insured)[i] != of.get(i).principal() * of.get(i).rate) return false;
         }
         return true;
     }

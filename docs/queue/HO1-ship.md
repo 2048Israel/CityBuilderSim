@@ -13,4 +13,4 @@ and the city buys out and pulls down only buildings the landlords still hold who
 savings pay the loan, and the owner owes the rest as it did, to pay or default on like any debt. What is common is shared over what stands. Everything is aggregate: no person, home or loan has a record, and a thousandfold city plays the
 same. Real Estate's cash flow carries homes sold and bought; the bank's home book is weighted at 0 and 35%, and at 100% what is owed on a home that is gone; an older save loads with no owners (no
 format bump). The homes are 9 to 15% of a month (the search asks once a cell for the homes it can
-afford; a loan's sums move with the loans), and AP11 is in this batch. HomeMarketCheck (42 sections, 1,320 checks), SaveFileCheck, ParkingCheck, BondCheck, and the affected harnesses.
+afford; a loan's sums move with the loans), and AP11 is in this batch. HomeMarketCheck (42 sections, 1,322 checks), SaveFileCheck, ParkingCheck, BondCheck, and the affected harnesses.
