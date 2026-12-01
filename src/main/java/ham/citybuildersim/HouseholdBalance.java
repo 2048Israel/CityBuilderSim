@@ -3447,7 +3447,7 @@ public class HouseholdBalance {
      * stock (a kind the cell holds or the arrivals bring, at the cell's average of the two), then the census's, as moveStock() does, by the weights a stock
      * no orphan claims moves by - one route for every kind, struck once. What no cell claims leaves the city: the outbound capture has it (live only). The
      * sums over the loans move in the loans' own shares, and the contracts' month strikes them again (homeMonth()). A cell of nobody but orphans claims
-     * none; its own homes are spread over what it is now. WHY A KIND AT A TIME: a kind's loans in every cell fit a core's own cache and a city's do not, and
+     * none; its own homes are spread over what it is now. No cell ends with more homes than households. WHY A KIND AT A TIME: a kind's loans in every cell fit a core's own cache and a city's do not, and
      * the sums the moves are worked out in are the same few for every kind (AP11: they were made again for every move, 20 MB a month of them).
      */
     private void moveHomes(Plan plan, HomeCarry carried, double[] fresh, double[] before, boolean quote) {
@@ -3525,6 +3525,17 @@ public class HouseholdBalance {
                 if (row) p.addScaled(pool[group[i]], ofRow[i] / fresh[i]);
                 if (ofCity[i] > 0) p.addScaled(city, ofCity[i] / fresh[i]);
                 homes.put(i, k, p);
+            }
+        }
+        // Two households that own and become one live in one home: what a cell then has over a home a household is sold, the share of every
+        // kind of it, and the proceeds are the cell's (HomeMarket.Kind.SPARE). A second home let is HO2's.
+        for (int i = 0; i < n; i++) {
+            double held = fresh[i] > 0 ? cells[i].owners() : 0;
+            if (!(held > 1 + HOME_DUST)) continue;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : cells[i].homes.entrySet()) {
+                if (e.getKey().lost()) continue;
+                if (!quote) captureSpareHomes(cells[i].key(), e.getKey(), e.getValue(), fresh[i] * (1 - 1 / held));
+                e.getValue().blend(1 / held, null, 0);
             }
         }
     }
@@ -7062,6 +7073,7 @@ public class HouseholdBalance {
         // The homes' totals still waiting for the market are money too (HO1): cost, mortgage and arrears; the homes and the homes behind are counts.
         for (java.util.TreeMap<Household.HomeKey, Household.HomePosition> m : homesToEstate.values()) for (Household.HomePosition p : m.values()) p.money(scale);
         for (Household.HomePosition p : homesOutbound.values()) p.money(scale);
+        for (java.util.TreeMap<Household.HomeKey, Household.HomePosition> m : homesSpare.values()) for (Household.HomePosition p : m.values()) p.money(scale);
         for (java.util.TreeMap<Household.HomeKey, Double> m : estateHomeCash.values()) m.replaceAll((k, v) -> v * scale);
         forEach(c -> c.redenominate(scale));
     }
@@ -7077,9 +7089,10 @@ public class HouseholdBalance {
 
        WHAT THE PEOPLE CANNOT TAKE WITH THEM IS CAPTURED, in totals, for the home market to settle the same month:
        an estate's homes (a household that dies alone: its mortgage is secured on the home and settled from its sale,
-       not from the savings) and the homes that leave the city (leavers, bankrupt leavers, what no cell claims).
+       not from the savings), the homes that leave the city (leavers, bankrupt leavers, what no cell claims) and the
+       spare ones of households that became one (over a home a household of the cell).
        Nothing is lost on the way: for every kind and every field, the cells' totals before are the
-       cells' totals after, plus the estate capture, plus the outbound capture. A couple's survivor keeps the home.
+       cells' totals after, plus the three captures. A couple's survivor keeps the home.
        A quote (housingCensusCells()) captures nothing.
 
        A HOME DESTROYED is its owners' no more and what was owed on it is (REV-HO1's second look, 3): a kind of its own
@@ -7100,6 +7113,8 @@ public class HouseholdBalance {
     private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesToEstate = new java.util.LinkedHashMap<>();
     /** ...and the homes that left the city, by kind. */
     private final java.util.TreeMap<Household.HomeKey, Household.HomePosition> homesOutbound = new java.util.TreeMap<>();
+    /** ...and the homes a cell had over one a household once its people had moved, by the cell's key and the kind. */
+    private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesSpare = new java.util.LinkedHashMap<>();
 
     /** How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. */
     private static final double HOME_DUST = 1e-9;
@@ -7118,6 +7133,21 @@ public class HouseholdBalance {
     void captureOutboundHomes(Household.HomeKey key, Household.HomePosition p, double households) {
         if (!(households > 0) || p.isEmpty()) return;
         homesOutbound.computeIfAbsent(key, k -> new Household.HomePosition()).addSums(p, households);
+    }
+
+    /** A cell's spare homes: what `households` of it would hold, which is what it has over one a household. Sums, as the others are: the loans are repaid at the sale. */
+    private void captureSpareHomes(String cell, Household.HomeKey key, Household.HomePosition p, double households) {
+        if (!(households > 0) || p.isEmpty()) return;
+        homesSpare.computeIfAbsent(cell, k -> new java.util.TreeMap<>()).computeIfAbsent(key, k -> new Household.HomePosition()).addSums(p, households);
+    }
+
+    /** The homes a cell's households had over one each, in totals with their cell, and the capture cleared: the home market sells them for it. */
+    public java.util.List<HomeFlow> takeHomesSpare() {
+        java.util.List<HomeFlow> out = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> e : homesSpare.entrySet())
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> k : e.getValue().entrySet()) out.add(new HomeFlow(e.getKey(), k.getKey(), k.getValue()));
+        homesSpare.clear();
+        return out;
     }
 
     /** The homes the month's estates left (a household that died alone), in totals with their source cell, and the capture cleared: the home market sells them. */

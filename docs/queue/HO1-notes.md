@@ -394,7 +394,7 @@ zero homesSold/homesBought, which is what it was, and its market starts selling 
 ## Review points
 
 `HomeMarket.startsBuying` (a test hook, true in play); the owners' property tax reaches the city through
-receiveHomeMarketCash, a line the books' audit carries; an owner's arrears are not an eviction (HouseholdBalance,
+receiveHomeMarketCash, a line the books' audit carries and the budget since 2026-12-01 (below); an owner's arrears are not an eviction (HouseholdBalance,
 the bills' comparison leaves ownerDue out).
 
 ## For the manual
@@ -620,7 +620,7 @@ windows) 447/253/263 against 533/309/338: 1.19-1.28. The bond ledger is larger i
 thousand against 12.5-21.6: its households hold less cash and the city issues more), and the rows a month reads them by (Household.bondFace's TreeMap, the
 housing census) are main's own cost, 14% and 11% of a late month.
 
-**What proves it** (HomeMarketCheck 42, 1,322 checks in all): every cut of savings by every cut of income against the slow sum (240 cells), the sets' masses and their
+**What proves it** (HomeMarketCheck 42, 1,339 checks in all): every cut of savings by every cut of income against the slow sum (240 cells), the sets' masses and their
 down payments, a set far up the tail keeps its digits, the requests merged are the tenancies' apart by listing and tier, what nobody sold is told to the same
 classes (both ways round: a home that is its tenants' alone and one they would all take first), a loaded city plays to the bit, the sums against the loans
 (loans, a default, a move, two lives in one list), the contracts' four arrays (REV-HO1-C's P2-1 added `repays`) after everything that changes a contract, the sharing is the sharing (own homes),
@@ -633,10 +633,44 @@ final tree 2026-12-01). Not red, and why: quote-captures (the quote's ledger is 
 **Parking and bonds' own mutations red:** Parking 10 (cell-stuck, cells or homes unsorted, held not merged, the carry's cell, names, sent, suffix and rest, the
 owner's row, an empty lease kept), BondMarket 4 (a sale's seller not folded, no fold, a deferral left on, none), ownerCohorts 2.
 
+## The merge of bundle C, and the two faults it showed (2026-12-01)
+
+Merged batch/EDU2 (e44fda851: 0.9.243, EDU2, BKH1). The overlap's harnesses found two faults of HO1's and five fixtures.
+
+**1. The owners' money was outside the budget** (TreasuryCheck, 222). What the owners paid (property tax, closing tax, premiums) and what the city's insurance
+paid on their loans moved the treasury's cash and were on no line of NationalAccounts: the budget, the repayment limit, the fund's and the surplus-share
+grant's reading and the tax lines read a city that did not take them. Now each is journalled where the cash moves (Game.receiveHomeMarketCash(),
+payHomeClaims(); TreasuryJournal's home labels) and the budget's lines are struck from those entries at the bottom of the month, beside HT1's, before the
+strike (Game.strikeHomeLines(), NationalAccounts.setHomeLines()): one figure, press to press, so a demolition between two presses is in the month the bridge
+measures. The labels are the budget's, so the cash bridge does not count them again (TreasuryJournal.budgetLine()). They join the lines they are: the property
+tax (the closing tax too: the OECD's Revenue Statistics class taxes on transfers, 4400, under taxes on property, 4000), the mortgage insurance premiums and
+claims; each has a getter of its own. Nothing is counted twice: the landlords' property tax is what their own titles owe (EconomyManager.
+propertyTaxOnHomesHeldElsewhere is out of it), the owners' is the bills' and the forced sales'. EARNED stays the tax take: the two taxes are steps of the
+bridge from it (Game.getEarnedToBudget()), as the investment taxes are. Saved as four more slots of the government's block; an older save reads zero.
+What moves: getTotalRevenue() and the readers of it (the central bank's repayment limit, revenue to GDP, the automatic builder's debt limit, the needs' taxes
+raised), getPropertyTax() (the history's series, the Policy screen's figure), the cash surplus. HomeMarketCheck 26: the lines against what was paid, every month of 24,
+off by 0.0; the bridge foots to 2e-10 and EARNED to 5e-13.
+
+**2. A cell could hold more homes than households** (ScaleCheck: its save was refused, 1.017 homes a household in a cell of two or three). Homes move with
+the people, and when households that own become one (two singles a couple, five a shared home) the homes do not: the cell ends with more than it can live in, and the
+load's own rule (a home a household) refused the save. Now what a cell has over a home a household, once its people have moved, is sold for it (moveHomes()'s end;
+HouseholdBalance.takeHomesSpare(); HomeMarket.Kind.SPARE): of every kind its share, its loans and arrears with it, the net to that cell's savings (NET_SPARE, in
+the audit's HomeSaleProceeds). Two owners who set up house together sell one home; one kept to let is HO2's. What is owed on a home lost stays (no home goes with it).
+HomeMarketCheck 43 and 18 (12 for the quote): the share of each kind, every field conserved with the three captures, a save read back, 1,000 times the households, a currency reform, a cell
+under one sells none.
+
+**3. The fixtures.** BondPremiumCheck (the world's paper of the line sent home before the watch; a loaded bank's discount against the book's), MaterialsCheck 20
+(the three towns' bank with room), ParkingCheck 18 (the owner's cell chosen after the facility is common), HomeMarketCheck 41 (the claims' fees in the account's cash). And
+**DeathRecordCheck's layoff beside its twin**: not HO1's law. The evicted who leave the city leave their children behind (Unemployment.takeEvicted() into
+PopulationCohorts.leave(), adults only, main's since 2026-09-11), so an eviction makes orphans whatever the family match does. HO1's towns stand in a slump at
+month 60 (313 out of work, nobody hired for a year; this city pays no EI): both evicted 174 at month 72 (10.7 orphans at once), the closed town 60 more at 76. Section LD3 is the
+layoff's, so both towns' out of work have a year's pay saved and the fixture asserts that nobody was evicted; the law is as it was (0.79 of the one allowed, with
+a wave of 266 over the twin where it was 137). **For the queue, main's: those who leave when broke should take their children with them.**
+
 ## Where I am (2026-12-01)
 
 0.9.241 merged; AP11 in, read by REV-HO1-C (third look: SHIP, no P1; its four P2s mended: the fourth contracts' array asked, the placeholders filled, the
-sentence on a saved sum, a whole row's title gone whole). HomeMarketCheck 1-42 (1,322 checks). Green on 0.9.241, on the laptop (the box was taken): HomeMarket,
+sentence on a saved sum, a whole row's title gone whole). HomeMarketCheck 1-43 (1,339 checks). Green on 0.9.241, on the laptop (the box was taken): HomeMarket,
 SaveFile, NewGame, Parking, BankRules, PowerDraw, PowerWires, Substation, TownGrid, HouseholdFlow, Reload, IssueCap, BondPremium, LongPlaytest (2,405 months, 714 s),
 Denomination known reds only; before that merge Bond, HousingMarket, HousingDoor and CreditCrunch known reds only. Left: one merge when MKR2, SW2, EDU2 and BKH1 have
 shipped (MKR2's is rehearsed: HouseholdBalance's three hunks and Game's two keep both sides, BondPremiumCheck and IssueCapCheck take MKR2's lines), the 80, pick ALL, the dry run.

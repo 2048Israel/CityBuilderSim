@@ -88,8 +88,8 @@ public final class HomeMarket {
 
     /* ===================== the names ===================== */
 
-    /** Who is selling: the three cohorts that must sell (a home is Real Estate's to list by its own pace, so it is no cohort). */
-    public enum Kind { ESTATE, OUTBOUND, DEFAULT }
+    /** Who is selling: the four cohorts that must sell (a home is Real Estate's to list by its own pace, so it is no cohort). */
+    public enum Kind { ESTATE, OUTBOUND, DEFAULT, SPARE }
 
     /** The month's flows by name: money lines unless the name starts with "homes" (a count). */
     public static final String CLOSING_TAX_PAID = "closing tax", PREMIUMS = "premiums", LOANS_ADVANCED = "loans advanced",
@@ -98,10 +98,10 @@ public final class HomeMarket {
             CLAIM_PRINCIPAL = "claim: principal", CLAIM_INTEREST = "claim: interest", CLAIM_FEES = "claim: fees",
             CLAIM_COSTS = "claim: costs", LOSS_INSURED = "loss insured", LOSS_UNINSURED = "loss uninsured",
             LOSS_OTHER = "loss other", NET_HEIRS = "net to heirs", NET_OUTBOUND = "net out of the city",
-            NET_DEFAULTED = "net to the defaulted", HOMES_DESTROYED = "homes destroyed", LAND_OF_DESTROYED = "land of homes destroyed",
+            NET_DEFAULTED = "net to the defaulted", NET_SPARE = "net for a spare home", HOMES_DESTROYED = "homes destroyed", LAND_OF_DESTROYED = "land of homes destroyed",
             PAID_FROM_SAVINGS = "owners' savings, for homes destroyed", OWED_ON_LOST = "owed still on homes destroyed",
             ESTATES_PAID_ON_LOST = "estates' payments, on homes destroyed", BOUGHT_VALUE = "Real Estate's purchases", BOUGHT_HOMES = "homes bought";
-    private static final String[] SELLERS = {"Real Estate", "estate", "outbound", "default"};
+    private static final String[] SELLERS = {"Real Estate", "estate", "outbound", "default", "spare"};
 
     /** One class's saved figures and the charges struck for it: public fields so Gson saves them as they stand. */
     public static final class ClassRow {
@@ -826,12 +826,13 @@ public final class HomeMarket {
     /* ===================== the cohorts ===================== */
 
     /**
-     * Takes in the homes the month's estates and leavers left (HouseholdBalance's captures): step a. Their owners were gone before the
+     * Takes in the homes the month's estates and leavers left, and the spare ones of households that became one (HouseholdBalance's captures): step a. Their owners were gone before the
      * settlement billed anybody (HouseholdBalance.followThePeople runs ahead of payOwnerBills), so the month is the cohort's to accrue.
      */
     void intakeFlows(Game game, HouseholdBalance balance) {
         takeIn(game, balance.takeHomesToEstate(), Kind.ESTATE);
         takeIn(game, balance.takeHomesOutbound(), Kind.OUTBOUND);
+        takeIn(game, balance.takeHomesSpare(), Kind.SPARE);
     }
 
     /**
@@ -1006,8 +1007,8 @@ public final class HomeMarket {
         // the money, once
         if (!reBuys) {
             bank.lendHomeMortgage(loan, insured);
-            game.receiveHomeMarketCash("Home closing tax", tax);
-            game.receiveHomeMarketCash("Mortgage insurance premiums", premium);
+            game.receiveHomeMarketCash(TreasuryJournal.HOME_CLOSING_TAX, tax);
+            game.receiveHomeMarketCash(TreasuryJournal.HOME_PREMIUMS, premium);
             add(CLOSING_TAX_PAID, tax); add(PREMIUMS, premium); add(LOANS_ADVANCED, loan); add(DOWN_PAYMENTS, down * gross);
         } else {
             em.setSectorCash(re.key(), em.getSectorCash(re.key()) - gross);
@@ -1047,7 +1048,7 @@ public final class HomeMarket {
         boolean physical;
         double tax, interest, principal, costs, service, lossInsured, lossUninsured, lossOther, gain, outbound;
         final Map<Integer, Double> fees = new TreeMap<>();
-        final Map<String, Double> heirs = new LinkedHashMap<>(), defaulted = new LinkedHashMap<>();
+        final Map<String, Double> heirs = new LinkedHashMap<>(), defaulted = new LinkedHashMap<>(), spare = new LinkedHashMap<>();
         /** What the sales of whole rows left of their titles, less than a rounding of each, by whose they are: Real Estate's, as what a remnant leaves is (settleRemnants()). */
         final Map<TitleKey, Double> rest = new LinkedHashMap<>();
         int calls, cohorts;
@@ -1096,12 +1097,13 @@ public final class HomeMarket {
         p.calls++;
     }
 
-    /** What is left to a row's beneficiary once its claims are paid: the heirs', the defaulted cell's, or out of the city's. */
+    /** What is left to a row's beneficiary once its claims are paid: the heirs', the defaulted cell's, the cell's whose spare home it was, or out of the city's. */
     private static void net(HouseholdBalance balance, Cohort c, double net, Posting p) {
         if (!(net > 0)) return;
         Household cell = c.cell == null ? null : balance.cellByKey(c.cell);
         if (c.kind == Kind.ESTATE && cell != null) p.heirs.merge(c.cell, net, Double::sum);
         else if (c.kind == Kind.DEFAULT && cell != null && cell.households() > 0) p.defaulted.merge(c.cell, net, Double::sum);
+        else if (c.kind == Kind.SPARE && cell != null && cell.households() > 0) p.spare.merge(c.cell, net, Double::sum);
         else p.outbound += net;
     }
 
@@ -1110,7 +1112,7 @@ public final class HomeMarket {
         Bank bank = game.getBank();
         RealEstate re = game.getSectors().realEstate();
         HouseholdBalance balance = game.getHouseholdBalance();
-        game.receiveHomeMarketCash("Property tax on forced sales", p.tax);
+        game.receiveHomeMarketCash(TreasuryJournal.FORCED_SALE_TAX, p.tax);
         bank.takeHomeMortgage(p.principal, p.interest);
         double fees = 0;
         for (Map.Entry<Integer, Double> e : p.fees.entrySet()) { account(e.getKey(), true).cash += e.getValue(); fees += e.getValue(); }
@@ -1118,7 +1120,7 @@ public final class HomeMarket {
         add(CLAIM_TAX, p.tax); add(CLAIM_INTEREST, p.interest); add(CLAIM_PRINCIPAL, p.principal);
         add(CLAIM_FEES, fees); add(CLAIM_COSTS, p.costs);
         if (p.lossInsured > 0) {
-            bank.receiveInsuranceClaim(game.treasuryPays(TreasuryLine.MORTGAGE_INSURANCE_CLAIMS, p.lossInsured));
+            bank.receiveInsuranceClaim(game.payHomeClaims(p.lossInsured));
             add(LOSS_INSURED, p.lossInsured);
         }
         if (p.lossUninsured > 0) {
@@ -1130,6 +1132,7 @@ public final class HomeMarket {
         balance.receiveEstateCash(p.heirs);
         for (Map.Entry<String, Double> e : p.heirs.entrySet()) add(NET_HEIRS, e.getValue());
         for (Map.Entry<String, Double> e : p.defaulted.entrySet()) { balance.receiveCash(e.getKey(), e.getValue()); add(NET_DEFAULTED, e.getValue()); }
+        for (Map.Entry<String, Double> e : p.spare.entrySet()) { balance.receiveCash(e.getKey(), e.getValue()); add(NET_SPARE, e.getValue()); }
         add(NET_OUTBOUND, p.outbound);
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
         for (Map.Entry<TitleKey, Double> e : p.rest.entrySet()) {
@@ -2013,8 +2016,8 @@ public final class HomeMarket {
         }
         bank.lendHomeMortgage(insuredLoan, true);
         bank.lendHomeMortgage(loan - insuredLoan, false);
-        game.receiveHomeMarketCash("Home closing tax", tax);
-        game.receiveHomeMarketCash("Mortgage insurance premiums", premium);
+        game.receiveHomeMarketCash(TreasuryJournal.HOME_CLOSING_TAX, tax);
+        game.receiveHomeMarketCash(TreasuryJournal.HOME_PREMIUMS, premium);
         add(CLOSING_TAX_PAID, tax); add(PREMIUMS, premium); add(LOANS_ADVANCED, loan); add(DOWN_PAYMENTS, down);
         if (reGross > 0) {
             BusinessDebtManager lender = em.getBusinessDebtManager();

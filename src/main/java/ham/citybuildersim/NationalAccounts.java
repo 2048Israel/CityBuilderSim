@@ -909,8 +909,33 @@ public class NationalAccounts {
         this.mortgageClaims = Math.max(0, claims);
     }
 
-    /** The premiums the landlords paid the city's insurance this month - a revenue line. */
-    public double getMortgagePremiums() { return mortgagePremiums; }
+    /**
+     * WHAT THE OWNERS OF HOMES PAY THE TREASURY, AND WHAT IT PAYS FOR THEM (HO1): the property tax (their bills and a forced sale's), the
+     * closing tax, the premiums on the loans the city insures, and what its insurance paid the bank on those written down. Cash outside the
+     * tax take, as the investment taxes are: Game strikes them from the treasury's journal at the bottom of the month (strikeHomeLines()).
+     * They are the same levies and the same insurance the landlords' lines are, so they are in those lines: the closing tax in the property
+     * tax (the OECD's Revenue Statistics class the taxes on transfers, 4400, under taxes on property, 4000), and each has a getter of its own.
+     */
+    private double homePropertyTax, homeClosingTax, homePremiums, homeClaims;
+
+    public void setHomeLines(double property, double closing, double premiums, double claims) {
+        homePropertyTax = Math.max(0, property);
+        homeClosingTax = Math.max(0, closing);
+        homePremiums = Math.max(0, premiums);
+        homeClaims = Math.max(0, claims);
+    }
+
+    /** The property tax the owners of homes paid this month, a forced sale's with it: part of the property tax's line. */
+    public double getHomePropertyTax() { return homePropertyTax; }
+    /** The closing tax the buyers of homes paid this month: part of the property tax's line. */
+    public double getHomeClosingTax()  { return homeClosingTax; }
+    /** The premiums the buyers of homes paid the city's insurance this month: part of the premiums' line. */
+    public double getHomePremiums()    { return homePremiums; }
+    /** What the city's insurance paid the bank this month on the owners' loans: part of the claims' line. */
+    public double getHomeClaims()      { return homeClaims; }
+
+    /** The premiums the landlords and the buyers of homes paid the city's insurance this month - a revenue line. */
+    public double getMortgagePremiums() { return mortgagePremiums + homePremiums; }
 
     /**
      * THE TRANSFER FROM THE CITY'S FUND (0.7.14): the withdrawal dial's share
@@ -1155,7 +1180,7 @@ public class NationalAccounts {
     /** The port dues Freight paid on its berths' tonnes this month - a revenue line (FR3). */
     public double getPortDues() { return portDues; }
     /** What the city's insurance paid the bank this month on insured mortgages written down - a spending line. */
-    public double getMortgageClaims()   { return mortgageClaims; }
+    public double getMortgageClaims()   { return mortgageClaims + homeClaims; }
 
     public double getEiPremiums()    { return eiPremiums; }
     /** What the health premium raised this month - a government revenue line, against the health service's cost. */
@@ -1290,11 +1315,13 @@ public class NationalAccounts {
             researchSpending,
             // ...and the licence the city's own patented works paid abroad (R2c-P): an older save reads zero, which is right: it accrued none.
             publicIpCharges, capitalGainsTax, dividendTax, capitalTaxAssessed, capitalTaxOutstanding, capitalTaxWrittenOff, capitalTaxConsolidated,
-            custody[0], custody[1], custody[2], custody[3], custody[4], custody[5], custody[6], custody[7] };
+            custody[0], custody[1], custody[2], custody[3], custody[4], custody[5], custody[6], custody[7],
+            // ...and the owners of homes' four (HO1): an older save reads zero, a city whose homes were all landlords'.
+            homePropertyTax, homeClosingTax, homePremiums, homeClaims };
     }
 
     void restoreGovernment(double[] saved) {
-        // Forty since the public works' licence (R2c-P); thirty-nine since the research grants' bill (R3); thirty-eight since the exchange on foreign debt (CD7); thirty-seven since the linked bonds' uplift (CD5); thirty-five since the city's paper on amortised cost (CD3); thirty-three
+        // Fifty-eight since the owners' lines (HO1); forty since the public works' licence (R2c-P); thirty-nine since the research grants' bill (R3); thirty-eight since the exchange on foreign debt (CD7); thirty-seven since the linked bonds' uplift (CD5); thirty-five since the city's paper on amortised cost (CD3); thirty-three
         // since the repairs, the arrears and the reserve's crude (0.7.102);
         // twenty-nine since food assistance; twenty-eight since the city's fund; twenty-seven since the mortgage
         // insurance; twenty-five since the central bank; twenty-three since
@@ -1305,7 +1332,8 @@ public class NationalAccounts {
                 && saved.length != 21 && saved.length != 22 && saved.length != 23
                 && saved.length != 25 && saved.length != 27 && saved.length != 28
                 && saved.length != 29 && saved.length != 33 && saved.length != 35
-                && saved.length != 37 && saved.length != 38 && saved.length != 39 && saved.length != 40 && saved.length != 42 && saved.length != 46 && saved.length != 54)) return;
+                && saved.length != 37 && saved.length != 38 && saved.length != 39 && saved.length != 40 && saved.length != 42 && saved.length != 46 && saved.length != 54 && saved.length != 58)) return;
+        setHomeLines(saved.length >= 58 ? saved[54] : 0, saved.length >= 58 ? saved[55] : 0, saved.length >= 58 ? saved[56] : 0, saved.length >= 58 ? saved[57] : 0);
         custody = saved.length >= 54 ? java.util.Arrays.copyOfRange(saved, 46, 54) : new double[8];
         setCapitalTaxClaims(saved.length >= 46 ? saved[42] : 0, saved.length >= 46 ? saved[43] : 0,
                 saved.length >= 46 ? saved[44] : 0, saved.length >= 46 ? saved[45] : 0);
@@ -1472,11 +1500,12 @@ public class NationalAccounts {
     public double getTaxWage()       { return taxWage; }
     public double getUtilityIncome() { return utilityIncome; }
     public double getLandSales()     { return landSales; }
-    public double getPropertyTax()   { return propertyTax; }
+    /** The landlords' and the owners' property tax, and the buyers' closing tax (HO1). */
+    public double getPropertyTax()   { return propertyTax + homePropertyTax + homeClosingTax; }
 
     public double getTotalRevenue() {
         return taxBusiness + taxIndustrial + taxSales + taxWage + capitalGainsTax + dividendTax + custody[0]
-                + utilityIncome + landSales + propertyTax + contributions
+                + utilityIncome + landSales + getPropertyTax() + contributions
                 + eiPremiums + healthFees + educationFees + healthPremiums
                 // ...and the interest on the student loans (2026-09-21); the
                 // principal repaid is not revenue and is not here.
@@ -1485,7 +1514,7 @@ public class NationalAccounts {
                 // financing, like paper raised, and are not here either.
                 + centralBankRemittance
                 // ...and the premiums on the mortgages it insures (0.7.11).
-                + mortgagePremiums
+                + getMortgagePremiums()
                 // ...and the transfer from the city's fund (0.7.14).
                 + fundTransfer
                 // ...and the transit fares (0.7.49, B9): in the cash through the
@@ -1523,7 +1552,7 @@ public class NationalAccounts {
                 // ...and the interest on the central bank's advances (0.7.0).
                 + centralBankInterest
                 // ...and what its mortgage insurance paid the bank (0.7.11).
-                + mortgageClaims
+                + getMortgageClaims()
                 // ...and the food vouchers it paid (0.7.43).
                 + foodAssistance
                 // ...and transit's wages and upkeep, which the treasury pays since 0.7.49 (B9).
@@ -1562,6 +1591,7 @@ public class NationalAccounts {
 
     public void reset() {
         capitalGainsTax = dividendTax = 0;
+        setHomeLines(0, 0, 0, 0);
         custody = new double[8];
         setCapitalTaxClaims(0, 0, 0, 0);
         history.clear();
@@ -1605,6 +1635,7 @@ public class NationalAccounts {
         taxBusiness *= scale;  taxIndustrial *= scale;
         taxSales *= scale;  taxWage *= scale;
         capitalGainsTax *= scale; dividendTax *= scale;
+        setHomeLines(homePropertyTax * scale, homeClosingTax * scale, homePremiums * scale, homeClaims * scale);
         for (int k : new int[] {0, 1, 2, 3, 6, 7}) custody[k] *= scale;
         capitalTaxAssessed *= scale; capitalTaxOutstanding *= scale; capitalTaxWrittenOff *= scale; capitalTaxConsolidated *= scale;
         utilityIncome *= scale;  landSales *= scale;

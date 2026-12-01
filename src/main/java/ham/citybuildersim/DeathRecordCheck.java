@@ -56,6 +56,15 @@ public class DeathRecordCheck {
         return s == null || s.isEmpty() ? Double.NaN : s.get(s.size() - 1).doubleValue();
     }
 
+    /** Every household out of work has a year of what an unskilled one at work takes home saved, so it pays its rent whatever happens to its claim (HO1). */
+    static void keepHoused(Game g) {
+        double year = 12 * g.getHouseholdBalance().cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED).disposable();
+        for (UnemployedHousehold.Status of : UnemployedHousehold.Status.values()) {
+            Household c = g.getHouseholdBalance().unemployed(of);
+            if (c.households() > 0 && c.savings() < year) g.getHouseholdBalance().receiveCash(c.key(), (year - c.savings()) * c.households());
+        }
+    }
+
     /** LD3 measures the twins in the same month, across the whole two-year layoff window. */
     static void layoffsBesideTwin(java.nio.file.Path root) {
         System.out.println("--- the layoff beside its twin, each month of two years ---");
@@ -70,7 +79,14 @@ public class DeathRecordCheck {
          * the closed town's own count at the closing: on the chained world prices this town stands 351 out of work at month 60, and the twin's
          * count moves as far as the closed one's in the months after (420 against 221 in the first, 143 against 209 in the second), so the
          * town's own count at the closing says nothing of what the closing did. The twin is the same city to the month with the mill standing.
+         *
+         * HO1: A LAYOFF AND NO EVICTION. Those whose EI has run out and who cannot pay their rent lose their homes, and a quarter of them leave the
+         * city without the children (Unemployment.takeEvicted(), PopulationCohorts.leave(): adults only): whatever the family match does, that
+         * makes orphans, in the month it happens. HO1's towns stand in a slump at month 60 (313 out of work, nobody hired for a year), and both
+         * evicted 174 at month 72, the closed town 60 of its own laid off at month 76 (11.6 orphans and 9 over the twin). So both towns' out of
+         * work have a year's pay by them, and the fixture asserts that nobody was evicted in either.
          */
+        double[] evicted = { 0 };
         double[] peakExcess = { 0 }, peakAtHome = { atHomeBefore }, childrenAtPeak = { 0 }, oldRuleOrphans = { 0 }, mostAdded = { 0 };
         StringBuilder trace = new StringBuilder("   orphans by month, the closed town / its open twin (out of work at home, closed / open)"
                 + " [children back with their adults / placed with them, closed; open]:");
@@ -78,8 +94,11 @@ public class DeathRecordCheck {
             BuildingsTemplate mill = closed.getBuildingManager().getTemplateByName("Industrial Bakery");
             closed.getBuildingManager().retire(mill, closed.getBuildingManager().getQuantity(mill.getId()));
             for (int m = 0; m < 24; m++) {
+                keepHoused(closed);
+                keepHoused(open);
                 closed.simulateMonths(1);
                 open.simulateMonths(1);
+                evicted[0] += closed.getUnemployment().getNewlyUnhoused() + open.getUnemployment().getNewlyUnhoused();
                 FamilyModel families = closed.getFamilies();
                 mostAdded[0] = Math.max(mostAdded[0], families.getOrphansTotal() - open.getFamilies().getOrphansTotal());
                 trace.append(String.format(" %.1f/%.1f(%.0f/%.0f)", families.getOrphansTotal(), open.getFamilies().getOrphansTotal(),
@@ -102,6 +121,7 @@ public class DeathRecordCheck {
         System.out.println(trace);
         assertTrue("fixture: the paired city's closing put adults out of work: more at home than its twin in the same month", peakExcess[0] > 0);
         assertTrue("...and the old rule would have at least doubled its orphans", oldRuleOrphans[0] > orphansBefore);
+        assertTrue("...and nobody was evicted in either town (" + evicted[0] + ")", evicted[0] == 0);
         assertTrue("the children went with the laid-off parents", childrenAtPeak[0] > 0);
         assertTrue("the layoff adds at most one orphan against its twin in every month of the two years", mostAdded[0] <= 1);
     }

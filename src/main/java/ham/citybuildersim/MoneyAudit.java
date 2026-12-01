@@ -1388,13 +1388,13 @@ public final class MoneyAudit {
         // to the treasury no longer does - see the pools above.
         out += debit.apply("- bank LentToHouseholds", g.getBank().getLentToHouseholds(), Scope.DOMESTIC);
         /*
-         * HO1: WHAT A FORCED SALE LEAVES THE SELLER, after the claims on the proceeds: to an estate's heirs and to a defaulted cell (into
-         * their savings), and what an outbound owner's leaves the city. The claims themselves are pool to pool, except the interest: the bank
+         * HO1: WHAT A FORCED SALE LEAVES THE SELLER, after the claims on the proceeds: to an estate's heirs, to a defaulted cell and to one
+         * that sold a spare home (into their savings), and what an outbound owner's leaves the city. The claims themselves are pool to pool, except the interest: the bank
          * books it through takeHomeMortgage() as it books a card's, so InterestEarned above counts it as the households' payment, and it was paid
          * out of the proceeds: taken back here, on both identities (the households' too: it is in neither's payment).
          */
         HomeMarket homeMarket = g.getSectors().realEstate().homeMarket();
-        out += debit.apply("- households HomeSaleProceeds", homeMarket.flow(HomeMarket.NET_HEIRS) + homeMarket.flow(HomeMarket.NET_DEFAULTED), Scope.DOMESTIC);
+        out += debit.apply("- households HomeSaleProceeds", homeMarket.flow(HomeMarket.NET_HEIRS) + homeMarket.flow(HomeMarket.NET_DEFAULTED) + homeMarket.flow(HomeMarket.NET_SPARE), Scope.DOMESTIC);
         out += debit.apply("- households HomeProceedsLeft", homeMarket.leftTheCity(), Scope.FINANCIAL);
         out += debit.apply("- bank HomeSaleInterest (paid out of the proceeds)", homeMarket.flow(HomeMarket.CLAIM_INTEREST), Scope.DOMESTIC);
         /*

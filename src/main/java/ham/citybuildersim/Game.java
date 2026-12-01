@@ -4684,7 +4684,7 @@ public class Game {
             // booked as upkeep sold as the parking's recovery is. What an owner cell could not fund was never paid to anybody (HouseholdBalance).
             var homes = getSectors().realEstate();
             bank.takeHomeMortgage(householdBalance.homeBillsPrincipal(), householdBalance.homeBillsInterest());
-            receiveHomeMarketCash("Property tax on owned homes", householdBalance.homeBillsTax());
+            receiveHomeMarketCash(TreasuryJournal.HOME_PROPERTY_TAX, householdBalance.homeBillsTax());
             homes.homeMarket().settleCommon(this, householdBalance.homeBillsFees());
             homes.homeCostsRecovered(householdBalance.homeBillsCosts(), homes.homeMarket().serviceOf(householdBalance.homeBillsCostsByRecipe()));
         } else {
@@ -15455,6 +15455,7 @@ public class Game {
         if (rateHistoryFilled < 12) rateHistoryFilled++;
 
         economyManager.getNationalAccounts().setInvestmentTaxes(householdBalance.getCapitalGainsTax(), householdBalance.getDividendTax());
+        strikeHomeLines();
         economyManager.getNationalAccounts().setCapitalTaxClaims(householdBalance.getCapitalTaxAssessed(),
                 householdBalance.getCapitalTaxOutstanding(), householdBalance.getCapitalTaxWrittenOff(), householdBalance.getCapitalTaxConsolidated());
         economyManager.getNationalAccounts().setEstateCustody(estateCustody);
@@ -20890,13 +20891,29 @@ public class Game {
     }
 
     /**
-     * HO1: cash the home market pays the treasury at a closing (the land transfer tax, the insurer's premium, a forced sale's
-     * property tax), named in the journal as the other non-budget receipts are. Nothing for an amount that is not above 0.
+     * HO1: cash the owners and their market pay the treasury (the property tax, at a closing the land transfer tax and the insurer's
+     * premium, a forced sale's property tax), named in the journal (TreasuryJournal's home lines), which the budget's lines are struck
+     * from at the bottom of the month (strikeHomeLines()). Nothing for an amount that is not above 0.
      */
     void receiveHomeMarketCash(String line, double amount) {
         if (!(amount > 0) || !Double.isFinite(amount)) return;
         cash += amount;
         treasuryJournal.record(line, amount);
+    }
+
+    /** ...and what its insurance pays the bank on the owners' insured loans: a promise, as the landlords' claims are, journalled for the budget's line. Returns what was paid. */
+    double payHomeClaims(double amount) {
+        double paid = treasuryPays(TreasuryLine.MORTGAGE_INSURANCE_CLAIMS, amount);
+        treasuryJournal.record(TreasuryJournal.HOME_CLAIMS, -paid);
+        return paid;
+    }
+
+    /** The budget's home lines, from what the journal recorded since the last strike, press to press: the cash the bridge measures and no other (HO1). */
+    private void strikeHomeLines() {
+        economyManager.getNationalAccounts().setHomeLines(
+                treasuryJournal.pending(TreasuryJournal.HOME_PROPERTY_TAX) + treasuryJournal.pending(TreasuryJournal.FORCED_SALE_TAX),
+                treasuryJournal.pending(TreasuryJournal.HOME_CLOSING_TAX), treasuryJournal.pending(TreasuryJournal.HOME_PREMIUMS),
+                -treasuryJournal.pending(TreasuryJournal.HOME_CLAIMS));
     }
 
 
@@ -21058,6 +21075,9 @@ public class Game {
         return java.util.List.of(
                 new TreasuryJournal.Entry("Capital gains tax", na.getCapitalGainsTax()),
                 new TreasuryJournal.Entry("Dividend tax", na.getDividendTax()),
+                // ...and what the owners of homes paid (HO1): cash at their bills and their closings, outside the tax take EARNED reads.
+                new TreasuryJournal.Entry("Property tax on owned homes", na.getHomePropertyTax()),
+                new TreasuryJournal.Entry("Home closing tax", na.getHomeClosingTax()),
                 new TreasuryJournal.Entry("Unclaimed estates and receipts", na.getUnclaimedReceipts()),
                 new TreasuryJournal.Entry("Own estate paper consolidation, noncash", na.getCustodyDebtGain()),
                 new TreasuryJournal.Entry("Land sold", na.getLandSales()),
