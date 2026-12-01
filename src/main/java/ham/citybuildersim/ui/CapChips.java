@@ -10,6 +10,7 @@ import javafx.scene.Node;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import static ham.citybuildersim.ui.Pieces.*;
 
 /**
@@ -105,7 +106,7 @@ final class CapChips {
         // only where it differs and never while it has the focus (searchBox, Kept.text), its action set at every draw,
         // its focus listener added once and reading the box and these fields when it fires. Outside a draw all of it is
         // new, as it was.
-        FlowPane chips = Kept.scope("chips", () -> {
+        Region chips = Kept.scope("chips", () -> {
             java.util.function.Consumer<String> picked = pick -> {
                 typed = null;
                 refused = null;
@@ -115,7 +116,8 @@ final class CapChips {
                 else if (cap.get().mode() != Auction.Mode.YIELD) setCap.accept(Auction.Cap.at(seed));
                 redraw.run();
             };
-            FlowPane strip = cells ? Settings.cells(names, current, picked) : chipStrip(names, current, Palette.SIZE_LABEL, picked);
+            if (cells) return Settings.cells(names, current, picked);
+            FlowPane strip = chipStrip(names, current, Palette.SIZE_LABEL, picked);
             strip.setAlignment(Pos.CENTER_LEFT);
             return strip;
         });

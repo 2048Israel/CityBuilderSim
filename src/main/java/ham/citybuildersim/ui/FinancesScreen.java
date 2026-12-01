@@ -142,19 +142,6 @@ final class FinancesScreen {
     /** The six areas, in the hub's order. */
     static final String[] AREAS = {"The position", "The book", "Borrow", "Money", "The bond market", "The city's fund"};
 
-    /** One of the hub's doors (UX11): its name, the area and the page it opens, its icon, the icon's colour, and what is behind it. */
-    record Door(String name, String area, String page, String icon, String tint, String info) { }
-
-    /** The hub's seven doors, in the brief's order (UX11): the six areas, Borrow's two pages a door each. */
-    static final List<Door> DOORS = List.of(
-            new Door("The position", "The position", null, Icons.FINANCES, Palette.MONEY, areaInfo("The position")),
-            new Door("The book", "The book", null, Icons.PAPER, Palette.MONEY, areaInfo("The book")),
-            new Door("Borrow at home", "Borrow", "At home", Icons.HOMES, Palette.MONEY, areaInfo("Borrow")),
-            new Door("Borrow abroad", "Borrow", "Abroad", Icons.TRADE, Palette.MONEY, areaInfo("Borrow")),
-            new Door("Money", "Money", null, Icons.BANKNOTE, Palette.MONEY, areaInfo("Money")),
-            new Door("The bond market", "The bond market", null, Icons.REPORTS, Palette.BUSINESS, areaInfo("The bond market")),
-            new Door("The city's fund", "The city's fund", null, Icons.SAFE, Palette.MONEY, areaInfo("The city's fund")));
-
     /** The position's four pages (0.7.32: "The ladder" became the hub's hero). */
     static final String[] POSITION_PAGES = {"Overview", "Debt service", "Home & abroad", "Your rate"};
     /** ...and their icons on the chips. */
@@ -723,6 +710,19 @@ final class FinancesScreen {
         for (int i = 0; i < AREAS.length; i++) if (AREAS[i].equals(area)) return AREA_INFO[i];
         return HEAD_INFO;
     }
+
+    /** One of the hub's doors (UX11): its name, the area and the page it opens, its icon, the icon's colour, and what is behind it. */
+    record Door(String name, String area, String page, String icon, String tint, String info) { }
+
+    /** The hub's seven doors, in the brief's order (UX11): the six areas, Borrow's two pages a door each. */
+    static final List<Door> DOORS = List.of(
+            new Door("The position", "The position", null, Icons.FINANCES, Palette.MONEY, areaInfo("The position")),
+            new Door("The book", "The book", null, Icons.PAPER, Palette.MONEY, areaInfo("The book")),
+            new Door("Borrow at home", "Borrow", "At home", Icons.HOMES, Palette.MONEY, areaInfo("Borrow")),
+            new Door("Borrow abroad", "Borrow", "Abroad", Icons.TRADE, Palette.MONEY, areaInfo("Borrow")),
+            new Door("Money", "Money", null, Icons.BANKNOTE, Palette.MONEY, areaInfo("Money")),
+            new Door("The bond market", "The bond market", null, Icons.REPORTS, Palette.BUSINESS, areaInfo("The bond market")),
+            new Door("The city's fund", "The city's fund", null, Icons.SAFE, Palette.MONEY, areaInfo("The city's fund")));
 
     /**
      * The wide sheet's head: the page's own name with the money blue's swatch and its (i), and at its right the debt and
@@ -1579,15 +1579,23 @@ final class FinancesScreen {
     /** One piece on NEXT DUE: its amount in its urgency, its kind's tag and its date; a click opens the line's page (CD6). */
     HBox nextDueRow(Debt debt, int month) {
         int due = debt.getMaturityMonth();
+        boolean narrow = narrow();
         Label amount = figure(d(debt.getOustandingPrincipal()), 13, urgency(due - month));
         Label kind = tag(pieceTag(debt), instrumentColour(debt.getType()));
         Label when = words(CityCalendar.formatShort(due) + " · " + CityCalendar.until(month, due),
                 Palette.SIZE_CAPTION + 1, Palette.TEXT_LABEL);
         HBox under = Kept.row(6, kind, when);
         under.setAlignment(Pos.CENTER_LEFT);
-        VBox both = Kept.column(1, amount, under);
-        HBox row = Kept.row(0, both);
-        row.setMinHeight(36);
+        // In the panel the piece is one line, its amount at the right (UX11).
+        HBox row;
+        if (narrow) {
+            Region push = Kept.region();
+            HBox.setHgrow(push, Priority.ALWAYS);
+            row = Kept.row(6, under, push, amount);
+        } else {
+            row = Kept.row(0, Kept.column(1, amount, under));
+            row.setMinHeight(36);
+        }
         row.setAlignment(Pos.CENTER_LEFT);
         String rest = "-fx-padding: 2 4 2 4; -fx-background-radius: 4; -fx-cursor: hand;";
         // Kept (KP5): the look the pointer calls for is chosen from isHover() where it is set.

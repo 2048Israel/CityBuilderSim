@@ -6,7 +6,6 @@ import java.util.function.Consumer;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
@@ -33,7 +32,7 @@ final class Settings {
     /** The words' room at an option's sides. */
     private static final double SIDE = 6;
 
-    /** The key in an option's properties for its name: a row's words are its graphic's. */
+    /** The key in an option's properties for its name, for a bench to find it by. */
     static final String NAME = "setting.option";
 
     private Settings() { }
@@ -54,7 +53,7 @@ final class Settings {
         return box;
     }
 
-    private static Button row(String name, String line, String tip, boolean on, Consumer<String> pick) {
+    private static HBox row(String name, String line, String tip, boolean on, Consumer<String> pick) {
         Region ring = Kept.region();
         square(ring, RING);
         ring.setStyle("-fx-background-radius: " + RING + "; -fx-border-radius: " + RING + "; -fx-border-width: 1.5; -fx-border-color: "
@@ -82,26 +81,18 @@ final class Settings {
         said.setMinWidth(0);
         said.setFillWidth(true);
         HBox.setHgrow(said, Priority.ALWAYS);
-        HBox inner = Kept.row(9, mark, said);
-        inner.setAlignment(Pos.TOP_LEFT);
-        Button option = Kept.of(Button.class, Button::new);
-        option.setText(null);
-        if (option.getGraphic() != inner) option.setGraphic(inner);
-        option.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        // A row of the box's own and not a button: a button asks its graphic's height at no width, and a line of two was cut to one.
+        HBox option = Kept.row(9, mark, said);
         option.setAlignment(Pos.TOP_LEFT);
         option.setMaxWidth(Double.MAX_VALUE);
         option.setMinWidth(0);
         option.getProperties().put(NAME, name);
-        // The words are as wide as the row lets them be: a button lays its graphic out at the graphic's own width.
-        inner.prefWidthProperty().unbind();
-        inner.prefWidthProperty().bind(option.widthProperty().subtract(2 * SIDE + 2));
-        inner.setMaxWidth(Region.USE_PREF_SIZE);
-        String rest = "-fx-padding: 5 " + SIDE + " 5 " + SIDE + "; -fx-background-radius: 6; -fx-cursor: hand; -fx-alignment: top-left; -fx-background-color: ";
+        String rest = "-fx-padding: 5 " + SIDE + " 5 " + SIDE + "; -fx-background-radius: 6; -fx-cursor: hand; -fx-background-color: ";
         String lies = on ? Palette.PINNED : "transparent";
-        option.setStyle(rest + (option.isHover() ? Palette.PINNED : lies) + ";");
-        Kept.give(option.onMouseEnteredProperty(), e -> option.setStyle(rest + Palette.PINNED + ";"));
+        option.setStyle(rest + (option.isHover() ? Palette.CONTROL : lies) + ";");
+        Kept.give(option.onMouseEnteredProperty(), e -> option.setStyle(rest + Palette.CONTROL + ";"));
         Kept.give(option.onMouseExitedProperty(), e -> option.setStyle(rest + lies + ";"));
-        Kept.give(option.onActionProperty(), e -> pick.accept(name));
+        Kept.give(option.onMouseClickedProperty(), e -> pick.accept(name));
         if (tip != null) {
             Tooltip t = Kept.tip(option, tip, 250);
             t.setWrapText(true);
@@ -117,8 +108,31 @@ final class Settings {
     }
 
     /** A short choice as one switch: its options side by side on one ground, the chosen one raised on it. */
-    static FlowPane cells(String[] names, String current, Consumer<String> pick) {
+    static HBox cells(String[] names, String current, Consumer<String> pick) {
+        HBox strip = Kept.row(2);
+        Kept.set(strip.getChildren(), options(names, current, pick));
+        strip.setAlignment(Pos.CENTER_LEFT);
+        strip.setMaxWidth(Region.USE_PREF_SIZE);
+        strip.setStyle(GROUND);
+        return strip;
+    }
+
+    /** ...of more options than a row of the panel holds: they run on to the next row. */
+    static FlowPane flowing(String[] names, String current, double wide, Consumer<String> pick) {
         FlowPane strip = Kept.flow(2, 2);
+        Kept.set(strip.getChildren(), options(names, current, pick));
+        strip.setAlignment(Pos.CENTER_LEFT);
+        strip.setPrefWrapLength(wide);
+        strip.setMaxWidth(wide);
+        strip.setStyle(GROUND);
+        return strip;
+    }
+
+    /** The ground a switch's options lie on. */
+    private static final String GROUND = "-fx-padding: 2; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 7; -fx-border-radius: 7; -fx-border-color: "
+            + Palette.EDGE + ";";
+
+    private static List<Node> options(String[] names, String current, Consumer<String> pick) {
         List<Node> kids = new ArrayList<>();
         for (String name : names) {
             kids.add(Kept.scope(name, () -> {
@@ -126,8 +140,9 @@ final class Settings {
                 Button b = Kept.of(Button.class, Button::new);
                 b.setText(name);
                 b.setMinWidth(Region.USE_PREF_SIZE);
+                b.getProperties().put(NAME, name);
                 String rest = Palette.words(Palette.SIZE_LABEL, on ? Palette.TEXT_HEAD : Palette.TEXT_LABEL)
-                        + " -fx-padding: 3 10 3 10; -fx-background-radius: 5; -fx-cursor: hand; -fx-background-color: ";
+                        + " -fx-padding: 3 10 3 10; -fx-background-radius: 5; -fx-border-color: transparent; -fx-background-insets: 0; -fx-cursor: hand; -fx-background-color: ";
                 String lies = on ? Palette.CONTROL_EDGE : "transparent";
                 b.setStyle(rest + (b.isHover() && !on ? Palette.CONTROL : lies) + ";");
                 Kept.give(b.onMouseEnteredProperty(), e -> b.setStyle(rest + (on ? lies : Palette.CONTROL) + ";"));
@@ -136,11 +151,6 @@ final class Settings {
                 return b;
             }));
         }
-        Kept.set(strip.getChildren(), kids);
-        strip.setAlignment(Pos.CENTER_LEFT);
-        strip.setMaxWidth(Region.USE_PREF_SIZE);
-        strip.setStyle("-fx-padding: 2; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 7; -fx-border-radius: 7; -fx-border-color: "
-                + Palette.EDGE + ";");
-        return strip;
+        return kids;
     }
 }

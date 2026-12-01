@@ -42,7 +42,7 @@ final class FinanceSheets {
 
     /** A share of what a line is carried at, signed, for the quiet word under a gain. */
     static String ofCarried(double share) {
-        return Double.isFinite(share) ? String.format("%+.1f%%", share * 100).replace('-', '−') : "";
+        return Double.isFinite(share) && Math.abs(share) >= .0005 ? String.format("%+.1f%%", share * 100).replace('-', '−') : "";
     }
 
     /** The unit of the book's money columns: what the largest of its lines and its totals needs, closing it included. */
@@ -60,13 +60,14 @@ final class FinanceSheets {
     static Sheet book(BookDesk desk, Consumer<Debt> open, Consumer<Debt> close) {
         Formats.Unit unit = bookUnit(desk);
         String in = header(unit);
-        boolean dollars = FinancesScreen.holdsDollars(desk);
+        boolean dollars = FinancesScreen.holdsDollars(desk), floats = false;
+        for (BookDesk.Line l : desk.lines()) floats |= l.debt() instanceof FloatingRateNote;
         List<Group> groups = new ArrayList<>();
         groups.add(new Group("TO CLOSE IT NOW", List.of(Column.of("closed", "If closed now", in, 116), new Column("close", "", "", 98, true))));
         if (dollars) groups.add(new Group("SINCE IT WAS SOLD", List.of(Column.of("move", Money.ours() + "'s move", in, 110))));
-        groups.add(new Group("THE LINE, AS SOLD", List.of(Column.of("face", "Face", in, 98), Column.of("coupon", "Coupon", "a year", 112), Column.of("issue", "Issue yield", "a year", 96))));
-        groups.add(new Group("THE MARKET TODAY", List.of(Column.of("price", "Price", "per 100", 78), Column.of("yield", "Yield", "a year", 88), Column.of("worth", "Worth", in, 98))));
-        groups.add(new Group("THE BOOKS", List.of(Column.of("carried", "Carried", in, 98), Column.of("vsFace", "Face less worth", in, 120))));
+        groups.add(new Group("THE LINE, AS SOLD", List.of(Column.of("face", "Face", in, 92), Column.of("coupon", "Coupon", "a year", floats ? 136 : 106), Column.of("issue", "Issue yield", "a year", 88))));
+        groups.add(new Group("THE MARKET TODAY", List.of(Column.of("price", "Price", "per 100", 78), Column.of("yield", "Yield", "a year", 82), Column.of("worth", "Worth", in, 92))));
+        groups.add(new Group("THE BOOKS", List.of(Column.of("carried", "Carried", in, 92), Column.of("vsFace", "Face less worth", in, 116))));
         groups.add(new Group("RISK, AND WHO HOLDS IT", List.of(Column.of("duration", "Duration", "years", 78), new Column("holders", "Holders", "", 100, true))));
         List<Row> rows = new ArrayList<>();
         for (BookDesk.Line l : desk.lines()) {
@@ -105,7 +106,7 @@ final class FinanceSheets {
         foot.add(Cell.words(""));
         foot.add(Cell.words(""));
         int n = desk.lines().size();
-        return new Sheet("Line", 224, groups, rows, Row.of("the book", "The book", n + (n == 1 ? " line, " : " lines, ") + Money.money(desk.coupon()) + " coupon a month", foot, null));
+        return new Sheet("Line", 272, groups, rows, Row.of("the book", "The book", n + (n == 1 ? " line, " : " lines, ") + Money.money(desk.coupon()) + " coupon a month", foot, null));
     }
 
     private static final String FLOATER_YIELD = "A floater has no fixed yield: this is the return on the payments the market expects of it at today's price, the dial following its expected path.";
