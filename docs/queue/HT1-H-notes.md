@@ -32,7 +32,7 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — successor checkpoint, Car complete, 2026-12-01
+### What is next — successor checkpoint, Car complete / long baseline active, 2026-12-01
 
 Successor source integration is `67858c6ca`, model main `0b0ed123e` (0.9.245).
 The first retirement checkpoint was pushed at `587005e56`; latest notes
@@ -67,16 +67,38 @@ premises. Final source hash is
 Final full named run is exit 0, box `check-HT1-H.ffGrmq`; clean phase-scoped
 ceil and spurious-loan faults exit 1 at the old fixture/payment laws.
 All owned jobs are terminal; root diff review passes, no stock/asset wipe.
-Next: grouped unchanged BankCheck/CurrencyRegimeCheck/ScaleCheck baselines,
-the next timing tier (17–29 seconds each on the box). Use three executions
-per green row; diagnose reds once. One foreground helper/check at a time.
+Current: sole helper `mid_baselines` owns grouped unchanged BankCheck /
+CurrencyRegimeCheck / ScaleCheck run 1, controller Bash PID 990662, exec
+session 95185. Important selector cost: BankCheck ALSO selects CentralBank
+and YoungBank by substring; no supported exact selector exists (AllChecks
+selected() uses contains, batch-check rejects regex anchors). The owned
+CentralBank child Windows PID 21856 / AllChecks PID 3280 is progressing
+through CB2's fixed 24-city strictness set, m600 plus 240-month branches,
+not hung. Do not start another check/helper or kill it. Bank's two and
+CurrencyRegime's six exact target predicates are already green in completed
+native children; Central's two predicates are also green but its full child
+is still active. Scale follows it inside this same named wrapper.
+
+After terminal/archives, confirm ONLY eligible CurrencyRegime/Scale rows
+to three complete executions. Bank/Central remaining confirmations belong
+together in the later long tier; do not run Bank again blindly or use a
+direct-JVM workaround. Each green row needs three executions even when a
+sibling row remains red; diagnose a red only once. The same helper may
+statically refine OrderDoor's native-input proposal while the child runs,
+no extra JVM/source edit. Its brief is `target/ht1-h/mid-baselines-brief.md`,
+all fresh receipts under `resume-baselines/`. Source base `eb88d2d6c`,
+model `0b0ed123e`. No other owned JVM/helper is active.
 After Float's twelfth harness commit, push/fetch still finds main
 `0b0ed123e`; no merge needed. Continue cheapest remaining harnesses;
 the FloatLink/Desk paid-tax patch stays unapplied until current-model
 baselines require it. Read the remaining row's current line before mending.
 
-After each sixth harness step push and merge main if moved, regenerating
-indexes. Final named/picked checks (current pick 53), fast check and
+Orchestrator mail `20261201-162143-753-orchestrator-31f0` (read/done) reports
+0.9.246 `aeda3d8aa`, records `47a920150`, interface only (UX9/UX10), no trace
+move; merge at the next checkpoint. At each sixth harness step push/merge
+main if moved and regenerate indexes. Read-only pick after Car is 59 of 288,
+review floor still no money/saves/threading in the diff; explicit stranger
+review remains. Final named/picked checks, fast check and
 provisional ship file are still owed; no final suite, ship, ensemble or dry
 run is claimed. Stop taking new work at December 2 noon, transferring any
 unfinished rows by a checked-unused HT1-H2 in the ship file before UI.
