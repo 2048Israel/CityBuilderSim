@@ -293,7 +293,24 @@ current result, not an invented mechanism or a Partners code mend.
 
 ## What is next
 
-Current successor state, 2026-12-01 17:56: the final source is committed at
+Current successor state, 2026-12-01 18:09: main HO1/0.9.247 shipped at
+`3f045f47b` and is merged and pushed in `484cebcb3`. The source conflict
+was adjacent SaveFileCheck additions: both complete unchanged FRW1 methods
+and HO1's complete home-save methods, with both main calls, are retained.
+Generated conflicts take main temporarily and will be regenerated. The
+old 0.9.246 bank call was deliberately stopped as superseded after verifying
+its owned AllChecks 34172 and child CentralBankCheck 4488; only that process
+tree was ended. It is an incomplete historical result, not a pass, archived
+under `target/SFP1-evidence/bank-0246-superseded/`. Its wrapper ended exit 1;
+all its owned native jobs are gone. A new full native `--pick` is running
+on 0.9.247, guard PID 43840, admitted at 78.214% committed, 14,400-second
+timeout. The resumed integration helper owns the shared-file comparison
+and a fresh 0/1,200-month matrix against main `3f045f47b`; no model/fixture
+edit is delegated. Final latest-main trace, named harness verdicts, fast
+and provisional ship file are pending. Earlier proofs below are retained
+as evidence for their recorded models; no ensemble is authorized or started.
+
+Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
 Stale zero firm findings and 219 soft. Evidence is in
