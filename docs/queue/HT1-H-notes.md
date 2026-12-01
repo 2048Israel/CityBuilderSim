@@ -423,6 +423,23 @@ Evidence: `target/ht1-h/resume-baselines/ForeignDebtCheck/run-1`, `run-2`,
 `run-3`, each with `commits.txt`, `source-sha256.txt`, `exit`, `wrapper.log`
 and fresh complete `checks/`. No registry edit on this branch.
 
+### AuctionCheck — one row retired, no source mend
+
+The unchanged lineup serial-coverage assertion executes green in three
+complete full named runs on model `0b0ed123e`; all wrappers exit 0, including
+the 1,200-month real-run section, Maps and Stale 0 firm / 218 soft. Run 1
+is local, run 2 uses gatebox (83-second return), and run 3's box attempt is
+preempted by HO1's dry run, then completed on the admitted laptop. The
+preempted partial attempt is not counted as a fourth or completed run.
+★ Retire this one exemption under the resume rule; do not add speculative
+bank capital to an already green fixture. The initial baseline group
+followed the predecessor's remaining-harness order; Auction's full real-run
+section makes it longer than its lineup case, so subsequent cheap baselines
+share compile/Maps/Stale calls. All nine owned calls across this first group
+are terminal, all three harness sources remain byte-identical to main, and
+the helper made no tracked edit. Complete evidence and source/commit receipts:
+`target/ht1-h/resume-baselines/AuctionCheck/run-1`, `run-2`, `run-3`.
+
 ## Checks and integration
 
 ### Successor / 0.9.245 integration — 2026-12-01
