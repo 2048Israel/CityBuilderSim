@@ -387,7 +387,7 @@ final class BuildPanel {
             key.getChildren().addAll(Kept.scope("theirs", () -> keyed(count(9, Palette.BUSINESS), "the market's")),
                     Kept.scope("loses", () -> keyed(mark(TRIANGLE, Palette.WARN, 10, 9), "its owner would lose")));
         }
-        key.getChildren().addAll(Kept.scope("best", () -> keyed(mark(STAR, Palette.GOOD, 11, 11), market ? "most per $ of those that pay" : "most per $")),
+        key.getChildren().addAll(Kept.scope("best", () -> keyed(mark(STAR, Palette.GOOD, 11, 11), "most per " + Money.sign() + (market ? " of those that pay" : ""))),
                 Kept.scope("none", () -> {
                     Label l = Kept.label("dashed: none");
                     l.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
@@ -751,7 +751,7 @@ final class BuildPanel {
         StringBuilder s = new StringBuilder(t.name());
         s.append('\n').append(countWords(t));
         if (t.loses()) s.append("\n▲ Its owner would lose on it.");
-        if (t.best()) s.append(t.citys() ? "\n★ The most per $ of its group." : "\n★ The most per $ of its group, of those that pay.");
+        if (t.best()) s.append("\n★ The most per ").append(Money.sign()).append(" of its group").append(t.citys() ? "." : ", of those that pay.");
         if (t.needed()) s.append("\nThe city is short of what it makes.");
         if (!t.staffed()) s.append("\nThe city cannot staff one now.");
         return s.toString();

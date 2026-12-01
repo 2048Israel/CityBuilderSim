@@ -4275,7 +4275,7 @@ public final class BuildScreen {
         grid.add(Kept.scope("months", () -> {
             VBox box = f.inMonths() ? figure("its price", bars[1], Palette.TEXT_HEAD, of, Palette.TEXT_MUTED, tile.best() ? "star" : null)
                     : figure("its cost", bars[1], Palette.TEXT_HEAD, bars[0].replaceFirst("^cost ", ""), Palette.TEXT_MUTED, tile.best() ? "star" : null);
-            Kept.tip(box, bars[0] + (tile.best() ? "\n★ The most per $ of its group" + (tile.citys() ? "." : ", of those that pay.") : ""), 300);
+            Kept.tip(box, bars[0] + (tile.best() ? "\n★ The most per " + Money.sign() + " of its group" + (tile.citys() ? "." : ", of those that pay.") : ""), 300);
             return box;
         }), 2, 0);
         long posts = tile.posts();

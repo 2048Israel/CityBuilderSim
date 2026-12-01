@@ -1,4 +1,4 @@
-# KeptTimingCheck.java - 687 lines · 21 methods · 26 constants · harnesses
+# KeptTimingCheck.java - 693 lines · 21 methods · 26 constants · harnesses
 
 `ham/citybuildersim/KeptTimingCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -35,7 +35,7 @@
 > 
 > It needs the JavaFX toolkit but no window, as KeptCheck does; where the toolkit cannot start it says so in one line and exits 0.
 
-**Uses:** [KeptBench](KeptBench.md) (48), [KeptCheck](KeptCheck.md) (25), [Game](Game.md) (15), [Timing](Timing.md) (3), [BuildAdvice](BuildAdvice.md) (2), [Sectors](Sectors.md) (2), [GameFiles](GameFiles.md) (1), [ChartModel](ChartModel.md) (1), [Sector](Sector.md) (1), [CorporateBond](CorporateBond.md) (1)
+**Uses:** [KeptBench](KeptBench.md) (49), [KeptCheck](KeptCheck.md) (25), [Game](Game.md) (15), [BuildAdvice](BuildAdvice.md) (6), [Timing](Timing.md) (3), [Sectors](Sectors.md) (2), [GameFiles](GameFiles.md) (1), [ChartModel](ChartModel.md) (1), [Sector](Sector.md) (1), [CorporateBond](CorporateBond.md) (1)
 
 ## Constants
 
@@ -78,7 +78,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 638 | **type** `public final class KeptTimingCheck` | What the kept pages cost: KeptCheck's timed sections, each kept month on a page against the same month built new, within its budget through Timing. |
+| 50 | 644 | **type** `public final class KeptTimingCheck` | What the kept pages cost: KeptCheck's timed sections, each kept month on a page against the same month built new, within its budget through Timing. |
 | 52 | 1 | `private KeptTimingCheck()` |  |
 | 56 | 4 | `static void check(String label, boolean ok)` |  |
 | 197 | 29 | `public static void main(String[] args) throws Exception` |  |
@@ -92,13 +92,13 @@
 | 351 | 30 | `static void wholeChromeCost(Game g, KeptBench bench) throws Exception` | Section 13: what the whole chrome costs kept, the header, the rail and the three panels, the city panel on its dashboard with its economy section open. |
 | 383 | 22 | `static void historyCost(Game g, KeptBench bench) throws Exception` | Section 20: what the kept City History month costs, against the same month built new. |
 | 407 | 6 | `static void kp2Cost(Game g, KeptBench bench) throws Exception` | Sections 24, 28 and 32: the kept month on Infrastructure (with transit on it, as KeptCheck's 21 causes it), on Services and on the land office. |
-| 418 | 25 | `static void kp3Cost(Game g, KeptBench bench) throws Exception` | Sections 39 and 43: the kept month on Build's Overview and on a city category with two orders dialled up and a card pinned, and on the construction page's Sites tab, with SITE_ROWS sites held on through the months as ... |
-| 448 | 38 | `static void sectorsCost(Game g, KeptBench bench) throws Exception` | Section 52: the kept month on the Sectors list and on the three business pages that weigh most, with the plants held and a works standing (KeptCheck's 47 to 54), the clock running at the ladder's top rung as section 5... |
-| 488 | 20 | `static KeptBench.Page heaviest(KeptBench bench, String tab, List<KeptBench.Page> pages) throws Exception` | The page of a tab that weighs most (the nodes its first draw makes), by name: printed with the others. |
-| 514 | 72 | `static void moneyCost(Game g, KeptBench bench) throws Exception` | Section 68: what the kept month costs on the heaviest page of the Bank, of Finances and of the fund (and the fund's Activity and Search), the clock paused so that every month counts up, as KeptCheck's 55 to 67 draw th... |
-| 588 | 18 | `static void kp6Cost(Game g, KeptBench bench) throws Exception` | Section 81: what the kept month costs on the Government Overview, on Trade's Overview and its heaviest page, and on Policy's hub and its dial-heavy pages. |
-| 611 | 21 | `static void kp7Cost(Game g, KeptBench bench) throws Exception` | Section 90: what the kept month costs on Household money - as it opens and with the first family cell's books open - and on the Rankings tab - as it opens and with every measure unfolded - against the same month built... |
-| 634 | 14 | `private static int held(List<List<WeakReference<Object>>> pages)` | How many of the pages are still held, the collector run over them: those with a top node of their own that is (a node a page shares with one before it, the window's and no draw's, is counted once). |
-| 650 | 3 | `static void pageCost(Game g, KeptBench bench, KeptBench.Page page, int n, double budget, String dial) throws Exception` | Section n: what the kept month on the page's home costs, against the same month built new. |
-| 655 | 32 | `static void pageCost(Game g, KeptBench bench, KeptBench.Page page, int n, double budget, String dial, int samples) throws Excep...` | ...the median of `samples` months, also used to calibrate the fund's two list pages. |
+| 419 | 30 | `static void kp3Cost(Game g, KeptBench bench) throws Exception` | Sections 39 and 43: the kept month on Build's Overview and on a city category with two orders dialled up and one's card and details open (UX7), in the panel they stand in, on Industry's every tile and, wide, its every... |
+| 454 | 38 | `static void sectorsCost(Game g, KeptBench bench) throws Exception` | Section 52: the kept month on the Sectors list and on the three business pages that weigh most, with the plants held and a works standing (KeptCheck's 47 to 54), the clock running at the ladder's top rung as section 5... |
+| 494 | 20 | `static KeptBench.Page heaviest(KeptBench bench, String tab, List<KeptBench.Page> pages) throws Exception` | The page of a tab that weighs most (the nodes its first draw makes), by name: printed with the others. |
+| 520 | 72 | `static void moneyCost(Game g, KeptBench bench) throws Exception` | Section 68: what the kept month costs on the heaviest page of the Bank, of Finances and of the fund (and the fund's Activity and Search), the clock paused so that every month counts up, as KeptCheck's 55 to 67 draw th... |
+| 594 | 18 | `static void kp6Cost(Game g, KeptBench bench) throws Exception` | Section 81: what the kept month costs on the Government Overview, on Trade's Overview and its heaviest page, and on Policy's hub and its dial-heavy pages. |
+| 617 | 21 | `static void kp7Cost(Game g, KeptBench bench) throws Exception` | Section 90: what the kept month costs on Household money - as it opens and with the first family cell's books open - and on the Rankings tab - as it opens and with every measure unfolded - against the same month built... |
+| 640 | 14 | `private static int held(List<List<WeakReference<Object>>> pages)` | How many of the pages are still held, the collector run over them: those with a top node of their own that is (a node a page shares with one before it, the window's and no draw's, is counted once). |
+| 656 | 3 | `static void pageCost(Game g, KeptBench bench, KeptBench.Page page, int n, double budget, String dial) throws Exception` | Section n: what the kept month on the page's home costs, against the same month built new. |
+| 661 | 32 | `static void pageCost(Game g, KeptBench bench, KeptBench.Page page, int n, double budget, String dial, int samples) throws Excep...` | ...the median of `samples` months, also used to calibrate the fund's two list pages. |
 

@@ -90,6 +90,7 @@ import java.util.concurrent.TimeUnit;
  * 103. Caused FB2 regressions: buyback resolution, header geometry, bar labels, Partners and Search,
  *      and Government's recurring lines retained after one-off lines fill a parked scope.
  * 104-106. Bank's choice and the central bank's nine pages: kept pages, equality, pictures and reshaping (CBK1).
+ * 107. Build's pages wide and their filters, sorts and folds, after every other page (UX7).
  *
  * WHY (FS5): the old header repeated several hundred lines of these methods' premises and labels;
  * this section map keeps the assertions discoverable while paying for the new checks machinery.
@@ -2297,22 +2298,6 @@ public class KeptCheck {
             });
             pageShows(g, bench, marketPage, 37);
         }
-        // ...and the three opened wide (UX7): the Overview's columns, and the catalogue of a category whose every kind is in one table.
-        fx(() -> { bench.narrow(false); return null; });
-        KeptBench.Page wideOverview = fx(() -> bench.build("the Build Overview, wide", BuildAdvice.OVERVIEW, java.util.Map.of()));
-        KeptBench.Page wideCity = fx(() -> bench.build("Build, " + cat + ", wide, orders dialled up, a card and its details open", cat,
-                java.util.Map.of(first, 3L, second, 2L), java.util.Set.of(first)));
-        KeptBench.Page wideIndustry = fx(() -> bench.build("Build, " + BuildAdvice.INDUSTRY + ", wide", BuildAdvice.INDUSTRY, java.util.Map.of()));
-        for (KeptBench.Page p : List.of(wideOverview, wideCity, wideIndustry)) {
-            fx(() -> {
-                bench.home(p);
-                bench.drawKept(p);
-                bench.passes();
-                return null;
-            });
-            pageShows(g, bench, p, 37);
-        }
-        fx(() -> { bench.narrow(true); return null; });
 
         // The Build screen, wherever it is: every choice that reshapes it.
         KeptBench.Page page = fx(() -> bench.build("the Build screen", BuildAdvice.OVERVIEW, java.util.Map.of()));
@@ -2336,12 +2321,14 @@ public class KeptCheck {
             }
         }
         // ...a tile picked and a count typed on its card, then another's, and both cleared, on a city category and on a market one; the
-        // card's details opened and put away, the card put away.
+        // card's details opened and put away. The rest of the page's choices are section 107's, at the end: a choice is a month of this city.
         for (String at : market == null ? List.of(cat) : List.of(cat, market)) {
-            choices.add(choice("a tile picked and 20 typed on its card, on " + at, b -> pickAndType(b, page, at, 0, "20")));
-            choices.add(choice("another picked and 2k typed", b -> pickAndType(b, page, at, 1, "2k")));
-            choices.add(choice("...its count cleared", b -> pickAndType(b, page, at, 1, "")));
-            choices.add(choice("...and the first's", b -> pickAndType(b, page, at, 0, "")));
+            choices.add(choice("two tiles picked and counts typed on their cards, on " + at, b -> {
+                String wrong = pickAndType(b, page, at, 0, "20");
+                return wrong != null ? wrong : pickAndType(b, page, at, 1, "2k");
+            }));
+            choices.add(choice("...a tile's count cleared on its card", b -> pickAndType(b, page, at, 0, "")));
+            choices.add(choice("...and the other's", b -> pickAndType(b, page, at, 1, "")));
             choices.add(choice("the card's details opened on " + at, b -> {
                 b.buildDetails(b.buildPicked(), true);
                 return null;
@@ -2350,18 +2337,7 @@ public class KeptCheck {
                 b.buildDetails(b.buildPicked(), false);
                 return null;
             }));
-            choices.add(choice("...and the card", b -> b.buildPick(null) ? null : "no card"));
         }
-        // ...every filter, the city's own, every sort, the families folded and unfolded, and the page wide and back (UX7).
-        choices.add(choice("the page " + BuildAdvice.INDUSTRY + " opened again", b -> { b.buildOpen(BuildAdvice.INDUSTRY); return null; }));
-        for (String f : KeptBench.buildFilters()) choices.add(choice("the filter " + f, b -> { b.buildShow(f, false); return null; }));
-        choices.add(choice("the city's own alone", b -> { b.buildShow(KeptBench.buildFilters().get(0), true); return null; }));
-        choices.add(choice("everything again", b -> { b.buildShow("ALL", false); return null; }));
-        for (String by : KeptBench.buildSorts()) choices.add(choice("sorted " + by, b -> { b.buildSort(by); return null; }));
-        choices.add(choice("the families folded", b -> { b.buildSort("ORDER"); b.buildFold(true); return null; }));
-        choices.add(choice("...and the page wide", b -> { b.narrow(false); return null; }));
-        choices.add(choice("...the families unfolded there", b -> { b.buildFold(false); return null; }));
-        choices.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
         // ...automatic building on and off, on the Overview (its cards) and on a category (the head's chip to it).
         boolean autoWas = fx(() -> bench.buildAuto());
         choices.add(acting("automatic building turned on (the Overview)", b -> { b.buildOpen(BuildAdvice.OVERVIEW); b.buildAuto(true); return null; }));
@@ -10367,6 +10343,57 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         check("the final heap sample starts with reconstructible bitmap and idle caches empty", finalRelease[7] == 0 && finalRelease[2] == 0);
     }
 
+    /**
+     * Section 107: what UX7 added to Build's pages, last of the pages so that no section above is at another month for it: the pages opened
+     * wide (the Overview's columns, the catalogue's one table), the card put away, every filter, the city's own, every sort, the families
+     * folded and unfolded, and the page wide and back.
+     */
+    static void buildOpened(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n--- 107: Build's pages wide, and every filter, sort and fold (UX7) ---");
+        final String cat = BuildAdvice.HEALTHCARE;
+        try {
+            List<String> names = fx(() -> {
+                KeptBench.Page probe = bench.build("probe", cat, java.util.Map.of());
+                bench.home(probe);
+                bench.drawKept(probe);
+                bench.passes();
+                return bench.buildCardNames();
+            });
+            check("a city category, wide, has tiles to order from (" + names.size() + ")", names.size() >= 2);
+            if (names.size() < 2) return;
+            KeptBench.Page wideOverview = fx(() -> bench.build("the Build Overview, wide", BuildAdvice.OVERVIEW, java.util.Map.of()));
+            KeptBench.Page wideCity = fx(() -> bench.build("Build, " + cat + ", wide, orders dialled up, a card and its details open", cat,
+                    java.util.Map.of(names.get(0), 3L, names.get(1), 2L), java.util.Set.of(names.get(0))));
+            KeptBench.Page wideIndustry = fx(() -> bench.build("Build, " + BuildAdvice.INDUSTRY + ", wide", BuildAdvice.INDUSTRY, java.util.Map.of()));
+            for (KeptBench.Page p : List.of(wideOverview, wideCity, wideIndustry)) {
+                fx(() -> {
+                    bench.home(p);
+                    bench.drawKept(p);
+                    bench.passes();
+                    return null;
+                });
+                pageShows(g, bench, p, 107);
+            }
+            fx(() -> { bench.narrow(true); return null; });
+            KeptBench.Page page = fx(() -> bench.build("the Build screen", BuildAdvice.OVERVIEW, java.util.Map.of()));
+            List<Choice> choices = new ArrayList<>();
+            choices.add(choice("a tile picked on " + cat, b -> pickAndType(b, page, cat, 0, "")));
+            choices.add(choice("...and the card put away", b -> b.buildPick(null) ? null : "no card"));
+            choices.add(choice("the page " + BuildAdvice.INDUSTRY + " opened", b -> { b.buildOpen(BuildAdvice.INDUSTRY); return null; }));
+            for (String f : KeptBench.buildFilters()) choices.add(choice("the filter " + f, b -> { b.buildShow(f, false); return null; }));
+            choices.add(choice("the city's own alone", b -> { b.buildShow(KeptBench.buildFilters().get(0), true); return null; }));
+            choices.add(choice("everything again", b -> { b.buildShow("ALL", false); return null; }));
+            for (String by : KeptBench.buildSorts()) choices.add(choice("sorted " + by, b -> { b.buildSort(by); return null; }));
+            choices.add(choice("the families folded", b -> { b.buildSort("ORDER"); b.buildFold(true); return null; }));
+            choices.add(choice("...and the page wide", b -> { b.narrow(false); return null; }));
+            choices.add(choice("...the families unfolded there", b -> { b.buildFold(false); return null; }));
+            choices.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            pageReshapedCaused(g, bench, page, 107, choices);
+        } finally {
+            fx(() -> { bench.narrow(false); return null; });
+        }
+    }
+
     /** Section 102: the kept sweep's remaining draw, drag and retention conditions, each caused here. */
     static void kp2cMends(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 102: unchanged state stays put, a press survives greying, retired pages are released ---");
@@ -10674,6 +10701,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         kp2bRowsPicture(g, bench);
         up7Frame(g, bench);
         up7Speed(g, bench);
+        buildOpened(g, bench);
         kp2cMends(g, bench);
         fb2Repairs(g, bench);
 

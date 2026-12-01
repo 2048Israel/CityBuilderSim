@@ -1366,7 +1366,7 @@ final class MapView {
                     if (Math.floorDiv(x, (long) World.TILE) != tx || Math.floorDiv(y, (long) World.TILE) != ty) continue;
                     String what = LandMap.plotWords(pin == null ? in : pin, painted, (int) ((y - ty * World.TILE) * World.TILE + (x - tx * World.TILE)), this::nameOf);
                     // The kind alone: a street's width and role are its hover's.
-                    if (what != null) return what.contains(",") ? what.substring(0, what.indexOf(',')) : what.contains(" ·") ? what.substring(0, what.indexOf(" ·")) : what;
+                    if (what != null) return what.split(",|:| ·", 2)[0];
                 }
             }
         }

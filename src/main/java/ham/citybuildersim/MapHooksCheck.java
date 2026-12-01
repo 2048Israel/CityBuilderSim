@@ -211,7 +211,6 @@ public class MapHooksCheck {
         pages(g, b);
         needs(g, b);
         key(b);
-        placing(g, b);
         // Last: another city forgets what was open.
         quiet(() -> { b.light(MapBuildings.works(g, g.getSectors().byKey(Sectors.MANUFACTURING))); return null; });
         out.println("--- 10. another city: nothing of the last one's is open or lit ---");
@@ -228,6 +227,7 @@ public class MapHooksCheck {
         check("...and every one so named is there to be", names.containsAll(NewGameCheck.SHOWN.keySet()), NewGameCheck.SHOWN.keySet().stream().filter(n -> !names.contains(n)).toList().toString());
         grown();
         followed(g, b);
+        placing(g, b);
         b.frame.shut();
         onTheGlobe();
     }
@@ -894,7 +894,7 @@ public class MapHooksCheck {
         double[] on = b.find((w, f) -> w.endsWith(" is there"));
         check("on a building it says what stands there", on != null && !b.fits(on[0], on[1]), on == null ? "no building in view" : b.words(on[0], on[1]));
         // ...a building clicked at its own middle: the tag names it.
-        MapBench.Found found = b.map.find(new java.util.HashSet<>());
+        MapBench.Found found = b.map.find(new HashSet<>());
         check("...by its name", found != null && b.words(found.at()[0], found.at()[1]).equals(g.getBuildingManager().getTemplate(found.building().type()).getName() + " is there"),
                 found == null ? "none" : b.words(found.at()[0], found.at()[1]));
         look(b, cx + 40_000, cy, PLACE_NEAR);
@@ -917,9 +917,10 @@ public class MapHooksCheck {
                 && "panel".equals(b.map.frame.mode()), b.placing() + " " + b.map.frame.mode());
         check("...the city's, told apart on its tile", BuildCard.onSite(g, school).citys() == onSite(g, school));
         b.painted();
-        on = b.find((w, f) -> w.endsWith(" is there"));
-        if (on != null) b.map.click(on[0], on[1]);
-        check("a click on a building orders none and opens no card", on != null && onSite(g, school) == before + 1 && b.map.opened() == null && "Elementary School".equals(b.placing()));
+        found = b.map.find(new HashSet<>());
+        if (found != null) b.map.click(found.at()[0], found.at()[1]);
+        check("a click on a building orders none and opens no card", found != null && b.map.buildingAt(found.at()[0], found.at()[1]) != null
+                && onSite(g, school) == before + 1 && b.map.opened() == null && "Elementary School".equals(b.placing()));
         double cash = g.getCash();
         // Ground all taken: the order itself is refused, and the tag says so in the button's words.
         LandManager land = g.getLandManager();

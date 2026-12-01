@@ -6,6 +6,7 @@ import ham.citybuildersim.BuildingType;
 import ham.citybuildersim.BuildingVisual;
 import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.CityLand;
+import ham.citybuildersim.CityMap;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.MapBuildings;
 import ham.citybuildersim.MapFrame;
@@ -164,7 +165,10 @@ final class PlaceGhost implements MapView.Ghost {
         long[] box = box(f, sx, sy);
         String no = blocked(box);
         if (no != null) return new Fit(false, no);
-        String there = map.standsUnder(box[0], box[1], box[2], box[3]);
+        // What is at the pointer itself first, then what else its footprint would stand on.
+        CityMap.Standing at = map.buildingAt(sx, sy);
+        BuildingsTemplate stands = at == null ? null : ui.game.getBuildingManager().getTemplate(at.type());
+        String there = stands != null ? stands.getName() : map.standsUnder(box[0], box[1], box[2], box[3]);
         return there == null ? new Fit(true, FITS + (how.isEmpty() ? "" : "," + how)) : new Fit(false, there + " is there");
     }
 
