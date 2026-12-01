@@ -882,14 +882,14 @@ An erased provenance meant that the pass had taken more households out of the cr
 lease gives up at most its own paid halves and its sponsored share is carried over to the bit (`HousingChoice.completePaidExcess()`), and HousingChoiceCheck
 has that lease by lease. What threw is the totals' test, `crowded < 0` to the bit: `crowded` is summed over leases as they were placed and `moved` by cell, the
 same shares in two orders, so where every paid half finds a door the one can stand a rounding over the other. It is no rarity: of 57 plain books in HousingChoiceCheck's new section 12 have
-`moved` over `crowded`, by 5.4e-16 at most, and each of them stopped the month of a game. Its sibling `completeNormalFootprints()` allowed a rounding of `moved` there and one of `hosted`
+`moved` over `crowded`, by 5.4e-16 at most, and each of them would have stopped a game's month. Its sibling `completeNormalFootprints()` allowed a rounding of `moved` there and one of `hosted`
 after it; neither is the totals' own size (.02 hosted in a crowd of 500 leaves 1e-13, over the 2e-14 allowed). Both passes now ask `stillCrowded()`: a rounding
 of the crowded total is nobody (`packingRounding`, 64 steps or 1e-12 of it), what is crowded still is never under the hosted, and past a rounding it stops as before (three faults caused).
-Wherever the old passes did not throw it returns what they did, to the bit (the difference floored at 0), so no month of the 80 moves: 16 cities to month 2,400 each reached their ends.
+Wherever the old passes did not throw it returns what they did, to the bit (the difference floored at 0), so no month of the 80 moves: no run of it stopped.
 
 **The Services page after 1980 (KeptCheck 26, two lines, with 0.9.246 merged).** Not HO1's: UX9 gives the causes' table no row once the last cause of the era has gone, and the words
 under it then took over the node the table's first head label had, as wide as its column (-fx-max-width), in the kept page and not in a new one. HO1's city has no
-cause left at months 941 to 965 and main's has one. One line in ServicesScreen gives the words a scope, as TB's have.
+cause left at months 941 to 965; main's, green at its gate, has not met it. One line in ServicesScreen gives the words a scope, as TB's have.
 
 ## Where I am (2026-12-01)
 

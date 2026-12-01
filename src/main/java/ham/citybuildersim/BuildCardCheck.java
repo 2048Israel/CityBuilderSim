@@ -1250,23 +1250,14 @@ public class BuildCardCheck {
         assertTrue("every order of it passes the checks money cannot fix: buildRunAhead() is all three, buildRunStop() SUCCESS",
                 g.buildRunAhead(three) == 3 && g.buildRunStop(three) == Game.BuildResult.SUCCESS);
 
-        // Placed in turn, as Build's goAhead() places a run: what each was charged, from its receipt.
-        double[] charged = { 0 };
-        boolean[] placed = { true };
-        quietly(() -> {
-            for (Map.Entry<BuildingsTemplate, Long> e : three.entrySet()) {
-                placed[0] &= g.buildStack(e.getKey(), e.getValue(), false) == Game.BuildResult.SUCCESS;
-                charged[0] += g.getTotalBuildingCost();
-            }
-        });
-        assertTrue("fixture: the three orders were placed", placed[0]);
-        /*
-         * HO1 (2026-12-01): to a rounding, where it was to the bit. This town's queue stands past the foreign crews' threshold (17,261.3 points at home), so the
-         * second order's points are split, and the third is priced on queueAtHome() + ahead - away in the run and on the sites' own sum as placed: one sum
-         * added in two orders, a last digit apart (charged 4,734.516737144496 against 4,734.516737144495, one ulp). Three sums, a step each, is the most it may be.
-         */
-        assertTrue("...and what they were charged, added in turn, is the run's invoice, to the last digit of its three sums (" + charged[0] + " against " + invoice + ")",
-                Math.abs(charged[0] - invoice) <= 3 * Math.ulp(invoice));
+        // Placed in turn, as Build's goAhead() places a run, against the invoice of the run up to each.
+        placedInTurn(g, three, "with the queue past the foreign crews' threshold", true);
+        // ...and again with the builders' month longer, so the queue at home is one month of it and every order is the builders' at home.
+        bm.setConstructionMaterials(yard);
+        double month = bm.queueAtHome();
+        bm.setSitesAtEveryPost(() -> month);
+        placedInTurn(g, three, "with the queue under the crews' threshold", false);
+        bm.setSitesAtEveryPost(g::getBuildingOutputAtEveryPost);
 
         // Ground: the second order short once the first has taken its own, though each fits alone.
         double owned = land.getOwnedSqFt();
@@ -1303,6 +1294,45 @@ public class BuildCardCheck {
                 && !g.hasLicencesFor(eso, 1));
         assertTrue("a run whose first order is refused goes nowhere", g.buildRunAhead(run(eso, 1, house, 1)) == 0);
         g.setCashForTest(cash);
+    }
+
+    /**
+     * The orders of a run placed in turn: what they were charged, added up, is the invoice of the run up to each. To the bit while nothing before it in the run
+     * went to the foreign crews. An order after one that did is priced on queueAtHome() + ahead - away in the run and on the sites' own sum as placed: one sum
+     * added in two orders, a last digit apart (HO1, 2026-12-01: on this town, its queue of 17,261.3 points at home past the crews' threshold, the third was charged
+     * 4,734.516737144496 against 4,734.516737144495, one ulp). Three sums, a step each, is the most that may be.
+     */
+    static void placedInTurn(Game g, Map<BuildingsTemplate, Long> orders, String when, boolean past) {
+        int n = orders.size();
+        double[] invoices = new double[n], charged = new double[n], abroad = new double[n];
+        Map<BuildingsTemplate, Long> upTo = new LinkedHashMap<>();
+        for (Map.Entry<BuildingsTemplate, Long> e : orders.entrySet()) {
+            upTo.put(e.getKey(), e.getValue());
+            invoices[upTo.size() - 1] = g.buildRunInvoice(upTo);
+        }
+        boolean[] placed = { true };
+        quietly(() -> {
+            int k = 0;
+            double sum = 0;
+            for (Map.Entry<BuildingsTemplate, Long> e : orders.entrySet()) {
+                abroad[k] = g.quoteBuild(e.getKey(), e.getValue()).abroadPoints;
+                placed[0] &= g.buildStack(e.getKey(), e.getValue(), false) == Game.BuildResult.SUCCESS;
+                charged[k++] = sum += g.getTotalBuildingCost();
+            }
+        });
+        assertTrue("fixture: the " + n + " orders were placed " + when, placed[0]);
+        double all = 0;
+        for (double a : abroad) all += a;
+        assertTrue("fixture: " + when + ", " + (past ? "the first order already has work abroad (" + abroad[0] + " points)" : "no order of it has any work abroad"),
+                past ? abroad[0] > 0 : all == 0);
+        double before = 0;
+        for (int k = 0; k < n; k++) {
+            String what = "...and what the first " + (k + 1) + " were charged, added in turn, is the invoice of the run up to there";
+            if (before == 0) bits(what + " to the bit", charged[k], invoices[k]);
+            else assertTrue(what + ", to the last digit of its three sums (" + charged[k] + " against " + invoices[k] + ")",
+                    Math.abs(charged[k] - invoices[k]) <= 3 * Math.ulp(invoices[k]));
+            before += abroad[k];
+        }
     }
 
     /* ---------------------------------------------------------------------

@@ -90,7 +90,7 @@ public class DeathRecordCheck {
          * than its twin: from there the pair differ by what each town hires (the slump ended in both in month 19, and the closed town went on
          * taking its people back, 222 out of work to 128 in the last five months, as the twin laid off, 236 to 300), and their orphans by the
          * residue the builder leaves of the month's newcomers (1.6 against .1; OX2's notes read the same steady 1.84 at start 72 with nobody out
-         * of work at all, and call it the builder's). A child's parents finding work orphans nobody, and none is lost there: in every month of
+         * of work at all, and call it the builder's; two is the most it may be here, ORB1's to bring down). A child's parents finding work orphans nobody, and none is lost there: in every month of
          * the two years, in both towns, each child back is placed with the adults who came back, and each who arrived with theirs, to 1e-9.
          * Section 4 holds the year after a wave to one orphan, where nothing but the wave can part the twins.
          */
@@ -148,6 +148,7 @@ public class DeathRecordCheck {
         assertTrue("the children went with the laid-off parents", childrenAtPeak[0] > 0);
         assertTrue("fixture: the wave is over within the two years: after its widest, a month with no more out of work than its twin has", over < 24);
         assertTrue("the layoff adds at most one orphan against its twin in every month of its wave, the one it is over in with them", mostAdded[0] <= 1);
+        assertTrue("...and the builder's residue parts the twins by no more than two after it (" + String.format("%.3f", afterIt) + " here)", afterIt <= 2);
         assertTrue("fixture: children came back with their adults, and others arrived with theirs", came[0] > 0 && came[1] > 0);
         check("in every month of the two years, in both towns, each child back is placed with the adults who came back", unplaced[0], 0, 1e-9);
         check("...and each child who arrived with the adults who came", unplaced[1], 0, 1e-9);
