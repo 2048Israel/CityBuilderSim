@@ -287,6 +287,17 @@ event-only borrow stream is still buffered during the live run; its final
 comparison is recorded after close rather than treating an empty live file
 as a completed comparison.
 
+The slow period near month 2,000 is checked by the helper rather than called
+a stall: owned Java PID 17984 advances 58.56 CPU seconds during observation
+and the log proceeds through months 2,760, 2,880 and 2,958. Trace CSVs are
+buffered until their shutdown hook; the probe flushes on annual output.
+The 4,000-month harness also plans/decodes districts in layout windows
+1,001–1,013, 2,001–2,013, 3,001–3,013 and 3,988–4,000. That is a possible
+extra cost, not an exclusive profiled cause. ★ Keep the canonical checks:
+no supported bypass preserves every layout finding, and the separate
+banking WindowWatch is a money/collateral audit, not UI overhead. No audit,
+save/reload, finding or player policy is disabled.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
