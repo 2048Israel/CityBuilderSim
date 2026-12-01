@@ -1,7 +1,7 @@
 # UX10 - Sectors and Government in the panel: the notes
 
 Brief: `docs/queue/UX10.md` (UX1's audit 3, worst problems 2 and 5; mockups 2 and 4). Built on 0.9.239, merged up to
-0.9.241 (MWT1; bundle B: NGR1, LPM1, FO2, BMD1, UX5). The interface alone: no model class is edited and no getter added, so nothing that moves the city moves.
+0.9.242 (MWT1; bundle B: NGR1, LPM1, FO2, BMD1, UX5; MKR2, PH1, OX2, AP10). The interface alone: no model class is edited and no getter added, so nothing that moves the city moves.
 
 ## 1. What was built
 
