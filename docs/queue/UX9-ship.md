@@ -13,3 +13,7 @@ interface alone, no ensemble. With it, UX10, Sectors and Government in the panel
 pages as tabs, the equity's walk a bridge on its own scale; a headline's share is its rows' sum (it was the year's over the month's
 rows), a month's surplus in a deficit year is never green, what the bars leave is their own difference, every gain on a line (one was
 in the balance and on none), Output's bar takes imports off past GDP's mark; `BooksPanelCheck` (new). docs/queue/UX10-notes.md.
+
+## known-reds
+# UX10 ships in this batch: its row under this id is retired by this ship, as the two of UX9 are (tools/known-reds.sh).
+UiSteadyCheck | -government-revenue | UX9 | 2026-11-27 | retired with bundle D (UX10 mended it): F2: the "Capital gains: assessed ..." line is a new Label at every redraw, a developer's check line shown to the player (UX1-notes 3)
