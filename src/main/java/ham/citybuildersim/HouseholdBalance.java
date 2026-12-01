@@ -7196,12 +7196,14 @@ public class HouseholdBalance {
     /**
      * Where the people of a cell are, in shares that come to one: the cell, while it has any; else the cells of its row, by their grown-ups, as the
      * census's change places them first; else the city's. Nothing when there is nobody. What an emptied cell is owed and owes goes by them (HomeMarket's
-     * spare homes, which a cell of two or three households may be empty of before they sell).
+     * spare homes, which a cell of two or three households may be empty of before they sell). A cell the city has not, as a save could name, has no
+     * row: the city's.
      */
     java.util.Map<String, Double> whereTheyAre(String cell) {
-        Household c = homeCell(cell);
-        if (c.households > 0) return java.util.Map.of(c.key(), 1.0);
+        Household c = cellByKey(cell);
+        if (c != null && c.households > 0) return java.util.Map.of(c.key(), 1.0);
         for (boolean row : new boolean[] {true, false}) {
+            if (row && c == null) continue;
             java.util.Map<String, Double> shares = new java.util.LinkedHashMap<>();
             double all = 0;
             for (Household h : cells) if (h.households > 0 && h.grownUps() > 0 && (!row || h.stockGroup() == c.stockGroup())) all += h.households * h.grownUps();

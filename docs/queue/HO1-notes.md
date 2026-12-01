@@ -578,9 +578,9 @@ The bar: the homes' part at most 15% of a month at m362, m1205 and m2405 of the 
 
 | month | before (ms, homes) | now (ms, homes) | rows, kinds | requests, sets |
 |---|---|---|---|---|
-| 362 (1.04 M households) | 202, 41% | 73, 14.1% | 1,648, 16 | 1,465, 64 (was 10,000 and more) |
-| 1,205 (3.16 M) | 776, 49% | 151, 14.7% | 3,904, 32 | 3,911, 143 |
-| 2,405 (54.7 M) | 2,043, 51% | 262, 11.2% | 6,812, 56 | 4,366, 143 (was 349,000) |
+| 362 (1,041 households) | 202, 41% | 73, 14.1% | 1,648, 16 | 1,465, 64 (was 10,000 and more) |
+| 1,205 (3,163) | 776, 49% | 151, 14.7% | 3,904, 32 | 3,911, 143 |
+| 2,405 (54,656) | 2,043, 51% | 262, 11.2% | 6,812, 56 | 4,366, 143 (was 349,000) |
 
 By the clock (System.nanoTime round the outermost homes' method) 11.0-11.8, 10.5-12.1 and 9.0-10.9%. 2,400 months of it: 342 s. The search is no longer
 the largest part of the homes' part: accrual, the moves, the closings and the sums are about a quarter each.
@@ -620,7 +620,7 @@ windows) 447/253/263 against 533/309/338: 1.19-1.28. The bond ledger is larger i
 thousand against 12.5-21.6: its households hold less cash and the city issues more), and the rows a month reads them by (Household.bondFace's TreeMap, the
 housing census) are main's own cost, 14% and 11% of a late month.
 
-**What proves it** (HomeMarketCheck 42, 1,339 checks in all): every cut of savings by every cut of income against the slow sum (240 cells), the sets' masses and their
+**What proves it** (HomeMarketCheck 42, 1,427 checks in all): every cut of savings by every cut of income against the slow sum (240 cells), the sets' masses and their
 down payments, a set far up the tail keeps its digits, the requests merged are the tenancies' apart by listing and tier, what nobody sold is told to the same
 classes (both ways round: a home that is its tenants' alone and one they would all take first), a loaded city plays to the bit, the sums against the loans
 (loans, a default, a move, two lives in one list), the contracts' four arrays (REV-HO1-C's P2-1 added `repays`) after everything that changes a contract, the sharing is the sharing (own homes),
@@ -655,9 +655,14 @@ off by 0.0; the bridge foots to 2e-10 and EARNED to 5e-13.
 the people, and when households that own become one (two singles a couple, five a shared home) the homes do not: the cell ends with more than it can live in, and the
 load's own rule (a home a household) refused the save. Now what a cell has over a home a household, once its people have moved, is sold for it (moveHomes()'s end;
 HouseholdBalance.takeHomesSpare(); HomeMarket.Kind.SPARE): of every kind its share, its loans and arrears with it, the net to that cell's savings (NET_SPARE, in
-the audit's HomeSaleProceeds). Two owners who set up house together sell one home; one kept to let is HO2's. What is owed on a home lost stays (no home goes with it).
+the audit's HomeSaleProceeds), or what the price leaves short of them its sellers' to pay and owe (4 below). Two owners who set up house together sell one home; one kept to let is HO2's. What is owed on a home lost stays (no home goes with it).
 HomeMarketCheck 43 and 18 (12 for the quote): the share of each kind, every field conserved with the three captures, a save read back, 1,000 times the households, a currency reform, a cell
 under one sells none.
+
+**What it comes to in a played city** (LongPlaytest's city, 2,400 months, at ba076aa31, closings a month): Real Estate's 0.447, 1.424 and 1.757 to months 360, 1,200
+and 2,400, estates 0.018, 0.174 and 0.897, leavers 0.032, 0.731 and 3.332, defaults 0.082, 0.834 and 2.694, spare homes 0.000 in each: none was captured in any
+structure. So the capture is the rule that keeps the save's, not a flow a city lives by: it was met in a cell of two or three households. Flatshares
+(SHARED_ADULTS) held 0.026%, 0.039% and 0.0002% of the owned homes: 5 below.
 
 **3. The fixtures.** BondPremiumCheck (the world's paper of the line sent home before the watch; a loaded bank's discount against the book's), MaterialsCheck 20
 (the three towns' bank with room), ParkingCheck 18 (the owner's cell chosen after the facility is common), HomeMarketCheck 41 (the claims' fees in the account's cash). And
@@ -665,12 +670,51 @@ under one sells none.
 PopulationCohorts.leave(), adults only, main's since 2026-09-11), so an eviction makes orphans whatever the family match does. HO1's towns stand in a slump at
 month 60 (313 out of work, nobody hired for a year; this city pays no EI): both evicted 174 at month 72 (10.7 orphans at once), the closed town 60 more at 76. Section LD3 is the
 layoff's, so both towns' out of work have a year's pay saved and the fixture asserts that nobody was evicted; the law is as it was (0.79 of the one allowed, with
-a wave of 266 over the twin where it was 137). **For the queue, main's: those who leave when broke should take their children with them.**
+a wave of 266 over the twin where it was 137). Those who leave when broke should take their children with them: **DRC1** (ship file, queued).
+Why main's slump at the same month evicted nobody and HO1's 174 (the same town played on bundle C's classes and on HO1's, months 41-100): the dates of the
+lay-offs, not the law, and not what those out of work have. HO1's town let 236 go at months 58-59 and hired nobody until 73; their claims ended at 70-71 (102, then
+170 uninsured, about $13 a household saved), and 174 were evicted at 72. Main's town's 169 went at months 71-73, after nine months' hiring, so at 72 its 290 out
+of work had their claims: one was uninsured. Its own claims ended at 83-84 (129, then 183 uninsured, about $13-18 a household, the same), and 208 were hired at
+85, before the rent was missed. A slump that outlasts the claims evicts in either: main's town at month 42 had 102 without a home (HO1's 60).
+
+**4. A spare home sold short of its debts** (REV-HO1-C's third look, a P1: it was at first the default's, so a household that set up house together had its
+loan written off, the insurer's and the bank's loss, with money in the bank). Its owners are here and own nothing else, so the shortfall is theirs
+(HomeMarket.soldShort()): their own savings pay first, no more than the cell's savings a household for the homes sold (SPARE_FROM_SAVINGS); the price and that pay the
+lender in the order of every sale (tax, interest, principal, fees, costs); what is left is owed still, as on a home that is gone (HomeKey.lost, oweOnLost()): the
+principal on the month's contract at the month's rate, the arrears arrears, and as many behind as sold if there are any (OWED_ON_SPARE). Nothing is claimed on the
+treasury, written off or forgiven. Reality: the borrower answers for it. In most of Canada the lender or its insurer may pursue the difference
+(https://money.ca/mortgages/homebuying/underwater-mortgage-canada-recourse-provinces); a seller who sells for less than the loan needs the lender's consent or pays
+the difference (https://loanscanada.ca/mortgage/short-sales-and-your-credit/), and what is left is an unsecured debt
+(https://www.hoyes.com/blog/walking-away-from-a-mortgage-in-canada/). The estate's, leaver's and default's sale is as it was.
+A cell that has emptied since is paid or owes by its people (whereTheyAre(): the cell, else its row's cells by their grown-ups, as the census places them, else the
+city's; a cell the city has not, as a save could name, goes by the city's, and no month stops; nobody: the old path). HomeMarketCheck 18 (five cases; the emptied
+cell, its row's, the city's, an unknown key), 26 (a live sale short, the audit's line HomeSoldShort, the lines of the preview), 43.
+*Simplifications, queued (HO1-S).* The shortfall is lent at the mortgage's rate (the insured one's if the loan was insured) over a full
+amortization; a real lender charges an unsecured rate over a shorter term, and an insurer, not the bank, would bear its later default
+(here the bank's loss; it is 0.000% of closings). What is owed on lost homes is split between the cells of single adults and the flats that carry them by the homes'
+share (ownersAlone()), so while single adults own under one home each, a flat-dweller's debt on a lost home sits on those alone; the sum is conserved, per adult
+would be fairer.
+
+**5. A flatshare carries nobody's home** (REV-HO1-C's third look, a P1's other half). The cells {SINGLE_ADULT, SHARED_ADULTS} of one tier and stage are one
+cell of single adults while there are flats (a flat is five of them): the flats' positions are blended into the alone cell before the census's change, by adult,
+and after it those alone carry the homes up to one each (HOME_DUST's rule) and the flats the rest, as a share of a home is no title a five-person flat has
+(HouseholdBalance.flatshares(), ownersAlone()). It was 0.026% of the owned homes, 0.039% and 0.0002% at the played city's months 360, 1,200 and 2,400, so it moves
+little; it ends that a family tree's split put a home on five people who rent. In fact two or more unrelated people who share a home are 664 thousand
+households, 4% of Canada's (Statistics Canada, 2021 census, https://www150.statcan.gc.ca/n1/daily-quotidien/220713/dq220713a-eng.htm); the share of them that rent
+was not found, only that students in owned homes are mostly subtenants (https://www150.statcan.gc.ca/n1/pub/36-28-0001/2024012/article/00003-eng.htm).
+HomeMarketCheck 43 (flatTown).
+
+**6. The screens that disagreed** (the orchestrator's). Policy's property tax by payer has the owners of homes (PolicyPreview.TaxTake.owners), and the closing tax a
+line, not a bill; Government's payers have the owners and the buyers, and the insurance box says whose premiums and claims are whose; the bank's
+claims paid are the landlords' alone (its owners' are the home book's).
+
+**7. What each mutant showed** (src mutated at its anchor, HomeMarketCheck; the first 16 at 1,356 checks, the next 42 at 1,418 of 29493a1fb).
+MUTANTS-TABLE
 
 ## Where I am (2026-12-01)
 
 0.9.241 merged; AP11 in, read by REV-HO1-C (third look: SHIP, no P1; its four P2s mended: the fourth contracts' array asked, the placeholders filled, the
-sentence on a saved sum, a whole row's title gone whole). HomeMarketCheck 1-43 (1,339 checks). Green on 0.9.241, on the laptop (the box was taken): HomeMarket,
+sentence on a saved sum, a whole row's title gone whole). HomeMarketCheck 1-43 (1,427 checks). Green on 0.9.241, on the laptop (the box was taken): HomeMarket,
 SaveFile, NewGame, Parking, BankRules, PowerDraw, PowerWires, Substation, TownGrid, HouseholdFlow, Reload, IssueCap, BondPremium, LongPlaytest (2,405 months, 714 s),
 Denomination known reds only; before that merge Bond, HousingMarket, HousingDoor and CreditCrunch known reds only. Left: one merge when MKR2, SW2, EDU2 and BKH1 have
 shipped (MKR2's is rehearsed: HouseholdBalance's three hunks and Game's two keep both sides, BondPremiumCheck and IssueCapCheck take MKR2's lines), the 80, pick ALL, the dry run.

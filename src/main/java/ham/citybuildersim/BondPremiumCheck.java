@@ -375,7 +375,7 @@ public class BondPremiumCheck {
         home.setAccessible(true);
         double abroad = line.worldPrincipal();
         home.invoke(city, city.getDebtManager().worldPrincipal());
-        if (!fixture("fixture: the world held some of the line (" + abroad + ") and goes home before the watch", abroad > 0 && line.worldPrincipal() == 0)) return;
+        if (!fixture("fixture: the world holds none of the line as the watch begins: what it held (" + abroad + "; some towns, none) is home", line.worldPrincipal() == 0)) return;
         double[] legs = new double[2], month = { Double.NaN }, worstPaid = { 0 };   // legs: {the line's face bought, what it cost}
         List<double[]> bought = new ArrayList<>();          // {the line's face, the ratio it sold at}
         HouseholdBalance.PaperDesk desk = hb.paperDesk();

@@ -4715,12 +4715,12 @@ public class HomeMarketCheck {
     static void soldShort(Game g, HomeMarket hm, Household source, Household buyer, Key key, HomeKey uninsuredKey, HomeKey insuredKey, double price) {
         HouseholdBalance b = g.getHouseholdBalance();
         Bank bank = g.getBank();
-        String[] what = {"what they have saved covers it", "half of it", "nothing saved, and an insured loan", "nothing saved, and arrears"};
+        String[] what = {"what they have saved covers it", "half of it", "nothing saved, and an insured loan", "nothing saved, and arrears", "nothing saved, and arrears of tax past the price"};
         double held = source.savings();
-        for (int w = 0; w < 4; w++) {
+        for (int w = 0; w < 5; w++) {
             HomeKey kind = w == 2 ? insuredKey : uninsuredKey;
-            double owedTax = w == 3 ? .02 * price : 0, owedFee = w == 3 ? .01 * price : 0, owedCost = w == 3 ? .005 * price : 0;
-            spareOf(b, source, kind, totalPosition(2, price, 3 * price, .04, w == 3 ? .03 * price : 0, owedFee, owedTax, owedCost), 1);
+            double owedTax = w == 4 ? 9 * price : w == 3 ? .02 * price : 0, owedFee = w >= 3 ? .01 * price : 0, owedCost = w >= 3 ? .005 * price : 0;
+            spareOf(b, source, kind, totalPosition(2, price, 3 * price, .04, w >= 3 ? .03 * price : 0, owedFee, owedTax, owedCost), 1);
             hm.intakeFlows(g, b);
             HomeMarket.Cohort c = cohortOf(hm, HomeMarket.Kind.SPARE, source.key(), key);
             HomeMarket.Listing l = listingOf(hm.list(g, hm.infos(g)), HomeMarket.Kind.SPARE, key);
@@ -4743,7 +4743,7 @@ public class HomeMarketCheck {
             check("...nobody's loss: no claim on the treasury, nothing written off, nothing of the rest forgiven", bank.getInsuranceClaims() == claims && bank.getHomeWrittenOff() == written
                     && hm.flow(HomeMarket.LOSS_OTHER) == other && hm.flow(HomeMarket.NET_SPARE) == net && hm.leftTheCity() == left
                     && Math.abs(g.getCash() - treasury - closing - (hm.flow(HomeMarket.CLAIM_TAX) - taxPaid)) <= 1e-9 * Math.max(1, closing));
-            if (w == 3) {
+            if (w >= 3) {
                 double due = (got(source, lost, 6) + got(source, lost, 7) + got(source, lost, 8) + got(source, lost, 9) - due0) * source.households();
                 close("...the arrears the price did not reach are arrears still, behind", due, owed - before - (gross - (bank.getHomeRepaid() - repaid)), 1e-9 * before);
                 check("...as many behind as sold", got(source, lost, 5) * source.households() >= q * (1 - 1e-9));
@@ -4758,8 +4758,16 @@ public class HomeMarketCheck {
         source.households = -source.households;
         java.util.Map<String, Double> city = b.whereTheyAre(source.key());
         source.households = -source.households;
-        double inCity = 0;
+        java.util.Map<String, Double> unknown = b.whereTheyAre("a cell this city has not");
+        double inCity = 0, people = 0, read = 0;
         for (double v : city.values()) inCity += v;
+        boolean byPeople = true;
+        for (Household h : b.cells()) if (h.households() > 0 && h.grownUps() > 0) people += h.households() * h.grownUps();
+        for (Household h : b.cells()) if (h.households() > 0 && h.grownUps() > 0) {
+            byPeople &= unknown.containsKey(h.key()) && near(unknown.get(h.key()), h.households() * h.grownUps() / people);
+            read += unknown.getOrDefault(h.key(), 0.0);
+        }
+        check("a cell the city has not, as a save could name: its people are the city's, by the grown-ups (" + unknown.size() + " cells), and no month stops", byPeople && unknown.size() > 1 && near(read, 1));
         check("an emptied cell of a row nobody is in: its people are the city's; of a city nobody is in, nowhere", near(inCity, 1) && city.containsKey(buyer.key()) && !city.containsKey(source.key())
                 && new HouseholdBalance().whereTheyAre(source.key()).isEmpty() && b.whereTheyAre(source.key()).equals(java.util.Map.of(source.key(), 1.0)));
         neighbour.households = 4;
