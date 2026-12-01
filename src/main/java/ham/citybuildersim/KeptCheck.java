@@ -5661,7 +5661,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             b.financesCap(true, 0);
             return null;
         }, (b, m) -> {
-            // The quote the page strikes (FinancesScreen.borrowPage, at home, a Term bond not asked callable), on the page's own cap.
+            // The quote the page strikes (BorrowScreen.look(), at home, a Term bond not asked callable), on the page's own cap.
             DebtQuote quote = own.quoteDebt("Term", ownAsk, 10, BondMarket.issueLot(own, "Term", null), b.borrowCap());
             ownCity.sold().add(!quote.isEmpty());
         }, ownCity, java.util.Set.of("Columns")));

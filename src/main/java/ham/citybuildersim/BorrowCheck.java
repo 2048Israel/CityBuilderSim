@@ -460,6 +460,24 @@ public final class BorrowCheck {
         p.getDebtManager().setTrade(0, 0);
         check("the window shut says the market's own reason", !Borrowing.abroad(p).offered() && Borrowing.abroad(p).why().equals(p.getDebtManager().foreignWindowReason()));
         open(p);
+        // At home a sale that does not cover its own fixed cost is no sale (Game.isTinySale()); abroad nothing catches it but Borrowing. The
+        // fee moves with the level of prices expected, so a city that expects them a thousand times higher pays more than a lot of bills brings.
+        double[] expects = p.getExpectations().toSaveArray(), dear = expects.clone();
+        dear[3] *= 1_000;
+        p.getExpectations().restore(dear);
+        Borrowing.Ask crumb = new Borrowing.Ask("Note", "USD", 12, 0, Auction.Cap.DEFAULT, false, false);
+        crumb = crumb.with(Borrowing.lot(p, crumb));
+        DebtQuote costs = Borrowing.quote(p, crumb);
+        check("fixture: a lot of a bill abroad costs more to arrange than it fetches", Borrowing.sells(costs) && costs.cashReceived() < 0);
+        double till = p.getCash();
+        int paper = p.getDebtManager().getDebt().size();
+        Borrowing.Booked refused = Borrowing.issue(p, crumb, costs);
+        check("a sale that does not cover its own fixed cost is not issued: nothing is booked, and it says why", !Borrowing.raises(costs)
+                && !refused.issued() && !refused.stale() && Borrowing.NOTHING_RAISED.equals(refused.words())
+                && p.getCash() == till && p.getDebtManager().getDebt().size() == paper);
+        Borrowing.Ask atHome = new Borrowing.Ask("Note", null, 12, 0, Auction.Cap.DEFAULT, false, false);
+        check("...and at home the same lot quotes nothing at all", !Borrowing.sells(Borrowing.quote(p, atHome.with(Borrowing.lot(p, atHome)))));
+        p.getExpectations().restore(expects);
         double carried = Borrowing.carried(p, none.with(50_000), "JPY");
         Borrowing.Ask yen = new Borrowing.Ask("Term", "JPY", 10, 0, Auction.Cap.DEFAULT, false, false);
         check("an ask carried to another money is worth what it was, to a lot of it, and carried back too",

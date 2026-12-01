@@ -37,6 +37,9 @@ public final class Borrowing {
     /** What issue() says when the quote pressed is no longer the quote. */
     public static final String STALE = "The quote moved: nothing was borrowed. This is today's.";
 
+    /** ...and what it says of a sale that does not cover its own fixed cost. */
+    public static final String NOTHING_RAISED = "Nothing is raised after the fixed cost: nothing was borrowed.";
+
     /** The terms a kind is sold at: months for a bill, years for the rest. */
     public static int[] terms(String kind) {
         return switch (kind) {
@@ -319,6 +322,11 @@ public final class Borrowing {
         return quote != null && !quote.isEmpty() && quote.faceValue() > 0;
     }
 
+    /** True when a quote brings the treasury money: a sale that does not cover its own fixed cost raises nothing, and is not offered. */
+    public static boolean raises(DebtQuote quote) {
+        return sells(quote) && quote.cashReceived() > 0;
+    }
+
     /**
      * The city now and the moment after this quote is booked. The debt after is the debt with the face on it - abroad at the books' rate -
      * and the overdraft the cash raised clears off it; what the central bank advanced is still owed until the next month repays it. Held as
@@ -371,6 +379,7 @@ public final class Borrowing {
         DebtQuote now = quote(game, ask);
         if (!same(now, shown)) return new Booked(false, true, now, STALE);
         if (!sells(now)) return new Booked(false, false, now, "Nothing issued.");
+        if (!raises(now)) return new Booked(false, false, now, NOTHING_RAISED);
         double lot = lot(game, ask);
         String words = ask.abroad()
                 ? game.handleForeignLogic(ask.kind(), ask.money(), ask.amount(), ask.term(), lot, ask.hold())

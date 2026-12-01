@@ -63,6 +63,7 @@ final class FinancesScreen {
     FinancesScreen(UserInterface ui) {
         this.ui = ui;
         this.fundScreen = new FundScreen(ui, this);
+        this.borrowScreen = new BorrowScreen(ui, this);
         this.borrowChips = new CapChips(() -> borrowCap, cap -> borrowCap = cap, this::showFinanceMenu, ui::redrawSoon);
         this.rolloverChips = new CapChips(() -> ui.game.getRolloverCap(), cap -> ui.game.setRolloverCap(cap),
                 this::showFinanceMenu, ui::redrawSoon);
@@ -96,7 +97,7 @@ final class FinancesScreen {
                         One page, a desk since CD6: every line a row, and a
                         page for each line, which has Close it now (CD4).
          BORROW        what would this paper cost, and what would it do to
-                        the ladder? At home, Abroad.
+                        the city? At home, Abroad - BorrowScreen's (UX15).
          MONEY          who made the money, and how much is there (0.7.0)?
          THE BOND       who borrows on the market, and who lends to them
          MARKET         (0.7.12)? Every issue, a bond's book.
@@ -132,9 +133,9 @@ final class FinancesScreen {
     static final String[] BOOK_PAGES   = {"Every piece"};
     /** The page Close it now opens on, under The book (CD4): one piece's reverse auction, its ticket, its ladder and its call. */
     static final String CLOSE_PAGE     = "Close it now";
-    /** Borrow's two pages: the city's own paper at home, and dollars from the world. */
+    /** Borrow's two pages, one screen's switch since UX15: the city's own paper at home, and the world's money abroad. */
     static final String[] BORROW_PAGES = {"At home", "Abroad"};
-    /** ...and their icons on the chips. */
+    /** ...and their icons. */
     static final String[] BORROW_ICONS = {Icons.HOMES, Icons.TRADE};
     /** The central bank's books and the money supply, on one page (0.7.0). */
     static final String[] MONEY_PAGES  = {"Money"};
@@ -251,27 +252,11 @@ final class FinancesScreen {
        Two more tiles on Borrow after the amortizing bond (home only, as it is), their term columns in the margin
        that prices a floater at 100 and the real coupon that prices a linker (the model's fairMargin(),
        fairRealCoupon() and breakevenInflation()), the auction card's and the quote card's coupon words (settlesAt(),
-       monthlyWords(), totalWords()), the receipt's coupon line, a piece's name (pieceName(); its card is a
+       totalWords()), the receipt's coupon line, a piece's name (pieceName(); its card is a
        line's page since CD6), the hub's bar of principal by kind (DebtManager.getPrincipalOfLadderKind(): the ladder draws
        both as bonds), and Debt service's line for the uplift. The Government tab carries the rest (its spending
        list, its bridge, its debt card). The coupon field of a floater's quote is the MARGIN and of a linker's the
        real coupon: never couponRate(), which backs out the whole coupon at today's dial and index. */
-
-    /**
-     * Whether an instrument is home paper only (spec-city-debt.md 2.7): the amortizing bond, the floating-rate
-     * note and the inflation-linked bond have no dollar twin, so abroad their tiles are not drawn and a page that
-     * was on one is sent back to a bond.
-     */
-    static boolean homeOnly(Instrument kit) {
-        return "Serial".equals(kit.key()) || "Float".equals(kit.key()) || "Linked".equals(kit.key());
-    }
-
-    /** How many of the kinds are on offer abroad: the ones that are not home paper only. */
-    static int abroadKinds() {
-        int n = 0;
-        for (Instrument i : INSTRUMENTS) if (!homeOnly(i)) n++;
-        return n;
-    }
 
     /** A floater's margin over the policy rate in words (CD5): "policy + 18 bp", "policy − 15 bp", "policy flat" under half a basis point either way. */
     static String marginWords(double margin) {
@@ -284,38 +269,10 @@ final class FinancesScreen {
         return pct2(dial) + (margin < 0 ? " − " : " + ") + pct2(Math.abs(margin));
     }
 
-    /** The one of an instrument's terms nearest this. */
-    static int nearestTerm(Instrument kit, int term) {
-        int best = kit.terms()[0];
-        for (int t : kit.terms()) if (Math.abs(t - term) < Math.abs(best - term)) best = t;
-        return best;
-    }
-
     /** An instrument by its key; the bond for a key it does not know. */
     static Instrument instrument(String key) {
         for (Instrument i : INSTRUMENTS) if (i.key().equals(key)) return i;
         return INSTRUMENTS[1];
-    }
-
-    /** The instrument's lot in the paper's own money at the month shown. */
-    double lot(Instrument kit, boolean foreign) {
-        return ham.citybuildersim.BondMarket.issueLot(ui.game, kit.key(), foreign ? borrowMoney : null);
-    }
-
-    /** The auction's name for an instrument's kind of paper. */
-    static Auction.Kind auctionKind(Instrument kit) {
-        return switch (kit.key()) {
-            case "Note"   -> Auction.Kind.BILL;
-            case "Serial" -> Auction.Kind.AMORTIZING;
-            case "Float"  -> Auction.Kind.FLOATING;
-            case "Linked" -> Auction.Kind.LINKED;
-            default       -> Auction.Kind.BOND;
-        };
-    }
-
-    /** An instrument's term as the months the auction counts it in: a bill's months, a bond's years times twelve. */
-    static int termMonths(Instrument kit, int term) {
-        return "Note".equals(kit.key()) ? term : term * 12;
     }
 
     /** A kind's colour on the ladder, by Debt.getType(): DebtManager.LADDER_KINDS in Palette.LADDER's three. */
@@ -337,11 +294,15 @@ final class FinancesScreen {
         };
     }
 
-    /* what the borrow page is currently asking for */
+    /* what the borrow screen is currently asking for: the page and the ticket over the map read and set the same fields (BorrowScreen.ask()) */
     String borrowType = "Term";
     int borrowTerm = 10;
     double borrowAsk = 0;
     boolean borrowHold = false;
+    /** Whether it is asked abroad (UX15): the page's, "Abroad" or "At home", and the ticket's own switch. */
+    boolean borrowAbroad = false;
+    /** Whether the page's rarer settings (More) stand open. */
+    boolean borrowMore = false;
     /**
      * The money the paper abroad is asked in (CD8, Jerus 2026-10-23): the code of one of WorldMoneys.EIGHT, the US$ by default; kept through the
      * clock's redraw like borrowAsk, and read as the US$ again on the page when the world has no rate for it this month (DebtManager.offers()).
@@ -352,11 +313,9 @@ final class FinancesScreen {
      * Whether the bond is asked callable (CD4, spec-city-debt.md 2.6): off by
      * default, kept through the clock's redraw like borrowAsk, and in force
      * only where it can be - a home bond of ten years or more
-     * (callableAsked()).
+     * (Borrowing.callable()).
      */
     boolean borrowCallable = false;
-    /** What a callable quote says of its call (CD4), struck once a redraw by borrowPage(): "from Jan 2216 · the call adds 34 bp to the coupon"; null for paper that cannot be called. */
-    private String callWords;
     /**
      * The highest yield the sale will take (CD2, spec-city-debt.md 4.1): fair plus a point
      * by default, a yield the player names, or Fill it. Kept through the clock's
@@ -366,6 +325,8 @@ final class FinancesScreen {
     /** The Borrow page's cap chips and their yield box (CapChips), and the rollover card's own: each keeps its typing through a month's redraw. */
     private final CapChips borrowChips;
     private final CapChips rolloverChips;
+    /** The borrow screen (UX15): the page Borrow opens on and the pieces the ticket over the map is drawn from. */
+    final BorrowScreen borrowScreen;
     /** What is typed in the ask's box and not yet set (0.7.40), kept through a month's redraw; null while the box is empty. */
     String askTyped;
     /** ...the ask it was typed over: a step, a preset or an issue that moves the ask drops it. */
@@ -421,6 +382,8 @@ final class FinancesScreen {
     void open(String area, String page, Object anchor) {
         financeArea = area;
         financePage = page == null ? FINANCE_HOME : page;
+        // A door to Borrow at home or abroad carries the amount across from the other, as its switch does (UX15).
+        if ("Borrow".equals(area)) borrowScreen.arrive("Abroad".equals(page));
         scrollTarget = anchor;
         fundScreen.security = null;
         ui.innerScrollAt.remove("showFinanceMenu:body");
@@ -516,6 +479,12 @@ final class FinancesScreen {
         List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
         targets.clear();
 
+        // The borrow screen draws itself (UX15): one scope at home and abroad, so the switch between them moves nothing.
+        if ("Borrow".equals(financeArea)) {
+            Kept.scope(new PageKey(financeArea, null, null), () -> borrowScreen.draw("Abroad".equals(financePage)));
+            return;
+        }
+
         // What is open on the page, which with the area and the page is the scope its nodes are kept in.
         Object openOn = "The book".equals(financeArea) ? (closeOpen() ? closing : lineOpenNow() ? lineOpen : null)
                 : FundScreen.AREA.equals(financeArea) ? fundScreen.security : null;
@@ -535,7 +504,6 @@ final class FinancesScreen {
                             else if (lineOpenNow()) linePage(p);
                             else                    bookPage(p);
                         }
-                        case "Borrow"   -> borrowPage(p, "Abroad".equals(financePage));
                         case "Money"    -> moneyPage(p);
                         case "The bond market" -> {
                             if ("A bond's book".equals(financePage)) bondBookPage(p);
@@ -568,7 +536,7 @@ final class FinancesScreen {
     }
 
     /** The fixed frame over a scrolling page, at the page's width, the page as tall as what is left under the frame as laid out (GovernmentScreen's, 0.7.31). */
-    private void frameOver(VBox frame, VBox page) {
+    void frameOver(VBox frame, VBox page) {
         frame.setMaxWidth(PAGE_WIDE);
         frame.setFillWidth(true);
         frame.setPadding(Pieces.FRAME_ROOM);
@@ -1458,6 +1426,8 @@ final class FinancesScreen {
                 box.getChildren().add(Kept.scope("more", () -> door("+" + (debts.size() - 5) + " more", Palette.ACCENT, () -> open("The book", null, null))));
             }
         }
+        // The borrow ticket's door until the console's Borrow is (UX15; UX14).
+        box.getChildren().add(Kept.scope("quick", () -> door("Quick borrow", Palette.ACCENT, ui::openBorrowTicket)));
         box.setMinWidth(214);
         box.setPrefWidth(214);
         box.setMaxWidth(214);
@@ -4421,7 +4391,7 @@ final class FinancesScreen {
        carrying value less the face. The gain or loss against carrying value
        is green or red since CD6 (Jerus, 2026-10-23: "show green or red",
        over the 0.7.32 spec's B6), as the book's is. The two boxes keep their typing through a month's
-       redraw as the ask's does (askBox()).
+       redraw as the ask's does (askBoxDrawn()).
 
        BB1 (2026-11-09; Jerus, 2026-10-31, CD6-C ★1: "show fair, but when
        click buyback it shows what the actual gain or loss would be cause of
@@ -5129,40 +5099,16 @@ final class FinancesScreen {
     }
 
     /* =====================================================================
-       BORROW (0.7.32)
+       BORROW'S WORDS AND ITS AUCTION (0.7.32; the page BorrowScreen's since
+       UX15)
 
-       What would this paper cost, and what would it do to the ladder?
-       THE ASK beside THE QUOTE: the instruments as tiles, the terms
-       as columns of their rate - each re-struck for the amount once there
-       is one - and the amount; the quote as the land office's offer card,
-       which books exactly what it shows. Under them THE LADDER THIS WOULD
-       BUILD, the hub's chart with the issue as ghosts in its kind's colour,
-       and who buys it: the households, then the bank's room. The rollover
-       and the rescue are the hub's (one line here, with a door).
-
-       ONE PAGE since 2026-09. It was three - instrument, then duration,
-       then amount - and the quote only existed on the third. Every control
-       re-strikes the quote, because the rate is a FUNCTION of the size of
-       the ask: ask for twice as much and you are charged more than twice as
-       much. That was true and invisible.
-
-       AND AN AUCTION SINCE CD2 (board 4 of docs/studies/city-debt/, the
-       spec's section 7): the city's paper is sold at auction, so the page
-       is the auction's. THE ASK has five kinds as tiles (bills, bonds, the
-       amortizing bond, and since CD5 the floating-rate note and the
-       inflation-linked bond), the terms as columns of today's FAIR yield (a
-       bond term whose line is still open says which it would reopen; a
-       floater's column is its fair margin, a linker's its fair real coupon),
-       the face, and THE HIGHEST YIELD the city
-       will take as three chips - fair + a point, a yield, Fill it. THE QUOTE
-       is the auction run on the city as it stands at that cap (Game's
-       quoteDebt(..., cap)), and its button books that same quote at that
-       same cap, so THE AUCTION under them is exactly what pressing it does:
-       the four bids against yield with the issue and the highest yield
-       drawn, then the result line by line. A sale the bids would not cover
-       says so in red before the button. Abroad is as it was, less the
-       dollar serial, floater and linker: dollar paper is the world's, not an
-       auction.
+       What would this paper cost, and what would it do to the ladder? The
+       page and the ticket over the map are BorrowScreen's and BorrowTicket's;
+       here are the words the two say, THE HIGHEST YIELD's chips, and THE
+       AUCTION's card: the city's paper is sold at auction (CD2, board 4 of
+       docs/studies/city-debt/, the spec's section 7), and the card is that
+       auction run on the city as it stands, the four bids against yield with
+       the issue and the highest yield drawn, then the result line by line.
 
        Every figure is the model's: Auction.Result for the sale, Auction.
        bidsAt() on a grid of yields for the chart (the arithmetic that
@@ -5198,12 +5144,10 @@ final class FinancesScreen {
             + "the bidders as they stand - with the ladder it would build. Nothing is committed until you press the "
             + "button.";
 
-    /** Why a bill's proceeds are not the ask: the spec's T58 (a bill's ask is the cash; a bond's is the face). */
+    /** What the ask is: the spec's T58 (a bill's ask is the cash; a bond's is the face). */
     static final String PROCEEDS_INFO = "A bill's ask is the cash it should raise. Its face rounds up to lots large "
-            + "enough to cover that cash and the fixed cost; a short auction can raise less. The smallest "
-            + "issue worth arranging can be more than a lot. Lots follow this month's prices and are rounded down "
-            + "to 1, 2 or 5 times a power of ten, capped at the minimum issue. A bond's ask is its face; what it raises is the face at "
-            + "the auction's price, less the fixed cost.";
+            + "enough to cover that cash and the fixed cost; a short auction can raise less. A bond's ask is its face; "
+            + "what it raises is the face at the auction's price, less the fixed cost.";
 
     /** Who bids: the spec's T61 and 4.2 (CD2). */
     static final String BUYERS_INFO = "Each bidder bids by the rule it follows elsewhere in the game. The households "
@@ -5231,73 +5175,6 @@ final class FinancesScreen {
                 + "finance ministry in the literature has made this trade.";
     }
 
-    void borrowPage(VBox page, boolean foreign) {
-        Game g = ui.game;
-        DebtManager ledger = g.getDebtManager();
-        // Kept (KP5): each part of the page is a scope of its own - what comes and goes shifts none of the nodes after it.
-        page.getChildren().add(Kept.scope("pointer", this::settingsPointer));
-
-        if (foreign && !ledger.foreignWindowOpen()) {
-            page.getChildren().add(Kept.scope("shut", () -> {
-                return cardOn(cardStyle(Palette.BAD), caption("THE WINDOW ABROAD IS SHUT", null),
-                        words(ledger.foreignWindowReason() + ". Everything already borrowed still falls due on schedule - a "
-                                + "shut window stops new lending, not old obligations.", Palette.SIZE_BODY + 1, Palette.BAD_TEXT));
-            }));
-            if (ledger.hasForeignDebt()) page.getChildren().add(Kept.scope("door", this::foreignDoor));
-            return;
-        }
-
-        // A money the world has no rate for this month (CD8) is not one to borrow in: the page reads as the US$, whose rate it always has.
-        if (foreign && !ledger.offers(borrowMoney)) borrowMoney = Currency.FOREIGN_CODE;
-
-        // There is no dollar serial since CD2, and no dollar floater or linker since CD5 (spec-city-debt.md 2.7): abroad, a bond.
-        if (foreign && homeOnly(instrument(borrowType))) {
-            borrowType = "Term";
-            borrowTerm = LongTermBond.MATURITIES[2];
-        }
-        Instrument kit = instrument(borrowType);
-        // ...onto one of the terms it is sold at: a bond at 2, 5, 10, 20, 30 or 50.
-        borrowTerm = nearestTerm(kit, borrowTerm);
-
-        // At home the quote is the auction at the player's highest yield; abroad it is the world's price.
-        // ...a bond asked callable (CD4) goes through the callable overload of the same quote.
-        boolean callable = callableAsked(kit, foreign);
-        DebtQuote quote = borrowAsk > 0
-                ? (foreign ? g.quoteForeign(kit.key(), borrowMoney, borrowAsk, borrowTerm, lot(kit, foreign))
-                   : callable ? g.quoteLongBond(borrowAsk, borrowTerm, lot(kit, foreign), borrowCap, true)
-                           : g.quoteDebt(kit.key(), borrowAsk, borrowTerm, lot(kit, foreign), borrowCap))
-                : null;
-        // What the call adds to the coupon, read once off the model for the three places that say it.
-        callWords = quote != null && quote.callable()
-                ? "from " + CityCalendar.formatShort(quote.firstCallMonth()) + " · the call adds "
-                        + bp(g.callSpread(quote)) + " to the coupon"
-                : null;
-        Auction.Result sale = foreign || quote == null ? null : quote.auction();
-        // Fair for this paper, with the ask on the books: what the cap's chips are read against.
-        double fair = sale != null ? sale.ask().fair()
-                : ledger.fairYield(auctionKind(kit), termMonths(kit, borrowTerm), Math.max(0, borrowAsk));
-        if (foreign) page.getChildren().add(Kept.scope("money", () -> moneyCard(kit)));
-        Node asking = Kept.scope("ask", () -> askCard(kit, foreign, quote, fair));
-        Node quoted = Kept.scope("quote", () -> quoteCard(kit, quote, foreign));
-        page.getChildren().add(Kept.scope("asked", () -> pair(asking, quoted)));
-        if (!foreign) {
-            page.getChildren().add(Kept.scope("auction", () -> auctionCard(kit, sale, quote)));
-            Node red = Kept.scope("short", () -> shortCard(sale));
-            if (red != null) page.getChildren().add(red);
-        }
-        if (quote != null && !quote.isEmpty()) {
-            page.getChildren().add(Kept.scope("ladder", () -> {
-                double toLocal = foreign ? ledger.rateOf(borrowMoney) : 1;
-                DebtManager.Ladder ladder = ledger.ladder(g.getMonth(), quote.schedule(toLocal));
-                return card(caption("THE LADDER THIS WOULD BUILD", LADDER_INFO,
-                                hint("the ghosts are this issue")),
-                        ladderChart(ladder, kit.colour(), "this issue", 200), ladderKey(ladder, kit.colour(), "this issue"));
-            }));
-        }
-        if (foreign) page.getChildren().add(Kept.scope("dollars", () -> pair(dollarsCard(), null)));
-        if (foreign && ledger.hasForeignDebt()) page.getChildren().add(Kept.scope("door", this::foreignDoor));
-    }
-
     /** IN WHICH MONEY's (i): what the figure under a money is, and what owing in it risks. */
     static String whichMoneyInfo() { return "The city can sell its paper abroad in any of the eight moneys, each priced on its own curve: "
             + "its central bank's policy rate, the city's country premium and the term premium at the term chosen - the "
@@ -5305,177 +5182,14 @@ final class FinancesScreen {
             + "falls against it, every coupon and the face cost more " + Money.ours() + ", and if the " + Money.ours() + " rises they cost less. A money the "
             + "world has no rate for this month cannot be borrowed in."; }
 
-    /** A money on its chip: its mark and code, "€ EUR"; the code alone where the mark is the code ("CHF"). */
-    static String moneyChip(String code) {
-        String mark = markOf(code).trim();
-        return mark.equals(code) ? code : mark + " " + code;
-    }
-
-    /**
-     * IN WHICH MONEY (CD8, Jerus 2026-10-23: "Borrow gets the choice of money, with each money's fair yield beside it and the risk said
-     * plainly (a falling D$ raises what the debt costs)"): one chip a money of WorldMoneys.EIGHT, its mark and code and under them that
-     * money's own fair yield at the term chosen (DebtManager.foreignCurveRate()), the chosen one lit; a money the world has no rate for
-     * this month (DebtManager.offers()) drawn spent, and a click on it does nothing. Under the chips the risk, in the model's figures: the
-     * D$ at today's rate to that money, that the paper is owed in it, what a fall of the D$ does, and what the city already owes in it.
-     * A city with no world has the US$ alone and a line saying the other seven come with the world.
-     */
-    VBox moneyCard(Instrument kit) {
-        Game g = ui.game;
-        DebtManager ledger = g.getDebtManager();
-        boolean world = g.getWorldMoneys() != null;
-        int months = "Note".equals(kit.key()) ? borrowTerm : borrowTerm * 12;
-        List<String> codes = new ArrayList<>();
-        for (String code : WorldMoneys.EIGHT) if (world || ForeignAccounts.moneyIndex(code) == 0) codes.add(code);
-        String[] labels = new String[codes.size()];
-        for (int i = 0; i < labels.length; i++) labels[i] = moneyChip(codes.get(i));
-        // Kept (KP2b): each chip is made with its words (the code and under it the yield) and, for a money the world has not priced, spent -
-        // not made with its name and set again.
-        String[] says = new String[labels.length];
-        for (int i = 0; i < labels.length; i++) {
-            says[i] = labels[i] + "\n" + (ledger.offers(codes.get(i)) ? pct2(ledger.foreignCurveRate(codes.get(i), months)) : "no rate");
-        }
-        javafx.scene.layout.FlowPane chips = chipStripSaying(labels, says,
-                label -> !ledger.offers(codes.get(java.util.Arrays.asList(labels).indexOf(label))), moneyChip(borrowMoney), Palette.SIZE_LABEL,
-                pick -> { for (int i = 0; i < labels.length; i++) if (labels[i].equals(pick)) pickMoney(codes.get(i)); });
-        for (int i = 0; i < labels.length && i < chips.getChildren().size(); i++) {
-            if (!(chips.getChildren().get(i) instanceof Button b)) continue;
-            String code = codes.get(i);
-            boolean offered = ledger.offers(code);
-            String name = ForeignAccounts.MONEY_NAME[ForeignAccounts.moneyIndex(code)];
-            b.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
-            // Kept (KP5): the chip's tooltip is the node's own (Kept.tip), the words set each draw - a Tooltip.install or a setTooltip on a
-            // kept chip is uninstalled at the draw's end.
-            Tooltip tip = Kept.tip(b, offered
-                    ? upFirst(name) + " at " + borrowTerm + " " + kit.unit() + ": " + pct2(ledger.foreignCurveRate(code, months))
-                            + " a year - its central bank's rate, the city's country premium and the term premium"
-                    : "No rate for " + name + " this month: the world has not priced it, so the city cannot sell paper in it.", 200);
-            tip.setWrapText(true);
-            tip.setMaxWidth(POPOVER_WIDTH);
-        }
-        VBox card = card(caption("IN WHICH MONEY", whichMoneyInfo()), chips);
-        if (!world) card.getChildren().add(Kept.scope("noWorld", () -> muted("The other seven moneys come with the world; this city has none, so its paper abroad is in US dollars.")));
-        // The risk, plainly: the D$ today, what the paper is owed in, and what a fall of the D$ does to it.
-        String code = borrowMoney;
-        String name = ForeignAccounts.MONEY_NAME[Math.max(0, ForeignAccounts.moneyIndex(code))];
-        card.getChildren().add(line("Today's rate: " + perMoney(code, ledger.rateOf(code)) + ". The paper is owed in "
-                + ForeignAccounts.MONEY_PLURAL[Math.max(0, ForeignAccounts.moneyIndex(code))] + ", whatever the " + Money.ours() + " does."));
-        card.getChildren().add(line("If the " + Money.ours() + " falls against " + name + ", every coupon and the face cost more " + Money.ours() + ": when " + name
-                + " costs 10% more " + Money.ours() + ", each costs 10% more."));
-        if (ledger.hasForeignDebtIn(code)) {
-            double owed = ledger.getForeignPrincipalIn(code);
-            card.getChildren().add(Kept.scope("owed", () -> line("Already owed in " + moneyWords(code) + ": " + inMoney(code, owed) + ", which is "
-                    + d(ledger.getForeignPrincipalLocalIn(code)) + " as the books carry it.")));
-        }
-        return card;
-    }
-
-    /**
-     * A money picked on the chips: the ask, which is in the money's own units, is carried across at the month's cross rates and rounded to a
-     * lot (so a US$ ask does not become a yen-sized one on the click), what was typed goes, and the page is drawn on it.
-     */
-    void pickMoney(String code) {
-        if (code.equals(borrowMoney)) return;
-        DebtManager ledger = ui.game.getDebtManager();
-        double from = ledger.usdPer(borrowMoney), to = ledger.usdPer(code);
-        if (borrowAsk > 0 && from > 0 && to > 0 && Double.isFinite(from) && Double.isFinite(to)) {
-            double lot = ham.citybuildersim.BondMarket.issueLot(ui.game, borrowType, code);
-            borrowAsk = Math.max(lot, Math.round(borrowAsk * from / to / lot) * lot);
-        } else {
-            borrowAsk = 0;
-        }
-        borrowMoney = code;
-        askTyped = null;
-        askRefused = null;
-        askField = null;
-        showFinanceMenu();
-    }
-
-    /**
-     * THE ASK: the kinds as tiles, the terms as columns of today's fair yield
-     * (chips abroad), how much, and at home the highest yield the city will
-     * take. `quote` is the one the page struck on all of it (null: nothing
-     * asked), `fair` the paper's fair yield with the ask on the books.
-     */
-    VBox askCard(Instrument kit, boolean foreign, DebtQuote quote, double fair) {
-        Game g = ui.game;
-        VBox card = card(caption(foreign ? "THE ASK, ABROAD, IN " + borrowMoney : "THE ASK, AT HOME", null));
-        // Kept (KP5): each part of the card is a scope of its own, and what comes and goes within a part (a tile, a step, a preset)
-        // is a scope keyed by what it says.
-        GridPane tiles = equalColumns(foreign ? abroadKinds() : INSTRUMENTS.length, TILE_GAP);
-        int column = 0;
-        for (int i = 0; i < INSTRUMENTS.length; i++) {
-            // Abroad the home paper is not on offer: no dollar amortizing bond since CD2, no dollar floater or linker since CD5 (spec-city-debt.md 2.7).
-            if (foreign && homeOnly(INSTRUMENTS[i])) continue;
-            final Instrument tile = INSTRUMENTS[i];
-            VBox t = Kept.scope("tile:" + tile.key(), () -> instrumentTile(tile, tile == kit, foreign));
-            GridPane.setFillHeight(t, true);
-            tiles.add(t, column++, 0);
-        }
-        card.getChildren().add(tiles);
-
-        card.getChildren().add(caption(foreign ? "FOR HOW LONG, IN " + kit.unit().toUpperCase()
-                : "FOR HOW LONG, IN " + kit.unit().toUpperCase() + " · TODAY'S FAIR " + fairWord(kit), TERMS_INFO));
-        card.getChildren().add(Kept.scope(foreign ? "termChips" : "termColumns", () -> foreign ? termChips(kit) : termColumns(kit, quote)));
-        if (!foreign) card.getChildren().add(Kept.scope("lineNote", () -> muted(lineNote(kit))));
-        if (callableOffered(kit, foreign)) card.getChildren().add(Kept.scope("callable", () -> callableSwitch(quote)));
-
-        double minimum = g.minimumIssueSize();
-        card.getChildren().add(caption(foreign ? "HOW MANY " + borrowMoney
-                : "Note".equals(kit.key()) ? "HOW MUCH CASH" : "HOW MUCH FACE", foreign ? askTypedInfo(borrowMoney) : askTypedInfo()));
-        /*
-         * TYPED, AND BUTTONS THAT SCALE WITH IT (0.7.40). Jerus: "there should
-         * be an option to raise trillions or tens of trillions right now max
-         * is 1B but if city is big or inflation you have to click endlessly
-         * ... i think that selection itself needs a redesign button-wise";
-         * asked, he chose "Type it + scaling buttons". The steps were one,
-         * two, five and ten lots - D$1B a click at most on a term loan. Now:
-         * the ask in full and short; a box it is typed in; ÷10 and ×10; one
-         * unit of its leading digit and a tenth of that each way, never under
-         * a lot; and presets off the model's own figures. The model caps no
-         * issue's size, so neither does this - the quote says what the
-         * market takes.
-         */
-        String[] shown = askShown(borrowAsk, foreign, borrowMoney);
-        javafx.scene.layout.FlowPane figures = Kept.flow(8, 2);
-        figures.getChildren().add(Kept.scope("full", () -> figure(shown[0], Palette.SIZE_TITLE, borrowAsk > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT)));
-        if (shown[1] != null) figures.getChildren().add(Kept.scope("short", () -> figure("· " + shown[1], Palette.SIZE_TITLE, Palette.TEXT_LABEL)));
-        card.getChildren().addAll(figures, Kept.scope("box", () -> askBox(foreign)));
-        if (askRefused != null) card.getChildren().add(Kept.scope("refused", () -> words(askRefused, Palette.SIZE_LABEL, Palette.BAD)));
-
-        java.util.function.DoubleFunction<String> w = foreign ? figuresIn(borrowMoney) : this::d;
-        double base = askBase();
-        double[] by = askSteps(base, lot(kit, foreign));
-        javafx.scene.layout.FlowPane steps = Kept.flow(6, 6);
-        if (base > 0) {
-            steps.getChildren().add(Kept.scope("÷10", () -> stepChip("÷10", () -> setAsk(askBase() / 10), false)));
-            for (double step : by) steps.getChildren().add(Kept.scope("−" + step, () -> stepChip("−" + w.apply(step), () -> setAsk(Math.max(0, askBase() - step)), false)));
-        }
-        for (int i = by.length - 1; i >= 0; i--) {
-            double step = by[i];
-            steps.getChildren().add(Kept.scope("+" + step, () -> stepChip("+" + w.apply(step), () -> setAsk(askBase() + step), false)));
-        }
-        if (base > 0) steps.getChildren().add(Kept.scope("×10", () -> stepChip("×10", () -> setAsk(askBase() * 10), false)));
-        javafx.scene.layout.FlowPane presets = Kept.flow(6, 6);
-        for (AskPreset p : askPresets(kit, foreign)) {
-            presets.getChildren().add(Kept.scope("preset:" + p.name(), () -> stepChip(p.name() + " · " + w.apply(p.ask()), () -> setAsk(p.ask()), false)));
-        }
-        presets.getChildren().add(Kept.scope("clear", () -> stepChip("clear", () -> setAsk(0), true)));
-        card.getChildren().addAll(steps, presets);
-        card.getChildren().add(noteLine("lots of " + w.apply(lot(kit, foreign)) + " · nothing under "
-                + w.apply(foreign ? g.minimumIssueSizeIn(borrowMoney) : minimum),
-                LOTS_INFO, 560));
-        if (!foreign) card.getChildren().addAll(Kept.scope("cap", () -> capControls(fair)));
-        return card;
-    }
-
     /**
      * What the term's line is, in a sentence, under the columns (the board's
      * bw-line): a bond sold into the line it reopens, or opening a new one; a
      * bill, an amortizing bond, a floater or a linker is always its own. Every
      * figure the model's (DebtManager.benchmarkLine(), Auction.BENCHMARK_LIFE).
      */
-    String lineNote(Instrument kit) {
-        switch (kit.key()) {
+    String lineNote(Borrowing.Ask ask) {
+        switch (ask.kind()) {
             case "Note":
                 return "A bill is sold at a discount and is its own line: its yield is the whole return, "
                         + "and nothing is reopened.";
@@ -5490,15 +5204,15 @@ final class FinancesScreen {
                 return "Each linked sale is its own line: its real coupon is paid on a principal that follows the "
                         + "price index, and at maturity it repays the indexed principal, never under the face.";
             default:
-                boolean callable = callableAsked(kit, false);
-                Debt line = ui.game.getDebtManager().benchmarkLine(borrowTerm, callable);
+                boolean callable = ask.called();
+                Debt line = ui.game.getDebtManager().benchmarkLine(ask.term(), callable);
                 if (line == null) {
                     return String.format("This opens a new %d-year %sline: its coupon is the stop, rounded down to an "
-                            + "eighth of a point, so it sells just under 100.", borrowTerm, callable ? "callable " : "");
+                            + "eighth of a point, so it sells just under 100.", ask.term(), callable ? "callable " : "");
                 }
                 return String.format("This reopens the %s%s, the %d-year line: same coupon, same date, sold at today's "
                         + "price. It is the line until it has under %s of its %d years left.",
-                        callable ? "callable " : "", pieceName(line), borrowTerm, pc(Auction.BENCHMARK_LIFE), borrowTerm);
+                        callable ? "callable " : "", pieceName(line), ask.term(), pc(Auction.BENCHMARK_LIFE), ask.term());
         }
     }
 
@@ -5511,43 +5225,6 @@ final class FinancesScreen {
             + String.format("%.2f", CallTree.RATE_VOL_FLOOR * 100) + " points a year - so the coupon you see already "
             + "carries it. A callable sale reopens only a callable line of the same call terms. Nothing sells callable "
             + "unless it is asked.";
-
-    /** True when the Borrow page's bond may be sold callable (CD4): a bond at home of ten years or more. */
-    boolean callableOffered(Instrument kit, boolean foreign) {
-        return !foreign && "Term".equals(kit.key()) && CallTree.canBeCallable(borrowTerm);
-    }
-
-    /** True when the switch is on and the paper may be callable: the quote, the booking and the line note all read this. */
-    boolean callableAsked(Instrument kit, boolean foreign) {
-        return borrowCallable && callableOffered(kit, foreign);
-    }
-
-    /**
-     * The CALLABLE switch (CD4), beside the bond's term: two chips, off by
-     * default, kept across the clock's redraw in borrowCallable. On, it says
-     * from when the call is and what it adds to the coupon - the quote's own
-     * (callWords, Game.callSpread()) - or, with nothing asked yet, that the
-     * quote will.
-     */
-    VBox callableSwitch(DebtQuote quote) {
-        String[] names = {"Not callable", "Callable"};
-        String on = quote != null && quote.callable() && callWords != null
-                ? "Callable at " + String.format("%.0f", CallTree.CALL_PRICE) + " " + callWords + "."
-                : "Callable at " + String.format("%.0f", CallTree.CALL_PRICE) + " from year "
-                        + CallTree.firstCallYears(borrowTerm) + " on: the coupon pays for the right. Ask for something and "
-                        + "the quote says what it adds.";
-        return setting("CALLABLE", CALLABLE_SALE_INFO, names, borrowCallable ? names[1] : names[0],
-                new String[] {"The city cannot call it before it falls due.", on}, null, pick -> {
-                    borrowCallable = pick.equals(names[1]);
-                    showFinanceMenu();
-                });
-    }
-
-    /** A callable sale's line on the auction card (CD4): from when it can be called and what the call adds to the coupon. Called only for a callable quote. */
-    HBox callableLine() {
-        return cardLine("Callable at " + String.format("%.0f", CallTree.CALL_PRICE), callWords == null ? "" : callWords,
-                null, CALLABLE_SALE_INFO);
-    }
 
     /* ----------------------------- the highest yield (CD2) ----------------------------- */
 
@@ -5616,160 +5293,24 @@ final class FinancesScreen {
         return Double.isFinite(dollars) ? dollars / 1000 : Double.NaN;
     }
 
+    /** The ask's box as the draw made it: the one a month landing puts the focus back in where the page was built anew under the typing. */
+    void askBoxDrawn(javafx.scene.control.TextField box) {
+        boolean again = askTyping;
+        askTyping = false;
+        askField = box;
+        if (!again) return;
+        javafx.application.Platform.runLater(() -> {
+            // A kept box keeps the focus across a redraw: it is never refocused when it has it, nor its caret moved.
+            if (box.isFocused()) return;
+            box.requestFocus();
+            box.positionCaret(box.getText().length());
+        });
+    }
+
     /** What the box says under itself when an entry cannot be read. Pure. */
     static String askRefusal(String typed) {
         return "“" + typed.trim() + "” is not an amount: digits, then k, M, B or T - 40B, 2.5T, 750M "
                 + "or 12,000,000. The ask stays as it was.";
-    }
-
-    /** The ask written in full and short: {"$2,500,000,000,000", "$2.5T"} - the second null when it would say the same; nothing asked, {"nothing asked for yet", null}. Pure. */
-    String[] askShown(double ask, boolean foreign, String money) {
-        if (!(ask > 0)) return new String[] { "nothing asked for yet", null };
-        String exact = Money.write(String.format("%,.0f", Money.toDollars(ask)));   // what was typed, to the dollar
-        String full = foreign ? marked(markOf(money), exact) : exact;
-        String brief = foreign ? inMoney(money, ask) : d(ask);
-        return new String[] { full, full.equals(brief) ? null : brief };
-    }
-
-    /** The ± steps for an ask: one unit of its leading digit and a tenth of that - $1B and $100M at $3.4B - never under a lot; at nothing, one lot. Pure. */
-    static double[] askSteps(double ask, double lot) {
-        return ham.citybuildersim.MagnitudeSteps.of(ask, lot);
-    }
-
-    /** What a step or a scale starts from: what is typed and not yet set, when it reads as an amount, else the ask. */
-    double askBase() {
-        double typed = askTyped == null ? Double.NaN : askFromWords(askTyped);
-        return Double.isNaN(typed) ? borrowAsk : typed;
-    }
-
-    /** The ask set by a step, a preset or clear: what was typed and the refusal go, and the page is drawn on it. */
-    void setAsk(double ask) {
-        borrowAsk = Double.isFinite(ask) ? Math.max(0, ask) : 0;
-        askTyped = null;
-        askRefused = null;
-        askField = null;
-        showFinanceMenu();
-    }
-
-    /** One preset of the ask: what it is called, and the model's figure it sets. */
-    record AskPreset(String name, double ask) { }
-
-    /**
-     * The ask's presets, every figure a model getter's, each offered only
-     * when it is something: at home, the minimum issue (at least a lot, as
-     * "the minimum" always set it), what falls due in the next twelve months
-     * (DebtManager.dueWithin()), a month of the treasury's spending
-     * (Game.monthOfSpending()), a year of tax as the market prices it
-     * (DebtManager.annualCapacityRevenue()) and what the treasury is
-     * overdrawn by (Game.cashShortfall()); abroad, in the money the ask is
-     * in (CD8), the minimum (Game.minimumIssueSizeIn()) and what the paper
-     * abroad asks in the next twelve months (DebtManager.dueAbroadWithinUsd(),
-     * over the money's US$ per unit - the one conversion the screen makes,
-     * there being no getter that reads it in the money's own units).
-     * Pure.
-     */
-    List<AskPreset> askPresets(Instrument kit, boolean foreign) {
-        Game g = ui.game;
-        DebtManager ledger = g.getDebtManager();
-        List<AskPreset> out = new ArrayList<>();
-        out.add(new AskPreset("the minimum", Math.max(foreign ? g.minimumIssueSizeIn(borrowMoney) : g.minimumIssueSize(), lot(kit, foreign))));
-        double[] figures = foreign
-                ? new double[] { ledger.dueAbroadWithinUsd(12) / ledger.usdPer(borrowMoney) }
-                : new double[] { ledger.dueWithin(12), g.monthOfSpending(), ledger.annualCapacityRevenue(), g.cashShortfall() };
-        String[] names = foreign
-                ? new String[] { "falls due abroad within a year" }
-                : new String[] { "falls due within a year", "a month's spending", "a year of tax", "overdrawn by" };
-        for (int i = 0; i < figures.length; i++) {
-            if (figures[i] > 0 && Double.isFinite(figures[i])) out.add(new AskPreset(names[i], figures[i]));
-        }
-        return out;
-    }
-
-    /**
-     * The box the ask is typed in (0.7.40), the house's search box: what is
-     * typed and not yet set lives through a month's redraw, and the focus
-     * with it. Enter sets the ask; so does leaving the box - checked once the
-     * leaving is over, so a redraw that took the box away is not mistaken
-     * for it.
-     */
-    Node askBox(boolean foreign) {
-        if (askTyped != null && askTypedOver != borrowAsk) askTyped = null;
-        String shown = askTyped == null ? "" : askTyped;
-        javafx.scene.control.TextField box = searchBox(shown,
-                foreign ? "type it: 40M, 2.5B" : "type it: 40B, 2.5T, 750M", 240, typed -> {
-                    askTyped = typed;
-                    askTypedOver = borrowAsk;
-                }, null);
-        Kept.give(box.onActionProperty(), e -> commitAsk(box, true));
-        // Kept (KP5): the box is the one the last draw made, so the focus listener is added once; it reads the box it is on and the
-        // screen's own fields when it fires.
-        if (Kept.isNew(box)) {
-            box.focusedProperty().addListener((o, was, now) -> {
-                if (now) return;
-                javafx.application.Platform.runLater(() -> {
-                    if (box.getScene() != null && !box.isFocused()) commitAsk(box, false);
-                });
-            });
-        }
-        // A press that changed what the box should say - a chip or a step that moved the ask, a typed amount set - while the box has
-        // the focus: a kept draw never sets a field under the player's typing (Kept.text), and what is typed always reaches askTyped,
-        // so a box that differs from it under the focus is one a press has changed. Set here, the caret at the end.
-        if (box.isFocused() && !shown.equals(box.getText())) {
-            box.setText(shown);
-            box.positionCaret(shown.length());
-        }
-        boolean again = askTyping;
-        askTyping = false;
-        askField = box;
-        if (again) {
-            javafx.application.Platform.runLater(() -> {
-                // A kept box keeps the focus across a redraw: it is never refocused when it has it, nor its caret moved.
-                if (box.isFocused()) return;
-                box.requestFocus();
-                box.positionCaret(box.getText().length());
-            });
-        }
-        HBox row = Kept.row(Palette.GAP, box, words("Enter sets it", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
-    }
-
-    /**
-     * What is in the box, set as the ask - or, when it cannot be read, said
-     * under the box with the ask left as it was. Enter draws the page at
-     * once; leaving the box asks the window for a redraw, which waits for the
-     * mouse button to come up (UserInterface.redrawSoon()), so the press that
-     * took the focus away still lands on what it was aimed at.
-     */
-    private void commitAsk(javafx.scene.control.TextField box, boolean enter) {
-        String typed = box.getText() == null ? "" : box.getText().trim();
-        boolean changed;
-        if (typed.isEmpty()) {
-            changed = askRefused != null;
-            askTyped = null;
-            askRefused = null;
-        } else {
-            double ask = askFromWords(typed);
-            if (Double.isNaN(ask)) {
-                changed = !askRefusal(typed).equals(askRefused);
-                askRefused = askRefusal(typed);
-                askTyped = typed;
-                askTypedOver = borrowAsk;
-            } else {
-                changed = true;
-                borrowAsk = ask;
-                askTyped = null;
-                askRefused = null;
-            }
-        }
-        askField = null;
-        if (enter) showFinanceMenu();
-        else if (changed) ui.redrawSoon();
-    }
-
-    /** A kind's tile line abroad: dollar paper is the world's, at its price, not an auction's (spec-city-debt.md 2.7). */
-    static String abroadLine(Instrument kit) {
-        return "Note".equals(kit.key()) ? "At a discount: no coupon." : "The world's price; the whole face at the end.";
     }
 
     /** ...and its (i): what paper abroad is, in the money it is asked in (CD8; the US$'s words are the ones it has always had). */
@@ -5780,323 +5321,6 @@ final class FinancesScreen {
                         + "everything at once. Sold to the world at its price for the term, not at auction."
                 : "A coupon every month on the whole face, in " + in + ", and the whole face at the end. Sold to the "
                         + "world at its price for the term, not at auction, and never reopened.";
-    }
-
-    /**
-     * One instrument as a tile: its swatch-tinted icon, its name and (i), the range it is issued over, its line;
-     * picked, its ground and edge lit. At home there are five of them in a half-width card (CD5), so the tile is
-     * drawn a size down - a smaller icon, a name a point smaller, less padding - and "Amortizing" does not break.
-     */
-    VBox instrumentTile(Instrument kit, boolean on, boolean foreign) {
-        boolean compact = !foreign;
-        Label name = Kept.label(kit.name());
-        name.setStyle(Palette.strong(compact ? Palette.SIZE_BODY : Palette.SIZE_BODY + 1, Palette.TEXT_HEAD));
-        name.setMinWidth(0);
-        name.setWrapText(true);
-        HBox top = Kept.row(compact ? 4 : 6, iconSquare(Icons.PAPER, kit.colour(), compact ? 20 : 24, compact ? 11 : 13), name,
-                infoButton(foreign ? abroadBlurb(kit, borrowMoney) : kit.blurb(), true));
-        top.setAlignment(Pos.CENTER_LEFT);
-        VBox t = Kept.column(4, top, muted(kit.range()),
-                words(foreign ? abroadLine(kit) : kit.line(), Palette.SIZE_LABEL, Palette.TEXT_LABEL));
-        t.setMaxWidth(Double.MAX_VALUE);
-        t.setMaxHeight(Double.MAX_VALUE);
-        String rest = (compact ? "-fx-padding: 8 6 8 8;" : "-fx-padding: 8 10 8 10;")
-                + " -fx-background-radius: 6; -fx-border-radius: 6; -fx-cursor: hand;";
-        String ground = on ? " -fx-background-color: " + Palette.PINNED + "; -fx-border-color: " + Palette.ACCENT + ";"
-                : " -fx-background-color: " + Palette.PANEL + "; -fx-border-color: " + Palette.EDGE + ";";
-        t.setStyle(rest + ground);
-        Kept.give(t.onMouseClickedProperty(), e -> {
-            if (borrowType.equals(kit.key())) return;
-            borrowType = kit.key();
-            borrowTerm = nearestTerm(kit, "Note".equals(kit.key()) ? 6 : 10);
-            borrowAsk = 0;
-            showFinanceMenu();
-        });
-        return t;
-    }
-
-    /**
-     * The terms at home as columns of today's fair yield (DebtManager.
-     * fairYield() of the kind at the term's months, with the ask on the
-     * books): the chosen in the money blue, the rest grey; a click picks one.
-     * The chosen term's is the quote's own fair, so the column and the
-     * auction under it agree to the digit. A bond term whose line is still
-     * open says under itself which it would reopen, and is struck on the
-     * months that line has left, as the quote is.
-     */
-    Node termColumns(Instrument kit, DebtQuote quote) {
-        DebtManager ledger = ui.game.getDebtManager();
-        Auction.Kind kind = auctionKind(kit);
-        Auction.Result sale = quote == null ? null : quote.auction();
-        boolean floating = kind == Auction.Kind.FLOATING, linked = kind == Auction.Kind.LINKED;
-        List<Column> cols = new ArrayList<>();
-        boolean reopening = false;
-        // The tallest bar a floater's margin is drawn against: never under 25 basis points, so a margin near nothing stays low.
-        double marginScale = 0;
-        if (floating) {
-            for (int t : kit.terms()) marginScale = Math.max(marginScale, ledger.fairMargin(termMonths(kit, t), Math.max(0, borrowAsk)));
-            marginScale = Math.max(marginScale, 0.0025);
-        }
-        for (int t : kit.terms()) {
-            final int chosen = t;
-            // A callable ask (CD4) reopens a callable line, and the columns stay the curve's own yields: the quote's fair is the chosen one's only when the paper cannot be called (its fair carries the option).
-            boolean option = callableAsked(kit, false) && CallTree.canBeCallable(t);
-            Debt line = "Term".equals(kit.key()) ? ledger.benchmarkLine(t, option) : null;
-            int months = line != null ? line.getRemainingMonths() : termMonths(kit, t);
-            double comp = ledger.compression(months);
-            String off = comp > 1e-6 ? String.format(", %.2f points off for the central bank", comp * 100) : "";
-            Runnable pick = () -> { borrowTerm = chosen; showFinanceMenu(); };
-            boolean thisOne = t == borrowTerm && sale != null && !sale.isEmpty();
-            if (floating || linked) {
-                // CD5 (spec-city-debt.md 2.4 and 2.5): the figure is what prices the paper at 100 - a floater's margin over
-                // the dial, a linker's real coupon and the inflation it prices - and the chosen term's is the sale's own.
-                double face = thisOne ? sale.ask().face() : Math.max(0, borrowAsk);
-                String colour = t == borrowTerm ? Palette.MONEY : Palette.TEXT_SPENT;
-                String when = t + " " + kit.unit() + ": fair ";
-                if (floating) {
-                    double margin = thisOne ? sale.ask().fairCoupon() : ledger.fairMargin(months, face);
-                    cols.add(new Column(t + " y", null, marginWords(margin),
-                            List.of(Segment.of(Math.max(0, margin), colour)), false, null, null,
-                            when + marginWords(margin) + " (the policy rate is " + pct2(ledger.getPolicyRate())
-                                    + " today)" + (borrowAsk > 0 ? ", for this amount" : "") + off, pick));
-                } else {
-                    double real = thisOne ? sale.ask().fairCoupon() : ledger.fairRealCoupon(months, face);
-                    double inflation = ledger.breakevenInflation(months, face);
-                    cols.add(new Column(t + " y", "prices " + pc1(inflation) + " inflation", "real " + pct2(real),
-                            List.of(Segment.of(Math.max(0, real), colour)), false, null, null,
-                            when + "real coupon " + pct3(real) + ", pricing in " + pc1(inflation) + " a year of inflation"
-                                    + (borrowAsk > 0 ? ", for this amount" : "") + off, pick));
-                }
-                continue;
-            }
-            double fair = thisOne && !option ? sale.ask().fair()
-                    : ledger.fairYield(kind, months, Math.max(0, borrowAsk));
-            String sub = line == null ? null : "reopens\n" + pieceName(line);
-            reopening |= line != null;
-            cols.add(new Column(t + ("Note".equals(kit.key()) ? " mo" : " y"), sub, pct2(fair),
-                    List.of(Segment.of(fair, t == borrowTerm ? Palette.MONEY : Palette.TEXT_SPENT)), false, null, null,
-                    t + " " + kit.unit() + ": fair " + pct3(fair) + (borrowAsk > 0 ? " for this amount" : " today")
-                            + (line != null ? ", reopening the " + pieceName(line) : "") + off,
-                    pick));
-        }
-        Node picture = columns(cols, floating ? marginScale : 0, 0, 120);
-        if (!reopening) return picture;
-        // The line's name takes a second line under the label, which the columns' foot has no room for.
-        return Kept.scope("reopens", () -> {
-            Region room = Kept.region();
-            room.setMinHeight(14);
-            room.setPrefHeight(14);
-            return Kept.column(0, picture, room);
-        });
-    }
-
-    /** What the term columns' fair figure is called, by kind (CD5): a yield for a bill and the bonds, a margin for a floater, a real coupon for a linker. */
-    static String fairWord(Instrument kit) {
-        return switch (kit.key()) {
-            case "Float"  -> "MARGIN";
-            case "Linked" -> "REAL COUPON";
-            default       -> "YIELD";
-        };
-    }
-
-    /** The terms abroad as chips, each with the world's rate for it in its tooltip: in the money asked in (CD8), that money's curve, and the tooltip names it. */
-    Node termChips(Instrument kit) {
-        DebtManager ledger = ui.game.getDebtManager();
-        int moneyAt = ForeignAccounts.moneyIndex(borrowMoney);
-        String whose = moneyAt <= 0 ? "the world's" : ForeignAccounts.MONEY_NAME[moneyAt] + "'s";
-        List<String> names = new ArrayList<>();
-        for (int t : kit.terms()) names.add(String.valueOf(t));
-        String[] all = names.toArray(new String[0]);
-        javafx.scene.layout.FlowPane chips = chipStrip(all, String.valueOf(borrowTerm), Palette.SIZE_LABEL, pick -> {
-            borrowTerm = Integer.parseInt(pick);
-            showFinanceMenu();
-        });
-        chips.setAlignment(Pos.CENTER_LEFT);
-        for (int i = 0; i < all.length && i < chips.getChildren().size(); i++) {
-            int t = Integer.parseInt(all[i]);
-            int months = "Note".equals(kit.key()) ? t : t * 12;
-            // Kept (KP5): the chip's own tooltip (Kept.tip); a Tooltip.install or a setTooltip on a kept chip is uninstalled at the draw's end.
-            if (chips.getChildren().get(i) instanceof Button b) {
-                Kept.tip(b, whose + " rate at " + t + " " + kit.unit() + ": " + pct2(ledger.foreignCurveRate(borrowMoney, months)), 200);
-            }
-        }
-        return chips;
-    }
-
-    /** What the quoted paper is called on its card: "10-year bond", "6-month bill", "20-year amortizing bond", "5-year floating-rate note", "30-year inflation-linked bond", "... in dollars" (in euros, in yen... abroad: borrowMoney). */
-    String quoteName(Instrument kit, boolean foreign) {
-        String what = switch (kit.key()) {
-            case "Note"   -> borrowTerm + "-month bill";
-            case "Serial" -> borrowTerm + "-year amortizing bond";
-            case "Float"  -> borrowTerm + "-year floating-rate note";
-            case "Linked" -> borrowTerm + "-year inflation-linked bond";
-            default       -> borrowTerm + "-year " + (callableAsked(kit, foreign) ? "callable " : "") + "bond";
-        };
-        return what + (foreign ? " in " + moneyWords(borrowMoney) : "");
-    }
-
-    /**
-     * THE QUOTE: the offer card on exactly the terms the button books. At
-     * home that is the auction at the player's highest yield (auctionQuote());
-     * abroad the land office's card, and why the proceeds are not the ask.
-     */
-    VBox quoteCard(Instrument kit, DebtQuote quote, boolean foreign) {
-        Game g = ui.game;
-        DebtManager ledger = g.getDebtManager();
-        Auction.Result sale = foreign || quote == null ? null : quote.auction();
-        // Kept (KP5): each shape the card takes is a scope of its own.
-        if (quote == null || quote.isEmpty()) {
-            if (sale != null && !sale.isEmpty()) {
-                // Asked, and not a dollar sold: the bids do not reach any of it at the highest yield taken.
-                return Kept.scope("none", () -> {
-                    return cardOn(cardStyle(Palette.BAD), caption("THE QUOTE", null), words(sale.cap().fill()
-                            ? "No bidder's rule takes any of this at any yield: nothing would be sold."
-                            : String.format("No bidder bids anything at or under %s, the highest yield you will take: "
-                                    + "nothing would be sold. Raise it, or choose Fill it.", pct3(sale.ceiling())),
-                            Palette.SIZE_BODY + 1, Palette.BAD_TEXT));
-                });
-            }
-            return Kept.scope("nothing", () -> card(caption("THE QUOTE", null), words(NO_ASK, Palette.SIZE_BODY + 1, Palette.TEXT_MUTED)));
-        }
-        if (sale != null) return Kept.scope("auction", () -> auctionQuote(kit, quote, sale));
-        int month = g.getMonth();
-        int months = "Note".equals(kit.key()) ? borrowTerm : borrowTerm * 12;
-        String ending = "the whole face falls due in " + CityCalendar.formatShort(month + months);
-        java.util.function.DoubleFunction<String> w = foreign ? figuresIn(borrowMoney) : this::d;
-        DebtQuote booked = quote;
-        int term = borrowTerm;
-        double ask = borrowAsk;
-        boolean hold = borrowHold;
-        String money = borrowMoney;
-        Auction.Cap cap = borrowCap;
-        return Kept.scope("offer", () -> {
-            VBox offer = offerCard(quoteName(kit, foreign), foreign ? abroadBlurb(kit, money) : kit.blurb(), quote, pct2(quote.marketRate()) + " a year",
-                    rateColour(quote, ledger), ending, "Issue for " + w.apply(quote.cashReceived()), () -> {
-                        String summary = foreign ? g.handleForeignLogic(kit.key(), money, ask, term, lot(kit, foreign), hold)
-                                                 : executeDebtLogic(kit.key(), ask, term, lot(kit, foreign), cap);
-                        borrowAsk = 0;
-                        showDebtResultMenu(booked, foreign, money, summary);
-                    }, w);
-            if (Math.abs(quote.cashReceived() - borrowAsk) > borrowAsk * .005) {
-                Node why = Kept.scope("why", () -> noteLine(String.format("That is %s %s than you asked for.",
-                        w.apply(Math.abs(quote.cashReceived() - borrowAsk)),
-                        quote.cashReceived() > borrowAsk ? "more" : "less"), PROCEEDS_INFO, 560));
-                offer.getChildren().add(Math.max(0, offer.getChildren().size() - 1), why);
-            }
-            return offer;
-        });
-    }
-
-    /**
-     * THE QUOTE at home (CD2): the offer card of a sale at auction, in the
-     * land office's shape - the paper's name and (i), what the sale settles
-     * at, the face, the cash, the monthly cost and the cost all in, when it
-     * falls due, how the auction went - and the button, which books THIS
-     * quote at THIS cap (executeDebtLogic() hands the cap to the same
-     * handler). A sale the bids would not cover says what it sells instead
-     * of what was asked, and the button says so.
-     */
-    VBox auctionQuote(Instrument kit, DebtQuote quote, Auction.Result sale) {
-        Game g = ui.game;
-        DebtManager ledger = g.getDebtManager();
-        java.util.function.DoubleFunction<String> w = this::d;
-        Label title = Kept.label(quoteName(kit, false));
-        title.setWrapText(true);
-        title.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
-        HBox head = Kept.row(Palette.GAP_TIGHT, title, infoButton(kit.blurb(), false));
-        head.setAlignment(Pos.CENTER_LEFT);
-
-        Label settles = Kept.label(settlesAt(kit, sale));
-        settles.setWrapText(true);
-        settles.setStyle(Palette.figure(Palette.SIZE_BODY, rateColour(quote, ledger)));
-
-        VBox figures = Kept.column(3,
-                offerLine("Face - what the city owes", w.apply(quote.faceValue()), Palette.TEXT_BODY),
-                offerLine("Cash it brings", w.apply(quote.cashReceived()), Palette.GOOD),
-                offerLine("Monthly cost", quote.monthlyInterest() > 0 ? w.apply(quote.monthlyInterest()) + " a month"
-                        + monthlyWords(kit) : "none - it pays no coupon", Palette.TEXT_BODY),
-                offerLine(totalWords(kit), w.apply(quote.totalCost()), Palette.TEXT_BODY));
-
-        int due = g.getMonth() + sale.ask().months();
-        Label end = Kept.label("Serial".equals(kit.key())
-                ? "a slice of the face falls due every year, the last in " + CityCalendar.formatShort(due)
-                : "Linked".equals(kit.key())
-                ? "the face, or the indexed principal if that is more, falls due in " + CityCalendar.formatShort(due)
-                : "the whole face falls due in " + CityCalendar.formatShort(due));
-        end.setWrapText(true);
-        end.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        Label how = Kept.label(String.format("Stops at %s, %s over fair, covered %s", pct3(sale.stop()), bp(sale.tail()), Formats.times(sale.cover())));
-        how.setWrapText(true);
-        how.setStyle(Palette.words(Palette.SIZE_LABEL, tailTone(sale)) + " -fx-font-weight: bold;");
-
-        VBox card = Kept.column(6, head, settles);
-        // A callable sale says from when, and what the call adds to the coupon (CD4).
-        // Kept (KP5): what a card says only sometimes is a scope of its own.
-        if (quote.callable() && callWords != null) {
-            card.getChildren().add(Kept.scope("call", () -> {
-                Label call = Kept.label(String.format("Callable at %.0f ", CallTree.CALL_PRICE) + callWords);
-                call.setWrapText(true);
-                call.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
-                return call;
-            }));
-        }
-        card.getChildren().addAll(figures, end, how);
-        if (sale.shortSale()) {
-            // A bill's ask is the cash, and its face the lot that would bring it: a short bill says it in cash.
-            card.getChildren().add(Kept.scope("sells", () -> {
-                Label sells = Kept.label("Note".equals(kit.key())
-                        ? String.format("Raises %s of the %s asked: the bids do not reach the face that needs, at %s.",
-                                w.apply(quote.cashReceived()), w.apply(borrowAsk), pct3(sale.ceiling()))
-                        : String.format("Sells %s of the %s asked: the bids do not reach more at %s.",
-                                w.apply(sale.sold()), w.apply(sale.ask().face()), pct3(sale.ceiling())));
-                sells.setWrapText(true);
-                sells.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.BAD_TEXT) + " -fx-font-weight: bold;");
-                return sells;
-            }));
-        } else if ("Note".equals(kit.key()) && Math.abs(quote.cashReceived() - borrowAsk) > borrowAsk * .005) {
-            card.getChildren().add(Kept.scope("why", () -> noteLine(String.format("That is %s %s than you asked for.",
-                    w.apply(Math.abs(quote.cashReceived() - borrowAsk)),
-                    quote.cashReceived() > borrowAsk ? "more" : "less"), PROCEEDS_INFO, 560)));
-        }
-        Region push = Kept.region();
-        VBox.setVgrow(push, Priority.ALWAYS);
-        card.getChildren().add(push);
-
-        DebtQuote booked = quote;
-        int term = borrowTerm;
-        double ask = borrowAsk;
-        Auction.Cap cap = borrowCap;
-        boolean callable = quote.callable();
-        // Kept (KP5): the button handed back; its text and its disabling are set on both sides of the sale that raises nothing.
-        Button go = Kept.of(Button.class, Button::new);
-        // A sale that does not cover its own fixed cost raises nothing: the button does not offer it.
-        boolean raises = quote.cashReceived() > 0;
-        go.setText(raises ? (sale.shortSale() ? "Sell what the bids cover · raise " : "Hold the auction · raise ")
-                + w.apply(quote.cashReceived()) : "Nothing is raised after the fixed cost of " + w.apply(sale.ask().fee()));
-        Kept.give(go.disableProperty(), !raises);
-        go.setWrapText(true);
-        go.setMaxWidth(Double.MAX_VALUE);
-        go.setStyle(Palette.words(Palette.SIZE_LABEL, "white") + " -fx-background-color: " + Palette.CONFIRM + ";");
-        Kept.give(go.onActionProperty(), e -> {
-            String summary = executeDebtLogic(kit.key(), ask, term, lot(kit, false), cap, callable);
-            borrowAsk = 0;
-            showDebtResultMenu(booked, false, null, summary);
-        });
-        card.getChildren().add(go);
-        card.setMaxWidth(Double.MAX_VALUE);
-        card.setMaxHeight(Double.MAX_VALUE);
-        card.setStyle("-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";"
-                + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
-        return card;
-    }
-
-    /** What the monthly cost is read at (CD5): a floater's at today's dial, a linker's at today's index; nothing to add for the rest. */
-    static String monthlyWords(Instrument kit) {
-        return switch (kit.key()) {
-            case "Float"  -> " at today's dial";
-            case "Linked" -> " at today's index";
-            default       -> "";
-        };
     }
 
     /** The cost of the credit's label (CD5): a floater's is at today's dial, a linker's before any indexation; the rest, all in. */
@@ -6113,7 +5337,7 @@ final class FinancesScreen {
      * amortizing bond's one coupon; a floater's margin over the policy rate, reset monthly, and the coupon it makes
      * at today's dial; a linker's real coupon on the indexed principal and the inflation its term prices in (CD5).
      */
-    String settlesAt(Instrument kit, Auction.Result r) {
+    String settlesAt(Auction.Result r) {
         return switch (r.ask().kind()) {
             case BILL -> String.format("yields %s · %.3f for 100 of face", pct3(r.stop()), r.pricePer100());
             case BOND -> couponWords(r.coupon()) + " coupon, " + (r.ask().isNewLine() ? "a new line" : "the line's own")
@@ -6149,10 +5373,11 @@ final class FinancesScreen {
      * THE AUCTION: the four bids against yield with the issue, fair and the
      * highest yield drawn (AuctionChart), then the result line by line, and
      * the bank's room. Run on the city as it stands; with nothing asked, the
-     * bank's room alone. `r` is the quote's own result, and `quote` the quote
-     * (null: none): a callable one adds its line to the result (CD4).
+     * bank's room alone. `r` is the quote's own result, and `callWords` what a
+     * callable one says of its call (CD4; null: not callable), a line of the
+     * result. `narrow` puts the bank's room under the result, not beside it.
      */
-    VBox auctionCard(Instrument kit, Auction.Result r, DebtQuote quote) {
+    VBox auctionCard(Auction.Result r, String callWords, boolean narrow) {
         Game g = ui.game;
         String info = String.format(BUYERS_INFO, pc(Bank.RISK_CITY));
         VBox card = card(caption("THE AUCTION", info, hint("run on the city as it stands")));
@@ -6211,14 +5436,15 @@ final class FinancesScreen {
                 cardLine("You raise", d(r.proceeds()), Palette.GOOD, "The price per 100 times the face sold, less the "
                         + "fixed cost of " + d(r.ask().fee()) + " a sale."));
         // A callable sale says from when, and what the call adds to the coupon (CD4): after the coupon's line.
-        if (quote != null && quote.callable()) result.getChildren().add(3, Kept.scope("callable", this::callableLine));
+        if (callWords != null) result.getChildren().add(3, Kept.scope("callable", () -> cardLine("Callable at " + String.format("%.0f", CallTree.CALL_PRICE), callWords, null, CALLABLE_SALE_INFO)));
         if (!r.shortSale() && r.tail() > Auction.MAX_TAIL + 1e-9) {
             result.getChildren().add(Kept.scope("tail", () -> muted(String.format("The tail costs the city %s a year: %s sold, %s over fair.",
                     d(r.sold() * r.tail()), d(r.sold()), bp(r.tail())))));
         }
         VBox bank = Kept.column(8);
         bank.getChildren().addAll(Kept.scope("room", () -> bankRoomRows(r)));
-        card.getChildren().add(pair(result, bank));
+        if (narrow) card.getChildren().addAll(result, bank);
+        else card.getChildren().add(pair(result, bank));
         return card;
     }
 
@@ -6476,23 +5702,6 @@ final class FinancesScreen {
             Kept.give(l.mouseTransparentProperty(), true);
             getChildren().add(l);
         }
-    }
-
-    /** AND THE DOLLARS: convert and spend, or hold as reserves (the spec's W8); AND THE EUROS, YEN... where the money borrowed is another of the eight (CD8), the hold line saying they stay in the vault in that money. */
-    VBox dollarsCard() {
-        String[] names = {"Convert and spend it", "Hold it as reserves"};
-        boolean usd = ForeignAccounts.moneyIndex(borrowMoney) <= 0;
-        String in = moneyWords(borrowMoney);
-        return card(setting("AND THE " + in.toUpperCase(java.util.Locale.ROOT), dollarsInfo(borrowMoney), names, borrowHold ? names[1] : names[0],
-                new String[] {usd ? "Spending it leaves a dollar debt with nothing behind it."
-                                  : "Spending it leaves a debt in " + in + " with nothing behind it.",
-                        usd ? "Holding it leaves the net position unchanged and the next bond cheaper - and buys nothing today."
-                            : "The " + in + " stay in the vault, in " + in + ": the debt and the holding are one money, "
-                                + "so the net position is unchanged and the next bond cheaper - and it buys nothing today."},
-                null, pick -> {
-                    borrowHold = pick.startsWith("Hold");
-                    showFinanceMenu();
-                }));
     }
 
     /** The door marked do not open, outlined in red. Only where there is something to walk away from. */
@@ -7147,24 +6356,6 @@ final class FinancesScreen {
        a dollar bond's face as local money. The summary is still Game's
        return value and the log's, unchanged.
        ===================================================================== */
-
-    /** Books the sale the page quoted, at the highest yield it was quoted at (CD2): the handler struck on the same city at the same cap. */
-    String executeDebtLogic(String type, double amount, int duration, double rounding, Auction.Cap cap) {
-        return executeDebtLogic(type, amount, duration, rounding, cap, false);
-    }
-
-    /** ...a bond sold callable if the quote was (CD4): the handler struck on the same city, at the same cap, with the same option. */
-    String executeDebtLogic(String type, double amount, int duration, double rounding, Auction.Cap cap, boolean callable) {
-        return switch (type) {
-            case "Note" -> ui.game.handleTBillLogic(amount, duration, rounding, cap);
-            case "Serial" -> ui.game.handleMediumBondLogic(amount, duration, rounding, cap);
-            case "Term" -> ui.game.handleLongBondLogic(amount, duration, rounding, cap, callable);
-            // CD5: the floating-rate note and the inflation-linked bond, at the page's cap, never callable.
-            case "Float" -> ui.game.handleFloatingNoteLogic(amount, duration, rounding, cap);
-            case "Linked" -> ui.game.handleLinkedBondLogic(amount, duration, rounding, cap);
-            default -> "Unknown instrument.";
-        };
-    }
 
     /** Shows the terms the player just agreed to: the quote booked as a receipt, and the ladder with it on the books; or what the booking said when nothing was booked. */
     void showDebtResultMenu(DebtQuote quote, boolean foreign, String money, String summary) {

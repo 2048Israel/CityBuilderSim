@@ -90,11 +90,29 @@ final class Frame {
     /** The needs sidebar (UX4): the bar over the map, its circles alone in the gutter under the wide sheet. */
     final NeedsBar needs;
 
+    /** The borrow screen's quote (UX15), docked over the map at the panel's right while its page is in the panel: laid here, drawn by the page's own draw (BorrowScreen.draw()). */
+    final VBox borrowDock = new VBox();
+    final Kept.Pool borrowPool = new Kept.Pool();
+
+    /** The borrow ticket (UX15): the strip over the map the console's Borrow opens, at the stage's foot. */
+    final BorrowTicket ticket;
+
     final Kept.Pool pathPool = new Kept.Pool();
     private final Kept.Pool groundPool = new Kept.Pool();
 
     /** The screens drawn in the panel: {@link #NARROW}, and any a check adds for its fixture. */
     final Set<String> narrow = new HashSet<>(NARROW);
+
+    /** Whether the page on show has a narrow form: its screen is one of {@link #narrow}, or it is Finances on Borrow (UX15), the one page of that tab that has. */
+    boolean narrowPage() { return narrow.contains(ui.currentScreen) || borrowing(); }
+
+    /** Whether the page on show is the borrow screen. */
+    boolean borrowing() {
+        return "showFinanceMenu".equals(ui.currentScreen) && ui.financesScreen != null && "Borrow".equals(ui.financesScreen.financeArea);
+    }
+
+    /** Whether the page is in the panel now, for a page that has both forms. */
+    boolean inPanel() { return mode == PANEL; }
 
     /** A page with a narrow form shown wide (its Wide pressed); a page with none is always wide. */
     private boolean wide;
@@ -124,6 +142,14 @@ final class Frame {
         this.ui = ui;
         this.alerts = new AlertRow(ui);
         this.needs = new NeedsBar(ui);
+        this.ticket = new BorrowTicket(ui, this);
+        // Under the alert row, right of the panel; its own height and no more than the stage has.
+        borrowDock.setMinSize(0, 0);
+        borrowDock.setPrefWidth(BorrowScreen.QUOTE_WIDTH);
+        borrowDock.setMaxSize(BorrowScreen.QUOTE_WIDTH, Region.USE_PREF_SIZE);
+        StackPane.setAlignment(borrowDock, Pos.TOP_LEFT);
+        StackPane.setMargin(borrowDock, new Insets(AlertRow.TOP + AlertRow.MARK + 10, 0, 12, PANEL_WIDTH + 12));
+        Pieces.showIf(borrowDock, false);
         // The map never pushes the window: whatever its canvas measures, the ground takes the stage's size and clips to it.
         ground.setMinSize(0, 0);
         ground.setPrefSize(0, 0);
@@ -216,8 +242,8 @@ final class Frame {
             }
         }
         boolean onGround = GROUND.equals(screen) || tools;
-        int now = menu ? MENU : onGround ? ON_GROUND : narrow.contains(screen) && !wide ? PANEL : WIDE;
-        if (!narrow.contains(screen)) wide = false;
+        int now = menu ? MENU : onGround ? ON_GROUND : narrowPage() && !wide ? PANEL : WIDE;
+        if (!narrowPage()) wide = false;
         if (now != mode) lay(now);
 
         boolean grounded = map != null && map.grounded();
@@ -239,8 +265,10 @@ final class Frame {
         // The alert row (UX3): under the strip, past the panel where it is out and under the land office's map head where that is; in the
         // path line over the wide sheet.
         alerts.place(!menu && !cinematic, now == WIDE, now == PANEL ? PANEL_WIDTH : tools ? map.sideRoom() : 0, tools ? map.headRoom() : 0,
-                AlertRow.CLOSE_ROOM + (narrow.contains(screen) ? AlertRow.FOLD_ROOM : 0));
+                AlertRow.CLOSE_ROOM + (narrowPage() ? AlertRow.FOLD_ROOM : 0));
         needs.place(map, !menu && map != null && !cinematic, now == WIDE);
+        Pieces.showIf(borrowDock, now == PANEL && borrowing() && !cinematic);
+        ticket.place(now == ON_GROUND && GROUND.equals(screen) && !tools && !cinematic);
     }
 
     /** The sheet laid for a mode, when the mode changes. */
@@ -324,22 +352,23 @@ final class Frame {
     boolean escapeTakes() {
         String screen = ui.currentScreen;
         if (UserInterface.isGameMenu(screen)) return false;
-        if (mode == WIDE || mode == PANEL) return true;
+        if (mode == WIDE || mode == PANEL || ticket.showing()) return true;
         MapView map = ui.game == null ? null : ui.landScreen.mapView();
         return map != null && map.landTools();
     }
 
     /**
      * Esc: the wide sheet folds - to the panel where the page has a narrow form, onto the map where it has none; the panel
-     * steps up a level, and at its top closes onto the map; on the map the land office's head goes back to the office, as
-     * Esc did on the map over the window. False when Esc is not the frame's (the menu's, then).
+     * steps up a level, and at its top closes onto the map; on the map the borrow ticket closes (UX15), and the land
+     * office's head goes back to the office, as Esc did on the map over the window. False when Esc is not the frame's (the
+     * menu's, then).
      */
     boolean escape() {
         if (!escapeTakes()) return false;
-        String screen = ui.currentScreen;
-        if (mode == WIDE && narrow.contains(screen)) {
-            wide = false;
-            ui.redraw();
+        if (ticket.showing()) {
+            ticket.close();
+        } else if (mode == WIDE && narrowPage()) {
+            widen(false);
         } else if (mode == WIDE) {
             showGround();
         } else if (mode == PANEL) {
@@ -348,6 +377,12 @@ final class Frame {
             ui.landScreen.mapView().collapse(true);
         }
         return true;
+    }
+
+    /** A page with a narrow form shown wide, or in the panel again. */
+    void widen(boolean on) {
+        wide = on;
+        ui.redraw();
     }
 
     /** Back: the level above the page on show, or the map when the page is at its top. */
@@ -384,6 +419,9 @@ final class Frame {
         restoreTicket++;
         wide = false;
         alerts.unpoint();
+        ticket.forget();
+        borrowPool.forget();
+        borrowDock.getChildren().clear();
     }
 
     /**
@@ -535,6 +573,8 @@ final class Frame {
                 // A borrowing's result and a foreign default are pages of their own, after the borrowing.
                 if ("showDebtResultMenu".equals(screen)) p.add(new Crumb("The borrowing", "finances|result", null));
                 else if ("showForeignDefaultMenu".equals(screen)) p.add(new Crumb("The default", "finances|default", null));
+                // The borrow screen is one page at home and abroad (UX15), so its crumb is its own last level.
+                else if ("Borrow".equals(area)) p.add(new Crumb(area, "finances|Borrow", () -> s.open(area, page, null)));
                 else if (area != null) {
                     p.add(new Crumb(area, "finances|" + area, () -> s.open(area, null, null)));
                     if (page != null && !FinancesScreen.FINANCE_HOME.equals(page)) {
@@ -596,7 +636,7 @@ final class Frame {
     private void drawPath() {
         List<Crumb> path = path();
         String screen = ui.currentScreen;
-        boolean panel = mode == PANEL, narrowPage = narrow.contains(screen);
+        boolean panel = mode == PANEL, narrowPage = narrowPage();
         List<Node> kids = new ArrayList<>();
 
         Crumb parent = parent(path);
@@ -619,15 +659,9 @@ final class Frame {
         });
         kids.add(gap);
         if (panel) {
-            kids.add(Kept.scope("wide", () -> button(Icons.EXPAND, "Wide", "The page over the whole map", () -> {
-                wide = true;
-                ui.redraw();
-            })));
+            kids.add(Kept.scope("wide", () -> button(Icons.EXPAND, "Wide", "The page over the whole map", () -> widen(true))));
         } else if (narrowPage) {
-            kids.add(Kept.scope("fold", () -> button(Icons.BACK, "Back to the panel", "The page beside the map again  (Esc)", () -> {
-                wide = false;
-                ui.redraw();
-            })));
+            kids.add(Kept.scope("fold", () -> button(Icons.BACK, "Back to the panel", "The page beside the map again  (Esc)", () -> widen(false))));
         }
         kids.add(Kept.scope("close", () -> button(Icons.CLOSE, null,
                 "Close: back to the map" + (panel || narrowPage ? "" : "  (Esc)"), this::showGround)));

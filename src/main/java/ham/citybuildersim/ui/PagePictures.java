@@ -134,7 +134,16 @@ public final class PagePictures {
                         () -> { ui.pressRail("finances"); ui.financesScreen.open(a, p, null); }));
             }
         }
-        out.add(new Page("bank", () -> ui.pressRail("bank")));
+        // (UX15) the borrow screen on an ask - a month's spending, its preset pressed - in the panel with its quote docked, with More open, wide, and the ticket over the map.
+        out.add(new Page("finances-borrow-asked", () -> { borrowAsked(ui, false); ui.financesScreen.open("Borrow", "At home", null); }));
+        out.add(new Page("finances-borrow-more", () -> { borrowAsked(ui, true); ui.financesScreen.open("Borrow", "At home", null); }));
+        out.add(new Page("finances-borrow-wide", () -> { borrowAsked(ui, true); ui.financesScreen.open("Borrow", "At home", null); ui.frame.widen(true); }));
+        out.add(new Page("finances-borrow-abroad-asked", () -> {
+            borrowAsked(ui, false);
+            ui.financesScreen.open("Borrow", "Abroad", null);
+        }));
+        out.add(new Page("finances-borrow-ticket", () -> { borrowAsked(ui, false); ui.openBorrowTicket(); }));
+        out.add(new Page("bank", () -> { ui.financesScreen.borrowScreen.forget(); ui.pressRail("bank"); }));
         out.add(new Page("bank-commercial", () -> { ui.pressRail("bank"); ui.bankScreen.openOverview(); }));
         for (String p : KeptBench.bankPages()) {
             out.add(new Page("bank-commercial-" + slug(p), () -> { ui.pressRail("bank"); ui.bankScreen.openPage(p); }));
@@ -160,6 +169,17 @@ public final class PagePictures {
             out.set(i, new Page(String.format("%03d-%s", i, p.name()), p.open()));
         }
         return out;
+    }
+
+    /** The borrow screen at its opening choices but for a month's spending asked, More open or folded. */
+    private static void borrowAsked(UserInterface ui, boolean more) {
+        ui.pressRail("finances");
+        FinancesScreen fin = ui.financesScreen;
+        fin.borrowScreen.forget();
+        fin.borrowMore = more;
+        for (ham.citybuildersim.Borrowing.Preset p : ham.citybuildersim.Borrowing.presets(ui.game, fin.borrowScreen.ask())) {
+            if ("month".equals(p.key())) fin.borrowScreen.press(p);
+        }
     }
 
     /** A Policy area's pages, in its chip strip's order. */

@@ -766,7 +766,8 @@ public class UserInterface extends Application {
         // sidebar (UX4) at its right; the overlays
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
-        this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box);
+        this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
+                frame.borrowDock, frame.ticket.box);
 
         /*
          * THE PANEL, over the stage (0.7.24): the construction panel at the
@@ -3837,6 +3838,8 @@ public class UserInterface extends Application {
         bankScreen.forget();
         // ...and Finances (KP5): its kept page, and the pictures on it, are the last city's.
         financesScreen.forget();
+        // ...and the borrow screen (UX15): nothing asked, nothing typed, the choices it opens with.
+        financesScreen.borrowScreen.forget();
         // ...and Government, Trade and Policy (KP6, Policy with zoning's pages): their kept pages, and the charts on them, are the last city's.
         governmentScreen.forget();
         tradeScreen.forget();
@@ -4951,6 +4954,18 @@ public class UserInterface extends Application {
        ===================================================================== */
 
     /** The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. */
+    /** The borrow ticket opened over the map (UX15; BorrowTicket): the one method a console's Borrow calls, and Finances' "Quick borrow". */
+    public void openBorrowTicket() {
+        if (frame != null) frame.ticket.open();
+    }
+
+    /** The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out; nothing for none. */
+    void toastsOver(double tall) {
+        if (toastStack == null) return;
+        javafx.geometry.Insets m = new javafx.geometry.Insets(0, Frame.GUTTER + 8, 16 + tall, 0);
+        if (!m.equals(StackPane.getMargin(toastStack))) StackPane.setMargin(toastStack, m);
+    }
+
     private void placeFrame() {
         if (frame == null) return;
         boolean inCity = !isGameMenu(currentScreen);
