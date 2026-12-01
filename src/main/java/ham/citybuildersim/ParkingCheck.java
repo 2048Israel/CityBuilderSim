@@ -1558,15 +1558,12 @@ public class ParkingCheck {
         for (int r : pooled) par.transferToCommon(r, .5);
         play(g, CARS);
         // The cell: one the family matrix does not hold (the out of work, the students), with the largest bill, so its count is Game's outside census.
-        Household target = null;
-        for (Household h : hb.cells())
-            if (h.shape() == null && par.billFor(h.key(), 1) > (target == null ? 0 : par.billFor(target.key(), 1))) target = h;
+        Household target = emptyCellTarget(hb, par, -1);
         check("fixture: a cell the family matrix does not hold leases bays and is billed (" + (target == null ? "none"
                 : target.key() + ", bill " + par.billFor(target.key(), 1) + " on " + target.households + " households") + ")", target != null);
         if (target == null) return;
         String key = target.key();
-        int recipe = -1;
-        for (Parking.Lease l : par.leases()) if (l.cell().equals(key) || l.cell().startsWith(key + "#")) recipe = l.home().recipe();
+        int recipe = leasedRecipe(par, key);
         check("fixture: the pool bills at its half share, the share its transfer struck (" + par.pool(recipe).billedShare() + ")", near(par.pool(recipe).billedShare(), .5));
         check("fixture: the cell's bill stands in the month before (" + par.billFor(key, 1) + ") and no rent is unsettled (" + hb.getUnsettledRent() + ")",
                 par.billFor(key, 1) > 0 && near(hb.getUnsettledRent(), 0));
@@ -1591,6 +1588,22 @@ public class ParkingCheck {
         audits(g);
         play(g, CARS);
         audits(g);
+    }
+
+    /** The cell outside the family matrix with the largest bay bill, of those leasing in a recipe's pool (any pool at -1), or null. */
+    static Household emptyCellTarget(HouseholdBalance hb, Parking par, int recipe) {
+        Household target = null;
+        for (Household h : hb.cells())
+            if (h.shape() == null && (recipe < 0 || leasedRecipe(par, h.key()) == recipe)
+                    && par.billFor(h.key(), 1) > (target == null ? 0 : par.billFor(target.key(), 1))) target = h;
+        return target;
+    }
+
+    /** The recipe of the pool a cell's last lease stands in, or -1. */
+    static int leasedRecipe(Parking par, String key) {
+        int recipe = -1;
+        for (Parking.Lease l : par.leases()) if (l.cell().equals(key) || l.cell().startsWith(key + "#")) recipe = l.home().recipe();
+        return recipe;
     }
 
     // ---------------------------------------------------------------- 19

@@ -858,10 +858,7 @@ public final class Pieces {
      * wrong by a factor of eight.
      */
     public static double annualGdp(NationalAccounts na) {
-        int months = na.getMonthsRecorded();
-        if (months <= 0) return 0;
-        if (months >= 12) return na.getAnnualGdp();
-        return na.getAnnualGdp() / months * 12;
+        return na.getAnnualisedGdp();
     }
 
     /**

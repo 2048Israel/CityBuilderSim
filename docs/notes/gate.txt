@@ -1,8 +1,8 @@
-# gate of Merge batch/SW2: the water works first on the city's own crews while water is short (SW1's finding, the cause of the two years): the works takes 12 to 52 months because it gets 17-27% of the builders (0.9.205 ZERO_HOT seed 6: 1,450-2,540 of 8,500-9,290 points a month, 4,845 of 44,000 owed at m402; 0.9.199 seed 15: 103-236 of 595-1,124, 345 months quoted, the city's own roads taking the rest; 0.9.229 seed 6: 1,173-1,600 of about 5,000, three Lime Kilns about 3,300). The shape of DEATH CARE FIRST WHILE THE DEAD WAIT (T1-B, Jerus's pick), for water short today, on the city's own crews; weigh the wires, the power and the roads it would starve (strict first), say what each share is on the three seeds, and whether a share rather than a first is what holds, 0.9.243
+# gate of Merge batch/EDU2: the founding schools (Jerus, 2026-11-22: "city with nothing starts with some space, aka say 50 seats at each step, including college or something, whoever does it comes up with the actual numbers"): a founded city starts with school places at every level, as it starts with care and a constabulary, one set per founding endowment and the numbers set by the builder, with a small founding faculty so that a new city has a few research posts (Jerus: "a few high level posts as well? like only a few?"); measured on R1g's 1900 playtest with and without them, R1g's apprentices on top when it returns; ensemble, 0.9.245
 # date: 2026-12-01
 # earth-2.bin: named
 # nightly: 2026-12-01 03:23 0.9.240 f29334077 4,000 months: RED, exit 1 in 610 s: FAIL a building on the map moved 3 time(s), months 3989-3991; nightly tier OK; observations: 9 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-01-f29334077-p9LOnKvK
-# suite: 277 harnesses run in 1982s: 262 passed, 15 failed
+# suite: 283 harnesses run in 2165s: 264 passed, 19 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -20,6 +20,14 @@ SectorFlowCheck | exit 1
 SectorFlowCheck | ...and its outputs, goods and work billed, to its revenue                                            FAIL
 SectorFlowCheck | ...and both are the SectorBooks month the Income page draws                                          FAIL
 SectorFlowCheck | 2 FAILED
+PassThroughCheck | exit 1
+PassThroughCheck | fixture: the imported cost sets the shelf in both twins in each of the 12 months: the floor over the opening price and the clearing price not over the floor (11 of 12; the floor 1.00-1.39 times the opening price) FAIL
+PassThroughCheck | the groceries component's pass-through is positive at 12 months: a weaker D$ raised the shelf's price (-58.6% of the step) FAIL
+PassThroughCheck | 2 FAILED
+MonetaryCheck | exit 1
+MonetaryCheck | that higher-rate supply shortage raises the same class's rents later FAIL
+MonetaryCheck | that higher-rate supply shortage raises the same class's actual paid rent per door later FAIL
+MonetaryCheck | 2 FAILED
 FundCheck | exit 1
 FundCheck | a limit posts at its limit                                                                       FAIL
 FundCheck | 1 FAILED
@@ -33,18 +41,15 @@ BondCheck | exit 1
 BondCheck | ...and the plan says what the book would have cleared the whole at                           FAIL  NaN against NaN
 BondCheck | 1 FAILED
 DenominationCheck | exit 1
-DenominationCheck | a decade on, output is the same                                FAIL  9.5324749110 != 9.5324747287  (1.91e-08 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  132.5952380057 != 132.5952378642  (1.07e-09 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0001745739 != 0.0001745739  (1.45e-09 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  1.5903638699 != 1.5903638037  (4.17e-08 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0084256648 != 0.0084256646  (2.34e-08 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  216.6494584869 != 216.6494591758  (3.18e-09 apart)
-DenominationCheck | 6 FAILED
-PriceLevelCheck | exit 1
-PriceLevelCheck | FAIL h.fundValue is N at the factor and R at today's prices
-PriceLevelCheck | FAIL h.fundPutIn is N at the factor and R at today's prices
-PriceLevelCheck | FAIL h.fundTakenOut is N at the factor and R at today's prices
-PriceLevelCheck | 3 FAILED
+DenominationCheck | a decade on, as many people live there, to the person          FAIL
+DenominationCheck | a decade on, output is the same                                FAIL  10.3579846234 != 10.5635522056  (0.0195 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  154.8133437961 != 153.1082135991  (0.0111 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0001742828 != 0.0001776904  (0.0192 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  1.4285308109 != 1.4340368330  (0.00384 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0078381360 != 0.0080956030  (0.0318 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  701.9583413403 != 697.8853583756  (0.00584 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  174.3580976061 != 174.7756865016  (0.00239 apart)
+DenominationCheck | 8 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
@@ -55,9 +60,19 @@ PlanCheck | 2 FAILED
 CarCheck | exit 1
 CarCheck | the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at FAIL  4800 trials, no edge found
 CarCheck | 1 FAILED
+OilCheck | exit 1
+OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  7,955 L past them: "the city could staff 33% of a Filling Station now and 80% with a year's arrivals; it wants 80%"
+OilCheck | 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 7.0 minutes; its output: /tmp/citybuildersim-tmp/2787333/copperrefiningcheck-rodmills15047410218562779045/seed1.log
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  53 Rod Mills, 7.0 minutes
+CopperRefiningCheck | 3 FAILED
+LongPlaytest | exit 1
+LongPlaytest | FAIL a building on the map moved                        2 time(s), months 2391-2394
 GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 59 month(s) FAIL
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 58 month(s) FAIL
 GroundSkipCheck | 1 FAILED
 UiSteadyCheck | exit 1
-UiSteadyCheck | 2. 055-government-revenue: an unchanged redraw makes no node new and lets none go (701 nodes)    FAIL  2 made, 2 lost: LabeledText in Label; Label "Capital gains: assessed ..." in Column
+UiSteadyCheck | 2. 055-government-revenue: an unchanged redraw makes no node new and lets none go (721 nodes)    FAIL  2 made, 2 lost: Label "Capital gains: assessed ..." in Column; LabeledText in Label
 UiSteadyCheck | UiSteadyCheck: 1 FAILED

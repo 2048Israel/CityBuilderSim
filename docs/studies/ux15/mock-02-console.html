@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX15 mockup 2: the same screen from the console, the rarer settings open</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/borrow.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/borrow.js"></script><script src="lib/figures.js"></script></head>
+<body><script>
+frame({});
+const q = Q.CALL10;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  <div class="path"><div class="back">${icon('MAP', 15, '#e6edf3')}</div>
+    <span class="crumb">Map</span><span class="sep">›</span><span class="crumb here">Borrow</span>
+    <span class="grow"></span><span class="small" style="margin-right:6px">closing returns to the map</span><span class="btn">${icon('CLOSE', 14)}</span></div>
+  <div class="body" style="gap:12px">
+    <div class="h">How much <span>a lot is ${P.lot}</span></div>
+    <div class="amount"><div class="step">${icon('MINUS', 16)}</div>
+      <div class="box"><span class="cur">D$</span><span class="v">${P.askShort}</span><span class="hint">type it:<br>40B, 2.5T, 750M</span></div>
+      <div class="step">${icon('PLUS', 16)}</div></div>
+    <div class="chips">
+      ${pchip("a month's spending", 'on', 'ZAP', P.monthOfSpending)}${pchip('the minimum', '', 'ZAP', P.minimum)}${pchip('a year of tax', '', 'ZAP', P.yearOfTax)}
+      ${pchip('cover the gap', 'spent', null, P.gapWords)}${pchip('a year of the deficit', 'spent', null, P.deficitWords)}</div>
+
+    <div class="h">For how long <span>callable from ten years: 2 and 5 greyed</span></div>
+    ${terms(P.bondTerms, 10).replace('<div class="term ">', '<div class="term " style="opacity:.35">').replace('<div class="term ">', '<div class="term " style="opacity:.35">')}
+
+    <div class="h">What kind</div>
+    <div class="tiles">
+      ${tile('BILL', 'Bill', '1-12 months,<br>at a discount', 'spent')}${tile('BOND', 'Bond', '2-50 years, the<br>face at the end', 'on')}${tile('SERIAL', 'Amortizing', '5-30 years,<br>repaid in slices', 'spent')}
+      ${tile('FLOAT', 'Floating', '2 or 5 years,<br>on the dial', 'spent')}${tile('LINKED', 'Linked', '10 or 30 years,<br>follows prices', 'spent')}</div>
+    <div id="s2" class="row" style="gap:18px">
+      <span class="toggle"><span class="sw on"></span>${icon('CALL', 16, M)} <b style="color:${ML};font-weight:600">Callable</b> <span class="small">${q.callWords}</span></span></div>
+
+    <div class="h">Where</div>
+    <div class="seg"><div class="on">${icon('HOME', 15, M)} At home · D$</div><div style="opacity:.45">${icon('GLOBE', 15, '#9fb0c3')} Abroad: no callable paper</div></div>
+
+    <div id="s3" style="display:flex;flex-direction:column;gap:8px"><div class="fold" style="border-style:solid;border-color:${M};color:${ML}">${icon('SLIDERS', 15, M)}<b style="color:${ML}">More</b> open
+      <span style="flex:1"></span>${icon('UP', 15, M)}</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:9px">
+      <div class="h" style="margin:0">The highest yield you will take <span>fair + 1 pt by default</span></div>
+      <div class="seg"><div class="on">fair + 1 pt · ${q.ceiling}</div><div>at …</div><div>Fill it</div></div>
+      <div class="h" style="margin:4px 0 0">The auction's bids <span>run on the bidders as they stand</span></div>
+      <div class="small">${q.bidsWords}</div>
+      <div class="h" style="margin:4px 0 0">What falls due <span>the rollover</span></div>
+      <div class="small">rolls the same structure; a failed bank is resolved automatically. <span class="link">Change on Finances ›</span></div>
+    </div></div>
+  </div></div>
+
+<div class="quote" style="position:absolute;left:652px;top:64px;width:392px;z-index:16">
+  <div class="qh" style="white-space:nowrap"><span class="live"></span><b style="font-size:12px;letter-spacing:.06em">THE QUOTE</b>
+    <span style="flex:1"></span>${icon('CALL', 16, M)}<span class="small" style="color:${ML}">a callable 10-year bond</span></div>
+  <div class="big"><div class="r">${q.stop}<small>a year</small></div>
+    <div class="s">${q.bigWords}</div></div>
+  ${qrow('You receive', q.cash, `for ${q.face} of face, owed back in ${q.due}`)}
+  ${qrow('Each month', q.monthly, 'the coupon, paid monthly')}
+  ${qrow('Interest in all', q.total, `over the ${q.years} years, if it is never called`)}
+  <div class="qsec">What it does to the city</div>
+  ${moves('Debt', P.owed, q.debtAfter)}
+  ${moves('Years of tax', P.debtYears, q.debtYearsAfter)}
+  ${moves('The rate', P.rateNow, q.rateAfter)}
+  ${moves('Rating', P.rating, q.ratingAfter, q.ratingWords, 'good')}
+  <div class="go">${icon('BANKNOTE', 18, '#fff')} Borrow ${q.cash} <small>callable, 10 years</small></div>
+  <div class="fine">What is quoted is what is booked.</div>
+</div>
+
+<div class="console" style="left:1278px;width:770px;padding:0 26px">
+  <div class="wing" style="flex:.8">
+    <div class="qt">${icon('HOMES', 20, '#f17cb0')}</div><div class="qt">${icon('SHOPS', 20, '#a78bfa')}</div><div class="qt">${icon('HEALTH', 20, '#2ec4b6')}</div>
+    <div class="small" style="opacity:.6">quick build<br>(UX14's)</div></div>
+  <div class="handle">${icon('DOWN', 13, '#9fb0c3')}</div>
+  <div class="wing" style="flex:1.6;gap:6px">
+    <div class="cfig"><span class="k">Cash</span><span class="v">${P.cash}</span></div>
+    <div class="cfig"><span class="k">Debt</span><span class="v">${P.owed}</span><span class="s">${P.debtYears} yrs of tax</span></div>
+    <div class="cfig"><span class="k">Rate</span><span class="v">${P.rateNow}</span><span class="s">${P.rating}</span></div>
+    <div style="display:flex;flex-direction:column;gap:5px;margin-left:6px">
+      <span id="s1" class="cbtn lit">${icon('BANKNOTE', 14, M)} Borrow</span><span class="cbtn" style="opacity:.5;height:28px">${icon('CALL', 13)} Buy back</span></div></div>
+</div>
+
+${note(1210, 760, '<b>1 · The second door.</b> The console’s Borrow (UX14) opens this same screen straight over the map: the path says Map, and closing it returns there. Finances › Borrow opens it too (mockup 1). The console re-centres on the map the panel leaves.')}
+${note(1066, 430, `<b>2 · The choices move the quote.</b> Callable on: the kinds and terms that cannot be called grey out, and the quote adds the call’s price to the coupon (${q.callBp}).`)}
+${note(1066, 560, '<b>3 · The rarer settings, unfolded.</b> The highest yield the sale will take, the auction’s bids as they stand, the rollover. Folded again, they keep what was set.')}
+${note(1066, 70, `<b>UX15 mockup 2 · the same screen, from the console (A ★).</b> The playtest city at month 2,406: ${P.askLong} callable for ten years, quoted by DebtManager.`, 'pick')}
+`);
+document.fonts.ready.then(() => { ringAt('#s1', 1, 6); ringAt('#s2', 2); ringAt('#s3', 3); });
+</script></body></html>
