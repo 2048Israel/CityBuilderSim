@@ -53,6 +53,12 @@ final class VaultTable {
         this.trade = trade;
     }
 
+    /** Another city opened (TradeScreen.leaveCity()): the two charts are back on their range. */
+    void leaveCity() {
+        rateWindow.reset();
+        policyWindow.reset();
+    }
+
     private Game game() { return ui.game; }
 
     static final String EIGHT_INFO = "The vault keeps a balance in each of the eight moneys central banks keep: the US dollar, the euro, the yen, "

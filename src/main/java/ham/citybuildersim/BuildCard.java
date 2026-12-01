@@ -560,7 +560,13 @@ public final class BuildCard {
      */
     public static Figures of(Game game, BuildingsTemplate t, BuildAdvice.Measure m) {
         // One new building of the template as it would open now (QN1): the posts, power, output and input every figure below reads, resolved once.
-        NewUnit nu = NewUnit.of(game, t);
+        return of(game, t, m, NewUnit.of(game, t));
+    }
+
+    /** ...of one that stands (UX5, the map's card): what an installed building of the template does, at its own recipe and posts. */
+    public static Figures standing(Game game, BuildingsTemplate t) { return of(game, t, null, NewUnit.standing(t)); }
+
+    private static Figures of(Game game, BuildingsTemplate t, BuildAdvice.Measure m, NewUnit nu) {
         Kind kind = kindOf(t);
         Game.BuildQuote one = game.quoteBuild(t, 1);
         double price = one.total, sticker = one.sticker;
@@ -719,6 +725,10 @@ public final class BuildCard {
                 good = firstGood(nu);
                 verb = "exports "; words = (good == null ? "" : goodWords(good)) + " a month";
                 figure = good == null ? 0 : nu.makes(good);
+                // ...a Research Lab (R4) exports nothing: its research posts (BMD1; it read "exports 0 a month").
+                if (t.getResearches() != null) {
+                    verb = "holds "; words = " research posts"; figure = Research.LAB_POSTS;
+                }
                 va = valueAdded(game, nu); unit = va;
                 detail = new double[] { priceOf(game, good) };
                 break;
@@ -741,6 +751,10 @@ public final class BuildCard {
                 if (t.getWash() > 0) {
                     verb = "washes "; words = " t of raw coal a month";
                     figure = t.getWash();
+                }
+                // ...and a planted stand by the wood it grows (BMD1; it read "lifts 0 a month").
+                if (ham.citybuildersim.sectors.Forestry.isStand(t)) {
+                    verb = "grows "; words = " m³ of wood a month"; figure = ham.citybuildersim.sectors.Forestry.growthOf(t);
                 }
                 va = valueAdded(game, nu); unit = va;
                 Resource site = Game.siteOf(t);

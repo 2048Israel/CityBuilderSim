@@ -120,9 +120,16 @@ final class Frame {
 
     private final Label legendDoor;
 
+    /** "On the map", clear of the path's last words. */
+    private static final Insets LIGHTS_MARGIN = new Insets(0, 0, 0, 10);
+
+    /** What stands over the map on the ground (UX5): the clicked building's card and the lit set's legend. */
+    final MapCards cards;
+
     Frame(UserInterface ui, ScrollPane page) {
         this.ui = ui;
         this.alerts = new AlertRow(ui);
+        this.cards = new MapCards(ui);
         this.needs = new NeedsBar(ui);
         // The map never pushes the window: whatever its canvas measures, the ground takes the stage's size and clips to it.
         ground.setMinSize(0, 0);
@@ -160,9 +167,7 @@ final class Frame {
         out.setOnMouseClicked(e -> { MapView m = groundMap(); if (m != null) m.zoomStep(-1); });
         legendDoor.setOnMouseClicked(e -> {
             MapView m = groundMap();
-            if (m == null) return;
-            m.legendShown(!m.legendShown());
-            lightLegendDoor(m.legendShown());
+            if (m != null) keyShown(!m.legendShown());
         });
         zoom.getChildren().addAll(in, out, legendDoor);
         zoom.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -173,6 +178,14 @@ final class Frame {
     }
 
     /* ----- the layers ----- */
+
+    /** The map's key out, or folded to its button by the zoom (UX5: the button, and the key's own head). */
+    void keyShown(boolean out) {
+        MapView m = groundMap();
+        if (m == null) return;
+        m.legendShown(out);
+        lightLegendDoor(out);
+    }
 
     /** The map's pane laid on the ground (MapView, as it expands or comes back): the one child the ground has. */
     void layGround(Region pane) {
@@ -241,6 +254,7 @@ final class Frame {
         alerts.place(!menu && !cinematic, now == WIDE, now == PANEL ? PANEL_WIDTH : tools ? map.sideRoom() : 0, tools ? map.headRoom() : 0,
                 AlertRow.CLOSE_ROOM + (narrow.contains(screen) ? AlertRow.FOLD_ROOM : 0));
         needs.place(map, !menu && map != null && !cinematic, now == WIDE);
+        cards.place(modeName());
     }
 
     /** The sheet laid for a mode, when the mode changes. */
@@ -289,6 +303,9 @@ final class Frame {
         wide = true;
         ui.redraw();
     }
+
+    /** Whether a replay is filming the map's picture alone. */
+    boolean filming() { return cinematic; }
 
     /** Cinematic mode on or off (UserInterface.replayCinematic()): the zoom goes with the chrome. */
     void cinematic(boolean on) {
@@ -386,13 +403,15 @@ final class Frame {
     }
 
     /** Another city (a load, a founding: UserInterface.anotherCity()): the last one's scrolls, its Wide and any scroll
-     *  still to be put back are forgotten, so none lands on the new city's pages. */
-    void forget() {
+     *  still to be put back are forgotten, so none lands on the new city's pages; and what its map had open and lit, but in a
+     *  replay's other month of the same one ({@code keepsCards}). */
+    void forget(boolean keepsCards) {
         placeOf.clear();
         shownKey = null;
         restoreTicket++;
         wide = false;
         alerts.unpoint();
+        if (keepsCards) cards.redrawn(); else cards.forget();
     }
 
     /**
@@ -621,6 +640,14 @@ final class Frame {
             kids.add(Kept.scope("crumb" + at, () -> crumb(c, at > 0, last, link)));
         }
 
+        // (UX5) A page over the map with buildings of its own: the map comes forward with them lit. In the panel they light beside it.
+        // It stands with the path, clear of the alert row at the line's right.
+        if (!panel && cards.pageLights()) {
+            Node lights = Kept.scope("lights", () -> button(Icons.MAP, "On the map", "The map with this page's buildings lit",
+                    () -> cards.showPage(path.isEmpty() ? null : path.get(path.size() - 1))));
+            HBox.setMargin(lights, LIGHTS_MARGIN);
+            kids.add(lights);
+        }
         Region gap = Kept.scope("gap", () -> {
             Region g = Kept.region();
             HBox.setHgrow(g, Priority.ALWAYS);
