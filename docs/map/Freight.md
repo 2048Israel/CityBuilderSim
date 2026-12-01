@@ -1,6 +1,6 @@
-# Freight.java - 2,239 lines · 112 methods · 13 constants · sectors
+# Freight.java - 2,244 lines · 113 methods · 13 constants · sectors
 
-`ham/citybuildersim/sectors/Freight.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/Freight.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The Freight sector: the city's carrier, in the railway's slot (FR2, 2026-10-18;
 > docs/studies/spec-freight-and-infrastructure.md 3.1, D1). Its Rail division is the
@@ -64,7 +64,7 @@
 > =======================================================================
 > ... (58 more lines in the source)
 
-**Uses:** [Good](Good.md) (36), [Traffic](Traffic.md) (35), [Ports](Ports.md) (31), [BuildingsTemplate](BuildingsTemplate.md) (30), [BusinessInvestment](BusinessInvestment.md) (15), [JobType](JobType.md) (12), [Formats](Formats.md) (8), [Sector](Sector.md) (7), [Haulage](Haulage.md) (7), [PortDivision](PortDivision.md) (6), [Markets](Markets.md) (6), [Sectors](Sectors.md) (5), [RecipeChanges](RecipeChanges.md) (5), [Game](Game.md) (5), [InfrastructureManager](InfrastructureManager.md) (4), [BuildingManager](BuildingManager.md) (3), [LicenceFees](LicenceFees.md) (2), [GoodsMarket](GoodsMarket.md) (2), [SectorStatements](SectorStatements.md) (2), [PriceLevel](PriceLevel.md) (1), [BuildingType](BuildingType.md) (1), [NewUnit](NewUnit.md) (1)
+**Uses:** [Good](Good.md) (36), [Traffic](Traffic.md) (35), [Ports](Ports.md) (31), [BuildingsTemplate](BuildingsTemplate.md) (29), [BusinessInvestment](BusinessInvestment.md) (15), [JobType](JobType.md) (12), [Formats](Formats.md) (8), [Sector](Sector.md) (7), [Haulage](Haulage.md) (7), [PortDivision](PortDivision.md) (6), [Markets](Markets.md) (6), [Sectors](Sectors.md) (5), [RecipeChanges](RecipeChanges.md) (5), [Game](Game.md) (5), [InfrastructureManager](InfrastructureManager.md) (4), [BuildingManager](BuildingManager.md) (3), [LicenceFees](LicenceFees.md) (2), [GoodsMarket](GoodsMarket.md) (2), [SectorStatements](SectorStatements.md) (2), [PriceLevel](PriceLevel.md) (1), [BuildingType](BuildingType.md) (1), [NewUnit](NewUnit.md) (1)
 
 **Used by (47):** [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildingVisual](BuildingVisual.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [EconomyManager](EconomyManager.md), [EquipmentCheck](EquipmentCheck.md), [FittingCheck](FittingCheck.md), [Forms1900Check](Forms1900Check.md), [FreightView](FreightView.md), [FreightViewCheck](FreightViewCheck.md), [FuelSplit](FuelSplit.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [Haulage](Haulage.md), [HaulageCheck](HaulageCheck.md), [HealthCheck](HealthCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HomeRailCheck](HomeRailCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [LandlordPortCheck](LandlordPortCheck.md), [LongPlaytest](LongPlaytest.md), [MapCheck](MapCheck.md), [OilCheck](OilCheck.md), [PolicyPreview](PolicyPreview.md), [PortCheck](PortCheck.md), [PortDivision](PortDivision.md), [Ports](Ports.md), [RailCheck](RailCheck.md), [RailDepotCheck](RailDepotCheck.md), [RecipeChanges](RecipeChanges.md), [RefineryCheck](RefineryCheck.md), [RefineryView](RefineryView.md), [RefineryViewCheck](RefineryViewCheck.md), [SaveFileCheck](SaveFileCheck.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md), [SpreadPlanner](SpreadPlanner.md), [TradeBand](TradeBand.md), [TradeBandCheck](TradeBandCheck.md), [TrainSchedule](TrainSchedule.md), [TruckRouteCheck](TruckRouteCheck.md), [TruckSchedule](TruckSchedule.md), [WorldData](WorldData.md), [WorldDataCheck](WorldDataCheck.md), [WorldMarket](WorldMarket.md)
 
@@ -136,7 +136,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 145 | 2095 | **type** `public final class Freight extends Sector` | The Freight sector: the city's carrier, in the railway's slot (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 3.1, D1). |
+| 145 | 2100 | **type** `public final class Freight extends Sector` | The Freight sector: the city's carrier, in the railway's slot (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 3.1, D1). |
 | 460 | 20 | `public Freight()` |  |
 
 ### THE MONTH (lines 481-924)
@@ -292,12 +292,13 @@
 | 1991 | 1 | `public boolean hasPlantBlock()` |  |
 | 1994 | 89 | `public List<Sector.Line> ownLines(Game game)` |  |
 
-### save/load (lines 2084-2239)
+### save/load (lines 2084-2244)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 2087 | 47 | `protected void saveExtras(Map<String, Double> extras)` |  |
 | 2136 | 49 | `protected void restoreExtras(Map<String, Double> extras)` |  |
-| 2187 | 25 | `protected void resetExtras()` |  |
-| 2222 | 17 | `protected void redenominateExtras(double scale)` | THE QUOTE IS NOT MONEY AND DOES NOT MOVE, which is the whole reason it was written as a share of the lorry rate. |
+| 2187 | 4 | `public void forgetRailService()` | No month has been hauled: no fleet frozen for an invoice (a founding's, HBS1). |
+| 2193 | 24 | `protected void resetExtras()` |  |
+| 2227 | 17 | `protected void redenominateExtras(double scale)` | THE QUOTE IS NOT MONEY AND DOES NOT MOVE, which is the whole reason it was written as a share of the lorry rate. |
 

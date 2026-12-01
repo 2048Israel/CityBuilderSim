@@ -247,28 +247,21 @@ final class FundScreen {
        without a node (pure: the probe reads them)
        ===================================================================== */
 
-    /** The city's money's mark: "D$". */
-    static String sym(Game g) { return g.getCurrency().qualifiedSymbol(); }
+    /** The city's sign. */
+    static String sym(Game g) { return g.getCurrency().symbol(); }
 
-    /** Local money with its mark and a true minus: "D$2.4M", "−D$725k". */
-    static String d(Game g, double thousands) {
-        if (!Double.isFinite(thousands)) return "—";
-        String shown = tidyMoney(money(Math.abs(thousands)));
-        return (thousands < 0 && !Money.isZero(shown) ? "−" : "") + marked(sym(g), shown);
-    }
+    /** Local money: "$2.4M", "−$725k". */
+    static String d(Game g, double thousands) { return money(thousands); }
 
-    /** ...signed, as a movement: "+D$1.2M", "−D$3.5M", "D$0". */
+    /** ...signed, as a movement: "+$1.2M", "−$3.5M", "$0". */
     static String signed(Game g, double thousands) {
-        if (!Double.isFinite(thousands)) return "—";
-        String shown = tidyMoney(money(Math.abs(thousands)));
-        if (Money.isZero(shown)) return marked(sym(g), shown);
-        return (thousands < 0 ? "−" : "+") + marked(sym(g), shown);
+        return Double.isFinite(thousands) ? Money.signed(thousands, false) : "—";
     }
 
-    /** A price a unit: a share's money ("D$101,355", "D$0.9415"), or a bond's per 100 ("102.80 per 100"). */
+    /** A price a unit: a share's money ("$101,771", "$0.942"), or a bond's per 100 ("102.80 per 100"). */
     static String price(Game g, boolean bond, double p) {
         if (!Double.isFinite(p) || !(p > 0)) return "—";
-        return bond ? per100(p) + " per 100" : marked(sym(g), unitPrice(p));
+        return bond ? per100(p) + " per 100" : unitPrice(p);
     }
 
     /** Shares: two places from one ("553.73"), four under it ("0.0076"), and none at all as "0". */
@@ -380,7 +373,7 @@ final class FundScreen {
         if (p.putIn() > 0) {
             since = "Since it began: " + pnl(sym(g), p.gain(), Double.NaN).text().replaceFirst("^[▲▼] ", "")
                     + " on " + d(g, p.putIn()) + " put in" + (Double.isFinite(p.multiple())
-                    ? " · ×" + String.format("%.1f", p.multiple()) : "");
+                    ? " · " + Formats.factor(p.multiple()) : "");
         } else {
             since = "Since it began: nothing put in yet";
         }
@@ -468,6 +461,7 @@ final class FundScreen {
         List<Holding> out = new ArrayList<>();
         double total = Math.max(0, g.fundValue());
         int now = g.getMonth();
+        Formats.Unit unit = worthUnit(g);
         for (FundView.Position p : FundView.positions(g)) {
             boolean bond = p.isBond();
             String group = switch (p.kind()) {
@@ -502,10 +496,29 @@ final class FundScreen {
                     : FundView.WARRANTS.equals(p.kind()) ? shares(p.units()) + " shares' worth" : units(g, bond, p.units());
             String priceWords = FundView.PREFERRED.equals(p.kind()) ? "par" : price(g, bond, p.price());
             out.add(new Holding(group, p.key(), p.name(), sub, p.company(), p.bondId(), p.issuer(), unitsWords, priceWords,
-                    priceNote, d(g, p.value()), avg, tag, pnl(sym(g), p.unrealized(), p.unrealizedPct()),
+                    priceNote, Formats.cell(p.value(), unit), avg, tag, pnl(sym(g), p.unrealized(), p.unrealizedPct()),
                     total > 0 ? p.value() / total : 0, p.value(), paidNow));
         }
         return out;
+    }
+
+    /** The one unit HOLDINGS' WORTH column takes (UX8): what the largest of its rows needs, an issuer's bonds being one row. */
+    static Formats.Unit worthUnit(Game g) {
+        Map<String, Double> rows = new LinkedHashMap<>();
+        for (FundView.Position p : FundView.positions(g)) {
+            rows.merge(FundView.BOND.equals(p.kind()) ? "issuer:" + p.issuer() : p.key(), p.value(), Double::sum);
+        }
+        return Formats.Unit.ofRows(rows.values().stream().mapToDouble(v -> v).toArray());
+    }
+
+    /** ...and SINCE IT BEGAN, BY KIND's four money columns': what the largest of them needs. */
+    static Formats.Unit kindsUnit(Game g) {
+        FundView.Portfolio p = FundView.portfolio(g);
+        double most = Math.max(Math.abs(p.putIn()), Math.max(Math.abs(p.takenOut()), Math.abs(p.value())));
+        for (FundView.Kind k : p.kinds()) {
+            for (double v : new double[] {k.putIn(), k.gotBack(), k.worth(), k.income()}) most = Math.max(most, Math.abs(v));
+        }
+        return Formats.Unit.ofRows(most);
     }
 
     /** "bought 26% below value": a lot whose buys paid FundLedger.BARGAIN or more under what they bought was worth at the step's value (the spec's 5); null otherwise. */
@@ -521,14 +534,15 @@ final class FundScreen {
         List<KindLine> out = new ArrayList<>();
         FundView.Portfolio p = FundView.portfolio(g);
         TreasuryFund f = g.getFund();
+        Formats.Unit unit = kindsUnit(g);
         for (FundView.Kind k : p.kinds()) {
             String note = null;
             if ("Company bonds".equals(k.name()) && f.getBondFaceLost() > 0) note = d(g, f.getBondFaceLost()) + " of face lost to defaults";
             if ("Preferred & warrants".equals(k.name()) && k.note() != null) note = "some cancelled by a rescue: the hole took it";
-            out.add(new KindLine(k.name(), d(g, k.putIn()), d(g, k.gotBack()), d(g, k.worth()), d(g, k.income()),
+            out.add(new KindLine(k.name(), Formats.cell(k.putIn(), unit), Formats.cell(k.gotBack(), unit), Formats.cell(k.worth(), unit), Formats.cell(k.income(), unit),
                     pnl(sym(g), k.gain(), k.putIn() > 0 ? k.gain() / k.putIn() : Double.NaN), note));
         }
-        out.add(new KindLine("The fund", d(g, p.putIn()), d(g, p.takenOut()), d(g, p.value()), "",
+        out.add(new KindLine("The fund", Formats.cell(p.putIn(), unit), Formats.cell(p.takenOut(), unit), Formats.cell(p.value(), unit), "",
                 pnl(sym(g), p.gain(), p.putIn() > 0 ? p.gain() / p.putIn() : Double.NaN),
                 "put in: pay-ins, rescues, preferred; got back: the transfers and draw-outs; worth: with its cash"));
         return out;
@@ -890,11 +904,28 @@ final class FundScreen {
 
     /* ------------------------------ the record ------------------------------ */
 
-    /** One line of Activity: its month, what happened, who, the units, the money, what it realized, the lot to open, and lines it holds (a month's rule trades together). */
+    /**
+     * One line of Activity: its month, what happened, who, the units, the money, what it realized, the lot to open, and lines it holds (a month's
+     * rule trades together; a month's write-downs of the bonds of one sector, `down`).
+     */
     record Act(int month, String what, String by, String units, String money, Pnl realized, String key, boolean fromLog,
-               List<Act> inside) { }
+               List<Act> inside, String down) {
 
-    /** The record's lines, newest first, grouped: a month's rule trades on one side of one market are one line with the lots inside. */
+        Act(int month, String what, String by, String units, String money, Pnl realized, String key, boolean fromLog, List<Act> inside) {
+            this(month, what, by, units, money, realized, key, fromLog, inside, null);
+        }
+
+        /** What the line is kept and opened under: its month and its words, or the sector a line of write-downs holds (its words are figures). */
+        String fold() {
+            return "fund:act:" + month + ":" + (down == null ? what : "down:" + down);
+        }
+    }
+
+    /**
+     * The record's lines, newest first, grouped: a month's rule trades on one side of one market are one line with the lots inside, and so are a
+     * month's write-downs of one sector's bonds. WHY (FAR1, 2026-11-30): a default writes down every bond of its sector, so each lot of a sector in
+     * trouble has a row every month it has one; they were drawn a row a lot, 321 of 394 rows and 3,974 nodes of a played city's last 12 months.
+     */
     static List<Act> acts(Game g, String group, String key, int months) {
         List<FundView.Line> lines = FundView.activity(g, group, key);
         if (months > 0) lines = lines.stream().filter(l -> g.getMonth() - l.month() < months).toList();
@@ -904,10 +935,28 @@ final class FundScreen {
     /** The visible part of the record, with the same grouping on every page. */
     static List<Act> acts(Game g, List<FundView.Line> lines, String key) {
         List<Act> out = new ArrayList<>();
+        boolean[] inAnother = new boolean[lines.size()];
         int i = 0;
         while (i < lines.size()) {
+            if (inAnother[i]) {
+                i++;
+                continue;
+            }
             FundView.Line l = lines.get(i);
             FundLedger.Activity a = l.row();
+            String sector = key == null ? FundView.writtenDownSector(g, l) : null;
+            if (sector != null) {
+                // The month's write-downs of this sector, wherever the month's other rows stand between them: one line, at the newest of them.
+                List<FundView.Line> down = new ArrayList<>();
+                for (int j = i; j < lines.size() && lines.get(j).month() == l.month(); j++) {
+                    if (!sector.equals(FundView.writtenDownSector(g, lines.get(j)))) continue;
+                    inAnother[j] = true;
+                    down.add(lines.get(j));
+                }
+                out.add(down.size() == 1 ? act(g, l) : writtenDown(g, sector, down));
+                i++;
+                continue;
+            }
             if (a != null && !a.hand() && (FundLedger.BUY.equals(a.kind()) || FundLedger.SELL.equals(a.kind())) && key == null) {
                 // The rule's same-month, same-side trades in one market: one line.
                 boolean bondRow = a.key() != null && a.key().startsWith("B:");
@@ -925,7 +974,7 @@ final class FundScreen {
                 else {
                     String verb = FundLedger.BUY.equals(a.kind()) ? "bought" : "sold";
                     FundView.ActivityTotals totals = FundView.activityTotals(lines.subList(i, j));
-                    out.add(new Act(a.month(), "The rule " + verb + " " + totals.trades() + (bondRow ? " bonds" : " companies' shares"),
+                    out.add(new Act(a.month(), "The rule " + verb + " " + totals.lines() + (bondRow ? " bonds" : " companies' shares"),
                             "the rule", "", d(g, totals.money()), FundLedger.SELL.equals(a.kind()) ? pnl(sym(g), totals.realized(), Double.NaN) : null,
                             null, false, inside));
                 }
@@ -936,6 +985,22 @@ final class FundScreen {
             i++;
         }
         return out;
+    }
+
+    /** A month's write-downs of one sector's bonds as one line, every figure its lots' sum, the lots inside. */
+    static Act writtenDown(Game g, String sector, List<FundView.Line> down) {
+        FundView.ActivityTotals totals = FundView.activityTotals(down);
+        int off = 0;
+        List<Act> inside = new ArrayList<>();
+        for (FundView.Line l : down) {
+            if ("gone".equals(l.row().note())) off++;
+            inside.add(act(g, l));
+        }
+        String what = off == totals.lines() ? "Written off: " + off + " " + sector + " bonds, their face gone"
+                : "Written down: " + totals.lines() + " " + sector + " bonds, " + d(g, totals.units()) + " of their face"
+                + (off > 0 ? ", " + off + " of them written off" : "");
+        return new Act(down.get(0).month(), what, "the model", "", totals.money() > 0 ? d(g, totals.money()) : "",
+                totals.realized() != 0 ? pnl(sym(g), totals.realized(), Double.NaN) : null, null, false, inside, sector);
     }
 
     /** One line, in words. */
@@ -1174,14 +1239,14 @@ final class FundScreen {
 
     VBox holdingsCard(Game g) {
         List<Holding> all = holdings(g);
-        VBox card = card(caption("HOLDINGS", HOLDINGS_INFO, hint(all.isEmpty() ? "none" : all.size() + (all.size() == 1 ? " lot" : " lots"))));
+        VBox card = card(caption("HOLDINGS", HOLDINGS_INFO, hint(all.isEmpty() ? "none" : all.size() + (all.size() == 1 ? " lot" : " lots") + " · worth rounded")));
         // Kept (KP5): a row is a scope keyed by the lot it shows, a group's head by the group, and what a card has only sometimes is
         // a scope of its own - so a lot that comes or goes takes its own nodes with it.
         if (all.isEmpty()) {
             card.getChildren().add(Kept.scope("none", () -> line("It holds nothing yet: what is paid in waits as cash until the book offers something.")));
             return card;
         }
-        card.getChildren().add(Kept.scope("heads", FundScreen::headRow));
+        card.getChildren().add(Kept.scope("heads", () -> headRow(worthUnit(g))));
         for (String grp : new String[] {SHARES, RESCUE, BONDS}) {
             List<Holding> rows = new ArrayList<>();
             for (Holding hd : all) if (hd.group().equals(grp)) rows.add(hd);
@@ -1227,9 +1292,9 @@ final class FundScreen {
     }
 
     /** The column heads over the holdings. */
-    static HBox headRow() {
+    static HBox headRow(Formats.Unit unit) {
         HBox row = Kept.row(8, cell("", COL_NAME, false), cell("UNITS", COL_UNITS, true), cell("PRICE", COL_PRICE, true),
-                cell("WORTH", COL_VALUE, true), cell("AVERAGE COST", COL_AVG, true), cell("UNREALIZED", COL_PNL, true));
+                cell("WORTH, " + unit.header().toUpperCase(java.util.Locale.ROOT), COL_VALUE, true), cell("AVERAGE COST", COL_AVG, true), cell("UNREALIZED", COL_PNL, true));
         Label share = Kept.label("OF THE FUND");
         share.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         share.setMinWidth(0);
@@ -1390,7 +1455,7 @@ final class FundScreen {
         lead.setMaxWidth(COL_NAME);
         Region gap = Kept.region();
         gap.setMinWidth(COL_UNITS + COL_PRICE + 16);
-        HBox row = Kept.row(8, lead, gap, figureCell(d(g, worth), null, null, COL_VALUE));
+        HBox row = Kept.row(8, lead, gap, figureCell(Formats.cell(worth, worthUnit(g)), null, null, COL_VALUE));
         row.setAlignment(Pos.CENTER_LEFT);
         String rest = "-fx-padding: 5 6 5 6; -fx-background-radius: 6; -fx-cursor: hand;"
                 + " -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 0 0 1 0;";
@@ -1409,7 +1474,7 @@ final class FundScreen {
             + "was before cost tracking began.";
 
     VBox kindsCard(Game g) {
-        VBox card = card(caption("SINCE IT BEGAN, BY KIND", KINDS_INFO));
+        VBox card = card(caption("SINCE IT BEGAN, BY KIND", KINDS_INFO, hint(kindsUnit(g).rounded())));
         GridPane t = Kept.grid();
         t.setHgap(8);
         t.setVgap(3);
@@ -2259,8 +2324,9 @@ final class FundScreen {
             FlowPane chips = chipStrip(GROUPS, group, Palette.SIZE_LABEL, pick -> { group = pick; activityMonths = ACTIVITY_MONTHS; redraw(); });
             return sectionHead("WHAT IT DID", "Every trade the rule and your orders made, what the fund was paid, "
                     + "what went in and out of it, and what happened to it, newest first. A month's trades by the rule in "
-                    + "one market are one line: open it for the lots. Before this build kept a record, the rescues and the "
-                    + "fund's and the bank's decisions fill in, from the decision log.", chips);
+                    + "one market are one line, and so are a month's write-downs of one sector's bonds: open it for the lots. "
+                    + "Before this build kept a record, the rescues and the fund's and the bank's decisions fill in, from the "
+                    + "decision log.", chips);
         }));
         FundView.ActivityRecord record = FundView.activityRecord(g, group, activityMonths);
         page.getChildren().add(Kept.scope("recent", () -> {
@@ -2294,7 +2360,7 @@ final class FundScreen {
         }
     }
 
-    /** The months on show, with the rule's trades still opening to their lots. */
+    /** The months on show, the grouped lines (the rule's trades, a sector's write-downs) opening to their lots. */
     VBox activityRows(Game g, List<Act> rows) {
         VBox column = Kept.column(0);
         int lastMonth = Integer.MIN_VALUE;
@@ -2308,7 +2374,7 @@ final class FundScreen {
                     return m;
                 }));
             }
-            String k = "fund:act:" + a.month() + ":" + a.what();
+            String k = a.fold();
             column.getChildren().add(Kept.scope("act:" + k, () -> actRow(g, a, true, "")));
             if (!a.inside().isEmpty() && open.contains(k)) {
                 for (Act inner : a.inside()) {
@@ -2324,7 +2390,7 @@ final class FundScreen {
     HBox actRow(Game g, Act a, boolean dated, String extra) {
         // Kept (KP5, KP2b): a grouped line is made with its caret and its hand, once, not made plain and then given them.
         boolean opens = !a.inside().isEmpty();
-        String k = "fund:act:" + a.month() + ":" + a.what();
+        String k = a.fold();
         Label what = words((opens ? (open.contains(k) ? "▾ " : "▸ ") : "") + a.what(), Palette.SIZE_LABEL + 1, Palette.TEXT_BODY, opens);
         HBox.setHgrow(what, Priority.ALWAYS);
         what.setMaxWidth(Double.MAX_VALUE);

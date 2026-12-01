@@ -26,7 +26,10 @@ import static ham.citybuildersim.ui.Levers.*;
  * THE SUMMARY IS A PROBLEM LIST NOW and SEATS AGAINST WHO WOULD COME exactly
  * as they were, the shell's members reached through ui; five since 0.7.24,
  * when the last went to the model (below). The shell owns the
- * panel itself (cityPanel) and calls refreshCityPanel() on the clock; this
+ * panel itself (cityPanel) and, until UX3, called refreshCityPanel() on the
+ * clock. Since UX3 no window draws it: what it warned of is the alert row
+ * (Alerts, AlertRow), UX4 takes its rows for the needs sidebar, and
+ * KeptCheck draws it on a bench of its own. This
  * class owns what is drawn into it, and which sections the player has opened
  * (panelOpen). Since 0.7.24 the panel is a drawer the header's "Needs you"
  * chip opens (UserInterface, THE FRAME FOLDS AWAY) - always on NEEDS YOU
@@ -58,8 +61,8 @@ final class SummaryScreen {
        far short you are is exactly what you need to know while fixing it.
        ===================================================================== */
 
-    /** What a network serves (0.7.41; it was "% used"), in the one verdict: amber from a third in hand, red once it serves no more than it is asked. */
-    HBox utilityLine(String label, double served, double consumption, double production) {
+    /** What a network serves (0.7.41; it was "% used"), in the one verdict - since UX4 its NEEDS YOU row's (power's the peak hour's; the water's was read on the power's lines). */
+    HBox utilityLine(String label, CityNeeds.Served s, double consumption, double production) {
 
         if (production <= 0) {
             // No plant at all. Not a shortage until something actually draws.
@@ -67,7 +70,6 @@ final class SummaryScreen {
                     consumption > 0 ? PANEL_BAD : null);
         }
 
-        CityNeeds.Served s = CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, served);
         HBox row = statLine(label, CityNeeds.servedPct(s.share()) + " " + CityNeeds.SERVED, BuildScreen.servedTone(s));
         ((Label) row.getChildren().get(2)).setMinWidth(Region.USE_PREF_SIZE);
         return row;
@@ -584,6 +586,9 @@ final class SummaryScreen {
                 ui.policyScreen.showPolicyMenu();
             };
             case LAND:       return ui.landScreen::showLandMenu;
+            // The sidebar's two (UX4): no NEEDS YOU row of their own.
+            case JOBS:       return ui.peopleScreen::showPopulationInfoMenu;
+            case FREIGHT:    return () -> ui.infrastructureScreen.open("Freight");
             case BUILDERS:   return () -> ui.sectorScreen.openSectorBooks(ui.game.getSectors().construction(), "Investors");
             case FINANCES:   return () -> ui.financesScreen.open(null, null, null);
             case BANK:       return ui.bankScreen::showBankMenu;
@@ -632,7 +637,7 @@ final class SummaryScreen {
 
         double jobless = people.getUnemploymentRate();
         over(out, "OUT OF WORK", String.format("%.1f%%", jobless * 100),
-                jobless, .12, .20, ui.peopleScreen::showPopulationInfoMenu);
+                jobless, CityNeeds.JOBLESS_HIGH, CityNeeds.JOBLESS_FAR, ui.peopleScreen::showPopulationInfoMenu);   // the People page's lines (UX4; .12 and .20 until then)
 
         // Its lines are CityNeeds' since 0.7.28, which Services colours the same
         // figure by; and it opens Health's Overview, not whatever Services showed last.
@@ -650,7 +655,7 @@ final class SummaryScreen {
          */
         double hungry = ui.game.getHouseholdBalance().getHungerRate();
         over(out, "HUNGRY", hungry > 0 ? String.format("%.1f%% of people", hungry * 100) : "nobody",
-                hungry, PeopleScreen.GOING_SHORT_WARN, PeopleScreen.GOING_SHORT_BAD, ui.peopleScreen::showHouseholdMenu);
+                hungry, CityNeeds.HUNGER_YELLOW, CityNeeds.HUNGER_RED, ui.peopleScreen::showHouseholdMenu);
         Watch last = out.remove(out.size() - 1);
         out.add(new Watch(last.label(), last.reading(), last.level(), last.near(), last.go(), String.format(
                 "%.1f%% of the city ate less than a basket this month.%nHunger adds %.1f points to the sick rate.",
@@ -809,6 +814,9 @@ final class SummaryScreen {
     }
 
     private void dashboardSections(VBox body) {
+
+        // NEEDS YOU's rows, which every served figure below is read from (UX4).
+        List<CityNeeds.Need> rows = CityNeeds.measure(ui.game, WORDS);
 
         EconomyManager economy = ui.game.getEconomyManager();
         PopulationManager people = ui.game.getPopulationManager();
@@ -1086,7 +1094,8 @@ final class SummaryScreen {
                             statLine("Unemployed",
                                     String.format("%,d  (%.0f%%)", people.getUnemployed(),
                                             people.getUnemploymentRate() * 100),
-                                    people.getUnemploymentRate() > PeopleScreen.OUT_OF_WORK_HIGH ? PANEL_WARN : null));
+                                    people.getUnemploymentRate() > CityNeeds.JOBLESS_FAR ? PANEL_BAD
+                                            : people.getUnemploymentRate() > CityNeeds.JOBLESS_HIGH ? PANEL_WARN : null));
 
                     b.getChildren().add(panelNote("by skill — workers / open posts / pay"));
 
@@ -1154,6 +1163,7 @@ final class SummaryScreen {
         Education schools = ui.game.getEducation();
 
         // Served (0.7.41), in the one verdict - "taught" on lines of its own (.5, .9) until then.
+        // UX4: NEEDS YOU's row and Build's rings (BuildAdvice.shown()); a stage's was the month's coverage, held to 100%.
         body.getChildren().add(panelSection("school", "SCHOOLS",
                 CityNeeds.servedPct(schools.basicCoverage()) + " " + CityNeeds.SERVED,
                 BuildScreen.servedTone(CityNeeds.verdict(CityNeeds.Kind.BASIC_SCHOOLS, CareType.NONE,
@@ -1165,8 +1175,7 @@ final class SummaryScreen {
                         double seats = schools.getEnrolled(type);
                         if (seats <= 0 && !type.isBasic()) continue;
                         // A stage reads as served, coloured while it is not enough (0.7.41; amber under .9 until then).
-                        CityNeeds.Served stage = CityNeeds.verdict(CityNeeds.Kind.BASIC_SCHOOLS, CareType.NONE,
-                                schools.getCoverage(type));
+                        CityNeeds.Served stage = BuildAdvice.shown(ui.game, BuildAdvice.Measure.school(type), rows);
                         b.getChildren().add(statLine(type.getLabel(),
                                 type.isBasic()
                                         ? CityNeeds.servedPct(stage.share()) + " " + CityNeeds.SERVED
@@ -1217,11 +1226,11 @@ final class SummaryScreen {
                 () -> {
                     VBox b = panelBody(
                             careLine("General care", CareType.GENERAL,
-                                    pyramid.total(), staffing),
+                                    pyramid.total(), staffing, rows),
                             careLine("Childcare", CareType.CHILDCARE,
-                                    CareType.CHILDCARE.populationServed(pyramid), staffing),
+                                    CareType.CHILDCARE.populationServed(pyramid), staffing, rows),
                             careLine("Senior care", CareType.SENIOR,
-                                    CareType.SENIOR.populationServed(pyramid), staffing),
+                                    CareType.SENIOR.populationServed(pyramid), staffing, rows),
                             statLine("Death care", service.getStatus(),
                                     service.isOverwhelmed() ? PANEL_BAD
                                             : service.isStrained() ? PANEL_WARN : null));
@@ -1268,11 +1277,12 @@ final class SummaryScreen {
         /* ================= RESOURCES ================= */
         // How many of the three are not enough, by the one verdict (0.7.41): "1 short · 1 tight", in the
         // worst one's colour. It counted the loads past .75 and the road while busy, but not congested.
+        // UX4: the three are NEEDS YOU's own rows, the power's read at the peak hour as it is there.
+        CityNeeds.Served power = ServicesScreen.met(ServicesScreen.need(rows, CityNeeds.Kind.POWER, null, null));
+        CityNeeds.Served water = ServicesScreen.met(ServicesScreen.need(rows, CityNeeds.Kind.WATER, null, null));
         int shortOnes = 0, tightOnes = 0, worstLevel = 0;
         for (CityNeeds.Served s : new CityNeeds.Served[] {
-                CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, utilities.getPowerServed()),
-                CityNeeds.verdict(CityNeeds.Kind.WATER, CareType.NONE, utilities.getWaterServed()),
-                CityNeeds.verdict(CityNeeds.Kind.ROADS, CareType.NONE, ui.game.getInfrastructureManager().getServed())}) {
+                power, water, ServicesScreen.met(ServicesScreen.need(rows, CityNeeds.Kind.ROADS, null, null))}) {
             if (s.level() <= 0) continue;
             if (CityNeeds.SHORT.equals(s.word())) shortOnes++; else tightOnes++;
             worstLevel = Math.max(worstLevel, s.level());
@@ -1284,9 +1294,9 @@ final class SummaryScreen {
                 notEnough.isEmpty() ? "all clear" : notEnough,
                 BuildScreen.verdict(worstLevel),
                 () -> panelBody(
-                        utilityLine("Energy", utilities.getPowerServed(),
+                        utilityLine("Energy", power,
                                 utilities.getConsumption(), utilities.getProduction()),
-                        utilityLine("Water", utilities.getWaterServed(),
+                        utilityLine("Water", water,
                                 utilities.getWaterConsumption(), utilities.getWaterProduction()),
                         roadLine(),
                         statLine("Materials", String.format("%,d",
@@ -1319,13 +1329,13 @@ final class SummaryScreen {
          * groundPrice()); it printed a bare "$". The ground free in square
          * kilometres since 0.7.64, as NEEDS YOU's row reads it,
          * and under a hundredth of one in square metres since 0.7.68, the
-         * price a square metre - "137 m² · D$20,882/m²", its colour saying it
+         * price a square metre - "137 m² · $20.9k/m²", its colour saying it
          * is the free ground: with "free" and the wider dot it ran past the
          * panel's width at a few hundred square feet free and a four-figure
          * price.
          */
         CityNeeds.Need ground = CityNeeds.ground(ui.game, WORDS);
-        String perM2 = marked(ui.game.getCurrency().qualifiedSymbol(), groundPrice(land.getPricePerSqFt()));
+        String perM2 = groundPrice(land.getPricePerSqFt());
         body.getChildren().add(panelSection("land", "LAND",
                 LandManager.areaWords(land.getAvailableSqFt()) + " · " + perM2 + "/m²",
                 ground.level() >= 2 ? PANEL_BAD : ground.level() == 1 ? PANEL_WARN : null,
@@ -1480,14 +1490,16 @@ final class SummaryScreen {
         if (ui.game.getInfrastructureManager().isCongested()) {
             alerts.getChildren().add(roadLine());
         }
-        // Under 100% served (0.7.41: it read "over capacity").
-        if (utilities.getProduction() > 0
-                && utilities.getConsumption() > utilities.getProduction()) {
-            alerts.getChildren().add(statLine("Power", CityNeeds.servedPct(utilities.getPowerServed()) + " " + CityNeeds.SERVED, PANEL_BAD));
+        // Under 100% served (0.7.41: it read "over capacity") - by NEEDS YOU's rows since UX4, the power's at the peak
+        // hour: on the month's average a city with hours nobody was served in had no alert.
+        List<CityNeeds.Need> rows = CityNeeds.measure(ui.game, WORDS);
+        CityNeeds.Served power = ServicesScreen.met(ServicesScreen.need(rows, CityNeeds.Kind.POWER, null, null));
+        CityNeeds.Served water = ServicesScreen.met(ServicesScreen.need(rows, CityNeeds.Kind.WATER, null, null));
+        if (utilities.getProduction() > 0 && power.level() >= 2) {
+            alerts.getChildren().add(statLine("Power", CityNeeds.servedPct(power.share()) + " " + CityNeeds.SERVED, PANEL_BAD));
         }
-        if (utilities.getWaterProduction() > 0
-                && utilities.getWaterConsumption() > utilities.getWaterProduction()) {
-            alerts.getChildren().add(statLine("Water", CityNeeds.servedPct(utilities.getWaterServed()) + " " + CityNeeds.SERVED, PANEL_BAD));
+        if (utilities.getWaterProduction() > 0 && water.level() >= 2) {
+            alerts.getChildren().add(statLine("Water", CityNeeds.servedPct(water.share()) + " " + CityNeeds.SERVED, PANEL_BAD));
         }
         // NOBODY CAN BREAK GROUND (0.7.26): NEEDS YOU's GROUND row at red, none
         // free. It was "95% used", which a city sits at for centuries with
@@ -1533,15 +1545,16 @@ final class SummaryScreen {
      * over the people, less whoever the fee turned away, so on a dear month
      * it reads below the two numbers beside it, which is the point. Read as
      * served since 0.7.41, coloured by the one verdict on it (by lines of its
-     * own, .5 and .9, until then) - and plain while it is enough.
+     * own, .5 and .9, until then) - and plain while it is enough. NEEDS YOU's
+     * row since UX4, as every ring of it: the same places less the priced
+     * out, counted past 100% (it was held there).
      */
-    HBox careLine(String label, CareType care, double needed, double[] staffing) {
+    HBox careLine(String label, CareType care, double needed, double[] staffing, List<CityNeeds.Need> rows) {
 
         double places = ui.game.getBuildingManager().getStaffedCareCapacity(care, staffing);
-        double cover = ui.game.getHealthcare().getCoverage(care);
-        CityNeeds.Served s = CityNeeds.verdict(CityNeeds.Kind.CARE, care, cover);
+        CityNeeds.Served s = BuildAdvice.shown(ui.game, BuildAdvice.Measure.care(care), rows);
 
-        HBox row = statLine(label, CityNeeds.servedPct(cover) + " " + CityNeeds.SERVED + "  "
+        HBox row = statLine(label, CityNeeds.servedPct(s.share()) + " " + CityNeeds.SERVED + "  "
                         + shortNumber(places) + "/" + shortNumber(needed),
                 s.level() > 0 ? BuildScreen.servedTone(s) : null);
         ((Label) row.getChildren().get(2)).setMinWidth(Region.USE_PREF_SIZE);

@@ -1,6 +1,6 @@
-# LandClassCheck.java - 1,349 lines · 51 methods · 8 constants · harnesses
+# LandClassCheck.java - 1,348 lines · 51 methods · 8 constants · harnesses
 
-`ham/citybuildersim/LandClassCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LandClassCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > A price for each class of ground, checked (ET3, slice A; docs/studies/spec-earth2-terrain.md 5.1 and 5.2): the going
 > price stays the price of flat ground, foothill is that price less its preparation and never under the base price of
@@ -50,7 +50,7 @@
 > be cut as for a pad that did not. The arithmetic of each part (the rule, the offer, the picker, the plot) is its own,
 > so each is worked out here from the rule's constants, not from the code under test.
 
-**Uses:** [LandMarket](LandMarket.md) (59), [LandManager](LandManager.md) (46), [LandParcel](LandParcel.md) (45), [SectorStatements](SectorStatements.md) (45), [Sectors](Sectors.md) (44), [Game](Game.md) (36), [LandClassView](LandClassView.md) (33), [World](World.md) (29), [SectorBooks](SectorBooks.md) (15), [Money](Money.md) (15), [CityLand](CityLand.md) (14), [Resource](Resource.md) (10), [Sector](Sector.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [BuildingType](BuildingType.md) (8), [Zoning](Zoning.md) (5), [EconomyManager](EconomyManager.md) (5), [BuildingManager](BuildingManager.md) (4), [AutoBuilder](AutoBuilder.md) (3), [Mining](Mining.md) (3), [GameFiles](GameFiles.md) (1), [SitePreparation](SitePreparation.md) (1), [Currency](Currency.md) (1)
+**Uses:** [LandMarket](LandMarket.md) (59), [LandManager](LandManager.md) (46), [LandParcel](LandParcel.md) (45), [SectorStatements](SectorStatements.md) (45), [Sectors](Sectors.md) (44), [Game](Game.md) (36), [LandClassView](LandClassView.md) (32), [World](World.md) (29), [SectorBooks](SectorBooks.md) (15), [CityLand](CityLand.md) (14), [Money](Money.md) (13), [Resource](Resource.md) (10), [Sector](Sector.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [BuildingType](BuildingType.md) (8), [Zoning](Zoning.md) (5), [EconomyManager](EconomyManager.md) (5), [BuildingManager](BuildingManager.md) (4), [AutoBuilder](AutoBuilder.md) (3), [Mining](Mining.md) (3), [GameFiles](GameFiles.md) (1), [SitePreparation](SitePreparation.md) (1), [Currency](Currency.md) (1)
 
 **Used by (4):** [HydroCheck](HydroCheck.md), [LandClassRenders](LandClassRenders.md), [RunWorksCheck](RunWorksCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 
@@ -92,7 +92,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 1289 | **type** `public class LandClassCheck` | A price for each class of ground, checked (ET3, slice A; docs/studies/spec-earth2-terrain.md 5.1 and 5.2): the going price stays the price of flat ground, foothill is that price less its preparation and never under th... |
+| 61 | 1288 | **type** `public class LandClassCheck` | A price for each class of ground, checked (ET3, slice A; docs/studies/spec-earth2-terrain.md 5.1 and 5.2): the going price stays the price of flat ground, foothill is that price less its preparation and never under th... |
 | 67 | 4 | `static void check(String label, boolean ok)` |  |
 | 72 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 77 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
@@ -171,17 +171,17 @@
 | 1075 | 16 | `static void redenominated(Game g, EconomyManager em, SectorBooks books, String[] keys, double[] p)` | Redenominating the money rescales the three prices and leaves the areas. |
 | 1093 | 40 | `static void flatCityKeepsTheOnePrice()` | A city with only flat ground keeps the one price: the old expression, to the bit, and no land by class. |
 
-### 7. THE SCREENS' WORDS ARE THE MODEL'S (slice C, spec 5.3) (lines 1134-1349)
+### 7. THE SCREENS' WORDS ARE THE MODEL'S (slice C, spec 5.3) (lines 1134-1348)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1139 | 3 | `static String localWords(Game g, double thousandsPerSqFt)` | The city's money's mark, then a ground price a square metre as the screens write it (LandScreen.local()): "D$41.20". |
+| 1139 | 3 | `static String localWords(Game g, double thousandsPerSqFt)` | The city's money's mark, then a ground price a square metre as the screens write it (LandScreen.local()): "$41.20". |
 | 1144 | 3 | `static String usdWords(double thousandsPerSqFt)` | ...in the world's (LandScreen.dollars()): "US$3.10". |
 | 1149 | 9 | `static List<String> expectedOffice(Game g, boolean foothill, boolean steep, String foothillHow)` | The office's lines for a city as the screens' own money words write them, from the getters alone: flat first, then the foothill's and the steep's where asked. |
 | 1159 | 7 | `static void screensWords()` |  |
-| 1168 | 18 | `static void moneyWordsAreTheScreens()` | The view's money words are ui.Money's, over figures from a ten-thousandth of a cent a square metre to a quadrillion dollars. |
-| 1188 | 52 | `static void officeWords()` | The land office's lines: every price the getter's, a line for each class owned or on the shelf, none for a flat city. |
-| 1242 | 34 | `static void offerWords()` | An offer's ground by class: the figures its relief's, the buildable the flat and foothill, the price with the foothill prepared the market's. |
-| 1282 | 23 | `public static Game hillyCity(String label)` | A city on hills with its books closed (slice C's fixture, and tools.LandClassRenders' second block): HOUSES houses and a Real Estate sector on flat and foothill ground, MINES iron mines on the steep ground with their ... |
-| 1307 | 42 | `static void noteWords()` | Note 11 as words: its rows' figures the statement's, for the sector that builds on flat and foothill and the sector that works the steep. |
+| 1168 | 17 | `static void moneyWordsAreTheScreens()` | The view's money words are ui.Money's, over figures from a ten-thousandth of a cent a square metre to a quadrillion dollars. |
+| 1187 | 52 | `static void officeWords()` | The land office's lines: every price the getter's, a line for each class owned or on the shelf, none for a flat city. |
+| 1241 | 34 | `static void offerWords()` | An offer's ground by class: the figures its relief's, the buildable the flat and foothill, the price with the foothill prepared the market's. |
+| 1281 | 23 | `public static Game hillyCity(String label)` | A city on hills with its books closed (slice C's fixture, and tools.LandClassRenders' second block): HOUSES houses and a Real Estate sector on flat and foothill ground, MINES iron mines on the steep ground with their ... |
+| 1306 | 42 | `static void noteWords()` | Note 11 as words: its rows' figures the statement's, for the sector that builds on flat and foothill and the sector that works the steep. |
 

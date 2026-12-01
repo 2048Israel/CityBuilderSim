@@ -48,17 +48,33 @@ timing_quiet() {
         *) ! pgrep -x 'java|javaw' >/dev/null 2>&1 && awk -v n="$(getconf _NPROCESSORS_ONLN)" '{exit !($1 < n * 0.2)}' /proc/loadavg ;;
     esac
 }
-timing_run() {  # commit, output directory, optional harness
+# A red harness's own closing count, every shape one prints; the selftest holds the timing harnesses' sources to it (KTO1).
+CLOSING='^ *([A-Za-z0-9]+: |[0-9]+ passed, )?[1-9][0-9]* (FAILED( of [0-9]+)?|failures?([(]s[)])?|check[(]s[)] failed[.]?)$'
+timing_unfinished() {  # KTO1: the clone's harnesses that ended, red, before that count, and why, a line each
+    awk -F '\t' -v logs="$CLONE/target/checks/" -v closing="$CLOSING" '$3 != 0 {
+        why = "no closing count"; section = ""
+        while ((getline line < (logs $2 ".log")) > 0) {
+            sub(/\r$/, "", line)
+            if (line ~ /^ *--- .* ---$/) section = ", in " line
+            else if (line ~ closing) why = ""
+            else if (line ~ /^FAIL: timed out after |Terminating due to java\.lang\.OutOfMemoryError/) why = line
+        }
+        if (why != "") print $2 ": " why section
+    }' "$CLONE/target/checks/times.tsv"
+}
+timing_run() {  # commit, output directory, optional harness; 2: figures, but a harness of $2/unfinished's did not end by itself
     git -C "$CLONE" checkout -q --detach --force "$1" || return 1
     mkdir -p "$2" || return 1
     printf '%s\n' "$1" > "$2/commit" || return 1
     ( cd "$CLONE" && mvn -q -B clean ) > "$2/clean.log" 2>&1 || return 1
     ( cd "$CLONE" && ./batch-check.sh --timing ${3:+"$3"} ) > "$2/check.log" 2>&1
     code=$?
-    case "$code" in 0|3|4) ;; *) return 1 ;; esac
-    grep -qE '^[1-9][0-9]* harness(es)? run in ' "$CLONE/target/checks/suite.txt" &&
-        [ -s "$CLONE/target/checks/timing.tsv" ] && cp "$CLONE/target/checks/timing.tsv" "$2/timing.tsv"
+    case "$code" in 0|3|4) ;; *) return 1 ;; esac   # what the common judge returns only of a whole summary
+    [ -s "$CLONE/target/checks/timing.tsv" ] && cp "$CLONE/target/checks/timing.tsv" "$2/timing.tsv" &&
+        timing_unfinished > "$2/unfinished" || return 1
+    [ ! -s "$2/unfinished" ] || return 2
 }
+timing_judge() { awk -v mode=night-pair -v margin="$MARGIN" -v wantedh="$H" -v wantedl="$L" -v wantedp="$P" -v wantedo="$O" -f "$PAIRAWK" "$1"; }
 timing_pair() {  # candidate commit, assertion fields H/L/P/O inherited from the verdict
     PD=$(mktemp -d "$NIGHT/pair-XXXXXXXX") || return 2
     : > "$PD/pairs.tsv"
@@ -67,12 +83,18 @@ timing_pair() {  # candidate commit, assertion fields H/L/P/O inherited from the
         order='main batch'; [ $((round % 2)) = 1 ] || order='batch main'
         for side in $order; do
             ref=$PREV; [ "$side" = main ] || ref=$1
-            timing_run "$ref" "$PD/$round-$side" "$H" || { echo "INCONCLUSIVE: $H at $ref"; return 2; }
-            awk -v s="$side" -v r="$round" 'BEGIN {OFS="\t"} {print s,r,$0}' "$PD/$round-$side/timing.tsv" >> "$PD/pairs.tsv"
+            # KTO1: on 2026-11-30 six runs of one hang held the box and read as whole, so each side must end and hold the line's figure.
+            RD=$PD/$round-$side
+            timing_run "$ref" "$RD" "$H" &&
+                awk 'BEGIN {OFS="\t"} {for (r = 1; r < 3; r++) {print "main",r,$0; print "batch",r,$0}}' "$RD/timing.tsv" > "$RD/twice.tsv" &&
+                timing_judge "$RD/twice.tsv" > "$RD/figure" || {
+                why=$(cat "$RD/unfinished" "$RD/figure" 2>/dev/null | paste -sd ';' -)
+                echo "INCOMPLETE: round $round, $side side, $H at $ref: ${why:-no whole run}"; return 2; }
+            awk -v s="$side" -v r="$round" 'BEGIN {OFS="\t"} {print s,r,$0}' "$RD/timing.tsv" >> "$PD/pairs.tsv"
         done
         round=$((round + 1))
     done
-    awk -v mode=night-pair -v margin="$MARGIN" -v wantedh="$H" -v wantedl="$L" -v wantedp="$P" -v wantedo="$O" -f "$PAIRAWK" "$PD/pairs.tsv"
+    timing_judge "$PD/pairs.tsv"
 }
 timing_search() {  # first-parent merges, binary search against the preceding quiet commit
     git -C "$CLONE" rev-list --first-parent --merges --reverse "$PREV..$FULL" > "$NIGHT/merges"
@@ -85,9 +107,9 @@ timing_search() {  # first-parent merges, binary search against the preceding qu
         case "$result" in SLOWER*) high=$mid ;; STEADY*) low=$((mid + 1)) ;; *) return 1 ;; esac
     done
     culprit=$(sed -n "${low}p" "$NIGHT/merges")
-    result=$(timing_pair "$culprit") || return 1
+    result=$(timing_pair "$culprit") || { echo "$result"; return 1; }
     case "$result" in SLOWER*) ;; *) echo 'attribution inconclusive: boundary did not confirm'; return 1 ;; esac
-    result=$(timing_pair "$(git -C "$CLONE" rev-parse "$culprit^1")") || return 1
+    result=$(timing_pair "$(git -C "$CLONE" rev-parse "$culprit^1")") || { echo "$result"; return 1; }
     case "$result" in STEADY*) ;; *) echo 'attribution inconclusive: preceding commit already slower'; return 1 ;; esac
     subject=$(git -C "$CLONE" log -1 --format=%s "$culprit")
     batch=$(printf '%s\n' "$subject" | sed -n 's/^Merge batch\/\([^: ,]*\).*/\1/p')
@@ -170,7 +192,8 @@ nightly_timing() {  # optional record root for the no-JVM fixture
     printf '%s\n' "$FULL" > "$NIGHT/commit"
     echo "$LOADED" > "$NIGHT/loaded"
     echo "timing: $FULL; loaded=$LOADED; figures $NIGHT"
-    timing_run "$FULL" "$NIGHT" || { echo 'timing FAILED: hard run incomplete'; return 1; }
+    ran=0; timing_run "$FULL" "$NIGHT" || ran=$?
+    case "$ran" in 0|2) ;; *) echo 'timing FAILED: hard run incomplete'; return 1 ;; esac
     timing_quiet || LOADED=1
     echo "$LOADED" > "$NIGHT/loaded"
     PREVIOUS=$(cat "$STORE/baseline" 2>/dev/null || :); PREV=; OLD=$NIGHT/empty.tsv; : > "$OLD"
@@ -182,6 +205,7 @@ nightly_timing() {  # optional record root for the no-JVM fixture
     awk -v mode=night -v margin="$MARGIN" -f "$PAIRAWK" "$OLD" "$NIGHT/timing.tsv" > "$NIGHT/verdict.tsv"
     slower=0; standing=0; first=0; errors=0; DETAILS=; SLOWER_BY=
     TAB=$(printf '\t')
+    [ "$ran" = 0 ] || { errors=$(wc -l < "$NIGHT/unfinished"); sed 's/^/INCOMPLETE: the hard run, /' "$NIGHT/unfinished"; }
     while IFS="$TAB" read -r state H L before now budget unit P O; do
         echo "$state: $H | $L | previous $before, tonight $now, budget $budget $unit"
         case "$state" in

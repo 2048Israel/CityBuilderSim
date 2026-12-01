@@ -1,6 +1,6 @@
-# SupplierCreditCheck.java - 402 lines · 10 methods · 2 constants · harnesses
+# SupplierCreditCheck.java - 404 lines · 11 methods · 2 constants · harnesses
 
-`ham/citybuildersim/SupplierCreditCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SupplierCreditCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The grocers' supplier credit (0.7.44): stock bought on the suppliers' credit
 > when the till cannot pay for it, owed for a month, repaid out of the sale it
@@ -51,7 +51,9 @@
 > was lent for. WHY: the town played two years moved under the sizes and the sale these were
 > read off, and a month of the stood town's lopsided delivery sells a third of what was lent for.
 
-**Uses:** [SupplierCredit](SupplierCredit.md) (16), [Good](Good.md) (13), [Trade](Trade.md) (12), [Sectors](Sectors.md) (8), [Game](Game.md) (7), [BondCheck](BondCheck.md) (6), [Retail](Retail.md) (5), [GameFiles](GameFiles.md) (3), [MoneyAudit](MoneyAudit.md) (3), [Founding](Founding.md) (2), [Sector](Sector.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [SectorStatementCheck](SectorStatementCheck.md) (2), [BalanceSheet](BalanceSheet.md) (2), [TempDirs](TempDirs.md) (1), [BuildingManager](BuildingManager.md) (1), [EconomyManager](EconomyManager.md) (1), [SectorBooks](SectorBooks.md) (1)
+**Uses:** [SupplierCredit](SupplierCredit.md) (16), [Good](Good.md) (13), [Trade](Trade.md) (12), [Sectors](Sectors.md) (8), [Game](Game.md) (8), [BondCheck](BondCheck.md) (6), [Retail](Retail.md) (5), [MoneyAudit](MoneyAudit.md) (3), [GameFiles](GameFiles.md) (2), [Founding](Founding.md) (2), [Sector](Sector.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [SectorStatementCheck](SectorStatementCheck.md) (2), [BalanceSheet](BalanceSheet.md) (2), [TempDirs](TempDirs.md) (1), [BuildingManager](BuildingManager.md) (1), [EconomyManager](EconomyManager.md) (1), [SectorBooks](SectorBooks.md) (1)
+
+**Used by (1):** [PowerDrawCheck](PowerDrawCheck.md)
 
 ## Sections
 
@@ -59,16 +61,16 @@
 |---:|---|
 | 95 | 1. THE RULE ALONE |
 | 163 | 2-6. IN A CITY |
-| 315 | · · 3. AT THE STRIKE |
-| 361 | · · 6. SAVED AND LOADED |
-| 376 | · · 4. REPAID |
+| 317 | · · 3. AT THE STRIKE |
+| 363 | · · 6. SAVED AND LOADED |
+| 378 | · · 4. REPAID |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 98 | `SupplierCreditCheck.FARM` | `Sectors.AGRICULTURE, LORRIES = Sectors.AUTOMOTIVE` | The two local suppliers the rule's fixtures name: the farms, which fill the shelf's meat, and the car makers, which fill the fleet's vans. |
-| 190 | `SupplierCreditCheck.WARM_AT_MOST` | `12` | The most months the town is played for its shops to expect a sale: a bound, not a count - the fixture fails when it passes. |
+| 192 | `SupplierCreditCheck.WARM_AT_MOST` | `12` | The most months the town is played for its shops to expect a sale: a bound, not a count - the fixture fails when it passes. |
 
 ## Fields (state)
 
@@ -77,13 +79,13 @@
 | 62 | `static int fails` |  |
 | 63 | `static PrintStream out` |  |
 | 64 | `static PrintStream quiet` |  |
-| 192 | `static int closedMonths, playedMonths` |  |
+| 194 | `static int closedMonths, playedMonths` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 343 | **type** `public class SupplierCreditCheck` | The grocers' supplier credit (0.7.44): stock bought on the suppliers' credit when the till cannot pay for it, owed for a month, repaid out of the sale it stocked - on both sides' books, through the money audit to the ... |
+| 60 | 345 | **type** `public class SupplierCreditCheck` | The grocers' supplier credit (0.7.44): stock bought on the suppliers' credit when the till cannot pay for it, owed for a month, repaid out of the sale it stocked - on both sides' books, through the money audit to the ... |
 | 66 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 71 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 77 | 5 | `static void quietly(Runnable r)` |  |
@@ -96,12 +98,13 @@
 | 101 | 9 | `static SupplierCredit clearing(double limit, double till)` | One clearing on a fresh ledger covering meat and grains: 200 of meat from the farms, 50 of grains from the world, 30 of vans. |
 | 111 | 51 | `static void theRule()` |  |
 
-### 2-6. IN A CITY (lines 163-402)
+### 2-6. IN A CITY (lines 163-404)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 169 | 19 | `static Game city(Path root, String name)` | A town with households, shops, a bank and the food plants: founded and stood at once, no month played (FS9; it was played two years, BondCheck's, without its second branch). |
-| 194 | 8 | `static MoneyAudit.Result play(Game g)` |  |
-| 204 | 8 | `static double shelfBought(ham.citybuildersim.sectors.Retail shops)` | What the shops bought of the shelf's goods in the month just played, in money. |
-| 213 | 189 | `static void inACity(Path root) throws Exception` |  |
+| 169 | 5 | `static Game city(Path root, String name)` | A town with households, shops, a bank and the food plants: founded and stood at once, no month played (FS9; it was played two years, BondCheck's, without its second branch). |
+| 176 | 14 | `static void stand(Game g)` | ...the same town, in a city not founded yet (PowerDrawCheck's brownout of it). |
+| 196 | 8 | `static MoneyAudit.Result play(Game g)` |  |
+| 206 | 8 | `static double shelfBought(ham.citybuildersim.sectors.Retail shops)` | What the shops bought of the shelf's goods in the month just played, in money. |
+| 215 | 189 | `static void inACity(Path root) throws Exception` |  |
 

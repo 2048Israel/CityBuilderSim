@@ -128,7 +128,7 @@ public final class CopperMining extends ExtractionSector {
         LandManager land = game.getLandManager();
         if (land == null) return asked;
         List<Dig> digs = digs(g);
-        if (digs.isEmpty()) return dig(land, asked);
+        if (digs.isEmpty()) return digFor(land, asked);
         double nameplate = 0;
         for (Dig d : digs) nameplate += d.capacity();
         double came = 0;
@@ -139,7 +139,7 @@ public final class CopperMining extends ExtractionSector {
                 came += part;
                 continue;
             }
-            double field = part * d.dig(), got = dig(land, d.type(), field, i > 0);
+            double field = part * d.dig(), got = digFor(land, d.type(), field, i > 0);
             came += got / d.dig();
             // ...and what of its ask each kind got, as ExtractionSector keeps it (NG1), so a mill's inputs follow its dig.
             noteDug(d.type(), d.dig(), field, got);
@@ -167,7 +167,7 @@ public final class CopperMining extends ExtractionSector {
                 out[i] = Math.max(0, ask);
                 continue;
             }
-            double ore = asked.get(k.type()), left = land.getRemaining(Resource.COPPER, k.type());
+            double ore = asked.get(k.type()), left = leftFor(land, k.type());
             out[i] = ore <= left ? ask : ask * (Math.max(0, left) / ore);
         }
         return out;

@@ -1,6 +1,6 @@
 # PartnersPage.java - 1,184 lines · 59 methods · 13 constants · interface
 
-`ham/citybuildersim/ui/PartnersPage.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PartnersPage.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Trade &gt; Partners (WN6; docs/studies/spec-nations.md 8, board 2) and a nation's page behind it: who the city trades with, nation by nation; for a
 > chosen good, where the next unit goes and what it nets there; the good's band this month and what moves it; and, for one nation, its figures, our trade
@@ -14,7 +14,7 @@
 > WHAT SURVIVES THE REDRAW. TradeScreen redraws every month; the nation shown, the span, the good and the goods' fold are fields here (and the folds
 > TradeScreen's openLines), so a month landing leaves the page where the player left it.
 
-**Uses:** [Palette](Palette.md) (109), [Kept](Kept.md) (88), [PartnersView](PartnersView.md) (58), [Good](Good.md) (18), [WorldMarket](WorldMarket.md) (15), [Icons](Icons.md) (13), [Pieces](Pieces.md) (10), [TradeScreen](TradeScreen.md) (9), [Money](Money.md) (8), [Nations](Nations.md) (7), [NationsMap](NationsMap.md) (6), [PartnerTrade](PartnerTrade.md) (5), [UserInterface](UserInterface.md) (2), [WorldData](WorldData.md) (2), [Game](Game.md) (1)
+**Uses:** [Palette](Palette.md) (109), [Kept](Kept.md) (88), [PartnersView](PartnersView.md) (58), [Good](Good.md) (18), [WorldMarket](WorldMarket.md) (15), [Icons](Icons.md) (13), [Money](Money.md) (11), [Pieces](Pieces.md) (10), [TradeScreen](TradeScreen.md) (9), [Nations](Nations.md) (7), [NationsMap](NationsMap.md) (6), [PartnerTrade](PartnerTrade.md) (5), [UserInterface](UserInterface.md) (2), [WorldData](WorldData.md) (2), [Game](Game.md) (1)
 
 **Used by (2):** [KeptBench](KeptBench.md), [TradeScreen](TradeScreen.md)
 

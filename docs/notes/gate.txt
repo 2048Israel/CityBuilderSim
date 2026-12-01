@@ -1,8 +1,8 @@
-# gate of Merge batch/ASH3: after CBK3: four small mends from Ashbourne findings 13, 15, 10, 6: the buyback card shows the bank's loss and capital after; a licence wait counts as its school's demand; the rollover nets maturities against the operating balance; Retail weighs every format it could staff, and a short shelf prices above its floor; and HG2 bundled in (11-28, the same shop: HG1-notes section 6), the founding year goes hungry, a default-founded city's first shop selling only at about month 15-17, traced and mended at its cause. An ensemble, 0.9.224
-# date: 2026-11-29
+# gate of Merge batch/PL1: a building's power draw follows its output or staffing: an idle works draws its standing share, the orchestrator's call on Ashbourne's finding 11 (real load follows output), 0.9.239
+# date: 2026-12-01
 # earth-2.bin: named
 # nightly: 2026-11-29 04:52 0.9.223 7b41beaba 4,000 months: RED, exit 1 in 617 s: FAIL a building on the map moved 6 time(s), months 3002-3998; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 2 SLOWER, 1 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-11-29-7b41beaba-hfMWT8Ja; SaveSlotCheck | the median due month, 30.0 ms, holds the clock at most CLOCK_MS (25 ms) | previous 22.2, tonight 28.5, budget 25 ms | RES3 0.9.216 4d9c5aebef4e1e715a81753212a12aeda412078b; KeptTimingCheck | the kept month on the Sectors list is within KEPT_SECTORS_MS (18.0 ms) | previous 6.16, tonight 47.1, budget 18 ms | RES3 0.9.216 4d9c5aebef4e1e715a81753212a12aeda412078b
-# suite: 259 harnesses run in 1584s: 243 passed, 16 failed
+# suite: 273 harnesses run in 1967s: 255 passed, 18 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -29,20 +29,26 @@ HoldersCheck | ...until it has none: the dial past the bank's holding took all o
 HoldersCheck | fixture: ...and the step came from the households                        FAIL
 HoldersCheck | fixture: in the middle - the households still hold some                  FAIL
 HoldersCheck | 4 FAILED
+BondCheck | exit 1
+BondCheck | ...and the plan says what the book would have cleared the whole at                           FAIL  NaN against NaN
+BondCheck | 1 FAILED
 DenominationCheck | exit 1
-DenominationCheck | the same output                                                FAIL  11.5981701871 != 11.5981924515  (1.92e-06 apart)
-DenominationCheck | ...and the same year of it                                     FAIL  152.9469257856 != 152.9468445083  (5.31e-07 apart)
-DenominationCheck | the same rent                                                  FAIL  0.0001603880 != 0.0001603876  (1.99e-06 apart)
-DenominationCheck | the same price level                                           FAIL  1.6373365762 != 1.6373484346  (7.24e-06 apart)
-DenominationCheck | the same currency                                              FAIL  0.0095178430 != 0.0095178965  (5.62e-06 apart)
-DenominationCheck | the same treasury                                              FAIL  666.6568209883 != 666.6566926446  (1.93e-07 apart)
-DenominationCheck | the same bank                                                  FAIL  123.1136405339 != 123.1142246718  (4.74e-06 apart)
-DenominationCheck | 7 FAILED
+DenominationCheck | the same people live there, to the person                      FAIL
+DenominationCheck | the same output                                                FAIL  9.1137898392 != 9.2337835018  (0.0130 apart)
+DenominationCheck | ...and the same year of it                                     FAIL  120.1915304443 != 123.7210262154  (0.0285 apart)
+DenominationCheck | the same rent                                                  FAIL  0.0001687601 != 0.0001638897  (0.0297 apart)
+DenominationCheck | the same price level                                           FAIL  1.4189003159 != 1.4359049282  (0.0118 apart)
+DenominationCheck | the same currency                                              FAIL  0.0077876016 != 0.0080407368  (0.0315 apart)
+DenominationCheck | the same treasury                                              FAIL  551.5046889732 != 551.3931966559  (0.000202 apart)
+DenominationCheck | the same shops' till                                           FAIL  0.0598714205 != 0.0159864663  (2.75 apart)
+DenominationCheck | the same bank                                                  FAIL  155.3870118212 != 159.6789217048  (0.0269 apart)
+DenominationCheck | 9 FAILED
 PriceLevelCheck | exit 1
+PriceLevelCheck | FAIL h.capitalTaxWrittenOff is N at the factor and R at today's prices
 PriceLevelCheck | --twin-1900: the twins part only where rounding parts two cities of one level (month 17: 0 same-level pairs and 16 across) FAIL
 PriceLevelCheck | FAIL mkt.DIESEL.demand (real) month 17: 37.89090722 at the factor , 37.89090199 at today's prices (1.38e-07 apart)
 PriceLevelCheck | every real series equal within 1.0E-9 (worst 1.4e-07 in mkt.DIESEL.demand)             FAIL
-PriceLevelCheck | 2 FAILED
+PriceLevelCheck | 3 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
@@ -53,18 +59,19 @@ PlanCheck | 2 FAILED
 DeathRecordCheck | exit 1
 DeathRecordCheck | the layoff adds at most one orphan against its twin in every month of the two years FAIL
 DeathRecordCheck | 1 FAILED
+FoodProcessingCheck | exit 2
+FoodProcessingCheck | ...and the sector still owns nothing in it, which is what these two rules are about FAIL  it wants nothing: the city eats what a Meat Works makes, but at $0.96 a kilo for meat there is nothing left in it after the wages
+FoodProcessingCheck | fixture: a Meat Works on a farm's floor is an ordinary business          FAIL  $-1,582.15 a month
 CarCheck | exit 1
 CarCheck | the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at FAIL  4800 trials, no edge found
 CarCheck | 1 FAILED
-AuctionCheck | exit 1
-AuctionCheck | fixture: the played market covers the lineup serial                                  FAIL
-AuctionCheck | 1 FAILED
-GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 56 month(s) FAIL
-GroundSkipCheck | 1 FAILED
-UiSteadyCheck | exit 1
-UiSteadyCheck | 2. 054-government-revenue: an unchanged redraw makes no node new and lets none go (540 nodes)    FAIL  2 made, 2 lost: Label "Capital gains: assessed ..." in Column; LabeledText in Label
-UiSteadyCheck | UiSteadyCheck: 1 FAILED
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | 1 FAILED
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  3 Rod Mills, 7.4 minutes
+CopperRefiningCheck | 2 FAILED
+GroundSkipCheck | exit 1
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 58 month(s) FAIL
+GroundSkipCheck | 1 FAILED
+UiSteadyCheck | exit 1
+UiSteadyCheck | 2. 055-government-revenue: an unchanged redraw makes no node new and lets none go (701 nodes)    FAIL  2 made, 2 lost: Label "Capital gains: assessed ..." in Column; LabeledText in Label
+UiSteadyCheck | UiSteadyCheck: 1 FAILED

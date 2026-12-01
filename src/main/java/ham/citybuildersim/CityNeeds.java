@@ -1,5 +1,7 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.sectors.Haulage;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,6 +35,11 @@ import java.util.List;
  * too (SERVED, below). What is listed, and in what order, is still read on
  * the lines as they stood.
  *
+ * Since UX4 (2026-11-30) every need has that verdict, a flag's and a stock's too
+ * (Need.met()), and the needs sidebar's eleven circles are read here (rings(), at
+ * the foot), so the sidebar, Build's rings and the Services rings show one share,
+ * one colour and one word.
+ *
  * Reads the city; changes nothing. Every figure is a getter the screens
  * already read.
  */
@@ -50,7 +57,14 @@ public final class CityNeeds {
         /** The through trips with no highway to take them (FR7, 2026-10-18): the Elevated Highway's need, beside ROADS' streets. */
         HIGHWAYS,
         /** The people going short of food (HG1): the households' hunger, both halves. */
-        FOOD
+        FOOD,
+        /** The people out of work (UX4): the sidebar's Jobs circle, never a NEEDS YOU row (jobs()). */
+        JOBS,
+        /** The city's own haulage (UX4): the sidebar's Freight circle, never a NEEDS YOU row (freight()). */
+        FREIGHT;
+
+        /** Whether it is a kind of the list's (measure()): all but the sidebar's own two. */
+        public boolean listed() { return this != JOBS && this != FREIGHT; }
     }
 
     /** Where a need's fix is: the screen its row opens. */
@@ -62,7 +76,11 @@ public final class CityNeeds {
         /** Build › Shops (HG1): FOOD when the shelves left the people short. */
         SHOPS,
         /** Policy › Promises › Food (HG1): FOOD when the people could not pay for a basket. */
-        FOOD_PROMISE
+        FOOD_PROMISE,
+        /** The People page (UX4): the drawer's OUT OF WORK door, and the sidebar's Jobs circle. */
+        JOBS,
+        /** Infrastructure › Freight (UX4): the sidebar's Freight circle. */
+        FREIGHT
     }
 
     /**
@@ -88,7 +106,12 @@ public final class CityNeeds {
      *                a care's staffed places (the last two since 0.7.41); b
      *                its third, who would come and be hired, the demand,
      *                the load the road's curve reads, the people - so a
-     *                served row is a over b
+     *                served row is a over b. Since UX4 so are the homes (the
+     *                households with the home they want, of all), the cells
+     *                (the caught who were held, of the caught) and the dead
+     *                (those a month dealt with, of them and the waiting); for JOBS
+     *                the people out of work and the posts open, for FREIGHT
+     *                the trucks and the trucks needed
      * @param wires   whether a POWER row reads the wires, not the plants:
      *                the wires' served share is the lower (powerPeak()), so the
      *                advice it feeds measures the grid's units (BuildAdvice.measureOf());
@@ -133,24 +156,66 @@ public final class CityNeeds {
                     return verdict(kind, care, servedShare(a, b));
                 case HIGHWAYS:
                     return highwayVerdict(servedShare(a, b), value);
+                case FREIGHT:
+                    return CityNeeds.served(value, 0, FREIGHT_RED);
                 default:
                     return null;
             }
         }
 
         /**
-         * The row's colour on a screen (0.7.41): a served row's verdict, so a
-         * gauge and its row read one colour everywhere; any other row's level.
+         * THE ONE VERDICT, for every kind with a share (UX4): how much of the
+         * need is met, the state and the word - a served row's own (served());
+         * for the rest the row's level over the share its line asks, so a ring
+         * is full exactly while the row is off NEEDS YOU's list:
+         *
+         *   HOMES    the households with the home they want, of all;
+         *   CELLS    the caught who were held, of the caught;
+         *   DEAD     the dead a month dealt with, of them and the waiting;
+         *   FOOD     the fed, over the share fed at the line;
+         *   JOBS     the employed, over the share in work at the line;
+         *   CRIME    the line, over the rate;
+         *   PLOTS, GROUND   what is left, over the line.
+         *
+         * Null for a row that is not a need of the city's people or ground
+         * (the money, the promises, the builders).
+         */
+        public Served met() {
+            Served s = served();
+            if (s != null) return s;
+            double share;
+            switch (kind) {
+                case HOMES: case CELLS: case DEAD: share = servedShare(a, b); break;
+                case FOOD: case JOBS:   share = (1 - value) / (1 - yellow); break;
+                case CRIME:             share = servedShare(yellow, value); break;
+                case PLOTS: case GROUND: share = yellow > 0 ? Math.max(0, value) / yellow : 1; break;
+                default: return null;
+            }
+            // Off the list is met, whatever rounding left the pair; from 100% the worst a ring says is "tight", as a served row's.
+            if (level == 0) share = Math.max(1, share);
+            return new Served(share, level == 2 && share >= 1 ? 1 : level, level == 0 ? ENOUGH : share >= 1 ? TIGHT : SHORT);
+        }
+
+        /**
+         * The row's colour on a screen (0.7.41): its verdict's (met(); a served
+         * row's alone until UX4), so a gauge and its row read one colour
+         * everywhere; the level of a row with no share.
          * What is listed, its order and the chip stay on level().
          */
         public int verdictLevel() {
-            Served s = served();
+            Served s = met();
             return s == null || s.level() < 0 ? level : s.level();
         }
 
         Need withOnSite(String moreReading, long units, double months, int newLevel) {
             return new Need(label, reading + moreReading, newLevel, near, kind, go, care, school,
                     value, yellow, red, higherWorse, units, months, a, b, wires);
+        }
+
+        /** The same row with its pair (UX4): what met() reads of a flag, and of a row built with none. */
+        Need withPair(double have, double asked) {
+            return new Need(label, reading, level, near, kind, go, care, school,
+                    value, yellow, red, higherWorse, onSite, onSiteMonths, have, asked, wires);
         }
 
         /** The same row read by the wires: powerPeak()'s answer, set on the POWER row after network() has built it. */
@@ -175,7 +240,7 @@ public final class CityNeeds {
     /** The same four shapes without the toolkit (Formats), for a harness and a log. */
     public static final Words PLAIN = new Words() {
         @Override public String people(double count)       { return Formats.INSTANCE.count(count); }
-        @Override public String money(double thousands)    { return Formats.INSTANCE.amount(thousands); }
+        @Override public String money(double thousands)    { return Formats.INSTANCE.sum(thousands); }
         @Override public String shortNumber(double value) {
             if (value >= 1_000_000) return String.format("%.1fM", value / 1_000_000);
             if (value >= 10_000)    return String.format("%.0fk", value / 1_000);
@@ -248,6 +313,21 @@ public final class CityNeeds {
      * household share (IPC Phase 5: a fifth of households with an extreme lack of food).
      */
     public static final double HUNGER_YELLOW = .04, HUNGER_RED = .20;
+
+    /**
+     * The share of the labour force out of work (UX4; the People page's lines until then): under JOBLESS_SHORT nobody is
+     * spare and the next building goes unstaffed, over JOBLESS_HIGH is high (Toronto runs 8.0% and Madrid 9.0%, the high end
+     * of the big rich-country cities), and over JOBLESS_FAR - the share at which nobody moves here for work - far too many.
+     */
+    public static final double JOBLESS_SHORT = .03, JOBLESS_HIGH = .07, JOBLESS_FAR = Migration.ARRIVALS_STOP_OUT_OF_WORK;
+
+    /** The verdict on a share out of work (UX4): 0 a healthy slack, 1 high or nobody spare, 2 far too many - strictly past each line, as the People page always struck it. */
+    public static int joblessLevel(double jobless) {
+        return jobless > JOBLESS_FAR ? 2 : jobless > JOBLESS_HIGH || jobless < JOBLESS_SHORT ? 1 : 0;
+    }
+
+    /** The share of the city's own tonnes the trucks carry at or under which the sidebar's Freight circle is red (UX4): half of them left standing. */
+    public static final double FREIGHT_RED = .50;
 
     /**
      * The sick rate, the share of the workforce off sick (0.7.28): the left
@@ -323,6 +403,13 @@ public final class CityNeeds {
        would come and be hired); amber between - "short" under 100%, "tight"
        at 100% or more. What NEEDS YOU lists is untouched: its levels still
        decide what is listed, in what order, and the chip.
+
+       NEVER RED FROM 100% (UX4, 2026-11-30; UX1's audit: "a red ring reads
+       104%"). The road's red line is 1/FREE_FLOW, 111%, and a network's is
+       100% itself, so a share that met the whole of its need drew a red ring.
+       Red wants a share under 100% now: at 100% or more the worst a gauge
+       says is "tight", in amber. The lines are as they were (servedLines()),
+       and so is the list.
        ===================================================================== */
 
     /** The gauges' words (0.7.41), the same on every screen: what the figure is, and its verdict's three words. */
@@ -364,7 +451,42 @@ public final class CityNeeds {
     public record Served(double share, int level, String word) {
         /** Green: 100% or more and off NEEDS YOU's list. */
         public boolean enough() { return level == 0; }
+
+        /**
+         * The words under its ring, the same on every screen (UX4): "served,
+         * enough", "served, tight", or "short" - never "served" under a ring
+         * that is short ("served, short" until then), nor where what is served
+         * is under the whole of it (the through trips no highway is wanted for
+         * yet: "enough"). With no verdict, "served" from 100% and nothing under it.
+         */
+        public String words() {
+            if (word == null) return share >= 1 ? SERVED : "";
+            return share >= 1 ? SERVED + ", " + word : word;
+        }
+
+        /** ...and the figure in it (UX4): its share, or a dash where a share under 100% is enough (no highway is wanted yet), so no full green ring reads 0%. */
+        public String figure() { return level == 0 && share < 1 ? "—" : servedPct(share); }
+
+        /** ...and those words before a line's own, " · " between them; nothing where it has none. */
+        public String opens() {
+            String said = words();
+            return said.isEmpty() ? "" : said + " · ";
+        }
+
+        /**
+         * How much of its ring is drawn (UX4), 0 to 1: all of it while the
+         * need is met, its share while it is short - at most SHORT_ARC, so a
+         * ring at 99.8% shows its gap and is not read as a full one.
+         */
+        public double arc() {
+            if (Double.isNaN(share)) return 0;
+            if (level == 0 || share >= 1) return 1;
+            return Math.max(0, Math.min(SHORT_ARC, share));
+        }
     }
+
+    /** The most of its ring a short need draws (UX4): what is left open is a gap the eye takes for one on the sidebar's small circles. */
+    public static final double SHORT_ARC = .95;
 
     /** Supply over demand, unclamped (0.7.41): nothing asked of it is all of it met, +∞; nothing supplying a demand is nothing, 0. */
     public static double servedShare(double supply, double demand) {
@@ -395,12 +517,13 @@ public final class CityNeeds {
     /**
      * The verdict on a served share against two lines in served terms (0.7.41):
      * green past `offList` (strictly, as NEEDS YOU lists a row at its line)
-     * and at 100% or more; red at or under `red`; amber between, "short"
-     * under 100% and "tight" from it. Not a number has no verdict.
+     * and at 100% or more; red at or under `red` and under 100% (UX4); amber
+     * between, "short" under 100% and "tight" from it. Not a number has no
+     * verdict.
      */
     public static Served served(double share, double offList, double red) {
         if (Double.isNaN(share)) return new Served(share, -1, null);
-        int level = share <= red ? 2 : share >= 1 && share > offList ? 0 : 1;
+        int level = share < 1 && share <= red ? 2 : share >= 1 && share > offList ? 0 : 1;
         return new Served(share, level, level == 0 ? ENOUGH : share < 1 ? SHORT : TIGHT);
     }
 
@@ -447,7 +570,8 @@ public final class CityNeeds {
     public static Served highwayVerdict(double share, double fill) {
         if (Double.isNaN(share) || Double.isNaN(fill)) return new Served(share, -1, null);
         int level = fill >= HIGHWAY_RED_FILL ? 2 : fill >= HIGHWAY_MIN_FILL ? 1 : 0;
-        return new Served(share, level, level == 0 ? ENOUGH : SHORT);
+        if (level == 2 && share >= 1) level = 1;   // never red from 100% (UX4)
+        return new Served(share, level, level == 0 ? ENOUGH : share >= 1 ? TIGHT : SHORT);
     }
 
     /** The one verdict on a served share of one of NEEDS YOU's served kinds (0.7.41); null for a kind that is not a supply against a demand (and for the highways, whose verdict is highwayVerdict()'s). */
@@ -490,7 +614,6 @@ public final class CityNeeds {
         Healthcare care = game.getHealthcare();
         Education schools = game.getEducation();
         Crime crime = game.getCrime();
-        FamilyModel families = game.getFamilies();
         Bank bank = game.getBank();
         PopulationCohorts cohorts = game.getCohorts();
         double[] staffing = game.getPopulationManager().getJobFillRate();
@@ -548,24 +671,24 @@ public final class CityNeeds {
         // Listed on the cover as it always was; read as served (0.7.41), the
         // same places over the same people unclamped - "covered" until then.
         double general = careCover(game, CareType.GENERAL, cohorts, staffing);
-        under(out, "GENERAL CARE", servedPct(careServed(game, CareType.GENERAL, cohorts, staffing)) + " " + SERVED,
+        under(out, "GENERAL CARE", careReading(game, w, CareType.GENERAL, cohorts, staffing),
                 general, GENERAL_YELLOW, GENERAL_RED,
                 Kind.CARE, Go.HEALTHCARE, CareType.GENERAL, EducationType.NONE,
-                careHave(game, CareType.GENERAL, staffing), CareType.GENERAL.populationServed(cohorts));
+                careTreats(game, CareType.GENERAL, cohorts, staffing), CareType.GENERAL.populationServed(cohorts));
         onTheWay(game, w, out, pace, t -> t.getCare() == CareType.GENERAL);
 
         double childcare = careCover(game, CareType.CHILDCARE, cohorts, staffing);
-        under(out, "CHILDCARE", servedPct(careServed(game, CareType.CHILDCARE, cohorts, staffing)) + " " + SERVED,
+        under(out, "CHILDCARE", careReading(game, w, CareType.CHILDCARE, cohorts, staffing),
                 childcare, OTHER_CARE_YELLOW, OTHER_CARE_RED,
                 Kind.CARE, Go.HEALTHCARE, CareType.CHILDCARE, EducationType.NONE,
-                careHave(game, CareType.CHILDCARE, staffing), CareType.CHILDCARE.populationServed(cohorts));
+                careTreats(game, CareType.CHILDCARE, cohorts, staffing), CareType.CHILDCARE.populationServed(cohorts));
         onTheWay(game, w, out, pace, t -> t.getCare() == CareType.CHILDCARE);
 
         double senior = careCover(game, CareType.SENIOR, cohorts, staffing);
-        under(out, "SENIOR CARE", servedPct(careServed(game, CareType.SENIOR, cohorts, staffing)) + " " + SERVED,
+        under(out, "SENIOR CARE", careReading(game, w, CareType.SENIOR, cohorts, staffing),
                 senior, OTHER_CARE_YELLOW, OTHER_CARE_RED,
                 Kind.CARE, Go.HEALTHCARE, CareType.SENIOR, EducationType.NONE,
-                careHave(game, CareType.SENIOR, staffing), CareType.SENIOR.populationServed(cohorts));
+                careTreats(game, CareType.SENIOR, cohorts, staffing), CareType.SENIOR.populationServed(cohorts));
         onTheWay(game, w, out, pace, t -> t.getCare() == CareType.SENIOR);
 
         // The dead are a STOCK: a backlog does not clear itself and the plots do
@@ -573,6 +696,8 @@ public final class CityNeeds {
         double unburied = care.getUnburied();
         flag(out, "THE DEAD", unburied > 0 ? w.people(unburied) + " unburied" : "all dealt with",
                 unburied > 0, unburied > 0, Kind.DEAD, Go.HEALTHCARE, unburied);
+        out.set(out.size() - 1, out.get(out.size() - 1).withPair(care.getBurials() + care.getCremations(),
+                care.getBurials() + care.getCremations() + unburied));   // Healthcare.getDeathCareRatio()'s two
         onTheWay(game, w, out, pace, t -> t.getCare() == CareType.BURIAL || t.getCare() == CareType.CREMATION);
 
         /*
@@ -621,16 +746,11 @@ public final class CityNeeds {
         double unheld = crime.getNotHeld();
         over(out, "CELLS", unheld >= 1 ? w.people(unheld) + " caught, not held" : "enough for the caught",
                 unheld, CELLS_YELLOW, CELLS_RED,
-                Kind.CELLS, Go.SAFETY, CareType.NONE, EducationType.NONE, 0, 0);
+                Kind.CELLS, Go.SAFETY, CareType.NONE, EducationType.NONE, crime.getAdmitted(), crime.getAdmitted() + unheld);
         onTheWay(game, w, out, pace, t -> t.getSafety() == SafetyType.PRISON);
 
         /* ------------------------------- the housing ------------------------------- */
-        // Who lives past the census line, overcrowded, wants a home as much as who has none (RES3c, 2026-11-25, call A).
-        double unplaced = families.getStillUnplaced(), wanting = game.getHouseholdsWantingAHome();
-        over(out, "HOMES", unplaced >= .5 ? w.people(unplaced) + " with nowhere to live"
-                        : wanting >= .5 ? w.people(wanting) + " overcrowded" : "everybody housed",
-                wanting, .5, 25, Kind.HOMES, Go.HOMES, CareType.NONE, EducationType.NONE, 0, 0);
-        onTheWay(game, w, out, pace, t -> t.getCategory() == BuildingType.RESIDENTIAL);
+        out.add(homes(game, w, pace));
 
         /* --------------------------------- the food --------------------------------- */
         out.add(food(game));
@@ -727,6 +847,56 @@ public final class CityNeeds {
         return out;
     }
 
+    /**
+     * The HOMES row on its own (UX4), as measure() lists it: what the People page colours the homes by, so it
+     * and NEEDS YOU agree. Its pair is the households with the home they want over every household.
+     */
+    public static Need homes(Game game, Words w) { return homes(game, w, new SitePace(game)); }
+
+    private static Need homes(Game game, Words w, SitePace pace) {
+        // Who lives past the census line, overcrowded, wants a home as much as who has none (RES3c, 2026-11-25, call A).
+        double unplaced = game.getFamilies().getStillUnplaced(), wanting = game.getHouseholdsWantingAHome();
+        double households = Math.max(wanting, game.getFamilies().totalHouseholds());
+        List<Need> one = new ArrayList<>(1);
+        over(one, "HOMES", unplaced >= .5 ? w.people(unplaced) + " with nowhere to live"
+                        : wanting >= .5 ? w.people(wanting) + " overcrowded" : "everybody housed",
+                wanting, .5, 25, Kind.HOMES, Go.HOMES, CareType.NONE, EducationType.NONE, households - wanting, households);
+        onTheWay(game, w, one, pace, t -> t.getCategory() == BuildingType.RESIDENTIAL);
+        return one.get(0);
+    }
+
+    /**
+     * The people out of work (UX4): the sidebar's Jobs circle, and the one verdict on the figure for every screen that shows
+     * it (joblessLevel()). Not in measure()'s list: OUT OF WORK is a symptom, with no lever of its own (the drawer's own note),
+     * so NEEDS YOU neither lists nor counts it.
+     */
+    public static Need jobs(Game game) {
+        PopulationManager people = game.getPopulationManager();
+        double jobless = people.getUnemploymentRate();
+        double open = 0;
+        for (long v : people.getJobVacancy()) open += v;
+        String reading = String.format("%.1f%% out of work", jobless * 100) + (jobless < JOBLESS_SHORT ? ", nobody spare" : "");
+        return new Need("JOBS", reading, joblessLevel(jobless), Math.max(0, Math.min(1, jobless / JOBLESS_HIGH)),
+                Kind.JOBS, Go.JOBS, CareType.NONE, EducationType.NONE, jobless, JOBLESS_HIGH, JOBLESS_FAR, true,
+                0, Double.NaN, people.getUnemployed(), open);
+    }
+
+    /**
+     * The city's own haulage (UX4): the share of the tonnes it moves between its businesses that the trucks, and the teams
+     * before them, can carry (Haulage.getShare()) - the sidebar's Freight circle. Not in measure()'s list: the depots are the
+     * investors' to build, so NEEDS YOU neither lists nor counts it. Null in a city that moves nothing.
+     */
+    public static Need freight(Game game) {
+        Haulage haulage = game.getSectors().freight().haulage();
+        if (!(haulage.getNeed() > 0)) return null;
+        double share = haulage.getShare();
+        // All of it carried is a literal 1, and off the line.
+        int level = share >= 1 ? 0 : share <= FREIGHT_RED ? 2 : 1;
+        return new Need("FREIGHT", servedPct(share) + " of the city's tonnes carried", level, Math.max(0, Math.min(1, 1 / Math.max(share, 1e-9))),
+                Kind.FREIGHT, Go.FREIGHT, CareType.NONE, EducationType.NONE, share, 1, FREIGHT_RED, false,
+                0, Double.NaN, haulage.trucks(), haulage.trucksNeeded());
+    }
+
     /** Free ground under which NEEDS YOU lists the GROUND row: a block, 100,000 sq ft. */
     public static final double GROUND_YELLOW = LandManager.BLOCK_SQ_FT;
 
@@ -742,8 +912,10 @@ public final class CityNeeds {
      * recovery the player bought by leaning against it. Its reading names the
      * miss and, while the rate does not lean all the way, how far the dial
      * sits from the advice the lean is measured against - the Standard
-     * rule's at any strictness (0.7.52; DebtManager.holdingRate()), named so
-     * off Standard; at rest, how far the city trusts the bank.
+     * rule's at any strictness (0.7.52; DebtManager.holdingRate()), on the
+     * smoothing rule's path while the rule holds the dial (ASH2-H;
+     * DebtManager.holdingPath()), named so off Standard; at rest, how far
+     * the city trusts the bank.
      * The lever is the policy rate (Go.MONEY). The header's INFLATION tile
      * and the Policy tab's flag read the same row, so the three agree.
      */
@@ -762,7 +934,7 @@ public final class CityNeeds {
             reading = String.format("trust falling: %.1f pts %s the target", Math.abs(miss) * 100, miss >= 0 ? "over" : "under");
             if (e.getLean() < 1) {
                 PriceIndex index = game.getPriceIndex();
-                double rule = rates.holdingRate(index.hasRate() ? index.inflation() : rates.getInflationTarget());
+                double rule = rates.holdingPath(index.hasRate() ? index.ruleInflation() : rates.getInflationTarget());
                 double gap = rule - rates.getPolicyRate();
                 reading += String.format(", the dial %.1f pts %s the %s", Math.abs(gap) * 100, gap >= 0 ? "under" : "over",
                         rates.getStrictness() == DebtManager.Strictness.STANDARD ? "rule" : "Standard rule");
@@ -872,29 +1044,151 @@ public final class CityNeeds {
     }
 
     /**
-     * The worst need of those a screen answers: the highest level, and of
-     * equals the first in NEEDS YOU's order - the row the panel would list
-     * first. Null when none of them is near its line.
+     * The need that speaks for a group of them (UX4): the worst verdict, of
+     * equals the least met, of those the first in order - what a sidebar
+     * circle, a Build tile and a Services system show when several needs
+     * share them, so the three name the same one. Null with none.
      */
-    public static Need worst(List<Need> all, Go go) {
-        for (Need n : biting(all)) if (n.go() == go) return n;
-        return null;
+    public static Need least(List<Need> all, java.util.function.Predicate<Need> of) {
+        Need found = null;
+        double share = 0;
+        for (Need n : all) {
+            if (!of.test(n)) continue;
+            Served met = n.met();
+            double s = met == null || Double.isNaN(met.share()) ? Double.POSITIVE_INFINITY : met.share();
+            if (found == null || n.verdictLevel() > found.verdictLevel()
+                    || n.verdictLevel() == found.verdictLevel() && s < share) {
+                found = n;
+                share = s;
+            }
+        }
+        return found;
+    }
+
+    /* =====================================================================
+       THE NEEDS SIDEBAR'S CIRCLES (UX4, 2026-11-30). UX1's brief: "the needs
+       as a sidebar of small circles and words". Eleven circles in three areas,
+       each read from the rows above and from jobs() and freight(); where a
+       circle has several rows it shows least()'s. What it draws is met()'s: the
+       ring its arc(), the colour its level(). The figure under its word and the
+       line its hover shows are written here, in the interface's own words for a
+       figure, so a harness can hold the figure against the ring.
+
+       WHY HERE. The needs were read three ways that disagreed (UX1's audits 1
+       and 2): the drawer's rows, Build's rings and the Services rings, each with
+       its own arc, its own colour or its own word.
+       ===================================================================== */
+
+    /** The areas the circles are grouped by, in the sidebar's order. */
+    public enum Area { PEOPLE, SERVICES, GROUND }
+
+    /** The sidebar's circles, in its order: the word, the area, and the kinds each reads. */
+    public enum Circle {
+        HOMES("Homes", Area.PEOPLE, Kind.HOMES), JOBS("Jobs", Area.PEOPLE, Kind.JOBS), FOOD("Food", Area.PEOPLE, Kind.FOOD),
+        POWER("Power", Area.SERVICES, Kind.POWER), WATER("Water", Area.SERVICES, Kind.WATER),
+        HEALTH("Health", Area.SERVICES, Kind.CARE, Kind.DEAD, Kind.PLOTS),
+        SCHOOLS("Schools", Area.SERVICES, Kind.BASIC_SCHOOLS, Kind.HIGHER_SCHOOL),
+        SAFETY("Safety", Area.SERVICES, Kind.CRIME, Kind.CELLS),
+        STREETS("Streets", Area.GROUND, Kind.ROADS, Kind.HIGHWAYS), FREIGHT("Freight", Area.GROUND, Kind.FREIGHT),
+        LAND("Land", Area.GROUND, Kind.GROUND);
+
+        private final String word;
+        private final Area area;
+        private final java.util.Set<Kind> kinds;
+
+        Circle(String word, Area area, Kind... kinds) {
+            this.word = word;
+            this.area = area;
+            this.kinds = java.util.EnumSet.copyOf(List.of(kinds));
+        }
+
+        /** The need's word beside the circle. */
+        public String word() { return word; }
+
+        public Area area() { return area; }
+
+        /** Whether a row is one of this circle's. */
+        public boolean reads(Need n) { return kinds.contains(n.kind()); }
     }
 
     /**
-     * ...and of the served rows NEEDS YOU does NOT list, the one that is
-     * still not enough (0.7.41): general care at 90% is past its line, so
-     * not listed, and short of 100% - the worst verdict, of equals the first
-     * in order. Null when every unlisted served row is enough. Build's tile
-     * showed its tick on such a city, and Jerus clicked through to 90%.
+     * One circle as the sidebar draws it.
+     *
+     * @param need   the row that speaks for it; null while nothing asks anything of it
+     * @param met    the one verdict: the ring is its arc(), the colour its level()
+     * @param figure the few words under the circle's own
+     * @param line   what its hover says
      */
-    public static Need worstUnlisted(List<Need> all, Go go) {
-        Need found = null;
-        for (Need n : all) {
-            if (n.go() != go || n.level() > 0) continue;
-            if (n.verdictLevel() > 0 && (found == null || n.verdictLevel() > found.verdictLevel())) found = n;
+    public record Ring(Circle circle, Need need, Served met, String figure, String line) { }
+
+    /** The sidebar's circles for this city, in its order, from NEEDS YOU's rows already measured. */
+    public static List<Ring> rings(Game game, List<Need> all, Words w) {
+        List<Need> rows = new ArrayList<>(all);
+        if (game.getPopulationManager().getLabourForce() > 0) rows.add(jobs(game));
+        Need freight = freight(game);
+        if (freight != null) rows.add(freight);
+        List<Ring> out = new ArrayList<>(Circle.values().length);
+        for (Circle c : Circle.values()) out.add(ring(c, least(rows, c::reads), w));
+        return out;
+    }
+
+    /** ...one of them, for the row that speaks for it (null: nothing asked of it yet, which is met). */
+    public static Ring ring(Circle c, Need n, Words w) {
+        if (n == null) return new Ring(c, null, new Served(Double.POSITIVE_INFINITY, 0, ENOUGH), "—", c.word() + ": nothing asked of it yet");
+        return new Ring(c, n, n.met(), figure(n, w), c.word() + ": " + line(n, w));
+    }
+
+    /** The most characters a circle's figure has: what the sidebar holds beside a circle uncut. */
+    public static final int FIGURE = 12;
+
+    /**
+     * The figure under a circle's word: a served row's share, with its verdict's
+     * word while it is not enough ("48% · short", "104% · tight", "222%" - the dot between, so that 90% met is not
+     * read as lacking 90%); a stock's
+     * or a count's own figure - in FIGURE characters, what stands beside a circle
+     * uncut.
+     */
+    public static String figure(Need n, Words w) {
+        Served met = n.met();
+        switch (n.kind()) {
+            case HOMES:  return n.level() == 0 ? "all housed" : w.shortNumber(n.value()) + " short";
+            case JOBS:   return String.format("%.1f%% idle", n.value() * 100);
+            case FOOD:   return n.value() < .005 ? "all fed" : String.format("%.0f%% hungry", n.value() * 100);
+            case DEAD:   return n.level() == 0 ? "in hand" : w.shortNumber(n.value()) + " bodies";
+            case PLOTS:  return n.value() < 99.5 ? String.format("%.0f mo plots", n.value()) : String.format("%.0f y plots", n.value() / 12);
+            case CRIME:  return n.level() == 0 ? "in hand" : String.format(n.value() < 9.95 ? "%.1f× Canada" : "%.0f× Canada", n.value());
+            case CELLS:  return n.level() == 0 ? "in hand" : w.shortNumber(n.value()) + " unheld";
+            case GROUND: return n.value() > 0 ? LandManager.areaWords(n.value()) : "none free";
+            case FREIGHT: if (met.enough()) return "all carried"; break;
+            default: break;
         }
-        return found;
+        if (met == null) return "";
+        // Nothing at all of a thing that is asked for: "none", not a per cent.
+        if (met.level() > 0 && met.share() <= 0) return "none";
+        return met.figure() + (met.level() == 0 ? "" : " · " + met.word());
+    }
+
+    /** ...and what its hover says after the circle's word: the row's reading, and the pair behind it. */
+    static String line(Need n, Words w) {
+        String of;
+        switch (n.kind()) {
+            case HOMES: case JOBS: case FOOD: case POWER: case WATER: case ROADS: case FREIGHT: case GROUND: case BASIC_SCHOOLS:
+                of = ""; break;
+            default: of = n.label().toLowerCase() + " "; break;
+        }
+        String pair;
+        switch (n.kind()) {
+            case HOMES:    pair = w.people(n.b()) + " households"; break;
+            case JOBS:     pair = w.people(n.a()) + " with nothing to do · " + w.people(n.b()) + " posts open"; break;
+            case ROADS:    pair = w.shortNumber(n.b()) + " trips on " + w.shortNumber(n.a()) + " of road"; break;
+            case HIGHWAYS: pair = w.shortNumber(n.b()) + " through trips on " + w.shortNumber(n.a()) + " of highway"; break;
+            case WATER:    pair = w.shortNumber(n.a()) + " units for " + w.shortNumber(n.b()); break;
+            case CARE:     pair = n.a() < n.b() ? w.people(n.a()) + " of " + w.people(n.b()) : w.people(n.a()) + " places for " + w.people(n.b()); break;
+            case FREIGHT:  pair = n.b() > 0 ? w.people(n.a()) + " trucks for " + w.people(n.b()) : null; break;
+            case DEAD:     pair = n.level() > 0 ? w.people(n.a()) + " of " + w.people(n.b()) + " dealt with" : null; break;
+            default:       pair = null;
+        }
+        return of + n.reading() + (pair == null ? "" : " · " + pair);
     }
 
     /* =====================================================================
@@ -914,6 +1208,13 @@ public final class CityNeeds {
      * beds' cover times the share who could pay); past them the spare beds
      * still count, so a city with room and a dear fee is not told to build
      * (its lever is the fee). Nobody priced out, the beds, as before.
+     *
+     * ...AND WHAT IS SERVED IS WHO IS TREATED (UX4, its review): the share
+     * every ring and circle shows is held to the people who can pay
+     * (treats()), since a spare bed treats nobody who cannot - 200 beds for
+     * 100 people of whom 50 cannot pay serve 50%, as the month applies it
+     * (Game: the coverage times the share who can pay), not 150%. The list
+     * reads careCover(), as above.
      */
 
     /** How much of the people who need a kind of care the staffed beds less the priced out could take, 0 to 1 (0.7.106; the beds alone until then, Game.careCoverage()'s). */
@@ -921,12 +1222,32 @@ public final class CityNeeds {
         return Health.coverageOf(careHave(game, care, staffing), care.populationServed(cohorts));
     }
 
-    /** ...the same places over the same people, unclamped: what the care rows read as served (0.7.41), and Build's care rings. */
+    /** ...what those places serve over the same people, unclamped while nobody is priced out (treats()): what the care rows read as served (0.7.41), and Build's care rings. */
     public static double careServed(Game game, CareType care, PopulationCohorts cohorts, double[] staffing) {
-        return servedShare(careHave(game, care, staffing), care.populationServed(cohorts));
+        return servedShare(careTreats(game, care, cohorts, staffing), care.populationServed(cohorts));
     }
 
-    /** The places of a kind of care a row carries as its supply (0.7.41): its staffed beds less the people the fee turned away last month (0.7.106), never under nothing. */
+    /**
+     * What places of a kind of care serve (UX4): all of them while the fee turns away nobody, to the person - those past
+     * the people are room to spare - else no more than the people who can pay it.
+     */
+    public static double treats(double places, double people, double pricedOut) {
+        return pricedOut >= .5 ? Math.max(0, Math.min(places, people - pricedOut)) : places;
+    }
+
+    /** ...the city's staffed places as they stand (careHave()): what a care row carries as its supply. */
+    static double careTreats(Game game, CareType care, PopulationCohorts cohorts, double[] staffing) {
+        return treats(careHave(game, care, staffing), care.populationServed(cohorts), game.getHealthcare().getPricedOut(care));
+    }
+
+    /** A care row's words: what it serves, and how many the fee turns away (UX4). */
+    private static String careReading(Game game, Words w, CareType care, PopulationCohorts cohorts, double[] staffing) {
+        double pricedOut = game.getHealthcare().getPricedOut(care);
+        return servedPct(careServed(game, care, cohorts, staffing)) + " " + SERVED
+                + (pricedOut >= .5 ? ", " + w.people(pricedOut) + " priced out" : "");
+    }
+
+    /** The places of a kind of care (0.7.41): its staffed beds less the people the fee turned away last month (0.7.106), never under nothing. */
     static double careHave(Game game, CareType care, double[] staffing) {
         return Math.max(0, game.getBuildingManager().getStaffedCareCapacity(care, staffing)
                 - game.getHealthcare().getPricedOut(care));

@@ -1,6 +1,6 @@
 # HousingInventory.java - 304 lines · 34 methods · 1 constants · model
 
-`ham/citybuildersim/HousingInventory.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingInventory.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Aggregate housing titles, occupants and listings over the physical stacks.
 > WHY (RES2): listings and titles partition existing homes; neither creates
@@ -9,7 +9,7 @@
 
 **Uses:** [HousingRecipe](HousingRecipe.md) (11), [BuildingsStacks](BuildingsStacks.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (13):** [BuildingManager](BuildingManager.md), [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [FamilyModel](FamilyModel.md), [HousingChoice](HousingChoice.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingInventoryCheck](HousingInventoryCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [InvestCheck](InvestCheck.md), [MonetaryCheck](MonetaryCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealEstate](RealEstate.md)
+**Used by (16):** [BuildCardCheck](BuildCardCheck.md), [BuildingManager](BuildingManager.md), [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [FamilyModel](FamilyModel.md), [HousingChoice](HousingChoice.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingInventoryCheck](HousingInventoryCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [InvestCheck](InvestCheck.md), [MonetaryCheck](MonetaryCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealEstate](RealEstate.md)
 
 ## Enum constants
 

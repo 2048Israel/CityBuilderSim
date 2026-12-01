@@ -579,7 +579,18 @@ public final class PowerWiresCheck {
         return g;
     }
 
+    /**
+     * 2, with every building's draw whole (PL1): the section's law is the wires' order's, that where nothing holds the wires nothing it does moves the city. A draw
+     * that follows what a works makes reads the month's prices and cash, and the two laws pay for the same orders in another order, so the towns would part by that.
+     */
     static void ordered() {
+        PowerDraw.wholeForTest = true;
+        try {
+            orderedWhole();
+        } finally { PowerDraw.wholeForTest = false; }
+    }
+
+    static void orderedWhole() {
         OUT.println("--- 2. the wires are ordered with the power: the law on, and off as 0.9.218 had it ---");
         Game g = orderTown("order");
         BuildingManager bm = g.getBuildingManager();
@@ -1755,7 +1766,7 @@ public final class PowerWiresCheck {
             rec.payer = "City";
             rec.month = g.getMonth();
             rec.points = rec.owed = stack.owedPoints();
-            stack.handAbroad("City");
+            stack.handAbroad("City", rec.points);
             bm.getControl().addAbroad(rec);
         }
         rec.pace = stack.pointsOfFirst(1) / ABROAD_FIRST_MONTHS;

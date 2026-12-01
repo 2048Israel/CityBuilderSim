@@ -44,11 +44,17 @@ public class Inbox {
     /** The standing wealth band's saved key (GV1): the suffix is GovernmentView.Band's name. */
     public static final String WEALTH_BAND_PREFIX = "wealth-band:";
 
+    /** The share of the city that can see a doctor under which the healthcare notice says so; the general care alert opens at the same line (UX3). */
+    public static final double GENERAL_SAID = .9;
+
     /*
      * Newest LAST, because that is the order they happened in and appending is
      * the honest way to record a sequence. The screen reverses it.
      */
     private List<Notice> notices = new ArrayList<>();
+
+    /** Every alert's story, oldest first (UX3): told by Alerts, kept KEEP_MONTHS after it settles as a notice is. */
+    private List<AlertStory> stories = new ArrayList<>();
 
     /* ==================================================================
        THE MONTH
@@ -308,11 +314,11 @@ public class Inbox {
         List<String> lines = wrapped(did, BODY_COLUMNS);
         Currency c = game.getCurrency();
         lines.addAll(wrapped(String.format("The %s stands on gold at %s an ounce, so its centre is %s to the US$ and the rate %s.",
-                c.qualifiedSymbol(), c.writeQualified(String.format("%.4f", fx.getMintPrice())),
-                c.writeQualified(String.format("%.4f", fx.goldCentre())), c.writeQualified(String.format("%.4f", fx.getRate()))), BODY_COLUMNS));
+                c.symbol(), c.write(String.format("%.4f", fx.getMintPrice())),
+                c.write(String.format("%.4f", fx.goldCentre())), c.write(String.format("%.4f", fx.getRate()))), BODY_COLUMNS));
         lines.addAll(wrapped(String.format("Answer on Policy › The currency: \"%s\", \"%s\" or \"%s\". Until you do, the %s stays at its mint price.",
                 ForeignAccounts.GoldChoice.STAY.words, ForeignAccounts.GoldChoice.FOLLOW.words, ForeignAccounts.GoldChoice.LEAVE.words,
-                c.qualifiedSymbol()), BODY_COLUMNS));
+                c.symbol()), BODY_COLUMNS));
         return lines;
     }
 
@@ -615,7 +621,162 @@ public class Inbox {
         notices.removeIf(java.util.Objects::isNull);
     }
 
-    public void reset() { notices = new ArrayList<>(); }
+    public void reset() {
+        notices = new ArrayList<>();
+        stories = new ArrayList<>();
+    }
+
+    /* ==================================================================
+       THE ALERTS' STORIES (UX3)
+
+       A condition is a mark on the alert row since UX3, not a line of this
+       list; what the inbox keeps of it is its story - opened, dismissed, back
+       a step worse, settled, each with its month - so "what was that mark
+       three months ago" has the answer a notice had.
+       ================================================================== */
+
+    /** One alert from its opening to its settling. */
+    public static final class AlertStory {
+
+        /** What a line of a story says. */
+        public static final String OPENED = "opened", DISMISSED = "dismissed", BACK_WORSE = "back, worse a step",
+                BACK_YEAR = "back, a year on", SETTLED = "settled";
+
+        /** A story's most lines: an alert dismissed and back for decades keeps its opening and its newest. */
+        static final int LINES = 24;
+
+        private String kind, title;
+        private List<Integer> months = new ArrayList<>();
+        private List<String> said = new ArrayList<>();
+
+        /** Gson needs it. */
+        AlertStory() { }
+
+        AlertStory(String kind, String title) {
+            this.kind = kind;
+            this.title = title;
+        }
+
+        /** A copy that shares nothing with this one: the autosave is written on another thread (Notice.copy). */
+        AlertStory copy() {
+            AlertStory c = new AlertStory(kind, title);
+            c.months = months == null ? null : new ArrayList<>(months);
+            c.said = said == null ? null : new ArrayList<>(said);
+            return c;
+        }
+
+        public String kind()  { return kind == null ? "" : kind; }
+        public String title() { return title == null ? "" : title; }
+
+        /** How many lines it has, each with its month; the first is its opening. */
+        public int size() { return months == null || said == null ? 0 : Math.min(months.size(), said.size()); }
+        public int month(int i) { return months.get(i); }
+        public String said(int i) { return said.get(i); }
+
+        /** The month of its last line. */
+        public int lastMonth() { return size() == 0 ? 0 : month(size() - 1); }
+        public boolean isSettled() { return size() > 0 && SETTLED.equals(said(size() - 1)); }
+
+        private void say(int month, String what) {
+            months.add(month);
+            said.add(what);
+            while (months.size() > LINES) {
+                months.remove(1);
+                said.remove(1);
+            }
+        }
+
+        private void unsay(String what) {
+            int last = size() - 1;
+            if (last < 0 || !what.equals(said(last))) return;
+            months.remove(last);
+            said.remove(last);
+        }
+    }
+
+    /** Every story, the one last added to first: the order the list draws. */
+    public List<AlertStory> storiesNewestFirst() {
+        List<AlertStory> out = new ArrayList<>(stories);
+        Collections.reverse(out);
+        out.sort((a, b) -> Integer.compare(b.lastMonth(), a.lastMonth()));
+        return out;
+    }
+
+    /** Every story, in the order they opened: what a save keeps. */
+    public List<AlertStory> stories() { return stories; }
+
+    /** The newest story of a kind, or null. */
+    public AlertStory story(String kind) {
+        for (int i = stories.size() - 1; i >= 0; i--) if (stories.get(i).kind().equals(kind)) return stories.get(i);
+        return null;
+    }
+
+    /** A line of an alert's story: OPENED begins a new one, any other is added to the kind's newest. */
+    void tellAlert(String kind, String title, int month, String what) {
+        AlertStory story = AlertStory.OPENED.equals(what) ? null : story(kind);
+        if (story == null) {
+            story = new AlertStory(kind, title);
+            stories.add(story);
+            if (!AlertStory.OPENED.equals(what)) story.say(month, AlertStory.OPENED);
+        }
+        if (title != null && !title.isEmpty()) story.title = title;
+        story.say(month, what);
+    }
+
+    /** The same alert back within Alerts.SAME_MONTHS of clearing: its "settled" is taken back, and where it has no story one is opened. */
+    void reopenAlert(String kind, String title, int month) {
+        AlertStory story = story(kind);
+        if (story == null) tellAlert(kind, title, month, AlertStory.OPENED);
+        else story.unsay(AlertStory.SETTLED);
+        titleAlert(kind, title);
+    }
+
+    /** The last line of a kind's story taken back, where it is this one (an undone dismissal). */
+    void untellAlert(String kind, String what) {
+        AlertStory story = story(kind);
+        if (story != null) story.unsay(what);
+    }
+
+    /** An open alert's title as it reads now ("No ground to build on", after "Little ground to build on"). */
+    void titleAlert(String kind, String title) {
+        AlertStory story = story(kind);
+        if (story != null && title != null && !title.isEmpty() && !story.isSettled()) story.title = title;
+    }
+
+    /** The stories settled longer ago than a notice is kept, dropped. */
+    void cullStories(int month) {
+        stories.removeIf(s -> s.isSettled() && month - s.lastMonth() > KEEP_MONTHS);
+    }
+
+    /** Takes over a loaded city's stories: none in a save from before the alert row. */
+    public void restoreStories(List<AlertStory> loaded) {
+        stories = loaded == null ? new ArrayList<>() : new ArrayList<>(loaded);
+        stories.removeIf(s -> s == null || s.size() == 0);
+    }
+
+    /* ----- what the envelope and its list read (UX3): the letters, which are the notices no alert tells ----- */
+
+    /** The letters, newest first. */
+    public List<Notice> lettersNewestFirst() {
+        List<Notice> out = newestFirst();
+        out.removeIf(n -> !Alerts.isLetter(n));
+        return out;
+    }
+
+    /** What goes on the envelope since UX3: the letters unread, settled or not. */
+    public int unreadLetters() {
+        int n = 0;
+        for (Notice notice : notices) if (!notice.isRead() && Alerts.isLetter(notice)) n++;
+        return n;
+    }
+
+    /** The newest unread letter that still stands, or null: what turns the envelope red. */
+    public Notice urgentLetter() {
+        for (int i = notices.size() - 1; i >= 0; i--) {
+            if (notices.get(i).isUrgent() && Alerts.isLetter(notices.get(i))) return notices.get(i);
+        }
+        return null;
+    }
 
     /* ==================================================================
        WHAT EACH ONE SAYS
@@ -705,12 +866,8 @@ public class Inbox {
         lines.add("has stopped building. It carries its hole at the central");
         lines.add("bank's window meanwhile, at the window's rate.");
         lines.add("");
-        // TIMES A THOUSAND: the model counts in thousands and this was the one
-        // place in the inbox that printed the raw figure with a dollar sign.
-        Currency w = game.getCurrency();
-        lines.add(String.format("To resolve it:      %s",
-                w.write(String.format("%,.0f", bank.recapitalisationNeeded() * 1000))));
-        lines.add(String.format("The treasury holds: %s", w.write(String.format("%,.0f", game.getCash() * 1000))));
+        lines.add(String.format("To resolve it:      %s", money(bank.recapitalisationNeeded())));
+        lines.add(String.format("The treasury holds: %s", money(game.getCash())));
         lines.add("");
         lines.add("Resolving it pays the hole and the capital to reopen, from");
         lines.add("the treasury's cash and the rest advanced by the central");
@@ -811,16 +968,8 @@ public class Inbox {
         return lines;
     }
 
-    /** Thousands - the unit the model counts in - as a player reads money: $1.3M, $450k. */
-    private static String money(double thousands) {
-        double d = thousands * 1000, a = Math.abs(d);
-        Currency w = Currency.writing();
-        String sign = d < 0 ? "-" : "";
-        if (a >= 1e9) return sign + w.write(String.format("%.1fB", a / 1e9));
-        if (a >= 1e6) return sign + w.write(String.format("%.1fM", a / 1e6));
-        if (a >= 1e4) return sign + w.write(String.format("%.0fk", a / 1e3));
-        return sign + w.write(String.format("%,.0f", a));
-    }
+    /** Thousands - the unit the model counts in - as every page writes a sum (Formats.sum()): "$1.3M", "$450k". */
+    private static String money(double thousands) { return Formats.INSTANCE.sum(thousands); }
 
     /**
      * Crime at one and a half times Canada's rate or worse, or people the
@@ -851,7 +1000,7 @@ public class Inbox {
                     crime.getCoverage() * 100));
             lines.add("the rest - never all of it. Only work, homes and money remove the reasons.");
             lines.add(String.format("%.1f people were killed last month; %s was stolen.",
-                    crime.getKilled(), game.getCurrency().write(String.format("%,.0f", crime.getStolen() * 1000))));
+                    crime.getKilled(), money(crime.getStolen())));
             lines.add("");
         }
         if (unheld) {
@@ -895,7 +1044,7 @@ public class Inbox {
         /* 2. general care, which is the largest standing loss */
         double generalCover = Health.coverageOf(
                 bm.getStaffedCareCapacity(CareType.GENERAL, staffing), cohorts.total());
-        if (generalCover < .9 && cohorts.total() > 0) {
+        if (generalCover < GENERAL_SAID && cohorts.total() > 0) {
             lines.add(String.format("Only %.0f%% of the city can see a doctor, so %.0f%% of every",
                     generalCover * 100, health.getBaselineRate() * 100));
             lines.add("month's work is not done. Clinics and hospitals fix it.");

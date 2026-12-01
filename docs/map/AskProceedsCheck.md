@@ -1,6 +1,6 @@
 # AskProceedsCheck.java - 562 lines · 29 methods · 13 constants · harnesses
 
-`ham/citybuildersim/AskProceedsCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AskProceedsCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The bond proceeds an open ask has raised pay its works, as a fenced fund pays them: the treasury holds them outside the operating
 > reserve, the order is placed on them, and where the month's bills drew the cash under them the order is paid from them all the
@@ -33,7 +33,7 @@
 
 **Uses:** [AutoBuilder](AutoBuilder.md) (80), [Game](Game.md) (25), [BuildAdvice](BuildAdvice.md) (22), [EssentialWorksCheck](EssentialWorksCheck.md) (9), [MoneyAudit](MoneyAudit.md) (7), [AuctionCheck](AuctionCheck.md) (7), [Auction](Auction.md) (6), [DebtQuote](DebtQuote.md) (4), [CityNeeds](CityNeeds.md) (3), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [TimeSkipReport](TimeSkipReport.md) (1), [TempDirs](TempDirs.md) (1)
 
-**Used by (1):** [AuctionCheck](AuctionCheck.md)
+**Used by (2):** [AuctionCheck](AuctionCheck.md), [WaterStaffCheck](WaterStaffCheck.md)
 
 ## Constants
 

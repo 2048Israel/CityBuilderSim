@@ -1,6 +1,6 @@
 # PrisonerHousehold.java - 79 lines · 17 methods · 0 constants · model
 
-`ham/citybuildersim/PrisonerHousehold.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PrisonerHousehold.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Adults serving a sentence, as one ledger: the prisoners' ledger.
 > 
@@ -24,7 +24,7 @@
 
 **Uses:** [PayTier](PayTier.md) (2), [Household](Household.md) (1)
 
-**Used by (5):** [CrimeCheck](CrimeCheck.md), [EducationCheck](EducationCheck.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [ServicesScreen](ServicesScreen.md)
+**Used by (6):** [CrimeCheck](CrimeCheck.md), [EducationCheck](EducationCheck.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [Parking](Parking.md), [ServicesScreen](ServicesScreen.md)
 
 ## Methods, in file order
 

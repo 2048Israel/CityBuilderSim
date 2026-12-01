@@ -26,6 +26,13 @@ public class DataSave implements Cloneable {
     /** See setNotices: null on every save written before the inbox existed. */
     private java.util.List<Notice> notices;
 
+    /** The alerts' standings - what the player has dismissed, the step and the month, and each figure's months - and the month they were last taken (UX3): null and 0 in a save from before the alert row, which is nothing dismissed. */
+    private java.util.List<Alerts.Standing> alerts;
+    private int alertsTaken;
+
+    /** The alerts' stories the inbox keeps (UX3): null in a save from before the alert row. */
+    private java.util.List<Inbox.AlertStory> alertStories;
+
     private String slotName;
     private String gameVersion;
     private int saveFormat;
@@ -102,6 +109,10 @@ public class DataSave implements Cloneable {
     private HousingMarket.State housingMarket;
     public void setHousingMarket(HousingMarket.State state) { housingMarket=state; }
     public HousingMarket.State getHousingMarket() { return housingMarket; }
+    /** RES4: the parking pools, their leases and the common accounts; a save without the key has no leases and no bills (null resets). */
+    private Parking.State parking;
+    public void setParking(Parking.State state) { parking = state; }
+    public Parking.State getParking() { return parking; }
     private Motoring.UsedTrade usedCarTrade;
     public void setUsedCarTrade(Motoring.UsedTrade state) { usedCarTrade = state; }
     public Motoring.UsedTrade getUsedCarTrade() { return usedCarTrade; }
@@ -1040,6 +1051,17 @@ public class DataSave implements Cloneable {
     public void setNotices(java.util.List<Notice> notices){
         // UP1: copies, not the live inbox - markRead() changes a Notice after it is saved.
         this.notices = SaveCopy.list(notices, Notice::copy);
+    }
+
+    /** The alert row's standings and the month they were taken (UX3): copies, as the notices are, since a dismissal changes a live one. */
+    public void setAlerts(java.util.List<Alerts.Standing> alerts, int taken){
+        this.alerts = SaveCopy.list(alerts, Alerts.Standing::copy);
+        this.alertsTaken = taken;
+    }
+
+    /** The alerts' stories (UX3): copies, for the same reason. */
+    public void setAlertStories(java.util.List<Inbox.AlertStory> stories){
+        this.alertStories = SaveCopy.list(stories, Inbox.AlertStory::copy);
     }
     public void setGraphs(boolean graphs){
         this.graphs = graphs;
@@ -2269,6 +2291,16 @@ public class DataSave implements Cloneable {
     public boolean getPolicyAutopilot()        { return policyAutopilot != null && policyAutopilot; }
 
     /**
+     * The rule's shadow (ASH2; DebtManager.getRuleShadow()): where the rule
+     * has the rate, which the dial follows in whole steps. Null on an older
+     * save, which starts it at the dial.
+     */
+    private Double policyRuleShadow;
+
+    public void setPolicyRuleShadow(double shadow) { this.policyRuleShadow = Double.isFinite(shadow) ? shadow : null; }
+    public Double getPolicyRuleShadow()            { return policyRuleShadow; }
+
+    /**
      * What the autopilot aims at (XR2; DebtManager.Aim), by name. Null on an
      * older save, which reads Inflation: the rule it was played under.
      */
@@ -2580,6 +2612,15 @@ public class DataSave implements Cloneable {
 
     public void setHouseholdFlows(double[] v) { this.householdFlows = v == null ? null : v.clone(); }
     public double[] getHouseholdFlows()       { return householdFlows == null ? null : householdFlows.clone(); }
+
+    /**
+     * RES4 (REV-RES4): the parking the month's settled cells were billed (HouseholdBalance.getLastParkingBilled()), a figure of
+     * the month that no census rebuilds, so a loaded city read none until its next press. Not a SAVE_FORMAT change: Gson leaves
+     * an absent field alone, so a save from before it loads with none, as it did.
+     */
+    private double householdParkingBilled;
+    public void setHouseholdParkingBilled(double v) { this.householdParkingBilled = v; }
+    public double getHouseholdParkingBilled()       { return householdParkingBilled; }
 
     public void setRememberedCommute(double v) { this.rememberedCommute = v; }
     public double getRememberedCommute() {
@@ -3119,6 +3160,18 @@ public class DataSave implements Cloneable {
     }
     public java.util.List<Notice> getNotices(){
         return notices;
+    }
+    /** The alert row's standings, or null in a save from before it (UX3). */
+    public java.util.List<Alerts.Standing> getAlerts(){
+        return alerts;
+    }
+    /** The month the standings were last taken, 0 before the first (UX3). */
+    public int getAlertsTaken(){
+        return alertsTaken;
+    }
+    /** The alerts' stories, or null in a save from before the alert row (UX3). */
+    public java.util.List<Inbox.AlertStory> getAlertStories(){
+        return alertStories;
     }
     public boolean getGraphs(){
         return graphs;

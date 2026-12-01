@@ -1,6 +1,6 @@
 # CopperBufferCheck.java - 250 lines · 10 methods · 2 constants · harnesses
 
-`ham/citybuildersim/CopperBufferCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CopperBufferCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > A stock buffer must not buy feed worth more than its undemanded output (CPB1).
 > 
@@ -9,6 +9,8 @@
 > the real market, strike and accounts, keeping the recipe and GDP laws.
 
 **Uses:** [Good](Good.md) (77), [CopperRefining](CopperRefining.md) (18), [Sector](Sector.md) (16), [Game](Game.md) (13), [GoodsMarket](GoodsMarket.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (5), [BuildingManager](BuildingManager.md) (4), [OldMetal](OldMetal.md) (4), [EconomyManager](EconomyManager.md) (2), [NationalAccounts](NationalAccounts.md) (2), [Trade](Trade.md) (2), [GameFiles](GameFiles.md) (1)
+
+**Used by (1):** [PowerDrawCheck](PowerDrawCheck.md)
 
 ## Constants
 

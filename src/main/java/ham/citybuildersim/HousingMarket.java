@@ -237,6 +237,9 @@ public final class HousingMarket {
         double totalBasis=0;
         Map<Integer,Double> carry=new HashMap<>();
         Set<HousingInventory.Key> opening=new HashSet<>();
+        // RES4: the forms with a structure standing, the ones Parking holds a pool for (Parking.allocate() on the same stock rows).
+        Set<Integer> standing=new HashSet<>();
+        for(var s:bm.getHousingInventory().stock())if(s.structures()>0)standing.add(s.key().recipe());
         for(BuildingsTemplate t:bm.getTemplates()){
             if(!re.key().equals(t.getSector()))continue;
             // The capital a landlord's gross yield is struck on is the home's market value, the base its repairs and property
@@ -246,9 +249,14 @@ public final class HousingMarket {
             double land=em.housingLandValue(t);
             double full=structure+land;
             // Whole-project utilities and payroll belong here once, alongside the repair/property carry.
-            carry.put(t.getId(),em.housingCarry(t));
-            HousingRecipe r=t.getHousingRecipe();if(r==null)continue;
+            // RES4: a standing form's homes carry (1 - phi) of the project's carry and its parking pool the phi share, so homes
+            // plus facility reconcile to the project once; phi is struck on the same structure and land as Parking.month(). An
+            // unbuilt form has no pool and no lease income (none imaginary, RES4.md), so its homes carry the whole project and a
+            // block let in full at its own quote still clears its hurdle (RES3c, unbuiltQuote()).
             HousingForms.Form f=HousingForms.of(t.getId());
+            double phi=f==null||!standing.contains(t.getId())?0:Parking.capital(f,Math.max(0,structure),Math.max(0,land)).phi();
+            carry.put(t.getId(),em.housingCarry(t)*(1-phi));
+            HousingRecipe r=t.getHousingRecipe();if(r==null)continue;
             for(var d:r.mix()){
                 var key=new HousingInventory.Key(t.getId(),d.id());
                 ClassState c=classes.get(key);boolean initial=c==null;
@@ -886,8 +894,11 @@ public final class HousingMarket {
     }
     /** Forecast only: one disjoint source per current household and per incoming worker cohort. */
     public double candidateIncome(Game game,BuildingsTemplate t,long quantity){return forecast(game).income(t,quantity);}
+    /** How many forecasts have been built (KT3): a harness's count, so that a reading of many homes can be shown to build one. */
+    static long forecasts;
     /** One planner read reserves standing homes and funded sites once for every alternative. */
     public Forecast forecast(Game game){
+        forecasts++;
         if(game==null)return new Forecast(null,List.of());
         // These are the closing household quantities and budgets attached to the
         // held contracts. Undoing five-to-one formation here drops its funded bill.

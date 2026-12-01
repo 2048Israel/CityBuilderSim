@@ -57,28 +57,44 @@ public final class PagePictures {
 
     private PagePictures() { }
 
-    /** The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief). */
-    static final int WIDTH = 1920, HEIGHT = 1080;
+    /** The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief), or the laptop's by -Dpictures.width and -Dpictures.height (UX3). */
+    static final int WIDTH = Integer.getInteger("pictures.width", 1920), HEIGHT = Integer.getInteger("pictures.height", 1080);
 
     /** How long a page is left after it opens before it is drawn: the layout's pulses, and any fade (ms). */
     static final int SETTLE_MS = 400;
 
-    /** ...and a page with the map on it: MapView paints its tiles a few a frame, from the middle out (ms). */
+    /** ...and a page with the map on it - the city's since UX2, its map the ground - : MapView paints its tiles a few a frame, from the middle out (ms). */
     static final int MAP_SETTLE_MS = 4000;
+
+    /**
+     * ...and then, at most, until the map's work is done (ms): its one worker idle and no frame drawn, MAP_STILL_POLLS
+     * looks running. WHY (UX2, 2026-11-29): the playtest's city at month 2,400 draws its plans on the worker for longer than
+     * MAP_SETTLE_MS, so its map pictures showed holes of bare grid, main's land office map among them.
+     */
+    static final int MAP_WAIT_MS = 180_000;
+
+    /** How often the map's work is looked at while a picture waits for it (ms). */
+    static final int MAP_POLL_MS = 250;
+
+    /** The looks in a row that find the map's worker idle and its frames unmoved before its picture is drawn. */
+    static final int MAP_STILL_POLLS = 4;
 
     /** One page of the walk: its file name and the hand that opens it, run on the FX thread. */
     public record Page(String name, Runnable open) { }
 
     /**
-     * Every rail page and its sub-pages, in rail order: the city as it lands, the map over the window, then
+     * Every rail page and its sub-pages, in rail order: the city as it lands - its map, the ground, since UX2 - the land
+     * office's map with its head (over the window until UX2), then
      * each rail tab's home and the sub-pages its chips open. Each opener lands the page as the player's
      * click does (pressRail, then the screen's own open method), so the pages are the window's, not copies.
      */
     public static List<Page> pages(UserInterface ui, Game g) {
         List<Page> out = new ArrayList<>();
-        out.add(new Page("city", () -> ui.pressRail("build")));
-        out.add(new Page("city-drawer", () -> { ui.pressRail("build"); ui.drawerOpen = true; ui.redraw(); }));
-        out.add(new Page("city-inbox", () -> { ui.drawerOpen = false; ui.inboxOpen = true; ui.redraw(); }));
+        // (UX2) the city opens on its map, no page over it (Frame.showGround()), and the inbox lies over the map; (UX3) the first mark of the alert row opened, and the whole list "+N" opens.
+        out.add(new Page("city", () -> ui.frame.showGround()));
+        out.add(new Page("city-alert", () -> { ui.frame.showGround(); ui.alertsScreen.openFirst(); }));
+        out.add(new Page("city-alerts", () -> { ui.frame.showGround(); ui.alertsScreen.openList(); }));
+        out.add(new Page("city-inbox", () -> { ui.frame.showGround(); ui.inboxOpen = true; ui.redraw(); }));
         out.add(new Page("map", () -> { ui.inboxOpen = false; ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
 
         for (String c : KeptBench.buildPages()) {
@@ -267,9 +283,28 @@ public final class PagePictures {
         });
     }
 
+    /** Waits, up to MAP_WAIT_MS, for the map's work to be done: MapView.WORKER with nothing queued or running, and the map's frame
+     *  count unmoved (a plan or a node come back is drawn the frame after), MAP_STILL_POLLS looks in a row. */
+    private static void settleMap() throws Exception {
+        long until = System.currentTimeMillis() + MAP_WAIT_MS, last = Long.MIN_VALUE;
+        int still = 0;
+        while (still < MAP_STILL_POLLS && System.currentTimeMillis() < until) {
+            Thread.sleep(MAP_POLL_MS);
+            long frames = fx(() -> ui.landScreen.mapView() == null ? -1L : ui.landScreen.mapView().framesDrawn());
+            boolean idle = MapView.WORKER.getQueue().isEmpty() && MapView.WORKER.getActiveCount() == 0;
+            still = idle && frames == last ? still + 1 : 0;
+            last = frames;
+        }
+    }
+
     /** The window as it shows now, as a PNG; and, where the page's own scroller holds more, its whole content. */
     static void shoot(String name, File dir) throws Exception {
-        Thread.sleep(name.contains("map") || name.contains("land") ? MAP_SETTLE_MS : SETTLE_MS);
+        // The city's pages by the name past its number ("000-city"): UX2's startsWith("city") on the whole name never held, so
+        // the ground was drawn SETTLE_MS after the load, a tile or two of its map painted (the desk chat, 2026-11-29).
+        String bare = name.substring(name.indexOf('-') + 1);
+        boolean map = bare.startsWith("city") || bare.contains("map") || bare.contains("land");
+        Thread.sleep(map ? MAP_SETTLE_MS : SETTLE_MS);
+        if (map) settleMap();
         fx(() -> {
             Scene sc = scene(ui);
             sc.getRoot().applyCss();
@@ -283,18 +318,24 @@ public final class PagePictures {
         });
     }
 
-    /** The largest scroller on show: the page's own. */
+    /** The largest scroller on show: the page's own. On show is every ancestor shown too (UX2: the sheet hides the page's scroller on the map). */
     static ScrollPane pageScroller(Node root) {
         List<ScrollPane> all = new ArrayList<>();
         collect(root, all);
         ScrollPane best = null;
         double area = 0;
         for (ScrollPane sp : all) {
-            if (!sp.isVisible() || sp.getContent() == null || sp.getScene() == null) continue;
+            if (!shown(sp) || sp.getContent() == null || sp.getScene() == null) continue;
             double a = sp.getWidth() * sp.getHeight();
             if (a > area) { area = a; best = sp; }
         }
         return best;
+    }
+
+    /** Whether a node and every node above it are visible: what the window draws. */
+    static boolean shown(Node n) {
+        for (Node at = n; at != null; at = at.getParent()) if (!at.isVisible()) return false;
+        return true;
     }
 
     static void collect(Node n, List<ScrollPane> out) {

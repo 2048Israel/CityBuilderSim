@@ -389,6 +389,8 @@ public final class Motoring {
          */
         double fullCost = carPayment(asking, bank.cardRate(game.getDebtManager().getPolicyRate()))
                 + TaxPolicy.JOURNEYS_A_MONTH * roads.getFuelPerJourney();
+        // RES4 (spec section 5): a buyer whose door has no bay to spare pays the pool's ask too, a recurring parking quote in the comparison.
+        fullCost += game.getSectors().realEstate().parking().newCarParking();
         double pass = game.getEconomyManager().getTaxPolicy().monthlyFare();
         prefersTransit = InfrastructureManager.transitChosen(fullCost, pass);
         double ceiling = 1 - HouseholdBalance.TRANSIT_DETERRENT * roads.getTransitCover() * prefersTransit;

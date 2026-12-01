@@ -1,6 +1,6 @@
 # GlobeCheck.java - 3,499 lines · 110 methods · 78 constants · harnesses
 
-`ham/citybuildersim/GlobeCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GlobeCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The Earth's map as a globe, its model half (0.7.132, batch E8; docs/studies/spec-globe.md 3 and 4's E8 row): EarthProj's orthographic projection, GlobeFrame's view and its handoff to the city's plane, the far rule's three cameras, and the planet's picture with a frame drawn from it - on screen since 0.7.135 (batch E9), which MapCheck 13 holds.
 > 
@@ -64,7 +64,7 @@
 >      from its change rates along four offsets, and response() what it reads
 > ... (122 more lines in the source)
 
-**Uses:** [GlobeFrame](GlobeFrame.md) (271), [NationsMap](NationsMap.md) (175), [World](World.md) (142), [TradeLanes](TradeLanes.md) (91), [GlobePicture](GlobePicture.md) (52), [EarthData](EarthData.md) (45), [MapFrame](MapFrame.md) (39), [MapTiles](MapTiles.md) (31), [EarthTerrainCheck](EarthTerrainCheck.md) (30), [EarthTerrain](EarthTerrain.md) (28), [MapCheck](MapCheck.md) (28), [Nations](Nations.md) (28), [EarthProj](EarthProj.md) (26), [WorldData](WorldData.md) (26), [Timing](Timing.md) (16), [TileRaster](TileRaster.md) (8), [EarthCheck](EarthCheck.md) (5), [WorldDataCheck](WorldDataCheck.md) (5), [WorldMoneys](WorldMoneys.md) (3), [WorldMarket](WorldMarket.md) (2), [PolicyRates](PolicyRates.md) (2)
+**Uses:** [GlobeFrame](GlobeFrame.md) (271), [NationsMap](NationsMap.md) (176), [World](World.md) (142), [TradeLanes](TradeLanes.md) (91), [GlobePicture](GlobePicture.md) (52), [EarthData](EarthData.md) (45), [MapFrame](MapFrame.md) (39), [MapTiles](MapTiles.md) (31), [EarthTerrainCheck](EarthTerrainCheck.md) (30), [EarthTerrain](EarthTerrain.md) (28), [MapCheck](MapCheck.md) (28), [Nations](Nations.md) (28), [EarthProj](EarthProj.md) (26), [WorldData](WorldData.md) (26), [Timing](Timing.md) (16), [TileRaster](TileRaster.md) (8), [EarthCheck](EarthCheck.md) (5), [WorldDataCheck](WorldDataCheck.md) (5), [WorldMoneys](WorldMoneys.md) (3), [WorldMarket](WorldMarket.md) (2), [PolicyRates](PolicyRates.md) (2)
 
 **Used by (1):** [EarthTerrainCheck](EarthTerrainCheck.md)
 
@@ -167,7 +167,7 @@
 | 2483 | `GlobeCheck.NAME_PX` | `6.5, FIGURES_PX = 5.7` | The widths the harness gives the labels, pixels a character: the board's 11 px sans name (6.5) and its 9.5 px mono figures (5.7) - the screen measures its own fonts. |
 | 2484 | `GlobeCheck.NAME_W` | `s -> s.length() * NAME_PX, FIGURES_W = s -> s.length() * FIGURES_PX` |  |
 | 2487 | `GlobeCheck.YEAR` | `2020` | The year the nations' figures are read for: 2020, a published one (the marks are read at 2000, 2025 and 2030 too). |
-| 2490 | `GlobeCheck.D_PER_USD` | `1.16` | The game dollar's price in US$ the cards are given: D$1.16 a US$ (a figure to carry through, not a dial). |
+| 2490 | `GlobeCheck.D_PER_USD` | `1.16` | The game dollar's price in US$ the cards are given: $1.16 a US$ (a figure to carry through, not a dial). |
 | 2493 | `GlobeCheck.VIEWS` | `{ { 0, 0, 0 }, { 50, - 30, 10 }, { 50, 10, 3 }, { CITIES [ 0 ] [ 0 ], CITIES ...` | The views of 9 and 10, {lat, lon, km a pixel} (0: the whole planet facing the city), and their names: the planet, the North Atlantic, Europe and the GROUND tier at the city. |
 | 2494 | `GlobeCheck.VIEW_NAMES` | `{ "the whole planet", "the North Atlantic at 10 km a pixel", "Europe at 3 km ...` |  |
 | 2869 | `GlobeCheck.RANK` | `Pattern.compile("(\\d+)(st\|nd\|rd\|th) of(\\d+)")` |  |

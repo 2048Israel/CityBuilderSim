@@ -5,6 +5,7 @@ import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.BuildingType;
 import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.ClockPace;
+import ham.citybuildersim.Formats;
 import ham.citybuildersim.FreightView;
 import ham.citybuildersim.Game;
 import javafx.css.CssMetaData;
@@ -61,6 +62,24 @@ public final class KeptBench {
     /** The width the page is laid out at: the menu column's in a 1600-pixel window (the study's renders). */
     public static final double WIDTH = 1456;
 
+    /** A gridline of money as City History's charts write it (UX8): its value, the step between two, its axis's largest (FormatsCheck, 7). */
+    public static String moneyTick(double v, double step, double top) { return HistoryScreen.axisTick("money", v, step, top); }
+
+    /** ...and a log axis of them, given the powers of ten its gridlines are. */
+    public static List<String> logMoneyTicks(List<Double> powers) { return TimeChart.logTicks((v, step, top) -> HistoryScreen.axisTick("money", v, step, top), powers); }
+
+    /** A reading of a City History series as its card and its pin write it: "rate", 1.2345. */
+    public static String historyFigure(String unit, double v) { return HistoryScreen.fmtUnit(unit, v); }
+
+    /** What the debt desk's typed amount comes to, in thousands; NaN for words it does not read. */
+    public static double typedAsk(String typed) { return FinancesScreen.askFromWords(typed); }
+
+    /** The player's order at this place in the fund's list, as its row words it. */
+    public static String orderWords(ham.citybuildersim.Game game, int i) { return FundScreen.orderWords(game, game.getFund().getHandOrders().get(i), false); }
+
+    /** The unit a bank's balance sheet is drawn in. */
+    public static ham.citybuildersim.Formats.Unit bankSheetUnit(ham.citybuildersim.Bank bank) { return BankScreen.sheetUnit(bank); }
+
     private final UserInterface ui;
     private final VBox column;
     private final Scene scene;
@@ -82,11 +101,10 @@ public final class KeptBench {
     private List<Node> keptCity = List.of(), keptSites = List.of(), keptList = List.of();
     private Kept.Pool[] keptPanelPools;
 
-    /** The drawer's bar (the drawer's width) and the construction tab (its own width, the window's height), on scenes of their own (UP7). */
-    public static final double BAR_WIDTH = 290, BAR_HEIGHT = 40;
-    private final Scene barScene, tabScene;
-    private List<Node> keptBar = List.of(), keptTab = List.of();
-    private Kept.Pool[] keptFramePools;
+    /** The construction tab (its own width, the strip's height), on a scene of its own (UP7; the drawer's bar beside it went with the drawer, UX3). */
+    private final Scene tabScene;
+    private List<Node> keptTab = List.of();
+    private Kept.Pool keptTabPool;
 
     /** The bench on a city: the window's object with no stage, its menu column in a scene of its own. */
     public KeptBench(Game game) {
@@ -117,12 +135,10 @@ public final class KeptBench {
         ui.applyTheme(cityScene);
         ui.applyTheme(sitesScene);
         ui.applyTheme(listScene);
-        // ...and the drawer's bar and the construction tab (UserInterface.drawerBarBox() and constructionTabBox()).
-        ui.drawerBar = UserInterface.drawerBarBox();
+        // ...and the construction tab (UserInterface.constructionTabBox()).
         ui.constructionTab = UserInterface.constructionTabBox();
-        barScene = new Scene(ui.drawerBar, BAR_WIDTH, BAR_HEIGHT);
-        tabScene = new Scene(ui.constructionTab, UserInterface.CONSTRUCTION_TAB, RAIL_HEIGHT);
-        ui.applyTheme(barScene);
+        // The building chip in the strip since UX2 (the stage's 44 px right-edge tab until then): a strip's height, room for its row.
+        tabScene = new Scene(ui.constructionTab, 160, Palette.HEADER);
         ui.applyTheme(tabScene);
     }
 
@@ -220,20 +236,7 @@ public final class KeptBench {
         long t = System.nanoTime();
         ui.refreshHeader();
         ui.refreshTabRail();
-        double ms = (System.nanoTime() - t) / 1e6;
-        keepMiniMapOff();
-        return ms;
-    }
-
-    /**
-     * The minimap's node hidden (never removed: it stays in the rail where the rail puts it). In a
-     * scene it starts its own pump, which the bench stops: an invisible stamp still belongs to
-     * its scene, so the timer would otherwise retain a completed fixture's entire UI.
-     */
-    private void keepMiniMapOff() {
-        Node mini = ui.miniMapNode();
-        if (mini != null && mini.isVisible()) mini.setVisible(false);
-        ui.stopMiniMapPumpForBench();
+        return (System.nanoTime() - t) / 1e6;
     }
 
     /** The envelope drawn on its own, as a notice read elsewhere draws it (refreshInboxButton()). */
@@ -276,17 +279,13 @@ public final class KeptBench {
         return new double[]{ms, p[0], p[1]};
     }
 
-    /** The kept chrome back where it was, with its pools, and laid out. The rail's minimap is never taken out. */
+    /** The kept chrome back where it was, with its pools, and laid out. */
     public void restoreKeptChrome() throws Exception {
         ui.headerPool = keptPools[0];
         ui.inboxPool = keptPools[1];
         ui.railPool = keptPools[2];
         ui.header.getChildren().setAll(keptHeader);
-        Node mini = ui.miniMapNode();
-        ui.tabRail.getChildren().retainAll(mini);
-        int at = keptRail.indexOf(mini);
-        ui.tabRail.getChildren().addAll(0, keptRail.subList(0, at));
-        ui.tabRail.getChildren().addAll(keptRail.subList(at + 1, keptRail.size()));
+        ui.tabRail.getChildren().setAll(keptRail);
         chromePasses();
         keptHeader = keptRail = List.of();
         keptPools = null;
@@ -516,12 +515,6 @@ public final class KeptBench {
     public void sectionsAll(boolean open) {
         if (open) ui.summaryScreen.panelOpen.addAll(java.util.Arrays.asList(SummaryScreen.PANEL_SECTIONS));
         else ui.summaryScreen.panelOpen.clear();
-    }
-
-    /** The drawer open or shut (the header's chip), pinned or not: the chip's look follows, the panel's nodes do not. */
-    public void drawer(boolean open, boolean pinned) {
-        ui.drawerOpen = open;
-        ui.prefs.setDrawerPinned(pinned);
     }
 
     /** The inbox's list dropped down or put away, and which notice is unfolded ("" for none). */
@@ -1364,9 +1357,12 @@ public final class KeptBench {
         chromePasses();
         List<UserInterface.Sparkline> sparks = new ArrayList<>();
         each(ui.header, n -> { if (n instanceof UserInterface.Sparkline s) sparks.add(s); });
-        boolean firstSparks = !sparks.isEmpty() && sparks.stream().allMatch(Node::isMouseTransparent);
+        // The strip's figures draw no sparkline since UX2 (the header's tiles had one from 0.7.23): none at the first draw, none after two kept redraws.
+        boolean firstSparks = sparks.isEmpty();
         for (int i = 0; i < 2; i++) { drawChromeKept(); chromePasses(); }
-        boolean keptSparks = !sparks.isEmpty() && sparks.stream().allMatch(n -> n.getScene() == headerScene && n.isMouseTransparent());
+        sparks.clear();
+        each(ui.header, n -> { if (n instanceof UserInterface.Sparkline s) sparks.add(s); });
+        boolean keptSparks = sparks.isEmpty();
         Kept.Pool sparkPool = new Kept.Pool();
         Region[] direct = new Region[1];
         Runnable drawSpark = () -> Kept.draw(sparkPool, () -> direct[0] = Pieces.sparkline(
@@ -1409,9 +1405,9 @@ public final class KeptBench {
     /** Saved comparison roots must end with the restore; they otherwise hold whole retired pages. */
     public int comparisonRoots() {
         return kept.size() + keptHeader.size() + keptRail.size() + keptCity.size() + keptSites.size() + keptList.size()
-                + keptHistory.size() + keptPage.size() + keptBoxes.size() + keptBar.size() + keptTab.size()
+                + keptHistory.size() + keptPage.size() + keptBoxes.size() + keptTab.size()
                 + (keptPools == null ? 0 : keptPools.length) + (keptPanelPools == null ? 0 : keptPanelPools.length)
-                + (keptFramePools == null ? 0 : keptFramePools.length) + (keptHistoryPool == null ? 0 : 1)
+                + (keptTabPool == null ? 0 : 1) + (keptHistoryPool == null ? 0 : 1)
                 + (keptChipPools == null ? 0 : keptChipPools.length) + keptLegend.size() + keptRanges.size()
                 + (chartParents == null ? 0 : chartParents.length) + (keptReferenceOwner == null ? 0 : 1)
                 + (keptScreenBody == null ? 0 : 1) + (keptScreenTargets == null ? 0 : 1 + keptScreenTargets.size());
@@ -1705,7 +1701,7 @@ public final class KeptBench {
      * KP5: one-pixel snapshots drain dirty-node lists on scenes that have no window to pulse them.
      */
     public void release() {
-        release(scene, headerScene, railScene, cityScene, sitesScene, listScene, barScene, tabScene);
+        release(scene, headerScene, railScene, cityScene, sitesScene, listScene, tabScene);
     }
 
     private void release(Scene... scenes) {
@@ -1736,7 +1732,7 @@ public final class KeptBench {
         java.util.ArrayDeque<Object> todo = new java.util.ArrayDeque<>();
         java.util.function.Consumer<Object> push = o -> { if (o != null) todo.push(o); };
         push.accept(ui);
-        for (Scene sc : new Scene[]{scene, headerScene, railScene, cityScene, sitesScene, listScene, barScene, tabScene}) if (sc != null) push.accept(sc.getRoot());
+        for (Scene sc : new Scene[]{scene, headerScene, railScene, cityScene, sitesScene, listScene, tabScene}) if (sc != null) push.accept(sc.getRoot());
         List<Node> nodes = new ArrayList<>();
         while (!todo.isEmpty()) {
             Object o = todo.pop();
@@ -1936,11 +1932,12 @@ public final class KeptBench {
 
     public static FixtureLifecycle retiredRendererFixture() throws Exception {
         KeptBench other = new KeptBench(null);
-        // Attaching the actual rail creates MiniMap and starts its AnimationTimer, even without a city/window.
+        // The actual rail attached, without a city or a window. Until UX2 it made the minimap and started its AnimationTimer, which the
+        // layout stopped; since UX2 the rail is its buttons alone and starts no timer: drawn with every button, and nothing running.
         other.ui.refreshTabRail();
-        boolean started = other.ui.miniMapPumpRunningForBench();
+        boolean started = other.ui.tabRail.getChildren().size() == other.ui.railKeys().size();
         other.passes();
-        boolean stopped = !other.ui.miniMapPumpRunningForBench();
+        boolean stopped = other.ui.tabRail.getChildren().stream().noneMatch(n -> n instanceof javafx.scene.canvas.Canvas);
         other.release();
         return new FixtureLifecycle(new java.lang.ref.WeakReference<>(other),
                 new java.lang.ref.WeakReference<>(other.ui), new Object[]{other.ui}, started, stopped);
@@ -3469,6 +3466,24 @@ public final class KeptBench {
         return out;
     }
 
+    /** One line of the fund's record as its page draws it: the month, what it says, its money and realized figures, and the lines it opens to. */
+    public record FundLine(int month, String what, String money, String realized, List<FundLine> inside) { }
+
+    /** The lines of the fund's record, newest first, as Activity draws them (`key` null) or as the security under a lot key does (FAR1). */
+    public static List<FundLine> fundLines(Game g, String key) {
+        return FundScreen.acts(g, "All", key, 0).stream().map(KeptBench::fundLine).toList();
+    }
+
+    private static FundLine fundLine(FundScreen.Act a) {
+        return new FundLine(a.month(), a.what(), a.money(), a.realized() == null ? "" : a.realized().text(), a.inside().stream().map(KeptBench::fundLine).toList());
+    }
+
+    /** An amount as the fund's pages write it. */
+    public static String fundMoney(Game g, double thousands) { return FundScreen.d(g, thousands); }
+
+    /** The first label on the page that says this, or null. */
+    public javafx.scene.control.Label labelOf(String words) { return find(column, javafx.scene.control.Label.class, l -> words.equals(l.getText())); }
+
     /** The label and the figure on each line of a security's YOUR POSITION, by its lot key. */
     public static List<String[]> fundPositionLines(Game g, String key) {
         List<String[]> out = new ArrayList<>();
@@ -4105,11 +4120,11 @@ public final class KeptBench {
         ham.citybuildersim.Sector s = ui.game.getSectors().byKey(key);
         ham.citybuildersim.SectorBooks books = ui.game.getSectorBooks();
         ham.citybuildersim.SectorStatements.Table t = ui.sectorScreen.incomeTable(s, books.get(s), books.previous(s));
-        boolean millions = ham.citybuildersim.SectorStatements.inMillions(t);
+        ham.citybuildersim.Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
         StatementView.Columns c = ui.sectorScreen.columns("of revenue");
-        java.util.function.IntFunction<Node> notes = ui.sectorScreen.incomeNotes(s, t, millions);
+        java.util.function.IntFunction<Node> notes = ui.sectorScreen.incomeNotes(s, t, unit);
         for (ham.citybuildersim.SectorStatements.Row r : t.rows()) {
-            if (r.note() <= 0 || !r.shown() || StatementView.nil(r, t, c, millions)) continue;
+            if (r.note() <= 0 || !r.shown() || StatementView.nil(r, t, c, unit)) continue;
             Node detail = notes.apply(r.note());
             if (detail == null || detail instanceof Pane p && p.getChildren().isEmpty()) continue;
             return r.note();
@@ -4292,7 +4307,6 @@ public final class KeptBench {
      * the public applyCss() and layout() instead, which restyle every node and so cost more.
      */
     public double[] passes() throws Exception {
-        keepMiniMapOff();
         return passes(scene, column);
     }
 
@@ -5711,34 +5725,23 @@ public final class KeptBench {
     }
 
     /* =====================================================================
-       THE DRAWER'S BAR, THE CONSTRUCTION TAB AND THE SPEED'S READING (UP7)
+       THE CONSTRUCTION TAB AND THE SPEED'S READING (UP7)
 
-       The bar and the tab are two boxes made once (UserInterface.drawerBarBox() and constructionTabBox()), each on a scene of its
-       own, drawn by the real refreshDrawerBar() and refreshConstructionTab(inCity, open) - kept, or with every node new (the
+       The tab is a box made once (UserInterface.constructionTabBox()), on a scene of its own, drawn by the real
+       refreshConstructionTab(inCity, open) - kept, or with every node new (the
        pools swapped for empty ones). The speed's reading is the header's label, put in a known state by swapping the pace
        the window reads for one KeptCheck drives on a clock it moves by hand.
        ===================================================================== */
 
     /**
-     * The bar and the tab drawn kept, from their pools (the first draw makes every node): the draws' own milliseconds. The
+     * The tab drawn kept, from its pool (the first draw makes every node): the draw's own milliseconds. The
      * construction panel is set open or folded as the tab's click leaves it, and the tab is drawn for a city on show or a game menu.
      */
     public double drawFrameKept(boolean inCity, boolean open) {
         ui.prefs.setConstructionOpen(open);
         long t = System.nanoTime();
-        ui.refreshDrawerBar();
         ui.refreshConstructionTab(inCity, open);
         return (System.nanoTime() - t) / 1e6;
-    }
-
-    /** The drawer pinned or not, as its pin's click leaves it (the bar's look follows at the next draw). */
-    public void framePinned(boolean pinned) {
-        ui.prefs.setDrawerPinned(pinned);
-    }
-
-    /** Whether the drawer is pinned now. */
-    public boolean framePinned() {
-        return ui.prefs.isDrawerPinned();
     }
 
     /** Whether the construction panel is open now, as the tab's click leaves it. */
@@ -5746,35 +5749,19 @@ public final class KeptBench {
         return ui.prefs.isConstructionOpen();
     }
 
-    /** The nodes the last draws made new and handed back: {bar made, kept, tab made, kept}. */
+    /** The nodes the last draw made new and handed back: {made, kept}. */
     public int[] frameCounts() {
-        return new int[]{ui.barPool.lastMade(), ui.barPool.lastKept(), ui.tabPool.lastMade(), ui.tabPool.lastKept()};
+        return new int[]{ui.tabPool.lastMade(), ui.tabPool.lastKept()};
     }
 
-    /** The bar's boxed nodes and the tab's, in order: the same objects from one kept draw to the next. */
+    /** The tab's boxed nodes, in order: the same objects from one kept draw to the next. */
     public List<Node> frameKids() {
-        List<Node> out = new ArrayList<>(ui.drawerBar.getChildren());
-        out.addAll(ui.constructionTab.getChildren());
-        return out;
-    }
-
-    /** The drawer's bar, made once. */
-    public Node bar() {
-        return ui.drawerBar;
+        return new ArrayList<>(ui.constructionTab.getChildren());
     }
 
     /** The construction tab, made once. */
     public Node tab() {
         return ui.constructionTab;
-    }
-
-    /** The bar's pin and its close, in order. */
-    public Label pinLabel() {
-        return (Label) ui.drawerBar.getChildren().get(0);
-    }
-
-    public Label closeLabel() {
-        return (Label) ui.drawerBar.getChildren().get(1);
     }
 
     /** The tab's count (the kinds of building on site). */
@@ -5783,51 +5770,42 @@ public final class KeptBench {
     }
 
     /**
-     * The bar and the tab built new in place of the kept ones - the pools swapped for empty ones, so every node is made again, as every
-     * redraw did before UP7 - and laid out. restoreKeptFrame() puts the kept nodes and pools back.
+     * The tab built new in place of the kept one - the pool swapped for an empty one, so every node is made again, as every
+     * redraw did before UP7 - and laid out. restoreKeptFrame() puts the kept nodes and pool back.
      */
     public void showFreshFrame(boolean inCity, boolean open) throws Exception {
-        keptBar = new ArrayList<>(ui.drawerBar.getChildren());
         keptTab = new ArrayList<>(ui.constructionTab.getChildren());
-        keptFramePools = new Kept.Pool[]{ui.barPool, ui.tabPool};
-        ui.barPool = new Kept.Pool();
+        keptTabPool = ui.tabPool;
         ui.tabPool = new Kept.Pool();
-        ui.refreshDrawerBar();
         ui.refreshConstructionTab(inCity, open);
         framePasses();
     }
 
-    /** The kept nodes and pools back where they were, and laid out. */
+    /** The kept nodes and pool back where they were, and laid out. */
     public void restoreKeptFrame() throws Exception {
-        ui.barPool = keptFramePools[0];
-        ui.tabPool = keptFramePools[1];
-        ui.drawerBar.getChildren().setAll(keptBar);
+        ui.tabPool = keptTabPool;
         ui.constructionTab.getChildren().setAll(keptTab);
         framePasses();
-        keptBar = keptTab = List.of();
-        keptFramePools = null;
-        release(barScene, tabScene);
+        keptTab = List.of();
+        keptTabPool = null;
+        release(tabScene);
     }
 
-    /** Both scenes' CSS and layout, as a frame's pulse runs them: {CSS ms, layout ms}, summed. */
+    /** The scene's CSS and layout, as a frame's pulse runs them: {CSS ms, layout ms}. */
     public double[] framePasses() throws Exception {
-        double[] a = passes(barScene, ui.drawerBar), b = passes(tabScene, ui.constructionTab);
-        return new double[]{a[0] + b[0], a[1] + b[1]};
+        return passes(tabScene, ui.constructionTab);
     }
 
-    /** The bar's signature, then the tab's, a line a node (see signature()); each box itself is signed too: its style, its tooltip, its handlers. */
+    /** The tab's signature, a line a node (see signature()); the box itself is signed too: its style, its tooltip, its handlers. */
     public List<String> frameSignature() {
         List<String> out = new ArrayList<>();
-        out.add("--- bar ---");
-        sign(ui.drawerBar, "", out);
-        out.add("--- tab ---");
         sign(ui.constructionTab, "", out);
         return out;
     }
 
-    /** The bar's pixels and the tab's, each as pixels() gives them: {bar, tab}. */
-    public int[][] framePixels() {
-        return new int[][]{pixelsOf(ui.drawerBar), pixelsOf(ui.constructionTab)};
+    /** The tab's pixels, as pixels() gives them. */
+    public int[] framePixels() {
+        return pixelsOf(ui.constructionTab);
     }
 
     /** The tab's count made wrong by hand: the first label with a digit gets a "9" in front (see spoil()); what it said, or null. */
@@ -5836,13 +5814,11 @@ public final class KeptBench {
     }
 
     /**
-     * A second draw of the bar and then of the tab, the city unchanged, each with a listener on every node of it (redrawSets): what
-     * they wrote. The draws are laid out before this is called.
+     * A second draw of the tab, the city unchanged, with a listener on every node of it (redrawSets): what
+     * it wrote. The draw is laid out before this is called.
      */
-    public Sets[] frameSets(boolean inCity, boolean open) {
-        Sets bar = redrawSets(ui.drawerBar, ui::refreshDrawerBar, java.util.Set.of());
-        Sets tab = redrawSets(ui.constructionTab, () -> ui.refreshConstructionTab(inCity, open), java.util.Set.of());
-        return new Sets[]{bar, tab};
+    public Sets frameSets(boolean inCity, boolean open) {
+        return redrawSets(ui.constructionTab, () -> ui.refreshConstructionTab(inCity, open), java.util.Set.of());
     }
 
     /** The header's pace swapped for this one: a ClockPace on a clock KeptCheck moves by hand puts the speed's reading in a known state. */
@@ -5954,7 +5930,7 @@ public final class KeptBench {
 
     public List<BlankLabels> blankLabelsProbe() throws Exception {
         var schedule = SectorScreen.class.getDeclaredMethod("scheduleRow", String.class, double[].class,
-                double.class, double.class, boolean.class, boolean.class);
+                double.class, double.class, Formats.Unit.class, boolean.class);
         schedule.setAccessible(true);
         List<BlankLabels> out = new ArrayList<>();
         for (int kind = 0; kind < 3; kind++) for (boolean scroll : kind == 2 ? new boolean[]{false} : new boolean[]{false, true}) {
@@ -6020,7 +5996,7 @@ public final class KeptBench {
         }
         try {
             return (Node) schedule.invoke(null, "Its suppliers", new double[]{123, blank ? Double.NaN : 456, 789, 0, 0},
-                    Double.NaN, 0d, false, false);
+                    Double.NaN, 0d, Formats.Unit.THOUSAND, false);
         } catch (ReflectiveOperationException failure) { throw new IllegalStateException(failure); }
     }
 
@@ -6101,17 +6077,16 @@ public final class KeptBench {
     public List<List<String>> headerTileProbe() throws Exception {
         UserInterface.Headline h = new UserInterface.Headline("RATE", Palette.MONEY, "D$1.00", Palette.TEXT_HEAD,
                 new String[]{"D$1,000,000,000.00 per US$ and a good many words after it", "D$1,000,000,000.00 per US$", "per US$"},
-                Palette.TEXT_MUTED, new double[]{1, 2, 3, 4, 3, 2, 1, 2}, null, null, new String[]{"rate"});
-        List<Integer> axis = List.of(1, 2, 3, 4, 5, 6, 7, 8);
+                Palette.TEXT_MUTED, null, null, new String[]{"rate"});
         List<List<String>> out = new ArrayList<>();
-        UserInterface.HeadlineTile kept = new UserInterface.HeadlineTile();
-        kept.set(h, axis, null);
+        HeadlineTile kept = new HeadlineTile();
+        kept.set(h, null);
         Pane host = probeFixed(kept, 1000, 80);
         for (double w : new double[]{420, 230, 110, 60, 420, 230, 60, 110}) {
             kept.resizeRelocate(0, 0, w, 60);
             passes(host.getScene(), host);
-            UserInterface.HeadlineTile fresh = new UserInterface.HeadlineTile();
-            fresh.set(h, axis, null);
+            HeadlineTile fresh = new HeadlineTile();
+            fresh.set(h, null);
             Pane host2 = probeFixed(fresh, 1000, 80);
             fresh.resizeRelocate(0, 0, w, 60);
             passes(host2.getScene(), host2);

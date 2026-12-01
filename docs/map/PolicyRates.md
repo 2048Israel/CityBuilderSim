@@ -1,6 +1,6 @@
 # PolicyRates.java - 357 lines · 25 methods · 15 constants · model
 
-`ham/citybuildersim/PolicyRates.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PolicyRates.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The policy rates of the eight central banks of the moneys the vault holds (XR4; spec-exchange-rates 3.8, Jerus's calls 9 and 11): the Federal
 > Reserve's, the ECB's, the Bank of Japan's, the Bank of England's, the People's Bank's, the Bank of Canada's, the Reserve Bank of Australia's and the
@@ -32,7 +32,7 @@
 
 **Uses:** [WorldMoneys](WorldMoneys.md) (10), [Nations](Nations.md) (3)
 
-**Used by (13):** [AshbourneCheck](AshbourneCheck.md), [DebtMoneysCheck](DebtMoneysCheck.md), [Game](Game.md), [GlobeCheck](GlobeCheck.md), [HistorySave](HistorySave.md), [InterestAbroadCheck](InterestAbroadCheck.md), [NationsMap](NationsMap.md), [PartnersCheck](PartnersCheck.md), [PartnersView](PartnersView.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [TradeScreen](TradeScreen.md), [VaultView](VaultView.md)
+**Used by (14):** [AshbourneCheck](AshbourneCheck.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [Game](Game.md), [GlobeCheck](GlobeCheck.md), [HistorySave](HistorySave.md), [InterestAbroadCheck](InterestAbroadCheck.md), [NationsMap](NationsMap.md), [PartnersCheck](PartnersCheck.md), [PartnersView](PartnersView.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [TradeScreen](TradeScreen.md), [VaultView](VaultView.md)
 
 ## Sections
 

@@ -1,6 +1,6 @@
 # PegAnchorCheck.java - 686 lines · 22 methods · 6 constants · harnesses
 
-`ham/citybuildersim/PegAnchorCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PegAnchorCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The peg's anchor (batch WN4b; ForeignAccounts, THE REGIMES, THE PEG'S ANCHOR): the D$ can be pegged to any of the eight moneys, not
 > only the US$. The peg is kept in the anchor's money (D$ per unit of it); the rate the hold keeps, D$ per US$, is the peg over the anchor's
@@ -45,7 +45,7 @@
 
 **Uses:** [ForeignAccounts](ForeignAccounts.md) (55), [DebtManager](DebtManager.md) (24), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (17), [DecisionLog](DecisionLog.md) (6), [InterestAbroadCheck](InterestAbroadCheck.md) (6), [WorldData](WorldData.md) (3), [Game](Game.md) (2), [GoldPrice](GoldPrice.md) (1), [Construction](Construction.md) (1)
 
-**Used by (1):** [GoldStandardCheck](GoldStandardCheck.md)
+**Used by (2):** [CurrencyCheck](CurrencyCheck.md), [GoldStandardCheck](GoldStandardCheck.md)
 
 ## Sections
 

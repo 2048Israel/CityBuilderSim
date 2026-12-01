@@ -161,10 +161,11 @@ gives back what Windows holds.
   first; with two heavy jobs running or waiting there, or the box down, an
   ensemble runs on the laptop and says why. The laptop's is the
   orchestrator's: never two dry runs or two ensembles at once there, and no
-  ensemble beside a dry run or a gate (2026-11-18: R2c-P's dry run went red
-  when KeptCheck timed out at 1740 s beside HN1's 80-run ensemble; DQ1's died
-  on a fork failure, 2026-11-17 20:05, with 1.4 GB free); no builder's full
-  pick beside either.
+  ensemble beside a dry run or a gate (R2c-P's KeptCheck timed out at 1740 s
+  beside HN1's ensemble, DQ1's died on a fork failure, 2026-11-17 and 18).
+  Builders' checks give way to all of it there (GB7); `bash tools/check-box.sh
+  --reserve ID` keeps new ones off for one due in 10 minutes, and `--status` says what
+  runs there (`docs/gatebox.md`).
 - Before removing a worktree, check its session is done and its work is on
   origin, and grep `docs/queue` for references to its `target/` (2026-11-18:
   HN1's probe was lost to a `git worktree remove`).

@@ -1,6 +1,6 @@
 # OwnerHousehold.java - 117 lines · 12 methods · 6 constants · model
 
-`ham/citybuildersim/OwnerHousehold.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OwnerHousehold.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The owner families, as one ledger: one two-adult household per company that
 > has listed and not gone broke.
@@ -43,7 +43,7 @@
 
 **Uses:** [Household](Household.md) (1), [PayTier](PayTier.md) (1)
 
-**Used by (8):** [AshbourneCheck](AshbourneCheck.md), [Exchange](Exchange.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [OwnerCheck](OwnerCheck.md), [PeopleScreen](PeopleScreen.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
+**Used by (10):** [AshbourneCheck](AshbourneCheck.md), [Exchange](Exchange.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [IssueCapCheck](IssueCapCheck.md), [OwnerCheck](OwnerCheck.md), [Parking](Parking.md), [PeopleScreen](PeopleScreen.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
 
 ## Constants
 

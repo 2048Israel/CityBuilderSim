@@ -1,6 +1,6 @@
 # HoldingsRulesPane.java - 52 lines · 2 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/HoldingsRulesPane.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/HoldingsRulesPane.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The central bank's rules for its holdings, beside its holdings card on
 > Policy and on its own Policy page: the pace, how the book shrinks, the

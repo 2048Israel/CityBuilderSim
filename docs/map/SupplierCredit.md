@@ -1,6 +1,6 @@
 # SupplierCredit.java - 255 lines · 21 methods · 0 constants · model
 
-`ham/citybuildersim/SupplierCredit.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SupplierCredit.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > What a buyer owes its suppliers for stock they let it have on credit (0.7.44): the grocers' trade credit, struck and repaid a month at a time.
 > 
@@ -66,7 +66,7 @@
 
 **Uses:** [Good](Good.md) (5)
 
-**Used by (8):** [BondCheck](BondCheck.md), [EconomyManager](EconomyManager.md), [Markets](Markets.md), [MoneyAudit](MoneyAudit.md), [Retail](Retail.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [SupplierCreditCheck](SupplierCreditCheck.md)
+**Used by (9):** [BondCheck](BondCheck.md), [EconomyManager](EconomyManager.md), [Markets](Markets.md), [MoneyAudit](MoneyAudit.md), [PowerDrawCheck](PowerDrawCheck.md), [Retail](Retail.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [SupplierCreditCheck](SupplierCreditCheck.md)
 
 ## Sections
 

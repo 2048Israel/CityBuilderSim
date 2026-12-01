@@ -1,12 +1,12 @@
-# SubstationCheck.java - 527 lines · 30 methods · 3 constants · harnesses
+# SubstationCheck.java - 535 lines · 31 methods · 3 constants · harnesses
 
-`ham/citybuildersim/SubstationCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SubstationCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Substations at both sides of their carry, the order that keeps the peak covered, and their costs in the bills (PW5).
 > WHY. A flat wires charge and unlimited wires passed PW1's price checks. These fixtures change real city stock,
 > the dispatch's demand input, and automation's demand input; each rule also fails against the pre-PW5 model.
 
-**Uses:** [Substations](Substations.md) (37), [Game](Game.md) (28), [UtilitiesHandler](UtilitiesHandler.md) (27), [JobType](JobType.md) (18), [PowerDispatch](PowerDispatch.md) (16), [BuildAdvice](BuildAdvice.md) (12), [PriceLevel](PriceLevel.md) (10), [BuildingManager](BuildingManager.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [Good](Good.md) (8), [IndustryViewCheck](IndustryViewCheck.md) (6), [GameFiles](GameFiles.md) (4), [WorksValue](WorksValue.md) (4), [BuildingType](BuildingType.md) (3), [SaveFileCheck](SaveFileCheck.md) (3), [PowerPriceCheck](PowerPriceCheck.md) (3), [LongPlaytest](LongPlaytest.md) (3), [AutoBuilder](AutoBuilder.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [IndustryView](IndustryView.md) (2), [RecipeCheck](RecipeCheck.md) (2), [FittingCheck](FittingCheck.md) (2), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (2), [BuildCard](BuildCard.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [RailCheck](RailCheck.md) (1)
+**Uses:** [Substations](Substations.md) (37), [Game](Game.md) (28), [UtilitiesHandler](UtilitiesHandler.md) (27), [JobType](JobType.md) (18), [PowerDispatch](PowerDispatch.md) (16), [BuildAdvice](BuildAdvice.md) (12), [Good](Good.md) (11), [PriceLevel](PriceLevel.md) (10), [BuildingManager](BuildingManager.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [IndustryViewCheck](IndustryViewCheck.md) (6), [GameFiles](GameFiles.md) (4), [WorksValue](WorksValue.md) (4), [BuildingType](BuildingType.md) (3), [SaveFileCheck](SaveFileCheck.md) (3), [PowerPriceCheck](PowerPriceCheck.md) (3), [LongPlaytest](LongPlaytest.md) (3), [IndustryView](IndustryView.md) (3), [AutoBuilder](AutoBuilder.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [RecipeCheck](RecipeCheck.md) (2), [FittingCheck](FittingCheck.md) (2), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (2), [BuildCard](BuildCard.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [RailCheck](RailCheck.md) (1)
 
 **Used by (17):** [CopperRefiningCheck](CopperRefiningCheck.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EquipmentCheck](EquipmentCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [HaulageCheck](HaulageCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HomeRailCheck](HomeRailCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [LongPlaytest](LongPlaytest.md), [OrderDoorCheck](OrderDoorCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [RailCheck](RailCheck.md), [RailDepotCheck](RailDepotCheck.md), [ScaleCheck](ScaleCheck.md), [TownGridCheck](TownGridCheck.md)
 
@@ -28,7 +28,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 15 | 513 | **type** `public final class SubstationCheck` | Substations at both sides of their carry, the order that keeps the peak covered, and their costs in the bills (PW5). |
+| 15 | 521 | **type** `public final class SubstationCheck` | Substations at both sides of their carry, the order that keeps the peak covered, and their costs in the bills (PW5). |
 | 21 | 1 | `static void check(String label, boolean ok)` |  |
 | 22 | 1 | `static boolean near(double a, double b)` |  |
 | 23 | 1 | `static void quietly(Runnable work)` |  |
@@ -58,8 +58,9 @@
 | 383 | 11 | `static String gridReading(Game g)` | Current stock and both real dispatch snapshots, for a fixture that loses its intended condition. |
 | 395 | 6 | `static boolean gridCovered(Game g)` |  |
 | 403 | 47 | `static void smallTownFinding()` | PW5-F1: whole districts have a utilization cost; omitted wires cause a different, physical squeeze. |
-| 451 | 35 | `static WireFinding townFinding(String label, Game g)` |  |
-| 487 | 24 | `static void historicalTownFinding()` |  |
-| 512 | 5 | `static void bondTownWires()` |  |
-| 518 | 9 | `public static void main(String[] args) throws Exception` |  |
+| 452 | 4 | `static double madeOf(IndustryView.View v, Good good)` | What an industry made of a good in the month: none where it has no row. |
+| 459 | 35 | `static WireFinding townFinding(String label, Game g)` | PL1 (2026-11-30): the draw follows the run, so the fixtures' peaks are no longer one figure (a town's works run at the hands it has), and a mine that draws less at part run is priced out a month later than on the fixe... |
+| 495 | 24 | `static void historicalTownFinding()` |  |
+| 520 | 5 | `static void bondTownWires()` |  |
+| 526 | 9 | `public static void main(String[] args) throws Exception` |  |
 

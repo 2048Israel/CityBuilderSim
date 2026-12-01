@@ -1,6 +1,6 @@
-# RefineryCheck.java - 1,552 lines · 36 methods · 18 constants · harnesses
+# RefineryCheck.java - 1,551 lines · 36 methods · 18 constants · harnesses
 
-`ham/citybuildersim/RefineryCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/RefineryCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The refinery's units and the flow through them (0.7.80, batch O4;
 > docs/studies/spec-oil.md 2.3, and 4's RefineryCheck), and since 0.7.82 the
@@ -82,19 +82,19 @@
 | 435 | · 9-14. THE SPREAD PLANNER |
 | 445 | · 16-19. THE RUN, THE PLANNER AT THE MARGIN, ONE ORDER (0.7.105) |
 | 570 | THE SPREAD PLANNER (0.7.82, batch O5) |
-| 1128 | 15. THE WORLD'S DEMAND FOR LUBRICANTS (0.7.103) |
-| 1200 | 16. THE RUN (0.7.105) |
-| 1359 | 17. THE RUN IN A TOWN (0.7.105) |
-| 1454 | 18. THE PLANNER'S PRICES AT THE MARGIN (0.7.105) |
-| 1506 | 19. NO ORDER IN FLIGHT TO WAIT FOR, NO SECOND CRUDE UNIT ON SITE (0.7.105; BA1) |
+| 1127 | 15. THE WORLD'S DEMAND FOR LUBRICANTS (0.7.103) |
+| 1199 | 16. THE RUN (0.7.105) |
+| 1358 | 17. THE RUN IN A TOWN (0.7.105) |
+| 1453 | 18. THE PLANNER'S PRICES AT THE MARGIN (0.7.105) |
+| 1505 | 19. NO ORDER IN FLIGHT TO WAIT FOR, NO SECOND CRUDE UNIT ON SITE (0.7.105; BA1) |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 1225 | `RefineryCheck.Way.LORRY` |  |
-| 1225 | `RefineryCheck.Way.RAIL` |  |
-| 1225 | `RefineryCheck.Way.SEA` |  |
+| 1224 | `RefineryCheck.Way.LORRY` |  |
+| 1224 | `RefineryCheck.Way.RAIL` |  |
+| 1224 | `RefineryCheck.Way.SEA` |  |
 
 ## Constants
 
@@ -111,13 +111,13 @@
 | 588 | `RefineryCheck.M4000_PETROL` | `7.63e6, M4000_DIESEL = 16.13e6` | The prototype's demands, litres a month of petrol and diesel: the playtest's city at m4000 (spread.py's cities). |
 | 591 | `RefineryCheck.FORTY_WELLS` | `40 * 415` | ...and its wells in the 40-well rows: 40 land wells' 415 t a month. |
 | 940 | `RefineryCheck.PLANNER_FILES` | `new java.util.IdentityHashMap<>()` | Each planner town's save folder (plannerTown()), for the sections that save one and load its twin. |
-| 1203 | `RefineryCheck.TOWN_WELLS` | `30` | Wells the town of section 14 stands under its Oil Refinery (OilCheck 4's thirty): more crude than it runs, its barrel paying at their price. |
-| 1206 | `RefineryCheck.STUDY_LORRY` | `-.100, STUDY_RAIL = -.047, STUDY_FLOOR = -.007, STUDY_TANKER =.023, STUDY_CON...` | The study's margins (the project's why-the-refinery-loses.md, on 0.7.99), a share of crude's world middle: a topping barrel of medium crude on imported crude, all exported, by lorry, by rail at .60 and at the floor, a... |
-| 1209 | `RefineryCheck.STUDY_HOME_FLOOR` | `.014, STUDY_HOME_RAIL = -.017` | ...and the barrels the city's own petrol and diesel take, at the net import price: at the floor, and at .60. |
-| 1212 | `RefineryCheck.STUDY_QUOTE` | `.60` | The study's railway above its floor: a quote of .60 of a lorry's rate. |
-| 1215 | `RefineryCheck.STUDY_ROUNDING` | `.0006` | The study's figures are to a tenth of a point, and its tanker's +2.3% is +2.25% here: within six hundredths. |
-| 1218 | `RefineryCheck.HIS_CRUDE` | `5 * 415_000 + 8_300` | Jerus's campus: five Crude Units and an Oil Refinery - the study's 500,000 b/d topping plant. |
-| 1221 | `RefineryCheck.NINE` | `{ Good.PETROL, Good.DIESEL, Good.LPG, Good.NAPHTHA, Good.JET, Good.FUEL_OIL, ...` | The nine products, as Refining lists them. |
+| 1202 | `RefineryCheck.TOWN_WELLS` | `30` | Wells the town of section 14 stands under its Oil Refinery (OilCheck 4's thirty): more crude than it runs, its barrel paying at their price. |
+| 1205 | `RefineryCheck.STUDY_LORRY` | `-.100, STUDY_RAIL = -.047, STUDY_FLOOR = -.007, STUDY_TANKER =.023, STUDY_CON...` | The study's margins (the project's why-the-refinery-loses.md, on 0.7.99), a share of crude's world middle: a topping barrel of medium crude on imported crude, all exported, by lorry, by rail at .60 and at the floor, a... |
+| 1208 | `RefineryCheck.STUDY_HOME_FLOOR` | `.014, STUDY_HOME_RAIL = -.017` | ...and the barrels the city's own petrol and diesel take, at the net import price: at the floor, and at .60. |
+| 1211 | `RefineryCheck.STUDY_QUOTE` | `.60` | The study's railway above its floor: a quote of .60 of a lorry's rate. |
+| 1214 | `RefineryCheck.STUDY_ROUNDING` | `.0006` | The study's figures are to a tenth of a point, and its tanker's +2.3% is +2.25% here: within six hundredths. |
+| 1217 | `RefineryCheck.HIS_CRUDE` | `5 * 415_000 + 8_300` | Jerus's campus: five Crude Units and an Oil Refinery - the study's 500,000 b/d topping plant. |
+| 1220 | `RefineryCheck.NINE` | `{ Good.PETROL, Good.DIESEL, Good.LPG, Good.NAPHTHA, Good.JET, Good.FUEL_OIL, ...` | The nine products, as Refining lists them. |
 
 ## Fields (state)
 
@@ -129,7 +129,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 154 | 1399 | **type** `public class RefineryCheck` | The refinery's units and the flow through them (0.7.80, batch O4; docs/studies/spec-oil.md 2.3, and 4's RefineryCheck), and since 0.7.82 the spread planner that orders them (batch O5; spec-oil 2.4, SpreadPlanner). |
+| 154 | 1398 | **type** `public class RefineryCheck` | The refinery's units and the flow through them (0.7.80, batch O4; docs/studies/spec-oil.md 2.3, and 4's RefineryCheck), and since 0.7.82 the spread planner that orders them (batch O5; spec-oil 2.4, SpreadPlanner). |
 | 162 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 167 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 172 | 5 | `static void quietly(Runnable r)` |  |
@@ -141,7 +141,7 @@
 | 204 | 250 | `public static void main(String[] args) throws Exception` |  |
 | 459 | 110 | `static void town() throws Exception` |  |
 
-### THE SPREAD PLANNER (0.7.82, batch O5) (lines 570-1127)
+### THE SPREAD PLANNER (0.7.82, batch O5) (lines 570-1126)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -160,41 +160,41 @@
 | 904 | 3 | `static Game plannerTown(String label, boolean held, String...units)` | The town the planner sections stand: the section 7 town's houses and works, an Oil Refinery and `units`; Refining held or not. |
 | 909 | 29 | `static Game plannerTown(String label, boolean held, boolean ownerLine, String...units)` | The same town with the owner line on or off (BO1-S): off only where a section's premise is a refinery's order, not the owners. |
 | 942 | 43 | `static void idleThenShed() throws Exception` |  |
-| 986 | 141 | `static void theInvestorsOrderAUnit() throws Exception` |  |
+| 986 | 140 | `static void theInvestorsOrderAUnit() throws Exception` |  |
 
-### 15. THE WORLD'S DEMAND FOR LUBRICANTS (0.7.103) (lines 1128-1199)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1130 | 69 | `static void lubricantsCapped(BuildingManager catalogue) throws Exception` |  |
-
-### 16. THE RUN (0.7.105) (lines 1200-1358)
+### 15. THE WORLD'S DEMAND FOR LUBRICANTS (0.7.103) (lines 1127-1198)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1225 | 1 | **type** `enum Way` | How the oil moves in a fixture: by lorry, all by rail at a quote, or by sea. |
-| 1228 | 8 | `static GoodsMarket moved(Good g, Way way, double quote)` | A good's market as it moves one way (exchange 1): the band's share of a lorry's freight and the railway's charge, as sectors.Freight.haul() sets them (Ports.factor()). |
-| 1238 | 14 | `static Refining.RunPrices movedPrices(Way way, double quote, double petrol, double diesel, double lubricants, double wells)` | The run's prices, every good moved one way: petrol and diesel's `petrol` and `diesel` litres at the net import price, the rest of every product at its net export price, the wells' `wells` tonnes at crude's export pric... |
-| 1254 | 1 | `static double crudeMiddle()` | Crude's world middle: what the study's margins are a share of. |
-| 1257 | 1 | `static double ofMiddle(double share, double crudeCost)` | A verdict's barrel - `share`, a share of what its crude cost - as a share of crude's world middle. |
-| 1259 | 99 | `static void theRun(BuildingManager catalogue)` |  |
+| 1129 | 69 | `static void lubricantsCapped(BuildingManager catalogue) throws Exception` |  |
 
-### 17. THE RUN IN A TOWN (0.7.105) (lines 1359-1453)
+### 16. THE RUN (0.7.105) (lines 1199-1357)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1361 | 92 | `static void theRunInATown() throws Exception` |  |
+| 1224 | 1 | **type** `enum Way` | How the oil moves in a fixture: by lorry, all by rail at a quote, or by sea. |
+| 1227 | 8 | `static GoodsMarket moved(Good g, Way way, double quote)` | A good's market as it moves one way (exchange 1): the band's share of a lorry's freight and the railway's charge, as sectors.Freight.haul() sets them (Ports.factor()). |
+| 1237 | 14 | `static Refining.RunPrices movedPrices(Way way, double quote, double petrol, double diesel, double lubricants, double wells)` | The run's prices, every good moved one way: petrol and diesel's `petrol` and `diesel` litres at the net import price, the rest of every product at its net export price, the wells' `wells` tonnes at crude's export pric... |
+| 1253 | 1 | `static double crudeMiddle()` | Crude's world middle: what the study's margins are a share of. |
+| 1256 | 1 | `static double ofMiddle(double share, double crudeCost)` | A verdict's barrel - `share`, a share of what its crude cost - as a share of crude's world middle. |
+| 1258 | 99 | `static void theRun(BuildingManager catalogue)` |  |
 
-### 18. THE PLANNER'S PRICES AT THE MARGIN (0.7.105) (lines 1454-1505)
+### 17. THE RUN IN A TOWN (0.7.105) (lines 1358-1452)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1456 | 49 | `static void thePlannerAtTheMargin(BuildingManager catalogue)` |  |
+| 1360 | 92 | `static void theRunInATown() throws Exception` |  |
 
-### 19. NO ORDER IN FLIGHT TO WAIT FOR, NO SECOND CRUDE UNIT ON SITE (0.7.105; BA1) (lines 1506-1552)
+### 18. THE PLANNER'S PRICES AT THE MARGIN (0.7.105) (lines 1453-1504)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1508 | 37 | `static void oneOrderInFlight() throws Exception` |  |
-| 1547 | 5 | `static String names(java.util.List<BuildingsTemplate> with)` | The buildings a package was weighed with, by name. |
+| 1455 | 49 | `static void thePlannerAtTheMargin(BuildingManager catalogue)` |  |
+
+### 19. NO ORDER IN FLIGHT TO WAIT FOR, NO SECOND CRUDE UNIT ON SITE (0.7.105; BA1) (lines 1505-1551)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1507 | 37 | `static void oneOrderInFlight() throws Exception` |  |
+| 1546 | 5 | `static String names(java.util.List<BuildingsTemplate> with)` | The buildings a package was weighed with, by name. |
 

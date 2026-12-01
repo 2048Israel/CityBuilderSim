@@ -1,6 +1,6 @@
 # HarbourRenders.java - 983 lines · 53 methods · 8 constants · tools
 
-`ham/citybuildersim/tools/HarbourRenders.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/tools/HarbourRenders.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Renders a Bergen city's harbour for review, headless: HB1's placement before and after, and three ways to draw a terminal's box
 > under the quay walls and the docked boats HB1 draws from the detail zoom, by the game's own painters.
@@ -31,7 +31,7 @@
 > WHY (HB1): the harbour's look is Jerus's call, put to him with renders. Not a harness: nothing here asserts, and nothing under
 > docs/ but its outDir is written. CityMap.bundleHarbour is a public test switch, set for each city's play and put back.
 
-**Uses:** [CityShore](CityShore.md) (56), [BoatSchedule](BoatSchedule.md) (29), [World](World.md) (24), [Ports](Ports.md) (20), [BuildingVisual](BuildingVisual.md) (15), [TileRaster](TileRaster.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (10), [ShipShapes](ShipShapes.md) (10), [CityMap](CityMap.md) (9), [Game](Game.md) (7), [TilePainter](TilePainter.md) (5), [EarthData](EarthData.md) (3), [BuildingCatalog](BuildingCatalog.md) (1), [LongPlaytest](LongPlaytest.md) (1), [GameFiles](GameFiles.md) (1), [CityLand](CityLand.md) (1)
+**Uses:** [CityShore](CityShore.md) (56), [BoatSchedule](BoatSchedule.md) (29), [World](World.md) (24), [Ports](Ports.md) (20), [BuildingVisual](BuildingVisual.md) (15), [TileRaster](TileRaster.md) (14), [Frame](Frame.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (10), [ShipShapes](ShipShapes.md) (10), [CityMap](CityMap.md) (9), [Game](Game.md) (7), [TilePainter](TilePainter.md) (5), [EarthData](EarthData.md) (3), [BuildingCatalog](BuildingCatalog.md) (1), [LongPlaytest](LongPlaytest.md) (1), [GameFiles](GameFiles.md) (1), [CityLand](CityLand.md) (1)
 
 ## Sections
 

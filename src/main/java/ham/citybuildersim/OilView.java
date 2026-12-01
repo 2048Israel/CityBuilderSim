@@ -402,8 +402,8 @@ public final class OilView {
                 Math.max(0, oil.platformWellsCommitted() - oil.platformWellsStanding()), Collections.unmodifiableList(series),
                 counted ? crudeIn : Double.NaN, counted ? crudeBill : Double.NaN, counted ? refiners : Double.NaN,
                 sold, bought, Collections.unmodifiableList(units),
-                Collections.unmodifiableList(products), reserve, game.getLastInvestment(Sectors.OIL), oil.atSeaWord(),
-                game.getLastInvestment(Sectors.REFINING), refinery);
+                Collections.unmodifiableList(products), reserve, Formats.INSTANCE.read(game.getLastInvestment(Sectors.OIL)), oil.atSeaWord(),
+                Formats.INSTANCE.read(game.getLastInvestment(Sectors.REFINING)), refinery);
     }
 
     /** A platform's name by its place: "Platform A" to "Platform Z", then "Platform 27" on. */
@@ -802,12 +802,8 @@ public final class OilView {
         return Double.isFinite(share) ? Math.round(share * 100) + "%" : "—";
     }
 
-    /** A sentence's money (Formats.amount()): "$78.8M"; what rounds to nothing, "$0". */
-    static String money(double thousands) {
-        String m = Formats.INSTANCE.amount(thousands);
-        Currency w = Currency.writing();
-        return w.write("0.00").equals(m) || ("-" + w.write("0.00")).equals(m) ? w.write("0") : m;
-    }
+    /** A sentence's money (Formats.sum()): "$78.8M"; what rounds to nothing, "$0". */
+    static String money(double thousands) { return Formats.INSTANCE.sum(thousands); }
 
     /** ...signed: "+$11.5M", "−$2.0M". */
     static String signedMoney(double thousands) {
@@ -1168,7 +1164,7 @@ public final class OilView {
                 s.append(String.format("passes every gate - it would earn %s a month on %s, %.2f%% a month.",
                         money(c.earns()), money(c.cost()), 100 * c.score()));
             } else {
-                s.append(RefineryView.gateName(c.failed())).append(": ").append(c.why()).append('.');
+                s.append(RefineryView.gateName(c.failed())).append(": ").append(Formats.INSTANCE.read(c.why())).append('.');
             }
         }
         return s.toString();

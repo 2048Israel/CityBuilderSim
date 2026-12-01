@@ -275,22 +275,16 @@ final class LandScreen {
        getters. The drawing below lays these out.
        ===================================================================== */
 
-    /** The city's money's mark: "D$". */
-    String here() { return ui.game.getCurrency().qualifiedSymbol(); }
+    /** The city's sign. */
+    String here() { return ui.game.getCurrency().symbol(); }
 
-    /** A figure the city's money wrote ("$500.74", "500.74 kr"), with the qualified mark in the sign's place: "D$500.74", "500.74 kr" (FM1; Currency.qualify()). */
-    String qualified(String shown) { return ui.game.getCurrency().qualify(shown); }
-
-    /** An already formatted number with the qualified mark put where the city placed its sign: "D$0.7072", "0.7072 kr" (FM1). */
-    String hereFig(String number) { return ui.game.getCurrency().writeQualified(number); }
-
-    /** A ground price, kept a square foot, a square metre in the city's money: "D$500.74" (a square foot's D$46.52; since 0.7.68, Money.groundPrice()). */
-    String local(double thousandsPerSqFt) { return qualified(groundPrice(thousandsPerSqFt)); }
+    /** A ground price, kept a square foot, a square metre in the city's money: "$501" (a square foot's $46.52; since 0.7.68, Money.groundPrice()). */
+    String local(double thousandsPerSqFt) { return groundPrice(thousandsPerSqFt); }
 
     /** ...in the world's: "US$264.15". */
     static String dollars(double thousandsPerSqFt) { return marked(Currency.FOREIGN_SYMBOL, groundPrice(thousandsPerSqFt)); }
 
-    /** A ground price a square metre with its direction: "+D$313.88", "−D$33.37". */
+    /** A ground price a square metre with its direction: "+$314", "−$33.37". */
     String signedLocal(double thousandsPerSqFt) {
         return (thousandsPerSqFt < 0 ? "−" : "+") + local(Math.abs(thousandsPerSqFt));
     }
@@ -336,19 +330,19 @@ final class LandScreen {
         ForeignAccounts fx = ui.game.getForeignAccounts();
         if (ui.game.isLandPaidFromVault()) {
             return new String[] {
-                    "vault holds " + usd(fx.getReservesUsd()) + " (" + qualified(money(fx.getReserves())) + ")",
+                    "vault holds " + usd(fx.getReservesUsd()) + " (" + money(fx.getReserves()) + ")",
                     String.format("Land is priced in US dollars. Paying from the vault spends its "
                             + "dollars and moves no cash; it holds %s (%s at today's rate), and a plot "
                             + "dearer than that opens the funding page: dollars borrowed abroad into the vault, or what the "
                             + "vault holds with the rest converted from cash.",
-                            usdFull(fx.getReservesUsd()), qualified(moneyFull(fx.getReserves()))) };
+                            usdFull(fx.getReservesUsd()), moneyFull(fx.getReserves())) };
         }
         return new String[] {
-                hereFig(fxRate(fx.getRate())) + " per US$ · vault " + usd(fx.getReservesUsd()) + " untouched",
+                Money.write(fxRate(fx.getRate())) + " per US$ · vault " + usd(fx.getReservesUsd()) + " untouched",
                 String.format("Land is priced in US dollars. Converting buys exactly the dollars "
                         + "a plot costs out of cash, at %s to the dollar today, and leaves the "
                         + "vault's %s where it is.",
-                        hereFig(fxRate(fx.getRate())), usdFull(fx.getReservesUsd())) };
+                        Money.write(fxRate(fx.getRate())), usdFull(fx.getReservesUsd())) };
     }
 
     /* ----------------------------- the ground ----------------------------- */
@@ -493,10 +487,13 @@ final class LandScreen {
                 "NEEDS YOU lists the ground at " + LandManager.areaWords(ground.yellow()) + " free or less, and in red at none."));
     }
 
+    /** What this many plots are asked for in US$ (Money.paid()): one's is a price, several's a total. */
+    private static String usdPaid(double thousands, int n) { return n == 1 ? usdPrice(thousands) : usd(thousands); }
+
     /** A plot's price in the money the toggle pays in: "D$149.7M" converting, "US$211.7M" from the vault. */
     String priceInToggle(LandParcel p) {
-        return ui.game.isLandPaidFromVault() ? usd(p.getPriceUsd())
-                : qualified(money(p.localPrice(ui.game.getForeignAccounts().getRate())));
+        return ui.game.isLandPaidFromVault() ? usdPrice(p.getPriceUsd())
+                : unitPrice(p.localPrice(ui.game.getForeignAccounts().getRate()));
     }
 
     /* ----------------------------- buy the best N ----------------------------- */
@@ -524,9 +521,9 @@ final class LandScreen {
         boolean funding = g.landNeedsFunding(ids);
         String n = nextCount == 1 ? "offer" : String.valueOf(nextCount);
         return new Next(nextCount, listed, ids,
-                vault ? usd(usdTotal) : qualified(money(localTotal)),
+                vault ? usd(usdTotal) : money(localTotal),
                 g.canAffordLandParcels(ids) ? Palette.TEXT_HEAD : Palette.BAD,
-                vault ? qualified(money(localTotal)) + " at today's rate" : usd(usdTotal) + " listed",
+                vault ? money(localTotal) + " at today's rate" : usd(usdTotal) + " listed",
                 // The total stands just left of the button, so the button says the count, not the price again.
                 !funding ? new Pieces.Press(Pieces.Look.GO, "Buy the best " + n, null)
                         : vault ? new Pieces.Press(Pieces.Look.CREDIT, "Buy the best " + n, "the vault is short: ways to pay")
@@ -610,14 +607,19 @@ final class LandScreen {
     }
 
     /** Thousands of US dollars in the money the toggle pays in: as listed from the vault, at today's rate converting. */
-    String inToggle(double usdThousands) {
-        return ui.game.isLandPaidFromVault() ? usd(usdThousands)
-                : qualified(money(usdThousands * ui.game.getForeignAccounts().getRate()));
+    String inToggle(double usdThousands) { return inToggle(usdThousands, Money::usd, Money::money); }
+
+    /** ...a price of one: of a plot, of a km². */
+    String priceInToggle(double usdThousands) { return inToggle(usdThousands, Money::usdPrice, Money::unitPrice); }
+
+    private String inToggle(double usdThousands, java.util.function.DoubleFunction<String> abroad, java.util.function.DoubleFunction<String> here) {
+        return ui.game.isLandPaidFromVault() ? abroad.apply(usdThousands)
+                : here.apply(usdThousands * ui.game.getForeignAccounts().getRate());
     }
 
     /** An offer's price a dry km2, in the toggle's money: "D$5.6M"; "—" with no dry ground. */
     String perDryKm2(LandParcel p) {
-        return p.getDryKm2() > 0 ? inToggle(p.getPriceUsd() / p.getDryKm2()) : "—";
+        return p.getDryKm2() > 0 ? priceInToggle(p.getPriceUsd() / p.getDryKm2()) : "—";
     }
 
     /** The office's best offer, the shelf's first (BEST VALUE), or null with nothing listed. */
@@ -790,8 +792,8 @@ final class LandScreen {
                 : richest != null && richest.getId() == p.getId() ? new TagWords("MOST ORE", Palette.ORE)
                 : p.isMostlySea() ? new TagWords("MOSTLY SEA", Palette.TEXT_MUTED) : null;
         boolean funding = g.landNeedsFunding(List.of(p.getId()));
-        String listedUsd = usd(p.getPriceUsd());
-        String todayHere = qualified(money(p.localPrice(rate)));
+        String listedUsd = usdPrice(p.getPriceUsd());
+        String todayHere = unitPrice(p.localPrice(rate));
         // ...and, for an offer with foothill or steep ground, its ground by class on a line of its own (ET3; empty for an all-flat offer).
         String ground = LandClassView.offerLine(p, g.getLandManager().getMarket());
         // ...and, for an offer with dry ground on a landmass no port links, the line saying so (ET5), under it: the row's tooltip and the map card's size words carry it.
@@ -862,10 +864,9 @@ final class LandScreen {
                 + (crowding > 0 ? String.format(": %,.0f people a km\u00b2 of the city's land", crowding) : "");
     }
 
-    /** A multiple as the land office writes it: "×1.65", "×36.0", "×104". */
+    /** A multiple as the land office writes it: "×1.65", "×36.0", "×104", "×30.7k". */
     static String times(double multiple) {
-        return "×" + (multiple < 10 ? String.format("%.2f", multiple)
-                : multiple < 100 ? String.format("%.1f", multiple) : String.format("%.0f", multiple));
+        return Formats.factor(multiple);
     }
 
     Margin margin() {
@@ -891,12 +892,12 @@ final class LandScreen {
                         : "Land is tight enough that the city profits on every sale.") + "\n\n"
                 + String.format("Investors pay ×%.2f the ground's price at the founding rate, because %.1f%% of"
                                 + " the city's ground is built on; the world's price reaches you at %s to the US$.",
-                        multiple, land.getUtilisation() * 100, hereFig(fxRate(g.getForeignAccounts().getRate())));
+                        multiple, land.getUtilisation() * 100, Money.write(fxRate(g.getForeignAccounts().getRate())));
         return new Margin(
                 new BarWords("the world, today", local(world), Palette.MONEY, scale > 0 ? world / scale : 0),
                 new BarWords("investors pay", local(inside), Palette.BUILDING, scale > 0 ? inside / scale : 0),
                 signedLocal(margin) + " a m²", margin < 0 ? Palette.BAD : Palette.GOOD,
-                sold > 0 ? "investors paid " + qualified(money(sold)) + " for ground last month"
+                sold > 0 ? "investors paid " + money(sold) + " for ground last month"
                         : "investors paid nothing for ground last month",
                 info, partsWords());
     }
@@ -921,7 +922,7 @@ final class LandScreen {
             double build = t.getCashCost();
             double all = ground + build;
             out.add(new OnTop(w[1], ground, build,
-                    "ground " + qualified(money(ground)) + " · build " + qualified(money(build)),
+                    "ground " + money(ground) + " · build " + money(build),
                     all > 0 ? String.format("%.0f%%", ground / all * 100) : "—"));
         }
         return out;
@@ -1429,6 +1430,12 @@ final class LandScreen {
         if (map == null) map = new MapView(ui, this::picked, this::showLandMenu);
     }
 
+    /** The map, made if it is not yet: the frame's ground (UX2; Frame) and the office's hero are the one MapView. Asked outside a draw, as ensureMap(). */
+    MapView mapView() {
+        ensureMap();
+        return map;
+    }
+
     /** The map over the window on a box of plots (0.7.134: the minimap's click, UserInterface.openMapOn()), once the office is drawn. */
     void expandMapOn(MiniMapFrame.Box box) {
         if (map != null) map.expandOn(box);
@@ -1858,7 +1865,7 @@ final class LandScreen {
                     Label row = Kept.label(name + "  ›");
                     row.setWrapText(true);
                     row.setStyle(Palette.words(Palette.SIZE_BODY, Palette.BAD) + " -fx-cursor: hand;");
-                    String word = ui.game.getLastInvestment(key);
+                    String word = Formats.INSTANCE.read(ui.game.getLastInvestment(key));
                     Kept.tip(row, (word == null || word.isEmpty() ? "No word recorded" : word)
                             + "\nClick for its investors.", 250);
                     Sector sector = ui.game.getSectors().byKey(key);
@@ -1936,15 +1943,15 @@ final class LandScreen {
             double gap = g.landCashGap(ids);
             double cash = g.getCash();
             return new Funding(
-                    String.format("%s cost%s %s at today's rate", what, s, qualified(money(g.landPriceLocal(ids)))),
-                    "the treasury holds " + qualified(money(cash)),
-                    qualified(money(gap)),
+                    String.format("%s cost%s %s at today's rate", what, s, paid(g.landPriceLocal(ids), ids.size())),
+                    "the treasury holds " + money(cash),
+                    money(gap),
                     Math.max(0, Math.min(cash, g.landPriceLocal(ids))), gap);
         }
         double gapUsd = g.landVaultGapUsd(ids);
         double vault = g.getForeignAccounts().getReservesUsd();
         return new Funding(
-                String.format("%s cost%s %s", what, s, usd(g.landPriceUsd(ids))),
+                String.format("%s cost%s %s", what, s, usdPaid(g.landPriceUsd(ids), ids.size())),
                 "the vault holds " + usd(vault),
                 usd(gapUsd),
                 Math.max(0, Math.min(vault, g.landPriceUsd(ids))), gapUsd);
@@ -1962,7 +1969,7 @@ final class LandScreen {
     /** What the funding page's buttons buy (0.7.34): "Buy · D$1.0B" for a plot, "Buy 5 plots · D$9.8B" for several, in the money the toggle pays in. */
     String buyWords(List<Integer> ids) {
         Game g = ui.game;
-        String price = g.isLandPaidFromVault() ? usd(g.landPriceUsd(ids)) : qualified(money(g.landPriceLocal(ids)));
+        String price = g.isLandPaidFromVault() ? usdPaid(g.landPriceUsd(ids), ids.size()) : paid(g.landPriceLocal(ids), ids.size());
         return (ids.size() == 1 ? "Buy" : "Buy " + ids.size() + " plots") + " · " + price;
     }
 
@@ -2158,7 +2165,7 @@ final class LandScreen {
         VBox figures = Kept.column(3,
                 offerLine("From the vault", usd(game.getForeignAccounts().getReservesUsd()), Palette.TEXT_BODY),
                 offerLine("Converted from cash", usd(game.landVaultGapUsd(ids)), Palette.TEXT_BODY),
-                offerLine("...at today's rate", qualified(money(game.landTopUpLocal(ids))), Palette.TEXT_BODY));
+                offerLine("...at today's rate", money(game.landTopUpLocal(ids)), Palette.TEXT_BODY));
         Region push = Kept.region();
         VBox.setVgrow(push, Priority.ALWAYS);
         Pieces.ActionButton topUp = actionButton(Icons.LAND, Palette.BUILDING, ACTION_TALL, topUpPress(ids),
@@ -2300,10 +2307,10 @@ final class LandScreen {
         String ground = chipped && !draftPicks.isEmpty() && !offerPicks.isEmpty()
                 ? LandMap.groundTitle(blocks) + ": " + LandMap.kindWords(dKm2, dDry, dFresh, dSea) + " · " + inToggle(dUsd) : null;
         double km2 = c.km2();
-        String price = one ? row.price() : vault ? usd(c.usd()) : qualified(money(c.local()));
-        String other = (vault ? qualified(money(c.local())) + " at today's rate" : usd(c.usd()) + " listed")
+        String price = one ? row.price() : vault ? usd(c.usd()) : money(c.local());
+        String other = (vault ? money(c.local()) + " at today's rate" : usd(c.usd()) + " listed")
                 + (c.drySqFt() > 0 ? " · " + dollars(c.usd() / c.drySqFt()) + "/m² dry" : "");
-        java.util.function.DoubleFunction<String> inMoney = v -> vault ? usd(v) : qualified(money(v));
+        java.util.function.DoubleFunction<String> inMoney = v -> vault ? usd(v) : money(v);
         String cash = (vault ? "vault " : "cash ") + inMoney.apply(c.before())
                 + (c.funding() ? " · short " + inMoney.apply(c.gap()) : " → " + inMoney.apply(c.after()));
         // The room the picks add is their dry ground less what lies on a landmass no port links (ET5): c.drySqFt() to the bit where none does,
@@ -2321,7 +2328,7 @@ final class LandScreen {
                 room(unlinkedPick ? roomSqFt : c.drySqFt()),
                 depositWords(r -> c.sites()[r.ordinal()], r -> c.amounts()[r.ordinal()], r -> typesOn(g.getCityLand(), parcels, r)),
                 price, one ? row.priceTone() : g.canAffordLandParcels(c.ids()) ? Palette.TEXT_HEAD : Palette.BAD,
-                other, one ? row.perKm2() : c.dryKm2() > 0 ? inToggle(c.usd() / c.dryKm2()) : "—",
+                other, one ? row.perKm2() : c.dryKm2() > 0 ? priceInToggle(c.usd() / c.dryKm2()) : "—",
                 cash, c.funding() ? Palette.BAD : Palette.TEXT_BODY, c.funding(),
                 new Pieces.Press(Pieces.Look.GO, "Buy " + title + " · " + price, "Enter"),
                 c.funding() ? offers(c.ids()) : List.<Offer>of(),
@@ -2453,7 +2460,7 @@ final class LandScreen {
             box.getChildren().add(actionButton(Icons.LAND, Palette.BUILDING, ACTION_TALL, m.buy(), () -> map.buy(m.ids())));
         } else if (!m.loans().isEmpty()) {
             // The loans' figures in the money they are issued in, marked: the funding page's cards say whose money above them.
-            java.util.function.DoubleFunction<String> inMoney = ui.game.isLandPaidFromVault() ? Money::usd : v -> qualified(money(v));
+            java.util.function.DoubleFunction<String> inMoney = ui.game.isLandPaidFromVault() ? Money::usd : v -> money(v);
             Offer bond = m.loans().get(0);
             box.getChildren().add(actionButton(Icons.LAND, Palette.BUILDING, ACTION_TALL,
                     new Pieces.Press(Pieces.Look.CREDIT, "Issue a " + bond.name() + " and buy · " + inMoney.apply(bond.quote().cashReceived()),
@@ -2557,7 +2564,7 @@ final class LandScreen {
     /** The money the map's head shows, as the pane covers the window's header (spec-earth 6.1): the cash, and paying from the vault its dollars first. */
     String mapHeadMoney() {
         Game g = ui.game;
-        String cash = "cash " + qualified(money(g.getCash()));
+        String cash = "cash " + money(g.getCash());
         return g.isLandPaidFromVault() ? "vault " + usd(g.getForeignAccounts().getReservesUsd()) + " · " + cash : cash;
     }
 

@@ -1,6 +1,6 @@
 # JavaScan.java - 666 lines · 39 methods · 2 constants · tools
 
-`ham/citybuildersim/tools/JavaScan.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/tools/JavaScan.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > A structural read of one Java source file, without a compiler.
 > 
@@ -29,6 +29,8 @@
 > identifiers it mentions, and every string literal with its line (for the
 > harness map). Everything is line-numbered so the reader can go straight
 > to the source.
+
+**Uses:** [Frame](Frame.md) (7)
 
 **Used by (8):** [CodeMap](CodeMap.md), [Dials](Dials.md), [HarnessMap](HarnessMap.md), [MonthOrder](MonthOrder.md), [Names](Names.md), [SourceTree](SourceTree.md), [Stale](Stale.md), [Where](Where.md)
 

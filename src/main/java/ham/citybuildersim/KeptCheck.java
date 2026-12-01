@@ -486,10 +486,9 @@ public class KeptCheck {
             case 1 -> bench.cityMode(false, false);
             case 2 -> { bench.cityMode(true, false); bench.sectionsAll(false); bench.section("econ", true); bench.section("labour", true); }
             case 3 -> { bench.cityMode(true, false); bench.sectionsAll(false); }
-            default -> bench.cityMode(true, true);      // the header's chip opened the drawer on NEEDS YOU: Summary, whatever is stored
+            default -> bench.cityMode(true, true);      // the panel on NEEDS YOU: Summary, whatever is stored
         }
         bench.section("land", at % 2 == 0);              // one section folded and unfolded among the months
-        bench.drawer(at % 3 != 0, at % 4 == 1);
     }
 
     /**
@@ -517,7 +516,6 @@ public class KeptCheck {
             g.getInbox().all().add(panelsNotice);
             bench.cityMode(true, false);
             bench.sectionsAll(true);
-            bench.drawer(true, false);
             bench.inboxList(true, "keptcheck-p");
             return null;
         });
@@ -3241,6 +3239,7 @@ public class KeptCheck {
         KeptBench.Page list = fx(bench::sectors);
         KeptBench.Page plainOps = fx(() -> bench.sectors(possessive(plainName) + " Operations page", plain, ops, false));
         pageKeptCaused(g, bench, list, 47);
+        sectorsWeigh(g, bench, list, ops);
         pageKeptCaused(g, bench, plainOps, 47);
 
         List<KeptBench.Page> shown = new ArrayList<>(List.of(list, plainOps));
@@ -3313,6 +3312,74 @@ public class KeptCheck {
         for (String key : heldHere) g.getBusinessInvestment().releaseSector(key);
         sectorsControls();
         sectorsHover(g, bench, plain);
+    }
+
+    /**
+     * Section 47: a draw weighs only the buildings it shows weighed (KT2): the list none, opened to its second row or not, and a
+     * landlord's Operations page none, where its Investors page weighs each of the landlords' buildings once. WHY: a card shows its
+     * sector's word, and the one record held the word with every building weighed; since RES3 weighing a home is the housing forecast.
+     * And the homes a draw weighs it weighs on one housing forecast (KT3): the Investors page, its statement's every gate, and the
+     * Build tab's Homes cards, each weighed once, a stat card pinned or not. WHY: each weighing built up to three of its own, and a
+     * card was weighed for its investors' line and again for its stat card: 42 a draw of the page and 84 of the cards.
+     */
+    static void sectorsWeigh(Game g, KeptBench bench, KeptBench.Page list, String ops) throws Exception {
+        KeptBench.Page let = fx(() -> bench.sectors("the landlords' Operations page", Sectors.REAL_ESTATE, ops, false));
+        KeptBench.Page invest = fx(() -> bench.sectors("the landlords' Investors page", Sectors.REAL_ESTATE, "Investors", false));
+        KeptBench.Page gates = fx(() -> bench.sectors("the landlords' Investors page as a statement", Sectors.REAL_ESTATE, "Investors", true));
+        List<String> homeCards = fx(() -> {
+            List<String> named = new ArrayList<>();
+            for (BuildCard.Group group : BuildCard.groups(g, BuildAdvice.HOMES, null)) {
+                for (BuildCard.Figures f : group.cards()) {
+                    if (f.market() && BuildCard.ownerOf(g, f.template()) == g.getSectors().realEstate()) named.add(f.template().getName());
+                }
+            }
+            return named;
+        });
+        KeptBench.Page cards = fx(() -> bench.build("Build, " + BuildAdvice.HOMES, BuildAdvice.HOMES, java.util.Map.of()));
+        String first = homeCards.isEmpty() ? "House" : homeCards.get(0);
+        KeptBench.Page pinned = fx(() -> bench.build("Build, " + BuildAdvice.HOMES + ", an order dialled up, a card pinned", BuildAdvice.HOMES,
+                java.util.Map.of(first, 3L), java.util.Set.of(first)));
+        Weighed folded = weighedBy(bench, list, null), opened = weighedBy(bench, list, b -> {
+            b.sectorsMore(true);
+            return null;
+        });
+        Weighed operations = weighedBy(bench, let, null), investors = weighedBy(bench, invest, null), everyGate = weighedBy(bench, gates, null);
+        int homes = fx(() -> BuildCard.sectorBuildings(g, g.getSectors().realEstate()).size());
+        check("a draw of the list weighs no building, folded (" + folded + ") or opened (" + opened + ")", folded.weighings() == 0 && opened.weighings() == 0);
+        check("...nor does the landlords' Operations page (" + operations + "), where their Investors page weighs each of theirs once ("
+                + investors + " of " + homes + ")", operations.weighings() == 0 && homes > 0 && investors.weighings() == homes);
+        check("a draw of the list or the landlords' Operations page builds no housing forecast, their Investors page one, and its statement's every gate one ("
+                + everyGate + ")", folded.forecasts() == 0 && opened.forecasts() == 0 && operations.forecasts() == 0 && homes > 1
+                && investors.forecasts() == 1 && everyGate.forecasts() == 1);
+        Weighed plainCards = weighedBy(bench, cards, null), pinnedCards = weighedBy(bench, pinned, null);
+        check("the Build tab's " + homeCards.size() + " homes' cards are each weighed once a draw, on one housing forecast (" + plainCards
+                + "), with an order dialled up and a stat card pinned too (" + pinnedCards + ")", homeCards.size() > 1
+                && plainCards.weighings() == homeCards.size() && plainCards.forecasts() == 1
+                && pinnedCards.weighings() == homeCards.size() && pinnedCards.forecasts() == 1);
+        fx(() -> {
+            bench.home(list);
+            return null;
+        });
+    }
+
+    /** The buildings a draw weighs (BuildCard.weighings), and the housing forecasts it builds (HousingMarket.forecasts). */
+    record Weighed(long weighings, long forecasts) {
+        @Override public String toString() { return weighings + " weighed on " + forecasts; }
+    }
+
+    /** What one kept draw of a page weighs, the hand given put on it first. No month is played: the sections after it see main's. */
+    static Weighed weighedBy(KeptBench bench, KeptBench.Page page, Hand hand) throws Exception {
+        return fx(() -> {
+            bench.home(page);
+            if (hand != null) hand.on(bench);
+            bench.drawKept(page);
+            bench.passes();
+            long before = BuildCard.weighings, forecasts = HousingMarket.forecasts;
+            bench.drawKept(page);
+            Weighed weighed = new Weighed(BuildCard.weighings - before, HousingMarket.forecasts - forecasts);
+            bench.passes();
+            return weighed;
+        });
     }
 
     /** Section 50: IndustryPane, LegBar and RefineryPicture retain identity/nine-in-ten shapes, repaint only changed views and equal fresh without same-month repaint. */
@@ -4153,8 +4220,16 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 month(g);
                 bench.showBank();
                 bench.passes();
-                // (The scroller keeps the pixel it is at when the content grows or shrinks by a card, so its fraction moves: a reset would be 0.)
-                boolean stayed = bench.pageScroller() == sp && sp.getVvalue() > 0;
+                // (The scroller keeps the pixel it is at when the content grows or shrinks by a card, so its fraction moves: a reset would be 0.
+                // ASH2: a page that fit its window has no pixel but its top, so when a card lands at its head, as the bank's call for capital
+                // does on every central bank page in the month the bank falls under its minimum, and the page grows past the window, the kept
+                // pixel 0 reads as a fraction of 0. The mirror too: when the cards leave in the month the bank is back over its minimum, a
+                // page that had room comes to fit, and its scroller can stand only at the top (Danzik's bank swings UNDER_MINIMUM <->
+                // REBUILDING m2255-m2260, and the Income statement page goes from 1096 to 469 px; BKH1). Where the page crosses its window's
+                // edge either way, the kept place is exactly what is possible, the top, on the same scroller node; a rebuilt one is red.)
+                double roomAfter = sp.getContent().getLayoutBounds().getHeight() - sp.getViewportBounds().getHeight();
+                boolean crossed = (room > 0) != (roomAfter > 0);   // grew past the window from a page that fit, or came to fit it
+                boolean stayed = bench.pageScroller() == sp && (crossed ? sp.getVvalue() == 0 : sp.getVvalue() > 0);
                 double later = bench.pageScroller() == null ? Double.NaN : bench.pageScroller().getVvalue();
                 // The page's own chip, picked.
                 bench.centralPick(chip);
@@ -4162,14 +4237,14 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 boolean ownSame = bench.pageScroller() == sp;
                 double ownAt = sp.getVvalue();
                 String ownDiffers = againstNew(bench, page);
-                return new Object[]{room, put, stayed, ownSame, ownAt, ownDiffers, later};
+                return new Object[]{room, put, stayed, ownSame, ownAt, ownDiffers, later, roomAfter};
             });
             if (r == null) {
                 check(page.name() + " has a scroller", false);
                 continue;
             }
-            System.out.printf("  %s: %.0f px to scroll; scrolled to %.6f; a month later it stayed: %s (at %.6f); its own chip: %.2f (the same scroller: %s)%n",
-                    page.name(), r[0], r[1], r[2], r[6], r[4], r[3]);
+            System.out.printf("  %s: %.0f px to scroll; scrolled to %.6f; a month later it stayed: %s (at %.6f, %.0f px to scroll); its own chip: %.2f (the same scroller: %s)%n",
+                    page.name(), r[0], r[1], r[2], r[6], r[7], r[4], r[3]);
             if (CENTRAL_LONG.contains(chip)) {
                 check(page.name() + " is longer than its window (" + String.format("%.0f", (double) r[0]) + " px to scroll), and its scroller took the player's value (" + r[1] + ")",
                         (double) r[0] > 0 && (double) r[1] > 0);
@@ -4807,6 +4882,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         pageReshapedCaused(g, bench, tab, 63, search);
         fundLists(g, bench, tab);
         fundWarrantRow();
+        fundWriteDowns();
         t = took("Search and Activity", t);
 
         // A security's page, from Portfolio and from Search, with the ticket's choices.
@@ -5297,7 +5373,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 String closed = "▸ " + year.year() + " · " + year.months() + (year.months() == 1 ? " month" : " months");
                 check("year " + year.year() + " starts shut with its recorded month count", bench.chipWith(closed::equals) != null);
                 check("year " + year.year() + " shows FundView's net in its fold line", has(bench.signature(), label("Net realized + income "
-                        + ham.citybuildersim.ui.Pieces.pnl(g.getCurrency().qualifiedSymbol(), year.net(), Double.NaN).text())));
+                        + ham.citybuildersim.ui.Pieces.pnl(g.getCurrency().symbol(), year.net(), Double.NaN).text())));
                 check("year " + year.year() + " has its months hidden while shut", year.lines().stream().map(FundView.Line::month).distinct()
                         .noneMatch(m -> has(bench.signature(), label(CityCalendar.format(m)))));
                 int before = bench.signature().size();
@@ -5322,6 +5398,120 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         }
         folds.add(acting("Activity's years shut again", b -> { b.fundFoldsClosed(); return null; }));
         pageReshapedCaused(g, bench, tab, 63, folds);
+    }
+
+    /** The lots of the sector in default section 63 writes down in a month: more than the fund's page shows at once, as the nightly's city had (31 to 70 a month). */
+    static final int DOWN_LOTS = 40;
+
+    /**
+     * Section 63 (FAR1): a month's write-downs of one sector's bonds are one line of Activity, every figure its lots' sum, that opens to its lots; the
+     * record keeps its row a lot, and so does each security's own page. WHY: a default writes down every bond of its sector, so each lot the fund holds of
+     * a sector in trouble has a row every month it has one; on 0.9.228's city the page drew 321 of them in its last 12 months, 3,974 nodes.
+     * The rows are the ledger's own (FundLedger.writtenDown(), gone(), sharesGone()), of lots a fund was recorded buying, in a town of their own.
+     */
+    static void fundWriteDowns() throws Exception {
+        System.out.println("\n--- 63: a month's write-downs of one sector are one line that opens to its lots (FAR1) ---");
+        fx(() -> {
+            Game town = new Game(GameFiles.scratch("kept-fund-write-downs"));
+            town.newGame();
+            for (int i = 0; i < 3; i++) month(town);
+            FundLedger ledger = town.getFund().getLedger();
+            String down = Sectors.RETAIL, other = Sectors.CONSTRUCTION, alone = Sectors.AUTOMOTIVE;
+            int now = town.getMonth(), id = 1;
+            List<CorporateBond> first = new ArrayList<>(), late = new ArrayList<>(), off = new ArrayList<>(), others = new ArrayList<>();
+            for (int i = 0; i < DOWN_LOTS - 4; i++) first.add(new CorporateBond(id++, down, 1_000 + i, .05, now, CorporateBond.TERM_MONTHS));
+            for (int i = 0; i < 4; i++) late.add(new CorporateBond(id++, down, 700 + i, .04, now, CorporateBond.TERM_MONTHS));
+            for (int i = 0; i < 2; i++) off.add(new CorporateBond(id++, down, 300 + i, .04, now, CorporateBond.TERM_MONTHS));
+            for (int i = 0; i < 3; i++) others.add(new CorporateBond(id++, other, 500 + i, .06, now, CorporateBond.TERM_MONTHS));
+            CorporateBond single = new CorporateBond(id++, alone, 900, .06, now, CorporateBond.TERM_MONTHS);
+            for (List<CorporateBond> some : List.of(first, late, off, others, List.of(single))) {
+                for (CorporateBond b : some) ledger.boughtBond(b, true, b.face(), .9, 1, now);
+            }
+            String company = Equity.COMPANIES[0];
+            ledger.boughtShare(company, true, 100, 2, 2, now);
+            month(town);
+            int in = town.getMonth();
+            // The default of `down` in two runs of the record, another sector's and a company's loss between them; a bond a backstop took whole; one lot alone.
+            for (CorporateBond b : first) ledger.writtenDown(b, b.face(), b.face() * .75, in);
+            ledger.sharesGone(company, in);
+            for (CorporateBond b : others) ledger.writtenDown(b, b.face(), b.face() * .5, in);
+            for (CorporateBond b : late) ledger.writtenDown(b, b.face(), b.face() * .6, in);
+            ledger.gone(off.get(0), in);
+            ledger.writtenDown(single, single.face(), single.face() * .9, in);
+            List<FundLedger.Activity> rows = ledger.getActivity().stream().filter(r -> r.month() == in && FundLedger.WRITTEN_DOWN.equals(r.kind())).toList();
+            List<FundLedger.Activity> ofDown = rows.stream().filter(r -> r.key().startsWith("B:") && down.equals(ledger.lot(r.key()).issuer())).toList();
+            check("fixture: the record has a write-down's row a lot, " + rows.size() + " of them, " + ofDown.size() + " of " + down + " in two runs with another sector's between",
+                    ofDown.size() == DOWN_LOTS + 1 && rows.size() == ofDown.size() + others.size() + 2);
+
+            String sym = town.getCurrency().symbol();
+            double face = ofDown.stream().mapToDouble(FundLedger.Activity::units).sum(), realized = ofDown.stream().mapToDouble(FundLedger.Activity::realized).sum();
+            String said = "Written down: " + ofDown.size() + " " + down + " bonds, " + KeptBench.fundMoney(town, face) + " of their face, 1 of them written off";
+            List<KeptBench.FundLine> lines = KeptBench.fundLines(town, null).stream().filter(l -> l.month() == in && l.what().startsWith("Written ")).toList();
+            for (KeptBench.FundLine l : lines) System.out.println("  " + l.what() + " | " + l.realized() + " | " + l.inside().size() + " inside");
+            KeptBench.FundLine one = lines.stream().filter(l -> l.what().equals(said)).findFirst().orElse(null);
+            check("the month's write-downs of " + down + " are one line, and it says how many lots, their face taken in all and the lots written off", one != null);
+            if (one == null) return null;
+            check("...its realized figure is its lots' sum, a loss (" + one.realized() + ")", realized < 0
+                    && one.realized().equals(ham.citybuildersim.ui.Pieces.pnl(sym, realized, Double.NaN).text()));
+            List<String> lots = new ArrayList<>();
+            for (FundLedger.Activity r : ofDown) {
+                for (KeptBench.FundLine l : KeptBench.fundLines(town, r.key())) if (l.month() == in && l.what().startsWith("Written ")) lots.add(l.what());
+            }
+            check("...each lot's own page keeps its own line (" + lots.size() + ")", lots.size() == ofDown.size());
+            check("...and the line opens to those, each once, and to no other sector's", one.inside().stream().map(KeptBench.FundLine::what).sorted().toList().equals(lots.stream().sorted().toList())
+                    && one.inside().stream().allMatch(l -> l.inside().isEmpty()));
+            check("the other sector's month is a line of its own", lines.stream().filter(l -> l.what().startsWith("Written down: " + others.size() + " " + other + " bonds, ")
+                    && l.inside().size() == others.size()).count() == 1);
+            check("a sector's one lot and a company's shares gone stay plain lines (" + lines.size() + " lines in all)", lines.size() == 4
+                    && lines.stream().filter(l -> l.inside().isEmpty()).count() == 2);
+            check("the record keeps its rows, and every one of the month's is on a line or inside one", FundView.activity(town, "All", null).size() == ledger.getActivity().size()
+                    && lines.stream().mapToInt(l -> Math.max(1, l.inside().size())).sum() == rows.size());
+
+            // The page: shut as it opens, opened by a press, open and unmoved over a month.
+            KeptBench bench = new KeptBench(town);
+            bench.clock(false, null);
+            KeptBench.Page page = bench.finances("Activity's write-downs", "The city's fund", "Activity");
+            bench.home(page);
+            bench.fundFoldsClosed();
+            bench.drawKept(page);
+            bench.settle();
+            List<String> shut = bench.signature();
+            check("shut, the page shows the line and none of its lots", has(shut, label("▸ " + said)) && lots.stream().noneMatch(w -> has(shut, label(w))));
+            check("a press opens it to every lot", bench.pressChip("▸ " + said) && has(bench.signature(), label("▾ " + said))
+                    && lots.stream().allMatch(w -> has(bench.signature(), label(w))));
+            check("...and the opened page equals a page built new", againstNew(bench, page, true) == null);
+            bench.drawKept(page);
+            bench.passes();
+            javafx.scene.control.Label line = bench.labelOf("▾ " + said), lot = bench.labelOf(lots.get(0));
+            javafx.scene.control.ScrollPane scroller = bench.pageScroller();
+            double room = scroller == null ? 0 : scrollRoom(scroller);
+            check("fixture: the opened page is longer than its window (" + Math.round(room) + " px to scroll)", room > 0);
+            if (room > 0) scroller.setVvalue(.6);
+            bench.passes();
+            double at = scroller == null ? 0 : scroller.getVvalue() * room;
+            month(town);
+            bench.drawKept(page);
+            bench.settle();
+            double after = scroller == null ? 0 : scroller.getVvalue() * scrollRoom(scroller);
+            check("a month later it is open still, its line and its lots the same nodes", line != null && lot != null
+                    && bench.labelOf("▾ " + said) == line && bench.labelOf(lots.get(0)) == lot && lots.stream().allMatch(w -> has(bench.signature(), label(w))));
+            check(String.format("...the page at the pixel it was scrolled to (%.1f, then %.1f)", at, after), bench.pageScroller() == scroller && Math.abs(after - at) <= 1);
+            check("...and it equals a page built new", againstNew(bench, page, true) == null);
+            // A later row of the same month and sector changes the line's words, not whether it is open.
+            bench.drawKept(page);
+            ledger.gone(off.get(1), in);
+            bench.drawKept(page);
+            bench.settle();
+            String more = bench.chipWith(w -> w.startsWith("▾ Written down: " + (ofDown.size() + 1) + " " + down + " bonds, ") && w.endsWith(", 2 of them written off"));
+            check("a lot more written off in that month leaves the line open, with its new count", more != null);
+            check("a press shuts it again", more != null && bench.pressChip(more) && lots.stream().noneMatch(w -> has(bench.signature(), label(w))));
+            return null;
+        });
+    }
+
+    /** How far a scroller's content can travel (px), as laid out now. */
+    private static double scrollRoom(javafx.scene.control.ScrollPane scroller) {
+        return scroller.getContent().getLayoutBounds().getHeight() - scroller.getViewportBounds().getHeight();
     }
 
     /** A loaded preferred block's warrants give a reused Search row an empty move after a wrapped value. */
@@ -9479,10 +9669,10 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         return g.getGameFiles().getDirectory().toAbsolutePath().normalize().startsWith(base);
     }
 
-    /** Section 94 (UP7): real drawer bar/construction tab kept and fresh across pin/fold/screen/site states, with spoil/redraw/hover/tooltips/clicks. */
+    /** Section 94 (UP7): the construction tab kept and fresh across fold/screen/site states, with spoil/redraw/hover/tooltip/clicks (the drawer's bar beside it went with the drawer, UX3). */
     static void up7Frame(Game g, KeptBench bench) throws Exception {
-        System.out.println("\n=== The drawer's bar, the construction tab and the speed's reading (UP7) ===");
-        System.out.println("\n--- 94: the drawer's bar and the construction tab are kept ---");
+        System.out.println("\n=== The construction tab and the speed's reading (UP7) ===");
+        System.out.println("\n--- 94: the construction tab is kept ---");
         BuildingManager buildings = g.getBuildingManager();
         List<BuildingsStacks> stacks = buildings.getStacksView();
         long[] held = new long[stacks.size()];
@@ -9491,24 +9681,23 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
 
         int[] first = fx(() -> {
             putSitesOn(buildings, SITE_COUNTS[1]);
-            bench.framePinned(false);
             bench.drawFrameKept(true, false);
             bench.framePasses();
             return bench.frameCounts();
         });
-        int barMade = first[0], tabMade = first[2];
-        System.out.printf("  the first draw made %d nodes through Kept (the bar's %d, the tab's %d)%n", barMade + tabMade, barMade, tabMade);
-        check("the first draw made the bar's nodes and the tab's (" + barMade + ", " + tabMade + ") and handed none back", barMade > 0 && tabMade > 0 && first[1] == 0 && first[3] == 0);
+        int tabMade = first[0];
+        System.out.printf("  the first draw made %d nodes through Kept%n", tabMade);
+        check("the first draw made the tab's nodes (" + tabMade + ") and handed none back", tabMade > 0 && first[1] == 0);
 
-        // Every state, twice, each time in another order (7 and 5 are coprime to 24): the nodes stay, and the kept pair equals the new pair.
-        int states = 2 * 2 * 2 * SITE_COUNTS.length;
+        // Every state, twice, each time in another order (7 and 5 are coprime to 12): the nodes stay, and the kept tab equals the new one.
+        int states = 2 * 2 * SITE_COUNTS.length;
         int differ = 0, countWrong = 0, madeAny = 0, drawn = 0, shots = 0, shotsSame = 0, shotsAlike = 0, tabMoved = 0;
         String firstDiffer = null;
         int nextShot = 0;
         for (int k = 0; k < 2 * states; k++) {
             final int idx = k < states ? (k * 7) % states : (k * 5 + 3) % states;
-            final boolean pinned = idx % 2 == 1, open = idx / 2 % 2 == 1, inCity = idx / 4 % 2 == 0;
-            final int sites = SITE_COUNTS[idx / 8 % SITE_COUNTS.length];
+            final boolean open = idx % 2 == 1, inCity = idx / 2 % 2 == 0;
+            final int sites = SITE_COUNTS[idx / 4 % SITE_COUNTS.length];
             final boolean shoot = inCity && k >= nextShot && shots < 3;
             if (shoot) {
                 shots++;
@@ -9517,45 +9706,42 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             Object[] r = fx(() -> {
                 List<javafx.scene.Node> before = bench.frameKids();
                 putSitesOn(buildings, sites);
-                bench.framePinned(pinned);
                 bench.drawFrameKept(inCity, open);
                 bench.framePasses();
                 int[] c = bench.frameCounts();
                 boolean same = before.equals(bench.frameKids());
                 List<String> kept = bench.frameSignature();
-                int[][] keptPx = shoot ? bench.framePixels() : null;
+                int[] keptPx = shoot ? bench.framePixels() : null;
                 bench.showFreshFrame(inCity, open);
                 List<String> fresh = bench.frameSignature();
-                int[][] freshPx = shoot ? bench.framePixels() : null;
+                int[] freshPx = shoot ? bench.framePixels() : null;
                 bench.restoreKeptFrame();
                 return new Object[]{firstDifference(kept, fresh), keptPx, freshPx, c, same, bench.tabCount().getText()};
             });
             int[] c = (int[]) r[3];
             drawn++;
-            if (c[0] != 0 || c[2] != 0 || c[1] != barMade || c[3] != tabMade) madeAny++;
+            if (c[0] != 0 || c[1] != tabMade) madeAny++;
             if (!(boolean) r[4]) tabMoved++;
             if (!String.valueOf(sites).equals(r[5])) countWrong++;
             if (r[0] != null) {
                 differ++;
-                if (firstDiffer == null) firstDiffer = "state " + idx + " (pinned " + pinned + ", open " + open + ", in the city " + inCity + ", " + sites + " site(s)), " + r[0];
+                if (firstDiffer == null) firstDiffer = "state " + idx + " (open " + open + ", in the city " + inCity + ", " + sites + " site(s)), " + r[0];
             }
             if (r[1] != null) {
-                int[][] kp = (int[][]) r[1], fp = (int[][]) r[2];
-                for (int i = 0; i < 2; i++) {
-                    if (java.util.Arrays.equals(kp[i], fp[i])) shotsSame++;
-                    if (alike(kp[i], fp[i])) shotsAlike++;
-                    else System.out.println("  " + (i == 0 ? "bar" : "tab") + " pixels differ at state " + idx + ": " + pixelDifference(kp[i], fp[i]));
-                }
+                int[] kp = (int[]) r[1], fp = (int[]) r[2];
+                if (java.util.Arrays.equals(kp, fp)) shotsSame++;
+                if (alike(kp, fp)) shotsAlike++;
+                else System.out.println("  tab pixels differ at state " + idx + ": " + pixelDifference(kp, fp));
             }
         }
         if (firstDiffer != null) System.out.println("  first difference: " + firstDiffer);
-        check("after the first, each of " + drawn + " draws hands back every node (" + barMade + " + " + tabMade + ") and makes none, through every state ("
+        check("after the first, each of " + drawn + " draws hands back every node (" + tabMade + ") and makes none, through every state ("
                 + madeAny + " drew otherwise)", madeAny == 0);
-        check("...and the nodes are the same objects in the same boxes (" + tabMoved + " moved)", tabMoved == 0);
+        check("...and the nodes are the same objects in the same box (" + tabMoved + " moved)", tabMoved == 0);
         check("the tab's count is the number of sites the city has, in every state (" + countWrong + " wrong)", countWrong == 0);
-        check("the kept bar and tab's signature equals the new ones' in every state (" + differ + " differ)", differ == 0);
-        System.out.printf("  %d of %d pictures the very same pixels%n", shotsSame, 2 * shots);
-        check("the kept bar and tab are the same pictures as the new ones at three states, to SHADE_LEVELS (" + shotsAlike + " of " + 2 * shots + ")", shots == 3 && shotsAlike == 2 * shots);
+        check("the kept tab's signature equals the new one's in every state (" + differ + " differ)", differ == 0);
+        System.out.printf("  %d of %d pictures the very same pixels%n", shotsSame, shots);
+        check("the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (" + shotsAlike + " of " + shots + ")", shots == 3 && shotsAlike == shots);
 
         // One figure made wrong by hand: seen, and set right by the next kept draw.
         Object[] spoilt = fx(() -> {
@@ -9565,51 +9751,49 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             String was = bench.spoilFrame();
             bench.framePasses();
             List<String> kept = bench.frameSignature();
-            int[][] keptPx = bench.framePixels();
+            int[] keptPx = bench.framePixels();
             bench.showFreshFrame(true, true);
             List<String> fresh = bench.frameSignature();
-            int[][] freshPx = bench.framePixels();
+            int[] freshPx = bench.framePixels();
             bench.restoreKeptFrame();
             bench.drawFrameKept(true, true);
             bench.framePasses();
             List<String> mended = bench.frameSignature();
-            return new Object[]{was, firstDifference(kept, fresh), alike(keptPx[1], freshPx[1]), firstDifference(mended, fresh)};
+            return new Object[]{was, firstDifference(kept, fresh), alike(keptPx, freshPx), firstDifference(mended, fresh)};
         });
         check("the tab's count made wrong by hand (\"" + spoilt[0] + "\") parts its signature from the new tab's", spoilt[0] != null && spoilt[1] != null);
         check("...and its picture", !(boolean) spoilt[2]);
         check("...and the next kept draw sets it right again", spoilt[3] == null);
 
-        // A second draw with nothing new writes nothing; the counter sees these nodes (a pin flipped between the draws is written).
+        // A second draw with nothing new writes nothing; the counter sees these nodes (a panel opened or folded between the draws is written).
         int wrote = 0, seen = 0;
         String wroteFrom = null;
         for (int idx = 0; idx < states; idx++) {
             final int at = idx;
             Object[] w = fx(() -> {
-                boolean inCity = at / 4 % 2 == 0, open = at / 2 % 2 == 1;
-                putSitesOn(buildings, SITE_COUNTS[at / 8 % SITE_COUNTS.length]);
-                bench.framePinned(at % 2 == 1);
+                boolean inCity = at / 2 % 2 == 0, open = at % 2 == 1;
+                putSitesOn(buildings, SITE_COUNTS[at / 4 % SITE_COUNTS.length]);
                 bench.drawFrameKept(inCity, open);
                 bench.framePasses();
-                KeptBench.Sets[] s = bench.frameSets(inCity, open);
+                KeptBench.Sets s = bench.frameSets(inCity, open);
                 bench.framePasses();
-                // ...and the draw after a pin flipped, which does write: the bar's label, its words and its look.
-                bench.framePinned(at % 2 == 0);
-                KeptBench.Sets[] flipped = bench.frameSets(inCity, open);
-                return new Object[]{s, flipped};
+                // ...and the draw after the count of sites moved, which does write: the tab's count and its words.
+                putSitesOn(buildings, SITE_COUNTS[(at / 4 + 1) % SITE_COUNTS.length]);
+                KeptBench.Sets moved = bench.frameSets(inCity, open);
+                return new Object[]{s, moved};
             });
-            KeptBench.Sets[] s = (KeptBench.Sets[]) w[0], flipped = (KeptBench.Sets[]) w[1];
-            wrote += s[0].count() + s[1].count();
-            if (wroteFrom == null && s[0].count() + s[1].count() > 0) wroteFrom = "state " + idx + ": " + s[0].first() + s[1].first();
-            seen += flipped[0].count();
+            KeptBench.Sets s = (KeptBench.Sets) w[0], moved = (KeptBench.Sets) w[1];
+            wrote += s.count();
+            if (wroteFrom == null && s.count() > 0) wroteFrom = "state " + idx + ": " + s.first();
+            seen += moved.count();
         }
         if (wroteFrom != null) System.out.println("  written: " + wroteFrom);
-        check("a second kept draw of the bar and of the tab in the same state sets no style, text, graphic, padding or width (" + wrote + " in " + states + " states)", wrote == 0);
-        check("...and a draw after the pin is flipped does set the bar's words and look (" + seen + " writes in " + states + " states): the counter sees the bar", seen >= 2 * states);
+        check("a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (" + wrote + " in " + states + " states)", wrote == 0);
+        check("...and a draw after the count of sites moved does set the tab's count (" + seen + " writes in " + states + " states): the counter sees the tab", seen >= states);
 
         // The pointer: the tab drawn again under a pointer that has not moved keeps the look the pointer gives it, and loses it with the pointer.
         String[] looks = fx(() -> {
             putSitesOn(buildings, SITE_COUNTS[1]);
-            bench.framePinned(false);
             bench.drawFrameKept(true, false);
             bench.framePasses();
             javafx.scene.Node tab = bench.tab();
@@ -9632,71 +9816,53 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 !looks[0].equals(looks[1]) && looks[2].equals(looks[1]) && looks[3].equals(looks[0]));
         check("...and drawn with the panel open it has that look with the pointer away", looks[4].equals(looks[1]));
 
-        // The tooltips are the same objects across draws, their text following the count and the pin.
+        // The tooltip is the same object across draws, its text following the count and the panel.
         Object[] tips = fx(() -> {
-            bench.framePinned(false);
             putSitesOn(buildings, SITE_COUNTS[0]);
             bench.drawFrameKept(true, false);
-            Object tab0 = KeptBench.tooltipOf(bench.tab()), pin0 = KeptBench.tooltipOf(bench.pinLabel()), close0 = KeptBench.tooltipOf(bench.closeLabel());
-            String none = ((javafx.scene.control.Tooltip) tab0).getText(), pinWords0 = ((javafx.scene.control.Tooltip) pin0).getText();
+            Object tab0 = KeptBench.tooltipOf(bench.tab());
+            String none = ((javafx.scene.control.Tooltip) tab0).getText();
             putSitesOn(buildings, SITE_COUNTS[1]);
             bench.drawFrameKept(true, false);
             String one = ((javafx.scene.control.Tooltip) KeptBench.tooltipOf(bench.tab())).getText();
             putSitesOn(buildings, SITE_COUNTS[2]);
-            bench.framePinned(true);
             bench.drawFrameKept(true, true);
             javafx.scene.control.Tooltip tab3 = (javafx.scene.control.Tooltip) KeptBench.tooltipOf(bench.tab());
-            javafx.scene.control.Tooltip pin3 = (javafx.scene.control.Tooltip) KeptBench.tooltipOf(bench.pinLabel());
-            boolean same = tab0 == tab3 && pin0 == pin3 && close0 == KeptBench.tooltipOf(bench.closeLabel());
-            return new Object[]{same, none, one, tab3.getText(), pinWords0, pin3.getText(), tab3.getShowDelay().toMillis(), pin3.getShowDelay().toMillis()};
+            return new Object[]{tab0 == tab3, none, one, tab3.getText(), tab3.getShowDelay().toMillis()};
         });
         System.out.println("  the tab says: \"" + tips[1] + "\" / \"" + tips[2] + "\" / \"" + tips[3] + "\"");
-        check("the tab's tooltip, the pin's and the close's are the same objects across draws", (boolean) tips[0]);
+        check("the tab's tooltip is the same object across draws", (boolean) tips[0]);
         check("...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)",
                 tips[1].toString().contains("nothing on site") && tips[2].toString().contains("1 site.") && tips[3].toString().contains("3 sites")
                         && tips[1].toString().contains("open the panel") && tips[3].toString().contains("fold the panel"));
-        check("...the pin's follow the pin (\"" + tips[4] + "\" then \"" + tips[5] + "\")",
-                !tips[4].equals(tips[5]) && tips[5].toString().startsWith("Pinned"));
-        check("...and the delays are the tab's own 300 ms and the pin's 1,000 (" + tips[6] + ", " + tips[7] + ")",
-                (double) tips[6] == 300 && (double) tips[7] == 1000);
+        check("...and the delay is the tab's own 300 ms (" + tips[4] + ")", (double) tips[4] == 300);
 
         // The clicks: the handlers are set at every draw on both sides; fired, when the city's prefs file is the scratch city's.
         boolean scratch = cityIsScratch(g);
         Object[] clicks = fx(() -> {
-            bench.framePinned(false);
             bench.drawFrameKept(true, false);
-            boolean there = bench.pinLabel().getOnMouseClicked() != null && bench.closeLabel().getOnMouseClicked() != null
-                    && bench.tab().getOnMouseClicked() != null && bench.tab().getOnMouseEntered() != null && bench.tab().getOnMouseExited() != null;
+            boolean there = bench.tab().getOnMouseClicked() != null && bench.tab().getOnMouseEntered() != null && bench.tab().getOnMouseExited() != null;
             bench.showFreshFrame(true, false);
-            boolean built = bench.pinLabel().getOnMouseClicked() != null && bench.closeLabel().getOnMouseClicked() != null
-                    && bench.tab().getOnMouseClicked() != null;
+            boolean built = bench.tab().getOnMouseClicked() != null;
             bench.restoreKeptFrame();
             bench.drawFrameKept(true, false);
-            boolean again = bench.pinLabel().getOnMouseClicked() != null && bench.closeLabel().getOnMouseClicked() != null
-                    && bench.tab().getOnMouseClicked() != null;
+            boolean again = bench.tab().getOnMouseClicked() != null;
             if (!scratch) return new Object[]{there, built, again, null};
-            // The pin's click pins the drawer and draws the bar: the label says so.
-            bench.pinLabel().getOnMouseClicked().handle(null);
-            boolean pinned = bench.framePinned() && "Pinned".equals(bench.pinLabel().getText());
-            bench.pinLabel().getOnMouseClicked().handle(null);
-            boolean unpinned = !bench.framePinned() && "Pin".equals(bench.pinLabel().getText());
             // The tab's click opens the panel (the prefs flip; the frame is the window's to place, which the bench has not).
             bench.tab().getOnMouseClicked().handle(null);
             boolean opened = bench.frameOpen();
             bench.tab().getOnMouseClicked().handle(null);
             boolean folded = !bench.frameOpen();
-            bench.closeLabel().getOnMouseClicked().handle(null);
-            return new Object[]{there, built, again, pinned && unpinned && opened && folded};
+            return new Object[]{there, built, again, opened && folded};
         });
-        check("the bar's pin and close and the tab have their click handlers after a kept draw, after one built new and after the kept draw again",
+        check("the tab has its click handler after a kept draw, after one built new and after the kept draw again",
                 (boolean) clicks[0] && (boolean) clicks[1] && (boolean) clicks[2]);
         if (clicks[3] == null) System.out.println("  the city's folder is not the scratch city's: the clicks are not fired");
-        else check("...fired, the pin pins and unpins the drawer and draws the bar, and the tab opens and folds the panel (prefs saved in the scratch city)", (boolean) clicks[3]);
+        else check("...fired, the tab opens and folds the panel (prefs saved in the scratch city)", (boolean) clicks[3]);
 
         // Put back what the section moved.
         fx(() -> {
             for (int i = 0; i < held.length; i++) stacks.get(i).setUnderConstruction(held[i]);
-            bench.framePinned(false);
             return null;
         });
     }
@@ -10068,7 +10234,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
     /** Return this diagnostic frame before the final GC, so its roots cannot inflate the heap reading. */
     private static void rendererCacheControls(KeptBench bench) throws Exception {
         var retiredFixture = fx(KeptBench::retiredRendererFixture);
-        check("fixture: attaching the actual rail starts its minimap pump, and no-window layout stops it",
+        check("fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)",
                 retiredFixture.started() && retiredFixture.stopped());
         fx(() -> null);
         System.gc();
@@ -10078,7 +10244,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         fx(() -> null);
         System.gc();
         System.gc();
-        check("the no-window minimap pump does not retain a dropped fixture UI", retiredFixture.ui().get() == null);
+        check("nothing in the rail retains a dropped fixture UI", retiredFixture.ui().get() == null);
         boolean refusedFx = fx(() -> {
             try { KeptBench.releaseIdleEffectImages(); return false; }
             catch (IllegalStateException expected) { return true; }
@@ -10151,8 +10317,9 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         check("...two kept redraws preserve all four handlers and the same row picture's hand", interactions[1]);
         check("History starts with its action button's hand cursor", interactions[2]);
         check("...two kept redraws preserve that same action button's hand", interactions[3]);
-        check("the header starts with mouse-transparent sparklines", interactions[4]);
-        check("...two kept redraws preserve those same sparklines' transparency", interactions[5]);
+        // UX2: the strip's figures are a label, a figure and a short line - their sparklines (0.7.23 to UX2) went with the 84 px header.
+        check("the strip starts with no sparkline in its figures (UX2)", interactions[4]);
+        check("...and two kept redraws make none", interactions[5]);
         check("Pieces.sparkline starts mouse-transparent when pooled directly", interactions[6]);
         check("...two kept redraws preserve that same directly pooled sparkline's transparency", interactions[7]);
         int[] layouts = fx(bench::sizeAndMarginSets);
@@ -10223,7 +10390,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
     }
 
     public static void main(String[] args) throws Exception {
-        System.out.println("=== KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sectors tab, the Bank, Finances, the city's fund, Government, Trade & the World, Policy, the drawer's bar and the construction tab kept between redraws, the speed's reading, the clock never rebuilding a rail screen, and the research screens (study UP4, UP2, KP1, KP2, KP3, KP4, KP5, KP6, KP7, UP7, R5) ===");
+        System.out.println("=== KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sectors tab, the Bank, Finances, the city's fund, Government, Trade & the World, Policy, the construction tab kept between redraws, the speed's reading, the clock never rebuilding a rail screen, and the research screens (study UP4, UP2, KP1, KP2, KP3, KP4, KP5, KP6, KP7, UP7, R5) ===");
         String down = startJavaFx();
         if (down != null) {
             System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the page needs it to be laid out");

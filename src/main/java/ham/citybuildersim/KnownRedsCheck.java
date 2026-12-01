@@ -22,8 +22,10 @@ import java.util.concurrent.TimeUnit;
  * Proves harness-scoped parts, exact records, count guards and agreement
  * through the common judge and both shell callers, and (R2b-J) a harness's
  * own "<Name>: N FAILED of TOTAL" tally, live and in a kept run. The time limit fails and ends a hung process tree,
- * preserving an in-time child's exit and output. Fixture output stays out of
- * this harness's own log so its intentional failures cannot be misread.
+ * preserving an in-time child's exit and output; a child whose heap runs out
+ * on a thread that would outlive it ends at once, a NEW red naming the error
+ * (KTO1). Fixture output stays out of this harness's own log so its
+ * intentional failures cannot be misread.
  */
 public class KnownRedsCheck {
 
@@ -50,14 +52,20 @@ public class KnownRedsCheck {
     /** The system property that makes the fixture print its tally as ResearchViewCheck does, "<Name>: N FAILED of TOTAL" (R2b-J). */
     static final String TALLY_PROPERTY = "knownreds.tally";
 
-    /** What a child JVM is started as: the fixture's own main, below. */
-    static final String FIXTURE_HARNESS = "KnownRedsCheck$Fixture";
-
     /** The longest a child JVM or the shell may take. */
     static final int WAIT_SECONDS = 120;
 
     /** The short limit used to exercise the production wait without holding the suite for HARNESS_SECONDS. */
     static final int LIMIT_SECONDS = 2;
+
+    /** What a child out of memory gets to end itself: seconds, a small part of HARNESS_SECONDS, with room for a loaded machine's JVM start (KTO1). */
+    static final int MEMORY_SECONDS = 30;
+
+    /** The out-of-memory fixture's heap, filled in moments without committing HEAP_MB on a busy machine (KTO1). */
+    static final int SMALL_HEAP_MB = 64;
+
+    /** What the out-of-memory fixture's thread prints when it outlives its error: the hang to come. */
+    static final String OUTLIVED = "the thread outlived its error";
 
     /**
      * A miniature harness for a child JVM: one assertion that fails, a passing
@@ -144,6 +152,7 @@ public class KnownRedsCheck {
         limited(tmp);
         resourceAdmission();
         tallies(tmp, parts, record);
+        outOfMemory(tmp, parts, record);
         if (fails > 0) System.out.println("\n" + fails + " FAILED");
         System.exit(fails);
     }
@@ -195,12 +204,14 @@ public class KnownRedsCheck {
     public static class LimitFixture {
         public static void main(String[] args) throws Exception {
             if (args[0].equals("done")) { System.out.println("finished in time"); return; }
+            if (args[0].equals("ask")) {   // the machine's answers, one to each ask
+                Path asked = Path.of(args[1]);
+                int n = Files.exists(asked) ? (int) Files.size(asked) : 0;
+                Files.writeString(asked, "x".repeat(n + 1));
+                System.exit(args[2].charAt(n) - '0');
+            }
             if (args[0].equals("parent")) {
-                List<String> command = new ArrayList<>(AllChecks.command(
-                        System.getProperty("java.home") + File.separator + "bin" + File.separator + "java",
-                        System.getProperty("java.class.path"), "KnownRedsCheck$LimitFixture", true));
-                command.add("leaf"); command.add(args[1]);
-                new ProcessBuilder(command).inheritIO().start();
+                child("LimitFixture", List.of(), "leaf", args[1]).inheritIO().start();
             } else Files.writeString(Path.of(args[1]), Long.toString(ProcessHandle.current().pid()));
             Thread.sleep(Long.MAX_VALUE);
         }
@@ -212,16 +223,29 @@ public class KnownRedsCheck {
     private static void limited(Path tmp) throws Exception {
         System.out.println("--- 6. a harness and its descendants have a limit ---");
         check("the fixture exercises the wait with a shorter limit than production", LIMIT_SECONDS < AllChecks.HARNESS_SECONDS);
-        Path pid = tmp.resolve("descendant.pid");
-        for (String mode : List.of("parent", "done")) {
-            List<String> command = new ArrayList<>(AllChecks.command(
+        String named = System.getProperty(AllChecks.LIMIT_PROPERTY);
+        System.setProperty(AllChecks.LIMIT_PROPERTY, Integer.toString(2 * AllChecks.HARNESS_SECONDS));
+        check("a builder's longer limit is taken", AllChecks.harnessSeconds() == 2 * AllChecks.HARNESS_SECONDS);
+        System.setProperty(AllChecks.LIMIT_PROPERTY, Integer.toString(LIMIT_SECONDS));
+        check("a shorter one never is", AllChecks.harnessSeconds() == AllChecks.HARNESS_SECONDS);
+        System.clearProperty(AllChecks.LIMIT_PROPERTY);
+        check("with none named, the gate's", AllChecks.harnessSeconds() == AllChecks.HARNESS_SECONDS);
+        if (named != null) System.setProperty(AllChecks.LIMIT_PROPERTY, named);
+        for (String answers : List.of("0", "110", "17")) {
+            Path asked = tmp.resolve("asked-" + answers);
+            List<String> ask = new ArrayList<>(AllChecks.command(
                     System.getProperty("java.home") + File.separator + "bin" + File.separator + "java",
                     System.getProperty("java.class.path"), "KnownRedsCheck$LimitFixture", true));
-            command.add(mode); command.add(pid.toString());
+            ask.addAll(List.of("ask", asked.toString(), answers));
+            boolean admitted = true;
+            try { AllChecks.admit("a fixture", ask, 1); } catch (IOException e) { admitted = false; }
+            check("asked whether a start is taken, answered " + answers + ": " + (answers.endsWith("0") ? "started then" : "never started"),
+                    admitted == answers.endsWith("0") && Files.size(asked) == answers.length());
+        }
+        Path pid = tmp.resolve("descendant.pid");
+        for (String mode : List.of("parent", "done")) {
             Path log = tmp.resolve("limit-" + mode + ".log");
-            ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile());
-            builder.environment().remove("JDK_JAVA_OPTIONS");
-            Process process = builder.start();
+            Process process = child("LimitFixture", List.of(), mode, pid.toString()).redirectOutput(log.toFile()).start();
             try {
                 if (mode.equals("parent")) {
                     long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS);
@@ -284,6 +308,57 @@ public class KnownRedsCheck {
                 && quiet(() -> KnownReds.judge(kept, parts, kept.getParent().resolve("rejudged"), true)) == 3);
     }
 
+    /** A known red, then a heap run out on a thread that outlives its error, main already gone: 2026-11-30's FX thread. */
+    public static class MemoryFixture {
+        public static void main(String[] args) {
+            System.out.printf("%-70s %s%n", KNOWN_LABEL, "FAIL");
+            new Thread(() -> {
+                List<byte[]> held = new ArrayList<>();
+                try { while (true) held.add(new byte[1 << 20]); }
+                catch (OutOfMemoryError e) { held.clear(); System.out.println(OUTLIVED); }
+                while (true) java.util.concurrent.locks.LockSupport.park();
+            }).start();
+        }
+    }
+
+    /* =====================================================================
+     * 9. A HARNESS OUT OF MEMORY ENDS AT ONCE (KTO1)
+     * ===================================================================== */
+    private static void outOfMemory(Path tmp, Set<String> parts, Path record) throws Exception {
+        System.out.println("--- 9. a harness out of memory on a thread not its main ends at once, its own red ---");
+        String heap = "-Xmx" + SMALL_HEAP_MB + "m";
+        Path left = tmp.resolve("memory-left.log"), ended = tmp.resolve("memory-ended.log");
+        Process hung = child("MemoryFixture", List.of(heap, "-XX:-ExitOnOutOfMemoryError")).redirectOutput(left.toFile()).start();
+        try {
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS);
+            while (!Files.readString(left).contains(OUTLIVED) && hung.isAlive() && System.nanoTime() < deadline) Thread.sleep(20);
+            check("fixture: without AllChecks' option the thread outlives its error", Files.readString(left).contains(OUTLIVED));
+            check("...and the child hangs until its limit ends it", AllChecks.waitForHarness(hung, LIMIT_SECONDS, left) == 1
+                    && AllChecks.failingLines(left).contains("FAIL: timed out after " + LIMIT_SECONDS + " s"));
+        } finally { if (hung.isAlive()) AllChecks.endTree(hung); }
+        Process process = child("MemoryFixture", List.of(heap)).redirectOutput(ended.toFile()).start();
+        int code = AllChecks.waitForHarness(process, MEMORY_SECONDS, ended);
+        List<String> printed = AllChecks.failingLines(ended);
+        check("the fixture's known assertion came before its end", printed.stream().anyMatch(l -> l.contains(KNOWN_LABEL)));
+        check("as AllChecks starts it the child ends itself within " + MEMORY_SECONDS + " s, with the JVM's own exit",
+                code == 3 && !Files.readString(ended).contains(OUTLIVED));
+        check("its failing lines name the error", printed.stream().anyMatch(l -> l.contains("java.lang.OutOfMemoryError: Java heap space")));
+        check("the known assertion covers neither the error nor the exit", AllChecks.newCount(AllChecks.redLines(NAME, code, printed), parts) == 2);
+        Judged shell = judge(tmp.resolve("memory"), suiteLog(new Run(code, printed), parts), record);
+        check("the shell's judge names it NEW, the error in its lines", shell.exit() == 4 && shell.output().contains("OutOfMemoryError"));
+    }
+
+    /** A fixture of this class as AllChecks starts a harness; the options come after AllChecks' own, where the last one wins. */
+    private static ProcessBuilder child(String fixture, List<String> options, String... args) {
+        List<String> command = new ArrayList<>(AllChecks.command(System.getProperty("java.home") + File.separator + "bin" + File.separator + "java",
+                System.getProperty("java.class.path"), "KnownRedsCheck$" + fixture, true));
+        command.addAll(command.indexOf("-cp"), options);
+        command.addAll(List.of(args));
+        ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true);
+        builder.environment().remove("JDK_JAVA_OPTIONS");
+        return builder;
+    }
+
     /** The common judge's exit, its console line kept out of this harness's log. */
     private static int quiet(java.util.concurrent.Callable<Integer> judged) throws Exception {
         PrintStream console = System.out;
@@ -298,17 +373,8 @@ public class KnownRedsCheck {
     /** Starts the fixture as AllChecks starts a harness and returns its exit status and failing lines. */
     private static Run run(Path folder, boolean second, boolean tally) throws Exception {
         Files.createDirectories(folder);
-        String javaExe = System.getProperty("java.home") + File.separator + "bin" + File.separator + "java";
-        String classpath = System.getProperty("java.class.path");
-        List<String> cmd = new ArrayList<>(AllChecks.command(javaExe, classpath, FIXTURE_HARNESS, true));
-        if (second) cmd.add(cmd.indexOf("-cp"), "-D" + SECOND_PROPERTY + "=true");
-        if (tally) cmd.add(cmd.indexOf("-cp"), "-D" + TALLY_PROPERTY + "=true");
         Path log = folder.resolve("fixture.log");
-        ProcessBuilder pb = new ProcessBuilder(cmd);
-        pb.environment().remove("JDK_JAVA_OPTIONS");
-        pb.redirectErrorStream(true);
-        pb.redirectOutput(log.toFile());
-        Process p = pb.start();
+        Process p = child("Fixture", List.of("-D" + SECOND_PROPERTY + "=" + second, "-D" + TALLY_PROPERTY + "=" + tally)).redirectOutput(log.toFile()).start();
         int exit = -1;
         if (p.waitFor(WAIT_SECONDS, TimeUnit.SECONDS)) exit = p.exitValue();
         else p.destroyForcibly();

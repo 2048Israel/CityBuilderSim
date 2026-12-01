@@ -1,6 +1,6 @@
 # CallCheck.java - 870 lines · 32 methods · 5 constants · harnesses
 
-`ham/citybuildersim/CallCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CallCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Callable bonds, the call and "worth calling" (CD4, spec-city-debt.md
 > sections 2.6 and 6.4; D22, D23, D24): a bond of ten years or more may be
@@ -55,7 +55,7 @@
 
 **Uses:** [CallTree](CallTree.md) (69), [Game](Game.md) (25), [Auction](Auction.md) (19), [LongTermBond](LongTermBond.md) (19), [YieldCurve](YieldCurve.md) (13), [DebtManager](DebtManager.md) (11), [Debt](Debt.md) (8), [Founding](Founding.md) (6), [DebtQuote](DebtQuote.md) (6), [MoneyAudit](MoneyAudit.md) (4), [GameFiles](GameFiles.md) (3), [FloatLinkCheck](FloatLinkCheck.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [Sectors](Sectors.md) (2), [Bank](Bank.md) (2), [CapitalFlows](CapitalFlows.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [Sector](Sector.md) (1), [CentralBank](CentralBank.md) (1), [TreasuryCheck](TreasuryCheck.md) (1)
 
-**Used by (1):** [FloatLinkCheck](FloatLinkCheck.md)
+**Used by (2):** [BondPremiumCheck](BondPremiumCheck.md), [FloatLinkCheck](FloatLinkCheck.md)
 
 ## Sections
 

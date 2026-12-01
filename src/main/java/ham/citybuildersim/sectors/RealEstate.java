@@ -122,6 +122,15 @@ import java.util.Map;
 public final class RealEstate extends Sector {
     private final ham.citybuildersim.HousingMarket housingMarket=new ham.citybuildersim.HousingMarket();
     public ham.citybuildersim.HousingMarket housingMarket() { return housingMarket; }
+    /** RES4: the parking pools beside the housing market: one per housing recipe, struck once a month after the homes clear. */
+    private final ham.citybuildersim.Parking parking = new ham.citybuildersim.Parking();
+    public ham.citybuildersim.Parking parking() { return parking; }
+    /**
+     * RES4: the common account's share of the facility's carry, paid to its manager at cost (spec section 9). Booked as upkeep
+     * sold, as HL1's is, so the audit stays whole between the presses: the cash left the common account (counted in this
+     * pool, MoneyAudit.pools()) and reaches the till at bank().
+     */
+    public void parkingRecovered(double amount) { bookUpkeepSold(amount); }
 
     /** What share of a working household's income rent should take. The affordability yardstick. */
     public static final double TARGET_RENT_BURDEN = .30;
@@ -543,7 +552,8 @@ public final class RealEstate extends Sector {
      * no drift; a rent at nothing still steps linearly.
      */
     public void repriceRent() {
-        if(housingMarket.active()) { housingMarket.reprice(expectedMonthly); return; }
+        // RES4: the pools' asks follow the same expected monthly as the rents.
+        if(housingMarket.active()) { housingMarket.reprice(expectedMonthly); parking.reprice(expectedMonthly); return; }
         double target = rentTarget();
         if (target > 0) {
             lastRentTarget = target;
@@ -604,6 +614,8 @@ public final class RealEstate extends Sector {
                         .mapToDouble(ham.citybuildersim.HousingChoice.Lease::bill).sum();
                 bookSale(m.record(key(),Trade.HOUSEHOLDS,c.occupied,value/c.occupied));
             }
+            // RES4: only Real Estate's share of the bays let is its revenue; the common share is paid into the common account at settlement.
+            bookParkingLet(parking.realEstateReceipts());
             housingMarket.sold();return;
         }
         if (income <= 0) return;
@@ -703,7 +715,7 @@ public final class RealEstate extends Sector {
                     : String.format("housing ahead of jobs (%,d now, %,d coming)", totalJobs, jobsComing));
         }
 
-        var typedForecast=housingMarket.active()?housingMarket.forecast(game):null;
+        var typedForecast=forecast();
         BuildingsTemplate best = null;
         double bestScore = 0, bestDoors = 0;
         String blocked = null;
@@ -891,6 +903,11 @@ public final class RealEstate extends Sector {
         return Math.max(0, here + coming);
     }
 
+    /** The housing forecast the landlords weigh a home on now (KT3), built at this call: what one reading of the city hands every home it weighs; null off the typed market, where a weighing reads none. */
+    public ham.citybuildersim.HousingMarket.Forecast forecast() {
+        return housingMarket.active() ? housingMarket.forecast(game) : null;
+    }
+
     /** The price the segment this template belongs to is charging. */
     public double priceForSegment(BuildingsTemplate t) {
         if(housingMarket.active())return housingMarket.meanPerCapacity(t);
@@ -906,8 +923,19 @@ public final class RealEstate extends Sector {
      */
     @Override
     public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+        return estimatedMonthlyProfit(u, plans, null);
+    }
+
+    /**
+     * ...on a housing forecast in hand (KT3), or on one of its own with none given. WHY: a forecast is the planner's read of
+     * every household, vacant door and funded site (HousingMarket.forecast()), some 2 ms at 30,000 people, and one home's
+     * income on it a tenth of that; a page that weighs all fourteen homes built 42 to 84 of them, one to each question.
+     * Whoever weighs several in one reading of the city builds one (forecast()) and hands it to each. It is nobody's to
+     * keep: the next draw, or the next line of the month, builds its own.
+     */
+    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans, ham.citybuildersim.HousingMarket.Forecast forecast) {
         BuildingsTemplate t = u == null ? null : u.template();
-        if(t!=null&&housingMarket.active())return housingMarket.candidateIncome(game,t,1);
+        if(t!=null&&housingMarket.active())return forecast!=null?forecast.income(t,1):housingMarket.candidateIncome(game,t,1);
         int units = t.getDwellings() > 0 ? t.getDwellings() : Math.max(1, t.getCapacity() / 4);
         FamilyModel families = plans.families();
         if (families == null) return t.getCapacity() * rentPrice;
@@ -1112,6 +1140,7 @@ public final class RealEstate extends Sector {
     @Override
     protected void resetExtras() {
         housingMarket.reset();
+        parking.reset();                                                  // RES4: a new city has no bays let
         rentPrice = rentFor(wageAnchor);
         studioRentPrice = rentPrice;
         lastRentTarget = lastStudioTarget = 0;
@@ -1131,6 +1160,7 @@ public final class RealEstate extends Sector {
     @Override
     protected void redenominateExtras(double scale) {
         housingMarket.redenominate(scale);
+        parking.redenominate(scale);                                      // RES4: the asks, carries and common cash are money
         rentPrice *= scale;
         studioRentPrice *= scale;
         lastRentTarget *= scale;

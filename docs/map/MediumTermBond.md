@@ -1,6 +1,6 @@
 # MediumTermBond.java - 255 lines · 18 methods · 1 constants · model
 
-`ham/citybuildersim/MediumTermBond.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MediumTermBond.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The amortizing bond: the workhorse of municipal finance - at 5 to 30 years in
 > fives, one coupon, each sale its own line (CD2). It was the serial bond; the
@@ -42,7 +42,7 @@
 
 **Uses:** [Debt](Debt.md) (1), [Auction](Auction.md) (1), [Game](Game.md) (1)
 
-**Used by (13):** [AuctionCheck](AuctionCheck.md), [BankCheck](BankCheck.md), [BookDesk](BookDesk.md), [BuybackCheck](BuybackCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CentralBankCheck](CentralBankCheck.md), [DebtManager](DebtManager.md), [DeskCheck](DeskCheck.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [LongPlaytest](LongPlaytest.md), [RestructureCheck](RestructureCheck.md), [TreasuryCheck](TreasuryCheck.md)
+**Used by (14):** [AuctionCheck](AuctionCheck.md), [BankCheck](BankCheck.md), [BondPremiumCheck](BondPremiumCheck.md), [BookDesk](BookDesk.md), [BuybackCheck](BuybackCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CentralBankCheck](CentralBankCheck.md), [DebtManager](DebtManager.md), [DeskCheck](DeskCheck.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [LongPlaytest](LongPlaytest.md), [RestructureCheck](RestructureCheck.md), [TreasuryCheck](TreasuryCheck.md)
 
 ## Constants
 

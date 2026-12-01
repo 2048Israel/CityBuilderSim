@@ -217,13 +217,13 @@ public final class FollowBench {
                 move == Verdict.KEEP && down == Verdict.KEEP && up == Verdict.KEEP && "showPopulationInfoMenu".equals(ui.currentScreen));
         layout(ui);
 
-        // (b) a click on the rail's Menu button
+        // (b) a click on the strip's Menu button (the rail's foot until UX2)
         String before = ui.currentScreen;
-        double[] menu = centre(railCell(ui, "Menu"));
+        double[] menu = centre(menuCell(ui));
         re.play(InputLog.Event.move(ms += 20, menu[0], menu[1]), before);
         down = re.play(InputLog.Event.press(ms += 20, menu[0], menu[1], 1, 1, 0), before);
         up = re.play(InputLog.Event.release(ms += 80, menu[0], menu[1], 1, 0), before);
-        add(out, "a press and release at the rail's Menu button are dropped as a node the ghost never clicks, and the screen does not change",
+        add(out, "a press and release at the strip's Menu button are dropped as a node the ghost never clicks, and the screen does not change",
                 down == Verdict.DROP_NODE && up == Verdict.DROP_NODE && before.equals(ui.currentScreen));
 
         // The clock block is dropped the same way.
@@ -252,18 +252,26 @@ public final class FollowBench {
         add(out, "a re-enacted Space, Left, Right and F11 are dropped, and the clock, its speed and the window's full screen do not change",
                 space == Verdict.DROP_CLOCK_KEY && left == Verdict.DROP_CLOCK_KEY && right == Verdict.DROP_CLOCK_KEY && f11 == Verdict.DROP_WINDOW_KEY
                         && ui.speedIndex == speed && ui.clockRunning == running && ui.replayStage().isFullScreen() == full);
+        // (UX2) Esc on a page is the frame's - it folds the sheet onto the map - so it is kept and is no menu key; Esc opens the game menu from the
+        // map alone, and the two checks after this one stand the window there (they stood on the People page, where it now folds).
+        boolean frameTakes = !ui.escapeOpensMenu();
+        Verdict folds = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), before);
+        add(out, "Esc on a page is the frame's: it is kept, and folds the page onto the map",
+                frameTakes && folds == Verdict.KEEP && ham.citybuildersim.ui.Frame.GROUND.equals(ui.currentScreen));
+        layout(ui);
+        String onMap = ui.currentScreen;
         boolean opens = ui.escapeOpensMenu();
-        Verdict esc = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), before);
-        Verdict p = re.play(key(ms += 10, true, KeyCode.P, "p"), before);
+        Verdict esc = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), onMap);
+        Verdict p = re.play(key(ms += 10, true, KeyCode.P, "p"), onMap);
         add(out, "Esc and P are dropped while they would open the game menu, and the screen does not change",
-                opens && esc == Verdict.DROP_MENU_KEY && p == Verdict.DROP_MENU_KEY && before.equals(ui.currentScreen));
+                opens && esc == Verdict.DROP_MENU_KEY && p == Verdict.DROP_MENU_KEY && onMap.equals(ui.currentScreen));
 
         // Esc that closes the inbox's list is kept and reaches the game's own handler.
         ui.inboxOpen = true;
         boolean opensThen = ui.escapeOpensMenu();
-        Verdict closing = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), before);
+        Verdict closing = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), onMap);
         add(out, "Esc with the inbox's list down is kept and reaches the game's key handler, which puts the list away",
-                !opensThen && closing == Verdict.KEEP && !ui.inboxOpen && before.equals(ui.currentScreen));
+                !opensThen && closing == Verdict.KEEP && !ui.inboxOpen && onMap.equals(ui.currentScreen));
         ui.inboxOpen = false;
 
         // The probes: a pane with enter and exit handlers, a button, a scroll pane and a text field, over the window.
@@ -424,6 +432,21 @@ public final class FollowBench {
         return null;
     }
 
+    /** The strip's Menu (UX2; the rail's foot until then): the header's label with that word, marked for the ghost to drop. */
+    private static Node menuCell(UserInterface ui) {
+        Node[] found = new Node[1];
+        walk(ui.header, n -> {
+            if (found[0] == null && n instanceof Label l && "Menu".equals(l.getText()) && Boolean.TRUE.equals(n.getProperties().get(FollowRules.DROP))) found[0] = n;
+        });
+        if (found[0] == null) throw new IllegalStateException("the strip has no Menu button");
+        return found[0];
+    }
+
+    private static void walk(Node n, java.util.function.Consumer<Node> each) {
+        each.accept(n);
+        if (n instanceof javafx.scene.Parent p) for (Node k : p.getChildrenUnmodifiable()) walk(k, each);
+    }
+
     /** The header's play button, the first button in its clock block. */
     private static Node clockButton(UserInterface ui) {
         for (Node n : ui.header.getChildren()) {
@@ -519,9 +542,9 @@ public final class FollowBench {
 
         // Where the rail's buttons are, and what a click on each opens, measured on the window as it stands.
         List<Tab> tabs = learnTabs(ui, 3);
-        double[] menu = centre(railCell(ui, "Menu"));
+        double[] menu = centre(menuCell(ui));
         add(out, "fixture: the rail has " + tabs.size() + " tabs whose clicks open screens of their own (" + tabs.stream().map(t -> t.word + " " + t.screen).toList()
-                + ") and a Menu button the rules know", tabs.size() >= 2 && Reenactor.onDropNode(railCell(ui, "Menu")));
+                + ") and a Menu button the rules know", tabs.size() >= 2 && Reenactor.onDropNode(menuCell(ui)));
         if (tabs.size() < 2) return;
 
         // The sitting: the window as it is, then for each month its marker, moves, a click on a tab and the SCREEN marker 200 ms after it.
@@ -573,8 +596,8 @@ public final class FollowBench {
             steady &= Math.abs(now[0] - tab.at[0]) < 1 && Math.abs(now[1] - tab.at[1]) < 1;
             steady &= within(ui.reenactor().pick(tab.at[0], tab.at[1]), railCell(ui, tab.word));     // the bar lies over nothing the clicks aim at
         }
-        steady &= Math.abs(centre(railCell(ui, "Menu"))[1] - menu[1]) < 1;
-        steady &= Reenactor.onDropNode(ui.reenactor().pick(menu[0], menu[1])) && within(ui.reenactor().pick(menu[0], menu[1]), railCell(ui, "Menu"));
+        steady &= Math.abs(centre(menuCell(ui))[1] - menu[1]) < 1;
+        steady &= Reenactor.onDropNode(ui.reenactor().pick(menu[0], menu[1])) && within(ui.reenactor().pick(menu[0], menu[1]), menuCell(ui));
         InputTimeline tl = mode.timeline();
         add(out, "fixture: the replay entered the copy, read the one sitting, and left the rail's buttons where they were measured, with the Reenactor's pick on each of them",
                 tl != null && tl.segments().size() == 1 && tl.startOf(logged[0]) != null && tl.startOf(logged[LOGGED_MONTHS - 1]) != null && steady);
@@ -813,7 +836,7 @@ public final class FollowBench {
 
     /**
      * What the copy's clicks do to the player's prefs, in the real window, on the FX thread, for the city {@code game} (TR2-G,
-     * ReplayCheck section 11): the drawer's pin and the construction tab clicked outside the copy, in it, and outside it again, the
+     * ReplayCheck section 11): the construction tab clicked outside the copy, in it, and outside it again, the
      * prefs file (in the city's own scratch folder, never the player's) and the prefs in memory read after each. The findings are
      * {label, "true"/"false"} pairs.
      */
@@ -839,30 +862,26 @@ public final class FollowBench {
         GameFiles files = game.getGameFiles();
         Path file = files.getDirectory().resolve(GamePrefs.FILE);
         GamePrefs player = ui.prefs;
-        player.setDrawerPinned(false);
         player.setConstructionOpen(false);
-        add(out, "fixture: the player's prefs, unpinned and folded, are on disk in the window's own scratch folder", player.save(files) && Files.isRegularFile(file));
+        add(out, "fixture: the player's prefs, the panel folded, are on disk in the window's own scratch folder", player.save(files) && Files.isRegularFile(file));
         byte[] before = ReplayCheck.bytesOrNull(file);
         String values = gson.toJson(player);
 
-        // Outside the copy a click on the pin and on the tab still changes the prefs and saves them.
-        clicked(ui, pin(ui));
+        // Outside the copy a click on the tab still changes the prefs and saves them.
         clicked(ui, ui.constructionTab);
         GamePrefs saved = GamePrefs.load(files);
-        add(out, "outside the copy a click on the drawer's pin and on the construction tab change the player's prefs and save them to his folder",
-                player.isDrawerPinned() && player.isConstructionOpen() && saved.isDrawerPinned() && saved.isConstructionOpen());
-        clicked(ui, pin(ui));
+        add(out, "outside the copy a click on the construction tab changes the player's prefs and saves them to his folder",
+                player.isConstructionOpen() && saved.isConstructionOpen());
         clicked(ui, ui.constructionTab);
-        add(out, "fixture: a second click on each puts them back, the file as it was at the start", !player.isDrawerPinned() && !player.isConstructionOpen()
+        add(out, "fixture: a second click puts it back, the file as it was at the start", !player.isConstructionOpen()
                 && Arrays.equals(before, ReplayCheck.bytesOrNull(file)));
 
-        // In the copy the same clicks do what they do there, and no more.
+        // In the copy the same click does what it does there, and no more.
         ReplayMode mode = ui.replayMode();
         mode.enterFolder(recording);
         add(out, "fixture: the replay is on and the window's game is the recording's copy", mode.isOn() && ui.game != game && ui.game.isReplayCopy());
-        clicked(ui, pin(ui));
         clicked(ui, ui.constructionTab);
-        add(out, "in the copy the pin pins and the tab opens the panel, as they do outside it", ui.prefs.isDrawerPinned() && ui.prefs.isConstructionOpen());
+        add(out, "in the copy the tab opens the panel, as it does outside it", ui.prefs.isConstructionOpen());
         // Whatever else a click in the copy can set: the map's toggles, the Reports' pins, the dashboard, the settings menu's two.
         ui.prefs.setPanelDashboard(!ui.prefs.isPanelDashboard());
         ui.prefs.setPauseOnEvents(!ui.prefs.isPauseOnEvents());
@@ -876,7 +895,7 @@ public final class FollowBench {
         ui.prefs.setMapLegendFolded(!ui.prefs.isMapLegendFolded());
         ui.prefs.save(ui.game.getGameFiles());
         add(out, "in the copy, the prefs in memory that the clicks changed are the copy's: the player's are as they were, every value",
-                gson.toJson(player).equals(values) && !player.isDrawerPinned() && !player.isConstructionOpen());
+                gson.toJson(player).equals(values) && !player.isConstructionOpen());
         add(out, "in the copy, the prefs save leaves the player's file byte for byte as it was", Arrays.equals(before, ReplayCheck.bytesOrNull(file)));
         add(out, "in the copy, the prefs save writes no prefs file to the copy's own folder either",
                 !Files.exists(ui.game.getGameFiles().getDirectory().resolve(GamePrefs.FILE)));
@@ -888,16 +907,10 @@ public final class FollowBench {
         add(out, "the first prefs save after the replay leaves the player's file as it was before the copy's clicks", Arrays.equals(before, ReplayCheck.bytesOrNull(file)));
 
         // And the player's clicks outside the copy still save as they did.
-        clicked(ui, pin(ui));
         clicked(ui, ui.constructionTab);
         GamePrefs after = GamePrefs.load(files);
-        add(out, "after the replay a click on the drawer's pin and on the construction tab still change the player's prefs and save them",
-                ui.prefs.isDrawerPinned() && ui.prefs.isConstructionOpen() && after.isDrawerPinned() && after.isConstructionOpen());
-    }
-
-    /** The drawer's pin: the first of the bar's two parts, made again at every draw (UserInterface.drawDrawerBar), so asked for each time. */
-    private static Node pin(UserInterface ui) {
-        return ui.drawerBar.getChildren().get(0);
+        add(out, "after the replay a click on the construction tab still changes the player's prefs and saves them",
+                ui.prefs.isConstructionOpen() && after.isConstructionOpen());
     }
 
     /** A click the way the scene delivers one to the node's handler: the event the node's onMouseClicked is given. */

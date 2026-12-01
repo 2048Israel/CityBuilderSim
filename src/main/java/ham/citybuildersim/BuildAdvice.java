@@ -364,6 +364,20 @@ public final class BuildAdvice {
         return found;
     }
 
+    /**
+     * The row a measure's ring shows (UX4): of those that judge it the one
+     * that speaks for them, as the sidebar's circle, the tile and the Services
+     * system read theirs (CityNeeds.least()) - for death care the plots' once
+     * a full cemetery leaves the dead waiting too, where needFor(), which the
+     * advice and the auto-builder order by, keeps the dead's.
+     */
+    public static CityNeeds.Need rowOf(List<CityNeeds.Need> all, Measure m) {
+        return CityNeeds.least(all, n -> {
+            Measure of = measureOf(n);
+            return of != null && (of.equals(m) || m.kind() == Kind.DEATH && of.kind() == Kind.PLOTS);
+        });
+    }
+
     /* =====================================================================
        STAFFED CAPACITY
 
@@ -547,12 +561,15 @@ public final class BuildAdvice {
         return out;
     }
 
+    /** Whether a works on site is one whose opening a measure waits for: the highways share the streets' map (onSite()) and wait for a highway alone (HW1, SW1). */
+    static boolean waitsFor(Measure m, BuildingsTemplate t) { return m.kind() != Kind.HIGHWAYS || t.isHighway(); }
+
     /** First pending unit's quoted opening at the current shares, including preparation owed before it (HW1). */
     public static double firstCompletion(Game game, Measure m, Map<BuildingsTemplate, Long> site) {
         double first = Double.POSITIVE_INFINITY;
         for (Map.Entry<BuildingsTemplate, Long> e : site.entrySet()) {
             BuildingsTemplate t = e.getKey();
-            if (e.getValue() <= 0 || m.kind() == Kind.HIGHWAYS && !t.isHighway()) continue;
+            if (e.getValue() <= 0 || !waitsFor(m, t)) continue;
             BuildingsStacks stack = game.getBuildingManager().getStack(t);
             if (stack == null || stack.getUnderConstruction() <= 0) continue;
             double lead = game.getBuildingManager().siteUnitMonths(t, 1, game.getBuildingOutputAtEveryPost());
@@ -702,7 +719,7 @@ public final class BuildAdvice {
     /** The variable rows' share of the city's energy with these added: the wind and solar farms' average kW (the sun's at the city's place) over the city's draw; 0 drawing nothing. */
     public static double variableShare(Game game, Map<BuildingsTemplate, Long> added) {
         UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
-        double draw = u.getConsumption();
+        double draw = u.getPlannedConsumption();
         if (!(draw > 0)) return 0;
         BuildingManager bm = game.getBuildingManager();
         double sun = PowerDispatch.solarYear(u.latitude(), u.trackers()), kw = 0;
@@ -738,7 +755,7 @@ public final class BuildAdvice {
         UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
         BuildingManager bm = game.getBuildingManager();
         double[] fill = game.getPopulationManager().getJobFillRate();
-        double demand = p.scale() * u.getConsumption() + WorksValue.pendingPowerLoad(game, p.months());
+        double demand = p.scale() * u.getPlannedConsumption() + WorksValue.pendingPowerLoad(game, p.months());
         double share = variableShare(game, added), firm = Math.max(0, u.getWorksPower());
         // ...each standing stack (not the catalogue's templates: a plant off the menu still stands), at its own posts' fill.
         for (BuildingsStacks stack : bm.getStacksView()) {
@@ -800,7 +817,7 @@ public final class BuildAdvice {
         BuildingManager bm = game.getBuildingManager();
         UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
         long nSub = bm.getQuantity(Substations.ID), nDist = bm.getQuantity(Substations.DISTRIBUTION_ID);
-        double draw = p.scale() * u.getConsumption() + WorksValue.pendingPowerLoad(game, p.months());
+        double draw = p.scale() * u.getPlannedConsumption() + WorksValue.pendingPowerLoad(game, p.months());
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
             if (e.getKey().getId() == Substations.ID) nSub += e.getValue();
             if (e.getKey().getId() == Substations.DISTRIBUTION_ID) nDist += e.getValue();
@@ -955,6 +972,8 @@ public final class BuildAdvice {
     public static double served(Game game, Measure m, Map<BuildingsTemplate, Long> added) {
         if (!isServed(m)) return Double.NaN;
         double[] sd = supplyDemand(game, m, added);
+        // A care's places serve the people who can pay (UX4): the row's own rule, so a card's "now" and "after" are the ring's.
+        if (m.kind() == Kind.CARE) sd[0] = CityNeeds.treats(sd[0], sd[1], game.getHealthcare().getPricedOut(m.care()));
         return CityNeeds.servedShare(sd[0], sd[1]);
     }
 
@@ -970,7 +989,8 @@ public final class BuildAdvice {
         if (!isServed(m)) return null;
         double share = served(game, m, added);
         switch (m.kind()) {
-            case POWER:   return CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, share);
+            // The wires' ring on the power's own lines (UX4; unjudged until then): CityNeeds' POWER is the lesser of the two (powerPeak()).
+            case POWER: case GRID: return CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, share);
             case WATER:   return CityNeeds.verdict(CityNeeds.Kind.WATER, CareType.NONE, share);
             case ROADS:   return CityNeeds.verdict(CityNeeds.Kind.ROADS, CareType.NONE, share);
             case HIGHWAYS: return CityNeeds.highwayVerdict(share, figure(game, m, added));
@@ -982,6 +1002,25 @@ public final class BuildAdvice {
                 return CityNeeds.verdict(CityNeeds.Kind.HIGHER_SCHOOL, CareType.NONE, share);
             default:      return CityNeeds.unjudged(share);
         }
+    }
+
+    /**
+     * A measure's verdict as every ring shows it (UX4): the NEEDS YOU row's own
+     * (CityNeeds' Need.met()) where one watches the measure, so Build's ring,
+     * the Services ring and the sidebar's circle are one reading; else the
+     * lines on what it serves (verdict()), which is null for a measure that is
+     * neither (a port's berths). The basic ladder's bottleneck is read at the
+     * month's coverage, held to 100%: from there its figure is what the seats
+     * would take, as the other stages' is, in the row's verdict.
+     */
+    public static CityNeeds.Served shown(Game game, Measure m, List<CityNeeds.Need> all) {
+        CityNeeds.Need n = rowOf(all, m);
+        CityNeeds.Served met = n == null ? null : n.met();
+        if (met == null) return verdict(game, m, Map.of());
+        if (n.kind() == CityNeeds.Kind.BASIC_SCHOOLS && met.share() >= 1) {
+            return new CityNeeds.Served(Math.max(1, served(game, m, Map.of())), met.level(), met.word());
+        }
+        return met;
     }
 
     /** A served measure's two lines in served terms (0.7.41), {off NEEDS YOU's list past this, red at or under this}; null for transit, for the highways (their verdict is the row's own level: CityNeeds.highwayVerdict()) and a measure not served. */

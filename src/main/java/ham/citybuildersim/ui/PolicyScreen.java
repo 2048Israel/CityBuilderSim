@@ -472,7 +472,7 @@ final class PolicyScreen {
                 levelTone(needLevel(needs, CityNeeds.Kind.WAGES)), "Wages: the ladder against the floor"));
         String savers = "savers " + ratePct(ui.game.getBank().depositRate());
         out.add(new Cell("THE POLICY RATE", pct2(market.getPolicyRate()), px.hasRate()
-                        ? "the rule says " + pct2(market.advisedPolicyRate(px.inflation())) + " · " + savers : savers,
+                        ? "the rule says " + pct2(market.advisedPolicyRate(px.ruleInflation())) + " · " + savers : savers,
                 Palette.TEXT_HEAD, "Money: the rate line, the rule and the central bank"));
         PolicyPreview.Promises p = PolicyPreview.promises(ui.game);
         out.add(new Cell("PROMISES", money(p.total()), p.pensionGap() > 0
@@ -943,9 +943,9 @@ final class PolicyScreen {
      * against the index, which an old save's level of 1 would misread.
      */
     String struckWords(String what) {
-        return String.format(" Every %s here is its founding figure struck at ×%.3f this month (what money constants"
+        return String.format(" Every %s here is its founding figure struck at %s this month (what money constants"
                 + " are struck at): it follows what people expect prices to be, not what they were.", what,
-                ui.game.getExpectations().getStruckLevel());
+                Formats.factor(ui.game.getExpectations().getStruckLevel()));
     }
 
     /** A card's head: its icon in a square tinted in its colour, its title in capitals, an (i) when `info` is not null, and at its right `right` (null: nothing) - BankScreen's. */
@@ -1156,7 +1156,7 @@ final class PolicyScreen {
     static String pct0(double share) { return Formats.INSTANCE.percentage(unsigned0(share * 100, 0) / 100, "%.0f%%"); }
 
     /** "x1.00". */
-    static String times(double scale) { return String.format("x%.2f", scale); }
+    static String times(double scale) { return "x" + Formats.factor(scale).substring(1); }
 
     /* =====================================================================
        THE HUB (0.7.36; the landing's four rows until then)
@@ -1304,7 +1304,7 @@ final class PolicyScreen {
         DebtManager market = ui.game.getDebtManager();
         PriceIndex px = ui.game.getPriceIndex();
         double dial = market.getPolicyRate(), city = market.getRate(), world = market.worldRate();
-        double rule = px.hasRate() ? market.advisedPolicyRate(px.inflation()) : Double.NaN;
+        double rule = px.hasRate() ? market.advisedPolicyRate(px.ruleInflation()) : Double.NaN;
         double top = Math.max(.03, 1.25 * Math.max(Math.max(dial, city), Math.max(world, Double.isFinite(rule) ? rule : 0)));
         List<Tick> ticks = new ArrayList<>();
         ticks.add(new Tick(world, Palette.TEXT_SPENT, 2, null, worldsRate() + " " + pct2(world)));
@@ -1473,18 +1473,19 @@ final class PolicyScreen {
 
         /* --------------------------- the price of money --------------------------- */
         if (px.hasRate()) {
-            double advised = market.advisedPolicyRate(px.inflation());
-            double rule = market.ruleRate(px.inflation());
-            if (Math.abs(advised - market.getPolicyRate()) >= .01) {
+            double advised = market.advisedPolicyRate(px.ruleInflation());
+            double rule = market.ruleRate(px.ruleInflation());
+            // ...with the player's hand on the dial: the rule's own walks there in steps (ASH2), and is no disagreement.
+            if (!market.isAutopilot() && Math.abs(advised - market.getPolicyRate()) >= .01) {
                 // The rule's own figure, and the dial's stop when that is
                 // what bounds it - see DebtManager.ruleRate() (2026-09-21).
                 out.add(new Flag(Palette.ACCENT, "The rule disagrees with the dial",
                         String.format("The policy rate is %.2f%% and the rule would set it "
-                        + "at %.2f%%%s. Inflation is running at %+.1f%% against a %s "
+                        + "at %.2f%%%s. Core inflation, less food, energy and fees, is running at %+.1f%% against a %s "
                         + "target.", market.getPolicyRate() * 100, rule * 100,
                         Math.abs(rule - advised) > 1e-9
                                 ? String.format(" - the dial stops at %.2f%%", advised * 100) : "",
-                        px.inflation() * 100, DebtManager.targetWords(market.getInflationTarget())),
+                        px.ruleInflation() * 100, DebtManager.targetWords(market.getInflationTarget())),
                         MONEY, "The policy rate", "The policy rate"));
             }
         }
@@ -1779,7 +1780,7 @@ final class PolicyScreen {
         Ladder ladder = ladderOf(lever);
         DoubleFunction<List<Effect>> effects = fuelDutyEffects(live);
         String status = current <= 0 ? "None: the pump's price is the grocers' and their sales tax."
-                : "Set at " + unitPrice(current) + " a litre at founding prices, " + String.format("×%.3f", level)
+                : "Set at " + unitPrice(current) + " a litre at founding prices, " + Formats.factor(level)
                   + " the prices people expect.";
         return dialCard(new DialCard(Icons.DROP, Palette.MONEY, "THE FUEL DUTY", FUEL_INFO, null, status, null, ladder,
                 staged(FUEL_DUTY, current), effects, CAVEAT_LINE, FUEL_CAVEAT + " " + CAVEAT, null), 520, false);
@@ -3102,7 +3103,7 @@ final class PolicyScreen {
     VBox floorCard(LabourMarket market, double floor, FloorView view) {
         double min = market.getMinSettable(), max = market.getMaxSettable(), step = (max - min) / 200;
         DoubleFunction<String> today = v -> moneyFull(market.cashAt(v));
-        Ladder ladder = ownLadder("floor", floor, min, max, step, today).stepReads(today);
+        Ladder ladder = ownLadder("floor", floor, min, max, step, today).stepReads(v -> today.apply(v) + " a month");
         double want = staged("floor", floor);
         String info = FLOOR_INFO + " The floor is tied to " + market.getFloorTie().label() + ": " + floorTieWords(market)
                 + ". The dial is set in founding money - " + moneyFull(floor) + " a month at founding "
@@ -3360,10 +3361,11 @@ final class PolicyScreen {
                     offTarget(e, target) ? Palette.WARN : Palette.TEXT_LABEL, false,
                     "Inflation, year on year: " + signedPct1(inflation) + "; smoothed over a year, what trust in the bank"
                     + " is judged on: " + signedPct1(e.getSmoothedInflation())));
-            out.add(new RateMark(market.advisedPolicyRate(inflation), "rule " + pct2(market.advisedPolicyRate(inflation)),
-                    Palette.TEXT_LABEL, true, "What the rule would set at this inflation"
-                    + (Math.abs(market.ruleRate(inflation) - market.advisedPolicyRate(inflation)) > 1e-9
-                        ? " - it says " + pct2(market.ruleRate(inflation)) + ", and the dial stops there" : "")));
+            double core = px.ruleInflation();   // what the rule reads, less food, energy and the city's fees (ASH2)
+            out.add(new RateMark(market.advisedPolicyRate(core), "rule " + pct2(market.advisedPolicyRate(core)),
+                    Palette.TEXT_LABEL, true, "What the rule would set at core inflation (less food, energy and the city's fees), "
+                    + signedPct1(core) + (Math.abs(market.ruleRate(core) - market.advisedPolicyRate(core)) > 1e-9
+                        ? " - it says " + pct2(market.ruleRate(core)) + ", and the dial stops there" : "")));
         }
         out.add(new RateMark(target, "target " + DebtManager.targetWords(target), Palette.TEXT_MUTED, true,
                 market.getStrictness() == DebtManager.Strictness.STANDARD ? "The inflation target the rule aims at"
@@ -3452,7 +3454,7 @@ final class PolicyScreen {
         if (market.isTied()) return tiedDialCard(market, rate);
         Bank bank = ui.game.getBank();
         Ladder ladder = ownLadder("policy", rate, DebtManager.MIN_POLICY_RATE, DebtManager.MAX_POLICY_RATE, .0005, Money::pct2);
-        double advised = px.hasRate() ? market.advisedPolicyRate(px.inflation()) : Double.NaN;
+        double advised = px.hasRate() ? market.advisedPolicyRate(px.ruleInflation()) : Double.NaN;
         if (Double.isFinite(advised)) ladder.marks(new double[] {advised}, new String[] {"rule"});
         FlowPane steps = Kept.flow(6, 6);
         for (int pct : DIAL_STEPS) {
@@ -3555,9 +3557,10 @@ final class PolicyScreen {
                 .wide(360).build());
         // Struck from the rule at both targets - DebtManager.ruleRate(inflation, target) - on this month's
         // inflation once there is a year of it, and on 5% as the example until there is.
-        double example = px.hasRate() ? inflation : .05;
+        double core = px.ruleInflation();   // what the rule reads, less food, energy and the city's fees (ASH2)
+        double example = px.hasRate() ? core : .05;
         double otherTarget = target > 1e-9 ? 0 : DebtManager.DEFAULT_INFLATION_TARGET;
-        String reason = px.hasRate() ? market.adviceReason(inflation)
+        String reason = px.hasRate() ? market.adviceReason(core)
                 : "There is not yet a year of prices to measure inflation against. The rule has nothing to say until there is.";
         // A point of target moves the rule's rate by 1 - TAYLOR_WEIGHT at any inflation since 0.7.42
         // (DebtManager.ruleRate(): the target lifts the neutral rate a point, and the gap it fights
@@ -3595,13 +3598,14 @@ final class PolicyScreen {
         if (px.hasRate()) {
             c.getChildren().addAll(Kept.scope("inflation", () -> {
                 List<Node> lines = new ArrayList<>();
-                double advised = market.advisedPolicyRate(inflation), ruleSays = market.ruleRate(inflation);
+                double advised = market.advisedPolicyRate(core), ruleSays = market.ruleRate(core);
                 lines.add(cardLine("What the rule would set", pct2(ruleSays), null));
                 if (Math.abs(ruleSays - advised) > 1e-9) {
                     lines.add(Kept.scope("stops", () -> cardLine(ruleSays > advised ? "...but the dial stops at" : "...but the dial cannot go below",
                             pct2(advised), null)));
                 }
                 lines.add(cardLine("Inflation, year on year", signedPct1(inflation), null));
+                lines.add(cardLine("...less food, energy and fees, what the rule reads", signedPct1(core), null));
                 // The band reads what trust is judged on (0.7.45; the UI spec's D4): the year's rate smoothed,
                 // a TOLERANCE either side of the target.
                 Expectations e = ui.game.getExpectations();
@@ -3892,8 +3896,8 @@ final class PolicyScreen {
                         DebtManager.targetWords(target))
                 : "What trust is judged on: inflation smoothed over a year, once the basket is fixed - until then "
                   + "everyone expects the target";
-        String struck = String.format("Money constants are struck at ×%.3f their founding figures this month"
-                + " (×%.3f expected next)", e.getStruckLevel(), e.getExpectedLevel());
+        String struck = String.format("Money constants are struck at %s their founding figures this month"
+                + " (%s expected next)", Formats.factor(e.getStruckLevel()), Formats.factor(e.getExpectedLevel()));
         return new AnchorWords(rate2(e.getExpectedInflation()) + " expected", e.getCredibility(),
                 "trust " + trust(e.getCredibility()), move, moveTone, lean, judged, struck);
     }
@@ -3902,7 +3906,9 @@ final class PolicyScreen {
      * Why the month's lean is nothing, on the model's own condition
      * (Expectations.takeMonth()): the lean counts only when the advice that
      * holds the target - the Standard rule's at any strictness since 0.7.52
-     * (DebtManager.holdingRate()), which reads the year's rate - points
+     * (DebtManager.holdingRate()), which reads the year's rate, on the
+     * smoothing rule's path while the rule holds the dial (ASH2-H,
+     * DebtManager.holdingPath()) - points
      * against the smoothed miss, and then only as far as the dial stands past
      * neutral toward it.
      */
@@ -3910,8 +3916,8 @@ final class PolicyScreen {
         DebtManager market = g.getDebtManager();
         PriceIndex px = g.getPriceIndex();
         double target = market.getInflationTarget(), neutral = market.neutralRate();
-        // The lean's own yardstick since 0.7.52: what holding the target takes - the Standard rule's advice.
-        double rule = market.holdingRate(px.hasRate() ? px.inflation() : target), dial = market.getPolicyRate();
+        // The lean's own yardstick since 0.7.52: what holding the target takes - the Standard rule's advice, on the rule's path (ASH2-H).
+        double rule = market.holdingPath(px.hasRate() ? px.ruleInflation() : target), dial = market.getPolicyRate();
         if (miss > 0 ? rule <= neutral : rule >= neutral) {
             return "no lean counted: " + (market.getStrictness() == DebtManager.Strictness.STANDARD ? "the rule" : "the Standard rule")
                     + " reads the year's rate, on the other side of the target";
@@ -4170,11 +4176,11 @@ final class PolicyScreen {
     /** The size of a deal the BUY OR SELL card weighs, a share of a year's output. */
     static final double DEAL_SHARE = .01;
 
-    /** The city's money's mark: "D$". */
-    private String sym() { return ui.game.getCurrency().qualifiedSymbol(); }
+    /** The city's sign, for the page's prose. */
+    private String sym() { return Money.sign(); }
 
-    /** An exchange rate with the D$'s mark: "D$1.411". */
-    private String curRate(double rate) { return sym() + fxRate(rate); }
+    /** An exchange rate in the city's money: "$1.411". */
+    private String curRate(double rate) { return Money.write(fxRate(rate)); }
 
     /** The money the peg is kept in, staged or kept (WN4b): its index in the eight, the US$ (0) by default. A staged index that is no money with a rate falls back to the kept one. */
     private int stagedAnchor(ForeignAccounts fx) {
@@ -4185,7 +4191,7 @@ final class PolicyScreen {
     }
 
     /** A money's mark as the page shows it (WN4b): the US$'s as the page has always written it (Currency.FOREIGN_SYMBOL), the others' without the franc's trailing space: "€", "CHF" (pure). */
-    static String anchorMark(int k) { return k == 0 ? Currency.FOREIGN_SYMBOL : ForeignAccounts.MONEY_MARK[k].trim(); }
+    static String anchorMark(int k) { return ForeignAccounts.markOf(k).trim(); }
 
     /** The float's rate today in the money k, D$ per unit of it: the rate over the money's US$ price (pure). The US$'s is the rate itself, to the bit. */
     private double rateIn(ForeignAccounts fx, int k) { return k == 0 ? fx.getRate() : fx.getRate() * fx.getMoneyUsd(k); }
@@ -4202,11 +4208,8 @@ final class PolicyScreen {
         return fx.getRegime() == ForeignAccounts.Regime.PEG ? tieOwner(fx) : "the US's";
     }
 
-    /** Local money with its mark and a true minus: "D$2.4M", "−D$725k". */
-    private String curLocal(double thousands) {
-        String shown = money(Math.abs(thousands));
-        return (thousands < 0 && !Money.isZero(shown) ? "−" : "") + marked(sym(), shown);
-    }
+    /** Local money: "$2.4M", "−$725k". */
+    private String curLocal(double thousands) { return money(thousands); }
 
     /** A gap of the shadow from its target in words: "8.5% weaker than the peg", "3.0% stronger than the centre", "level with the peg" (pure). */
     static String curGap(double gap, String target) {
@@ -4760,7 +4763,7 @@ final class PolicyScreen {
                         v -> v >= COVER_CHART_TOP ? "over " + curMonths(COVER_CHART_TOP) : coverMonths(v)),
                 curLine("fxFloor", "the floor", Palette.TEXT_LABEL, curFlat(n, ForeignAccounts.VAULT_FLOOR),
                         v -> curMonths(v)).asDashed()),
-                new TimeChart.Axis((v, step) -> String.format("%.0f", v), true), 520, 150);
+                new TimeChart.Axis((v, step, top) -> String.format("%.0f", v), true), 520, 150);
         VBox left = Kept.column(4, words("THE RATE AND THE SHADOW · " + sym() + " per " + Currency.FOREIGN_SYMBOL,
                         Palette.SIZE_LABEL, Palette.TEXT_LABEL), rates,
                 flowOf(14, 4, keySwatch(Palette.MONEY, "the rate (the peg, while it holds)"),
@@ -4874,9 +4877,9 @@ final class PolicyScreen {
         return fx.hasRate(ForeignAccounts.GOLD) && fx.getMoneyUsd(ForeignAccounts.GOLD) > 0;
     }
 
-    /** A mint price with the money's mark, to the four places the mint strikes at: "D$20.6718" (pure). */
+    /** A mint price with the money's mark, to the four places the mint strikes at: "$20.6718" (pure). */
     private String mintWords(double price) {
-        return Double.isFinite(price) ? sym() + String.format("%,.4f", price) : "no price";
+        return Double.isFinite(price) ? Money.write(String.format("%,.4f", price)) : "no price";
     }
 
     /** Gold's price this month, US$ an ounce, as Trade says it: "US$20.67 an ounce" (pure). */
@@ -5173,8 +5176,8 @@ final class PolicyScreen {
         boolean aims = fx.getRegime() == ForeignAccounts.Regime.BAND;
         if (a == DebtManager.Aim.CURRENCY && aims) return pct2(market.currencyRate(gap));
         if (!px.hasRate()) return null;
-        if (a == DebtManager.Aim.MIX && aims) return pct2(market.mixRate(px.inflation(), gap));
-        return pct2(market.advisedPolicyRate(px.inflation()));
+        if (a == DebtManager.Aim.MIX && aims) return pct2(market.mixRate(px.ruleInflation(), gap));
+        return pct2(market.advisedPolicyRate(px.ruleInflation()));
     }
 
     /** ...as a sentence: "It would set the dial to 3.10% now.", or that it has nothing to read yet. */
@@ -5394,7 +5397,7 @@ final class PolicyScreen {
         double index = ui.game.getPriceIndex().getIndex();
         VBox head = card(cardHead(Icons.BANKNOTE, Palette.MONEY, "LOPPING THE ZEROS OFF", reformInfo(), null),
                 line(firstWords(reformInfo()), reformInfo()),
-                figure(String.format("%.2f× of %.0f×", index, Denomination.UNLOCK_AT), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
+                figure(String.format("%s of %s", Formats.times(index), Formats.times(Denomination.UNLOCK_AT)), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
                 bulletBar(index, Denomination.UNLOCK_AT, Palette.MONEY, 0, "prices since founding, against where a reform unlocks"));
         page.getChildren().add(head);
         if (!ui.game.canReformCurrency()) {

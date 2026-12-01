@@ -45,8 +45,8 @@ import static ham.citybuildersim.ui.Pieces.*;
  * the rollover's cash Rollover.Plan's, the bond market's sums BondMarket's.
  * One verdict each: TREASURY in NEEDS YOU's colour, OWED red only when the
  * market has priced the city out, NEXT DUE by FALLS DUE's line, the service
- * bands CityNeeds' constants. Local money is written D$ throughout, because
- * the tab shows dollars too.
+ * bands CityNeeds' constants. Local money is written in the city's one sign
+ * (UX8), and dollars "US$".
  *
  * The shell sets the area and page back to the hub (financeArea,
  * financePage; its resetSection()) before the rail and the header's money
@@ -926,36 +926,26 @@ final class FinancesScreen {
 
     /* ----------------------------- the screen's own pieces ----------------------------- */
 
-    /** The city's money's mark where a foreign figure is on the tab: "D$" (the spec's D9). */
-    String sym() { return ui.game.getCurrency().qualifiedSymbol(); }
+    /** The city's sign, for the tab's prose. */
+    String sym() { return Money.sign(); }
 
-    /** Local money with its mark and a true minus: "D$2.4M", "−D$725k" (the spec's D9, B9). */
-    String d(double thousands) {
-        String shown = money(Math.abs(thousands));
-        return (thousands < 0 && !Money.isZero(shown) ? "−" : "") + marked(sym(), shown);
-    }
+    /** Local money: "$2.4M", "−$725k". */
+    String d(double thousands) { return money(thousands); }
 
-    /** ...with every digit. */
-    String dFull(double thousands) {
-        String shown = moneyFull(Math.abs(thousands));
-        return (thousands < 0 && !Money.isZero(shown) ? "−" : "") + marked(sym(), shown);
-    }
+    /** ...the same since UX8, as Money.moneyFull() is. */
+    String dFull(double thousands) { return money(thousands); }
 
-    /** ...signed, as a movement: "+D$1.2M", "−D$3.5M", "D$0". */
-    String signedD(double thousands) {
-        String shown = money(Math.abs(thousands));
-        if (Money.isZero(shown)) return marked(sym(), shown);
-        return (thousands < 0 ? "−" : "+") + marked(sym(), shown);
-    }
+    /** ...signed, as a movement: "+$1.2M", "−$3.5M", "$0". */
+    String signedD(double thousands) { return Money.signed(thousands, false); }
 
     /**
      * What closing a line (or the book) would book, as the screen writes it (CD6, Jerus 2026-10-23: "show green or red,
-     * and a % value and dollar value"): the D$ with its sign, the share of the carrying value with its sign (empty at
+     * and a % value and dollar value"): the money with its sign, the share of the carrying value with its sign (empty at
      * no money, and under a two-hundredth of a point), and the colour - green for a gain, red for a loss, the body's
      * ink for a figure that rounds to no money (Pieces.BRIDGE_NOTHING, as pnl() holds it).
      */
     record Gain(String money, String percent, String tone) {
-        /** "+D$5.1M · +33.8%", "−D$725k · −4.2%", or just "D$0". */
+        /** "+$5.1M · +33.8%", "−$725k · −4.2%", or just "$0". */
         String both() { return percent.isEmpty() ? money : money + " · " + percent; }
     }
 
@@ -983,15 +973,15 @@ final class FinancesScreen {
         return row;
     }
 
-    /** An exchange rate with its unit, as the land office writes it: "D$0.7035 per US$" (the spec's B10). */
+    /** An exchange rate with its unit, as the land office writes it: "$0.7035 per US$" (the spec's B10). */
     String perUsd(double rate) { return perMoney(Currency.FOREIGN_CODE, rate); }
 
     /* ----- the city's paper in any of the eight moneys (CD8): the mark, the words and the figure of the money a piece is written in ----- */
 
-    /** The mark a figure in one of the eight's moneys is written with, by code: "US$", "€", "¥", "CHF " (ForeignAccounts.MONEY_MARK). The US$'s for null and for a code that is none of them. */
+    /** The mark a figure in one of the eight's moneys is written with, by code: "US$", "€", "¥", "CHF " (ForeignAccounts.markOf()). The US$'s for null and for a code that is none of them. */
     static String markOf(String code) {
         int k = ForeignAccounts.moneyIndex(code);
-        return k < 0 ? Currency.FOREIGN_SYMBOL : ForeignAccounts.MONEY_MARK[k];
+        return k < 0 ? Currency.FOREIGN_SYMBOL : ForeignAccounts.markOf(k);
     }
 
     /** The mark of the money a piece is written in. */
@@ -1026,8 +1016,8 @@ final class FinancesScreen {
     /** ...a sentence's first letter in capitals. */
     static String upFirst(String words) { return words.isEmpty() ? words : Character.toUpperCase(words.charAt(0)) + words.substring(1); }
 
-    /** An exchange rate with its unit for any of the eight: "D$1.0731 per €", "D$0.7035 per US$" (perUsd() to the letter). */
-    String perMoney(String code, double rate) { return sym() + fxRate(rate) + " per " + markOf(code).trim(); }
+    /** An exchange rate with its unit for any of the eight: "$1.0731 per €", "$0.7035 per US$" (perUsd() to the letter). */
+    String perMoney(String code, double rate) { return Money.write(fxRate(rate)) + " per " + markOf(code).trim(); }
 
     /** A share as a whole per cent: "58%". */
     static String pc(double share) { return Formats.INSTANCE.percentage(share, "%.0f%%").replace('-', '−'); }
@@ -2389,9 +2379,10 @@ final class FinancesScreen {
          WHAT THE       the dial, the rule at today's inflation, the dial in a
          MARKET         year, in five and where it settles; what that leans
          EXPECTS        to; and that expected inflation settles off the target
-                        by as much as credibility falls short. The dial drifts
-                        to the rule, whoever holds it (YieldCurve
-                        .DRIFT_MONTHS).
+                        by as much as credibility falls short. A dial in the
+                        hand drifts to the rule (YieldCurve.DRIFT_MONTHS); the
+                        autopilot's follows the rule's own smoothing (ASH2,
+                        YieldCurve.ruledPath()).
          THE 10-YEAR    a bar of its parts - the dial the market expects, what
          RATE           the city's debt adds, the term premium, and what the
                         central bank takes off, outlined - a line each and the
@@ -2513,8 +2504,9 @@ final class FinancesScreen {
     static final String CURVE_INFO = "Each point is what the city pays to borrow for that term: the zero rate. The short end "
             + "is the floor - the dial, or what the bank's money costs it, whichever is higher - plus what the city's own "
             + "debt adds. Further out, each month is priced at where the market expects the dial to be then: the rule's "
-            + "rate at the inflation it expects, with the dial drifting there over about " + YieldCurve.DRIFT_MONTHS
-            + " months whoever holds it - plus the debt's spread. Longer money adds a term premium on top, less whatever "
+            + "rate at the inflation it expects, the autopilot's dial closing half its gap to it every " + DebtManager.RULE_HALF_LIFE
+            + " months as the rule does, a dial held by hand drifting there over about " + YieldCurve.DRIFT_MONTHS
+            + " months - plus the debt's spread. Longer money adds a term premium on top, less whatever "
             + "the central bank's holdings of term paper take off it. Today's curve is the heavy line; a year ago and "
             + "two years ago are the same curve as it stood then, kept each month, and are left off until the city has "
             + "that much history. The world's is what dollar paper pays. The dashed line is the dial the market expects, "
@@ -2717,8 +2709,9 @@ final class FinancesScreen {
 
     /** WHAT THE MARKET EXPECTS THE DIAL TO DO's (i): the path the curve is built on (CD6, board 5, note A). */
     static final String EXPECT_INFO = "The dial the market expects, month by month, is the path the whole curve is built on. "
-            + "It starts at the dial and closes the gap to the rule over about " + YieldCurve.DRIFT_MONTHS + " months, whoever "
-            + "holds the dial - by hand or on autopilot. The rule it closes on follows the inflation the city expects, which "
+            + "It starts at the dial. On autopilot the market knows the rule and prices it: the rate closes half its gap "
+            + "to the rule every " + DebtManager.RULE_HALF_LIFE + " months, as the rule moves it. A dial held by hand is "
+            + "expected to come back to the rule over about " + YieldCurve.DRIFT_MONTHS + " months. The rule it closes on follows the inflation the city expects, which "
             + "is not today's: it settles between what the city has lived through and the target, by how far people "
             + "believe the bank. Credibility shows at the long end of the curve for that reason. Under a peg the dial is "
             + "tied to the US's rate plus the spread and the market expects it to stay tied: the rule it closes on is then "
@@ -2740,8 +2733,11 @@ final class FinancesScreen {
                 flag(expectWords(ledger, ui.game.getCredibility()), Palette.RAISED),
                 muted(ledger.isTied()
                         ? "Under the peg the market prices the dial staying tied, whoever holds it, and not coming back to the inflation rule."
-                        : "By hand or on autopilot, the market prices the same path: a dial held off the rule is expected to come "
-                        + "back to it over about " + YieldCurve.DRIFT_MONTHS + " months."));
+                        : ledger.ruleHoldsTheDial()
+                        ? "On autopilot the market prices the rule's own path: the rate closes half its gap to the rule every "
+                        + DebtManager.RULE_HALF_LIFE + " months, in quarter points."
+                        : "By hand, a dial held off the rule is expected to come back to it over about "
+                        + YieldCurve.DRIFT_MONTHS + " months."));
         return card;
     }
 
@@ -3254,6 +3250,7 @@ final class FinancesScreen {
         // the row beside the gain it adds to; a book of home paper is the twelve columns it was, to the pixel.
         final boolean dollars = holdsDollars(desk);
         final int cols = dollars ? 13 : 12;
+        Formats.Unit unit = deskUnit(desk);
         // If closed now stands second, beside the line it is about: at a narrow window the table scrolls across, and the gain and the
         // door that closes it are the first things in view (Jerus, 2026-10-23).
         GridPane t = grid(dollars ? new double[] {210, CLOSE_CELL, EXCHANGE_CELL, 58, 84, 64, 44, 58, 60, 60, 58, 48, 80}
@@ -3296,7 +3293,7 @@ final class FinancesScreen {
                 // CD7: the D$'s move since it was sold on a dollar line, green or red; a home line has none.
                 if (dollars) cells.add(debt.isForeign() ? gainFigure(gainOf(l.exchangeSinceSold(), l.exchangeShare()), Palette.SIZE_CAPTION)
                         : gridCell("—", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true));
-                cells.add(gridCell(d(l.face()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true));
+                cells.add(gridCell(Formats.cell(l.face(), unit), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true));
                 cells.add(gridCell(lineCoupon(l), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
                 cells.add(stacked(pct2(l.bookedRate()), linker ? "real" : null));
                 cells.add(gridCell(String.format("%.2f", l.pricePer100()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
@@ -3306,9 +3303,9 @@ final class FinancesScreen {
                         ? "A floater has no fixed yield: this is the return on the payments the market expects of it at today's price, the dial following its expected path."
                         : "A linked bond's real yield: the return over the price index. Its nominal yield is in its page.", 1000);
                 cells.add(yieldCell);
-                cells.add(gridCell(d(l.worth()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
-                cells.add(gridCell(d(l.carried()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
-                cells.add(gridCell(signedD(l.vsFace()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
+                cells.add(gridCell(Formats.cell(l.worth(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
+                cells.add(gridCell(Formats.cell(l.carried(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
+                cells.add(gridCell(StatementView.change(l.vsFace(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
                 cells.add(gridCell(String.format("%.1f", l.duration()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
                 cells.add(segmentBar(holderParts(l), 1, null, 76, 6));
                 for (int c = 0; c < cells.size(); c++) {
@@ -3341,8 +3338,8 @@ final class FinancesScreen {
         rule.setStyle("-fx-background-color: " + Palette.EDGE + ";");
         GridPane.setColumnSpan(rule, cols);
         t.add(rule, 0, row++);
-        String[] foot = {"The book", "", d(desk.face()), d(desk.coupon()) + " a month", "", "", "", d(desk.worth()), d(desk.carried()),
-                signedD(desk.vsFace()), "", ""};
+        String[] foot = {"The book", "", Formats.cell(desk.face(), unit), d(desk.coupon()) + " a month", "", "", "", Formats.cell(desk.worth(), unit),
+                Formats.cell(desk.carried(), unit), StatementView.change(desk.vsFace(), unit), "", ""};
         if (dollars) {
             // CD7: the exchange column's place in the foot (third), the others one to the right.
             String[] shifted = new String[cols];
@@ -3367,10 +3364,18 @@ final class FinancesScreen {
         Node holdersKey = keyRow(muted("Holders:"), swatch(Palette.PEOPLE, "households", false), swatch(Palette.MONEY, "the bank", false),
                 swatch(Palette.MONEY_DARK, "the central bank", false), swatch(Palette.BUSINESS_DARK, "the businesses", false),
                 swatch(Palette.BUILDING_DARK, "the world", false));
-        return card(caption("EVERY LINE", deskInfo(), hint("by when it falls due · click a line for its page")), acrossWhenNarrow(t),
+        return card(caption("EVERY LINE", deskInfo(), hint("by when it falls due · " + unit.rounded() + " · click a line for its page")), acrossWhenNarrow(t),
                 holdersKey, muted("If closed now: the carrying value less the worth, in " + Money.ours() + " and as a share of the carrying value. "
                         + "Green is a gain the statement would book buying the line back at today's fair price, red a loss; the reverse "
                         + "auction pays holders who ask more than fair, so a line's page shows what the auction itself would book."));
+    }
+
+    /** The one unit the desk's face, worth, carried and vs face columns take (UX8): what the largest of its lines and the book's totals needs. */
+    static Formats.Unit deskUnit(BookDesk desk) {
+        java.util.stream.DoubleStream.Builder rows = java.util.stream.DoubleStream.builder();
+        rows.add(desk.face()).add(desk.worth()).add(desk.carried()).add(desk.vsFace());
+        for (BookDesk.Line l : desk.lines()) rows.add(l.face()).add(l.worth()).add(l.carried()).add(l.vsFace());
+        return Formats.Unit.ofRows(rows.build().toArray());
     }
 
     /** The width of the desk's If closed now column (CD6): the gain or loss, and the Close it now button beside it. */
@@ -3743,7 +3748,7 @@ final class FinancesScreen {
                         + ", reset monthly", FLOATING_INFO, true, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL, 560));
             } else if (debt instanceof InflationLinkedBond linked) {
                 terms.getChildren().add(infoLine("coupon " + d(coupon) + " a month · real " + couponWords(linked.getRealCoupon()) + " on "
-                        + d(linked.getIndexedPrincipal()) + " indexed (the index ×" + String.format("%.3f", linked.getRatio())
+                        + d(linked.getIndexedPrincipal()) + " indexed (the index " + Formats.factor(linked.getRatio())
                         + " since the sale)", INDEXED_INFO, true, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL, 560));
                 terms.getChildren().add(line("uplift last month " + d(linked.getLastUplift()) + " · repays " + d(linked.owedAtMaturity())
                         + " at today's index"
@@ -3883,7 +3888,8 @@ final class FinancesScreen {
     VBox booksCard(Debt debt, int month, BookDesk.Line l) {
         boolean linker = debt instanceof InflationLinkedBond;
         List<Debt.BooksMonth> ahead = debt.booksAhead(6);
-        VBox card = card(caption("THE NEXT SIX MONTHS ON THE BOOKS", LINE_BOOKS_INFO),
+        Formats.Unit unit = booksUnit(ahead);
+        VBox card = card(caption("THE NEXT SIX MONTHS ON THE BOOKS", LINE_BOOKS_INFO, ahead.isEmpty() ? null : hint(unit.rounded())),
                 muted("effective interest at " + pct2(debt.getEffectiveRate()) + (linker ? " real" : "")
                         + (debt instanceof FloatingRateNote || linker ? " · today's " + (linker ? "index" : "dial") + " held flat" : "")));
         // Kept (KP5): the words are an alternative to the table, a scope of their own; and the table of seven columns is another of six.
@@ -3894,12 +3900,18 @@ final class FinancesScreen {
         boolean repaid = false;
         for (Debt.BooksMonth b : ahead) repaid |= b.repaid() >= Money.NOTHING;
         final boolean withRepaid = repaid;
-        card.getChildren().add(Kept.scope(repaid ? "table with repaid" : "table", () -> booksTable(ahead, month, withRepaid)));
+        card.getChildren().add(Kept.scope(repaid ? "table with repaid" : "table", () -> booksTable(ahead, month, withRepaid, unit)));
         return card;
     }
 
+    /** The one unit the books' table takes (UX8): what its largest figure needs. */
+    static Formats.Unit booksUnit(List<Debt.BooksMonth> ahead) {
+        return Formats.Unit.ofRows(ahead.stream().flatMapToDouble(b -> java.util.stream.DoubleStream.of(b.opening(), b.interest(), b.coupon(),
+                b.amortised(), b.repaid(), b.closing())).toArray());
+    }
+
     /** The books' table: a row a month, in six columns, or seven where any of the months repays principal. */
-    private Node booksTable(List<Debt.BooksMonth> ahead, int month, boolean repaid) {
+    private Node booksTable(List<Debt.BooksMonth> ahead, int month, boolean repaid, Formats.Unit unit) {
         GridPane t = repaid
                 ? grid(new double[] {52, 62, 52, 52, 60, 56, 62}, rightAfterFirst(7))
                 : grid(new double[] {52, 66, 56, 56, 64, 66}, rightAfterFirst(6));
@@ -3911,12 +3923,12 @@ final class FinancesScreen {
         for (Debt.BooksMonth b : ahead) {
             int c = 0;
             t.add(gridCell(CityCalendar.formatShort(month + b.ahead()), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, false), c++, row);
-            t.add(gridCell(d(b.opening()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(d(b.interest()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(d(b.coupon()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(signedD(b.amortised()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            if (repaid) t.add(gridCell(d(b.repaid()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(d(b.closing()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), c, row);
+            t.add(gridCell(Formats.cell(b.opening(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
+            t.add(gridCell(Formats.cell(b.interest(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
+            t.add(gridCell(Formats.cell(b.coupon(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
+            t.add(gridCell(StatementView.change(b.amortised(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
+            if (repaid) t.add(gridCell(Formats.cell(b.repaid(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
+            t.add(gridCell(Formats.cell(b.closing(), unit), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), c, row);
             row++;
         }
         return acrossWhenNarrow(t);
@@ -4765,7 +4777,7 @@ final class FinancesScreen {
         VBox result = Kept.column(6);
         result.getChildren().add(caption("WHAT IT BUYS", null));
         result.getChildren().add(cardLine("Face available to close", d(q.offeredFace())
-                + (asked > 0 && q.offeredFace() > 0 ? String.format(" · %.2f× the face asked", q.cover()) : ""),
+                + (asked > 0 && q.offeredFace() > 0 ? " · " + Formats.times(q.cover()) + " the face asked" : ""),
                 q.offeredFace() > 0 ? null : Palette.TEXT_MUTED));
         for (Buyback.Holder h : Buyback.Holder.values()) {
             double hf = switch (h) {
@@ -5550,9 +5562,9 @@ final class FinancesScreen {
 
     /* ----------------------------- the ask, typed (0.7.40) ----------------------------- */
 
-    /** HOW MUCH's (i): what the box takes - the case rules - and what the buttons do. The city's own marks are the city's (FM1): "A D$, $ or US$ in front" with the "$" before, and a sign after the amount ignored too where the city writes it there. */
+    /** HOW MUCH's (i): what the box takes - the case rules - and what the buttons do. The city's own marks are the city's (FM1): "A $ or US$ in front" with the "$" before, and a sign after the amount ignored too where the city writes it there. */
     static String askTypedInfo() {
-        String own = Money.sign().equals(Money.ours()) ? Money.ours() : Money.ours() + ", " + Money.sign();
+        String own = Money.sign();
         String where = Currency.writing().signAfter() ? " in front, or " + Money.sign() + " after the amount, is ignored. " : " in front is ignored. ";
         return "Type an amount in dollars: digits, with or without commas, a decimal "
             + "point if you like, and k, M, B or T after them for thousands, millions, billions or trillions - "
@@ -5570,14 +5582,22 @@ final class FinancesScreen {
     }
 
     /**
-     * A typed amount: an optional mark (D$, US$, $, or one of the eight's - €, ¥, £, CN¥, C$, A$, CHF), digits (grouped by commas or not), an optional fraction, an optional unit.
-     * The city's own sign is a mark too (FM1), in front or after the unit ("2.6M kr"), and its qualified sign in front; built for each reading, as the sign is the city's to choose.
+     * A typed amount: an optional mark (D$, US$, $, or one of the eight's - €, ¥, £, CN¥, C$, A$, CHF - or what the page writes it with
+     * where that is the city's own sign, "EUR" or "euro"), digits (grouped by commas or not), an optional fraction, an optional unit. The
+     * city's own sign is a mark too (FM1), in front or after the unit ("2.6M kr"), built for each reading, as the sign is the city's to choose.
      */
     private static java.util.regex.Pattern askWords() {
         String own = java.util.regex.Pattern.quote(Money.sign());
-        String qualified = java.util.regex.Pattern.quote(Money.ours());
+        java.util.Set<String> marks = new java.util.LinkedHashSet<>(List.of(Money.sign(), Currency.FOREIGN_SYMBOL));
+        for (int k = 0; k < ForeignAccounts.MONEY_MARK.length; k++) {
+            marks.add(ForeignAccounts.MONEY_MARK[k].trim());
+            marks.add(ForeignAccounts.codeOf(k));
+            marks.add(ForeignAccounts.markOf(k).trim());
+        }
+        StringBuilder mark = new StringBuilder("[A-Za-z]{0,3}[$€¥£]");
+        for (String m : marks) if (m != null && !m.isEmpty()) mark.append("|(?i:").append(java.util.regex.Pattern.quote(m)).append(')');
         return java.util.regex.Pattern.compile(
-            "(?:[A-Za-z]{0,3}[$€¥£]|(?i:chf)|" + own + "|" + qualified + ")?\\s*((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?|\\.\\d+)\\s*([kKmMbBtT])?(?:\\s*" + own + ")?");
+            "(?:" + mark + ")?\\s*((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?|\\.\\d+)\\s*([kKmMbBtT])?(?:\\s*" + own + ")?");
     }
 
     /** The ask a typed amount sets, in the model's thousands (Money.toDollars()'s unit), by askTypedInfo()'s rules; NaN when it is not an amount. Pure. */
@@ -5602,15 +5622,16 @@ final class FinancesScreen {
                 + "or 12,000,000. The ask stays as it was.";
     }
 
-    /** The ask written in full and short: {"D$2,500,000,000,000", "D$2.5T"} - the second null when it would say the same; nothing asked, {"nothing asked for yet", null}. Pure. */
+    /** The ask written in full and short: {"$2,500,000,000,000", "$2.5T"} - the second null when it would say the same; nothing asked, {"nothing asked for yet", null}. Pure. */
     String[] askShown(double ask, boolean foreign, String money) {
         if (!(ask > 0)) return new String[] { "nothing asked for yet", null };
-        String full = marked(foreign ? markOf(money) : sym(), Money.cash(ask));
+        String exact = Money.write(String.format("%,.0f", Money.toDollars(ask)));   // what was typed, to the dollar
+        String full = foreign ? marked(markOf(money), exact) : exact;
         String brief = foreign ? inMoney(money, ask) : d(ask);
         return new String[] { full, full.equals(brief) ? null : brief };
     }
 
-    /** The ± steps for an ask: one unit of its leading digit and a tenth of that - D$1B and D$100M at D$3.4B - never under a lot; at nothing, one lot. Pure. */
+    /** The ± steps for an ask: one unit of its leading digit and a tenth of that - $1B and $100M at $3.4B - never under a lot; at nothing, one lot. Pure. */
     static double[] askSteps(double ask, double lot) {
         return ham.citybuildersim.MagnitudeSteps.of(ask, lot);
     }
@@ -6004,7 +6025,7 @@ final class FinancesScreen {
                 : "the whole face falls due in " + CityCalendar.formatShort(due));
         end.setWrapText(true);
         end.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        Label how = Kept.label(String.format("Stops at %s, %s over fair, covered %.2f×", pct3(sale.stop()), bp(sale.tail()), sale.cover()));
+        Label how = Kept.label(String.format("Stops at %s, %s over fair, covered %s", pct3(sale.stop()), bp(sale.tail()), Formats.times(sale.cover())));
         how.setWrapText(true);
         how.setStyle(Palette.words(Palette.SIZE_LABEL, tailTone(sale)) + " -fx-font-weight: bold;");
 
@@ -6180,7 +6201,7 @@ final class FinancesScreen {
                 cardLine("Stops at · tail over fair", pct3(r.stop()) + " · " + bp(r.tail()), tailTone(r), STOP_INFO),
                 cardLine(fill ? "Bids, up to the most any rule bids (" + pct3(r.ceiling()) + ")"
                                 : "Bids, up to your highest yield (" + pct3(r.ceiling()) + ")",
-                        String.format("%.2f× the issue", r.cover()), r.cover() >= 1 ? null : Palette.BAD_SOFT, COVER_INFO),
+                        Formats.times(r.cover()) + " the issue", r.cover() >= 1 ? null : Palette.BAD_SOFT, COVER_INFO),
                 cardLine(couponLabel, coupon, null),
                 fillLine("Households, first", f.households(), r.sold()),
                 fillLine("The firms", f.firms(), r.sold()),
@@ -6216,12 +6237,12 @@ final class FinancesScreen {
         if (r == null || r.isEmpty() || !r.shortSale()) return null;
         String what = r.cap().fill()
                 ? String.format("Fill it, and still short: no bidder's rule takes more at any yield. The most they "
-                        + "bid, up to %s, is %s - %.2f× the issue. It sells that at %s, a tail of %s, and %s of face "
+                        + "bid, up to %s, is %s - %s the issue. It sells that at %s, a tail of %s, and %s of face "
                         + "is not sold.",
-                        pct3(r.ceiling()), d(r.sold()), r.cover(), pct3(r.stop()), bp(r.tail()), d(r.shortBy()))
-                : String.format("Capped at %s: the bids reach only %s, %.2f× the issue. It sells that at %s, a tail "
+                        pct3(r.ceiling()), d(r.sold()), Formats.times(r.cover()), pct3(r.stop()), bp(r.tail()), d(r.shortBy()))
+                : String.format("Capped at %s: the bids reach only %s, %s the issue. It sells that at %s, a tail "
                         + "of %s, and %s of face is not sold.",
-                        pct3(r.ceiling()), d(r.sold()), r.cover(), pct3(r.stop()), bp(r.tail()), d(r.shortBy()));
+                        pct3(r.ceiling()), d(r.sold()), Formats.times(r.cover()), pct3(r.stop()), bp(r.tail()), d(r.shortBy()));
         Label head = Kept.label("THIS SALE WOULD NOT COVER");
         head.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.BAD_TEXT));
         VBox red = Kept.column(6, head,
@@ -6414,8 +6435,8 @@ final class FinancesScreen {
             double sx = x.applyAsDouble(r.stop()), sy = y.applyAsDouble(r.sold());
             javafx.scene.shape.Circle dot = new javafx.scene.shape.Circle(sx, sy, 5, javafx.scene.paint.Color.web(Palette.WARN));
             dot.setStroke(javafx.scene.paint.Color.web(Palette.STAGE));
-            Tooltip tip = new Tooltip(String.format("Stops at %s, %s over fair: %s sold, %.2f× the issue bid up to %s.",
-                    pct3(r.stop()), bp(r.tail()), money.apply(r.sold()), r.cover(), pct3(ceiling)));
+            Tooltip tip = new Tooltip(String.format("Stops at %s, %s over fair: %s sold, %s the issue bid up to %s.",
+                    pct3(r.stop()), bp(r.tail()), money.apply(r.sold()), Formats.times(r.cover()), pct3(ceiling)));
             tip.setShowDelay(Duration.millis(150));
             tip.setWrapText(true);
             tip.setMaxWidth(320);
@@ -6901,17 +6922,19 @@ final class FinancesScreen {
         int month = ui.game.getMonth();
         List<CorporateBond> bonds = new ArrayList<>(market.getBonds());
         bonds.sort(java.util.Comparator.comparingInt(CorporateBond::maturityMonth));
+        Formats.Unit unit = Formats.Unit.ofRows(bonds.stream().flatMapToDouble(b -> java.util.stream.DoubleStream.of(b.face(), b.households(), b.bank(),
+                b.companiesTotal(), b.world())).toArray());   // what every figure of the two tables takes (UX8)
         // Kept (KP5): the two tables are scopes of their own, and a row of each is a scope keyed by its bond.
         GridPane t = Kept.scope("prices", () -> {
             GridPane tab = grid(new double[] {130, 96, 64, 84, 70, 70}, rightAfterFirst(6));
-            gridHead(tab, "", "owed", "coupon", "matures", "price", "yield");
+            gridHead(tab, unit.roundedHeader(), "owed", "coupon", "matures", "price", "yield");
             int line = 1;
             for (CorporateBond b : bonds) {
                 final int at = line;
                 Kept.scope("bond:" + b.id(), () -> {
                     double last = market.lastPrice(b);
                     tab.add(gridCell(b.issuer(), Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, at);
-                    tab.add(gridCell(d(b.face()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 1, at);
+                    tab.add(gridCell(Formats.cell(b.face(), unit), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 1, at);
                     tab.add(gridCell(pct2(b.coupon()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 2, at);
                     tab.add(gridCell(CityCalendar.formatShort(b.maturityMonth()), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 3, at);
                     tab.add(gridCell(Double.isNaN(last) ? per100(market.modelPrice(b, month)) + "*" : per100(last),
@@ -6924,16 +6947,16 @@ final class FinancesScreen {
         });
         GridPane h = Kept.scope("holders", () -> {
             GridPane tab = grid(new double[] {130, 100, 90, 100, 100}, rightAfterFirst(5));
-            gridHead(tab, "held by", "households", "the bank", "companies", "the world");
+            gridHead(tab, "held by, " + unit.header(), "households", "the bank", "companies", "the world");
             int line = 1;
             for (CorporateBond b : bonds) {
                 final int at = line;
                 Kept.scope("bond:" + b.id(), () -> {
                     tab.add(gridCell(b.issuer(), Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, at);
-                    tab.add(gridCell(d(b.households()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 1, at);
-                    tab.add(gridCell(d(b.bank()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 2, at);
-                    tab.add(gridCell(d(b.companiesTotal()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 3, at);
-                    tab.add(gridCell(d(b.world()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 4, at);
+                    tab.add(gridCell(Formats.cell(b.households(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 1, at);
+                    tab.add(gridCell(Formats.cell(b.bank(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 2, at);
+                    tab.add(gridCell(Formats.cell(b.companiesTotal(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 3, at);
+                    tab.add(gridCell(Formats.cell(b.world(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 4, at);
                 });
                 line++;
             }
@@ -7172,7 +7195,7 @@ final class FinancesScreen {
                 // Kept (KP5): each row the receipt has only sometimes is a scope of its own.
                 Node receipt = Kept.scope("receipt", () -> {
                     HBox sold = Kept.scope("sold", () -> sale != null && !sale.isEmpty() ? cardLine("Sold at auction", String.format("stopped at %s, %s over fair, "
-                            + "covered %.2f×", pct3(sale.stop()), bp(sale.tail()), sale.cover()), null) : null);
+                            + "covered %s", pct3(sale.stop()), bp(sale.tail()), Formats.times(sale.cover())), null) : null);
                     HBox unsold = Kept.scope("unsold", () -> sale != null && sale.shortSale() ? cardLine("Asked for, and not sold", w.apply(sale.shortBy()) + " of "
                             + w.apply(sale.ask().face()), Palette.BAD_SOFT) : null);
                     HBox due = Kept.scope("due", () -> "Serial".equals(quote.instrument())

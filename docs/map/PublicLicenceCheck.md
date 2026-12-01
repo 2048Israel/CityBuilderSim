@@ -1,6 +1,6 @@
 # PublicLicenceCheck.java - 787 lines · 34 methods · 0 constants · harnesses
 
-`ham/citybuildersim/PublicLicenceCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PublicLicenceCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The city's own patented works pay R2c's patent rent too: a utility whose upgrade came from abroad is billed the patent share of the
 > service it delivers with that upgrade over what it would deliver without it, in a city founded the 1900 way, while the patent runs.
@@ -14,7 +14,7 @@
 
 **Uses:** [LicenceFees](LicenceFees.md) (52), [UtilitiesHandler](UtilitiesHandler.md) (34), [BuildAdvice](BuildAdvice.md) (30), [Game](Game.md) (28), [ResearchCatalog](ResearchCatalog.md) (19), [BuildingsTemplate](BuildingsTemplate.md) (17), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (16), [ResearchCheck](ResearchCheck.md) (11), [RecipeCheck](RecipeCheck.md) (7), [BuildingsStacks](BuildingsStacks.md) (7), [NationalAccounts](NationalAccounts.md) (6), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (5), [Recipes](Recipes.md) (5), [LicenceFeesCheck](LicenceFeesCheck.md) (5), [EquipmentFit](EquipmentFit.md) (5), [RecipeChange](RecipeChange.md) (4), [Equipment](Equipment.md) (4), [Ports](Ports.md) (4), [MoneyAudit](MoneyAudit.md) (4), [RecipeChanges](RecipeChanges.md) (4), [HistorySave](HistorySave.md) (4), [PowerDispatch](PowerDispatch.md) (3), [AutoBuilder](AutoBuilder.md) (3), [FittingCheck](FittingCheck.md) (2), [EquipmentCheck](EquipmentCheck.md) (2), [Forms1900Check](Forms1900Check.md) (2), [BuildingType](BuildingType.md) (2), [GameFiles](GameFiles.md) (2), [DataSave](DataSave.md) (2), [NewGameCheck](NewGameCheck.md) (2)... and 5 more
 
-**Used by (3):** [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [WaterPowerCheck](WaterPowerCheck.md)
+**Used by (4):** [PowerDrawCheck](PowerDrawCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [WaterPowerCheck](WaterPowerCheck.md)
 
 ## Sections
 

@@ -1,6 +1,6 @@
 # CopperMining.java - 305 lines · 13 methods · 8 constants · sectors
 
-`ham/citybuildersim/sectors/CopperMining.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/CopperMining.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Copper mines and the leach plants on oxide fields - Copper Mining (0.7.133,
 > batch I8; docs/studies/spec-materials.md 2.1, 2.4 and 5's I8 row; the
@@ -60,9 +60,9 @@
 > cathode; the world the rest. The leach plants buy Copper Refining's acid
 > first, the world's past it.
 
-**Uses:** [Good](Good.md) (18), [LandManager](LandManager.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [Resource](Resource.md) (4), [Game](Game.md) (3), [Deposit](Deposit.md) (2), [Formats](Formats.md) (2), [BuildCard](BuildCard.md) (2), [ExtractionSector](ExtractionSector.md) (1), [Sectors](Sectors.md) (1), [BuildingType](BuildingType.md) (1)
+**Uses:** [Good](Good.md) (18), [LandManager](LandManager.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [Resource](Resource.md) (3), [Game](Game.md) (3), [Deposit](Deposit.md) (2), [Formats](Formats.md) (2), [BuildCard](BuildCard.md) (2), [ExtractionSector](ExtractionSector.md) (1), [Sectors](Sectors.md) (1), [BuildingType](BuildingType.md) (1)
 
-**Used by (11):** [BuildCardCheck](BuildCardCheck.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [GdpCheck](GdpCheck.md), [GroundInputCheck](GroundInputCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [Sectors](Sectors.md), [SulphideLeachCheck](SulphideLeachCheck.md)
+**Used by (12):** [BuildCardCheck](BuildCardCheck.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [GdpCheck](GdpCheck.md), [GroundInputCheck](GroundInputCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [Sectors](Sectors.md), [SulphideLeachCheck](SulphideLeachCheck.md)
 
 ## Sections
 

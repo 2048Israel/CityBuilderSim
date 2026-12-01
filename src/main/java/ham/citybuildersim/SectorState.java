@@ -103,6 +103,22 @@ public final class SectorState {
     public Map<String, Double> writtenOff;
 
     /**
+     * The activity each of its buildings' draw was settled at that month, by
+     * the template's id (PL1, 2026-11-30): the one the load, the bill and the
+     * water works read until the next month settles it, and the one a forecast
+     * plans for (Sector.settleActivity()). Null in a save from before them,
+     * and no line for a template none stood of: either reads 1, the whole
+     * draw, as that city drew.
+     */
+    public Map<String, Double> powerActivity, powerPlanned;
+
+    /**
+     * ...and the run its own generation was at, where a brownout held it under
+     * the activity (Sector.powerRun()); a building with no line ran at it.
+     */
+    public Map<String, Double> powerRun;
+
+    /**
      * A good's money in a save: what it sold or bought at home and abroad.
      *
      * A NEW FIELD IN AN OLD SAVE READS ZERO, which is what this class's header
@@ -162,6 +178,8 @@ public final class SectorState {
         public double upkeepSold;
         /** The pending household-service receipt, named and struck next month (HC1). */
         public double householdServices;
+        /** Sector.Ledger.parkingLet (RES4): the bays let households this month, struck next month. A save without it reads none. */
+        public double parkingLet;
         /** Sector.Ledger.paidToCity (FR3): the dues it pays the city this month, in its inputs. An older save reads none. */
         public double paidToCity;
         /** Sector.Ledger.servicesSold (FC2): the exports with no good behind them, by name (the builders' work sold abroad), in transit until the next strike. Unsaved until REV-FC2b, when a load struck the receipts into revenue with no line naming them. An older save reads none, which is what it had pending: no save before FC2 sold work abroad. */
@@ -185,6 +203,7 @@ public final class SectorState {
             s.oldMetalSold = l.oldMetalSold;
             s.upkeepSold = l.upkeepSold;
             s.householdServices = l.householdServices;
+            s.parkingLet = l.parkingLet;
             s.paidToCity = l.paidToCity;
             s.servicesSold = new LinkedHashMap<>(l.servicesSold);
             return s;
@@ -214,6 +233,7 @@ public final class SectorState {
             l.oldMetalSold = oldMetalSold;
             l.upkeepSold = upkeepSold;
             l.householdServices = householdServices;
+            l.parkingLet = parkingLet;
             l.paidToCity = paidToCity;
             if (servicesSold != null) l.servicesSold.putAll(servicesSold);
             return l;

@@ -1,6 +1,6 @@
 # ShortSellingCheck.java - 1,518 lines · 53 methods · 8 constants · harnesses
 
-`ham/citybuildersim/ShortSellingCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ShortSellingCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Verifies a share's price as its quote, and the short selling that brings a bubble down (EM2, 2026-10-30) - each claim on a fixture that
 > causes it, not on a city that happens to show it.
@@ -52,7 +52,7 @@
 
 **Uses:** [Exchange](Exchange.md) (113), [Equity](Equity.md) (42), [OrderBook](OrderBook.md) (40), [MarketCheck](MarketCheck.md) (23), [Game](Game.md) (22), [MoneyAudit](MoneyAudit.md) (21), [KeptBench](KeptBench.md) (21), [FundLedger](FundLedger.md) (19), [Household](Household.md) (17), [ExchangeCheck](ExchangeCheck.md) (15), [FundView](FundView.md) (15), [LongPlaytest](LongPlaytest.md) (10), [HouseholdBalance](HouseholdBalance.md) (9), [TreasuryFund](TreasuryFund.md) (4), [Bank](Bank.md) (2), [TempDirs](TempDirs.md) (2), [GameFiles](GameFiles.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [OwnerHousehold](OwnerHousehold.md) (2), [Sectors](Sectors.md) (1), [OrderSearchCheck](OrderSearchCheck.md) (1), [FamilyStructure](FamilyStructure.md) (1), [PayTier](PayTier.md) (1)
 
-**Used by (4):** [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [HoldersCheck](HoldersCheck.md), [RefineryCheck](RefineryCheck.md)
+**Used by (5):** [BondPremiumCheck](BondPremiumCheck.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [HoldersCheck](HoldersCheck.md), [RefineryCheck](RefineryCheck.md)
 
 ## Sections
 
