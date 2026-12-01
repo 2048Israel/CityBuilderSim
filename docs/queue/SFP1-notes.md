@@ -352,6 +352,16 @@ Report, owned PID proofs and fresh-log attribution are archived in
 made by this audit; its owned work ended. The native call and separate
 matrix continue under their guards.
 
+At 18:50 the new zero-month pair completed: discovery found eight CSVs on
+each side, with all filenames, columns and whole bytes exactly equal,
+main `3f045f47b` versus merged model `484cebcb3`. No output was excluded.
+Both native calls are batch 4 / LongPlaytest 1 with precisely the same
+three m19 shortened-run assertions (bread sales, bread stock, and own-line
+plus the UnsettledShopping bound), not green harness verdicts. Native
+times were 386 seconds main and 344 final. The latest 1,200-month pair is
+now running locally; all current files are retained in the helper's
+`target/matrix-0247/` pending the complete report and archive.
+
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
