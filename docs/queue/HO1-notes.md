@@ -189,10 +189,13 @@ has more than one home per structure ★; else freehold.
   4e). WHY: the first law took RE's potential pace as supply when nothing was offered, so a class with no
   buyers fell 4% a month to 0 (the probe: quote 0, stale 108 to 288), and nothing at 0 is ever listed or
   wanted again: in a twin run from one saved state the market sold nothing in 60 months. The shadow offers
-  (search()) are the other half: a class RE holds and does not list is weighed at max(q, V_L) with nothing to
+  (search()) are the other half: a class RE holds and does not list is weighed at max(q, reserve) with nothing to
   sell, so funded demand for it is read (wanted) and the quote rises until RE lists. EPS .5, QUOTE_LAG 12 ★.
-- Listings: RE lists, when q_k > V_L, vacant and occupied each up to SELL_PACE x its class stock x min(1,
-  (q_k / V_L - 1) / SELL_GAP), at q_k; an occupied listing sells only to its sitting tenants. Seller cohorts
+- Listings: RE lists, when q_k > its reserve, vacant and occupied each up to SELL_PACE x its class stock x min(1,
+  (q_k / reserve - 1) / SELL_GAP), at q_k; an occupied listing sells only to its sitting tenants. The reserve
+  (restated 2026-12-01, HO1-G's mend; it was V_L) is V_L at the year's mean of the class's empty homes, or what
+  another home costs (Info.title()) if that is more: the whole difference up to NATURAL_VACANCY empty, none at
+  twice it. ClassRow.empty, saved, is the mean (VACANCY_LAG 12). Seller cohorts
   list everything at q_k x max(COHORT_FLOOR, 1 - COHORT_CUT x age). SELL_PACE .004, SELL_GAP .1, COHORT_CUT
   .01, COHORT_FLOOR .8 ★. No RE bid on its own listings. RE buys cohort listings priced below V_L with spare
   cash (its cash above three months of its operating outgoings ★), titles to REAL_ESTATE, vacant.
@@ -727,7 +730,7 @@ the box; the time of a run, AUTO2's median, 412.2 s against 402.6 (1.02x), all 8
 
 | | HO1 | EDU2 | |
 |---|---|---|---|
-| AUTO2 T1 (50,000 people) | 16/16, m620 [505-1,135] | 16/16, m564 [489-611] | PASS, PASS |
+| AUTO2 T1 (40,000 people) | 16/16, m620 [505-1,135] | 16/16, m564 [489-611] | PASS, PASS |
 | AUTO2 T2 | 6.56 M [0.63-10.1] | 7.92 M [5.19-9.93] | PASS (83%) |
 | ZERO_SLACK T2 | 4.68 M | 5.60 M | PASS |
 | ZERO_HOT T2 | 12,730 | 12,663 | PASS |
@@ -738,27 +741,88 @@ the box; the time of a run, AUTO2's median, 412.2 s against 402.6 (1.02x), all 8
 | AUTO2 A2, longest spell over 10% | 18 [11-34] | 23 [14-33] | FAIL both |
 | bank failures, all seeds: AUTO2, ZERO_SLACK, ZERO_HOT, SHOCK, HIGH | 63, 51, 18, 25, 24 | 35, 24, 12, 25, 24 | |
 
-**The cities grow earlier, then slower, then come back.** AUTO2's medians are equal to month 240, then HO1's people are 81% of EDU2's at 360, 74% at 480 and 600, 57% at
-720, 51% at 840, 44% at 1,200, 73% at 1,800, 83% at 2,400. Real output a head is the same (21.6 against 21.9 at 720), prices, wages and rents are lower (0.56-0.66). By
-seed, 15 of 16 are behind at 1,200 and 5 ahead at 360; one seed sat at 8,000 people for 250 months with its works idle 216. The bank fails as often to month 600; after
-it HO1's towns fail about twice as often (a seed's mean 2.9 against 1.5 at 1,800, 3.9 against 2.2 at 2,400). *Why, as far as it was traced* (AUTO2, the same seeds on both trees:
-10 to month 300, four of the laggards to 720): (1) the sales free Real Estate's cash and the town booms early: 14% more people at 144, revenue 25-38% higher at 96-120, the
-player's public works with it (100 a month against 19 at 96, the debt 13,200 against 8,800 at 144). (2) The works then stand at their debt limit: 46 idle months of 240 against 22
-(the 80's median 54 against 21, and 85 against 34 by the end), and the log of the people's ratio is correlated -0.72 with the idle months at 360, -0.56 at 480, about 0 at 720.
-(3) No line of HO1's on the budget does it: home claims are 0.03-0.14 a month of a revenue of 240-450. (4) In the laggards rents are 23% lower from 144 and 35-50% lower by 480-719 (fewer
-people and prices, not more homes: those held elsewhere are 6-9% of the capacity), and from 480 Real Estate's cash is about nothing (-2 to -24 against 128-500). The
-first played figures above said the same of one town: over its target equity share Real Estate raises no share, and 15% down rations what it may build. Which of (2), (4) and the
-rate left at the boom's top holds the middle of the game was not settled: queued, **HO1-G**. It is a city's path and no account's fault, and T2 stands for AUTO2.
+**The median city was behind EDU2's from 360 to 1,200**: AUTO2's medians are equal to month 240, then HO1's people are 81% of EDU2's at 360, 74% at 480 and 600, 57% at 720, 51% at 840, 44% at
+1,200, 73% at 1,800, 83% at 2,400; output a head the same. It is not HO1's: "HO1-G settled" below.
 
 **The timing bar** (the laptop, other builders running; the homes' part of a live month's wall). The probe's own path, 740 to 144,423 households: 10.2% at month 123, 11.7% at
 361, 11.8% at 604, 12.8% at 905, 14.6% at 1,205, 11.3% at 1,505, 8.5% at 1,805, 9.9% at 2,105, 10.0% at 2,405; moves are about 26% of it and the search about 37%. A
 tiny town (1,400 to 2,200 households) reads 12.2-17.8%: an absolute 10-20 ms on a short month. The 80's 1.02x is the same work inside whole runs.
 
+## HO1-G settled (2026-12-01): not HO1's, and one defect found on the way
+
+The orchestrator asked why the 80's median AUTO2 city had 44% of EDU2's people at month 1,200. All runs are AUTO2, the laptop's, to month 720 unless said (so 1,200 has no control of
+its own); the laptop repeats the box's EDU2 bit for bit (seeds 13 and 14, 719 months). A sample's figure is the geometric mean of its cities' people.
+
+1. **The three questions, HO1's 80 against EDU2's.** *Homes*: quote over cost at 480/720/960/1,200 is 1.04/1.44/.62/1.02, .99/.67/.50/.77 and .70/.58/.74/.91 in seeds 13, 14 and 1;
+   Real Estate is bound by the lender's coverage test in both trees (.5-.8 of 1.1), its own money a head half of EDU2's; nobody is without a home (.2-.4% at most). *The treasury*: idle works
+   months 48 against 20 by 240 and 85 against 34 by 420 (medians), the difference correlated -.4 to -.57 with the people's; but a debt limit of 600% makes it worse (.36/.32/.17 of
+   EDU2 at 480/600/720, 3 seeds). *Jobs and wages*: unemployment about 0, 1% of posts vacant, real wages equal in both: not it.
+2. **The switches** (to EDU2 at 480/600/720): HO1 .77/.64/.52 (16 seeds); no sale ever: EDU2 bit for bit; main's retirement law: HO1 bit for bit; sales stopped at 240
+   .81/.68/.53 (16); sales only from 240 .70/.58/.47 (7); Real Estate's raise allowed from 420 .80/.70/.58 (8), the same switch in EDU2's tree 1.25 of EDU2; rents held from 240
+   .81/.78/.60 (5), the same in EDU2's own tree .62/.57/.60 (5); no sale under cost .99/.82/.70 (5); the floor at cost, hard, .70/.54/.41 (16).
+3. **What was wrong with the first reading.** The small samples were the seeds with the widest gap. HO1's sales begin at the first months, so by 240 a seed's city in the two trees is two
+   cities (the log of people correlates .30/.17/.16/.21/.12 by seed at 240/480/600/720/960), and whatever is changed puts a seed picked for its gap back at its sample's mean: "no sale
+   under cost" gave 1.8 of HO1 at 720 on five such seeds, and the floor .79 of HO1 on all sixteen. I reported the first as the cause at 12:39 and withdrew it at 13:00.
+4. **Same block against same block, both trees** (geometric mean of people, the sd of the log, the median at 720; the mended tree is the branch from 78a225cf9, whose game is eaf48f388's):
+
+| sample, 16 cities | 240 | 360 | 480 | 600 | 720 | median 720 |
+|---|---|---|---|---|---|---|
+| EDU2, seeds 0-15 (the baseline) | 5,883 (.21) | 9,243 (.30) | 22,053 (.38) | 50,999 (.24) | 135,682 (.42) | 139,042 |
+| EDU2, 0-15, a dollar more in its treasury at month 12 | 5,969 (.23) | 8,827 (.28) | 20,079 (.37) | 44,959 (.36) | 110,601 (.55) | 112,741 |
+| EDU2, 16-31 | 5,600 (.28) | 8,141 (.43) | 14,582 (.46) | 27,249 (.54) | 54,937 (.53) | 66,866 |
+| EDU2, 32-47 | 5,550 (.18) | 6,681 (.23) | 13,324 (.45) | 26,829 (.60) | 69,275 (.79) | 76,881 |
+| HO1 at 29493a1fb, 0-15 | 5,627 (.19) | 7,874 (.24) | 17,041 (.40) | 32,741 (.52) | 70,176 (.71) | 80,342 |
+| HO1 mended, 16-31 | 5,182 (.25) | 7,633 (.47) | 15,555 (.57) | 25,241 (.76) | 51,010 (.92) | 46,440 |
+| HO1 mended, 32-47 | 5,446 (.27) | 8,107 (.22) | 16,781 (.38) | 31,503 (.54) | 70,537 (.75) | 72,080 |
+
+   **HO1 mended over EDU2, 32 against 32 on seeds 16-47: .95/1.07/1.16/1.04/.97 at 240/360/480/600/720** (Welch's t on the logs -.8, .7, 1.3, .3, -.1); by block .93/.94/1.07/.93/.93 and
+   .98/1.21/1.26/1.17/1.02. On 0-15 HO1 is .77/.64/.52 (t -1.9, -3.1, -3.2) and HO1's sixteen there are like every other sample of either tree: it is EDU2's 0-15 that stands apart
+   (EDU2 16-31 over it .66/.53/.40, t -2.8, -4.3, -5.3; 32-47 .60/.53/.51, t -3.4, -4.0, -3.0; no slow city at all, sd .24 at 600). **Why EDU2's block is fast is
+   UNEXPLAINED**, and is EDU2's and not HO1's. It is not the founding's houses (`tools/ensemble/Ensemble.java`: second houses 20 + (seed / 12) % 3, so 20 x12, 21 x4 in 0-15; 21 x8, 22 x8 in 16-31; 22 x4, 20 x12 in
+   32-47; EDU2 at 720 by them 88k, 75k, 71k, n 24, 12, 12), nor its months (3 + (seed / 4) % 3: 100k, 70k, 91k). A dollar at month 12 does not make a fresh draw of it before about
+   600 (by seed r .98/.94/.82/.36/.42 at 240/360/480/600/720), so the block is a set of early paths that the same tree keeps: to say whether the tree or the luck of sixteen early paths
+   made them would take EDU2's founding changed by a house on 0-15, sixteen runs. The mains before it read slow beside EDU2 and level with HO1 (docs/ensemble, thirteen: T1 584 on average,
+   sd 24, EDU2 564, HO1 620, 0.9.243 624; HIGH's people 81,000, EDU2 138,000, HO1 70,000, 0.9.243 55,000; SHOCK's 185,000, EDU2 264,000, HO1 146,000, 0.9.243 156,000).
+   **HO1-G is retired: nothing of HO1's slows the middle months that 32 against 32 can see** (about a third either way).
+5. **The defect found on the way, mended on its own ground: Real Estate sold under cost while it built at cost.** It listed whenever the quote passed V_L, the month's ask at the month's
+   occupancy; in a slump both fall and V_L under cost with them, for V_L's normal has no vacancy in it: at 7% empty, with the ask at its target, V_L is 45 to 61% of cost (REV-HO1-C). It sold at
+   47-92% of cost (56-75% mostly; a loss of .13-.41% of GDP a year in seeds 13 and 14 to month 420, .04-.09% in seed 2 and about nothing after; .6-1.2% of the homes a year), while it put
+   new ones up at the whole cost. Reality: 37-41% of builders in the 2025 slump cut prices, by 5-6% on average (NAHB/Wells Fargo HMI), off a gross margin of 18-21% (NAHB, Cost of Doing Business:
+   20.7% in 2023, 18.2% in 2020, 14.4% at the worst, 2008); a seller facing a loss asks more and sells much less often, an investor about half as strongly as an owner-occupier (Genesove
+   and Mayer, QJE 2001).
+   *The reserve* (HomeMarket.reserve()): V_L at the year's mean of the class's empty homes (ClassRow.empty, saved, VACANCY_LAG 12), or the cost of putting another up (Info.title()) if that is more.
+   *Where cost is the floor*: in whole while no more than NATURAL_VACANCY of the class to let stands empty over the year (7%: the U.S. rental vacancy rate is 7.3% on average 1956-2025, 5.0 to
+   10.6 by year; Census HVS table 1), none of it at twice that (estimated), the part between. *A city that shrinks for good* builds none of what stands empty (homes valued under construction cost were nearly 60%
+   of the owner-occupied single homes of the Midwest's central cities in 1990, with little new building: Glaeser and Gyourko, JPE 2005; none built or renovated under it: Gyourko and Saiz), so there
+   Real Estate sells at what a home is worth let over the year and does not sit on homes it could sell above that. The year's mean and not the month's, for a new building letting up, or one bad
+   month, is no surplus. Simplifications: by class (one the city has outgrown sells under cost while another is built); V_L's normal has no vacancy in it, so the reserve falls fast
+   past 7% (a seventh of the gap a point; HO1-S). The month's V_L stays in the quote's lean and in what Real Estate pays for a cohort's homes: the first is the market's reading, the second a bid that only falls.
+   *The fixtures*: HomeMarketCheck 16 (at the cost, at nine tenths of it, over it by a part of SELL_GAP; the mean at 7%, between, at 14% and over; a month half empty; a home worth more let than it
+   costs), 20 (saved, refused under nothing and past the whole, not redenominated), 30 (the unlisted class heard at its cost and not under it; the mean stands where Real Estate holds none); 24 puts its quote over cost, and 33 leaves Real Estate
+   nothing to buy a family's home back with. *The mutants*, each red: listing at V_L; no clause; the month's empties; the mean not copied; not refused; the shadow at V_L; the month's V_L in the reserve; no
+   lag; no guard where none is held (a NaN mean, which a load refuses).
+   *In a played city* (the mended tree, seeds 14 and 4, by Real Estate's homes; the windows 61-120, 121-240, 241-360, 361-480, 481-600): the year's mean of empty homes .078/.141/.046/.002/.000 and
+   .073/.213/.154/.046/.018 (a class's 10th to 90th part .05-.11 and .04-.10 at 61-120, .09-.19 and .08-.27 at 121-240); the floor whole for .31/.10/.72/.53/.61 and .60/.16/.48/.53/.82 of the homes, faded for
+   .69/.84/.18/.00/.00 and .40/.84/.51/.21/.03 (the young town is overbuilt and over 7% for years, so it fades where it was meant to; V_L over cost for the rest, .85 at 601-720); it
+   holds back a listing the old law would have made (the quote between the month's V_L and the reserve) for .40/.19/.49/.38/.35 and .39/.23/.33/.39/.54. It sold 1.0/1.2/.6/.1/.3% and .7/.3/.5/.9/.2% of its homes a
+   year, at a loss of 8 and 44% of the proceeds at 61-120 and 121-240 in seed 14, of 16, 28 and (241-360, a town a fifth empty) 128% in seed 4, and at a gain of 2 to 27% after.
+
+## A control for every batch's ensemble (the rule the orchestrator carries into docs/ensemble and the contract; REV-HO1-C's words)
+
+- Within 1.5x a difference of two AUTO2 medians at months 480 to 1,200 says nothing: at a log sd of .5, two medians of 16 part by 1.5x in 1 pair of 20, and main's own last thirteen HIGH medians part by 1.5x in 3 of 10 and by 2.1x in 1 of 20
+  (model changes in them).
+- Past 2x: a control on the SAME seed block, both trees, 32 seeds (two blocks of 16), with the blocks' founding houses beside it (the founding is a function of the seed).
+- Between two blocks of sixteen of one tree the one contrast measured is EDU2's 16-31 over its 0-15: .66/.53/.40 at 480/600/720, 1.5 to 2.5x; UNEXPLAINED (above).
+- Seeds do not pair between trees that part in the founding years (r .1 to .3 by seed to month 960), so "15 of 16 seeds behind" is one low sample and not sixteen witnesses: two samples, Welch's t on
+  the logs, and read the sd. They do pair under a nudge (a dollar at month 12: r .98/.94/.82/.36/.42), so a nudge is not a fresh draw before about 600.
+- Never try a switch on seeds chosen for their gap: whatever it is, it brings them back. All sixteen, or seeds chosen by lot, and the same switch in the base's tree.
+- Sixteen against sixteen can see a factor of about 1.5 at 720 (log sd .5 to .7); thirty-two against thirty-two about 1.4. The history of mains (T1, SHOCK's and HIGH's people) costs nothing and goes first.
+
 ## Where I am (2026-12-01)
 
-0.9.243 merged (EDU2, BKH1, SW2, ARL1 in it); bundle C's faults and REV-HO1-C's three looks mended (third look: SHIP at 29493a1fb, no P1; its P2s and P3s mended or queued). HomeMarketCheck
-1-43 (1,427 checks). The delta on 29493a1fb, ee02c2970, is one throw taken out of whereTheyAre() (no trace moves in a city with whole rows), three harness fixtures and records. Left: merge main once when bundle C has shipped
-(0.9.245: tests and docs, the 80 stands; a game file forced by its dry run reruns the 80), pick ALL, the dry run.
+0.9.245 merged (eaf48f388); bundle C's faults and REV-HO1-C's four looks mended (the fourth: SHIP at 78a225cf9, no P1; its P2s and P3s mended, written here or in HO1-S). HomeMarketCheck 1-43
+(1,454 checks). The 80 runs on eaf48f388 (baseline 0.9.245, EDU2's); b4e216db2 after it makes a reading make no row and adds one assertion: no trace moves. Left: the 80's verdict
+(docs/ensemble/HO1.md again), merge 0.9.246 when it ships, the dry run.
 
 - **A demolition over a family's home** (HousingDoorCheck's fire crashed: "Housing titles prevent removal"; play reached the same throw). The city's
   buy-out (Game.buyOutAndDemolish) pays the sector for a building it owns; with families' titles in the class, an order for more than Real Estate holds whole
