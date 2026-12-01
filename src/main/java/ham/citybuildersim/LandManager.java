@@ -638,6 +638,9 @@ public class LandManager {
     public double getLandPurchasesThisMonth() { return landPurchasesThisMonth; }
     public double getSqFtBoughtBackThisMonth(){ return sqFtBoughtBackThisMonth; }
 
+    /** What a save says was paid for land since its last press (LPM1): the month to come books it, as the live city's does. */
+    void restoreLandPurchases(double paid) { landPurchasesThisMonth = paid; }
+
     /** What a block's worth of land costs at today's market rate, in thousands of local money. */
     public double getNextBlockCost() {
         return getAcquisitionCostPerSqFt() * BLOCK_SQ_FT;

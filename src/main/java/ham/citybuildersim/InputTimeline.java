@@ -51,19 +51,28 @@ public final class InputTimeline {
      */
     public record Moment(int segment, int index, long ms) { }
 
-    /** The expanded map's view as a MAP_VIEW logs it; {@code globe} for the globe, else the plane. */
-    public record MapView(boolean globe, double a, double b, double scale, double roll) { }
+    /** The map's view as a MAP_VIEW logs it; {@code globe} for the globe, else the plane; {@code plain} for the plain ground's (UX5), else the land office's map's. */
+    public record MapView(boolean globe, boolean plain, double a, double b, double scale, double roll) {
+
+        /** A MAP_VIEW's. */
+        public static MapView of(InputLog.Event e) {
+            return new MapView((e.code() & InputLog.GLOBE) != 0, (e.code() & InputLog.PLAIN) != 0, e.a(), e.b(), e.c(), e.d());
+        }
+    }
 
     /**
      * What the player had at a moment: the last mouse position logged ({@code mouseKnown} false before any), the screen open
      * (null before any), the window's size (0 before any), the last map view logged (null before any; open only while its scale is
-     * above 0) and the mouse buttons held, bit {@code 1 << button}.
+     * above 0), the mouse buttons held, bit {@code 1 << button}, and the building whose card was open (null for none).
      */
     public record State(boolean mouseKnown, double x, double y, String screen, double windowWidth, double windowHeight,
-                        MapView mapView, int buttons) {
+                        MapView mapView, int buttons, CityMap.Standing card) {
 
-        /** Whether the expanded map was open: the last MAP_VIEW logged has a scale above 0. */
-        public boolean mapOpen() { return mapView != null && mapView.scale() > 0; }
+        /** Whether the land office's map was open: the last MAP_VIEW logged is its, with a scale above 0. */
+        public boolean mapOpen() { return mapView != null && mapView.scale() > 0 && !mapView.plain(); }
+
+        /** The plain ground's view, or null: the last MAP_VIEW logged is another's. */
+        public MapView ground() { return mapView != null && mapView.scale() > 0 && mapView.plain() ? mapView : null; }
 
         /** Whether the mouse button (the code a PRESS logs) was held. */
         public boolean down(int button) { return (buttons & bit(button)) != 0; }
@@ -115,6 +124,7 @@ public final class InputTimeline {
         String screen;
         MapView view;
         int buttons;
+        CityMap.Standing card;
 
         Acc() { }
 
@@ -127,6 +137,7 @@ public final class InputTimeline {
             screen = s.screen();
             view = s.mapView();
             buttons = s.buttons();
+            card = s.card();
         }
 
         void fold(InputLog.Event e) {
@@ -136,12 +147,13 @@ public final class InputTimeline {
                 case RELEASE -> { mouse = true; x = e.x(); y = e.y(); buttons &= ~bit(e.code()); }
                 case WINDOW -> { w = e.a(); h = e.b(); }
                 case SCREEN -> screen = e.words();
-                case MAP_VIEW -> view = new MapView(e.code() == 1, e.a(), e.b(), e.c(), e.d());
+                case MAP_VIEW -> view = MapView.of(e);
+                case CARD -> card = e.standing();
                 default -> { }
             }
         }
 
-        State state() { return new State(mouse, x, y, screen, w, h, view, buttons); }
+        State state() { return new State(mouse, x, y, screen, w, h, view, buttons, card); }
     }
 
     /** One run of a sitting: its MONTH markers go up and up; a marker that does not go up begins the next run. */

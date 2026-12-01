@@ -62,6 +62,13 @@ final class CapChips {
         typing = field != null && field.isFocused();
     }
 
+    /** Another city opened: nothing typed, and nothing refused. */
+    void leaveCity() {
+        typed = null;
+        refused = null;
+        typing = false;
+    }
+
     /** The chips' names, in order: the default tail, a named yield, Fill it. The second says the yield once it is set. */
     String[] names() {
         double points = Auction.MAX_TAIL * 100;

@@ -2,6 +2,7 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.CameraPath;
 import ham.citybuildersim.CityCalendar;
+import ham.citybuildersim.CityMap;
 import ham.citybuildersim.FollowPlayer;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.GameVersion;
@@ -773,7 +774,7 @@ final class ReplayMode {
     /** A month loaded whole: the per-city reset a load does (the expanded map and its view kept), the open screen drawn again. */
     private void afterWhole() {
         ui.game = city.game();
-        ui.replayAnotherCity();
+        ui.replayAnotherMonth();
         ui.redraw();
     }
 
@@ -937,14 +938,16 @@ final class ReplayMode {
         ui.windowStack.layout();
         if (!state.mapOpen() && ui.replayMapOpen()) ui.replayCloseMap();
         resync("start");
-        if (state.mapOpen()) {
-            InputTimeline.MapView v = state.mapView();
-            showLoggedMap(true, v.globe(), v.a(), v.b(), v.scale());
-        }
+        groundWanted = null;
+        if (state.mapOpen()) showLogged(state.mapView());
+        else if (state.ground() != null) showLogged(state.ground());
+        showLoggedCard(state.card());
         player.setSpeed(FollowPlayer.SPEEDS[followSpeed]);
         player.setSkipIdle(skipIdle);
         followLive = true;
         player.start(moment);
+        // The clicks caught up on are made in the moment's view until the month's first is played, and may have opened another card.
+        showLoggedCard(state.card());
         if (pendingMap != null) {
             applyMapMarker(pendingMap);
             pendingMap = null;
@@ -969,6 +972,7 @@ final class ReplayMode {
         }
         stoppedMonth = months == null ? -1 : months[at];
         windowWanted = null;
+        groundWanted = null;
         resyncInMs = -1;
         pendingMap = null;
         ui.reenactor().reset();
@@ -1005,10 +1009,19 @@ final class ReplayMode {
             }
             case WINDOW -> windowWanted = new double[] {e.a(), e.b()};
             case MAP_VIEW -> {
-                if (catchingUp) pendingMap = e; else applyMapMarker(e);
+                // A plain ground's is set at once: the clicks being caught up on were made in it (UX5).
+                boolean plain = (e.code() & InputLog.PLAIN) != 0;
+                if (catchingUp && !plain) {
+                    pendingMap = e;
+                } else {
+                    pendingMap = null;
+                    applyMapMarker(e);
+                }
             }
+            case CARD -> showLoggedCard(e.standing());
             case CLOCK, MONTH -> { }
             default -> {
+                holdGround();
                 boolean pointer = e.kind() != InputLog.Kind.KEY_DOWN && e.kind() != InputLog.Kind.KEY_UP;
                 if (pointer) {
                     followMouse = true;
@@ -1016,6 +1029,7 @@ final class ReplayMode {
                     followY = e.y();
                 }
                 ui.reenactor().play(e, loggedScreen, catchingUp);
+                holdGround();
                 if (pointer && !catchingUp) {
                     placeGhost();
                     if (e.kind() == InputLog.Kind.PRESS && ghost != null && ghost.isShown()) ghost.ripple(e.x(), e.y());
@@ -1026,18 +1040,53 @@ final class ReplayMode {
 
     /** A MAP_VIEW marker: the expanded map closed, or opened and its view set. */
     private void applyMapMarker(InputLog.Event e) {
-        showLoggedMap(e.c() > 0, e.code() == 1, e.a(), e.b(), e.c());
+        showLogged(InputTimeline.MapView.of(e));
     }
 
-    /** The expanded map closed, or opened if it is not and set to the view (the globe's roll is not set: the map has no hand for it). */
-    private void showLoggedMap(boolean open, boolean globe, double a, double b, double scale) {
-        if (!open) {
+    /** The land office's map closed, or opened if it is not and set to the view (the globe's roll is not set: the map has no hand for it); the plain ground's view (UX5) set where it is in front, and the ground held to it. */
+    private void showLogged(InputTimeline.MapView v) {
+        boolean open = v.scale() > 0;
+        CameraPath.View view = new CameraPath.View(v.globe(), v.a(), v.b(), v.scale(), 0);
+        groundWanted = null;
+        if (!open || v.plain()) {
             if (ui.replayMapOpen()) ui.replayCloseMap();
+            if (!open) return;
+            groundWanted = view;
+            groundAs = null;
+            holdGround();
             return;
         }
         if (ui.replayGameMenuUp()) return;
         if (!ui.replayMapOpen()) ui.replayOpenMap();
-        ui.replaySetMapView(new CameraPath.View(globe, a, b, scale, 0));
+        ui.replaySetMapView(view);
+    }
+
+    /** The plain ground's view as the log has it, or null where the log has none: a page is in front, or it is from before UX5. Follow holds the ground to it. */
+    private CameraPath.View groundWanted;
+    /** ...and as the map read it once it was put on. */
+    private double[] groundAs;
+
+    /** Whether the log says what the plain ground's view is. */
+    boolean holdsGround() { return on && following && groundWanted != null; }
+
+    /**
+     * The plain ground put on the log's view where it is not on it: not yet put there - a page the log has left was in front - or moved
+     * by what was re-enacted (a drag, a link to a place), whose own view the log has next. A month loaded, a wheel's easing or a drag's
+     * points dropped from the log would else leave the next click in another view than the one it was made in (REV-UX5 1).
+     */
+    private void holdGround() {
+        if (groundWanted == null) return;
+        double[] now = ui.replayGroundView();
+        if (now == null || Arrays.equals(now, groundAs) || !ui.replaySetGroundView(groundWanted)) return;
+        groundAs = ui.replayGroundView();
+    }
+
+    /**
+     * The card the log has open, or none: the building itself, whatever the click before it opened here (UX5). A click is read off the
+     * map's painted tiles, and the copy's, a month just loaded, may have none under the point yet.
+     */
+    private void showLoggedCard(CityMap.Standing s) {
+        if (!java.util.Objects.equals(ui.frame.cards.opened(), s)) ui.frame.cards.clicked(s);
     }
 
     /**
@@ -1051,6 +1100,11 @@ final class ReplayMode {
         boolean toCity = UserInterface.isGameMenu(copy);
         if (toCity) ui.replayOpenCity();
         boolean toTab = !ui.replayTabOf(logged).equals(ui.replayTabOf(ui.currentScreen)) && ui.replayGoTab(logged);
+        // The ground is on no tab: the page over it is put away (UX5).
+        if (Frame.GROUND.equals(logged) && !Frame.GROUND.equals(ui.currentScreen)) {
+            ui.frame.showGround();
+            toTab = true;
+        }
         if (toCity || toTab) {
             System.out.println("Follow: resync (" + when + "): the log has " + logged + ", the copy had " + copy + "; "
                     + (toCity ? "back to the city" : "") + (toCity && toTab ? ", " : "") + (toTab ? "to the " + ui.replayTabOf(logged) + " tab" : "") + ".");
@@ -1062,6 +1116,7 @@ final class ReplayMode {
         if (!on || !following || !followLive || player == null || city == null) return;
         followWindowStep();
         if (fitting) return;
+        holdGround();
         if (resyncInMs >= 0) {
             resyncInMs -= realMs;
             if (resyncInMs <= 0) {

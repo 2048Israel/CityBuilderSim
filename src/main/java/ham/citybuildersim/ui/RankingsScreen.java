@@ -105,6 +105,12 @@ final class RankingsScreen {
         // The boxes the width listener lays the columns out in belong to the pool that was let go.
         columns = measuresBox = tableBox = cardBox = null;
         across = pair = null;
+        // ...and the city's line is read again: the next one can be of the same game, month and name (NGR1).
+        city = null;
+        cityOf = null;
+        cityNamed = null;
+        cityMonth = -1;
+        overKey = "";
     }
 
     // (KP7: the choices are package-private, for KeptBench's hands: what a click on a chip, a line or a row would set.)
