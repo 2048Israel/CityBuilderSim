@@ -1069,10 +1069,16 @@ public class MapHooksCheck {
             int n = 0, shown = 0, over = 0;
             Set<CityMap.Standing> seen = new HashSet<>();
             Set<List<Long>> tiles = new HashSet<>();
-            long column = 0;
+            long right = 0, leftward = 0, looks = 0;
+            // What a frame looks at: the boxes of its tiles, of any kind; a pan of a tile brings the next column's in.
+            for (List<CityMap.Standing> some : List.of(loose, inPlans)) for (CityMap.Standing s : some) {
+                long rows = Math.min(t[3], Math.floorDiv(s.y() + s.h() - 1, (long) World.TILE)) - Math.max(t[1], Math.floorDiv(s.y(), (long) World.TILE)) + 1;
+                long columns = Math.min(t[2], Math.floorDiv(s.x() + s.w() - 1, (long) World.TILE)) - Math.max(t[0], Math.floorDiv(s.x(), (long) World.TILE)) + 1;
+                if (rows > 0 && columns > 0) looks += rows * columns;
+                if (onTiles(s, new long[] { t[2] + 1, t[1], t[2] + 1, t[3] })) right += rows;
+                if (onTiles(s, new long[] { t[0] - 1, t[1], t[0] - 1, t[3] })) leftward += rows;
+            }
             for (CityMap.Standing s : of) {
-                // A pan of a tile brings the next column in, and what reaches into it from the last.
-                for (long tx = t[2]; tx <= t[2] + 1; tx++) if (onTiles(s, new long[] { tx, t[1], tx, t[3] })) column += 1 + (s.h() - 1) / World.TILE + 1;
                 if (!onTiles(s, t)) continue;
                 n++;
                 long reached = 0;
@@ -1090,12 +1096,15 @@ public class MapHooksCheck {
             }
             out.printf("      %s: %,d of %,d on the tiles in view at %.1f px a plot, %,d of them over several tiles%n", what, n, of.size(), GROWN_VIEW, over);
             check("fixture: " + what + ": some reach over several of the tiles in view", n > over && over > 0 && n >= MINED_IN_VIEW);
+            long column = Math.max(right, leftward);
+            check("fixture: " + what + ": some on the column a tile past the view (" + column + ")", column > 0);
             MapBench.Sheet past = new MapBench.Sheet(m, set, n - 1);
             long[] before = m.standCounts();
             past.frame(x, y, GROWN_VIEW);
             long[] r = read(m, before);
             check("one more than the most outlined: the tiles that hold any are tinted (" + tiles.size() + ") and not one is made", past.outlined().isEmpty() && past.tiles() == tiles.size() && r[1] == 0,
                     past.outlined().size() + " outlined, " + past.tiles() + " tiles, " + r[1] + " made");
+            check("...each box of the tiles in view looked at, twice at most: lit, and whose (" + r[0] + " of " + looks + ")", r[0] > 0 && r[0] <= 2 * looks);
             before = m.standCounts();
             past.frame(x, y, GROWN_VIEW);
             r = read(m, before);
@@ -1103,7 +1112,7 @@ public class MapHooksCheck {
             MapBench.Sheet none = new MapBench.Sheet(m, set, 0);
             none.frame(x, y, GROWN_VIEW);
             before = m.standCounts();
-            none.frame(x + World.TILE, y, GROWN_VIEW);
+            none.frame(x + (right >= leftward ? World.TILE : -World.TILE), y, GROWN_VIEW);
             r = read(m, before);
             check("...and panned a tile it looks at the new column's boxes, lit and whose, and makes none", r[0] <= 2 * column && r[1] == 0 && r[2] == 0 && none.outlined().isEmpty(), java.util.Arrays.toString(r) + " for " + column);
             MapBench.Sheet at = new MapBench.Sheet(m, set, n);

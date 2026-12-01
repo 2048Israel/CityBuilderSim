@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**279 harness files, 32,821 labelled assertions.** AllChecks runs 279 of them.
+**279 harness files, 32,823 labelled assertions.** AllChecks runs 279 of them.
 
 ## Which harnesses read which class
 
@@ -26087,7 +26087,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L16797 ...two of one month, one sent on: the oldest one counted drawn (0), the oldest two hold it (1); both sent on, the oldest is (1)
   - L16800 ...and none sent on, or a count fallen to none, is no term (0)
 
-## MapHooksCheck.java - 126 labelled assertions
+## MapHooksCheck.java - 128 labelled assertions
 
 > The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page
 > that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT STANDS WHERE, ui/MapLit,
@@ -26214,34 +26214,36 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L968 the pointer on a building looks at its own tile's boxes alone (
   - L1032 fixture: a coast of
   - L1056 fixture: a view with a work on the shore
-  - L1092 fixture:
-  - L1097 one more than the most outlined: the tiles that hold any are tinted (
-  - L1102 ...and drawn again it looks at no box, makes none and indexes nothing
-  - L1108 ...and panned a tile it looks at the new column's boxes, lit and whose, and makes none
-  - L1113 at the most outlined each in view is outlined once and no other (
-  - L1118 ...and drawn again none is made or looked at
-  - L1128 with the sites' lists let go, those held stand and nothing is indexed
-  - L1147 the pointer on one of them looks at its own tile's boxes alone (
-  - L1180 fixture: works on several sites stand, with sites in districts that count none of them (
-  - L1181 far out every district with a site of theirs is tinted
-- **L1187 12. a sitting on the plain ground replays to the buildings that were clicked**
-  - L1205 fixture: two buildings of two kinds to click, neither in the other's view
-  - L1251 fixture: the wheel and the drag moved the view, and a building was clicked after each gesture (
-  - L1263 fixture: a sitting of
-  - L1290 the plain ground's view is logged before the press made in it, to the last digit, and no land office's is
-  - L1294 ...the gestures' too
-  - L1295 ...and the cards as they opened
-  - L1301 followed, the same five cards open in their turn, and a month loaded closes none
-  - L1304 ...and each is the building under the recorded click in the copy's own view
-  - L1307 after the wheel, the drag and the key each click is in the view it was made in, to the last digit
-  - L1309 ...and the sitting ends in the view its last gesture left, whatever the replay had still to ease
-  - L1315 ...and no view on the way is one the sitting did not have (
-  - L1322 with no card logged the clicks after the gestures open their buildings in the copy
-  - L1330 ...which a log without the views and the cards does not (what they are kept for)
-- **L1358 13. the globe hides the card, and the plane shows it again**
-  - L1371 fixture: a house's card is open over the city on Earth, the clock stopped
-  - L1376 on the globe, which draws no building, the card is not shown, and not closed
-  - L1379 ...and back on the plane it is, with its building
+  - L1098 fixture:
+  - L1100 fixture:
+  - L1105 one more than the most outlined: the tiles that hold any are tinted (
+  - L1107 ...each box of the tiles in view looked at, twice at most: lit, and whose (
+  - L1111 ...and drawn again it looks at no box, makes none and indexes nothing
+  - L1117 ...and panned a tile it looks at the new column's boxes, lit and whose, and makes none
+  - L1122 at the most outlined each in view is outlined once and no other (
+  - L1127 ...and drawn again none is made or looked at
+  - L1137 with the sites' lists let go, those held stand and nothing is indexed
+  - L1156 the pointer on one of them looks at its own tile's boxes alone (
+  - L1189 fixture: works on several sites stand, with sites in districts that count none of them (
+  - L1190 far out every district with a site of theirs is tinted
+- **L1196 12. a sitting on the plain ground replays to the buildings that were clicked**
+  - L1214 fixture: two buildings of two kinds to click, neither in the other's view
+  - L1260 fixture: the wheel and the drag moved the view, and a building was clicked after each gesture (
+  - L1272 fixture: a sitting of
+  - L1299 the plain ground's view is logged before the press made in it, to the last digit, and no land office's is
+  - L1303 ...the gestures' too
+  - L1304 ...and the cards as they opened
+  - L1310 followed, the same five cards open in their turn, and a month loaded closes none
+  - L1313 ...and each is the building under the recorded click in the copy's own view
+  - L1316 after the wheel, the drag and the key each click is in the view it was made in, to the last digit
+  - L1318 ...and the sitting ends in the view its last gesture left, whatever the replay had still to ease
+  - L1324 ...and no view on the way is one the sitting did not have (
+  - L1331 with no card logged the clicks after the gestures open their buildings in the copy
+  - L1339 ...which a log without the views and the cards does not (what they are kept for)
+- **L1367 13. the globe hides the card, and the plane shows it again**
+  - L1380 fixture: a house's card is open over the city on Earth, the clock stopped
+  - L1385 on the globe, which draws no building, the card is not shown, and not closed
+  - L1388 ...and back on the plane it is, with its building
 
 ## MarketCheck.java - 117 labelled assertions
 

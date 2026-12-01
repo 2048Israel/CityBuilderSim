@@ -1,7 +1,7 @@
 # UX5 - the map's hooks: notes
 
 Batch UX5, built by a headless Opus session from the orchestrator's brief (`docs/queue/UX5.md`), on
-`batch/UX5`, cut from main at 0.9.229 (UX2) and merged with it through 0.9.236 (ASH4-A). Every call this batch took
+`batch/UX5`, cut from main at 0.9.229 (UX2) and merged with it through 0.9.238 (UX4's bundle). Every call this batch took
 without Jerus is marked ★.
 
 ## 1. What was built
@@ -35,12 +35,12 @@ figure by district, which is a model batch.
 | file | what |
 |---|---|
 | `MapBuildings` (new, 232) | the pure model the screens draw: whose, the card, the lit sets |
-| `CityMap` (+251), `LandMap` (+8), `BuildCard` (+16, BMD1's lines in it) | read-only: what stands where, the building of a painted plot, one that stands' figure |
-| `ui/MapCards` (new, 523), `ui/MapLit` (new, 338) | the card, the legend, the lit set |
-| `ui/MapView` (+160), `ui/Frame` (+37) | the hooks: a click reported, a set lit, what follows a frame drawn, Esc |
-| `InputLog`, `InputTimeline`, `ui/InputRecorder`, `ui/ReplayMode`, `ui/FollowRules`, `ui/UserInterface` | REV-UX5 1: the plain ground's view and its card in a recording |
+| `CityMap` (+369), `LandMap` (+8), `BuildCard` (+15, BMD1's lines in it) | read-only: what stands where, the building of a painted plot, one that stands' figure |
+| `ui/MapCards` (new, 523), `ui/MapLit` (new, 406) | the card, the legend, the lit set |
+| `ui/MapView` (+144), `ui/Frame` (+32) | the hooks: a click reported, a set lit, what follows a frame drawn, Esc |
+| `InputLog`, `InputTimeline`, `ui/InputRecorder`, `ui/ReplayMode`, `ui/ReplayCamera`, `CameraPath`, `ui/FollowRules`, `ui/UserInterface` | REV-UX5 1: the plain ground's view and its card in a recording |
 | `GamePrefs` (-6) | the key's saved fold |
-| `MapHooksCheck` (new, 1,127), `ui/MapBench` (new, 554), `ReplayCheck`, `UiSteadyCheck`, `ui/SteadyBench`, `ui/PagePictures` | the checks and the pictures |
+| `MapHooksCheck` (new, 1,391), `ui/MapBench` (new, 646), `ReplayCheck`, `UiSteadyCheck`, `ui/SteadyBench`, `ui/PagePictures` | the checks and the pictures |
 
 `ui/MiniMapFrame.java` is in the brief's list and is untouched: the hooks are the big map's, and the small one's
 clicks move it. How the map draws its ground is untouched: one line of `MapView`'s draw calls `lit.draw()` after it.
@@ -234,7 +234,7 @@ here and the eighth is the merge's one step.
 6. **The globe left the card up (P2).** `MapView.draw()` runs the hook whatever it drew (the globe's frame and a loading map's
    returned before it); `planeFrame()` is null in both, which hides the card; it is not closed.
 7. **Later sites (P2).** A district with a works' later sites and none counted is tinted, in its sites' owner's colour.
-8. **Where UX4 meets (P1 at integration).** UX4 (90a16d680) is not on main at this commit, so `MapCards.follow()`'s right
+8. **Where UX4 meets (P1 at integration; done in section 10).** UX4 (90a16d680) is not on main at this commit, so `MapCards.follow()`'s right
    boundary is still the view's width. **The merge's one step:** in `MapCards.follow()`, `double vw = f.width()` becomes
    `map.cardsWidth()` (UX4's, after `NeedsBar.place()` has reserved its width). `Frame.forget()` takes a boolean now
    (`forget(keepsCards)`, true for a replay's other month): keep it where UX4 touches that call.
@@ -275,3 +275,61 @@ BuildCardCheck UiSteadyCheck ForeignChoiceCheck`, exit 3, the one red UiSteadyCh
 **The pictures.** The legend's hint changed (finding 5), so the study's three with a legend are drawn again (the same cities, the
 classes of 670a471b8, the land office's page walked before as in the first set): **the hint's own line is
 all that moved** (727 pixels of each), but for the panel's OWES tile, which the first set caught lit under the PC's own pointer.
+
+## 10. REV-UX5's second look
+
+The second look (at 1285163ba) cleared 3 and the index and plain-view format, and left two P1s. Both stand, and both are mended
+with a check each. Main's 0.9.238 is merged (UX4's bundle), with the merge's one step of finding 8.
+
+1. **A replayed plain-map gesture could leave the recorded view (P1).** What the smooth hand had still to ease (a wheel's notches,
+   a drag's glide) carried the copy's view past the one the log says. Now:
+   * the log's view is **held**: Follow keeps the plain ground to it while it is the log's (`ReplayMode.holdGround()`), before and after
+     each input re-enacted and at each frame's step, so a view moved by what was re-enacted is put back until the log has the next;
+     ★ it was set once and let go;
+   * what is easing is let go when a view is put on (`CameraPath.Smooth.settle()`, `ReplayCamera.settle()`, in
+     `MapView.replayShowView()`): the zoom still to do and the velocity, the drift and the keys' ask kept;
+   * ★ a wheel or a held key re-enacted on a held ground moves nothing of its own (`MapView.replayWheel()`, `replayCamera()`,
+     `UserInterface.replayHoldsGround()`): the log has the view the turn left. An old log (no plain view) eases as it did.
+2. **What stands in no plan was made before it was counted (P1).** Yards, the shore's works, the works at sea and the mines' and
+   wells' sites go by the tile now, as primitives (`CityMap.Apart`: the box, not a `Standing`): `count()` says how many a tile holds
+   with none made, `into()` makes them once, when they are outlined. `MapLit` counts every tile in view, in plans and not, and
+   decides on the 4,000 before any is made (`MapLit.Loose`, `Tile`); a box that reaches over several tiles is counted once, on the
+   first of the view's it is on, and **tints every tile it reaches over**. `sitesOn(d, was)` gives the same one back by the
+   district's version and the sites' generation, so a view of more districts than `SITE_LISTS_KEPT` (64) builds nothing a frame. The
+   pointer reads its own tile's boxes there too (`apart().at()`, `sitesOn().at()`).
+
+★ **Found on the way, not mended:** a Rail Depot whose count the model has let go (0) is drawn by the map a while longer, and a
+click on it opens no card (`MapCards` refuses a kind the city has none of). It is the plan's lag; nothing is wrong with the card.
+
+**The checks.** `MapHooksCheck` 11 gains a coast (`inNoPlan`: 53 districts, every plan drawn, 393 sites worked, 12 shore works, a
+yard and 970 buildings in plans; truth from `siteList`, the shore's works and the plans, not the reader under test): for the
+kinds that stand in no plan alone, and for every kind, one more than the most outlined tints each tile that holds any and makes
+none, each box is looked at twice at most, the same frame again looks at no box and indexes nothing, a pan looks at the new
+column's, at the most each is outlined once and those of its tiles alone are made; the sites held stand with their lists let go; the
+pointer. 11's grown city counts a yard on each tile it reaches over. 12's sitting has a wheel (-2 notches), a drag of two points in
+one frame and one after, and W held (which a window out of focus does not hear: said, and not counted against it), each followed by
+a click on a found building; then a wheel more. Every press has its view to the last digit; followed, the five cards open in turn, each
+click is in the view it was made in, the sitting ends in its last view and no view on the way is one the sitting did not have; the
+same log with no card logged opens the last three buildings by the clicks alone. `ReplayCheck` has `settle()` beside the Smooth tests.
+
+| mutation | what turned red |
+|---|---|
+| f1: the log's view set once, nothing let go (1285163ba) | 12: "each click is in the view it was made in", "the sitting ends in the view its last gesture left", "no view on the way..." (114 of 118), the building under the click, the clicks with no card |
+| f2: the ground held at the marker alone | 12: the cards in turn, the building under the click, the click's view, no view on the way (1 of 13) |
+| f3: held, but the wheel and the keys re-enacted on it and nothing let go | 12: the click's view, the last view, no view on the way (119 of 128) |
+| f4: a key re-enacted on a held ground | 12: no view on the way (4 of 11) |
+| g1: made before they are counted | 11: "not one is made" (360 made) |
+| g2: the tiles' counts read again each frame | 11: drawn again (1,022), the pan, the frame again |
+| g3: the sites rebuilt each call | 11: drawn again, panned, the lists let go (53 of 53), the pointer |
+| g4: a box counted on each of its tiles | 11: at the most outlined each once (0 outlined, the line passed) |
+| g5: the pointer reads every box | 11: the pointer's line (402 of 406) |
+| g6: sites rebuilt when their lists are let go | 11: "with the sites' lists let go" (53 of 53) |
+| g7: a box on its first tile alone | 11: the tiles tinted (58 of 70, 108 of 120) |
+| g8: a tile's count reads every box | 11: "each box of the tiles in view looked at, twice at most" (10,813 for 1,465) |
+
+With the wheel's suppression alone removed (the hold and the letting go still there) the check is green: the two cover one another, f3
+has neither. Rome (slot 7's copy) read again against 1285163ba: Real Estate at 1.6 px first 0.70 ms, again 0.11 (0.64, 0.10);
+Manufacturing 0.44, 0.15 (0.65, 0.28); the pointer's median 3.5 us (3.3): within the run's noise, and Rome has 109 oil works and no
+mine, so the mining set is the check's.
+
+@@RUNS@@
