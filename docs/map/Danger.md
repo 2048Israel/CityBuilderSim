@@ -1,4 +1,4 @@
-# Danger.java - 97 lines · 14 methods · 1 constants · interface
+# Danger.java - 100 lines · 14 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/Danger.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -12,7 +12,7 @@
 > by it: red is past a line the model itself acts on, amber is over the line and short of it, and the head's white is
 > neither. One figure is the header's too, this year's inflation, and has the header's colour.
 
-**Uses:** [Palette](Palette.md) (13), [Expectations](Expectations.md) (5), [Bank](Bank.md) (3), [CentralBank](CentralBank.md) (2), [PriceIndex](PriceIndex.md) (2), [DebtManager](DebtManager.md) (2), [CapitalFlows](CapitalFlows.md) (2), [UserInterface](UserInterface.md) (1), [CityNeeds](CityNeeds.md) (1), [ForeignAccounts](ForeignAccounts.md) (1)
+**Uses:** [Palette](Palette.md) (12), [Expectations](Expectations.md) (5), [Bank](Bank.md) (3), [CentralBank](CentralBank.md) (2), [PriceIndex](PriceIndex.md) (2), [DebtManager](DebtManager.md) (2), [CapitalFlows](CapitalFlows.md) (2), [UserInterface](UserInterface.md) (1), [CityNeeds](CityNeeds.md) (1), [ForeignAccounts](ForeignAccounts.md) (1)
 
 **Used by (5):** [BankScreen](BankScreen.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md)
 
@@ -26,7 +26,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 75 | **type** `public final class Danger` | What colour a figure of the two banks is drawn in when it is a danger (UX12): every line here asks the model where its own minimum, floor or target stands (this year's inflation, the header), and none holds a number o... |
+| 23 | 78 | **type** `public final class Danger` | What colour a figure of the two banks is drawn in when it is a danger (UX12): every line here asks the model where its own minimum, floor or target stands (this year's inflation, the header), and none holds a number o... |
 | 25 | 1 | `private Danger()` |  |
 | 31 | 1 | `public static String equity(CentralBank cb)` | The central bank's equity: red below nothing, which is every dollar it has made against assets worth less (CentralBank.equity()). |
 | 34 | 1 | `public static String centralProfit(double profit)` | A profit or a loss of the central bank's: red for a loss, and never green - what it earns is the treasury's. |
@@ -40,5 +40,5 @@
 | 73 | 3 | `public static String capital(Bank bank)` | The bank's equity over its weighted book, against capitalMinimum() and capitalTarget(). |
 | 78 | 3 | `public static String leverage(Bank bank)` | The bank's equity over everything it holds, against leverageMinimum() and leverageTarget(). |
 | 83 | 8 | `public static String profit(Bank bank, double profit)` | A profit of the commercial bank's: red for a loss; green only where the bank is paying or returning (Bank.payoutStance()), so never beside a capital it is rebuilding, is under its minimum for, or has lost. |
-| 93 | 4 | `public static String foreignFunding(CapitalFlows hot, ForeignAccounts fx)` | The money from abroad in the bank's funding: red while it is leaving (CapitalFlows.isStopped()), amber while the vault holds less against it than CapitalFlows.PANIC_BACKING, the alert's own line; plain otherwise, what... |
+| 96 | 4 | `public static String foreignFunding(CapitalFlows hot, ForeignAccounts fx)` | The money from abroad in the bank's funding: red while it is leaving (CapitalFlows.isStopped()) or the vault holds less against it than CapitalFlows.PANIC_BACKING, the two things the alert is raised for (Alerts.Kind.M... |
 

@@ -47,13 +47,13 @@
 >  46-49. Sectors: kept pages, signatures, pictures and reshaping of the businesses and statements.
 >  50-51. Industry pictures retain identity, repaint only changed figures, and count up by speed.
 >  53-54. Sectors' controls and hover; the clock redraws the screen shown.
->  55-57. Bank: kept pages, signatures, pictures, statements, folds and views; KBP1 traced held still.
+>  55-57. Bank: kept pages, signatures, pictures, statements, folds and views, wide and in the panel; KBP1 traced held still.
 >  58-60. Finances: kept pages, equality and choices; the fixture books every kind of paper.
 >  61-63. Fund: kept pages, equality, portfolios, lots, tickets, search and activity.
 >         A new lot settles through the book; its page and both reviews are watched past settlement.
 >  64-67. Money pictures, count-up, held boxes, hover and tooltips.
 >  69-71. Government: kept pages, equality, folds, lines and policy doors.
->  72-74. Trade: kept pages, equality, nations, folds, controls and the currency warning's bound.
+>  72-74. Trade: kept pages, equality, nations, folds, controls and the currency warning's bound; in the panel too (UX12).
 >  75-77. Policy: kept pages, equality and all choices, with a zone caused when needed.
 >  78-80. Policy's held dials, Trade's count-up, and the three screens' hover and tooltip identity.
 >  82-84. Household money: kept pages, pictures, signatures, cells, folds and views.
