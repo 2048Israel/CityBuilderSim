@@ -827,20 +827,36 @@ public class InfrastructureManager {
      *
      * @param mix load by stream, in Traffic order
      */
-    public double throughputFor(double[] mix) {
+    public double throughputFor(double[] mix) { return flow().throughputFor(mix); }
+
+    /** The road as it stands, its streams' throughput read once for as many mixes as are asked of it (AP12): read while the road does not change. */
+    public Flow flow() { return new Flow(); }
+
+    /** throughputFor() of one road, for many mixes. */
+    public final class Flow {
         // See streamsDiffer(): with nobody on a tram there is nothing to blend,
         // and blending anyway moves the answer by an ulp.
-        if (!streamsDiffer()) return getThroughputRatio();
-        double total = 0, got = 0;
-        if (mix != null) {
-            for (Traffic stream : Traffic.values()) {
-                int i = stream.ordinal();
-                double at = i < mix.length ? Math.max(0, mix[i]) : 0;
-                total += at;
-                got += at * throughputOf(stream);
-            }
+        private final boolean differ = streamsDiffer();
+        private final double whole = differ ? 0 : getThroughputRatio();
+        private final double[] through = new double[differ ? Traffic.values().length : 0];
+
+        private Flow() {
+            if (differ) for (Traffic stream : Traffic.values()) through[stream.ordinal()] = throughputOf(stream);
         }
-        return total > 0 ? got / total : cityThroughput();
+
+        /** The ratio a business with this mix of traffic feels (InfrastructureManager.throughputFor()). */
+        public double throughputFor(double[] mix) {
+            if (!differ) return whole;
+            double total = 0, got = 0;
+            if (mix != null) {
+                for (int i = 0; i < through.length; i++) {
+                    double at = i < mix.length ? Math.max(0, mix[i]) : 0;
+                    total += at;
+                    got += at * through[i];
+                }
+            }
+            return total > 0 ? got / total : cityThroughput();
+        }
     }
 
     /** What the city as a whole is getting through, blended over its own traffic. */
