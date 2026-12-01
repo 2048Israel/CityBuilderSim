@@ -19,7 +19,10 @@ warrant and repays the city nothing (the preferred's dividend accrues), and its 
 asking for nothing in a month it is at its target; declined, it asks again after the quarter. A fall, a failure and a
 resolution are read at once. Its lending never reads the plan, the offer's size is main's rule and dividends are paid
 where they were. The save carries the plan; an old save starts from its own books. New: BankStanceCheck (notes:
-docs/queue/BKH1-notes.md). The ensemble is {next}'s.
+docs/queue/BKH1-notes.md).
+The bundle's ensemble of 80 on 0.9.243 passes its hard criteria 10 of 10: 40,000 people at month 564 in the median (624),
+1.04 times the people at month 2,400 under AUTO2 and 1.69 and 2.48 times under SHOCK and HIGH, 120 bank failures in 63 runs
+(114 in 58), and SHOCK's K2 fails (info) at the twin's own inflation.
 
 ## queued
 | EDU3 | Attendance by year, the next step of EDU2: a basic stage teaches a share of its age, by the year's enrolment rate, as `ArrivalMix.tradeShareAt()` has the apprentices by year, so 1900's town has its high school and one in ten of its teens the diploma; today a high school or college a 1900 city builds teaches every teen it can seat | docs/queue/EDU2-notes.md, Calls |

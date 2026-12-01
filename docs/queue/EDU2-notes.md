@@ -345,6 +345,45 @@ The bundle (BKH1 with it, merged at 7eb758ee6 from 9df229461):
   files (BKH1-M, 2,405 months), so a hold-off build of this branch is EDU2
   alone and hold-on against hold-off is BKH1 alone.
 
+## The ensemble (the bundle, one 80)
+
+On the box at db8573057 (0.9.243 in, the last game class of the branch is
+BKH1's merge and main's), runs in `/home/jerus/cbs/tools/db8573057bb68702a16f69ab9d24673c5d3b5c5e/target/ensemble/EDU2`,
+scored here; `docs/ensemble/EDU2.md`. Against 0.9.243 (SW2b): hard 10 of 10, M1 0,
+F1 0, 22 of 26 criteria (21 of 25). Everything below is against 0.9.243 and in
+pairs by seed (a median of the pairs' ratios, and how many of 16 rose).
+
+- T1: 40,000 people at month 564 (489 to 611) against 624 (508 to 1,150); 0.9.242
+  had 590. The baseline's slow seeds 1, 3 and 7 are ARL1's, so the tail is read
+  with them in mind.
+- AUTO2 people: month 60 1.00 (8), 120 1.05 (8), 300 1.20 (10), 600 1.30 (11),
+  720 1.76 (11), 1,200 1.17 (10), 2,400 .98 (8). No sure sign at 300, as the
+  reader's list said; ahead at 480 to 720 in 11 or 12 of 16, level at 2,400.
+- SHOCK's T2 264k against 156k (1.31 in pairs at month 840, 11) and HIGH's 138k
+  against 55k (1.47, 12): the same early growth. Both PASS; HIGH's was FAIL.
+- K2 (SHOCK, info) FAIL: inflation m720-840 3.56% against 2.61%, and minus the
+  twin's -.08% against -.06%: the level is the twin's (AUTO2's price index is
+  1.34 in pairs at month 840, with the larger city), not the shock's.
+- A1 8 of 16 in band against 11, median 2.96% against 2.92%: the band's edge is
+  3.00%. Unattributed beyond the larger young city.
+- The young city's inflation (m240-600) is 4.19% against 3.07%, with gdp 1.4 to 2
+  times at months 300 to 600. Not the only reading: people are 1.2 to 1.3 times
+  there, so it is the growth's, unattributed in detail.
+- R2 .32 against .31. Skills are not in the CSV; the university band is read in
+  the notes above. A student moves no served measure: the schools read 1 in both.
+- Bank failures 120 in 63 runs against 114 in 58: BKH1's line, restated on this
+  baseline (the same 2 x 17 over its total, and 8 runs over its 58), is about 148
+  and 66. A pair's difference has a standard deviation of 2.1. The largest rise is
+  seed 2's, 1 to 6 in AUTO2, SHOCK, HIGH and ZERO_SLACK alike: four of the six at
+  months 105 to 112 and two at 398 and 402, in a town whose baseline failed at 258.
+  Before month 200, 6 of 16 AUTO2 seeds have a failure against 3: not a finding on
+  that count, and not a withheld month (a plan is read after a fall), but the
+  earliest of the list to watch.
+- Not read, because the ensemble's CSV has no trace: the stance, the preferred's
+  arrears and the dividends against buybacks, failures within 24 months after a
+  withheld month (no seed's failures reached the line that asks for the traces).
+- No split arm was owed: nothing failed that is hard or over its line.
+
 ## For the manual
 
 (Not this batch's.) A founded city starts with the places above, per
