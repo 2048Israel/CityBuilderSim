@@ -1715,6 +1715,9 @@ public class DataSave implements Cloneable {
     private String[] householdCellKeys;
     private double[] householdCells;
 
+    /** The people the hunger was measured on (REV-MKR2): null on a save from before it, which HouseholdBalance.restoreCells() reads as it read itself. */
+    private Double hungerMeasured;
+
     /**
      * The owner line (BO1): the companies that have an owner family, each with
      * its months at the exchange's floor, keyed by Equity.COMPANIES name. Saved
@@ -1799,6 +1802,9 @@ public class DataSave implements Cloneable {
     }
     public String[] getHouseholdCellKeys() { return householdCellKeys; }
     public double[] getHouseholdCells()    { return householdCells; }
+
+    public void setHungerMeasured(Double people) { this.hungerMeasured = people; }
+    public Double getHungerMeasured()            { return hungerMeasured; }
 
     public void setOwnerFamilies(java.util.Map<String, Integer> line) { this.ownerFamilies = line; }
     public java.util.Map<String, Integer> getOwnerFamilies()          { return ownerFamilies; }

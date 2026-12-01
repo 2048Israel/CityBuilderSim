@@ -14,7 +14,7 @@
 
 **Uses:** [BuildAdvice](BuildAdvice.md) (146), [AutoBuilder](AutoBuilder.md) (58), [Game](Game.md) (43), [EssentialWorksCheck](EssentialWorksCheck.md) (42), [BuildingsTemplate](BuildingsTemplate.md) (36), [LandManager](LandManager.md) (28), [WorksValue](WorksValue.md) (13), [BuildingManager](BuildingManager.md) (12), [InfrastructureManager](InfrastructureManager.md) (10), [LandParcel](LandParcel.md) (7), [BuildingsStacks](BuildingsStacks.md) (7), [AdviceValueOracle](AdviceValueOracle.md) (6), [ConstructionControl](ConstructionControl.md) (6), [Traffic](Traffic.md) (6), [DebtQuote](DebtQuote.md) (5), [CareType](CareType.md) (5), [CityLand](CityLand.md) (5), [Auction](Auction.md) (5), [RoadCheck](RoadCheck.md) (5), [Sector](Sector.md) (4), [BuildingType](BuildingType.md) (4), [AgeBand](AgeBand.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (3), [RunWorksCheck](RunWorksCheck.md) (3), [GameFiles](GameFiles.md) (2), [Founding](Founding.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [Sectors](Sectors.md) (2), [AuctionCheck](AuctionCheck.md) (2), [BuildAdviceCheck](BuildAdviceCheck.md) (2)... and 10 more
 
-**Used by (4):** [AskProceedsCheck](AskProceedsCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [WaterStaffCheck](WaterStaffCheck.md)
+**Used by (5):** [AskProceedsCheck](AskProceedsCheck.md), [HeldQuotesCheck](HeldQuotesCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [WaterStaffCheck](WaterStaffCheck.md)
 
 ## Constants
 

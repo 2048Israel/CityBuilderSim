@@ -8672,6 +8672,14 @@ public class Game {
 
     /** ...and what that leaves for the sites after repairs with every post offered; fittings add a finite priority delay to the wait, not a permanent capacity loss (R1d). */
     public int getBuildingOutputAtEveryPost() {
+        // AP10: inside one reading of the advice, the one it has found already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? buildingOutputAtEveryPostNow()
+                : (int) held.figure(WorksValue.Figure.OUTPUT_AT_EVERY_POST, this::buildingOutputAtEveryPostNow);
+    }
+
+    /** getBuildingOutputAtEveryPost()'s figure, found as the city stands. */
+    private int buildingOutputAtEveryPostNow() {
         return (int) Math.max(0,
                 Math.round(getConstructionOutputAtEveryPost() - getMaintenancePoints()));
     }
@@ -9780,7 +9788,10 @@ public class Game {
      * the sales tax the builders pass on. See THE BUILDERS' PRICE.
      */
     public BuildQuote quoteBuild(BuildingsTemplate selected, long quantity) {
-        return quoteBuild(selected, quantity, buildingManager.getConstructionMaterials());
+        // AP10: inside one reading of the advice, the order it has priced already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? quoteBuild(selected, quantity, buildingManager.getConstructionMaterials())
+                : held.order(selected, quantity, () -> quoteBuild(selected, quantity, buildingManager.getConstructionMaterials()));
     }
 
     /** ...against a yard holding `yardHolds` units (0.7.40): an order in a run, priced on the yard the orders before it leave (buildRunInvoice()). */
@@ -12657,6 +12668,14 @@ public class Game {
      * bids - passes none, and such a bank reads as having no room.
      */
     public Auction.Bidders auctionBidders(int months, double face) {
+        // AP10: inside one reading of the advice, the bidders it has read already; a bank with no equity alone reads the face.
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? biddersNow(months, face)
+                : held.bidders(months, bank.equity() <= 0 ? face : 0, () -> biddersNow(months, face));
+    }
+
+    /** auctionBidders()'s reading, as the city stands. */
+    private Auction.Bidders biddersNow(int months, double face) {
         double pendingHouseholds = 0, pendingBank = 0, pendingFirmsCash = 0, pendingFirmsFace = 0, pendingWorldFace = 0;
         for (Debt d : debtManager.getDebt()) {
             if (d.isForeign() || !(d.getSettleDue() > 0)) continue;
@@ -12717,6 +12736,16 @@ public class Game {
      */
     private Auction.Result runAuction(Auction.Kind kind, int months, double face, double lineCoupon, Auction.Cap cap,
                                       int firstCallAhead) {
+        // AP10: inside one reading of the advice, the auction it has run already for this paper (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? auctionNow(kind, months, face, lineCoupon, cap, firstCallAhead)
+                : held.auction(kind, months, face, lineCoupon, cap, firstCallAhead,
+                        () -> auctionNow(kind, months, face, lineCoupon, cap, firstCallAhead));
+    }
+
+    /** runAuction()'s auction, run as the city stands. */
+    private Auction.Result auctionNow(Auction.Kind kind, int months, double face, double lineCoupon, Auction.Cap cap,
+                                      int firstCallAhead) {
         /*
          * PRICED ON THE CURVE THE ISSUE STANDS ON (CD2, slice 3's finding): the
          * same curve fair is read off, with the issue priced in, and the tail
@@ -12728,7 +12757,7 @@ public class Game {
          */
         YieldCurve curve = debtManager.quoteCurve(Math.max(0, face));
         double fair = DebtManager.fairYieldOn(curve, kind, months);
-        Auction.Pricer pricer = curve::pvAtSpread;
+        Auction.Pricer pricer = curve.pricer();
         if (firstCallAhead >= 0 && kind == Auction.Kind.BOND) {
             final double sigma = rateVolatility();
             fair += CallTree.optionSpread(curve, sigma, months, firstCallAhead);
@@ -16988,7 +17017,8 @@ public class Game {
         health.advanceMonth(generalCapacity, servedThisMonth, month,
                 healthcare.getUnburied(),
                 // The last step of the household waterfall, arriving as a health
-                // problem: savings gone, credit gone, so they eat less.
+                // problem: savings gone, credit gone, so they eat less
+                // (nobody measured at the last sale: no sickness from it).
                 householdBalance.getHungerRate(),
                 // ...and the people with no home, who get sick faster.
                 unhousedShareOfCity(),
@@ -18598,6 +18628,8 @@ public class Game {
         dataSave.setHouseholdBalance(householdBalance.toSaveArray());
         dataSave.setHouseholdCells(householdBalance.cellKeys(),
                 householdBalance.toCellSaveArray());
+        // ...and the people the hunger was measured on (REV-MKR2).
+        dataSave.setHungerMeasured(householdBalance.hungerMeasuredToSave());
         // ...and the owner line: which companies have a family, and its months at the floor (BO1).
         dataSave.setOwnerFamilies(householdBalance.ownerLineForSave());
         // ...and the graduates the next census carries the loans of (0.7.63).
@@ -22585,6 +22617,7 @@ public class Game {
             householdBalance.restore(loaded.getHouseholdBalance());
             householdBalance.restoreCells(loaded.getHouseholdCellKeys(),
                     loaded.getHouseholdCells(), loaded.getEquityKeys());
+            householdBalance.restoreHungerMeasured(loaded.getHungerMeasured());
             // The owner line (BO1): which companies have a family, and their months at the floor; null on an older save.
             householdBalance.restoreOwnerLine(loaded.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(loaded.getHouseholdInvestmentTaxes());
@@ -23855,6 +23888,7 @@ public class Game {
             householdBalance.restore(restoredFlows.getHouseholdBalance(), families);
             householdBalance.restoreCells(restoredFlows.getHouseholdCellKeys(),
                     restoredFlows.getHouseholdCells(), restoredFlows.getEquityKeys());
+            householdBalance.restoreHungerMeasured(restoredFlows.getHungerMeasured());
             householdBalance.restoreOwnerLine(restoredFlows.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(restoredFlows.getHouseholdInvestmentTaxes());
             householdBalance.restoreSecuredTaxes(restoredFlows.getSecuredHouseholdTaxes());
