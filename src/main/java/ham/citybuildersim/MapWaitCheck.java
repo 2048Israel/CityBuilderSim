@@ -1,0 +1,1187 @@
+package ham.citybuildersim;
+
+import ham.citybuildersim.ui.MapWaitBench;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.io.UncheckedIOException;
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadInfo;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
+
+/**
+ * Proves that the map never waits for the Earth's picture (MWT1): a tile of the Earth's data that is in memory is handed over, and another
+ * is read, while a third is in its read; the planet's picture is made when the view is about to need it, on a share of the cores; nothing
+ * the screen or the month can want is held at the least priority; and the window's own thread reads nothing of the planet to draw its map.
+ *
+ * WHY THIS EXISTS. Jerus, 2026-11-30: the map froze for a minute at a time on a city of 700,000. The screen's thread was in
+ * EarthData.blob()'s one lock - 110 s of 616 - behind nineteen threads of least priority reading the whole planet for a picture nobody had
+ * asked for (docs/queue/MWT1-notes.md).
+ *
+ * THE TIMING. Every verdict is an order of events - this call came back while that thread was still in its read - and none a time: a
+ * read is held (Gate) for as long as the check needs, however slow the machine. LIMIT_S is only how long a hang is waited for.
+ *
+ * WHAT THIS HAS TO PROVE:
+ *   1. A tile that is kept is handed over, and another tile is read, while a thread is in a read; a thread that wants the tile being
+ *      read waits for that reader, reads nothing itself, and has the same bytes.
+ *   2. Every read's bytes are the file's, the LRU keeps its bound and its counts, and a tile is inflated once however many ask at once.
+ *   3. A read that fails or is interrupted gives its tile up: the next that asks reads it, nobody is left waiting, and an interrupt
+ *      shuts no handle of the file.
+ *   4. Nothing of the Earth's that another thread may wait for is held at the least priority.
+ *   5. The picture is made at the least priority, on a share of the cores once a city's map is open - one begun before gives its threads
+ *      back - leaves no thread, and the month's ground is read past it.
+ *   6. The deposits come back from the worker the same list, late, once, and never in another city.
+ *   7. In the window: opening a city on Earth starts no picture until the zoom asks for it; the screen's thread reads nothing of the
+ *      planet to draw the map, and draws while the worker and the picture are held; what comes late is drawn untouched.
+ */
+public final class MapWaitCheck {
+
+    static final PrintStream out = System.out;
+    static int fails;
+
+    /** How long a call that should come back is waited for before it is a hang, seconds. */
+    static final int LIMIT_S = 120;
+
+    static void check(String label, boolean ok) {
+        if (!ok) fails++;
+        out.printf("%-112s %s%n", label, ok ? "OK" : "FAIL");
+    }
+
+    public static void main(String[] args) {
+        try {
+            sections();
+        } catch (Throwable t) {
+            t.printStackTrace(out);
+            check("the check runs to its end (" + t + ")", false);
+        }
+        out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
+        System.exit(fails == 0 ? 0 : 1);             // the window's thread would keep the JVM
+    }
+
+    private static void sections() throws Exception {
+        byte[] fixture = EarthCheck.resource(EarthCheck.FIXTURE);
+        check("fixture: the Earth's data is beside the classes", fixture != null);
+        if (fixture == null) return;
+        reads(fixture);
+        bytesAndCounts(fixture);
+        failures(fixture);
+        priorities(fixture);
+        picture(fixture);
+        deposits(fixture);
+        window(fixture);
+    }
+
+    /* ----- the apparatus ----- */
+
+    /** A tap on the file's reads: each noted with its thread, and those `hold` names stuck until it is let go, or failed. */
+    static final class Gate implements EarthData.Tap {
+
+        record Read(long pos, String thread, long id, int priority, String stack) { }
+
+        private final List<Read> reads = Collections.synchronizedList(new ArrayList<>());
+        private final Set<Thread> stuck = new HashSet<>();
+        private volatile BiPredicate<Long, Thread> hold;
+        /** Every place in the file that has been read, kept over clear(). */
+        private final Set<Long> seen = Collections.synchronizedSet(new HashSet<>());
+        /** What a read throws, asked after it is let go; null for a read that goes through. */
+        volatile Callable<Throwable> fail;
+        /** Whose reads are noted with where they came from: a thread's name. */
+        volatile String traced;
+
+        @Override public void reading(long pos, int len) throws IOException {
+            Thread t = Thread.currentThread();
+            String stack = "";
+            if (t.getName().equals(traced)) {
+                StringBuilder b = new StringBuilder();
+                StackTraceElement[] at = t.getStackTrace();
+                for (int i = 3; i < at.length && b.length() < 400; i++) if (at[i].getClassName().startsWith("ham.")) b.append(at[i].getFileName()).append(':').append(at[i].getLineNumber()).append(' ');
+                stack = b.toString();
+            }
+            seen.add(pos);
+            reads.add(new Read(pos, t.getName(), t.threadId(), t.getPriority(), stack));
+            BiPredicate<Long, Thread> h = hold;
+            if (h != null && h.test(pos, t)) {
+                boolean interrupted = false;
+                synchronized (this) {
+                    stuck.add(t);
+                    notifyAll();
+                    while (hold == h) {
+                        try {
+                            wait();
+                        } catch (InterruptedException e) {
+                            interrupted = true;
+                        }
+                    }
+                    stuck.remove(t);
+                }
+                if (interrupted) t.interrupt();
+            }
+            Callable<Throwable> f = fail;
+            if (f != null) {
+                Throwable e;
+                try {
+                    e = f.call();
+                } catch (Exception x) {
+                    throw new IllegalStateException(x);
+                }
+                if (e instanceof IOException io) throw io;
+                if (e instanceof Error er) throw er;
+            }
+        }
+
+        synchronized void hold(BiPredicate<Long, Thread> which) {
+            hold = which;
+            notifyAll();
+        }
+
+        void letGo() { hold(null); }
+
+        /** Waits until `n` threads are stuck: false after LIMIT_S. */
+        synchronized boolean stuck(int n) throws InterruptedException {
+            long until = System.currentTimeMillis() + LIMIT_S * 1000L;
+            while (stuck.size() < n) {
+                long left = until - System.currentTimeMillis();
+                if (left <= 0) return false;
+                wait(left);
+            }
+            return true;
+        }
+
+        synchronized int stuckNow() { return stuck.size(); }
+
+        synchronized List<Thread> stuckThreads() { return new ArrayList<>(stuck); }
+
+        List<Read> reads() {
+            synchronized (reads) { return new ArrayList<>(reads); }
+        }
+
+        long readsAt(long pos) { return reads().stream().filter(r -> r.pos == pos).count(); }
+
+        void clear() { reads.clear(); }
+
+        /** The places read so far. */
+        Set<Long> seen() {
+            synchronized (seen) { return new HashSet<>(seen); }
+        }
+    }
+
+    /** A call on a thread of its own. */
+    static final class Run<T> extends Thread {
+        private final Callable<T> what;
+        volatile T got;
+        volatile Throwable threw;
+        volatile boolean interruptedAfter;
+        volatile int priorityAfter;
+
+        Run(String name, int priority, Callable<T> what) {
+            super(name);
+            this.what = what;
+            setDaemon(true);
+            setPriority(priority);
+        }
+
+        @Override public void run() {
+            try {
+                got = what.call();
+            } catch (Throwable t) {
+                threw = t;
+            }
+            interruptedAfter = Thread.interrupted();
+            priorityAfter = getPriority();
+        }
+
+        static <T> Run<T> start(String name, Callable<T> what) { return start(name, Thread.NORM_PRIORITY, what); }
+
+        static <T> Run<T> start(String name, int priority, Callable<T> what) {
+            Run<T> r = new Run<>(name, priority, what);
+            r.start();
+            return r;
+        }
+
+        /** Whether it came to its end, waited for LIMIT_S. */
+        boolean ends() throws InterruptedException {
+            join(LIMIT_S * 1000L);
+            return !isAlive();
+        }
+    }
+
+    /** Whether `t` comes to its end with `held` still stuck in its read: false the moment it is seen waiting for a lock `held` has. */
+    static boolean endsWhileStuck(Thread t, Gate gate, Thread held) throws InterruptedException {
+        long until = System.currentTimeMillis() + LIMIT_S * 1000L;
+        while (t.isAlive()) {
+            ThreadInfo i = ManagementFactory.getThreadMXBean().getThreadInfo(t.threadId());
+            if (i != null && i.getThreadState() == Thread.State.BLOCKED && i.getLockOwnerId() == held.threadId()) return false;
+            if (System.currentTimeMillis() > until) return false;
+            t.join(5);
+        }
+        return gate.stuckThreads().contains(held);
+    }
+
+    /** Waits for something another thread will do: false after LIMIT_S. */
+    static boolean until(BooleanSupplier what) throws InterruptedException {
+        long until = System.currentTimeMillis() + LIMIT_S * 1000L;
+        while (!what.getAsBoolean()) {
+            if (System.currentTimeMillis() > until) return false;
+            Thread.sleep(5);
+        }
+        return true;
+    }
+
+    /** Whether `t` waits for another thread: seen so, or stuck, or ended, before LIMIT_S - the first it comes to. */
+    static boolean waits(Thread t, Gate gate) throws InterruptedException {
+        until(() -> !t.isAlive() || t.getState() == Thread.State.WAITING || t.getState() == Thread.State.BLOCKED || gate.stuckThreads().contains(t));
+        return t.isAlive() && !gate.stuckThreads().contains(t);
+    }
+
+    /** The tiles of a layer that hold a blob. */
+    static List<Integer> blobs(EarthData d, String layer) {
+        List<Integer> ids = new ArrayList<>();
+        for (int i = 0; i < EarthData.TILES; i++) if (d.entry(layer, i) > 0) ids.add(i);
+        return ids;
+    }
+
+    static long at(EarthData d, String layer, int i) { return d.layer(layer).offsets[i]; }
+
+    static List<Thread> named(String name) {
+        List<Thread> out = new ArrayList<>();
+        for (Thread t : Thread.getAllStackTraces().keySet()) if (t.isAlive() && t.getName().equals(name)) out.add(t);
+        return out;
+    }
+
+    /* =====================================================================
+       1. A READ HOLDS NO OTHER'S
+       ===================================================================== */
+
+    static void reads(byte[] fixture) throws Exception {
+        out.println("--- 1. a tile that is kept, and another that is not, are handed over while a third is in its read ---");
+        EarthData plain = EarthData.of(fixture);
+        Gate gate = new Gate();
+        EarthData d = EarthData.of(fixture, EarthData.CACHE_BYTES, gate);
+        List<Integer> sea = blobs(d, "sea");
+        check("fixture: the data has four tiles of sea to read", sea.size() >= 4);
+        int a = sea.get(0), b = sea.get(1), c = sea.get(2);
+        byte[] kept = d.raw("sea", a);
+        String id = d.identity();
+        int before = d.inflations();
+        long bytes = d.cachedBytes();
+        long posB = at(d, "sea", b);
+        gate.clear();
+        gate.hold((pos, t) -> pos == posB);
+        Run<byte[]> reader = Run.start("reader", () -> d.raw("sea", b));
+        check("fixture: a thread is in the read of tile b", gate.stuck(1));
+        Run<byte[]> hit = Run.start("hit", () -> d.raw("sea", a));
+        check("a kept tile is handed over while that read runs, the bytes that were kept", endsWhileStuck(hit, gate, reader) && hit.got == kept);
+        Run<byte[]> other = Run.start("other", () -> d.raw("sea", c));
+        check("another tile is read while that read runs, the file's bytes", endsWhileStuck(other, gate, reader) && Arrays.equals(other.got, plain.raw("sea", c)));
+        Run<String> whose = Run.start("identity", d::identity);
+        check("the data's identity (the globe asks it every frame) is answered while that read runs", endsWhileStuck(whose, gate, reader) && id.equals(whose.got));
+        Run<String> name = Run.start("name", d::fileName);
+        check("...and its file's name", endsWhileStuck(name, gate, reader) && name.got != null);
+        Run<Integer> count = Run.start("count", () -> d.inflations());
+        Run<Long> held = Run.start("held", () -> d.cachedBytes());
+        check("...and what it has inflated and keeps: the one tile more, b not yet among them",
+                endsWhileStuck(count, gate, reader) && endsWhileStuck(held, gate, reader) && count.got == before + 1 && held.got > bytes);
+        Run<byte[]> wants1 = Run.start("wants1", () -> d.raw("sea", b)), wants2 = Run.start("wants2", () -> d.raw("sea", b));
+        boolean waiting = waits(wants1, gate) && waits(wants2, gate);
+        check("two threads that want tile b itself wait for its reader and read nothing", waiting && gate.readsAt(posB) == 1);
+        gate.letGo();
+        check("the read let go, all three have the one array, the file's bytes",
+                reader.ends() && wants1.ends() && wants2.ends() && reader.got != null && reader.got == wants1.got && reader.got == wants2.got && Arrays.equals(reader.got, plain.raw("sea", b)));
+        check("tile b was read once and inflated once", gate.readsAt(posB) == 1 && d.inflations() == before + 2);
+
+        // the world's own locks over a read: one thread building a world, one asking of a world that is built
+        Gate g2 = new Gate();
+        EarthData d2 = EarthData.of(fixture, 1 << 20, g2);
+        String id2 = EarthTerrain.use(d2);
+        World.Key built = World.Key.earth(LandmassCheck.SEED, LandmassCheck.RLAT, LandmassCheck.RLON, id2), fresh = World.Key.earth(LandmassCheck.SEED + 1, LandmassCheck.RLAT, LandmassCheck.RLON, id2);
+        World w = World.of(built);
+        byte[] ground = new byte[World.TILE * World.TILE], again = new byte[World.TILE * World.TILE];
+        long tx = World.SIDE / World.TILE / 2, ty = tx;
+        w.fieldsInCell(World.CELLS * World.CELLS / 2, Resource.IRON);
+        w.tileTerrain(tx, ty, ground);
+        g2.hold((pos, t) -> t.getName().equals("builder"));
+        Run<Object> builder = Run.start("builder", () -> World.of(fresh).fieldsInCell(0, Resource.IRON));
+        check("fixture: a thread is building another world of the same data, in a read", g2.stuck(1));
+        Run<Object> month = Run.start("month", () -> { w.tileTerrain(tx, ty, again); return null; });
+        check("a built world's ground is read meanwhile, the same ground", endsWhileStuck(month, g2, builder) && Arrays.equals(ground, again));
+        g2.letGo();
+        check("the builder comes to its end", builder.ends() && builder.threw == null);
+    }
+
+    /* =====================================================================
+       2. THE BYTES, THE BOUND AND THE COUNTS
+       ===================================================================== */
+
+    static void bytesAndCounts(byte[] fixture) throws Exception {
+        out.println("--- 2. every read's bytes are the file's, the bound and the counts as they were ---");
+        EarthData plain = EarthData.of(fixture);
+        List<String> layers = new ArrayList<>(List.of("sea", "lake", "landcover", EarthData.SLOPE));
+        record Blob(String layer, int tile) { }
+        List<Blob> all = new ArrayList<>();
+        for (String l : layers) for (int i : blobs(plain, l)) all.add(new Blob(l, i));
+        check("fixture: there are " + all.size() + " tiles to read, of " + layers.size() + " layers", all.size() >= 12);
+
+        EarthData wide = EarthData.of(fixture, Long.MAX_VALUE);
+        int threads = 8;
+        AtomicInteger wrong = new AtomicInteger();
+        CountDownLatch go = new CountDownLatch(1);
+        List<Run<Object>> runs = new ArrayList<>();
+        for (int k = 0; k < threads; k++) {
+            int mine = k;
+            runs.add(Run.start("wide-" + k, () -> {
+                List<Blob> order = new ArrayList<>(all);
+                Collections.shuffle(order, new Random(mine));
+                go.await();
+                for (Blob b : order) if (!Arrays.equals(wide.raw(b.layer, b.tile), plain.raw(b.layer, b.tile))) wrong.incrementAndGet();
+                return null;
+            }));
+        }
+        go.countDown();
+        boolean ended = true;
+        for (Run<Object> r : runs) ended &= r.ends() && r.threw == null;
+        long sum = 0;
+        for (Blob b : all) sum += plain.raw(b.layer, b.tile).length;
+        check(threads + " threads over every tile, each in its own order, read the file's bytes", ended && wrong.get() == 0);
+        check("...each tile inflated once: " + wide.inflations() + " of " + all.size() + ", their bytes kept", wide.inflations() == all.size() && wide.cachedBytes() == sum);
+
+        long bound = 3L * plain.raw(all.get(0).layer, all.get(0).tile).length;
+        EarthData tight = EarthData.of(fixture, bound);
+        AtomicBoolean over = new AtomicBoolean();
+        runs.clear();
+        for (int k = 0; k < threads; k++) {
+            int mine = k;
+            runs.add(Run.start("tight-" + k, () -> {
+                Random r = new Random(mine);
+                for (int i = 0; i < 400; i++) {
+                    Blob b = all.get(r.nextInt(all.size()));
+                    if (!Arrays.equals(tight.raw(b.layer, b.tile), plain.raw(b.layer, b.tile))) wrong.incrementAndGet();
+                    if (tight.cachedBytes() > bound) over.set(true);
+                }
+                return null;
+            }));
+        }
+        ended = true;
+        for (Run<Object> r : runs) ended &= r.ends() && r.threw == null;
+        check("...and over a bound of three tiles, the file's bytes, the bound never passed (every blob is smaller than it)", ended && wrong.get() == 0 && !over.get());
+
+        // one thread, a small bound: the order of reads an LRU gives, against one written out here
+        EarthData one = EarthData.of(fixture, bound);
+        java.util.LinkedHashMap<Blob, Integer> lru = new java.util.LinkedHashMap<>(16, 0.75f, true);
+        long has = 0;
+        int inflated = 0;
+        boolean same = true;
+        Random r = new Random(7);
+        for (int i = 0; i < 2000; i++) {
+            Blob b = all.get(r.nextInt(all.size()));
+            int len = one.raw(b.layer, b.tile).length;
+            if (lru.get(b) == null) {
+                inflated++;
+                lru.put(b, len);
+                has += len;
+                var it = lru.entrySet().iterator();
+                while (has > bound && lru.size() > 1) {
+                    var e = it.next();
+                    if (e.getKey().equals(b)) break;
+                    has -= e.getValue();
+                    it.remove();
+                }
+            }
+            same &= one.inflations() == inflated && one.cachedBytes() == has;
+        }
+        check("one thread's 2,000 reads inflate and keep, read for read, what the LRU rule gives (" + inflated + " inflations)", same);
+
+        // off the file itself
+        Path file = Files.createTempFile("mwt1-", ".bin");
+        try {
+            Files.write(file, fixture);
+            EarthData f = EarthData.open(file, bound);
+            runs.clear();
+            for (int k = 0; k < threads; k++) {
+                int mine = k;
+                runs.add(Run.start("file-" + k, () -> {
+                    Random q = new Random(mine);
+                    for (int i = 0; i < 400; i++) {
+                        Blob b = all.get(q.nextInt(all.size()));
+                        if (!Arrays.equals(f.raw(b.layer, b.tile), plain.raw(b.layer, b.tile))) wrong.incrementAndGet();
+                    }
+                    return null;
+                }));
+            }
+            ended = true;
+            for (Run<Object> x : runs) ended &= x.ends() && x.threw == null;
+            check(threads + " threads off one file on the disk read its bytes", ended && wrong.get() == 0);
+            check("...its identity the same as in memory", f.identity().equals(plain.identity()));
+            f.close();
+            boolean shut = false;
+            try {
+                for (Blob b : all) f.raw(b.layer, b.tile);
+            } catch (UncheckedIOException e) {
+                shut = String.valueOf(e.getCause().getMessage()).endsWith("is closed");
+            }
+            check("a closed file reads no more, and says so", shut);
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    /* =====================================================================
+       3. A READ THAT FAILS, A READ THAT IS INTERRUPTED
+       ===================================================================== */
+
+    static final class Broken extends Error {
+        Broken() { super("a read that breaks", null, false, false); }
+    }
+
+    static void failures(byte[] fixture) throws Exception {
+        out.println("--- 3. a read that fails or is interrupted gives its tile up ---");
+        EarthData plain = EarthData.of(fixture);
+        for (boolean error : new boolean[] { false, true }) {
+            Gate gate = new Gate();
+            EarthData d = EarthData.of(fixture, EarthData.CACHE_BYTES, gate);
+            int b = blobs(d, "sea").get(1);
+            long pos = at(d, "sea", b);
+            AtomicInteger left = new AtomicInteger(1);
+            gate.hold((p, t) -> p == pos);
+            Run<byte[]> reader = Run.start("reader", () -> d.raw("sea", b));
+            check("fixture: a thread is in the read", gate.stuck(1));
+            Run<byte[]> w1 = Run.start("w1", () -> d.raw("sea", b)), w2 = Run.start("w2", () -> d.raw("sea", b));
+            boolean waited = waits(w1, gate) && waits(w2, gate);
+            gate.fail = () -> left.getAndDecrement() > 0 ? error ? new Broken() : new IOException("the disk does not answer") : null;
+            gate.letGo();
+            boolean ended = reader.ends() & w1.ends() & w2.ends();
+            String what = error ? "an error" : "an IOException";
+            check("a read that ends in " + what + " throws to its own thread", ended && (error ? reader.threw instanceof Broken : reader.threw instanceof UncheckedIOException));
+            check("...and the two threads that waited for it have the tile, read once more between them",
+                    waited && w1.threw == null && w2.threw == null && w1.got != null && w1.got == w2.got && Arrays.equals(w1.got, plain.raw("sea", b)) && gate.readsAt(pos) == 2 && d.inflations() == 1);
+        }
+        Gate gate = new Gate();
+        EarthData d = EarthData.of(fixture, EarthData.CACHE_BYTES, gate);
+        int b = blobs(d, "sea").get(1);
+        gate.fail = () -> new IOException("the disk does not answer");
+        List<Run<byte[]>> runs = new ArrayList<>();
+        for (int k = 0; k < 6; k++) runs.add(Run.start("fails-" + k, () -> d.raw("sea", b)));
+        boolean all = true;
+        for (Run<byte[]> r : runs) all &= r.ends() && r.threw instanceof UncheckedIOException;
+        check("a tile that will not read throws to each thread that asks, and leaves none waiting", all);
+        gate.fail = null;
+        Run<byte[]> will = Run.start("will", () -> d.raw("sea", b));
+        check("...and is read when it will", will.ends() && Arrays.equals(will.got, plain.raw("sea", b)) && d.inflations() == 1);
+
+        int e = blobs(d, "sea").get(2);
+        long posE = at(d, "sea", e);
+        gate.hold((p, t) -> p == posE);
+        Run<byte[]> reader = Run.start("reader", () -> d.raw("sea", e));
+        check("fixture: a thread is in a read", gate.stuck(1));
+        Run<byte[]> waiter = Run.start("waiter", () -> d.raw("sea", e));
+        boolean waited = waits(waiter, gate);
+        waiter.interrupt();
+        reader.interrupt();
+        until(() -> !waiter.isInterrupted() && !reader.isInterrupted());        // each has taken it and waits on
+        gate.letGo();
+        check("a thread interrupted as it waits for a tile, and the thread interrupted as it reads it, have it, and their interrupts after",
+                waited && reader.ends() && waiter.ends() && waiter.got != null && waiter.got == reader.got && waiter.interruptedAfter && reader.interruptedAfter);
+
+        Path file = Files.createTempFile("mwt1-", ".bin");
+        try {
+            Files.write(file, fixture);
+            List<Integer> sea = blobs(plain, "sea");
+            Gate tap = new Gate();
+            EarthData f = EarthData.open(file, 1, tap);
+            Run<byte[]> cut = Run.start("interrupted", () -> {
+                Thread.currentThread().interrupt();
+                return f.raw("sea", sea.get(0));
+            });
+            check("a thread that is interrupted reads its tile off the file, and is interrupted still", cut.ends() && cut.threw == null && Arrays.equals(cut.got, plain.raw("sea", sea.get(0))) && cut.interruptedAfter);
+            Run<byte[]> after = Run.start("after", () -> f.raw("sea", sea.get(1)));
+            check("...and the file is read after it by any other: an interrupt does not shut the Earth", after.ends() && after.threw == null && Arrays.equals(after.got, plain.raw("sea", sea.get(1))));
+            AtomicInteger wrong = new AtomicInteger();
+            AtomicBoolean stop = new AtomicBoolean();
+            Run<Object> loop = Run.start("loop", () -> {
+                for (int i = 0; i < 500; i++) if (!Arrays.equals(f.raw("sea", sea.get(i % sea.size())), plain.raw("sea", sea.get(i % sea.size())))) wrong.incrementAndGet();
+                return null;
+            });
+            Run<Object> hits = Run.start("hits", () -> {
+                while (!stop.get()) {
+                    loop.interrupt();
+                    Thread.sleep(1);
+                }
+                return null;
+            });
+            boolean ended = loop.ends();
+            stop.set(true);
+            check("500 reads of a thread interrupted all the while are the file's bytes", ended && hits.ends() && loop.threw == null && wrong.get() == 0);
+            check("...off the one handle there was (" + f.openedForTest() + " opened): an interrupt shuts none, so who interrupts - the screen's thread, a hover's quote - waits for no read of the disk", f.openedForTest() == 1);
+            tap.hold((pos, t) -> t.getName().equals("in the file"));
+            Run<byte[]> in = Run.start("in the file", () -> f.raw("sea", sea.get(0)));
+            check("fixture: a thread is in a read of the file, held", sea.size() > 4 && tap.stuck(1));
+            Run<byte[]> by = Run.start("by it", () -> f.raw("sea", sea.get(1)));
+            check("another's read of the file goes by it, on a handle of its own", endsWhileStuck(by, tap, in) && Arrays.equals(by.got, plain.raw("sea", sea.get(1))) && f.openedForTest() == 2);
+            in.interrupt();
+            tap.letGo();
+            check("the one held, interrupted where it was, has its tile and its interrupt, and its handle is there for the next", in.ends() && in.threw == null && Arrays.equals(in.got, plain.raw("sea", sea.get(0))) && in.interruptedAfter
+                    && Arrays.equals(f.raw("sea", sea.get(2)), plain.raw("sea", sea.get(2))) && f.openedForTest() == 2);
+            // the file changed under the game: a handle opened later is not of it
+            tap.hold((pos, t) -> t.getName().startsWith("in the file"));
+            Run<byte[]> in1 = Run.start("in the file, one", () -> f.raw("sea", sea.get(0))), in2 = Run.start("in the file, another", () -> f.raw("sea", sea.get(1)));
+            check("fixture: both handles are in reads, held", tap.stuck(2) && f.openedForTest() == 2);
+            Files.write(file, new byte[] { 1 }, StandardOpenOption.APPEND);
+            Run<Object> third = Run.start("a third", () -> f.raw("sea", sea.get(3)));
+            check("a file changed under the game is refused where it would be opened again, not read half of each",
+                    third.ends() && third.threw instanceof UncheckedIOException u && String.valueOf(u.getCause().getMessage()).contains("not the file that was opened"));
+            tap.letGo();
+            check("...and the handles that were open of it read on", in1.ends() && in2.ends() && in1.threw == null && in2.threw == null);
+            f.close();
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    /* =====================================================================
+       4. NOTHING HELD AT THE LEAST PRIORITY
+       ===================================================================== */
+
+    /** A key that stands still as it is kept, until told. */
+    record Slow(int n, CountDownLatch in, CountDownLatch go) {
+        @Override public int hashCode() { return n; }
+
+        @Override public boolean equals(Object o) {
+            if (Thread.currentThread().getName().equals("keeps")) {
+                in.countDown();
+                try {
+                    go.await();
+                } catch (InterruptedException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+            return o instanceof Slow s && s.n == n;
+        }
+    }
+
+    /** A key that says what priority it is asked at. */
+    record Probe(int n, List<Integer> seen) {
+        @Override public int hashCode() {
+            seen.add(Thread.currentThread().getPriority());
+            return n;
+        }
+
+        @Override public boolean equals(Object o) { return o instanceof Probe p && p.n == n; }
+    }
+
+    /** The priority a thread of least priority waits at for a lock somebody holds, which is the one it would hold it at; -1 where it never came to it. */
+    static int waitsAt(Object lock, Callable<Object> what) throws Exception {
+        Run<Object> r;
+        int p = -1;
+        synchronized (lock) {
+            r = Run.start("waits for a lock", Thread.MIN_PRIORITY, what);
+            if (until(() -> r.getState() == Thread.State.BLOCKED)) p = r.getPriority();
+        }
+        return r.ends() && r.threw == null && r.priorityAfter == Thread.MIN_PRIORITY ? p : -1;
+    }
+
+    private static java.lang.reflect.Field field(Class<?> of, String name) throws Exception {
+        java.lang.reflect.Field f = of.getDeclaredField(name);
+        f.setAccessible(true);
+        return f;
+    }
+
+    static void priorities(byte[] fixture) throws Exception {
+        out.println("--- 4. nothing of the Earth's is held at the least priority ---");
+        Gate gate = new Gate();
+        EarthData d = EarthData.of(fixture, 1 << 20, gate);
+        List<Integer> sea = blobs(d, "sea");
+        gate.clear();
+        Run<Object> least = Run.start("least", Thread.MIN_PRIORITY, () -> {
+            for (int i : sea) d.raw("sea", i);
+            return null;
+        });
+        check("a thread of least priority that reads tiles nobody else wants reads them at its own (" + sea.size() + "): a land quote stays out of the frame's way (WN5d)",
+                least.ends() && least.threw == null && gate.reads().size() == sea.size() && gate.reads().stream().allMatch(r -> r.priority == Thread.MIN_PRIORITY));
+        check("...and is of least priority after", least.priorityAfter == Thread.MIN_PRIORITY);
+        gate.clear();
+        Run<Object> locks = Run.start("locks", Thread.MIN_PRIORITY, () -> {
+            d.identity();
+            return null;
+        });
+        check("what it reads under a lock of the Earth's it reads at normal priority", locks.ends() && locks.threw == null && !gate.reads().isEmpty()
+                && gate.reads().stream().allMatch(r -> r.priority >= Thread.NORM_PRIORITY) && locks.priorityAfter == Thread.MIN_PRIORITY);
+
+        // the tile it is in wanted by others
+        EarthData e = EarthData.of(fixture, 1 << 20, gate);
+        int tile = sea.get(0);
+        gate.hold((pos, t) -> t.getName().equals("quote"));
+        Run<byte[]> quote = Run.start("quote", Thread.MIN_PRIORITY, () -> e.raw("sea", tile));
+        check("fixture: a thread of least priority is in a tile's read, held", gate.stuck(1) && quote.getPriority() == Thread.MIN_PRIORITY);
+        Run<byte[]> quote2 = Run.start("quote 2", Thread.MIN_PRIORITY, () -> e.raw("sea", tile));
+        check("another of least priority that waits for it leaves it where it is", until(() -> quote2.getState() == Thread.State.WAITING) && quote.getPriority() == Thread.MIN_PRIORITY);
+        Run<byte[]> screen = Run.start("screen", () -> e.raw("sea", tile));
+        check("one of normal priority that waits for it lifts it to its own", until(() -> quote.getPriority() == Thread.NORM_PRIORITY));
+        gate.letGo();
+        check("...until the tile is read, and no longer", quote.ends() && quote2.ends() && screen.ends() && quote.threw == null && screen.threw == null && Arrays.equals(screen.got, quote.got)
+                && quote.priorityAfter == Thread.MIN_PRIORITY && quote2.priorityAfter == Thread.MIN_PRIORITY);
+
+        List<Integer> kept = Collections.synchronizedList(new ArrayList<>()), asked = Collections.synchronizedList(new ArrayList<>());
+        EarthMemory<Object, String> memory = new EarthMemory<>(16, 4);
+        Run<Object> asks = Run.start("asks", Thread.MIN_PRIORITY, () -> {
+            for (int i = 0; i < 8; i++) {
+                memory.put(new Probe(i, kept), "thing " + i);
+                memory.get(new Probe(i, asked));
+            }
+            return null;
+        });
+        check("the Earth's memories are kept in at normal priority, whoever asks (" + kept.size() + " keeps)", asks.ends() && asks.threw == null && kept.size() >= 8
+                && kept.stream().allMatch(p -> p >= Thread.NORM_PRIORITY) && asks.priorityAfter == Thread.MIN_PRIORITY);
+        check("...and looked up at the asker's own, for it takes no lock (" + asked.size() + " looks)", asked.size() >= 8 && asked.stream().allMatch(p -> p == Thread.MIN_PRIORITY));
+        check("...and keep the last four asked for", memory.get(new Probe(7, asked)) != null && memory.get(new Probe(4, asked)) != null && memory.get(new Probe(3, asked)) == null);
+        memory.get(new Probe(4, asked));
+        memory.put(new Probe(8, kept), "thing 8");
+        check("...an asking being an asking", memory.get(new Probe(4, asked)) != null && memory.get(new Probe(5, asked)) == null);
+        CountDownLatch part = new CountDownLatch(1), go = new CountDownLatch(1);
+        Run<Object> keeps = Run.start("keeps", Thread.MIN_PRIORITY, () -> { memory.put(new Slow(8, part, go), "thing 8 again"); return null; });
+        check("fixture: a thread is part-way through keeping a thing, held", part.await(LIMIT_S, TimeUnit.SECONDS));
+        Run<String> looks8 = Run.start("looks", () -> memory.get(new Probe(8, asked)));
+        check("...and a look-up in the same place comes back", looks8.ends() && "thing 8".equals(looks8.got) && keeps.isAlive());
+        go.countDown();
+        check("...and then it has kept it", keeps.ends() && keeps.threw == null);
+
+        Run<Object> high = Run.start("high", Thread.MAX_PRIORITY, () -> { EarthMemory.backTo(EarthMemory.ceiling()); return null; });
+        check("a thread over normal priority keeps its own", high.ends() && high.priorityAfter == Thread.MAX_PRIORITY);
+
+        String id = EarthTerrain.use(d);
+        World.Key site = World.Key.earth(LandmassCheck.SEED + 100, LandmassCheck.RLAT, LandmassCheck.RLON, id);
+        Map<String, Integer> at = new java.util.TreeMap<>();
+        at.put("the worlds made from a seed", waitsAt(field(World.class, "KEPT").get(null), () -> World.of(LandmassCheck.SEED + 101)));
+        at.put("the worlds kept of the Earth's", waitsAt(field(World.class, "KEPT_EARTH").get(null), () -> World.of(site)));
+        at.put("the Earth's files in use", waitsAt(field(EarthTerrain.class, "SOURCES").get(null), () -> EarthTerrain.use(d)));
+        Class<?> shares = Class.forName("ham.citybuildersim.EarthTerrain$FarShares");
+        java.lang.reflect.Method sharesOf = shares.getDeclaredMethod("of", EarthData.class);
+        sharesOf.setAccessible(true);
+        at.put("the far slopes", waitsAt(field(shares, "OF").get(null), () -> sharesOf.invoke(null, d)));
+        at.put("the geologies", waitsAt(field(Geology.class, "OF").get(null), () -> Geology.of(d)));
+        Object pictures = field(GlobePicture.class, "KEPT").get(null);
+        at.put("the pictures, the frame's asking", waitsAt(pictures, () -> GlobePicture.best(d)));
+        at.put("the pictures, whether one is being made", waitsAt(pictures, () -> GlobePicture.making(d)));
+        check("a thread of least priority waits for each of the Earth's locks, and holds it, at normal priority: " + at, at.size() == 7 && at.values().stream().allMatch(p -> p == Thread.NORM_PRIORITY));
+
+        EarthTerrain terrain = World.of(site).earthTerrain();
+        List<Integer> resolves = Collections.synchronizedList(new ArrayList<>()), nears = Collections.synchronizedList(new ArrayList<>());
+        field(EarthTerrain.class, "resolved").set(terrain, new Puts<Integer>(resolves));
+        field(EarthTerrain.class, "idsKept").set(terrain, new Puts<int[]>(nears));
+        Run<Object> lands = Run.start("lands", Thread.MIN_PRIORITY, () -> {
+            long mid = World.SIDE / World.TILE / 2;
+            for (int k = 0; k < 40; k++) terrain.idsNear(mid + k, mid);
+            int cpd = d.landmassCellsPerDegree();
+            long g = Math.round((LandmassCheck.RLAT + 90) * cpd), c = Math.round((LandmassCheck.RLON + 180) * cpd);
+            for (int k = 0; k < 4 * cpd && resolves.isEmpty(); k++) terrain.resolvedCell(g, c - k);
+            return null;
+        });
+        boolean kept2 = lands.ends();
+        check("its two memories of landmasses are kept in at normal priority (" + resolves.size() + " and " + nears.size() + " keeps)", kept2 && lands.threw == null && !resolves.isEmpty() && !nears.isEmpty()
+                && resolves.stream().allMatch(p -> p == Thread.NORM_PRIORITY) && nears.stream().allMatch(p -> p == Thread.NORM_PRIORITY) && lands.priorityAfter == Thread.MIN_PRIORITY);
+
+        Gate in = new Gate();
+        EarthData fresh = EarthData.of(fixture, 1, in);
+        World w = World.of(World.Key.earth(LandmassCheck.SEED + 102, LandmassCheck.RLAT, LandmassCheck.RLON, EarthTerrain.use(fresh)));
+        Geology.of(fresh);        // made under a lock of its own: what is held below is the world's
+        in.hold((pos, t) -> t.getName().equals("builds") && building(t));
+        Run<Object> builds = Run.start("builds", Thread.MIN_PRIORITY, () -> w.fieldsInCell(0, Resource.IRON));
+        check("fixture: a thread of least priority is building a world, held in a read under the world's lock", in.stuck(1) && building(builds));
+        check("...at normal priority", builds.getPriority() == Thread.NORM_PRIORITY);
+        in.letGo();
+        check("...and of least priority after", builds.ends() && builds.threw == null && builds.priorityAfter == Thread.MIN_PRIORITY);
+    }
+
+    /** A memory that says what priority it is kept in at. */
+    static final class Puts<V> extends java.util.concurrent.ConcurrentHashMap<Long, V> {
+        private final transient List<Integer> at;
+
+        Puts(List<Integer> at) { this.at = at; }
+
+        @Override public V put(Long key, V thing) {
+            at.add(Thread.currentThread().getPriority());
+            return super.put(key, thing);
+        }
+    }
+
+    /** Whether a thread is in a world's cells pass, which is made under the world's lock. */
+    private static boolean building(Thread t) {
+        for (StackTraceElement e : t.getStackTrace()) if (e.getMethodName().equals("cellsPass")) return true;
+        return false;
+    }
+
+    /* =====================================================================
+       5. THE PICTURE
+       ===================================================================== */
+
+    static void picture(byte[] fixture) throws Exception {
+        out.println("--- 5. the planet's picture: a share of the cores, no thread left, the month's ground read past it ---");
+        // the threads a making uses, told to use fewer while it runs
+        AtomicInteger may = new AtomicInteger(6);
+        CountDownLatch go = new CountDownLatch(1), all = new CountDownLatch(6);
+        Set<Thread> late = Collections.synchronizedSet(new HashSet<>());
+        AtomicInteger ran = new AtomicInteger(), low = new AtomicInteger();
+        List<Runnable> jobs = new ArrayList<>();
+        for (int j = 0; j < 18; j++) {
+            int job = j;
+            jobs.add(() -> {
+                ran.incrementAndGet();
+                if (Thread.currentThread().getPriority() == Thread.MIN_PRIORITY) low.incrementAndGet();
+                if (job < 6) {
+                    all.countDown();
+                    try {
+                        go.await();
+                    } catch (InterruptedException e) {
+                        throw new IllegalStateException(e);
+                    }
+                } else {
+                    late.add(Thread.currentThread());
+                    try {
+                        Thread.sleep(50);        // for the others to come, were they let
+                    } catch (InterruptedException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
+            });
+        }
+        Run<Object> making = Run.start("making", () -> { GlobePicture.run(jobs, may::get); return null; });
+        boolean six = all.await(LIMIT_S, java.util.concurrent.TimeUnit.SECONDS);
+        may.set(2);
+        go.countDown();
+        boolean madeAll = making.ends();
+        check("a making on six threads, told to use two, goes on with two at most (" + late.size() + ") and makes every band, at the least priority",
+                madeAll && low.get() == 18 && six && making.threw == null && ran.get() == 18 && late.size() <= 2 && !late.isEmpty());
+        // a picture's own bands, begun on more threads than the laptop's twenty cores need, and a city opened then
+        int many = 20, left = 5;
+        EarthData own = EarthData.of(fixture);
+        byte[] made = new byte[360 * 5 * 180 * 5];
+        List<Runnable> bands = GlobePicture.jobs(new EarthTerrain(World.Key.earth(0, 0, 0, EarthTerrain.use(own))), GlobePicture.FIRST_ARCMIN, GlobePicture.BAND_DEG, made), watched = new ArrayList<>();
+        AtomicInteger may20 = new AtomicInteger(many), first = new AtomicInteger();
+        CountDownLatch began = new CountDownLatch(many), opened = new CountDownLatch(1);
+        Set<Thread> after = Collections.synchronizedSet(new HashSet<>());
+        for (Runnable band : bands) {
+            watched.add(() -> {
+                if (first.incrementAndGet() <= many) {
+                    began.countDown();
+                    try {
+                        opened.await();
+                    } catch (InterruptedException e) {
+                        throw new IllegalStateException(e);
+                    }
+                } else {
+                    after.add(Thread.currentThread());
+                }
+                band.run();
+            });
+        }
+        Run<Object> begunOnMany = Run.start("making", () -> { GlobePicture.run(watched, may20::get); return null; });
+        check("fixture: a picture begun on " + many + " threads has each in a band of its own", began.await(LIMIT_S, TimeUnit.SECONDS));
+        may20.set(left);
+        opened.countDown();
+        boolean whole = begunOnMany.ends();
+        check("the city opened then, all but " + left + " are given back at the end of the band they are in, and " + left + " at most (" + after.size() + ") make the rest: " + many + " of " + bands.size() + " bands were begun",
+                whole && begunOnMany.threw == null && first.get() == bands.size() && !after.isEmpty() && after.size() <= left && many * 8 <= bands.size());
+        byte[] wide = new byte[made.length];
+        GlobePicture.run(GlobePicture.jobs(new EarthTerrain(World.Key.earth(0, 0, 0, EarthTerrain.use(own))), GlobePicture.FIRST_ARCMIN, 10, wide), () -> 4);
+        check("...and the picture is the one made in bands of ten degrees, texel for texel", Arrays.equals(made, wide));
+
+        AtomicInteger begun = new AtomicInteger();
+        List<Runnable> bad = new ArrayList<>();
+        for (int j = 0; j < 400; j++) {
+            int job = j;
+            bad.add(() -> {
+                begun.incrementAndGet();
+                if (job == 3) throw new UncheckedIOException(new IOException("the disk does not answer"));
+                try {
+                    Thread.sleep(2);
+                } catch (InterruptedException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+        }
+        Run<Object> fails = Run.start("failing", () -> { GlobePicture.run(bad, () -> 4); return null; });
+        check("a making whose band fails throws and leaves no thread of its own", fails.ends() && fails.threw != null && until(() -> named("globe-picture").isEmpty()));
+
+        check("before any city's map the picture has every core", GlobePicture.threads() == GlobePicture.cores());
+        GlobePicture.inPlay();
+        int share = Math.max(1, GlobePicture.cores() / GlobePicture.PLAY_CORES_SHARE);
+        check("with a city's map open it has a share of them: " + share + " of " + GlobePicture.cores(), GlobePicture.threads() == share);
+
+        Gate gate = new Gate();
+        EarthData d = EarthData.of(fixture, 1 << 20, gate);
+        String id = EarthTerrain.use(d);
+        World.Key key = World.Key.earth(LandmassCheck.SEED + 7, LandmassCheck.RLAT, LandmassCheck.RLON, id);
+        World w = World.of(key);
+        long tx = World.SIDE / World.TILE / 2, ty = tx;
+        byte[] ground = new byte[World.TILE * World.TILE], again = new byte[World.TILE * World.TILE];
+        w.fieldsInCell(World.CELLS * World.CELLS / 2, Resource.IRON);
+        w.tileTerrain(tx, ty, ground);
+        AtomicInteger told = new AtomicInteger(), toldLow = new AtomicInteger();
+        gate.hold((pos, t) -> t.getName().equals("globe-picture"));
+        Run<Object> asks = Run.start("asks", () -> {
+            GlobePicture.prepare(d, () -> {
+                if (Thread.currentThread().getPriority() < Thread.NORM_PRIORITY) toldLow.incrementAndGet();
+                told.incrementAndGet();
+            });
+            return null;
+        });
+        check("fixture: the picture's threads are in their reads", gate.stuck(1));
+        check("...and who asked for it waits for none of it", asks.ends() && asks.threw == null && gate.stuckNow() > 0);
+        until(() -> gate.stuckNow() >= share);
+        List<Thread> threads = named("globe-picture");
+        check("no more than a share of the cores are at it, and one that waits for them (" + threads.size() + ")", threads.size() <= share + 1 && gate.stuckNow() <= share);
+        List<Thread> askers = threads.stream().filter(t -> Arrays.stream(t.getStackTrace()).anyMatch(e -> e.getMethodName().contains("prepare"))).toList();
+        check("...each in its read at the least priority, for none is waited for, and the one that waits for them too: beside the clock and the screen as it was",
+                gate.stuckThreads().stream().allMatch(t -> t.getPriority() == Thread.MIN_PRIORITY) && askers.size() == 1 && askers.get(0).getPriority() == Thread.MIN_PRIORITY);
+        Thread held = gate.stuckThreads().get(0);
+        Run<Object> month = Run.start("month", () -> { w.tileTerrain(tx, ty, again); return null; });
+        check("the month's ground, its tiles let go by the LRU, is read while the picture's reads are held", endsWhileStuck(month, gate, held) && Arrays.equals(ground, again));
+        Run<GlobePicture> best = Run.start("best", () -> GlobePicture.best(d));
+        check("...and the globe's frame asks for the picture and has none yet", endsWhileStuck(best, gate, held) && best.got == null && best.threw == null);
+        gate.letGo();
+        check("let go, the picture is made and its askers told of each, at normal priority", until(() -> told.get() == 2) && toldLow.get() == 0 && GlobePicture.best(d) != null && GlobePicture.best(d).arcmin() == GlobePicture.ARCMIN);
+        check("no thread of it is left", until(() -> named("globe-picture").isEmpty()));
+        GlobePicture alone = GlobePicture.make(EarthData.of(fixture), GlobePicture.FIRST_ARCMIN, 1);
+        GlobePicture shared = GlobePicture.make(EarthData.of(fixture), GlobePicture.FIRST_ARCMIN, 5);
+        check("the picture made on five threads is the one made on one, texel for texel", Arrays.equals(alone.texels(), shared.texels()));
+    }
+
+    /* =====================================================================
+       6. THE DEPOSITS
+       ===================================================================== */
+
+    /** An Away whose reads run when the check says. */
+    static final class Later implements DepositMarks.Away {
+        record Job(Runnable world, Runnable back) { }
+        final Deque<Job> jobs = new ArrayDeque<>();
+        int asked;
+
+        @Override public void read(Runnable world, Runnable back) {
+            asked++;
+            jobs.add(new Job(world, back));
+        }
+
+        /** The oldest read run on another thread, and handed back on this one. */
+        boolean one() throws Exception {
+            Job j = jobs.poll();
+            Run<Object> r = Run.start("city-map", () -> { j.world.run(); return null; });
+            boolean ended = r.ends();
+            j.back.run();
+            return ended && r.threw == null;
+        }
+    }
+
+    static void deposits(byte[] fixture) throws Exception {
+        out.println("--- 6. the deposits from the worker: the same list, late, once, and never in another city ---");
+        String id = EarthTerrain.use(EarthData.of(fixture));
+        LandmassCheck.City city = new LandmassCheck.City("mwt1-a", World.Key.earth(LandmassCheck.SEED, LandmassCheck.RLAT, LandmassCheck.RLON, id), 0);
+        LandmassCheck.City other = new LandmassCheck.City("mwt1-b", World.Key.earth(LandmassCheck.SEED + 3, LandmassCheck.RLAT, LandmassCheck.RLON, id), 0);
+        LandmassCheck.City twin = new LandmassCheck.City("mwt1-c", World.Key.earth(LandmassCheck.SEED, LandmassCheck.RLAT, LandmassCheck.RLON, id), 0);
+        CityLand land = city.g.getCityLand(), land2 = other.g.getCityLand(), land3 = twin.g.getCityLand();
+        MapFrame f = new MapFrame(MapTiles.DESIGN_W, MapTiles.DESIGN_H);
+        f.set(land.siteX(), land.siteY(), f.width() / (4.0 * World.CELL));
+        List<Deposit> want = new DepositMarks.Search().forView(land, 1, f);
+        check("fixture: the view holds deposits (" + want.size() + "), and is the far view's", !want.isEmpty() && f.level() == MapFrame.FAR);
+
+        Later away = new Later();
+        DepositMarks.Search s = new DepositMarks.Search();
+        List<Deposit> first = s.forView(land, 1, f, away);
+        check("a search whose cells are not in hand answers at once with none, and asks for them once however often it is drawn",
+                first.isEmpty() && s.forView(land, 1, f, away).isEmpty() && s.forView(land, 1, f, away).isEmpty() && away.asked == 1);
+        check("they come back and the view has what a search on the spot has, deposit for deposit", away.one() && s.forView(land, 1, f, away).equals(want) && s.searches() == 1);
+        check("the land's key moving - a month, a purchase - asks the world for nothing, and finds them again", s.forView(land, 2, f, away).equals(want) && away.asked == 1 && s.searches() == 2);
+        MapFrame g = new MapFrame(MapTiles.DESIGN_W, MapTiles.DESIGN_H), h = new MapFrame(MapTiles.DESIGN_W, MapTiles.DESIGN_H);
+        g.set(f.centreX() + 10.0 * World.CELL, f.centreY(), f.scale());
+        h.set(f.centreX() + 20.0 * World.CELL, f.centreY(), f.scale());
+        check("a view that leaves the box draws what was found last while it asks", s.forView(land, 2, g, away).equals(want) && away.asked == 2);
+        check("...and one that leaves it again before that is read asks again", s.forView(land, 2, h, away).equals(want) && away.asked == 3);
+        away.one();
+        check("the read it no longer wants changes nothing when it comes: what was in hand is, for the view it was found for", s.forView(land, 2, h, away).equals(want)
+                && s.forView(land, 2, f, away).equals(want) && s.forView(land, 2, h, away).equals(want) && away.asked == 3);
+        check("...and the one it does is what it draws", away.one() && s.forView(land, 2, h, away).equals(new DepositMarks.Search().forView(land, 2, h)) && away.asked == 3);
+
+        // a move that loads before it runs (CM1): every view's cells in hand before it, and none asked for while it runs
+        DepositMarks.Search m = new DepositMarks.Search();
+        Later a6 = new Later();
+        MapFrame k2 = new MapFrame(MapTiles.DESIGN_W, MapTiles.DESIGN_H), between = new MapFrame(MapTiles.DESIGN_W, MapTiles.DESIGN_H);
+        k2.set(f.centreX() + 6.0 * World.CELL, f.centreY(), f.scale());
+        between.set(f.centreX() + 3.0 * World.CELL, f.centreY(), f.scale());
+        m.pin(true);
+        boolean away1 = m.loaded(land, 1, f, a6), away2 = m.loaded(land, 1, k2, a6), away3 = m.loaded(land, 1, f, a6);
+        check("a move's load asks for each view's cells once, the second's over the first's", !away1 && !away2 && !away3 && a6.asked == 2);
+        check("...and both come", a6.one() && a6.one() && m.loaded(land, 1, f, a6) && m.loaded(land, 1, k2, a6));
+        boolean same = m.loaded(land, 1, between, a6);
+        for (MapFrame v : List.of(f, k2, between, f)) same &= m.forView(land, 2, v, a6).equals(new DepositMarks.Search().forView(land, 2, v));
+        check("...and the move draws every view's deposits, one between the two with them, and asks for nothing", same && a6.asked == 2);
+        m.pin(false);
+        check("the move over, the cells last read alone are held", m.loaded(land, 1, k2, a6) && a6.asked == 2 && !m.loaded(land, 1, f, a6) && a6.asked == 3);
+
+        // two cities, a load
+        DepositMarks.Search t = new DepositMarks.Search();
+        Later a2 = new Later();
+        t.forView(land, 1, f, a2);
+        t.forget();                                                  // another city, its land on another world, with the first's read out
+        List<Deposit> none = t.forView(land2, 1, f, a2);
+        a2.one();
+        check("another city opened over a read in flight draws none of the first city's, then or when it comes",
+                none.isEmpty() && t.forView(land2, 1, f, a2).isEmpty() && a2.asked == 2);
+        check("...and its own when they come", a2.one() && t.forView(land2, 1, f, a2).equals(new DepositMarks.Search().forView(land2, 1, f)));
+        check("back in the first city, found again and not the other's", t.forView(land, 1, f, a2).isEmpty() && a2.asked == 3 && a2.one() && t.forView(land, 1, f, a2).equals(want));
+        check("a second city on the same world asks the world for nothing - its cells are the world's", t.forView(land3, 1, f, a2).equals(new DepositMarks.Search().forView(land3, 1, f)) && a2.asked == 3);
+        t.forget();
+        check("a replay's step, which forgets the search, keeps the world's cells in hand", t.forView(land, 5, f, a2).equals(want) && a2.asked == 3);
+        Later a5 = new Later();
+        DepositMarks.Search steps = new DepositMarks.Search();
+        for (int k = 0; k < 5; k++) {
+            steps.forView(land, k, f, a5);
+            steps.forget();
+        }
+        boolean came = a5.one();
+        check("...and a step while they are being read asks no more, and has them when they come", came && a5.asked == 1 && steps.forView(land, 9, f, a5).equals(want));
+
+        // a city that holds ground under the old world
+        DepositMarks.Search old = new DepositMarks.Search();
+        Later a3 = new Later();
+        old.forView(land, 1, f, a3);
+        a3.one();
+        old.forView(land, 1, f, a3);
+        land.setOldWorldHoldings(1);
+        List<Deposit> oldWant = new DepositMarks.Search().forView(land, 2, f);
+        old.forView(land, 2, f, a3);
+        check("a city holding ground under the old world asks for that world's fields too, and sees what it saw (" + oldWant.size() + ")",
+                a3.asked == 2 && a3.one() && old.forView(land, 2, f, a3).equals(oldWant));
+        land.setOldWorldHoldings(0);
+
+        // a read that fails
+        DepositMarks.Search bad = new DepositMarks.Search();
+        int[] asks = { 0 };
+        DepositMarks.Away breaks = (world, back) -> { asks[0]++; back.run(); };
+        for (int k = 0; k < 5; k++) bad.forView(land, 1, f, breaks);
+        boolean onceOnly = asks[0] == 1;
+        bad.forView(land, 2, f, breaks);
+        check("a read that fails is not asked for every frame, and is asked again when the land's key moves", onceOnly && asks[0] == 2 && bad.forView(land, 2, f).equals(want));
+
+        // the dots of the middle views
+        double r = LandMap.offersReach(land, city.g.getLandManager().getMarket()) + 1, ox = land.siteX() + 0.5, oy = land.siteY() + 0.5;
+        for (int most : new int[] { 4000, 3 }) {
+            List<Deposit> dots = new ArrayList<>();
+            for (Resource res : Resource.values()) if (res.inFields() && dots.size() < most) dots.addAll(LandMap.fieldsIn(land, res, ox - r, oy - r, ox + r, oy + r, most - dots.size()));
+            DepositMarks.Near near = new DepositMarks.Near();
+            Later a4 = new Later();
+            boolean nothing = near.find(land, 1, ox - r, oy - r, ox + r, oy + r, most, a4).isEmpty() && near.found().isEmpty() && !near.holds(land, 1);
+            check("the middle views' dots come late and are the same, at most " + most + " (" + dots.size() + ")",
+                    nothing && a4.one() && near.find(land, 1, ox - r, oy - r, ox + r, oy + r, most, a4).equals(dots) && near.holds(land, 1) && a4.asked == 1);
+            check("...found again for another key without the world, and none of them another city's",
+                    near.find(land, 2, ox - r, oy - r, ox + r, oy + r, most, a4).equals(dots) && a4.asked == 1 && near.find(land2, 1, ox - r, oy - r, ox + r, oy + r, most, a4).isEmpty());
+        }
+    }
+
+    /* =====================================================================
+       7. THE WINDOW
+       ===================================================================== */
+
+    static final String FX = "JavaFX Application Thread";
+
+    static long fxReads(Gate gate) {
+        long n = 0;
+        for (Gate.Read r : gate.reads()) {
+            if (!r.thread.equals(FX)) continue;
+            if (n++ < 6) out.println("      the screen's thread reads at " + r.pos + ": " + r.stack);
+        }
+        return n;
+    }
+
+    /** A month of the window's city, its report not printed. */
+    static void month(MapWaitBench b) throws Exception {
+        Exception[] threw = new Exception[1];
+        LandmassCheck.quietly(() -> {
+            try {
+                b.month();
+            } catch (Exception e) {
+                threw[0] = e;
+            }
+        });
+        if (threw[0] != null) throw threw[0];
+    }
+
+    static void window(byte[] fixture) throws Exception {
+        out.println("--- 7. the window: no picture until the zoom asks, no read on the screen's thread, and what comes late is drawn ---");
+        String cannot = MapWaitBench.startJavaFx();
+        if (cannot != null) {
+            out.println("MapWaitCheck 7: skipped, JavaFX cannot start here (" + cannot + ")");
+            return;
+        }
+        Gate gate = new Gate();
+        gate.traced = FX;
+        GlobePicture.forgetForTest();                                // 5's, of the same data
+        EarthData d = EarthData.of(fixture, 1 << 20, gate);
+        String id = EarthTerrain.use(d);
+        LandmassCheck.City city = new LandmassCheck.City("mwt1-window", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
+        for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> city.g.toggleNextMonth());
+        World.forgetForTest();                                       // a city loaded at the game's start: nothing has read its ground yet
+        gate.clear();
+        MapWaitBench b = new MapWaitBench(city.g);
+        try {
+            check("fixture: the city opens with its map on the ground, on Earth", b.open());
+            check("the map settles", b.settle(false));
+            check("opening a city on Earth asks for no picture and starts no thread for one", !b.pictureAsked() && GlobePicture.best(d) == null && named("globe-picture").isEmpty());
+            check("...and the city's map being open, a picture would be made on a share of the cores", GlobePicture.threads() == Math.max(1, GlobePicture.cores() / GlobePicture.PLAY_CORES_SHARE));
+            check("...and the map is drawn with no read of the planet on the screen's thread (" + fxReads(gate) + ")", fxReads(gate) == 0);
+            check("the map's worker is of normal priority", MapWaitBench.workerPriority() >= Thread.NORM_PRIORITY);
+
+            for (int k = 0; k < 20 && b.level() != MapFrame.L0; k++) {
+                b.in();
+                b.settle(false);
+            }
+            check("fixture: zoomed in to where the pointer's words are read off the painted tile", b.level() == MapFrame.L0);
+            check("the pointer over a tile whose ground is not in hand waits for none of it", b.hoverAway());
+            b.settle(false);
+
+            // a tile's ground in its read as a replay's step swaps the map for another of the same world, and one whose read throws an Error
+            long[] away = null;
+            gate.hold((pos, t) -> t.getName().equals("city-map"));
+            for (int k = 1; k <= 12 && away == null; k++) {
+                long tx = city.g.getCityLand().siteX() / World.TILE + 90 * k, ty = city.g.getCityLand().siteY() / World.TILE + 50 * k;
+                if (!b.ground(tx, ty)) continue;
+                long soon = System.currentTimeMillis() + 2000;
+                while (gate.stuckNow() == 0 && System.currentTimeMillis() < soon) Thread.sleep(20);
+                if (gate.stuckNow() > 0) away = new long[] { tx, ty };
+            }
+            check("fixture: a tile's ground is in its read, held", away != null);
+            b.stepped();
+            gate.letGo();
+            b.settle(false);
+            check("the map swapped for another of the same world meanwhile, the ground is the new one's", away != null && b.inHand(away[0], away[1]));
+            gate.fail = () -> Thread.currentThread().getName().equals("city-map") ? new StackOverflowError("a check's") : null;
+            long[] over = null;
+            for (int k = 1; k <= 12 && over == null; k++) {
+                long tx = city.g.getCityLand().siteX() / World.TILE - 90 * k, ty = city.g.getCityLand().siteY() / World.TILE - 50 * k;
+                if (b.ground(tx, ty) && b.settle(false) && b.givenUp(tx, ty)) over = new long[] { tx, ty };
+            }
+            gate.fail = null;
+            check("a tile's ground whose read throws an Error is given up", over != null);
+            b.groundAgain();
+            if (over != null) b.ground(over[0], over[1]);
+            b.settle(false);
+            check("...to be asked for again when the view's version moves", over != null && b.inHand(over[0], over[1]));
+            check("deposits whose read throws an Error come back all the same", b.depositsThrow());
+
+            // out to the far view with the worker's reads held: the screen draws all the same
+            gate.clear();
+            gate.hold((pos, t) -> t.getName().equals("city-map"));
+            long drawn = b.drawn();
+            int notches = 0;
+            boolean answered = true;
+            while (answered && notches < 40 && b.level() != MapFrame.FAR && b.level() >= 0) {
+                b.out();
+                b.settle(true);
+                answered = MapWaitBench.answers();
+                notches++;
+            }
+            for (int k = 0; answered && k < 2; k++) {
+                b.out();
+                b.settle(true);
+                answered = MapWaitBench.answers();
+            }
+            check("fixture: the map's worker is in a read of the planet, held", gate.stuck(1));
+            check("zoomed out " + notches + " notches to the far view with that read held, the screen answers and draws", answered && b.level() == MapFrame.FAR && b.drawn() > drawn);
+            check("...no icon drawn yet", b.drawnIcons().isEmpty());
+            check("...and the screen's thread has read nothing (" + fxReads(gate) + ")", fxReads(gate) == 0);
+            drawn = b.drawn();
+            gate.letGo();
+            boolean settled = b.settle(false);
+            List<Deposit> icons = b.drawnIcons(), wanted = b.wanted();
+            check("let go, the icons come and are drawn with nothing touched: " + icons.size() + ", the ones a search on the spot finds", settled && b.drawn() > drawn && !icons.isEmpty() && icons.equals(wanted));
+            check("fixture: the map left alone draws no more", b.idle());
+            drawn = b.drawn();
+            b.deposits();
+            b.settle(false);
+            b.idle();
+            check("deposits that come back from the worker are drawn for that alone", b.drawn() > drawn);
+            drawn = b.drawn();
+            boolean fresh = b.ground(city.g.getCityLand().siteX() / World.TILE + 60, city.g.getCityLand().siteY() / World.TILE);
+            b.settle(false);
+            b.idle();
+            check("...and so is a tile's ground", fresh && b.drawn() > drawn);
+            gate.clear();
+            month(b);
+            b.settle(false);
+            check("a month later they are there still", b.drawnIcons().equals(b.wanted()));
+            check("no picture has been asked for at " + String.format("%.3f", b.kmPx()) + " km a pixel", !b.pictureAsked() && GlobePicture.best(d) == null && named("globe-picture").isEmpty());
+
+            // out to the globe, the picture's reads held: those of tiles the city has not read, so that what waits here waits for the picture's queue and not for the one tile it is in
+            gate.clear();
+            Set<Long> citys = gate.seen();
+            gate.hold((pos, t) -> t.getName().equals("globe-picture") && !citys.contains(pos));
+            while (notches++ < 60 && !b.pictureAsked() && b.level() >= 0) {
+                b.out();
+                b.settle(true);
+            }
+            double askedAt = b.kmPx();
+            check("the picture is asked for as the zoom comes near the globe and before it: at " + String.format("%.3f", askedAt) + " km a pixel, the hand-over at " + GlobeFrame.HANDOFF_KM,
+                    b.pictureAsked() && askedAt < GlobeFrame.HANDOFF_KM && b.level() >= 0);
+            check("fixture: its threads are in their reads, held", gate.stuck(1));
+            b.opensHere();
+            b.settle(true);
+            check("a map that opens as near the globe as that asks for none", !b.pictureAsked());
+            b.out();
+            b.settle(true);
+            check("...until it is zoomed out", b.pictureAsked() && b.kmPx() > askedAt);
+            while (notches++ < 90 && b.tier() != GlobeFrame.PICTURE) {
+                b.out();
+                b.settle(true);
+            }
+            drawn = b.drawn();
+            b.in();
+            b.out();
+            b.settle(true);
+            check("on the globe before its picture is made the screen draws on (" + MapWaitBench.ANSWERS_S + " s at most an answer), the picture not there", MapWaitBench.answers() && b.tier() == GlobeFrame.PICTURE && b.drawn() > drawn && GlobePicture.best(d) == null);
+            Run<Object> month = Run.start("a month", () -> { month(b); return null; });
+            check("...and a month runs with the picture's reads held", month.ends() && month.threw == null && gate.stuckNow() > 0);
+            check("...its threads a share of the cores", named("globe-picture").size() <= GlobePicture.threads() + 1);
+            b.settle(true);
+            drawn = b.drawn();
+            gate.letGo();
+            boolean made = until(() -> {
+                GlobePicture p = GlobePicture.best(d);
+                return p != null && p.arcmin() == GlobePicture.ARCMIN;
+            });
+            b.settle(false);
+            check("let go, the picture is made and the globe drawn from it with nothing touched", made && b.drawn() > drawn && b.globeDrawn());
+            check("...and no thread of it is left", until(() -> named("globe-picture").isEmpty()));
+
+            // the picture alone
+            GlobePicture.forgetForTest();
+            b.settle(false);
+            gate.hold((pos, t) -> t.getName().equals("globe-picture"));
+            b.pictureAgain();
+            check("fixture: the picture is being made again, its reads held, and the map draws no more", gate.stuck(1) && b.idle() && GlobePicture.best(d) == null);
+            check("a move's load waits for it at a view of the planet", !b.lacksNothing());
+            drawn = b.drawn();
+            gate.letGo();
+            until(() -> GlobePicture.best(d) != null && GlobePicture.best(d).arcmin() == GlobePicture.ARCMIN && named("globe-picture").isEmpty());
+            b.settle(false);
+            check("a picture that is made is drawn for that alone", b.drawn() > drawn);
+            check("...and the load waits no more", b.lacksNothing());
+        } finally {
+            gate.letGo();
+            b.close();
+        }
+    }
+}

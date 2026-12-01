@@ -2376,6 +2376,24 @@ public class DataSave implements Cloneable {
     public boolean getLandPaidFromVault()               { return landPaidFromVault != null && landPaidFromVault; }
 
     /**
+     * The land bought since the last press, which the month to come books
+     * (LPM1, 2026-11-30): what the city paid for it
+     * (LandManager.getLandPurchasesThisMonth()), then the part bought abroad as
+     * ForeignAccounts.landMonthForSave() has it. One key, so the budget's land
+     * line and its dollars come back together. Null on an older save, which
+     * reads as none bought - what every load read until it.
+     */
+    private double[] landMonth;
+
+    public void setLandMonth(double paid, double[] abroad) {
+        landMonth = new double[1 + abroad.length];
+        landMonth[0] = paid;
+        System.arraycopy(abroad, 0, landMonth, 1, abroad.length);
+    }
+    public double getLandPaidSinceThePress()    { return landMonth == null || landMonth.length == 0 ? 0 : Math.max(0, landMonth[0]); }
+    public double[] getLandAbroadSinceThePress() { return landMonth == null || landMonth.length < 2 ? null : java.util.Arrays.copyOfRange(landMonth, 1, landMonth.length); }
+
+    /**
      * The inflation target the rule aims at (0.7.4) - DebtManager
      * .getInflationTarget(). Under its own key, beside the autopilot, because
      * it is the player's decision and not a position. Boxed so a save

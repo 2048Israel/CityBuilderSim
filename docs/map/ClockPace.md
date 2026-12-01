@@ -24,7 +24,7 @@
 > the clock's own redraw made, which is counted by what the redraw cost, so a redraw that keeps
 > stalling the city shows).
 
-**Used by (4):** [ClockCheck](ClockCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [UserInterface](UserInterface.md)
+**Used by (5):** [ClockCheck](ClockCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [NewGameCheck](NewGameCheck.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
