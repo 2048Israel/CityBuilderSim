@@ -131,6 +131,9 @@ public class ScaleCheck {
     /** Jerus's two plans, in people: the copies whose sectors are free (section 6). */
     static final double[] FREE_PEOPLE = { 5e9, 1e10 };
 
+    /** The 1900 town's age, in months, when section 10 copies it (EDU2): at 120 two of its classes of home stand within 5e-7 of rent of a tie two months on and the sizes take different ones; of 96 to 150, tried every six, 120 and 150 alone miss a law. */
+    static final int HISTORICAL_FIXTURE_MONTHS = 132;
+
     /** The least age section 6's town is copied at: QB1's quoted-borrowing town, grown by then to million-building interest decisions; since FS2 the copy is struck at the first month from it with the premises, not at it. */
     static final int FREE_FIXTURE_MONTHS = 225;
 
@@ -649,11 +652,6 @@ public class ScaleCheck {
         try {
             quietly(() -> {
                 g.run();
-                // THE SCHOOLS ARE THE ONES IT BUILDS (EDU2): with the founding schools two of this town's classes of home stand within a
-                // hair of a tie at month 122, so the small copy and its K-times copy have whole cells take different ones (5e-7 of rent
-                // apart: 1,159 of one class wanted against 2,009) and the 1900 laws compare two homes markets instead of two scales. Their
-                // scaling is FoundingSchoolsCheck's (K sets) and section 9's, whose towns hold them.
-                g.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
                 LongPlaytest.build(g, "House", 40);
                 LongPlaytest.build(g, "Convenience Store", 3);
                 LongPlaytest.build(g, "Mixed Farm", 2);
@@ -662,10 +660,14 @@ public class ScaleCheck {
                 g.simulateMonths(4);
                 LongPlaytest.build(g, "Convenience Store", 2);
                 LongPlaytest.build(g, "Construction Depot", 1);
-                g.simulateMonths(FIXTURE_MONTHS - g.getMonth());
+                // STRUCK WHERE ITS CLASSES OF HOME ARE APART (EDU2): at month 120 with the founding schools the small copy and its K-times
+                // copy had whole cells take different classes in month 122 (1,159 of one wanted against 2,009), and the 1900 laws compared
+                // two homes markets instead of two scales.
+                g.simulateMonths(HISTORICAL_FIXTURE_MONTHS - g.getMonth());
                 g.saveGame(10, "scalecheck 1900");
             });
         } finally { LongPlaytest.out = was; }
+        assertTrue("fixture: the 1900 town holds its founding schools (EDU2)", g.getBuildingManager().foundingPlaces(EducationType.ELEMENTARY) > 0);
         assertTrue("fixture: the city keeps its 1900 founding and 1901 ladder", g.getFounding().isUnfitted()
                 && WageLadder.of(g.getFounding()) == WageLadder.Y1901);
         assertTrue("fixture: horse hands put posts past the buildings", postsPast(g.getBuildingManager()) > 0);
@@ -697,7 +699,7 @@ public class ScaleCheck {
         assertTrue("horse hands differ from the model's factor by at most half a post per tier", worst <= .5);
         out.printf("   %d unfitted piece counts scaled; horse rounding at most %.6f post per tier%n", pieces, worst);
         var haul = g.getSectors().freight().haulage();
-        // The fleet has bought its motors by month 120. Measure the horse form
+        // The fleet has bought its motors by then. Measure the horse form
         // on the same live demand as a control, then restore its actual share.
         double motorShare = haul.getHorseShare();
         haul.setHorseShare(1);

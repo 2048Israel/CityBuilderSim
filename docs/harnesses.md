@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**280 harness files, 32,861 labelled assertions.** AllChecks runs 280 of them.
+**280 harness files, 32,862 labelled assertions.** AllChecks runs 280 of them.
 
 ## Which harnesses read which class
 
@@ -142,7 +142,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Formats](map/Formats.md) | AgricultureCheck, BuildAdviceCheck, BuildCardCheck, CarCheck, CurrencyCheck, FarmlandReserveCheck, FoodProcessingCheck, FormatsCheck, LandCheck, MoneySignCheck, MortgageCheck, PolicyPreviewCheck, ScaleCheck, SectorFlowCheck, SulphideLeachCheck, TradeCostCheck, WellCheck, ZoningCheck |
 | [Founding](map/Founding.md) | AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BridgeCheck, BridgeMapCheck, BuildAdviceCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, DeathCareFirstCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DriverlessTruckCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ExchangeRateCheck, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GridCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OutsideCheck, PartnerCallsCheck, PartnersCheck, PassThroughCheck, PlanCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDrawCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RoadCheck, SaveFileCheck, SectorFlowCheck, SectorStatementCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TreasuryCheck, TruckRouteCheck, VanCheck, Village1900Check, WageLadderCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, WorldCheck, WorldMoneysCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [FoundingName](map/FoundingName.md) | NewGameCheck |
-| [FoundingSchools](map/FoundingSchools.md) | AshbourneCheck, ChildcareCheck, DeathCareFirstCheck, DiscoveryCheck, EducationCheck, FoundingSchoolsCheck, HousingCheck, ScaleCheck, Village1900Check |
+| [FoundingSchools](map/FoundingSchools.md) | AshbourneCheck, ChildcareCheck, DeathCareFirstCheck, DiscoveryCheck, EducationCheck, FoundingSchoolsCheck, HousingCheck, Village1900Check |
 | [FoundingScreen](map/FoundingScreen.md) | **none** |
 | [Frame](map/Frame.md) | **none** |
 | [FrameBench](map/FrameBench.md) | FrameCheck, NeedsBarCheck |
@@ -36520,7 +36520,7 @@ _(no printed sections or labelled assertions found)_
   - L2000 ...two months on, its history ends at the city's
   - L2001 ...with no month missing (
 
-## ScaleCheck.java - 118 labelled assertions
+## ScaleCheck.java - 119 labelled assertions
 
 > A city past 2^31 people (0.7.53): its counts read back whole, its posts,
 > doors and household places add up to the last one, and a save gives them
@@ -36536,136 +36536,137 @@ _(no printed sections or labelled assertions found)_
 > model, the save, the history and the screens.
 > ...
 
-  - L370 fixture: native spread sales leave less than a billionth of the opening paper book, still above zero
-  - L373 the paper desk keeps its shrinking register equal to its holders through 320 native sales
-  - L374 the desk's cash and face each move to the bank once, including the small remainder
-  - L377 the fault: proportional sales preserve a real register mismatch instead of resetting it to the holders
-  - L384 fixture: the used-car scale input contains an actual financed trade
-  - L395 the native copier scales all four trade flows and preserves the per-car mark
-- **L403 1. the fixture, and its copy K times over**
-  - L442 fixture: the founded city has people, posts and homes
-  - L444 fixture: K times its people passes 2^31
-- **L450 2. the counts read back whole**
-  - L454 the slot header of a save past 2^31 people reads (an int could not parse it)
-  - L455 ...and its population is K times the founded city's
-  - L461 the copy loads
-  - L463 used-car trades, offers, spending and credit scale; the asset mark stays per car
-  - L466 its population is K times the founded city's, past 2^31
-  - L467 ...its workforce too, not stuck at 2,147,483,647
-  - L468 ...both past the int ceiling
-  - L481 its ground is K times the founded city's
-  - L482 ...and its land's books K times the founded city's (scaled with it, 0.7.67): its dry ground that figure
-  - L493 ...its iron as the founded city's: sites and tonnes
-- **L497 3. posts, doors and household places**
-  - L499 every post is K times the founded city's
-  - L500 every home is K times the founded city's
-  - L501 the household places are K times the founded city's, its own hundred included (K endowments, FW9)
-  - L503 ...because the copy holds K founding endowments where the founded city holds one
-- **L507 4. three months at that size**
-  - L516 the months ran
-  - L517 the population is still past 2^31
-  - L518 ...and is the pyramid's, rounded once
-  - L519 the workforce is still past 2^31
-  - L522 the history's last population is the city's
-  - L523 ...its workforce
-  - L524 ...its posts
-  - L525 ...the people out of work
-  - L526 ...and its homes
-- **L528 5. the save round-trips them**
-  - L530 the city past 2^31 saves
-  - L532 its header reads
-  - L533 ...with the population it was saved with
-  - L539 it loads at the month it was saved
-  - L540 the population came back
-  - L541 ...the workforce
-  - L542 ...the posts
-  - L543 ...the posts filled
-  - L544 ...the people out of work
-  - L545 ...the homes
-  - L546 ...the household places
-  - L547 ...the founding endowments it holds (FW9)
-  - L550 ...and the history, month for month
-  - L557 the loaded city plays its next month to the same population
-  - L559 ...the same workforce
-  - L560 ...and the same people out of work
-- **L562 6. the sectors free, at 5 and 10 billion**
-  - L620 fixture: the town has, within
-- **L625 7. money at that size reads**
-- **L628 8. the audit's floor at size**
-- **L631 9. a copy tracks its city month by month**
-- **L638 10. the 1900 city: unfitted plant scales; whole horse posts are bounded**
-  - L669 fixture: the city keeps its 1900 founding and 1901 ladder
-  - L671 fixture: horse hands put posts past the buildings
-  - L686 fixture: the 1900 save carries unfitted pieces
-  - L687 every unfitted piece count is K times the city's, as its buildings are
-  - L697 horse hands differ from the model's factor by at most half a post per tier
-  - L706 fixture: the historical city's live haulage demand needs carters in the horse form
-  - L707 carters round by at most half a post at the model's team capacity
-  - L714 fixture: a historical Bakery's drive has positive work
-  - L718 a partial fitting delivers no fraction of a building
-  - L720 the remaining work delivers exactly one whole fitting
-  - L722 fixture: no indivisible fitting is on site when the tracking save is taken
-  - L747 the historical copy at K =
-  - L770 1900 month
-  - L779 1900 month
-  - L783 1900 month
-  - L784 1900 month
+  - L373 fixture: native spread sales leave less than a billionth of the opening paper book, still above zero
+  - L376 the paper desk keeps its shrinking register equal to its holders through 320 native sales
+  - L377 the desk's cash and face each move to the bank once, including the small remainder
+  - L380 the fault: proportional sales preserve a real register mismatch instead of resetting it to the holders
+  - L387 fixture: the used-car scale input contains an actual financed trade
+  - L398 the native copier scales all four trade flows and preserves the per-car mark
+- **L406 1. the fixture, and its copy K times over**
+  - L445 fixture: the founded city has people, posts and homes
+  - L447 fixture: K times its people passes 2^31
+- **L453 2. the counts read back whole**
+  - L457 the slot header of a save past 2^31 people reads (an int could not parse it)
+  - L458 ...and its population is K times the founded city's
+  - L464 the copy loads
+  - L466 used-car trades, offers, spending and credit scale; the asset mark stays per car
+  - L469 its population is K times the founded city's, past 2^31
+  - L470 ...its workforce too, not stuck at 2,147,483,647
+  - L471 ...both past the int ceiling
+  - L484 its ground is K times the founded city's
+  - L485 ...and its land's books K times the founded city's (scaled with it, 0.7.67): its dry ground that figure
+  - L496 ...its iron as the founded city's: sites and tonnes
+- **L500 3. posts, doors and household places**
+  - L502 every post is K times the founded city's
+  - L503 every home is K times the founded city's
+  - L504 the household places are K times the founded city's, its own hundred included (K endowments, FW9)
+  - L506 ...because the copy holds K founding endowments where the founded city holds one
+- **L510 4. three months at that size**
+  - L519 the months ran
+  - L520 the population is still past 2^31
+  - L521 ...and is the pyramid's, rounded once
+  - L522 the workforce is still past 2^31
+  - L525 the history's last population is the city's
+  - L526 ...its workforce
+  - L527 ...its posts
+  - L528 ...the people out of work
+  - L529 ...and its homes
+- **L531 5. the save round-trips them**
+  - L533 the city past 2^31 saves
+  - L535 its header reads
+  - L536 ...with the population it was saved with
+  - L542 it loads at the month it was saved
+  - L543 the population came back
+  - L544 ...the workforce
+  - L545 ...the posts
+  - L546 ...the posts filled
+  - L547 ...the people out of work
+  - L548 ...the homes
+  - L549 ...the household places
+  - L550 ...the founding endowments it holds (FW9)
+  - L553 ...and the history, month for month
+  - L560 the loaded city plays its next month to the same population
+  - L562 ...the same workforce
+  - L563 ...and the same people out of work
+- **L565 6. the sectors free, at 5 and 10 billion**
+  - L623 fixture: the town has, within
+- **L628 7. money at that size reads**
+- **L631 8. the audit's floor at size**
+- **L634 9. a copy tracks its city month by month**
+- **L641 10. the 1900 city: unfitted plant scales; whole horse posts are bounded**
+  - L670 fixture: the 1900 town holds its founding schools (EDU2)
+  - L671 fixture: the city keeps its 1900 founding and 1901 ladder
+  - L673 fixture: horse hands put posts past the buildings
+  - L688 fixture: the 1900 save carries unfitted pieces
+  - L689 every unfitted piece count is K times the city's, as its buildings are
+  - L699 horse hands differ from the model's factor by at most half a post per tier
+  - L708 fixture: the historical city's live haulage demand needs carters in the horse form
+  - L709 carters round by at most half a post at the model's team capacity
+  - L716 fixture: a historical Bakery's drive has positive work
+  - L720 a partial fitting delivers no fraction of a building
+  - L722 the remaining work delivers exactly one whole fitting
+  - L724 fixture: no indivisible fitting is on site when the tracking save is taken
+  - L749 the historical copy at K =
+  - L772 1900 month
+  - L781 1900 month
+  - L785 1900 month
   - L786 1900 month
-  - L790 1900 month
+  - L788 1900 month
   - L792 1900 month
-  - L797 1900 month
-  - L830 1900 month
-  - L834 fixture: whole horse posts actually break exact K scaling in the played twins
-- **L845 the audit's floor is never under the figures' own step (0.7.63)**
-  - L855 a floor of its own is never under ULP_STEPS of a double's steps at the size, at any size
-  - L856 ...and is the floor exactly below 2^27 units, past every size the other harnesses read it at
-  - L860 ...so the cash-flow statement K's copy missed on rounding alone is within it
-  - L866 a cent never moves: a cent or a part in a trillion, at every size, as before
-  - L867 ...and a size that is not a number keeps the floor alone
-- **L873 money at that size reads in trillions, three figures, no unit past it**
-  - L875 a 10 billion city's treasury, 2.6e13 units (the study's), reads in trillions
-  - L876 ...a million trillion and more is grouped, to three figures
-  - L877 ...a negative one keeps its sign
-  - L878 ...and a trillion still reads as one
-  - L880 cash() prints every whole dollar a double holds, as before
-  - L882 ...and past Formats.WHOLE_DOLLARS_MOST it is amount()'s
-  - L883 ...so a sum past a long's reach is not the saturated $9,223,372,036,854,775,807
-  - L979 the copy loads
-  - L1022 every month the population is past 2^31, whole, and the pyramid's rounded once
-  - L1023 ...and the posts, the doors and the household places add up exactly, every month
-  - L1033 the copy's ground is the city's in its first month: as crowded, the same premium and dollars
-  - L1036 ...and its businesses pay the city's price for it
-  - L1051 ...and in any month its own pull parts from the city's by more, its take-home a person is under the city's:
-  - L1165 the copy at K =
-  - L1176 fixture: neither city's bank fails in the months (EDU2)
-  - L1247 fixture: the grown city loads, to have its building sites emptied
-  - L1258 fixture: ...and nothing is under construction when the copies are taken (within
-  - L1474 the month's money audit closes, to the cent (BankCheck and four more)
-  - L1483 a sector's cash-flow statement closes (MortgageCheck, BankCheck)
-  - L1493 the bank's equity moved by its income and named causes (MortgageCheck, BankCheck)
-  - L1498 the money the audit saw made is the central bank's (LongPlaytest)
-  - L1502 M0 moved by the money made (LongPlaytest, already relative)
-  - L1510 nothing moved after the audit struck (LongPlaytest, MoneyCheck)
-  - L1515 the treasury's window opens where it closed (TreasuryCheck)
-  - L1519 the treasury's closing balance is its cash (TreasuryCheck)
-  - L1525 the treasury's bridge foots (TreasuryCheck)
-  - L1543 the history's GDP parts are the accounts' own, to the cent (HistoryCheck)
-  - L1546 the history's GDP parts add up to its GDP, to the cent (HistoryCheck)
-  - L1552 the history's net income is the sector books', to the cent (HistoryCheck)
-  - L1559 the history's bank figures are the bank's own, to the cent (HistoryCheck)
-  - L1572 ...
-  - L1631 no order judged on its interest asked the bond desk more than Game.deskCallsMost() times
-  - L1652 fixture: the free copy has ground for some building
-  - L1656 orderSize() (BA1) of a gap past the int range is the plots, never a wrapped negative:
-  - L1658 ...a gap of a million buildings is a million where the ground holds them, and the plots where it does not
-  - L1661 ...and the same gap in a building holding more is fewer: ceil(gap / capacity)
-  - L1683 every post,
-  - L1686 ...the posts on offer by job type add up to the total
-  - L1687 ...and the total is every post less those withheld plus the posts past the buildings
-  - L1692 every home is the stacks' quantity times their doors
-  - L1693 ...and the homes by size add up to it
-  - L1695 ...and the landlords' studio and family doors to it too
-  - L1697 the household places are the city's hundred for each founding endowment and the stacks' places
+  - L794 1900 month
+  - L799 1900 month
+  - L832 1900 month
+  - L836 fixture: whole horse posts actually break exact K scaling in the played twins
+- **L847 the audit's floor is never under the figures' own step (0.7.63)**
+  - L857 a floor of its own is never under ULP_STEPS of a double's steps at the size, at any size
+  - L858 ...and is the floor exactly below 2^27 units, past every size the other harnesses read it at
+  - L862 ...so the cash-flow statement K's copy missed on rounding alone is within it
+  - L868 a cent never moves: a cent or a part in a trillion, at every size, as before
+  - L869 ...and a size that is not a number keeps the floor alone
+- **L875 money at that size reads in trillions, three figures, no unit past it**
+  - L877 a 10 billion city's treasury, 2.6e13 units (the study's), reads in trillions
+  - L878 ...a million trillion and more is grouped, to three figures
+  - L879 ...a negative one keeps its sign
+  - L880 ...and a trillion still reads as one
+  - L882 cash() prints every whole dollar a double holds, as before
+  - L884 ...and past Formats.WHOLE_DOLLARS_MOST it is amount()'s
+  - L885 ...so a sum past a long's reach is not the saturated $9,223,372,036,854,775,807
+  - L981 the copy loads
+  - L1024 every month the population is past 2^31, whole, and the pyramid's rounded once
+  - L1025 ...and the posts, the doors and the household places add up exactly, every month
+  - L1035 the copy's ground is the city's in its first month: as crowded, the same premium and dollars
+  - L1038 ...and its businesses pay the city's price for it
+  - L1053 ...and in any month its own pull parts from the city's by more, its take-home a person is under the city's:
+  - L1167 the copy at K =
+  - L1178 fixture: neither city's bank fails in the months (EDU2)
+  - L1249 fixture: the grown city loads, to have its building sites emptied
+  - L1260 fixture: ...and nothing is under construction when the copies are taken (within
+  - L1476 the month's money audit closes, to the cent (BankCheck and four more)
+  - L1485 a sector's cash-flow statement closes (MortgageCheck, BankCheck)
+  - L1495 the bank's equity moved by its income and named causes (MortgageCheck, BankCheck)
+  - L1500 the money the audit saw made is the central bank's (LongPlaytest)
+  - L1504 M0 moved by the money made (LongPlaytest, already relative)
+  - L1512 nothing moved after the audit struck (LongPlaytest, MoneyCheck)
+  - L1517 the treasury's window opens where it closed (TreasuryCheck)
+  - L1521 the treasury's closing balance is its cash (TreasuryCheck)
+  - L1527 the treasury's bridge foots (TreasuryCheck)
+  - L1545 the history's GDP parts are the accounts' own, to the cent (HistoryCheck)
+  - L1548 the history's GDP parts add up to its GDP, to the cent (HistoryCheck)
+  - L1554 the history's net income is the sector books', to the cent (HistoryCheck)
+  - L1561 the history's bank figures are the bank's own, to the cent (HistoryCheck)
+  - L1574 ...
+  - L1633 no order judged on its interest asked the bond desk more than Game.deskCallsMost() times
+  - L1654 fixture: the free copy has ground for some building
+  - L1658 orderSize() (BA1) of a gap past the int range is the plots, never a wrapped negative:
+  - L1660 ...a gap of a million buildings is a million where the ground holds them, and the plots where it does not
+  - L1663 ...and the same gap in a building holding more is fewer: ceil(gap / capacity)
+  - L1685 every post,
+  - L1688 ...the posts on offer by job type add up to the total
+  - L1689 ...and the total is every post less those withheld plus the posts past the buildings
+  - L1694 every home is the stacks' quantity times their doors
+  - L1695 ...and the homes by size add up to it
+  - L1697 ...and the landlords' studio and family doors to it too
+  - L1699 the household places are the city's hundred for each founding endowment and the stacks' places
 
 ## SchoolingLadderCheck.java - 30 labelled assertions
 

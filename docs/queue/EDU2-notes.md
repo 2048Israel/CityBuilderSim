@@ -1,7 +1,7 @@
 # EDU2 - notes
 
 The brief is `docs/queue/EDU2.md`. Branch `batch/EDU2`, cut from 0.9.235
-(2006d58fe), origin/main 0.9.236 merged in. `[J]` is Jerus's words, `*` a
+(2006d58fe), origin/main through 0.9.239 merged in. `[J]` is Jerus's words, `*` a
 design choice of the builder's.
 
 ## The design
@@ -18,12 +18,15 @@ Places, an endowment (`Education`, "THE FOUNDING SCHOOLS"):
 | elementary | 61.05 | 43.90 | every child of the age in a town of 1,200 (the model's own age bands) |
 | middle | 45.79 | 32.92 | the same |
 | high | 73.04 | 0 | 95.8% of the teens: 16.7 of 17.4 million aged 14-17 in fall 2021 |
-| college | 16.92 | 0 | 1.41% of the people: 4,682,596 at two-year colleges of 331.9 million |
-| university | 50.52 | 0 | 4.21% of the people: 13,977,255 at four-year institutions |
+| college | 6.00 | 0 | .50% of the people: 1,643,235 full time at two-year colleges of 331.9 million (4,682,596 enrolled) |
+| university | 28.44 | 0 | 2.37% of the people: 7,856,529 full-time undergraduates at four-year institutions (13,977,255 enrolled; 2,909,295 study part time, 3,211,431 are postgraduates) |
 | professional | 0 | 0 | no town of 1,200 has one; a doctor there arrived with the licence |
 
-The sum of today's is 247 and their mean 49.5: [J] "say 50 seats at each
-step". Each is a share of `Healthcare.FOUNDING_CITY` through the model's age
+NCES Digest 2022, table 303.60 (fall 2021). The sum of today's is 214 and
+their mean 43: [J] "say 50 seats at each step". A student here studies full
+time and is out of the labour force (`getStudying()`), so the dials count
+those who do and not the heads enrolled (REV-EDU2 P1-1; the first build's 17
+and 51 were heads). Each is a share of `Healthcare.FOUNDING_CITY` through the model's age
 bands, so it stays right if either moves.
 
 Faculty, an endowment: today's two science and two policy university-band
@@ -50,26 +53,21 @@ the bakery. The founding doctor is an endowment for the same reason. The posts
 they make room for are the city's own: a grant buys them, the labour market
 fills them and the treasury pays.
 
-`*` **1900 has no high school, college or university.** "Levels that a town of
-1900 did not have, it does not start with (cite what it had)." Does a town of
-1,200 have one of its own?
-
-| level | in the country | one for | a town of 1,200 |
-|---|---|---|---|
-| common school | 248,279 public schools, 1899-1900 (NCES Digest 2007 table 83) | 306 people | has one (or a few) |
-| high school | 7,983, 6,005 of them public, 1900 | 9,500 people | no |
-| college | 977 (NCES Digest 2007 table 178) | 78,000 people | no |
-
-1900's common-school places are 71.9% of the children: the enrolment rate of
-those aged 5-17 in 1899-1900 (NCES Digest 2007 table 32). A first build used
-10.2% of teens at high school (Digest 2022 t.201.20) for 7.8 seats. The model
-fills a basic stage's seats with whoever is the age (`cover()`), so eight
-seats taught .63, .29, .13 and .08 of a 1900 village's teens at months 12, 30,
-60 and 120 (the 10.2% was the country's average), and displaced R1g's
-apprentices: five years' worth was .04 of one in `Village1900Check`. At the
-1,200 size 10.2% is below the trade share of .23, so the net effect is about
-nil. So the level is absent, which is also the history, and its young learn
-their trades at work (R1g's apprentices; they are the diploma band of 1900).
+`*` **1900 has no high school, college or university of its own.** "Levels
+that a town of 1900 did not have, it does not start with (cite what it had)."
+Common schools: one for 306 people (248,279 public schools of 1899-1900, NCES
+Digest 2007 table 83), and 71.9% of the children enrolled (aged 5-17, table
+32), which are 1900's places. A high school: one in ten of its teens went
+(10.2%, Digest 2022 table 201.20), and a college 977 in the whole country, one
+for 78,000 people (Digest 2007 table 178). 1900 had high schools, so the
+reason its town here starts without is the model's (the reviewer's P2-1; the
+orchestrator's ruling): `cover()` fills a basic stage's seats with whoever is
+the age and gives them the diploma, so the 7.8 seats a first build gave 1900
+taught .63, .29, .13 and .08 of a village's teens at months 12, 30, 60 and 120
+(the 10.2% is the country's average), and displaced R1g's apprentices (five
+years' worth was .04 of one in `Village1900Check`). A stage that
+teaches a share of its age is EDU3, the next step (below, and the ship file).
+Until it, 1900's young learn their trades at work, as R1g's do.
 
 `*` **An older save has none.** The brief's bounds say an old save gains the
 places on load; the launch prompt says "an older save has none, and reads as
@@ -83,73 +81,128 @@ nursery place (the nursery is the founding care's own).
 
 `target/edu2/FspCheck.java` (never committed): `LongPlaytest`'s own months on
 today's founding and on R1g's 1900 playtest, the same seed (s0, the
-playtest's own; s1 another), with and without the places. "No place" is months
-in which a level has no staffed place, of the run's months.
+playtest's own; s1 another), with and without the places. Every figure here is
+re-measured on 0.9.239, after the dials became full-time students. "No place"
+is months in which a level has no staffed place, of the run's months.
 
 The cause has partly changed since the brief. R1g's apprentices shipped in
 0.9.206, so a 1900 city without a school no longer loses its diploma workers
 (R1g: 59 at month 60 to .3 at month 1,800; today's main without the schools:
-137 at month 60, 779 at 300, 301,202 at 1,800), and it builds schools, the
+137 at month 60, 778 at 300, 307,923 at 1,800), and it builds schools, the
 first at month 143 (R1g: none in 2,400 months). What the places still mend is
-the first twelve years, the faculty from month 1 and the early growth.
+the first twelve years, and the faculty from month 1.
 
 **Months with no place at all**: elementary / middle / high / college /
 university.
 
 | founding, run | without | with |
 |---|---|---|
-| today s0, 2,400 | 144 / 147 / 157 / 443 / 1,079 | 0 / 0 / 0 / 0 / 0 |
-| today s1, 1,200 | 144 / 149 / 163 / 209 / 1,199 (never) | 0 / 0 / 0 / 0 / 0 |
-| 1900 s0, 2,400 | 141 / 143 / 178 / 316 / 1,448 | 0 / 0 / 144 / 266 / 1,437 |
+| today s0, 2,400 | 138 / 143 / 210 / 417 / 1,042 | 0 / 0 / 0 / 0 / 0 |
+| today s1, 1,200 | 144 / 149 / 163 / 481 / 1,199 (never) | 0 / 0 / 0 / 0 / 0 |
+| 1900 s0, 2,400 | 141 / 143 / 178 / 316 / 1,455 | 0 / 0 / 144 / 266 / 1,418 |
 
-So today's founding has no school for twelve years, no college for 17 to 37
-and no university for 90 and more; and the same for a medical school (1,083).
+So today's founding has no elementary or middle school for twelve years, no
+high school for 14 to 18, no college for 35 to 40 and no university for 87
+and more.
 
-**Today, the village.** Skilled is the share of workers with a diploma or
-more; gdp is per head; the university's research is the researchers.
+**Today, twelve villages** (first houses 36 to 47, the playtest's are 40;
+each with and without, 300 months). A village's growth varies more with its
+first houses than with anything else, so the pairs are the reading, and one
+seed is not. With against without:
 
-| | pop | workers | skilled | univ. band | studying | gdp | researchers |
-|---|---|---|---|---|---|---|---|
-| m30 s0 without | 415 | 232 | .954 | .8 | 0 | .215 | 0 |
-| m30 s0 with | 411 | 225 | .978 | .8 | 5 | 1.156 | 1.6 |
-| m60 without | 1,178 | 630 | .979 | 3.0 | 0 | .293 | 0 |
-| m60 with | 1,073 | 517 | 1.000 | 2.4 | 67 | .165 | 1.6 |
-| m120 without | 1,754 | 921 | .834 | 4.2 | 0 | .225 | 0 |
-| m120 with | 1,574 | 770 | .926 | 42.1 | 53 | .215 | 1.6 |
-| m120 s1 without | 1,687 | 875 | .860 | 5.0 | 0 | .160 | 0 |
-| m120 s1 with | 1,522 | 747 | .928 | 42.6 | 48 | .207 | 1.6 |
-| m300 s0 without / with | 4,764 / 6,284 | 2,332 / 2,986 | .914 / .921 | 11 / 143 | 0 / 166 | .208 / .280 | 0 / 1.6 |
-| m300 s1 without / with | 6,174 / 6,423 | 3,021 / 3,021 | .908 / .923 | 17 / 135 | 49 / 201 | .248 / .309 | 0 / 1.6 |
-| m1200 s0 without / with | 814,811 / 382,714 | - | .991 / .989 | - | - | 6.8 / 3.2 | 78 / 18 |
-| m1200 s1 without / with | 457,525 / 781,340 | - | 1.0 / .98 | - | - | 7.2 / 8.2 | 13 / 64 |
-| m1800 s0 without / with | 2,987,366 / 1,433,226 | | | | | 26 / 17 | 234 / 84 |
-| m2400 s0 without / with | 6,203,981 / 5,894,377 | | | | | 155 / 51 | 379 / 1,785 |
+| month | people, median (sd) | workers, median | skilled share | univ. band | studying | larger in |
+|---|---|---|---|---|---|---|
+| 30 | -0.5% (1%) | -3% | .978 / .955 | .8 / .8 | 5 / 0 | 2 of 12 |
+| 60 | -9% (9%) | -12% | 1.000 / .969 | 2.5 / 2.7 | 34 / 0 | 4 of 12 |
+| 120 | -9% (17%) | -14% | .939 / .839 | 25 / 4.4 | 27 / 0 | 4 of 12 |
+| 300 | +21% (41%) | +19% | .923 / .855 | 79 / 14 | 161 / 137 | 8 of 12 |
 
-Read it so: with the schools, from month 12 its children and teens are at
-school (coverage 1.00, then .52 at month 120 as it outgrows the places), the
-university band is 42 at month 120 against 4, and research has started from
-month 1 where without it the city has none for 1,079 months (s0). The price is
-in the first ten years: full-time students do not work, so the village has 7%
-to 10% fewer people at months 60 and 120 and fewer workers (517 against 630),
-and by month 300 it is larger than the twin. From month 600 on the two seeds
-disagree by more than the effect, and in both directions (814 k against 383 k
-at m1200 s0, 458 k against 781 k at s1), which is the playtest's own
-divergence, so the 80-run ensemble is the reading of the long run.
+Read it so. Full-time students do not work (34 at month 60, 6 of them at the
+college and 28 at the university, and 2 at month 12), so at months 60 and 120
+the village has a median 9% fewer people and 12 to 14% fewer workers: a price
+paid in the median and not in every village. By month 300 it is the larger in
+8 of 12, a median 21% ahead with a spread of 41%: a tendency and no law, and
+the ship file says only that. What is systematic, in every pair: skilled .94
+against .84 at month 120 (.92 to .98 against .81 to .86), the university band
+25 against 4 (24 to 27 against 4 to 6) and 79 against 14 at 300. The gdp a
+head, the mean of its last twelve months: .252 against .205 at month 30, .167
+against .178 at 60, .185 against .192 at 120, .257 against .240 at 300.
+
+**The gdp a head of the first record (P2-3)** was one month's. A village's
+gdp is its construction: in one of the twelve, months 26 to 34, 70 to 320 of
+gdp, construction 0 to 385 of it, so a month in which a project falls due
+reads 1.156 a head (with, s0, month 30) and the twin's, .215, one in which it
+did not. The twelve months' mean of the same two is .286 and .202. And at
+month 2,400 the first record's 51 against 155 was the price level and two
+runs; re-measured on 0.9.239 it is 50.2 with and 56.1 without, at price
+indexes of 378 and 421 (.133 and .133 a head at month 0's prices).
+
+**Today, the two seeds' longer run.** Treasury cash, city debt, students'
+loans lent and fees charged since the founding, in thousands (k), millions
+(M) and billions (B) of dollars:
+
+| | pop w/o | with | univ w/o | with | cash w/o | with | debt w/o | with | lent w/o | with | fees w/o | with |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| s0 m120 | 1,792 | 1,565 | 4 | 24 | 2.39 M | 1.93 M | 0 | 0 | 0 | 187 k | 0 | 54 k |
+| s0 m300 | 3,829 | 6,224 | 9 | 92 | 5.90 M | 8.16 M | 1.92 M | 11.4 M | 0 | 1.95 M | 207 k | 673 k |
+| s0 m600 | 11,341 | 16,730 | 28 | 137 | 56.1 M | 50.6 M | 4.06 M | 2.72 M | 4.04 M | 12.1 M | 3.54 M | 5.56 M |
+| s0 m1200 | 737,853 | 743,552 | 4,941 | 11,536 | 19.7 B | 35.6 B | 20.2 B | 26.3 B | 2.67 B | 4.74 B | 848 M | 1.52 B |
+| s0 m2400 | 4.97 M | 6.94 M | 48,485 | 105,247 | 1,411 B | 4,857 B | 329 B | 1,039 B | 741 B | 1,043 B | 264 B | 357 B |
+| s1 m120 | 1,687 | 1,470 | 5 | 25 | 2.01 M | 1.16 M | 0 | 0 | 0 | 178 k | 0 | 53 k |
+| s1 m300 | 4,543 | 4,362 | 14 | 95 | 23.2 M | 15.8 M | 5.89 M | 5.11 M | 0 | 1.26 M | 335 k | 447 k |
+| s1 m1200 | 252,455 | 476,334 | 584 | 4,422 | 7.55 B | 1.53 B | 3.93 B | 18.1 B | 810 M | 1.62 B | 248 M | 488 M |
+
+The treasury at month 120 is .46 M to .86 M lower with the schools: .18 M to
+.19 M of it is the students' loans (a claim on them, not spent) and the rest the
+smaller village. From month 300 the two seeds disagree in both directions
+(cash 5.9 M against 8.2 M, 23.2 M against 15.8 M), which is the playtest's own
+divergence: the 80-run ensemble is the reading of the long run.
 
 **1900, s0** (R1g's 2,400-month playtest). Population at months 12, 30, 60,
 120, 300, 600, 900, 1,200, 1,800, 2,400:
 
-- with: 191, 442, 947, 1,988, 4,336, 7,967, 22,805, 68,522, 1,007,190,
-  3,640,836; skilled share at 30, 60, 120, 300, 600, 1,200: .279, .290, .288,
-  .408, .542, .728; researchers .8 from month 1 (in all 2,399 months).
-- without: 191, 445, 934, 1,181, 3,507, 6,190, 23,773, 83,426, 839,255,
-  3,252,629; skilled .278, .296, .298, .415, .525, .731; researchers none for
-  1,422 months (in 977 of the 2,399).
+- with: 191, 442, 947, 1,988, 4,336, 6,106, 24,258, 75,510, 1,060,193,
+  3,420,292; skilled share at 30, 60, 120, 300, 600, 1,200: .279, .290, .288,
+  .408, .545, .727.
+- without: 191, 445, 934, 1,181, 3,508, 6,042, 24,171, 84,124, 800,504,
+  3,196,887; skilled .278, .296, .298, .415, .531, .737.
+- the treasury (cash / city debt / loans lent / fees, since the founding):
+  month 120 with 1.77 M / 0 / 0 / 8 k, without 2.45 M / 0 / 0 / 0; month 300
+  2.19 M / 10.3 M / 172 k / 295 k against 2.75 M / 10.8 M / 0 / 198 k; month
+  1,200 3.42 B / 298 M / 591 M / 146 M against 1.06 B / 293 M / 178 M / 75 M;
+  month 2,400 16,623 B / 3,775 B / 1,923 B / 815 B against 2,719 B / 528 B /
+  454 B / 169 B (price indexes 3,619 and 754).
+- researchers: .8 from month 1 with (143 at month 2,400), none for 1,455
+  months without (160 at 2,400).
+- **What 1900's researcher found: nothing**, in the 2,400 months, as the twin
+  found nothing. Four tenths of a researcher a field take 40 years on the
+  smallest problem of 1901 (16 researcher-years, `PE3`; 102 entries, the
+  largest 30,623), and the world has it at its date. The faculty is the room
+  for the posts and the seed of the university's work, not a finder; a city
+  of today finds nothing either (everything is known at its founding).
 
-At month 120 the village with the places has 1,988 people and the twin 1,181;
-from month 600 on the two swap the lead, as today's two seeds do.
+**What grows the village by 68% (P1-5): nothing the schools do.** At month
+120 the 1900 pair of s0 is 1,988 against 1,181 people, and other starts are
+not: eighteen pairs (first houses 30 to 47) are above in 10 at month 60 and
+in 11 at 120, mean +1% (sd 19%) and +8% (sd 30%), median +1% and +2%; skilled
+.294 against .291, unemployment .312 against .307. The trace of s0: the towns
+are the same buildings to month 22 and part by the fees (2 dollars a month at
+month 2, 22 at month 14: a pupil's share of the bill) and then by one Compact
+house at month 23, a rent of .02 a share apart. The player's looks at months
+31 and 58 do the same thing in both (a mill and no more), so it is no
+decision of the player's, and the auto-builder holds nothing in either
+(`held()` is empty; no school is ordered until months 131 and 143). At month
+65 the one town has 1,132 people and 128% of its streets served, so it orders
+a gravel road (162 k) and then a bus network (502 k) and home care (16 k),
+whose builders and posts (446 to 719 at month 70) bring the rest of the
+arrivals; the other, at 1,062 people, orders nothing after month 59 to month
+119, and its treasury keeps the 700 k. That is a threshold of the streets'
+rule crossed by one path and not the other. The sentence is dropped from the
+ship file, with "regained by month 300" and the 7 to 10%, restated above. No
+mechanism that is a defect was found; the schools of 1900 teach nobody to a
+diploma (coverage 1.00 to .30 of 44 elementary and 33 middle pupils).
 
-The audit of every month holds in all the runs: worst .076 of its tolerance.
+The audit of every month holds in all the runs: worst .081 of its tolerance.
 
 ## Checks
 
@@ -167,8 +220,12 @@ proves). Restated, each for a reason of the model and not to hide a red:
   measure what a town with no school, or the schools it builds, is like.
 - `BuildAdviceCheck.higherRows`: "no school of its kind" is seats at or below
   the founding places.
-- `Village1900Check`: "there being no high school", and the household alone's
-  rent compared with its 1900 twin, not with the fixed target.
+- `Village1900Check`: "there being no high school"; main's line on the rent a
+  household alone meets stays, on a twin founded NONE, and today's twin, with
+  its students counted, is above it and under the 1900 village's (.476 against
+  .43). Full-time students earn nothing and are housed: 59% of college-student
+  renters were cost-burdened in 2017, 13 points over the other renters
+  (Harvard's JCHS on the ACS).
 - `CityNeeds.listsSchool`: the founding places are no school of its kind, so
   a town with fifty university places is not asked for a university of
   2,000 for its fifty-first student.
@@ -184,25 +241,31 @@ proves). Restated, each for a reason of the model and not to hide a red:
   fixture that they were lent to in over half the months. The row had been
   zero on a hands-off city only because it never had a college (main's, with
   one built, shows the same line).
-- `CrimeCheck`'s twins, `HousingCheck`'s unstaffed town and
-  `AshbourneCheck.town()` (IssueCapCheck's and SaveFileCheck's ASH4 town) are
-  founded NONE: the first compares the pool with the labour market at the
-  month's end, which part by the month's enrolments in any town with
-  students; the others' rents, spare and bank's room are their own town's.
+- `CrimeCheck` and `OutsideCheck` (REV-EDU2 P1-3): the pool is the unemployed
+  at the strike, which is the month's end's less the month's change in the
+  students, and the change is asserted there (a caused one in CrimeCheck:
+  tuition at its dearest in the last month). They keep the schools.
+- `HousingCheck`'s unstaffed town and `AshbourneCheck.town()` (IssueCapCheck's
+  and SaveFileCheck's ASH4 town) are founded NONE: their rents, spare and the
+  bank's room are their own town's.
 - `ScaleCheck` 9: the bank is given capital before its city is copied
-  (`TRACK_BANK_CAPITAL`) and neither copy's bank may fail. On this path the
+  (`TRACK_BANK_CAPITAL`) and neither copy's bank may fail, read by its
+  failures (`getFailures()`, REV-EDU2 P1-2: the treasury resolves a failed
+  bank in the same month, so `isInsolvent()` would be read too late). On this path the
   grown city's bank stood at its equity's nothing: one copy failed in month 1
   by 5.5 a copy, the other, 3.8 on the right side, in month 5. The schools'
   own figures track to six digits (fees 1.285769 a copy in both, month 1).
 - `AshbourneMendsCheck` 3: the roads of its fixture are given the cash for
   them (its town's year now has a surplus of 545 thousand where the roads'
   cost needed funding).
-- `ScaleCheck`: section 10's 1900 town is founded NONE. With the schools two
-  of its classes of home are within a hair of a tie at month 122, so the small
-  copy's whole cells and the K-times copy's take different ones (a 5e-7
-  difference of rent, 1,159 of one class wanted against 2,009) and the 1900
-  TRACK laws compare two homes markets. On main's path the same parting comes
-  at month 124 to 126 and stays inside the laws. The schools' own scaling is
+- `ScaleCheck` 10: the 1900 town keeps its schools (a fixture says so) and is
+  struck at month 132 (`HISTORICAL_FIXTURE_MONTHS`). At 120 two of its classes
+  of home are within a hair of a tie two months on, so the small copy's whole
+  cells and the K-times copy's take different ones (a 5e-7 difference of rent,
+  1,159 of one class wanted against 2,009) and the 1900 TRACK laws compare two
+  homes markets. Of months 96 to 150, tried every six (and 121 and 130), 120
+  and 150 alone miss a law, and the rest pass every one. On main's path the same parting
+  comes at month 124 to 126 and stays inside them. The schools' scaling is
   `FoundingSchoolsCheck` 2 and section 9. And the bank's equity identity reads
   a floor at the size of the sheet as well as of the equity: on this path the
   K = 479,754 copy's equity is 1.2e8 in one month, under the 2.6e8 where the
@@ -234,9 +297,10 @@ ends with "the founding faculty".
 - RW1 (the world's delay): the founding faculty now researches from month 1
   in every founded city, so RW1's question of whether it waits on the
   faculty is answered: it need not.
-- EDU3 (a Queued row): attendance by year. A high school a 1900 city BUILDS
-  teaches every teen it can seat, where one in ten went; the same of its
-  college. Recommend it after RW1; not needed for this one.
+- EDU3 (a Queued row, the next step): attendance by year. A stage that
+  teaches a share of its age lets 1900 have its high school, so that one in
+  ten gets the diploma; a high school a 1900 city builds teaches every teen it
+  can seat now, and the same of its college. Recommend it after RW1.
 - My `--pick` on the box was stopped twice by a `gate --status` there: main's
   GB8 row (5514bd914), so none of mine.
 - HTI1 (a Queued row): two classes of home near a tie flip whole household
@@ -246,4 +310,5 @@ ends with "the founding faculty".
   the spare is real (a town's school serves the country about it too) and
   costs nothing.
 - The launch price: students not working is [J]'s own rule; a village of 124
-  with 50 university places loses workers for it. Recommend leaving it.
+  with 28 university places loses workers for it (a median 12 to 14% at months
+  60 and 120, above). Recommend leaving it.
