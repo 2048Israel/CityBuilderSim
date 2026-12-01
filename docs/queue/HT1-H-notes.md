@@ -32,24 +32,32 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — successor checkpoint, 2026-12-01 14:58
+### What is next — successor checkpoint, 2026-12-01 15:30
 
 Current pushed branch tip is `587005e56`, model main `0b0ed123e` (0.9.245).
 The seven original harness repairs (nine keys) remain; three unchanged
 full runs each retire RailDepot's two keys and ForeignDebt/Auction's one
 each. All nine calls in that first baseline group are terminal exit 0.
-The current disposition is nine mended, four retired, 56 open of 69;
+The current disposition is nine mended, five retired, 55 open of 69;
 `target/ht1-h/resume-dispositions.json` is the working key ledger, not a
 registry edit. No new harness source has been edited since the main merge.
 
-One foreground helper, `cheap_baselines`, is executing grouped unchanged
-DenominationCheck, OrderDoorCheck and HoldersCheck runs. Its owned controller
-is Bash PID 946920, named wrapper PID 946949, tool session 58346. Its brief
-is `target/ht1-h/next-baselines-brief.md`, receipts under
-`target/ht1-h/resume-baselines/<Harness>/run-N/`. Wait for its final report;
-do not start another check/helper beside it. Confirm green rows three times,
-trace a red only once before deciding its fixture mend, and commit each
-harness's complete proof separately. Continue cheapest remaining harnesses;
+Denomination's TP1 row has since passed three full runs; its six unrelated
+HCT1 reds remain. Local notes tip is `13a99d412`; the next push is due with
+the next whole harness step. OrderDoor and Holders reproduce one and four
+owned red lines respectively on unchanged main; no repeats were made.
+All baseline/diagnosis jobs from `cheap_baselines` are terminal.
+Holders' two native candidates are terminal, no tracked source changed,
+and no complete causing mend exists. Park its four rows and OrderDoor's
+one row while taking cheaper remaining harnesses. Read the failed-policy
+and partial opening-census evidence under `target/ht1-h/holders/` before
+returning; do not repeat either unchanged attempt. No model defect is
+asserted for the untraced bank-paper tail, and no hook is approved.
+One helper, `cheap_baselines`, is now ranking remaining cheap baseline
+candidates from timing artifacts/map fixture counts, read-only, no JVM.
+Wait for that report, then dispatch one grouped unchanged baseline task.
+No other helper/check is active. Fresh fetch at 15:29 still has main
+`0b0ed123e`; no new merge is needed. Continue cheapest remaining harnesses;
 the FloatLink/Desk paid-tax patch stays unapplied until current-model
 baselines require it. Read the remaining row's current line before mending.
 
@@ -419,6 +427,76 @@ EconomyManager and DebtManager tax agree at 353.44–387.63, and payer cash
 stays positive (187,766 down to 129,181). Probe exit 0. The tracked fixture
 will stop on completion, with an asserted 120-month work bound, rather than
 wait the probe's extra months or search for a favourable fee quote.
+
+### HoldersCheck / OrderDoorCheck — current-main reds, Holders mend in progress
+
+The grouped unchanged baseline on `0b0ed123e` reproduces one OrderDoor and
+four Holders HT1-H assertion failures, each once. Their owned rows are
+correctly labelled NEW by the effective judge: this batch's own registry
+exemptions are deliberately vetoed. The first grouped wrapper is exit 4;
+Holders native exit 4, OrderDoor native exit 1. Shared Maps, Stale and tree
+stages pass. No source edit or tested OrderDoor order was attempted.
+
+OrderDoor m200: doors 174.874507416 / 397.197040948; NOI
+-0.0287624865867 at tested rate 2.99130782%; mortgage quantities 0/1 and
+0/2. The closed-card control has positive NOI 0.464811637812 but still
+0/1 and 0/2. Closing cards alone therefore cannot cause its edge. The
+proposal is actual funded affordable unmatched demand through native
+HousingMarket state/restore, preserving existing leases, assets and bases,
+DEAR/yard/ground and NORMAL/no-raise predicates. It remains unimplemented.
+
+Holders m62: household/bank face 168.49 / 121.40 of 289.89; desk inflow
+m63–65 is 0.228575037166 / 0.246660152314 / 0.0955599540035; CB reaches
+100% at m66. The four rows are quiet desk, bank exhausted before whole book,
+household step and household paper at middle save. `setSpare` keys off mean
+disposable, while the native settlement sells paper for an actual positive
+shopping gap; card bankruptcies also cause departures.
+★ Take Holders first as the smaller causing candidate. Existing no-cards
+from founding is an allowed fixture input, plus supported native income/bill
+policy if needed, keeping treasury/payer counterparts. Require actual hard
+quiet-desk/departure premises; a larger finite mean cushion is insufficient.
+No new model hook, erased asset or weakened law is authorized by this call.
+Baseline receipts and hashes:
+`target/ht1-h/resume-baselines/{HoldersCheck,OrderDoorCheck}/run-1/`;
+scoped source/proposals: `group2-diagnosis/`. All baseline/Where jobs ended.
+
+The single max-support/no-cards Holders candidate is not a mend: native
+exit 4 at the same four labels, departures exactly zero but paper sales
+m66–68 still 0.000413681199166 / 0.106962224791 / 0.000567115900278;
+CB reaches 100% at m69. Inputs are the native MAX food aid, EI, pensions
+and student grants, zero wage tax and no cards from founding. Exact gap
+observation finds an orphan holder with 0.1407346 homes, paper 0.0669173,
+disposable zero and spent/gap 0.000314885; an expired-EI cell also has
+zero income and gap 3.82037. Aid enters savings rather than disposable.
+The observer and separately compiled uninstrumented normal-model candidate
+agree. No tracked source changed; all owned jobs ended. Evidence:
+`target/ht1-h/holders/report.md`, `native-policy/`, `policy/run.log`.
+★ Reject further cushion/support increases and a new recurring-income model
+input here. Explore one small native opening census or isolated whole-book
+context, retaining all existing played cash/coupon/save coverage and any
+explicit demographic coverage. Never prune inherited holders/assets/bases
+after the interval opens. If no small native route exists, park this hard
+case for remaining time and take the next cheap harness; it is not mended.
+
+The one permitted alternative prototype is also not a complete mend:
+fresh scratch Game/lineOff, zero inherited savings/paper guard, declared
+SENIOR opening pyramid, PM population/families/household census, native
+max pension/buildings and two opening months before the unchanged issue.
+Quiet desk and departures are exactly zero, but bank face remains
+7.97088070174e-5 at m6 and 6.70130656650e-6 at m7, clearing only at CB100%
+m8. Native exit 3: the other three original targets still fail. All old
+cash/curve/M0/conservation/save/twin laws pass; eight audits close, none
+break. Native births use total population, so the restricted census does
+not persist (orphan children, then tiny adults); working/dependant/jobless/
+student coverage within section 9 would also need preserving explicitly.
+Private `Game.openMarketOperation` has no equivalent public execution route;
+manual transfers would bypass the guarded implementation. No native model
+defect is claimed for the untraced bank tail. No tracked source changed,
+all owned jobs terminal. Evidence: `target/ht1-h/holders/alternative-report.md`
+and `retired/` complete receipts/hashes.
+★ Park Holders as unfinished; do not round the bank tail to zero, move the
+existing bounds or claim three of four conditions repaired. Take another
+cheap harness and return only with a new concrete native cause if time allows.
 
 ## Rows retired on merged main
 
