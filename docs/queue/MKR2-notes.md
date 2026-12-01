@@ -457,7 +457,7 @@ files alone), so the 80 runs stand. Every mended harness was run on this branch 
 **What moved, for all seven:** OX2. The m61 town of `AshbourneCheck` was played month by month on main,
 this branch, the branch without OX2 and the branch without MKR2's own files (four class trees, scratch).
 The four are the same to month 3 and part in month 4, where OX2 is in; the trees without OX2
-follow main to about 0.1% (population 4,877 and 4,878 at m61, bank room 920k and 1,315k).
+follow main closely (at m61 population 4,877 and 4,878, the bank's equity 567k and 573k, its room 920k and 1,315k).
 
 - **IssueCapCheck (11).** The room is right. `Game.auctionBidders()` strikes it as equity / 8%, less the weighted book, over a
   fifth: 62.5 of it a dollar of equity. Read from the bank's own getters in both trees it is
