@@ -227,6 +227,9 @@ public class CrimeCheck {
         for (Game g : new Game[] {bare, policed}) {
             quietly(() -> {
                 g.run();
+                // NO FOUNDING SCHOOLS (EDU2): the pool is the labour market's at its strike, before the month's enrolments and graduates, so in a
+                // town with students the two part by the month's change in them; this town's prisoners are what it measures.
+                g.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
                 // XR1 (2026-10-21): this city measures crime and its police, not the currency. Under THE FLOAT the bare
                 // twin stood at 1,586 people, 76% covered by the founding constabulary and 0.88x Canada, so "crime is
                 // above Canada's" had no city to read; the rate is held where the founding leaves it, in both twins.

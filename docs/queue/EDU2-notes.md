@@ -178,6 +178,22 @@ proves). Restated, each for a reason of the model and not to hide a red:
   `ConstructionControlCheck` 8: the restart is priced at home's multiple, as
   REV-FC2 has the model (`Game.quoteRestart()`). The two multiples were equal
   on every path the harness had played.
+- `TreasuryCheck` 5: a hands-off city's "everything else" row is its students'
+  loans and nothing else, to the same tolerance (the founding college's
+  students borrow, principal and no budget line; the journal names it), with a
+  fixture that they were lent to in over half the months. The row had been
+  zero on a hands-off city only because it never had a college (main's, with
+  one built, shows the same line).
+- `CrimeCheck`'s twins, `HousingCheck`'s unstaffed town and
+  `AshbourneCheck.town()` (IssueCapCheck's and SaveFileCheck's ASH4 town) are
+  founded NONE: the first compares the pool with the labour market at the
+  month's end, which part by the month's enrolments in any town with
+  students; the others' rents, spare and bank's room are their own town's.
+- `ScaleCheck` 9: the bank is given capital before its city is copied
+  (`TRACK_BANK_CAPITAL`) and neither copy's bank may fail. On this path the
+  grown city's bank stood at its equity's nothing: one copy failed in month 1
+  by 5.5 a copy, the other, 3.8 on the right side, in month 5. The schools'
+  own figures track to six digits (fees 1.285769 a copy in both, month 1).
 - `AshbourneMendsCheck` 3: the roads of its fixture are given the cash for
   them (its town's year now has a surplus of 545 thousand where the roads'
   cost needed funding).
@@ -199,8 +215,11 @@ proves). Restated, each for a reason of the model and not to hide a red:
 `setFoundingSchools` removed from `Game.buildWorld()` 65 of them fail
 (`target/edu2/mut`, out of the tree).
 
-Runs, by `batch-check`, on the laptop one at a time (the box was busy):
-PENDING.
+Runs, by `batch-check`: 160 harnesses by name on the laptop and the gate box
+(the ones that found or play a city), green but for main's known reds
+(FundCheck, HoldersCheck, BondCheck, OrderDoorCheck, HealthCheck,
+DeathRecordCheck, CarCheck, GroundSkipCheck, UiSteadyCheck), and the reds
+above, each mended and rerun green. The whole suite is the dry run's.
 
 ## For the manual
 

@@ -168,6 +168,9 @@ public class ScaleCheck {
      */
     static final long TRACK_CITY_TIMES = 10;
 
+    /** The capital section 9's bank is given before its city is copied, in what a resolution would leave it with (EDU2): a bank that fails does so in one month. */
+    static final double TRACK_BANK_CAPITAL = 4;
+
     /** The most months section 9 plays the grown city, its sectors held, to see its building sites empty before it is copied (BA1, 2026-11-04). */
     static final int TRACK_SITE_MONTHS = 60;
 
@@ -1156,6 +1159,7 @@ public class ScaleCheck {
         out.printf("      the city side: %,d copies of the grown city, its copy %,d%n", times[0], times[1]);
         Figures[][] seen = new Figures[2][FREE_MONTHS];
         double[][] registers = new double[2][FREE_MONTHS + 1];
+        boolean failed = false;
         for (int c = 0; c < 2; c++) {
             Game g = trackCopy(root, sites, times[c], "track" + times[c], null);
             assertTrue("the copy at K = " + times[c] + " loads", g.getLoadFailure() == null);
@@ -1164,8 +1168,10 @@ public class ScaleCheck {
                 quietly(() -> g.simulateMonths(1));
                 seen[c][i] = new Figures(g);
                 registers[c][i + 1] = registersMiss(g);
+                failed |= g.getBank().isInsolvent();
             }
         }
+        assertTrue("fixture: neither city's bank fails in the months (EDU2)", !failed);
         double[] worst = new double[Figures.NAMES.length];
         for (int i = 0; i < FREE_MONTHS; i++) {
             double[] miss = seen[1][i].missAgainst(seen[0][i], TRACK_TIMES);
@@ -1248,6 +1254,13 @@ public class ScaleCheck {
         // FS2: the sites are emptied by this fixture's own months, every sector held, so a town that keeps one on site fails as a fixture (no Observation)
         boolean sitesEmpty = left == 0;
         assertTrue("fixture: ...and nothing is under construction when the copies are taken (within " + TRACK_SITE_MONTHS + " months)", sitesEmpty);
+        // A BANK'S FAILURE IS ONE MONTH, which no K scales (EDU2; as SK1's branches, held in trackCopy()). On EDU2's path the grown city's bank came
+        // to its equity's nothing: the city's copy failed in month 1, by 5.5 a copy of it, and the copy K times over, 3.8 the other side of the line, in
+        // month 5, so the treasury's 1,288 for its shares stood 3.2e-2 of its cash between them for four months. The treasury pays in what a
+        // resolution would TRACK_BANK_CAPITAL times over, and section 9 asserts that neither fails.
+        double capital = TRACK_BANK_CAPITAL * g.getBank().resolutionExitEquity();
+        g.setCashForTest(g.getCash() - capital);
+        g.getBank().takeResolutionCapital(capital);
         quietly(() -> g.saveGame(10, "scalecheck grown, sites empty"));
         return sitesEmpty ? files : null;
     }
