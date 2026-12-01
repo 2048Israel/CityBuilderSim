@@ -1,6 +1,6 @@
 # UX15 - the new borrow screen: notes
 
-Built 2026-11-30 and 12-01 on `batch/UX15`, main merged at 0.9.240 (MWT1) and 0.9.241 (Bundle B). The brief is `docs/queue/UX15.md`, the mockups and Jerus's
+Built 2026-11-30 and 12-01 on `batch/UX15`, main merged at 0.9.240 (MWT1) and 0.9.241 (Bundle B) and 0.9.242. The brief is `docs/queue/UX15.md`, the mockups and Jerus's
 pick `docs/studies/ux15/README.md`: **B, the ticket**, for quick borrowing ("i love ticket.png image for its wuick borrow") and **A ★**
 as the whole page. No month moves: everything added to the model is read by the screens or run by the player's own press, so no ensemble
 is owed (section 5, the trace).
@@ -78,7 +78,24 @@ is owed (section 5, the trace).
 
 ## 5. The checks
 
-CHECKS-GO-HERE
+All on the laptop, one harness at a time under 85% committed (the gate box had gates and an ensemble throughout), in the real window where
+a harness has one.
+
+| check | result |
+|---|---|
+| `BorrowCheck` (new) | all OK. Every option's quote is `Game`'s own for the same terms, every option issued to the cent with the effect's every figure the books' after it, a stale quote books nothing, each preset its getter's, what is not on offer says why; the months after close in the money audit |
+| `BorrowScreenCheck` (new, 9 sections) | all OK. 104 options pressed on the panel's page, 48 on the wide page and 48 on the ticket, each quote on show compared line for line with `Game`'s; 8 sales pressed on each surface, booked as shown to the cent; the doors; a quote that moved; the amount; what is not to be had; where they stand at 1920x1080 (1536x960 on this laptop), 1536x864 and 1280x720; a draw that sets nothing again; another city |
+| mutations of `BorrowCheck` | 8 of 8 red: the floor without the new paper, the overdraft not cleared, a stale quote booked, the books not priced again, the cap not passed, hold ignored, the gap not raised, the fee's refusal dropped |
+| mutations of `BorrowScreenCheck` | 12 of 12 red: the ratio after drawn as the one before, the ticket's month twelvefold, the ticket's term tile asking another, Callable ignored, a money carried to but not asked in, the ticket over the needs bar, a page leaving the ticket open, another city keeping the ask, the button on with nothing raised, the quote's dot and the ticket's tile sized again at every draw, a replay's month closing the ticket. One more was no change at all (a term one longer falls to the same term) and was made sharper |
+| `KeptCheck` (whole) | green; it found the page setting eight sizes and styles again at every draw, mended, and held on the docked quote and the ticket by `BorrowScreenCheck` 8 |
+| `KeptTimingCheck`, `FrameCheck`, `NeedsBarCheck`, `ToastCheck`, `MoneyWordsCheck`, `MapWaitCheck`, `MapHooksCheck`, `OpeningPoliciesCheck`, `NewGameCheck`, `ReplayCheck`, `CreditsCheck`, `GdpCheck`, `AuctionCheck`, `DebtMoneysCheck`, `FloatLinkCheck` | green |
+| `UiSteadyCheck` (walks the five new pictures' pages) | main's one known red alone (the government-revenue line, UX10's) |
+| `--fast` | green: 0 firm findings of `Stale` |
+| the trace | the History page after 2,406 months, drawn from main's classes at 0.9.240 and from this branch's: the same picture to the pixel. No ensemble owed |
+| before and after | `docs/studies/ux15/pictures/` and `pictures/after/` |
+
+`tools/pick.sh` says ALL (`AllChecks.java`), and a review is needed (money: `DebtManager`; `Platform.runLater` in `ui/BorrowScreen` and
+`ui/FinancesScreen`; `ui/UserInterface`).
 
 ## 6. For the manual
 
