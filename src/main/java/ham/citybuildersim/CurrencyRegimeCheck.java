@@ -1243,8 +1243,11 @@ public class CurrencyRegimeCheck {
 
     /* ================= 7. under a peg the dial is the US's rate plus the spread; the aim ================= */
 
-    /** The year of prices section 7 puts the index on: rising 6%, a few points over the 2% target, so the inflation rule's dial is not the neutral one. */
-    static final double PRICE_RISE = .06;
+    /**
+     * The year of prices section 7 puts the index on: rising 9%, so the inflation rule's dial is neither the neutral one nor the peg's own rate. At 6% (to EDU2) the
+     * rule's 7.96% stood beside the peg's 7.75% on main, and on the founding schools' path 7.76%.
+     */
+    static final double PRICE_RISE = .09;
 
     /** Plays a month and returns the dial it set: nothing else moves the policy rate in a month. */
     static double dialAfter(Game g) {

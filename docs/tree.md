@@ -395,6 +395,14 @@ adds its line here, not in `CLAUDE.md`.
                                    the playtest's way for five years - the rent over its target at 1901's
                                    wages, the diploma posts beyond the workers, the exporters' staffing
                                    gate, nobody arriving, and the treasury owing nothing
+        FoundingSchools.java       the schools and the faculty a city is founded with (EDU2, 2026-11-30;
+                                   docs/queue/EDU2-notes.md): none, 1900's or today's, an endowment as the
+                                   founding care is, sized by Education's THE FOUNDING SCHOOLS dials, read
+                                   by BuildingManager's places and Game.foundingFaculty(), saved by name
+        FoundingSchoolsCheck.java  each preset both ways against a twin without them, the endowments, a
+                                   school built beside them, what they teach and charge, the faculty's
+                                   posts, the save and an older one, and the first university not listed
+                                   for them
         Equipment.java             a piece of equipment a template carries (R1, 2026-11-05; research-design
                                    2.1-2.2): its id, since (a year, or a catalogue code: since R2 known
                                    from its entry's month in research.json),

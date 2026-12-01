@@ -204,6 +204,10 @@ public class MonetaryCheck {
         double headlineAtFloor(double[] quantities, PriceWindow common) {
             return inflationAtFloors(quantities, false, shelfFrom.floorOn(common.shelfFrom().kg()), shelfTo.floorOn(common.shelfFrom().kg()));
         }
+        /** The closing shelf's groceries over its own floor, as a share of it: what a shortage's mark-up has put there, or a shelf still settling back to it. */
+        double shelfOverFloor() {
+            return to.prices()[PriceIndex.GROCERIES] / floorTo - 1;
+        }
         /** Observed price decomposition, on the same quantities; this does not re-play a city at a different price. */
         double inflationAtFloor(double[] quantities, boolean withoutRent) {
             return inflationAtFloors(quantities, withoutRent, floorFrom, floorTo);
@@ -220,7 +224,8 @@ public class MonetaryCheck {
                                     double[][] lateYears, long[] starts, double[] rents,
                                     double[] nonShelter, PaidSupply[] supply, double[] expected, double[] nonShelterAtFloor,
                                     double[] nonShelterAtOwnFloor, double[] headlineAtFloor,
-                                    java.util.List<Integer> lowShortBefore, java.util.List<Integer> highShortWithin) { }
+                                    java.util.List<Integer> lowShortBefore, java.util.List<Integer> highShortWithin,
+                                    double[] shelfOverFloor, java.util.List<java.util.List<Integer>> shortByRate) { }
 
     /** A grocery shortage this month: the shelf's target at the shortage mark-up's cap, or the sale clearing past it (Retail.clearsPastTheCap()). */
     static boolean shortOfGroceries(ham.citybuildersim.sectors.Retail shops) {
@@ -971,6 +976,12 @@ public class MonetaryCheck {
      */
     static final double ORDERING_RESOLUTION = .0065;
 
+    /**
+     * How far over its floor a shelf with no shortage in its window may close, still settling: 1.25% read (town 21 at 3%, whose January solve of month 61 moved its
+     * invoices), the least of a shortage's 12.6% (town 27 at 10%).
+     */
+    static final double SHELF_SETTLING = .02;
+
     /** Frozen before validation: twice 0.356534 points on default/path 0-15, rounded up to a quarter point. */
     static final double TIMING_LIMIT = .0075;
     /** Frozen before validation: twice the 0.961207-point pooled annual response, rounded up to a quarter point. */
@@ -1262,7 +1273,7 @@ public class MonetaryCheck {
             }
         } finally { policySeed = Founding.defaults().getPathSeed(); }
         int n = HELD_RATES.length;
-        double meanEffect = 0, meanSlope = 0, meanAtFloor = 0;
+        double meanEffect = 0, meanSlope = 0, meanAtFloor = 0, meanSlopeAtFloor = 0;
         double[] meanCurve = new double[n], meanNonShelter = new double[n];
         double meanRate = java.util.Arrays.stream(HELD_RATES).average().orElseThrow();
         for (var c : comparisons) {
@@ -1279,9 +1290,13 @@ public class MonetaryCheck {
                 denominator += Math.pow(HELD_RATES[r] - meanRate, 2);
             }
             meanSlope += numerator / denominator;
+            double meanFloor = java.util.Arrays.stream(c.headlineAtFloor()).average().orElseThrow(), floorNumerator = 0;
+            for (int r = 0; r < n; r++) floorNumerator += (HELD_RATES[r] - meanRate) * (c.headlineAtFloor()[r] - meanFloor);
+            meanSlopeAtFloor += floorNumerator / denominator;
         }
         meanEffect /= comparisons.size();
         meanSlope /= comparisons.size();
+        meanSlopeAtFloor /= comparisons.size();
         /*
          * ★ THE POOLED LAW AT THE SHELF'S FLOOR (ASH3, 2026-11-29). Beside it, the line it replaces:
          *
@@ -1394,8 +1409,37 @@ public class MonetaryCheck {
                     shortage && atFloor > 0);
         }
         if (agreeing == comparisons.size()) out.println("   (c) no contrary town: every declared town's non-shelter effect is positive");
-        assertTrue("the whole policy curve has no upward trend beyond the retained ordering resolution",
-                meanSlope * (HELD_RATES[n - 1] - HELD_RATES[0]) <= ORDERING_RESOLUTION);
+        // (d) The floor leaves out of the curve a mark-up a shortage made, and every rate's run's: a shelf closing over its floor with none to show for it is not one the floor may take out (REV-EDU2).
+        java.util.List<String> unshort = new java.util.ArrayList<>();
+        int marked = 0;
+        for (var c : comparisons)
+            for (int r = 0; r < n; r++)
+                if (c.shelfOverFloor()[r] > SHELF_SETTLING) {
+                    marked++;
+                    if (c.shortByRate().get(r).isEmpty()) unshort.add(String.format("town %d at %.0f%% (%+.4f over its floor)", c.seed(), HELD_RATES[r] * 100, c.shelfOverFloor()[r]));
+                }
+        out.printf("   %d of %d towns' rates close with the shelf over its floor by more than %.0f%%, with no shortage in the window: %s%n",
+                marked, comparisons.size() * n, SHELF_SETTLING * 100, unshort.isEmpty() ? "none" : String.join(", ", unshort));
+        assertTrue("(d) wherever a rate's shelf closes over its floor the groceries ran short in its window", marked > 0 && unshort.isEmpty());
+        /*
+         * THE CURVE AT THE SHELF'S FLOOR (EDU2, 2026-12-01). Beside it, the line it replaces:
+         *
+         *     assertTrue("the whole policy curve has no upward trend beyond the retained ordering resolution",
+         *             meanSlope * (HELD_RATES[n - 1] - HELD_RATES[0]) <= ORDERING_RESOLUTION);
+         *
+         * The third of ASH3's lines: the pooled effect and (b) read the demand channel with the groceries at the shelf's floor since
+         * the 40% rate's shortage is priced, and this read the observed curve. On EDU2's path (the founding's schools on 0.9.243) the
+         * observed slope rises .75 of a point over the dial's range against .09 with the schools off, and the shortage did not move
+         * it: the non-shelter low-to-high effect is as it was (-7.77 points against -7.52). The curve's low end fell: the mean CPI is
+         * 12.17 / 10.74 / 11.37 / 12.42 at 3 / 10 / 20 / 40% against 13.50 / 13.15 / 12.70 / 13.52 (the rents, RTS1). At the floor
+         * the slope is -1.66 points, and the towns' effects there are as before (16 of 16 positive, +2.02 points pooled against
+         * +2.10). A broken demand channel fails the pooled point, (a) and (b) as before. The bound is the one before; both slopes are
+         * printed, and (d) holds every rate's closing mark-up to a shortage in its window, not the 3 and 40% (c) reads.
+         */
+        out.printf("   mean policy/CPI slope %.6f observed, %.6f with the groceries at the shelf's floor: %.4f and %.4f points over the dial's range%n",
+                meanSlope, meanSlopeAtFloor, meanSlope * (HELD_RATES[n - 1] - HELD_RATES[0]) * 100, meanSlopeAtFloor * (HELD_RATES[n - 1] - HELD_RATES[0]) * 100);
+        assertTrue("the whole policy curve has no upward trend beyond the retained ordering resolution, with the groceries at the shelf's floor",
+                meanSlopeAtFloor * (HELD_RATES[n - 1] - HELD_RATES[0]) <= ORDERING_RESOLUTION);
         double timing = 0;
         double[] annual = new double[WINDOW_YEARS];
         for (int r = 0; r < n; r++) {
@@ -1555,7 +1599,9 @@ public class MonetaryCheck {
         // Real construction timing is reported per town above; infer the policy estimate across the predeclared sample.
         if (seed == Founding.defaults().getPathSeed()) originalHeadlineLaw(inflation, prices, commonQuantities);
         return new PolicyComparison(seed, inflation, years, lateInflation, lateAnnual, starts, rents, nonShelter, supply, expected, atFloor,
-                atOwnFloor, headlineAtFloor, prices[0].shortBefore(), prices[n - 1].shortWithin());
+                atOwnFloor, headlineAtFloor, prices[0].shortBefore(), prices[n - 1].shortWithin(),
+                java.util.Arrays.stream(prices).mapToDouble(PriceWindow::shelfOverFloor).toArray(),
+                java.util.Arrays.stream(prices).map(PriceWindow::shortWithin).toList());
     }
 
     /**

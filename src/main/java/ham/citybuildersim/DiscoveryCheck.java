@@ -893,14 +893,23 @@ public class DiscoveryCheck {
         return g;
     }
 
-    /** The posts the standing schools have room for in each field, written from each stack's template and quantity (Research.staffByField(), Research.room()). */
+    /** The posts the standing schools and the founding faculty (EDU2) have room for in each field, written from each stack's template and quantity (Research.staffByField(), Research.room()). */
     static EnumMap<Field, Double> roomOf(Game g) {
-        EnumMap<Field, Double> room = new EnumMap<>(Field.class);
+        EnumMap<Field, Double> room = foundingRoomOf(g);
         for (BuildingsStacks s : g.getBuildingManager().getStacksView()) {
             double[] staff = staffOf(s.getBuilding());
             for (int i = 0; i < staff.length; i++) staff[i] *= s.getQuantity();
             for (Map.Entry<Field, Double> share : Research.staffByField(s.getBuilding().getTeaches(), staff).entrySet()) room.merge(share.getKey(), Research.room(share.getValue()), Double::sum);
         }
+        return room;
+    }
+
+    /** The posts the founding faculty alone have room for: their university-band staff, split as a University's (EDU2). */
+    static EnumMap<Field, Double> foundingRoomOf(Game g) {
+        EnumMap<Field, Double> room = new EnumMap<>(Field.class);
+        double[] staff = new double[JobType.values().length];
+        for (JobType t : JobType.values()) staff[t.ordinal()] = g.getBuildingManager().foundingStaff(t);
+        for (Map.Entry<Field, Double> share : Research.staffByField(EducationType.UNIVERSITY, staff).entrySet()) if (share.getValue() > 0) room.put(share.getKey(), Research.room(share.getValue()));
         return room;
     }
 
@@ -1185,10 +1194,12 @@ public class DiscoveryCheck {
     static void sectionSeventeen() throws Exception {
         System.out.println("\n--- 17. the save: a city with research writes it, a load restores it whole and plays on as the city saved; a city with none writes no key ---");
         Game none = cityWithSchools("discovery-save-none", false, false);
+        // ...and no founding faculty (EDU2): with one, the month's counts of its idle researchers are saved, which ResearchViewCheck has.
+        none.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
         play(none, 2);
         GameFiles.Result wroteNone = EquipmentCheck.save(none, "research none");
         String noneJson = Files.readString(none.getGameFiles().saveFile(1));
-        check("a city founded the default way, with a University and no grant, writes no research key: its researchers are idle and pile nothing",
+        check("a city founded the default way, with a University just built, no founding faculty and no grant, writes no research key",
                 wroteNone.ok && !noneJson.contains("\"research\"") && none.getResearch().isEmpty());
         Game noneBack = new Game(none.getGameFiles());
         quietly(() -> noneBack.loadGameSave(1));
@@ -1276,7 +1287,7 @@ public class DiscoveryCheck {
     /* ==================== 19. a school ordered demolished (R3b) ==================== */
 
     static void sectionNineteen() {
-        System.out.println("\n--- 19. a school ordered demolished gives no posts the next month: the strike follows the demolitions that close ---");
+        System.out.println("\n--- 19. a school ordered demolished gives no posts the next month but the founding faculty's (EDU2): the strike follows the demolitions that close ---");
         Game g = cityWithSchools("discovery-pulled-down", true, false), twin = cityWithSchools("discovery-pulled-down-twin", true, false);
         Research r = g.getResearch(), rt = twin.getResearch();
         play(g, 2);
@@ -1297,10 +1308,14 @@ public class DiscoveryCheck {
                 && roomOf(g).getOrDefault(Field.ENGINEERING, 0.0) > 0 && r.posts(Field.ENGINEERING) == 5);
         play(g, 1);
         play(twin, 1);
-        check("the month it closes the University is gone: no school stands, and its room with it", g.getBuildingManager().getQuantity(university.getId()) == 0 && roomOf(g).getOrDefault(Field.ENGINEERING, 0.0) == 0);
-        check("...so the grant buys no post that month, from a room that is not there: the strike followed the demolition (before it, a school ordered pulled down still gave that month's posts)",
-                r.posts(Field.ENGINEERING) == 0 && r.grant(Field.ENGINEERING) == grant && noPosts(r), String.valueOf(r.postsForSave()));
-        check("...and the city's jobs are the buildings' alone, the posts' gone with the school", same(g.getJobs(), g.getBuildingManager().getTotalJobs()) && same(g.getPopulationManager().getJobs(), g.getBuildingManager().getTotalJobs()));
+        int left = (int) Math.floor(foundingRoomOf(g).get(Field.ENGINEERING));
+        check("the month it closes the University is gone: no school stands, and its room with it: the founding faculty's is left, for " + left + " posts",
+                g.getBuildingManager().getQuantity(university.getId()) == 0 && left > 0 && left < 5
+                        && java.util.Arrays.stream(Field.values()).allMatch(f -> roomOf(g).getOrDefault(f, 0.0).equals(foundingRoomOf(g).getOrDefault(f, 0.0))));
+        check("...so the grant buys those that month and no more, from a room that is not there: the strike followed the demolition (before it, a school ordered pulled down still gave that month's posts)",
+                r.posts(Field.ENGINEERING) == left && r.grant(Field.ENGINEERING) == grant && r.posts(Field.MEDICINE) == 0 && r.posts(Field.BUSINESS) == 0 && r.posts(Field.LAW) == 0, String.valueOf(r.postsForSave()));
+        check("...and the city's jobs are the buildings' and those posts', the rest gone with the school", same(g.getJobs(), plus(g.getBuildingManager().getTotalJobs(), r.jobs()))
+                && same(g.getPopulationManager().getJobs(), plus(g.getBuildingManager().getTotalJobs(), r.jobs())));
         check("the twin, with no order, struck its five posts again: the order moved nothing but the school's", rt.posts(Field.ENGINEERING) == 5 && twin.getBuildingManager().getQuantity(university.getId()) == 1);
     }
 
