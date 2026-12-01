@@ -1407,6 +1407,7 @@ public final class BuildAdvice {
      * The smallest work's useful share is read at its quoted opening (HW1, SW3), without slack or the extra planning horizon.
      * BusinessInvestment's saved population trend grows demand, never below today or past standing and pending housing;
      * fewer than two observations, zero population or shrinkage adds no growth. No finite opening means today's demand.
+     * A serving works already on site keeps its warrant through a reversed trend, so its promise is protected until it opens.
      */
     public static boolean warranted(Game game, Measure m) {
         if (m.kind() == Kind.GRID) return supplyDemand(game, m, Map.of())[1] > 0;
@@ -1414,10 +1415,13 @@ public final class BuildAdvice {
         double demand = supplyDemand(game, m, Map.of())[1];
         if (!(demand > 0)) return false;
         double least = Double.POSITIVE_INFINITY;
+        boolean onSite = false;
         List<BuildingsTemplate> smallest = new ArrayList<>();
         for (BuildingsTemplate t : game.getBuildingManager().getKnownTemplates()) {
             if (!m.serves(t)) continue;
             double unit = built(game, m, t);
+            BuildingsStacks stack = game.getBuildingManager().getStack(t);
+            if (unit > 0 && stack != null && stack.getUnderConstruction() > 0) onSite = true;
             if (m.kind() == Kind.HIGHWAYS) unit *= InfrastructureManager.FREE_FLOW;
             if (unit > 0 && unit <= least) {
                 if (unit < least) smallest.clear();
@@ -1426,7 +1430,8 @@ public final class BuildAdvice {
             }
         }
         double threshold = FIRST_WORK_SHARE * least;
-        if (!Double.isFinite(least) || demand >= threshold) return true;
+        // A committed first works keeps its warrant until it opens, even if the recent trend reverses (REV-SW3).
+        if (!Double.isFinite(least) || demand >= threshold || onSite) return true;
         BusinessInvestment trend = game.getBusinessInvestment();
         // Power can also see the draw of committed works opening on site (PW9), even without population growth.
         if (m.kind() != Kind.POWER && !(trend.getPopulationGrowth() > 0)) return false;

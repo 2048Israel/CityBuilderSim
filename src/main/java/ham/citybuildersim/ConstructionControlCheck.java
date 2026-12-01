@@ -869,7 +869,8 @@ public class ConstructionControlCheck {
     }
 
     /** Every catalogue kind with a build time keeps it in a restart and after another order (SW4). */
-    static void siteClockFloor() {
+    static void siteClockFloor() throws Exception {
+        reviewClocks(TempDirs.create("sw3-review-clocks"));
         out.println("\n--- 11. every kind's site clock and the restarted shell's floor (SW4) ---");
         BuildingManager catalogue = new BuildingManager();
         catalogue.initializeTemplates();
@@ -916,4 +917,105 @@ public class ConstructionControlCheck {
     static String fmt(double thousands) {
         return String.format("$%,.0f", thousands * 1000);
     }
+
+    /** A scratch city for clock readings, with no monthly simulation or competing orders. */
+    static Game reviewClockTown(Path root, String name) {
+        Game g = new Game(new GameFiles(root.resolve(name), root.resolve(name + "-no-legacy")));
+        quietly(() -> { g.run(); g.setCashForTest(1e12); });
+        g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 1_000_000_000L);
+        g.getAutoBuilder().setOn(false, null);
+        g.getBuildingManager().setWater(null);
+        g.getBuildingManager().addStack(template(g, "Construction Depot"), 1L << 20, true);
+        return g;
+    }
+
+    /** Advance the real construction model, without changing the month's output or the physical fixture. */
+    static int reviewOpen(BuildingManager bm, BuildingsTemplate t, int output) {
+        int months = 0;
+        while (bm.getStack(t).getUnderConstruction() > 0 && months < 1000) {
+            quietly(() -> bm.advanceConstruction(output));
+            months++;
+        }
+        assertTrue("fixture: physical construction opened within the bounded observation", bm.getStack(t).getUnderConstruction() == 0);
+        return months;
+    }
+
+    /** REV-SW3: the visible pace, a real equipment shell, and the three separately queued physical findings. */
+    static void reviewClocks(Path root) {
+        out.println("--- REV-SW3 physical clock regressions 2,3,5,7,8 ---");
+        for (int twin = 0; twin < 2; twin++) {
+            Game g = reviewClockTown(root, "pace-twin" + twin);
+            BuildingManager bm = g.getBuildingManager();
+            BuildingsTemplate coal = template(g, "Coal Power Plant");
+            bm.addStack(coal, 2, false);
+            int output = g.getBuildingOutputAtEveryPost();
+            String key = ConstructionControl.keyOf(coal);
+            double site = bm.siteMonths(key, output), visible = g.sitePaceMonths(key, bm.plan(output));
+            assertTrue("fixture: two Coal plants are bound by their cap at the game's full-post output", output > 100 * coal.getConstructionPoints());
+            int actual = reviewOpen(bm, coal, output);
+            out.printf("REV-SW3 2 twin%d: output %d site %.12f visible %.12f actual %d%n", twin, output, site, visible, actual);
+            close("REV-SW3 2: the visible site pace reads the same whole-site clock", visible, site, 1e-10);
+            assertTrue("REV-SW3 2: the visible site pace names its actual opening", actual == (int) Math.ceil(visible - 1e-9));
+        }
+        {
+            Game g = reviewClockTown(root, "equipment-shell");
+            BuildingManager bm = g.getBuildingManager();
+            BuildingsTemplate coal = template(g, "Coal Power Plant");
+            Fitout bare = Fitout.without(coal, coal.getEquipment().stream().map(Equipment::getId).toList());
+            ConstructionControl.Shell shell = bm.getControl().addShell(coal, 1, 0, 0, g.getMonth(),
+                    List.of(new BuildingsStacks.Lot(1, bare)));
+            Game.BuildQuote quoted = g.quoteRestart(shell); // Game.shellPoints(), with the stopped lot's real fitout.
+            boolean[] resumed = new boolean[1];
+            quietly(() -> resumed[0] = g.restartShell(coal.getId()));
+            double placed = bm.siteMonths(ConstructionControl.keyOf(coal), g.getBuildingOutputAtEveryPost());
+            assertTrue("fixture: both Coal equipment items are off, no work was done, and restart retained their real points",
+                    coal.getEquipment().size() == 2 && bare.without().size() == 2 && shell.progress == 0 && resumed[0]
+                    && bm.getStack(coal).pointsOnSite() == bare.points() && bare.points() < coal.getConstructionPoints());
+            int actual = reviewOpen(bm, coal, g.getBuildingOutputAtEveryPost());
+            out.printf("REV-SW3 3: template %.0f shell %.0f progress %.0f quote %.12f resumed %.12f actual %d%n",
+                    (double) coal.getConstructionPoints(), bare.points(), shell.progress, quoted.months, placed, actual);
+            close("REV-SW3 3: an untouched equipment shell has its resumed site's full build time", quoted.months, placed, 1e-10);
+            assertTrue("REV-SW3 3: the shell's pre-resume quote names its physical opening", actual == (int) Math.ceil(quoted.months - 1e-9));
+        }
+        {
+            BuildingManager bm = new BuildingManager(); bm.initializeTemplates();
+            BuildingsTemplate coal = bm.getTemplateByName("Coal Power Plant");
+            bm.addStack(coal, 2, false);
+            int output = (int) Math.ceil(4.0 * coal.getConstructionPoints() / (3 * coal.buildMonths()));
+            double quote = bm.siteMonths(ConstructionControl.keyOf(coal), output);
+            int actual = reviewOpen(bm, coal, output);
+            out.printf("REV-SW3 5 SW5: output %d quote %.12f actual %d buildMonths %d%n", output, quote, actual, coal.buildMonths());
+            assertTrue("fixture: crews bind before the first Coal opens and the cap binds after it", output > coal.getConstructionPoints() / (double) coal.buildMonths()
+                    && output < 2.0 * coal.getConstructionPoints() / coal.buildMonths());
+            // SW5 owns combining the crews' changing rate with the site's cap. Keep the measured gap explicit until then.
+            assertTrue("SW5 queued characterization: two Coal quote 1.5 leads but open in 1.75 leads",
+                    quote == 1.5 * coal.buildMonths() && actual == (int) Math.ceil(1.75 * coal.buildMonths()));
+        }
+        for (int count : new int[] { 2, 5 }) {
+            BuildingManager bm = new BuildingManager(); bm.initializeTemplates();
+            BuildingsTemplate wind = bm.getTemplateByName("Wind Farm");
+            bm.addStack(wind, count, false);
+            double quote = bm.siteMonths(ConstructionControl.keyOf(wind), 100 * wind.getConstructionPoints());
+            int actual = reviewOpen(bm, wind, 100 * wind.getConstructionPoints());
+            out.printf("REV-SW3 7 SW6: %d Wind quote %.12f actual %d plant lead %d%n", count, quote, actual, wind.buildMonths());
+            // SW6 owns the advance's cap on the remaining site, which stretches separate parallel farms past one lead.
+            assertTrue("SW6 queued characterization: the inherited remaining-site cap outlasts one plant's lead",
+                    actual == (int) Math.ceil(quote - 1e-9) && actual > wind.buildMonths());
+        }
+        {
+            Game g = reviewClockTown(root, "city-coal-abroad");
+            BuildingManager bm = g.getBuildingManager();
+            BuildingsTemplate coal = template(g, "Coal Power Plant");
+            quietly(() -> g.buildStack(coal, 2, false));
+            BuildingManager.AbroadTerms offer = bm.abroadTermsOf(coal, "City", g.getBuildingOutputAtEveryPost());
+            assertTrue("fixture: only the city owns this Coal site's entire foreign offer", offer != null && offer.share() == 1 && bm.getStack(coal).getUnderConstruction() == 2);
+            if (offer != null) {
+                out.printf("REV-SW3 8 SW7: city share %.3f home %.12f abroad %.12f saved %.12f%n", offer.share(), offer.monthsHome(), offer.monthsAbroad(), offer.monthsHome() - offer.monthsAbroad());
+                // SW7 owns projecting the same physical cap in the home and foreign offer; neither advance nor payment is changed here.
+                assertTrue("SW7 queued characterization: the city is offered 1 lead abroad against 1.5 at home",
+                        offer.monthsHome() == 1.5 * coal.buildMonths() && offer.monthsAbroad() == coal.buildMonths());
+            }
+        }
+    }
+
 }

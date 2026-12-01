@@ -544,6 +544,7 @@ public class WaterFirstCheck {
 
     /** A capped plant leaves crews to the works: every quote reads the same cap as the rule (SW4). */
     static void cappedClock(Path root) {
+        reviewCappedQueues();
         out.println("\n--- 3c. a capped site's crews are counted in the works' wait (SW4) ---");
         for (boolean player : new boolean[] { false, true }) {
             Game g = town(root, "cappedclock" + player, 1);
@@ -1059,4 +1060,75 @@ public class WaterFirstCheck {
         assertTrue("the money audit's worst month is within 0.01% of what moved", worstResidual < 1e-4);
         assertTrue("...and nothing moved a pool after it", Math.abs(worstDrift) < 1e-6);
     }
+
+    /** REV-SW3: a capped site ahead, a rule restart beside it, and a materially binding prospective rule cap. */
+    static void reviewCappedQueues() {
+        out.println("--- REV-SW3 capped queue regressions 1,4,9 ---");
+        {
+            BuildingManager bm = new BuildingManager(); bm.initializeTemplates();
+            BuildingsTemplate wind = bm.getTemplateByName(FARM), water = bm.getTemplateByName(PLANT), house = bm.getTemplateByName("Large Copper Mine");
+            bm.addStack(wind, 1, false); bm.addStack(water, 1, false); bm.addStack(house, 1, false);
+            bm.bookContract(wind, "City", 0, 1, 0, 0); bm.bookContract(water, "City", 0, 1, 0, 0);
+            String w = ConstructionControl.keyOf(wind), p = ConstructionControl.keyOf(water), h = ConstructionControl.keyOf(house);
+            bm.getControl().setOrder(List.of(w, p));
+            double weight = BuildingManager.weightOf(wind, 1) + BuildingManager.weightOf(water, 1) + BuildingManager.weightOf(house, 1);
+            double waterRate = water.getConstructionPoints() / (wind.buildMonths() / 2.0);
+            int output = (int) Math.ceil(BuildingManager.siteCap(bm.getStack(wind), 0)
+                    + waterRate * (BuildingManager.weightOf(water, 1) + BuildingManager.weightOf(house, 1)) / BuildingManager.weightOf(water, 1));
+            BuildingManager.Plan plan = bm.plan(output);
+            double quote = bm.siteUnitMonths(water, 1, output), privateShare = plan.ruleOf(h);
+            assertTrue("fixture: Wind is AHEAD of Water in the player's queue, capped, beside a private site",
+                    bm.getControl().effectiveOrder(bm.citySiteKeys()).equals(List.of(w, p)) && bm.getStack(house).getUnderConstruction() == 1
+                    && privateShare > 0 && plan.shareOf(w) <= BuildingManager.siteCap(bm.getStack(wind), 0)
+                    && output * BuildingManager.weightOf(wind, 1) / weight > BuildingManager.siteCap(bm.getStack(wind), 0));
+            assertTrue("fixture: the private site's work and the Wind stay on site until the quoted Water opening",
+                    house.getConstructionPoints() / privateShare > Math.ceil(quote) && Math.ceil(quote) < wind.buildMonths());
+            int actual = ConstructionControlCheck.reviewOpen(bm, water, output);
+            out.printf("REV-SW3 1: [Wind,Water] output %d private %.12f windCap %.12f water quote %.12f actual %d%n", output, privateShare, BuildingManager.siteCap(bm.getStack(wind), 0), quote, actual);
+            assertTrue("REV-SW3 1: Water behind a capped Wind opens in its quoted integer month", actual == (int) Math.ceil(quote - 1e-9));
+        }
+        {
+            BuildingManager bm = new BuildingManager(); bm.initializeTemplates();
+            BuildingsTemplate wind = bm.getTemplateByName(FARM), school = bm.getTemplateByName(SCHOOL);
+            bm.addStack(wind, 1, false);
+            int output = (int) Math.ceil(8 * BuildingManager.siteCap(bm.getStack(wind), 0));
+            double quote = bm.restartWait(school, 1, school.getConstructionPoints(), output);
+            bm.addStack(school, 1, false);
+            double placed = bm.siteUnitMonths(school, 1, output);
+            int actual = ConstructionControlCheck.reviewOpen(bm, school, output);
+            out.printf("REV-SW3 4: rule restart output %d quote %.12f resumed %.12f actual %d%n", output, quote, placed, actual);
+            close("REV-SW3 4: a rule restart counts the capped other's released crews", quote, placed, 1e-10);
+        }
+        {
+            BuildingManager bm = new BuildingManager(); bm.initializeTemplates();
+            BuildingsTemplate wind = bm.getTemplateByName(FARM), school = bm.getTemplateByName(SCHOOL), depot = bm.getTemplateByName("Construction Depot");
+            bm.addStack(wind, 1, false); bm.addStack(depot, 1, false);
+            bm.setBuildersCouldStaff((t, n) -> true);
+            int output = (int) Math.ceil(8 * BuildingManager.siteCap(bm.getStack(wind), 0));
+            double quote = bm.cityOrderWait(school, 1, output);
+            bm.addStack(school, 1, false);
+            assertTrue("fixture: the builders' own depot is first, with Wind capped beside the School",
+                    bm.firstGroup().contains(ConstructionControl.keyOf(depot)) && !bm.getControl().isPrioritySet());
+            int actual = ConstructionControlCheck.reviewOpen(bm, school, output);
+            out.printf("REV-SW3 4 firstWait: output %d School quote %.12f actual %d depot points %d%n", output, quote, actual, depot.getConstructionPoints());
+            assertTrue("REV-SW3 4: behind the builders' first group the quote counts the capped other's crews", actual == (int) Math.ceil(quote - 1e-9));
+        }
+        {
+            BuildingManager bm = new BuildingManager(); bm.initializeTemplates();
+            BuildingsTemplate wind = bm.getTemplateByName(FARM), water = bm.getTemplateByName(PLANT), school = bm.getTemplateByName(SCHOOL);
+            bm.addStack(wind, 10, false); bm.addStack(water, 1, false);
+            int output = (int) Math.ceil(8 * BuildingManager.siteCap(bm.getStack(wind), 0));
+            double quote = bm.siteUnitMonthsAfter(water, 1, output, school, 1, school.getConstructionPoints());
+            bm.addStack(school, 1, false);
+            double weight = BuildingManager.weightOf(wind, 10) + BuildingManager.weightOf(water, 1) + BuildingManager.weightOf(school, 1);
+            double uncapped = water.getConstructionPoints() * weight / (output * BuildingManager.weightOf(water, 1));
+            double placed = bm.siteUnitMonths(water, 1, output);
+            out.printf("REV-SW3 9: rule prospective %.12f placed %.12f uncapped %.12f wind cap %.12f raw share %.12f%n", quote, placed, uncapped, BuildingManager.siteCap(bm.getStack(wind), 0), output * BuildingManager.weightOf(wind, 10) / weight);
+            assertTrue("fixture: the rule's other-site cap materially changes the prospective wait", placed < .9 * uncapped
+                    && output * BuildingManager.weightOf(wind, 10) / weight > 3 * BuildingManager.siteCap(bm.getStack(wind), 0)
+                    && bm.waterFirst().isEmpty() && !bm.getControl().isPrioritySet());
+            close("REV-SW3 9: prospective rule wait counts the capped other's released crews", quote, placed, 1e-10);
+        }
+    }
+
 }

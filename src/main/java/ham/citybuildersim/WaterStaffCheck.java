@@ -108,8 +108,9 @@ public final class WaterStaffCheck {
         return g;
     }
 
-    /** A short town orders before today's demand reaches the first-works share; advice and the alert say the same thing (SW3). */
+    /** A caused growing town orders below today's first-work share and observes the physical Water alert (SW3). */
     static void firstAtOpening(Path root) {
+        reviewPendingWarrant(root);
         out.println("--- 9. the first water works is ordered for the demand at its quoted opening (SW3) ---");
         Game g = openingTown(root, "sw3-opening");
         double demand = water(g)[1], threshold = BuildAdvice.FIRST_WORK_SHARE * BuildAdvice.built(g, WATER, plant(g));
@@ -502,4 +503,31 @@ public final class WaterStaffCheck {
         out.println(fails == 0 ? "All checks passed." : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
+
+    /** REV-SW3: a first works on site keeps the promised shortage through a shrinking observation. */
+    static void reviewPendingWarrant(Path root) {
+        out.println("--- REV-SW3 pending first-work regression 6 ---");
+        Game g = openingTown(root, "rev-pending-warrant");
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsTemplate water = plant(g);
+        boolean originally = BuildAdvice.warranted(g, WATER);
+        pass(g);
+        double promised = g.getAutoBuilder().promisedMonths(g, WATER);
+        long population = g.getPopulationManager().getPopulation();
+        g.getBusinessInvestment().restorePopulationHistory(List.of(population * 2, population));
+        double first = bm.siteUnitMonths(water, 1, g.getBuildingOutputAtEveryPost()), extra = g.quoteBuild(water, 1).months;
+        double[] now = water(g);
+        check("fixture: a warranted first Water plant is pending, the town is short and its recent population shrinks",
+                originally && bm.getStack(water).getUnderConstruction() > 0 && now[0] < now[1] && Double.isFinite(promised)
+                && g.getBusinessInvestment().getPopulationGrowth() <= 0);
+        out.printf("REV-SW3 6: served %.12f demand %.12f pending first %.12f extra plant %.12f warranted %s lacksNow %s%n", now[0], now[1], first, extra, BuildAdvice.warranted(g, WATER), BuildAdvice.lacksNow(g, WATER));
+        check("fixture: an extra plant's quote differs from the first on-site unit's quote", Math.abs(first - extra) > 1e-6);
+        check("REV-SW3 6: the pending first works keeps its warrant despite a shrinking observation", BuildAdvice.warranted(g, WATER));
+        check("REV-SW3 6: its actual shortage keeps the promised lack", BuildAdvice.lacksNow(g, WATER));
+        pass(g);
+        double kept = g.getAutoBuilder().promisedMonths(g, WATER);
+        out.printf("REV-SW3 6: automatic promise before %.12f after shrinking pass %.12f%n", promised, kept);
+        check("REV-SW3 6: the next automatic pass preserves its first-works deadline", Double.isFinite(kept) && kept == promised);
+    }
+
 }

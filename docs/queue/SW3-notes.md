@@ -133,7 +133,7 @@ it. Sixty-eight played months audited, worst relative residual 2.69e-13,
 post-audit drift zero. The frozen run archives each named check under
 `target/sw3/final-<Harness>/`, with its batch log beside that folder.
 
-## Paired towns on the corrected model
+## Paired towns on candidate 877ae509f
 
 Unchanged ensemble policy/player, model `877ae509f`, ZERO_HOT, 402 months;
 one fresh named-harness JVM per seed, the same Earth/world data as main.
@@ -164,7 +164,7 @@ before its plant opens: demand falls from 14,780 to 3,183. A non-distress
 `Wood Products` retirement is recorded then; the approximately 11,600-unit
 drop matches the Pulp Mill's draw. Main seed 15's early episode likewise
 ends with a recorded retirement at m87, demand falling from 13,729 to
-2,139. The corrected seed 15 has no such early load: its later m278 step
+2,139. Candidate seed 15 has no such early load: its later m278 step
 from 5,232 to 16,966 persists until the plant opens at m294, then supply is
 64,340 against 17,156 demand. The later opening's Pulp Mill identity is an
 inference from its unique draw, not a captured construction event.
@@ -177,17 +177,17 @@ warrant finding is improved, not a claim of overall welfare: the 80-run
 ensemble is still owed. Context extraction:
 `.claude/worktrees/SW3-verify/target/sw3-verify/final-paired-city-context.json`.
 
-## The existing native-wind finding under the corrected clock
+## The existing native-wind finding under quotes of the current advance
 
 ★ Keep the fixture inputs and the actual clock; restate the plant-name
 pin to the physical bridge law. Main's exact production classes make the
-original three assertions pass. On the corrected clock the growth-complete
+original three assertions pass. With the current advance projected, the growth-complete
 five-Wind order finishes at +81, after pending coal's +37.5; two Diesel
 Stations finish at +45. No complete reserve candidate survives that
 window. The existing fallback chooses one Diesel Station (+30), whose
 saving ratio is 0.5186648 against one Wind Farm's 0.5092941 (+36). Both
 close their own calendar month's physical shortage. Thus requiring Wind
-to win is unsupported by the corrected dates; restoring the flat cap or
+to win is unsupported by those current-model dates; restoring the flat quote or
 moving the coal/load dates would hide the finding.
 
 The earlier diagnostic always added Wind, even when printing a Diesel
@@ -202,6 +202,91 @@ fixture date, load, growth cap, price or staffing input was changed; no
 conservation or save check was changed. `EssentialWorksCheck` passes
 whole after this test-law repair (compile 183 s, laptop 84%). The
 production model remains `877ae509f`, so its paired traces remain valid.
+
+The +81 date is an inherited advance artefact, not a construction law:
+PW2 reduces the site's cap as each unit leaves. Two Wind Farms take 53
+months and five take 81 against an individual 36-month lead. ★ Queue
+that advance defect as SW6 rather than describe its dates as physically
+correct. `powerPlan` judges the whole order's opening, which excludes
+five Wind here; the fallback Diesel comes from `spread()`, which hardcodes
+`closes=true`. The flag proves no native closure. The retained independent
+`withChosen == 0`, before pending coal, is the physical law; its positive
+used and avoided values and the separate viable-wind assertion stay.
+
+## REV-SW3: required mends and explicitly retained defects
+
+Review at `9b614cad0` found the capped site ahead was still counted as
+blocking the entire city pool; the shared `sitePaceMonths` reader did not
+include the shrinking-cap floor; off-equipment shell points were counted
+as built work; restart and first-group quotes omitted capped other sites;
+and a reversed trend could drop the first works' warrant while on site.
+The owning fixtures are reproduced on that commit before the mends.
+
+The helper's `review-red3` run compiles (137 s) and shows all 1–8 assertion
+reds on unchanged production `9b614cad0`, with their premises true. The
+later `review-final` run compiles (135 s), adds the first-group case and
+stronger rule-cap fixture, and has 11 expected regressions: Construction
+6, WaterFirst 3, WaterStaff 2; all fixture premises and queued-gap
+characterizations pass. Files and exact source patches are under
+`.claude/worktrees/SW3-verify/target/sw3-verify/review-*`.
+
+| finding | observation on 9b614cad0 |
+|---|---|
+| 1, capped Wind ahead of Water | quote 18.555280270152 (ceil 19), actual Water 18, private mine still on site; output 20,636, Wind cap 77.833333333 |
+| 2, visible Coal twins | site 90, visible 60, actual 90 |
+| 3, real equipment-free Coal shell | own 62,983 of template 86,983 points, progress zero; prequote 43.445040985020, resumed and actual 60 |
+| 4, rule restart | prequote 7.495610619744, resumed 3.852033017426, actual 4 |
+| 4, builders first | depot first with capped Wind beside School: quote 8.137665194383, actual School 5 |
+| 5, combined crews/site clock (SW5) | two Coal, output 1,933: quote 90, actual 105 |
+| 6, pending first works | supply 6,269.954548360, demand 14,479.1, shrinking history: warrant and lacksNow false; on-site first 16.572504708098 versus extra order 40.574202377833 |
+| 7, remaining-site cap (SW6) | two Wind quote/actual 53, five 81, individual lead 36 |
+| 8, paid foreign choice (SW7) | city share 1, home 90 versus abroad 60, sold 30 months |
+
+The existing saved promise is still 17 in case 6, so its getter alone
+does not prove crew protection; the warrant and lacksNow assertions are
+the red protection predicates. ★ Hold the warrant of a serving works
+already on site until it opens, rather than read another order's lead.
+★ Pass the shell's actual fitted points from Game.shellPoints; retain
+the old four-argument manager API for whole-equipment callers. ★ The
+player's prefix quote gives the capped site ahead its cap and the next
+site the remainder of the held city pool; no live queue is advanced.
+Restart and first-group quotes use the same capped-other rates as their
+resumed sites. The shared visible reader takes its own site floor as a
+minimum. These are quotation/warrant changes, not an advance or payment
+change.
+
+Finding 9 has a separate rule-only case: ten Wind's cap is 778.333333333333
+against a raw 3,519.894091216104 share. Prospective and placed waits are
+9.035431654860 versus an uncapped 18.185862295611, a 50.3% reduction. No
+player order or water-first rule is on. Its dedicated mutation is recorded
+after the final model check; the old 0.07% hand-only mutation is not its
+proof.
+
+★ Keep the actual advance and the player's order unchanged. The three
+broader defects are explicit Queued rows in the ship file, each with a
+brief and measured figures: SW5 combines the crew and site clock (two Coal
+quote 90 months but open in 105 at 4/3 of one plant's cap: 45 crew-held,
+then 60 cap-held); SW6 removes the inherited remaining-site cap artefact
+(two Wind 53 months, five 81, individual lead 36); SW7 gives foreign crews
+the same build-time law (two Coal home 90 versus abroad 60, a sold 30-month
+difference). These are model defects left for their queued fixes, not
+real-world lead times endorsed by this batch.
+
+Seed 9's m145–146 are explicitly HELD by the DEBT limit: debt/GDP is 273%
+and 248% against 240%. Its shortage ends in m151 with the mill retirement,
+before the water works opens in m159. The warrant fix does not remove
+those financing limits. A flat or housing-full town below the unchanged
+30% threshold still shows the physical Water alert and orders nothing;
+that outcome is left deliberately under Jerus's share. The alert reads
+physical service, while the advice and automatic player share the warrant.
+
+The scope includes every essential first-work measure below its share,
+including established towns, and every multi-unit power quotation in any
+town. The default trace has not yet been measured. The final ensemble
+must read months 1–24 explicitly: two observations suffice, and a single
+month's jump is extended linearly to the existing housing bound. That
+early window is part of the later evidence, not inferred from the two
+ZERO_HOT examples.
 
 ## Final named checks and mutation proof
 
@@ -285,5 +370,8 @@ The first works' 30% threshold is evaluated at their quoted opening, using
 recent population growth and the housing standing or on site as its bound.
 A shrinking town or one with fewer than two observations gets no trend
 uplift. The player's reserve margin and the advice's extra planning months
-do not lower that threshold. The site clock respects a building's build
+do not lower that threshold. A committed first works keeps its warrant
+while on site even if that trend reverses. A flat or housing-full town
+below the share can still have a physical Water alert with no first order.
+The site clock respects a building's build
 time before and after another order, and when a shell resumes.

@@ -18,18 +18,29 @@ units today become 28,958 at a 16.57-month opening: the advice and the
 automatic player order, and the works opens after 17 played months. The
 same fixture on main places no order in 60 months.
 
-That decision needs an honest clock. SW4 first closes the missing floor
+That decision needs a quote of the current clock. SW4 first closes the missing floor
 after an additional order and in a restarted shell, and counts a capped
 site in the city's hand-timed wait. The actual-opening check then exposed
 another part of the same clock: as the first building finishes, the
 site's remaining points and its build-time cap shrink. Two Wind Farms
 quoted 36 months while the first actually opened at 19 and the last at
-53. The quote now projects that existing monthly arithmetic on scalar
+53. That growing multi-unit delay is an inherited advance artefact, queued
+as SW6, rather than a real construction lead-time law. The quote projects
+the existing monthly arithmetic on scalar
 progress and unit prefixes; the allocation, contracts and payments keep
 their existing rules. The works' schedule reads each capped unit's date
 through its existing search, since those dates do not form a straight
 line. The construction checks hold the catalogue's first and final
 actual openings to their clocks.
+
+Three wider defects remain queued: SW5 combines the crews and cap through
+the queue phases (two Coal quote 90 months but take 105 at limited output);
+SW6 removes the cap's harmonic delay (five Wind take 81 against a 36-month
+individual lead); SW7 corrects the foreign offer's different law (two Coal
+home 90, abroad 60). The physical Water alert can still show in a flat or
+housing-full town below Jerus's 30% share with no first order. Financing
+can also hold a warranted order: seed 9 is held by debt in m145–146, and its
+shortage ends with a mill retirement before the works opens.
 
 No saved field or format changes. Checks, paired traces, mutations and
 the ensemble are recorded in `docs/queue/SW3-notes.md`; the manual's
