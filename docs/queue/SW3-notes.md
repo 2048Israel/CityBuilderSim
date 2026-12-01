@@ -246,6 +246,10 @@ Markdown blockquote blanks and hard-break spaces are generator output.
 The ensemble and full ALL dry run are deliberately still owed at this
 provisional handoff. The stranger's SHIP releases the ensemble; the
 orchestrator places the later dry run.
+Final `sh tools/pick.sh origin/main HEAD`: ALL 290 harnesses,
+BuildingManager 138 readers. Its review line is `not needed - no money,
+saves or threading in the diff`; the explicitly requested stranger review
+still precedes the ensemble.
 
 Independent mutations restore the production source between runs. The
 owner wrapper calls the new sections of their existing harnesses; it does
