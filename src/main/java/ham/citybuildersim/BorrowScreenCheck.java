@@ -643,7 +643,8 @@ public class BorrowScreenCheck {
         b.frame.building();
         double[] ticket = b.ticketBox();
         check("the construction panel open, the ticket stands clear of it and in the stage", b.frame.constructionOpen() && ticket != null
-                && ticket[0] >= FrameBench.rail() && ticket[0] + ticket[2] <= b.needsBox()[0] + .5, box(ticket) + " and the needs " + box(b.needsBox()));
+                && inside(ticket, b.frame.groundBox()) && ticket[0] + ticket[2] <= b.needsBox()[0] + .5, box(ticket) + " in " + box(b.frame.groundBox()) + " and the needs "
+                + box(b.needsBox()));
         b.frame.building();
         // Jerus's laptop at Windows' 125%, and the smallest window the charts are checked in (ChartFitCheck), where the strip is wider than it.
         for (double[] size : new double[][] {{1536, 864}, {1280, 720}}) {

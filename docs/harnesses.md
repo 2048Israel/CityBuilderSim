@@ -3178,13 +3178,13 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L639 a page opened over the map closes it
   - L641 ...for good
   - L645 the construction panel open, the ticket stands clear of it and in the stage
-- **L655 8. a draw in the same month sets nothing again**
-- **L687 9. another city starts with nothing asked**
-  - L691 fixture: a bill is asked for abroad, on the ticket
-  - L695 a replay's other month of it: the ask and the ticket stand, and the quote on it is Game's own
-  - L699 another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed
-  - L701 ...and More as the player left it
-- **L703 10. the press at speed**
+- **L656 8. a draw in the same month sets nothing again**
+- **L688 9. another city starts with nothing asked**
+  - L692 fixture: a bill is asked for abroad, on the ticket
+  - L696 a replay's other month of it: the ask and the ticket stand, and the quote on it is Game's own
+  - L700 another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed
+  - L702 ...and More as the player left it
+- **L704 10. the press at speed**
 
 ## BrandingCheck.java - 13 labelled assertions
 
