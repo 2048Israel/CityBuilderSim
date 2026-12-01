@@ -24,11 +24,13 @@ import javafx.scene.image.PixelFormat;
 import javafx.scene.image.WritableImage;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.Region;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
 
 /**
@@ -206,6 +208,82 @@ public final class MapBench {
         click(sx, sy);
     }
 
+    /** The wheel turned at a point of the canvas, a notch an event (positive closer), as the mouse does. */
+    public void wheel(double sx, double sy, int notches) throws Exception {
+        act(() -> {
+            Canvas c = canvas();
+            javafx.geometry.Point2D at = c.localToScene(sx, sy);
+            for (int i = 0; i < Math.abs(notches); i++) {
+                double dy = 40 * Integer.signum(notches);
+                Event.fireEvent(c, new ScrollEvent(ScrollEvent.SCROLL, at.getX(), at.getY(), 0, 0, false, false, false, false, false, false, 0, dy, 0, dy,
+                        ScrollEvent.HorizontalTextScrollUnits.NONE, 0, ScrollEvent.VerticalTextScrollUnits.NONE, 0, 0, null));
+            }
+        });
+    }
+
+    /** The ground dragged from a point by (dx, dy), as the mouse does: half of it and the whole in one frame - the log keeps the first alone - then, a frame later, a point where it already is, which the log keeps too. */
+    public void drag(double sx, double sy, double dx, double dy) throws Exception {
+        dragging(MouseEvent.MOUSE_PRESSED, sx, sy);
+        fx(() -> {
+            fireDrag(MouseEvent.MOUSE_DRAGGED, sx + dx / 2, sy + dy / 2);
+            fireDrag(MouseEvent.MOUSE_DRAGGED, sx + dx, sy + dy);
+            return null;
+        });
+        settle();
+        dragging(MouseEvent.MOUSE_DRAGGED, sx + dx, sy + dy);
+        dragging(MouseEvent.MOUSE_RELEASED, sx + dx, sy + dy);
+    }
+
+    private void dragging(EventType<MouseEvent> type, double sx, double sy) throws Exception { act(() -> fireDrag(type, sx, sy)); }
+
+    private void fireDrag(EventType<MouseEvent> type, double sx, double sy) {
+        Canvas c = canvas();
+        javafx.geometry.Point2D at = c.localToScene(sx, sy);
+        Event.fireEvent(c, mouse(type, at.getX(), at.getY(), type != MouseEvent.MOUSE_RELEASED));
+    }
+
+    /** A key held for a time (ms), as the keyboard does. */
+    public void hold(javafx.scene.input.KeyCode key, long ms) throws Exception {
+        key(javafx.scene.input.KeyEvent.KEY_PRESSED, key);
+        Thread.sleep(ms);
+        key(javafx.scene.input.KeyEvent.KEY_RELEASED, key);
+    }
+
+    private void key(EventType<javafx.scene.input.KeyEvent> type, javafx.scene.input.KeyCode key) throws Exception {
+        act(() -> Event.fireEvent(canvas(), new javafx.scene.input.KeyEvent(type, "", "", key, false, false, false, false)));
+    }
+
+    /** A building the view draws and the point of the canvas it is at. */
+    public record Found(CityMap.Standing building, double[] at) { }
+
+    /** The smallest building of the view that is none of these and of a kind the city has, at a point where nothing lies over the canvas, its tile waited for; or null. */
+    public Found find(Set<CityMap.Standing> not) throws Exception {
+        long until = System.currentTimeMillis() + WORK_WAIT_MS;
+        int tries = 0;
+        while (System.currentTimeMillis() < until && tries++ < FIND_TRIES) {
+            Found got = fx(() -> {
+                Found best = null;
+                Canvas c = canvas();
+                for (double sy = FIND_STEP; sy < c.getHeight(); sy += FIND_STEP) {
+                    for (double sx = FIND_STEP; sx < c.getWidth(); sx += FIND_STEP) {
+                        CityMap.Standing s = map().buildingAt(sx, sy);
+                        if (s == null || not.contains(s) || ui.game.getBuildingManager().getQuantity(s.type()) <= 0 || best != null && s.w() * s.h() >= best.building().w() * best.building().h()) continue;
+                        javafx.geometry.Point2D at = c.localToScene(sx, sy);
+                        if (ui.reenactor().pick(at.getX(), at.getY()) == c) best = new Found(s, new double[] { sx, sy });
+                    }
+                }
+                return best;
+            });
+            if (got != null) return got;
+            Thread.sleep(LOOK_MS);
+        }
+        return null;
+    }
+
+    /** How far apart the points find() looks at are (px), and how often it looks before it says there is none. */
+    private static final double FIND_STEP = 7;
+    private static final int FIND_TRIES = 100;
+
     private static MouseEvent mouse(EventType<MouseEvent> type, double x, double y, boolean down) {
         return new MouseEvent(type, x, y, 0, 0, MouseButton.PRIMARY, 1, false, false, false, false, down, false, false, true, false, true, null);
     }
@@ -368,12 +446,18 @@ public final class MapBench {
         settle();
     }
 
-    /** A card Follow had open, in turn (null for none), and the plot under the logged point it was opened at as the copy's view stood then: {x, y}. */
-    public record Followed(CityMap.Standing card, double[] plot) { }
+    /** A card Follow had open, in turn (null for none), the plot under the logged point it was opened at as the copy's view stood then, {x, y}, and that view, {x, y, scale}. */
+    public record Followed(CityMap.Standing card, double[] plot, double[] view) { }
+
+    /** Every view the ground had in the last sitting followed, in turn, {x, y, scale}. */
+    public List<double[]> followedViews() { return views; }
+
+    private List<double[]> views = new ArrayList<>();
 
     /** A recording entered in the window and followed from a month by the replay's own clock, until its log ends: each card it had open in turn, with the plot under the next of the points. */
     public List<Followed> follow(Path folder, int month, List<double[]> points) throws Exception {
         List<Followed> out = new ArrayList<>();
+        List<double[]> had = views = new ArrayList<>();
         act(() -> ui.replayMode().enterFolder(folder));
         act(() -> {
             ui.replayMode().showMonth(month);
@@ -385,9 +469,11 @@ public final class MapBench {
         while (System.currentTimeMillis() < until && fx(() -> {
             CityMap.Standing now = ui.frame.cards.opened();
             MapFrame f = map().planeFrame();
+            double[] view = f == null ? null : new double[] { f.centreX(), f.centreY(), f.scale() };
+            if (view != null && (had.isEmpty() || !java.util.Arrays.equals(had.get(had.size() - 1), view))) had.add(view);
             if (!java.util.Objects.equals(now, last[0])) {
                 double[] at = now == null || f == null || opened[0] >= points.size() ? null : points.get(opened[0]++);
-                out.add(new Followed(now, at == null ? null : new double[] { f.plotX(at[0]), f.plotY(at[1]) }));
+                out.add(new Followed(now, at == null ? null : new double[] { f.plotX(at[0]), f.plotY(at[1]) }, view));
                 last[0] = now;
             }
             return ui.replayMode().following();
@@ -413,6 +499,12 @@ public final class MapBench {
         public Sheet(CityMap map, MapBuildings.Lit set) {
             this.map = map;
             lit.set(set);
+        }
+
+        /** ...with its own line between the buildings outlined and their tiles tinted. */
+        public Sheet(CityMap map, MapBuildings.Lit set, int most) {
+            this(map, set);
+            lit.most = most;
         }
 
         /** One frame with the view on a plot at a scale: its time (ms). */

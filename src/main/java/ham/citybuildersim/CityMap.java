@@ -9502,9 +9502,11 @@ public final class CityMap {
        BY THE TILE (REV-UX5, 2026-11-30). A frame and a pointer ask every few
        milliseconds, so neither may cost what the city is: a district's
        buildings are counted and handed out a tile at a time off its plan as it
-       stands (standOf()), and the yards and the shore's works, which no
-       district's plan holds, are indexed by the tiles they reach over, once a
-       change of the map (apart()). Until then every frame with a set lit and
+       stands (standOf()), and what no district's plan holds - the yards, the
+       shore's works, the mines and wells on their sites, the oil at sea - is
+       indexed by the tiles it reaches over (Apart), once a change of what it
+       is read from, counted there by its types and made into a Standing only
+       when it is outlined. Until then every frame with a set lit and
        every move over a building walked every yard and every work of the
        city, the types' table with each, and gathered every building in view
        before it knew whether it could outline them.
@@ -9516,11 +9518,11 @@ public final class CityMap {
         public boolean holds(long px, long py) { return px >= x && py >= y && px < x + w && py < y + h; }
     }
 
-    /** What the readers below have read since the map was made: the boxes looked at, the buildings made of them, and the times the yards and the shore's works were indexed. */
-    private long boxesRead, buildingsMade, apartBuilds;
+    /** What the readers below have read since the map was made: the boxes looked at, the buildings made of them, the times the yards and the shore's works were indexed, and the times a district's sites or the oil at sea were. */
+    private long boxesRead, buildingsMade, apartBuilds, siteBuilds;
 
-    /** {boxes looked at, buildings made of them, times the yards and the shore's works were indexed} by the readers of what stands where, cumulative: for MapHooksCheck. */
-    long[] standCounts() { return new long[] { boxesRead, buildingsMade, apartBuilds }; }
+    /** {boxes looked at, buildings made of them, times the yards and the shore's works were indexed, times a district's sites or the oil at sea were} by the readers of what stands where, cumulative: for MapHooksCheck. */
+    long[] standCounts() { return new long[] { boxesRead, buildingsMade, apartBuilds, siteBuilds }; }
 
     /** A district's square's first plot. */
     public long[] originOf(District d) { return new long[] { (baseDX + d.dx) * DISTRICT, (baseDY + d.dy) * DISTRICT }; }
@@ -9636,14 +9638,7 @@ public final class CityMap {
     }
 
     /** The mines and wells of the types wanted on the sites of district d's ground, a box a site, into out. The screen's thread. */
-    public void sitesIn(District d, boolean[] wanted, List<Standing> out) {
-        for (DrawnSite s : siteList(d.dx, d.dy)) if (s.mine >= 0 && s.mine < wanted.length && wanted[s.mine]) out.add(madeOf(s));
-    }
-
-    private Standing madeOf(DrawnSite s) {
-        buildingsMade++;
-        return new Standing(s.mine, s.x0, s.y0, (int) (s.x1 - s.x0 + 1), (int) (s.y1 - s.y0 + 1));
-    }
+    public void sitesIn(District d, boolean[] wanted, List<Standing> out) { sitesOn(d).all(wanted, out); }
 
     /** District d's buildings of the types wanted, its sites' too, into out: false, and nothing added, while its plan is not drawn. The screen's thread. */
     public boolean standingIn(District d, boolean[] wanted, List<Standing> out) {
@@ -9654,73 +9649,189 @@ public final class CityMap {
         return true;
     }
 
-    /** The buildings no district's plan holds, the railway's yards and the works on the shore: all of them, those of each tile a box reaches over, and which types they are of. */
-    private static final class Apart {
-        final List<Standing> all = new ArrayList<>();
-        final Map<Long, List<Standing>> byTile = new HashMap<>();
-        boolean[] types = new boolean[0];
+    /**
+     * Buildings no district's plan holds, by the tiles each reaches over: a tile's are counted by their types with none of them made,
+     * and each is made once, when it is asked for. Its boxes stand as they were read; its maker hands out another when they move.
+     */
+    public static final class Apart {
+        private final CityMap map;
+        /** What it was read from: another is made when that is no longer the one that stands. */
+        private final Object from;
+        private int n;
+        private int[] types = new int[8], ws = new int[8], hs = new int[8];
+        private long[] xs = new long[8], ys = new long[8];
+        private Standing[] made = new Standing[8];
+        /** How many of each type. */
+        private int[] ofType = new int[0];
+        /** A tile's boxes: how many, then each one's place in the lists above. */
+        private final Map<Long, int[]> byTile = new HashMap<>();
 
-        void add(Standing s) {
-            if (s.type() < 0) return;
-            all.add(s);
-            if (s.type() >= types.length) types = Arrays.copyOf(types, s.type() + 1);
-            types[s.type()] = true;
-            for (long ty = Math.floorDiv(s.y(), World.TILE); ty <= Math.floorDiv(s.y() + s.h() - 1, World.TILE); ty++) {
-                for (long tx = Math.floorDiv(s.x(), World.TILE); tx <= Math.floorDiv(s.x() + s.w() - 1, World.TILE); tx++) {
-                    byTile.computeIfAbsent(key((int) tx, (int) ty), k -> new ArrayList<>()).add(s);
+        private Apart(CityMap map, Object from) {
+            this.map = map;
+            this.from = from;
+        }
+
+        private void add(int type, long x, long y, int w, int h) {
+            if (type < 0) return;
+            if (n == types.length) {
+                types = Arrays.copyOf(types, 2 * n);
+                ws = Arrays.copyOf(ws, 2 * n);
+                hs = Arrays.copyOf(hs, 2 * n);
+                xs = Arrays.copyOf(xs, 2 * n);
+                ys = Arrays.copyOf(ys, 2 * n);
+                made = Arrays.copyOf(made, 2 * n);
+            }
+            types[n] = type;
+            xs[n] = x;
+            ys[n] = y;
+            ws[n] = w;
+            hs[n] = h;
+            if (type >= ofType.length) ofType = Arrays.copyOf(ofType, type + 1);
+            ofType[type]++;
+            for (long ty = tileOf(y); ty <= tileOf(y + h - 1); ty++) {
+                for (long tx = tileOf(x); tx <= tileOf(x + w - 1); tx++) {
+                    long k = key((int) tx, (int) ty);
+                    int[] here = byTile.get(k);
+                    if (here == null) byTile.put(k, here = new int[3]);
+                    else if (here[0] + 1 == here.length) byTile.put(k, here = Arrays.copyOf(here, 2 * here.length));
+                    here[++here[0]] = n;
                 }
             }
+            n++;
+        }
+
+        private static long tileOf(long plot) { return Math.floorDiv(plot, (long) World.TILE); }
+
+        private static boolean wants(boolean[] wanted, int type) { return type < wanted.length && wanted[type]; }
+
+        /** Whether it holds any of the types wanted. */
+        public boolean any(boolean[] wanted) {
+            for (int t = Math.min(wanted.length, ofType.length) - 1; t >= 0; t--) if (wanted[t] && ofType[t] > 0) return true;
+            return false;
+        }
+
+        /**
+         * Of the types wanted on a tile, how many: {that reach over it, whose first column is this tile's, whose first row is, whose
+         * both are}. A view counts each once, on the first of its tiles the box reaches over: the last of the four, in the view's first
+         * row the second, in its first column the third and in its corner the first. Null where no box of any type is.
+         */
+        public int[] count(long tx, long ty, boolean[] wanted) {
+            int[] here = byTile.get(key((int) tx, (int) ty));
+            if (here == null) return null;
+            map.boxesRead += here[0];
+            int[] out = new int[4];
+            for (int i = 1; i <= here[0]; i++) {
+                int b = here[i];
+                if (!wants(wanted, types[b])) continue;
+                boolean column = tileOf(xs[b]) == tx, row = tileOf(ys[b]) == ty;
+                out[0]++;
+                if (column) out[1]++;
+                if (row) out[2]++;
+                if (column && row) out[3]++;
+            }
+            return out;
+        }
+
+        /** Those of the types wanted that reach over a tile, into out. */
+        public void into(long tx, long ty, boolean[] wanted, List<Standing> out) {
+            int[] here = byTile.get(key((int) tx, (int) ty));
+            if (here == null) return;
+            map.boxesRead += here[0];
+            for (int i = 1; i <= here[0]; i++) if (wants(wanted, types[here[i]])) out.add(made(here[i]));
+        }
+
+        /** All of the types wanted, into out. */
+        private void all(boolean[] wanted, List<Standing> out) {
+            map.boxesRead += n;
+            for (int b = 0; b < n; b++) if (wants(wanted, types[b])) out.add(made(b));
+        }
+
+        /** The one of a type on a plot, or null. */
+        private Standing at(int type, long x, long y) {
+            int[] here = byTile.get(key((int) tileOf(x), (int) tileOf(y)));
+            if (here == null) return null;
+            map.boxesRead += here[0];
+            for (int i = 1; i <= here[0]; i++) {
+                int b = here[i];
+                if (types[b] == type && x >= xs[b] && y >= ys[b] && x < xs[b] + ws[b] && y < ys[b] + hs[b]) return made(b);
+            }
+            return null;
+        }
+
+        private Standing made(int b) {
+            if (made[b] == null) {
+                map.buildingsMade++;
+                made[b] = new Standing(types[b], xs[b], ys[b], ws[b], hs[b]);
+            }
+            return made[b];
         }
     }
 
     private Apart apart;
     private long apartAt = Long.MIN_VALUE;
 
-    /** The yards and the shore's works by the tile, worked out again only when the map has changed (changes()). */
-    private Apart apart() {
+    /** The railway's yards and the works on the shore, worked out again only when the map has changed (changes()). The screen's thread. */
+    public Apart apart() {
         if (apart != null && apartAt == changes) return apart;
-        Apart now = new Apart();
+        Apart now = new Apart(this, null);
         List<long[]> yards = runs.yards();
         for (int i = 0; i < yards.size(); i++) {
             long[] y = yards.get(i);
-            now.add(new Standing(yardTypeOf(i), y[0], y[1], (int) y[2], (int) y[3]));
+            now.add(yardTypeOf(i), y[0], y[1], (int) y[2], (int) y[3]);
         }
-        for (CityShore.Work w : shore.works()) now.add(new Standing(w.type(), w.x0(), w.y0(), w.w(), w.h()));
+        for (CityShore.Work w : shore.works()) now.add(w.type(), w.x0(), w.y0(), w.w(), w.h());
         apartBuilds++;
         apart = now;
         apartAt = changes;
         return now;
     }
 
-    /** Those of the types wanted, all of the city's, into out. The screen's thread. */
-    public void standingApart(boolean[] wanted, List<Standing> out) {
-        for (Standing s : apart().all) if (s.type() < wanted.length && wanted[s.type()]) out.add(s);
+    /** Each district's sites (sitesOn()) as they were last asked for, as many as the lists they are read from are kept. */
+    private final Map<Long, Apart> siteBoxes = new LinkedHashMap<>(SITE_LISTS_KEPT * 2, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<Long, Apart> e) { return size() > SITE_LISTS_KEPT; }
+    };
+
+    /** The mines and wells on the sites of district d's ground, a box a site: a site is under a tile across and is its middle's district's, so it may reach a tile past the district. The same one while the district's list of sites stands. The screen's thread. */
+    public Apart sitesOn(District d) { return sitesOn(d.dx, d.dy); }
+
+    private Apart sitesOn(int dx, int dy) {
+        List<DrawnSite> list = siteList(dx, dy);
+        Apart got = siteBoxes.get(key(dx, dy));
+        if (got != null && got.from == list) return got;
+        Apart now = new Apart(this, list);
+        for (DrawnSite s : list) now.add(s.mine, s.x0, s.y0, (int) (s.x1 - s.x0 + 1), (int) (s.y1 - s.y0 + 1));
+        siteBuilds++;
+        siteBoxes.put(key(dx, dy), now);
+        return now;
     }
 
-    /** ...and those that reach over the tiles (tx0, ty0) to (tx1, ty1), each once, into out: what a frame of them asks. The screen's thread. */
-    public void standingApart(boolean[] wanted, long tx0, long ty0, long tx1, long ty1, List<Standing> out) {
-        Apart a = apart();
-        boolean any = false;
-        for (int t = 0; t < a.types.length && t < wanted.length && !any; t++) any = a.types[t] && wanted[t];
-        if (!any) return;
-        for (long ty = ty0; ty <= ty1; ty++) {
-            for (long tx = tx0; tx <= tx1; tx++) {
-                List<Standing> here = a.byTile.get(key((int) tx, (int) ty));
-                if (here == null) continue;
-                for (Standing s : here) {
-                    // One that reaches over several of the tiles is the first one's of them.
-                    boolean first = tx == Math.max(tx0, Math.floorDiv(s.x(), World.TILE)) && ty == Math.max(ty0, Math.floorDiv(s.y(), World.TILE));
-                    if (first && s.type() < wanted.length && wanted[s.type()]) out.add(s);
-                }
-            }
+    private Apart seaBoxes;
+    private int seaJacket, seaWell;
+
+    /** The platforms' jackets and their wells, which stand on the water and in no district, as the types given (-1 for none asked): the same one while the oil at sea stands. The screen's thread. */
+    public Apart atSeaApart(int jacket, int well) {
+        if (seaBoxes != null && seaBoxes.from == atSea && seaJacket == jacket && seaWell == well) return seaBoxes;
+        Apart now = new Apart(this, atSea);
+        for (Jacket j : atSea.jackets()) {
+            now.add(jacket, (long) Math.floor(j.x()), (long) Math.floor(j.y()), 1, 1);
+            if (well >= 0) for (long plot : j.wellPlots()) now.add(well, plot >> 32, (int) plot, 1, 1);
         }
+        siteBuilds++;
+        seaJacket = jacket;
+        seaWell = well;
+        seaBoxes = now;
+        return now;
     }
+
+    /** The yards and the shore's works of the types wanted, all of the city's, into out. The screen's thread. */
+    public void standingApart(boolean[] wanted, List<Standing> out) { apart().all(wanted, out); }
 
     /** The building of a type that stands on a plot, as the map draws it, or null: no such building there, or the plans about it not drawn. Its own tile's boxes are looked at and no others. The screen's thread. */
     public Standing standingAt(int type, long x, long y) {
         if (type < 0) return null;
         long tx = Math.floorDiv(x, World.TILE), ty = Math.floorDiv(y, World.TILE);
-        for (Standing s : apart().byTile.getOrDefault(key((int) tx, (int) ty), List.of())) if (s.type() == type && s.holds(x, y)) return s;
+        Standing apart = apart().at(type, x, y);
+        if (apart != null) return apart;
         District d = districtOfTile(tx, ty);
         if (d == null) return null;
         Stand stand = standOf(d, null);
@@ -9731,9 +9842,8 @@ public final class CityMap {
         for (int b = -1; b <= 1; b++) {
             for (int a = -1; a <= 1; a++) {
                 if (a == 0 && b == 0 && stand == null) continue;
-                for (DrawnSite s : siteList(d.dx + a, d.dy + b)) {
-                    if (s.mine == type && x >= s.x0 && x <= s.x1 && y >= s.y0 && y <= s.y1) return madeOf(s);
-                }
+                Standing site = sitesOn(d.dx + a, d.dy + b).at(type, x, y);
+                if (site != null) return site;
             }
         }
         return null;

@@ -28,8 +28,9 @@ import java.util.Set;
  * on the tiles in view those that hold any are tinted instead, since outlines that many cover the map they are drawn on; and at
  * the far nodes, where a building is under a pixel, the districts that hold any.
  *
- * <p>BY THE TILE (REV-UX5). A tile in view is counted once a plan of its district, and the count says whether the buildings are
- * outlined or their tiles tinted before one of them is made: a frame's cost is what is in view, never the city.
+ * <p>BY THE TILE (REV-UX5). A tile in view is counted once a plan of its district - and what stands in no plan, the yards, the
+ * shore's works, the mines and wells on their sites and the oil at sea, once a change of it - and the count says whether the
+ * buildings are outlined or their tiles tinted before one of them is made: a frame's cost is what is in view, never the city.
  */
 final class MapLit {
 
@@ -41,6 +42,9 @@ final class MapLit {
 
     /** How far past a district's square its sites' boxes are looked for, in plots: a site is under 8 wide and listed with its middle's district. */
     private static final long SITE_PAD = 8;
+
+    /** The most buildings outlined in a view: MOST_BOXES, or a check's own, to see the line at a smaller set. */
+    int most = MOST_BOXES;
 
     /** A lit building's fill and edge, and a tinted tile's and district's fill. */
     private static final double FILL_ALPHA = 0.30, EDGE_ALPHA = 1.0, TILE_ALPHA = 0.22, DISTRICT_ALPHA = 0.34;
@@ -55,9 +59,8 @@ final class MapLit {
     private long rowsAt = -1;
     private final Map<CityMap.District, Held> read = new HashMap<>();
 
-    /** The platforms and wells lit, by the tile, of the oil at sea as it was last handed to the map. */
-    private CityMap.AtSea seaOf;
-    private final Map<Long, List<CityMap.Standing>> sea = new HashMap<>();
+    /** The yards and the shore's works, and the oil at sea, as a frame last read them. */
+    private final Loose yards = new Loose(), sea = new Loose();
 
     /** Districts side by side that hold any, all in one colour: their row, and the first's and the last's column, in districts of the world. */
     private record Row(long dy, long first, long last, boolean citys) { }
@@ -67,6 +70,7 @@ final class MapLit {
         private CityMap.Stand stand;
         private final int[] lit = new int[CityMap.TILES], citys = new int[CityMap.TILES];
         private final List<List<CityMap.Standing>> made = new ArrayList<>(java.util.Collections.nCopies(CityMap.TILES, null));
+        private final Loose sites = new Loose();
 
         void take(CityMap.Stand now) {
             if (now == stand) return;
@@ -75,6 +79,63 @@ final class MapLit {
             java.util.Collections.fill(made, null);
         }
     }
+
+    /** Buildings that stand in no plan as they were last read: of each tile asked of them how many are lit and how many of those are the city's (CityMap.Apart.count()), and the buildings themselves once a frame outlined them. */
+    private static final class Loose {
+        private CityMap.Apart of;
+        private boolean any;
+        private final Map<Long, Tile> tiles = new HashMap<>();
+
+        void take(CityMap.Apart now, boolean[] types) {
+            if (now == of) return;
+            of = now;
+            any = now.any(types);
+            tiles.clear();
+        }
+
+        void forget() {
+            of = null;
+            any = false;
+            tiles.clear();
+        }
+
+        /** A tile's, or null where none is lit. */
+        Tile on(long tx, long ty, boolean[] types, boolean[] citys) {
+            Tile t = tiles.get(key(tx, ty));
+            if (t == null) {
+                int[] lit = of.count(tx, ty, types);
+                if (lit == null) return null;
+                tiles.put(key(tx, ty), t = new Tile(lit, lit[0] == 0 ? 0 : of.count(tx, ty, citys)[0]));
+            }
+            return t.lit[0] == 0 ? null : t;
+        }
+
+        /** A tile's buildings, made the first time they are outlined. */
+        List<CityMap.Standing> madeOn(Tile t, long tx, long ty, boolean[] types) {
+            if (t.made == null) {
+                t.made = new ArrayList<>(t.lit[0]);
+                of.into(tx, ty, types, t.made);
+            }
+            return t.made;
+        }
+    }
+
+    private static final class Tile {
+        private final int[] lit;
+        private final int citys;
+        private List<CityMap.Standing> made;
+
+        Tile(int[] lit, int citys) {
+            this.lit = lit;
+            this.citys = citys;
+        }
+
+        /** How many are counted on it in a view whose first column, whose first row it is in: each box once, on the first of the view's tiles it reaches over. */
+        int counted(boolean firstColumn, boolean firstRow) { return lit[firstColumn ? firstRow ? 0 : 2 : firstRow ? 1 : 3]; }
+    }
+
+    /** Some that stand in no plan, and the tiles of the view they may be on, first and last. */
+    private record Reach(Loose loose, long x0, long y0, long x1, long y1) { }
 
     /** A district's tiles in a view: the district as read, and the tiles' columns and rows in it, first and last. */
     private record Part(Held held, long dx, long dy, int x0, int y0, int x1, int y1) { }
@@ -126,8 +187,8 @@ final class MapLit {
         rowsAt = -1;
         rows = List.of();
         read.clear();
-        seaOf = null;
-        sea.clear();
+        yards.forget();
+        sea.forget();
     }
 
     /** The lit set and the marked building over the plane's picture, in the frame's scale. */
@@ -201,8 +262,7 @@ final class MapLit {
         double x0 = f.plotX(0), y0 = f.plotY(0), x1 = f.plotX(f.width()), y1 = f.plotY(f.height());
         long tx0 = tile(x0), ty0 = tile(y0), tx1 = tile(x1), ty1 = tile(y1);
         List<Part> parts = new ArrayList<>();
-        // What stands in no plan: the yards, the shore's works, the sites' and the sea's, few in any view.
-        List<CityMap.Standing> apart = new ArrayList<>();
+        List<Reach> loose = new ArrayList<>();
         Set<CityMap.District> inView = new HashSet<>();
         // Every district in view is read, whatever it counts: a plan's buildings may be another's, carried or packed.
         for (long dy = district(y0 - SITE_PAD); dy <= district(y1 + SITE_PAD); dy++) for (long dx = district(x0 - SITE_PAD); dx <= district(x1 + SITE_PAD); dx++) {
@@ -216,27 +276,51 @@ final class MapLit {
                 h.take(now);
             }
             if (h == null) continue;
-            map.sitesIn(d, types, apart);
             long left = dx * CityMap.TILES_A_SIDE, top = dy * CityMap.TILES_A_SIDE, n = CityMap.TILES_A_SIDE - 1;
+            // A site reaches a tile past its district at most.
+            h.sites.take(map.sitesOn(d), types);
+            reach(h.sites, Math.max(tx0, left - 1), Math.max(ty0, top - 1), Math.min(tx1, left + n + 1), Math.min(ty1, top + n + 1), loose);
             if (left > tx1 || top > ty1 || left + n < tx0 || top + n < ty0) continue;
             parts.add(new Part(h, left, top, (int) Math.max(0, tx0 - left), (int) Math.max(0, ty0 - top), (int) Math.min(n, tx1 - left), (int) Math.min(n, ty1 - top)));
         }
         read.keySet().retainAll(inView);
-        map.standingApart(types, tx0, ty0, tx1, ty1, apart);
-        atSea(tx0, ty0, tx1, ty1, apart);
-        List<CityMap.Standing> seen = new ArrayList<>();
-        within(apart, x0, y0, x1, y1, seen);
+        yards.take(map.apart(), types);
+        reach(yards, tx0, ty0, tx1, ty1, loose);
+        if (jacket >= 0 || well >= 0) {
+            sea.take(map.atSeaApart(jacket, well), types);
+            reach(sea, tx0, ty0, tx1, ty1, loose);
+        }
 
-        // Counted before one of them is made.
-        long n = seen.size();
+        // Counted, what stands in no plan too, before one of them is made.
+        long n = 0;
         for (Part p : parts) for (int y = p.y0(); y <= p.y1(); y++) for (int x = p.x0(); x <= p.x1(); x++) n += litOn(p.held(), y * CityMap.TILES_A_SIDE + x);
-        if (n > MOST_BOXES) {
-            tintTiles(gc, f, parts, seen);
+        for (Reach r : loose) for (long y = r.y0(); y <= r.y1(); y++) for (long x = r.x0(); x <= r.x1(); x++) {
+            Tile t = r.loose().on(x, y, types, citys);
+            if (t != null) n += t.counted(x == tx0, y == ty0);
+        }
+        if (n > most) {
+            tintTiles(gc, f, parts, loose);
             return;
         }
-        for (Part p : parts) for (int y = p.y0(); y <= p.y1(); y++) for (int x = p.x0(); x <= p.x1(); x++) within(madeOn(p.held(), y * CityMap.TILES_A_SIDE + x), x0, y0, x1, y1, seen);
+        List<CityMap.Standing> seen = new ArrayList<>((int) n);
+        for (Part p : parts) for (int y = p.y0(); y <= p.y1(); y++) for (int x = p.x0(); x <= p.x1(); x++) {
+            for (CityMap.Standing s : madeOn(p.held(), y * CityMap.TILES_A_SIDE + x)) if (within(s, x0, y0, x1, y1)) seen.add(s);
+        }
+        for (Reach r : loose) for (long y = r.y0(); y <= r.y1(); y++) for (long x = r.x0(); x <= r.x1(); x++) {
+            Tile t = r.loose().on(x, y, types, citys);
+            if (t == null || t.counted(x == tx0, y == ty0) == 0) continue;
+            for (CityMap.Standing s : r.loose().madeOn(t, x, y, types)) {
+                // Where it was counted: on the first of the view's tiles it reaches over.
+                boolean first = x == Math.max(tx0, Math.floorDiv(s.x(), (long) World.TILE)) && y == Math.max(ty0, Math.floorDiv(s.y(), (long) World.TILE));
+                if (first && within(s, x0, y0, x1, y1)) seen.add(s);
+            }
+        }
         for (CityMap.Standing s : seen) outline(gc, f, s, colour(s), FILL_ALPHA, 1.5);
         outlined = seen;
+    }
+
+    private static void reach(Loose some, long x0, long y0, long x1, long y1, List<Reach> out) {
+        if (some.any && x0 <= x1 && y0 <= y1) out.add(new Reach(some, x0, y0, x1, y1));
     }
 
     /** How many of a tile's buildings are lit, counted the first time a plan of its district is asked. */
@@ -266,33 +350,17 @@ final class MapLit {
     /** The district a plot's line is in. */
     private static long district(double plot) { return Math.floorDiv((long) Math.floor(plot), (long) World.DISTRICT); }
 
-    /** The platforms' jackets and their wells, which stand on the water and in no district: those on the tiles in view. */
-    private void atSea(long tx0, long ty0, long tx1, long ty1, List<CityMap.Standing> out) {
-        if (jacket < 0 && well < 0) return;
-        if (seaOf != map.atSea()) {
-            seaOf = map.atSea();
-            sea.clear();
-            for (CityMap.Jacket j : seaOf.jackets()) {
-                if (jacket >= 0) seaAdd(new CityMap.Standing(jacket, (long) Math.floor(j.x()), (long) Math.floor(j.y()), 1, 1));
-                if (well >= 0) for (long plot : j.wellPlots()) seaAdd(new CityMap.Standing(well, plot >> 32, (int) plot, 1, 1));
-            }
-        }
-        if (sea.isEmpty()) return;
-        for (long ty = ty0; ty <= ty1; ty++) for (long tx = tx0; tx <= tx1; tx++) out.addAll(sea.getOrDefault(key(tx, ty), List.of()));
-    }
-
-    private void seaAdd(CityMap.Standing s) {
-        sea.computeIfAbsent(key(Math.floorDiv(s.x(), World.TILE), Math.floorDiv(s.y(), World.TILE)), k -> new ArrayList<>()).add(s);
-    }
-
-    private static void within(List<CityMap.Standing> from, double x0, double y0, double x1, double y1, List<CityMap.Standing> out) {
-        for (CityMap.Standing s : from) if (s.x() < x1 && s.y() < y1 && s.x() + s.w() > x0 && s.y() + s.h() > y0) out.add(s);
+    private static boolean within(CityMap.Standing s, double x0, double y0, double x1, double y1) {
+        return s.x() < x1 && s.y() < y1 && s.x() + s.w() > x0 && s.y() + s.h() > y0;
     }
 
     /** The tiles in view that hold any, off their counts: a business's where one of theirs is, the city's where all are. */
-    private void tintTiles(GraphicsContext gc, MapFrame f, List<Part> parts, List<CityMap.Standing> apart) {
+    private void tintTiles(GraphicsContext gc, MapFrame f, List<Part> parts, List<Reach> loose) {
         Map<Long, Boolean> citysOnly = new HashMap<>();
-        for (CityMap.Standing s : apart) citysOnly.merge(key(Math.floorDiv(s.x(), World.TILE), Math.floorDiv(s.y(), World.TILE)), citys[s.type()], Boolean::logicalAnd);
+        for (Reach r : loose) for (long y = r.y0(); y <= r.y1(); y++) for (long x = r.x0(); x <= r.x1(); x++) {
+            Tile t = r.loose().on(x, y, types, citys);
+            if (t != null) citysOnly.merge(key(x, y), t.citys == t.lit[0], Boolean::logicalAnd);
+        }
         for (Part p : parts) for (int y = p.y0(); y <= p.y1(); y++) for (int x = p.x0(); x <= p.x1(); x++) {
             int at = y * CityMap.TILES_A_SIDE + x;
             if (litOn(p.held(), at) > 0) citysOnly.merge(key(p.dx() + x, p.dy() + y), p.held().citys[at] == p.held().lit[at], Boolean::logicalAnd);

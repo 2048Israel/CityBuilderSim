@@ -742,6 +742,17 @@ public class ReplayCheck {
         helper("a held key's velocity rises toward its target and, let go, falls to nothing, no step jumping more than MOST_DT_S / SMOOTH_S of the target",
                 rises && falls && reached > 0.99 * target && reached < target && lastV < 0.01 * target
                         && biggest <= CameraPath.MOST_DT_S / CameraPath.SMOOTH_S * target + 1e-9);
+        CameraPath.Smooth put = new CameraPath.Smooth();
+        put.wheel(300, 200, 5);
+        put.keys(600, 0);
+        for (int i = 0; i < 3; i++) put.step(1.0 / 60);
+        put.keys(0, 0);
+        boolean going = put.moving();
+        put.settle();
+        boolean rests = !put.moving() && put.step(1.0 / 60).none();
+        put.drift(CameraPath.DRIFT_STEP_PX, 0, 0);
+        put.settle();
+        helper("a view put on whole lets go of what was still to ease, the wheel's zoom and the keys' velocity, and keeps the drift", going && rests && put.drifting() && put.step(1.0 / 60).dx() != 0);
         CameraPath.Smooth slow = new CameraPath.Smooth(), quick = new CameraPath.Smooth();
         for (CameraPath.Smooth s : new CameraPath.Smooth[] {slow, quick}) {
             s.wheel(1, 2, 3);

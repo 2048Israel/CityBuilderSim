@@ -1019,7 +1019,7 @@ final class ReplayMode {
             case CARD -> showLoggedCard(e.standing());
             case CLOCK, MONTH -> { }
             default -> {
-                showGroundWanted();
+                holdGround();
                 boolean pointer = e.kind() != InputLog.Kind.KEY_DOWN && e.kind() != InputLog.Kind.KEY_UP;
                 if (pointer) {
                     followMouse = true;
@@ -1027,6 +1027,7 @@ final class ReplayMode {
                     followY = e.y();
                 }
                 ui.reenactor().play(e, loggedScreen, catchingUp);
+                holdGround();
                 if (pointer && !catchingUp) {
                     placeGhost();
                     if (e.kind() == InputLog.Kind.PRESS && ghost != null && ghost.isShown()) ghost.ripple(e.x(), e.y());
@@ -1040,7 +1041,7 @@ final class ReplayMode {
         showLogged(InputTimeline.MapView.of(e));
     }
 
-    /** The land office's map closed, or opened if it is not and set to the view (the globe's roll is not set: the map has no hand for it); the plain ground's view (UX5) set where it is in front, and kept until it is. */
+    /** The land office's map closed, or opened if it is not and set to the view (the globe's roll is not set: the map has no hand for it); the plain ground's view (UX5) set where it is in front, and the ground held to it. */
     private void showLogged(InputTimeline.MapView v) {
         boolean open = v.scale() > 0;
         CameraPath.View view = new CameraPath.View(v.globe(), v.a(), v.b(), v.scale(), 0);
@@ -1049,7 +1050,8 @@ final class ReplayMode {
             if (ui.replayMapOpen()) ui.replayCloseMap();
             if (!open) return;
             groundWanted = view;
-            showGroundWanted();
+            groundAs = null;
+            holdGround();
             return;
         }
         if (ui.replayGameMenuUp()) return;
@@ -1057,11 +1059,24 @@ final class ReplayMode {
         ui.replaySetMapView(view);
     }
 
-    /** The plain ground's logged view while it is not set: the ground is behind a page the log has left (UX5). */
+    /** The plain ground's view as the log has it, or null where the log has none: a page is in front, or it is from before UX5. Follow holds the ground to it. */
     private CameraPath.View groundWanted;
+    /** ...and as the map read it once it was put on. */
+    private double[] groundAs;
 
-    private void showGroundWanted() {
-        if (groundWanted != null && ui.replaySetGroundView(groundWanted)) groundWanted = null;
+    /** Whether the log says what the plain ground's view is. */
+    boolean holdsGround() { return on && following && groundWanted != null; }
+
+    /**
+     * The plain ground put on the log's view where it is not on it: not yet put there - a page the log has left was in front - or moved
+     * by what was re-enacted (a drag, a link to a place), whose own view the log has next. A month loaded, a wheel's easing or a drag's
+     * points dropped from the log would else leave the next click in another view than the one it was made in (REV-UX5 1).
+     */
+    private void holdGround() {
+        if (groundWanted == null) return;
+        double[] now = ui.replayGroundView();
+        if (now == null || Arrays.equals(now, groundAs) || !ui.replaySetGroundView(groundWanted)) return;
+        groundAs = ui.replayGroundView();
     }
 
     /**
@@ -1099,7 +1114,7 @@ final class ReplayMode {
         if (!on || !following || !followLive || player == null || city == null) return;
         followWindowStep();
         if (fitting) return;
-        showGroundWanted();
+        holdGround();
         if (resyncInMs >= 0) {
             resyncInMs -= realMs;
             if (resyncInMs <= 0) {

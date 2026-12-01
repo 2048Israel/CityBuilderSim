@@ -1,4 +1,4 @@
-# ReplayMode.java - 1,679 lines · 88 methods · 12 constants · interface
+# ReplayMode.java - 1,694 lines · 89 methods · 12 constants · interface
 
 `ham/citybuildersim/ui/ReplayMode.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -49,9 +49,9 @@
 | 702 | · moving in time |
 | 786 | · the frame |
 | 827 | · Follow |
-| 1179 | · Follow, the viewer's own input |
-| 1253 | · the bar |
-| 1594 | · cinematic mode, the window |
+| 1194 | · Follow, the viewer's own input |
+| 1268 | · the bar |
+| 1609 | · cinematic mode, the window |
 
 ## Constants
 
@@ -147,17 +147,18 @@
 | 211 | `private String shownFollowText` |  |
 | 214 | `private AnimationTimer timer` | The replay's frame, made when the first replay opens: an AnimationTimer needs the toolkit, which a harness's UserInterface does not have. |
 | 830 | `private final FollowPlayer.Target followTarget` | What the player turns the log into: a month loaded whole, an event re-enacted. |
-| 1061 | `private CameraPath.View groundWanted` | The plain ground's logged view while it is not set: the ground is behind a page the log has left (UX5). |
-| 1181 | `private final EventHandler<MouseEvent> pressFilter` |  |
-| 1182 | `private final EventHandler<ScrollEvent> wheelFilter` |  |
-| 1183 | `private final EventHandler<KeyEvent> keyFilter` |  |
-| 1184 | `private final EventHandler<MouseEvent> moveFilter` |  |
+| 1063 | `private CameraPath.View groundWanted` | The plain ground's view as the log has it, or null where the log has none: a page is in front, or it is from before UX5. |
+| 1065 | `private double[] groundAs` | ...and as the map read it once it was put on. |
+| 1196 | `private final EventHandler<MouseEvent> pressFilter` |  |
+| 1197 | `private final EventHandler<ScrollEvent> wheelFilter` |  |
+| 1198 | `private final EventHandler<KeyEvent> keyFilter` |  |
+| 1199 | `private final EventHandler<MouseEvent> moveFilter` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 81 | 1599 | **type** `final class ReplayMode` | Replay mode (TR1, 2026-10-31): a recorded city (Recording) shown on a throwaway copy of it (ReplayCity) in the game's own window, with a time bar across the bottom to move through the months - play either way, step, d... |
+| 81 | 1614 | **type** `final class ReplayMode` | Replay mode (TR1, 2026-10-31): a recorded city (Recording) shown on a throwaway copy of it (ReplayCity) in the game's own window, with a time bar across the bottom to move through the months - play either way, step, d... |
 | 216 | 5 | `ReplayMode(UserInterface ui)` |  |
 | 222 | 1 | `boolean isOn()` |  |
 | 225 | 1 | `Game realGame()` | The real game while a replay is on - the one Quit and the window's close autosave (UP6) - or null when none is. |
@@ -235,7 +236,7 @@
 | 788 | 23 | `private void frame(long now)` |  |
 | 813 | 13 | `private void advance(double dt)` | Play: the months due since the last frame, in the direction chosen; the end of the recording either way ends the play. |
 
-### Follow (lines 827-1178)
+### Follow (lines 827-1193)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -254,56 +255,57 @@
 | 935 | 22 | `private void beginFollow(int token, InputTimeline.Moment moment, InputTimeline.State state)` | The window is at the player's size (or as near as the screen allows): his state applied, the player started. |
 | 962 | 20 | `private void stopFollow(String why, boolean quiet)` | Follow off, and where it stopped kept for joining again (not when the log ended). |
 | 984 | 16 | `private void followLoad(int month)` | The player's loadMonth: the recorded month nearest it loaded whole and the bar on it, the pointer's hover and press forgotten (their nodes are gone). |
-| 1002 | 35 | `private void followEvent(InputLog.Event e, boolean catchingUp)` | The player's event: the markers keep the logged screen, the window and the map; an input is re-enacted, and the ghost follows it. |
-| 1039 | 3 | `private void applyMapMarker(InputLog.Event e)` | A MAP_VIEW marker: the expanded map closed, or opened and its view set. |
-| 1044 | 15 | `private void showLogged(InputTimeline.MapView v)` | The land office's map closed, or opened if it is not and set to the view (the globe's roll is not set: the map has no hand for it); the plain ground's view (UX5) set where it is in front, and kept until it is. |
-| 1063 | 3 | `private void showGroundWanted()` |  |
-| 1071 | 3 | `private void showLoggedCard(CityMap.Standing s)` | The card the log has open, or none: the building itself, whatever the click before it opened here (UX5). |
-| 1080 | 16 | `private void resync(String when)` | The copy's screen looked at against the logged one: when the copy is on a game menu and the log is not, the copy goes back to the city; and when the logged screen is on another rail tab than the copy's, the copy goes ... |
-| 1098 | 15 | `void followStep(double realMs)` | What a frame does for Follow, for the real milliseconds since the last: the window, the screen check, the player. |
-| 1115 | 14 | `private void followWindowStep()` | The log's window size, set once it has stopped changing for a step: one fit at a time, and not again for a size the screen refused. |
-| 1130 | 4 | `private boolean sameSize(double w, double h)` |  |
-| 1136 | 5 | `private void placeGhost()` | The ghost where the player's pointer is, or hidden: Follow's own placing. |
-| 1146 | 17 | `private void refreshGhost()` | Outside Follow the ghost stands where the player's pointer was as the month on the bar began, when that moment's screen is the one on view and the pointer is known; hidden when no log reaches the month, on a game menu... |
-| 1165 | 4 | `private String stampOf(InputTimeline.Moment m)` | The sitting's date and time of day at a moment. |
-| 1171 | 7 | `private String followReading()` | The bar's Follow readout: the player's date and time at the moment and the speed while following; else why Follow cannot start. |
+| 1002 | 36 | `private void followEvent(InputLog.Event e, boolean catchingUp)` | The player's event: the markers keep the logged screen, the window and the map; an input is re-enacted, and the ghost follows it. |
+| 1040 | 3 | `private void applyMapMarker(InputLog.Event e)` | A MAP_VIEW marker: the expanded map closed, or opened and its view set. |
+| 1045 | 16 | `private void showLogged(InputTimeline.MapView v)` | The land office's map closed, or opened if it is not and set to the view (the globe's roll is not set: the map has no hand for it); the plain ground's view (UX5) set where it is in front, and the ground held to it. |
+| 1068 | 1 | `boolean holdsGround()` | Whether the log says what the plain ground's view is. |
+| 1075 | 6 | `private void holdGround()` | The plain ground put on the log's view where it is not on it: not yet put there - a page the log has left was in front - or moved by what was re-enacted (a drag, a link to a place), whose own view the log has next. |
+| 1086 | 3 | `private void showLoggedCard(CityMap.Standing s)` | The card the log has open, or none: the building itself, whatever the click before it opened here (UX5). |
+| 1095 | 16 | `private void resync(String when)` | The copy's screen looked at against the logged one: when the copy is on a game menu and the log is not, the copy goes back to the city; and when the logged screen is on another rail tab than the copy's, the copy goes ... |
+| 1113 | 15 | `void followStep(double realMs)` | What a frame does for Follow, for the real milliseconds since the last: the window, the screen check, the player. |
+| 1130 | 14 | `private void followWindowStep()` | The log's window size, set once it has stopped changing for a step: one fit at a time, and not again for a size the screen refused. |
+| 1145 | 4 | `private boolean sameSize(double w, double h)` |  |
+| 1151 | 5 | `private void placeGhost()` | The ghost where the player's pointer is, or hidden: Follow's own placing. |
+| 1161 | 17 | `private void refreshGhost()` | Outside Follow the ghost stands where the player's pointer was as the month on the bar began, when that moment's screen is the one on view and the pointer is known; hidden when no log reaches the month, on a game menu... |
+| 1180 | 4 | `private String stampOf(InputTimeline.Moment m)` | The sitting's date and time of day at a moment. |
+| 1186 | 7 | `private String followReading()` | The bar's Follow readout: the player's date and time at the moment and the speed while following; else why Follow cannot start. |
 
-### Follow, the viewer's own input (lines 1179-1252)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1186 | 10 | `private void installFilters()` |  |
-| 1197 | 9 | `private void removeFilters()` |  |
-| 1208 | 6 | `private boolean inFollowGroup(Object target)` | Whether the event's target is on the bar's Follow group, whose presses and moves are Follow's own. |
-| 1216 | 8 | `private void viewerPressed(Object target)` | A press or a wheel turn of the viewer's: Follow ends, then the press does its own thing; not on the Follow group, and not one the Reenactor fired. |
-| 1226 | 17 | `private void viewerMoved(MouseEvent e)` | A real mouse move of the viewer's: from where the pointer first was after Follow began, more than VIEWER_MOVE_PX ends Follow. |
-| 1245 | 7 | `private void viewerKey(KeyEvent e)` | A key of the viewer's: Follow ends, then the key does its own thing; but not Follow's own keys (L, H, Up and Down, C). |
-
-### the bar (lines 1253-1593)
+### Follow, the viewer's own input (lines 1194-1267)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1255 | 71 | `private void buildBar()` |  |
-| 1328 | 6 | `private Button barButton(String text, String tip, Runnable act)` | A bar button: it stops a glide or fly in flight where it is, and then does what it says. |
-| 1335 | 8 | `private Button camButton(String text, String tip, Runnable act)` |  |
-| 1349 | 37 | `private HBox cameraRow()` | The bar's camera group (TR1): the map button, A and B (lit when marked, their tooltips say the mark), Glide with its field of seconds, Fly out and Fly in, Graphs (lit when on), Stop - and, when a drift is set, its rea... |
-| 1391 | 32 | `private HBox followGroup()` | The bar's Follow group (TR2): the Follow toggle, its speed chips, the Skip idle and Ghost toggles and the readout of the player's own date and time. |
-| 1424 | 6 | `private static SVGPath glyph(String content)` |  |
-| 1432 | 9 | `private void showBar()` | The bar laid over the bottom of the window, and the page above it given room so the bar covers no part of it. |
-| 1442 | 11 | `private void hideBar()` |  |
-| 1459 | 29 | `private void keepBarAbove()` | The bar's place in the window's stack, kept every frame: above the window and the expanded map's pane (which is added to the stack when it expands, after the bar), below the menu's layer and a dialog. |
-| 1490 | 38 | `private void refreshBar()` | The bar's figures and lit buttons, set only when they change; the window's room for the bar. |
-| 1530 | 9 | `private void applyRoom()` | The page ends above the bar, not under it; none of it while the bar is hidden (cinematic mode) or while Follow plays: the page is then the player's layout and the bar lies over it. |
-| 1541 | 22 | `private void refreshFollow()` | Follow's group: the lit toggles, the speed chip and the readout, set only when they change. |
-| 1565 | 24 | `private void refreshCamera()` | The camera group's lit buttons, their tooltips and the drift's reading, set only when they change. |
-| 1590 | 3 | `private static void litButton(Button b, boolean lit)` |  |
+| 1201 | 10 | `private void installFilters()` |  |
+| 1212 | 9 | `private void removeFilters()` |  |
+| 1223 | 6 | `private boolean inFollowGroup(Object target)` | Whether the event's target is on the bar's Follow group, whose presses and moves are Follow's own. |
+| 1231 | 8 | `private void viewerPressed(Object target)` | A press or a wheel turn of the viewer's: Follow ends, then the press does its own thing; not on the Follow group, and not one the Reenactor fired. |
+| 1241 | 17 | `private void viewerMoved(MouseEvent e)` | A real mouse move of the viewer's: from where the pointer first was after Follow began, more than VIEWER_MOVE_PX ends Follow. |
+| 1260 | 7 | `private void viewerKey(KeyEvent e)` | A key of the viewer's: Follow ends, then the key does its own thing; but not Follow's own keys (L, H, Up and Down, C). |
 
-### cinematic mode, the window (lines 1594-1679)
+### the bar (lines 1268-1608)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1600 | 6 | `private void setCinematic(boolean want)` | Cinematic mode on or off: the window's chrome (UserInterface.replayCinematic()) and the time bar. |
-| 1608 | 3 | `private void filmSize()` | The 1920 x 1080 button: the window set so its picture is that size, for the screen recorder. |
-| 1619 | 15 | `private void fitWindow(double w, double h, Consumer<Boolean> done)` | The window set so its scene is exactly {@code w} x {@code h}: out of full screen and not maximised, the stage sized to the picture plus the window's decoration (the stage's size less the scene's), then looked at again... |
-| 1635 | 44 | `private void fitStage(double w, double h, boolean wasFull, int pass, Consumer<Boolean> done)` |  |
+| 1270 | 71 | `private void buildBar()` |  |
+| 1343 | 6 | `private Button barButton(String text, String tip, Runnable act)` | A bar button: it stops a glide or fly in flight where it is, and then does what it says. |
+| 1350 | 8 | `private Button camButton(String text, String tip, Runnable act)` |  |
+| 1364 | 37 | `private HBox cameraRow()` | The bar's camera group (TR1): the map button, A and B (lit when marked, their tooltips say the mark), Glide with its field of seconds, Fly out and Fly in, Graphs (lit when on), Stop - and, when a drift is set, its rea... |
+| 1406 | 32 | `private HBox followGroup()` | The bar's Follow group (TR2): the Follow toggle, its speed chips, the Skip idle and Ghost toggles and the readout of the player's own date and time. |
+| 1439 | 6 | `private static SVGPath glyph(String content)` |  |
+| 1447 | 9 | `private void showBar()` | The bar laid over the bottom of the window, and the page above it given room so the bar covers no part of it. |
+| 1457 | 11 | `private void hideBar()` |  |
+| 1474 | 29 | `private void keepBarAbove()` | The bar's place in the window's stack, kept every frame: above the window and the expanded map's pane (which is added to the stack when it expands, after the bar), below the menu's layer and a dialog. |
+| 1505 | 38 | `private void refreshBar()` | The bar's figures and lit buttons, set only when they change; the window's room for the bar. |
+| 1545 | 9 | `private void applyRoom()` | The page ends above the bar, not under it; none of it while the bar is hidden (cinematic mode) or while Follow plays: the page is then the player's layout and the bar lies over it. |
+| 1556 | 22 | `private void refreshFollow()` | Follow's group: the lit toggles, the speed chip and the readout, set only when they change. |
+| 1580 | 24 | `private void refreshCamera()` | The camera group's lit buttons, their tooltips and the drift's reading, set only when they change. |
+| 1605 | 3 | `private static void litButton(Button b, boolean lit)` |  |
+
+### cinematic mode, the window (lines 1609-1694)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1615 | 6 | `private void setCinematic(boolean want)` | Cinematic mode on or off: the window's chrome (UserInterface.replayCinematic()) and the time bar. |
+| 1623 | 3 | `private void filmSize()` | The 1920 x 1080 button: the window set so its picture is that size, for the screen recorder. |
+| 1634 | 15 | `private void fitWindow(double w, double h, Consumer<Boolean> done)` | The window set so its scene is exactly {@code w} x {@code h}: out of full screen and not maximised, the stage sized to the picture plus the window's decoration (the stage's size less the scene's), then looked at again... |
+| 1650 | 44 | `private void fitStage(double w, double h, boolean wasFull, int pass, Consumer<Boolean> done)` |  |
 

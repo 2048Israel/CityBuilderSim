@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**278 harness files, 32,608 labelled assertions.** AllChecks runs 278 of them.
+**278 harness files, 32,624 labelled assertions.** AllChecks runs 278 of them.
 
 ## Which harnesses read which class
 
@@ -79,7 +79,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CityMeasures](map/CityMeasures.md) | RankingsCheck |
 | [CityNeeds](map/CityNeeds.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, EssentialWorksCheck, HungerCheck, LandCheck, LongPlaytest, MapHooksCheck, NewUnitCheck, PlaytestFixCheck, PolicyPreviewCheck, ReadPathCheck, RoadCheck, TownGridCheck, WaterCheck, ZoningViewCheck |
 | [CityRuns](map/CityRuns.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, MainLineCheck, MapCheck, PlanCheck, QuayRailCheck, RailDrawCheck, TruckRouteCheck |
-| [CityShore](map/CityShore.md) | IslandRailCheck, LandmassCheck, MapCheck, PortCheck, QuayCraneCheck, QuayRailCheck, RailDrawCheck, TruckRouteCheck |
+| [CityShore](map/CityShore.md) | IslandRailCheck, LandmassCheck, MapCheck, MapHooksCheck, PortCheck, QuayCraneCheck, QuayRailCheck, RailDrawCheck, TruckRouteCheck |
 | [ClockPace](map/ClockPace.md) | ClockCheck, KeptCheck |
 | [CoalMining](map/CoalMining.md) | BuildCardCheck, BuildingDataCheck, CoalMiningCheck, GroundInputCheck, IndustryViewCheck, LandCheck |
 | [CodeMap](map/CodeMap.md) | **none** |
@@ -25949,7 +25949,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L16797 ...two of one month, one sent on: the oldest one counted drawn (0), the oldest two hold it (1); both sent on, the oldest is (1)
   - L16800 ...and none sent on, or a count fallen to none, is no term (0)
 
-## MapHooksCheck.java - 110 labelled assertions
+## MapHooksCheck.java - 125 labelled assertions
 
 > The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page
 > that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT STANDS WHERE, ui/MapLit,
@@ -25965,129 +25965,144 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. WHOSE. Every kind of the catalog is the city's, a sector's or the bank's, by the model's own ownership: a school and a
 > ...
 
-- **L190 10. another city: nothing of the last one's is open or lit**
-  - L191 fixture: a set is lit
-  - L193 another city forgets the card and the set
-- **L203 1. whose a building is, by the model's own ownership**
-  - L210 a
-  - L224 every kind of the catalog by its template's owner (
-- **L229 2. the card's figures are the model's getters'**
-  - L258 what each of
-  - L259 ...and is BuildCard's of one that stands
-  - L260 its posts are the template's, and no more are filled
-  - L261 how many stand and are on site are the building manager's
-  - L262 its cost is BuildCard's running cost of one that stands (
-  - L276 a sector's kinds' filled posts add up to its workers (
-  - L289 a Research Lab's card says the research posts it holds (
-  - L290 no kind's card says it exports nothing
-  - L321 ...their kinds' cards' posts add up to the posts the books offer, job type by job type
-  - L322 ...their staff to the sector's workers
-  - L323 ...and their pay to its payroll
-- **L331 3. what stands where is what the map paints, plot for plot**
-  - L365 fixture: every plan of the coast is drawn
-  - L396 fixture: buildings in plans, yards, works on the shore and sites (
-  - L397 every plot painted with a building lies in a box of its kind
-  - L398 every box of a kind holds a plot painted with it
-  - L399 the kinds with a box are the kinds painted
-  - L415 asked for one kind at a time no other comes, and they add up to them all (
-  - L423 the building of a kind at a plot of its box is found (
-  - L425 ...and none of a kind where none stands
-- **L452 4. a click on each kind of building opens its card, its owner and its figures told right**
-  - L490 every kind the city's map draws is drawn where the map says one stands (
-  - L491 a click on each opens its own card (
-  - L493 ...its icon, its name, its owner, its figure, its staff and its cost a month the model's getters', as the window formats them
-  - L494 ...beside the building and inside the view
-  - L495 ...and the building outlined
-- **L514 5. the card closes, and a month keeps it**
-  - L515 fixture: a school's card is open, the city's
-  - L516 another building's click opens its own in its place: an investor's works
-  - L519 Esc closes it, and opens no menu
-  - L524 a click on no building closes it
-  - L528 its × closes it
-  - L530 fixture: open again
-  - L535 a month keeps it on the same building, the view where it was, its figures the new month's
-  - L542 the card follows its building as the map moves
-  - L544 ...is out of sight with it off the view
-  - L546 ...and back with it
-  - L549 the land office's tools put it away
-  - L552 fixture: open again, on the plain ground
-  - L558 pulled down, its card closes with it
-  - L560 fixture: a works' card is open
-  - L563 its link opens its sector's books, and the card closes (
-  - L566 fixture: a clinic's card is open
-  - L569 a city's building's link opens the system it is of (
-  - L574 every kind's card has a link
-  - L585 at
-- **L622 6. a set asked lit is lit and nothing else**
-  - L631 Manufacturing's works are its own kinds and no other's,
-  - L632 fixture: one of them in view
-  - L660 ...the canvas lit differs from it unlit inside their outlines alone (
-  - L664 ...and put out, it is the picture before
-  - L667 fixture: a building stands in the plan of a district that counts none of its kind, carried there or packed
-  - L672 ...and is lit with its kind all the same (
-  - L686 far out the districts that hold any are tinted and no other (
-  - L691 the legend says what is lit: the set, its kinds and how many of each
-  - L693 ...in at most
-  - L695 Esc puts a set lit by hand out, and opens no menu
-  - L697 one kind lights that kind alone, the city's
-- **L704 7. a page lights its buildings**
-  - L710 a business's books, wide: nothing is lit under them, and the path line has \"On the map\"
-  - L713 pressed, the map comes forward where it was, the business's works lit
-  - L716 a month keeps them lit, the legend and the view
-  - L721 the legend's link leads back to the books, and the set is put out
-  - L726 the same books in the panel: their works are lit beside them while they are up
-  - L728 ...the legend clear of the panel, and no \"On the map\" is needed
-  - L732 ...a click on one opens its card beside the panel
-  - L734 ...Esc closes the card first, the page still up
-  - L736 ...and the page put away, nothing is lit
-  - L741 a system's page lights the system's kinds, all the city's
-  - L744 ...on the map, lit with a way back
-  - L746 ...its legend's × puts it out, the map still forward
-  - L750 Ports lights the sea terminals
-  - L752 Roads lights nothing, and has no \"On the map\": its streets are no buildings
-  - L754 a page about no building lights nothing
-  - L757 Build with nothing on its order lights nothing
-  - L760 a kind on Build's order lights the city's of that kind
-  - L763 ...and the market's beside it, told apart
-- **L772 8. a need lights the kinds that answer it**
-  - L790 every need of the city's that a building answers lights its measure's kinds (
-  - L796 fixture: the schools' need is measured
-  - L798 the schools' need lights the schools on the ground
-  - L800 ...and tints no district for it
-  - L803 the homes' need lights the landlords'
-  - L804 none, and nothing lit, for no need
-- **L808 9. the map's key folds to its button by the zoom**
-  - L810 folded to begin with
-  - L812 the button opens it
-  - L814 its own head folds it to the button again
-  - L818 ...which opens it, and folds it
-- **L844 11. a grown city's lit frames and pointer cost what is in view**
-  - L856 fixture: every plan of a city of
-  - L878 fixture: more than the most outlined are in view (
-  - L879 past the most outlined their tiles are tinted, each that holds any (
-  - L881 ...each box of the tiles in view looked at, twice at most: lit, and whose
-  - L885 the same frame drawn again looks at no box, makes no building and indexes nothing
-  - L889 the view panned a tile looks at the new column's boxes alone
-  - L900 near, every one in view is outlined and no other (
-  - L905 ...and drawn again none is made or looked at
-  - L917 fixture: one building more is in one district's counts
-  - L922 fixture: its plan is drawn again
-  - L932 a building more elsewhere: the frame looks at no box it had read, and the yards and the shore's works are indexed again once
-  - L952 the pointer on a building looks at its own tile's boxes alone (
-  - L988 fixture: works on several sites stand, with sites in districts that count none of them (
-  - L989 far out every district with a site of theirs is tinted
-- **L995 12. a sitting on the plain ground replays to the buildings that were clicked**
-  - L1013 fixture: two buildings of two kinds to click, neither in the other's view
-  - L1041 fixture: a sitting of
-  - L1064 the plain ground's view is logged before the press made in it, to the last digit, and no land office's is
-  - L1065 ...and the cards as they opened
-  - L1072 followed, the same two cards open in their turn, and a month loaded closes none
-  - L1075 ...and each is the building under the recorded click in the copy's own view
-  - L1096 ...which a log without the views and the cards does not (what they are kept for)
-- **L1103 13. the globe hides the card, and the plane shows it again**
-  - L1116 fixture: a house's card is open over the city on Earth, the clock stopped
-  - L1121 on the globe, which draws no building, the card is not shown, and not closed
-  - L1124 ...and back on the plane it is, with its building
+- **L199 10. another city: nothing of the last one's is open or lit**
+  - L200 fixture: a set is lit
+  - L202 another city forgets the card and the set
+- **L212 1. whose a building is, by the model's own ownership**
+  - L219 a
+  - L233 every kind of the catalog by its template's owner (
+- **L238 2. the card's figures are the model's getters'**
+  - L267 what each of
+  - L268 ...and is BuildCard's of one that stands
+  - L269 its posts are the template's, and no more are filled
+  - L270 how many stand and are on site are the building manager's
+  - L271 its cost is BuildCard's running cost of one that stands (
+  - L285 a sector's kinds' filled posts add up to its workers (
+  - L298 a Research Lab's card says the research posts it holds (
+  - L299 no kind's card says it exports nothing
+  - L330 ...their kinds' cards' posts add up to the posts the books offer, job type by job type
+  - L331 ...their staff to the sector's workers
+  - L332 ...and their pay to its payroll
+- **L340 3. what stands where is what the map paints, plot for plot**
+  - L374 fixture: every plan of the coast is drawn
+  - L405 fixture: buildings in plans, yards, works on the shore and sites (
+  - L406 every plot painted with a building lies in a box of its kind
+  - L407 every box of a kind holds a plot painted with it
+  - L408 the kinds with a box are the kinds painted
+  - L424 asked for one kind at a time no other comes, and they add up to them all (
+  - L432 the building of a kind at a plot of its box is found (
+  - L434 ...and none of a kind where none stands
+- **L461 4. a click on each kind of building opens its card, its owner and its figures told right**
+  - L499 every kind the city's map draws is drawn where the map says one stands (
+  - L500 a click on each opens its own card (
+  - L502 ...its icon, its name, its owner, its figure, its staff and its cost a month the model's getters', as the window formats them
+  - L503 ...beside the building and inside the view
+  - L504 ...and the building outlined
+- **L523 5. the card closes, and a month keeps it**
+  - L524 fixture: a school's card is open, the city's
+  - L525 another building's click opens its own in its place: an investor's works
+  - L528 Esc closes it, and opens no menu
+  - L533 a click on no building closes it
+  - L537 its × closes it
+  - L539 fixture: open again
+  - L544 a month keeps it on the same building, the view where it was, its figures the new month's
+  - L551 the card follows its building as the map moves
+  - L553 ...is out of sight with it off the view
+  - L555 ...and back with it
+  - L558 the land office's tools put it away
+  - L561 fixture: open again, on the plain ground
+  - L567 pulled down, its card closes with it
+  - L569 fixture: a works' card is open
+  - L572 its link opens its sector's books, and the card closes (
+  - L575 fixture: a clinic's card is open
+  - L578 a city's building's link opens the system it is of (
+  - L583 every kind's card has a link
+  - L594 at
+- **L631 6. a set asked lit is lit and nothing else**
+  - L640 Manufacturing's works are its own kinds and no other's,
+  - L641 fixture: one of them in view
+  - L669 ...the canvas lit differs from it unlit inside their outlines alone (
+  - L673 ...and put out, it is the picture before
+  - L676 fixture: a building stands in the plan of a district that counts none of its kind, carried there or packed
+  - L681 ...and is lit with its kind all the same (
+  - L695 far out the districts that hold any are tinted and no other (
+  - L700 the legend says what is lit: the set, its kinds and how many of each
+  - L702 ...in at most
+  - L704 Esc puts a set lit by hand out, and opens no menu
+  - L706 one kind lights that kind alone, the city's
+- **L713 7. a page lights its buildings**
+  - L719 a business's books, wide: nothing is lit under them, and the path line has \"On the map\"
+  - L722 pressed, the map comes forward where it was, the business's works lit
+  - L725 a month keeps them lit, the legend and the view
+  - L730 the legend's link leads back to the books, and the set is put out
+  - L735 the same books in the panel: their works are lit beside them while they are up
+  - L737 ...the legend clear of the panel, and no \"On the map\" is needed
+  - L741 ...a click on one opens its card beside the panel
+  - L743 ...Esc closes the card first, the page still up
+  - L745 ...and the page put away, nothing is lit
+  - L750 a system's page lights the system's kinds, all the city's
+  - L753 ...on the map, lit with a way back
+  - L755 ...its legend's × puts it out, the map still forward
+  - L759 Ports lights the sea terminals
+  - L761 Roads lights nothing, and has no \"On the map\": its streets are no buildings
+  - L763 a page about no building lights nothing
+  - L766 Build with nothing on its order lights nothing
+  - L769 a kind on Build's order lights the city's of that kind
+  - L772 ...and the market's beside it, told apart
+- **L781 8. a need lights the kinds that answer it**
+  - L799 every need of the city's that a building answers lights its measure's kinds (
+  - L805 fixture: the schools' need is measured
+  - L807 the schools' need lights the schools on the ground
+  - L809 ...and tints no district for it
+  - L812 the homes' need lights the landlords'
+  - L813 none, and nothing lit, for no need
+- **L817 9. the map's key folds to its button by the zoom**
+  - L819 folded to begin with
+  - L821 the button opens it
+  - L823 its own head folds it to the button again
+  - L827 ...which opens it, and folds it
+- **L853 11. a grown city's lit frames and pointer cost what is in view**
+  - L865 fixture: every plan of a city of
+  - L894 fixture: more than the most outlined are in view (
+  - L895 past the most outlined their tiles are tinted, each that holds any (
+  - L897 ...each box of the tiles in view looked at, twice at most: lit, and whose
+  - L901 the same frame drawn again looks at no box, makes no building and indexes nothing
+  - L905 the view panned a tile looks at the new column's boxes alone
+  - L916 near, every one in view is outlined and no other (
+  - L921 ...and drawn again none is made or looked at
+  - L933 fixture: one building more is in one district's counts
+  - L938 fixture: its plan is drawn again
+  - L948 a building more elsewhere: the frame looks at no box it had read, and the yards and the shore's works are indexed again once
+  - L968 the pointer on a building looks at its own tile's boxes alone (
+  - L1032 fixture: a coast of
+  - L1056 fixture: a view with a work on the shore
+  - L1092 fixture:
+  - L1097 one more than the most outlined: the tiles that hold any are tinted (
+  - L1102 ...and drawn again it looks at no box, makes none and indexes nothing
+  - L1108 ...and panned a tile it looks at the new column's boxes, lit and whose, and makes none
+  - L1113 at the most outlined each in view is outlined once and no other (
+  - L1118 ...and drawn again none is made or looked at
+  - L1138 the pointer on one of them looks at its own tile's boxes alone (
+  - L1171 fixture: works on several sites stand, with sites in districts that count none of them (
+  - L1172 far out every district with a site of theirs is tinted
+- **L1178 12. a sitting on the plain ground replays to the buildings that were clicked**
+  - L1196 fixture: two buildings of two kinds to click, neither in the other's view
+  - L1242 fixture: the wheel and the drag moved the view, and a building was clicked after each gesture (
+  - L1254 fixture: a sitting of
+  - L1281 the plain ground's view is logged before the press made in it, to the last digit, and no land office's is
+  - L1285 ...the gestures' too
+  - L1286 ...and the cards as they opened
+  - L1292 followed, the same five cards open in their turn, and a month loaded closes none
+  - L1295 ...and each is the building under the recorded click in the copy's own view
+  - L1298 after the wheel, the drag and the key each click is in the view it was made in, to the last digit
+  - L1300 ...and the sitting ends in the view its last gesture left, whatever the replay had still to ease
+  - L1306 ...and no view on the way is one the sitting did not have (
+  - L1313 with no card logged the clicks after the gestures open their buildings in the copy
+  - L1321 ...which a log without the views and the cards does not (what they are kept for)
+- **L1349 13. the globe hides the card, and the plane shows it again**
+  - L1362 fixture: a house's card is open over the city on Earth, the clock stopped
+  - L1367 on the globe, which draws no building, the card is not shown, and not closed
+  - L1370 ...and back on the plane it is, with its building
 
 ## MarketCheck.java - 117 labelled assertions
 
@@ -33673,7 +33688,7 @@ _(no printed sections or labelled assertions found)_
 - **L1119 1. a played city, reloaded, plays its next month as the one that kept running: every history series**
 - **L1125 4. on the real Earth**
 
-## ReplayCheck.java - 199 labelled assertions
+## ReplayCheck.java - 200 labelled assertions
 
 > Replay of a recorded city (batch TR1, 2026-10-31): the recorder, the throwaway copy, the input log, and what recording costs;
 > and Follow (batch TR2, 2026-11-09): the timeline of the input logs and the player that plays it, with TR1's four review fixes.
@@ -33782,126 +33797,127 @@ _(no printed sections or labelled assertions found)_
   - L714 ...every step zooms no more than the one before (it eases out), the first the most, about the point the wheel was at
   - L720 two notches out are ZOOM_STEP^-2 in the same way
   - L742 a held key's velocity rises toward its target and, let go, falls to nothing, no step jumping more than MOST_DT_S / SMOOTH_S of the target
-  - L751 a frame of a one-second hitch moves the view no more than a MOST_DT_S step does: a pause, not a jump
-  - L764 a drift moves the ground DRIFT_STEP_PX in a second and closes in by exp(DRIFT_ZOOM_STEP) about the view's middle, until still()
-  - L768 ...and still() stops it, and the zoom still to do and the keys' velocity with it
-- **L771 5b. the graphs behind the city**
-  - L779 the population line holds the recording's months in order, from its first month to its last
-  - L781 ...it draws nothing before the first month, all of it at the last, and the head is the last point
-  - L790 ...scaled to the whole recording: its highest point is 1 and none is above it, so a line rises as the months play
-  - L797 GDP is a year of output, twelve times the mean of the last twelve months, as the header quotes it
-  - L799 a month's place across the recording runs 0 at the first to 1 at the last, and a recording of one month is at 0
-- **L804 5c. a quick step leaves most of the map's pictures as they were**
-  - L823 a quick step to the next month is another map of the same world, and its tiles read the same ground the first read
-  - L826 ...and fewer than half the tiles in view have another stamp: the pictures kept are repainted only where their inputs moved
-  - L838 ...a tile whose stamp is the same paints the same pixels in both maps (
-- **L841 5d. a replay's camera move loads first, then runs with nothing unpainted and nothing asked (CM1)**
-  - L847 fixture: a job the map's worker has taken off its queue and not yet begun is in neither of getTaskCount()'s counts, so with nothing asked
-  - L850 ...while the map's worker counts each job as it is handed in: across that moment its count holds (asks
-  - L861 the normal game draws its map (at least 30 frames) with no camera, no loaded move and nothing pinned
-  - L865 the glide crosses the fixture's recorded land purchase with both months and distinct land contexts prepared
-  - L868 the real MapView chartNodes range covers every sampled GROUND point past the plane during a loaded move (
-  - L870 leaving a Ready move synchronously releases MoveLoad, all pins and the replay's prepared contexts
-  - L875 Esc while a glide loads leaves the camera idle, no move held and nothing pinned (it was loading when Esc came)
-- **L880 6. recording costs the month only its fill, and changes nothing in it**
-  - L888 fixture: two cities grown the same, to the last digit
-  - L909 12 months played by both, one recording: population, cash, GDP and the price level equal in every month
-  - L911 ...and the one that records has its 12 months on disk
-  - L916 the recorder's part of the month is within SaveWriter.CLOCK_MS, the most of the twelve
-  - L934 ...and a month's file is smaller than the JSON of the save it holds
-  - L952 a writer held behind never holds the clock: the months over the backlog are counted, not kept, and the rest are on disk
-  - L986 fixture: the replay city really buys an offered parcel between its two recorded months
-  - L992 fixture: both sides of the purchase were recorded
-  - L1011 ...and runs on
-  - L1015 ...no frame of its run asked the worker, drew unpainted ground or let a picture go (asks
-  - L1017 ...and no frame's asks came out below nothing, so a sum of none is no ask and no -1 (
-  - L1019 ...and every frame of its run showed a view its load had painted, whatever the frames' clock (off the plan
-  - L1021 ...and it ran frame by frame to its end, at least
-  - L1022 ...after it, no move is held and nothing is pinned
-- **L1078 7. TR1's review: a failed log write, an id from a save, a failed first write, a month that autosaves**
-  - L1084 fixture: a log has written its first event
-  - L1091 a log whose write failed has ended its thread
-  - L1093 ...takes no more events: what is added after the failure is not queued, and nothing more is written
-  - L1097 ...closes at once, not after the wait for a thread that has gone
-  - L1105 ...and its file can be deleted: the failing path closed it (on Windows an open file cannot be)
-  - L1109 an id is exactly the shape newId writes: its own ids are accepted, a path, a drive, a dot or a stray character is not
-  - L1118 fixture: the city is recording, under an id of that shape
-  - L1121 ...with a recording on disk to be left alone
-  - L1128 fixture: the save says it is recording, and now names a folder
-  - L1133 a save whose recording id is
-  - L1144 ...and a month played writes nothing outside recordings/ and nothing in the one there
-  - L1148 ...and switching recording on again gives the city an id of its own, of the shape
-  - L1155 fixture: an old timeline of months 1 to 8
-  - L1160 a first write after a load, at month 5, that fails (a number the file cannot hold) leaves no month of the old timeline past it: months 1 to 4 and none from 5
-  - L1167 ...and one that cannot clear the old months (month 7 cannot be deleted) writes nothing and tells the caller: the flag is set, month 5 is not written, the old...
-  - L1169 ...and in the city: a first write after a load that cannot clear the old months writes nothing, and the next month ends the recording, saying so
-  - L1174 ...and the months queued behind that failing first write while the writer is held (the first and 3 more) are not written beside the old ones, nor is the hist...
-  - L1177 ...and so is the history that switching the recording off writes, behind a first month and one more
-  - L1179 ...and a recording switched off and on again behind a timeline whose first write fails is a new timeline: that failure, which comes after, does not end it,
-  - L1197 a recorded city that plays
-  - L1209 ...the recording's save of that month is the autosave's but for the name it carries, which stays \"
-  - L1212 ...and so is its map, byte for byte
-- **L1422 8. the timeline: which sitting holds a month, where Follow starts, what the player had, idle**
-  - L1453 a later sitting that rewound into the earlier's months makes two segments: the earlier for 100 to 149, the later for 150 to 180
-  - L1457 startOf: a month before the rewind is in the earlier sitting's segment at its marker's millisecond, a rewound one in the later's
-  - L1461 ...and monthAt gives the month back for each
-  - L1463 ...a month the recording does not hold, or no log reaches, is null: 99, the older sitting's 181 and 200 (the rewind deleted them), 1000
-  - L1467 a recording that still holds the older sitting's 181 to 200 gets them from it, as a third segment
-  - L1474 a month a skip jumped over starts at the first marker past it: 305 at the millisecond of 310's, and the month there is 310
-  - L1483 a sitting whose markers go back (a Load) is cut there: month 10 from its first run, 11 and 12 from the second, the 13 the rewind deleted nobody's
-  - L1489 ...and played, it loads 10, 11, 12 and stops
-  - L1493 stateAt, 700 ms into month 150: the screen open, the last mouse position, the window the sitting began with, the map open at its view, the button held
-  - L1498 ...at 950 ms: the button let go, and the map's view with a scale of 0 is closed
-  - L1501 ...at the segment's start, only what came before and at its marker: the window, no screen, no mouse, no map
-  - L1504 ...and far into a long sitting (hundreds of events on, past the saved states): the last screen, the last move, the first window
-  - L1506 ...a moment that is not in the timeline has no state, no month
-  - L1514 stateAt on the plain ground: its view, no land office's map, and the card open on it (UX5)
-  - L1516 ...the land office's map opened over it is the map open, and no ground
-  - L1517 ...and back on the ground, its card closed
-  - L1518 ...a log from before UX5 has no ground and no card
-  - L1527 the input events are MOVE, DRAG, PRESS, RELEASE, WHEEL and the keys; WINDOW, SCREEN, MAP_VIEW, CLOCK, MONTH and CARD are markers
-  - L1539 played across the rewind, the months load in order, 100 to 149 from the older sitting and 150 to 180 from the newer, and the older's 150 to 200 never play
-  - L1552 with idle skipping on (the default), a 60 s gap between input plays in IDLE_KEEP_MS: the next input is not there a millisecond short, and is there at it; a m...
-  - L1561 ...with it off, the gap plays in full
-  - L1569 ...and at speed 4 the skipped gap takes a quarter of that
-  - L1581 a gap of exactly IDLE_GAP_MS plays in full, one millisecond more is idle
-  - L1593 a stopped player delivers nothing more
-  - L1599 ...and rejoined at now(), the month loads and its input up to the moment catches up, and the player is where the first stopped
-  - L1602 an empty timeline is done at once, plays nothing, and starts nowhere
-- **L1617 9. Follow into a headless copy: the copy is loaded at each logged month, the screens come in order, a join mid-month catches up**
-  - L1644 fixture: a sitting of
-  - L1650 the timeline of the recording's folder holds the one sitting, for the months it logged, and none for the recording's other months
-  - L1653 ...and the state at the first month's marker is the window the sitting opened with
-  - L1667 at speed
-  - L1676 ...the screens arrive in the order logged, each in the frame its logged time divided by the speed falls in (the most late
-  - L1680 ...and nothing played live is flagged as catching up, and a month's load comes before the input after its marker
-  - L1693 joining mid-month loads that month into the copy, then plays its input from just after its marker up to the moment, all flagged as catching up
-  - L1700 ...and the screen it ends on,
-  - L1704 ...and the live play after the join carries on to the month's next screen,
-  - L1708 starting exactly at a month's marker loads it and catches up on nothing
-  - L1712 following writes nothing in the recording's folder, and nothing in the player's
-- **L1719 10. Follow in the window: the rules drop a re-enacted Save, Load and Quit, the clock and the menu keys; then a sitting is played into the...**
-  - L1737 a move, press, release, wheel and key logged while the player was on a game menu (
-  - L1739 ...and the screens Save (the saving menu), Load (the load menu) and Quit (the main menu, which has New city and Settings too) are on are among the game menus
-  - L1741 ...so a re-enacted Save, Load and Quit never reaches the copy: their buttons are not marked, and the verdict holds with the point on no marked node and the c...
-  - L1754 with the copy on a game menu, every input logged on a city screen is dropped as the copy's menu
-  - L1755 a press, a release and a key are dropped while a dialog (Quit's) is up on the copy
-  - L1759 a press and a release on a node marked as the ghost never clicks (the rail's Menu, the clock) are dropped, and a move over it is kept
-  - L1770 Space, Left and Right, down and up, are dropped as the clock's keys
-  - L1771 ...but not in a text field, where Space types a space; and F11 is dropped as the window's key, typing or not
-  - L1777 Esc is dropped where it would open the game menu, typing or not, and kept where it closes something else
-  - L1781 P is dropped where it would open the game menu, and kept where it would not and in a text field
-  - L1791 a plain move, press, release, wheel and key on a city screen are kept, and so is any input where the screens are not known
-  - L1797 the log's markers (screen, window, month, clock, map) are kept whatever the screens: they are no input
-- **L1805 11. replay's copy leaves the player's prefs alone: in memory and on disk, and his own clicks still save**
-  - L1813 the player's prefs are saved to the scratch folder first
-  - L1817 a replay's copy of the prefs holds the player's values and is marked a copy, which his are not
-  - L1823 changing the copy leaves the player's prefs in memory as they were
-  - L1826 the copy's save says no and writes nothing, to the player's folder or to any other
-  - L1829 the player's own prefs still save, and read back as he left them
-  - L1840 in the window:
-  - L1858 in the window:
-  - L1860 in the window:
+  - L755 a view put on whole lets go of what was still to ease, the wheel's zoom and the keys' velocity, and keeps the drift
+  - L762 a frame of a one-second hitch moves the view no more than a MOST_DT_S step does: a pause, not a jump
+  - L775 a drift moves the ground DRIFT_STEP_PX in a second and closes in by exp(DRIFT_ZOOM_STEP) about the view's middle, until still()
+  - L779 ...and still() stops it, and the zoom still to do and the keys' velocity with it
+- **L782 5b. the graphs behind the city**
+  - L790 the population line holds the recording's months in order, from its first month to its last
+  - L792 ...it draws nothing before the first month, all of it at the last, and the head is the last point
+  - L801 ...scaled to the whole recording: its highest point is 1 and none is above it, so a line rises as the months play
+  - L808 GDP is a year of output, twelve times the mean of the last twelve months, as the header quotes it
+  - L810 a month's place across the recording runs 0 at the first to 1 at the last, and a recording of one month is at 0
+- **L815 5c. a quick step leaves most of the map's pictures as they were**
+  - L834 a quick step to the next month is another map of the same world, and its tiles read the same ground the first read
+  - L837 ...and fewer than half the tiles in view have another stamp: the pictures kept are repainted only where their inputs moved
+  - L849 ...a tile whose stamp is the same paints the same pixels in both maps (
+- **L852 5d. a replay's camera move loads first, then runs with nothing unpainted and nothing asked (CM1)**
+  - L858 fixture: a job the map's worker has taken off its queue and not yet begun is in neither of getTaskCount()'s counts, so with nothing asked
+  - L861 ...while the map's worker counts each job as it is handed in: across that moment its count holds (asks
+  - L872 the normal game draws its map (at least 30 frames) with no camera, no loaded move and nothing pinned
+  - L876 the glide crosses the fixture's recorded land purchase with both months and distinct land contexts prepared
+  - L879 the real MapView chartNodes range covers every sampled GROUND point past the plane during a loaded move (
+  - L881 leaving a Ready move synchronously releases MoveLoad, all pins and the replay's prepared contexts
+  - L886 Esc while a glide loads leaves the camera idle, no move held and nothing pinned (it was loading when Esc came)
+- **L891 6. recording costs the month only its fill, and changes nothing in it**
+  - L899 fixture: two cities grown the same, to the last digit
+  - L920 12 months played by both, one recording: population, cash, GDP and the price level equal in every month
+  - L922 ...and the one that records has its 12 months on disk
+  - L927 the recorder's part of the month is within SaveWriter.CLOCK_MS, the most of the twelve
+  - L945 ...and a month's file is smaller than the JSON of the save it holds
+  - L963 a writer held behind never holds the clock: the months over the backlog are counted, not kept, and the rest are on disk
+  - L997 fixture: the replay city really buys an offered parcel between its two recorded months
+  - L1003 fixture: both sides of the purchase were recorded
+  - L1022 ...and runs on
+  - L1026 ...no frame of its run asked the worker, drew unpainted ground or let a picture go (asks
+  - L1028 ...and no frame's asks came out below nothing, so a sum of none is no ask and no -1 (
+  - L1030 ...and every frame of its run showed a view its load had painted, whatever the frames' clock (off the plan
+  - L1032 ...and it ran frame by frame to its end, at least
+  - L1033 ...after it, no move is held and nothing is pinned
+- **L1089 7. TR1's review: a failed log write, an id from a save, a failed first write, a month that autosaves**
+  - L1095 fixture: a log has written its first event
+  - L1102 a log whose write failed has ended its thread
+  - L1104 ...takes no more events: what is added after the failure is not queued, and nothing more is written
+  - L1108 ...closes at once, not after the wait for a thread that has gone
+  - L1116 ...and its file can be deleted: the failing path closed it (on Windows an open file cannot be)
+  - L1120 an id is exactly the shape newId writes: its own ids are accepted, a path, a drive, a dot or a stray character is not
+  - L1129 fixture: the city is recording, under an id of that shape
+  - L1132 ...with a recording on disk to be left alone
+  - L1139 fixture: the save says it is recording, and now names a folder
+  - L1144 a save whose recording id is
+  - L1155 ...and a month played writes nothing outside recordings/ and nothing in the one there
+  - L1159 ...and switching recording on again gives the city an id of its own, of the shape
+  - L1166 fixture: an old timeline of months 1 to 8
+  - L1171 a first write after a load, at month 5, that fails (a number the file cannot hold) leaves no month of the old timeline past it: months 1 to 4 and none from 5
+  - L1178 ...and one that cannot clear the old months (month 7 cannot be deleted) writes nothing and tells the caller: the flag is set, month 5 is not written, the old...
+  - L1180 ...and in the city: a first write after a load that cannot clear the old months writes nothing, and the next month ends the recording, saying so
+  - L1185 ...and the months queued behind that failing first write while the writer is held (the first and 3 more) are not written beside the old ones, nor is the hist...
+  - L1188 ...and so is the history that switching the recording off writes, behind a first month and one more
+  - L1190 ...and a recording switched off and on again behind a timeline whose first write fails is a new timeline: that failure, which comes after, does not end it,
+  - L1208 a recorded city that plays
+  - L1220 ...the recording's save of that month is the autosave's but for the name it carries, which stays \"
+  - L1223 ...and so is its map, byte for byte
+- **L1433 8. the timeline: which sitting holds a month, where Follow starts, what the player had, idle**
+  - L1464 a later sitting that rewound into the earlier's months makes two segments: the earlier for 100 to 149, the later for 150 to 180
+  - L1468 startOf: a month before the rewind is in the earlier sitting's segment at its marker's millisecond, a rewound one in the later's
+  - L1472 ...and monthAt gives the month back for each
+  - L1474 ...a month the recording does not hold, or no log reaches, is null: 99, the older sitting's 181 and 200 (the rewind deleted them), 1000
+  - L1478 a recording that still holds the older sitting's 181 to 200 gets them from it, as a third segment
+  - L1485 a month a skip jumped over starts at the first marker past it: 305 at the millisecond of 310's, and the month there is 310
+  - L1494 a sitting whose markers go back (a Load) is cut there: month 10 from its first run, 11 and 12 from the second, the 13 the rewind deleted nobody's
+  - L1500 ...and played, it loads 10, 11, 12 and stops
+  - L1504 stateAt, 700 ms into month 150: the screen open, the last mouse position, the window the sitting began with, the map open at its view, the button held
+  - L1509 ...at 950 ms: the button let go, and the map's view with a scale of 0 is closed
+  - L1512 ...at the segment's start, only what came before and at its marker: the window, no screen, no mouse, no map
+  - L1515 ...and far into a long sitting (hundreds of events on, past the saved states): the last screen, the last move, the first window
+  - L1517 ...a moment that is not in the timeline has no state, no month
+  - L1525 stateAt on the plain ground: its view, no land office's map, and the card open on it (UX5)
+  - L1527 ...the land office's map opened over it is the map open, and no ground
+  - L1528 ...and back on the ground, its card closed
+  - L1529 ...a log from before UX5 has no ground and no card
+  - L1538 the input events are MOVE, DRAG, PRESS, RELEASE, WHEEL and the keys; WINDOW, SCREEN, MAP_VIEW, CLOCK, MONTH and CARD are markers
+  - L1550 played across the rewind, the months load in order, 100 to 149 from the older sitting and 150 to 180 from the newer, and the older's 150 to 200 never play
+  - L1563 with idle skipping on (the default), a 60 s gap between input plays in IDLE_KEEP_MS: the next input is not there a millisecond short, and is there at it; a m...
+  - L1572 ...with it off, the gap plays in full
+  - L1580 ...and at speed 4 the skipped gap takes a quarter of that
+  - L1592 a gap of exactly IDLE_GAP_MS plays in full, one millisecond more is idle
+  - L1604 a stopped player delivers nothing more
+  - L1610 ...and rejoined at now(), the month loads and its input up to the moment catches up, and the player is where the first stopped
+  - L1613 an empty timeline is done at once, plays nothing, and starts nowhere
+- **L1628 9. Follow into a headless copy: the copy is loaded at each logged month, the screens come in order, a join mid-month catches up**
+  - L1655 fixture: a sitting of
+  - L1661 the timeline of the recording's folder holds the one sitting, for the months it logged, and none for the recording's other months
+  - L1664 ...and the state at the first month's marker is the window the sitting opened with
+  - L1678 at speed
+  - L1687 ...the screens arrive in the order logged, each in the frame its logged time divided by the speed falls in (the most late
+  - L1691 ...and nothing played live is flagged as catching up, and a month's load comes before the input after its marker
+  - L1704 joining mid-month loads that month into the copy, then plays its input from just after its marker up to the moment, all flagged as catching up
+  - L1711 ...and the screen it ends on,
+  - L1715 ...and the live play after the join carries on to the month's next screen,
+  - L1719 starting exactly at a month's marker loads it and catches up on nothing
+  - L1723 following writes nothing in the recording's folder, and nothing in the player's
+- **L1730 10. Follow in the window: the rules drop a re-enacted Save, Load and Quit, the clock and the menu keys; then a sitting is played into the...**
+  - L1748 a move, press, release, wheel and key logged while the player was on a game menu (
+  - L1750 ...and the screens Save (the saving menu), Load (the load menu) and Quit (the main menu, which has New city and Settings too) are on are among the game menus
+  - L1752 ...so a re-enacted Save, Load and Quit never reaches the copy: their buttons are not marked, and the verdict holds with the point on no marked node and the c...
+  - L1765 with the copy on a game menu, every input logged on a city screen is dropped as the copy's menu
+  - L1766 a press, a release and a key are dropped while a dialog (Quit's) is up on the copy
+  - L1770 a press and a release on a node marked as the ghost never clicks (the rail's Menu, the clock) are dropped, and a move over it is kept
+  - L1781 Space, Left and Right, down and up, are dropped as the clock's keys
+  - L1782 ...but not in a text field, where Space types a space; and F11 is dropped as the window's key, typing or not
+  - L1788 Esc is dropped where it would open the game menu, typing or not, and kept where it closes something else
+  - L1792 P is dropped where it would open the game menu, and kept where it would not and in a text field
+  - L1802 a plain move, press, release, wheel and key on a city screen are kept, and so is any input where the screens are not known
+  - L1808 the log's markers (screen, window, month, clock, map) are kept whatever the screens: they are no input
+- **L1816 11. replay's copy leaves the player's prefs alone: in memory and on disk, and his own clicks still save**
+  - L1824 the player's prefs are saved to the scratch folder first
+  - L1828 a replay's copy of the prefs holds the player's values and is marked a copy, which his are not
+  - L1834 changing the copy leaves the player's prefs in memory as they were
+  - L1837 the copy's save says no and writes nothing, to the player's folder or to any other
+  - L1840 the player's own prefs still save, and read back as he left them
+  - L1851 in the window:
+  - L1869 in the window:
+  - L1871 in the window:
 
 ## ResearchCheck.java - 157 labelled assertions
 

@@ -5953,10 +5953,12 @@ final class MapView {
         dirty = true;
     }
 
-    /** A view put on the expanded map by hand (TR2: Follow's logged view), as the camera's is; nothing when the map is not over the window or the view is of the other kind of ground. */
+    /** A view put on the expanded map by hand (TR2: Follow's logged view), as the camera's is, and what the smooth hand had still to ease let go (UX5); nothing when the map is not over the window or the view is of the other kind of ground. */
     void replayShowView(CameraPath.View v) {
         if (!expanded || v == null || (globe == null && big == null)) return;
         applyCameraView(v);
+        ReplayCamera cam = ui.replayCamera();
+        if (cam != null) cam.settle();
     }
 
     /** The smooth hand's step: the zoom about its anchor as the wheel's notch is applied, then the pan as a drag's. */
@@ -5998,7 +6000,8 @@ final class MapView {
         if (dt > CAMERA_PAUSE_S) dt = 0;        // the frames had stopped (the view was idle), or a load held this one up: a pause, not a jump
         javafx.stage.Window win = canvas.getScene() == null ? null : canvas.getScene().getWindow();
         if (win != null && !win.isFocused()) keyW = keyA = keyS = keyD = false;
-        double[] v = MapFrame.keyVelocity(keyW, keyA, keyS, keyD);
+        // (UX5) the plain ground's logged view is the view: a key re-enacted moves nothing of its own.
+        double[] v = ui.replayHoldsGround() ? new double[2] : MapFrame.keyVelocity(keyW, keyA, keyS, keyD);
         if (v[0] != 0 || v[1] != 0 || (pressed && moved >= CLICK_SLOP)) cam.hand();
         cam.smooth().keys(v[0], v[1]);
         cam.smooth().centre(big.width() / 2, big.height() / 2);
@@ -6029,10 +6032,11 @@ final class MapView {
         return shot.more() || move != null;      // (CM1) a move that ended is let go of on the next frame (endMove()): the pump must not stop before it, or the pins stay on an idle view
     }
 
-    /** The wheel's notches in a replay: eased in by the smooth hand about the pointer, and a glide in flight let go. False outside a replay, and the wheel moves the view at once. */
+    /** The wheel's notches in a replay: eased in by the smooth hand about the pointer, and a glide in flight let go; on a plain ground held to its log (UX5) nothing. False outside a replay, and the wheel moves the view at once. */
     private boolean replayWheel(double sx, double sy, double notches) {
         ReplayCamera cam = ui.replayCamera();
         if (cam == null || !expanded || big == null) return false;
+        if (ui.replayHoldsGround()) return true;        // (UX5) the log has the view the turn left
         cam.hand();
         cam.smooth().wheel(sx, sy, notches);
         if (card != null) Kept.give(card.visibleProperty(), false);

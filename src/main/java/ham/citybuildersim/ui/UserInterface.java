@@ -7026,6 +7026,17 @@ public class UserInterface extends Application {
         return out;
     }
 
+    /** The plain ground's view as the map reads it, or null while it is not in front. */
+    double[] replayGroundView() {
+        MapView g = groundMap();
+        return g == null ? null : g.replayView();
+    }
+
+    /** Whether Follow holds the plain ground in front to the view its log has (ReplayMode.holdsGround()): the input re-enacted on it moves no view. */
+    boolean replayHoldsGround() {
+        return groundMap() != null && replayMode != null && replayMode.holdsGround();
+    }
+
     /** A logged view put on the plain ground: false, and nothing done, while it is not in front. */
     boolean replaySetGroundView(CameraPath.View view) {
         MapView g = groundMap();
