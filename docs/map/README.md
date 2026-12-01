@@ -4,7 +4,7 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 697 files, 751,531 lines, 33,297 methods, 7,530 constants. `GameVersion.VERSION` is "0.9.239", `SAVE_FORMAT` 67.
+**The tree:** 697 files, 751,533 lines, 33,298 methods, 7,530 constants. `GameVersion.VERSION` is "0.9.239", `SAVE_FORMAT` 67.
 
 ## model (294 files)
 
@@ -383,10 +383,10 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [MapBench.java](MapBench.md) | 646 | 81 | The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the canvas clicked where i... | 2 |
 | [MapCards.java](MapCards.md) | 523 | 30 | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at... | 2 |
 | [MapLit.java](MapLit.md) | 406 | 31 | The buildings lit on the map (UX5): a set a page asked for, outlined over the map's own picture - the city's in Building pink, the market's in Busi... | 3 |
-| [MapView.java](MapView.md) | 6,755 | 308 | The city map on screen: one Canvas the land office shows small, 600 x 400, and Expand lays over the window to pan and zoom, drawn from the model's ... | 12 |
+| [MapView.java](MapView.md) | 6,758 | 309 | The city map on screen: one Canvas the land office shows small, 600 x 400, and Expand lays over the window to pan and zoom, drawn from the model's ... | 12 |
 | [Money.java](Money.md) | 356 | 36 | Every figure the interface prints as money, in one place. | 38 |
 | [NeedsBar.java](NeedsBar.md) | 307 | 14 | The needs sidebar (UX4, 2026-11-30): the city's eleven needs as small circles and words at the window's right edge, {@link #WIDTH} px wide over the... | 2 |
-| [NeedsBench.java](NeedsBench.md) | 202 | 27 | The needs sidebar in the real window, with the handles NeedsBarCheck reads and presses (UX4): FrameBench's window, the sidebar's rows as they are d... | 1 |
+| [NeedsBench.java](NeedsBench.md) | 201 | 27 | The needs sidebar in the real window, with the handles NeedsBarCheck reads and presses (UX4): FrameBench's window, the sidebar's rows as they are d... | 1 |
 | [PagePictures.java](PagePictures.md) | 407 | 19 | The picture tool (UX1): a copied city's every rail page and sub-page as the real window draws it at 1920x1080, one PNG each, for the interface rewo... | 3 |
 | [Palette.java](Palette.md) | 783 | 27 | Every colour, size and spacing this game is allowed to use, in one place. | 54 |
 | [PartnersPage.java](PartnersPage.md) | 1,184 | 59 | Trade &gt; Partners (WN6; docs/studies/spec-nations.md 8, board 2) and a nation's page behind it: who the city trades with, nation by nation; for a... | 2 |

@@ -5378,6 +5378,9 @@ final class MapView {
         requestDraw();
     }
 
+    /** What stands over the canvas of the expanded map besides the map's own cards (MapCards): the key, the buying card, a nation's and the hover's. */
+    List<javafx.scene.Node> overCanvas() { return List.of(legendBox, buyBox, nationBox, card); }
+
     /** The canvas into the big pane and the big pane onto the ground: what both expand() and ground() begin with. */
     private void putOnGround() {
         watchGround();
