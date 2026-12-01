@@ -1,6 +1,6 @@
 # AlertsCheck.java - 998 lines · 40 methods · 6 constants · harnesses
 
-`ham/citybuildersim/AlertsCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AlertsCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind.
 > 
