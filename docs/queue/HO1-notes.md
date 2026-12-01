@@ -665,7 +665,8 @@ structure. So the capture is the rule that keeps the save's, not a flow a city l
 (SHARED_ADULTS) held 0.026%, 0.039% and 0.0002% of the owned homes: 5 below.
 
 **3. The fixtures.** BondPremiumCheck (the world's paper of the line sent home before the watch; a loaded bank's discount against the book's), MaterialsCheck 20
-(the three towns' bank with room), ParkingCheck 18 (the owner's cell chosen after the facility is common), HomeMarketCheck 41 (the claims' fees in the account's cash). And
+(the three towns' bank with room), ParkingCheck 18 (the owner's cell chosen after the facility is common), HomeMarketCheck 41 (the claims' fees in the account's cash), BondPremiumCheck 3
+(where the world holds none of a line, only that is asked of it), FundCheck's two-holder fixture (holdTwoAndARescueBook()) (its desk holds 98.6% of Real Estate here; the households are handed what they lack). And
 **DeathRecordCheck's layoff beside its twin**: not HO1's law. The evicted who leave the city leave their children behind (Unemployment.takeEvicted() into
 PopulationCohorts.leave(), adults only, main's since 2026-09-11), so an eviction makes orphans whatever the family match does. HO1's towns stand in a slump at
 month 60 (313 out of work, nobody hired for a year; this city pays no EI): both evicted 174 at month 72 (10.7 orphans at once), the closed town 60 more at 76. Section LD3 is the
@@ -709,15 +710,55 @@ line, not a bill; Government's payers have the owners and the buyers, and the in
 claims paid are the landlords' alone (its owners' are the home book's).
 
 **7. What each mutant showed** (src mutated at its anchor, HomeMarketCheck; the first 16 at 1,356 checks, the next 42 at 1,418 of 29493a1fb).
-MUTANTS-TABLE
+- **the owners' money and the budget (HomeMarketCheck 26, the first sixteen at 1,356 checks; the last two with the preview)**: a line missing, doubled, of the wrong sign, off the budget, not saved, not redenominated, struck after the bridge, or left out of the preview; red forcedTaxDropped 2, propertyDropped 2, closingDropped 2, premiumsDropped 2, claimsSign 2, bridgeTwice 1, claimsUnjournalled 2, propertyNotInLine 2, premiumsNotInLine 2, claimsNotInLine 2, earnedNoProperty 1, earnedNoClosing 1, expensesNoClaims 1, revenueNoPremiums 1, revenueNoProperty 1, saveDrops 2, restoreKeeps 1, noReform 1, noReset 1, struckLate 2, previewNoOwners 1, previewLiveRate 1.
+- **what is spare (18, 43)**: not captured, the keeper not cut to a home, a lost home taken, the quote keeping it, the wrong share, no reform, kept after it is taken, sent to the leavers, not taken in, unpaid, on the wrong line, out of the audit; red spareNotCaptured 7, blendSkipped 3, lostTaken 2, quoteKeeps 1, spareShare 6, spareNoReform 1, spareNotCleared 12, spareOutbound 0, spareNotTaken 0, spareUnpaid 4, spareWrongLine 3, auditNoSpare 4.
+- **sold short (18, 26)**: the default's path, all the cell's savings, none, the rest forgiven, not lent, its arrears dropped, nobody behind, no lost home, the audit's line, their own money in the price; red spareAsDefault 18, shortAllSavings 4, shortNoSavings 7, shortForgiven 6, shortNotLent 7, shortArrearsDropped (green then, below), shortNotBehind 1, shortNoLost 3, shortAudit 2, shortOwnAsNet 3.
+- **the people of an emptied cell (18)**: out of the city, the city's before its row's, the row's alone, by households and not by grown-ups; red emptiedOut 5, emptiedCity 4, emptiedRowOnly 1, emptiedByHouseholds 4.
+- **flatshares (43)**: the flats carry, keep none, the alone carry all, half of them, the flats' own homes lost, twice, across tiers, the change of the wrong cells, the gain of the wrong cells; red flatsCarry 6, flatsKeepNone 5, flatsAllSingles 2, flatsHalf 4, flatsOwnHomesLost 8, flatsTwice 6, flatsAnyTier 10, flatsDelta 0, flatsGain 9.
+- **green, 1 of 58: quoteCaptures** (equivalent: a quote's projected HouseholdBalance is dropped with its captures; `!quote` only avoids the work). **shortArrearsDropped was green at 1,418**: the price pays tax and interest before
+  the principal, so a fixture whose arrears are under the price leaves none; HomeMarketCheck 18's fifth case (a tax in arrears past the price) makes it red (2 of 1,427). Those "0" are red by exception (a fixture's own throw).
+- **whereTheyAre's unknown cell** (the delta's, at 1,427): unknownThrows (homeCell() as it was) and unknownNull (the row's pass with no cell) red by exception, unknownNobody red 1.
+
+## The 80 (29493a1fb against EDU2's baseline, 2026-12-01)
+
+docs/ensemble/HO1.md. **PASS, hard 10/10: M1 0, F1 0, 80 of 80 runs, pairing 64/64**, 21 of 26 criteria; every other one is information (EI1). 33.3 minutes on
+the box; the time of a run, AUTO2's median, 412.2 s against 402.6 (1.02x), all 80 264.2 minutes against 254.5. What the owners' ledgers read is in the audit
+(M1), a month at a time, in every run: no line of it was out.
+
+| | HO1 | EDU2 | |
+|---|---|---|---|
+| AUTO2 T1 (50,000 people) | 16/16, m620 [505-1,135] | 16/16, m564 [489-611] | PASS, PASS |
+| AUTO2 T2 | 6.56 M [0.63-10.1] | 7.92 M [5.19-9.93] | PASS (83%) |
+| ZERO_SLACK T2 | 4.68 M | 5.60 M | PASS |
+| ZERO_HOT T2 | 12,730 | 12,663 | PASS |
+| SHOCK K2 | PASS | FAIL | |
+| SHOCK T2 | 146,080 [8,582-427,667] | 263,777 | FAIL (info) |
+| HIGH T2 | 69,975 | 137,766 | FAIL (info) |
+| AUTO2 A1, inflation | 2.85% (11/16) | 2.96% | FAIL both |
+| AUTO2 A2, longest spell over 10% | 18 [11-34] | 23 [14-33] | FAIL both |
+| bank failures, all seeds: AUTO2, ZERO_SLACK, ZERO_HOT, SHOCK, HIGH | 63, 51, 18, 25, 24 | 35, 24, 12, 25, 24 | |
+
+**The cities grow earlier, then slower, then come back.** AUTO2's medians are equal to month 240, then HO1's people are 81% of EDU2's at 360, 74% at 480 and 600, 57% at
+720, 51% at 840, 44% at 1,200, 73% at 1,800, 83% at 2,400. Real output a head is the same (21.6 against 21.9 at 720), prices, wages and rents are lower (0.56-0.66). By
+seed, 15 of 16 are behind at 1,200 and 5 ahead at 360; one seed sat at 8,000 people for 250 months with its works idle 216. The bank fails as often to month 600; after
+it HO1's towns fail about twice as often (a seed's mean 2.9 against 1.5 at 1,800, 3.9 against 2.2 at 2,400). *Why, as far as it was traced* (AUTO2, the same seeds on both trees:
+10 to month 300, four of the laggards to 720): (1) the sales free Real Estate's cash and the town booms early: 14% more people at 144, revenue 25-38% higher at 96-120, the
+player's public works with it (100 a month against 19 at 96, the debt 13,200 against 8,800 at 144). (2) The works then stand at their debt limit: 46 idle months of 240 against 22
+(the 80's median 54 against 21, and 85 against 34 by the end), and the log of the people's ratio is correlated -0.72 with the idle months at 360, -0.56 at 480, about 0 at 720.
+(3) No line of HO1's on the budget does it: home claims are 0.03-0.14 a month of a revenue of 240-450. (4) In the laggards rents are 23% lower from 144 and 35-50% lower by 480-719 (fewer
+people and prices, not more homes: those held elsewhere are 6-9% of the capacity), and from 480 Real Estate's cash is about nothing (-2 to -24 against 128-500). The
+first played figures above said the same of one town: over its target equity share Real Estate raises no share, and 15% down rations what it may build. Which of (2), (4) and the
+rate left at the boom's top holds the middle of the game was not settled: queued, **HO1-G**. It is a city's path and no account's fault, and T2 stands for AUTO2.
+
+**The timing bar** (the laptop, other builders running; the homes' part of a live month's wall). The probe's own path, 740 to 144,423 households: 10.2% at month 123, 11.7% at
+361, 11.8% at 604, 12.8% at 905, 14.6% at 1,205, 11.3% at 1,505, 8.5% at 1,805, 9.9% at 2,105, 10.0% at 2,405; moves are about 26% of it and the search about 37%. A
+tiny town (1,400 to 2,200 households) reads 12.2-17.8%: an absolute 10-20 ms on a short month. The 80's 1.02x is the same work inside whole runs.
 
 ## Where I am (2026-12-01)
 
-0.9.241 merged; AP11 in, read by REV-HO1-C (third look: SHIP, no P1; its four P2s mended: the fourth contracts' array asked, the placeholders filled, the
-sentence on a saved sum, a whole row's title gone whole). HomeMarketCheck 1-43 (1,427 checks). Green on 0.9.241, on the laptop (the box was taken): HomeMarket,
-SaveFile, NewGame, Parking, BankRules, PowerDraw, PowerWires, Substation, TownGrid, HouseholdFlow, Reload, IssueCap, BondPremium, LongPlaytest (2,405 months, 714 s),
-Denomination known reds only; before that merge Bond, HousingMarket, HousingDoor and CreditCrunch known reds only. Left: one merge when MKR2, SW2, EDU2 and BKH1 have
-shipped (MKR2's is rehearsed: HouseholdBalance's three hunks and Game's two keep both sides, BondPremiumCheck and IssueCapCheck take MKR2's lines), the 80, pick ALL, the dry run.
+0.9.243 merged (EDU2, BKH1, SW2, ARL1 in it); bundle C's faults and REV-HO1-C's three looks mended (third look: SHIP at 29493a1fb, no P1; its P2s and P3s mended or queued). HomeMarketCheck
+1-43 (1,427 checks). The delta on 29493a1fb, ee02c2970, is one throw taken out of whereTheyAre() (no trace moves in a city with whole rows), three harness fixtures and records. Left: merge main once when bundle C has shipped
+(0.9.245: tests and docs, the 80 stands; a game file forced by its dry run reruns the 80), pick ALL, the dry run.
 
 - **A demolition over a family's home** (HousingDoorCheck's fire crashed: "Housing titles prevent removal"; play reached the same throw). The city's
   buy-out (Game.buyOutAndDemolish) pays the sector for a building it owns; with families' titles in the class, an order for more than Real Estate holds whole
