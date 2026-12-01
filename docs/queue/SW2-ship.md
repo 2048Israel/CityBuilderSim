@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-SW2-TReb3Lcj -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — SW2, the water works first on the city's own crews while water is short (with ARL1, PB1) — 2026-12-01, ready, see docs/queue/SW2-notes.md
 While the city makes less water than it asks for and the player has set no order, the city's own water works that would cover
