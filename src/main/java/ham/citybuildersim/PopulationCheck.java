@@ -1147,8 +1147,11 @@ public class PopulationCheck {
         assertTrue("the dear twin has both pre-pull draws", dear[12] > 0 && dear[13] > 0);
         assertTrue("the dear twin's own affordability pull is below one", dear[16] > 0 && dear[16] < 1);
         check("...and it is the pull its asked burden names (Migration.affordabilityPull)", dear[16], Migration.affordabilityPull(dear[17]), 1e-9);
-        assertTrue("...which cuts the jobs' draw (the rent's pull, never above 1) and the target stands under the draws before the pulls",
-                dear[14] < 1 && dear[11] < dear[12] + dear[13]);
+        // The rent's effect alone: the same draws at the other pulls (senior care's lift on the homes' draw, crime's on both), the rent's divided out. This read
+        // the draws at no pull at all, where a senior care lift over the rent's cut hides it (EDU2, on 0.9.243: the twin's homes pull 1.157, its rent's .968).
+        double unrented = dear[12] * Math.min(1, dear[14] / dear[16]) + dear[13] * dear[15] / dear[16];
+        assertTrue(String.format("...which cuts the jobs' draw (the rent's pull, never above 1) and the target (%.1f) stands under the draws at their other pulls (%.1f)",
+                dear[11], unrented), dear[14] < 1 && dear[11] < unrented);
         check("the dear twin's target is its own jobs and homes at their own pulls, the affordability effect among them",
                 dear[11], dear[12] * dear[14] + dear[13] * dear[15], 1e-9);
         System.out.printf("   dear twin's draws: jobs %.6f x %.9f; homes %.6f x %.9f; affordability %.9f (burden %.4f)%n",

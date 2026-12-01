@@ -1674,6 +1674,14 @@ public class HealthCheck {
          * 0 and a premium the clinics see the same people as with fees 1x and
          * no premium, and the money comes from the wage earners in one and
          * from the patients in the other.
+         *
+         * The people are the served and the priced out together (EDU2, on
+         * 0.9.243): a fee turns away whoever cannot pay it and a premium turns
+         * nobody away, which is the one thing that differs between the two.
+         * This read the served alone, which is the same law only in a town
+         * where a standard fee is within everybody's means; the played town
+         * prices out .04 of 3,379 at the general wards and .003 of 204 at the
+         * nurseries, with the beds and the people the same.
          */
         System.setOut(quiet);
         try { paid.saveGame(3, "two ways to pay"); } finally { System.setOut(out); }
@@ -1691,9 +1699,12 @@ public class HealthCheck {
             feeFunded.simulateMonths(1);
         } finally { System.setOut(out); }
         for (CareType care : new CareType[] { CareType.CHILDCARE, CareType.GENERAL, CareType.SENIOR }) {
-            check("  " + care.getLabel().toLowerCase() + ": fees 0 + premium serves the same people as fees 1x + no premium",
-                    insured.getHealthcare().getServed(care), feeFunded.getHealthcare().getServed(care), 1e-9);
+            check("  " + care.getLabel().toLowerCase() + ": fees 0 + premium serves the same people as fees 1x + no premium"
+                            + " serves or prices out",
+                    insured.getHealthcare().getServed(care),
+                    feeFunded.getHealthcare().getServed(care) + feeFunded.getHealthcare().getPricedOut(care), 1e-9);
         }
+        check("...and the insured city priced nobody out", insured.getHealthcare().getPricedOutTotal(), 0, 0);
         check("the insured city charged no treatment fee", insured.getHealthcare().getTreatmentFees(), 0, 0);
         assertTrue("...and the fee-funded one did", feeFunded.getHealthcare().getTreatmentFees() > 0);
         assertTrue("the insured city's wage earners paid a premium",

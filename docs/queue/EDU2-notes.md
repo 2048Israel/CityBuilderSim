@@ -321,6 +321,77 @@ above, each mended and rerun green. The whole suite is the dry run's.
     months and not four. Every other figure of the section is as it was.
   `AshbourneMendsCheck`'s roads are main's (MKR2 counts them to their quote): the
   cash EDU2 set for them is gone.
+- The eight reds the bundle's named runs found on 0.9.243 (n13 to n16, each red
+  with BKH1's hold off, `Bank.onCapitalPlan()` false, and green with the schools
+  off, so EDU2's path). 0.9.243 moved them all the same way: SW2 gives the city's
+  water works the crews first while water is short and ARL1 refuses bonds the
+  interest alone lent (the test player's), so the fixtures' towns are played
+  another month's crews and another month's cash, and the schools' students, who
+  work less early, move them again. No bound is widened and no game class is
+  touched. The law each now reads:
+  - `CurrencyRegimeCheck` 7 plays a year of prices rising `PRICE_RISE` so the
+    inflation rule's dial is its own, and asserts it is not the peg's (the US's rate
+    plus the spread). At 6% the rule's 7.96% stood beside the peg's 7.75% on main
+    and 7.76% on this path: a hundredth of a point on the same side. The year rises
+    9%; the assertion and the rule are as they were.
+  - `PopulationCheck`, the dear twin: the law is the rent's effect alone, at most
+    1 on every draw (REV-MR1, RES3), so the target stands under the draws *at
+    their other pulls*. The line read the draws at no pull at all, which is the
+    law only while senior care's lift (`Migration.seniorCarePull()`, homes only)
+    is smaller than the rent's cut. The played twin's homes pull is 1.157 (the
+    rent's .968, senior care's lift 1.195, crime 1): the target, 471.5, is
+    349.9 x .968 + 115 x 1.157, and the two draws sum to 464.9. The premise the
+    played town broke is which lift wins; the rent's cut is there (it reads the
+    asked burden, .3101) and is what is compared now, with the rent divided out.
+  - `HealthCheck` 15b, fees 0 and a premium serve the same people as fees 1x: the
+    law is that what the clinics *offer* does not depend on who pays, and a fee
+    turns away whoever cannot pay it (`served = offered x affordability`, the
+    check's own section 12). The line read the served alone, the same thing only
+    where a standard fee is within everybody's means. On this path it is not
+    quite: 204.344 and 3,378.951 people are offered in both cities, and the fee's
+    1x prices out .0029 and .0411 of them (affordability .999986 and .999988). The
+    people are the served and the priced out together, and the insured city is
+    asserted to price out nobody; the tolerance is the one before. The students
+    the schools hold are the same in both cities (34.44) and closing the schools
+    in both before the month changes nothing, so it is not enrolment.
+  - `ParkingCheck` 18, the empty cell: the cell outside the matrix with the
+    largest bay bill was picked before the month the pool's transfer is struck,
+    and a month later the lease had gone (a cell of a few households moves). The
+    cell is picked again, in the same recipe's pool, in the month it is read.
+  - `TownGridCheck` 4b: the Substation's first month had none of the contractor's
+    crews (his month settled 0 points, 400 with the schools off): his crews come
+    the month after the order here. The fixture plays on to the first month his
+    crews worked, at most `CONTRACTOR_MONTHS` (6).
+  - `GroundSkipCheck` 1's premise, the ground holds `HORIZON` months' growth and
+    not the skip's: the town's forecast at m242 was .04% a month, and a town
+    standing still outgrows its ground in no skip. The town is played on to the
+    first stop where the premise stands, m248 here (growth 1.058 over the horizon).
+    The line "the landlords are never held for land" is main's known red (LP-G2).
+  - `MonetaryCheck`, three lines. "the whole policy curve has no upward trend"
+    is the third of ASH3's: the pooled effect and (b) read the demand channel with
+    the groceries at the shelf's floor since the 40% rate's shortage is priced, and
+    this read the observed curve, whose last point *is* that shortage (a rise of
+    .75 of a point over the dial's range, .09 with the schools off). It reads the
+    curve at the floor, with the same bound (`ORDERING_RESOLUTION`), and prints both
+    slopes; the towns' effects at the floor are as they were (16 of 16 positive,
+    +2.02 points pooled against +2.10). The two rents' lines are known reds (below).
+  - Named under `## known-reds`, with the same probe (hold off red, schools off
+    green), for a mend was not obvious: `MonetaryCheck`'s "that higher-rate supply
+    shortage raises the same class's rents later" and its paid-rent twin. The law
+    is that fewer homes started at the higher rate raise the rents later. The
+    original town's premise is there (78 homes started before the window at 3%, 54
+    at 10%) and the rents are the same to four figures (.036309 and .036295 asked,
+    .036410 and .036399 paid). That the shortfall is no shortage in a town the
+    students slow is read off those figures, not probed. The assertion reads one
+    town; whether the other sixteen's rents rise is not asserted and was not read.
+    HT1-H.
+  - `DenominationCheck`'s "a decade on, as many people live there, to the person"
+    is red on the gate box (n16) and green on the laptop (n17) on this same tree:
+    the eighth of the "a decade on" lines, whose seven siblings are main's known
+    reds on HCT1 (2026-11-30). The decade's twins part in the housing clearing's
+    last digit and which last digit each machine's arithmetic leaves; on the box it
+    parts far enough to move one person. Named on HCT1. The schools' and the hold's
+    arms would say nothing (it is the machine).
 
 ## For the ensemble (REV-EDU2's reader's list)
 

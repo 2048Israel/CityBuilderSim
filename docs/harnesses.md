@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**286 harness files, 33,635 labelled assertions.** AllChecks runs 286 of them.
+**286 harness files, 33,636 labelled assertions.** AllChecks runs 286 of them.
 
 ## Which harnesses read which class
 
@@ -8701,248 +8701,248 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1239 ...and the hold has no support to show for a sale never made: getHoldFelt() is left as it faded, 0
   - L1240 its twin two dollars deeper holds the weak edge
   - L1241 ...selling the lift's dollars
-- **L1272 7. under a peg the dial is the US's rate plus the spread; the aim**
-  - L1277 fixture: the price index is based, so a year of prices can be put back on it
-  - L1281 fixture: the city has a year of prices, so the inflation rule has a rate to read
-  - L1289 fixture: pegged, the autopilot off, a gap of the D$ past the peg
-  - L1290 a peg, the autopilot off: the policy rate is the US's rate (worldRate()) plus the spread
-  - L1296 fixture: the inflation rule would set a different rate (
-  - L1299 a peg, the autopilot on, aiming at inflation: still the US's rate plus the spread
-  - L1300 fixture: the gap the aim ignored was not nothing (
-  - L1308 fixture: the gap is
-  - L1310 a peg, the autopilot aiming at the currency: the policy rate is tiedRate(currencyGap())
-  - L1311 ...and that is the US's rate plus CURRENCY_WEIGHT of the gap, inside the dial's bounds
-  - L1316 a peg, the autopilot off whatever the aim: the player's spread still
-  - L1324 fixture: a band, the shadow
-  - L1326 a band, the autopilot aiming at the currency: currencyRate(gap)
-  - L1329 ...and the rule's shadow the month left is the dial less the currency's term in it, CURRENCY_WEIGHT of the gap (followDial(currencyTermInDial()))
-  - L1342 fixture: a mix of the rule and the gap is not the rule alone, nor the gap alone
-  - L1344 fixture: the gap moved since the currency's month, its term up by more than two steps (
-  - L1346 fixture: the mix's first month follows the currency's aim, so the rule's shadow is the one it left
-  - L1347 a band, the autopilot aiming at a mix: the rule's month with CURRENCY_WEIGHT of the gap on top, ruledDial(ruleInflation(), term)
-  - L1349 ...its shadow starts from the dial the currency's aim left less the term in it, and closes RULE_CLOSE on the rule
-  - L1351 ...and the dial is the step nearest that shadow plus today's term whole, the old term off: the gap's rise is in it at once, to a half step
-  - L1358 a band, the autopilot aiming at inflation: the inflation rule's month, ruledDial(ruleInflation(), 0)
-  - L1372 under Lean or Float, whatever the aim: the policy rate is the inflation rule's month, ruledDial(ruleInflation(), 0), exactly (
-  - L1378 a band, the autopilot off: the dial stays where the player left it
-- **L1411 8. the currency aim holds a band, counted over 1,000 seeded years**
-  - L1418 fixture: the neutral dial's band is a hard one: the shadow is outside it more than a third of the months, and the vault spent
-  - L1419 the currency aim's share of months with the shadow inside the band is higher (
-  - L1421 ...and its vault spends less defending the weak edge (US$
-- **L1454 9. the toggle's two payers each pay exactly what the edge bought**
-  - L1461 a bare central bank: the vault's new dollars lift its equity before the money is made
-  - L1463 ...paying for them in new money: it pays what it is asked
-  - L1464 ...M0 is up by their price
-  - L1465 ...and equity is where it was: the assets grew by what the liabilities grew by
-  - L1466 ...the money made is the month's issue, and it is recorded as bought
-  - L1467 ...getDollarsBought() and its lifetime
-  - L1468 ...and it buys nothing for nothing
-  - L1473 fixture: two cities, pegged with a spread of 30 points, and the payer on the toggle is each's
-  - L1484 fixture: money arrived and the vault bought dollars at the peg, the same in both cities (the shadow under the peg,
-  - L1488 the same purchase is owed in both cities, with each payer recorded
-  - L1492 fixture: nothing was paid yet: the bill is settled the month after, and the cities are alike to the bit until it is
-  - L1508 fixture: the settlement month's other terms are 0 in the central bank's city: no defence, no reserves bought or sold, no land paid out of the vault
-  - L1511 fixture: ...and in the treasury's city the only purchase is the bill it paid itself (
-  - L1515 the vault's record (getLifetimeIntervention()) rose by the whole owed bill in the central bank's city, which paid it in new money
-  - L1517 ...and by the whole owed bill in the treasury's city, which paid what its room allowed and the central bank the rest
-  - L1522 the central bank's city: it paid the owed local price in new money: getDollarsBought() is exactly it
-  - L1523 ...and its lifetime
-  - L1524 ...M0 moved by what was made less what was taken back, to the cent
-  - L1525 ...and the money made includes it (
-  - L1527 ...the treasury's cash did not pay it: no line in the treasury's journal for the bill
-  - L1531 the treasury's city: its cash paid it, as much as its room allowed (
-  - L1533 ...getBoughtThisMonth() includes it: the treasury's city bought what the central bank's did, and the bill besides (
-  - L1536 ...the treasury's cash is lower than the central bank's city's by what it paid
-  - L1542 ...the direct new-money purchase differs by exactly what the treasury paid
-  - L1543 ...M0 differs by that payment plus the independently recorded other net issue in the two cities
-  - L1547 the audit closes in both, the settlement month (residuals
-  - L1570 settled equity, net of the actual vault, retained income, gold and subsequent purchase differences, differs by the treasury's payments, to the cent
-  - L1572 the audit closes in both, every month of it
-  - L1578 fixture: the central bank's city paid for dollars in new money (lifetime
-  - L1581 fixture: the identity was held to in
-  - L1583 equity less the vault plus what the bank paid for the vault's dollars is the remittance due less the loss carried, in both cities, every month (
-  - L1586 ...and the old statement, without the term, misses in the central bank's city by exactly what it paid in new money: the term is what closes it
-  - L1588 ...the miss without it is a real one, not rounding (
-- **L1634 10. saved and loaded mid-peg**
-  - L1646 purchase save
-  - L1647 fixture: a pegged city with a purchase owed, a doubt share struck and the rate held away from its shadow
-  - L1653 saved to its scratch folder
-  - L1658 the loaded city keeps the regime, the payer, the peg, the shadow, the doubt, what is owed and who owes it, to the bit
-  - L1660 ...and the hot money's doubt, the vault and the dial
-  - L1680 the next 12 months of rate, vault, M0, cash and credibility equal the twin that never saved (within SaveFileCheck's replay tolerance, 1e-9)
-  - L1681 ...and the regime is the same every month, the break (if any) in the same month
-  - L1682 ...to the bit
-  - L1692 fixture: a band mid-crawl, the rate held away from the shadow, with a purchase owed by the treasury
-  - L1704 fixture: a peg that broke by doubt eight months ago, its overshoot still fading
-  - L1713 restore(toSaveArray()) keeps every regime field of
-  - L1714 ...and the regime's state it cannot be asked: the market, the draws, the seed
-  - L1731 ...and each plays 24 months on exactly as the one it was saved from: rate, vault and every regime field to the bit (the fade of a break, the crawl of a band)
-  - L1736 fixture: the regimes are slots 71 on, the array longer than 94
-  - L1739 an array cut at slot 70, as an older save wrote it, restores as Lean with nothing owed, held or broken
-  - L1742 ...its band is the default width, unset
-  - L1743 ...and the rate it had is the saved one
-  - L1744 ...and the vault is the saved vault, in dollars
-  - L1747 fixture: the band's edges have dealt and it carries a support (getHoldFelt()
-  - L1749 slot 147 is the hold's support, and restore() reads it back to the bit
-  - L1752 an array cut at slot 146, as XR4 wrote it, restores with no support (a hold just entered) and the rest of the regime as saved
-  - L1759 a support that is not a number reads as none
-- **L1765 11. a real run, counted**
-  - L1773 fixture: the city is pegged and its edge's dollars are paid by the default payer, the central bank, in new money
-  - L1810 every figure of the city is a number every month, and the audit closes every month (
-  - L1812 fixture: the city was pegged for some months (
-  - L1813 every month the peg held the rate was the peg to the digit, and a month that held did not break
-  - L1814 the peg broke at most once, and the count agrees with the model's
-  - L1816 a break month is the last pegged month: it began pegged and ended on Float, nothing was pegged after it, and the months pegged are the months to the break
-  - L1819 what was counted is consistent: the months held and the month that broke are the months pegged, and the vault sold or bought in no more of them than held
-  - L1821 ...a month the peg broke sold and bought nothing (its break let the rate go)
-  - L1824 the central bank keeps nothing, restated, in every one of the
-  - L1826 the vault bought dollars at the peg (in
-- **L1839 12. the hot money's month crosses a save**
-  - L1860 hot-money save
-  - L1861 fixture: a pegged city held two months past its repeg, hot money leaving on doubt this month and a doubt struck for the next
-  - L1867 fixture: the month it is saved in had hot money arrive, depart, and leave on doubt, and the doubt left is part of what departed
-  - L1869 saved to its scratch folder
-  - L1874 the loaded city reads the month's arrived as the live one does, to the bit
-  - L1875 ...the month's departed
-  - L1876 ...the month's doubtDeparted
-  - L1877 ...the net flow, which is the first two
-  - L1878 ...the doubt's lifetime
-  - L1879 ...the stock
-  - L1882 fixture: the figure Policy draws is a sum of money (US$
-  - L1883 the figure Policy draws for the doubt's departure, in US$, is the loaded city's as the live one's
-  - L1884 ...and the regime's state is as the live city's, to the bit (the doubt that acts next month is saved with it)
-  - L1895 a month on, rate, vault, defence, the seven moves, M0, cash and credibility are equal to the bit in both cities
-  - L1896 ...and so are the hot money's arrived, departed, doubtDeparted and its stock
-  - L1899 ...and the audit closes in both (residuals
-- **L1906 13. leaving a peg takes its doubt with it**
-  - L1913 fixture: the peg held the month and the reprice struck a doubt (BREAK_GAP is
-  - L1920 fixture: a copy restored from the save is pegged with the same doubt (
-  - L1922 leaving the peg for
-  - L1927 setRegime(PEG) on a peg is no change: the doubt is kept
-  - L1932 leaving the peg and entering it again before any month does not revive the doubt (the new peg is at the rate of the day)
-  - L1938 fixture: section 12 left a saved city to load twins from
-  - L1946 loaded doubt twin
-  - L1947 fixture: the twins are loaded alike - both pegged, the same doubt struck (
-  - L1953 the twin that left the peg between two presses has no doubt to hand the hot money; the one that stayed has it still
-  - L1960 the twin that stayed pegged saw hot money leave on doubt that month (the condition is caused:
-  - L1961 the twin that left the peg saw none leave on doubt: getDoubtDeparted() is 0 that month
-  - L1962 ...and the audit closes in both (residuals
-- **L1969 14. a peg pays the pressure, not the month's balance**
-  - L1985 fixture: the month is a SURPLUS and the shadow is WEAK, over the peg (
-  - L1987 the vault FELL: it sold and bought nothing, where a peg that met the month's balance would have bought the surplus
-  - L1989 ...exactly what the lift takes: interventionLocalFor(the log of the peg over the free rate, a year's GDP) over the rate
-  - L1990 ...and the vault is lower by exactly that
-  - L1991 ...which is not the surplus (US$
-  - L1992 ...the rate is the peg to the digit
-  - L1993 ...the hold is the lift, a sale's, negative: getHoldFelt() is the log of the peg over the shadow
-  - L1994 ...and it is below 0
-  - L2000 fixture: the month is a DEFICIT and the shadow is STRONG, under the peg (
-  - L2001 the vault BOUGHT: it bought and sold nothing, where a peg that met the month's balance would have sold the deficit
-  - L2003 ...exactly what the lift takes
-  - L2004 ...the vault is higher by exactly that
-  - L2005 ...and what is owed for it is that purchase at the month's rate
-  - L2006 ...a purchase never breaks a peg: still a peg, the rate the peg to the digit, the hold above 0 (a purchase's)
-  - L2025 a weak gap held a year of surplus months: the peg holds every month and the vault falls every month - it sold in
-  - L2027 ...each month's sale is the lift's (the first the gap, each after it what the support's fading takes, less a gap that is closing), to a millionth of a dollar
-  - L2028 ...and the vault's total fall is the sum of the model's figures
-  - L2029 ...the first month paid the whole gap, and every month after it paid less (
-  - L2036 fixture: the lift (
-  - L2038 a gap past INTERVENTION_LINEAR of a year's output: the vault sold interventionLocalFor()'s dollars, on the bounded (logarithmic) branch
-  - L2039 ...which is more than the linear rule would ask for that lift (US$
-  - L2048 a devaluation is a purchase: the peg moved 25% weaker on balanced trade, the vault bought the lift and sold nothing, the rate the new peg to the digit
-  - L2050 ...exactly interventionLocalFor()'s dollars
-  - L2053 repeg() keeps the hold's support: the revaluation back to the old peg leaves getHoldFelt() as it was, to the bit
-  - L2055 a revaluation is a sale: the vault sold the lift back to the old peg - the support's fading and the rest of the way - and bought nothing, the rate the old pe...
-  - L2057 ...exactly interventionLocalFor()'s dollars
-  - L2068 fixture: a currency with no GDP, pegged, its shadow over the peg (
-  - L2070 with no GDP interventionLocalFor() is 0: the hold holds the rate and deals nothing - the peg to the digit, the vault where it was, nothing sold or bought, no...
-- **L2078 15. a band's edges pay the pressure**
-  - L2086 fixture: the month is a SURPLUS (US$
-  - L2088 the weak edge sells in a surplus month - the vault sold and bought nothing, where a band that met the month's balance would have held the edge for nothing
-  - L2090 ...exactly what the lift to the edge takes
-  - L2091 ...and the rate is the weak edge exactly
-  - L2092 ...the hold is the lift, a sale's: the log of the edge over the shadow
-  - L2098 fixture: the month is a DEFICIT (US$
-  - L2100 the strong edge buys in a deficit month - the vault bought and sold nothing, where a band that met the month's balance would have bought nothing
-  - L2102 ...exactly what the lift to the edge takes
-  - L2103 ...what is owed for it is that purchase at the month's rate
-  - L2104 ...and the rate is the strong edge exactly
-  - L2111 fixture: the pulse took the rate to the weak edge and sold (US$
-  - L2115 fixture: INTERVENTION_HALF_LIFE is a whole number of months
-  - L2128 inside the band,
-  - L2129 ...the rate is the shadow times exp(getHoldFelt()), every month
-  - L2130 ...nothing is dealt inside: sold, bought and the vault are where they were, every month (
-  - L2131 ...and the hold is exactly what the support faded to, every month, to the bit (
-  - L2132 ...INTERVENTION_HALF_LIFE months on, half the support is left
-  - L2144 fixture: the sale the weak edge needs (US$
-  - L2146 under its floor the band gives way for the month - nothing sold, the vault where it was, the regime still Band, no break
-  - L2148 ...the rate stands where it would with nothing dealt: the shadow, the floating twin's rate
-  - L2149 ...past the edge it was to hold, and the hold is 0: it dealt nothing to show for
-- **L2163 16. the overshoot both ways**
-  - L2198 fixture: a peg broke by doubt with the shadow on the
-  - L2204 the
-  - L2206 ...on the
-  - L2208 the floating twin's rate is the shadow the peg broke from
-  - L2209 ...so the break left the peg's rate off it by OVERSHOOT of the gap, in logs
-  - L2210 fixture: the gap was
-  - L2212 nothing is dealt in the month of the break and the hold goes with the peg: the vault is where it was, getHoldFelt() is 0, Float after it
-  - L2215 fixture: MARKET_HALF_LIFE is a whole number of months
-  - L2219 MARKET_HALF_LIFE months on, half the overshoot is gone, on the
-  - L2223 ...and another MARKET_HALF_LIFE on, a quarter of it is left
-  - L2224 ...and the peg's market path is the floating twin's, every month of it (
-- **L2253 17. the tied path prices the curve**
-  - L2266 fixture: three managers on the same dial (
-  - L2268 fixture: the inflation rule is not the dial (the rule at today's inflation
-  - L2270 untied - the source off, or none handed - every path is the rule's to the bit: the curve's expected dial 600 months out, the floater's path, the long yields,...
-  - L2277 tied (the switch on): isTied() says so
-  - L2278 ruleNow() is the dial when tied: the market expects the dial to stay where the US's rate keeps it
-  - L2279 settledDial() is the dial when tied
-  - L2282 the floater's expected path is flat at the dial, every month (
-  - L2288 the curve's expected dial is the floor's premium over the dial closing on the dial (DRIFT_MONTHS), every month for fifty years, not on the rule
-  - L2289 ...it starts at the floor, to the bit
-  - L2294 the long yields are the curve on the tied path, not the rule's: the 10-year and the 30-year differ from the untied manager's by more than a point
-  - L2296 ...the dial expected over 30 years is nearer the dial than the rule's path put it (
-  - L2297 ...and the long yield is still the curve taken apart: the dial expected, the credit spread, the term premium less the compression
-  - L2311 the US's rate up
-  - L2313 ...where the untied manager's 30-year, the rule's path under a dial that moved the same, hardly moves (
-  - L2314 ...ruleNow() and settledDial() follow the dial
-  - L2318 untied again, a manager that was tied prices the rule's path to the bit - the caches' keys carry the tie - exactly as the one never handed a source on the sa...
-  - L2325 in a city the manager is tied under a peg and under nothing else: Lean no, Peg yes, Band no, Float no
-  - L2329 fixture: the city is pegged and has struck its expectations
-  - L2330 a pegged city: ruleNow() is the dial the peg ties
-  - L2331 ...and settledDial() is
-  - L2333 left for Lean, the same city's rule is the inflation rule again: ruleNow() is advisedPolicyRate() at the inflation the month struck
-- **L2367 18. a thin vault's months are what the hold does**
-  - L2384 fixture: a pegged currency with a GDP and a floor, the vault deep (cover
-  - L2386 the projection over a vault above its first month's cost is 1 + (headroom - first month) / each month after it, from the harness's own sums
-  - L2390 ...asking is pure: the vault, the rate and the hold are where they were, to the bit
-  - L2406 the shadow stood at the steady gap over the peg every month, and the peg held (the fixture)
-  - L2407 ...the cover stayed over THIN_COVER (
-  - L2408 the first month's sale is the projection's first month: interventionLocalFor(the gap) over the rate, to a millionth of a dollar
-  - L2409 ...and each month after it sold the projection's each-month figure, to a millionth of a dollar (
-  - L2414 a vault whose headroom is half the first month's cost holds half a month
-  - L2416 ...and one whose headroom is exactly the first month's cost holds exactly one
-  - L2418 ...and one with the first month and one more month's cost holds two
-  - L2423 fixture: the first vault is at its floor to the dollar, the second under it
-  - L2425 a vault at its floor holds 0 months
-  - L2426 ...and one already under it, 0
-  - L2431 with no GDP the interventions' rule has nothing to weigh a deal against: the months are infinite
-  - L2433 ...and with no gap there is nothing to hold: infinite, at a gap of 0 and at a gap the other way
-  - L2449 fixture: THIN_COVER months of imports is more than the floor and the first month's cost together (so a month opened over THIN_COVER can always pay), and the ...
-  - L2470 fixture: the run held the rate every month until the break, which came by the vault (not by doubt: the market is quiet)
-  - L2472 the months held are at most the projection struck at entry (
-  - L2474 ...and at least the months before the cover fell under THIN_COVER (
-  - L2475 ...the first
-  - L2477 ...and the projection is not the whole story for a vault that falls under THIN_COVER: it held fewer months than projected (
-- **L2483 19. a deep repeg cannot buy years of output in a month (XR7)**
-  - L2492 the audit's tolerance at the old exponential bill is still its cent floor
-  - L2493 fixture: holding
-  - L2495 the deep repeg breaks at the purchase limit before buying or owing anything
-  - L2497 the purchase-limit break leaves the dollar vault whole
-  - L2500 the appended purchase-limit cause crosses a save without moving prior cause ordinals
-  - L2502 its strong-side landing uses the same signed overshoot
-  - L2510 the purchase bound brackets the inverse at
-  - L2517 a band beyond the purchase limit gives way for the month without a purchase
+- **L1275 7. under a peg the dial is the US's rate plus the spread; the aim**
+  - L1280 fixture: the price index is based, so a year of prices can be put back on it
+  - L1284 fixture: the city has a year of prices, so the inflation rule has a rate to read
+  - L1292 fixture: pegged, the autopilot off, a gap of the D$ past the peg
+  - L1293 a peg, the autopilot off: the policy rate is the US's rate (worldRate()) plus the spread
+  - L1299 fixture: the inflation rule would set a different rate (
+  - L1302 a peg, the autopilot on, aiming at inflation: still the US's rate plus the spread
+  - L1303 fixture: the gap the aim ignored was not nothing (
+  - L1311 fixture: the gap is
+  - L1313 a peg, the autopilot aiming at the currency: the policy rate is tiedRate(currencyGap())
+  - L1314 ...and that is the US's rate plus CURRENCY_WEIGHT of the gap, inside the dial's bounds
+  - L1319 a peg, the autopilot off whatever the aim: the player's spread still
+  - L1327 fixture: a band, the shadow
+  - L1329 a band, the autopilot aiming at the currency: currencyRate(gap)
+  - L1332 ...and the rule's shadow the month left is the dial less the currency's term in it, CURRENCY_WEIGHT of the gap (followDial(currencyTermInDial()))
+  - L1345 fixture: a mix of the rule and the gap is not the rule alone, nor the gap alone
+  - L1347 fixture: the gap moved since the currency's month, its term up by more than two steps (
+  - L1349 fixture: the mix's first month follows the currency's aim, so the rule's shadow is the one it left
+  - L1350 a band, the autopilot aiming at a mix: the rule's month with CURRENCY_WEIGHT of the gap on top, ruledDial(ruleInflation(), term)
+  - L1352 ...its shadow starts from the dial the currency's aim left less the term in it, and closes RULE_CLOSE on the rule
+  - L1354 ...and the dial is the step nearest that shadow plus today's term whole, the old term off: the gap's rise is in it at once, to a half step
+  - L1361 a band, the autopilot aiming at inflation: the inflation rule's month, ruledDial(ruleInflation(), 0)
+  - L1375 under Lean or Float, whatever the aim: the policy rate is the inflation rule's month, ruledDial(ruleInflation(), 0), exactly (
+  - L1381 a band, the autopilot off: the dial stays where the player left it
+- **L1414 8. the currency aim holds a band, counted over 1,000 seeded years**
+  - L1421 fixture: the neutral dial's band is a hard one: the shadow is outside it more than a third of the months, and the vault spent
+  - L1422 the currency aim's share of months with the shadow inside the band is higher (
+  - L1424 ...and its vault spends less defending the weak edge (US$
+- **L1457 9. the toggle's two payers each pay exactly what the edge bought**
+  - L1464 a bare central bank: the vault's new dollars lift its equity before the money is made
+  - L1466 ...paying for them in new money: it pays what it is asked
+  - L1467 ...M0 is up by their price
+  - L1468 ...and equity is where it was: the assets grew by what the liabilities grew by
+  - L1469 ...the money made is the month's issue, and it is recorded as bought
+  - L1470 ...getDollarsBought() and its lifetime
+  - L1471 ...and it buys nothing for nothing
+  - L1476 fixture: two cities, pegged with a spread of 30 points, and the payer on the toggle is each's
+  - L1487 fixture: money arrived and the vault bought dollars at the peg, the same in both cities (the shadow under the peg,
+  - L1491 the same purchase is owed in both cities, with each payer recorded
+  - L1495 fixture: nothing was paid yet: the bill is settled the month after, and the cities are alike to the bit until it is
+  - L1511 fixture: the settlement month's other terms are 0 in the central bank's city: no defence, no reserves bought or sold, no land paid out of the vault
+  - L1514 fixture: ...and in the treasury's city the only purchase is the bill it paid itself (
+  - L1518 the vault's record (getLifetimeIntervention()) rose by the whole owed bill in the central bank's city, which paid it in new money
+  - L1520 ...and by the whole owed bill in the treasury's city, which paid what its room allowed and the central bank the rest
+  - L1525 the central bank's city: it paid the owed local price in new money: getDollarsBought() is exactly it
+  - L1526 ...and its lifetime
+  - L1527 ...M0 moved by what was made less what was taken back, to the cent
+  - L1528 ...and the money made includes it (
+  - L1530 ...the treasury's cash did not pay it: no line in the treasury's journal for the bill
+  - L1534 the treasury's city: its cash paid it, as much as its room allowed (
+  - L1536 ...getBoughtThisMonth() includes it: the treasury's city bought what the central bank's did, and the bill besides (
+  - L1539 ...the treasury's cash is lower than the central bank's city's by what it paid
+  - L1545 ...the direct new-money purchase differs by exactly what the treasury paid
+  - L1546 ...M0 differs by that payment plus the independently recorded other net issue in the two cities
+  - L1550 the audit closes in both, the settlement month (residuals
+  - L1573 settled equity, net of the actual vault, retained income, gold and subsequent purchase differences, differs by the treasury's payments, to the cent
+  - L1575 the audit closes in both, every month of it
+  - L1581 fixture: the central bank's city paid for dollars in new money (lifetime
+  - L1584 fixture: the identity was held to in
+  - L1586 equity less the vault plus what the bank paid for the vault's dollars is the remittance due less the loss carried, in both cities, every month (
+  - L1589 ...and the old statement, without the term, misses in the central bank's city by exactly what it paid in new money: the term is what closes it
+  - L1591 ...the miss without it is a real one, not rounding (
+- **L1637 10. saved and loaded mid-peg**
+  - L1649 purchase save
+  - L1650 fixture: a pegged city with a purchase owed, a doubt share struck and the rate held away from its shadow
+  - L1656 saved to its scratch folder
+  - L1661 the loaded city keeps the regime, the payer, the peg, the shadow, the doubt, what is owed and who owes it, to the bit
+  - L1663 ...and the hot money's doubt, the vault and the dial
+  - L1683 the next 12 months of rate, vault, M0, cash and credibility equal the twin that never saved (within SaveFileCheck's replay tolerance, 1e-9)
+  - L1684 ...and the regime is the same every month, the break (if any) in the same month
+  - L1685 ...to the bit
+  - L1695 fixture: a band mid-crawl, the rate held away from the shadow, with a purchase owed by the treasury
+  - L1707 fixture: a peg that broke by doubt eight months ago, its overshoot still fading
+  - L1716 restore(toSaveArray()) keeps every regime field of
+  - L1717 ...and the regime's state it cannot be asked: the market, the draws, the seed
+  - L1734 ...and each plays 24 months on exactly as the one it was saved from: rate, vault and every regime field to the bit (the fade of a break, the crawl of a band)
+  - L1739 fixture: the regimes are slots 71 on, the array longer than 94
+  - L1742 an array cut at slot 70, as an older save wrote it, restores as Lean with nothing owed, held or broken
+  - L1745 ...its band is the default width, unset
+  - L1746 ...and the rate it had is the saved one
+  - L1747 ...and the vault is the saved vault, in dollars
+  - L1750 fixture: the band's edges have dealt and it carries a support (getHoldFelt()
+  - L1752 slot 147 is the hold's support, and restore() reads it back to the bit
+  - L1755 an array cut at slot 146, as XR4 wrote it, restores with no support (a hold just entered) and the rest of the regime as saved
+  - L1762 a support that is not a number reads as none
+- **L1768 11. a real run, counted**
+  - L1776 fixture: the city is pegged and its edge's dollars are paid by the default payer, the central bank, in new money
+  - L1813 every figure of the city is a number every month, and the audit closes every month (
+  - L1815 fixture: the city was pegged for some months (
+  - L1816 every month the peg held the rate was the peg to the digit, and a month that held did not break
+  - L1817 the peg broke at most once, and the count agrees with the model's
+  - L1819 a break month is the last pegged month: it began pegged and ended on Float, nothing was pegged after it, and the months pegged are the months to the break
+  - L1822 what was counted is consistent: the months held and the month that broke are the months pegged, and the vault sold or bought in no more of them than held
+  - L1824 ...a month the peg broke sold and bought nothing (its break let the rate go)
+  - L1827 the central bank keeps nothing, restated, in every one of the
+  - L1829 the vault bought dollars at the peg (in
+- **L1842 12. the hot money's month crosses a save**
+  - L1863 hot-money save
+  - L1864 fixture: a pegged city held two months past its repeg, hot money leaving on doubt this month and a doubt struck for the next
+  - L1870 fixture: the month it is saved in had hot money arrive, depart, and leave on doubt, and the doubt left is part of what departed
+  - L1872 saved to its scratch folder
+  - L1877 the loaded city reads the month's arrived as the live one does, to the bit
+  - L1878 ...the month's departed
+  - L1879 ...the month's doubtDeparted
+  - L1880 ...the net flow, which is the first two
+  - L1881 ...the doubt's lifetime
+  - L1882 ...the stock
+  - L1885 fixture: the figure Policy draws is a sum of money (US$
+  - L1886 the figure Policy draws for the doubt's departure, in US$, is the loaded city's as the live one's
+  - L1887 ...and the regime's state is as the live city's, to the bit (the doubt that acts next month is saved with it)
+  - L1898 a month on, rate, vault, defence, the seven moves, M0, cash and credibility are equal to the bit in both cities
+  - L1899 ...and so are the hot money's arrived, departed, doubtDeparted and its stock
+  - L1902 ...and the audit closes in both (residuals
+- **L1909 13. leaving a peg takes its doubt with it**
+  - L1916 fixture: the peg held the month and the reprice struck a doubt (BREAK_GAP is
+  - L1923 fixture: a copy restored from the save is pegged with the same doubt (
+  - L1925 leaving the peg for
+  - L1930 setRegime(PEG) on a peg is no change: the doubt is kept
+  - L1935 leaving the peg and entering it again before any month does not revive the doubt (the new peg is at the rate of the day)
+  - L1941 fixture: section 12 left a saved city to load twins from
+  - L1949 loaded doubt twin
+  - L1950 fixture: the twins are loaded alike - both pegged, the same doubt struck (
+  - L1956 the twin that left the peg between two presses has no doubt to hand the hot money; the one that stayed has it still
+  - L1963 the twin that stayed pegged saw hot money leave on doubt that month (the condition is caused:
+  - L1964 the twin that left the peg saw none leave on doubt: getDoubtDeparted() is 0 that month
+  - L1965 ...and the audit closes in both (residuals
+- **L1972 14. a peg pays the pressure, not the month's balance**
+  - L1988 fixture: the month is a SURPLUS and the shadow is WEAK, over the peg (
+  - L1990 the vault FELL: it sold and bought nothing, where a peg that met the month's balance would have bought the surplus
+  - L1992 ...exactly what the lift takes: interventionLocalFor(the log of the peg over the free rate, a year's GDP) over the rate
+  - L1993 ...and the vault is lower by exactly that
+  - L1994 ...which is not the surplus (US$
+  - L1995 ...the rate is the peg to the digit
+  - L1996 ...the hold is the lift, a sale's, negative: getHoldFelt() is the log of the peg over the shadow
+  - L1997 ...and it is below 0
+  - L2003 fixture: the month is a DEFICIT and the shadow is STRONG, under the peg (
+  - L2004 the vault BOUGHT: it bought and sold nothing, where a peg that met the month's balance would have sold the deficit
+  - L2006 ...exactly what the lift takes
+  - L2007 ...the vault is higher by exactly that
+  - L2008 ...and what is owed for it is that purchase at the month's rate
+  - L2009 ...a purchase never breaks a peg: still a peg, the rate the peg to the digit, the hold above 0 (a purchase's)
+  - L2028 a weak gap held a year of surplus months: the peg holds every month and the vault falls every month - it sold in
+  - L2030 ...each month's sale is the lift's (the first the gap, each after it what the support's fading takes, less a gap that is closing), to a millionth of a dollar
+  - L2031 ...and the vault's total fall is the sum of the model's figures
+  - L2032 ...the first month paid the whole gap, and every month after it paid less (
+  - L2039 fixture: the lift (
+  - L2041 a gap past INTERVENTION_LINEAR of a year's output: the vault sold interventionLocalFor()'s dollars, on the bounded (logarithmic) branch
+  - L2042 ...which is more than the linear rule would ask for that lift (US$
+  - L2051 a devaluation is a purchase: the peg moved 25% weaker on balanced trade, the vault bought the lift and sold nothing, the rate the new peg to the digit
+  - L2053 ...exactly interventionLocalFor()'s dollars
+  - L2056 repeg() keeps the hold's support: the revaluation back to the old peg leaves getHoldFelt() as it was, to the bit
+  - L2058 a revaluation is a sale: the vault sold the lift back to the old peg - the support's fading and the rest of the way - and bought nothing, the rate the old pe...
+  - L2060 ...exactly interventionLocalFor()'s dollars
+  - L2071 fixture: a currency with no GDP, pegged, its shadow over the peg (
+  - L2073 with no GDP interventionLocalFor() is 0: the hold holds the rate and deals nothing - the peg to the digit, the vault where it was, nothing sold or bought, no...
+- **L2081 15. a band's edges pay the pressure**
+  - L2089 fixture: the month is a SURPLUS (US$
+  - L2091 the weak edge sells in a surplus month - the vault sold and bought nothing, where a band that met the month's balance would have held the edge for nothing
+  - L2093 ...exactly what the lift to the edge takes
+  - L2094 ...and the rate is the weak edge exactly
+  - L2095 ...the hold is the lift, a sale's: the log of the edge over the shadow
+  - L2101 fixture: the month is a DEFICIT (US$
+  - L2103 the strong edge buys in a deficit month - the vault bought and sold nothing, where a band that met the month's balance would have bought nothing
+  - L2105 ...exactly what the lift to the edge takes
+  - L2106 ...what is owed for it is that purchase at the month's rate
+  - L2107 ...and the rate is the strong edge exactly
+  - L2114 fixture: the pulse took the rate to the weak edge and sold (US$
+  - L2118 fixture: INTERVENTION_HALF_LIFE is a whole number of months
+  - L2131 inside the band,
+  - L2132 ...the rate is the shadow times exp(getHoldFelt()), every month
+  - L2133 ...nothing is dealt inside: sold, bought and the vault are where they were, every month (
+  - L2134 ...and the hold is exactly what the support faded to, every month, to the bit (
+  - L2135 ...INTERVENTION_HALF_LIFE months on, half the support is left
+  - L2147 fixture: the sale the weak edge needs (US$
+  - L2149 under its floor the band gives way for the month - nothing sold, the vault where it was, the regime still Band, no break
+  - L2151 ...the rate stands where it would with nothing dealt: the shadow, the floating twin's rate
+  - L2152 ...past the edge it was to hold, and the hold is 0: it dealt nothing to show for
+- **L2166 16. the overshoot both ways**
+  - L2201 fixture: a peg broke by doubt with the shadow on the
+  - L2207 the
+  - L2209 ...on the
+  - L2211 the floating twin's rate is the shadow the peg broke from
+  - L2212 ...so the break left the peg's rate off it by OVERSHOOT of the gap, in logs
+  - L2213 fixture: the gap was
+  - L2215 nothing is dealt in the month of the break and the hold goes with the peg: the vault is where it was, getHoldFelt() is 0, Float after it
+  - L2218 fixture: MARKET_HALF_LIFE is a whole number of months
+  - L2222 MARKET_HALF_LIFE months on, half the overshoot is gone, on the
+  - L2226 ...and another MARKET_HALF_LIFE on, a quarter of it is left
+  - L2227 ...and the peg's market path is the floating twin's, every month of it (
+- **L2256 17. the tied path prices the curve**
+  - L2269 fixture: three managers on the same dial (
+  - L2271 fixture: the inflation rule is not the dial (the rule at today's inflation
+  - L2273 untied - the source off, or none handed - every path is the rule's to the bit: the curve's expected dial 600 months out, the floater's path, the long yields,...
+  - L2280 tied (the switch on): isTied() says so
+  - L2281 ruleNow() is the dial when tied: the market expects the dial to stay where the US's rate keeps it
+  - L2282 settledDial() is the dial when tied
+  - L2285 the floater's expected path is flat at the dial, every month (
+  - L2291 the curve's expected dial is the floor's premium over the dial closing on the dial (DRIFT_MONTHS), every month for fifty years, not on the rule
+  - L2292 ...it starts at the floor, to the bit
+  - L2297 the long yields are the curve on the tied path, not the rule's: the 10-year and the 30-year differ from the untied manager's by more than a point
+  - L2299 ...the dial expected over 30 years is nearer the dial than the rule's path put it (
+  - L2300 ...and the long yield is still the curve taken apart: the dial expected, the credit spread, the term premium less the compression
+  - L2314 the US's rate up
+  - L2316 ...where the untied manager's 30-year, the rule's path under a dial that moved the same, hardly moves (
+  - L2317 ...ruleNow() and settledDial() follow the dial
+  - L2321 untied again, a manager that was tied prices the rule's path to the bit - the caches' keys carry the tie - exactly as the one never handed a source on the sa...
+  - L2328 in a city the manager is tied under a peg and under nothing else: Lean no, Peg yes, Band no, Float no
+  - L2332 fixture: the city is pegged and has struck its expectations
+  - L2333 a pegged city: ruleNow() is the dial the peg ties
+  - L2334 ...and settledDial() is
+  - L2336 left for Lean, the same city's rule is the inflation rule again: ruleNow() is advisedPolicyRate() at the inflation the month struck
+- **L2370 18. a thin vault's months are what the hold does**
+  - L2387 fixture: a pegged currency with a GDP and a floor, the vault deep (cover
+  - L2389 the projection over a vault above its first month's cost is 1 + (headroom - first month) / each month after it, from the harness's own sums
+  - L2393 ...asking is pure: the vault, the rate and the hold are where they were, to the bit
+  - L2409 the shadow stood at the steady gap over the peg every month, and the peg held (the fixture)
+  - L2410 ...the cover stayed over THIN_COVER (
+  - L2411 the first month's sale is the projection's first month: interventionLocalFor(the gap) over the rate, to a millionth of a dollar
+  - L2412 ...and each month after it sold the projection's each-month figure, to a millionth of a dollar (
+  - L2417 a vault whose headroom is half the first month's cost holds half a month
+  - L2419 ...and one whose headroom is exactly the first month's cost holds exactly one
+  - L2421 ...and one with the first month and one more month's cost holds two
+  - L2426 fixture: the first vault is at its floor to the dollar, the second under it
+  - L2428 a vault at its floor holds 0 months
+  - L2429 ...and one already under it, 0
+  - L2434 with no GDP the interventions' rule has nothing to weigh a deal against: the months are infinite
+  - L2436 ...and with no gap there is nothing to hold: infinite, at a gap of 0 and at a gap the other way
+  - L2452 fixture: THIN_COVER months of imports is more than the floor and the first month's cost together (so a month opened over THIN_COVER can always pay), and the ...
+  - L2473 fixture: the run held the rate every month until the break, which came by the vault (not by doubt: the market is quiet)
+  - L2475 the months held are at most the projection struck at entry (
+  - L2477 ...and at least the months before the cover fell under THIN_COVER (
+  - L2478 ...the first
+  - L2480 ...and the projection is not the whole story for a vault that falls under THIN_COVER: it held fewer months than projected (
+- **L2486 19. a deep repeg cannot buy years of output in a month (XR7)**
+  - L2495 the audit's tolerance at the old exponential bill is still its cent floor
+  - L2496 fixture: holding
+  - L2498 the deep repeg breaks at the purchase limit before buying or owing anything
+  - L2500 the purchase-limit break leaves the dollar vault whole
+  - L2503 the appended purchase-limit cause crosses a save without moving prior cause ordinals
+  - L2505 its strong-side landing uses the same signed overshoot
+  - L2513 the purchase bound brackets the inverse at
+  - L2520 a band beyond the purchase limit gives way for the month without a purchase
 
 ## CurveCheck.java - 95 labelled assertions
 
@@ -17144,39 +17144,39 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-  - L112 premise: the playtest's town is played to month
-- **L169 1. the old skip**
-  - L178 premise: the town is growing: the businesses' growthFactor() over HORIZON is above 1
-  - L180 premise: its ground is built on up to the player's line, under it
-  - L182 premise: by the businesses' own forecast its ground holds HORIZON months' growth with the slack, and not the skip's
-  - L187 premise: a look now buys nothing - the ground holds HORIZON months' growth with the slack
-  - L189 premise: the landlords are not held for land at the look
-  - L205 the old skip makes no look at the ground in its sixty months
-  - L207 ...its ground passes the line more than HORIZON months after the look, with no look to serve it
-  - L208 ...and the landlords' order is held for land with no home on site
-- **L210 2. the watched skip**
-  - L214 premise: the town built again is the same town at the look
-  - L218 premise: a look now buys nothing here too
-  - L252 no month of the watched skip comes more than HORIZON months after a look at the ground
-  - L254 ...a look each HORIZON months: as many looks as the skip holds horizons after the look's own
-  - L256 ...and its looks bought ground, each offer counted
-  - L257 ...each look spending no more than GROUND_AHEAD_CASH_SHARE of the cash it had
-  - L258 ...paid: the land office's dollars grew by the offers' and the city's ground by their dry ground
-  - L261 the landlords are never held for land across the watched skip, where the old skip held them
-  - L263 ...and the playtest's audit flags no finding in a month of the watched skip that it did not flag in the old skip
-- **L266 3. the unaffordable offer**
-  - L271 premise: skipped the old way, the landlords are held for land and a look is due
-  - L282 premise: the town borrowed until the player's own test refused even no more
-  - L286 premise: the best value is past the cash share, inside the cash
-  - L292 the watched skip looks, and the look is counted stopped short
-  - L294 ...buys nothing and pays nothing: the ground, the purchases and the land office's dollars as they were
-  - L297 ...and places nothing: the landlords are still held for land
-  - L303 the next look is due HORIZON months after the held one
-  - L309 ...and with the share able to pay, that look buys the offer and pays for it
-  - L314 ...and the landlords are released
-- **L316 4. each city its own look**
-  - L327 the two look at their ground in the same months, HORIZON apart
-  - L329 ...and end alike: the month, the cash, the ground owned and built on
+  - L116 premise: the playtest's town is played to month
+- **L183 1. the old skip**
+  - L192 premise: the town is growing: the businesses' growthFactor() over HORIZON is above 1
+  - L194 premise: its ground is built on up to the player's line, under it
+  - L196 premise: by the businesses' own forecast its ground holds HORIZON months' growth with the slack, and not the skip's
+  - L201 premise: a look now buys nothing - the ground holds HORIZON months' growth with the slack
+  - L203 premise: the landlords are not held for land at the look
+  - L219 the old skip makes no look at the ground in its sixty months
+  - L221 ...its ground passes the line more than HORIZON months after the look, with no look to serve it
+  - L222 ...and the landlords' order is held for land with no home on site
+- **L224 2. the watched skip**
+  - L228 premise: the town built again is the same town at the look
+  - L232 premise: a look now buys nothing here too
+  - L266 no month of the watched skip comes more than HORIZON months after a look at the ground
+  - L268 ...a look each HORIZON months: as many looks as the skip holds horizons after the look's own
+  - L270 ...and its looks bought ground, each offer counted
+  - L271 ...each look spending no more than GROUND_AHEAD_CASH_SHARE of the cash it had
+  - L272 ...paid: the land office's dollars grew by the offers' and the city's ground by their dry ground
+  - L275 the landlords are never held for land across the watched skip, where the old skip held them
+  - L277 ...and the playtest's audit flags no finding in a month of the watched skip that it did not flag in the old skip
+- **L280 3. the unaffordable offer**
+  - L285 premise: skipped the old way, the landlords are held for land and a look is due
+  - L296 premise: the town borrowed until the player's own test refused even no more
+  - L300 premise: the best value is past the cash share, inside the cash
+  - L306 the watched skip looks, and the look is counted stopped short
+  - L308 ...buys nothing and pays nothing: the ground, the purchases and the land office's dollars as they were
+  - L311 ...and places nothing: the landlords are still held for land
+  - L317 the next look is due HORIZON months after the held one
+  - L323 ...and with the share able to pay, that look buys the offer and pays for it
+  - L328 ...and the landlords are released
+- **L330 4. each city its own look**
+  - L341 the two look at their ground in the same months, HORIZON apart
+  - L343 ...and end alike: the month, the cash, the ground owned and built on
 
 ## HaulageCheck.java - 128 labelled assertions
 
@@ -17342,7 +17342,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1665 ...the smallest standing demands are served first and whole: every sector but the largest keeps a literal 1 and runs at one
   - L1668 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
 
-## HealthCheck.java - 238 labelled assertions
+## HealthCheck.java - 239 labelled assertions
 
 > Sickness: what it moves, and - much more importantly - what it does not.
 > 
@@ -17599,31 +17599,32 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1659 ...off the wages, so the retired pay none
   - L1661 ...and it comes off take-home, like the EI premium
   - L1667 the money audit saw it as a household-to-treasury flow
-  - L1694 
-  - L1697 the insured city charged no treatment fee
-  - L1698 ...and the fee-funded one did
-  - L1699 the insured city's wage earners paid a premium
-  - L1701 ...and the fee-funded city's paid none
-  - L1702 the gross cost is the same either way: a ward is paid for whether or not its patients are
-- **L1705 16. both dials survive a save, and a reform**
-  - L1715 the fee scale came back
-  - L1716 ...and the premium
-  - L1717 ...and the service charges at the reloaded scale
-  - L1718 ...and the full-service bill the next strike reads came back
-  - L1726 a save from before the dials is still read
-  - L1727 ...at the founding fee
-  - L1728 ...with no premium
-  - L1731 ...and so is the service's state from before the full-service bill
-  - L1733 ...which reads the bill it charged as the bill at full service
-  - L1735 ...and a coverage of 1 until a month strikes it
-  - L1740 ...and the state from before the coverages were kept
-  - L1741 ...which reads the full bill at 1x it carried
-  - L1742 the reloaded service kept the coverage the month read
-  - L1744 ...which is the figure the sick rate read, not the beds
-  - L1751 a currency reform leaves the fee scale alone
-  - L1752 ...and the premium
-  - L1756 ...and the service's scale
-  - L1757 ...while its fees move with the money
+  - L1702 
+  - L1707 ...and the insured city priced nobody out
+  - L1708 the insured city charged no treatment fee
+  - L1709 ...and the fee-funded one did
+  - L1710 the insured city's wage earners paid a premium
+  - L1712 ...and the fee-funded city's paid none
+  - L1713 the gross cost is the same either way: a ward is paid for whether or not its patients are
+- **L1716 16. both dials survive a save, and a reform**
+  - L1726 the fee scale came back
+  - L1727 ...and the premium
+  - L1728 ...and the service charges at the reloaded scale
+  - L1729 ...and the full-service bill the next strike reads came back
+  - L1737 a save from before the dials is still read
+  - L1738 ...at the founding fee
+  - L1739 ...with no premium
+  - L1742 ...and so is the service's state from before the full-service bill
+  - L1744 ...which reads the bill it charged as the bill at full service
+  - L1746 ...and a coverage of 1 until a month strikes it
+  - L1751 ...and the state from before the coverages were kept
+  - L1752 ...which reads the full bill at 1x it carried
+  - L1753 the reloaded service kept the coverage the month read
+  - L1755 ...which is the figure the sick rate read, not the beds
+  - L1762 a currency reform leaves the fee scale alone
+  - L1763 ...and the premium
+  - L1767 ...and the service's scale
+  - L1768 ...while its fees move with the money
 
 ## HeldQuotesCheck.java - 42 labelled assertions
 
@@ -27745,30 +27746,30 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L809 a save from before the dial reads the default: 2%, the constant it was
   - L1222 fixture: the measurement window keeps its basket and fee quantities fixed
   - L1225 fixture: observed physical quantities reconstruct the model's CPI change
-  - L1305 the highest rate lowers pooled headline inflation across the fixed declared towns by at least the effect bound, with the groceries at the shelf's floor
-  - L1379 (a) in every declared town the expected inflation the shelf's floor and the fees are struck at falls from the lowest rate to the highest
-  - L1381 (b) with the groceries at the shelf's floor the highest rate lowers common-basket non-shelter inflation in the median declared town
-  - L1383 (b) ...and in at least
-  - L1393 (c) contrary town
-  - L1397 the whole policy curve has no upward trend beyond the retained ordering resolution
-  - L1413 a month's delay leaves the multi-town inflation estimate inside the timing bound
-  - L1414 each whole calendar year's multi-town estimate stays inside the timing bound
-  - L1418 a higher rate causes fewer funded homes to start before the window
-  - L1419 that higher-rate supply shortage raises the same class's rents later
-  - L1425 declared C01 physical homes are positive in every measured month at both 3 and 10 percent
-  - L1427 declared C01 actual trade quantity is positive in every measured month at both 3 and 10 percent
-  - L1429 that higher-rate supply shortage raises the same class's actual paid rent per door later
-  - L1504 the higher real saving return reaches this town's live spending plan
-  - L1544 the runs differ by the dial and by nothing else
-  - L1549 fixture: the builders kept every crew on through every run's window
-  - L1550 fixture: the window is
-  - L1552 fixture: the basket was based before every run's window opened
-  - L1553 fixture: in every run the shelf's floor, struck again on its own basket and invoices, is the shops' own to the bit, at the
-  - L1593 the original highest rate lowers observed headline inflation over the original window, or its own grocery shortage carries the rise (below)
-  - L1595 the original common headline basket at observed grocery floors retains at least the effect bound
-  - L1596 the original highest rate also lowers the expected inflation used to strike floors and fees
-  - L1605 the observed grocery reprices become the following sales' charged prices and the closing paid CPI price
-  - L1611 the original smaller headline response is carried by measured physical shortages and an adverse grocery scarcity price contribution
+  - L1309 the highest rate lowers pooled headline inflation across the fixed declared towns by at least the effect bound, with the groceries at the shelf's floor
+  - L1383 (a) in every declared town the expected inflation the shelf's floor and the fees are struck at falls from the lowest rate to the highest
+  - L1385 (b) with the groceries at the shelf's floor the highest rate lowers common-basket non-shelter inflation in the median declared town
+  - L1387 (b) ...and in at least
+  - L1397 (c) contrary town
+  - L1414 the whole policy curve has no upward trend beyond the retained ordering resolution, with the groceries at the shelf's floor
+  - L1430 a month's delay leaves the multi-town inflation estimate inside the timing bound
+  - L1431 each whole calendar year's multi-town estimate stays inside the timing bound
+  - L1435 a higher rate causes fewer funded homes to start before the window
+  - L1436 that higher-rate supply shortage raises the same class's rents later
+  - L1442 declared C01 physical homes are positive in every measured month at both 3 and 10 percent
+  - L1444 declared C01 actual trade quantity is positive in every measured month at both 3 and 10 percent
+  - L1446 that higher-rate supply shortage raises the same class's actual paid rent per door later
+  - L1521 the higher real saving return reaches this town's live spending plan
+  - L1561 the runs differ by the dial and by nothing else
+  - L1566 fixture: the builders kept every crew on through every run's window
+  - L1567 fixture: the window is
+  - L1569 fixture: the basket was based before every run's window opened
+  - L1570 fixture: in every run the shelf's floor, struck again on its own basket and invoices, is the shops' own to the bit, at the
+  - L1610 the original highest rate lowers observed headline inflation over the original window, or its own grocery shortage carries the rise (below)
+  - L1612 the original common headline basket at observed grocery floors retains at least the effect bound
+  - L1613 the original highest rate also lowers the expected inflation used to strike floors and fees
+  - L1622 the observed grocery reprices become the following sales' charged prices and the closing paid CPI price
+  - L1628 the original smaller headline response is carried by measured physical shortages and an adverse grocery scarcity price contribution
 
 ## MoneyDatesCheck.java - 29 labelled assertions
 
@@ -29793,7 +29794,7 @@ _(no printed sections or labelled assertions found)_
   - L363 nopause neither pauses nor starts the game
   - L365 every other pause is %PAUSE%
 
-## ParkingCheck.java - 258 labelled assertions
+## ParkingCheck.java - 259 labelled assertions
 
 > The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on
 > a synthetic fixture built from the recipes; no Game).
@@ -30033,40 +30034,41 @@ _(no printed sections or labelled assertions found)_
   - L1437 ...Real Estate's parkingLet is the struck share
   - L1438 the old save's second month, pool
   - L1465 fixture: 3 C08 and 4 C07 stand at once
-  - L1472 fixture: a cell the family matrix does not hold leases bays and is billed (
-  - L1481 fixture: the pool bills at its half share, the share its transfer struck (
-  - L1482 fixture: the cell's bill stands in the month before (
-  - L1521 fixture: two pools hold cash (30 and 10) and none has been paid interest
-  - L1523 interest of 2 on 40 is credited whole
-  - L1524 ...to the first pool, 30 of the 40
-  - L1525 ...and to the second, 10 of the 40
-  - L1526 ...each account's cash grew by its share
-  - L1527 ...a pool with no cash earned none
-  - L1529 ...and the accounts hold the 40 and the interest
-  - L1530 ...the model's total is the pools' sum
-  - L1532 the interest is in the snapshot: the first pool's saved figure is its share
-  - L1534 a month in which the bank pays nothing resets every pool's figure and moves no cash
-  - L1536 ...as does a negative figure, which no account is charged
-  - L1538 no account holds cash: the interest has nowhere to go, nothing is credited and none is recorded
-  - L1543 ...nor where every account is empty (the figure of a month before is cleared)
-  - L1591 fixture: 6 C08 and 3 C07 stand
-  - L1597 fixture: both pools are held wholly in common
-  - L1637 not vacuous: the accounts held cash in
-  - L1665 fixture: 5 C08 and 4 C07 stand
-  - L1677 fixture: bays are let (
-  - L1679 the city saves natively (slot 10)
-  - L1690 the copy at K =
-  - L1695 every pool figure is classed here as K times or the city's own, so a figure added to the model fails until ScaleCheck.scale() is told
-  - L1705 each pool's figures are K times (bays, bills, cash, interest, cars) or the city's own (ask, anchor, shares, recipe)
-  - L1713 each lease is the same cohort with its bays and bill K times (
-  - L1720 ...and each pool's receipts are exactly its scaled leases' bills, the figure a load holds them to
-  - L1723 the cars unserved by cell are K times (
-  - L1724 ...and the cars counted by reason, and the weight the next car's fee is struck over
-  - L1727 ...while the next car's fee and the month are the city's own
-  - L1728 the parking the households were billed in the month is K times
-  - L1749 fixture: 4 C08 and 6 C07 stand, and the auto-builder is on with Real Estate's investment free
-  - L1826 the city ran 36 months with the auto-builder on and its pools stand (
-  - L1843 every figure measured is finite (
+  - L1470 fixture: a cell the family matrix does not hold leases bays and is billed (
+  - L1479 fixture: a cell the family matrix does not hold still leases in that pool the month after (
+  - L1482 fixture: the pool bills at its half share, the share its transfer struck (
+  - L1483 fixture: the cell's bill stands in the month before (
+  - L1538 fixture: two pools hold cash (30 and 10) and none has been paid interest
+  - L1540 interest of 2 on 40 is credited whole
+  - L1541 ...to the first pool, 30 of the 40
+  - L1542 ...and to the second, 10 of the 40
+  - L1543 ...each account's cash grew by its share
+  - L1544 ...a pool with no cash earned none
+  - L1546 ...and the accounts hold the 40 and the interest
+  - L1547 ...the model's total is the pools' sum
+  - L1549 the interest is in the snapshot: the first pool's saved figure is its share
+  - L1551 a month in which the bank pays nothing resets every pool's figure and moves no cash
+  - L1553 ...as does a negative figure, which no account is charged
+  - L1555 no account holds cash: the interest has nowhere to go, nothing is credited and none is recorded
+  - L1560 ...nor where every account is empty (the figure of a month before is cleared)
+  - L1608 fixture: 6 C08 and 3 C07 stand
+  - L1614 fixture: both pools are held wholly in common
+  - L1654 not vacuous: the accounts held cash in
+  - L1682 fixture: 5 C08 and 4 C07 stand
+  - L1694 fixture: bays are let (
+  - L1696 the city saves natively (slot 10)
+  - L1707 the copy at K =
+  - L1712 every pool figure is classed here as K times or the city's own, so a figure added to the model fails until ScaleCheck.scale() is told
+  - L1722 each pool's figures are K times (bays, bills, cash, interest, cars) or the city's own (ask, anchor, shares, recipe)
+  - L1730 each lease is the same cohort with its bays and bill K times (
+  - L1737 ...and each pool's receipts are exactly its scaled leases' bills, the figure a load holds them to
+  - L1740 the cars unserved by cell are K times (
+  - L1741 ...and the cars counted by reason, and the weight the next car's fee is struck over
+  - L1744 ...while the next car's fee and the month are the city's own
+  - L1745 the parking the households were billed in the month is K times
+  - L1766 fixture: 4 C08 and 6 C07 stand, and the auto-builder is on with Real Estate's investment free
+  - L1843 the city ran 36 months with the auto-builder on and its pools stand (
+  - L1860 every figure measured is finite (
 
 ## PartnerCallsCheck.java - 90 labelled assertions
 
@@ -31291,7 +31293,7 @@ _(no printed sections or labelled assertions found)_
   - L1397 the twin billed at 2 quotes the preview's handling
   - L1403 the copy's dial clamps as the city's: past the top is the top, below none is none, and the city's own dial stays where it was
 
-## PopulationCheck.java - 194 labelled assertions
+## PopulationCheck.java - 193 labelled assertions
 
 > The demographics: do they hold together, and do they move the city the way
 > they were told to?
@@ -31467,58 +31469,57 @@ _(no printed sections or labelled assertions found)_
   - L1147 the dear twin has both pre-pull draws
   - L1148 the dear twin's own affordability pull is below one
   - L1149 ...and it is the pull its asked burden names (Migration.affordabilityPull)
-  - L1150 ...which cuts the jobs' draw (the rent's pull, never above 1) and the target stands under the draws before the pulls
-  - L1152 the dear twin's target is its own jobs and homes at their own pulls, the affordability effect among them
-  - L1166 a city does not fill in a single month
-  - L1168 the decade city has a positive migration target
-  - L1169 ...but it does fill, given a decade
-  - L1223 ...and does not run away entirely
-  - L1227 ...because a city past its target stops pulling people in
-  - L1249 the workforce is the city's adults, within a month's growth
-  - L1280 ...and the share is the pyramid's, not a constant
-- **L1284 5. and it survives a save**
-  - L1305 the city has a pyramid
-  - L1311 the pyramid came back
-  - L1312 ...and the households with it
-  - L1315 
-  - L1337 a declining streak survives a save
-  - L1342 ...and a malformed one is refused, not half-read
-  - L1352 a malformed pyramid is refused, not half-read
-- **L1458 the pyramid survives a band being added**
-  - L1466 the names travel beside the pyramid
-  - L1472 restored by name:
-  - L1474 and the births beside it
-  - L1475 and the deaths
-  - L1494 order does not matter:
-  - L1514 an unknown band shifts nothing:
-  - L1516 ...and the births are still the births
-  - L1517 ...and the stranger is not in the pyramid
-  - L1527 the legacy format is five bands, in writing
-  - L1533 a nameless save puts babies in BABY
-  - L1534 ...and seniors in SENIOR
-  - L1535 ...and reads births after the fifth
-  - L1536 ...and deaths after that
-  - L1537 ...and nobody else is in the city
-  - L1552 a save from before the names carries none
-  - L1556 a real old save: its adults are its adults
-  - L1558 ...its seniors are its seniors
-  - L1560 ...last month's births are births, not a band
-  - L1562 ...and the city is the size it was saved at
-  - L1570 a malformed named pyramid is refused too
-- **L1599 the families and the sick ring survive it too**
-- **L1608 families**
-  - L1610 the fixture actually has families to save
-  - L1615 the families round-trip by name
-  - L1625 a today-save read as five bands and thirteen shapes is refused whole
-  - L1652 ...and a band from the future shifts nothing behind it
-  - L1657 a malformed family array is refused whole
-- **L1659 the ring**
-  - L1662 the ring restores by name
-  - L1663 ...and round-trips
-  - L1672 a today-ring read as five bands is refused whole
-  - L1684 a five-band ring from before the names still loads
-  - L1685 ...and it put somebody in the ring
-  - L1688 a ring is refused whole when the width does not match its names
+  - L1155 the dear twin's target is its own jobs and homes at their own pulls, the affordability effect among them
+  - L1169 a city does not fill in a single month
+  - L1171 the decade city has a positive migration target
+  - L1172 ...but it does fill, given a decade
+  - L1226 ...and does not run away entirely
+  - L1230 ...because a city past its target stops pulling people in
+  - L1252 the workforce is the city's adults, within a month's growth
+  - L1283 ...and the share is the pyramid's, not a constant
+- **L1287 5. and it survives a save**
+  - L1308 the city has a pyramid
+  - L1314 the pyramid came back
+  - L1315 ...and the households with it
+  - L1318 
+  - L1340 a declining streak survives a save
+  - L1345 ...and a malformed one is refused, not half-read
+  - L1355 a malformed pyramid is refused, not half-read
+- **L1461 the pyramid survives a band being added**
+  - L1469 the names travel beside the pyramid
+  - L1475 restored by name:
+  - L1477 and the births beside it
+  - L1478 and the deaths
+  - L1497 order does not matter:
+  - L1517 an unknown band shifts nothing:
+  - L1519 ...and the births are still the births
+  - L1520 ...and the stranger is not in the pyramid
+  - L1530 the legacy format is five bands, in writing
+  - L1536 a nameless save puts babies in BABY
+  - L1537 ...and seniors in SENIOR
+  - L1538 ...and reads births after the fifth
+  - L1539 ...and deaths after that
+  - L1540 ...and nobody else is in the city
+  - L1555 a save from before the names carries none
+  - L1559 a real old save: its adults are its adults
+  - L1561 ...its seniors are its seniors
+  - L1563 ...last month's births are births, not a band
+  - L1565 ...and the city is the size it was saved at
+  - L1573 a malformed named pyramid is refused too
+- **L1602 the families and the sick ring survive it too**
+- **L1611 families**
+  - L1613 the fixture actually has families to save
+  - L1618 the families round-trip by name
+  - L1628 a today-save read as five bands and thirteen shapes is refused whole
+  - L1655 ...and a band from the future shifts nothing behind it
+  - L1660 a malformed family array is refused whole
+- **L1662 the ring**
+  - L1665 the ring restores by name
+  - L1666 ...and round-trips
+  - L1675 a today-ring read as five bands is refused whole
+  - L1687 a five-band ring from before the names still loads
+  - L1688 ...and it put somebody in the ring
+  - L1691 a ring is refused whole when the width does not match its names
 
 ## PortCheck.java - 171 labelled assertions
 
@@ -38939,37 +38940,37 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L333 the grid units' offered posts rise with it, each job type at postsOffered(its posts, the share used), and fewer than every post while the load is light
   - L334 the labour market's posts (getTotalJobs) differ from every post by exactly the grid's withheld, in every job type and every month
   - L335 Substations.costs().payroll() and the struck book's are paid on the posts offered, each at its wage and fill, and the whole crew's once the carry is used
-- **L347 4. the months on the way are the site's pace**
-  - L413 fixture: the city pays for a University and a Middle School, its own sites (
-  - L421 fixture: with the order set the University first, the Middle School behind it is worked by nobody, though the crews' rule would give it a share, and nothing ...
-  - L426 the right panel's line (Game.siteLeft()) says it waits for crews, at the queue's wait under the order (Game.siteMonths()), a finite number of months
-  - L429 ...the same months as the build card's and the construction page's, to the bit
-  - L456 fixture: the city pays for a Middle School, its own site, while its queue at home is within the threshold, so none of it is on his book
-  - L458 fixture: the foreign trade is open and the card offers the site abroad, sooner than at home
-  - L466 fixture: the city hands the site to the foreign crews whole (Game.handSiteAbroad()): all it owes is owed abroad at their pace, and the plan gives it no work ...
-  - L472 the right panel's line (Game.siteLeft()) says the site is built on, at the points owed abroad over the crews' pace
-  - L474 ...the same months as the build card's and the construction page's, to the bit
-  - L479 the month builds the site by the crews' month the line counted, the least of what was owed abroad and their pace
-  - L488 fixture: a second school paid for on the site leaves a part owed abroad and a part at home, which the plan works
-  - L494 the line says built on, at the later of the part at home (its points over the plan's work) and the part abroad (its points over their pace)
-  - L496 ...the same as the build card's and the construction page's, to the bit
-  - L524 fixture: the city's own crews give the sites nothing (the city's plan gives the Substation no share and no rule's share), while his crews' month as last sett...
-  - L534 the right panel's line and the construction page's status (Game.siteLeft(), the getter both call) say the site is built on, at finite months, the site's pace...
-  - L536 ...the same months as the overview's, the build card's and the construction page's, to the bit
-  - L549 fixture: with him off and the roads' repairs taking the builders' whole month, the plan gives the Substation no work and no rule's share, and nothing of it i...
-  - L552 ...and the line says stalled, at never (NaN) months, the overview's, the card's and the page's never too
-  - L591 fixture: his month as last settled is
-  - L602 fixture: the site's pace is under the rule's wait by a month or more (
-  - L605 the POWER row reads the wires and has the Substation on the way:
-  - L606 ...its months equal the site's owed points over the points the month's plan gives it (
-  - L615 ...and every screen reads that one figure, to the bit: the build card's \"1 on site\", the construction page's and the right panel's, the overview's, none of...
-  - L620 the pace reading includes his points: the plan gives the site more with them (
-  - L623 with him off the plan is the city's crews' alone, to the bit (
-  - L631 the month's advance is the reading's pace within the change of his month,
-  - L633 ...and nearer the reading with his points (
-  - L636 the month then advances the site by exactly the points the plan gave it, so the reading is the site's real pace
-- **L643 5. the money audit stays exact over section 2's months**
-  - L646 every one of section 2's
+- **L350 4. the months on the way are the site's pace**
+  - L416 fixture: the city pays for a University and a Middle School, its own sites (
+  - L424 fixture: with the order set the University first, the Middle School behind it is worked by nobody, though the crews' rule would give it a share, and nothing ...
+  - L429 the right panel's line (Game.siteLeft()) says it waits for crews, at the queue's wait under the order (Game.siteMonths()), a finite number of months
+  - L432 ...the same months as the build card's and the construction page's, to the bit
+  - L459 fixture: the city pays for a Middle School, its own site, while its queue at home is within the threshold, so none of it is on his book
+  - L461 fixture: the foreign trade is open and the card offers the site abroad, sooner than at home
+  - L469 fixture: the city hands the site to the foreign crews whole (Game.handSiteAbroad()): all it owes is owed abroad at their pace, and the plan gives it no work ...
+  - L475 the right panel's line (Game.siteLeft()) says the site is built on, at the points owed abroad over the crews' pace
+  - L477 ...the same months as the build card's and the construction page's, to the bit
+  - L482 the month builds the site by the crews' month the line counted, the least of what was owed abroad and their pace
+  - L491 fixture: a second school paid for on the site leaves a part owed abroad and a part at home, which the plan works
+  - L497 the line says built on, at the later of the part at home (its points over the plan's work) and the part abroad (its points over their pace)
+  - L499 ...the same as the build card's and the construction page's, to the bit
+  - L527 fixture: the city's own crews give the sites nothing (the city's plan gives the Substation no share and no rule's share), while his crews' month as last sett...
+  - L537 the right panel's line and the construction page's status (Game.siteLeft(), the getter both call) say the site is built on, at finite months, the site's pace...
+  - L539 ...the same months as the overview's, the build card's and the construction page's, to the bit
+  - L552 fixture: with him off and the roads' repairs taking the builders' whole month, the plan gives the Substation no work and no rule's share, and nothing of it i...
+  - L555 ...and the line says stalled, at never (NaN) months, the overview's, the card's and the page's never too
+  - L594 fixture: his month as last settled is
+  - L605 fixture: the site's pace is under the rule's wait by a month or more (
+  - L608 the POWER row reads the wires and has the Substation on the way:
+  - L609 ...its months equal the site's owed points over the points the month's plan gives it (
+  - L618 ...and every screen reads that one figure, to the bit: the build card's \"1 on site\", the construction page's and the right panel's, the overview's, none of...
+  - L623 the pace reading includes his points: the plan gives the site more with them (
+  - L626 with him off the plan is the city's crews' alone, to the bit (
+  - L634 the month's advance is the reading's pace within the change of his month,
+  - L636 ...and nearer the reading with his points (
+  - L639 the month then advances the site by exactly the points the plan gave it, so the reading is the site's real pace
+- **L646 5. the money audit stays exact over section 2's months**
+  - L649 every one of section 2's
 
 ## TradeBandCheck.java - 41 labelled assertions
 

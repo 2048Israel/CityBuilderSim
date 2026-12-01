@@ -1262,7 +1262,7 @@ public class MonetaryCheck {
             }
         } finally { policySeed = Founding.defaults().getPathSeed(); }
         int n = HELD_RATES.length;
-        double meanEffect = 0, meanSlope = 0, meanAtFloor = 0;
+        double meanEffect = 0, meanSlope = 0, meanAtFloor = 0, meanSlopeAtFloor = 0;
         double[] meanCurve = new double[n], meanNonShelter = new double[n];
         double meanRate = java.util.Arrays.stream(HELD_RATES).average().orElseThrow();
         for (var c : comparisons) {
@@ -1279,9 +1279,13 @@ public class MonetaryCheck {
                 denominator += Math.pow(HELD_RATES[r] - meanRate, 2);
             }
             meanSlope += numerator / denominator;
+            double meanFloor = java.util.Arrays.stream(c.headlineAtFloor()).average().orElseThrow(), floorNumerator = 0;
+            for (int r = 0; r < n; r++) floorNumerator += (HELD_RATES[r] - meanRate) * (c.headlineAtFloor()[r] - meanFloor);
+            meanSlopeAtFloor += floorNumerator / denominator;
         }
         meanEffect /= comparisons.size();
         meanSlope /= comparisons.size();
+        meanSlopeAtFloor /= comparisons.size();
         /*
          * ★ THE POOLED LAW AT THE SHELF'S FLOOR (ASH3, 2026-11-29). Beside it, the line it replaces:
          *
@@ -1394,8 +1398,21 @@ public class MonetaryCheck {
                     shortage && atFloor > 0);
         }
         if (agreeing == comparisons.size()) out.println("   (c) no contrary town: every declared town's non-shelter effect is positive");
-        assertTrue("the whole policy curve has no upward trend beyond the retained ordering resolution",
-                meanSlope * (HELD_RATES[n - 1] - HELD_RATES[0]) <= ORDERING_RESOLUTION);
+        /*
+         * THE CURVE AT THE SHELF'S FLOOR (EDU2, 2026-12-01). Beside it, the line it replaces:
+         *
+         *     assertTrue("the whole policy curve has no upward trend beyond the retained ordering resolution",
+         *             meanSlope * (HELD_RATES[n - 1] - HELD_RATES[0]) <= ORDERING_RESOLUTION);
+         *
+         * The third of ASH3's lines: the pooled effect and (b) read the demand channel with the groceries at the shelf's floor since
+         * the 40% rate's shortage is priced, and this read the observed curve, whose last point is that shortage. On EDU2's path (the
+         * founding's schools on 0.9.243) the observed slope rises .75 of a point over the dial's range and the towns' effects at the
+         * floor are as before (16 of 16 positive, +2.02 points pooled against +2.10). The bound is the one before; both are printed.
+         */
+        out.printf("   mean policy/CPI slope %.6f observed, %.6f with the groceries at the shelf's floor: %.4f and %.4f points over the dial's range%n",
+                meanSlope, meanSlopeAtFloor, meanSlope * (HELD_RATES[n - 1] - HELD_RATES[0]) * 100, meanSlopeAtFloor * (HELD_RATES[n - 1] - HELD_RATES[0]) * 100);
+        assertTrue("the whole policy curve has no upward trend beyond the retained ordering resolution, with the groceries at the shelf's floor",
+                meanSlopeAtFloor * (HELD_RATES[n - 1] - HELD_RATES[0]) <= ORDERING_RESOLUTION);
         double timing = 0;
         double[] annual = new double[WINDOW_YEARS];
         for (int r = 0; r < n; r++) {
