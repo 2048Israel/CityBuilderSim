@@ -468,6 +468,22 @@ are terminal, all three harness sources remain byte-identical to main, and
 the helper made no tracked edit. Complete evidence and source/commit receipts:
 `target/ht1-h/resume-baselines/AuctionCheck/run-1`, `run-2`, `run-3`.
 
+### DenominationCheck — one row retired, unrelated reds retained
+
+Three unchanged full runs on model `0b0ed123e` execute the TP1 floor target
+green at index 1.0092 and lane floor D$7.836, above founding. Native elapsed
+times are 151.4, 165.9 and 157.0 seconds. All six existing decade/HCT1
+assertion failures remain in each run; the child process exit is **1**,
+not the assertion count six. Wrapper exits are 4/3/3: the first grouped call
+also reproduces this batch's OrderDoor/Holders rows, deliberately classified
+NEW because the current batch's own exemptions are vetoed; the two isolated
+confirmations have only known unrelated reds. Maps/Stale/tree pass.
+★ Retire only this executed green TP1 row, without changing its fixture or
+claiming the whole harness green. No HCT1 exemption or assertion is changed.
+All three fresh native log hashes match; source hashes remain unchanged.
+Complete per-run archives: `target/ht1-h/resume-baselines/DenominationCheck/`
+`run-1`, `run-2`, `run-3`. All owned baseline/Where jobs are terminal.
+
 ## Checks and integration
 
 ### Successor / 0.9.245 integration — 2026-12-01
