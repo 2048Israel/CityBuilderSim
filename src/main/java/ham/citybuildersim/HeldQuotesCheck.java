@@ -31,7 +31,7 @@ import java.util.function.Supplier;
  *      paper and the bidders are read once; the suggestion is the bare one's to the bit. Red on 0.9.239.
  *
  *   2. NOTHING OUTLIVES THE READING. With the quotes warm, each thing they read is changed (a bond sold, an order placed,
- *      ground, the yard, a till, a family's savings, the bank's capital, the world's deposits, a stop, a month): the next
+ *      a wind farm, depots, ground, the yard, a till, a family's savings, the bank's capital, the world's deposits, a stop, a month): the next
  *      reading's figures are the bare ones, and not the warm ones.
  *
  *   3. WHAT A QUOTE IS TOLD APART BY. Within one reading every kind of paper, term, face, line and cap, every count and
@@ -41,8 +41,8 @@ import java.util.function.Supplier;
  *   4. THE READING'S EDGES. It ends when its reading throws; a reading inside another of its city is the outer one's;
  *      another city's holds its own and gives the outer back; another thread and a bare reading hold nothing.
  *
- *   5. A PASS'S OWN ORDERS AND SALES. A city on automatic building borrows and builds within a pass, month after month:
- *      every quote handed back held is compared with the bare one, and none differs.
+ *   5. A PASS'S OWN ORDERS AND SALES. Cities on automatic building borrow and build more than once within a pass, month
+ *      after month: every quote handed back held is compared with the bare one, and none differs.
  *
  *   6. A CAP THAT CANNOT BIND READS NO TABLE. A sale whose households' cap covers the face at the dearest the paper can
  *      cost is the sale that reads the table, to the bit, over every kind, face, line, cap and curve here; the bound is
@@ -76,7 +76,7 @@ public final class HeldQuotesCheck {
         nothingOutlives(town);
         toldApart(town);
         edges(root, town);
-        passes();
+        passes(root);
         cannotBind(town);
         out.println(fails == 0 ? "\nHeldQuotesCheck: all ok" : "\nHeldQuotesCheck: " + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -124,21 +124,22 @@ public final class HeldQuotesCheck {
 
     /* ------------------------------------------------------------------ 2 */
 
-    /** What a reading holds: the bidders, a bond for an amount of cash, an order. */
-    record Figures(Auction.Bidders bidders, DebtQuote bond, Game.BuildQuote order) { }
+    /** What a reading holds: the bidders, a bond for an amount of cash, an order, the builders' output and the variable share (its standing kW). */
+    record Figures(Auction.Bidders bidders, DebtQuote bond, Game.BuildQuote order, int output, double variable) { }
 
     static Figures read(Game g) {
         BuildingsTemplate house = g.getBuildingManager().getTemplateByName("House");
         double cash = 20 * g.fundingLot("Term");
         return new Figures(g.auctionBidders(YEARS * 12, cash),
-                g.quoteLongBondForCash(cash, YEARS, g.fundingLot("Term"), g.getAutoBuilder().getCap()), g.quoteBuild(house, 5));
+                g.quoteLongBondForCash(cash, YEARS, g.fundingLot("Term"), g.getAutoBuilder().getCap()), g.quoteBuild(house, 5),
+                g.getBuildingOutputAtEveryPost(), BuildAdvice.variableShare(g, Map.of()));
     }
 
     /** The figures of one reading, asked twice in it: the second time held. */
     static Figures reading(Game g) {
         return WorksValue.quotesHeldWhile(g, () -> {
             Figures first = read(g), again = read(g);
-            if (again.order() != first.order() || again.bidders() != first.bidders() || !same(first.bond(), again.bond()))
+            if (again.order() != first.order() || again.bidders() != first.bidders() || !same(first, again))
                 throw new IllegalStateException("the second asking was not the first's");
             return first;
         });
@@ -149,10 +150,17 @@ public final class HeldQuotesCheck {
         Map<String, Consumer<Game>> changes = new LinkedHashMap<>();
         changes.put("a bond sold, not yet settled", x -> x.handleLongBondForCash(50 * x.fundingLot("Term"), YEARS, x.fundingLot("Term")));
         changes.put("an order placed", x -> x.buildStack(x.getBuildingManager().getTemplateByName("House"), 40, false));
+        changes.put("a wind farm stands", x -> x.buildStack(x.getBuildingManager().getTemplateByName("Wind Farm"), 1, true));
+        changes.put("depots stand, which need repairs and give work", x -> x.buildStack(x.getBuildingManager().getTemplateByName("Construction Depot"), 3, true));
         changes.put("ground bought", x -> x.getLandManager().setOwnedSqFt(x.getLandManager().getOwnedSqFt() + 1_000_000L));
         changes.put("material come into the yard", x -> x.getBuildingManager().setConstructionMaterials(x.getBuildingManager().getConstructionMaterials() + 17));
-        changes.put("a business's till filled", x -> x.getEconomyManager().setSectorCash(Sectors.KEYS[0],
-                Math.max(0, x.getEconomyManager().getSectorCash(Sectors.KEYS[0])) + 1e9));
+        changes.put("a business with no loans fills its till", x -> {
+            for (String key : Sectors.KEYS) {
+                if (x.getEconomyManager().getBusinessDebtManager().getPrincipal(key) > 0) continue;
+                x.getEconomyManager().setSectorCash(key, Math.max(0, x.getEconomyManager().getSectorCash(key)) + 1e6);
+                break;
+            }
+        });
         changes.put("the families' savings doubled", x -> {
             for (Household c : x.getHouseholdBalance().cells()) c.savings = c.savings * 2 + 1000;
         });
@@ -160,6 +168,7 @@ public final class HeldQuotesCheck {
         changes.put("the world's deposits come in", x -> x.getCapitalFlows().setStockForTest(x.getCapitalFlows().getStock() + 12345));
         changes.put("a sudden stop", x -> x.getCapitalFlows().startStopForTest("the harness's"));
         changes.put("a month", x -> x.simulateMonths(1));
+        boolean[] moved = new boolean[5];
         for (Map.Entry<String, Consumer<Game>> change : changes.entrySet()) {
             Figures warm = reading(g);
             check(change.getKey() + ": (warm, the quotes are the bare ones)", same(warm, read(g)));
@@ -167,7 +176,14 @@ public final class HeldQuotesCheck {
             Figures held = reading(g), bare = read(g);
             check("...it moves one of them", !same(bare, warm));
             check("...and the next reading's are the bare ones, to the bit", same(held, bare));
+            moved[0] |= !same(warm.bidders(), bare.bidders());
+            moved[1] |= !same(warm.bond(), bare.bond());
+            moved[2] |= !same(warm.order(), bare.order());
+            moved[3] |= warm.output() != bare.output();
+            moved[4] |= warm.variable() != bare.variable();
         }
+        check("each of the five was moved by one of them: the bidders, the bond, the order, the builders' output, the variable share",
+                moved[0] && moved[1] && moved[2] && moved[3] && moved[4]);
         check("no reading is open after it", WorksValue.readingOf(g) == null);
     }
 
@@ -234,11 +250,14 @@ public final class HeldQuotesCheck {
             return null;
         });
         check("the bidders are told apart by the months", readBidders[0] == 2);
-        double extra = g.getDebtManager().bankFloorRate() - g.getDebtManager().floorRate();
+        check("a figure is told apart by what it is, and found once", WorksValue.quotesHeldWhile(g, () -> {
+            WorksValue.Reading r = WorksValue.readingOf(g);
+            return r.figure(WorksValue.Figure.OUTPUT_AT_EVERY_POST, () -> 1) == 1 && r.figure(WorksValue.Figure.STANDING_VARIABLE_KW, () -> 2) == 2
+                    && r.figure(WorksValue.Figure.OUTPUT_AT_EVERY_POST, () -> 3) == 1 && r.figure(WorksValue.Figure.STANDING_VARIABLE_KW, () -> 4) == 2;
+        }));
         check("fixture: the bank has equity, so the face is not in its room", g.getBank().equity() > 0);
         check("...and two faces' bidders in one reading are the one reading of them",
                 WorksValue.quotesHeldWhile(g, () -> g.auctionBidders(360, 1000) == g.auctionBidders(360, 2000)));
-        out.printf("   the bank's floor is %.4f over the curve's%n", extra);
 
         // A bank with no equity yet: its room is the face, so its bidders are the face's.
         Game young = new Game(GameFiles.scratch("heldquotes-young"), LongPlaytest.founding());
@@ -332,42 +351,60 @@ public final class HeldQuotesCheck {
     /** Months the passes of section 5 are played. */
     static final int PASS_MONTHS = 24;
 
-    static void passes() {
+    /** A served town whose power, water and clinics are gone and whose cash is spent, on automatic building: a pass orders one after another, borrowing. */
+    static Game shortOfWorks(Path root) {
+        Game g = WorksFinanceCheck.founded(root, "works", WorksFinanceCheck.SERVED_WORKS);
+        quietly(() -> {
+            BuildingManager bm = g.getBuildingManager();
+            for (String name : new String[] { "Coal Power Plant", "Water Treatment Plant", "Community Health Centre", "Home Care Service" }) {
+                BuildingsTemplate t = bm.getTemplateByName(name);
+                bm.retire(t, bm.getQuantity(t.getId()));
+            }
+            g.simulateMonths(1);
+        });
+        g.getAutoBuilder().setOn(true, null);
+        return g;
+    }
+
+    static void passes(Path root) {
         out.println("\n--- 5. a pass's own orders and sales ---");
-        Game g = shortOfPower("heldquotes-passes");
-        AutoBuilder ab = g.getAutoBuilder();
-        int[] done = new int[2];
-        int[] mixed = { 0 };
+        Game[] cities = { shortOfWorks(root), shortOfPower("heldquotes-passes") };
+        int orders = 0, bonds = 0, mixed = 0;
         WorksValue.QUOTES_READ.set(0);
         WorksValue.QUOTES_COMPARED.set(0);
         WorksValue.QUOTES_DIFFERED.set(0);
         WorksValue.sameForTest = HeldQuotesCheck::same;
         try {
-            for (int m = 0; m < PASS_MONTHS; m++) {
-                int orders = 0, bonds = 0;
-                UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
-                u.setWattsConsumption(1.5 * u.getBaseProduction());
-                g.setCashForTest(Math.min(g.getCash(), 0));
-                quietly(() -> ab.pass(g));
-                for (AutoBuilder.Step s : ab.steps()) {
-                    if (s.outcome() == AutoBuilder.Outcome.ORDERED) orders++;
-                    if (s.borrowed() > 0) bonds++;
+            for (Game g : cities) {
+                AutoBuilder ab = g.getAutoBuilder();
+                for (int m = 0; m < PASS_MONTHS; m++) {
+                    if (g == cities[1]) {
+                        UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
+                        u.setWattsConsumption(1.5 * u.getBaseProduction());
+                    }
+                    g.setCashForTest(Math.min(g.getCash(), 0));
+                    quietly(() -> ab.pass(g));
+                    int placed = 0, sold = 0;
+                    for (AutoBuilder.Step s : ab.steps()) {
+                        if (s.outcome() == AutoBuilder.Outcome.ORDERED) placed++;
+                        if (s.borrowed() > 0) sold++;
+                    }
+                    orders += placed;
+                    bonds += sold;
+                    if (placed > 1 && sold > 1) mixed++;
+                    quietly(() -> g.simulateMonths(1));
                 }
-                done[0] += orders;
-                done[1] += bonds;
-                if (orders > 1 && bonds > 0) mixed[0]++;
-                quietly(() -> g.simulateMonths(1));
+                check("no reading is open after the passes", WorksValue.readingOf(g) == null);
             }
         } finally {
             WorksValue.sameForTest = null;
         }
         long read = WorksValue.QUOTES_READ.get(), compared = WorksValue.QUOTES_COMPARED.get(), differed = WorksValue.QUOTES_DIFFERED.get();
-        out.printf("   %d months: %d orders, %d of them borrowed for, %d passes with an order after an order; %d quotes read in readings, %d handed back held and compared with the bare one, %d differed%n",
-                PASS_MONTHS, done[0], done[1], mixed[0], read, compared, differed);
-        check("the passes ordered and borrowed, more than once in a pass", done[0] > 0 && done[1] > 0 && mixed[0] > 0);
+        out.printf("   two cities of %d months: %d orders, %d of them borrowed for, %d passes with two or more of each; %d quotes read in readings, %d handed back held and compared with the bare one, %d differed%n",
+                PASS_MONTHS, orders, bonds, mixed, read, compared, differed);
+        check("the passes ordered and borrowed, some of them more than once", orders > 0 && bonds > 0 && mixed > 0);
         check("quotes were handed back held, more of them than were read", compared > read && read > 0);
         check("...and not one differed from the bare one, to the bit", differed == 0);
-        check("no reading is open after the passes", WorksValue.readingOf(g) == null);
     }
 
     /* ------------------------------------------------------------------ 6 */

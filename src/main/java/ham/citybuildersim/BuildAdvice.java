@@ -721,18 +721,26 @@ public final class BuildAdvice {
         UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
         double draw = u.getPlannedConsumption();
         if (!(draw > 0)) return 0;
-        BuildingManager bm = game.getBuildingManager();
-        double sun = PowerDispatch.solarYear(u.latitude(), u.trackers()), kw = 0;
-        // ...the standing stacks, not the catalogue: a plant off the menu still stands and still generates.
-        for (BuildingsStacks stack : bm.getStacksView()) {
-            BuildingsTemplate t = stack.getBuilding();
-            if (t.isWind() || t.isSolar()) kw += stack.getQuantity() * t.getProduction1() * (t.isSolar() ? sun : 1);
-        }
+        double sun = PowerDispatch.solarYear(u.latitude(), u.trackers());
+        // AP10: inside one reading of the advice, the standing ones it has summed already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(game);
+        double kw = held == null ? standingVariableKw(game, sun)
+                : held.figure(WorksValue.Figure.STANDING_VARIABLE_KW, () -> standingVariableKw(game, sun));
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
             BuildingsTemplate t = e.getKey();
             if (t.isWind() || t.isSolar()) kw += e.getValue() * adding(game, t, e.getValue()).getProduction1() * (t.isSolar() ? sun : 1);
         }
         return Math.max(0, kw) / draw;
+    }
+
+    /** The variable supply that stands, an hour's kW (the sun's by its year): the standing stacks, not the catalogue, since a plant off the menu still stands and still generates. */
+    private static double standingVariableKw(Game game, double sun) {
+        double kw = 0;
+        for (BuildingsStacks stack : game.getBuildingManager().getStacksView()) {
+            BuildingsTemplate t = stack.getBuilding();
+            if (t.isWind() || t.isSolar()) kw += stack.getQuantity() * t.getProduction1() * (t.isSolar() ? sun : 1);
+        }
+        return kw;
     }
 
     /** A plant's firm kW over its production1 at this share of the city's energy from the variable rows: a wind farm's and a solar farm's credit at the city's place and rack (PowerDispatch), every other row's 1. */

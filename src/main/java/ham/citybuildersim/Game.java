@@ -8765,6 +8765,14 @@ public class Game {
 
     /** ...and what that leaves for the sites after repairs with every post offered; fittings add a finite priority delay to the wait, not a permanent capacity loss (R1d). */
     public int getBuildingOutputAtEveryPost() {
+        // AP10: inside one reading of the advice, the one it has found already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? buildingOutputAtEveryPostNow()
+                : (int) held.figure(WorksValue.Figure.OUTPUT_AT_EVERY_POST, this::buildingOutputAtEveryPostNow);
+    }
+
+    /** getBuildingOutputAtEveryPost()'s figure, found as the city stands. */
+    private int buildingOutputAtEveryPostNow() {
         return (int) Math.max(0,
                 Math.round(getConstructionOutputAtEveryPost() - getMaintenancePoints()));
     }
