@@ -544,11 +544,15 @@ public final class FundLedger {
         a.realized += paid - out;
     }
 
-    /** A default or a restructure took the face from `before` to `after`: that share of the ACB out, a realized loss, no proceeds. */
+    /**
+     * A default or a restructure took the face from `before` to `after`: that share of the ACB out, a realized loss, no proceeds.
+     * A lot already closed keeps the month it closed in (OX2): a default leaves a share of a face, so dust is written down again at each
+     * later default of its issuer, with no cost left to lose, and it closed the lot again there and wrote a row of no money.
+     */
     void writtenDown(CorporateBond b, double before, double after, int month) {
         if (b == null || !(before > 0)) return;
         Lot l = lot(bondKey(b.id()));
-        if (l == null) return;
+        if (l == null || l.isClosed()) return;
         double keep = Math.max(0, Math.min(1, after / before));
         double out = l.acb * (1 - keep);
         l.acb -= out;

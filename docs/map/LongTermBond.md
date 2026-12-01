@@ -1,6 +1,6 @@
 # LongTermBond.java - 208 lines · 21 methods · 2 constants · model
 
-`ham/citybuildersim/LongTermBond.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LongTermBond.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > A bond: a fixed coupon every month on the whole face, and the face at the
 > end - at 2, 5, 10, 20, 30 or 50 years, sold in lines that reopen (CD2).
@@ -22,7 +22,7 @@
 
 **Uses:** [Debt](Debt.md) (1), [Game](Game.md) (1)
 
-**Used by (30):** [AshbourneCheck](AshbourneCheck.md), [AuctionCheck](AuctionCheck.md), [BankCheck](BankCheck.md), [BankRulesCheck](BankRulesCheck.md), [BondPremiumCheck](BondPremiumCheck.md), [BookDesk](BookDesk.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [CallTree](CallTree.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CentralBankCheck](CentralBankCheck.md), [CreditCheck](CreditCheck.md), [Debt](Debt.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DeskCheck](DeskCheck.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [HoldersCheck](HoldersCheck.md), [IssueCapCheck](IssueCapCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [NewGameCheck](NewGameCheck.md), [ReadPathCheck](ReadPathCheck.md), [RestructureCheck](RestructureCheck.md), [TreasuryCheck](TreasuryCheck.md)
+**Used by (31):** [AshbourneCheck](AshbourneCheck.md), [AuctionCheck](AuctionCheck.md), [BankCheck](BankCheck.md), [BankRulesCheck](BankRulesCheck.md), [BondPremiumCheck](BondPremiumCheck.md), [BookDesk](BookDesk.md), [Borrowing](Borrowing.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [CallTree](CallTree.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CentralBankCheck](CentralBankCheck.md), [CreditCheck](CreditCheck.md), [Debt](Debt.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DeskCheck](DeskCheck.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [HoldersCheck](HoldersCheck.md), [IssueCapCheck](IssueCapCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [NewGameCheck](NewGameCheck.md), [ReadPathCheck](ReadPathCheck.md), [RestructureCheck](RestructureCheck.md), [TreasuryCheck](TreasuryCheck.md)
 
 ## Sections
 

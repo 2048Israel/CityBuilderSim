@@ -1,6 +1,6 @@
 # ArrivalMix.java - 189 lines · 9 methods · 3 constants · model
 
-`ham/citybuildersim/ArrivalMix.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ArrivalMix.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > What the world's movers hold by year: the skill mix a month's arrivals are drawn from, in a city founded the 1900 way.
 > 
@@ -39,7 +39,7 @@
 
 **Uses:** [WageBand](WageBand.md) (11), [CityCalendar](CityCalendar.md) (1)
 
-**Used by (9):** [ArrivalMixCheck](ArrivalMixCheck.md), [BasketYearCheck](BasketYearCheck.md), [Consumption](Consumption.md), [Game](Game.md), [Migration](Migration.md), [Recipes](Recipes.md), [Sector](Sector.md), [StaffingDrawCheck](StaffingDrawCheck.md), [Village1900Check](Village1900Check.md)
+**Used by (10):** [ArrivalMixCheck](ArrivalMixCheck.md), [BasketYearCheck](BasketYearCheck.md), [Consumption](Consumption.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [Game](Game.md), [Migration](Migration.md), [Recipes](Recipes.md), [Sector](Sector.md), [StaffingDrawCheck](StaffingDrawCheck.md), [Village1900Check](Village1900Check.md)
 
 ## Sections
 

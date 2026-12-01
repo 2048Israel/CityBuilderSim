@@ -394,6 +394,36 @@ wait the probe's extra months or search for a favourable fee quote.
 
 ## Checks and integration
 
+### Successor / 0.9.245 integration — 2026-12-01
+
+HT1-Hc2 resumes the predecessor's branch at `b105b8b29`; its uncommitted
+FloatLink/Desk notes and target-only unfinished patch are preserved. The
+2026-12-01 13:46 resume brief supersedes the original cutoff with Wednesday
+2026-12-02 12:00, and explicitly keeps this batch untagged and without an
+ensemble. Commit each whole step before the scheduled laptop restart.
+Main at resume is `0b0ed123e` (0.9.245), including EDU2 and BKH1. There are
+69 HT1-H registry keys across 28 harnesses; nine keys were already mended.
+★ Re-read remaining labels on this merged model before changing a fixture:
+a label green in three named full-harness runs is retired, not called mended.
+The paid FloatLink/Desk proposal remains unapplied until this check.
+
+The one source merge conflict is TownGridCheck: retain both HT1-H's
+`siteBook` helper and main's `HIS_SCHOOLS` constant. Scoped helper review
+confirms the merged pace interval keeps main's paid-school setup and
+construction-sector hold plus our stable-book/no-cancellation assertions
+and restoration only of newly held sectors. Main's bounded contractor wait
+also remains. EducationCheck's auto-merge adds only the founding-schools
+preset to its shared city; our unconditional six-law queue fixture stays.
+Generated index conflicts are regenerated from the resolved merged source.
+No owned model/save/UI change.
+
+Merged-source `--fast` is terminal exit 0: compile 232 seconds, Maps
+regenerated, Stale 0 firm, tree checked. Admission waited when committed
+memory exceeded 85%; no rejected JVM started. Evidence:
+`target/ht1-h/merge245-fast.log` and `.exit`, source `783475c1c` plus
+`0b0ed123e`; parent Bash PID 917403, owned timeout PID 917431, tool session
+96691. The merge and all its generated indexes are committed together.
+
 ### FC3 integration — 0.9.237
 
 Merged origin/main `0f89da9c0` after FC3 shipped, at a safe boundary with

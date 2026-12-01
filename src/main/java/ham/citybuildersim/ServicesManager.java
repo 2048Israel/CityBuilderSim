@@ -55,24 +55,67 @@ public class ServicesManager {
         this.steamShareSource = source;
     }
 
-    /** What a building draws from the grid (BuildingsTemplate.powerBought()), less the part its sector turns with steam (R0c): the building's own draw while no share is set. */
+    /**
+     * The sector of a key, which holds the activity each of its buildings' draw was settled at (PL1; Sector, THE POWER IT DRAWS FOLLOWS WHAT IT
+     * DOES): Game hands in the registry's. Null, as a bare fixture leaves it, and a key of no sector (the city's own buildings, the bank) are a
+     * building that draws whole.
+     */
+    private java.util.function.Function<String, Sector> ownerSource;
+
+    public void setOwnerSource(java.util.function.Function<String, Sector> source) {
+        this.ownerSource = source;
+    }
+
+    /** The sector that holds a building's activity, or null for one that draws whole. */
+    private Sector ownerOf(BuildingsTemplate t) {
+        return ownerSource == null || !t.isOwnedBySector() ? null : ownerSource.apply(t.getSector());
+    }
+
+    /** What a building draws from the grid at the activity the month settled (Sector.powerBought(), PL1), less the part its sector turns with steam (R0c). */
     private double gridDraw(BuildingsTemplate t) {
-        double draw = t.powerBought();
+        Sector owner = ownerOf(t);
+        return lessSteam(t, owner == null ? t.powerBought() : owner.powerBought(t));
+    }
+
+    /** ...at the activity a forecast plans for (Sector.plannedActivity(), PL1). */
+    private double plannedDraw(BuildingsTemplate t) {
+        Sector owner = ownerOf(t);
+        return lessSteam(t, owner == null ? t.powerBought() : owner.plannedPowerBought(t));
+    }
+
+    /** What a building's works sell the grid at the activity the month settled (Sector.powerSold(), PL1). */
+    private double worksPower(BuildingsTemplate t) {
+        Sector owner = ownerOf(t);
+        return owner == null ? t.powerSold() : owner.powerSold(t);
+    }
+
+    /** A building's draw from the grid, less the part its sector turns with steam: the draw itself while no share is set. */
+    private double lessSteam(BuildingsTemplate t, double draw) {
         if (steamShareSource == null || !(draw > 0) || !BuildingsTemplate.isBilledForUtilities(t)) return draw;
         double steam = steamShareSource.applyAsDouble(t.getSector());
         return steam > 0 ? draw * (1 - steam) : draw;
     }
 
     /**
-     * The grid units a month the Hydrogen Steel Works fitted with FE10's electrolysers no longer draw, at nameplate and net of their sector's steam share
-     * (R6d, REV-R6d P1): EquipmentForms sets it from the works' counts at every pass (HeavyIndustry.getGridUnitsSaved()), 0 in a city founded today's way. The
+     * The grid units a month the Hydrogen Steel Works fitted with FE10's electrolysers no longer draw, net of their sector's steam share
+     * (R6d, REV-R6d P1): EquipmentForms sets it from the works' counts at every pass (HeavyIndustry.getGridUnitsSaved()), and the sector as it settles
+     * the activity the works' draw follows (PL1; HeavyIndustry.settleActivity()), 0 in a city founded today's way. The
      * grid is sized and rationed for the power drawn from it, so the saving comes off the city's demand and the draw invoiced, as the sector's own bill
      * takes it off (HeavyIndustry.setElectricityConsumption()). 0, to the bit, with no works fitted.
      */
     private double electrolyserSaving;
 
+    /** ...and what they save of the load a forecast plans for (PL1). */
+    private double electrolyserPlanned;
+
     public void setElectrolyserSaving(double units) {
+        setElectrolyserSaving(units, units);
+    }
+
+    /** ...at the settled activity, and at the one a forecast plans for (PL1). */
+    public void setElectrolyserSaving(double units, double planned) {
         electrolyserSaving = Double.isFinite(units) && units > 0 ? units : 0;
+        electrolyserPlanned = Double.isFinite(planned) && planned > 0 ? planned : 0;
     }
 
     public double getElectrolyserSaving() { return electrolyserSaving; }
@@ -80,6 +123,11 @@ public class ServicesManager {
     /** A draw the grid is asked for, less the electrolysers' saving, kept at 0 or more; the draw itself, to the bit, while none is saved. */
     private double lessElectrolysers(double draw) {
         return electrolyserSaving > 0 ? Math.max(0, draw - electrolyserSaving) : draw;
+    }
+
+    /** ...and the load a forecast plans for, less what they save of it (PL1). */
+    private double plannedLessElectrolysers(double draw) {
+        return electrolyserPlanned > 0 ? Math.max(0, draw - electrolyserPlanned) : draw;
     }
 
     // ===============================
@@ -120,13 +168,16 @@ public class ServicesManager {
 
         // ...every building's draw past the power it makes itself, and what the works make past their
         // own draws, sold to the grid (0.7.112, batch I2; UtilitiesHandler, THE POWER THE WORKS MAKE):
-        // every building's whole draw, and none sold, while no works that makes power stands (since 0.7.123
-        // the Coke Ovens, the Blast Furnace and the Oxygen Steel Shop make some).
+        // none sold while no works that makes power stands (since 0.7.123 the Coke Ovens, the Blast
+        // Furnace and the Oxygen Steel Shop make some), each at the activity its sector settled (PL1).
         // ...less what a sector turns with steam on site (R0c, the steam form) and what the works with FE10's electrolysers no longer draw (R6d): the grid is sized and rationed for the power drawn from it.
         utilitiesHandler.setWattsConsumption(lessElectrolysers(buildingManager.getTotalDouble(this::gridDraw)));
+        // ...and the load a forecast plans for: the same buildings with no month's order cutting their run (PL1; UtilitiesHandler.getPlannedConsumption()).
+        utilitiesHandler.setPlannedConsumption(Math.max(utilitiesHandler.getConsumption(),
+                plannedLessElectrolysers(buildingManager.getTotalDouble(this::plannedDraw))));
         updateHandlerDouble(
                 utilitiesHandler::setWorksPower,
-                BuildingsTemplate::powerSold);
+                this::worksPower);
 
         // water
         updateByCategoryHandlerDouble(

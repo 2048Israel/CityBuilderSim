@@ -679,6 +679,8 @@ public class HousingCheck {
 
         Game staffed = new Game(GameFiles.scratch("housing-landlords-staff"));
         staffed.run();
+        // NO FOUNDING SCHOOLS (EDU2): the rent its 82 people could pay for a block after two years is the one they had without places to study at.
+        staffed.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
         legacyHousingMenu(staffed);
         ham.citybuildersim.sectors.RealEstate landlords = staffed.getSectors().realEstate();
         staffed.getGovernmentInvestor().spend(-4_000_000);

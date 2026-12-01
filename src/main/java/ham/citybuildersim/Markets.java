@@ -211,6 +211,11 @@ public final class Markets {
             // A maker's inputs come out of it first: they are bought whole. And
             // the orders its suppliers' credit covers apart (0.7.44; SupplierCredit).
             s.openPurchases(budget - orderValue(s, false), orderValue(s, true), coveredOrderValue(s));
+            // ...and what they would be with its power whole (PL1; Sector.withWholePower()): read, with its suppliers' credit left as the line above opened it.
+            if (s.powerShort()) {
+                s.openWholePurchases(s.withWholePower(() -> (game == null ? Double.POSITIVE_INFINITY : game.readPurchaseBudget(s)) - orderValue(s, false)),
+                        s.withWholePower(() -> orderValue(s, true)));
+            }
         }
 
         // 3. the traded goods, in turn
@@ -232,6 +237,10 @@ public final class Markets {
         // The producers already captured their bills. Only book those frozen
         // numbers here, before the next mix/run is chosen.
         if (licences != null) licences.finish();
+
+        // ...and what each building did with the month, which its power draw follows (PL1; Sector.settleActivity()): every good is made, and the month's
+        // orders and its ground still stand.
+        for (Sector s : sectors.all()) s.settleActivity();
 
         // 5. the month's loose ends
         for (Sector s : sectors.all()) s.endOfMonth(game);
@@ -478,7 +487,12 @@ public final class Markets {
        DRAWS - taken on demand, at the price of the month
        =================================================================== */
 
-    /** What a draw came to. */
+    /**
+     * What a draw came to: the units asked for, the units the makers gave -
+     * their trades' own sum in the order they were booked, to the bit, which
+     * from two makers can be a last digit off the units asked - the units the
+     * world sold, and what each came to in money.
+     */
     public record Draw(double units, double local, double imported, double localCost, double importCost) {
         public double cost() { return localCost + importCost; }
     }
@@ -486,7 +500,7 @@ public final class Markets {
     /**
      * What a draw WOULD come to, at today's prices, without taking anything -
      * the quote the build screen shows and the affordability check uses.
-     * The same split draw() makes, so a quote is what is charged.
+     * The same split draw() makes (split()), so a quote is what is charged.
      */
     public Draw quote(Good g, double units, Sectors sectors) {
         return quote(g, units, sectors, 0);
@@ -496,24 +510,66 @@ public final class Markets {
      * ...with `takenAhead` units of the makers' stock drawn first by orders
      * placed before this one (0.7.83: the refiners' bitumen a run's earlier
      * roads take as they are placed - Game.buildRunInvoice()). Nothing ahead
-     * is the quote above, to the bit.
+     * is the quote above, to the bit; one order ahead is the draw after it to
+     * the bit, and several within the rounding of taking them as one.
      */
     public Draw quote(Good g, double units, Sectors sectors, double takenAhead) {
         if (!(units > 0)) return new Draw(0, 0, 0, 0, 0);
         GoodsMarket m = markets.get(g);
-        double held = 0;
-        for (Sector s : sectors.all()) if (s.isMaker(g)) held += s.getStock(g);
-        if (takenAhead > 0) held = Math.max(0, held - takenAhead);
-        double local = Math.min(units, held);
-        double shortfall = units - local;
-        double imported = g.importable() ? shortfall : 0;
-        return new Draw(units, local, imported, local * m.getLocalPrice(),
+        Split split = split(g, units, sectors, takenAhead);
+        double price = m.getLocalPrice(), localCost = 0;
+        for (double give : split.gives()) if (give > 0) localCost += give * price;
+        double imported = g.importable() ? split.beyond() : 0;
+        return new Draw(units, split.local(), imported, localCost,
                 imported * (g.importable() ? m.importPrice() : 0));
+    }
+
+    /** What a draw takes here: the makers holding the good, what each gives, what those come to as a reader adds them, and the units past all they hold. */
+    private record Split(List<Sector> makers, double[] gives, double local, double beyond) { }
+
+    /**
+     * A draw's split between the makers holding the good, pro rata to their
+     * stock, which quote() prices and draw() hands over - one method, so a
+     * quote is what is charged to the last digit.
+     * WHY (MKR2, 2026-11-30): each maker gave local x stock / held, and a lone
+     * one x * s / s, a step either side of the x the buyer was told it took in
+     * about one draw in eleven, and nothing booked the step; and the quote priced
+     * the whole, not the pieces. What they come to is the pieces' running sum in
+     * the makers' order (REV-MKR2): the pieces are the units to half a last
+     * digit, so 1 and 2^-53 of them, for a draw a step over 1, add up to 1. A
+     * draw the sheds cover imports nothing, whatever its last digit.
+     *
+     * @param takenAhead units drawn first by orders placed before this one
+     */
+    private static Split split(Good g, double units, Sectors sectors, double takenAhead) {
+        List<Sector> makers = new ArrayList<>();
+        for (Sector s : sectors.all()) if (s.isMaker(g) && s.getStock(g) > 0) makers.add(s);
+        double[] stock = new double[makers.size()];
+        double held = 0;
+        for (int i = 0; i < stock.length; i++) held += stock[i] = makers.get(i).getStock(g);
+        if (takenAhead > 0) {
+            double[] ahead = gives(stock, held, takenAhead);
+            held = 0;
+            for (int i = 0; i < stock.length; i++) held += stock[i] = Math.max(0, stock[i] - ahead[i]);
+        }
+        double[] gives = gives(stock, held, units);
+        double local = 0;
+        for (double give : gives) if (give > 0) local += give;
+        return new Split(makers, gives, local, units > held ? units - held : 0);
+    }
+
+    /** What each shed gives of a draw: all it holds where the draw takes them all, and otherwise its hand-over piece, which add up to the draw (handOver(), MKR1). */
+    private static double[] gives(double[] stock, double held, double units) {
+        if (units >= held) return stock.clone();
+        double[] gives = new double[stock.length];
+        handOver(units, true, stock, held, stock.clone(), (i, give) -> gives[i] = give);
+        return gives;
     }
 
     /**
      * Takes units of a good now, from whoever makes and holds it, and
-     * imports the rest.
+     * imports the rest: what it says it took here (local) is its makers'
+     * trades, added in the order they were booked, to the bit (split(), MKR2).
      *
      * @param buyer   the sector taking it, or null for the city
      * @param buyerKey what to book the trade against when the buyer is not a sector
@@ -525,31 +581,23 @@ public final class Markets {
         double price = m.getLocalPrice();
         String who = buyer != null ? buyer.key() : buyerKey;
 
-        double held = 0;
-        List<Sector> makers = new ArrayList<>();
-        for (Sector s : sectors.all()) {
-            if (!s.isMaker(g) || s.getStock(g) <= 0) continue;
-            makers.add(s);
-            held += s.getStock(g);
-        }
-
-        double local = Math.min(units, held);
+        Split split = split(g, units, sectors, 0);
+        double local = split.local();
         double localCost = 0;
-        if (local > 0) {
-            for (Sector s : makers) {
-                double share = local * s.getStock(g) / held;
-                if (share <= 0) continue;
-                Trade t = m.record(s.key(), who, share, price);
-                m.logDraw(t);   // kept past the clearing (FW5, 2026-10-25)
-                s.bookSale(t);
-                s.takeFromStock(g, share);
-                if (buyer != null) buyer.bookPurchase(t);
-                localCost += t.value();
-            }
+        for (int i = 0; i < split.gives().length; i++) {
+            double give = split.gives()[i];
+            if (!(give > 0)) continue;
+            Sector s = split.makers().get(i);
+            Trade t = m.record(s.key(), who, give, price);
+            m.logDraw(t);   // kept past the clearing (FW5, 2026-10-25)
+            s.bookSale(t);
+            s.takeFromStock(g, give);
+            if (buyer != null) buyer.bookPurchase(t);
+            localCost += t.value();
         }
 
         double imported = 0, importCost = 0;
-        double shortfall = units - local;
+        double shortfall = split.beyond();
         if (shortfall > 0 && g.importable()) {
             Trade t = m.record(Trade.WORLD, who, shortfall, m.importPrice());
             m.logDraw(t);

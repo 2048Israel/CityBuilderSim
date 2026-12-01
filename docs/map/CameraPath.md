@@ -1,6 +1,6 @@
-# CameraPath.java - 231 lines · 20 methods · 8 constants · model
+# CameraPath.java - 237 lines · 21 methods · 8 constants · model
 
-`ham/citybuildersim/CameraPath.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CameraPath.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The replay camera's arithmetic without the toolkit (TR1, 2026-10-31): the glide between two marked views, the fly out to the
 > whole Earth and back, and the smooth hand that eases the wheel, W A S D and the drift - what ui/MapView applies to its frame
@@ -20,7 +20,7 @@
 
 **Uses:** [MapFrame](MapFrame.md) (1)
 
-**Used by (6):** [MapView](MapView.md), [ReplayCamera](ReplayCamera.md), [ReplayCheck](ReplayCheck.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [UserInterface](UserInterface.md)
+**Used by (7):** [MapBench](MapBench.md), [MapView](MapView.md), [ReplayCamera](ReplayCamera.md), [ReplayCheck](ReplayCheck.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
@@ -57,7 +57,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 209 | **type** `public final class CameraPath` | The replay camera's arithmetic without the toolkit (TR1, 2026-10-31): the glide between two marked views, the fly out to the whole Earth and back, and the smooth hand that eases the wheel, W A S D and the drift - what... |
+| 23 | 215 | **type** `public final class CameraPath` | The replay camera's arithmetic without the toolkit (TR1, 2026-10-31): the glide between two marked views, the fly out to the whole Earth and back, and the smooth hand that eases the wheel, W A S D and the drift - what... |
 | 25 | 1 | `private CameraPath()` |  |
 | 55 | 1 | **type** `public record View(boolean globe, double a, double b, double scale, int month)` | A camera view: {@code globe} says which kind (see the class's account), {@code a} and {@code b} the centre, {@code scale} how close, {@code month} the recorded month on screen when it was marked or when the glide is a... |
 | 58 | 4 | `public static double ease(double t)` | The ease: (1 - cos(pi t)) / 2 of t clamped to [0, 1] - 0 and 1 at the ends, still at both, and symmetric (ease(1 - t) = 1 - ease(t)). |
@@ -74,21 +74,22 @@
 | 117 | 4 | `private static double[] unit(double lat, double lon)` |  |
 | 123 | 20 | `static double[] slerp(double lat0, double lon0, double lat1, double lon1, double u)` | The point a share u of the way along the great circle from (lat0, lon0) to (lat1, lon1), {lat, lon} in degrees; the first point for a path of no length. |
 
-### the smooth hand (lines 144-231)
+### the smooth hand (lines 144-237)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 147 | 3 | **type** `public record Move(double zoom, double sx, double sy, double dx, double dy)` | What a step of the smooth hand asks of the view: a zoom factor about the point (sx, sy) (above 1 closer) and pixels to pan; 1 and 0 when nothing moves. |
 | 148 | 1 | `public boolean none()` _(in CameraPath.Move)_ |  |
-| 157 | 74 | **type** `public static final class Smooth` | What the wheel, W A S D and the drift do in a replay, a step a frame (TR1): a notch adds its zoom to what is still to do about its anchor, and each step eases a share of it off ({@code 1 - exp(-dt / SMOOTH_S)}); the k... |
+| 157 | 80 | **type** `public static final class Smooth` | What the wheel, W A S D and the drift do in a replay, a step a frame (TR1): a notch adds its zoom to what is still to do about its anchor, and each step eases a share of it off ({@code 1 - exp(-dt / SMOOTH_S)}); the k... |
 | 166 | 5 | `public void wheel(double sx, double sy, double notches)` _(in CameraPath.Smooth)_ | Adds {@code notches} (positive closer) of the wheel's zoom still to do about (sx, sy); the last anchor holds. |
 | 173 | 4 | `public void centre(double sx, double sy)` _(in CameraPath.Smooth)_ | The point a drift's zoom closes in on (the view's middle): a zoom still to do from the wheel keeps its own anchor. |
 | 179 | 4 | `public void keys(double vx, double vy)` _(in CameraPath.Smooth)_ | The pan velocity the keys ask for, {across, down} px a second the ground moves (MapFrame.keyVelocity()'s); {0, 0} lets go. |
 | 185 | 5 | `public void drift(double vx, double vy, double zoomPerSecond)` _(in CameraPath.Smooth)_ | A constant move kept until still(): the ground moves (vx, vy) px a second and the zoom closes by exp(zoomPerSecond) a second (negative opens). |
 | 192 | 5 | `public void still()` _(in CameraPath.Smooth)_ | Stops every move: the drift, the zoom still to do, the keys' velocity and the velocity the hand has. |
-| 199 | 1 | `public double[] driftNow()` _(in CameraPath.Smooth)_ | The drift now: {px a second across, px a second down, ln of the zoom a second}. |
-| 202 | 1 | `public boolean drifting()` _(in CameraPath.Smooth)_ | Whether a drift is set. |
-| 205 | 1 | `public double[] velocity()` _(in CameraPath.Smooth)_ | The pan velocity the hand has now, {across, down} px a second (a harness's). |
-| 208 | 4 | `public boolean moving()` _(in CameraPath.Smooth)_ | Whether anything is still moving or about to: zoom to do, a velocity, the keys' ask or a drift - the frames go on while so. |
-| 214 | 16 | `public Move step(double dt)` _(in CameraPath.Smooth)_ | One step of dt seconds (cut to MOST_DT_S): the move to apply to the view. |
+| 199 | 4 | `public void settle()` _(in CameraPath.Smooth)_ | A view was put on that is whole as it is (UX5, Follow's logged one): what was still to be eased into it is let go - the zoom to do and the velocity - the drift and the keys' ask kept. |
+| 205 | 1 | `public double[] driftNow()` _(in CameraPath.Smooth)_ | The drift now: {px a second across, px a second down, ln of the zoom a second}. |
+| 208 | 1 | `public boolean drifting()` _(in CameraPath.Smooth)_ | Whether a drift is set. |
+| 211 | 1 | `public double[] velocity()` _(in CameraPath.Smooth)_ | The pan velocity the hand has now, {across, down} px a second (a harness's). |
+| 214 | 4 | `public boolean moving()` _(in CameraPath.Smooth)_ | Whether anything is still moving or about to: zoom to do, a velocity, the keys' ask or a drift - the frames go on while so. |
+| 220 | 16 | `public Move step(double dt)` _(in CameraPath.Smooth)_ | One step of dt seconds (cut to MOST_DT_S): the move to apply to the view. |
 

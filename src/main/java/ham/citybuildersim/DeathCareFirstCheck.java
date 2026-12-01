@@ -219,6 +219,9 @@ public class DeathCareFirstCheck {
             // month 6); until OP1 a 1900 city on history's dates (R0) had builders that climbed 44 to 90 over six months. Every lever is open
             // from the founding since OP1, and the defaults are put back before a month (call 17's class).
             g.getEconomyManager().getTaxPolicy().reset();
+            // THE SCHOOLS ARE THE ONES IT BUILDS (EDU2): the sizes and the staffing its callers read are of the buildings below, and the
+            // founding schools' students would leave the labour market for them.
+            g.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
             g.setCashForTest(Founding.WEALTHY_CASH);
             g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 120_000_000L);
             for (Sector s : g.getSectors().all()) g.getBusinessInvestment().holdSector(s.key());

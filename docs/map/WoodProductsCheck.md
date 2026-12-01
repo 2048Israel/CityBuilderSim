@@ -1,6 +1,6 @@
-# WoodProductsCheck.java - 651 lines · 16 methods · 30 constants · harnesses
+# WoodProductsCheck.java - 653 lines · 16 methods · 30 constants · harnesses
 
-`ham/citybuildersim/WoodProductsCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/WoodProductsCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Wood Products, checked (0.7.140, batch I10; docs/studies/spec-materials.md
 > 2.1, 2.2, 2.3, 2.7, 2.8, 2.12, 4 and 5's I10 row; the study's -
@@ -74,9 +74,9 @@
 | 215 | 2. the six rows against the study |
 | 411 | 3. the chain, captive |
 | 467 | 4. the pulp mill's power sold |
-| 504 | 5. feed from Forestry before imports |
-| 554 | 6. the plan at founding |
-| 583 | 7. a played city, saved and reloaded |
+| 506 | 5. feed from Forestry before imports |
+| 556 | 6. the plan at founding |
+| 585 | 7. a played city, saved and reloaded |
 
 ## Constants
 
@@ -110,8 +110,8 @@
 | 266 | `WoodProductsCheck.HOURS` | `730` | The study's month in hours (its 2.2: the Steel Mini-Mill's 3,700 kW for 6,000 t is 450 kWh a tonne). |
 | 269 | `WoodProductsCheck.HEAVY` | `{ 54, 35, 9, 2 }, PULP_AND_PAPER = { 42, 37, 17, 4 }` | The posts' families (spec 2.2), no diploma / diploma / college / university, %: the heavy plants' and pulp and paper's. |
 | 272 | `WoodProductsCheck.SQ_FT_A_HA` | `107_639.104` | Square feet in a hectare. |
-| 643 | `WoodProductsCheck.RELOAD_RESIDUAL_K` | `.01` | A reloaded city's known residual a month on in money, D$ thousands (QUEUE.md's FW6): ten dollars, past the 2.8 measured. |
-| 646 | `WoodProductsCheck.RELOAD_RESIDUAL` | `1e-6` | ...and in what a yard holds, a share of it: a millionth. |
+| 645 | `WoodProductsCheck.RELOAD_RESIDUAL_K` | `.01` | A reloaded city's known residual a month on in money, D$ thousands (QUEUE.md's FW6): ten dollars, past the 2.8 measured. |
+| 648 | `WoodProductsCheck.RELOAD_RESIDUAL` | `1e-6` | ...and in what a yard holds, a share of it: a millionth. |
 
 ## Fields (state)
 
@@ -123,7 +123,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 77 | 575 | **type** `public class WoodProductsCheck` | Wood Products, checked (0.7.140, batch I10; docs/studies/spec-materials.md 2.1, 2.2, 2.3, 2.7, 2.8, 2.12, 4 and 5's I10 row; the study's - materials-chains-research.md - 1.2, 1.6 and 5.3 to 5.6): wood's processing ind... |
+| 77 | 577 | **type** `public class WoodProductsCheck` | Wood Products, checked (0.7.140, batch I10; docs/studies/spec-materials.md 2.1, 2.2, 2.3, 2.7, 2.8, 2.12, 4 and 5's I10 row; the study's - materials-chains-research.md - 1.2, 1.6 and 5.3 to 5.6): wood's processing ind... |
 | 85 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 90 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 95 | 5 | `static void quietly(Runnable r)` |  |
@@ -151,28 +151,28 @@
 |---:|---:|---|---|
 | 413 | 53 | `static void chain()` |  |
 
-### 4. the pulp mill's power sold (lines 467-503)
+### 4. the pulp mill's power sold (lines 467-505)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 469 | 34 | `static void power()` |  |
+| 469 | 36 | `static void power()` |  |
 
-### 5. feed from Forestry before imports (lines 504-553)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 506 | 47 | `static void feed()` |  |
-
-### 6. the plan at founding (lines 554-582)
+### 5. feed from Forestry before imports (lines 506-555)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 556 | 26 | `static void planAtFounding()` |  |
+| 508 | 47 | `static void feed()` |  |
 
-### 7. a played city, saved and reloaded (lines 583-651)
+### 6. the plan at founding (lines 556-584)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 585 | 56 | `static void played()` |  |
-| 648 | 3 | `static boolean close(double a, double b)` |  |
+| 558 | 26 | `static void planAtFounding()` |  |
+
+### 7. a played city, saved and reloaded (lines 585-653)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 587 | 56 | `static void played()` |  |
+| 650 | 3 | `static boolean close(double a, double b)` |  |
 

@@ -56,6 +56,15 @@ import java.util.Map;
  * name field opens blank, a place searched fills it unless the player has
  * typed a name, and a blank name is the model's refusal.
  *
+ * AND EVERY FIELD OF THE GAME (NGR1, 2026-11-30), sections 17-19: section 3
+ * reads what its snapshot names, and 104 fields it does not name stood in the
+ * next city. A founding after each kind of life - a press, five years, a load,
+ * a failed bank, a month that threw, a reform, another standard, another money
+ * and world - has every field of a fresh game's, its objects' too, and is it
+ * for two months to the bit (17); a field new to the game is put back unless it
+ * says it outlives the city, with its reason (18); and the window keeps of a
+ * city what is named as the window's own (19).
+ *
  * FS17 (the flaky-suite sweep): section 2's used city is made used by hand
  * where it used to be found used. Its landlords' insured mortgage and the
  * premium on it are written by BusinessDebtManager.issueMortgage rather than
@@ -506,6 +515,11 @@ public class NewGameCheck {
 
         /* ============ 16. THE NAME ON THE FOUND-A-CITY PAGE (FN1) ============ */
         theNameOnThePage();
+
+        /* ============ 17-19. A FOUNDING FINDS NO OTHER CITY (NGR1) ============ */
+        aFoundingFindsNoOtherCity(root);
+        everyFieldIsPutBack(root);
+        theWindowKeepsItsOwn(root);
 
         cleanUp(root);
 
@@ -1465,6 +1479,369 @@ public class NewGameCheck {
         }
         if (!refused.isEmpty()) System.out.println("  refused: " + refused);
         assertTrue("...and every place's name in a sample of " + sampled + " of the data's makes one", sampled > 100 && refused.isEmpty());
+    }
+
+    /* =====================================================================
+       17. A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30)
+
+       Found in a game that had played a year, main's city stood 829.30 off its
+       cash at the second month and 9 people off at the third: 104 fields of the
+       game outlived a founding, the bank's customers and its equity among them,
+       so its founders' issue was never made. Section 3 compares what its
+       snapshot reads; this compares every field the two games have, those of
+       their objects too, whatever was lived in the game before. Then both
+       cities are pressed twice, and their cash, their people, every pool of
+       money and every figure of their own saves are the same to the bit.
+
+       Each life is caused: a press, five years, a save loaded into the game, a
+       bank which failed under an overdrawn treasury, a month which threw
+       halfway, a reform, another standard, another money and world. What the
+       game may keep is the fields that say so (OutlivesTheCity), whole.
+       ===================================================================== */
+    static final int USED_SLOT = 10;
+    /** How long section 17's longest life is, months; and the short ones, which is past a year's close. */
+    static final int FIVE_YEARS = 60, A_YEAR_ON = 13;
+
+    /** The fields a founding leaves standing, whole: each says why at its declaration. */
+    static java.util.Set<String> kept() {
+        java.util.Set<String> kept = new java.util.TreeSet<>();
+        for (java.lang.reflect.Field f : Game.class.getDeclaredFields())
+            if (f.isAnnotationPresent(OutlivesTheCity.class)) kept.add(f.getName());
+        return kept;
+    }
+
+    /** A town of three hundred homes: its shops sell, its plants burn, its bank lends. */
+    static void town(Game g) {
+        SaveFileCheck.groundForAPlant(g);
+        SaveFileCheck.order(g, "House", 300, true);
+        SaveFileCheck.order(g, "Convenience Store", 8, true);
+        SaveFileCheck.order(g, "Bakery", 3, true);
+        SaveFileCheck.order(g, "Coal Power Plant", 2, true);
+        SaveFileCheck.order(g, "Water Treatment Plant", 1, true);
+    }
+
+    static void aFoundingFindsNoOtherCity(Path root) throws Exception {
+        System.out.println("\n--- 17. a founding finds no other city in the game (NGR1) ---");
+        Founding plain = Founding.defaults(), gold = plain.withUnfitted(true).withGold(true);
+        after(root, "nothing played", plain, plain, g -> { }, g -> g.getMonth() == Game.FOUNDING_MONTH);
+        after(root, "one press", plain, plain, g -> { town(g); g.simulateMonths(1); },
+                g -> g.getMonth() == Game.FOUNDING_MONTH + 1 && g.getBuildingManager().countByName("House") >= 300);
+        after(root, "five years", plain, plain, g -> { town(g); g.simulateMonths(FIVE_YEARS); },
+                g -> g.getMonth() == Game.FOUNDING_MONTH + FIVE_YEARS && g.getPopulationManager().getPopulation() > 0 && g.getBank().getCarryBook() > 0);
+        Game saved = quietly(() -> {
+            Game s = SaveFileCheck.handFounded(root, "used-saved", gold);
+            town(s);
+            s.simulateMonths(A_YEAR_ON);
+            s.saveGame(USED_SLOT, "used");
+            s.awaitSaves();
+            return s;
+        });
+        after(root, "a load", plain, plain, g -> {
+            town(g);
+            g.simulateMonths(3);
+            try {
+                Path from = saved.getGameFiles().saveFile(USED_SLOT).getParent(), to = g.getGameFiles().saveFile(USED_SLOT).getParent();
+                Files.createDirectories(to);
+                try (var held = Files.list(from)) {
+                    for (Path p : held.filter(Files::isRegularFile).toList())
+                        Files.copy(p, to.resolve(p.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            } catch (java.io.IOException no) {
+                throw new java.io.UncheckedIOException(no);
+            }
+            g.loadGameSave(USED_SLOT);
+            g.simulateMonths(2);
+        }, g -> g.getLoadFailure() == null && g.getMonth() == Game.FOUNDING_MONTH + A_YEAR_ON + 2);
+        after(root, "a bank which failed under an overdrawn treasury", plain, plain, g -> {
+            town(g);
+            g.simulateMonths(3);
+            g.getBank().setCash(-Founding.WEALTHY_CASH);
+            g.simulateMonths(1);
+            g.setCashForTest(-Founding.WEALTHY_CASH);
+            g.simulateMonths(3);
+        }, g -> g.getBank().getFailures() > 0 && g.getCash() < 0);
+        after(root, "a month which threw halfway", plain, plain, g -> {
+            town(g);
+            g.simulateMonths(3);
+            put(g, "luxuryCounter", null);
+            g.simulateMonths(2);
+        }, g -> Boolean.FALSE.equals(read(g, "ranThrough")) && g.takeSkipFailure() != null);
+        after(root, "a reform", plain, plain, g -> {
+            town(g);
+            g.simulateMonths(3);
+            g.reformCurrencyForTest(Denomination.FACTORS[1]);
+            g.simulateMonths(3);
+        }, g -> g.getDenomination().getUnit() == Denomination.FACTORS[1]);
+        after(root, "1900 on gold", gold, plain, g -> { town(g); g.simulateMonths(A_YEAR_ON); },
+                g -> g.getHomeFuel().getBill() > 0 && g.getFounding().isUnfitted());
+        after(root, "today's city, and the next in 1900 on gold", plain, gold, g -> { town(g); g.simulateMonths(A_YEAR_ON); },
+                g -> g.getMotoring().getFuelBill() > 0 && !g.getFounding().isUnfitted());
+        after(root, "another money, ground and world", Founding.custom("Arden", 62_500, 12_500, .05)
+                        .withCurrency(Currency.typed("Arden crown", "ARC")).withWorldSeed(77).withPath(Nations.Path.RANDOM, 7), plain,
+                g -> { town(g); g.simulateMonths(A_YEAR_ON); }, g -> "Arden".equals(g.getCityName()));
+    }
+
+    /** One life lived in a game, and the founding after it beside the same founding in a game of its own. */
+    static void after(Path root, String said, Founding lived, Founding next, java.util.function.Consumer<Game> life,
+                      java.util.function.Predicate<Game> caused) throws Exception {
+        String name = said.replaceAll("[^a-z0-9]", "");
+        Game used = quietly(() -> {
+            Game g = SaveFileCheck.handFounded(root, "used-" + name, lived);
+            life.accept(g);
+            return g;
+        });
+        assertTrue("the fixture: " + said, caused.test(used));
+        quietly(() -> used.newGame(next));
+        Game fresh = quietly(() -> SaveFileCheck.handFounded(root, "fresh-" + name, next));
+        standsAsFresh("after " + said, fresh, used);
+    }
+
+    /** Every field of the two games but the kept, then two months of each. */
+    static void standsAsFresh(String said, Game fresh, Game used) throws Exception {
+        none(said + ": every field of the game is a fresh one's", SaveFileCheck.WholeState.off(fresh, used, kept()));
+        for (int m = 1; m <= 2; m++) {
+            quietly(fresh::toggleNextMonth);
+            quietly(used::toggleNextMonth);
+            String at = said + ", " + m + " on: ";
+            assertTrue(at + "the cash, to the bit", Double.compare(used.getCash(), fresh.getCash()) == 0);
+            assertTrue(at + "the people", used.getPopulationManager().getPopulation() == fresh.getPopulationManager().getPopulation());
+            double[] a = MoneyAudit.pools(fresh), b = MoneyAudit.pools(used);
+            java.util.List<String> off = new java.util.ArrayList<>();
+            for (int i = 0; i < a.length; i++) if (Double.compare(a[i], b[i]) != 0) off.add(MoneyAudit.POOL_NAMES[i] + " " + b[i] + " for " + a[i]);
+            none(at + "every pool of money, to the bit", off);
+            java.util.List<String> leaves = new java.util.ArrayList<>();
+            SaveFileCheck.leavesOff("", saveOf(fresh), saveOf(used), leaves);
+            none(at + "every figure of its save", leaves);
+        }
+        fresh.awaitSaves();
+        used.awaitSaves();
+    }
+
+    /** The city's own save, as it is written. */
+    static com.google.gson.JsonElement saveOf(Game g) throws Exception {
+        quietly(() -> g.saveGame(USED_SLOT, "used"));
+        g.awaitSaves();
+        return com.google.gson.JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(USED_SLOT)));
+    }
+
+    static void none(String label, java.util.List<String> off) {
+        assertTrue(label, off.isEmpty());
+        if (!off.isEmpty()) System.out.println("     " + SaveFileCheck.firstOff(off));
+    }
+
+    static Object read(Object o, String field) {
+        try {
+            java.lang.reflect.Field f = o.getClass().getDeclaredField(field);
+            f.setAccessible(true);
+            return f.get(o);
+        } catch (ReflectiveOperationException no) {
+            throw new IllegalStateException(no);
+        }
+    }
+
+    static void put(Object o, String field, Object value) {
+        try {
+            java.lang.reflect.Field f = o.getClass().getDeclaredField(field);
+            f.setAccessible(true);
+            f.set(o, value);
+        } catch (ReflectiveOperationException no) {
+            throw new IllegalStateException(no);
+        }
+    }
+
+    /* =====================================================================
+       18. A FIELD THAT DOES NOT SAY IT OUTLIVES THE CITY IS PUT BACK (NGR1)
+
+       The founding has no list of what it clears, so what could go wrong is a
+       field it cannot put back, or one kept without a reason. And the field
+       nobody's life above happens to move: every number, flag and word of a
+       played game set to what no city has, every object another city's, then a
+       founding.
+       ===================================================================== */
+    static void everyFieldIsPutBack(Path root) throws Exception {
+        System.out.println("\n--- 18. a field that does not say it outlives the city is put back (NGR1) ---");
+        java.util.List<String> cannot = new java.util.ArrayList<>(), noReason = new java.util.ArrayList<>();
+        int citys = 0;
+        for (java.lang.reflect.Field f : Game.class.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.isSynthetic()) continue;
+            OutlivesTheCity says = f.getAnnotation(OutlivesTheCity.class);
+            if (says == null) {
+                citys++;
+                if (java.lang.reflect.Modifier.isFinal(f.getModifiers())) cannot.add(f.getName());
+            } else if (says.value().isBlank()) noReason.add(f.getName());
+        }
+        System.out.println("  " + citys + " fields are the city's; the game keeps " + kept());
+        none("no field of the city's is final, for a founding could not put it back", cannot);
+        none("every field the game keeps says why", noReason);
+
+        Game other = quietly(() -> {
+            Game g = SaveFileCheck.handFounded(root, "poison-other", Founding.defaults().withUnfitted(true).withGold(true));
+            town(g);
+            g.simulateMonths(3);
+            return g;
+        });
+        Game used = quietly(() -> SaveFileCheck.handFounded(root, "poison-used", Founding.defaults()));
+        int set = 0;
+        for (java.lang.reflect.Field f : Game.class.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.isSynthetic() || f.isAnnotationPresent(OutlivesTheCity.class)) continue;
+            f.setAccessible(true);
+            Object poison = poison(f.getType(), f.get(used));
+            f.set(used, poison != null ? poison : f.get(other));
+            set++;
+        }
+        assertTrue("the fixture: all " + citys + " are another city's or nobody's", set == citys && used.getMonth() == POISON);
+        quietly(() -> used.newGame(Founding.defaults()));
+        standsAsFresh("after a game of nobody's fields", quietly(() -> SaveFileCheck.handFounded(root, "poison-fresh", Founding.defaults())), used);
+    }
+
+    static final int POISON = 77;
+
+    /** A value no city has, for a number, a flag, a word or a choice; null for an object. */
+    static Object poison(Class<?> type, Object was) {
+        if (type == int.class || type == Integer.class) return POISON;
+        if (type == long.class || type == Long.class) return (long) POISON;
+        if (type == double.class || type == Double.class) return POISON + .5;
+        if (type == boolean.class || type == Boolean.class) return !Boolean.TRUE.equals(was);
+        if (type == String.class) return "poison";
+        if (type.isEnum()) {
+            Object[] all = type.getEnumConstants();
+            return all[all.length - 1] == was ? all[0] : all[all.length - 1];
+        }
+        return null;
+    }
+
+    /* =====================================================================
+       19. WHAT THE WINDOW KEEPS OF A CITY (NGR1)
+
+       The interface's own state is the same question: a window's settings are
+       the player's and stay (UserInterface, WHAT THE WINDOW MAY KEEP OF A
+       CITY), and what was half made of the last city or read off it goes. So
+       every number, flag, word, choice and collection the window and its tabs
+       hold is set, another city opened as Found and Load open one, and what is
+       still set has to be named here as the window's. A field new to a screen
+       is red until it is put back in its leaveCity(), or forget(), or named.
+       ===================================================================== */
+    /** The window's own, each by who holds it and its name; the first word says which kind. */
+    static final Map<String, String> WINDOWS = new LinkedHashMap<>();
+    static void windows(String kind, String... names) { for (String n : names) WINDOWS.put(n, kind); }
+    static {
+        windows("the page a tab was left on, as the rail returns to it", "UserInterface.currentScreen", "BankScreen.bankArea", "BankScreen.bankPage", "BankScreen.side",
+                "CentralBankScreen.page", "BuildScreen.pageTitle", "ConstructionScreen.tab", "FinancesScreen.financeArea", "FinancesScreen.financePage",
+                "GovernmentScreen.govPage", "InfrastructureScreen.infraPage", "PolicyScreen.policyArea", "PolicyScreen.policyPage", "SectorScreen.sectorPage",
+                "ServicesScreen.serviceArea", "ServicesScreen.servicePage", "TradeScreen.tradeArea", "TradeScreen.tradePage", "SummaryScreen.needsView");
+        windows("what a view shows, folds or sorts by, as the player set it", "BankScreen.profitYear", "FinancesScreen.borrowMore", "FundScreen.activityMonths", "FundScreen.filter", "FundScreen.group",
+                "FundScreen.query", "FundScreen.resultsFilter", "FundScreen.resultsQuery", "FundScreen.searchRows", "HistoryScreen.gdpLayers", "HistoryScreen.historyFilter",
+                "HistoryScreen.historyLog", "HistoryScreen.historySeeded", "InfrastructureScreen.freightDivision", "LandScreen.detailsOpen", "HouseholdDebtPanel.adult",
+                "HouseholdDebtPanel.annual", "HouseholdDebtPanel.stage", "HouseholdDebtPanel.tier", "PeopleScreen.householdPerFamily", "PeopleScreen.yearView",
+                "PolicyScreen.schoolingStage", "RankingsScreen.aroundYou", "RankingsScreen.atAge", "RankingsScreen.browseAll", "RankingsScreen.drawer",
+                "RankingsScreen.filter", "RankingsScreen.measure", "SectorScreen.freightDivision", "SectorScreen.sectorsExpanded", "SectorScreen.showChange",
+                "SectorScreen.showShare", "SectorScreen.statementView", "TradeScreen.byBusiness", "PartnersPage.good", "PartnersPage.span", "TradeScreen.showRiver");
+        windows("the window itself: its speed, its boxes, its frame and the pointer", "UserInterface.speedIndex", "UserInterface.inboxOpen", "UserInterface.chartFullOwner",
+                "UserInterface.chartFullTop", "UserInterface.cinematic", "UserInterface.cinematicKeepsChrome", "UserInterface.cityOpen", "UserInterface.clockHeld", "UserInterface.correcting",
+                "UserInterface.lastFrame", "UserInterface.lastWheelNanos", "UserInterface.letGo", "UserInterface.pageScrollAt", "UserInterface.pressHeld",
+                "UserInterface.railJump", "UserInterface.rebuiltInPlace", "UserInterface.redrawPending", "UserInterface.settlingScroll", "UserInterface.speedWidth",
+                "UserInterface.tearingDown", "HistoryScreen.chartFull", "HistoryScreen.pageWidth", "PeopleScreen.booksHooked", "RankingsScreen.pageWidth");
+        windows("said and spent within one draw", "BankScreen.scrollTarget", "BuildScreen.barFills", "BuildScreen.landOn", "BuildScreen.orderMarket",
+                "GovernmentScreen.scrollTarget", "HistoryScreen.scrollTarget", "InfrastructureScreen.toTop", "ServicesScreen.atTop", "TradeScreen.scrollTarget");
+        windows("the clock's pace, struck a frame at a time", "ClockPace.afterRedraw", "ClockPace.dropped", "ClockPace.redrawBegan", "ClockPace.redrawCost", "ClockPace.redrawGap",
+                "ClockPace.redrawing", "ClockPace.secondsPerMonth", "ClockPace.sinceRedraw");
+        windows("set for the length of one call", "UserInterface.replayMonth");
+        windows("the Save of a city the player has left is still his news", "UserInterface.savesAsked");
+        windows("the saved cities' board, made again for the city in play", "RankingsScreen.leftOut", "RankingsScreen.notAtAge", "RankingsScreen.onBoardAtAge",
+                "RankingsScreen.onBoardMonth", "RankingsScreen.overKey", "RankingsScreen.readAgain", "RankingsScreen.reading", "RankingsScreen.savedReadable");
+    }
+
+    /** The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. */
+    static final Map<String, String> SHOWN = new LinkedHashMap<>();
+    static void shown(String kind, String... names) { for (String n : names) SHOWN.put(n, kind); }
+    static {
+        shown("the window itself, its layers and how it is laid, set at each place or redraw", "Frame.mode", "Frame.cinematic", "BorrowTicket.onMap", "BorrowTicket.over", "AlertRow.small", "MapCards.left", "MapView.besideRight",
+                "MapView.cinematic", "MapView.covered", "MapView.groundWatched", "MapView.landTools", "MapView.legendOut", "MapView.paddedStyle", "MapView.plainStyle", "MapView.running");
+        shown("put back, to what the check sets it to", "MapView.bigOpen", "Near.have");
+        shown("the pointer, the press and the keys held", "MapView.boxX", "MapView.boxY", "MapView.boxing", "MapView.camNanos", "MapView.hitTol", "MapView.hitX", "MapView.hitY",
+                "MapView.hoverShift", "MapView.keyA", "MapView.keyD", "MapView.keyNanos", "MapView.keyS", "MapView.keyW", "MapView.lastX", "MapView.lastY", "MapView.moved",
+                "MapView.nationX", "MapView.nationY", "MapView.pressButton", "MapView.pressX", "MapView.pressY", "MapView.pressed", "MapView.quoteUsed");
+        shown("a stamp beside the city's own map, shore or book it is of, compared with it", "MapView.craneVersion", "MapView.marksYear", "MapView.tintsAt", "MapView.tintsKey",
+                "MapView.yardBerthsMonth", "MapView.yardBerthsVersion", "Near.key", "Search.key", "Search.scale", "Search.x0", "Search.x1", "Search.y0", "Search.y1", "MapLit.rowsAt");
+        shown("read, counted or drawn again at a frame or a redraw", "NeedsBar.lit", "MapLit.districtsTinted", "MapLit.tilesTinted", "MapView.chartWholeDisc", "MapView.chipsFor",
+                "MapView.dirty", "MapView.drawnClock", "MapView.farRecoloured", "MapView.framesDrawn", "MapView.globeInputs", "MapView.headFor", "MapView.inputs", "MapView.labelScore",
+                "MapView.labelX", "MapView.labelY", "MapView.labelsAtScale", "MapView.legendRelief", "MapView.legendTier", "MapView.legendZones", "MapView.nationsWaiting",
+                "MapView.tallyEvicted", "MapView.tallyTasks", "MapView.tallyThisFrame", "MapView.worldLabelBothW", "MapView.worldLabelH", "MapView.worldLabelW",
+                "MapTiles.paints", "MapTiles.stamps", "Search.searches");
+        shown("a replay's and a check's holds", "MapView.keepPictures", "Reads.pinned", "MapLit.most");
+    }
+
+    static void theWindowKeepsItsOwn(Path root) throws Exception {
+        System.out.println("\n--- 19. what the window keeps of a city (NGR1) ---");
+        Game g = quietly(() -> SaveFileCheck.handFounded(root, "window", Founding.defaults()));
+        ham.citybuildersim.ui.UserInterface ui = new ham.citybuildersim.ui.UserInterface(g);
+        java.util.IdentityHashMap<Object, Object> held = new java.util.IdentityHashMap<>();
+        java.util.ArrayDeque<Object> todo = new java.util.ArrayDeque<>(java.util.List.of(ui));
+        record Set_(Object on, java.lang.reflect.Field f, String name, Object put) { }
+        java.util.List<Set_> all = new java.util.ArrayList<>();
+        java.util.List<Object> bags = new java.util.ArrayList<>();
+        java.util.Set<String> names = new java.util.TreeSet<>();
+        while (!todo.isEmpty()) {
+            Object o = todo.poll();
+            if (held.put(o, o) != null) continue;
+            for (Class<?> k = o.getClass(); k != null && k != Object.class; k = k.getSuperclass())
+                for (java.lang.reflect.Field f : k.getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.isSynthetic()) continue;
+                    f.setAccessible(true);
+                    Object was = f.get(o);
+                    if (aScreens(was)) todo.add(was);
+                    if (java.lang.reflect.Modifier.isFinal(f.getModifiers())) continue;
+                    Object put = poison(f.getType(), was);
+                    if (put == null) continue;
+                    String name = k.getSimpleName() + "." + f.getName();
+                    names.add(name);
+                    all.add(new Set_(o, f, name, put));
+                }
+        }
+        assertTrue("the fixture: the window, its tabs and their parts are found (" + held.size() + "), and what they hold (" + all.size() + ")",
+                held.containsKey(read(ui, "tradeScreen")) && held.containsKey(read(read(ui, "financesScreen"), "fundScreen")) && all.size() > 100);
+        for (Set_ s : all) s.f.set(s.on, s.put);
+
+        // ...and a collection's part, a cap that is not the default, and the books of one of the last city's businesses.
+        Object build = read(ui, "buildScreen"), sector = read(ui, "sectorScreen"), finances = read(ui, "financesScreen");
+        @SuppressWarnings("unchecked") Map<String, Object> dialled = (Map<String, Object>) read(build, "orderQty");
+        @SuppressWarnings("unchecked") Map<String, Object> staged = (Map<String, Object>) read(read(ui, "policyScreen"), "policyStaged");
+        @SuppressWarnings("unchecked") Map<String, Object> flags = (Map<String, Object>) read(read(ui, "policyScreen"), "flagSeen");
+        @SuppressWarnings("unchecked") java.util.Set<String> news = (java.util.Set<String>) read(read(ui, "servicesScreen"), "seen");
+        dialled.put("House", 9L);
+        staged.put("sales", .5);
+        flags.put("flag", 1);
+        news.add("news");
+        put(build, "fundCap", Auction.Cap.FILL);
+        put(finances, "borrowCap", Auction.Cap.FILL);
+        Sector lastCitys = g.getSectors().construction();
+        put(sector, "openSector", lastCitys);
+
+        quietly(() -> g.newGame(Founding.defaults()));
+        for (String step : new String[] { "leaveTheLastCity", "anotherCity" }) {   // what foundCity() and loadSlot() do before they open it
+            java.lang.reflect.Method m = ham.citybuildersim.ui.UserInterface.class.getDeclaredMethod(step);
+            m.setAccessible(true);
+            m.invoke(ui);
+        }
+        java.util.Set<String> still = new java.util.TreeSet<>();
+        for (Set_ s : all) if (s.put.equals(s.f.get(s.on))) still.add(s.name);
+        java.util.List<String> last = still.stream().filter(n -> !WINDOWS.containsKey(n)).toList();
+        none("every figure, flag and word of the last city's is put back, or is named as the window's", last);
+        none("...and every one so named is there to be", WINDOWS.keySet().stream().filter(n -> !names.contains(n)).toList());
+        assertTrue("nothing is dialled up, staged or read of the new city", dialled.isEmpty() && staged.isEmpty() && flags.isEmpty() && news.isEmpty());
+        assertTrue("the caps are the defaults", read(build, "fundCap") == null && read(finances, "borrowCap") == Auction.Cap.DEFAULT);
+        assertTrue("the business open is the new city's, of the same trade", read(sector, "openSector") == g.getSectors().construction()
+                && g.getSectors().construction() != lastCitys);
+        assertTrue("the clock is paused, on the city's first day", Boolean.FALSE.equals(read(ui, "clockRunning"))
+                && ((ClockPace) read(ui, "pace")).progress() == 0);
+    }
+
+    /** A part of the window that holds something of its own: a tab, a page of one, its chips, the clock's pace. Not the founding page, set afresh as it opens (FoundingScreen.show()), and not the kept nodes. */
+    static boolean aScreens(Object o) {
+        if (o == null || o.getClass().isHidden() || o.getClass().isEnum() || o.getClass().isRecord() || o instanceof javafx.scene.Node) return false;
+        if (o instanceof ClockPace) return true;
+        String name = o.getClass().getName();
+        return name.startsWith("ham.citybuildersim.ui.") && !name.startsWith("ham.citybuildersim.ui.Kept") && !name.endsWith(".FoundingScreen");
     }
 
     static void cleanUp(Path root) {

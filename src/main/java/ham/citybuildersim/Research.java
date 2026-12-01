@@ -1144,7 +1144,7 @@ public final class Research {
         pots.replaceAll((field, pot) -> pot * scale);
     }
 
-    /** A new game: no grant, no prize, no pot, no post, no work piled, nothing found, no lab too many and no event (Game.buildWorld()). */
+    /** A new game: no grant, no prize, no pot, no post, no work piled, nothing found, no lab too many and no event. */
     public void reset() {
         grants.clear();
         prizes.clear();

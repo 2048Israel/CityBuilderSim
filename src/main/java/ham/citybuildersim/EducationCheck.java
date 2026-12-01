@@ -95,6 +95,8 @@ public class EducationCheck {
     static Game city(GameFiles files) {
         Game g = new Game(files == null ? GameFiles.scratch("educheck") : files);
         g.newGame();
+        // THE SCHOOLS ARE THE ONES IT BUILDS (EDU2): what a town without one is like, and what each adds to it. The founding's are FoundingSchoolsCheck's.
+        g.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
         // THE DEFAULTS PUT BACK IN THE FIXTURE (R0, OP1): this harness is about the grant, the loans and the fees, and until OP1 on history's
         // dates the grant was shut and the treasury lent nothing until student aid opened (1939). Since OP1 every lever is open from the
         // founding, and the defaults are put back before a month.

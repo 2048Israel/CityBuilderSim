@@ -1,6 +1,6 @@
-# Icons.java - 1,086 lines · 7 methods · 198 constants · interface
+# Icons.java - 1,118 lines · 7 methods · 208 constants · interface
 
-`ham/citybuildersim/ui/Icons.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Icons.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The rail's icons, as vector outlines - and since 0.7.24 the Build tab's, one
 > per category, the few the frame draws (the money block, the "Needs you"
@@ -52,7 +52,7 @@
 
 **Uses:** [Sectors](Sectors.md) (17), [DecisionLog](DecisionLog.md) (10), [Good](Good.md) (1), [Sector](Sector.md) (1)
 
-**Used by (30):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingLook](BuildingLook.md), [CentralBankScreen](CentralBankScreen.md), [FinancesScreen](FinancesScreen.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [HistoryScreen](HistoryScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MapView](MapView.md), [NeedsBar](NeedsBar.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyScreen](PolicyScreen.md), [RankingsScreen](RankingsScreen.md), [ResearchScreen](ResearchScreen.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [ZoningScreen](ZoningScreen.md)
+**Used by (32):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [BorrowScreen](BorrowScreen.md), [BorrowTicket](BorrowTicket.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingLook](BuildingLook.md), [CentralBankScreen](CentralBankScreen.md), [FinancesScreen](FinancesScreen.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [HistoryScreen](HistoryScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MapView](MapView.md), [NeedsBar](NeedsBar.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyScreen](PolicyScreen.md), [RankingsScreen](RankingsScreen.md), [ResearchScreen](ResearchScreen.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [ZoningScreen](ZoningScreen.md)
 
 ## Sections
 
@@ -71,6 +71,7 @@
 | 880 | · stone, cement, wood and building |
 | 937 | · coal, oil and refining |
 | 982 | · offices, farms, freight, vehicles, luxury and meals |
+| 1052 | · the paper the city sells, and the borrow screen's own (UX15): Lucide's (ISC), each one path |
 
 ## Constants
 
@@ -274,12 +275,22 @@
 | 1042 | `Icons.SHIRT` | `"M20.38 3.46 16 2a4 4 0 0 1 -8 0L3.62 3.46a2 2 0 0 0 -1.34 2.23l.58 3.47a1 1 ...` | A shirt (Lucide "shirt"). |
 | 1046 | `Icons.BAG` | `"M16 10a4 4 0 0 1 -8 0 M3.103 6.034h17.794 M3.4 5.467a2 2 0 0 0 -.4 1.2V20a2 ...` | A shopping bag (Lucide "shopping-bag"). |
 | 1050 | `Icons.CUP` | `"M10 2v2 M14 2v2 M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1 -4 4H7a4 4 0 0 1 -4-4V9a1 1 ...` | A cup of coffee (Lucide "coffee"). |
+| 1055 | `Icons.BILL` | `"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z M16 ...` | A bill: a note of money (Lucide "receipt"). |
+| 1058 | `Icons.BOND` | `"M15 12h-5 M15 8h-5 M19 17V5a2 2 0 0 0-2-2H4 M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 ...` | A bond: a certificate, rolled at its foot (Lucide "scroll-text"). |
+| 1061 | `Icons.AMORTIZING` | `"M3 3v16a2 2 0 0 0 2 2h16 M8 17V5 M13 17V9 M18 17v-3"` | An amortizing bond: what is owed, falling away (Lucide "chart-column-decreasing"). |
+| 1064 | `Icons.FLOATING` | `"M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1....` | A floating-rate note: the waves the dial makes (Lucide "waves"). |
+| 1067 | `Icons.LINKED` | `"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0...` | An inflation-linked bond: two links (Lucide "link"). |
+| 1070 | `Icons.CALLABLE` | `"M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"` | Callable: an arrow turning back (Lucide "undo-2"). |
+| 1073 | `Icons.QUICK` | `"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1.86.46l-1.92 6.02A1 1 0 0 0 13 1...` | An amount one press sets (Lucide "zap"). |
+| 1076 | `Icons.SLIDERS` | `"M21 4h-7 M10 4H3 M21 12h-9 M8 12H3 M21 20h-5 M12 20H3 M14 2v4 M8 10v4 M16 18v4"` | The rarer settings (Lucide "sliders-horizontal"). |
+| 1079 | `Icons.DOWN` | `"m6 9 6 6 6-6"` | A fold shut (Lucide "chevron-down"). |
+| 1082 | `Icons.UP` | `"m18 15-6-6-6 6"` | A fold open (Lucide "chevron-up"). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 54 | 1033 | **type** `public final class Icons` | The rail's icons, as vector outlines - and since 0.7.24 the Build tab's, one per category, the few the frame draws (the money block, the "Needs you" chip, the construction tab), and since UX6 the buildings' (BuildingL... |
+| 54 | 1065 | **type** `public final class Icons` | The rail's icons, as vector outlines - and since 0.7.24 the Build tab's, one per category, the few the frame draws (the money block, the "Needs you" chip, the construction tab), and since UX6 the buildings' (BuildingL... |
 | 56 | 1 | `private Icons()` |  |
 
 ### THE BUILD TAB'S AND THE FRAME'S (0.7.24) (lines 187-578)
@@ -314,9 +325,11 @@
 
 ### coal, oil and refining (lines 937-981)
 
-### offices, farms, freight, vehicles, luxury and meals (lines 982-1086)
+### offices, farms, freight, vehicles, luxury and meals (lines 982-1051)
+
+### the paper the city sells, and the borrow screen's own (UX15): Lucide's (ISC), each one path (lines 1052-1118)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1057 | 29 | `public static String placed(String path, double scale, double dx, double dy)` | An outline made smaller and moved on its grid, as path data: every coordinate times `scale`, then moved by (dx, dy) - the stroke, which the drawing sets and not the path, stays the grid's two units. |
+| 1089 | 29 | `public static String placed(String path, double scale, double dx, double dy)` | An outline made smaller and moved on its grid, as path data: every coordinate times `scale`, then moved by (dx, dy) - the stroke, which the drawing sets and not the path, stays the grid's two units. |
 

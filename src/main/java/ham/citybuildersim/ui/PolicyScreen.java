@@ -107,6 +107,12 @@ final class PolicyScreen {
         pool.forget();
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): nothing is staged, and no flag of it has been seen. */
+    void leaveCity() {
+        policyStaged.clear();
+        flagSeen.clear();
+    }
+
     /* =====================================================================
        POLICY (0.7.36): THE FRAME
 
@@ -679,7 +685,8 @@ final class PolicyScreen {
      * a dial for the preview (0.7.36). The city's own setters are the
      * levers' (Lever.apply); this puts the same move through a COPY
      * (TaxPolicy.copy()), whose setters clamp it as the city's would, so
-     * the previews are the model's reads of the copy - and it is keyed rather
+     * the previews are the model's reads of the copy (and, since FO2, the
+     * opening policies' Start through the city's own) - and it is keyed rather
      * than carried on the lever because a page draws a card's preview before
      * every lever on it has registered. A key that is not the policy's (the
      * city's share of tuition is Education's; the grant's basis and amount
@@ -777,6 +784,27 @@ final class PolicyScreen {
             + "books, and the difference added to the balance. The same way twice, so the difference is the answer even "
             + "where a line is not last month's to the dollar - the bank's tax is next month's, charged in arrears, and "
             + "the sales tax is scaled.";
+
+    /** The staged key of a sector's standing subsidy (FO2): the opening policies stage it, where the Subsidies page sets it at once. */
+    static String subsidyKey(Sector sector) { return SUBSIDY + sector.key(); }
+
+    private static final String SUBSIDY = "subsidy:";
+
+    /**
+     * The staged set put on the city, for the opening policies' Start (FO2): each dial through the setter its card's
+     * own Apply calls, each sector through the Subsidies page's, in the order they were moved; then the set is empty.
+     */
+    void applyOpening() {
+        for (Map.Entry<String, Double> e : new ArrayList<>(policyStaged.entrySet())) {
+            if (e.getKey().startsWith(SUBSIDY)) {
+                Sector s = sector(e.getKey().substring(SUBSIDY.length()));
+                if (s != null) ui.game.setAutoSubsidised(s, e.getValue() > 0);
+            } else {
+                onCopy(policy(), e.getKey(), e.getValue());
+            }
+        }
+        dropProposal();
+    }
 
     /* -------------------------------- the tray -------------------------------- */
 
@@ -907,9 +935,11 @@ final class PolicyScreen {
 
     /**
      * The foot of a card whose dial keeps its own Apply: the bar once its key is staged, nothing before. The
-     * bar is a scope of its own, keyed by the dial's key, since it comes and goes (Kept, KP2).
+     * bar is a scope of its own, keyed by the dial's key, since it comes and goes (Kept, KP2). None on the opening
+     * policies (FO2), whose Start applies every card's at once.
      */
     List<Node> applyFoot(String key, String label, Runnable apply) {
+        if (ui.openingPolicies.isUp()) return List.of();
         return isStaged(key) ? Kept.scope("applyBar:" + key, () -> List.<Node>of(applyBar(label, apply))) : List.of();
     }
 
@@ -6201,9 +6231,15 @@ final class PolicyScreen {
         Education schools = ui.game.getEducation();
         TaxPolicy policy = policy();
         double share = schools.getTuitionSubsidy();
-        double[] places = ui.game.getBuildingManager().getBuiltEducationPlaces();
-        boolean anyStanding = false;
-        for (EducationType kind : schoolKinds()) anyStanding |= places[kind.ordinal()] > 0;
+        // A school the city built: the founding schools' places (EDU2) were there before it.
+        BuildingManager buildings = ui.game.getBuildingManager();
+        double[] places = buildings.getBuiltEducationPlaces();
+        boolean anyStanding = false, founded = false;
+        for (EducationType kind : schoolKinds()) {
+            anyStanding |= places[kind.ordinal()] > buildings.foundingPlaces(kind);
+            founded |= buildings.foundingPlaces(kind) > 0;
+        }
+        boolean foundingOnly = founded;
 
         // Every dial on the page registered first, open or not, so the tray can name and apply them all.
         Lever shareLever = register(new Lever("tuition", "The city's share of tuition", share, 0, 1, .01,
@@ -6218,7 +6254,9 @@ final class PolicyScreen {
         if (!anyStanding) {
             page.getChildren().add(Kept.scope("noSchool", () -> {
                 HBox banner = statusBanner("No school yet", Palette.TEXT_LABEL,
-                        "No school is standing yet. The dials still set the price, the share and the grant for the first one.",
+                        foundingOnly ? "The city has built no school of its own yet. The dials set the price, the share and the grant of the founding schools' places, "
+                                + "and of the first it builds."
+                                : "No school is standing yet. The dials still set the price, the share and the grant for the first one.",
                         Icons.EDUCATION);
                 banner.getChildren().add(doorPill("Build · Education", Icons.BUILD, Palette.BUILDING,
                         () -> ui.buildScreen.openCategory(BuildAdvice.EDUCATION)));
@@ -6615,30 +6653,53 @@ final class PolicyScreen {
         page.getChildren().add(sectionHead("WHAT THE CITY WILL NOT LET FAIL", SUBSIDY_INFO,
                 quiet("paid last month " + money(ui.game.getTotalSubsidyPaid()) + " · a toggle applies at once")));
         page.getChildren().add(noteLine(firstWords(SUBSIDY_INFO), SUBSIDY_INFO, 1100));
-        GridPane grid = equalColumns(5, TILE_GAP);
+        page.getChildren().add(sectorGrid(5, sector -> {
+            boolean on = ui.game.isAutoSubsidised(sector);
+            double paid = ui.game.getSubsidyPaid(sector);
+            return subsidyCard(sector, on, on ? (paid > 0 ? "protected · " + money(paid) + " paid last month"
+                                                          : "protected, and it did not need it last month")
+                                              : "not protected", credit.isBorrowingBlocked(sector.key()), () -> {
+                ui.game.setAutoSubsidised(sector, !ui.game.isAutoSubsidised(sector));
+                showPolicyMenu();
+            });
+        }));
+    }
+
+    /** The same cards on the opening policies (FO2): a toggle is staged, for Start to set, where the page's applies at once. */
+    GridPane openingSubsidies(int across) {
+        return sectorGrid(across, sector -> {
+            boolean now = ui.game.isAutoSubsidised(sector), on = staged(subsidyKey(sector), now ? 1 : 0) > 0;
+            return subsidyCard(sector, on, on ? "protected from the first month" : "not protected", false, () -> {
+                if (on == now) stage(subsidyKey(sector), on ? 0 : 1); else unstage(subsidyKey(sector));
+                ui.redraw();
+            });
+        });
+    }
+
+    /** A card a sector, `across` of them side by side. */
+    private GridPane sectorGrid(int across, java.util.function.Function<Sector, VBox> draw) {
+        GridPane grid = equalColumns(across, TILE_GAP);
         int i = 0;
         for (Sector sector : ui.game.getSectors().all()) {
             final int at = i++;
             // Kept (KP6): a sector's card is a scope of its own, keyed by the sector; the lockout's tag comes and goes inside it.
             Kept.scope("sector:" + sector.key(), () -> {
-                boolean on = ui.game.isAutoSubsidised(sector);
-                double paid = ui.game.getSubsidyPaid(sector);
-                boolean blocked = credit.isBorrowingBlocked(sector.key());
-                VBox c = card(cardHead(Icons.ofSector(sector), Palette.BUSINESS, sector.label(), null, null),
-                        words(on ? (paid > 0 ? "protected · " + money(paid) + " paid last month"
-                                             : "protected, and it did not need it last month")
-                                 : "not protected", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
-                if (blocked) c.getChildren().add(Kept.scope("blocked", () -> tag("cannot borrow", Palette.BAD)));
-                c.getChildren().add(actionButton(Icons.SECTOR, Palette.MONEY, ACTION_INLINE,
-                        new Press(Look.CHOOSE, on ? "Stop protecting" : "Protect it", null), () -> {
-                            ui.game.setAutoSubsidised(sector, !ui.game.isAutoSubsidised(sector));
-                            showPolicyMenu();
-                        }));
+                VBox c = draw.apply(sector);
                 GridPane.setFillHeight(c, true);
                 c.setMaxHeight(Double.MAX_VALUE);
-                grid.add(c, at % 5, at / 5);
+                grid.add(c, at % across, at / across);
             });
         }
-        page.getChildren().add(grid);
+        return grid;
+    }
+
+    /** A sector's card: protected or not in words, the lockout's tag, and its toggle. */
+    private VBox subsidyCard(Sector sector, boolean on, String status, boolean blocked, Runnable toggle) {
+        VBox c = card(cardHead(Icons.ofSector(sector), Palette.BUSINESS, sector.label(), null, null),
+                words(status, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+        if (blocked) c.getChildren().add(Kept.scope("blocked", () -> tag("cannot borrow", Palette.BAD)));
+        c.getChildren().add(actionButton(Icons.SECTOR, Palette.MONEY, ACTION_INLINE,
+                new Press(Look.CHOOSE, on ? "Stop protecting" : "Protect it", null), toggle));
+        return c;
     }
 }

@@ -1,6 +1,6 @@
 # BankCheck.java - 5,204 lines · 37 methods · 25 constants · harnesses
 
-`ham/citybuildersim/BankCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BankCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The commercial bank, and the families it discharges.
 > 
@@ -66,7 +66,7 @@
 
 **Uses:** [Bank](Bank.md) (395), [BusinessDebtManager](BusinessDebtManager.md) (124), [Game](Game.md) (48), [HouseholdBalance](HouseholdBalance.md) (47), [Sectors](Sectors.md) (46), [MoneyAudit](MoneyAudit.md) (45), [ExchangeCheck](ExchangeCheck.md) (33), [Equity](Equity.md) (25), [PriceLevel](PriceLevel.md) (20), [Exchange](Exchange.md) (19), [FamilyStructure](FamilyStructure.md) (19), [DebtManager](DebtManager.md) (16), [PayTier](PayTier.md) (16), [GameFiles](GameFiles.md) (16), [CentralBank](CentralBank.md) (14), [OrderBook](OrderBook.md) (12), [BusinessInvestment](BusinessInvestment.md) (11), [Founding](Founding.md) (10), [DecisionLog](DecisionLog.md) (10), [TempDirs](TempDirs.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (6), [Household](Household.md) (6), [Debt](Debt.md) (6), [Sector](Sector.md) (5), [BusinessLoan](BusinessLoan.md) (3), [WageBand](WageBand.md) (3), [EconomyManager](EconomyManager.md) (3), [SectorBooks](SectorBooks.md) (3), [JobType](JobType.md) (3), [Ladder](Ladder.md) (3)... and 17 more
 
-**Used by (3):** [BondCheck](BondCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [YoungBankCheck](YoungBankCheck.md)
+**Used by (4):** [BankStanceCheck](BankStanceCheck.md), [BondCheck](BondCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [YoungBankCheck](YoungBankCheck.md)
 
 ## Sections
 

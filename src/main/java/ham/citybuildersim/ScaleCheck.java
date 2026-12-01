@@ -131,6 +131,9 @@ public class ScaleCheck {
     /** Jerus's two plans, in people: the copies whose sectors are free (section 6). */
     static final double[] FREE_PEOPLE = { 5e9, 1e10 };
 
+    /** The 1900 town's age, in months, when section 10 copies it (EDU2): of twelve strikes from 96 to 150 the copies part at 120, 132, 144 and 150 (a whole cell of households takes another class of home in the one; two of the four inside the laws) and not at the other eight (HTI1); 138 tracks the closest, people to 4.4e-5 and prices to 2.0e-5. */
+    static final int HISTORICAL_FIXTURE_MONTHS = 138;
+
     /** The least age section 6's town is copied at: QB1's quoted-borrowing town, grown by then to million-building interest decisions; since FS2 the copy is struck at the first month from it with the premises, not at it. */
     static final int FREE_FIXTURE_MONTHS = 225;
 
@@ -167,6 +170,9 @@ public class ScaleCheck {
      * 4 count those exactly.
      */
     static final long TRACK_CITY_TIMES = 10;
+
+    /** The capital section 9's bank is given before its city is copied, in what a resolution would leave it with (EDU2): a bank that fails does so in one month. */
+    static final double TRACK_BANK_CAPITAL = 4;
 
     /** The most months section 9 plays the grown city, its sectors held, to see its building sites empty before it is copied (BA1, 2026-11-04). */
     static final int TRACK_SITE_MONTHS = 60;
@@ -654,10 +660,14 @@ public class ScaleCheck {
                 g.simulateMonths(4);
                 LongPlaytest.build(g, "Convenience Store", 2);
                 LongPlaytest.build(g, "Construction Depot", 1);
-                g.simulateMonths(FIXTURE_MONTHS - g.getMonth());
+                // STRUCK WHERE NO CELL OF HOUSEHOLDS FLIPS (EDU2): at month 120 the small copy and its K-times copy had whole cells take
+                // different classes in month 122 (1,159 of one wanted against 2,009), and the 1900 laws compared two homes markets
+                // instead of two scales. Month 138's do not.
+                g.simulateMonths(HISTORICAL_FIXTURE_MONTHS - g.getMonth());
                 g.saveGame(10, "scalecheck 1900");
             });
         } finally { LongPlaytest.out = was; }
+        assertTrue("fixture: the 1900 town holds its founding schools (EDU2)", g.getBuildingManager().foundingPlaces(EducationType.ELEMENTARY) > 0);
         assertTrue("fixture: the city keeps its 1900 founding and 1901 ladder", g.getFounding().isUnfitted()
                 && WageLadder.of(g.getFounding()) == WageLadder.Y1901);
         assertTrue("fixture: horse hands put posts past the buildings", postsPast(g.getBuildingManager()) > 0);
@@ -689,7 +699,7 @@ public class ScaleCheck {
         assertTrue("horse hands differ from the model's factor by at most half a post per tier", worst <= .5);
         out.printf("   %d unfitted piece counts scaled; horse rounding at most %.6f post per tier%n", pieces, worst);
         var haul = g.getSectors().freight().haulage();
-        // The fleet has bought its motors by month 120. Measure the horse form
+        // The fleet has bought its motors by then. Measure the horse form
         // on the same live demand as a control, then restore its actual share.
         double motorShare = haul.getHorseShare();
         haul.setHorseShare(1);
@@ -1151,16 +1161,21 @@ public class ScaleCheck {
         out.printf("      the city side: %,d copies of the grown city, its copy %,d%n", times[0], times[1]);
         Figures[][] seen = new Figures[2][FREE_MONTHS];
         double[][] registers = new double[2][FREE_MONTHS + 1];
+        boolean failed = false;
         for (int c = 0; c < 2; c++) {
             Game g = trackCopy(root, sites, times[c], "track" + times[c], null);
             assertTrue("the copy at K = " + times[c] + " loads", g.getLoadFailure() == null);
             registers[c][0] = registersMiss(g);
+            // Read by its failures and not by isInsolvent(): the treasury resolves a failed bank in the same month (REV-EDU2 P1-2).
+            int failures = g.getBank().getFailures();
             for (int i = 0; i < FREE_MONTHS; i++) {
                 quietly(() -> g.simulateMonths(1));
                 seen[c][i] = new Figures(g);
                 registers[c][i + 1] = registersMiss(g);
+                failed |= g.getBank().getFailures() != failures;
             }
         }
+        assertTrue("fixture: neither city's bank fails in the months (EDU2)", !failed);
         double[] worst = new double[Figures.NAMES.length];
         for (int i = 0; i < FREE_MONTHS; i++) {
             double[] miss = seen[1][i].missAgainst(seen[0][i], TRACK_TIMES);
@@ -1243,6 +1258,13 @@ public class ScaleCheck {
         // FS2: the sites are emptied by this fixture's own months, every sector held, so a town that keeps one on site fails as a fixture (no Observation)
         boolean sitesEmpty = left == 0;
         assertTrue("fixture: ...and nothing is under construction when the copies are taken (within " + TRACK_SITE_MONTHS + " months)", sitesEmpty);
+        // A BANK'S FAILURE IS ONE MONTH, which no K scales (EDU2; as SK1's branches, held in trackCopy()). On EDU2's path the grown city's bank came
+        // to its equity's nothing: the city's copy failed in month 1, by 5.5 a copy of it, and the copy K times over, 3.8 the other side of the line, in
+        // month 5, so the treasury's 1,288 for its shares stood 3.2e-2 of its cash between them for four months. The treasury pays in what a
+        // resolution would TRACK_BANK_CAPITAL times over, and section 9 asserts that neither fails.
+        double capital = TRACK_BANK_CAPITAL * g.getBank().resolutionExitEquity();
+        g.setCashForTest(g.getCash() - capital);
+        g.getBank().takeResolutionCapital(capital);
         quietly(() -> g.saveGame(10, "scalecheck grown, sites empty"));
         return sitesEmpty ? files : null;
     }
@@ -1466,8 +1488,12 @@ public class ScaleCheck {
             // MortgageCheck and BankCheck: the bank's equity moved by its income and its named causes.
             if (g.getBank().getBranches() > 0) {
                 Bank.EquityMovement em = g.getBank().equityMovement();
-                miss("the bank's equity moved by its income and named causes (MortgageCheck, BankCheck)", 1e-6, 1e-6,
-                        em.residual(), em.scale());
+                // ...the floor at the size of the SHEET too (EDU2): its equity is what the sheet's cash and deposits leave, so its closing rounds
+                // at their size, which em.scale() does not read. Where the equity is thin (a copy's 1.2e8 of a sheet of 2.1e10, whose
+                // step is 3.8e-6) the 5.4e-6 missed is one or two steps of that, but the tolerance read against it was a floor of 1.9e-6.
+                double sheet = Math.abs(g.getBank().getCash()) + g.getBank().getDeposits();
+                miss("the bank's equity moved by its income and named causes (MortgageCheck, BankCheck)", 1e-6,
+                        Math.max(1e-6, MoneyAudit.ULP_STEPS * Math.ulp(sheet)), em.residual(), em.scale());
             }
             // LongPlaytest: the audit's MONEY lines are the central bank's issued less retired.
             double made = cb.getIssued() - cb.getRetired();

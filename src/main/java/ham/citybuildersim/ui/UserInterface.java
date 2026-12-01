@@ -78,6 +78,7 @@ public class UserInterface extends Application {
     final RankingsScreen   rankingsScreen   = new RankingsScreen(this);   // the Rankings tab (LB2), after History
     final SummaryScreen    summaryScreen    = new SummaryScreen(this);   // the left panel's content, not a tab
     final FoundingScreen   foundingScreen   = new FoundingScreen(this);  // New city's screen (0.7.10; Start New Game's until 0.7.21)
+    final OpeningPolicies  openingPolicies  = new OpeningPolicies(this); // ...and the popup after it: the promises before the first month (FO2)
     final ConstructionScreen constructionScreen = new ConstructionScreen(this);  // the construction page (0.7.22), the Build tab's
 
     /* ---------------------------------------------------------------------
@@ -546,6 +547,13 @@ public class UserInterface extends Application {
     private boolean letGo;
     /** The scene property that says a button is down (0.7.40), for what waits on a timer outside this class (TimeChart's settle). */
     static final String PRESS_HELD = "UserInterface.pressHeld";
+    /** Whether the button that is down went down on something the clock waits for (HOLDS_CLOCK): no month lands until it comes up. */
+    private boolean clockHeld;
+    /**
+     * The property on a node whose press books the figures on it (UX15: Borrow): no month lands between the press and the release, as none
+     * does under a confirmation (0.7.22). A month turned under one press of Borrow in four at 10x, and under every one at 50x.
+     */
+    static final String HOLDS_CLOCK = "UserInterface.holdsClock";
 
     /** The date line, kept so a day can be repainted without a whole redraw. */
     private Label dayLabel;
@@ -766,7 +774,8 @@ public class UserInterface extends Application {
         // sidebar (UX4) at its right; the overlays
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
-        this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box);
+        this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
+                frame.borrowDock, frame.ticket.box);
 
         /*
          * THE PANEL, over the stage (0.7.24): the construction panel at the
@@ -974,6 +983,12 @@ public class UserInterface extends Application {
             // A replay's keys (TR1; ReplayMode.key()): taken, and consumed, before the clock's Space and the ladder's arrows.
             if (replayKey(e, typing)) { e.consume(); return; }
 
+            // THE OPENING POLICIES (FO2): Enter starts, Esc skips, and P opens no menu over them.
+            if (openingPolicies.key(e.getCode())) {
+                e.consume();
+                return;
+            }
+
             /*
              * THE MAP'S CARD TAKES ESC, ENTER AND CTRL+A (0.7.137, batch M6;
              * docs/studies/spec-earth.md 3): while the land office's map is
@@ -1059,7 +1074,10 @@ public class UserInterface extends Application {
                  * main menu from anywhere, and the main menu is where this
                  * screen came from.
                  */
-                if (foundingScreen.foundIfReady()) e.consume();
+                if (foundingScreen.foundIfReady()) {
+                    openingPolicies.heldEnter();        // (FO2) this Enter, still down, starts nothing on the popup it opened
+                    e.consume();
+                }
             } else if (!typing && e.getCode() == javafx.scene.input.KeyCode.SPACE
                     && !isGameMenu(currentScreen)) {
                 /*
@@ -1146,6 +1164,7 @@ public class UserInterface extends Application {
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_RELEASED, e -> {
             // A pan key let go (0.7.135): heard even while typing, so none is left held.
             if (panKeys != null && panKeys.panKey(e.getCode(), false)) e.consume();
+            openingPolicies.released(e.getCode());
         });
 
         // THE SCROLL UNDER A CRUMB (UX2; Frame.file()): the page's place filed at every press and Esc, before the click's hand
@@ -1393,8 +1412,8 @@ public class UserInterface extends Application {
         // is open (0.7.22): on a cold start there is nothing of a city to
         // show around them. See menuPage().
         boolean overBackdrop = !cityOpen && coldMenu(screen);
-        showTitleLayer("showMainMenu".equals(screen) || FoundingScreen.SCREEN.equals(screen) || overBackdrop,
-                FoundingScreen.SCREEN.equals(screen) || overBackdrop);
+        boolean founding = FoundingScreen.SCREEN.equals(screen) || OpeningPolicies.SCREEN.equals(screen);
+        showTitleLayer("showMainMenu".equals(screen) || founding || overBackdrop, founding || overBackdrop, keepPage);
         refreshConstructionPanel();
         refreshHeader();
         refreshTabRail();
@@ -1510,7 +1529,7 @@ public class UserInterface extends Application {
 
     /** The screens isGameMenu() names, in one list so a check can walk them (TR2's review: ReplayCheck kept a copy of it). */
     static final List<String> GAME_MENUS = List.of("showMainMenu", "showSavingMenu", "showSaveSlotConfirm",
-            "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, ReplayMode.LIST);
+            "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, OpeningPolicies.SCREEN, ReplayMode.LIST);
 
     /**
      * Where a scroller inside the CURRENT screen was left, by name.
@@ -3047,8 +3066,9 @@ public class UserInterface extends Application {
 
        ONE LAYER, TWO SCREENS. The layer (titleLayer) sits in windowStack over
        the whole window - the rail, the panels and the header under it - and
-       clearMenu() shows it for this screen and the founding screen
-       (FoundingScreen, dimmed) and takes it away for every other - but for
+       clearMenu() shows it for this screen, the founding screen
+       (FoundingScreen, dimmed) and the opening policies over the same dimmed
+       backdrop (OpeningPolicies, FO2) and takes it away for every other - but for
        the menu's own Load, Save and Settings only in a city: with no city
        open they draw on it too since 0.7.22, a panel over the dimmed
        backdrop (COLD-START SETTINGS, LOAD AND SAVE GO OVER THE BACKDROP).
@@ -3058,7 +3078,7 @@ public class UserInterface extends Application {
        the way back to it.
        ===================================================================== */
 
-    /** The layer the main menu and the founding screen draw on - and, with no city open, Settings, Load and Save (0.7.22): the backdrop, a dimmer, and what the screen puts on it. */
+    /** The layer the main menu, the founding screen and the opening policies (FO2) draw on - and, with no city open, Settings, Load and Save (0.7.22): the backdrop, a dimmer, and what the screen puts on it. */
     private StackPane titleLayer;
     private javafx.scene.canvas.Canvas backdrop;
     private Region titleDim;
@@ -3079,7 +3099,7 @@ public class UserInterface extends Application {
      * The title layer shown or taken away, and emptied for the screen about
      * to draw on it. Called by clearMenu() on every screen change.
      */
-    private void showTitleLayer(boolean show, boolean dim) {
+    private void showTitleLayer(boolean show, boolean dim, boolean keep) {
         if (windowStack == null) return;
         if (!show) {
             if (titleLayer != null) windowStack.getChildren().remove(titleLayer);
@@ -3112,7 +3132,8 @@ public class UserInterface extends Application {
             titleLayer.setStyle("-fx-background-color: " + Palette.STAGE + ";");
         }
         Kept.give(titleDim.visibleProperty(), dim);
-        titleContent.getChildren().clear();
+        // A kept screen's redraw (the opening policies', FO2) sets its nodes on the ones on show.
+        if (!keep) titleContent.getChildren().clear();
         if (!windowStack.getChildren().contains(titleLayer)) {
             // Over the window, under a dialog that might already be up.
             windowStack.getChildren().add(1, titleLayer);
@@ -3768,6 +3789,7 @@ public class UserInterface extends Application {
         }
 
         // A load replaces the city - Continue's autosave on a cold start included.
+        leaveTheLastCity();
         anotherCity();
         // ...and what it was already saying before the save is not toasted again (PT1).
         game.getInbox().markAllToasted(toasted);
@@ -3781,7 +3803,7 @@ public class UserInterface extends Application {
      * what they are doing can do something on - and because the rail is on
      * screen from here, every other screen is one click away rather than three.
      */
-    private void openCity() {
+    void openCity() {   // package-private since FO2: the opening policies' Start and Skip
         /*
          * THE CITY'S NAME IN THE WINDOW'S TITLE (0.7.10), beside the build -
          * set here because this is where every city opens, founded or loaded.
@@ -3816,9 +3838,11 @@ public class UserInterface extends Application {
         buildScreen.buildCategory = BuildScreen.BUILD_HOME;
         buildScreen.measurePicked.clear();
         // ...and the land office forgets what it last showed: nothing on a new shelf is NEW (0.7.26).
-        if (!replayKeepsMap()) landScreen.forget();     // (TR1) a replay's load keeps the map that is over the window, and its view
+        boolean keepsMap = replayKeepsMap();
+        if (!keepsMap) landScreen.forget();     // (TR1) a replay's load keeps the map that is over the window, and its view
+        else if (replayMonth) landScreen.mapView().replayMonth();
         // ...and the frame the scrolls the path's levels were left at, and its Wide (UX2, REV-UX2).
-        if (frame != null) frame.forget();
+        if (frame != null) frame.forget(replayMonth && keepsMap);
         // ...and the alerts' page: nothing of the last city's open (UX3).
         alertsScreen.forget();
         // ...and People: no month has just landed on it (0.7.27).
@@ -3847,12 +3871,56 @@ public class UserInterface extends Application {
         forgetChrome();
     }
 
-    /** The founding screen's last step: found the city as chosen, and open it. */
+    /* ===== WHAT THE WINDOW MAY KEEP OF A CITY (NGR1, 2026-11-30) =============
+     *
+     * The player's own settings of the window outlive a city: the speed, the
+     * scrolls, the page and fold each tab was left on, a chart's range and its
+     * hidden lines, a list's filter and its words, the pinned places and cards.
+     *
+     * What was half made of the last city, or read off it, does not: a fund's
+     * ticket, an order's count, the borrow page's ask and its cap, a staged
+     * dial, a pick to demolish, a nation or a bond open by its number, a chart
+     * dragged to the last city's months, an export's report, and the clock. A
+     * city opened in a window that has shown another opens as it does in a new
+     * one: paused, on its first day. NewGameCheck's section on the window holds
+     * every one of the screens' own fields to being put back here, or named
+     * there as the window's.
+     *
+     * NOT a replay's loads: those follow one city from month to month, and what
+     * its player had half made in one month is what the next's clicks are made
+     * on. So this is apart from anotherCity(), which they do run.
+     * ====================================================================== */
+
+    /** The player has opened another city - a founding, or a load that went through: nothing half made of the last one is this one's. Before anotherCity(). */
+    private void leaveTheLastCity() {
+        clockRunning = false;
+        pausedBecause = null;
+        pausedOnKey = "";
+        clockAt = -1;
+        pace.stopped();
+        receiptSeen = 0;
+        inboxExpanded = "";
+        landScreen.leaveCity();
+        peopleScreen.leaveCity();
+        historyScreen.leaveCity();
+        servicesScreen.leaveCity();
+        buildScreen.leaveCity();
+        constructionScreen.leaveCity();
+        sectorScreen.leaveCity();
+        bankScreen.leaveCity();
+        financesScreen.leaveCity();
+        tradeScreen.leaveCity();
+        policyScreen.leaveCity();
+        openingPolicies.leaveCity();
+    }
+
+    /** The founding screen's last step: found the city as chosen, and offer its opening policies (FO2), whose Start or Skip opens it. */
     void foundCity(Founding choices) {
         game.newGame(choices);
         Currency.use(game.getCurrency());   // FM1: the founded city's sign
+        leaveTheLastCity();
         anotherCity();
-        openCity();
+        openingPolicies.show();
     }
 
     /* ===== THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) ================
@@ -4162,7 +4230,7 @@ public class UserInterface extends Application {
     }
 
     /** Every tooltip showing, put away - so one is not left hanging over the menu Esc opens. */
-    private static void hideTooltips() {
+    static void hideTooltips() {
         for (javafx.stage.Window w : new ArrayList<>(javafx.stage.Window.getWindows())) {
             if (w instanceof Tooltip tip && tip.isShowing()) tip.hide();
         }
@@ -4949,6 +5017,24 @@ public class UserInterface extends Application {
        The stage gains the width: at 1,389 px it was about 743 px wide and is
        about 1,269 now, with the tab closed.
        ===================================================================== */
+
+    /** The borrow ticket opened over the map (UX15; BorrowTicket): the one method a console's Borrow calls, and Finances' "Quick borrow". */
+    public void openBorrowTicket() {
+        if (frame != null) frame.ticket.open();
+    }
+
+    /** The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out; nothing for none. */
+    void toastsOver(double tall) {
+        if (toastStack == null) return;
+        javafx.geometry.Insets m = new javafx.geometry.Insets(0, Frame.GUTTER + 8, 16 + tall, 0);
+        if (!m.equals(StackPane.getMargin(toastStack))) StackPane.setMargin(toastStack, m);
+    }
+
+    /** How far over the stage's foot the toasts stand lifted (BorrowBench). */
+    double toastsLifted() {
+        javafx.geometry.Insets m = toastStack == null ? null : StackPane.getMargin(toastStack);
+        return m == null ? 0 : m.getBottom() - 16;
+    }
 
     /** The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. */
     private void placeFrame() {
@@ -6461,8 +6547,8 @@ public class UserInterface extends Application {
                 letGo = false;
 
                 // ...and while a dialog is up (0.7.22): a confirmation's figures
-                // are the ones its action will meet.
-                if (!clockRunning || game == null || isGameMenu(currentScreen) || quitDialog != null || replayOn()) {    // (TR1) a replay's clock never runs
+                // are the ones its action will meet. A press of Borrow the same (UX15).
+                if (!clockRunning || game == null || isGameMenu(currentScreen) || quitDialog != null || clockHeld || replayOn()) {    // (TR1) a replay's clock never runs
                     pace.idle(dt);
                     // A month landed and its redraw was throttled away; the
                     // clock has since stopped, so nothing else will draw it.
@@ -6510,6 +6596,7 @@ public class UserInterface extends Application {
     private void holdPresses() {
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
             buttonsDown.add(e.getButton());
+            clockHeld |= holdsClock(e.getTarget());
             setPressHeld(true);
         });
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, e -> {
@@ -6529,10 +6616,19 @@ public class UserInterface extends Application {
         if (pressHeld) setPressHeld(false);
     }
 
+    /** Whether what is pressed, or what it stands on, is something the clock waits for (HOLDS_CLOCK). */
+    private static boolean holdsClock(Object target) {
+        for (javafx.scene.Node n = target instanceof javafx.scene.Node at ? at : null; n != null; n = n.getParent()) {
+            if (n.hasProperties() && Boolean.TRUE.equals(n.getProperties().get(HOLDS_CLOCK))) return true;
+        }
+        return false;
+    }
+
     /** Holds the redraw, or lets it go - and says so on the scene, for TimeChart. */
     private void setPressHeld(boolean held) {
         if (pressHeld && !held) letGo = true;
         pressHeld = held;
+        if (!held) clockHeld = false;
         scene.getProperties().put(PRESS_HELD, held);
     }
 
@@ -6661,6 +6757,11 @@ public class UserInterface extends Application {
     /** The land office's map with its own head on the ground (the map over the window until UX2), or null: what a replay moves and Follow opens and closes. */
     private MapView landMap() {
         return panKeys != null && panKeys.landTools() ? panKeys : null;
+    }
+
+    /** The plain ground where it is in front of the page or beside the panel, or null: where a click opens a building's card (UX5). */
+    private MapView groundMap() {
+        return panKeys != null && !panKeys.landTools() ? panKeys : null;
     }
 
     /**
@@ -6987,9 +7088,22 @@ public class UserInterface extends Application {
         if (replayOn()) stage.setTitle(replayMode.title());
     }
 
-    /** Whether a load in a replay leaves alone the land office's map that is over the window: its view is the next shot's start. */
+    /** Whether a load in a replay leaves alone the map and its view: the land office's is the next shot's start, and the plain ground's (UX5) the one the sitting's next click is in. */
     private boolean replayKeepsMap() {
-        return replayOn() && landMap() != null;
+        return replayOn() && (landMap() != null || replayMonth && landScreen.mapView().grounded());
+    }
+
+    /** Set while a replay's other month of the city on show is put on (replayAnotherMonth()). */
+    private boolean replayMonth;
+
+    /** Another month of the replay's city on screen, loaded whole: as replayAnotherCity(), and the plain ground keeps its view, its card and its lit set, under a page too, as the sitting it replays did from month to month (UX5). */
+    void replayAnotherMonth() {
+        replayMonth = true;
+        try {
+            replayAnotherCity();
+        } finally {
+            replayMonth = false;
+        }
     }
 
     /** The land office's map redrawn from the copy's new map (a quick step swapped it). */
@@ -6997,10 +7111,33 @@ public class UserInterface extends Application {
         landScreen.replayMapChanged();
     }
 
-    /** The expanded map's view for the input log, or null (MapView.replayView()). */
-    double[] expandedMapView() {
-        MapView m = landMap();
-        return m == null ? null : m.replayView();
+    /** The view the input log keeps, {globe, a, b, scale, roll, plain} (MapView.replayView()): the land office's map's, else the plain ground's where that is in front of the page or beside the panel (UX5), else null. */
+    double[] loggedMapView() {
+        MapView m = landMap(), g = groundMap();
+        double[] v = m != null ? m.replayView() : g != null ? g.replayView() : null;
+        if (v == null) return null;
+        double[] out = java.util.Arrays.copyOf(v, v.length + 1);
+        out[v.length] = m == null ? 1 : 0;
+        return out;
+    }
+
+    /** The plain ground's view as the map reads it, or null while it is not in front. */
+    double[] replayGroundView() {
+        MapView g = groundMap();
+        return g == null ? null : g.replayView();
+    }
+
+    /** Whether Follow holds the plain ground in front to the view its log has (ReplayMode.holdsGround()): the input re-enacted on it moves no view. */
+    boolean replayHoldsGround() {
+        return groundMap() != null && replayMode != null && replayMode.holdsGround();
+    }
+
+    /** A logged view put on the plain ground: false, and nothing done, while it is not in front. */
+    boolean replaySetGroundView(CameraPath.View view) {
+        MapView g = groundMap();
+        if (g == null || g.replayView() == null) return false;
+        g.replayShowView(view);
+        return true;
     }
 
     /** The replay's camera (MapView.replayCamera()), or null when no replay is on. */

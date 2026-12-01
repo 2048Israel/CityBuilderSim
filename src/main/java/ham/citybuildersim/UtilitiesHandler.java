@@ -33,6 +33,8 @@ public class UtilitiesHandler {
      */
     public double baseProduction = BASE_GRID_KW;
     public double consumption;
+    /** The load a forecast plans for (PL1; ServicesManager.updateProduction(), Sector.plannedActivity()): the draw itself where nobody has set another. */
+    private double plannedConsumption;
     public double energyRatio;
 
     /* =====================================================================
@@ -197,6 +199,8 @@ public class UtilitiesHandler {
     public double getProduction()          { return production; }
     public double getBaseProduction()      { return baseProduction; }
     public double getConsumption()         { return consumption; }
+    /** kW the city would draw with no works' month cut by its orders (PL1): the load a forecast plans for, at or over the draw, never under it. */
+    public double getPlannedConsumption()  { return plannedConsumption; }
     public double getAverageUtilityFill()  { return averageUtilityFill; }
 
     public double getWaterProduction()     { return waterProduction; }
@@ -743,9 +747,6 @@ public class UtilitiesHandler {
     /** Strikes the month's share from the last dispatch (getWiresUsed()): once a month, as it begins and before its posts are counted (Game.nextMonth()). */
     public void strikeWiresShare() { wiresShare = getWiresUsed(); }
 
-    /** ...and every post offered, as a new city founds (Game.newGame()): a Game the player founds again does not keep the last city's share. */
-    public void foundWiresShare() { wiresShare = 1; }
-
     public List<PowerDispatch.Row> getLatestRows() { return latestRows; }
 
     /** A month's price and what it was made of: what the bills and the screens read. Public fields, for the save. */
@@ -1028,9 +1029,15 @@ public class UtilitiesHandler {
         this.baseProduction = watts + baseGrid();
     }
 
+    /** The city's draw, kW; the load a forecast plans for is the same one until setPlannedConsumption(). */
     public void setWattsConsumption(double watts) {
         this.consumption = watts;
+        this.plannedConsumption = watts;
+    }
 
+    /** The load a forecast plans for (PL1), kW: set beside the draw. */
+    public void setPlannedConsumption(double watts) {
+        this.plannedConsumption = watts;
     }
 
     public void setWaterProduction(double water) {

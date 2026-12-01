@@ -1674,6 +1674,17 @@ public class HealthCheck {
          * 0 and a premium the clinics see the same people as with fees 1x and
          * no premium, and the money comes from the wage earners in one and
          * from the patients in the other.
+         *
+         * The people are the served and the priced out together (EDU2, on
+         * 0.9.243): a fee turns away whoever cannot pay it and a premium turns
+         * nobody away, which is the one thing that differs between the two.
+         * This read the served alone, which is the same law only in a town
+         * where a standard fee is within everybody's means. The fee's half is
+         * bound by who could not pay: the cells of half a household or more all
+         * pay whole, what is left is at most FEE_PRICED_OUT of the offered, and
+         * every cell below 1 is named and has its basket and bill over its
+         * money. The played town's is the out of work whose EI has run out, .026
+         * of a household, with .0000045 against a basket of .0098.
          */
         System.setOut(quiet);
         try { paid.saveGame(3, "two ways to pay"); } finally { System.setOut(out); }
@@ -1691,8 +1702,28 @@ public class HealthCheck {
             feeFunded.simulateMonths(1);
         } finally { System.setOut(out); }
         for (CareType care : new CareType[] { CareType.CHILDCARE, CareType.GENERAL, CareType.SENIOR }) {
-            check("  " + care.getLabel().toLowerCase() + ": fees 0 + premium serves the same people as fees 1x + no premium",
-                    insured.getHealthcare().getServed(care), feeFunded.getHealthcare().getServed(care), 1e-9);
+            check("  " + care.getLabel().toLowerCase() + ": fees 0 + premium serves the same people as fees 1x + no premium"
+                            + " serves or prices out",
+                    insured.getHealthcare().getServed(care),
+                    feeFunded.getHealthcare().getServed(care) + feeFunded.getHealthcare().getPricedOut(care), 1e-9);
+        }
+        check("...and the insured city priced nobody out", insured.getHealthcare().getPricedOutTotal(), 0, 0);
+        double wholeCells = 0, realCells = 0;
+        boolean cannotPay = true;
+        StringBuilder below = new StringBuilder();
+        for (Household c : feeFunded.getHouseholdBalance().cells()) {
+            if (c.households() >= .5) { realCells++; if (c.carePaid() == 1) wholeCells++; }
+            if (c.carePaid() >= 1 || c.households() <= 0) continue;
+            double whole = c.careSkipped() / (1 - c.carePaid());
+            cannotPay &= c.careSkipped() > 0 && c.spendable() < c.subsistence + whole;
+            below.append(String.format("%s x%.3f pays %.6f (spendable %.7f, basket %.6f, full bill %.6f); ", c.label(), c.households(), c.carePaid(), c.spendable(), c.subsistence, whole));
+        }
+        check("in the fee-funded city every cell of half a household or more pays its whole care bill", wholeCells, realCells, 0);
+        assertTrue("...and each cell that does not has its money under its basket and its bill: " + (below.length() == 0 ? "none" : below.toString()), cannotPay);
+        for (CareType care : new CareType[] { CareType.CHILDCARE, CareType.GENERAL, CareType.SENIOR }) {
+            double turnedAway = feeFunded.getHealthcare().getPricedOut(care), offered = feeFunded.getHealthcare().getOffered(care);
+            assertTrue(String.format("  %s: the fee prices out %.6f of %.3f offered, at most %.0e of them", care.getLabel().toLowerCase(), turnedAway, offered, FEE_PRICED_OUT),
+                    turnedAway <= FEE_PRICED_OUT * offered);
         }
         check("the insured city charged no treatment fee", insured.getHealthcare().getTreatmentFees(), 0, 0);
         assertTrue("...and the fee-funded one did", feeFunded.getHealthcare().getTreatmentFees() > 0);
@@ -1782,6 +1813,9 @@ public class HealthCheck {
      * claims below read is then the twins' sizes and shelves; five points is beyond that noise and well under what the lifted twins part by.
      */
     static final double MATERIAL_TURNED_AWAY = .05;
+
+    /** The most a standard fee may turn away of what the clinics offer in section 15b's town, whose every cell of half a household pays whole (the .026 that cannot read 1.4e-5). */
+    static final double FEE_PRICED_OUT = 1e-4;
 
     /** What each cell was charged for care in the month just run (the bill its last plan struck), by cell: betweenTheBills() reads the month's money before that bill. */
     static final java.util.IdentityHashMap<Household, Double> CHARGED = new java.util.IdentityHashMap<>();

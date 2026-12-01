@@ -174,6 +174,12 @@ public final class Auction {
      */
     public interface Pricer {
         double per100(double[] flowsPer100, double tail);
+
+        /**
+         * The least of the rates it discounts the first `months` months at with no tail (AP10): a tail is added to every one
+         * of them. NaN for a pricer that cannot say (a tree's, a fixture's), whose dearest price is then always read.
+         */
+        default double leastRate(int months) { return Double.NaN; }
     }
 
     /**
@@ -389,7 +395,13 @@ public final class Auction {
      * took (32 passes at most) overstated the stop within one coupon step and
      * invented a short sale past its last pass.
      */
-    private static final class Dearest {
+    static final class Dearest {
+
+        /** The least rate a price bound is drawn from, a year (dearestBound()): under it, or under nothing, the price is read. */
+        private static final double LEAST_BOUND = 1e-4;
+
+        /** Sales whose dearest price was never read, the cap in money over the whole issue at any of them: HeldQuotesCheck's count, never a time. */
+        static final java.util.concurrent.atomic.LongAdder UNREAD = new java.util.concurrent.atomic.LongAdder();
 
         /** Paper read in face, a unit of it costing 1 at any yield: main's rule (runInFace()). */
         static final Dearest IN_FACE = new Dearest(null, null, null);
@@ -436,6 +448,36 @@ public final class Auction {
                 most[j] = Math.max(j + 1 < n ? most[j + 1] : 1, priceAt(a, flowsAt(a, coupon), bottom) / 100);
             }
             return new Dearest(a, from, most);
+        }
+
+        /**
+         * Read only where the cap can bind (AP10, 2026-12-01): IN_FACE when this much money buys the whole issue at any
+         * price the table could hold. WHY: the table of a new line has a band for each eighth up to the ceiling, 170 under
+         * Fill it, each a pricing of 360 months: 2 ms an auction, and the auto-builder of Jerus's Ersia asked 450 a month,
+         * 775 ms of a month that took 250 in a month that reopened a line; in all but a few of them the households' cap was
+         * over twice the face and the table decided nothing.
+         *
+         * The bound: a bullet's month i is discounted at (1 + (rate + tail) / 12)^-i and no rate is under leastRate(), so
+         * at a tail it costs at most coupon over (least + tail), or 1 (a closed sum of the annuity and the principal). A
+         * new line's coupon at a band's bottom is at most that yield, fair plus the tail, and a reopening's its own, so the
+         * dearest of them all is at no tail. Where money over the bound covers the face, money over any lower price does
+         * (a division rounds monotonely), and the bid is min(want, face) whatever the table says.
+         */
+        static Dearest of(Ask a, double ceiling, double money) {
+            if (money / dearestBound(a) >= a.face()) {
+                UNREAD.increment();
+                return IN_FACE;
+            }
+            return of(a, ceiling);
+        }
+
+        /** What a unit of face may cost at most, at any yield from fair up (of()'s bound); infinite where nothing bounds it. */
+        static double dearestBound(Ask a) {
+            if (a.pricer() == null || a.schedule() != null || (a.kind() != Kind.BILL && a.kind() != Kind.BOND)) return Double.POSITIVE_INFINITY;
+            double least = a.pricer().leastRate(a.months());
+            if (!(least > LEAST_BOUND)) return Double.POSITIVE_INFINITY;
+            double coupon = a.kind() == Kind.BILL ? 0 : a.isNewLine() ? a.fair() + 1e-11 : a.lineCoupon();
+            return Math.max(1, coupon / least) * (1 + 1e-9);
         }
 
         /** What a unit of face may cost at y. */
@@ -538,8 +580,8 @@ public final class Auction {
             return new Result(a, cap, a.fair(), a.fair(), 0, 0, 0, false, 0, 0, 0, new Fill(0, 0, 0, 0));
         }
         double ceiling = ceilingOf(cap, a, b);
-        boolean priced = b.householdSpare() * b.spareInOneIssue() > 0;
-        return sale(a, b, cap, ceiling, priced ? Dearest.of(a, ceiling) : Dearest.IN_FACE);
+        double money = b.householdSpare() * b.spareInOneIssue();
+        return sale(a, b, cap, ceiling, money > 0 ? Dearest.of(a, ceiling, money) : Dearest.IN_FACE);
     }
 
     /**
