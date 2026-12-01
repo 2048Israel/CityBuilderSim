@@ -377,7 +377,7 @@ public final class SubstationCheck {
 
     record WireFinding(long districts, double peak, double cents, double energyCents,
                        double ratio, double dieselBid, double cokingHome,
-                       double thermalMargin, double cokingMargin, Substations.Costs costs, boolean literals) { }
+                       double thermalMargin, double cokingMargin, Substations.Costs costs, boolean literals, double coalMade) { }
 
     /** Current stock and both real dispatch snapshots, for a fixture that loses its intended condition. */
     static String gridReading(Game g) {
@@ -417,9 +417,9 @@ public final class SubstationCheck {
                         && right.dieselBid > 0 && right.cokingHome > 0);
         check("PW5-F1: a whole underused district costs more per kWh than main's flat wires; its capital is not prorated to the load",
                 right.cents > main.cents && near(three.costs.capital(), 3 * right.costs.capital())
-                        && near(three.peak, right.peak) && three.cents > right.cents);
+                        && three.peak < CARRY && three.cents > right.cents);
         check("PW5-F1: three unnecessary districts price the coal mines out of their home market; flat wires restore the same-stock chain",
-                three.thermalMargin < 0 && three.cokingMargin < 0 && three.dieselBid == 0 && three.cokingHome == 0
+                three.thermalMargin < 0 && three.cokingMargin < 0 && three.dieselBid == 0 && three.coalMade == 0 && right.coalMade > 0
                         && flatThree.thermalMargin > 0 && flatThree.cokingMargin > 0
                         && flatThree.dieselBid > 0 && flatThree.cokingHome > 0);
 
@@ -448,6 +448,14 @@ public final class SubstationCheck {
         IndustryViewCheck.FILES.clear();
     }
 
+    /** What an industry made of a good in the month: none where it has no row. */
+    static double madeOf(IndustryView.View v, Good good) {
+        var p = v.product(good);
+        return p == null ? 0 : p.made();
+    }
+
+    // PL1 (2026-11-30): the draw follows the run, so the fixtures' peaks are no longer one figure (a town's works run at the hands it has), and a mine that
+    // draws less at part run is priced out a month later than on the fixed draw: what it orders and makes says so, not a stock sold from the month before.
     static WireFinding townFinding(String label, Game g) {
         UtilitiesHandler.Book b = g.getServicesManager().getUtilitiesHandler().getStruckBook();
         double flat = (PowerDispatch.TRANSMISSION_A_KWH + PowerDispatch.DISTRIBUTION_A_KWH) / PowerPriceCheck.unitOf(g);
@@ -481,7 +489,7 @@ public final class SubstationCheck {
                 diesel == null ? 0 : diesel.needed(), diesel == null ? 0 : diesel.received(), bid, home,
                 coke == null ? 0 : coke.made(), coke == null ? 0 : coke.captive());
         return new WireFinding(g.getBuildingManager().getQuantity(Substations.ID), peak, cents, b.energyPrice * dollars * 100,
-                b.ratio, bid, home, local[0], local[1], c, g.isOnLiterals());
+                b.ratio, bid, home, local[0], local[1], c, g.isOnLiterals(), madeOf(cm, Good.THERMAL_COAL) + madeOf(cm, Good.COKING_COAL));
     }
 
     static void historicalTownFinding() {

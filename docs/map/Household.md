@@ -1,6 +1,6 @@
 # Household.java - 1,618 lines · 140 methods · 12 constants · model
 
-`ham/citybuildersim/Household.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Household.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Every household of one shape at one pay tier, as one ledger.
 > 

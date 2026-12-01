@@ -198,6 +198,10 @@ own words, and it is the requirement.
   harness's assertions, never a full rerun to find one, nor a baseline suite of
   main, whose last gate gives its reds (BP1). Builders' runs time soft; speed is
   judged nightly on main (`tools/nightly.sh`; 2026-11-11: "Judge it nightly").
+  To look at the gate box: `bash tools/check-box.sh --status` (what runs there,
+  since when, what is reserved; opens nothing). `gate.sh` and `gate-box.sh` take a
+  batch's id first and refuse any other word (GB8: `--help` and `status` each opened
+  a run there, 2026-11-30).
 - **The ensemble** (`tools/ensemble/ensemble.sh <label>`) runs once on the
   final model only when the default trace moves beyond runtime, against the
   newest `docs/ensemble/` baseline, never a rerun of main; its `baseline.md`,
@@ -307,7 +311,7 @@ own words, and it is the requirement.
   --dry-run`, 5.5), the data files named, the run's logs kept in its run
   directory; it publishes only on green (the merge, the records from the ship file, the version, the
   tag, one atomic push), posting its steps to MemWatch and mailing the batch a
-  publication or a stop (BW1). What it checks follows the diff (2026-11-11: "Yes,
+  stop (BW1; a publication is its state line alone, GB8). What it checks follows the diff (2026-11-11: "Yes,
   make it the rule"): only `.md` outside `docs/ensemble/`, `--fast` alone; no
   game code (scripts, docs, tools, harness-only repairs), the compile, the
   picked harnesses, the maps, Stale and the changed scripts' self-tests; game

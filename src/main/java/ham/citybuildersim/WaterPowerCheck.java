@@ -313,8 +313,8 @@ public class WaterPowerCheck {
         Recipes.Prices pm = Recipes.pricesOf(d, mill);
         Sector wood = d.getSectors().byKey(Sectors.WOOD_PRODUCTS);
         double surplus = wood.getPowerSurplus(), each = pulp.getGen() - pulp.getElectricity();
-        check("fixture: the Pulp Mill's recipe makes power past its draw, and Wood Products' surplus is its " + n + " mills'",
-                each > 0 && pulp.getGen() == mill.getGen() && pulp.getElectricity() == mill.getElectricityConsumption() && near(surplus, n * each, 1e-12),
+        check("fixture: the Pulp Mill's recipe makes power past its draw, and Wood Products' surplus is its " + n + " mills' at their activity (PL1)",
+                each > 0 && pulp.getGen() == mill.getGen() && pulp.getElectricity() == mill.getElectricityConsumption() && surplus > 0 && near(surplus, n * wood.powerSold(mill), 1e-12),
                 f(surplus) + " against " + n + " x " + f(each));
         check("fixture: the works price the strike pays a surplus is not the industry price a Heavy Industry draw pays",
                 pm.worksPricePerWatt() > 0 && pm.pricePerWatt() == d.getEconomyManager().getPowerPriceFor(mill) && pm.worksPricePerWatt() != pm.pricePerWatt(),
@@ -322,8 +322,8 @@ public class WaterPowerCheck {
         double weighed = -n * Recipes.powerCost(pulp, pm);
         PublicLicenceCheck.months(d, 1);
         double paid = wood.statement().powerSold;
-        check("the mills' recipe weighs their surplus at what Wood Products' statement was then paid for it, at the works price",
-                paid > 0 && near(weighed, paid, 1e-12), f(weighed) + " against " + f(paid));
+        check("the mills' recipe weighs each kW of their surplus at what Wood Products' statement was then paid for a kW of it, the works price",
+                paid > 0 && near(weighed / (n * each), paid / surplus, 1e-12), f(weighed / (n * each)) + " against " + f(paid / surplus));
         check("...and not at the industry price, which the whole difference at the class's price would have weighed it at",
                 !near(weighed, n * each * pm.pricePerWatt(), 1e-6), f(n * each * pm.pricePerWatt()));
         double net = steel.getElectricity() - steel.getGen();

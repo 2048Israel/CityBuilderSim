@@ -20,6 +20,8 @@ adds its line here, not in `CLAUDE.md`.
         WaterPowerCheck.java       the water priced at its margin works' power, its bills once and its save, PW1-L's licence power and PW1-G's recipe surplus (PW1-W)
         PowerPlantsCheck.java      the oil, diesel, turbine, biomass and solar rows and the refigured coal and wind: the study's figures, the sun's hours, each fuel bought once, the cooling gate, the build-time floor and each row from its year (PW2)
         PowerPlanCheck.java        the power planner: the south's season and the sun by place and rack, the credit falling with its share, the firm supply, the reserve test by slice, wind never passing it, the spread and an order's ground assembled (PW3)
+        PowerDraw.java             a building's power draw at an activity (PL1): the standing share of each sector's draw that no output moves (MECS 2022, CBECS 2018, the DOE's mining study, ACEEE) and the rest in proportion to what it makes; the activity is Sector.settleActivity()'s
+        PowerDrawCheck.java        PL1: one works staffed then idle to 1e-9 (its draw, the load, the bill), a refinery's units and a coal preparation plant, a works' surplus and its high voltage share, staffing, a brownout, the planned load, the electrolysers' saving, every held figure against its bare reading over played months, the save
         CityBuilderSim.java        launcher (deliberately not an Application subclass; stays here for the jar's main class)
         Game.java                  the month, the seam every system meets at; over 17,000 lines, 45 banner sections
         Motoring.java, LuxuryCounter.java, Offending.java, CityBasket.java
@@ -1215,9 +1217,11 @@ adds its line here, not in `CLAUDE.md`.
                                          (BP1, 2026-10-24)
     tools/check-box.sh                   batch-check.sh's suite, pick or names on the gate box while it is free: the tree
                                          as it stands goes there, the verdict and logs come home; a job that comes stops
-                                         it; --reserve and --release keep new ones off (GB7, 2026-11-29)
+                                         it; --reserve and --release keep new ones off (GB7, 2026-11-29); --status says what runs there (GB8)
     tools/check-box-selftest.sh          every way in, on a faked box and here: one verdict; the box's order, its failures
                                          and what a stopped run leaves; run on both machines after a change (GB7)
+    tools/gate-id.sh                     the first word of a call to gate.sh or gate-box.sh: a batch's id (its branch on origin,
+                                         or its ship file) or the usage and no run opened here or there (GB8, 2026-11-30)
     tools/bus.sh                         the one way to MemWatch's bus: cbs-bus ($CBS_BUS, else MemWatch's own),
                                          nothing where there is none, exit 0 always (BW1, 2026-11-18)
     tools/ship-selftest.sh               ship.sh run against a throwaway local origin with a stub batch-check.sh, so
