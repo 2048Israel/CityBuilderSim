@@ -48,6 +48,19 @@ import java.util.function.Supplier;
  *      cost is the sale that reads the table, to the bit, over every kind, face, line, cap and curve here; the bound is
  *      never under what the table holds; and both sides of it are met.
  *
+ *   7. THE DEAREST READS ARE FOUND ONCE, AND TOLD APART (AP12). In one reading the works on site, the plants and their firm
+ *      supply, the job fill rates, a building's bill, the gravel roads, the life's trend and the price of a point are each
+ *      found once, and no two that differ share a place: a share, a template, a fitted unit, a pricing that reads templates
+ *      as they stand. Each is the bare one, the sums written out here to the bit. A caller's copy is its own.
+ *
+ *   8. NONE OF THEM OUTLIVES ITS READING (AP12). With them warm, each thing they read is changed (a works ordered, rushed,
+ *      moved, cancelled; a plant, its staffing, the works' power, the place; people leaving, studying, imprisoned, owning;
+ *      the prices of power, water and materials, the wages, the builders' level, the sales tax, an upkeep; a gravel road;
+ *      the population's record; a month): the next reading's are the bare ones. Inside a scope too.
+ *
+ *   9. ONE ROAD'S STREAMS (AP12). A mix's throughput read off the road's streams once is the blend of each stream's, to the
+ *      bit, with riders on the buses and without, and whatever the mix holds.
+ *
  * Every fixture CAUSES its condition; every figure is read off the model's own getters and constants.
  */
 public final class HeldQuotesCheck {
@@ -78,6 +91,9 @@ public final class HeldQuotesCheck {
         edges(root, town);
         passes(root);
         cannotBind(town);
+        dearestReads(root);
+        noneOutlives(root);
+        streams(root);
         out.println(fails == 0 ? "\nHeldQuotesCheck: all ok" : "\nHeldQuotesCheck: " + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
@@ -493,6 +509,416 @@ public final class HeldQuotesCheck {
                 @Override public double leastRate(int months) { return least; }
             })) == infinite;
         return all;
+    }
+
+    /* ------------------------------------------------------------------ 7 */
+
+    /** What the advice asks over and over (AP12): what a measure has and needs, the site's draws, what buildings cost to run, the life's trend, a point's price. */
+    record Reads(double[] fill, double[] power, double[] windy, double[] grid, double[] pending, double[] bill, double paved, double trend, double point) { }
+
+    static final BuildAdvice.Ahead IN_A_YEAR = new BuildAdvice.Ahead(12, 1, 0);
+    static final double[] PENDING_MONTHS = java.util.stream.IntStream.rangeClosed(1, 120).asDoubleStream().toArray();
+
+    static BuildingsTemplate of(Game g, String name) { return g.getBuildingManager().getTemplateByName(name); }
+
+    static Reads reads(Game g) {
+        BuildAdvice.Measure power = BuildAdvice.Measure.of(BuildAdvice.Kind.POWER), grid = BuildAdvice.Measure.of(BuildAdvice.Kind.GRID);
+        double[] pending = new double[PENDING_MONTHS.length];
+        for (int i = 0; i < pending.length; i++) pending[i] = WorksValue.pendingPowerLoad(g, PENDING_MONTHS[i]);
+        return new Reads(g.getPopulationManager().getJobFillRate(), BuildAdvice.supplyDemand(g, power, Map.of(), IN_A_YEAR),
+                BuildAdvice.supplyDemand(g, power, Map.of(of(g, "Wind Farm"), 2L), IN_A_YEAR), BuildAdvice.supplyDemand(g, grid, Map.of(of(g, "House"), 4L), IN_A_YEAR),
+                pending, new double[] { BuildAdvice.rawRunningCostAt(g, NewUnit.standing(of(g, "Coal Power Plant")), 1), BuildAdvice.rawRunningCostAt(g, NewUnit.standing(of(g, "Police Station")), 1) },
+                BuildAdvice.runningChange(g, Map.of(), Map.of(of(g, "Paved Road"), 3L), IN_A_YEAR),
+                BuildAdvice.lifeTrend(g, 120), g.getBuildingManager().basePricePerPoint());
+    }
+
+    /** A served town with plants of every credit, gravel and paved roads and a record: what the dearest reads walk. */
+    static Game readsTown(Path root, String name) {
+        Game g = WorksFinanceCheck.founded(root, name, WorksFinanceCheck.SERVED_WORKS);
+        g.setCashForTest(1e14);
+        quietly(() -> {
+            g.getLandManager().setOwnedSqFt(g.getLandManager().getAllocatedSqFt() + 1_000 * LandManager.SQ_FT_PER_KM2);
+            g.buildStack(of(g, "Wind Farm"), 2, true);
+            g.getBuildingManager().addStack(of(g, "Solar Farm"), 2, true);   // not yet known in 1900: stood, as a founding's works are
+            g.buildStack(of(g, "Gravel Road"), 3, true);
+            g.simulateMonths(1);
+        });
+        busy(g, 1);
+        HistorySave h = g.getHistorySave();
+        h.getPopulation().clear();
+        h.getMonth().clear();
+        for (int m = 0; m <= 24; m++) {
+            h.getPopulation().add(g.getPopulationManager().getPopulation() - 40L * (24 - m));
+            h.getMonth().add(g.getMonth() - 24 + m);
+        }
+        return g;
+    }
+
+    /** The streets as full as this of their capacity, all commuters: past half (GRAVEL_QUIET_VEHICLES_A_DAY) the traffic wears the gravel. */
+    static void busy(Game g, double full) {
+        InfrastructureManager roads = g.getInfrastructureManager();
+        roads.setBreakdown(new double[] { full * roads.getStreetCapacity() });
+        roads.setLoad(full * roads.getStreetCapacity());
+    }
+
+    /** The reads found by one asking, then by the same asking again, of one reading. */
+    static long[] found(Game g, Supplier<?> asking) {
+        return WorksValue.quotesHeldWhile(g, () -> {
+            long before = WorksValue.QUOTES_READ.get();
+            asking.get();
+            long first = WorksValue.QUOTES_READ.get() - before;
+            asking.get();
+            return new long[] { first, WorksValue.QUOTES_READ.get() - before - first };
+        });
+    }
+
+    /** One asking, and the things of a reading it finds. */
+    record Asked(String what, Supplier<?> asking, int finds) { }
+
+    static void dearestReads(Path root) {
+        out.println("\n--- 7. the dearest reads are found once, and told apart ---");
+        Game g = readsTown(root, "reads-once");
+        quietly(() -> g.buildStack(of(g, "Convenience Store"), 6, false));
+        BuildAdvice.Measure power = BuildAdvice.Measure.of(BuildAdvice.Kind.POWER);
+        BuildingsTemplate coal = of(g, "Coal Power Plant"), wind = of(g, "Wind Farm"), solar = of(g, "Solar Farm"), house = of(g, "House"), paved = of(g, "Paved Road"), gravel = of(g, "Gravel Road");
+        check("fixture: plants of three credits, gravel roads, works on site, a record that grows", g.getBuildingManager().getQuantity(gravel.getId()) > 0 && g.getBuildingManager().getQuantity(solar.getId()) > 0
+                && BuildAdvice.credit(g, wind, .1) < 1 && BuildAdvice.credit(g, solar, .1) != BuildAdvice.credit(g, wind, .1) && BuildAdvice.lifeTrend(g, 120) > 1 && WorksValue.pendingPowerLoad(g, 120) > 0);
+        List<Asked> asked = List.of(
+                new Asked("the job fill rates", () -> g.getPopulationManager().getJobFillRate(), 1),
+                new Asked("the life's trend", () -> BuildAdvice.lifeTrend(g, 120), 1),
+                new Asked("the price of a point", () -> g.getBuildingManager().basePricePerPoint(), 1),
+                new Asked("one building's bill (its own, the fill rates)", () -> BuildAdvice.rawRunningCostAt(g, NewUnit.standing(coal), 1), 2),
+                new Asked("what power has and needs (the fill rates, the builders' output, the site, the variable plants, the standing ones, their firm supply)",
+                        () -> BuildAdvice.supplyDemand(g, power, Map.of(), IN_A_YEAR), 6),
+                new Asked("...at two shares of the variable plants (the firm supply at each)",
+                        () -> { BuildAdvice.supplyDemand(g, power, Map.of(), IN_A_YEAR); return BuildAdvice.supplyDemand(g, power, Map.of(wind, 2L), IN_A_YEAR); }, 7),
+                new Asked("a road's bill (the fill rates, the gravel roads, the paved road's and the gravel's own)",
+                        () -> BuildAdvice.runningChange(g, Map.of(), Map.of(paved, 3L), IN_A_YEAR), 4));
+        for (Asked a : asked) {
+            long[] n = found(g, a.asking());
+            check(a.what() + ": " + a.finds() + " found in a reading, none asked again (" + n[0] + ", then " + n[1] + ")", n[0] == a.finds() && n[1] == 0);
+            check("...and bare, nothing is held", WorksValue.bareWhile(() -> found(g, a.asking())[0]) == 0);
+        }
+        long schedules = WorksValue.SCHEDULES.get();
+        WorksValue.quotesHeldWhile(g, () -> {
+            for (double m : PENDING_MONTHS) WorksValue.pendingPowerLoad(g, m);
+            return null;
+        });
+        check("the site's schedule is built once for " + PENDING_MONTHS.length + " months asked of it", WorksValue.SCHEDULES.get() - schedules == 1);
+        try (WorksValue.Scope scope = WorksValue.hold(g)) {
+            WorksValue.pendingPowerLoad(g, 12);
+            long built = scope.built, built0 = WorksValue.SCHEDULES.get();
+            WorksValue.quotesHeldWhile(g, () -> WorksValue.pendingPowerLoad(g, 12) + WorksValue.pendingPowerLoad(g, 6));
+            check("inside a scope whose loads stand, a reading builds none", scope.built == built && WorksValue.SCHEDULES.get() == built0);
+        }
+
+        // Told apart, each the bare one, in one reading and again in it, whichever comes first.
+        List<Supplier<Object>> things = new ArrayList<>();
+        for (Map<BuildingsTemplate, Long> added : List.<Map<BuildingsTemplate, Long>>of(Map.of(), Map.of(wind, 1L), Map.of(wind, 2L), Map.of(solar, 2L), Map.of(wind, 6L, coal, 1L), Map.of(coal, 1L, house, 3L)))
+            for (BuildAdvice.Ahead at : new BuildAdvice.Ahead[] { BuildAdvice.NOW, IN_A_YEAR, new BuildAdvice.Ahead(6, 1.2, .1) })
+                things.add(() -> BuildAdvice.supplyDemand(g, power, added, at));
+        for (BuildingsTemplate t : new BuildingsTemplate[] { coal, house, paved, gravel, of(g, "Convenience Store"), of(g, "Police Station"), wind }) {
+            things.add(() -> BuildAdvice.rawRunningCostAt(g, NewUnit.standing(t), .5));
+            things.add(() -> BuildAdvice.rawRunningCostAt(g, NewUnit.standing(t), 1.5));
+            things.add(() -> BuildAdvice.runningChange(g, Map.of(), Map.of(t, 2L), IN_A_YEAR));
+            things.add(() -> BuildAdvice.runningChange(g, Map.of(t, 1L), Map.of(t, 3L), IN_A_YEAR));
+        }
+        for (double m : new double[] { 1, 12, 120, 480 }) things.add(() -> BuildAdvice.lifeTrend(g, m));
+        things.add(() -> g.getBuildingManager().basePricePerPoint());
+        things.add(() -> g.getPopulationManager().getJobFillRate());
+        for (double m : new double[] { 1, 6, 12, 60, 120 }) things.add(() -> WorksValue.pendingPowerLoad(g, m));
+        List<Object> bare = new ArrayList<>();
+        Set<String> distinct = new HashSet<>();
+        for (Supplier<Object> t : things) {
+            Object b = t.get();
+            bare.add(b);
+            distinct.add(b instanceof double[] d ? java.util.Arrays.toString(d) : b.toString());
+        }
+        int[] wrong = new int[2];
+        for (int order = 0; order < 2; order++) {
+            boolean backwards = order == 1;
+            WorksValue.quotesHeldWhile(g, () -> {
+                for (int twice = 0; twice < 2; twice++)
+                    for (int i = 0; i < things.size(); i++) {
+                        int j = backwards ? things.size() - 1 - i : i;
+                        if (!same(things.get(j).get(), bare.get(j))) wrong[backwards ? 1 : 0]++;
+                    }
+                return null;
+            });
+        }
+        check(things.size() + " reads in one reading, asked twice, are each the bare one (" + distinct.size() + " different)", wrong[0] == 0 && distinct.size() > things.size() / 2);
+        check("...asked in the other order too", wrong[1] == 0);
+
+        // The sums themselves, written out.
+        check("the firm supply is the works' power and each standing plant's output at its credit and its posts' fill", firmWrittenOut(g, Map.of()) && firmWrittenOut(g, Map.of(wind, 2L, coal, 1L)));
+        check("...and held", WorksValue.quotesHeldWhile(g, () -> firmWrittenOut(g, Map.of()) && firmWrittenOut(g, Map.of(wind, 2L, coal, 1L)) && firmWrittenOut(g, Map.of())));
+        for (Map<BuildingsTemplate, Long> after : List.<Map<BuildingsTemplate, Long>>of(Map.of(paved, 5L), Map.of(paved, 2L, house, 4L), Map.of(wind, 2L)))
+            check("a stock change's bill (" + after.size() + " to add) is the buildings' own and the gravel's wear at the road's use before and after",
+                    changeWrittenOut(g, Map.of(), after) && WorksValue.quotesHeldWhile(g, () -> changeWrittenOut(g, Map.of(), after)));
+        check("...a removal's too, of works on site already counted", changeWrittenOut(g, Map.of(house, 1L), Map.of(house, 3L, gravel, -1L))
+                && changeWrittenOut(g, Map.of(house, 1L, paved, 2L), Map.of(house, 3L, gravel, -1L)));
+        check("fixture: the stock change moves the road's use and so the gravel's wear", InfrastructureManager.gravelWearAt(BuildAdvice.roads(g, Map.of(paved, 5L)).getUtilisation())
+                != InfrastructureManager.gravelWearAt(g.getInfrastructureManager().getUtilisation()));
+
+        // The caller's copy.
+        check("a caller's copy of the fill rates is its own", WorksValue.quotesHeldWhile(g, () -> {
+            double[] mine = g.getPopulationManager().getJobFillRate(), bareOne = WorksValue.bareWhile(() -> g.getPopulationManager().getJobFillRate());
+            mine[0] = -7;
+            java.util.Arrays.fill(mine, 1, mine.length, 3);
+            return same(g.getPopulationManager().getJobFillRate(), bareOne);
+        }));
+
+        // The edges, from the city's parts (readingOf(BuildingManager), readingOf(PopulationManager)).
+        Game other = new Game(GameFiles.scratch("heldquotes-reads-other"), LongPlaytest.founding());
+        quietly(() -> { other.run(); other.simulateMonths(3); });
+        double[] theirFill = other.getPopulationManager().getJobFillRate();
+        double theirPoint = other.getBuildingManager().basePricePerPoint();
+        check("fixture: the other city's fill rates and price of a point are not this one's", !same(theirFill, g.getPopulationManager().getJobFillRate()) && theirPoint != g.getBuildingManager().basePricePerPoint());
+        boolean[] seen = new boolean[4];
+        WorksValue.quotesHeldWhile(g, () -> {
+            g.getPopulationManager().getJobFillRate();
+            g.getBuildingManager().basePricePerPoint();
+            seen[0] = WorksValue.readingOf(other.getPopulationManager()) == null && WorksValue.readingOf(other.getBuildingManager()) == null;
+            seen[1] = same(other.getPopulationManager().getJobFillRate(), theirFill) && other.getBuildingManager().basePricePerPoint() == theirPoint;
+            seen[2] = WorksValue.bareWhile(() -> WorksValue.readingOf(g.getPopulationManager()) == null && WorksValue.readingOf(g.getBuildingManager()) == null);
+            Thread t = new Thread(() -> seen[3] = WorksValue.readingOf(g.getPopulationManager()) == null && WorksValue.readingOf(g.getBuildingManager()) == null);
+            t.start();
+            try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            return null;
+        });
+        check("another city's people and buildings are no part of this reading", seen[0]);
+        check("...and its figures inside it are its own, bare", seen[1]);
+        check("a bare reading inside it holds nothing of the people's or the buildings'", seen[2]);
+        check("another thread holds nothing of the people's or the buildings'", seen[3]);
+        check("and none is open after it", WorksValue.readingOf(g.getPopulationManager()) == null && WorksValue.readingOf(g.getBuildingManager()) == null);
+        pricings(root);
+    }
+
+    /** A 1900 city: a pricing that reads templates as they stand has its own site draws, and a fitted unit its own bill. */
+    static void pricings(Path root) {
+        Game young = new Game(GameFiles.scratch("heldquotes-reads-1900"), LongPlaytest.founding().withUnfitted(true));
+        quietly(() -> { young.run(); young.simulateMonths(2); });
+        BuildingsTemplate fitted = null;
+        for (BuildingsTemplate t : young.getBuildingManager().getTemplates()) {
+            if (t.getCategory() == BuildingType.ELECTRICITY || !t.hasRecipeChoice() || NewUnit.of(young, t).getElectricityConsumption() == NewUnit.standing(t).getElectricityConsumption()) continue;
+            young.setCashForTest(1e14);
+            quietly(() -> young.buildStack(t, 2, false));
+            BuildingsStacks stack = young.getBuildingManager().getStack(t);
+            if (stack != null && stack.getUnderConstruction() > 0) { fitted = t; break; }
+        }
+        check("fixture: a 1900 city is building " + (fitted == null ? "nothing" : fitted.getName()) + " whose new unit draws unlike its template", fitted != null);
+        if (fitted == null) return;
+        double far = 1_200;
+        double order = WorksValue.pendingPowerLoad(young, far), standing = NewUnit.standingWhile(() -> WorksValue.pendingPowerLoad(young, far)),
+                licence = licencePricing(() -> WorksValue.pendingPowerLoad(young, far));
+        check("fixture: its site draws one amount for an order, another inside a proposal's pricing and a licence's", order != standing && order != licence);
+        for (int k = 0; k < 2; k++) {
+            boolean orderFirst = k == 0;
+            check("...each is its own in one reading, " + (orderFirst ? "the order first" : "the pricing first"), WorksValue.quotesHeldWhile(young, () -> {
+                double a = orderFirst ? WorksValue.pendingPowerLoad(young, far) : NewUnit.standingWhile(() -> WorksValue.pendingPowerLoad(young, far));
+                double b = NewUnit.standingWhile(() -> WorksValue.pendingPowerLoad(young, far)), c = WorksValue.pendingPowerLoad(young, far);
+                double d = licencePricing(() -> WorksValue.pendingPowerLoad(young, far)), e = WorksValue.pendingPowerLoad(young, far);
+                return a == (orderFirst ? order : standing) && b == standing && c == order && d == licence && e == order;
+            }));
+        }
+        BuildingsTemplate t = fitted;
+        NewUnit unit = NewUnit.of(young, t), std = NewUnit.standing(t);
+        double billUnit = BuildAdvice.rawRunningCostAt(young, unit, 1), billStd = BuildAdvice.rawRunningCostAt(young, std, 1);
+        check("fixture: the fitted unit's bill is not its template's", billUnit != billStd);
+        check("...and each is its own in one reading, either first", WorksValue.quotesHeldWhile(young, () -> BuildAdvice.rawRunningCostAt(young, unit, 1) == billUnit
+                && BuildAdvice.rawRunningCostAt(young, std, 1) == billStd && BuildAdvice.rawRunningCostAt(young, unit, 1) == billUnit)
+                && WorksValue.quotesHeldWhile(young, () -> BuildAdvice.rawRunningCostAt(young, std, 1) == billStd && BuildAdvice.rawRunningCostAt(young, unit, 1) == billUnit));
+        // The bill, the price of a point and the fill rates are the same numbers in a pricing as out of it, so one place holds them for both.
+        Supplier<Object> three = () -> List.of(BuildAdvice.rawRunningCostAt(young, std, 1), young.getBuildingManager().basePricePerPoint(), BuildAdvice.lifeTrend(young, 120),
+                java.util.Arrays.hashCode(young.getPopulationManager().getJobFillRate()));
+        Object outside = three.get();
+        check("a building's bill, a point's price, the trend and the fill rates are the same inside a pricing as out of it, held and bare",
+                same(outside, NewUnit.standingWhile(three)) && same(outside, licencePricing(three))
+                        && WorksValue.quotesHeldWhile(young, () -> same(outside, NewUnit.standingWhile(three)) && same(outside, licencePricing(three)) && same(outside, three.get())));
+    }
+
+    /** The works' power, each standing plant's output and the added ones', summed as powerSupplyDemand() says, against what it finds. */
+    static boolean firmWrittenOut(Game g, Map<BuildingsTemplate, Long> added) {
+        UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
+        double share = BuildAdvice.variableShare(g, added), firm = Math.max(0, u.getWorksPower());
+        double[] fill = g.getPopulationManager().getJobFillRate();
+        for (BuildingsStacks stack : g.getBuildingManager().getStacksView()) {
+            BuildingsTemplate t = stack.getBuilding();
+            if (t.getCategory() != BuildingType.ELECTRICITY || stack.getQuantity() <= 0) continue;
+            double staffed = BuildAdvice.staffing(t, fill);
+            firm += stack.getQuantity() * t.getProduction1() * BuildAdvice.credit(g, t, share) * (t.isHydro() ? (staffed > 0 ? 1 : 0) : staffed);
+        }
+        for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
+            NewUnit nu = NewUnit.of(g, e.getKey());
+            double staffed = BuildAdvice.staffing(nu, fill);
+            if (e.getKey().getCategory() == BuildingType.ELECTRICITY)
+                firm += e.getValue() * nu.getProduction1() * BuildAdvice.credit(g, e.getKey(), share) * (e.getKey().isHydro() ? (staffed > 0 ? 1 : 0) : staffed);
+        }
+        firm = Math.max(0, firm + u.getFoundingGridKw());
+        return same(BuildAdvice.supplyDemand(g, BuildAdvice.Measure.of(BuildAdvice.Kind.POWER), added, IN_A_YEAR)[0], firm);
+    }
+
+    /** runningChange() against its parts: each changed building's bill at the street's use before or after it, the gravel the traffic wears, the fares. */
+    static boolean changeWrittenOut(Game g, Map<BuildingsTemplate, Long> before, Map<BuildingsTemplate, Long> after) {
+        InfrastructureManager r0 = BuildAdvice.roads(g, before, IN_A_YEAR.scale()), r1 = BuildAdvice.roads(g, after, IN_A_YEAR.scale());
+        Map<BuildingsTemplate, Long> change = new LinkedHashMap<>(after);
+        for (Map.Entry<BuildingsTemplate, Long> e : before.entrySet()) change.merge(e.getKey(), -e.getValue(), Long::sum);
+        double cost = 0;
+        for (Map.Entry<BuildingsTemplate, Long> e : change.entrySet()) {
+            boolean more = e.getValue() > 0;
+            if (e.getValue() != 0) cost += e.getValue() * billOf(g, more ? NewUnit.of(g, e.getKey()) : NewUnit.standing(e.getKey()), more ? r1.getUtilisation() : r0.getUtilisation());
+        }
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+            if (!ConstructionControl.paves(t)) continue;
+            long existing = g.getBuildingManager().getQuantity(t.getId()) + before.getOrDefault(t, 0L);
+            if (after.getOrDefault(t, 0L) < before.getOrDefault(t, 0L)) existing += after.getOrDefault(t, 0L) - before.getOrDefault(t, 0L);
+            cost += existing * (billOf(g, NewUnit.standing(t), r1.getUtilisation()) - billOf(g, NewUnit.standing(t), r0.getUtilisation()));
+        }
+        double riders = r1.getTransitRiders() - r0.getTransitRiders();
+        return same(BuildAdvice.runningChange(g, before, after, IN_A_YEAR), cost - riders * g.getEconomyManager().getTaxPolicy().monthlyFare());
+    }
+
+    static double billOf(Game g, NewUnit u, double use) {
+        BuildingManager bm = g.getBuildingManager();
+        EconomyManager econ = g.getEconomyManager();
+        BuildingsTemplate t = u.template();
+        double wear = ConstructionControl.paves(t) ? t.gravelRepairsAt(use) : t.repairsPerYear();
+        double raw = econ.withBuildersTax(bm.nonMaterialCost(t) + t.getConstructionMaterials() * Math.max(0, bm.getConstructionMaterialPrice())) * wear / 12
+                + (u.getElectricityConsumption() * econ.getPowerPriceFor(t) + u.getWaterConsumption() * econ.getPricePerWaterUnit()) + BuildCard.runningCost(g, u);
+        return raw + LicenceFees.forNewWork(g, t, raw);
+    }
+
+    /* ------------------------------------------------------------------ 8 */
+
+    static void noneOutlives(Path root) {
+        out.println("\n--- 8. none of the dearest reads outlives its reading ---");
+        Game g = readsTown(root, "reads-outlive");
+        Map<String, Consumer<Game>> changes = new LinkedHashMap<>();
+        changes.put("works ordered", x -> {
+            x.buildStack(of(x, "Police Station"), 12, false);
+            x.buildStack(of(x, "Elementary School"), 12, false);
+            x.buildStack(of(x, "Convenience Store"), 12, false);
+        });
+        changes.put("a site rushed", x -> x.rushSite(ConstructionControl.keyOf(of(x, "Convenience Store")), true));
+        changes.put("a site moved up the order", x -> x.moveSite(ConstructionControl.keyOf(of(x, "Elementary School")), -1));
+        changes.put("a site cancelled, and the month it goes in", x -> { x.cancelSite(ConstructionControl.keyOf(of(x, "Police Station")), true); x.simulateMonths(1); });
+        changes.put("a plant stands", x -> x.buildStack(of(x, "Coal Power Plant"), 1, true));
+        changes.put("a plant goes", x -> x.getBuildingManager().retire(of(x, "Coal Power Plant"), 1));
+        changes.put("a wind farm stands", x -> x.buildStack(of(x, "Wind Farm"), 1, true));
+        changes.put("the works sell the grid power", x -> x.getServicesManager().getUtilitiesHandler().setWorksPower(5_000));
+        changes.put("the place moved, with no trackers known", x -> x.getServicesManager().getUtilitiesHandler().setPlace(() -> 61.5, () -> false));
+        changes.put("people leave", x -> WorksFinanceCheck.place(x, x.getPopulationManager().getPopulation() / 3));
+        changes.put("people come back", x -> WorksFinanceCheck.place(x, x.getPopulationManager().getPopulation() * 3));
+        changes.put("adults imprisoned", x -> x.getPopulationManager().setImprisoned(x.getPopulationManager().getPopulation() / 40.0));
+        changes.put("adults who own", x -> x.getPopulationManager().setOwners(x.getPopulationManager().getPopulation() / 40.0));
+        changes.put("adults studying", x -> {
+            double[] d = new double[WageBand.values().length];
+            java.util.Arrays.fill(d, x.getPopulationManager().getPopulation() / 60.0);
+            x.getPopulationManager().setStudying(d);
+        });
+        changes.put("the power price raised", x -> x.getEconomyManager().setPricePerWatt(.05 + x.getEconomyManager().getPowerPriceFor(of(x, "Coal Power Plant"))));
+        changes.put("the water price doubled", x -> x.getEconomyManager().setPricePerWaterUnit(2 * x.getEconomyManager().getPricePerWaterUnit()));
+        changes.put("materials dearer from abroad", x -> x.getBuildingManager().setExchangeRate(2));
+        changes.put("wages raised", x -> {
+            double[] w = x.getPopulationManager().getWagesPerType();
+            for (int i = 0; i < w.length; i++) w[i] *= 1.25;
+        });
+        changes.put("the expected level raised", x -> x.getBuildingManager().setExpectedLevel(x.getBuildingManager().getExpectedLevel() * 1.3));
+        changes.put("the sales tax raised", x -> x.getEconomyManager().getTaxPolicy().setSalesTaxRate(.2));
+        changes.put("a building's upkeep raised", x -> of(x, "Coal Power Plant").setUpkeep(of(x, "Coal Power Plant").getUpkeep() + 1_000));
+        changes.put("the streets filled", x -> busy(x, 1.2));
+        changes.put("gravel roads stand", x -> x.buildStack(of(x, "Gravel Road"), 5, true));
+        changes.put("the people's record doubled", x -> {
+            HistorySave h = x.getHistorySave();
+            h.getPopulation().add(h.getPopulation().get(h.getPopulation().size() - 1) * 2);
+            h.getMonth().add(h.getMonth().get(h.getMonth().size() - 1) + 1);
+        });
+        changes.put("a month", x -> x.simulateMonths(1));
+        boolean[] moved = new boolean[9];
+        for (Map.Entry<String, Consumer<Game>> change : changes.entrySet()) {
+            Reads warm = WorksValue.quotesHeldWhile(g, () -> reads(g));
+            check(change.getKey() + ": (warm, the reads are the bare ones)", same(warm, reads(g)));
+            quietly(() -> change.getValue().accept(g));
+            Reads held = WorksValue.quotesHeldWhile(g, () -> { reads(g); return reads(g); }), bare = reads(g);
+            check("...it moves one of them", !same(bare, warm));
+            check("...and the next reading's are the bare ones, to the bit", same(held, bare));
+            Object[] w = { warm.fill(), warm.power(), warm.windy(), warm.grid(), warm.pending(), warm.bill(), warm.paved(), warm.trend(), warm.point() },
+                    b = { bare.fill(), bare.power(), bare.windy(), bare.grid(), bare.pending(), bare.bill(), bare.paved(), bare.trend(), bare.point() };
+            StringBuilder which = new StringBuilder();
+            for (int i = 0; i < moved.length; i++) if (!same(w[i], b[i])) { moved[i] = true; which.append(i).append(' '); }
+            out.println("          moved: " + which);
+        }
+        boolean all = true;
+        for (boolean m : moved) all &= m;
+        check("each of the nine was moved by one of them: the fill rates, power's two, the grid's, the site's draws, a bill, a road's, the trend, a point's price", all);
+        check("an order between two readings inside an open scope is the second's", inScope(g));
+        check("no reading is open after them", WorksValue.readingOf(g) == null);
+    }
+
+    static boolean inScope(Game g) {
+        try (WorksValue.Scope scope = WorksValue.hold(g)) {
+            Reads first = WorksValue.quotesHeldWhile(g, () -> reads(g));
+            quietly(() -> g.buildStack(of(g, "Convenience Store"), 9, false));
+            Reads second = WorksValue.quotesHeldWhile(g, () -> reads(g)), bare = WorksValue.bareWhile(() -> reads(g));
+            return !same(first, second) && same(second, bare);
+        }
+    }
+
+    /* ------------------------------------------------------------------ 9 */
+
+    static void streams(Path root) {
+        out.println("\n--- 9. one road's streams ---");
+        Game g = readsTown(root, "reads-streams");
+        quietly(() -> { g.buildStack(of(g, "Bus Network"), 6, true); g.simulateMonths(2); });
+        InfrastructureManager bus = g.getInfrastructureManager();
+        InfrastructureManager jam = bus.with(0, 0, 0, 3 * bus.getStreetCapacity(), new double[] { 3 * bus.getStreetCapacity() }), bare = new InfrastructureManager();
+        check("fixture: people ride the buses on streets too full, so the streams differ", jam.getTransitRiders() > 0 && jam.throughputOf(Traffic.COMMUTERS) != jam.getThroughputRatio());
+        check("fixture: a road nobody rides the buses on", !(bare.getTransitRiders() > 0));
+        java.util.Random r = new java.util.Random(12);
+        int wrong = 0, blended = 0, plain = 0;
+        for (InfrastructureManager road : new InfrastructureManager[] { bus, jam, bare }) {
+            InfrastructureManager.Flow flow = road.flow();
+            List<double[]> mixes = new ArrayList<>();
+            mixes.add(null);
+            mixes.add(new double[0]);
+            mixes.add(new double[Traffic.values().length]);
+            mixes.add(new double[] { -4, -5 });
+            for (int i = 0; i < 40; i++) {
+                double[] m = new double[r.nextInt(Traffic.values().length + 2)];
+                for (int k = 0; k < m.length; k++) m[k] = r.nextInt(4) == 0 ? 0 : r.nextDouble() * 1000 - (r.nextInt(5) == 0 ? 900 : 0);
+                mixes.add(m);
+            }
+            for (double[] mix : mixes) {
+                double total = 0, got = 0;
+                if (mix != null) {
+                    for (Traffic s : Traffic.values()) {
+                        double at = s.ordinal() < mix.length ? Math.max(0, mix[s.ordinal()]) : 0;
+                        total += at;
+                        got += at * road.throughputOf(s);
+                    }
+                }
+                boolean differ = road.getTransitRiders() > 0;
+                double blend = !differ ? road.getThroughputRatio() : total > 0 ? got / total : road.cityThroughput();
+                if (differ) blended++; else plain++;
+                if (!same(flow.throughputFor(mix), blend) || !same(road.throughputFor(mix), blend)) wrong++;
+            }
+        }
+        check(blended + " mixes on roads whose streams differ and " + plain + " on one whose do not are each the streams' blend, to the bit", wrong == 0 && blended > 0 && plain > 0);
+        // What a road restores of the businesses' output: each one's mix on the road before and after (WorksValue.outputRestored()).
+        BuildAdvice.Measure roads = BuildAdvice.Measure.of(BuildAdvice.Kind.ROADS);
+        Map<Sector, double[]> traffic = new LinkedHashMap<>();
+        for (Sector s : g.getSectors().all()) traffic.put(s, new double[] { r.nextDouble() * 100, r.nextDouble() * 100, r.nextDouble() * 100 });
+        Map<BuildingsTemplate, Long> few = Map.of(of(g, "Paved Road"), 1L), many = Map.of(of(g, "Paved Road"), 60L);
+        busy(g, 12);
+        InfrastructureManager r0 = BuildAdvice.roads(g, few, IN_A_YEAR.scale()), r1 = BuildAdvice.roads(g, many, IN_A_YEAR.scale());
+        double restored = 0;
+        for (Sector s : g.getSectors().all()) {
+            Sector.Statement book = s.statement();
+            double valueAdded = Math.max(0, book.revenue - book.inputs - book.electricity - book.water);
+            if (s.getRoadRatio() > 0) restored += valueAdded / s.getRoadRatio() * IN_A_YEAR.k() * Math.max(0, r1.throughputFor(traffic.get(s)) - r0.throughputFor(traffic.get(s)));
+        }
+        check("fixture: the roads' restoring is something", restored > 0 && r0.throughputFor(null) < r1.throughputFor(null));
+        check("a road's restored output is each business's mix on the road before and after, to the bit", same(WorksValue.outputRestored(g, roads, few, many, IN_A_YEAR, traffic), restored));
     }
 
     /* ----- the same figure, to the bit ----- */
