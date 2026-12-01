@@ -300,6 +300,31 @@ public final class FinancesBench {
         });
     }
 
+    /** Whether the row that names this is whole inside the window of the page's own scroller, and how far down its page that is scrolled; null with no such row. */
+    public InView inView(String name) throws Exception {
+        return frame.read(() -> {
+            ScrollPane body = frame.ui.financesScreen.body;
+            javafx.geometry.Bounds window = body.localToScene(body.getLayoutBounds());
+            InView[] out = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (out[0] != null || !PagePictures.shown(n) || !(n instanceof Labeled l) || !name.equals(l.getText())) return;
+                for (Node up = n; up != null; up = up.getParent())
+                    if (up.getProperties().containsKey(Pieces.KEYED)) {
+                        javafx.geometry.Bounds at = n.localToScene(n.getLayoutBounds());
+                        out[0] = new InView(at.getMinY() >= window.getMinY() && at.getMaxY() <= window.getMaxY(), body.getVvalue(), at.getMinY() - window.getMinY());
+                        return;
+                    }
+            });
+            return out[0];
+        });
+    }
+
+    /** The page's own scroller put at this share of the way down. */
+    public void scrollPage(double share) throws Exception { frame.act(() -> frame.ui.financesScreen.body.setVvalue(share)); }
+
+    /** A row in the page's window or not, the scroller's place, and the row's height under the window's top. */
+    public record InView(boolean in, double scrolled, double under) { }
+
     /** The words of the panel's book's rows: what each line listed says of itself (its curve names lines of its own). */
     public List<String> listed() throws Exception {
         return frame.read(() -> {

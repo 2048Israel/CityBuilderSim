@@ -823,7 +823,53 @@ public class FinancesPanelCheck {
         check("the hub's COUPON opens the debt service", b.pressFigure("COUPON") && b.at().equals("The position › Debt service"), b.at());
         on("finances-the-book-every-piece", false);
         check("the book opened by its own door is on the nearest again", b.says("THE NEAREST TO FALL DUE"));
+
+        // Laid wide, the table is at the year the panel listed (REV-UX11, second pass, a).
+        FollowBench.fx(() -> {
+            for (int k = 0; k < AROUND; k++) {
+                g.getDebtManager().getDebt().add(new LongTermBond(Math.max(g.minimumIssueSize(), 1), YEARLY[0] - 1 - k % 24, g.getMonth(), .04));
+                g.getDebtManager().getDebt().add(new LongTermBond(Math.max(g.minimumIssueSize(), 1), YEARLY[YEARLY.length - 1] + 24 + k, g.getMonth(), .04));
+            }
+            return null;
+        });
+        ladder = g.getDebtManager().ladder(g.getMonth());
+        int end = YEARLY[YEARLY.length - 1], last = CityCalendar.yearOf(g.getMonth() + end), place = -1;
+        for (int i = 0; i < ladder.years().size(); i++) if (ladder.years().get(i).fromYear() == last) place = i;
+        Debt named = null;
+        for (BookDesk.Line l : g.bookDesk().lines()) if (named == null && CityCalendar.yearOf(l.debt().getMaturityMonth()) == last) named = l.debt();
+        String row = FinancesBench.lineName(named);
+        on("finances-the-book-every-piece", true);
+        FinancesBench.InView top = b.inView(row);
+        check("fixture: the wide table opened by its own door has the first line of " + last + " under its window", top != null && !top.in() && top.scrolled() == 0, String.valueOf(top));
+        b.scrollPage(1);
+        FinancesBench.InView foot = b.inView(row);
+        check("...and over it at the foot of its page", foot != null && !foot.in() && foot.under() < 0, String.valueOf(foot));
+        on("finances", false);
+        b.column(place);
+        check("the column of " + last + " has the panel's book on it", b.says("FALLING DUE IN " + last));
+        b.wide();
+        FinancesBench.InView now = b.inView(row);
+        check("...and Wide has the table scrolled to its first line", now != null && now.in() && now.scrolled() > 0, String.valueOf(now));
+
+        // A year that is over is let go of (b).
+        int year = CityCalendar.yearOf(g.getMonth());
+        on("finances", false);
+        b.column(0);
+        check("fixture: the first column is the year being played", ladder.years().get(0).fromYear() == year, ladder.years().get(0).fromYear() + " / " + year);
+        check("the column of " + year + " has the panel's book on it", b.says("FALLING DUE IN " + year) || b.says("THE NEXT AFTER " + year));
+        int months = 0;
+        while (CityCalendar.yearOf(g.getMonth()) == year && months < 12) {
+            quietly(() -> { b.frame.month(); return null; });
+            months++;
+            if (CityCalendar.yearOf(g.getMonth()) == year)
+                check("...and in its own months still", b.says("FALLING DUE IN " + year) || b.says("THE NEXT AFTER " + year));
+        }
+        check("...and once " + year + " is over it is on the nearest again (" + months + " months on)",
+                b.says("THE NEAREST TO FALL DUE") && !b.says("No line falls due in") && !b.says("IN " + year), b.at());
     }
+
+    /** The lines section 11 puts before the year it has the wide table scroll to, and after it: each more than the window holds. */
+    static final int AROUND = 30;
 
     /* =====================================================================
        12: BY THE KEYBOARD

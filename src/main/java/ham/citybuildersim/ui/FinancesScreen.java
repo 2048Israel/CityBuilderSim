@@ -384,6 +384,9 @@ final class FinancesScreen {
     int bookYear;
     boolean bookOn;
 
+    /** Whether the page's last draw was the panel's: one laid wide after it scrolls its table to the year the panel listed. */
+    private boolean wasNarrow;
+
     /** The nodes a door on this tab can scroll to, by the same keys, as the page draws them. */
     private final java.util.Map<Object, Node> targets = new java.util.HashMap<>();
 
@@ -462,6 +465,9 @@ final class FinancesScreen {
         // Kept (KP5): the page is drawn over last time's nodes when the same screen is redrawn; the rail's own tab arrives afresh.
         ui.keepMenu("showFinanceMenu", () -> showFinanceMenu(), pool, this::drawPage);
 
+        // The panel's draw has spent the year a door named: the page laid wide has its table scroll to it.
+        if (wasNarrow && !narrow() && scrollTarget == null && bookYear > 0 && "The book".equals(financeArea)) scrollTarget = bookYear;
+        wasNarrow = narrow();
         if (scrollTarget != null) {
             Object target = scrollTarget;
             scrollTarget = null;
@@ -3461,6 +3467,11 @@ final class FinancesScreen {
      */
     VBox nearestCard(BookDesk desk) {
         List<BookDesk.Line> lines = desk.lines();
+        // A year that is over has been paid: the nearest again.
+        if (bookYear < CityCalendar.yearOf(ui.game.getMonth())) {
+            bookYear = 0;
+            bookOn = false;
+        }
         List<BookDesk.Line> due = new ArrayList<>();
         for (BookDesk.Line l : lines) {
             int year = CityCalendar.yearOf(l.debt().getMaturityMonth());

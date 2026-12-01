@@ -6731,7 +6731,8 @@ public final class Pieces {
     /**
      * A row that is pressed made one the keyboard presses too (UX11): Tab reaches it, Enter does `go`, and a ring is round it while it has the focus;
      * a null `go` is no door. Space is the clock's in a city (UserInterface), so a row answers Enter alone. The ring is a border drawn outside the
-     * row's own box, so it moves nothing; its listener is added once.
+     * row's own box, so it moves nothing; its listener is added once. To be called at every draw of the row, with a null `go` for one that is no door
+     * now: Kept.resetOmitted() clears neither onKeyPressed nor focusTraversable, so a kept row keeps what its last call gave it.
      */
     static void keyed(Region row, Runnable go) {
         row.setFocusTraversable(go != null);
