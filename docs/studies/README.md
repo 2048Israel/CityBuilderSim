@@ -62,6 +62,7 @@ where it has been built.
 | [spec-land.md](spec-land.md) | 2026-10-06 | The land, the water, the world's deposits, the painted map and fuel | J1a to J4 and K (0.7.56 to 0.7.62) |
 | [spec-scale.md](spec-scale.md) | 2026-10-06 | Can a city of 5 to 10 billion people run? Yes, after named fixes | 0.7.53 to 0.7.55 |
 | [spec-inflation.md](spec-inflation.md) | 2026-10-04 | Inflation that answers to money: the anchor, wages, groceries at a price | P2 and P3 (0.7.42, 0.7.43) |
+| [ux10/](ux10/README.md) | 2026-12-01 | Sectors and Government in the panel (UX10): the list, a balance sheet, Investors, Overview, Revenue and Output before and after, a young town and a big city. |
 
 ## The ones that moved here
 
