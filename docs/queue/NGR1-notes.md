@@ -66,8 +66,8 @@ The player's preferences and where they had left the window stay; what was half 
 `UserInterface.leaveTheLastCity()` runs at Found and Load alone and asks each screen for its `leaveCity()`. A replay's
 loads must not wipe half-made state, since the recorded clicks that follow go on with it.
 
-305 numbers, flags, words and choices in the window's 77 parts (poisoned one by one, another city opened, and read): 119
-are put back, the rest named as the window's in `NewGameCheck.WINDOWS`, by kind: the page a tab was left on, views, filters,
+202 numbers, flags, words and choices in the window's 30 parts (poisoned, another city opened, and read): 105 names are
+the window's in `NewGameCheck.WINDOWS`, by kind, and the rest are put back; the kinds: the page a tab was left on, views, filters,
 folds and sorts, the window's, the pointer's and one drawing's flags, the clock's pace, how many Saves were asked (a failed
 Save of the city left is still the player's news), the saved cities' board. Kept besides: the scroll of each page, the known
 saves, the preferences, the pinned figures, opened rows, the charts' ranges and hidden lines, the rankings' settings and pins.
@@ -142,3 +142,26 @@ A stranger's (Game and saves): pending.
 
 Nothing on the rules. If the manual says what Found and Load do to the clock: the clock stands stopped at the new city's
 first day.
+
+## 10. Bundle B: NGR1, LPM1, FO2, BMD1, UX5
+
+Main db8e5f5d5 (0.9.239, PL1) merged, then FO2 (394eda746), BMD1 (359991d41) and UX5 at 3ed2104cb (cd212a245).
+
+- **Found.** `foundCity()` runs newGame, `Currency.use`, `leaveTheLastCity()`, `anotherCity()`, then `openingPolicies.show()`. FO2's popup's own page and held Enter
+  go with the city (`OpeningPolicies.leaveCity()`). UX5's `Frame.forget(boolean)` and `MapCards.follow()`'s `map.cardsWidth()` stand as UX5 has them.
+- **What the window keeps, in one shown.** NewGameCheck 19 reads a window not shown, where the frame, UX4's bar and UX5's cards do not stand. MapHooksCheck 10
+  asks the same of `Frame`, `AlertRow`, `NeedsBar`, `MapCards` and `MapLit` in the real window: each number, flag, word and choice set to what it is not, another city
+  opened, and what is still so is named in `NewGameCheck.SHOWN` (9, each laid, read or counted again at a redraw or a frame, or a check's hold). Nothing of UX4's or
+  UX5's needed putting back. `UserInterface.replayMonth` (UX5, set for one call) is in `WINDOWS`. Outside both: the map's and the replay's own drawing state
+  (`MapView`, `ReplayMode`, `ReplayCamera`, the recorder), which a load inside a replay must not touch.
+- **REV-UX5-C's P2** is mended: a Follow joined again mid-month has the log's card (UX5-notes, section 10); its P3s are EDL1's.
+- **Game's new fields** of PL1, FO2, BMD1 and UX5 need no annotation (the class loads and NewGameCheck 18 is green).
+- Figures: FO2's, BMD1's and UX5's go through `Formats` and `ui/Money` (MoneyWordsCheck, MoneySignCheck).
+- Each batch's own notes stand: `FO2-notes.md`, `BMD1-notes.md`, `UX5-notes.md`. The ship file has the four changelog blocks and the rows EIF1 and EDL1.
+
+Mutations: the rejoin's line gone, MapHooksCheck 12 red on its line alone; `MapCards.forget()` without `backWords = null`, MapHooksCheck 10 red (MapCards.backWords).
+
+Runs on the bundle (8652ade64, main db8e5f5d5; both data files named; the laptop, one at a time, the box taken): `--fast` exit 0, 0 firm stale;
+`./batch-check.sh MapHooksCheck NewGameCheck NeedsBarCheck MapCheck FrameCheck UiSteadyCheck ReplayCheck SaveFileCheck OpeningPoliciesCheck KeptCheck` exit 3, the one red
+UiSteadyCheck's government-revenue (UX10's row); KeptCheck whole, no FAIL. Before PL1 and UX5 (main 0.9.238, FO2, BMD1), the same green and besides BuildMenuCheck,
+BuildCardCheck, MoneyWordsCheck, MoneySignCheck and ReloadCheck, with KeptCheck on the box 488 s, gate.txt's two lines alone. The whole suite is the dry run's.
