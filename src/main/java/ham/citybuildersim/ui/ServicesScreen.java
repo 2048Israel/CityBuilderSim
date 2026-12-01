@@ -564,13 +564,13 @@ final class ServicesScreen {
     /** A share, as Build's rings write it. */
     static String pct(double share) { return BuildScreen.pct(share); }
 
-    /** A row's verdict colour - a served row's the one verdict on what it serves (0.7.41), any other's its level - or the plain figure's where no row judges it. */
     /** The one verdict on a kind's row (Need.verdictLevel()): 0 with no row of it. */
     static int verdictOf(List<CityNeeds.Need> all, CityNeeds.Kind kind) {
         CityNeeds.Need n = need(all, kind, null, null);
         return n == null ? 0 : n.verdictLevel();
     }
 
+    /** A row's verdict colour - the one verdict on what it serves (Need.verdictLevel(), UX17), its struck level where it has no share - or the plain figure's where no row judges it. */
     static String tone(CityNeeds.Need n) { return n == null ? Palette.TEXT_HEAD : BuildScreen.verdict(n.verdictLevel()); }
 
     /** The NEEDS YOU row of a kind - for CARE, of a care type; for HIGHER_SCHOOL, of a school - or null. */
