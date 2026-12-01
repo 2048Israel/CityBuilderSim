@@ -1348,10 +1348,12 @@ public class HomeMarketCheck {
         // lost: titles and structures go together
         before = hm.commonShare(g, r);
         long n2 = stack.getQuantity(), lost = n2 / 2;
-        double cash = hm.account(r).cash;
+        double cash = hm.account(r).cash, claimed = hm.flow(HomeMarket.CLAIM_FEES);
         check("fixture: half of them burn (" + lost + " of " + n2 + ")", lost > 0 && g.homesDestroyed(t, lost) == lost);
         close("half the structures burnt, the titles in them gone with them: the share is what it was, and written so", hm.account(r).share, before, 1e-9);
-        check("...in the facility too, and the account's cash is its owners' still", shareOff(g, r) < 1e-12 && hm.account(r).cash == cash);
+        claimed = hm.flow(HomeMarket.CLAIM_FEES) - claimed;                                // what its owners were behind with and their plots paid
+        check("...in the facility too, and the account's cash is its owners' still, with the fees their plots paid it (" + claimed + ")",
+                shareOff(g, r) < 1e-12 && claimed >= 0 && near(hm.account(r).cash, cash + claimed));
         nextBill(g, r, "a fire");
 
         // too little of a seller's row to sell: Real Estate takes the title, and the owners' share is without it

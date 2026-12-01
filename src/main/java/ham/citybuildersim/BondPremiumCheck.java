@@ -368,7 +368,14 @@ public class BondPremiumCheck {
         // EVERY PRICED LEG, AT ITS EXACT COST (REV-HO1 7). The holders' ratios are struck as a month opens, before the settle sells, and the
         // businesses' sales (OutwardInvestment) and the spread's (HouseholdBalance.sellPaperForSpread()) come after the bank's month is struck:
         // so between two readings the desk can have bought at two ratios, and the lot is its legs, each at the ratio standing when it sold.
-        // Both desks are watched, and a leg is kept from its seller's own price, not from what the desk booked.
+        // Both desks are watched, and a leg is kept from its seller's own price, not from what the desk booked. A third sells at a third price,
+        // each line's own market value: the world's, as its money leaves (worldPaperLeavesWithTheMoney()), with no desk to watch. Its paper goes
+        // home before the watch, on that desk, so no month's lot has a leg of it (EDU2's town, whose hot money was leaving as the watch began).
+        java.lang.reflect.Method home = Game.class.getDeclaredMethod("desksBuysWorldPaper", double.class);
+        home.setAccessible(true);
+        double abroad = line.worldPrincipal();
+        home.invoke(city, city.getDebtManager().worldPrincipal());
+        if (!fixture("fixture: the world held some of the line (" + abroad + ") and goes home before the watch", abroad > 0 && line.worldPrincipal() == 0)) return;
         double[] legs = new double[2], month = { Double.NaN }, worstPaid = { 0 };   // legs: {the line's face bought, what it cost}
         List<double[]> bought = new ArrayList<>();          // {the line's face, the ratio it sold at}
         HouseholdBalance.PaperDesk desk = hb.paperDesk();
@@ -1079,7 +1086,11 @@ public class BondPremiumCheck {
         if (!fixture("fixture: the reloaded city has the line", again != null)) return;
         assertTrue("the bank's own discount on the line, below nothing, is the saved one to the bit",
                 again.discountOf(BANK) == line.discountOf(BANK));
-        assertTrue("...and the bank's unearned discount as it carries it", twin.getBank().getUnearnedDiscount() == city.getBank().getUnearnedDiscount());
+        // The bank carries no slot in the save: what it carries is struck from the book's lines at a load, and the live one is moved by each sale
+        // and step beside them, so the two are a rounding of a sum apart (the held pair's, section 10).
+        double book = city.getDebtManager().bankUnearnedDiscount(), carried = twin.getBank().getUnearnedDiscount();
+        assertTrue("...and the book's, to the bit: the bank's unearned discount struck from it", carried == book && book == twin.getDebtManager().bankUnearnedDiscount());
+        close("...which is what the live bank carries, to the rounding of its sum", carried, city.getBank().getUnearnedDiscount(), heldTolerance(city));
         assertTrue("...so its next month's step is the live one's to the bit", again.bankStep() == line.bankStep());
         play(city);
         play(twin);

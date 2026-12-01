@@ -1550,6 +1550,13 @@ public class ParkingCheck {
         check("fixture: 3 C08 and 4 C07 stand at once", build(g, "C08", 3, true) && build(g, "C07", 4, true));
         g.getCohorts().migrate(450);
         for (int i = 0; i < 3; i++) play(g, CARS);
+        // A half of each pool's facility is its common account's, so the month's receipts reach the audit twice: Real Estate's and the account's.
+        // Struck before the cell is chosen, so the month the share is billed at is the month the cell's bill stands in: a cell this poor can be
+        // outbid for its bays the month between (EDU2's town, where the out of work lost theirs).
+        java.util.Set<Integer> pooled = new java.util.TreeSet<>();
+        for (HousingInventory.Stock st : g.getBuildingManager().getHousingInventory().stock()) if (par.pool(st.key().recipe()) != null) pooled.add(st.key().recipe());
+        for (int r : pooled) par.transferToCommon(r, .5);
+        play(g, CARS);
         // The cell: one the family matrix does not hold (the out of work, the students), with the largest bill, so its count is Game's outside census.
         Household target = null;
         for (Household h : hb.cells())
@@ -1560,9 +1567,6 @@ public class ParkingCheck {
         String key = target.key();
         int recipe = -1;
         for (Parking.Lease l : par.leases()) if (l.cell().equals(key) || l.cell().startsWith(key + "#")) recipe = l.home().recipe();
-        // A half of the pool's facility is its common account's, so the month's receipts reach the audit twice: Real Estate's and the account's.
-        par.transferToCommon(recipe, .5);
-        play(g, CARS);
         check("fixture: the pool bills at its half share, the share its transfer struck (" + par.pool(recipe).billedShare() + ")", near(par.pool(recipe).billedShare(), .5));
         check("fixture: the cell's bill stands in the month before (" + par.billFor(key, 1) + ") and no rent is unsettled (" + hb.getUnsettledRent() + ")",
                 par.billFor(key, 1) > 0 && near(hb.getUnsettledRent(), 0));
