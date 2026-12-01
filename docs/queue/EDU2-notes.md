@@ -314,6 +314,20 @@ above, each mended and rerun green. The whole suite is the dry run's.
 - The university band is about 25 at month 120 (4 without) and 79 (14) at 300:
   read skills and R2 for it.
 
+The bundle (BKH1 with it, merged at 7eb758ee6 from 9df229461):
+
+- One 80 for both, in pairs by seed against the newest baseline. BKH1's list is
+  `docs/queue/BKH1-notes.md`, "Reading the 80": over about 175 failures or 65
+  runs with one is a finding (set on 0.9.239's 139 in 57: restate both on a
+  newer baseline), as is a failure within 24 months after a withheld month.
+  Do not read the stance's month count: it counts the plan's months now.
+- A smaller village moves mortgages, homes and building loans in level, so read
+  those a head.
+- The split, if one is over its line, on the failing policy only: `Bank.
+  onCapitalPlan()` made to return false is main's on every line of the 8 trace
+  files (BKH1-M, 2,405 months), so a hold-off build of this branch is EDU2
+  alone and hold-on against hold-off is BKH1 alone.
+
 ## For the manual
 
 (Not this batch's.) A founded city starts with the places above, per
