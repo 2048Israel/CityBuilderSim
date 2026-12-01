@@ -53,7 +53,9 @@ public final class ConstructionControl {
        untouched - but for the model's own rule since 0.7.129: while anybody
        lies unburied the city's death care heads the city's order, with or
        without the player's (BuildingManager, DEATH CARE FIRST WHILE THE DEAD
-       WAIT), and it is no state of this class.
+       WAIT), and it is no state of this class. Nor is SW2's: while water is
+       short the city's water works come next, and only with no order set
+       (THE WATER WORKS FIRST WHILE WATER IS SHORT): an order is the player's.
 
        FREE. An owner deciding which of its own contracts its crews serve
        first is not a change to the contract; nobody is paid for it.

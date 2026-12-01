@@ -1,4 +1,4 @@
-# CityNeeds.java - 1,584 lines · 80 methods · 32 constants · model
+# CityNeeds.java - 1,614 lines · 83 methods · 33 constants · model
 
 `ham/citybuildersim/CityNeeds.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -39,9 +39,9 @@
 > Reads the city; changes nothing. Every figure is a getter the screens
 > already read.
 
-**Uses:** [CareType](CareType.md) (54), [EducationType](EducationType.md) (40), [Game](Game.md) (32), [BuildAdvice](BuildAdvice.md) (12), [InfrastructureManager](InfrastructureManager.md) (6), [Education](Education.md) (6), [BuildingManager](BuildingManager.md) (6), [LandManager](LandManager.md) (6), [JobType](JobType.md) (6), [PopulationCohorts](PopulationCohorts.md) (5), [Formats](Formats.md) (4), [BuildingType](BuildingType.md) (4), [PopulationManager](PopulationManager.md) (4), [DebtManager](DebtManager.md) (3), [WageBand](WageBand.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (2), [SafetyType](SafetyType.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [BuildingsStacks](BuildingsStacks.md) (2), [PowerDispatch](PowerDispatch.md) (1), [Migration](Migration.md) (1), [EconomyManager](EconomyManager.md) (1), [Healthcare](Healthcare.md) (1), [Crime](Crime.md) (1), [Bank](Bank.md) (1), [BuildersShort](BuildersShort.md) (1), [Haulage](Haulage.md) (1), [Expectations](Expectations.md) (1), [PriceIndex](PriceIndex.md) (1)... and 10 more
+**Uses:** [CareType](CareType.md) (55), [EducationType](EducationType.md) (40), [Game](Game.md) (32), [BuildAdvice](BuildAdvice.md) (12), [InfrastructureManager](InfrastructureManager.md) (6), [Education](Education.md) (6), [BuildingManager](BuildingManager.md) (6), [LandManager](LandManager.md) (6), [JobType](JobType.md) (6), [PopulationCohorts](PopulationCohorts.md) (5), [Formats](Formats.md) (4), [BuildingType](BuildingType.md) (4), [PopulationManager](PopulationManager.md) (4), [DebtManager](DebtManager.md) (3), [WageBand](WageBand.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (2), [SafetyType](SafetyType.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [BuildingsStacks](BuildingsStacks.md) (2), [PowerDispatch](PowerDispatch.md) (1), [Migration](Migration.md) (1), [EconomyManager](EconomyManager.md) (1), [Healthcare](Healthcare.md) (1), [Crime](Crime.md) (1), [Bank](Bank.md) (1), [BuildersShort](BuildersShort.md) (1), [Haulage](Haulage.md) (1), [Expectations](Expectations.md) (1), [PriceIndex](PriceIndex.md) (1)... and 10 more
 
-**Used by (48):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [AskProceedsCheck](AskProceedsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [AutoBuilder](AutoBuilder.md), [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [ChildcareCheck](ChildcareCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FinancesScreen](FinancesScreen.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HungerCheck](HungerCheck.md), [InfrastructureManager](InfrastructureManager.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandCheck](LandCheck.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [MapBench](MapBench.md), [MapBuildings](MapBuildings.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [NeedsBar](NeedsBar.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md), [NewUnitCheck](NewUnitCheck.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PlaytestFixCheck](PlaytestFixCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [RoadCheck](RoadCheck.md), [ServicesScreen](ServicesScreen.md), [SummaryScreen](SummaryScreen.md), [TownGridCheck](TownGridCheck.md), [UserInterface](UserInterface.md), [UtilitiesHandler](UtilitiesHandler.md), [WaterCheck](WaterCheck.md), [ZoningViewCheck](ZoningViewCheck.md)
+**Used by (50):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [AskProceedsCheck](AskProceedsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [AutoBuilder](AutoBuilder.md), [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [ChildcareCheck](ChildcareCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FinancesScreen](FinancesScreen.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HungerCheck](HungerCheck.md), [InfrastructureManager](InfrastructureManager.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandCheck](LandCheck.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [MapBench](MapBench.md), [MapBuildings](MapBuildings.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [NeedsBar](NeedsBar.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md), [NewUnitCheck](NewUnitCheck.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PlaytestFixCheck](PlaytestFixCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [RoadCheck](RoadCheck.md), [ServicesScreen](ServicesScreen.md), [SummaryScreen](SummaryScreen.md), [TownGridCheck](TownGridCheck.md), [UserInterface](UserInterface.md), [UtilitiesHandler](UtilitiesHandler.md), [WaterCheck](WaterCheck.md), [ZoningViewCheck](ZoningViewCheck.md)
 
 ## Sections
 
@@ -62,7 +62,7 @@
 | 821 | · · the promises |
 | 1082 | THE NEEDS SIDEBAR'S CIRCLES (UX4, 2026-11-30). UX1's brief: "the needs |
 | 1210 | THE PIECES |
-| 1444 | · the student body the city would get and hire (0.7.51) |
+| 1474 | · the student body the city would get and hire (0.7.51) |
 
 ## Enum constants
 
@@ -161,7 +161,8 @@
 | 904 | `CityNeeds.TRUST_RED` | `.5` | Trust in the central bank under which a fall is red in the PRICES row: half - under it, what people expect is more recent prices than the bank's target. |
 | 964 | `CityNeeds.NOBODY_MEASURED` | `"nobody measured yet", MEASURED_FED = "everybody measured fed"` | FOOD's reading while no sale has measured anybody (REV-MKR2); and where it measured some, and all of those ate. |
 | 1156 | `CityNeeds.FIGURE` | `12` | The most characters a circle's figure has: what the sidebar holds beside a circle uncut. |
-| 1447 | `CityNeeds.FIRST_SCHOOL_SHARE` | `BuildAdvice.FIRST_WORK_SHARE` | A first school above the ladder is listed once the students it would get and hire fill this share of the smallest that teaches it - the firms' first-plant share (Materials.FIRST_PLANT_UTILISATION, Agriculture.FIRST_FA... |
+| 1302 | `CityNeeds.CRIME_BENCHMARK` | `1` | Canada's rate, which Crime.getRateVsCanada() counts in: a city above it is not doing well, whether or not NEEDS YOU lists it yet (CRIME_YELLOW). |
+| 1477 | `CityNeeds.FIRST_SCHOOL_SHARE` | `BuildAdvice.FIRST_WORK_SHARE` | A first school above the ladder is listed once the students it would get and hire fill this share of the smallest that teaches it - the firms' first-plant share (Materials.FIRST_PLANT_UTILISATION, Agriculture.FIRST_FA... |
 
 ## Fields (state)
 
@@ -170,14 +171,14 @@
 | 1109 | `private final String word` |  |
 | 1110 | `private final Area area` |  |
 | 1111 | `private final java.util.Set<Kind> kinds` |  |
-| 1359 | `private final Game game` |  |
-| 1360 | `private BuildingManager.Plan plan` |  |
+| 1389 | `private final Game game` |  |
+| 1390 | `private BuildingManager.Plan plan` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 46 | 1539 | **type** `public final class CityNeeds` | NEEDS YOU, measured: everything with a lever, each against its own line, in the order a city is built - the list the left panel's Summary prints, the header's "Needs you" chip counts, and the Build tab's overview and ... |
+| 46 | 1569 | **type** `public final class CityNeeds` | NEEDS YOU, measured: everything with a lever, each against its own line, in the order a city is built - the list the left panel's Summary prints, the header's "Needs you" chip counts, and the Build tab's overview and ... |
 | 48 | 1 | `private CityNeeds()` |  |
 | 51 | 18 | **type** `public enum Kind` | What a need is about - the measure the Build tab's advice and rings read. |
 | 67 | 1 | `public boolean listed()` _(in CityNeeds.Kind)_ | Whether it is a kind of the list's (measure()): all but the sidebar's own two. |
@@ -261,7 +262,7 @@
 | 1165 | 21 | `public static String figure(Need n, Words w)` | The figure under a circle's word: a served row's share, with its verdict's word while it is not enough ("48% · short", "104% · tight", "222%" - the dot between, so that 90% met is not read as lacking 90%); a stock's o... |
 | 1188 | 21 | `static String line(Need n, Words w)` | ...and what its hover says after the circle's word: the row's reading, and the pair behind it. |
 
-### THE PIECES (lines 1210-1443)
+### THE PIECES (lines 1210-1473)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -274,28 +275,31 @@
 | 1273 | 5 | `public static double taxRaised(Game game)` | What the city raised in tax last month: profit, sales, wages and property (the Policy tab's TAX A MONTH). |
 | 1280 | 9 | `public static int pinnedBands(Game game)` | Wage bands pinned to the minimum wage with people spare in them. |
 | 1296 | 4 | `public static int level(double value, double yellow, double red, boolean higherWorse)` | A figure's level against two lines, as a row is struck - over() when higher is worse, under() when lower is (0.7.28): for a screen that colours a figure no row lists (the Services screen's OFF SICK) by the same rule, ... |
-| 1302 | 7 | `static void over(List<Need> out, String label, String reading, double value, double yellow, double red, Kind kind, Go go, CareT...` | Higher is worse. |
-| 1311 | 7 | `static void under(List<Need> out, String label, String reading, double value, double yellow, double red, Kind kind, Go go, Care...` | Lower is worse. |
-| 1320 | 5 | `static void flag(List<Need> out, String label, String reading, boolean bad, boolean severe, Kind kind, Go go, double value)` | A thing that is simply true or not. |
-| 1334 | 16 | `static void onTheWay(Game game, Words w, List<Need> out, SitePace pace, int at, java.util.function.Predicate<BuildingsTemplate>...` | ...AND WHAT IS ALREADY ON THE WAY (0.7.20). |
-| 1352 | 4 | `static void onTheWay(Game game, Words w, List<Need> out, SitePace pace, java.util.function.Predicate<BuildingsTemplate> serves)` | The same, for the need just measured. |
-| 1358 | 11 | **type** `static final class SitePace` | This month's plan of the sites (Game.sitesPlan()), struck the first time a row on the way asks and read by every row after it; made in measure() and gone with it. |
-| 1362 | 1 | `SitePace(Game game)` _(in CityNeeds.SitePace)_ |  |
-| 1364 | 4 | `BuildingManager.Plan plan()` _(in CityNeeds.SitePace)_ |  |
-| 1381 | 4 | `static void network(List<Need> out, String label, Kind kind, double demand, double supply, double ratio)` | One network: how much of its capacity is spoken for, and whether it is still meeting demand. |
-| 1387 | 19 | `static void network(List<Need> out, String label, Kind kind, double demand, double supply, double ratio, String at)` | ...with the words that say what the share is read at after "served" (POWER: AT_THE_PEAK_HOUR); water's are none. |
-| 1427 | 16 | `static void seatsWanted(Game game, Words w, List<Need> out, SitePace pace)` | SEATS AGAINST WHO WOULD COME, for the schools above the basic ladder: what the schools hold, and the student body this city would sustain - so a bigger second number means another building fills. |
+| 1308 | 3 | `public static int crimeLevel(double vsCanada)` | The crime's standing on the Services page (UX9): 0 at or under Canada's rate, 1 above it, 2 from the step the Alerts raise it red at (CRIME_RED) - the page coloured a city at 1.15 times Canada's green, since NEEDS YOU... |
+| 1316 | 3 | `public static int notHeldLevel(double notHeld)` | The standing of the caught who were not held, as the page writes them in whole people (UX9): 0 for nobody, 1 from one person (a half rounds to one, which NEEDS YOU waits a whole person for, CELLS_YELLOW), 2 from CELLS... |
+| 1326 | 4 | `public static Served powerDelivered(Served peak, double delivered)` | The POWER row read with what the month's dispatch delivered (UX9): the peak hour's served share, or the share of the load asked at the grid that was delivered (UtilitiesHandler.getEnergyRatio()), whichever is the smal... |
+| 1332 | 7 | `static void over(List<Need> out, String label, String reading, double value, double yellow, double red, Kind kind, Go go, CareT...` | Higher is worse. |
+| 1341 | 7 | `static void under(List<Need> out, String label, String reading, double value, double yellow, double red, Kind kind, Go go, Care...` | Lower is worse. |
+| 1350 | 5 | `static void flag(List<Need> out, String label, String reading, boolean bad, boolean severe, Kind kind, Go go, double value)` | A thing that is simply true or not. |
+| 1364 | 16 | `static void onTheWay(Game game, Words w, List<Need> out, SitePace pace, int at, java.util.function.Predicate<BuildingsTemplate>...` | ...AND WHAT IS ALREADY ON THE WAY (0.7.20). |
+| 1382 | 4 | `static void onTheWay(Game game, Words w, List<Need> out, SitePace pace, java.util.function.Predicate<BuildingsTemplate> serves)` | The same, for the need just measured. |
+| 1388 | 11 | **type** `static final class SitePace` | This month's plan of the sites (Game.sitesPlan()), struck the first time a row on the way asks and read by every row after it; made in measure() and gone with it. |
+| 1392 | 1 | `SitePace(Game game)` _(in CityNeeds.SitePace)_ |  |
+| 1394 | 4 | `BuildingManager.Plan plan()` _(in CityNeeds.SitePace)_ |  |
+| 1411 | 4 | `static void network(List<Need> out, String label, Kind kind, double demand, double supply, double ratio)` | One network: how much of its capacity is spoken for, and whether it is still meeting demand. |
+| 1417 | 19 | `static void network(List<Need> out, String label, Kind kind, double demand, double supply, double ratio, String at)` | ...with the words that say what the share is read at after "served" (POWER: AT_THE_PEAK_HOUR); water's are none. |
+| 1457 | 16 | `static void seatsWanted(Game game, Words w, List<Need> out, SitePace pace)` | SEATS AGAINST WHO WOULD COME, for the schools above the basic ladder: what the schools hold, and the student body this city would sustain - so a bigger second number means another building fills. |
 
-### the student body the city would get and hire (0.7.51) (lines 1444-1584)
+### the student body the city would get and hire (0.7.51) (lines 1474-1614)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1450 | 4 | `public static boolean listsSchool(Game game, EducationType type, double want, double seats)` | Whether a school above the ladder is a row: a class's worth wanted (SEATS_FLOOR), and with no seats of its kind yet, FIRST_SCHOOL_SHARE of the smallest school's. |
-| 1456 | 7 | `public static double smallestSchool(Game game, EducationType type)` | The seats of the smallest building that teaches this; 0 when none does. |
-| 1470 | 3 | `public static double wanted(Game game, EducationType type, double months, double k)` | The student body the city would get and hire, `months` from now with its posts grown by k: the smaller of who would come by then (wouldComeAt()) and the posts their degree would fill (hires()). |
-| 1475 | 6 | `public static double wouldComeAt(Game game, EducationType type, double months)` | Who would come `months` from now: wouldCome()'s arithmetic with the feeder's graduates by then added to the band (feederOver()); at 0 it is wouldCome(). |
-| 1489 | 11 | `public static double feederOver(Game game, EducationType type, double months)` | The feeder's graduates over the next `months`: for a college or a university the high schools' diplomas a month at the ladder's saved coverage (Education.schoolLeavers(), advanceMonth()'s flow) times the months; for a... |
-| 1510 | 37 | `public static double hires(Game game, EducationType type, double k)` | The posts this school's graduates would take, as a student body: the posts of the band it qualifies for (a professional school: its licence's posts), standing and on site, grown by k, less the people already qualified... |
-| 1549 | 7 | `public static double wouldCome(Game game, EducationType type)` | The student body a school above the ladder would hold if seats were free: eligible x willing x the enrolment rate, times the course. |
-| 1565 | 19 | `static void fallsDue(Game game, Words w, List<Need> out)` | FALLS DUE (0.7.24). |
+| 1480 | 4 | `public static boolean listsSchool(Game game, EducationType type, double want, double seats)` | Whether a school above the ladder is a row: a class's worth wanted (SEATS_FLOOR), and with no seats of its kind yet, FIRST_SCHOOL_SHARE of the smallest school's. |
+| 1486 | 7 | `public static double smallestSchool(Game game, EducationType type)` | The seats of the smallest building that teaches this; 0 when none does. |
+| 1500 | 3 | `public static double wanted(Game game, EducationType type, double months, double k)` | The student body the city would get and hire, `months` from now with its posts grown by k: the smaller of who would come by then (wouldComeAt()) and the posts their degree would fill (hires()). |
+| 1505 | 6 | `public static double wouldComeAt(Game game, EducationType type, double months)` | Who would come `months` from now: wouldCome()'s arithmetic with the feeder's graduates by then added to the band (feederOver()); at 0 it is wouldCome(). |
+| 1519 | 11 | `public static double feederOver(Game game, EducationType type, double months)` | The feeder's graduates over the next `months`: for a college or a university the high schools' diplomas a month at the ladder's saved coverage (Education.schoolLeavers(), advanceMonth()'s flow) times the months; for a... |
+| 1540 | 37 | `public static double hires(Game game, EducationType type, double k)` | The posts this school's graduates would take, as a student body: the posts of the band it qualifies for (a professional school: its licence's posts), standing and on site, grown by k, less the people already qualified... |
+| 1579 | 7 | `public static double wouldCome(Game game, EducationType type)` | The student body a school above the ladder would hold if seats were free: eligible x willing x the enrolment rate, times the course. |
+| 1595 | 19 | `static void fallsDue(Game game, Words w, List<Need> out)` | FALLS DUE (0.7.24). |
 

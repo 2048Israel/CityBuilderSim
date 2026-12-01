@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**284 harness files, 33,405 labelled assertions.** AllChecks runs 284 of them.
+**286 harness files, 33,779 labelled assertions.** AllChecks runs 286 of them.
 
 ## Which harnesses read which class
 
@@ -10,12 +10,12 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 
 | class | harnesses that mention it |
 |---|---|
-| [AdultStage](map/AdultStage.md) | BuildAdviceCheck, CapitalGainsCheck, CardCheck, DebtStatisticsCheck, EducationCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingMarketCheck, MoneyWordsCheck, SchoolingLadderCheck, SchoolingPageCheck |
+| [AdultStage](map/AdultStage.md) | BuildAdviceCheck, CapitalGainsCheck, CardCheck, DebtStatisticsCheck, EducationCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingMarketCheck, MoneyWordsCheck, PanelPagesCheck, SchoolingLadderCheck, SchoolingPageCheck |
 | [AdviceValueOracle](map/AdviceValueOracle.md) | BuildAdviceCheck, PowerPlanCheck, WorksFinanceCheck |
-| [AgeBand](map/AgeBand.md) | ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AutoBuildCheck, CardCheck, CausesOfDeathCheck, ChildcareCheck, CrimeCheck, DeathRecordCheck, EducationCheck, EssentialWorksCheck, HealthCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, LabourCheck, LongPlaytest, MedicineCheck, OutsideCheck, OwnerCheck, PopulationCheck, RankingsCheck, ReadPathCheck, SaveFileCheck, ScaleCheck, SicknessCheck, Village1900Check, WorksFinanceCheck |
+| [AgeBand](map/AgeBand.md) | ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AutoBuildCheck, CardCheck, CausesOfDeathCheck, ChildcareCheck, CrimeCheck, DeathRecordCheck, EducationCheck, EssentialWorksCheck, HealthCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, LabourCheck, LongPlaytest, MedicineCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PopulationCheck, RankingsCheck, ReadPathCheck, SaveFileCheck, ScaleCheck, SicknessCheck, Village1900Check, WorksFinanceCheck |
 | [Agriculture](map/Agriculture.md) | AgricultureCheck, EquipmentCheck, FieldOperatorsCheck, FittingCheck, FoodIndustryCheck, Forms1900Check, LabourCheck, LongPlaytest, ScaleCheck, ZoningCheck |
 | [AlertRow](map/AlertRow.md) | **none** |
-| [Alerts](map/Alerts.md) | AlertsCheck, FrameCheck, SaveSlotCheck |
+| [Alerts](map/Alerts.md) | AlertsCheck, FrameCheck, PanelPagesCheck, SaveSlotCheck |
 | [AlertsScreen](map/AlertsScreen.md) | **none** |
 | [ArrivalMix](map/ArrivalMix.md) | ArrivalMixCheck, BasketYearCheck, StaffingDrawCheck, Village1900Check |
 | [Auction](map/Auction.md) | AskProceedsCheck, AuctionCheck, BondPremiumCheck, BooksPanelCheck, BuybackCheck, CallCheck, CapitalGainsCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HeldQuotesCheck, HoldersCheck, IssueCapCheck, KeptCheck, NewGameCheck, SaveFileCheck, StepsCheck, WorksFinanceCheck |
@@ -37,7 +37,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BridgeView](map/BridgeView.md) | BridgeCheck, EarthFoundingCheck, FB13Check, IslandLinkCheck, ReadPathCheck |
 | [BridgeWorks](map/BridgeWorks.md) | BridgeCheck, BuildCardCheck, FB13Check, PriceLevelCheck, SaveSlotCheck |
 | [Bridges](map/Bridges.md) | BridgeCheck, FB13Check, IslandLinkCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck |
-| [BuildAdvice](map/BuildAdvice.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HeldQuotesCheck, HistoricalLicenceCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterStaffCheck, WorksFinanceCheck |
+| [BuildAdvice](map/BuildAdvice.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HeldQuotesCheck, HistoricalLicenceCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck |
 | [BuildCard](map/BuildCard.md) | BridgeCheck, BuildCardCheck, BuildingDataCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HistoricalRecipeCheck, HousingCheck, HydroCheck, KeptCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MoneyWordsCheck, NewUnitCheck, OilCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildLog](map/BuildLog.md) | CalendarCheck, SaveSlotCheck |
 | [BuildScreen](map/BuildScreen.md) | MoneyWordsCheck |
@@ -45,11 +45,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingCatalog](map/BuildingCatalog.md) | BridgeMapCheck, BuildingDataCheck, CrossingCheck, DiscoveryCheck, EarthTerrainCheck, EquipmentCheck, GatewayCheck, IslandNetCheck, JunctionCheck, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, PortCheck, PowerDispatchCheck, PowerViewCheck, PriceLevelCheck, PrizeCheck, RailDrawCheck, RecipeCheck, ResearchCheck, SlopeCheck, WellCheck, WorldMarketCheck |
 | [BuildingInstance](map/BuildingInstance.md) | **none** |
 | [BuildingLook](map/BuildingLook.md) | BuildingDataCheck, MapHooksCheck |
-| [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, EssentialWorksCheck, ForestryCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
+| [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PanelPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, EssentialWorksCheck, ForestryCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
 | [BuildingVisual](map/BuildingVisual.md) | BridgeMapCheck, ChildcareCheck, CrossingCheck, EarthTerrainCheck, ForestryCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, PortCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
-| [BuildingsStacks](map/BuildingsStacks.md) | AshbourneMendsCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, DeathCareFirstCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, OutsideCheck, ParkingCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterPowerCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
-| [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [BuildingsStacks](map/BuildingsStacks.md) | AshbourneMendsCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, DeathCareFirstCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, OutsideCheck, ParkingCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
+| [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessDebt](map/BusinessDebt.md) | BankCheck, BankFailureCheck, CreditCheck, HoldersCheck, LongPlaytest, MortgageCheck |
 | [BusinessDebtManager](map/BusinessDebtManager.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BooksCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, KeptCheck, LongPlaytest, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
 | [BusinessInvestment](map/BusinessInvestment.md) | AgricultureCheck, AshbourneMendsCheck, BankCheck, BankFailureCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, CoalMiningCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EquipmentCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForestryCheck, FoundingYardCheck, GapOrderCheck, HaulageCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MortgageCheck, NewUnitCheck, OilCheck, OrderDoorCheck, OrderSearchCheck, PolicyCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, ResearchCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, StaffingTieCheck, SulphideLeachCheck, WantedPostsCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
@@ -62,8 +62,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CapChips](map/CapChips.md) | **none** |
 | [CapSetting](map/CapSetting.md) | AuctionCheck |
 | [CapitalFlows](map/CapitalFlows.md) | AuctionCheck, BondCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarryTradeCheck, CurrencyCheck, CurrencyRegimeCheck, FloatLinkCheck, HoldersCheck, InterestAbroadCheck, LongPlaytest, ReadPathCheck, ReloadCheck, SaveFileCheck |
-| [CareType](map/CareType.md) | AlertsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CausesOfDeathCheck, ChildcareCheck, EssentialWorksCheck, ExpectationsCheck, HealthCheck, KeptCheck, LongPlaytest, MedicineCheck, ModernRowsCheck, NeedsBarCheck, OwnerCheck, PowerPlanCheck, PowerWiresCheck, ReadPathCheck, SaveFileCheck, SicknessCheck, TownGridCheck, WorksFinanceCheck |
-| [CausesOfDeath](map/CausesOfDeath.md) | CausesOfDeathCheck, LongPlaytest, MedicineCheck, ReadPathCheck, SaveFileCheck, SicknessCheck |
+| [CareType](map/CareType.md) | AlertsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CausesOfDeathCheck, ChildcareCheck, EssentialWorksCheck, ExpectationsCheck, HealthCheck, KeptCheck, LongPlaytest, MedicineCheck, ModernRowsCheck, NeedsBarCheck, OwnerCheck, PanelPagesCheck, PowerPlanCheck, PowerWiresCheck, ReadPathCheck, SaveFileCheck, SicknessCheck, TownGridCheck, WorksFinanceCheck |
+| [CausesOfDeath](map/CausesOfDeath.md) | CausesOfDeathCheck, LongPlaytest, MedicineCheck, PanelPagesCheck, ReadPathCheck, SaveFileCheck, SicknessCheck |
 | [CellSpread](map/CellSpread.md) | CardCheck, DebtStatisticsCheck, HealthCheck, OutsideCheck |
 | [CementConcrete](map/CementConcrete.md) | BuildingDataCheck, CementConcreteCheck, Forms1900Check, IndustryViewCheck, MarketClearCheck, QuarryingCheck |
 | [CentralBank](map/CentralBank.md) | AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, FloatLinkCheck, ForeignCheck, FundCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, IssueCapCheck, LongPlaytest, MoneyDatesCheck, PolicyOpenCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck |
@@ -74,18 +74,18 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ChipRender](map/ChipRender.md) | **none** |
 | [CityBasket](map/CityBasket.md) | **none** |
 | [CityBuilderSim](map/CityBuilderSim.md) | **none** |
-| [CityCalendar](map/CityCalendar.md) | ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DenominationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, OilViewCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
-| [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
+| [CityCalendar](map/CityCalendar.md) | ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DenominationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
+| [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
 | [CityMap](map/CityMap.md) | BridgeCheck, BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, SaveFileCheck, SlopeCheck, TruckRouteCheck |
 | [CityMeasures](map/CityMeasures.md) | RankingsCheck |
-| [CityNeeds](map/CityNeeds.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, EssentialWorksCheck, HouseholdFlowCheck, HungerCheck, LandCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PlaytestFixCheck, PolicyPreviewCheck, ReadPathCheck, RoadCheck, TownGridCheck, WaterCheck, ZoningViewCheck |
+| [CityNeeds](map/CityNeeds.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, EssentialWorksCheck, HouseholdFlowCheck, HungerCheck, LandCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PlaytestFixCheck, PolicyPreviewCheck, ReadPathCheck, RoadCheck, TownGridCheck, WaterCheck, ZoningViewCheck |
 | [CityRuns](map/CityRuns.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, MainLineCheck, MapCheck, PlanCheck, QuayRailCheck, RailDrawCheck, TruckRouteCheck |
 | [CityShore](map/CityShore.md) | IslandRailCheck, LandmassCheck, MapCheck, MapHooksCheck, PortCheck, QuayCraneCheck, QuayRailCheck, RailDrawCheck, TruckRouteCheck |
 | [ClockPace](map/ClockPace.md) | ClockCheck, KeptCheck, NewGameCheck |
 | [CoalMining](map/CoalMining.md) | BuildCardCheck, BuildingDataCheck, CoalMiningCheck, GroundInputCheck, IndustryViewCheck, LandCheck, PowerDrawCheck |
 | [CodeMap](map/CodeMap.md) | **none** |
 | [Construction](map/Construction.md) | BankCheck, BuildersFirstCheck, ConstructionControlCheck, ConstructionTrapCheck, FitoutCheck, FittingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, FoundingYardCheck, GapOrderCheck, HousingCheck, InvestCheck, LabourCheck, LongPlaytest, MapHooksCheck, NewGameCheck, PegAnchorCheck, ReloadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SlopeCheck, TownGridCheck, WantedPostsCheck |
-| [ConstructionControl](map/ConstructionControl.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildersFirstCheck, BuildingStackCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, DeathCareFirstCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, ForeignChoiceCheck, ForeignCrewsCheck, HousingMarketCheck, LandmassCheck, LongPlaytest, NewUnitCheck, PowerWiresCheck, RoadCheck, SaveFileCheck, SaveSlotCheck, TownGridCheck, WorksFinanceCheck |
+| [ConstructionControl](map/ConstructionControl.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildersFirstCheck, BuildingStackCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, DeathCareFirstCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, ForeignChoiceCheck, ForeignCrewsCheck, HousingMarketCheck, LandmassCheck, LongPlaytest, NewUnitCheck, PowerWiresCheck, RoadCheck, SaveFileCheck, SaveSlotCheck, TownGridCheck, WaterFirstCheck, WorksFinanceCheck |
 | [ConstructionScreen](map/ConstructionScreen.md) | **none** |
 | [Consumption](map/Consumption.md) | BasketYearCheck, ConsumptionCheck, ForeignCheck, PriceLevelCheck |
 | [CopperMining](map/CopperMining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, CopperRefiningCheck, GdpCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, PowerDrawCheck, SulphideLeachCheck |
@@ -94,10 +94,10 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CpiCoverageFinding](map/CpiCoverageFinding.md) | MonetaryCheck |
 | [CpiReferenceFinding](map/CpiReferenceFinding.md) | **none** |
 | [Credits](map/Credits.md) | CreditsCheck, PackagingCheck |
-| [Crime](map/Crime.md) | BuildAdviceCheck, CrimeCheck, EssentialWorksCheck, LongPlaytest, ScaleCheck |
+| [Crime](map/Crime.md) | BuildAdviceCheck, CrimeCheck, EssentialWorksCheck, LongPlaytest, PanelPagesCheck, ScaleCheck |
 | [Currency](map/Currency.md) | CurrencyCheck, DenominationCheck, FittingCheck, FormatsCheck, HistoryCheck, KeptCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, YearBookCheck |
 | [DataSave](map/DataSave.md) | CurrencyRegimeCheck, EarthTerrainCheck, FittingCheck, GoldMiningCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HousingInventoryCheck, LandmassCheck, LicenceFeesCheck, MapCheck, ModernEngineeringCheck, MoneyDatesCheck, MoneySignCheck, PolicyOpenCheck, PopulationCheck, PostwarRecipeCheck, PublicLicenceCheck, RateRuleCheck, ReplayCheck, SaveFileCheck, SaveSlotCheck |
-| [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
+| [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
 | [DebtManager](map/DebtManager.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, EquityCheck, ExchangeCheck, ExpectationsCheck, FB13Check, FloatLinkCheck, ForeignDebtCheck, GoldStandardCheck, GovernmentViewCheck, GroundSkipCheck, HeldQuotesCheck, HoldersCheck, HousingCheck, HousingDoorCheck, InterestAbroadCheck, IssueCapCheck, KeptCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PartnersCheck, PegAnchorCheck, PolicyOpenCheck, PolicyPreviewCheck, RateRuleCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, TreasuryCheck |
 | [DebtQuote](map/DebtQuote.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BondPremiumCheck, BuybackCheck, CallCheck, CreditCheck, CurveCheck, DebtMoneysCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, HeldQuotesCheck, HoldersCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, NewGameCheck, PriceLevelCheck, StepsCheck, WorksFinanceCheck |
 | [DebtStatistics](map/DebtStatistics.md) | CardCheck, DebtStatisticsCheck, MoneyWordsCheck, ReadPathCheck |
@@ -114,9 +114,9 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [EarthProj](map/EarthProj.md) | EarthCheck, EarthDepositsCheck, EarthTerrainCheck, GlobeCheck, LandNationsCheck, LandmassCheck, MapCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [EarthSite](map/EarthSite.md) | BridgeCheck, CopperRefiningCheck, DeterminismCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NewGameCheck, PartnersCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SlopeCheck |
 | [EarthTerrain](map/EarthTerrain.md) | BridgeCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandmassCheck, MapCheck, MapWaitCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, SlopeCheck |
-| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HoldersCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OrderDoorCheck, OutsideCheck, PassThroughCheck, PlaytestFixCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
-| [Education](map/Education.md) | AutoBuildCheck, BuildAdviceCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, LongPlaytest, PriceLevelCheck, SchoolingLadderCheck, SchoolingPageCheck, Village1900Check |
-| [EducationType](map/EducationType.md) | AlertsCheck, AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, DiscoveryCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, KeptCheck, LongPlaytest, NeedsBarCheck, NewUnitCheck, OutsideCheck, PriceLevelCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, Village1900Check |
+| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HoldersCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, PassThroughCheck, PlaytestFixCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
+| [Education](map/Education.md) | AutoBuildCheck, BuildAdviceCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, LongPlaytest, PanelPagesCheck, PriceLevelCheck, SchoolingLadderCheck, SchoolingPageCheck, Village1900Check |
+| [EducationType](map/EducationType.md) | AlertsCheck, AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, DiscoveryCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, KeptCheck, LongPlaytest, NeedsBarCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, PriceLevelCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, Village1900Check |
 | [Equipment](map/Equipment.md) | BooksPanelCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, ScaleCheck |
 | [EquipmentFit](map/EquipmentFit.md) | DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck |
 | [EquipmentForms](map/EquipmentForms.md) | **none** |
@@ -126,14 +126,14 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Expectations](map/Expectations.md) | CentralBankCheck, CentralBankPaceCheck, CurrencyRegimeCheck, CurveCheck, ExpectationsCheck, RateRuleCheck |
 | [ExtractionSector](map/ExtractionSector.md) | BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ForestryCheck, IndustryViewCheck, MaterialsCheck, QuarryingCheck, RecipeCheck |
 | [FamilyModel](map/FamilyModel.md) | ArrivalMixCheck, AshbourneCheck, CreditCrunchCheck, CrimeCheck, DeathRecordCheck, DebtExchangeCheck, EducationCheck, HealthCheck, HouseholdCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, KeptCheck, LabourCheck, LongPlaytest, MoneyWordsCheck, OutsideCheck, OwnerCheck, ParkingCheck, PopulationCheck, StaffingDrawCheck |
-| [FamilyStructure](map/FamilyStructure.md) | AshbourneCheck, BankCheck, BondCheck, CapitalGainsCheck, CarCheck, CardCheck, ConsumptionCheck, CrimeCheck, DeathRecordCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PopulationCheck, RestaurantsCheck, SaveFileCheck, ShortSellingCheck |
+| [FamilyStructure](map/FamilyStructure.md) | AshbourneCheck, BankCheck, BondCheck, CapitalGainsCheck, CarCheck, CardCheck, ConsumptionCheck, CrimeCheck, DeathRecordCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PopulationCheck, RestaurantsCheck, SaveFileCheck, ShortSellingCheck |
 | [FinancesScreen](map/FinancesScreen.md) | **none** |
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
-| [Fitout](map/Fitout.md) | FitoutCheck, ForeignCheck, ForeignCrewsCheck |
+| [Fitout](map/Fitout.md) | FitoutCheck, ForeignCheck, ForeignCrewsCheck, WaterFirstCheck |
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
-| [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, FloatLinkCheck, IssueCapCheck |
+| [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, ER1Check, FloatLinkCheck, IssueCapCheck |
 | [FloorView](map/FloorView.md) | PolicyPreviewCheck |
-| [FollowBench](map/FollowBench.md) | BooksPanelCheck, FrameCheck, KeptCheck, MapHooksCheck, NeedsBarCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
+| [FollowBench](map/FollowBench.md) | BooksPanelCheck, FrameCheck, KeptCheck, MapHooksCheck, NeedsBarCheck, PanelPagesCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
 | [FollowPlayer](map/FollowPlayer.md) | ReplayCheck |
 | [FollowRules](map/FollowRules.md) | ReplayCheck |
 | [FoodIndustry](map/FoodIndustry.md) | BooksCheck, CreditCheck, FoodIndustryCheck, WaterCheck |
@@ -141,22 +141,22 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ForeignAccounts](map/ForeignAccounts.md) | AlertsCheck, AshbourneCheck, BankRulesCheck, CapitalFlowCheck, CarryTradeCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, ExchangeRateCheck, ExpectationsCheck, FB13Check, ForeignCheck, ForeignCrewsCheck, ForeignDebtCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, InterestAbroadCheck, InterventionCheck, KeptCheck, LabourCheck, LandCheck, LandNationsCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, OilCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PolicyOpenCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, ShortSellingCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [ForeignCouponView](map/ForeignCouponView.md) | FB13Check |
 | [Forestry](map/Forestry.md) | BuildCardCheck, BuildingDataCheck, ForestryCheck, IndustryViewCheck, WoodProductsCheck, ZoningCheck |
-| [Formats](map/Formats.md) | AgricultureCheck, BuildAdviceCheck, BuildCardCheck, CarCheck, CurrencyCheck, FarmlandReserveCheck, FoodProcessingCheck, FormatsCheck, LandCheck, MoneySignCheck, MortgageCheck, PolicyPreviewCheck, ScaleCheck, SectorFlowCheck, SulphideLeachCheck, TradeCostCheck, WellCheck, ZoningCheck |
-| [Founding](map/Founding.md) | AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BridgeCheck, BridgeMapCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, DeathCareFirstCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DriverlessTruckCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ExchangeRateCheck, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GridCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PartnerCallsCheck, PartnersCheck, PassThroughCheck, PlanCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDrawCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RoadCheck, SaveFileCheck, SectorFlowCheck, SectorStatementCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TreasuryCheck, TruckRouteCheck, VanCheck, Village1900Check, WageLadderCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, WorldCheck, WorldMoneysCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Formats](map/Formats.md) | AgricultureCheck, BuildAdviceCheck, BuildCardCheck, CarCheck, CurrencyCheck, FarmlandReserveCheck, FoodProcessingCheck, FormatsCheck, LandCheck, MoneySignCheck, MortgageCheck, PanelPagesCheck, PolicyPreviewCheck, ScaleCheck, SectorFlowCheck, SulphideLeachCheck, TradeCostCheck, WellCheck, ZoningCheck |
+| [Founding](map/Founding.md) | AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BridgeCheck, BridgeMapCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, DeathCareFirstCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DriverlessTruckCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ExchangeRateCheck, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GridCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PartnerCallsCheck, PartnersCheck, PassThroughCheck, PlanCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDrawCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RoadCheck, SaveFileCheck, SectorFlowCheck, SectorStatementCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TreasuryCheck, TruckRouteCheck, VanCheck, Village1900Check, WageLadderCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, WorldCheck, WorldMoneysCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [FoundingName](map/FoundingName.md) | NewGameCheck |
 | [FoundingScreen](map/FoundingScreen.md) | **none** |
 | [Frame](map/Frame.md) | **none** |
-| [FrameBench](map/FrameBench.md) | FrameCheck, MapHooksCheck, NeedsBarCheck |
-| [Freight](map/Freight.md) | BuildCardCheck, DriverlessTruckCheck, EquipmentCheck, FittingCheck, Forms1900Check, FreightViewCheck, GdpCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, LandlordPortCheck, LongPlaytest, MapCheck, OilCheck, PortCheck, RailCheck, RailDepotCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, TradeBandCheck, TruckRouteCheck, WorldDataCheck |
-| [FreightView](map/FreightView.md) | BooksPanelCheck, FreightViewCheck, HistoricalLicenceCheck, TradeBandCheck |
+| [FrameBench](map/FrameBench.md) | FrameCheck, MapHooksCheck, NeedsBarCheck, PanelPagesCheck |
+| [Freight](map/Freight.md) | BuildCardCheck, DriverlessTruckCheck, EquipmentCheck, FittingCheck, Forms1900Check, FreightViewCheck, GdpCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, LandlordPortCheck, LongPlaytest, MapCheck, OilCheck, PanelPagesCheck, PortCheck, RailCheck, RailDepotCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, TradeBandCheck, TruckRouteCheck, WorldDataCheck |
+| [FreightView](map/FreightView.md) | BooksPanelCheck, FreightViewCheck, HistoricalLicenceCheck, PanelPagesCheck, TradeBandCheck |
 | [FuelSplit](map/FuelSplit.md) | OilCheck |
 | [FundLedger](map/FundLedger.md) | CapitalGainsCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
 | [FundScreen](map/FundScreen.md) | **none** |
 | [FundView](map/FundView.md) | FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, PriceLevelCheck, ReadPathCheck, ShortSellingCheck |
-| [Game](map/Game.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Game](map/Game.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [GameLog](map/GameLog.md) | RobustnessCheck |
-| [GamePrefs](map/GamePrefs.md) | BooksPanelCheck, FrameCheck, MapCheck, MapHooksCheck, NeedsBarCheck, OpeningPoliciesCheck, ReplayCheck, TruckRouteCheck, UiSteadyCheck |
+| [GamePrefs](map/GamePrefs.md) | BooksPanelCheck, FrameCheck, MapCheck, MapHooksCheck, NeedsBarCheck, OpeningPoliciesCheck, PanelPagesCheck, ReplayCheck, TruckRouteCheck, UiSteadyCheck |
 | [GameVersion](map/GameVersion.md) | BankRulesCheck, BridgeCheck, CapitalGainsCheck, CardCheck, ChartCheck, ConstructionControlCheck, CreditsCheck, EarthDepositsCheck, EarthTerrainCheck, EnsembleCheck, GoldMiningCheck, KeptCheck, LandmassCheck, MaterialsCheck, ModernEngineeringCheck, RankingsCheck, ReplayCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, SectorStatementCheck, WellCheck |
 | [Gateways](map/Gateways.md) | GatewayCheck |
 | [Geology](map/Geology.md) | CoalMiningCheck, EarthDepositsCheck, EarthTerrainCheck, GoldMiningCheck, MapWaitCheck |
@@ -165,7 +165,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [GlobePicture](map/GlobePicture.md) | EarthTerrainCheck, GlobeCheck, MapCheck, MapWaitCheck |
 | [GoldMining](map/GoldMining.md) | BuildingDataCheck, GoldMiningCheck, GroundInputCheck |
 | [GoldPrice](map/GoldPrice.md) | GoldMiningCheck, GoldPriceCheck, GoldStandardCheck, PegAnchorCheck, TradeCostCheck, VaultMoneysCheck |
-| [Good](map/Good.md) | AgricultureCheck, BankCheck, BankFailureCheck, BasketYearCheck, BondCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CarCheck, CardCheck, CementConcreteCheck, CoalMiningCheck, ConstructionControlCheck, ConsumptionCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, DenominationCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FB13Check, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HomeRailCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, PartnerCallsCheck, PartnersCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, RestaurantsCheck, RoadCheck, SaveFileCheck, SectorFlowCheck, SectorStatementCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TradeCostCheck, TruckRouteCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WellCheck, WoodProductsCheck, WorldMarketCheck, WorldMoneysCheck, ZoningCheck |
+| [Good](map/Good.md) | AgricultureCheck, BankCheck, BankFailureCheck, BasketYearCheck, BondCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CarCheck, CardCheck, CementConcreteCheck, CoalMiningCheck, ConstructionControlCheck, ConsumptionCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, DenominationCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FB13Check, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HomeRailCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, PanelPagesCheck, PartnerCallsCheck, PartnersCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, RestaurantsCheck, RoadCheck, SaveFileCheck, SectorFlowCheck, SectorStatementCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TradeCostCheck, TruckRouteCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WellCheck, WoodProductsCheck, WorldMarketCheck, WorldMoneysCheck, ZoningCheck |
 | [GoodsMarket](map/GoodsMarket.md) | AgricultureCheck, BuildingStackCheck, BusinessServicesCheck, CarCheck, CementConcreteCheck, CopperBufferCheck, CopperRefiningCheck, EquipmentCheck, FittingCheck, FoodProcessingCheck, ForeignCheck, Forms1900Check, GapOrderCheck, GdpCheck, GoldMiningCheck, HydrogenSteelCheck, InfrastructureCheck, InvestCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MarketClearCheck, MaterialsCheck, MiningCheck, MonetaryCheck, NewGameCheck, OilCheck, OilViewCheck, OrderDoorCheck, PartnersCheck, PortCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, ReloadCheck, RoadCheck, SaveFileCheck, TradeBandCheck, UndemandedFeedCheck, VanCheck, WellCheck, WoodProductsCheck |
 | [GovernmentPanel](map/GovernmentPanel.md) | **none** |
 | [GovernmentPlayer](map/GovernmentPlayer.md) | GovernmentPlayerCheck, LongPlaytest |
@@ -179,7 +179,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [HeadlineRow](map/HeadlineRow.md) | **none** |
 | [HeadlineTile](map/HeadlineTile.md) | **none** |
 | [Health](map/Health.md) | BuildAdviceCheck, BuildCardCheck, CausesOfDeathCheck, ChartCheck, ChildcareCheck, DeathCareFirstCheck, EssentialWorksCheck, HealthCheck, LongPlaytest, NeedsBarCheck, OutsideCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, ScaleCheck, SicknessCheck, YearBookCheck |
-| [Healthcare](map/Healthcare.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CausesOfDeathCheck, ChildcareCheck, DeathCareFirstCheck, EssentialWorksCheck, ExpectationsCheck, HealthCheck, LongPlaytest, NeedsBarCheck, OutsideCheck, PopulationCheck, SaveFileCheck, SicknessCheck |
+| [Healthcare](map/Healthcare.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CausesOfDeathCheck, ChildcareCheck, DeathCareFirstCheck, EssentialWorksCheck, ExpectationsCheck, HealthCheck, LongPlaytest, NeedsBarCheck, OutsideCheck, PanelPagesCheck, PopulationCheck, SaveFileCheck, SicknessCheck |
 | [HeavyIndustry](map/HeavyIndustry.md) | AgricultureCheck, BuildCardCheck, BuildingDataCheck, CementConcreteCheck, CopperRefiningCheck, DenominationCheck, ElectrolyserCheck, EssentialWorksCheck, FreightViewCheck, GdpCheck, HaulageCheck, HydrogenSteelCheck, IndustryViewCheck, LabourCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PriceLevelCheck, RailCheck, ReadPathCheck, SaveFileCheck, SectorFlowCheck, TradeCostCheck, VanCheck, WoodProductsCheck |
 | [HistoryGrapher](map/HistoryGrapher.md) | **none** |
 | [HistorySave](map/HistorySave.md) | AlertsCheck, BooksPanelCheck, BuybackCheck, ChartCheck, ChildcareCheck, ClockCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, GovernmentPlayerCheck, GovernmentViewCheck, HistoryCheck, HouseholdMemoryCheck, InboxCheck, InterestAbroadCheck, KeptCheck, LicenceFeesCheck, PartnersCheck, PowerViewCheck, PriceLevelCheck, PublicLicenceCheck, RankingsCheck, ReadPathCheck, ReplayCheck, ResearchViewCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
@@ -188,8 +188,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [HoldingsRulesPane](map/HoldingsRulesPane.md) | **none** |
 | [HomeFuel](map/HomeFuel.md) | BasketYearCheck, Forms1900Check, OilCheck |
 | [Household](map/Household.md) | AshbourneCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, Forms1900Check, FundCheck, FundLedgerCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, ParkingCheck, PrizeCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck |
-| [HouseholdAccounts](map/HouseholdAccounts.md) | BankCheck, Forms1900Check, HealthCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, OilCheck, OutsideCheck, OwnerCheck, PolicyPreviewCheck, ReadPathCheck, SaveFileCheck |
-| [HouseholdBalance](map/HouseholdBalance.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, CopperMiningCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, ForestryCheck, FundCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HungerCheck, IssueCapCheck, LongPlaytest, LuxuryRetailCheck, MarketCheck, MaterialsCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, ParkingCheck, PolicyOpenCheck, PolicyPreviewCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, WoodProductsCheck |
+| [HouseholdAccounts](map/HouseholdAccounts.md) | BankCheck, Forms1900Check, HealthCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, OilCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PolicyPreviewCheck, ReadPathCheck, SaveFileCheck |
+| [HouseholdBalance](map/HouseholdBalance.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, CopperMiningCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, ForestryCheck, FundCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HungerCheck, IssueCapCheck, LongPlaytest, LuxuryRetailCheck, MarketCheck, MaterialsCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PolicyOpenCheck, PolicyPreviewCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, WoodProductsCheck |
 | [HouseholdDebtPanel](map/HouseholdDebtPanel.md) | **none** |
 | [HousingChoice](map/HousingChoice.md) | DenominationCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, LongPlaytest, MonetaryCheck, ParkingCheck, Village1900Check |
 | [HousingForms](map/HousingForms.md) | BuildingDataCheck, DenominationCheck, HousingMarketCheck, MonetaryCheck, ParkingCheck, ResearchCheck |
@@ -202,7 +202,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [IndustryPicture](map/IndustryPicture.md) | IndustryViewCheck |
 | [IndustryView](map/IndustryView.md) | IndustryViewCheck, KeptCheck, OilCheck, SubstationCheck |
 | [InflationLinkedBond](map/InflationLinkedBond.md) | CapitalGainsCheck, DeskCheck, FloatLinkCheck, GovernmentViewCheck, IssueCapCheck |
-| [InfrastructureManager](map/InfrastructureManager.md) | BuildCardCheck, CarCheck, EssentialWorksCheck, FoodProcessingCheck, FreightViewCheck, HaulageCheck, HomeRailCheck, InfrastructureCheck, KeptCheck, LongPlaytest, NeedsBarCheck, PortCheck, PowerPlanCheck, RailCheck, ReadPathCheck, RoadCheck, SaveFileCheck, TradeCostCheck, TruckRouteCheck, WaterStaffCheck, WorksFinanceCheck |
+| [InfrastructureManager](map/InfrastructureManager.md) | BuildCardCheck, CarCheck, EssentialWorksCheck, FoodProcessingCheck, FreightViewCheck, HaulageCheck, HomeRailCheck, InfrastructureCheck, KeptCheck, LongPlaytest, NeedsBarCheck, PanelPagesCheck, PortCheck, PowerPlanCheck, RailCheck, ReadPathCheck, RoadCheck, SaveFileCheck, TradeCostCheck, TruckRouteCheck, WaterStaffCheck, WorksFinanceCheck |
 | [InfrastructureScreen](map/InfrastructureScreen.md) | **none** |
 | [InputLog](map/InputLog.md) | MapHooksCheck, ReplayCheck |
 | [InputRecorder](map/InputRecorder.md) | **none** |
@@ -224,10 +224,10 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [LandDrawing](map/LandDrawing.md) | EarthTerrainCheck, LandCheck, MiningCheck, OilCheck, SaveFileCheck, ScaleCheck |
 | [LandFactors](map/LandFactors.md) | FarmlandReserveCheck, LandNationsCheck, PartnersCheck |
 | [LandGrid](map/LandGrid.md) | EarthTerrainCheck, GridCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MapCheck |
-| [LandManager](map/LandManager.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ER1Check, EarthFoundingCheck, EarthTerrainCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundInputCheck, GroundSkipCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, HouseholdMemoryCheck, HousingDoorCheck, HydroCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, NeedsBarCheck, OilCheck, OilViewCheck, OrderSearchCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, QuarryingCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
+| [LandManager](map/LandManager.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ER1Check, EarthFoundingCheck, EarthTerrainCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundInputCheck, GroundSkipCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, HouseholdMemoryCheck, HousingDoorCheck, HydroCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, NeedsBarCheck, OilCheck, OilViewCheck, OrderSearchCheck, PanelPagesCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, QuarryingCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [LandMap](map/LandMap.md) | EarthTerrainCheck, FB13Check, GatewayCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SlopeCheck, ZoningViewCheck |
-| [LandMarket](map/LandMarket.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ER1Check, FarmlandReserveCheck, ForestryCheck, FundCheck, GroundSkipCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MiningCheck, OilCheck, PowerPlanCheck, QuarryingCheck, ReadPathCheck, ReloadCheck, RoadCheck, SaveFileCheck |
-| [LandParcel](map/LandParcel.md) | AutoBuildCheck, BondPremiumCheck, BuildAdviceCheck, BuildCardCheck, CreditCrunchCheck, ER1Check, EarthFoundingCheck, ForestryCheck, GroundSkipCheck, HousingDoorCheck, IslandNetCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OilCheck, OrderDoorCheck, PortCheck, PowerPlanCheck, ReadPathCheck, ReloadCheck, ReplayCheck, SaveFileCheck, ScaleCheck, TreasuryCheck, WaterCheck, WellCheck, WorksFinanceCheck |
+| [LandMarket](map/LandMarket.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ER1Check, FarmlandReserveCheck, ForestryCheck, FundCheck, GroundSkipCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MiningCheck, OilCheck, PanelPagesCheck, PowerPlanCheck, QuarryingCheck, ReadPathCheck, ReloadCheck, RoadCheck, SaveFileCheck |
+| [LandParcel](map/LandParcel.md) | AutoBuildCheck, BondPremiumCheck, BuildAdviceCheck, BuildCardCheck, CreditCrunchCheck, ER1Check, EarthFoundingCheck, ForestryCheck, GroundSkipCheck, HousingDoorCheck, IslandNetCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OilCheck, OrderDoorCheck, PanelPagesCheck, PortCheck, PowerPlanCheck, ReadPathCheck, ReloadCheck, ReplayCheck, SaveFileCheck, ScaleCheck, TreasuryCheck, WaterCheck, WaterFirstCheck, WellCheck, WorksFinanceCheck |
 | [LandScreen](map/LandScreen.md) | **none** |
 | [LandSellers](map/LandSellers.md) | LandNationsCheck, PartnersCheck |
 | [LandSellersView](map/LandSellersView.md) | LandNationsCheck |
@@ -259,8 +259,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Migration](map/Migration.md) | ArrivalMixCheck, CrimeCheck, EducationCheck, HealthCheck, LabourCheck, LongPlaytest, PopulationCheck, ReadPathCheck, SaveFileCheck, ScaleCheck, StaffingDrawCheck, Village1900Check, WantedPostsCheck |
 | [MiniMapFrame](map/MiniMapFrame.md) | MapCheck |
 | [Mining](map/Mining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, DenominationCheck, ForestryCheck, GatewayCheck, GroundInputCheck, HaulageCheck, HomeRailCheck, IndustryViewCheck, InvestCheck, LandCheck, LandClassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, OilCheck, PlanCheck, PowerDrawCheck, PriceLevelCheck, RailDepotCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, TradeCostCheck, TruckRouteCheck, WellCheck |
-| [Money](map/Money.md) | KeptCheck, LandClassCheck, MoneySignCheck, MoneyWordsCheck, NewUnitCheck, PriceLevelCheck, RankingsCheck, RunWorksCheck, TradeBandCheck, WorldDataCheck |
-| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HouseholdStageCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, MoneyDatesCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, ParkingCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RateRuleCheck, RefineryCheck, RoadCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, WaterPowerCheck, WoodProductsCheck |
+| [Money](map/Money.md) | KeptCheck, LandClassCheck, MoneySignCheck, MoneyWordsCheck, NewUnitCheck, PanelPagesCheck, PriceLevelCheck, RankingsCheck, RunWorksCheck, TradeBandCheck, WorldDataCheck |
+| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HouseholdStageCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, MoneyDatesCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, ParkingCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RateRuleCheck, RefineryCheck, RoadCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, WaterFirstCheck, WaterPowerCheck, WoodProductsCheck |
 | [MonthOrder](map/MonthOrder.md) | **none** |
 | [Mortgage](map/Mortgage.md) | BankFailureCheck, BankRulesCheck, BooksCheck, BuildCardCheck, CreditCheck, CreditCrunchCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, LongPlaytest, MortgageCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, ScaleCheck |
 | [Motoring](map/Motoring.md) | CarCheck, DenominationCheck, InfrastructureCheck, OilCheck, ReadPathCheck, ScaleCheck, TradeCostCheck |
@@ -286,23 +286,24 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [OwnerHousehold](map/OwnerHousehold.md) | AshbourneCheck, DeathRecordCheck, IssueCapCheck, OwnerCheck, SaveFileCheck, ShortSellingCheck |
 | [Packaging](map/Packaging.md) | CreditsCheck, PackagingCheck |
 | [PagePictures](map/PagePictures.md) | **none** |
-| [Palette](map/Palette.md) | BuildingDataCheck, KeptCheck |
+| [Palette](map/Palette.md) | BuildingDataCheck, KeptCheck, PanelPagesCheck |
+| [PanelBench](map/PanelBench.md) | PanelPagesCheck |
 | [PanelPieces](map/PanelPieces.md) | **none** |
 | [Parking](map/Parking.md) | HousingMarketCheck, ParkingCheck, SaveFileCheck |
 | [PartnerTrade](map/PartnerTrade.md) | DenominationCheck, PartnerCallsCheck, PartnersCheck, ReadPathCheck, RealDollarCheck, ReplayCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [PartnersPage](map/PartnersPage.md) | **none** |
 | [PartnersView](map/PartnersView.md) | PartnersCheck |
-| [PayTier](map/PayTier.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, BankCheck, BondCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, DeathRecordCheck, DebtStatisticsCheck, DenominationCheck, DiscoveryCheck, EducationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MarketCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PopulationCheck, PriceLevelCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, StaffingDrawCheck, TradeCostCheck, WageLadderCheck, WoodProductsCheck |
+| [PayTier](map/PayTier.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, BankCheck, BondCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, DeathRecordCheck, DebtStatisticsCheck, DenominationCheck, DiscoveryCheck, EducationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MarketCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PopulationCheck, PriceLevelCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, StaffingDrawCheck, TradeCostCheck, WageLadderCheck, WoodProductsCheck |
 | [PeopleScreen](map/PeopleScreen.md) | **none** |
 | [Pieces](map/Pieces.md) | BondPremiumCheck, HouseholdFlowCheck, HungerCheck, IslandNetCheck, IslandRailCheck, KeptCheck, ResearchViewCheck |
 | [PolicyDates](map/PolicyDates.md) | DiscoveryCheck, ElectrolyserCheck, EquipmentCheck, ExchangeRateCheck, FB13Check, GoldStandardCheck, GovernmentPlayerCheck, HistoricalRecipeCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyDatesCheck, NewUnitCheck, PolicyOpenCheck, PostwarRecipeCheck, PowerPlantsCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck |
 | [PolicyPreview](map/PolicyPreview.md) | CentralBankCheck, DiscoveryCheck, FundCheck, GovernmentViewCheck, GroceryCheck, KeptCheck, PolicyPreviewCheck, ReadPathCheck, ZoningViewCheck |
 | [PolicyRates](map/PolicyRates.md) | AshbourneCheck, DebtMoneysCheck, GlobeCheck, InterestAbroadCheck, PartnersCheck, ReadPathCheck, SaveFileCheck |
 | [PolicyScreen](map/PolicyScreen.md) | **none** |
-| [PopulationCohorts](map/PopulationCohorts.md) | ArrivalMixCheck, AshbourneCheck, AutoBuildCheck, CardCheck, CausesOfDeathCheck, ChildcareCheck, CrimeCheck, DeathRecordCheck, EducationCheck, EssentialWorksCheck, HealthCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, KeptCheck, LabourCheck, LongPlaytest, MoneyWordsCheck, OutsideCheck, OwnerCheck, PopulationCheck, ReadPathCheck, SaveFileCheck, SchoolingLadderCheck, SicknessCheck, StaffingDrawCheck, WorksFinanceCheck |
-| [PopulationManager](map/PopulationManager.md) | AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BusinessServicesCheck, ChildcareCheck, ConstructionControlCheck, CrimeCheck, EducationCheck, EssentialWorksCheck, ForeignCrewsCheck, HealthCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, NewGameCheck, NewUnitCheck, OutsideCheck, OwnerCheck, PolicyPreviewCheck, PopulationCheck, PrizeCheck, SaveFileCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, StaffingTieCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, YearBookCheck, ZoningCheck |
-| [PortDivision](map/PortDivision.md) | FreightViewCheck, LandlordPortCheck, LongPlaytest, PolicyPreviewCheck |
-| [Ports](map/Ports.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, CopperMiningCheck, ForestryCheck, FreightViewCheck, GatewayCheck, HaulageCheck, HomeRailCheck, InfrastructureCheck, IslandLinkCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PartnerCallsCheck, PolicyPreviewCheck, PortCheck, PublicLicenceCheck, QuarryingCheck, QuayCraneCheck, RailCheck, ReadPathCheck, RefineryCheck, ResearchCheck, SaveFileCheck, TradeBandCheck, WoodProductsCheck |
+| [PopulationCohorts](map/PopulationCohorts.md) | ArrivalMixCheck, AshbourneCheck, AutoBuildCheck, CardCheck, CausesOfDeathCheck, ChildcareCheck, CrimeCheck, DeathRecordCheck, EducationCheck, EssentialWorksCheck, HealthCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, KeptCheck, LabourCheck, LongPlaytest, MoneyWordsCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PopulationCheck, ReadPathCheck, SaveFileCheck, SchoolingLadderCheck, SicknessCheck, StaffingDrawCheck, WorksFinanceCheck |
+| [PopulationManager](map/PopulationManager.md) | AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BusinessServicesCheck, ChildcareCheck, ConstructionControlCheck, CrimeCheck, EducationCheck, EssentialWorksCheck, ForeignCrewsCheck, HealthCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, NewGameCheck, NewUnitCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PolicyPreviewCheck, PopulationCheck, PrizeCheck, SaveFileCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, StaffingTieCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, YearBookCheck, ZoningCheck |
+| [PortDivision](map/PortDivision.md) | FreightViewCheck, LandlordPortCheck, LongPlaytest, PanelPagesCheck, PolicyPreviewCheck |
+| [Ports](map/Ports.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, CopperMiningCheck, ForestryCheck, FreightViewCheck, GatewayCheck, HaulageCheck, HomeRailCheck, InfrastructureCheck, IslandLinkCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PanelPagesCheck, PartnerCallsCheck, PolicyPreviewCheck, PortCheck, PublicLicenceCheck, QuarryingCheck, QuayCraneCheck, RailCheck, ReadPathCheck, RefineryCheck, ResearchCheck, SaveFileCheck, TradeBandCheck, WoodProductsCheck |
 | [PowerDispatch](map/PowerDispatch.md) | AshbourneCheck, BuildAdviceCheck, BuildCardCheck, ElectrolyserCheck, EssentialWorksCheck, HydroCheck, NewUnitCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ScaleCheck, SubstationCheck, TownGridCheck, WaterPowerCheck, WorksFinanceCheck |
 | [PowerDraw](map/PowerDraw.md) | MaterialsCheck, PowerDrawCheck, PowerWiresCheck |
 | [PowerView](map/PowerView.md) | HistoryCheck, PowerViewCheck, ReadPathCheck |
@@ -345,7 +346,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Rollover](map/Rollover.md) | AshbourneMendsCheck, AuctionCheck, BuybackCheck, CentralBankCheck, CentralBankPaceCheck, ChartCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, ForeignDebtCheck, LongPlaytest, NewGameCheck, SaveFileCheck, StepsCheck, TreasuryCheck |
 | [RunRenders](map/RunRenders.md) | **none** |
 | [RunWorks](map/RunWorks.md) | BridgeCheck, PriceLevelCheck, RunWorksCheck |
-| [SafetyType](map/SafetyType.md) | BuildAdviceCheck, BuildingDataCheck, CrimeCheck, EssentialWorksCheck |
+| [SafetyType](map/SafetyType.md) | BuildAdviceCheck, BuildingDataCheck, CrimeCheck, EssentialWorksCheck, PanelPagesCheck |
 | [SalesTaxLedger](map/SalesTaxLedger.md) | PolicyCheck |
 | [SaveCopy](map/SaveCopy.md) | SaveSlotCheck |
 | [SaveDump](map/SaveDump.md) | **none** |
@@ -363,8 +364,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SectorScreen](map/SectorScreen.md) | **none** |
 | [SectorState](map/SectorState.md) | BooksCheck, FreightViewCheck, GoldMiningCheck, HistoricalLicenceCheck, HomeRailCheck, HousingCheck, LicenceFeesCheck, ManufacturingCheck, PortCheck, RailCheck, SectorStatementCheck, TradeBandCheck, TruckRouteCheck, VanCheck |
 | [SectorStatements](map/SectorStatements.md) | BankRulesCheck, CapitalFlowCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, LandClassCheck, ReloadCheck, SectorStatementCheck |
-| [Sectors](map/Sectors.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BooksCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurveCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, EducationCheck, EquityCheck, ExchangeCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignCrewsCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketCheck, MaterialsCheck, MiningCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [ServicesManager](map/ServicesManager.md) | AshbourneCheck, BuildAdviceCheck, NewGameCheck, ReadPathCheck, WaterCheck, WaterStaffCheck |
+| [Sectors](map/Sectors.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BooksCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurveCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, EducationCheck, EquityCheck, ExchangeCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignCrewsCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketCheck, MaterialsCheck, MiningCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [ServicesManager](map/ServicesManager.md) | AshbourneCheck, BuildAdviceCheck, NewGameCheck, ReadPathCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck |
 | [ServicesScreen](map/ServicesScreen.md) | **none** |
 | [ShadowBasket](map/ShadowBasket.md) | **none** |
 | [ShipShapes](map/ShipShapes.md) | PortCheck |
@@ -378,7 +379,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SourceTree](map/SourceTree.md) | StaleCheck |
 | [SpreadPlanner](map/SpreadPlanner.md) | AshbourneMendsCheck, BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EquipmentCheck, FittingCheck, ForestryCheck, HaulageCheck, HistoricalRecipeCheck, HydrogenSteelCheck, IndustryViewCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, ModernEngineeringCheck, OilCheck, OilViewCheck, OrderSearchCheck, PortCheck, QuarryingCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck, SulphideLeachCheck, WoodProductsCheck |
 | [Stale](map/Stale.md) | StaleCheck |
-| [Statement](map/Statement.md) | BankCheck, BondCheck, BooksCheck, BusinessServicesCheck, CapitalFlowCheck, CopperRefiningCheck, DistressBleedCheck, EssentialWorksCheck, Forms1900Check, GdpCheck, HouseholdCheck, HydrogenSteelCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, NewGameCheck, RailCheck, SectorStatementCheck, TradeBandCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck |
+| [Statement](map/Statement.md) | BankCheck, BondCheck, BooksCheck, BusinessServicesCheck, CapitalFlowCheck, CopperRefiningCheck, DistressBleedCheck, EssentialWorksCheck, Forms1900Check, GdpCheck, HouseholdCheck, HydrogenSteelCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, NewGameCheck, PanelPagesCheck, RailCheck, SectorStatementCheck, TradeBandCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck |
 | [StatementView](map/StatementView.md) | **none** |
 | [SteadyBench](map/SteadyBench.md) | OpeningPoliciesCheck, UiSteadyCheck |
 | [StrategicReserve](map/StrategicReserve.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, OilCheck, OilViewCheck, ReadPathCheck, SaveFileCheck |
@@ -387,8 +388,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Substations](map/Substations.md) | BuildAdviceCheck, BuildingDataCheck, ElectrolyserCheck, HistoricalLicenceCheck, LongPlaytest, MaterialsCheck, NewUnitCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, ScaleCheck, SubstationCheck, TownGridCheck |
 | [SummaryScreen](map/SummaryScreen.md) | **none** |
 | [SupplierCredit](map/SupplierCredit.md) | BondCheck, PowerDrawCheck, SupplierCreditCheck |
-| [TaxPolicy](map/TaxPolicy.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CapitalGainsCheck, CarCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, DebtExchangeCheck, DenominationCheck, EducationCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForeignChoiceCheck, Forms1900Check, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HomeRailCheck, HouseholdCheck, HousingMarketCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandlordPortCheck, LongPlaytest, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OutsideCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PriceLevelCheck, ReadPathCheck, ReplayCheck, SaveFileCheck, SchoolingLadderCheck, SchoolingPageCheck, TradeCostCheck, TreasuryCheck, WageLadderCheck, ZoningCheck, ZoningViewCheck |
-| [TempDirs](map/TempDirs.md) | AgricultureCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CapitalFlowCheck, CapitalGainsCheck, CarryTradeCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperRefiningCheck, CreditCheck, CreditsCheck, CrimeCheck, CurrencyCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DeterminismCheck, EarthFoundingCheck, EducationCheck, EnsembleCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExpectationsCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, FoundingYardCheck, GapOrderCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HydroCheck, InboxCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, KnownRedsCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MiningCheck, MonetaryCheck, MortgageCheck, NewGameCheck, ObservationCheck, OpeningPoliciesCheck, OrderSearchCheck, OutsideCheck, PackagingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PowerWiresCheck, PriceLevelCheck, ReadPathCheck, ReplayCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, StaffingDrawCheck, StaffingTieCheck, StaleCheck, SupplierCreditCheck, TimingCheck, WantedPostsCheck, WaterStaffCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
+| [TaxPolicy](map/TaxPolicy.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CapitalGainsCheck, CarCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, DebtExchangeCheck, DenominationCheck, EducationCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForeignChoiceCheck, Forms1900Check, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HomeRailCheck, HouseholdCheck, HousingMarketCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandlordPortCheck, LongPlaytest, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OutsideCheck, PanelPagesCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PriceLevelCheck, ReadPathCheck, ReplayCheck, SaveFileCheck, SchoolingLadderCheck, SchoolingPageCheck, TradeCostCheck, TreasuryCheck, WageLadderCheck, ZoningCheck, ZoningViewCheck |
+| [TempDirs](map/TempDirs.md) | AgricultureCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CapitalFlowCheck, CapitalGainsCheck, CarryTradeCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperRefiningCheck, CreditCheck, CreditsCheck, CrimeCheck, CurrencyCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DeterminismCheck, EarthFoundingCheck, EducationCheck, EnsembleCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExpectationsCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, FoundingYardCheck, GapOrderCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HydroCheck, InboxCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, KnownRedsCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MiningCheck, MonetaryCheck, MortgageCheck, NewGameCheck, ObservationCheck, OpeningPoliciesCheck, OrderSearchCheck, OutsideCheck, PackagingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PowerWiresCheck, PriceLevelCheck, ReadPathCheck, ReplayCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, StaffingDrawCheck, StaffingTieCheck, StaleCheck, SupplierCreditCheck, TimingCheck, WantedPostsCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [TilePainter](map/TilePainter.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, JunctionCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, TruckRouteCheck |
 | [TileRaster](map/TileRaster.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GlobeCheck, JunctionCheck, MainLineCheck, MapCheck, PortCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck |
 | [TimeChart](map/TimeChart.md) | **none** |
@@ -400,7 +401,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [TradeBand](map/TradeBand.md) | TradeBandCheck |
 | [TradeLanes](map/TradeLanes.md) | DenominationCheck, GlobeCheck, PartnerCallsCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck |
 | [TradeScreen](map/TradeScreen.md) | **none** |
-| [Traffic](map/Traffic.md) | CarCheck, CopperMiningCheck, EssentialWorksCheck, ForestryCheck, FreightViewCheck, HaulageCheck, HistoricalRecipeCheck, HomeRailCheck, InfrastructureCheck, IslandLinkCheck, LandlordPortCheck, LongPlaytest, MaterialsCheck, OilCheck, PortCheck, PowerPlanCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, SaveFileCheck, TradeBandCheck, TradeCostCheck, TruckRouteCheck, VanCheck, WoodProductsCheck, WorksFinanceCheck |
+| [Traffic](map/Traffic.md) | CarCheck, CopperMiningCheck, EssentialWorksCheck, ForestryCheck, FreightViewCheck, HaulageCheck, HistoricalRecipeCheck, HomeRailCheck, InfrastructureCheck, IslandLinkCheck, LandlordPortCheck, LongPlaytest, MaterialsCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlanCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, SaveFileCheck, TradeBandCheck, TradeCostCheck, TruckRouteCheck, VanCheck, WoodProductsCheck, WorksFinanceCheck |
 | [TrainSchedule](map/TrainSchedule.md) | GatewayCheck, MainLineCheck, MapCheck, PartnerCallsCheck, RailCheck, RailDrawCheck, ReadPathCheck, TruckRouteCheck |
 | [TrainShapes](map/TrainShapes.md) | ReadPathCheck |
 | [TreasuryFund](map/TreasuryFund.md) | AuctionCheck, AutoBuildCheck, BankFailureCheck, BondPremiumCheck, CentralBankCheck, CentralBankStatementCheck, ChartCheck, CopperRefiningCheck, CreditCrunchCheck, ExchangeCheck, ExchangeRateCheck, FundCheck, FundLedgerCheck, GovernmentPlayerCheck, HomeRailCheck, HousingDoorCheck, KeptCheck, LandmassCheck, LongPlaytest, MapCheck, OrderDoorCheck, OrderSearchCheck, OwnerCheck, PlanCheck, PolicyPreviewCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, TreasuryCheck, Village1900Check, YoungBankCheck |
@@ -410,14 +411,15 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [TruckShapes](map/TruckShapes.md) | **none** |
 | [UiProbe](map/UiProbe.md) | **none** |
 | [UnemployedHousehold](map/UnemployedHousehold.md) | HouseholdCheck, HouseholdFlowCheck, HousingMarketCheck, LongPlaytest, OutsideCheck |
-| [Unemployment](map/Unemployment.md) | DeathRecordCheck, GovernmentViewCheck, LongPlaytest, OutsideCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck |
+| [Unemployment](map/Unemployment.md) | DeathRecordCheck, GovernmentViewCheck, LongPlaytest, OutsideCheck, PanelPagesCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck |
 | [UserInterface](map/UserInterface.md) | BondPremiumCheck, BuildMenuCheck, ClockCheck, LandCheck, MapCheck, MapHooksCheck, NewGameCheck, ZoningViewCheck |
-| [UtilitiesHandler](map/UtilitiesHandler.md) | AshbourneCheck, AskProceedsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ElectrolyserCheck, EssentialWorksCheck, ForestryCheck, Forms1900Check, HeldQuotesCheck, HistoricalLicenceCheck, HydroCheck, HydrogenSteelCheck, LongPlaytest, MaterialsCheck, ModernRowsCheck, NewUnitCheck, OrderDoorCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PublicLicenceCheck, QuarryingCheck, ReadPathCheck, ResearchCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterPowerCheck, WaterStaffCheck, WoodProductsCheck, WorksFinanceCheck |
+| [UtilitiesHandler](map/UtilitiesHandler.md) | AshbourneCheck, AskProceedsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ElectrolyserCheck, EssentialWorksCheck, ForestryCheck, Forms1900Check, HeldQuotesCheck, HistoricalLicenceCheck, HydroCheck, HydrogenSteelCheck, LongPlaytest, MaterialsCheck, ModernRowsCheck, NewUnitCheck, OrderDoorCheck, PanelPagesCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PublicLicenceCheck, QuarryingCheck, ReadPathCheck, ResearchCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WoodProductsCheck, WorksFinanceCheck |
 | [VaultTable](map/VaultTable.md) | **none** |
 | [VaultView](map/VaultView.md) | PartnersCheck |
 | [WageBand](map/WageBand.md) | AlertsCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BuildCardCheck, CapitalGainsCheck, EducationCheck, EssentialWorksCheck, HouseholdCheck, HousingMarketCheck, HungerCheck, InvestCheck, KeptCheck, LabourCheck, LongPlaytest, NewUnitCheck, OutsideCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PrizeCheck, SaveFileCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, StaffingTieCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, ZoningCheck |
 | [WageLadder](map/WageLadder.md) | LabourCheck, PriceLevelCheck, PrizeCheck, ScaleCheck, WageLadderCheck |
 | [WantedPosts](map/WantedPosts.md) | StaffingTieCheck, WantedPostsCheck |
+| [WaterSettled](map/WaterSettled.md) | SaveFileCheck, WaterFirstCheck |
 | [Where](map/Where.md) | KeptCheck |
 | [WoodProducts](map/WoodProducts.md) | BankFailureCheck, BuildCardCheck, BuildingDataCheck, GdpCheck, IndustryViewCheck, WoodProductsCheck |
 | [WorkingHousehold](map/WorkingHousehold.md) | BankCheck, CapitalGainsCheck, CardCheck, DenominationCheck, HoldersCheck, HouseholdCheck, HouseholdStageCheck, HousingMarketCheck, MoneyWordsCheck, SaveFileCheck |
@@ -10451,7 +10453,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L412 section 3's verdict was PAYS: the city fits the kit, so the driven share was below 1 in
   - L413 ...and the share it fell to is the share of the depots still lacking it (
 
-## ER1Check.java - 38 labelled assertions
+## ER1Check.java - 51 labelled assertions
 
 > The growth hold when a full city's treasury cannot buy a whole land offer, and its repair: the offer funded on the
 > land office's bond while a sector waits on ground (FB11).
@@ -10467,50 +10469,67 @@ _(this harness does not label its checks through a helper - it prints its findin
 > city its own test will not lend to still holds its jobs every month; a city
 > ...
 
-- **L115 with nothing waiting on ground the cash share alone decides, and nothing is borrowed**
-  - L119 premise: used ground exceeds the player's own horizon and slack line
-  - L121 premise: a linked offer stands, past what the cash share pays
-  - L123 premise: no sector waits on ground, and the player's own test would lend what the share cannot pay
-  - L128 the look is counted short, buys no ground and borrows nothing
-- **L132 a full city past its own test for borrowing holds jobs while its land buyer has no cash**
-  - L153 premise: the shop is known and its private buyer can pay its whole quote
-  - L158 premise: used ground exceeds the line, and the linked offer a look finds is past what the cash share pays
-  - L161 premise: the city borrowed until the player's own test refused even no more
-  - L166 premise: the city has jobs and no inherited jobs or homes on site
-  - L189 premise: a sector waited on ground at a look, so the hold is the lender's
-  - L190 every look is counted cash-short, borrows nothing and refuses the funded private order
-  - L193 every simulated month retains the land shortage and adds no physical or queued jobs
-- **L195 restoring the land buyer's cash releases the same held order**
-  - L197 premise: a linked offer remains available for the counterfactual
-  - L219 the same ground rule now buys land out of the share, borrowing nothing, and permits a plot for the held shop
-  - L226 the funded private order is accepted and adds the template's own jobs on site
-- **L245 land paid from the vault is not the bond's: the look borrows nothing**
-  - L248 premise: used ground exceeds the line, a sector waits on ground, and a linked offer stands past the share
-  - L251 premise: the player's own test would lend what the share cannot pay
-  - L258 paying from the vault, the look borrows nothing and funds no offer
-- **L261 a city its own test will lend to funds the demanded ground on the funding page's bond**
-  - L263 premise: the month before the look closed its money audit, the fixture's hand out of it
-  - L264 premise: a sector still waits on ground and the share cannot pay the offer the look will find
-  - L267 premise: the shop's plot is refused before the look, and its private buyer can pay its whole quote
-  - L281 the look bought the offer it found, whole: it leaves the listing and the city owns at least its ground
-  - L284 ...on the bond: the offers past the share are counted funded, the look short at most at its end
-  - L286 ...the treasury's own cash paid no more than the share
-  - L287 ...the city's debt rose by no less than the bonds raised
-  - L288 ...what the bonds raised and the cash paid together are the offers' price
-  - L290 ...and the sellers are owed the offers' dollars
-  - L291 the held shop's plot is now permitted
-  - L294 the private order is accepted and adds the template's own jobs on site
-  - L299 the month after the funded look closes its money audit
-- **L311 an overdrawn treasury: the bond covers the overdraft with the offer, and buys it**
-  - L319 premise: the treasury is overdrawn, a sector waits on ground, and a linked offer stands past the line
-  - L322 premise: the office's gap is the price and the overdraft, and the player's own test would lend it
-  - L332 the look bought the offer it found, whole: it leaves the listing and the city owns at least its ground
-  - L334 ...on the bond, and sold no bond that bought no ground
-  - L336 ...the bond cleared the overdraft: the treasury ends the look not overdrawn
-  - L337 ...the city's debt rose by no less than the bonds raised
-  - L338 ...what the bonds raised, less the overdraft they cleared, is the offers' price
-  - L340 ...and the sellers are owed the offers' dollars
-  - L343 the second month after the look closes its money audit
+- **L120 with nothing waiting on ground the cash share alone decides, and nothing is borrowed**
+  - L124 premise: used ground exceeds the player's own horizon and slack line
+  - L126 premise: a linked offer stands, past what the cash share pays
+  - L128 premise: no sector waits on ground, and the player's own test would lend what the share cannot pay
+  - L133 the look is counted short, buys no ground and borrows nothing
+- **L137 a full city past its own test for borrowing holds jobs while its land buyer has no cash**
+  - L158 premise: the shop is known and its private buyer can pay its whole quote
+  - L163 premise: used ground exceeds the line, and the linked offer a look finds is past what the cash share pays
+  - L166 premise: the city borrowed until the player's own test refused even no more
+  - L171 premise: the city has jobs and no inherited jobs or homes on site
+  - L194 premise: a sector waited on ground at a look, so the hold is the lender's
+  - L195 every look is counted cash-short, borrows nothing and refuses the funded private order
+  - L198 every simulated month retains the land shortage and adds no physical or queued jobs
+- **L200 restoring the land buyer's cash releases the same held order**
+  - L202 premise: a linked offer remains available for the counterfactual
+  - L224 the same ground rule now buys land out of the share, borrowing nothing, and permits a plot for the held shop
+  - L231 the funded private order is accepted and adds the template's own jobs on site
+- **L250 land paid from the vault is not the bond's: the look borrows nothing**
+  - L253 premise: used ground exceeds the line, a sector waits on ground, and a linked offer stands past the share
+  - L256 premise: the player's own test would lend what the share cannot pay
+  - L263 paying from the vault, the look borrows nothing and funds no offer
+- **L266 a city its own test will lend to funds the demanded ground on the funding page's bond**
+  - L268 premise: the month before the look closed its money audit, the fixture's hand out of it
+  - L269 premise: a sector still waits on ground and the share cannot pay the offer the look will find
+  - L272 premise: the shop's plot is refused before the look, and its private buyer can pay its whole quote
+  - L286 the look bought the offer it found, whole: it leaves the listing and the city owns at least its ground
+  - L289 ...on the bond: the offers past the share are counted funded, the look short at most at its end
+  - L291 ...the treasury's own cash paid no more than the share
+  - L292 ...the city's debt rose by no less than the bonds raised
+  - L293 ...what the bonds raised and the cash paid together are the offers' price
+  - L295 ...and the sellers are owed the offers' dollars
+  - L296 the held shop's plot is now permitted
+  - L299 the private order is accepted and adds the template's own jobs on site
+  - L304 the month after the funded look closes its money audit
+- **L316 an overdrawn treasury: the bond covers the overdraft with the offer, and buys it**
+  - L324 premise: the treasury is overdrawn, a sector waits on ground, and a linked offer stands past the line
+  - L327 premise: the office's gap is the price and the overdraft, and the player's own test would lend it
+  - L337 the look bought the offer it found, whole: it leaves the listing and the city owns at least its ground
+  - L339 ...on the bond, and sold no bond that bought no ground
+  - L341 ...the bond cleared the overdraft: the treasury ends the look not overdrawn
+  - L342 ...the city's debt rose by no less than the bonds raised
+  - L343 ...what the bonds raised, less the overdraft they cleared, is the offers' price
+  - L345 ...and the sellers are owed the offers' dollars
+  - L348 the second month after the look closes its money audit
+- **L368 a city with no revenue is lent nothing**
+  - L369 premise: a city not yet played has no revenue
+  - L370 it is lent nothing, a bond of nothing included
+  - L378 premise: the city has a revenue, owes nothing, and a year of its paper asks nothing
+- **L381 the largest bond lent and the least refused stand either side of a quarter of the revenue**
+  - L383 premise: a bond of nothing is lent and one of the term's years of revenue refused
+  - L391 the last lent asks within the quarter of the revenue and the least refused over it, nearer than a part in a million
+  - L396 a year of the bond is the interest and the principal its term pays in all, over its years
+  - L398 the interest rule lends the bond the test refuses
+  - L401 ...and the refusal is counted, with the bonds the interest rule would have lent, and the one lent is not
+- **L405 a year of service is each piece's own average year, coupons and principal, off its own schedule**
+  - L427 ...
+  - L430 every kind of paper the city can sell is counted once, whole
+  - L432 ...and the bond that was lent with nothing owed is refused with the book owed, the quarter being the same
+- **L436 the book's coupons are its own: the market's rate does not move them**
+  - L447 premise: five points on the dial moved the rate the next bond is quoted
+  - L448 ...and a year of the book's service, its floating coupons apart, is what it was
 
 ## EarthCheck.java - 80 labelled assertions
 
@@ -14777,7 +14796,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L632 the money audit's worst month is within 0.01% of what moved
   - L633 ...and nothing moved a pool after it
 
-## FrameCheck.java - 113 labelled assertions
+## FrameCheck.java - 117 labelled assertions
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).
@@ -14793,132 +14812,136 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. THE CITY OPENS ON ITS MAP. No page over it, the map's canvas on the ground and filling it, the zoom in the
 > ...
 
-- **L205 1. the city opens on its map**
-  - L207 the city opens on the ground: no page over its map (
-  - L209 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
-  - L212 the map's canvas is on the ground and fills it (
-  - L215 the zoom stands in the gutter and the map's key is folded
-  - L216 on the map Esc is the menu's, not the frame's
-- **L218 2. the strip**
-  - L220 the strip is one band of
-  - L226 six figures in the strip, in order:
-  - L231 
-  - L239 then building, the rating, the inbox and Menu, Menu last
-  - L242 the rail is its
-  - L244 nothing stands at the window's right edge (the construction tab until UX2)
-  - L248 the building chip opens the construction panel, and folds it again
-  - L250 the strip's Menu opens the game menu (
-- **L253 3. a rail button opens its page wide, at today's width**
-  - L256 People opens in the wide sheet (
-  - L258 the sheet runs from the rail's edge to the gutter, under the strip:
-  - L261 the map under it is dimmed, the path line on top (
-  - L263 the map stays on the ground under the page
-  - L266 a month keeps the page in the sheet where it was (
-  - L269 the same rail button again puts the page away (
-- **L272 4. the map keeps its place and zoom**
-  - L276 fixture: the zoom moved the view
-  - L279 a page opened and closed leaves the map's view as it was
-  - L282 ...and so does the path line's close
-  - L284 ...and a month
-- **L287 5. the path line**
-  - L290 Finances > The position > Debt service is three crumbs
-  - L292 ...each drawn on the path line, with Back and close
-  - L295 the middle crumb lands on its level
-  - L297 Back steps up a level
-  - L299 ...and at the top closes onto the map (
-  - L328 fixture: a level's page scrolls at this window (
-  - L334 from
-- **L339 6. esc**
-  - L344 fixture: Government, its narrow form taken away, is open wide
-  - L346 Esc on a wide page with no narrow form folds it onto the map (
-  - L349 fixture: Expand lays the land office's map head on the ground, no page over it
-  - L351 Esc takes the map head back to the office, whose hero has the canvas (
-  - L354 ...and the next page puts the canvas back on the ground
-  - L357 on the map Esc opens the game menu (
-- **L360 7. the keys**
-  - L372 1 to 9 and 0 press the first ten rail buttons:
-  - L376 the same number again closes its page (
-  - L382 Space runs and pauses the clock
-- **L384 8. the panel, on a fixture page with a narrow form**
-  - L389 Services, given a narrow form, opens in the panel (
-  - L390 the panel is
-  - L393 the map beside it is not dimmed, and the path line offers Wide
-  - L396 Wide lays it wide, with Back to the panel (
-  - L399 Esc folds it back to the panel
-  - L401 fixture: a level down, Health > Books
-  - L403 Esc in the panel steps up a level
-  - L405 ...and at the top closes onto the map (
-- **L408 9. the zoom and the map's key**
-  - L410 the zoom stands at the gutter's foot, inside the window (
-  - L418 zoom in moves the view, zoom out brings it back
-  - L422 the key's door opens the map's key, and folds it
-  - L426 the zoom goes on the game menu and comes back on the map
-  - L430 ...and goes in cinematic mode, and comes back after
-  - L446 fixture: the window is the laptop's (
-  - L447 the strip's parts fit the window: their least widths come to
-  - L457 every figure keeps its label and its figure (
-  - L462 a month leaves Menu where it was (
-- **L466 11. an unchanged redraw holds the frame still**
-  - L479 
-- **L484 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
-  - L487 fixture: the map on the ground with nothing to draw stops its pump
-  - L491 a month on the map draws the map again, its pump stopped before (
-  - L495 fixture: W held on the map pans it
-  - L503 fixture: 1 with W held opens its page wide over the map (
-  - L504 ...and W let go under it leaves the map still: no key held, the view where it was
-  - L513 fixture: People left
-  - L518 People's crumb and Household money in one turn leave Household money where it opens (
-  - L529 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
-- **L532 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
-  - L542 fixture: People left
-  - L544 a month that grows the page keeps its place to the pixel (
-  - L546 ...and a month that shrinks it keeps its place too (
-  - L552 fixture: a month makes the page's window
-  - L554 a month that makes the page's window shorter keeps its place to the pixel (
-  - L556 ...and a month that gives it back keeps it too (
-  - L562 fixture: a month makes the page's window
-  - L564 a month whose layout lands a frame late keeps the place to the pixel (
-  - L566 ...and so does the month that gives the window back as late (
-  - L573 fixture: the page's thumb is pressed (
-  - L575 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
-  - L593 fixture: at
-  - L595 a toast that comes keeps the page's place to the pixel (the furthest of them
-  - L596 ...and a toast that leaves keeps it too (the furthest of them
-  - L607 fixture:
-  - L609 ...and a toast's hold never puts back a place that is the player's (value
-  - L618 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
-  - L620 a press whose release is lost does not stop the month keeping the place (
-  - L627 a scroll the player makes between months is theirs:
-  - L633 a page at its foot stays at its foot as a month grows it (
-  - L640 ...and when the month grows it a frame after its draw (
-  - L647 ...and a page at its top stays at its top (
-- **L671 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
-  - L675 fixture: a city with no ground free has a red mark for it (
-  - L681 the marks are
-  - L686 the red marks are before the amber ones (
-  - L690 an unchanged redraw leaves every mark and all it holds as they were
-  - L704 a month that changes no alert changes no mark: the same nodes, their look and their place (
-  - L705 ...and a mark that stays keeps its node through months that change others (
-  - L710 the pointer on a mark brings its card out: its title, its line and the two clicks (
-  - L713 ...inside the window under the row (
-  - L716 ...a redraw leaves it out with the same words
-  - L718 ...and it goes with the pointer
-  - L723 the right click puts the mark away at once (
-  - L726 ...with a short toast that says so and takes it back (
-  - L729 ...Undo puts the mark back and takes the toast away
-  - L735 the left click opens it in the panel beside the rail,
-  - L737 ...at Alerts > its title (
-  - L738 ...with what is happening, its two years, what to do and how to put it away
-  - L741 ...the row stands beside the panel (
-  - L743 ...its own button puts it away too
-  - L745 Esc steps up to the list (
-  - L747 ...where the one put away is listed with when it is back (
-  - L750 ...and Esc twice, the dismissed and then the list, puts the panel away (
-  - L758 fixture: more alerts than the row shows (
-  - L759 eight marks and one for the rest (
-  - L762 the +N mark opens the whole list in the panel (
-  - L771 a wide page has the row in its path line,
-  - L774 the game menu has no row
+- **L207 1. the city opens on its map**
+  - L209 the city opens on the ground: no page over its map (
+  - L211 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
+  - L214 the map's canvas is on the ground and fills it (
+  - L217 the zoom stands in the gutter and the map's key is folded
+  - L218 on the map Esc is the menu's, not the frame's
+- **L220 2. the strip**
+  - L222 the strip is one band of
+  - L228 six figures in the strip, in order:
+  - L233 
+  - L241 then building, the rating, the inbox and Menu, Menu last
+  - L244 the rail is its
+  - L246 nothing stands at the window's right edge (the construction tab until UX2)
+  - L250 the building chip opens the construction panel, and folds it again
+  - L252 the strip's Menu opens the game menu (
+- **L255 3. a rail button opens its page wide, at today's width**
+  - L261 People opens in the wide sheet (
+  - L263 the sheet runs from the rail's edge to the gutter, under the strip:
+  - L266 the map under it is dimmed, the path line on top (
+  - L268 the map stays on the ground under the page
+  - L271 a month keeps the page in the sheet where it was (
+  - L274 the same rail button again puts the page away (
+- **L278 4. the map keeps its place and zoom**
+  - L282 fixture: the zoom moved the view
+  - L285 a page opened and closed leaves the map's view as it was
+  - L288 ...and so does the path line's close
+  - L290 ...and a month
+- **L293 5. the path line**
+  - L296 Finances > The position > Debt service is three crumbs
+  - L298 ...each drawn on the path line, with Back and close
+  - L301 the middle crumb lands on its level
+  - L303 Back steps up a level
+  - L305 ...and at the top closes onto the map (
+  - L334 fixture: a level's page scrolls at this window (
+  - L340 from
+- **L345 6. esc**
+  - L350 fixture: Government, its narrow form taken away, is open wide
+  - L352 Esc on a wide page with no narrow form folds it onto the map (
+  - L358 fixture: Expand lays the land office's map head on the ground, no page over it
+  - L360 with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (
+  - L364 fixture: with the office's narrow form taken away, Expand lays the map head on the ground
+  - L366 Esc takes the map head back to the office, whose hero has the canvas (
+  - L370 ...and the next page puts the canvas back on the ground
+  - L373 on the map Esc opens the game menu (
+- **L376 7. the keys**
+  - L388 1 to 9 and 0 press the first ten rail buttons:
+  - L392 the same number again closes its page (
+  - L398 Space runs and pauses the clock
+- **L400 8. the panel, on a page with a narrow form**
+  - L404 Services, which has a narrow form since UX9, opens in the panel (
+  - L405 the panel is
+  - L408 the map beside it is not dimmed, and the path line offers Wide
+  - L411 Wide lays it wide, with Back to the panel (
+  - L414 Esc folds it back to the panel
+  - L416 fixture: a level down, Health > Books
+  - L418 Esc in the panel steps up a level
+  - L420 ...and at the top closes onto the map (
+- **L422 9. the zoom and the map's key**
+  - L424 the zoom stands at the gutter's foot, inside the window (
+  - L432 zoom in moves the view, zoom out brings it back
+  - L436 the key's door opens the map's key, and folds it
+  - L440 the zoom goes on the game menu and comes back on the map
+  - L444 ...and goes in cinematic mode, and comes back after
+  - L460 fixture: the window is the laptop's (
+  - L461 the strip's parts fit the window: their least widths come to
+  - L471 every figure keeps its label and its figure (
+  - L476 a month leaves Menu where it was (
+- **L480 11. an unchanged redraw holds the frame still**
+  - L493 
+- **L498 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
+  - L501 fixture: the map on the ground with nothing to draw stops its pump
+  - L505 a month on the map draws the map again, its pump stopped before (
+  - L509 fixture: W held on the map pans it
+  - L517 fixture: 1 with W held opens its page wide over the map (
+  - L518 ...and W let go under it leaves the map still: no key held, the view where it was
+  - L527 fixture: People left
+  - L532 People's crumb and Household money in one turn leave Household money where it opens (
+  - L543 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
+- **L546 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
+  - L558 fixture: People left
+  - L560 a month that grows the page keeps its place to the pixel (
+  - L562 ...and a month that shrinks it keeps its place too (
+  - L568 fixture: a month makes the page's window
+  - L570 a month that makes the page's window shorter keeps its place to the pixel (
+  - L572 ...and a month that gives it back keeps it too (
+  - L578 fixture: a month makes the page's window
+  - L580 a month whose layout lands a frame late keeps the place to the pixel (
+  - L582 ...and so does the month that gives the window back as late (
+  - L589 fixture: the page's thumb is pressed (
+  - L591 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
+  - L609 fixture: at
+  - L611 a toast that comes keeps the page's place to the pixel (the furthest of them
+  - L612 ...and a toast that leaves keeps it too (the furthest of them
+  - L623 fixture:
+  - L625 ...and a toast's hold never puts back a place that is the player's (value
+  - L634 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
+  - L636 a press whose release is lost does not stop the month keeping the place (
+  - L643 a scroll the player makes between months is theirs:
+  - L649 a page at its foot stays at its foot as a month grows it (
+  - L656 ...and when the month grows it a frame after its draw (
+  - L663 ...and a page at its top stays at its top (
+  - L674 fixture: People in the panel (
+  - L676 a toast beside the panel leaves its page as it was: its place, its length and its window (
+- **L700 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
+  - L704 fixture: a city with no ground free has a red mark for it (
+  - L710 the marks are
+  - L715 the red marks are before the amber ones (
+  - L719 an unchanged redraw leaves every mark and all it holds as they were
+  - L733 a month that changes no alert changes no mark: the same nodes, their look and their place (
+  - L734 ...and a mark that stays keeps its node through months that change others (
+  - L739 the pointer on a mark brings its card out: its title, its line and the two clicks (
+  - L742 ...inside the window under the row (
+  - L745 ...a redraw leaves it out with the same words
+  - L747 ...and it goes with the pointer
+  - L752 the right click puts the mark away at once (
+  - L755 ...with a short toast that says so and takes it back (
+  - L758 ...Undo puts the mark back and takes the toast away
+  - L764 the left click opens it in the panel beside the rail,
+  - L766 ...at Alerts > its title (
+  - L767 ...with what is happening, its two years, what to do and how to put it away
+  - L770 ...the row stands beside the panel (
+  - L772 ...its own button puts it away too
+  - L774 Esc steps up to the list (
+  - L776 ...where the one put away is listed with when it is back (
+  - L779 ...and Esc twice, the dismissed and then the list, puts the panel away (
+  - L787 fixture: more alerts than the row shows (
+  - L788 eight marks and one for the rest (
+  - L791 the +N mark opens the whole list in the panel (
+  - L800 a wide page has the row in its path line,
+  - L803 the game menu has no row
 
 ## FreightViewCheck.java - 88 labelled assertions
 
@@ -22232,7 +22255,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2543 26e. ...joined to the plan's streets: one join listed, no longer than RAMP_JOIN_REACH, and from the ramp the streets run on past it to the grid
   - L2546 26f. ...where the same plan not given it, as before RR1, leaves the ramp with no street beneath and lists no join
 
-## KeptCheck.java - 611 labelled assertions
+## KeptCheck.java - 612 labelled assertions
 
 > The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each
 > month's redraw run over last month's nodes ends exactly where a page built new would, and costs
@@ -22317,627 +22340,629 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1683 nonrepeating content blocks still hand back at least three in four of the nodes drawn again (
   - L1685 ...and no block a month made new after a choice repeats drawn again held still (KBP1:
 - **L1706 Infrastructure (KP2)**
-- **L1743 Services (KP2)**
-- **L1809 FB12: owned ground on two landmasses reaches the land office's kept table**
-  - L1811 fixture: the Earth landmass data is beside the classes
-  - L1818 fixture: a measured square owns dry plots on a second Earth landmass
-  - L1827 before the island purchase the model has one row and the page has no landmass grid
-  - L1830 the purchase causes two Landmasses.rows(), home first and the measured island second
-  - L1835 the owned island causes the actual land-office grid with every cell from LandmassView
-  - L1839 an unchanged redraw keeps the same landmass grid and every row cell
-  - L1840 the unchanged kept table still shows all model values
-  - L1844 fixture: another unowned square of the same island is available
-  - L1851 a month and more island ground keep the grid and every existing row cell
-  - L1852 the changed table updates its values from the model
-  - L1855 the kept landmass table says exactly what a freshly built table says
-  - L1857 restoring the kept page restores that same grid and its row cells
-- **L1867 The land office (KP2)**
-- **L1899 33: the land office's other pages**
-- **L1934 34: a control keeps the player's hand**
-  - L1997 the Transit page has a fare dial (a slider) to hold
-  - L2002 a slider pressed is held
-  - L2003 a month landing on a held slider leaves the same slider node, still held
-  - L2004 ...its value still the thumb's (
-  - L2005 ...the reading the thumb's words in the month's money (\"
-  - L2007 ...Ladder.shown() the thumb's value, not the staged one
-  - L2008 ...and nothing is staged before the release
-  - L2009 a slider released is not held
-  - L2010 ...the fare is staged at the thumb (
-  - L2011 ...and the page is the same slider, kept, equal to a page built new
-  - L2013 after several kept months the one slider node still carries the dial
-  - L2014 a value set outside any draw updates the reading of the latest draw (\"
-  - L2016 ...and it is the reading on the page
-  - L2017 the fare is unstaged at the end of the section
-  - L2028 City History's filter box takes the focus (
-  - L2038 a month landing keeps the filter box (the same node)
-  - L2039 ...its text (\"
-  - L2040 ...its caret (
-  - L2042 ...and its focus
-  - L2053 Kept.text leaves a field with the focus as the player typed it (\"
-  - L2054 ...and sets a field that has none (\"
-- **L2059 35: the hover is kept**
-  - L2122 a
-- **L2214 Build (KP3)**
-  - L2217 the city has
-  - L2228 a city category has cards to dial an order on (
-  - L2240 the order bar shows the order dialled up (\"
-  - L2247 a kept draw fills the order bar once, after the last card (
-  - L2264 a market category has cards to dial an order on (
-  - L2346 the sites were held through the months:
-- **L2351 The construction page (KP3)**
-  - L2354 the city has
-  - L2413 the sites were held through the months:
-- **L2422 44: the pages a build is stopped on, and the funding and fell-short pages**
-  - L2427 a building names the no-
-  - L2445 fixture: a run of orders the market lends too little for, both offers short
-  - L2463 fixture: the funding page's first draw has the shortfall's
-  - L2492 fixture: a run of orders the market lends for, both offers covering
-  - L2508 fixture: the covered funding page's first draw has no shortfall line and no cap chips (
-  - L2516 fixture: the same covered run is positive and both actual offers cover fourfold before the month
-  - L2528 fixture: after the month actual cash covers the same eligible run or both real offers cover fourfold
-  - L2533 fixture: the actual watched redraw still has no shortfall words or cap chips
-- **L2593 45: a control keeps the player's hand**
-  - L2649 the Overview has a dial (a slider) to hold
-  - L2654 a slider pressed is held
-  - L2655 a month landing on a held slider leaves the same slider node, still held
-  - L2656 ...its value still the thumb's (
-  - L2657 ...the reading the thumb's words (\"
-  - L2658 ...Ladder.shown() the thumb's value
-  - L2659 ...and the margin is not set before the release (
-  - L2660 a slider released is not held
-  - L2661 ...the margin is set at the thumb (
-  - L2662 ...and the page is the same slider, kept, equal to a page built new
-  - L2664 after several kept months the one slider node still carries the dial
-  - L2665 a value set outside any draw updates the reading of the latest draw (\"
-  - L2666 the margin is put back at the end of the section
-  - L2677 the Overview's yield box takes the focus (
-  - L2696 the box found is the cap chips' yield box
-  - L2697 a month landing keeps the yield box (the same node)
-  - L2698 ...its text (\"
-  - L2699 ...its caret (
-  - L2700 ...and its focus
-  - L2701 Kept.text leaves a yield box with the focus as the player typed it (\"
-  - L2702 ...and sets one that has none (\"
-  - L2703 the builder's cap is as it was (nothing typed was set)
-  - L2715 the construction page's find box takes the focus (
-  - L2740 the box found is the find box
-  - L2741 a month landing keeps the find box (the same node)
-  - L2742 ...its text (\"
-  - L2743 ...its caret (
-  - L2744 ...and its focus
-  - L2745 Kept.text leaves a find box with the focus as the player typed it (\"
-  - L2746 ...and sets one that has none (\"
-  - L2748 the screen's own filter changed under the hand leaves the focused find box as typed (\"
-  - L2750 ...and the next draw, once the focus is gone, sets the box to it (\"
-  - L2788 fixture: reset retains the same first building with positive held order (
-  - L2799 a card's + pressed between draws is a press on the card (the count reads \"
-  - L2800 ...the order bar is refilled in place at once, outside any draw, once (
-  - L2801 ...and the next kept draw keeps the bar and equals a page built new
-  - L2803 the current large step, a month and a kept draw equal a page built new
-  - L2805 the card's own ↺ clears the order, the bar goes, and the next kept draw equals a page built new
-- **L2811 46: the hover is kept (Build)**
-  - L2840 a
-  - L2892 fixture: the supplied sawmill has a counted month and works to draw
-- **L2943 The research screens on Sectors and Build (R5, slice B2): a city founded the 1900 way**
-- **L2955 96: a sector's Investors page with its equipment, kept**
-  - L2962 the town has a stack that lacks a piece the city knows (the page's premise)
-  - L2969 ITS EQUIPMENT is on
-  - L2970 ...with the piece's card (
-  - L2972 ...saying how many carry it, as the model counts them (
-  - L2980 ...and the model's verdict on the next one (
-  - L2981 ...and where it came from (known since the founding, or from abroad)
-  - L3004 the kept page's signature equals the new page's for
-  - L3008 the page still has equipment rows to draw (the next check's premise)
-  - L3016 fixture: the farm catalogues supply the tractor and the independent 1900 binder
-  - L3034 before the tractor is found no tractor row is shown, while the catalogue's known binder stays
-  - L3040 ...ITS EQUIPMENT shows the catalogue's binder and hides the unknown tractor
-  - L3048 the tractor found here gives the farms a row in the model
-  - L3050 finding the tractor retains the catalogue's binder beside it
-  - L3055 ...ITS EQUIPMENT is on their page with the piece (
-  - L3057 ...where it came from, the month and the years ahead as the discovery says them
-  - L3059 ...what it does, in the entry's words
-  - L3061 ...and, as the model prices it (
-  - L3072 a city founded the default way has no equipment rows in the model
-  - L3076 ...and no ITS EQUIPMENT on an Investors page (
-- **L3081 97: a NEW build card, kept**
-  - L3090 the town's furnace is NEW, found here in month 9, five months old (the page's premise)
-  - L3101 the town has a market category with nothing new on it (
-  - L3107 no card has been drawn: the furnace shows NEW and was seen in no month
-  - L3109 on
-  - L3111 ...and the furnace is still unseen (its card has not been drawn)
-  - L3120 the card is drawn in month
-  - L3121 ...it shows NEW: the chip in its head and the violet edge
-  - L3126 ...the strip under the head says what is new (
-  - L3127 ...the chip of
-  - L3131 ...and the card says where it came from (
-  - L3134 the kept page of
-  - L3145 drawn again in the same month the card still shows NEW (a month's own redraws are the same month)
-  - L3155 the month after, the model alone still says NEW (the premise of the seen rule)
-  - L3156 ...and the screen does not: the card was first drawn in month
-  - L3157 ...no NEW chip, no violet edge and no strip on
-  - L3159 ...and no dot on its chip, which follows the same rule
-  - L3161 the kept page the month after equals a page built new
-  - L3162 ...the same on the page of
-  - L3170 a reload (the screen forgotten) shows NEW again on what became known within the year
-  - L3176 the rule alone: NEW for a card never drawn, and for one drawn this month
-  - L3178 ...and not for one drawn in an earlier month, nor for what the model says is not new
-  - L3192 a lab's card (
-  - L3194 ...and in a city founded the 1900 way says no more than that
-  - L3197 the lab's page kept equals a page built new
-  - L3200 a city founded the default way has no NEW in the model
-  - L3204 ...no NEW chip, edge, strip or dot on
-  - L3206 ...and a lab's card there says that nothing is ever on the chase in such a city
-- **L3212 Sectors (KP4)**
-  - L3217 the city has a plain business with a plant standing (
-  - L3218 ...and a materials industry with works standing (
-  - L3348 a draw of the list weighs no building, folded (
-  - L3349 ...nor does the landlords' Operations page (
-  - L3351 a draw of the list or the landlords' Operations page builds no housing forecast, their Investors page one, and its statement's every gate one (
-  - L3355 the Build tab's
-- **L3387 50: the pictures on a business's page are kept**
-  - L3407 the refinery's town has a refinery that runs, so that its picture is drawn (
-- **L3713 51: the count-up only at 1x-10x (Sectors)**
-  - L3775 a count running when a month lands past COUNT_UP_TOP is stopped on
-- **L3806 53: a control keeps the player's hand (the oil reserve's dials)**
-  - L3808 the sea town has a Strategic Reserve with oil in it, to draw its two dials (
-  - L3824 the oil industry's page has the reserve's two dials to hold (
-- **L3902 54: the hover is kept (Sectors)**
-  - L3920 a
-- **L3953 The Bank tab (KP5)**
-- **L4070 57: a chip picked lands at the top of its page**
-  - L4103 the Bank's
-  - L4110 ...a month landing leaves the kept scroller where the player left it
-  - L4111 ...its own chip picked leaves the same scroller (the page is kept) at the top (
-  - L4112 ...and the page is equal to a page built new
-  - L4138 the Overview's chip picked from a scrolled Profit page lands at its top (
-  - L4139 the Statement view picked from a scrolled page lands at its top (
-  - L4140 ...and the Summary view picked again, scrolled, at its top (
-- **L4171 The Bank's choice and the central bank (CBK1)**
-- **L4211 106: a chip of the central bank picked lands at the top of its page**
-  - L4262 ...a month landing leaves the kept scroller where it was put
-  - L4263 ...its own chip picked leaves the same scroller (the page is kept) at the top (
-  - L4264 ...and the page is equal to a page built new
-  - L4299 another page's chip picked from a scrolled page lands at its top (
-  - L4300 ...the page left scrolled, picked again, at its top (
-  - L4301 ...the choice, picked from a scrolled page, at its top (
-  - L4302 ...and a page of the central bank picked from the choice, scrolled, at its top (
-  - L4303 ...and that page is equal to a page built new
-  - L4334 fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (
-  - L4384 fixture:
-  - L4398 fixture:
-- **L4429 The Finances tab (KP5)**
-- **L4485 60: the book, a line's page and Close it now**
-  - L4528 fixture: Borrow's normal ask clears and its fortyfold ask is a real short sale
-- **L4598 60: the foreign default menu and the debt result menu**
-- **L4757 The city's fund (KP5)**
-  - L4787 the fund holds something to draw (
-  - L4803 holding the fund's rule preserves already-committed automatic bids
-  - L4808 fixture: the held month drains outstanding automatic fund buys before 63's watch (
-  - L4836 fixture: the fund holds a bond,
-  - L4935 fixture:
-  - L4941 fixture: the fund's rule held still through 63's choices, no lot it did not hold before (
-  - L4994 fixture: the held-again watch explicitly cancels automatic commitments (
-  - L5036 fixture: the month the rule was let go settled holdings the fund did not hold, a settled lot's page and review watched after it (
-  - L5039 fixture: the settled lot watched,
-  - L5041 fixture: the rule held again after its month, no lot but the ones it settled (
-  - L5043 fixture: the fund's cash stood over
-  - L5098 Search shows the first
-  - L5100 Search says exactly how many results are left, and its last page has no Show more
-  - L5131 the older year's fixture has profitable and loss-making sales, income and a contribution
-  - L5133 the year's net is its ledger's realized gains plus income, with contributions and principal excluded
-  - L5135 the year's count is its distinct recorded months
-  - L5136 Activity's latest twelve months include the boundary month and keep the preceding one behind a year fold
-  - L5141 every Activity line occurs in exactly one period, in its original order
-  - L5143 the Money chip's older years have zero realized-plus-income net
-- **L5208 63: Show more keeps the rows on show and makes only its own, month after month (RES3)**
-  - L5223 fixture: the longest issuer's search runs past
-  - L5244 each Show more hands back every row on show, the same nodes (
-  - L5245 ...and adds only the next SEARCH_ROWS rows
-  - L5261 fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (
-  - L5262 a month's redraw shows the rows the presses showed, however long the issuer's search grows (
-  - L5263 ...the same row nodes month after month
-  - L5264 ...and the expanded search equals a page built new
-- **L5271 63: the fund's Search pages and Activity years (FP1)**
-  - L5275 fixture: the market lists more than two Search pages (
-  - L5282 the market still lists more than two Search pages
-  - L5313 a chip starts Search again from its first rows
-  - L5332 all of the issuer's matches can be reached and Show more goes away
-  - L5345 the replacement fixture has listed shares on show
-  - L5346 the replacement fixture presses the Bonds chip
-  - L5349 the same row positions now show different securities
-  - L5357 replacing shares with bonds keeps every common row node
-  - L5358 the replaced rows' fields equal a page built new
-  - L5363 a reused row opens its current bond
-  - L5367 the replacement fixture leaves the model in the same month
-  - L5377 fixture: the record folds lines older than ACTIVITY_MONTHS into more than one year (
-  - L5381 year
-  - L5382 year
-  - L5384 year
-  - L5387 year
-  - L5388 year
-  - L5389 year
-  - L5391 year
-  - L5393 year
-  - L5394 year
-- **L5420 63: a month's write-downs of one sector are one line that opens to its lots (FAR1)**
-  - L5450 fixture: the record has a write-down's row a lot,
-  - L5459 the month's write-downs of
-  - L5461 ...its realized figure is its lots' sum, a loss (
-  - L5467 ...each lot's own page keeps its own line (
-  - L5468 ...and the line opens to those, each once, and to no other sector's
-  - L5470 the other sector's month is a line of its own
-  - L5472 a sector's one lot and a company's shares gone stay plain lines (
-  - L5474 the record keeps its rows, and every one of the month's is on a line or inside one
-  - L5486 shut, the page shows the line and none of its lots
-  - L5487 a press opens it to every lot
-  - L5489 ...and the opened page equals a page built new
-  - L5495 fixture: the opened page is longer than its window (
-  - L5503 a month later it is open still, its line and its lots the same nodes
-  - L5506 ...and it equals a page built new
-  - L5513 a lot more written off in that month leaves the line open, with its new count
-  - L5514 a press shuts it again
-  - L5549 the warrant fixture gives the previous move multiple wrapped lines
-  - L5553 the warrants replace the preferred in the same row node
-  - L5554 the warrant's current move is empty
-  - L5555 a recycled warrant row clears its wrapped move and equals a page built new
-  - L5620 fixture:
-- **L5702 64: the pictures on the money screens are kept**
-  - L5736 a
-  - L5743 fixture: the paper for the
-  - L5767 fixture:
-  - L5877 fixture: the figures
-  - L5879 fixture: ...and the same month read twice moves none, so a move is a month's
-- **L6031 65: the count-up only at 1x-10x (Bank and the fund)**
-  - L6055 a month landing starts
-  - L6105 an animation running when a month lands past COUNT_UP_TOP is stopped on
-- **L6241 66: the boxes keep the player's hand**
-  - L6251 the city has a piece of paper to close
-- **L6279 67: the hover is kept (Bank, Finances, the fund)**
-  - L6305 a
-  - L6476 fixture:
-  - L6479 restored
-  - L6485 the same release predicate rejects an actual fresh
-  - L6492 the same retired page releases when the deliberate strong root is dropped
-- **L6502 Government: native scrollbar histories at a derived wrapping boundary**
-  - L6507 fixture: real AS_NEEDED skins retain opposite bar states at the same derived wrap boundary
-  - L6508 Government boundary/short/tall retained and fresh graphs have exact signatures and dimensions
-  - L6509 Government boundary/short/tall retained and fresh graphs have exact pixels
-  - L6510 Government opposite histories retain all original nodes and make none
-  - L6511 Government unchanged native gutter draws keep exact signature/pixels/nodes without repair
-- **L6522 Sectors and Government in the panel (UX10)**
-  - L6526 the city has a plain business with a plant standing (
-- **L6582 The Government tab (KP6)**
-  - L6635 fixture: Spending's debt fold has a long-dated line to open
-  - L6669 the central bank's printing and the arrears owed cause the cards they are meant to (CENTRAL BANK lines
-- **L6757 74b: Trade's warning past the bound reads the month's dealing and the regime (XI2)**
-  - L6760 fixture (74b): the city has a GDP to measure the bound against
-  - L6763 fixture (74b): each of two pieces (
-  - L6778 ...two pieces under the bound cross it together: the warning shows though the ask alone is under it
-  - L6780 ...its title is the month's dealing, 18% of a year
-  - L6781 ...and it says what is dealt already
-  - L6783 fixture: the piece on top of what is dealt and the piece alone read differently (
-  - L6784 ...the warning's figure is the piece on top (
-  - L6787 ...an ask past the bound alone warns
-  - L6789 ...its title is the ask, 11% of a year
-  - L6790 ...and nothing is said of what is dealt already
-  - L6791 ...its figure is the piece alone
-  - L6794 ...a sale that leaves the month's dealing past the bound warns, the sale alone being far under it
-  - L6796 ...its title is the month's dealing, 15% of a year
-  - L6797 ...and the sale's move is a dearer D$ (÷)
-  - L6800 fixture: the regime is the peg
-  - L6801 ...the warning shows
-  - L6803 ...it says the rate stays at the peg and does not say the deal moves nothing
-  - L6804 ...it says the float's own rate behind the peg moves by the piece on top (
-  - L6806 ...and the model holds the deal at the peg
-  - L6809 fixture: the regime is the band
-  - L6810 ...the warning shows
-  - L6812 ...the model carries the move past the weak edge, so the band holds it there
-  - L6813 ...the warning says the rate stops at its edge and that the float's own rate would move by the piece on top
-  - L6819 ...the warning shows
-  - L6821 ...the model keeps the move inside the edges, so the band holds nothing of it
-  - L6823 ...the warning says the rate stays inside the band and moves by the piece on top
-  - L6826 the city is as it was: the regime (
-- **L6832 The Trade tab (KP6)**
-  - L6841 the tab has its six pages (
-  - L6848 the city trades with three nations, whose pages can be opened (
-  - L6973 the fold of the eight over the years holds its charts (
-  - L6981 ...each chart as wide as the card it sits in, on the kept draw and the month after
-  - L6982 ...and the card is not as wide as a chart made before it has a card (794 px and its padding): the width is the card's
-  - L6983 ...the page equal to a page built new
-- **L7045 The Policy tab (KP6)**
-  - L7253 People's page, with people short of food (
-  - L7424 a draw with nothing changed sets the reading's text and style no more (
-  - L7427 ...and the counter hears a text set by hand (
-  - L7428 a slider pressed is held
-  - L7429 a month landing on a held slider leaves the same slider node, still held
-  - L7430 ...its value still the thumb's (
-  - L7431 ...the reading the thumb's words (\"
-  - L7432 ...Ladder.shown() the thumb's value
-  - L7433 ...the card's effects drawn at the thumb (
-  - L7435 ...the line under the dial followed the thumb while it was dragged (it says the held step's words)
-  - L7436 ...and a month landing under the hand leaves the held step's words under the thumb, not the city's step's
-  - L7439 ...and nothing staged before the release
-  - L7441 ...and nothing applied before the release (the model at
-  - L7443 a slider released is not held
-  - L7445 ...the change is staged at the thumb (
-  - L7447 ...the change is applied at once, the model at the thumb (
-  - L7450 ...and the page is the same slider, kept, equal to a page built new
-  - L7521 ...the held slider is the same node, still held, at the thumb (
-  - L7522 ...its reading the thumb's (\"
-  - L7523 ...and no dial in front of it carries its thumb
-  - L7524 ...released, the page is equal to a page built new
-  - L7526 ...the card taken away and the change dropped: the page is equal to a page built new
-- **L7532 78: a card comes in front of a held dial**
-  - L7547 a tax has two payers with a row and a dial of their own to open (
-  - L7578 a sector's ITS TAXES card has a
-  - L7632 fixture: both SOLD and BOUGHT prior saved-month words
-  - L7685 the no-count predicate rejects both actual counts started from changed saved-month words
-- **L7743 79: the count-up only at 1x-10x (Trade; Government and Policy have none)**
-  - L7767 a month landing starts
-  - L7816 a count running when a month lands past COUNT_UP_TOP is stopped on
-  - L7825 equal SOLD and BOUGHT saved-month words start no count at a slow clock
-  - L7828 equal SOLD and BOUGHT saved-month words start no count at a paused clock
-- **L7886 80: the hover is kept (Government, Trade, Policy)**
-  - L7910 fixture: a zone stands, for the ground's rows (
-- **L7922 80: the tooltips are kept (Government, Trade, Policy)**
-  - L7973 the
-  - L8070 the sentence for
-  - L8156 fixture: the actual standing schools are two Universities, one Medical School and one Institute of Technology
-  - L8169 fixture: real month-one schools have room in every field, engineering open and medicine/business/law waiting (
-  - L8170 the early Funding cards choose the sentences from the real model's reads
-  - L8171 ...and the sentence the model's reads choose: nothing in reach for medicine, business and law (their problems wait on ideas nobody has), the problems in reac...
-  - L8175 the early Funding sentences on the kept page equal a page built new
-  - L8179 the early Funding fixture leaves the formatters' money and PriceLevel.FACTOR unchanged
-- **L8212 99: in a city founded the default way the Overview is one quiet card, Funding says there is nothing to find, and the hub has a Research card**
-  - L8218 the Research area's first page is the Overview, where a door to the area lands (
-  - L8223 ...and a door to the area (Policy's open(area, null)) lands on it:
-  - L8227 the Overview is the one card that says there is nothing to research (
-  - L8235 Funding has a card for each of the four fields
-  - L8236 ...each ending in the sentence that every discovery is known from the start, so a grant buys posts whose researchers have nothing to work on
-  - L8239 ...a grant and a prize dial on each (
-  - L8240 ...and no lab could come: each prize says nothing is to be found
-  - L8253 fixture: founded the default way, with a University, a grant that bought posts, researchers holding them and every one of them idle (
-  - L8257 fixture: ...and the posts the grant bought (
-  - L8258 the Overview, with a grant set, says what its posts are doing:
-  - L8261 ...and with no researcher (the played city) there is no such line
-  - L8281 a grant staged on Engineering in a default city shows the tray with its chip (
-  - L8283 ...the posts it buys, as the model counts them (
-  - L8286 ...and its sentence is still that there is nothing to find
-  - L8296 fixture: the grant taken away, a month on: no post is held, and the faculty are still at research (
-  - L8300 the Overview then says the researchers are the schools' own staff, and claims no post a grant bought and no cost
-  - L8306 the hub has a Research card: its title, the researchers at work (
-- **L8313 99: the Overview in a city founded the 1900 way, kept: four figures, a row a field, a row a kind of school**
-  - L8323 fixture: the town has researchers at work, a bill, problems in reach in some field and none in others, and three kinds of school
-  - L8330 RESEARCHERS AT WORK is the people at work on a problem (
-  - L8332 A MONTH is the research bill (
-  - L8334 FOUND HERE is the finds (
-  - L8336 IN REACH is the problems open (
-  - L8353 a row for each field: its name, its schools, its researchers with the labs' and the idle among them, what is in reach, what it found here and had from abroad...
-  - L8362 a row for each kind of school that stands: its name and count, and the posts it carries of each field it hosts (
-  - L8369 ...the posts there filled and the room there, as the model's shares of each field
-  - L8384 the hub's Research card: its title,
-  - L8389 ...a door: a press on the card opens the Research area on its Overview (
-- **L8396 100: the Funding page, kept: a card a field, a grant and a prize staged through Policy's set and tray, their rows before and after**
-  - L8408 a grant and a prize dial on each of the four cards (
-  - L8430 each card shows its field and schools, the room and what a post costs, where labs come, and the rows at the dials in force: the researchers, the posts of the...
-  - L8433 medicine's prize in force is in its \"A find pays out\" row (
-  - L8443 fixture: engineering has a threshold for a lab (
-  - L8467 a grant staged three posts up on engineering: the tray with its chip (\"
-  - L8470 ...THE BUDGET is the balance with the posts' bill (
-  - L8472 ...the rows move (
-  - L8475 ...and the sentence the reads choose for the case:
-  - L8476 ...the page equal to a page built new
-  - L8482 a grant past the room buys the room and no more (
-  - L8487 a prize under what a lab needs: its sentence says so, and the row \"A find pays out\" shows the prize (
-  - L8515 Apply all through the tray's own path sets the engineering grant (
-  - L8519 ...each change logged as the promises are (
-  - L8549 an Engineering Research Lab standing (
-  - L8551 ...and the card's researchers are the field's and the lab's (
-- **L8557 101: Services > Education's research posts, Government's Research line and payroll, and the wage floor: the research staff counted**
-  - L8566 each kind of school that hosts research and stands has its research posts line - the University, the Institute of technology and the Medical school - saying ...
-  - L8568 ...and no other card has one (the Business and Law schools, not built; the ladder's stages and the college host none)
-  - L8580 fixture: the research bill is above nothing and is in the accounts' total expenses (
-  - L8582 the Spending list has a Research line (the last of
-  - L8586 ...the page names it with the accounts' figure (
-  - L8590 ...a page that Policy has
-  - L8592 the prizes paid to the labs are in the Subsidies line, as the books strike them (
-  - L8598 the Research line opened shows who is paid: the posts' pay (
-  - L8606 the city's own payroll is the care, the schools and the research posts (
-  - L8610 Government's AGAINST THE ECONOMY names the research staff with the payroll (
-  - L8617 the floor in force shows no change of the city's own payroll: the payroll at the floor in force is the payroll (
-  - L8619 ...the card of what the city itself pays lists the research posts (
-  - L8623 the hub's Wages card names the research staff with the payroll
-- **L8652 95: in a city founded the default way the page is one quiet card**
-  - L8655 the Research area's Found page is one of the fixed pages section 77's default bench walks (KeptBench.policyPages())
-  - L8664 the default city's page is the one card that says nothing is found (
-  - L8667 ...and City History draws no discovery flag there
-- **L8684 95: what the page shows, from the model's own reads**
-  - L8699 fixture: the town has a find here, discoveries from abroad, a recipe in use and a piece of equipment (
-  - L8701 the lead counts them: \"
-  - L8713 every discovery is a dot whose tooltip names it and says how the city came to know it, in the model's own month and years ahead
-  - L8714 a FOUND HERE row for each find: its name and how many years before the world
-  - L8725 a RECIPES IN USE row for each way: its name, how many of the building's stack run it, and where it came from
-  - L8738 an EQUIPMENT FITTED row for each piece: its name, how many of its buildings carry it
-  - L8739 ...with the sector's own verdict in words (
-  - L8740 ...each row a door to its sector's Investors page (a click, and the tooltip that says so)
-  - L8745 the timeline is one pane with four charts under it (a researchers, a money, a found-against-abroad and a spread chart):
-  - L8757 laid out, there is a dot for each of the
-  - L8758 ...and no two dots stand on each other
-- **L8768 95: the timeline's stacking, its year ticks and City History's flags, as pure helpers**
-  - L8771 the slot is the dot's width and its gap (
-  - L8774 two dots a pixel apart stack: the second stands one above the first
-  - L8776 two dots far apart share the floor
-  - L8779 exactly the slot apart they do not stack, one pixel less they do
-  - L8782 a bunch of three climbs, and a dot with room again goes back to the floor
-  - L8785 dots of one month stack one on another, no level past the count
-  - L8787 a wider plot parts dots that a narrow one stacked, and a narrower one stacks dots that were apart
-  - L8790 and the same row at the same width stacks the same way twice
-  - L8802 the year ticks are Januaries inside the axis, at least
-  - L8804 a narrower plot has fewer ticks, a wider one more
-  - L8807 a flag's head counts its decisions and its discoveries apart, singular and plural right
-  - L8818 a discovery's flag has the research violet (
-  - L8826 YOUR DECISIONS lists the decisions, newest first, and leaves the discoveries out
-  - L8828 ...and only those in the window: 6 to 7 holds a discovery and no decision
-  - L8830 a flag counts its decisions alone (a month of one decision and a find counts one; a find alone, none)
-  - L8837 the flags City History is handed carry each of the town's
-- **L8850 88: the clock never rebuilds a rail screen**
-  - L8857 a page drawn the old way twice under one name moves the in-place count by one (it moved
-  - L8858 ...and the next real screen shown, an arrival, does not move it (it moved
-  - L8919 the clock's redraw of
-  - L8920 ...and left its page's top nodes the same nodes (
-  - L8921 ...and the screen on show is still
-  - L8922 ...and the redraw ran over the screen's own nodes (
-- **L8941 Household money (KP7)**
-  - L8958 the grid has cells to open, family cells and rows below the rule (
-  - L8990 the open cell's books sit beside the grid at the full width and under it at 1000 wide (beside:
-- **L9000 The Rankings tab (KP7)**
-  - L9051 the city is saved into slot 10 of the harness's scratch folder (the player's own folder is refused)
-  - L9073 the read of the saved cities landed, its worker's own answer waited on, with the saved city on the board (
-- **L9162 89: the hover is kept (Household money, the Rankings tab)**
-  - L9182 Household money: a limitCell was found on the page of this city, to put the pointer on
-  - L9183 the Rankings tab: a measure line was found on the page of this city, to put the pointer on
-  - L9184 the Rankings tab: a table row was found on the page of this city, to put the pointer on
-- **L9189 89: the tooltips are kept (Household money, the Rankings tab)**
-  - L9215 fixture:
-  - L9225 the pages of
-- **L9259 91: a slider greyed while held lets go**
-  - L9306 a slider
-  - L9309 a slider
-  - L9310 ...released elsewhere while greyed it lets go (held
-  - L9311 ...ungreyed, a draw with another value staged puts the thumb on it (
-  - L9313 ...and the page is equal to a page built new
-  - L9315 ...the staged value dropped, the thumb is back at the city's (
-  - L9349 ...a draw with nothing changed sets no door card's style (
-  - L9351 ...and the counter hears a style set by hand (
-  - L9389 a second kept draw of
-- **L9429 92: a redraw with nothing new sets nothing**
-  - L9453 a style set to what it is moves no listener, and set to another and back moves it twice (
-  - L9461 a berth kind that goes to none is drawn as a row built new with none, bounds and all
-  - L9466 the city has a plain business and a materials industry with works to draw (
-  - L9480 the first note on
-  - L9526 the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now:
-  - L9533 the fund lists a security (the fixture's premise for a security's page:
-  - L9539 the city trades with a nation (the fixture's premise for a nation's page:
-  - L9547 the window abroad is shut (the fixture's premise):
-  - L9563 the grid has a cell to open (the fixture's premise for Household money's open cells:
-- **L9636 93: the Rankings table keeps its hand, and its band follows a pointer a wheel leaves still**
-  - L9645 the Rankings table's picture has the hand, and a kept draw of the page writes its cursor none
-  - L9653 the Rankings table: after a wheel scrolls the page under a still pointer, and after a month lands, the band is on the row the pointer is over now
-  - L9667 the Rankings tab has a saved city on its board (the fixture's premise for Your cities:
-- **L9744 The construction tab and the speed's reading (UP7)**
-  - L9750 the city has stacks enough to put three on site (
-  - L9760 the first draw made the tab's nodes (
-  - L9808 after the first, each of
-  - L9810 ...and the nodes are the same objects in the same box (
-  - L9811 the tab's count is the number of sites the city has, in every state (
-  - L9812 the kept tab's signature equals the new one's in every state (
-  - L9814 the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (
-  - L9834 the tab's count made wrong by hand (\"
-  - L9835 ...and its picture
-  - L9836 ...and the next kept draw sets it right again
-  - L9861 a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (
-  - L9862 ...and a draw after the count of sites moved does set the tab's count (
-  - L9885 the tab drawn again under a still pointer keeps its hover look, and loses it when the pointer goes
-  - L9887 ...and drawn with the panel open it has that look with the pointer away
-  - L9904 the tab's tooltip is the same object across draws
-  - L9905 ...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)
-  - L9908 ...and the delay is the tab's own 300 ms (
-  - L9928 the tab has its click handler after a kept draw, after one built new and after the kept draw again
-  - L9931 ...fired, the tab opens and folds the panel (prefs saved in the scratch city)
-- **L9967 98: the speed's reading is the speed reached, alone and in amber, in one width**
-  - L9999 the reading's one width is the widest text it can show, and never under 34 (
-  - L10035 at pace, at every rung, the reading is the rung's words in the header's colour (
-  - L10037 ...laid out at the one width (
-  - L10038 ...and exactly as a label made the old way is (min width 34, the old style, the same words): the same width and height (
-  - L10040 ...and no reading's words are clipped (
-  - L10071 short of the rung, at every rung, the reading is pace.reached() alone, with no rung beside it (
-  - L10073 ...in amber (WARN) and nothing else changed in its style (
-  - L10074 ...at the one width (
-  - L10075 ...and the clock block's width and the money block's, the tiles' and the rating's x are the same as at pace (
-  - L10085 with the clock stopped the reading is the rung in the header's colour, though the pace was short
-  - L10112 the kept header's signature equals a header built new, at pace and short, at every rung (
-  - L10134 a second header draw at pace writes nothing on the reading (
-  - L10135 paintSpeed() with the reading unchanged writes nothing, at pace and short (
-  - L10137 a flip from pace to short sets the words once and the style once (
-  - L10138 ...and back sets them once each (
-  - L10139 ...and a header draw that finds the pace short sets them once each, the next draw nothing (
-- **L10163 103: the geometry and retention repairs of FB2, each caused on its own**
-  - L10167 fixture:
-  - L10192 fixture: one holder's face moves its bar by
-  - L10194 the buyback ladder whose one bar moved by a hundredth of a pixel stays the nodes it was, and shows what a ladder built new and told it shows
-  - L10196 ...and when that bar moved by half a pixel it is drawn again, and shows what a ladder built new and told it shows
-  - L10206 fixture: the header tile shows its longest wording at some widths and hides it at others (
-  - L10217 the header tile told the same words at each width equals a tile built new at that width (
-  - L10227 fixture: the bar's dial tick is named in some states and not in others (
-  - L10238 the bar whose dial tick comes and goes equals a bar built new in each state (
-  - L10250 fixture: Partners' chart is drawn at the one size in every telling (
-  - L10251 Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ:
-  - L10256 fixture: Search's rows are told words that come and go (the kept page reads differently in the second state than the first)
-  - L10267 Search's rows whose price, move and held words come and go equal rows built new in each state (
-  - L10273 fixture: the lines made their nodes when they first came, and the lines never seen before made theirs (made, a state each:
-  - L10275 the lines that came back made no node, the ring's slices, the key's rows, the bridge's steps and the statement's rows among them (
-  - L10277 ...and the lines away made none either (
-  - L10282 fixture: more one-off lines are parked than a scope can hold (
-  - L10283 the recurring lines asked again after the one-offs filled the scope were kept, not let go with them (
-  - L10293 the page of lines that come and go equals a page built new in each state (
-  - L10307 fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)
-  - L10312 a held fixture UI releases its completed bench
-  - L10317 nothing in the rail retains a dropped fixture UI
-  - L10322 the cache release refuses the FX thread
-  - L10326 fixture: the real ScrollPane skin caches its viewport
-  - L10336 the real viewport owns a bitmap, and invalidate releases that bitmap
-  - L10340 fixture: invalidating the real viewport returned an image to the idle pool
-  - L10341 idle effect images release without changing the locked-image count
-  - L10346 the retained node graph has reconstructible bitmaps, and invalidation clears them
-  - L10347 a renderer-cache purge preserves the kept page's signature and every node identity
-  - L10349 bitmap invalidation changes no retained node's cached flag or hint
-  - L10351 a renderer-cache purge preserves the exact Canvas render targets
-  - L10352 a renderer-cache purge changes no Policy draw counter
-  - L10353 the kept page's exact picture survives bitmap invalidation
-  - L10354 the real viewport and its Canvas picture survive invalidation
-  - L10357 the viewport fixture really changes its picture
-  - L10359 the viewport's original state redraws the exact original pixels
-  - L10361 normal rendering recreates the viewport bitmap, which releases again
-  - L10363 the final heap sample starts with reconstructible bitmap and idle caches empty
-- **L10368 102: unchanged state stays put, a press survives greying, retired pages are released**
-  - L10379 restored comparisons keep no saved page, boxes or pools (
-  - L10381 an unchanged greyed button and grid change no property or constraint identity
-  - L10382 the draw that omits optional state and constraints resets all of them
-  - L10383 the following draw resets nothing again
-  - L10384 a kept vitals cell from another maker receives the last cell's look on every draw
-  - L10386 the Rankings page starts with its four row handlers and hand cursor
-  - L10387 ...two kept redraws preserve all four handlers and the same row picture's hand
-  - L10388 History starts with its action button's hand cursor
-  - L10389 ...two kept redraws preserve that same action button's hand
-  - L10391 the strip starts with no sparkline in its figures (UX2)
-  - L10392 ...and two kept redraws make none
-  - L10393 Pieces.sparkline starts mouse-transparent when pooled directly
-  - L10394 ...two kept redraws preserve that same directly pooled sparkline's transparency
-  - L10396 an unchanged icon and HBox margin request no layout (
-  - L10397 the sweep counts an equal raw Region.setPrefSize (
-  - L10398 the sweep counts an equal raw HBox.setMargin (
-  - L10427 a real policy thumb holds through a greyed draw during its drag
-  - L10428 ...and through un-greying and a further draw in the same drag
-  - L10429 ...release commits the held value and ends the hold
-  - L10430 ...dropping the staged choice follows the city again
-  - L10436 fixture: soft-only renderer images have zero GC retention age
-  - L10445 the repaint counter does not keep a retired picture alive
-  - L10446 a no-stage chrome scene releases the fresh header after restore
-  - L10456 fixture: the canvases the kept screens hold are found and their render targets read (
-  - L10458 the full kept check's objects leave a quarter of AllChecks.HEAP_MB free (the live heap, less the render targets a software renderer keeps on it)
-- **L10463 KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sector...**
-- **L10506 1 and 2: the kept page, month after month, against a page built new**
-  - L10531 an unchanged People draw creates no node
-  - L10566 each month's redraw keeps the page it drew (the same top node,
-  - L10568 each month hands back nine in ten of the nodes it draws again, or more (
-  - L10579 the rule fails on People drawn from a pool let go (forgetPeople), a page thrown away (
-  - L10582 the kept page's signature equals the new page's at every month (
-- **L10584 3: and its pixels**
-  - L10586 the kept page and the new page are the same picture at
-  - L10606 one figure made wrong on the kept page (\"
-  - L10608 ...and its picture
-  - L10609 ...and the next kept draw sets it right again
-- **L10611 4: what reshapes the page**
+- **L1741 Services (KP2)**
+- **L1769 People, Services, Infrastructure and the land office in the panel (UX9)**
+  - L1791 fixture: there are households to open the books of (
+- **L1889 FB12: owned ground on two landmasses reaches the land office's kept table**
+  - L1891 fixture: the Earth landmass data is beside the classes
+  - L1898 fixture: a measured square owns dry plots on a second Earth landmass
+  - L1907 before the island purchase the model has one row and the page has no landmass grid
+  - L1910 the purchase causes two Landmasses.rows(), home first and the measured island second
+  - L1915 the owned island causes the actual land-office grid with every cell from LandmassView
+  - L1919 an unchanged redraw keeps the same landmass grid and every row cell
+  - L1920 the unchanged kept table still shows all model values
+  - L1924 fixture: another unowned square of the same island is available
+  - L1931 a month and more island ground keep the grid and every existing row cell
+  - L1932 the changed table updates its values from the model
+  - L1935 the kept landmass table says exactly what a freshly built table says
+  - L1937 restoring the kept page restores that same grid and its row cells
+- **L1947 The land office (KP2)**
+- **L1979 33: the land office's other pages**
+- **L2014 34: a control keeps the player's hand**
+  - L2077 the Transit page has a fare dial (a slider) to hold
+  - L2082 a slider pressed is held
+  - L2083 a month landing on a held slider leaves the same slider node, still held
+  - L2084 ...its value still the thumb's (
+  - L2085 ...the reading the thumb's words in the month's money (\"
+  - L2087 ...Ladder.shown() the thumb's value, not the staged one
+  - L2088 ...and nothing is staged before the release
+  - L2089 a slider released is not held
+  - L2090 ...the fare is staged at the thumb (
+  - L2091 ...and the page is the same slider, kept, equal to a page built new
+  - L2093 after several kept months the one slider node still carries the dial
+  - L2094 a value set outside any draw updates the reading of the latest draw (\"
+  - L2096 ...and it is the reading on the page
+  - L2097 the fare is unstaged at the end of the section
+  - L2108 City History's filter box takes the focus (
+  - L2118 a month landing keeps the filter box (the same node)
+  - L2119 ...its text (\"
+  - L2120 ...its caret (
+  - L2122 ...and its focus
+  - L2133 Kept.text leaves a field with the focus as the player typed it (\"
+  - L2134 ...and sets a field that has none (\"
+- **L2139 35: the hover is kept**
+  - L2202 a
+- **L2294 Build (KP3)**
+  - L2297 the city has
+  - L2308 a city category has cards to dial an order on (
+  - L2320 the order bar shows the order dialled up (\"
+  - L2327 a kept draw fills the order bar once, after the last card (
+  - L2344 a market category has cards to dial an order on (
+  - L2426 the sites were held through the months:
+- **L2431 The construction page (KP3)**
+  - L2434 the city has
+  - L2493 the sites were held through the months:
+- **L2502 44: the pages a build is stopped on, and the funding and fell-short pages**
+  - L2507 a building names the no-
+  - L2525 fixture: a run of orders the market lends too little for, both offers short
+  - L2543 fixture: the funding page's first draw has the shortfall's
+  - L2572 fixture: a run of orders the market lends for, both offers covering
+  - L2588 fixture: the covered funding page's first draw has no shortfall line and no cap chips (
+  - L2596 fixture: the same covered run is positive and both actual offers cover fourfold before the month
+  - L2608 fixture: after the month actual cash covers the same eligible run or both real offers cover fourfold
+  - L2613 fixture: the actual watched redraw still has no shortfall words or cap chips
+- **L2673 45: a control keeps the player's hand**
+  - L2729 the Overview has a dial (a slider) to hold
+  - L2734 a slider pressed is held
+  - L2735 a month landing on a held slider leaves the same slider node, still held
+  - L2736 ...its value still the thumb's (
+  - L2737 ...the reading the thumb's words (\"
+  - L2738 ...Ladder.shown() the thumb's value
+  - L2739 ...and the margin is not set before the release (
+  - L2740 a slider released is not held
+  - L2741 ...the margin is set at the thumb (
+  - L2742 ...and the page is the same slider, kept, equal to a page built new
+  - L2744 after several kept months the one slider node still carries the dial
+  - L2745 a value set outside any draw updates the reading of the latest draw (\"
+  - L2746 the margin is put back at the end of the section
+  - L2757 the Overview's yield box takes the focus (
+  - L2776 the box found is the cap chips' yield box
+  - L2777 a month landing keeps the yield box (the same node)
+  - L2778 ...its text (\"
+  - L2779 ...its caret (
+  - L2780 ...and its focus
+  - L2781 Kept.text leaves a yield box with the focus as the player typed it (\"
+  - L2782 ...and sets one that has none (\"
+  - L2783 the builder's cap is as it was (nothing typed was set)
+  - L2795 the construction page's find box takes the focus (
+  - L2820 the box found is the find box
+  - L2821 a month landing keeps the find box (the same node)
+  - L2822 ...its text (\"
+  - L2823 ...its caret (
+  - L2824 ...and its focus
+  - L2825 Kept.text leaves a find box with the focus as the player typed it (\"
+  - L2826 ...and sets one that has none (\"
+  - L2828 the screen's own filter changed under the hand leaves the focused find box as typed (\"
+  - L2830 ...and the next draw, once the focus is gone, sets the box to it (\"
+  - L2868 fixture: reset retains the same first building with positive held order (
+  - L2879 a card's + pressed between draws is a press on the card (the count reads \"
+  - L2880 ...the order bar is refilled in place at once, outside any draw, once (
+  - L2881 ...and the next kept draw keeps the bar and equals a page built new
+  - L2883 the current large step, a month and a kept draw equal a page built new
+  - L2885 the card's own ↺ clears the order, the bar goes, and the next kept draw equals a page built new
+- **L2891 46: the hover is kept (Build)**
+  - L2920 a
+  - L2972 fixture: the supplied sawmill has a counted month and works to draw
+- **L3023 The research screens on Sectors and Build (R5, slice B2): a city founded the 1900 way**
+- **L3035 96: a sector's Investors page with its equipment, kept**
+  - L3042 the town has a stack that lacks a piece the city knows (the page's premise)
+  - L3049 ITS EQUIPMENT is on
+  - L3050 ...with the piece's card (
+  - L3052 ...saying how many carry it, as the model counts them (
+  - L3060 ...and the model's verdict on the next one (
+  - L3061 ...and where it came from (known since the founding, or from abroad)
+  - L3084 the kept page's signature equals the new page's for
+  - L3088 the page still has equipment rows to draw (the next check's premise)
+  - L3096 fixture: the farm catalogues supply the tractor and the independent 1900 binder
+  - L3114 before the tractor is found no tractor row is shown, while the catalogue's known binder stays
+  - L3120 ...ITS EQUIPMENT shows the catalogue's binder and hides the unknown tractor
+  - L3128 the tractor found here gives the farms a row in the model
+  - L3130 finding the tractor retains the catalogue's binder beside it
+  - L3135 ...ITS EQUIPMENT is on their page with the piece (
+  - L3137 ...where it came from, the month and the years ahead as the discovery says them
+  - L3139 ...what it does, in the entry's words
+  - L3141 ...and, as the model prices it (
+  - L3152 a city founded the default way has no equipment rows in the model
+  - L3156 ...and no ITS EQUIPMENT on an Investors page (
+- **L3161 97: a NEW build card, kept**
+  - L3170 the town's furnace is NEW, found here in month 9, five months old (the page's premise)
+  - L3181 the town has a market category with nothing new on it (
+  - L3187 no card has been drawn: the furnace shows NEW and was seen in no month
+  - L3189 on
+  - L3191 ...and the furnace is still unseen (its card has not been drawn)
+  - L3200 the card is drawn in month
+  - L3201 ...it shows NEW: the chip in its head and the violet edge
+  - L3206 ...the strip under the head says what is new (
+  - L3207 ...the chip of
+  - L3211 ...and the card says where it came from (
+  - L3214 the kept page of
+  - L3225 drawn again in the same month the card still shows NEW (a month's own redraws are the same month)
+  - L3235 the month after, the model alone still says NEW (the premise of the seen rule)
+  - L3236 ...and the screen does not: the card was first drawn in month
+  - L3237 ...no NEW chip, no violet edge and no strip on
+  - L3239 ...and no dot on its chip, which follows the same rule
+  - L3241 the kept page the month after equals a page built new
+  - L3242 ...the same on the page of
+  - L3250 a reload (the screen forgotten) shows NEW again on what became known within the year
+  - L3256 the rule alone: NEW for a card never drawn, and for one drawn this month
+  - L3258 ...and not for one drawn in an earlier month, nor for what the model says is not new
+  - L3272 a lab's card (
+  - L3274 ...and in a city founded the 1900 way says no more than that
+  - L3277 the lab's page kept equals a page built new
+  - L3280 a city founded the default way has no NEW in the model
+  - L3284 ...no NEW chip, edge, strip or dot on
+  - L3286 ...and a lab's card there says that nothing is ever on the chase in such a city
+- **L3292 Sectors (KP4)**
+  - L3297 the city has a plain business with a plant standing (
+  - L3298 ...and a materials industry with works standing (
+  - L3428 a draw of the list weighs no building, folded (
+  - L3429 ...nor does the landlords' Operations page (
+  - L3431 a draw of the list or the landlords' Operations page builds no housing forecast, their Investors page one, and its statement's every gate one (
+  - L3435 the Build tab's
+- **L3467 50: the pictures on a business's page are kept**
+  - L3487 the refinery's town has a refinery that runs, so that its picture is drawn (
+- **L3793 51: the count-up only at 1x-10x (Sectors)**
+  - L3855 a count running when a month lands past COUNT_UP_TOP is stopped on
+- **L3886 53: a control keeps the player's hand (the oil reserve's dials)**
+  - L3888 the sea town has a Strategic Reserve with oil in it, to draw its two dials (
+  - L3904 the oil industry's page has the reserve's two dials to hold (
+- **L3982 54: the hover is kept (Sectors)**
+  - L4000 a
+- **L4033 The Bank tab (KP5)**
+- **L4150 57: a chip picked lands at the top of its page**
+  - L4183 the Bank's
+  - L4190 ...a month landing leaves the kept scroller where the player left it
+  - L4191 ...its own chip picked leaves the same scroller (the page is kept) at the top (
+  - L4192 ...and the page is equal to a page built new
+  - L4218 the Overview's chip picked from a scrolled Profit page lands at its top (
+  - L4219 the Statement view picked from a scrolled page lands at its top (
+  - L4220 ...and the Summary view picked again, scrolled, at its top (
+- **L4251 The Bank's choice and the central bank (CBK1)**
+- **L4291 106: a chip of the central bank picked lands at the top of its page**
+  - L4342 ...a month landing leaves the kept scroller where it was put
+  - L4343 ...its own chip picked leaves the same scroller (the page is kept) at the top (
+  - L4344 ...and the page is equal to a page built new
+  - L4379 another page's chip picked from a scrolled page lands at its top (
+  - L4380 ...the page left scrolled, picked again, at its top (
+  - L4381 ...the choice, picked from a scrolled page, at its top (
+  - L4382 ...and a page of the central bank picked from the choice, scrolled, at its top (
+  - L4383 ...and that page is equal to a page built new
+  - L4414 fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (
+  - L4464 fixture:
+  - L4478 fixture:
+- **L4509 The Finances tab (KP5)**
+- **L4565 60: the book, a line's page and Close it now**
+  - L4608 fixture: Borrow's normal ask clears and its fortyfold ask is a real short sale
+- **L4678 60: the foreign default menu and the debt result menu**
+- **L4837 The city's fund (KP5)**
+  - L4867 the fund holds something to draw (
+  - L4883 holding the fund's rule preserves already-committed automatic bids
+  - L4888 fixture: the held month drains outstanding automatic fund buys before 63's watch (
+  - L4916 fixture: the fund holds a bond,
+  - L5015 fixture:
+  - L5021 fixture: the fund's rule held still through 63's choices, no lot it did not hold before (
+  - L5074 fixture: the held-again watch explicitly cancels automatic commitments (
+  - L5116 fixture: the month the rule was let go settled holdings the fund did not hold, a settled lot's page and review watched after it (
+  - L5119 fixture: the settled lot watched,
+  - L5121 fixture: the rule held again after its month, no lot but the ones it settled (
+  - L5123 fixture: the fund's cash stood over
+  - L5178 Search shows the first
+  - L5180 Search says exactly how many results are left, and its last page has no Show more
+  - L5211 the older year's fixture has profitable and loss-making sales, income and a contribution
+  - L5213 the year's net is its ledger's realized gains plus income, with contributions and principal excluded
+  - L5215 the year's count is its distinct recorded months
+  - L5216 Activity's latest twelve months include the boundary month and keep the preceding one behind a year fold
+  - L5221 every Activity line occurs in exactly one period, in its original order
+  - L5223 the Money chip's older years have zero realized-plus-income net
+- **L5288 63: Show more keeps the rows on show and makes only its own, month after month (RES3)**
+  - L5303 fixture: the longest issuer's search runs past
+  - L5324 each Show more hands back every row on show, the same nodes (
+  - L5325 ...and adds only the next SEARCH_ROWS rows
+  - L5341 fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (
+  - L5342 a month's redraw shows the rows the presses showed, however long the issuer's search grows (
+  - L5343 ...the same row nodes month after month
+  - L5344 ...and the expanded search equals a page built new
+- **L5351 63: the fund's Search pages and Activity years (FP1)**
+  - L5355 fixture: the market lists more than two Search pages (
+  - L5362 the market still lists more than two Search pages
+  - L5393 a chip starts Search again from its first rows
+  - L5412 all of the issuer's matches can be reached and Show more goes away
+  - L5425 the replacement fixture has listed shares on show
+  - L5426 the replacement fixture presses the Bonds chip
+  - L5429 the same row positions now show different securities
+  - L5437 replacing shares with bonds keeps every common row node
+  - L5438 the replaced rows' fields equal a page built new
+  - L5443 a reused row opens its current bond
+  - L5447 the replacement fixture leaves the model in the same month
+  - L5457 fixture: the record folds lines older than ACTIVITY_MONTHS into more than one year (
+  - L5461 year
+  - L5462 year
+  - L5464 year
+  - L5467 year
+  - L5468 year
+  - L5469 year
+  - L5471 year
+  - L5473 year
+  - L5474 year
+- **L5500 63: a month's write-downs of one sector are one line that opens to its lots (FAR1)**
+  - L5530 fixture: the record has a write-down's row a lot,
+  - L5539 the month's write-downs of
+  - L5541 ...its realized figure is its lots' sum, a loss (
+  - L5547 ...each lot's own page keeps its own line (
+  - L5548 ...and the line opens to those, each once, and to no other sector's
+  - L5550 the other sector's month is a line of its own
+  - L5552 a sector's one lot and a company's shares gone stay plain lines (
+  - L5554 the record keeps its rows, and every one of the month's is on a line or inside one
+  - L5566 shut, the page shows the line and none of its lots
+  - L5567 a press opens it to every lot
+  - L5569 ...and the opened page equals a page built new
+  - L5575 fixture: the opened page is longer than its window (
+  - L5583 a month later it is open still, its line and its lots the same nodes
+  - L5586 ...and it equals a page built new
+  - L5593 a lot more written off in that month leaves the line open, with its new count
+  - L5594 a press shuts it again
+  - L5629 the warrant fixture gives the previous move multiple wrapped lines
+  - L5633 the warrants replace the preferred in the same row node
+  - L5634 the warrant's current move is empty
+  - L5635 a recycled warrant row clears its wrapped move and equals a page built new
+  - L5700 fixture:
+- **L5782 64: the pictures on the money screens are kept**
+  - L5816 a
+  - L5823 fixture: the paper for the
+  - L5847 fixture:
+  - L5957 fixture: the figures
+  - L5959 fixture: ...and the same month read twice moves none, so a move is a month's
+- **L6111 65: the count-up only at 1x-10x (Bank and the fund)**
+  - L6135 a month landing starts
+  - L6185 an animation running when a month lands past COUNT_UP_TOP is stopped on
+- **L6321 66: the boxes keep the player's hand**
+  - L6331 the city has a piece of paper to close
+- **L6359 67: the hover is kept (Bank, Finances, the fund)**
+  - L6385 a
+  - L6556 fixture:
+  - L6559 restored
+  - L6565 the same release predicate rejects an actual fresh
+  - L6572 the same retired page releases when the deliberate strong root is dropped
+- **L6582 Government: native scrollbar histories at a derived wrapping boundary**
+  - L6587 fixture: real AS_NEEDED skins retain opposite bar states at the same derived wrap boundary
+  - L6588 Government boundary/short/tall retained and fresh graphs have exact signatures and dimensions
+  - L6589 Government boundary/short/tall retained and fresh graphs have exact pixels
+  - L6590 Government opposite histories retain all original nodes and make none
+  - L6591 Government unchanged native gutter draws keep exact signature/pixels/nodes without repair
+- **L6602 Sectors and Government in the panel (UX10)**
+  - L6606 the city has a plain business with a plant standing (
+- **L6662 The Government tab (KP6)**
+  - L6715 fixture: Spending's debt fold has a long-dated line to open
+  - L6749 the central bank's printing and the arrears owed cause the cards they are meant to (CENTRAL BANK lines
+- **L6837 74b: Trade's warning past the bound reads the month's dealing and the regime (XI2)**
+  - L6840 fixture (74b): the city has a GDP to measure the bound against
+  - L6843 fixture (74b): each of two pieces (
+  - L6858 ...two pieces under the bound cross it together: the warning shows though the ask alone is under it
+  - L6860 ...its title is the month's dealing, 18% of a year
+  - L6861 ...and it says what is dealt already
+  - L6863 fixture: the piece on top of what is dealt and the piece alone read differently (
+  - L6864 ...the warning's figure is the piece on top (
+  - L6867 ...an ask past the bound alone warns
+  - L6869 ...its title is the ask, 11% of a year
+  - L6870 ...and nothing is said of what is dealt already
+  - L6871 ...its figure is the piece alone
+  - L6874 ...a sale that leaves the month's dealing past the bound warns, the sale alone being far under it
+  - L6876 ...its title is the month's dealing, 15% of a year
+  - L6877 ...and the sale's move is a dearer D$ (÷)
+  - L6880 fixture: the regime is the peg
+  - L6881 ...the warning shows
+  - L6883 ...it says the rate stays at the peg and does not say the deal moves nothing
+  - L6884 ...it says the float's own rate behind the peg moves by the piece on top (
+  - L6886 ...and the model holds the deal at the peg
+  - L6889 fixture: the regime is the band
+  - L6890 ...the warning shows
+  - L6892 ...the model carries the move past the weak edge, so the band holds it there
+  - L6893 ...the warning says the rate stops at its edge and that the float's own rate would move by the piece on top
+  - L6899 ...the warning shows
+  - L6901 ...the model keeps the move inside the edges, so the band holds nothing of it
+  - L6903 ...the warning says the rate stays inside the band and moves by the piece on top
+  - L6906 the city is as it was: the regime (
+- **L6912 The Trade tab (KP6)**
+  - L6921 the tab has its six pages (
+  - L6928 the city trades with three nations, whose pages can be opened (
+  - L7053 the fold of the eight over the years holds its charts (
+  - L7061 ...each chart as wide as the card it sits in, on the kept draw and the month after
+  - L7062 ...and the card is not as wide as a chart made before it has a card (794 px and its padding): the width is the card's
+  - L7063 ...the page equal to a page built new
+- **L7125 The Policy tab (KP6)**
+  - L7333 People's page, with people short of food (
+  - L7504 a draw with nothing changed sets the reading's text and style no more (
+  - L7507 ...and the counter hears a text set by hand (
+  - L7508 a slider pressed is held
+  - L7509 a month landing on a held slider leaves the same slider node, still held
+  - L7510 ...its value still the thumb's (
+  - L7511 ...the reading the thumb's words (\"
+  - L7512 ...Ladder.shown() the thumb's value
+  - L7513 ...the card's effects drawn at the thumb (
+  - L7515 ...the line under the dial followed the thumb while it was dragged (it says the held step's words)
+  - L7516 ...and a month landing under the hand leaves the held step's words under the thumb, not the city's step's
+  - L7519 ...and nothing staged before the release
+  - L7521 ...and nothing applied before the release (the model at
+  - L7523 a slider released is not held
+  - L7525 ...the change is staged at the thumb (
+  - L7527 ...the change is applied at once, the model at the thumb (
+  - L7530 ...and the page is the same slider, kept, equal to a page built new
+  - L7601 ...the held slider is the same node, still held, at the thumb (
+  - L7602 ...its reading the thumb's (\"
+  - L7603 ...and no dial in front of it carries its thumb
+  - L7604 ...released, the page is equal to a page built new
+  - L7606 ...the card taken away and the change dropped: the page is equal to a page built new
+- **L7612 78: a card comes in front of a held dial**
+  - L7627 a tax has two payers with a row and a dial of their own to open (
+  - L7658 a sector's ITS TAXES card has a
+  - L7712 fixture: both SOLD and BOUGHT prior saved-month words
+  - L7765 the no-count predicate rejects both actual counts started from changed saved-month words
+- **L7823 79: the count-up only at 1x-10x (Trade; Government and Policy have none)**
+  - L7847 a month landing starts
+  - L7896 a count running when a month lands past COUNT_UP_TOP is stopped on
+  - L7905 equal SOLD and BOUGHT saved-month words start no count at a slow clock
+  - L7908 equal SOLD and BOUGHT saved-month words start no count at a paused clock
+- **L7966 80: the hover is kept (Government, Trade, Policy)**
+  - L7990 fixture: a zone stands, for the ground's rows (
+- **L8002 80: the tooltips are kept (Government, Trade, Policy)**
+  - L8053 the
+  - L8150 the sentence for
+  - L8236 fixture: the actual standing schools are two Universities, one Medical School and one Institute of Technology
+  - L8249 fixture: real month-one schools have room in every field, engineering open and medicine/business/law waiting (
+  - L8250 the early Funding cards choose the sentences from the real model's reads
+  - L8251 ...and the sentence the model's reads choose: nothing in reach for medicine, business and law (their problems wait on ideas nobody has), the problems in reac...
+  - L8255 the early Funding sentences on the kept page equal a page built new
+  - L8259 the early Funding fixture leaves the formatters' money and PriceLevel.FACTOR unchanged
+- **L8292 99: in a city founded the default way the Overview is one quiet card, Funding says there is nothing to find, and the hub has a Research card**
+  - L8298 the Research area's first page is the Overview, where a door to the area lands (
+  - L8303 ...and a door to the area (Policy's open(area, null)) lands on it:
+  - L8307 the Overview is the one card that says there is nothing to research (
+  - L8315 Funding has a card for each of the four fields
+  - L8316 ...each ending in the sentence that every discovery is known from the start, so a grant buys posts whose researchers have nothing to work on
+  - L8319 ...a grant and a prize dial on each (
+  - L8320 ...and no lab could come: each prize says nothing is to be found
+  - L8333 fixture: founded the default way, with a University, a grant that bought posts, researchers holding them and every one of them idle (
+  - L8337 fixture: ...and the posts the grant bought (
+  - L8338 the Overview, with a grant set, says what its posts are doing:
+  - L8341 ...and with no researcher (the played city) there is no such line
+  - L8361 a grant staged on Engineering in a default city shows the tray with its chip (
+  - L8363 ...the posts it buys, as the model counts them (
+  - L8366 ...and its sentence is still that there is nothing to find
+  - L8376 fixture: the grant taken away, a month on: no post is held, and the faculty are still at research (
+  - L8380 the Overview then says the researchers are the schools' own staff, and claims no post a grant bought and no cost
+  - L8386 the hub has a Research card: its title, the researchers at work (
+- **L8393 99: the Overview in a city founded the 1900 way, kept: four figures, a row a field, a row a kind of school**
+  - L8403 fixture: the town has researchers at work, a bill, problems in reach in some field and none in others, and three kinds of school
+  - L8410 RESEARCHERS AT WORK is the people at work on a problem (
+  - L8412 A MONTH is the research bill (
+  - L8414 FOUND HERE is the finds (
+  - L8416 IN REACH is the problems open (
+  - L8433 a row for each field: its name, its schools, its researchers with the labs' and the idle among them, what is in reach, what it found here and had from abroad...
+  - L8442 a row for each kind of school that stands: its name and count, and the posts it carries of each field it hosts (
+  - L8449 ...the posts there filled and the room there, as the model's shares of each field
+  - L8464 the hub's Research card: its title,
+  - L8469 ...a door: a press on the card opens the Research area on its Overview (
+- **L8476 100: the Funding page, kept: a card a field, a grant and a prize staged through Policy's set and tray, their rows before and after**
+  - L8488 a grant and a prize dial on each of the four cards (
+  - L8510 each card shows its field and schools, the room and what a post costs, where labs come, and the rows at the dials in force: the researchers, the posts of the...
+  - L8513 medicine's prize in force is in its \"A find pays out\" row (
+  - L8523 fixture: engineering has a threshold for a lab (
+  - L8547 a grant staged three posts up on engineering: the tray with its chip (\"
+  - L8550 ...THE BUDGET is the balance with the posts' bill (
+  - L8552 ...the rows move (
+  - L8555 ...and the sentence the reads choose for the case:
+  - L8556 ...the page equal to a page built new
+  - L8562 a grant past the room buys the room and no more (
+  - L8567 a prize under what a lab needs: its sentence says so, and the row \"A find pays out\" shows the prize (
+  - L8595 Apply all through the tray's own path sets the engineering grant (
+  - L8599 ...each change logged as the promises are (
+  - L8629 an Engineering Research Lab standing (
+  - L8631 ...and the card's researchers are the field's and the lab's (
+- **L8637 101: Services > Education's research posts, Government's Research line and payroll, and the wage floor: the research staff counted**
+  - L8646 each kind of school that hosts research and stands has its research posts line - the University, the Institute of technology and the Medical school - saying ...
+  - L8648 ...and no other card has one (the Business and Law schools, not built; the ladder's stages and the college host none)
+  - L8660 fixture: the research bill is above nothing and is in the accounts' total expenses (
+  - L8662 the Spending list has a Research line (the last of
+  - L8666 ...the page names it with the accounts' figure (
+  - L8670 ...a page that Policy has
+  - L8672 the prizes paid to the labs are in the Subsidies line, as the books strike them (
+  - L8678 the Research line opened shows who is paid: the posts' pay (
+  - L8686 the city's own payroll is the care, the schools and the research posts (
+  - L8690 Government's AGAINST THE ECONOMY names the research staff with the payroll (
+  - L8697 the floor in force shows no change of the city's own payroll: the payroll at the floor in force is the payroll (
+  - L8699 ...the card of what the city itself pays lists the research posts (
+  - L8703 the hub's Wages card names the research staff with the payroll
+- **L8732 95: in a city founded the default way the page is one quiet card**
+  - L8735 the Research area's Found page is one of the fixed pages section 77's default bench walks (KeptBench.policyPages())
+  - L8744 the default city's page is the one card that says nothing is found (
+  - L8747 ...and City History draws no discovery flag there
+- **L8764 95: what the page shows, from the model's own reads**
+  - L8779 fixture: the town has a find here, discoveries from abroad, a recipe in use and a piece of equipment (
+  - L8781 the lead counts them: \"
+  - L8793 every discovery is a dot whose tooltip names it and says how the city came to know it, in the model's own month and years ahead
+  - L8794 a FOUND HERE row for each find: its name and how many years before the world
+  - L8805 a RECIPES IN USE row for each way: its name, how many of the building's stack run it, and where it came from
+  - L8818 an EQUIPMENT FITTED row for each piece: its name, how many of its buildings carry it
+  - L8819 ...with the sector's own verdict in words (
+  - L8820 ...each row a door to its sector's Investors page (a click, and the tooltip that says so)
+  - L8825 the timeline is one pane with four charts under it (a researchers, a money, a found-against-abroad and a spread chart):
+  - L8837 laid out, there is a dot for each of the
+  - L8838 ...and no two dots stand on each other
+- **L8848 95: the timeline's stacking, its year ticks and City History's flags, as pure helpers**
+  - L8851 the slot is the dot's width and its gap (
+  - L8854 two dots a pixel apart stack: the second stands one above the first
+  - L8856 two dots far apart share the floor
+  - L8859 exactly the slot apart they do not stack, one pixel less they do
+  - L8862 a bunch of three climbs, and a dot with room again goes back to the floor
+  - L8865 dots of one month stack one on another, no level past the count
+  - L8867 a wider plot parts dots that a narrow one stacked, and a narrower one stacks dots that were apart
+  - L8870 and the same row at the same width stacks the same way twice
+  - L8882 the year ticks are Januaries inside the axis, at least
+  - L8884 a narrower plot has fewer ticks, a wider one more
+  - L8887 a flag's head counts its decisions and its discoveries apart, singular and plural right
+  - L8898 a discovery's flag has the research violet (
+  - L8906 YOUR DECISIONS lists the decisions, newest first, and leaves the discoveries out
+  - L8908 ...and only those in the window: 6 to 7 holds a discovery and no decision
+  - L8910 a flag counts its decisions alone (a month of one decision and a find counts one; a find alone, none)
+  - L8917 the flags City History is handed carry each of the town's
+- **L8930 88: the clock never rebuilds a rail screen**
+  - L8937 a page drawn the old way twice under one name moves the in-place count by one (it moved
+  - L8938 ...and the next real screen shown, an arrival, does not move it (it moved
+  - L8999 the clock's redraw of
+  - L9000 ...and left its page's top nodes the same nodes (
+  - L9001 ...and the screen on show is still
+  - L9002 ...and the redraw ran over the screen's own nodes (
+- **L9021 Household money (KP7)**
+  - L9038 the grid has cells to open, family cells and rows below the rule (
+  - L9070 the open cell's books sit beside the grid at the full width and under it at 1000 wide (beside:
+- **L9080 The Rankings tab (KP7)**
+  - L9131 the city is saved into slot 10 of the harness's scratch folder (the player's own folder is refused)
+  - L9153 the read of the saved cities landed, its worker's own answer waited on, with the saved city on the board (
+- **L9242 89: the hover is kept (Household money, the Rankings tab)**
+  - L9262 Household money: a limitCell was found on the page of this city, to put the pointer on
+  - L9263 the Rankings tab: a measure line was found on the page of this city, to put the pointer on
+  - L9264 the Rankings tab: a table row was found on the page of this city, to put the pointer on
+- **L9269 89: the tooltips are kept (Household money, the Rankings tab)**
+  - L9295 fixture:
+  - L9305 the pages of
+- **L9339 91: a slider greyed while held lets go**
+  - L9386 a slider
+  - L9389 a slider
+  - L9390 ...released elsewhere while greyed it lets go (held
+  - L9391 ...ungreyed, a draw with another value staged puts the thumb on it (
+  - L9393 ...and the page is equal to a page built new
+  - L9395 ...the staged value dropped, the thumb is back at the city's (
+  - L9429 ...a draw with nothing changed sets no door card's style (
+  - L9431 ...and the counter hears a style set by hand (
+  - L9469 a second kept draw of
+- **L9509 92: a redraw with nothing new sets nothing**
+  - L9533 a style set to what it is moves no listener, and set to another and back moves it twice (
+  - L9541 a berth kind that goes to none is drawn as a row built new with none, bounds and all
+  - L9546 the city has a plain business and a materials industry with works to draw (
+  - L9560 the first note on
+  - L9606 the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now:
+  - L9613 the fund lists a security (the fixture's premise for a security's page:
+  - L9619 the city trades with a nation (the fixture's premise for a nation's page:
+  - L9627 the window abroad is shut (the fixture's premise):
+  - L9643 the grid has a cell to open (the fixture's premise for Household money's open cells:
+- **L9716 93: the Rankings table keeps its hand, and its band follows a pointer a wheel leaves still**
+  - L9725 the Rankings table's picture has the hand, and a kept draw of the page writes its cursor none
+  - L9733 the Rankings table: after a wheel scrolls the page under a still pointer, and after a month lands, the band is on the row the pointer is over now
+  - L9747 the Rankings tab has a saved city on its board (the fixture's premise for Your cities:
+- **L9824 The construction tab and the speed's reading (UP7)**
+  - L9830 the city has stacks enough to put three on site (
+  - L9840 the first draw made the tab's nodes (
+  - L9888 after the first, each of
+  - L9890 ...and the nodes are the same objects in the same box (
+  - L9891 the tab's count is the number of sites the city has, in every state (
+  - L9892 the kept tab's signature equals the new one's in every state (
+  - L9894 the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (
+  - L9914 the tab's count made wrong by hand (\"
+  - L9915 ...and its picture
+  - L9916 ...and the next kept draw sets it right again
+  - L9941 a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (
+  - L9942 ...and a draw after the count of sites moved does set the tab's count (
+  - L9965 the tab drawn again under a still pointer keeps its hover look, and loses it when the pointer goes
+  - L9967 ...and drawn with the panel open it has that look with the pointer away
+  - L9984 the tab's tooltip is the same object across draws
+  - L9985 ...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)
+  - L9988 ...and the delay is the tab's own 300 ms (
+  - L10008 the tab has its click handler after a kept draw, after one built new and after the kept draw again
+  - L10011 ...fired, the tab opens and folds the panel (prefs saved in the scratch city)
+- **L10047 98: the speed's reading is the speed reached, alone and in amber, in one width**
+  - L10079 the reading's one width is the widest text it can show, and never under 34 (
+  - L10115 at pace, at every rung, the reading is the rung's words in the header's colour (
+  - L10117 ...laid out at the one width (
+  - L10118 ...and exactly as a label made the old way is (min width 34, the old style, the same words): the same width and height (
+  - L10120 ...and no reading's words are clipped (
+  - L10151 short of the rung, at every rung, the reading is pace.reached() alone, with no rung beside it (
+  - L10153 ...in amber (WARN) and nothing else changed in its style (
+  - L10154 ...at the one width (
+  - L10155 ...and the clock block's width and the money block's, the tiles' and the rating's x are the same as at pace (
+  - L10165 with the clock stopped the reading is the rung in the header's colour, though the pace was short
+  - L10192 the kept header's signature equals a header built new, at pace and short, at every rung (
+  - L10214 a second header draw at pace writes nothing on the reading (
+  - L10215 paintSpeed() with the reading unchanged writes nothing, at pace and short (
+  - L10217 a flip from pace to short sets the words once and the style once (
+  - L10218 ...and back sets them once each (
+  - L10219 ...and a header draw that finds the pace short sets them once each, the next draw nothing (
+- **L10243 103: the geometry and retention repairs of FB2, each caused on its own**
+  - L10247 fixture:
+  - L10272 fixture: one holder's face moves its bar by
+  - L10274 the buyback ladder whose one bar moved by a hundredth of a pixel stays the nodes it was, and shows what a ladder built new and told it shows
+  - L10276 ...and when that bar moved by half a pixel it is drawn again, and shows what a ladder built new and told it shows
+  - L10286 fixture: the header tile shows its longest wording at some widths and hides it at others (
+  - L10297 the header tile told the same words at each width equals a tile built new at that width (
+  - L10307 fixture: the bar's dial tick is named in some states and not in others (
+  - L10318 the bar whose dial tick comes and goes equals a bar built new in each state (
+  - L10330 fixture: Partners' chart is drawn at the one size in every telling (
+  - L10331 Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ:
+  - L10336 fixture: Search's rows are told words that come and go (the kept page reads differently in the second state than the first)
+  - L10347 Search's rows whose price, move and held words come and go equal rows built new in each state (
+  - L10353 fixture: the lines made their nodes when they first came, and the lines never seen before made theirs (made, a state each:
+  - L10355 the lines that came back made no node, the ring's slices, the key's rows, the bridge's steps and the statement's rows among them (
+  - L10357 ...and the lines away made none either (
+  - L10362 fixture: more one-off lines are parked than a scope can hold (
+  - L10363 the recurring lines asked again after the one-offs filled the scope were kept, not let go with them (
+  - L10373 the page of lines that come and go equals a page built new in each state (
+  - L10387 fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)
+  - L10392 a held fixture UI releases its completed bench
+  - L10397 nothing in the rail retains a dropped fixture UI
+  - L10402 the cache release refuses the FX thread
+  - L10406 fixture: the real ScrollPane skin caches its viewport
+  - L10416 the real viewport owns a bitmap, and invalidate releases that bitmap
+  - L10420 fixture: invalidating the real viewport returned an image to the idle pool
+  - L10421 idle effect images release without changing the locked-image count
+  - L10426 the retained node graph has reconstructible bitmaps, and invalidation clears them
+  - L10427 a renderer-cache purge preserves the kept page's signature and every node identity
+  - L10429 bitmap invalidation changes no retained node's cached flag or hint
+  - L10431 a renderer-cache purge preserves the exact Canvas render targets
+  - L10432 a renderer-cache purge changes no Policy draw counter
+  - L10433 the kept page's exact picture survives bitmap invalidation
+  - L10434 the real viewport and its Canvas picture survive invalidation
+  - L10437 the viewport fixture really changes its picture
+  - L10439 the viewport's original state redraws the exact original pixels
+  - L10441 normal rendering recreates the viewport bitmap, which releases again
+  - L10443 the final heap sample starts with reconstructible bitmap and idle caches empty
+- **L10448 102: unchanged state stays put, a press survives greying, retired pages are released**
+  - L10459 restored comparisons keep no saved page, boxes or pools (
+  - L10461 an unchanged greyed button and grid change no property or constraint identity
+  - L10462 the draw that omits optional state and constraints resets all of them
+  - L10463 the following draw resets nothing again
+  - L10464 a kept vitals cell from another maker receives the last cell's look on every draw
+  - L10466 the Rankings page starts with its four row handlers and hand cursor
+  - L10467 ...two kept redraws preserve all four handlers and the same row picture's hand
+  - L10468 History starts with its action button's hand cursor
+  - L10469 ...two kept redraws preserve that same action button's hand
+  - L10471 the strip starts with no sparkline in its figures (UX2)
+  - L10472 ...and two kept redraws make none
+  - L10473 Pieces.sparkline starts mouse-transparent when pooled directly
+  - L10474 ...two kept redraws preserve that same directly pooled sparkline's transparency
+  - L10476 an unchanged icon and HBox margin request no layout (
+  - L10477 the sweep counts an equal raw Region.setPrefSize (
+  - L10478 the sweep counts an equal raw HBox.setMargin (
+  - L10507 a real policy thumb holds through a greyed draw during its drag
+  - L10508 ...and through un-greying and a further draw in the same drag
+  - L10509 ...release commits the held value and ends the hold
+  - L10510 ...dropping the staged choice follows the city again
+  - L10516 fixture: soft-only renderer images have zero GC retention age
+  - L10525 the repaint counter does not keep a retired picture alive
+  - L10526 a no-stage chrome scene releases the fresh header after restore
+  - L10536 fixture: the canvases the kept screens hold are found and their render targets read (
+  - L10538 the full kept check's objects leave a quarter of AllChecks.HEAP_MB free (the live heap, less the render targets a software renderer keeps on it)
+- **L10543 KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sector...**
+- **L10586 1 and 2: the kept page, month after month, against a page built new**
+  - L10611 an unchanged People draw creates no node
+  - L10646 each month's redraw keeps the page it drew (the same top node,
+  - L10648 each month hands back nine in ten of the nodes it draws again, or more (
+  - L10659 the rule fails on People drawn from a pool let go (forgetPeople), a page thrown away (
+  - L10662 the kept page's signature equals the new page's at every month (
+- **L10664 3: and its pixels**
+  - L10666 the kept page and the new page are the same picture at
+  - L10686 one figure made wrong on the kept page (\"
+  - L10688 ...and its picture
+  - L10689 ...and the next kept draw sets it right again
+- **L10691 4: what reshapes the page**
 
 ## KeptTimingCheck.java - 5 labelled assertions
 
@@ -24976,117 +25001,117 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L1911 AND NOTHING MOVED AFTER THE AUDIT STRUCK.**
-- **L3890 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
-- **L3945 AND EVERYTHING THAT IS A PURCHASE.**
-- **L4329 AND THE BEST OF THEM WINS.**
-- **L7321 founding: a few months at a time, by hand**
-- **L7418 then the real rhythm**
-- **L7555 the report**
-- **L7578 ==**
-- **L7675 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
-- **L8986 what the advisor tried, and what happened**
-- **L8992 findings**
-- **L9012 HA1 money audit fixtures**
-- **L9629 1. a city that prospers**
-  - L9651 a founding city conserves money to within 0.01% of what moved
-- **L9670 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
-  - L9702 an industrial city conserves money to within 0.01% of what moved
-  - L9704 ...and it really did carry passengers, so the fare was really charged
-  - L9721 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
-- **L9730 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
-- **L9740 land bought out of the vault: nothing moves the audit cannot see**
-  - L9750 fixture: the vault paid for a parcel and the treasury's cash did not move
-  - L9754 a city that paid for land out of the vault conserves money
-  - L9756 ...and nothing moved a pool after any month's audit
-- **L9759 2. a city under stress**
-  - L9786 a stressed city conserves money to within 0.01% of what moved
-  - L9817 fixture: retail went under whole, and was restructured
-  - L9819 a restructure moves no cash the audit cannot see
-- **L9822 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
-- **L9840 a city paying over the world: the money that arrives is audited**
-  - L9861 fixture: the rate actually brought money in
-  - L9863 ...and the audit saw it cross the border
-  - L9866 a city conserves money with hot money flowing
-  - L9869 ...and nothing moved after the audit struck
-- **L9871 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
-- **L9885 a works making its own power and buying consumables abroad: still nothing leaks**
-  - L9915 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
-  - L9918 ...and bought consumables abroad, inside their imports
-  - L9920 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
-  - L9922 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
-- **L9926 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
-- **L9938 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
-  - L9976 fixture: the yard bought old steel from the households and from a sector
-  - L9978 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
-  - L9980 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L9984 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
-  - L9995 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
-  - L9997 the households' books close in every one of the yard's months (worst residual
-  - L9999 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
-- **L10002 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
-- **L10013 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
-  - L10044 fixture: the refinery bought old copper from the households and from a sector
-  - L10046 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
-  - L10048 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L10058 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
-  - L10060 the households' books close in every one of the refinery's months (worst residual
-  - L10062 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
-- **L10065 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
-- **L10094 the city's paper on its books: the amortisation is no money, and the audit closes**
-  - L10120 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
-  - L10166 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
-  - L10167 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
-  - L10169 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
-  - L10171 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
-  - L10173 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
-  - L10175 ...and nothing moved a pool after any month's audit struck
-  - L10176 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
-  - L10178 ...and it is the cash coupons the budget calls its cash interest
-- **L10180 12. the services' upkeep is bought of Business Services**
-  - L10201 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
-  - L10204 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
-  - L10206 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
-  - L10217 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
-  - L10229 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
-  - L10231 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
-  - L10234 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
-  - L10237 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
-  - L10242 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-  - L10245 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
-  - L10250 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
-  - L10263 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
-  - L10267 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
-  - L10272 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-- **L10274 13. the households' books close**
-  - L10283 fixture: the longest city this file plays gave at least 24 months to read
-  - L10285 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
-  - L10294 the books closed WITH their own lines, not for want of them: bills went unfunded and income went unsettled in this run
-- **L10298 14. a cent that vanishes from a household is seen**
-  - L10310 fixture: the city holds savings enough that 1% of them is a hundred cents or more
-  - L10315 the theft took what it was meant to: the savings fell by X, to the cent
-  - L10321 the game's own strike, whose opening figure was read after the theft, closes
-  - L10322 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
-- **L10325 15. a bond's face that no cell holds is named**
-  - L10363 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
-  - L10372 fixture: the bond town has real wires for its billed and closing peaks
-  - L10390 fixture: the bond's record now exceeds the cells' own by D, over a cent
-  - L10391 fixture: ...and the coupon on D is over what the identity can tell from rounding
-  - L10399 the press that paid the coupon on D declares it orphaned:
-  - L10402 ...and the own line fired with that figure
-  - L10403 ...the households' books close
-  - L10406 ...and would not without the line: the residual less the orphaned is over a cent and over a part in ten million of what moved
-  - L10434 the bond matured within its term (m
-  - L10436 ...every month on the way closed its households' books
-  - L10437 ...the month it matured the line is at least the principal part of the drift, half of what it was the press before
-  - L10440 ...and the households' books close that month, the principal paid on a face no cell held
-- **L10444 16. what comes off the payslips is in transit a press**
-  - L10464 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
-  - L10486 fixture: the treasury banked all three that press
-  - L10489 ...by the lines the pools' identity reads
-  - L10500 fixture: what comes off the payslips moved by over a cent in at least three presses
-  - L10501 the households' books close in every one of the
-  - L10502 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
+- **L1928 AND NOTHING MOVED AFTER THE AUDIT STRUCK.**
+- **L3923 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
+- **L3978 AND EVERYTHING THAT IS A PURCHASE.**
+- **L4362 AND THE BEST OF THEM WINS.**
+- **L7413 founding: a few months at a time, by hand**
+- **L7510 then the real rhythm**
+- **L7647 the report**
+- **L7670 ==**
+- **L7767 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
+- **L9084 what the advisor tried, and what happened**
+- **L9090 findings**
+- **L9110 HA1 money audit fixtures**
+- **L9727 1. a city that prospers**
+  - L9749 a founding city conserves money to within 0.01% of what moved
+- **L9768 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
+  - L9800 an industrial city conserves money to within 0.01% of what moved
+  - L9802 ...and it really did carry passengers, so the fare was really charged
+  - L9819 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
+- **L9828 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
+- **L9838 land bought out of the vault: nothing moves the audit cannot see**
+  - L9848 fixture: the vault paid for a parcel and the treasury's cash did not move
+  - L9852 a city that paid for land out of the vault conserves money
+  - L9854 ...and nothing moved a pool after any month's audit
+- **L9857 2. a city under stress**
+  - L9884 a stressed city conserves money to within 0.01% of what moved
+  - L9915 fixture: retail went under whole, and was restructured
+  - L9917 a restructure moves no cash the audit cannot see
+- **L9920 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
+- **L9938 a city paying over the world: the money that arrives is audited**
+  - L9959 fixture: the rate actually brought money in
+  - L9961 ...and the audit saw it cross the border
+  - L9964 a city conserves money with hot money flowing
+  - L9967 ...and nothing moved after the audit struck
+- **L9969 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
+- **L9983 a works making its own power and buying consumables abroad: still nothing leaks**
+  - L10013 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
+  - L10016 ...and bought consumables abroad, inside their imports
+  - L10018 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
+  - L10020 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
+- **L10024 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
+- **L10036 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
+  - L10074 fixture: the yard bought old steel from the households and from a sector
+  - L10076 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
+  - L10078 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L10082 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
+  - L10093 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
+  - L10095 the households' books close in every one of the yard's months (worst residual
+  - L10097 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
+- **L10100 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
+- **L10111 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
+  - L10142 fixture: the refinery bought old copper from the households and from a sector
+  - L10144 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
+  - L10146 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L10156 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
+  - L10158 the households' books close in every one of the refinery's months (worst residual
+  - L10160 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
+- **L10163 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
+- **L10192 the city's paper on its books: the amortisation is no money, and the audit closes**
+  - L10218 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
+  - L10264 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
+  - L10265 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
+  - L10267 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
+  - L10269 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
+  - L10271 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
+  - L10273 ...and nothing moved a pool after any month's audit struck
+  - L10274 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
+  - L10276 ...and it is the cash coupons the budget calls its cash interest
+- **L10278 12. the services' upkeep is bought of Business Services**
+  - L10299 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
+  - L10302 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
+  - L10304 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
+  - L10315 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
+  - L10327 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
+  - L10329 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
+  - L10332 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
+  - L10335 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
+  - L10340 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+  - L10343 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
+  - L10348 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
+  - L10361 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
+  - L10365 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
+  - L10370 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+- **L10372 13. the households' books close**
+  - L10381 fixture: the longest city this file plays gave at least 24 months to read
+  - L10383 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
+  - L10392 the books closed WITH their own lines, not for want of them: bills went unfunded and income went unsettled in this run
+- **L10396 14. a cent that vanishes from a household is seen**
+  - L10408 fixture: the city holds savings enough that 1% of them is a hundred cents or more
+  - L10413 the theft took what it was meant to: the savings fell by X, to the cent
+  - L10419 the game's own strike, whose opening figure was read after the theft, closes
+  - L10420 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
+- **L10423 15. a bond's face that no cell holds is named**
+  - L10461 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
+  - L10470 fixture: the bond town has real wires for its billed and closing peaks
+  - L10488 fixture: the bond's record now exceeds the cells' own by D, over a cent
+  - L10489 fixture: ...and the coupon on D is over what the identity can tell from rounding
+  - L10497 the press that paid the coupon on D declares it orphaned:
+  - L10500 ...and the own line fired with that figure
+  - L10501 ...the households' books close
+  - L10504 ...and would not without the line: the residual less the orphaned is over a cent and over a part in ten million of what moved
+  - L10532 the bond matured within its term (m
+  - L10534 ...every month on the way closed its households' books
+  - L10535 ...the month it matured the line is at least the principal part of the drift, half of what it was the press before
+  - L10538 ...and the households' books close that month, the principal paid on a face no cell held
+- **L10542 16. what comes off the payslips is in transit a press**
+  - L10562 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
+  - L10584 fixture: the treasury banked all three that press
+  - L10587 ...by the lines the pools' identity reads
+  - L10598 fixture: what comes off the payslips moved by over a cent in at least three presses
+  - L10599 the households' books close in every one of the
+  - L10600 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
 
 ## LuxuryRetailCheck.java - 8 labelled assertions
 
@@ -29716,6 +29741,227 @@ _(no printed sections or labelled assertions found)_
   - L362 its jlink line is the pins' runtime.jlink, which the README gives
   - L363 nopause neither pauses nor starts the game
   - L365 every other pause is %PAUSE%
+
+## PanelPagesCheck.java - 195 labelled assertions
+
+> People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at
+> the panel's width, keeps every word inside it and readable, and says the same of the city as the model does.
+> 
+> WHY (UX9, 2026-12-01). Study UX1's audit of the four tabs (docs/studies/ux1/audit-2-people-services.md): pages
+> drawn for 1,480 px, alarms 1,470 px down in body text, books pages that were one chart and "details", charts of zeros
+> for a building never built, three build buttons with four sets of words, one street need that lit Utilities' dot, and
+> pages that contradicted themselves. A page in 560 px fails by being cut, not by throwing.
+> 
+> WHAT THIS HAS TO PROVE, on the playtest's young town in the real window (ui.PanelBench):
+> 
+>   1. EVERY PAGE OPENS IN THE PANEL, at PANEL_WIDTH beside the rail, the outer scroller still (one bar, the body's);
+>      Wide lays it over the map, and Esc folds it back. At 1920 x 1080 and at the laptop's 1536 x 864.
+> ...
+
+- **L311 5. Services > Health**
+  - L324 overview: the figures row holds the served share of the least served care (
+  - L326 ...and it is first on the page, above the sick rate's bar
+  - L330 overview:
+  - L341 fixture: childcare's fee turns nearly everybody away, and it is the least served, in the bad tone
+  - L345 childcare: its
+  - L346 ...and the page's first card says it again
+  - L347 ...and no page line says there are enough places while the ring is short
+  - L349 overview: the thinnest care is in the figures row in the bad tone too
+  - L354 fixture: the young town's era leaves a cause out (the influenza is nine years off)
+  - L358 wide: the table
+  - L362 the rule: at 2100, with nobody dead of them, no cause belongs
+  - L370 fixture: three die of the influenza in 1909, and it belongs to the year
+  - L372 overview: the line names the cause that killed, and counts the table's causes
+  - L375 wide: the table lists it now
+  - L381 books: the statement says \"
+  - L383 ...the chart is above the statement, and nothing hides behind \"details\"
+  - L386 books wide: the statement's lines are there too
+  - L396 fixture: every plot is taken and nobody was buried this month, so NEEDS YOU counts no months of ground and lists no plots row
+  - L398 ...the model's own step for no months of ground is red
+  - L401 the card: its ring is the ground's, empty, in the warning tone, and says the plots are full
+  - L405 overview: the death care card says full in its ring, its words and the figures row, not the dead dealt with
+  - L406 ...and the figures row's GROUND LEFT is full, in the warning tone
+  - L408 death care: the ring, the figure and the notice say the ground is full
+  - L411 death care wide: the ground's figure and notice say it too
+  - L416 fixture: Health spends nothing and takes nothing
+  - L418 books: nothing spent is ONE line, and no picture
+  - L421 books wide: the same one line, and no chart of costs
+- **L484 6. Services > Education**
+  - L494 fixture: no seat is built for any course, and the Alerts raise the schools
+  - L498 no school: the first figure's note says \"
+  - L500 ...and it is the first thing on the page, above the ladder's rows
+  - L501 ...and no stage of the ladder is a ring of 0%
+  - L503 ladder: no school is one line, with no bar of a stage
+  - L505 ladder wide: the same one line, no empty track, and the first figure says no school stands
+  - L508 books: no school and nothing spent is ONE line, and no picture
+  - L511 books wide: the same one line, and no chart of costs
+  - L520 fixture: three stages stand and are all served, no college stands, a college would be full and a university would not
+  - L527 overview: every stage is served, so no word says what holds the ladder up
+  - L529 overview:
+  - L533 overview: a build button for each stage and each school somebody would come to (
+  - L536 ladder: every stage is served, so it does not say it is held up
+  - L538 ladder wide: nor does the wide page
+  - L543 college: somebody would come, so it has its build button, and the seat's price is in the first card, above the sentence
+  - L548 university: nobody would come, so it says so first and has no build button
+  - L552 university wide: no build button in the card, only the head's own (the college's card has its door beside it)
+  - L558 professions: the seat's price stands once
+  - L559 ...and so does what the gauges are, and each of the four says it is not built once
+  - L562 professions wide: the seat's price stands once, and what the gauges are
+  - L563 ...and each school says it is not built once, not again in a sentence
+  - L569 books: the statement says \"
+  - L571 ...the chart is above the statement, and nothing hides behind \"details\"
+  - L573 books wide: the statement's lines are there too
+  - L582 fixture: a college stands
+  - L583 overview: the college's ring says what the model serves of it (
+  - L588 fixture: the high schools are gone, and the narrowest stage is the high school, short
+  - L592 overview: a stage is short, so the strip says what holds the ladder up, naming it
+  - L594 ladder: ...and so does the page's heading
+  - L596 ladder wide: ...and the wide page
+- **L630 7. Services > Utilities**
+  - L639 fixture: NEEDS YOU lists the streets short, a need that is not the utilities' own
+  - L640 the Utilities dot is its power's and water's own level (
+  - L642 ...and its four figures are the power, the water, what the grid left unserved and what they earn: no road
+  - L655 books: the statement says \"
+  - L657 books: the bars are named the same in every town (water: costs, never water: wages), and the sum of both is written
+  - L660 books: power that bills load and sells nothing says why (
+  - L662 books wide: the same lines, the sum of both, and no roads' upkeep
+  - L674 fixture: the dispatch left load unserved, and the month delivered
+  - L678 the ring is the smaller of the peak hour's share and the share delivered (
+  - L679 ...its words never say \"enough\", and name the share delivered once
+  - L681 the Utilities dot says it too
+  - L683 overview: the first figure is that ring, its note is the story's, and the unserved figure is red
+  - L686 ...and the dispatch's head says how much of the load asked was delivered, as the card does
+  - L688 overview wide: the same story - the head, the card's words, no \"enough\" over the power
+- **L704 8. Services > Safety**
+  - L716 fixture: the crime is above Canada's rate and under the step the Alerts raise it red at
+  - L718 the crime figure is not green over Canada's rate: it is the warning tone, from the model's own comparison (level
+  - L721 fixture: somebody was caught and not held, to the whole person (
+  - L722 caught and not held is the warning tone, and the Safety dot is not green for it
+  - L725 overview: the figure on the page is in that tone
+  - L728 ...no fraction of a person on the page, and the reasons at nothing (
+  - L733 fixture: the officers of the month's crime (
+  - L736 the officers on shift are the month's
+  - L744 fixture: no prison stands
+  - L746 prisons: no prison is exactly ONE line (\"
+  - L749 prisons wide: the same one line and no chart of zeros
+  - L754 fixture: officers are on shift and the police cost nothing
+  - L756 the founding constabulary's words stand while the police cost 0 and officers are on shift, in the first row
+  - L760 books: no police station and no prison is ONE line, with the constabulary said in it, and no chart
+  - L762 ...and what crime took is still there, with no click
+  - L767 police: the forecast of one more station is on the page, beside the one Build button
+  - L770 police wide: the forecast is in the officers' card too, one Build button
+  - L779 fixture: a police station stands and the police cost something
+  - L780 the founding constabulary's words are gone while the police cost something (
+  - L783 books: the police cost is a chart and its lines, and nothing of a constabulary not on the payroll
+  - L786 books wide: the same
+  - L796 fixture: far more cells stand than the caught need (
+  - L799 prisons: the cells and the cells needed are one supply bar, and the page says the spare (
+  - L802 prisons wide: the spare is said too
+- **L836 9. Infrastructure > Roads, Transit, Books**
+  - L846 fixture: the road holds traffic back (flow
+  - L849 roads: FLOW's figure is the model's throughput (
+  - L851 ...in the tone of the road's verdict, which SERVED's figure has
+  - L853 ...and no small grey line under the headline says it again
+  - L856 the streets short are an alert: Alerts raises STREETS while NEEDS YOU lists them short (
+  - L857 roads: the three streams are rows with their ring, and the trips with nothing in them are ONE line naming them, no empty track
+  - L861 roads wide: FLOW says it once, no line under the headline
+  - L862 ...one strip of figures: CARS once, none of the second strip
+  - L864 ...the trips with nothing are one line, not empty tracks
+  - L866 roads wide: the one build button says \"
+  - L872 no highway: the page does not speak of two flows
+  - L880 fixture: with a highway the streets' flow (
+  - L899 fixture: road works are on site (
+  - L901 roads: the works on site are written at the body's size (
+  - L906 fixture: no transit stands and none is on site
+  - L908 transit: no line stands is exactly ONE line, and the one build button
+  - L909 ...no fare dial, no \"what it would do\" of zeros, no ladder, no net of $0
+  - L912 transit wide: the same one line, no dial, no zeros
+  - L917 books: nothing built is one line and no chart
+  - L921 fixture: the roads cost an upkeep (
+  - L922 books: the roads' upkeep line is the model's (
+  - L924 ...no transit line and no port are one line each, not lines of zeros
+  - L929 fixture: a transit line is on site and none stands yet
+  - L931 transit: with a line on site the fare's dial is there
+  - L936 fixture: transit stands (
+  - L942 transit: the fare's dial is there once there is something to ride
+  - L943 ...the net has ONE label (\"
+  - L946 ...the statement's figures stand at the card's right (
+  - L948 ...the ride is written in today's money (
+  - L953 ...whatever the price level has drifted to (x30698), no multiplier is drawn
+  - L955 transit wide: the same - one label for the net, no multiplier, the fare's dial
+  - L967 fixture: a terminal stands and costs an upkeep (
+  - L969 the model's sum is its parts: fares + dues - roads - transit - ports
+- **L1012 10. Infrastructure > Freight, Ports**
+  - L1023 fixture: the town has goods it can move (
+  - L1047 ports: no division strip
+  - L1051 fixture: no depot stands (
+  - L1053 fixture: no track laid (
+  - L1071 fixture: no sea terminal stands
+  - L1087 fixture: a Bulk Terminal stands with room for a month's tonnes (
+  - L1094 fixture: the
+- **L1146 11. People**
+  - L1152 fixture: the town has an orphan, and Household money has their row
+  - L1198 fixture: the month's draw has been struck
+  - L1238 household money: says what the orphans got at the sale, in the page's words (
+  - L1249 fixture: every plot is taken
+- **L1280 12. Household money**
+  - L1288 fixture: the town has working households, retired rows and rows outside the families
+  - L1291 fixture: some kind outside the families goes hungry or lives on savings, and a pay tier has no earners
+  - L1466 fixture: taxes at their highest leave a kind of working household in the red
+  - L1704 fixture: the town has people outside the families
+  - L1761 fixture: the town has households of several shapes
+- **L1793 13. the Land office**
+  - L1799 fixture: the town has offers on the market to read
+  - L1802 land: in the panel the map is on the ground and no canvas is in the page
+  - L1809 land: the figures row holds the city's size (
+  - L1814 land: four sides, a tab each
+  - L1822 land
+  - L1825 land
+  - L1827 land
+  - L1828 land
+  - L1834 land
+  - L1836 land
+  - L1842 land: THE BEST OFFERS is a heading, the count (
+  - L1844 ...and the button says
+  - L1846 land: the stepper's buttons are bordered buttons 26 px or more each way
+  - L1851 land: + moves the best N to
+  - L1855 land: − brings it back to
+  - L1860 land: the ground says
+  - L1863 land: the strip's other figures are a second row:
+  - L1866 land: the worth cards' figures are on the page:
+  - L1868 land:
+  - L1870 land:
+  - L1872 land: Margin and On top of the build are cards of the page
+  - L1882 land: the shares in words of a row add to 100%
+  - L1883 land (the best offers, the ground, what it is worth)
+  - L1893 fixture: an offer to click
+  - L1898 land: a click on offer
+  - L1899 ...its row is lit (its number in the building pink)
+  - L1900 ...and the panel is still the panel, the map on the ground
+  - L1901 land: a click on the city's own ground picks no offer
+  - L1909 fixture: the treasury is empty and an offer needs funding
+  - L1914 land: an offer the city cannot pay says
+  - L1915 land: its price is red and says why, the money held being
+  - L1919 fixture: the vault is empty and the offer needs funding from it
+  - L1922 land: from the vault the figure is the vault's, in dollars (
+  - L1929 fixture: the best five need funding
+  - L1932 land funding: the page is drawn in the panel, the map on the ground
+  - L1934 land funding: it says the gap,
+  - L1937 land funding: every offer's name is on it (
+  - L1938 land funding: no title head in the panel (the path line has the way back) and Cancel
+  - L1939 land funding
+  - L1941 land funding: Cancel goes back to the office in the panel, the map on the ground
+  - L1947 land wide: the hero holds the map and nothing is on the ground
+  - L1948 land wide
+  - L1950 land: Esc folds it to the panel, the map on the ground again
+  - L1954 land: Pick on the map lays the map's buying tools over the ground
+  - L1956 land: Esc takes the tools away, to the office in the panel with the map on the ground
+  - L1959 land: the next page has the map on the ground
+  - L1963 fixture: no ground is free
+  - L1965 land: with no ground free the figure is bad and the alarm is a sentence
+  - L1967 ...and it stands above the pay toggle
+  - L1969 land:
+  - L1970 land: nobody waits, and the alarm names nobody
 
 ## ParkingCheck.java - 258 labelled assertions
 
@@ -35941,7 +36187,7 @@ _(no printed sections or labelled assertions found)_
   - L1302 a run plot over fresh water is a bridge and never a tunnel, whatever relief the plot carries
   - L1308 ...and this tile has no run on steep ground, so it has no viaduct and no tunnel: the bridges are over water alone
 
-## SaveFileCheck.java - 918 labelled assertions
+## SaveFileCheck.java - 924 labelled assertions
 
 > Verifies where saves go and how they are written.
 > 
@@ -36098,828 +36344,834 @@ _(no printed sections or labelled assertions found)_
   - L525 ...and back in a land office, the same E by type
   - L529 fixture: the rights wrote themselves
   - L530 the water rights survived (0.7.59)
-  - L534 fixture: the map's stamp wrote itself
-  - L535 the city map's stamp survived, every bit (0.7.60)
-  - L540 fixture: the fuel month wrote itself
-  - L541 the drivers' fuel month survived, every figure (0.7.62)
-  - L546 fixture: the homes' fuel sale wrote itself
-  - L547 the homes' fuel sale survived, every figure (R0e)
-  - L551 fixture: ...and a save with no sale wrote itself
-  - L552 ...and a month that struck none writes no homeFuelSale (R0e)
-  - L553 fixture: ...and a save with no map wrote itself
-  - L554 ...and a save with no map carries no stamp
-  - L557 ...and the land it rebuilds is the land written
-  - L558 a save written now carries no parcels and no iron pool, which only an older save is read for
-  - L562 ...and an older save's iron pool reads, for the conversion: its sites
-  - L563 ...and its tonnes
-  - L564 ...and no land of its own
-  - L565 ...and no water rights, which the load derives (0.7.59)
-  - L566 ...and no city map, which waits to be asked for (0.7.60)
-  - L567 ...and no fuel month, which the load derives as that build struck it (0.7.62)
-  - L569 ...and no homes' fuel sale, which holds nothing to charge (R0e)
-  - L570 the slot list reads the same name off the same file
-  - L574 a save with none of the eight reads as the founding every city had before 0.7.10
-  - L579 ...and its header says Danzik
-  - L581 ...and its world is the one its name, treasury, ground and month make (0.7.56)
-  - L586 a save from 0.7.10 to 0.7.55 reads the seed its own fields make
-  - L589 a save from before the path reads Nations.DEFAULT_PATH and DEFAULT_SEED, and carries neither key (WN1)
-  - L595 ...and a path this build does not know reads the default path, and a missing seed the default seed
-  - L602 no file paths leaked into the save
-  - L614 two months recorded
-  - L615 HistorySave wrote itself
-  - L616 ...to its own file, not over the save
-- **L619 7. construction survives a save**
-  - L676 fixture: the depots were ordered, three of the builders' months and one over (
-  - L683 fixture: the order is more than the sites' month can build
-  - L695 fixture: something is genuinely mid-build
-  - L721 saved
-  - L730 RES2 inventory cohorts survive the actual load rebuild
-  - L733 depots still under construction
-  - L735 stores still under construction
-  - L737 and the part-finished work came back
-  - L744 land committed to unfinished sites is still committed
-- **L747 7b. the warning survives a save**
-  - L796 an unprotected city with a fresh shed IS warned
-  - L806 the month construction last shed came back
-  - L808 ...and the capacity it has sold since
-  - L810 ...and it is still unprotected
-  - L812 ...so the player is still being warned
-  - L817 protecting construction takes the warning down
-  - L828 a dismissed warning stays dismissed across a reload
-- **L831 8. a save with nothing else built**
-  - L844 nothing is finished yet
-  - L846 but one is being built
-  - L848 saved
-  - L852 it did not vanish
-- **L855 8b. a stack emptied keeps its place (0.7.103)**
-  - L870 fixture: the gravel road's stack stands empty, ahead of the houses
-  - L875 saved
-  - L878 ...and the loaded city stands the same stacks in the same order, the empty one in its place
-  - L882 ...with nothing in it
-- **L885 9. the headline income does not move**
-  - L892 property tax survived the round trip
-  - L907 the city actually charges retail something
-  - L909 retail's property tax expense came back
-  - L912 real estate's did too
-  - L915 ...and the line on the statement with it
-  - L922 the sector charges are part of the city's total
-- **L925 10. the whole figure, to the cent**
-  - L940 the city has people at all
-  - L941 population is not invented by loading
-  - L983 goods reached the shops, which the mills had to make first
-  - L985 ...so the figures compared below are not all zero
-  - L989 business tax
-  - L991 wage tax
-  - L993 retail cost of goods
-  - L996 ...and the month in progress
-  - L1012 next-month income is identical across a save
-  - L1015 sales tax
-  - L1017 monthly GDP
-  - L1036 fixture: the city kept more than a year of GDP
-  - L1037 a loaded city has the months its history kept, up to ten years
-  - L1040 ...and its year is the live city's to the bit: the rolling year saved exactly (0.7.81)
-  - L1045 fixture: the save carries the rolling year
-  - L1050 ...and a save without it (before 0.7.81) reads its year from the history's last twelve months
-  - L1056 construction backlog
-  - L1058 construction unearned revenue
-  - L1061 construction cash
-  - L1073 the city did lose something
-  - L1074 the demolition log came back
-  - L1076 ...with its entries intact
-  - L1079 the write-off record came back
-  - L1094 the city did finish something
-  - L1095 the build log came back
-  - L1097 ...with its entries intact
-  - L1100 ...and the merged quantities unchanged
-- **L1104 11. a city that is still MOVING**
-  - L1171 fixture: the order's month moved the town's people
-  - L1172 fixture: the city really is still growing
-  - L1174 fixture: ...and its statement describes a smaller month than the one in progress
-  - L1187 saved mid-growth
-  - L1195 the workforce that worked the month came back
-  - L1197 wage tax
-  - L1199 retail gross revenue
-  - L1202 ...and the month the shops are in
-  - L1205 industrial gross revenue
-  - L1208 sales tax
-  - L1210 monthly GDP
-  - L1212 and next month's income, to the cent
-- **L1215 12. a city that OWES money**
-  - L1246 the city really does owe something
-  - L1248 ...and has interest on the books waiting to be charged
-  - L1254 saved in debt
-  - L1263 the debt came back
-  - L1273 fixture: the households hold some of it
-  - L1275 ...and still do after the reload, cell by cell
-  - L1278 ...which is what the paper says they hold
-  - L1281 ...and the discount still to accrete on it came back
-  - L1284 ...and so did the interest it had already accrued
-  - L1287 ...so next month's income still shows the deficit
-  - L1291 fixture: the bond really booked some interest in the month
-  - L1293 ...and each kind's interest booked came back with the save
-  - L1298 fixture: the city kept a curve for six months, and the bond a path and a sale
-  - L1301 ...and the curve book came back with the save
-  - L1303 ...and the bond's price path and its sale
-  - L1316 and a month later both cities have paid the same bill
-- **L1320 12b. ...AND ONE THAT OWES ABROAD (2026-09-21)**
-- **L1338 and a city with dollars owed abroad**
-  - L1364 fixture: the rate was moved for the revaluing month
-  - L1368 fixture: the city really does owe dollars
-  - L1370 fixture: ...and the rate really did move them this month
-  - L1373 saved owing abroad
-  - L1376 what the currency did to the debt this month reloads (CD7's booked line)
-  - L1378 ...and what it has done to it since founding (the history's sum of the line)
-  - L1380 fixture: ...which is not nothing after a month with a move
-  - L1385 fixture: the city paid a coupon abroad this month, and EARNED's expenses carry it
-  - L1388 the month's coupons abroad reload with the save
-  - L1389 ...and the reloaded city's EARNED expenses carry it
-  - L1394 fixture: the month's move booked an exchange gain or loss on the dollar bond
-  - L1396 the month's exchange gain on the foreign debt reloads, in the government block
-  - L1398 ...and the result with it
-  - L1401 fixture: the history kept the line, a month for a month, and it is in the last
-  - L1403 ...and the history's series reloads
-  - L1408 fixture: the dollar bond remembers the rate it was sold at
-  - L1410 ...and each sale's rate reloads with the piece, so what the exchange has done since the sale reads the same
-  - L1419 fixture: the city has a full year of rates, and the D$ moved over it
-  - L1421 the year of rates reloads, so a run on the currency fires in the loaded city as in its original
-- **L1424 13. AND NOTHING READS ZERO ON A FRESHLY LOADED CITY**
-- **L1477 and a freshly loaded city reads what the live one reads**
-  - L1632 fixture: the city has a household cell to leave without means
-  - L1643 fixture: another household cohort receives the poor cohort's securities
-  - L1678 fixture: the bank opened and started paying its savers
-  - L1807 fixture: the world is short of a company the households hold, lent by the cells, with collateral held against it and a record stamped
-  - L1812 saved a city with one of everything in it
-  - L1820 fixture: savers really were being paid something
-  - L1822 fixture: the schools really were running
-  - L1825 fixture: the dial really did pay out
-  - L1828 fixture: somebody really was hungry
-  - L1830 fixture: the tiers really were shopping
-  - L1841 fixture: the city really was paying for repairs
-  - L1843 what the city paid to keep its buildings up
-  - L1846 ...the budget's repairs line, which is what it paid
-  - L1849 ...and the line is the bill it paid, not nothing
-  - L1851 ...so the budget's spending, with it, is the same
-  - L1860 fixture: the investors left a word on some sector
-  - L1862 the investors' last word survives a save, slot for slot, word for word
-  - L1866 what savers are paid
-  - L1870 the founding record reads the same: the name
-  - L1871 ...the money
-  - L1872 ...the treasury it was founded with
-  - L1873 ...the vault
-  - L1874 ...and the world it was founded into
-  - L1876 ...and the ground it stands on (0.7.56)
-  - L1877 fixture: the whole city was founded on a path and seed that are not the defaults (WN1)
-  - L1879 ...and the path of the world beyond it (WN1)
-  - L1880 ...and the seed that draws it
-  - L1881 the refinery's crude mix, light, medium and heavy (0.7.79)
-  - L1887 the refiners' idle months by kind, the spread planner's (0.7.82)
-  - L1892 fixture: Copper Refining's planner holds a full year of one more's earnings for two kinds and five months of the last Rod Mill's
-  - L1898 the processing planners' year, one more's: the smelter's months (CY1)
-  - L1899 ...its mean
-  - L1900 ...the Rod Mill's months
-  - L1901 ...its mean
-  - L1902 ...and what the last Rod Mill earned, over its year
-  - L1903 ...the smelter, none of which stood, has no last one's year after the load either
-  - L1907 ...and the figures themselves, month by month, newest first
-  - L1908 ...and the holding the last Rod Mill's figures were noted at (REV-CY1), in the saved extras and read back the same: a smaller one would start its year again
-  - L1912 the wells' vintages, each batch's month, count and kind (0.7.84)
-  - L1914 the oil at sea's platforms - each one's field, wells and month - and pipelines, each one's field,
-  - L1919 fixture: the reserve really did hold crude, with a release standing and a month to settle
-  - L1921 the strategic reserve's crude (0.7.85)
-  - L1922 ...its book
-  - L1923 ...its release
-  - L1924 ...what it bought at home and abroad, for the strike
-  - L1926 ...what it sold and shipped
-  - L1928 ...and what the last strike settled abroad
-  - L1932 fixture: the city held old steel from three sellers, and a month of the yards' record
-  - L1934 the old steel standing to be bought (0.7.123)
-  - L1935 ...the households' of it
-  - L1936 ...the offcuts' of it, by source
-  - L1937 ...what arose in the yards' last month, and from cars
-  - L1939 ...what they bought and sent to landfill
-  - L1940 ...the price they paid a tonne
-  - L1941 ...and who was paid what
-  - L1944 fixture: the city held old copper from two sellers, and a month of the scrap refineries' record
-  - L1946 the old copper standing to be bought (0.7.133)
-  - L1947 ...a seller's of it, and by source
-  - L1949 ...what arose in the refineries' last month, bought, to landfill, and the price
-  - L1951 ...and who was paid what for it
-  - L1964 the ports' month: each kind's share in force and whether it goes before the railway, crude's class,
-  - L1968 fixture: the forecourts really were selling the drivers' petrol
-  - L1970 the forecourts' litres at the pump (0.7.83)
-  - L1971 ...past the stations
-  - L1972 ...what the stations could sell
-  - L1973 ...the pump price
-  - L1974 ...the queue's
-  - L1975 ...the wholesale a litre
-  - L1976 ...the drivers' bill
-  - L1977 ...and what of the wholesale the world was paid
-  - L1990 fixture: the bank really had a price with every part in it
-  - L1993 the bank's prime
-  - L1994 ...what a household pays it
-  - L1996 ...what the carry trade is lent at
-  - L1998 ...its running costs per dollar lent
-  - L2000 ...what it expects to lose
-  - L2002 ...and how much of its money came from the window
-  - L2010 its year of costs came back whole
-  - L2011 the profit it booked after its close
-  - L2021 fixture: the bank really had set something aside
-  - L2022 what the bank has set aside against its loans
-  - L2033 
-  - L2034 ...and its assets
-  - L2035 ...and the risk its next loan is priced at, over prime
-  - L2046 fixture: the city's landlords owe insured mortgages, and paid them down this month
-  - L2048 what the landlords owe on their mortgages
-  - L2050 ...at the rate each was written at for its term
-  - L2052 ...their next payment
-  - L2053 ...their next renewal
-  - L2054 ...the principal the month's payments took
-  - L2056 ...the premiums the insurance has taken over the city's life
-  - L2058 ...and the claims it has paid
-  - L2059 ...the budget's premium line
-  - L2061 ...and its claims line
-  - L2063 ...and the bank's book of them
-  - L2074 fixture: the city's businesses owe bonds, and orders rest on their books
-  - L2076 the bonds outstanding
-  - L2077 ...their face
-  - L2078 ...the households' of it
-  - L2079 ...the bank's
-  - L2080 ...the companies'
-  - L2081 ...the world's
-  - L2082 ...their coupon, weighted
-  - L2089 ...the orders resting on their books
-  - L2090 the households' bonds
-  - L2100 HC1 card positions and settled flows cross the loader
-  - L2101 HC2 annual debt surveys cross the history loader
-  - L2103 used-car trade and asset mark cross the city loader exactly
-  - L2105 fixture: the saved used-car mark is an actual positive trade price
-  - L2109 the month's used-car price crosses the loader, the households' cars' mark
-  - L2111 HC2 current debt statistics cross the fully populated city loader exactly
-  - L2121 ...each cell's own, bond by bond, by its name (
-  - L2131 the shares' last trades and fair values
-  - L2132 ...and the orders resting on their books
-  - L2136 the world's short of
-  - L2137 ...the collateral held against it
-  - L2138 ...the shares the cells lend
-  - L2139 ...the shares the fund lends
-  - L2140 ...the month's fee the cells were paid
-  - L2141 ...and the fund
-  - L2142 ...the fund's own income from it, the month's and the life's (LF1)
-  - L2147 ...and its ledger's LENDING_FEE rows
-  - L2148 ...which are the fee it was paid, so the comparison is not of two zeros
-  - L2149 ...what the short has paid at the dividends over the city's life
-  - L2151 ...the quote it is short at
-  - L2160 ...every company's together
-  - L2161 ...shares sold short and what they fetched, over the city's life
-  - L2163 ...shares covered and what that cost
-  - L2165 ...the asks posted and the months a short stood open
-  - L2167 ...the margin calls and the recalls
-  - L2169 ...and the fees paid
-  - L2170 ...and what a unit of them is worth this month
-  - L2172 the bank's bonds, at what they cost it
-  - L2173 ...weighed as loans
-  - L2174 ...and the capital its book's concentration adds
-  - L2176 the month's issues, for the Bonds page
-  - L2177 ...the coupons paid abroad, for the Trade tab
-  - L2178 ...the world's purchases
-  - L2179 ...last month's book
-  - L2180 ...and over the city's life, the coupons the households were paid
-  - L2183 
-  - L2184 ...what bondholders have lost on them
-  - L2185 ...its month's bond lines on the sector screen
-  - L2191 ...how long the bank's book has not kept its branches' staff
-  - L2193 ...and its capital against everything it has lent
-  - L2195 the builders' salvage at what they paid for it
-  - L2197 ...the month's provision
-  - L2198 ...the capital target it chose
-  - L2199 ...its interest income, on the reloaded Profit page
-  - L2200 ...its fees
-  - L2201 ...its profit before tax
-  - L2202 ...what it kept
-  - L2203 ...what it paid its owners, this month and over the year
-  - L2205 ...and the equity it opened the month with
-  - L2211 its month's
-  - L2219 ...and its allowance, book by book
-  - L2226 fixture: the bank had last month on file
-  - L2227 last month's profit, beside this month's, on the reloaded Bank tab
-  - L2229 ...the last twelve months' interest
-  - L2231 ...this month's interest from the businesses
-  - L2233 ...and its year of statements came back whole
-  - L2240 fixture: the bank had a year of balance sheets on file
-  - L2241 its equity a year ago, on the reloaded Balance sheet page
-  - L2243 ...what the businesses owed it then
-  - L2245 ...and the year of sheets came back whole
-  - L2247 ...and this month's sheet leaves the same unexplained
-  - L2254 fixture: the bank keeps its equity in two parts
-  - L2255 its paid-in capital, on the reloaded Balance sheet page
-  - L2257 ...its retained earnings
-  - L2258 ...and the two still add up to its equity
-  - L2266 the rollover's setting survives a save
-  - L2268 ...its ledger and its record with it
-  - L2271 ...and what a reloaded city says falls due next month
-  - L2273 ...and the year's surplus it would net from
-  - L2275 fixture: the households really paid account fees
-  - L2277 what the households paid in account fees
-  - L2280 tier
-  - L2283 what the dial paid out
-  - L2285 the schools' payroll
-  - L2287 ...their upkeep
-  - L2289 ...the fees they waived
-  - L2291 ...and the fees they collected
-  - L2293 the hunger inside the sick rate
-  - L2296 fixture: the health premium really was collected
-  - L2298 the fee scale
-  - L2300 ...and the health premium
-  - L2302 ...the scale the service charges at
-  - L2304 ...what the premium raised
-  - L2306 ...what the households paid of it
-  - L2308 ...the treatment bill at full service
-  - L2322 fixture: the live city's care charged fees, and they add up to its line
-  - L2332 just loaded, care's fees by kind add up to its line as the live city's do
-  - L2334 row
-  - L2336 row
-  - L2345 households doubled up
-  - L2347 ...and the ones a studio turned away
-  - L2351 tier
-  - L2353 tier
-  - L2356 the government's surplus
-  - L2359 ...and the business tax inside it
-  - L2374 fixture: the treasury's journal had lines in it
-  - L2375 the treasury's journal has as many lines as it had
-  - L2377 ...line
-  - L2379 ...and still says
-  - L2382 ...and what the journal left unexplained
-  - L2395 fixture: the city drew people and somebody moved this month
-  - L2397 the draw the People page shows
-  - L2398 ...its jobs' half
-  - L2399 ...and its homes' half
-  - L2400 ...the posts it was struck on
-  - L2401 ...the people the homes hold
-  - L2402 ...the residents a post supports
-  - L2403 ...senior care's pull
-  - L2404 ...the rent's
-  - L2405 ...and crime's
-  - L2406 how much of the draw housing let in
-  - L2407 the payroll in trades whose people may leave
-  - L2409 the month's arrivals
-  - L2410 ...and the brake they took (WG2-R)
-  - L2411 ...and its departures
-  - L2412 ...the ones the work pushed out
-  - L2413 ...the ones who went broke
-  - L2415 ...and the ones crime drove out
-  - L2417 who arrived:
-  - L2419 who left:
-  - L2426 ...and which of the arrivals held a licence
-  - L2429 fixture: people died this month
-  - L2430 the dead of age
-  - L2431 ...the killed
-  - L2432 ...and the ones who aged out at 120
-  - L2434 fixture: people died of the causes of 1900 this month
-  - L2435 ...the dead of the causes of 1900
-  - L2438 ...the dead of
-  - L2439 ...and in the last twelve months
-  - L2440 ...and since the city began
-  - L2442 fixture: the causes' book holds the month's dead
-  - L2443 ...the people sick of TB
-  - L2444 the people off sick with the influenza
-  - L2447 ...which with illness's and the causes' are the month's dead
-  - L2452 fixture: the shops handed over less than the households planned
-  - L2454 the share the shops handed over
-  - L2459 fixture: somebody could not afford a basket even at full shelves
-  - L2461 ...the hungry even at full shelves
-  - L2462 ...who are some of the hungry, never more
-  - L2473 fixture: the migration array is longer than the history it opens with
-  - L2479 a format-29 migration array loads its wage history
-  - L2480 ...with the month's draw at 0
-  - L2481 ...and its arrivals at 0
-  - L2484 ...and a length it does not know is refused whole
-  - L2495 fixture: the city's migration saved a room, the doors counted
-  - L2497 fixture: ...and months of wage history, and a draw
-  - L2507 a migration array from before the room loads its wage history and its streaks
-  - L2508 ...and the month's draw
-  - L2509 ...with no room read: NaN, no census
-  - L2513 ...and every other slot as it was saved, the months recorded and the mixes with them
-  - L2526 a migration array from before the brake (WG2-R) loads all else, the brake read as 1
-  - L2532 a format-29 pyramid loads its people
-  - L2533 ...and its dead
-  - L2534 ...with no cause under them
-  - L2539 a format-29 row array loads the shelves as full
-  - L2540 ...and nobody hungry at full shelves
-  - L2541 ...but still its hungry
-  - L2562 fixture: the city shipped goods and landed goods this month
-  - L2563 every sector's units shipped and landed this month cross a save
-  - L2572 fixture: the city sold abroad and bought from abroad this month
-  - L2574 a freshly loaded city reads the month's balance of payments the live one read
-  - L2583 the month is counted after a load of a save that carried it
-  - L2600 fixture: hot money arrived in the month the city is saved in (
-  - L2601 a freshly loaded city reads the hot money's month the live one read: arrived, departed, on doubt and the doubt's lifetime, to the bit
-  - L2607 ...and what ran home in a risk-off, the hot money's and the carry's, the month's and since founding, and the months it did, as they were
-  - L2631 fixture: the city's households had incomes after their fixed bills
-  - L2632 each cell's income after its fixed bills crosses a save (
-  - L2634 ...and its month's outgoings and its cushion, to the bit (ASH4)
-- **L2636 13b. a bond in the saved history (HD1, 2026-10-29)**
-- **L2646 a bond in the saved history**
-  - L2650 fixture: the city's businesses owe bonds, and the series has its months
-  - L2652 the series' last point is the face outstanding, to the cent of a thousand
-  - L2654 ...and it is above zero, one point per month of the axis
-  - L2657 fixture: the reloaded history has the points to compare
-  - L2658 a reloaded city's history reads the same points, month by month
-  - L2664 fixture: the city owes loans and mortgages too, to be scaled beside the bonds
-  - L2672 a hundred-for-one reform scales the bonds' series, every month, as it scales the debt beside it
-- **L2675 14. a reloaded city PLAYS ON as the one it was saved from**
-  - L2734 fixture: the price index is four shopping months short of its basing when the city is saved
-  - L2737 fixture: the shops handed over less than the households asked for
-  - L2739 fixture: the price index has not been based yet
-  - L2741 saved a city in its first two years
-  - L2746 the share the shops handed over came back
-  - L2752 fixture: the index was based in those six months, in the city saved
-  - L2753 ...and in its reload
-  - L2754 six months on: the price index
-  - L2756 ...the sick rate
-  - L2757 ...the treasury
-  - L2758 ...the households' savings
-  - L2760 ...the bank's equity
-  - L2762 
-  - L2806 fixture: the town laid a spur and a depot of its own
-  - L2816 fixture: the railway hauled in the month the city was saved
-  - L2818 fixture: ...its groceries among the freight, and its price index based
-  - L2820 saved a city whose railway hauls
-  - L2843 fixture: every sector's save carried the month's units, and the copy carries none, as before 0.7.46
-  - L2858 a reloaded city's first month is its unsaved twin's: population, arrivals and the price index
-  - L2866 ...and from its save without the month's units, the first haul is the month's: its tonnes and its bill
-  - L2877 ...a month on, every pool the money audit reads, and the people
-  - L2924 fixture: the college town is short of power, and its services have struck next month's ratio over the one its month ran at
-  - L2926 fixture: ...and students who finished a course wait for the next census to carry what they borrowed
-  - L2928 saved the college town
-  - L2932 the reload holds the month's power ratio and the graduates waiting
-  - L2941 fixture: the town's month struck flows for the next census to carry (HS1)
-  - L2942 ...and the reload holds them, slot by slot
-  - L2954 a month on, its twin is the town that never reloaded: every pool the money audit reads, and the people, to the bit
-  - L2956 ...the student loans repaid
-  - L2957 ...the households' savings, which the flows carried at the census (HS1)
-  - L2989 fixture: the buses carried people and their staff drew wages
-  - L2991 fixture: ...and its households own cars, and their drivers burn fuel
-  - L2993 saved a city with buses
-  - L2998 a reloaded city has the month's transit bill
-  - L3004 a reloaded city has the same riders, fuel price and bill
-  - L3012 fixture: the save carries the bill and the commute by name
-  - L3020 ...and a save from before 0.7.49 derives it, as the load always did
-- **L3026 a recording's switch and id cross a save (TR1, 2026-10-31)**
-  - L3041 fixture: the played city is recording, with an id, and its three months are kept
-  - L3043 saved with recording on
-  - L3046 the switch and the id cross a save: both back
-  - L3050 fixture: the save holds the two keys
-  - L3061 a save written without the keys reads back off: no switch, no id
-- **L3064 the city's fund, its rescue setting and the bank's preferred (0.7.14)**
-  - L3077 fixture: the city has a bank to ask it for preferred
-  - L3082 fixture: the bank is open, not in resolution, before it is put under its minimum
-  - L3089 fixture: the bank is under its minimum and its offer waits
-  - L3091 saved it with the offer waiting
-  - L3094 a pending offer survives a save, with the month it was made
-  - L3097 ...asking for the same
-  - L3099 fixture: the city bought the preferred
-  - L3122 fixture: the fund holds a share of a company the world sells and somebody stands bid for
-  - L3129 fixture: the desk carries its inventory at other than today's quote, as after a share traded since the step
-  - L3131 saved it with the preferred bought and an order waiting
-  - L3134 the dial and the rescue setting survive a save
-  - L3136 ...the fund's cash
-  - L3137 ...what the hand paid in
-  - L3138 ...the hand's order, waiting for the step
-  - L3140 ...the answer and its month
-  - L3143 ...the preferred outstanding
-  - L3144 ...its arrears
-  - L3147 fixture: the preferred the city bought is on the bank's books, live and reloaded
-  - L3150 ...its anniversary, its cap on the dividend and its warrants
-  - L3155 ...the desk's inventory as the bank carried it, not re-marked from the quote
-  - L3156 ...and the bank's equity with it in
-  - L3157 ...its three parts still adding up
-  - L3158 ...and what the fund is worth
-  - L3167 fixture: the fund's record has rows to keep
-  - L3168 its cost basis survives a save: lots, rows, its start
-  - L3173 ...what its holdings cost
-  - L3174 ...what they realized
-  - L3178 fixture: its buys were worth something at the step's value
-  - L3179 ...what its buys were worth at the step, a bargain's measure
-  - L3181 ...and the fund's worth on the history, month by month
-  - L3203 all price-model series come back on the history, month by month
-  - L3204 ...the month's move in credibility, the anchor's eighth slot
-  - L3211 ...and every price component's chained level, the index's tail
-  - L3214 fixture: the save carries the ledger inside the fund
-  - L3221 a 0.7.38 save's ledger is seeded at its load
-  - L3226 ...its holdings and cash what they were
-  - L3241 fixture: over the default it owes what it sells for, and paid some late
-  - L3243 saved it drawing 10% a month
-  - L3246 the withdrawal and what it owes cross a save
-  - L3256 fixture: the save carries the dial and the month's two new slots
-  - L3265 ...an older save loads Norway's rule, owing nothing
-  - L3282 saved it with its treasury gone into deficit since the market's strike
-  - L3291 fixture: re-struck off the saved cash, the city's rate would come back different
-  - L3293 the city's rate comes back as the month struck it
-  - L3294 ...and its ten-year rate, which the fund's bonds are marked on
-  - L3295 ...and the overdraft the market priced
-  - L3306 a quote is not a sale: previewed twice, the tally has not moved
-  - L3309 fixture: a booked sale is counted, and is the last
-  - L3311 saved it with the sale counted
-  - L3314 the tally crosses a save, every slot of it
-  - L3317 ...the last sale's figures with it
-  - L3320 fixture: the save carries the tally
-  - L3324 a save from before it loads an empty tally, over a city that had a count
-  - L3350 fixture: the register was saved at this build's length
-  - L3354 an older save loads with an empty fund, the dial at 0 and the rescue on the button
-  - L3358 ...no preferred and nothing owed on it
-  - L3365 ...and no city shares or bonds
-  - L3366 ...and its ledger begins at the load, nothing to seed
-  - L3369 ...and its register otherwise the save's: the bank's shares in issue
-- **L3372 the oldest format this build loads (0.7.108)**
-  - L3396 REV-RES2 P3: the format60 fixture has its native pre-inventory schema and original build
-  - L3418 fixture: exactly one below the floor still reads as an older, unloadable header
-  - L3423 the exact one-below-floor boundary is refused without applying it or rewriting its bytes
-  - L3426 fixture: three saves and their histories in the folder
-  - L3430 fixture: its native format60 header reads below the floor
-  - L3432 the header says this build can no longer read it, not that it is newer
-  - L3434 ...so the slot list marks it and offers no load: there, not damaged, not loadable
-  - L3443 the load refuses it, in the words naming the build that saved it
-  - L3445 ...which name that build twice, this one, and that this one cannot read it
-  - L3450 ...and the log says the same, with the save's format and this build's
-  - L3454 ...and nothing of it is applied
-  - L3459 a save stamped by no build is refused too, naming none
-  - L3461 ...\"an older build\"
-  - L3465 a newer build's save is still marked newer, not older, and not loadable
-  - L3470 ...and still refused as before, as from a newer version
-  - L3479 every refused save byte for byte as it was, and nothing written beside it
-  - L3485 a save at the floor is loadable
-  - L3489 ...and loads, at the month it was saved
-  - L3499 REV-HC1 P5: the populated continuation starts from its actual format-62 save
-  - L3500 REV-HC1 P5: the populated format-62 city continues its card stocks, services, loan book and capital
-  - L3503 FC2: a split factor deeper than a trillion to one loads as it was saved
-  - L3504 ...and none, a negative or a NaN at the floor the load always had
-- **L3778 acute influenza shares beside the saved sickness ring (R0h)**
-  - L3786 fixture: each age band has an acute influenza share to save
-  - L3788 the acute fixture saved
-  - L3791 the acute shares are written separately from the ring
-  - L3795 every acute share and every ring slot cross the actual load to the bit
-  - L3799 ...the visible sick share of
-  - L3801 ...the youngest sick bar
-  - L3803 ...the chronic Health rate
-  - L3807 an old save without acute shares loads none, even over a city that had them
-- **L3821 allocated land survives an ordinary load (AW2)**
-  - L3837 fixture: the injected footprint exceeds owned land but the live ledger has room for a house
-  - L3840 saved the discrepant live city in scratch
-  - L3844 the ordinary load succeeded
-  - L3845 the live allocation came back
-  - L3846 the live free ground came back
-  - L3847 the live building footprint came back
-  - L3849 the live ground price came back
-  - L3850 the next building quote is unchanged
-  - L3854 the live city orders its next house
-  - L3855 the ordinary load orders the same house
-  - L3856 both orders consume the same ground
-  - L3857 both orders leave the same free ground
-  - L3858 both orders leave the same treasury
-  - L3859 both orders leave the same number on site
-  - L3869 a save without the allocation key still reads its building footprint
-  - L3871 fixture: that reconstruction refuses the very same house for land
-  - L3874 saved an explicit zero allocation in scratch
-  - L3877 an explicit zero allocation comes back as zero
-- **L3882 a saved land ledger follows changed catalogue plots (AW2)**
-  - L3894 fixture: an old-catalogue house is placed with its ground allocated
-  - L3900 saved the old catalogue plot and its allocation
-  - L3905 fixture: the plot changed between save and ordinary load
-  - L3906 changed plots adjust the counter by their footprint delta
-  - L3908 changed plots retain the source city's unallocated gap
-- **L3931 a save right after a hand build, or the founding, plays on as the live city (HBS1)**
-  - L4012 fixture (
-  - L4044 a plot bought before the press is in the save
-  - L4045 ...and the dollars it cost
-  - L4050 a save without the key loads
-  - L4051 ...and reads as none bought
-  - L4052 ...nor any dollar of it
-  - L4053 ...the plot its own
-  - L4096 fixture (
-  - L4108 saved (
-  - L4117 loaded (
-  - L4123 the cash, to the bit
-  - L4124 the people
-  - L4128 every pool of money, to the bit
-  - L4131 the households, the goods and every other saved figure
-  - L4144 every job's wage, to the bit
-  - L4146 the month's fuel: the bill, the imports, the litres
-  - L4149 every field of the two games but the named
-  - L4153 every figure of the two cities' own saves
-  - L4154 ...and the saves byte for byte, but for when each was written
-- **L4353 private and automatic construction continue after a load (AW2)**
-  - L4392 fixture: the short retailer can staff a new shop
-  - L4401 fixture: no free ground, services need works and an unallocated site remains
-  - L4404 saved the town before construction resumes
-  - L4425 every template has the same standing and ordered count
-  - L4426 private planner decisions match after the month
-  - L4427 owned ground matches after the month
-  - L4428 allocated ground matches after the month
-  - L4429 free ground matches after the month
-  - L4430 automatic orders match after the month
-  - L4431 automatic land purchases match after the month
-  - L4432 the automatic order details match after the month
-  - L4436 the continuation actually placed private orders outside the automatic builder's remit (Retail:
-  - L4438 the continuation actually placed automatic orders
-  - L4439 the continuation actually bought ground for those orders
-- **L4459 every id crosses a save, the highest past a gap in the ids too**
-  - L4482 fixture: the highest id,
-  - L4484 fixture: two of it stand
-  - L4487 fixture: the city saved
-  - L4492 the highest id's buildings came back
-  - L4497 ...and every id's count is the one saved
-- **L4528 and a city on the real Earth, saved and read back; a format-37 save on its generated world**
-  - L4545 fixture: a generated city saved
-  - L4549 a generated city writes none of the four Earth fields
-  - L4561 a save at the floor with no worldKind loads, on its seed's generated world (format 37 until FR2)
-  - L4565 ...its land and map the city's that wrote it
-  - L4567 saved again
-  - L4570 ...and writes its own bytes back, but for this build's stamp: its format, version and time
-  - L4573 a format-37 save is refused since 0.8.5: FR2's floor (40) is past the format an Earth city was first written in
-  - L4580 fixture: EarthCheck's fixture is beside the classes
-  - L4596 fixture: a city founded on the real Earth, played four months
-  - L4598 saved
-  - L4600 the save carries its kind, its spot and its data, and its seed (0.7.121)
-  - L4605 ...read back as the same key
-  - L4609 an Earth city reloaded stands on the same Earth world, its land the same, its map read back
-  - L4612 saved again
-  - L4615 ...and writes the same bytes but its time
-  - L4618 two months on: the treasury
-  - L4619 ...the households' savings
-  - L4622 ...and every sector's till
-  - L4623 a map sidecar names its world's whole key: an Earth map is not this seed's generated world's
-  - L4629 the save carries the ground by relief in keys of its own, a row for each holding and each offer standing (ET1)
-  - L4634 ...and no row of the land's own is wider for it: GD4's centre 26, a holding 33, an offer 31
-  - L4638 ...read back, the relief is the city's: its centre's, each holding's and each offer's, to the bit
-  - L4645 the Earth city's save carries who sells each offer, a row for each, where the world file names the sellers - and no key where it does not (WN5)
-  - L4655 ...and reloaded the Earth city stands the same offers, sellers and all, and the same nations sell its ground
-  - L4665 fixture: Perth's window
-  - L4675 fixture: Perth's city holds a purchase with foothill in it and one with shallow sea
-  - L4681 fixture: the land with its relief wrote itself
-  - L4686 a holding with foothill and shallow sea round-trips: the land rebuilt from the file is the land written, every relief figure of it
-  - L4694 ...each holding's own row, the foothill in this one and the shallow sea in that
-  - L4701 an offer whose relief row is set by hand reads it back through its record, and the record is still 29 wide
-  - L4707 a save without the three keys has none of them
-  - L4717 ...reads all flat: the dry ground flat in the centre, in the total and in every holding, nothing steep, nothing shallow (never refused)
-  - L4724 a relief row of the wrong width reads that holding flat and leaves the rest as saved
-  - L4733 a land office restoring an offer reads its relief row, and with none reads it all flat
-  - L4743 a city on one landmass writes no \"landmasses\" key (its save is the old bytes)
-  - L4748 fixture: a square of Goeree-Overflakkee with dry ground and shore, found by search with the model's own reader
-  - L4761 fixture: a terminal stands on the island, which owns shore the city bought and no port at home links
-  - L4763 saved
-  - L4766 the save carries the key \"landmasses\", a row for the terminal's template with the island's id for its one standing unit, and nothing leaving
-  - L4773 read back, the terminal stands on the island again and the land is the same
-  - L4776 saved again
-  - L4779 ...and writes the same bytes but its time
-  - L4787 a save without the key loads - it is not refused - and reads every terminal at home: none on the island, none placed
-  - L4802 a row of a template that is no terminal is passed over (not refused): the terminal's row stands alone
-  - L4814 an Earth save of the format before the landmasses (
-  - L4816 an Earth save of the format before the landmasses (
-  - L4825 a city with no bridge writes no \"bridges\" key (its save is the old bytes), and the island city of the landmasses' block writes none either
-  - L4845 fixture: a Road Bridge stands (built at once) and a Rail Bridge is on site, over a crossing the survey found; the island is linked by the one that stands
-  - L4848 saved
-  - L4850 the save carries the key \"bridges\", a row for each bridge, and the format of every Earth save of this build (no bump)
-  - L4854 read back, the bridges run where they ran, the one that stands links the island, and the land is the same
-  - L4858 saved again
-  - L4861 ...and writes the same bytes but its time
-  - L4868 a save without the key loads - it is not refused - and reads no bridge: none recorded, the island unlinked
-  - L4883 a row of a template that is no bridge, and one of a kind the game does not know, are passed over (not refused): the two real bridges stand alone
-  - L4908 a save with
-  - L4910 ...nothing of it applied, and every file as it was
-- **L4928 and a refused save loaded into a running city leaves that city as it was**
-  - L4939 fixture: the city is loaded and running, past month 1
-  - L4940 fixture: slot 2 is below the floor and slot 5 from a newer build
-  - L4948 the save below the floor is refused, naming the build that still opens it
-  - L4950 ...and the city in play is the same city: its managers the same objects, its month and cash
-  - L4955 the newer build's save is refused, naming the build that opens it
-  - L4957 ...words that name that build and this one
-  - L4960 ...and the city in play is still the same city
-  - L4969 ...and what it saves after both refusals is what it saved before them, key for key
-- **L5006 MKR2: the people the hunger was measured on cross a save, and a save from before them reads as it did**
-  - L5016 fixture: a young city where some went hungry and some came since the sale
-  - L5018 saved
-  - L5024 the slot for the people holds everybody here, as a save of this format always did
-  - L5027 ...and the measured have their own value beside it
-  - L5032 a save and a reload: the measured, the rest, the share and its money half are equal to the bit
-  - L5042 a save from before the value, of a city that has made a sale, loads
-  - L5044 ...measured on everybody it counted, so its share is the one it read itself, to the bit
-  - L5047 ...and nobody of them is missing from it
-  - L5049 ...until its next month, which strikes what the live city's does, to the bit
-  - L5058 a founding city saved
-  - L5063 its save from before the value has no reading
-  - L5066 fixture: the town of people no shop has asked yet, saved
-  - L5070 ...nor has theirs, whatever the count of them says
-- **L5096 ASH4: each cell's outgoings cross a save, and the settlement pending at it pays as the live city's**
-  - L5104 fixture: paper sold between the presses, the households' part allotted and not yet settled
-  - L5106 fixture: owner families whose outgoings are above their take-home
-  - L5108 the city with its sale pending saved
-  - L5111 ...and loaded
-  - L5126 every cell's month's outgoings cross the save to the bit (
-  - L5127 ...and so every cell's cushion
-  - L5129 the households' allotment pending at the save crosses it, cash and face, to the bit
-  - L5132 ...and the households' spare for paper is the live city's, to the bit
-  - L5149 fixture: the settlement took something from the owners
-  - L5150 the pending settlement takes what the live city's takes, to the bit
-  - L5151 ...from every cell what the live city's takes, to the bit
-  - L5152 a load blind to the slot would take more of it from the owners: the check can fail
-- **L5154 ASH4: a save of this format from before the slot loads at its own width, with the cushion it was written under**
-  - L5158 fixture: the save is this build's format at today's width, the outgoings its cells' last slot
-  - L5169 the save at the old width loads
-  - L5177 every other position of every cell is where the full-width load puts it, to the bit
-  - L5185 its cells read no outgoings until the month plans
-  - L5186 ...so every cell's cushion is the one the save was written under, three months of take-home, to the bit
-  - L5187 fixture: which for the owners is less than today's
-  - L5189 ...and the month after the load plans them again: the owners' outgoings are struck, and the money audit closes
-- **L5200 RES4: the month's parking bill and the statement's parking line cross a save (REV-RES4)**
-  - L5202 fixture: 3 C08 and 4 C07 stand at once
-  - L5208 fixture: the housing market is active, bays are let (
-  - L5221 fixture: the statement has a nonzero parking line (tier
-  - L5222 the city with its bays billed saves
-  - L5226 ...and loads
-  - L5227 (a) the month's parking bill reloads to the bit (
-  - L5237 (b) every statement of the loaded city is the live city's before any press, to the bit (
-  - L5243 (b) ...the loaded statement's fees carry the parking line, the row's bills over its households
-  - L5244 (b) ...a line that is not nothing (
-  - L5249 the save carries the figure by name, to the bit
-  - L5256 (c) a save without the key loads, and its month's parking bill is none
-- **L5316 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
-  - L5318 fixture: the twelve-nation world file is beside the classes
-  - L5375 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
-  - L5376 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
-  - L5379 fixture: with the file named, the city built a market and solved the year it is in (
-  - L5383 fixture: it tallied its trade by partner, and one year turned into the history (
-  - L5386 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
-  - L5391 fixture: the house order past the yard was placed (
-  - L5395 saved
-  - L5397 the save writes the market's year, its prices and scales, and the trade by partner
-  - L5402 fixture: the city built the world's moneys with the market, in the city's month
-  - L5407 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
-  - L5411 fixture: the city built the policy rates with the moneys, in the city's month
-  - L5415 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
-  - L5417 fixture: the city's price of money is the US's policy rate (
-  - L5419 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
-  - L5422 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
-  - L5423 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
-  - L5428 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
-  - L5439 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
-  - L5452 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
-  - L5457 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
-  - L5460 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
-  - L5463 ...and saved again it is a full array (
-  - L5472 a currency whose gold broke (
-  - L5476 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
-  - L5477 ...and the city's own, which never broke off gold, saves 0
-  - L5485 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
-  - L5490 ...a restore returns both to the bit, and what it saves is what it read
-  - L5494 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
-  - L5496 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
-  - L5500 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
-  - L5505 ...and the history writes each finished year's table by partner and good (1)
-  - L5513 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
-  - L5519 a load builds the market and restores its year
-  - L5522 ...its mill prices and supply scales bit for bit
-  - L5529 ...restored and not solved again: no sweeps in the loaded market (
-  - L5532 a load restores the world's moneys in the month they were saved in, the very same state to the bit
-  - L5534 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
-  - L5537 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
-  - L5540 ...and the history's policy series as they were
-  - L5557 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
-  - L5558 ...the trade by partner, the month and the year to date, as it was
-  - L5559 ...the finished years in the history
-  - L5561 ...so the map's feed is last month's trade at once: its month, its lanes and its year to date
-  - L5574 ...and every good's market stands at the band it was struck at (
-  - L5577 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
-  - L5579 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
-  - L5584 ...and the policy rates and the city's price of money to the bit (the US's rate
-  - L5588 the month after runs the same in both: the cash to the cent and the trade by partner
-  - L5601 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
-  - L5614 a save with no world moneys loads, and they are caught up from the first January to the saved month (
-  - L5616 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
-  - L5625 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
-  - L5640 fixture: with no world file the city has no market and no partner record
-  - L5642 ...no moneys either, and its D$ has no world (WN4)
-  - L5644 saved
-  - L5646 ...and its save writes none of the new keys, in the markets or beside them
-  - L5650 ...no policy rates, and its price of money is the constant (XR4)
-  - L5654 ...every market on the goods' literals
-- **L5679 current-format land repair and refusal**
-  - L5695 a current-format save's changed land figure loads and redraws its actual ground
-  - L5719 ...and the refused save is untouched
-- **L5844 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
-  - L5876 
-  - L5882 ...and matches the city that was saved
-  - L5908 
-  - L5911 ...and it is back at month one
-- **L5913 5. WHAT A RELOAD MUST NOT FORGET**
-  - L5952 the mine has a payroll at all after a load
-  - L5953 ...and it is the payroll it was working
-  - L5957 utility income survives a load
-  - L5959 the residents' statement is not blank after a load
-  - L5961 ...and the government's revenue block is not either
-  - L5969 ...and rebuilding it does not book the month twice
-  - L5977 the population trend survives, so forecasts are not flat
-  - L5985 every sector's losing streak survives a load
-  - L5992 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
+  - L535 fixture: the settled water wrote itself
+  - L537 the water the last month settled survived, every figure to the bit (SW2)
+  - L538 ...and back in the reading the crews' rule takes
+  - L541 fixture: the map's stamp wrote itself
+  - L542 the city map's stamp survived, every bit (0.7.60)
+  - L547 fixture: the fuel month wrote itself
+  - L548 the drivers' fuel month survived, every figure (0.7.62)
+  - L553 fixture: the homes' fuel sale wrote itself
+  - L554 the homes' fuel sale survived, every figure (R0e)
+  - L558 fixture: ...and a save with no sale wrote itself
+  - L559 ...and a month that struck none writes no homeFuelSale (R0e)
+  - L560 fixture: ...and a save with no map wrote itself
+  - L561 ...and a save with no map carries no stamp
+  - L564 ...and the land it rebuilds is the land written
+  - L565 a save written now carries no parcels and no iron pool, which only an older save is read for
+  - L569 ...and an older save's iron pool reads, for the conversion: its sites
+  - L570 ...and its tonnes
+  - L571 ...and no land of its own
+  - L572 ...and no water rights, which the load derives (0.7.59)
+  - L573 ...and no settled water, which the load strikes (SW2)
+  - L574 ...as it does one that is not whole: short of its figures, a works' id without what it treats, or a figure that is none
+  - L576 ...and what one works would treat is a finite figure in the save, as the rest is
+  - L578 ...and no city map, which waits to be asked for (0.7.60)
+  - L579 ...and no fuel month, which the load derives as that build struck it (0.7.62)
+  - L581 ...and no homes' fuel sale, which holds nothing to charge (R0e)
+  - L582 the slot list reads the same name off the same file
+  - L586 a save with none of the eight reads as the founding every city had before 0.7.10
+  - L591 ...and its header says Danzik
+  - L593 ...and its world is the one its name, treasury, ground and month make (0.7.56)
+  - L598 a save from 0.7.10 to 0.7.55 reads the seed its own fields make
+  - L601 a save from before the path reads Nations.DEFAULT_PATH and DEFAULT_SEED, and carries neither key (WN1)
+  - L607 ...and a path this build does not know reads the default path, and a missing seed the default seed
+  - L614 no file paths leaked into the save
+  - L626 two months recorded
+  - L627 HistorySave wrote itself
+  - L628 ...to its own file, not over the save
+- **L631 7. construction survives a save**
+  - L688 fixture: the depots were ordered, three of the builders' months and one over (
+  - L695 fixture: the order is more than the sites' month can build
+  - L707 fixture: something is genuinely mid-build
+  - L733 saved
+  - L742 RES2 inventory cohorts survive the actual load rebuild
+  - L745 depots still under construction
+  - L747 stores still under construction
+  - L749 and the part-finished work came back
+  - L756 land committed to unfinished sites is still committed
+- **L759 7b. the warning survives a save**
+  - L808 an unprotected city with a fresh shed IS warned
+  - L818 the month construction last shed came back
+  - L820 ...and the capacity it has sold since
+  - L822 ...and it is still unprotected
+  - L824 ...so the player is still being warned
+  - L829 protecting construction takes the warning down
+  - L840 a dismissed warning stays dismissed across a reload
+- **L843 8. a save with nothing else built**
+  - L856 nothing is finished yet
+  - L858 but one is being built
+  - L860 saved
+  - L864 it did not vanish
+- **L867 8b. a stack emptied keeps its place (0.7.103)**
+  - L882 fixture: the gravel road's stack stands empty, ahead of the houses
+  - L887 saved
+  - L890 ...and the loaded city stands the same stacks in the same order, the empty one in its place
+  - L894 ...with nothing in it
+- **L897 9. the headline income does not move**
+  - L904 property tax survived the round trip
+  - L919 the city actually charges retail something
+  - L921 retail's property tax expense came back
+  - L924 real estate's did too
+  - L927 ...and the line on the statement with it
+  - L934 the sector charges are part of the city's total
+- **L937 10. the whole figure, to the cent**
+  - L952 the city has people at all
+  - L953 population is not invented by loading
+  - L995 goods reached the shops, which the mills had to make first
+  - L997 ...so the figures compared below are not all zero
+  - L1001 business tax
+  - L1003 wage tax
+  - L1005 retail cost of goods
+  - L1008 ...and the month in progress
+  - L1024 next-month income is identical across a save
+  - L1027 sales tax
+  - L1029 monthly GDP
+  - L1048 fixture: the city kept more than a year of GDP
+  - L1049 a loaded city has the months its history kept, up to ten years
+  - L1052 ...and its year is the live city's to the bit: the rolling year saved exactly (0.7.81)
+  - L1057 fixture: the save carries the rolling year
+  - L1062 ...and a save without it (before 0.7.81) reads its year from the history's last twelve months
+  - L1068 construction backlog
+  - L1070 construction unearned revenue
+  - L1073 construction cash
+  - L1085 the city did lose something
+  - L1086 the demolition log came back
+  - L1088 ...with its entries intact
+  - L1091 the write-off record came back
+  - L1106 the city did finish something
+  - L1107 the build log came back
+  - L1109 ...with its entries intact
+  - L1112 ...and the merged quantities unchanged
+- **L1116 11. a city that is still MOVING**
+  - L1183 fixture: the order's month moved the town's people
+  - L1184 fixture: the city really is still growing
+  - L1186 fixture: ...and its statement describes a smaller month than the one in progress
+  - L1199 saved mid-growth
+  - L1207 the workforce that worked the month came back
+  - L1209 wage tax
+  - L1211 retail gross revenue
+  - L1214 ...and the month the shops are in
+  - L1217 industrial gross revenue
+  - L1220 sales tax
+  - L1222 monthly GDP
+  - L1224 and next month's income, to the cent
+- **L1227 12. a city that OWES money**
+  - L1258 the city really does owe something
+  - L1260 ...and has interest on the books waiting to be charged
+  - L1266 saved in debt
+  - L1275 the debt came back
+  - L1285 fixture: the households hold some of it
+  - L1287 ...and still do after the reload, cell by cell
+  - L1290 ...which is what the paper says they hold
+  - L1293 ...and the discount still to accrete on it came back
+  - L1296 ...and so did the interest it had already accrued
+  - L1299 ...so next month's income still shows the deficit
+  - L1303 fixture: the bond really booked some interest in the month
+  - L1305 ...and each kind's interest booked came back with the save
+  - L1310 fixture: the city kept a curve for six months, and the bond a path and a sale
+  - L1313 ...and the curve book came back with the save
+  - L1315 ...and the bond's price path and its sale
+  - L1328 and a month later both cities have paid the same bill
+- **L1332 12b. ...AND ONE THAT OWES ABROAD (2026-09-21)**
+- **L1350 and a city with dollars owed abroad**
+  - L1376 fixture: the rate was moved for the revaluing month
+  - L1380 fixture: the city really does owe dollars
+  - L1382 fixture: ...and the rate really did move them this month
+  - L1385 saved owing abroad
+  - L1388 what the currency did to the debt this month reloads (CD7's booked line)
+  - L1390 ...and what it has done to it since founding (the history's sum of the line)
+  - L1392 fixture: ...which is not nothing after a month with a move
+  - L1397 fixture: the city paid a coupon abroad this month, and EARNED's expenses carry it
+  - L1400 the month's coupons abroad reload with the save
+  - L1401 ...and the reloaded city's EARNED expenses carry it
+  - L1406 fixture: the month's move booked an exchange gain or loss on the dollar bond
+  - L1408 the month's exchange gain on the foreign debt reloads, in the government block
+  - L1410 ...and the result with it
+  - L1413 fixture: the history kept the line, a month for a month, and it is in the last
+  - L1415 ...and the history's series reloads
+  - L1420 fixture: the dollar bond remembers the rate it was sold at
+  - L1422 ...and each sale's rate reloads with the piece, so what the exchange has done since the sale reads the same
+  - L1431 fixture: the city has a full year of rates, and the D$ moved over it
+  - L1433 the year of rates reloads, so a run on the currency fires in the loaded city as in its original
+- **L1436 13. AND NOTHING READS ZERO ON A FRESHLY LOADED CITY**
+- **L1489 and a freshly loaded city reads what the live one reads**
+  - L1644 fixture: the city has a household cell to leave without means
+  - L1655 fixture: another household cohort receives the poor cohort's securities
+  - L1690 fixture: the bank opened and started paying its savers
+  - L1819 fixture: the world is short of a company the households hold, lent by the cells, with collateral held against it and a record stamped
+  - L1824 saved a city with one of everything in it
+  - L1832 fixture: savers really were being paid something
+  - L1834 fixture: the schools really were running
+  - L1837 fixture: the dial really did pay out
+  - L1840 fixture: somebody really was hungry
+  - L1842 fixture: the tiers really were shopping
+  - L1853 fixture: the city really was paying for repairs
+  - L1855 what the city paid to keep its buildings up
+  - L1858 ...the budget's repairs line, which is what it paid
+  - L1861 ...and the line is the bill it paid, not nothing
+  - L1863 ...so the budget's spending, with it, is the same
+  - L1872 fixture: the investors left a word on some sector
+  - L1874 the investors' last word survives a save, slot for slot, word for word
+  - L1878 what savers are paid
+  - L1882 the founding record reads the same: the name
+  - L1883 ...the money
+  - L1884 ...the treasury it was founded with
+  - L1885 ...the vault
+  - L1886 ...and the world it was founded into
+  - L1888 ...and the ground it stands on (0.7.56)
+  - L1889 fixture: the whole city was founded on a path and seed that are not the defaults (WN1)
+  - L1891 ...and the path of the world beyond it (WN1)
+  - L1892 ...and the seed that draws it
+  - L1893 the refinery's crude mix, light, medium and heavy (0.7.79)
+  - L1899 the refiners' idle months by kind, the spread planner's (0.7.82)
+  - L1904 fixture: Copper Refining's planner holds a full year of one more's earnings for two kinds and five months of the last Rod Mill's
+  - L1910 the processing planners' year, one more's: the smelter's months (CY1)
+  - L1911 ...its mean
+  - L1912 ...the Rod Mill's months
+  - L1913 ...its mean
+  - L1914 ...and what the last Rod Mill earned, over its year
+  - L1915 ...the smelter, none of which stood, has no last one's year after the load either
+  - L1919 ...and the figures themselves, month by month, newest first
+  - L1920 ...and the holding the last Rod Mill's figures were noted at (REV-CY1), in the saved extras and read back the same: a smaller one would start its year again
+  - L1924 the wells' vintages, each batch's month, count and kind (0.7.84)
+  - L1926 the oil at sea's platforms - each one's field, wells and month - and pipelines, each one's field,
+  - L1931 fixture: the reserve really did hold crude, with a release standing and a month to settle
+  - L1933 the strategic reserve's crude (0.7.85)
+  - L1934 ...its book
+  - L1935 ...its release
+  - L1936 ...what it bought at home and abroad, for the strike
+  - L1938 ...what it sold and shipped
+  - L1940 ...and what the last strike settled abroad
+  - L1944 fixture: the city held old steel from three sellers, and a month of the yards' record
+  - L1946 the old steel standing to be bought (0.7.123)
+  - L1947 ...the households' of it
+  - L1948 ...the offcuts' of it, by source
+  - L1949 ...what arose in the yards' last month, and from cars
+  - L1951 ...what they bought and sent to landfill
+  - L1952 ...the price they paid a tonne
+  - L1953 ...and who was paid what
+  - L1956 fixture: the city held old copper from two sellers, and a month of the scrap refineries' record
+  - L1958 the old copper standing to be bought (0.7.133)
+  - L1959 ...a seller's of it, and by source
+  - L1961 ...what arose in the refineries' last month, bought, to landfill, and the price
+  - L1963 ...and who was paid what for it
+  - L1976 the ports' month: each kind's share in force and whether it goes before the railway, crude's class,
+  - L1980 fixture: the forecourts really were selling the drivers' petrol
+  - L1982 the forecourts' litres at the pump (0.7.83)
+  - L1983 ...past the stations
+  - L1984 ...what the stations could sell
+  - L1985 ...the pump price
+  - L1986 ...the queue's
+  - L1987 ...the wholesale a litre
+  - L1988 ...the drivers' bill
+  - L1989 ...and what of the wholesale the world was paid
+  - L2002 fixture: the bank really had a price with every part in it
+  - L2005 the bank's prime
+  - L2006 ...what a household pays it
+  - L2008 ...what the carry trade is lent at
+  - L2010 ...its running costs per dollar lent
+  - L2012 ...what it expects to lose
+  - L2014 ...and how much of its money came from the window
+  - L2022 its year of costs came back whole
+  - L2023 the profit it booked after its close
+  - L2033 fixture: the bank really had set something aside
+  - L2034 what the bank has set aside against its loans
+  - L2045 
+  - L2046 ...and its assets
+  - L2047 ...and the risk its next loan is priced at, over prime
+  - L2058 fixture: the city's landlords owe insured mortgages, and paid them down this month
+  - L2060 what the landlords owe on their mortgages
+  - L2062 ...at the rate each was written at for its term
+  - L2064 ...their next payment
+  - L2065 ...their next renewal
+  - L2066 ...the principal the month's payments took
+  - L2068 ...the premiums the insurance has taken over the city's life
+  - L2070 ...and the claims it has paid
+  - L2071 ...the budget's premium line
+  - L2073 ...and its claims line
+  - L2075 ...and the bank's book of them
+  - L2086 fixture: the city's businesses owe bonds, and orders rest on their books
+  - L2088 the bonds outstanding
+  - L2089 ...their face
+  - L2090 ...the households' of it
+  - L2091 ...the bank's
+  - L2092 ...the companies'
+  - L2093 ...the world's
+  - L2094 ...their coupon, weighted
+  - L2101 ...the orders resting on their books
+  - L2102 the households' bonds
+  - L2112 HC1 card positions and settled flows cross the loader
+  - L2113 HC2 annual debt surveys cross the history loader
+  - L2115 used-car trade and asset mark cross the city loader exactly
+  - L2117 fixture: the saved used-car mark is an actual positive trade price
+  - L2121 the month's used-car price crosses the loader, the households' cars' mark
+  - L2123 HC2 current debt statistics cross the fully populated city loader exactly
+  - L2133 ...each cell's own, bond by bond, by its name (
+  - L2143 the shares' last trades and fair values
+  - L2144 ...and the orders resting on their books
+  - L2148 the world's short of
+  - L2149 ...the collateral held against it
+  - L2150 ...the shares the cells lend
+  - L2151 ...the shares the fund lends
+  - L2152 ...the month's fee the cells were paid
+  - L2153 ...and the fund
+  - L2154 ...the fund's own income from it, the month's and the life's (LF1)
+  - L2159 ...and its ledger's LENDING_FEE rows
+  - L2160 ...which are the fee it was paid, so the comparison is not of two zeros
+  - L2161 ...what the short has paid at the dividends over the city's life
+  - L2163 ...the quote it is short at
+  - L2172 ...every company's together
+  - L2173 ...shares sold short and what they fetched, over the city's life
+  - L2175 ...shares covered and what that cost
+  - L2177 ...the asks posted and the months a short stood open
+  - L2179 ...the margin calls and the recalls
+  - L2181 ...and the fees paid
+  - L2182 ...and what a unit of them is worth this month
+  - L2184 the bank's bonds, at what they cost it
+  - L2185 ...weighed as loans
+  - L2186 ...and the capital its book's concentration adds
+  - L2188 the month's issues, for the Bonds page
+  - L2189 ...the coupons paid abroad, for the Trade tab
+  - L2190 ...the world's purchases
+  - L2191 ...last month's book
+  - L2192 ...and over the city's life, the coupons the households were paid
+  - L2195 
+  - L2196 ...what bondholders have lost on them
+  - L2197 ...its month's bond lines on the sector screen
+  - L2203 ...how long the bank's book has not kept its branches' staff
+  - L2205 ...and its capital against everything it has lent
+  - L2207 the builders' salvage at what they paid for it
+  - L2209 ...the month's provision
+  - L2210 ...the capital target it chose
+  - L2211 ...its interest income, on the reloaded Profit page
+  - L2212 ...its fees
+  - L2213 ...its profit before tax
+  - L2214 ...what it kept
+  - L2215 ...what it paid its owners, this month and over the year
+  - L2217 ...and the equity it opened the month with
+  - L2223 its month's
+  - L2231 ...and its allowance, book by book
+  - L2238 fixture: the bank had last month on file
+  - L2239 last month's profit, beside this month's, on the reloaded Bank tab
+  - L2241 ...the last twelve months' interest
+  - L2243 ...this month's interest from the businesses
+  - L2245 ...and its year of statements came back whole
+  - L2252 fixture: the bank had a year of balance sheets on file
+  - L2253 its equity a year ago, on the reloaded Balance sheet page
+  - L2255 ...what the businesses owed it then
+  - L2257 ...and the year of sheets came back whole
+  - L2259 ...and this month's sheet leaves the same unexplained
+  - L2266 fixture: the bank keeps its equity in two parts
+  - L2267 its paid-in capital, on the reloaded Balance sheet page
+  - L2269 ...its retained earnings
+  - L2270 ...and the two still add up to its equity
+  - L2278 the rollover's setting survives a save
+  - L2280 ...its ledger and its record with it
+  - L2283 ...and what a reloaded city says falls due next month
+  - L2285 ...and the year's surplus it would net from
+  - L2287 fixture: the households really paid account fees
+  - L2289 what the households paid in account fees
+  - L2292 tier
+  - L2295 what the dial paid out
+  - L2297 the schools' payroll
+  - L2299 ...their upkeep
+  - L2301 ...the fees they waived
+  - L2303 ...and the fees they collected
+  - L2305 the hunger inside the sick rate
+  - L2308 fixture: the health premium really was collected
+  - L2310 the fee scale
+  - L2312 ...and the health premium
+  - L2314 ...the scale the service charges at
+  - L2316 ...what the premium raised
+  - L2318 ...what the households paid of it
+  - L2320 ...the treatment bill at full service
+  - L2334 fixture: the live city's care charged fees, and they add up to its line
+  - L2344 just loaded, care's fees by kind add up to its line as the live city's do
+  - L2346 row
+  - L2348 row
+  - L2357 households doubled up
+  - L2359 ...and the ones a studio turned away
+  - L2363 tier
+  - L2365 tier
+  - L2368 the government's surplus
+  - L2371 ...and the business tax inside it
+  - L2386 fixture: the treasury's journal had lines in it
+  - L2387 the treasury's journal has as many lines as it had
+  - L2389 ...line
+  - L2391 ...and still says
+  - L2394 ...and what the journal left unexplained
+  - L2407 fixture: the city drew people and somebody moved this month
+  - L2409 the draw the People page shows
+  - L2410 ...its jobs' half
+  - L2411 ...and its homes' half
+  - L2412 ...the posts it was struck on
+  - L2413 ...the people the homes hold
+  - L2414 ...the residents a post supports
+  - L2415 ...senior care's pull
+  - L2416 ...the rent's
+  - L2417 ...and crime's
+  - L2418 how much of the draw housing let in
+  - L2419 the payroll in trades whose people may leave
+  - L2421 the month's arrivals
+  - L2422 ...and the brake they took (WG2-R)
+  - L2423 ...and its departures
+  - L2424 ...the ones the work pushed out
+  - L2425 ...the ones who went broke
+  - L2427 ...and the ones crime drove out
+  - L2429 who arrived:
+  - L2431 who left:
+  - L2438 ...and which of the arrivals held a licence
+  - L2441 fixture: people died this month
+  - L2442 the dead of age
+  - L2443 ...the killed
+  - L2444 ...and the ones who aged out at 120
+  - L2446 fixture: people died of the causes of 1900 this month
+  - L2447 ...the dead of the causes of 1900
+  - L2450 ...the dead of
+  - L2451 ...and in the last twelve months
+  - L2452 ...and since the city began
+  - L2454 fixture: the causes' book holds the month's dead
+  - L2455 ...the people sick of TB
+  - L2456 the people off sick with the influenza
+  - L2459 ...which with illness's and the causes' are the month's dead
+  - L2464 fixture: the shops handed over less than the households planned
+  - L2466 the share the shops handed over
+  - L2471 fixture: somebody could not afford a basket even at full shelves
+  - L2473 ...the hungry even at full shelves
+  - L2474 ...who are some of the hungry, never more
+  - L2485 fixture: the migration array is longer than the history it opens with
+  - L2491 a format-29 migration array loads its wage history
+  - L2492 ...with the month's draw at 0
+  - L2493 ...and its arrivals at 0
+  - L2496 ...and a length it does not know is refused whole
+  - L2507 fixture: the city's migration saved a room, the doors counted
+  - L2509 fixture: ...and months of wage history, and a draw
+  - L2519 a migration array from before the room loads its wage history and its streaks
+  - L2520 ...and the month's draw
+  - L2521 ...with no room read: NaN, no census
+  - L2525 ...and every other slot as it was saved, the months recorded and the mixes with them
+  - L2538 a migration array from before the brake (WG2-R) loads all else, the brake read as 1
+  - L2544 a format-29 pyramid loads its people
+  - L2545 ...and its dead
+  - L2546 ...with no cause under them
+  - L2551 a format-29 row array loads the shelves as full
+  - L2552 ...and nobody hungry at full shelves
+  - L2553 ...but still its hungry
+  - L2574 fixture: the city shipped goods and landed goods this month
+  - L2575 every sector's units shipped and landed this month cross a save
+  - L2584 fixture: the city sold abroad and bought from abroad this month
+  - L2586 a freshly loaded city reads the month's balance of payments the live one read
+  - L2595 the month is counted after a load of a save that carried it
+  - L2612 fixture: hot money arrived in the month the city is saved in (
+  - L2613 a freshly loaded city reads the hot money's month the live one read: arrived, departed, on doubt and the doubt's lifetime, to the bit
+  - L2619 ...and what ran home in a risk-off, the hot money's and the carry's, the month's and since founding, and the months it did, as they were
+  - L2643 fixture: the city's households had incomes after their fixed bills
+  - L2644 each cell's income after its fixed bills crosses a save (
+  - L2646 ...and its month's outgoings and its cushion, to the bit (ASH4)
+- **L2648 13b. a bond in the saved history (HD1, 2026-10-29)**
+- **L2658 a bond in the saved history**
+  - L2662 fixture: the city's businesses owe bonds, and the series has its months
+  - L2664 the series' last point is the face outstanding, to the cent of a thousand
+  - L2666 ...and it is above zero, one point per month of the axis
+  - L2669 fixture: the reloaded history has the points to compare
+  - L2670 a reloaded city's history reads the same points, month by month
+  - L2676 fixture: the city owes loans and mortgages too, to be scaled beside the bonds
+  - L2684 a hundred-for-one reform scales the bonds' series, every month, as it scales the debt beside it
+- **L2687 14. a reloaded city PLAYS ON as the one it was saved from**
+  - L2746 fixture: the price index is four shopping months short of its basing when the city is saved
+  - L2749 fixture: the shops handed over less than the households asked for
+  - L2751 fixture: the price index has not been based yet
+  - L2753 saved a city in its first two years
+  - L2758 the share the shops handed over came back
+  - L2764 fixture: the index was based in those six months, in the city saved
+  - L2765 ...and in its reload
+  - L2766 six months on: the price index
+  - L2768 ...the sick rate
+  - L2769 ...the treasury
+  - L2770 ...the households' savings
+  - L2772 ...the bank's equity
+  - L2774 
+  - L2818 fixture: the town laid a spur and a depot of its own
+  - L2828 fixture: the railway hauled in the month the city was saved
+  - L2830 fixture: ...its groceries among the freight, and its price index based
+  - L2832 saved a city whose railway hauls
+  - L2855 fixture: every sector's save carried the month's units, and the copy carries none, as before 0.7.46
+  - L2870 a reloaded city's first month is its unsaved twin's: population, arrivals and the price index
+  - L2878 ...and from its save without the month's units, the first haul is the month's: its tonnes and its bill
+  - L2889 ...a month on, every pool the money audit reads, and the people
+  - L2936 fixture: the college town is short of power, and its services have struck next month's ratio over the one its month ran at
+  - L2938 fixture: ...and students who finished a course wait for the next census to carry what they borrowed
+  - L2940 saved the college town
+  - L2944 the reload holds the month's power ratio and the graduates waiting
+  - L2953 fixture: the town's month struck flows for the next census to carry (HS1)
+  - L2954 ...and the reload holds them, slot by slot
+  - L2966 a month on, its twin is the town that never reloaded: every pool the money audit reads, and the people, to the bit
+  - L2968 ...the student loans repaid
+  - L2969 ...the households' savings, which the flows carried at the census (HS1)
+  - L3001 fixture: the buses carried people and their staff drew wages
+  - L3003 fixture: ...and its households own cars, and their drivers burn fuel
+  - L3005 saved a city with buses
+  - L3010 a reloaded city has the month's transit bill
+  - L3016 a reloaded city has the same riders, fuel price and bill
+  - L3024 fixture: the save carries the bill and the commute by name
+  - L3032 ...and a save from before 0.7.49 derives it, as the load always did
+- **L3038 a recording's switch and id cross a save (TR1, 2026-10-31)**
+  - L3053 fixture: the played city is recording, with an id, and its three months are kept
+  - L3055 saved with recording on
+  - L3058 the switch and the id cross a save: both back
+  - L3062 fixture: the save holds the two keys
+  - L3073 a save written without the keys reads back off: no switch, no id
+- **L3076 the city's fund, its rescue setting and the bank's preferred (0.7.14)**
+  - L3089 fixture: the city has a bank to ask it for preferred
+  - L3094 fixture: the bank is open, not in resolution, before it is put under its minimum
+  - L3101 fixture: the bank is under its minimum and its offer waits
+  - L3103 saved it with the offer waiting
+  - L3106 a pending offer survives a save, with the month it was made
+  - L3109 ...asking for the same
+  - L3111 fixture: the city bought the preferred
+  - L3134 fixture: the fund holds a share of a company the world sells and somebody stands bid for
+  - L3141 fixture: the desk carries its inventory at other than today's quote, as after a share traded since the step
+  - L3143 saved it with the preferred bought and an order waiting
+  - L3146 the dial and the rescue setting survive a save
+  - L3148 ...the fund's cash
+  - L3149 ...what the hand paid in
+  - L3150 ...the hand's order, waiting for the step
+  - L3152 ...the answer and its month
+  - L3155 ...the preferred outstanding
+  - L3156 ...its arrears
+  - L3159 fixture: the preferred the city bought is on the bank's books, live and reloaded
+  - L3162 ...its anniversary, its cap on the dividend and its warrants
+  - L3167 ...the desk's inventory as the bank carried it, not re-marked from the quote
+  - L3168 ...and the bank's equity with it in
+  - L3169 ...its three parts still adding up
+  - L3170 ...and what the fund is worth
+  - L3179 fixture: the fund's record has rows to keep
+  - L3180 its cost basis survives a save: lots, rows, its start
+  - L3185 ...what its holdings cost
+  - L3186 ...what they realized
+  - L3190 fixture: its buys were worth something at the step's value
+  - L3191 ...what its buys were worth at the step, a bargain's measure
+  - L3193 ...and the fund's worth on the history, month by month
+  - L3215 all price-model series come back on the history, month by month
+  - L3216 ...the month's move in credibility, the anchor's eighth slot
+  - L3223 ...and every price component's chained level, the index's tail
+  - L3226 fixture: the save carries the ledger inside the fund
+  - L3233 a 0.7.38 save's ledger is seeded at its load
+  - L3238 ...its holdings and cash what they were
+  - L3253 fixture: over the default it owes what it sells for, and paid some late
+  - L3255 saved it drawing 10% a month
+  - L3258 the withdrawal and what it owes cross a save
+  - L3268 fixture: the save carries the dial and the month's two new slots
+  - L3277 ...an older save loads Norway's rule, owing nothing
+  - L3294 saved it with its treasury gone into deficit since the market's strike
+  - L3303 fixture: re-struck off the saved cash, the city's rate would come back different
+  - L3305 the city's rate comes back as the month struck it
+  - L3306 ...and its ten-year rate, which the fund's bonds are marked on
+  - L3307 ...and the overdraft the market priced
+  - L3318 a quote is not a sale: previewed twice, the tally has not moved
+  - L3321 fixture: a booked sale is counted, and is the last
+  - L3323 saved it with the sale counted
+  - L3326 the tally crosses a save, every slot of it
+  - L3329 ...the last sale's figures with it
+  - L3332 fixture: the save carries the tally
+  - L3336 a save from before it loads an empty tally, over a city that had a count
+  - L3362 fixture: the register was saved at this build's length
+  - L3366 an older save loads with an empty fund, the dial at 0 and the rescue on the button
+  - L3370 ...no preferred and nothing owed on it
+  - L3377 ...and no city shares or bonds
+  - L3378 ...and its ledger begins at the load, nothing to seed
+  - L3381 ...and its register otherwise the save's: the bank's shares in issue
+- **L3384 the oldest format this build loads (0.7.108)**
+  - L3408 REV-RES2 P3: the format60 fixture has its native pre-inventory schema and original build
+  - L3430 fixture: exactly one below the floor still reads as an older, unloadable header
+  - L3435 the exact one-below-floor boundary is refused without applying it or rewriting its bytes
+  - L3438 fixture: three saves and their histories in the folder
+  - L3442 fixture: its native format60 header reads below the floor
+  - L3444 the header says this build can no longer read it, not that it is newer
+  - L3446 ...so the slot list marks it and offers no load: there, not damaged, not loadable
+  - L3455 the load refuses it, in the words naming the build that saved it
+  - L3457 ...which name that build twice, this one, and that this one cannot read it
+  - L3462 ...and the log says the same, with the save's format and this build's
+  - L3466 ...and nothing of it is applied
+  - L3471 a save stamped by no build is refused too, naming none
+  - L3473 ...\"an older build\"
+  - L3477 a newer build's save is still marked newer, not older, and not loadable
+  - L3482 ...and still refused as before, as from a newer version
+  - L3491 every refused save byte for byte as it was, and nothing written beside it
+  - L3497 a save at the floor is loadable
+  - L3501 ...and loads, at the month it was saved
+  - L3511 REV-HC1 P5: the populated continuation starts from its actual format-62 save
+  - L3512 REV-HC1 P5: the populated format-62 city continues its card stocks, services, loan book and capital
+  - L3515 FC2: a split factor deeper than a trillion to one loads as it was saved
+  - L3516 ...and none, a negative or a NaN at the floor the load always had
+- **L3790 acute influenza shares beside the saved sickness ring (R0h)**
+  - L3798 fixture: each age band has an acute influenza share to save
+  - L3800 the acute fixture saved
+  - L3803 the acute shares are written separately from the ring
+  - L3807 every acute share and every ring slot cross the actual load to the bit
+  - L3811 ...the visible sick share of
+  - L3813 ...the youngest sick bar
+  - L3815 ...the chronic Health rate
+  - L3819 an old save without acute shares loads none, even over a city that had them
+- **L3833 allocated land survives an ordinary load (AW2)**
+  - L3849 fixture: the injected footprint exceeds owned land but the live ledger has room for a house
+  - L3852 saved the discrepant live city in scratch
+  - L3856 the ordinary load succeeded
+  - L3857 the live allocation came back
+  - L3858 the live free ground came back
+  - L3859 the live building footprint came back
+  - L3861 the live ground price came back
+  - L3862 the next building quote is unchanged
+  - L3866 the live city orders its next house
+  - L3867 the ordinary load orders the same house
+  - L3868 both orders consume the same ground
+  - L3869 both orders leave the same free ground
+  - L3870 both orders leave the same treasury
+  - L3871 both orders leave the same number on site
+  - L3881 a save without the allocation key still reads its building footprint
+  - L3883 fixture: that reconstruction refuses the very same house for land
+  - L3886 saved an explicit zero allocation in scratch
+  - L3889 an explicit zero allocation comes back as zero
+- **L3894 a saved land ledger follows changed catalogue plots (AW2)**
+  - L3906 fixture: an old-catalogue house is placed with its ground allocated
+  - L3912 saved the old catalogue plot and its allocation
+  - L3917 fixture: the plot changed between save and ordinary load
+  - L3918 changed plots adjust the counter by their footprint delta
+  - L3920 changed plots retain the source city's unallocated gap
+- **L3943 a save right after a hand build, or the founding, plays on as the live city (HBS1)**
+  - L4024 fixture (
+  - L4056 a plot bought before the press is in the save
+  - L4057 ...and the dollars it cost
+  - L4062 a save without the key loads
+  - L4063 ...and reads as none bought
+  - L4064 ...nor any dollar of it
+  - L4065 ...the plot its own
+  - L4108 fixture (
+  - L4120 saved (
+  - L4129 loaded (
+  - L4135 the cash, to the bit
+  - L4136 the people
+  - L4140 every pool of money, to the bit
+  - L4143 the households, the goods and every other saved figure
+  - L4156 every job's wage, to the bit
+  - L4158 the month's fuel: the bill, the imports, the litres
+  - L4161 every field of the two games but the named
+  - L4165 every figure of the two cities' own saves
+  - L4166 ...and the saves byte for byte, but for when each was written
+- **L4365 private and automatic construction continue after a load (AW2)**
+  - L4404 fixture: the short retailer can staff a new shop
+  - L4413 fixture: no free ground, services need works and an unallocated site remains
+  - L4416 saved the town before construction resumes
+  - L4437 every template has the same standing and ordered count
+  - L4438 private planner decisions match after the month
+  - L4439 owned ground matches after the month
+  - L4440 allocated ground matches after the month
+  - L4441 free ground matches after the month
+  - L4442 automatic orders match after the month
+  - L4443 automatic land purchases match after the month
+  - L4444 the automatic order details match after the month
+  - L4448 the continuation actually placed private orders outside the automatic builder's remit (Retail:
+  - L4450 the continuation actually placed automatic orders
+  - L4451 the continuation actually bought ground for those orders
+- **L4471 every id crosses a save, the highest past a gap in the ids too**
+  - L4494 fixture: the highest id,
+  - L4496 fixture: two of it stand
+  - L4499 fixture: the city saved
+  - L4504 the highest id's buildings came back
+  - L4509 ...and every id's count is the one saved
+- **L4540 and a city on the real Earth, saved and read back; a format-37 save on its generated world**
+  - L4557 fixture: a generated city saved
+  - L4561 a generated city writes none of the four Earth fields
+  - L4573 a save at the floor with no worldKind loads, on its seed's generated world (format 37 until FR2)
+  - L4577 ...its land and map the city's that wrote it
+  - L4579 saved again
+  - L4582 ...and writes its own bytes back, but for this build's stamp: its format, version and time
+  - L4585 a format-37 save is refused since 0.8.5: FR2's floor (40) is past the format an Earth city was first written in
+  - L4592 fixture: EarthCheck's fixture is beside the classes
+  - L4608 fixture: a city founded on the real Earth, played four months
+  - L4610 saved
+  - L4612 the save carries its kind, its spot and its data, and its seed (0.7.121)
+  - L4617 ...read back as the same key
+  - L4621 an Earth city reloaded stands on the same Earth world, its land the same, its map read back
+  - L4624 saved again
+  - L4627 ...and writes the same bytes but its time
+  - L4630 two months on: the treasury
+  - L4631 ...the households' savings
+  - L4634 ...and every sector's till
+  - L4635 a map sidecar names its world's whole key: an Earth map is not this seed's generated world's
+  - L4641 the save carries the ground by relief in keys of its own, a row for each holding and each offer standing (ET1)
+  - L4646 ...and no row of the land's own is wider for it: GD4's centre 26, a holding 33, an offer 31
+  - L4650 ...read back, the relief is the city's: its centre's, each holding's and each offer's, to the bit
+  - L4657 the Earth city's save carries who sells each offer, a row for each, where the world file names the sellers - and no key where it does not (WN5)
+  - L4667 ...and reloaded the Earth city stands the same offers, sellers and all, and the same nations sell its ground
+  - L4677 fixture: Perth's window
+  - L4687 fixture: Perth's city holds a purchase with foothill in it and one with shallow sea
+  - L4693 fixture: the land with its relief wrote itself
+  - L4698 a holding with foothill and shallow sea round-trips: the land rebuilt from the file is the land written, every relief figure of it
+  - L4706 ...each holding's own row, the foothill in this one and the shallow sea in that
+  - L4713 an offer whose relief row is set by hand reads it back through its record, and the record is still 29 wide
+  - L4719 a save without the three keys has none of them
+  - L4729 ...reads all flat: the dry ground flat in the centre, in the total and in every holding, nothing steep, nothing shallow (never refused)
+  - L4736 a relief row of the wrong width reads that holding flat and leaves the rest as saved
+  - L4745 a land office restoring an offer reads its relief row, and with none reads it all flat
+  - L4755 a city on one landmass writes no \"landmasses\" key (its save is the old bytes)
+  - L4760 fixture: a square of Goeree-Overflakkee with dry ground and shore, found by search with the model's own reader
+  - L4773 fixture: a terminal stands on the island, which owns shore the city bought and no port at home links
+  - L4775 saved
+  - L4778 the save carries the key \"landmasses\", a row for the terminal's template with the island's id for its one standing unit, and nothing leaving
+  - L4785 read back, the terminal stands on the island again and the land is the same
+  - L4788 saved again
+  - L4791 ...and writes the same bytes but its time
+  - L4799 a save without the key loads - it is not refused - and reads every terminal at home: none on the island, none placed
+  - L4814 a row of a template that is no terminal is passed over (not refused): the terminal's row stands alone
+  - L4826 an Earth save of the format before the landmasses (
+  - L4828 an Earth save of the format before the landmasses (
+  - L4837 a city with no bridge writes no \"bridges\" key (its save is the old bytes), and the island city of the landmasses' block writes none either
+  - L4857 fixture: a Road Bridge stands (built at once) and a Rail Bridge is on site, over a crossing the survey found; the island is linked by the one that stands
+  - L4860 saved
+  - L4862 the save carries the key \"bridges\", a row for each bridge, and the format of every Earth save of this build (no bump)
+  - L4866 read back, the bridges run where they ran, the one that stands links the island, and the land is the same
+  - L4870 saved again
+  - L4873 ...and writes the same bytes but its time
+  - L4880 a save without the key loads - it is not refused - and reads no bridge: none recorded, the island unlinked
+  - L4895 a row of a template that is no bridge, and one of a kind the game does not know, are passed over (not refused): the two real bridges stand alone
+  - L4920 a save with
+  - L4922 ...nothing of it applied, and every file as it was
+- **L4940 and a refused save loaded into a running city leaves that city as it was**
+  - L4951 fixture: the city is loaded and running, past month 1
+  - L4952 fixture: slot 2 is below the floor and slot 5 from a newer build
+  - L4960 the save below the floor is refused, naming the build that still opens it
+  - L4962 ...and the city in play is the same city: its managers the same objects, its month and cash
+  - L4967 the newer build's save is refused, naming the build that opens it
+  - L4969 ...words that name that build and this one
+  - L4972 ...and the city in play is still the same city
+  - L4981 ...and what it saves after both refusals is what it saved before them, key for key
+- **L5018 MKR2: the people the hunger was measured on cross a save, and a save from before them reads as it did**
+  - L5028 fixture: a young city where some went hungry and some came since the sale
+  - L5030 saved
+  - L5036 the slot for the people holds everybody here, as a save of this format always did
+  - L5039 ...and the measured have their own value beside it
+  - L5044 a save and a reload: the measured, the rest, the share and its money half are equal to the bit
+  - L5054 a save from before the value, of a city that has made a sale, loads
+  - L5056 ...measured on everybody it counted, so its share is the one it read itself, to the bit
+  - L5059 ...and nobody of them is missing from it
+  - L5061 ...until its next month, which strikes what the live city's does, to the bit
+  - L5070 a founding city saved
+  - L5075 its save from before the value has no reading
+  - L5078 fixture: the town of people no shop has asked yet, saved
+  - L5082 ...nor has theirs, whatever the count of them says
+- **L5108 ASH4: each cell's outgoings cross a save, and the settlement pending at it pays as the live city's**
+  - L5116 fixture: paper sold between the presses, the households' part allotted and not yet settled
+  - L5118 fixture: owner families whose outgoings are above their take-home
+  - L5120 the city with its sale pending saved
+  - L5123 ...and loaded
+  - L5138 every cell's month's outgoings cross the save to the bit (
+  - L5139 ...and so every cell's cushion
+  - L5141 the households' allotment pending at the save crosses it, cash and face, to the bit
+  - L5144 ...and the households' spare for paper is the live city's, to the bit
+  - L5161 fixture: the settlement took something from the owners
+  - L5162 the pending settlement takes what the live city's takes, to the bit
+  - L5163 ...from every cell what the live city's takes, to the bit
+  - L5164 a load blind to the slot would take more of it from the owners: the check can fail
+- **L5166 ASH4: a save of this format from before the slot loads at its own width, with the cushion it was written under**
+  - L5170 fixture: the save is this build's format at today's width, the outgoings its cells' last slot
+  - L5181 the save at the old width loads
+  - L5189 every other position of every cell is where the full-width load puts it, to the bit
+  - L5197 its cells read no outgoings until the month plans
+  - L5198 ...so every cell's cushion is the one the save was written under, three months of take-home, to the bit
+  - L5199 fixture: which for the owners is less than today's
+  - L5201 ...and the month after the load plans them again: the owners' outgoings are struck, and the money audit closes
+- **L5212 RES4: the month's parking bill and the statement's parking line cross a save (REV-RES4)**
+  - L5214 fixture: 3 C08 and 4 C07 stand at once
+  - L5220 fixture: the housing market is active, bays are let (
+  - L5233 fixture: the statement has a nonzero parking line (tier
+  - L5234 the city with its bays billed saves
+  - L5238 ...and loads
+  - L5239 (a) the month's parking bill reloads to the bit (
+  - L5249 (b) every statement of the loaded city is the live city's before any press, to the bit (
+  - L5255 (b) ...the loaded statement's fees carry the parking line, the row's bills over its households
+  - L5256 (b) ...a line that is not nothing (
+  - L5261 the save carries the figure by name, to the bit
+  - L5268 (c) a save without the key loads, and its month's parking bill is none
+- **L5328 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
+  - L5330 fixture: the twelve-nation world file is beside the classes
+  - L5387 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
+  - L5388 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
+  - L5391 fixture: with the file named, the city built a market and solved the year it is in (
+  - L5395 fixture: it tallied its trade by partner, and one year turned into the history (
+  - L5398 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
+  - L5403 fixture: the house order past the yard was placed (
+  - L5407 saved
+  - L5409 the save writes the market's year, its prices and scales, and the trade by partner
+  - L5414 fixture: the city built the world's moneys with the market, in the city's month
+  - L5419 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
+  - L5423 fixture: the city built the policy rates with the moneys, in the city's month
+  - L5427 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
+  - L5429 fixture: the city's price of money is the US's policy rate (
+  - L5431 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
+  - L5434 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
+  - L5435 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
+  - L5440 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
+  - L5451 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
+  - L5464 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
+  - L5469 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
+  - L5472 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
+  - L5475 ...and saved again it is a full array (
+  - L5484 a currency whose gold broke (
+  - L5488 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
+  - L5489 ...and the city's own, which never broke off gold, saves 0
+  - L5497 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
+  - L5502 ...a restore returns both to the bit, and what it saves is what it read
+  - L5506 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
+  - L5508 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
+  - L5512 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
+  - L5517 ...and the history writes each finished year's table by partner and good (1)
+  - L5525 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
+  - L5531 a load builds the market and restores its year
+  - L5534 ...its mill prices and supply scales bit for bit
+  - L5541 ...restored and not solved again: no sweeps in the loaded market (
+  - L5544 a load restores the world's moneys in the month they were saved in, the very same state to the bit
+  - L5546 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
+  - L5549 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
+  - L5552 ...and the history's policy series as they were
+  - L5569 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
+  - L5570 ...the trade by partner, the month and the year to date, as it was
+  - L5571 ...the finished years in the history
+  - L5573 ...so the map's feed is last month's trade at once: its month, its lanes and its year to date
+  - L5586 ...and every good's market stands at the band it was struck at (
+  - L5589 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
+  - L5591 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
+  - L5596 ...and the policy rates and the city's price of money to the bit (the US's rate
+  - L5600 the month after runs the same in both: the cash to the cent and the trade by partner
+  - L5613 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
+  - L5626 a save with no world moneys loads, and they are caught up from the first January to the saved month (
+  - L5628 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
+  - L5637 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
+  - L5652 fixture: with no world file the city has no market and no partner record
+  - L5654 ...no moneys either, and its D$ has no world (WN4)
+  - L5656 saved
+  - L5658 ...and its save writes none of the new keys, in the markets or beside them
+  - L5662 ...no policy rates, and its price of money is the constant (XR4)
+  - L5666 ...every market on the goods' literals
+- **L5691 current-format land repair and refusal**
+  - L5707 a current-format save's changed land figure loads and redraws its actual ground
+  - L5731 ...and the refused save is untouched
+- **L5856 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
+  - L5888 
+  - L5894 ...and matches the city that was saved
+  - L5920 
+  - L5923 ...and it is back at month one
+- **L5925 5. WHAT A RELOAD MUST NOT FORGET**
+  - L5964 the mine has a payroll at all after a load
+  - L5965 ...and it is the payroll it was working
+  - L5969 utility income survives a load
+  - L5971 the residents' statement is not blank after a load
+  - L5973 ...and the government's revenue block is not either
+  - L5981 ...and rebuilding it does not book the month twice
+  - L5989 the population trend survives, so forecasts are not flat
+  - L5997 every sector's losing streak survives a load
+  - L6004 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
 
 ## SaveSlotCheck.java - 229 labelled assertions
 
@@ -40423,6 +40675,188 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L497 a city with no fresh plants is given no rights
   - L530 A FORMAT-30 SAVE IS REFUSED (0.7.120): below the floor, in P7's words, nothing of it applied, its file as it was
 
+## WaterFirstCheck.java - 155 labelled assertions
+
+> The water works first while water is short (SW2, 2026-11-30): the rule
+> that serves the city's own water works, as far as they would cover what is
+> short, first out of its share of the crews, held on a town caught in the
+> wait it ends.
+> 
+> WHY. A first water works is two months of such a city's builders and the
+> crews' rule gives it its crew's share of them, so a town with a few other
+> sites waited on it for a year and more with its people served a quarter of
+> the water they asked (SW1: 20 to 24 months in 0.9.199's seed 15 and
+> 0.9.205's and 0.9.229's seed 6). Nothing put the works ahead of the
+> city's own roads and schools. The figures, and a share of the city's
+> month measured against the whole of it, are at BuildingManager's banner
+> ...
+
+- **L183 1. the rule's arithmetic: the works first out of the city's share, the rest by the rule**
+  - L199 the death care first: what it owes, or the pool
+  - L203 the works take the points they are served first, or all that is left
+  - L206 ...more than without it
+  - L207 the city's sites together keep the share the rule gave them
+  - L211 what the works owe past those points shares the rest by the rule
+  - L212 ...the university beside it
+  - L213 ...and the schools
+  - L214 the landlords' site keeps the rule's share, to the bit
+  - L217 with no works served first the death care's split, to the bit
+  - L232 the sea's first in the order takes none of the fresh water: 100,000 short, 30,000 left, one of each
+  - L234 a kind that would treat none is passed over, and takes none of it
+- **L280 2. the short town, caused: under half its water served, a works on site among the city's others**
+  - L287 fixture: under half the water asked is served
+  - L288 fixture: a Water Treatment Plant on site, the city's own
+  - L289 fixture: beside it the city's own
+  - L290 fixture: and the landlords' Houses on site, not the city's
+  - L291 fixture: one plant would cover what is short
+  - L292 fixture: the twins stand alike
+- **L299 3. before the rule and with it, the same month: only the city's sites move**
+  - L308 without the rule no works is served first
+  - L309 ...every share is its crew-rule share
+  - L310 ...the city's order the stacks'
+  - L311 with it, the works is served first, and all it owes
+  - L313 ...and takes what it owes, or the city's pool if less
+  - L314 ...more than twice the rule's share
+  - L317 the city's sites together keep the rule's share
+  - L318 the landlords' site's share is the rule's
+  - L319 ...and the same as in the town without it
+  - L320 the city's order has the works at its top
+  - L321 ...which the page's arrows may move, so it is not one of the order's first
+  - L322 the plan's line says so, for the page
+  - L335 the one wait: the works' months are what it owes over the city's pace
+  - L336 ...the universities', the works' at that pace and then their own by the rule
+  - L338 ...the landlords' the rule's in both towns
+  - L340 ...under half of what it is without it
+  - L343 another University's quote waits behind it
+  - L350 fixture: short of water with no works on site
+  - L359 a first works' quote is under half of what it is without the rule
+  - L360 ...and the wait it then has
+  - L361 ...as the first University's, were a works ordered, is the one it then has
+  - L388 fixture: the one on site alone is served first
+  - L396 placed, the one whose stack stands first is first
+  - L397 ...its wait is the quote
+  - L398 ...the other's the one it was said to have
+  - L399 ...and the University's
+  - L422 a works added to a site being cancelled: the site is still being cancelled, and none goes first
+  - L424 ...its wait is the quote
+  - L425 ...the University's the one it was said to have
+  - L434 fixture: a month in which a Wind Farm on site is worked at its build time's pace
+  - L437 a fresh works ordered with no fresh water left does not go first
+  - L438 ...and its wait is the quote, a Wind Farm beside it at its build time's pace
+  - L456 fixture: a works on unprepared ground, its preparation served first with it
+  - L457 ...its wait is the quote
+  - L458 ...the University's the one it was said to have
+  - L459 ...and the first works' on site
+  - L476 fixture: less owed than the buildings' own points
+  - L477 the first of them goes first, at its own points
+  - L478 ...the site's wait is the quote
+  - L479 ...the University's the one it was said to have
+  - L510 fixture: the city's sites timed by it
+  - L521 fixture: the crews would stand one in under a third of its build time
+  - L526 fixture: it is on site
+  - L527 a power plant is quoted no sooner than its build time
+  - L528 ...and the wait it then has is the quote
+  - L529 ...its one building's that of the whole site
+  - L532 with another University ordered, no sooner than its build time
+  - L534 ...a second one ordered, the first opens no sooner than half of it: the site's pace is both's
+  - L535 ...which is what it then waits
+  - L536 ...the second the whole of it
+- **L543 4. the wait ends: the works opens, the town is served all it asks, the rule is off**
+  - L560 the first month built the landlords' Houses as the town without it did
+  - L567 ...the works took the city's whole month of the crews
+  - L568 ...and in the town without it the crews' rule's share of it
+  - L584 with the rule the works opens
+  - L585 ...within the months its points take at the first month's pace, and one more (
+  - L586 ...the rule on each of them
+  - L589 without it the works opens too, half as long again after, or later
+  - L590 ...within the months its points take at the first month's crew-rule share, and one more (
+  - L592 ...short all the while
+  - L593 with it the town is short no month after the one it opened in
+  - L594 the city's other sites are behind the twin's by no more than the works' points
+  - L595 with water served no works goes first
+  - L597 ...and the month's advance applied no plan
+- **L611 5. the player's order is his: no works goes first while he has set one**
+  - L615 fixture: water is short and the works goes first before he sets an order
+  - L621 an order with the works at its bottom: no works goes first
+  - L622 ...and the city's order is his, exactly
+  - L634 ...and the page says nothing of the works
+  - L639 the works' wait in his order is the one without the rule, to the bit
+  - L642 back at the crews' rule the works goes first again
+  - L645 an arrow moves the works from the top the rule gave it
+  - L649 ...the order is then the player's, the works second in it
+  - L650 ...and no works goes first
+  - L652 back at the crews' rule the order is the one shown before
+  - L654 a works he is cancelling does not go first
+  - L655 ...so the plan is the rule's to the bit
+  - L657 ...and one he keeps does
+- **L663 6. only what the shortage needs: the buildings that would cover it, and none that would add nothing**
+  - L670 fixture: one of the three covers what is short
+  - L671 the first is served first, and no more
+  - L675 fixture: a month of the crews' that would build more than one
+  - L685 ...of which the other two take their crews' share of the rest
+  - L689 short by one and a half of what one adds, two go first
+  - L691 short by ten of it, the three on site
+  - L693 ...with fresh water for one and a half of them, two
+  - L695 ...and with none, none
+  - L698 a works that would add nothing does not go first (nobody to staff it, no fresh water left it)
+  - L699 ...so the plan is the rule's to the bit
+  - L702 fixture: the works goes first while there is fresh water for it
+  - L704 the land's fresh water spent between two months moves nothing
+  - L706 with the land's fresh water spent one more plant adds nothing
+  - L707 ...and, the month settled, does not go first, short as the town is
+  - L724 fixture: two fresh plants on site and a desalination plant after them; the fresh water left is half of what is short, under what one treats
+  - L728 one fresh plant goes first, which treats all the fresh water left, and the desalination plant for the rest
+  - L734 fixture: a month that builds one of each, and not the desalination plant as well were both fresh plants first
+  - L744 the month gives the desalination plant all it owes
+  - L745 ...and the fresh plants one's points first, the second's by the crews' rule of the rest
+  - L749 20,000 units short with 10,000 of fresh water left: one of the two fresh plants, and the desalination plant
+  - L751 ...with 30,000 left the one fresh plant covers it alone
+- **L767 7. one priority with the other two: the dead, the builders' depots, then the works**
+  - L775 fixture: the dead wait, a cemetery on site beside the works, and the month covers it
+  - L776 the death care takes what it owes
+  - L777 ...and the works all that is left of the city's pool
+  - L778 the city's order says so: the cemetery, then the works
+  - L779 ...and the page's line says both
+  - L794 fixture: the builders' own depot goes first off the top of the month
+  - L796 the depot takes what it owes
+  - L806 ...and the works all of the city's share of the rest
+  - L807 ...the landlords' Houses their share of it
+  - L808 the page's line says both
+- **L815 8. where water is not short nothing moves**
+  - L822 fixture: the town is served all it asks
+  - L823 fixture: a works of the city's on site among its other sites
+  - L824 no works goes first
+  - L825 the city's order is the stacks', the works where its stack stands
+  - L827 the plan is the rule's, every slot to the bit
+  - L828 ...and has no line
+  - L831 the works' wait is the one without the rule, to the bit
+  - L832 ...the university's
+  - L833 ...and another works' quote
+  - L836 the month's advance applied no plan
+- **L888 9. a saved town loads to the same water and the same works first, a lake bought between**
+  - L895 fixture: the short town a month on, saved, its works first
+  - L896 its settled water loads to the bit
+  - L897 ...the same works first, the same points of them, to the bit
+  - L898 ...and the same month's plan, every slot to the bit
+  - L908 fixture: the month settled the town short, its fresh plants held to its fresh water
+  - L910 fixture: another on site, which adds nothing, so none goes first
+  - L921 the purchase moves nothing of it
+  - L923 fixture: saved
+  - L930 fixture: the load struck the services again on the land bought: less short, and fresh water for the plant on site
+  - L932 the water the month settled loads to the bit
+  - L933 ...so none goes first there either
+  - L934 ...and the same month's plan, every slot to the bit
+  - L942 ...nor does a save and load of the loaded town
+  - L947 the next month was worked with no works first in both, and settled the lakes: less short, and a works first
+  - L950 ...struck once its services settled, in both
+  - L955 fixture: the save carried its settled water
+  - L964 so does a damaged one that has not the whole of it
+  - L965 a save from before it starts at what its services say
+- **L987 10. money is conserved**
+  - L989 every month played here was audited
+  - L990 the money audit's worst month is within 0.01% of what moved
+  - L991 ...and nothing moved a pool after it
+
 ## WaterPowerCheck.java - 42 labelled assertions
 
 > The water priced from its cost, as PW1 prices power (PW1-W, 2026-11-23; Jerus's Q1 for power: "Market price"), with the licence's
@@ -40508,53 +40942,53 @@ _(this harness does not label its checks through a helper - it prints its findin
 > ...
 
   - L153 fixture: its first works is warranted (the demand at
-- **L195 1. the finding, caused and played: the first works on site for months, and what the builder says of it**
-  - L232 fixture: the town waits
-  - L233 the works were ordered
-  - L234 EVERY ONE OF THOSE MONTHS THE LINE NAMES THE WORKS ON SITE AND WHEN (
-  - L235 ...and never the staff (
-  - L236 ...one line a month for water (
-  - L237 ...one paragraph of it in the inbox's one live notice (
-  - L238 ...and no measure is said twice in any of the months played (
-  - L239 no other measure's line says the staff either, its posts having people
-- **L243 2. the line's figure: the works on site, and the builders' months to its opening**
-  - L248 fixture: one pass orders the works (
-  - L254 fixture: the next orders nothing, and water's outcome is AHEAD
-  - L261 the line is the town's:
-  - L262 ...the works' posts have people (
-  - L264 two on site are said together, the first opening named
-  - L267 with nothing of it at the builders' it says no date
-- **L272 3. short of labour, not without: the works are ordered for the staff they can get**
-  - L284 fixture: some of the works' trades have nobody in the city and others are short (
-  - L292 THE SHORT TOWN'S PASS ORDERS THE WORKS (
-  - L293 ...and says nothing of staff
-  - L302 fixture: one stands
-  - L303 what the advice said it would deliver is what the model delivers with it standing
-- **L307 4. without labour: nobody for a post of the works**
-  - L312 fixture: nobody is there for any post of a
-  - L319 NOTHING IS ORDERED
-  - L320 ...and the line says the staff, once, with the works nobody is there for
-  - L324 ...once in the inbox
-  - L330 ...and the next month's is the same notice, not another (
-  - L331 ...still with one line for water
-- **L335 5. nothing the treasury cannot pay**
-  - L350 NOTHING IS ORDERED and nothing borrowed
-  - L352 ...held for the money, and the line says so
-- **L357 6. what has nothing to do with labour says so**
-  - L362 fixture: the fresh water is all treated and the city owns sea
-  - L367 with nobody to staff the works that treats the sea nothing is ordered, and the line names that one
-  - L372 ...and with people the pass orders it
-  - L376 fixture: a new city owns no sea
-  - L378 with no sea the line is the fresh water's and the sea's
-  - L381 ...and the same with nobody to staff it: water is what it lacks
-  - L383 a measure some building would move, with no order due, says that
-- **L388 7. the grid's line once, a plant's order stepping the wires first**
-  - L401 fixture: in some months the wires are stepped for a plant with those on site ahead of it, the grid short of its margin (
-  - L403 THE GRID'S LINE IS SAID ONCE IN EACH (
-- **L408 8. a highway and a street on site: the through traffic's line is the highway's**
-  - L441 THE LINE NAMES AND COUNTS THE HIGHWAY ALONE, AND ITS MONTHS:
-  - L442 ...and a street alone on site is not a works the through traffic waits for
-  - L444 ...while the streets' own line names every road on site
+- **L196 1. the finding, caused and played: the first works on site for months, and what the builder says of it**
+  - L233 fixture: the town waits
+  - L234 the works were ordered
+  - L235 EVERY ONE OF THOSE MONTHS THE LINE NAMES THE WORKS ON SITE AND WHEN (
+  - L236 ...and never the staff (
+  - L237 ...one line a month for water (
+  - L238 ...one paragraph of it in the inbox's one live notice (
+  - L239 ...and no measure is said twice in any of the months played (
+  - L240 no other measure's line says the staff either, its posts having people
+- **L244 2. the line's figure: the works on site, and the builders' months to its opening**
+  - L249 fixture: one pass orders the works (
+  - L255 fixture: the next orders nothing, and water's outcome is AHEAD
+  - L262 the line is the town's:
+  - L263 ...the works' posts have people (
+  - L265 two on site are said together, the first opening named
+  - L268 with nothing of it at the builders' it says no date
+- **L273 3. short of labour, not without: the works are ordered for the staff they can get**
+  - L285 fixture: some of the works' trades have nobody in the city and others are short (
+  - L293 THE SHORT TOWN'S PASS ORDERS THE WORKS (
+  - L294 ...and says nothing of staff
+  - L303 fixture: one stands
+  - L304 what the advice said it would deliver is what the model delivers with it standing
+- **L308 4. without labour: nobody for a post of the works**
+  - L313 fixture: nobody is there for any post of a
+  - L320 NOTHING IS ORDERED
+  - L321 ...and the line says the staff, once, with the works nobody is there for
+  - L325 ...once in the inbox
+  - L331 ...and the next month's is the same notice, not another (
+  - L332 ...still with one line for water
+- **L336 5. nothing the treasury cannot pay**
+  - L351 NOTHING IS ORDERED and nothing borrowed
+  - L353 ...held for the money, and the line says so
+- **L358 6. what has nothing to do with labour says so**
+  - L363 fixture: the fresh water is all treated and the city owns sea
+  - L368 with nobody to staff the works that treats the sea nothing is ordered, and the line names that one
+  - L373 ...and with people the pass orders it
+  - L377 fixture: a new city owns no sea
+  - L379 with no sea the line is the fresh water's and the sea's
+  - L382 ...and the same with nobody to staff it: water is what it lacks
+  - L384 a measure some building would move, with no order due, says that
+- **L389 7. the grid's line once, a plant's order stepping the wires first**
+  - L402 fixture: in some months the wires are stepped for a plant with those on site ahead of it, the grid short of its margin (
+  - L404 THE GRID'S LINE IS SAID ONCE IN EACH (
+- **L409 8. a highway and a street on site: the through traffic's line is the highway's**
+  - L442 THE LINE NAMES AND COUNTS THE HIGHWAY ALONE, AND ITS MONTHS:
+  - L443 ...and a street alone on site is not a works the through traffic waits for
+  - L445 ...while the streets' own line names every road on site
 
 ## WellCheck.java - 157 labelled assertions
 

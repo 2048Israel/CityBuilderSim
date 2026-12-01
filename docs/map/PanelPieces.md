@@ -1,4 +1,4 @@
-# PanelPieces.java - 323 lines · 19 methods · 14 constants · interface
+# PanelPieces.java - 405 lines · 25 methods · 17 constants · interface
 
 `ham/citybuildersim/ui/PanelPieces.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -15,9 +15,9 @@
 > the same view of the model. The narrow form keeps every figure: what is a table of many columns is
 > {@link #openWide a line and "Open wide"}, which opens the same page over the map.
 
-**Uses:** [Palette](Palette.md) (43), [Kept](Kept.md) (39), [Pieces](Pieces.md) (6), [UserInterface](UserInterface.md) (3), [ServicesScreen](ServicesScreen.md) (2), [Icons](Icons.md) (2), [Frame](Frame.md) (1)
+**Uses:** [Palette](Palette.md) (58), [Kept](Kept.md) (51), [Pieces](Pieces.md) (8), [UserInterface](UserInterface.md) (3), [ServicesScreen](ServicesScreen.md) (2), [Icons](Icons.md) (2), [Frame](Frame.md) (1)
 
-**Used by (6):** [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [Pieces](Pieces.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [StatementView](StatementView.md)
+**Used by (12):** [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [LandScreen](LandScreen.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [StatementView](StatementView.md)
 
 ## Sections
 
@@ -26,8 +26,8 @@
 | 61 | THE PAGE: a head that stays, and a body that scrolls under it |
 | 116 | THE TABS |
 | 142 | THE FIGURES: the page's own, in one row |
-| 221 | THE ROW: a ring, a name and its build button, a line and a bar |
-| 273 | THE LINE FOR A LONG TABLE, and a page with nothing on it |
+| 225 | THE ROW: a ring, a name and its build button, a line and a bar |
+| 311 | THE LINE FOR A LONG TABLE, and a page with nothing on it |
 
 ## Constants
 
@@ -43,16 +43,19 @@
 | 56 | `PanelPieces.SIDES` | `new Insets(0, ROOM, 0, ROOM)` |  |
 | 57 | `PanelPieces.BODY` | `new Insets(0, 0, UserInterface.PAGE_FOOT, ROOM)` |  |
 | 114 | `PanelPieces.BODY_LEAST` | `160` | The height a body asks for before it grows into what the window leaves it. |
-| 260 | `PanelPieces.RING_GAP` | `12` | The gap between the ring and the words beside it. |
-| 263 | `PanelPieces.BESIDE_RING` | `CARD_WIDE - RING - RING_GAP` | The width beside the ring in a {@link #ringRow}: what a bar in it is drawn at. |
-| 271 | `PanelPieces.BUILD_FOR` | `"Build for it"` | The build button's words, the same on every page. |
-| 304 | `PanelPieces.OPEN_WIDE` | `"Open wide"` | "Open wide"'s words. |
+| 161 | `PanelPieces.FIGURES_ROW` | `"panel.figures"` | The key in a figures strip's properties that marks it, for the bench to read its words. |
+| 264 | `PanelPieces.RING_GAP` | `12` | The gap between the ring and the words beside it. |
+| 274 | `PanelPieces.RING_LABEL` | `12, RING_LONG = 3` |  |
+| 291 | `PanelPieces.ROW` | `80` | How high a row of a section stands, so a ring row and a row with none are one height in it (an unbuilt school beside a built). |
+| 301 | `PanelPieces.BESIDE_RING` | `CARD_WIDE - RING - RING_GAP` | The width beside the ring in a {@link #ringRow}: what a bar in it is drawn at. |
+| 309 | `PanelPieces.BUILD_FOR` | `"Build for it"` | The build button's words, the same on every page. |
+| 342 | `PanelPieces.OPEN_WIDE` | `"Open wide"` | "Open wide"'s words. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 291 | **type** `final class PanelPieces` | The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide. |
+| 33 | 373 | **type** `final class PanelPieces` | The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide. |
 | 59 | 1 | `private PanelPieces()` |  |
 
 ### THE PAGE: a head that stays, and a body that scrolls under it (lines 61-115)
@@ -71,7 +74,7 @@
 | 121 | 7 | `static FlowPane tabs(String[] names, String current, Consumer<String> go)` | The page's tabs: words, the one on show underlined, as many rows as they need. |
 | 129 | 12 | `private static Label tab(String name, boolean on, Consumer<String> go)` |  |
 
-### THE FIGURES: the page's own, in one row (lines 142-220)
+### THE FIGURES: the page's own, in one row (lines 142-224)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -79,23 +82,29 @@
 | 151 | 3 | `static Figure of(String label, String value, String tone, String note)` _(in PanelPieces.Figure)_ |  |
 | 155 | 1 | `Figure to(String tip, Runnable go)` _(in PanelPieces.Figure)_ |  |
 | 157 | 1 | `Figure moved(String change)` _(in PanelPieces.Figure)_ |  |
-| 161 | 13 | `static GridPane figures(List<Figure> figures)` | The page's figures in one strip of equal cells: up to five in a row, six and more in two rows. |
-| 175 | 27 | `private static VBox cell(Figure f, int across, boolean first, boolean top)` |  |
-| 204 | 7 | `static Label note(String text, String tone)` | A note's line: label size, wrapped to the width it has. |
-| 213 | 7 | `static Label sentence(String text, String tone)` | A sentence of the page's: body size, wrapped. |
+| 164 | 14 | `static GridPane figures(List<Figure> figures)` | The page's figures in one strip of equal cells: up to five in a row, six and more in two rows. |
+| 179 | 27 | `private static VBox cell(Figure f, int across, boolean first, boolean top)` |  |
+| 208 | 7 | `static Label note(String text, String tone)` | A note's line: label size, wrapped to the width it has. |
+| 217 | 7 | `static Label sentence(String text, String tone)` | A sentence of the page's: body size, wrapped. |
 
-### THE ROW: a ring, a name and its build button, a line and a bar (lines 221-272)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 234 | 24 | `static VBox ringRow(Node ring, String svg, String iconTone, String name, String info, Node door, Runnable go, String tip, Node....` | A card of the wide page as a row of the panel's: the ring at the left; beside it the name with the one build button, the line, the bar and what is under it. |
-| 266 | 3 | `static HBox buildFor(Runnable go)` | The one build button (UX9, brief 4): "Build for it", in the building pink, opening Build at its category. |
-
-### THE LINE FOR A LONG TABLE, and a page with nothing on it (lines 273-323)
+### THE ROW: a ring, a name and its build button, a line and a bar (lines 225-310)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 278 | 24 | `static HBox openWide(UserInterface ui, String line, String note)` | A long table as a line: what it says in short, and "Open wide", which opens the same page over the map. |
-| 307 | 3 | `static VBox nothing(String line)` | A page with nothing built, in one line and no chart (brief 3). |
-| 312 | 11 | `static Region cards(boolean narrow, int across, List<? extends Node> cards)` | Cards in a grid of `across` on the wide page, and one under another in the panel. |
+| 238 | 24 | `static VBox ringRow(Node ring, String svg, String iconTone, String name, String info, Node door, Runnable go, String tip, Node....` | A card of the wide page as a row of the panel's: the ring at the left; beside it the name with the one build button, the line, the bar and what is under it. |
+| 270 | 3 | `static Region ring(double arc, String tone, String figure)` | The served ring, the one drawing of a share served in the panel (UX9): {@link #RING} across, in its tone, `figure` in the middle. |
+| 277 | 12 | `static HBox beside(Node ring, Node...said)` | A ring with its words beside it, with no card round it: for a card that holds several. |
+| 294 | 5 | `static VBox level(VBox row)` | A row of a section whose rows stand level: at least {@link #ROW} high, its words in the middle of it. |
+| 304 | 3 | `static HBox buildFor(Runnable go)` | The one build button (UX9, brief 4): "Build for it", in the building pink, opening Build at its category. |
+
+### THE LINE FOR A LONG TABLE, and a page with nothing on it (lines 311-405)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 316 | 24 | `static HBox openWide(UserInterface ui, String line, String note)` | A long table as a line: what it says in short, and "Open wide", which opens the same page over the map. |
+| 345 | 3 | `static VBox nothing(String line)` | A page with nothing built, in one line and no chart (brief 3). |
+| 350 | 5 | `static VBox heading(String title, String info, String hint)` | A section's heading in the panel: its title with its (i), and under it, quiet, what would not fit at its right. |
+| 360 | 15 | `static HBox line(String name, String figure, String tone, boolean total)` | One line of a statement in the panel: its name at the left and its figure at the right, as wide as the column; a total has a rule over it and its name in the head's colour. |
+| 377 | 15 | `static HBox lead(String name, String figure, String tone)` | The first line of a statement in the panel, the one it comes to: the heading's size in the head's colour, with no rule over it. |
+| 394 | 11 | `static Region cards(boolean narrow, int across, List<? extends Node> cards)` | Cards in a grid of `across` on the wide page, and one under another in the panel. |
 
