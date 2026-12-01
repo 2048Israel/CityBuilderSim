@@ -1,7 +1,9 @@
 # MKR2 — the draw hands over what it says it took, and a residue is no household (PH1): notes
 
 Built by Claude (MKR2, headless, started by the orchestrator) on batch/MKR2, cut
-from origin/main 6a6fedd37 (0.9.229, UX2) and merged to 0.9.234 (KTO1). Reviewed
+from origin/main 6a6fedd37 (0.9.229, UX2) and merged to 0.9.237 (FC3, at 5514bd914). **OX2 ships inside it** (batch/OX2 at
+24ef7e83a, REV SHIP; its notes: OX2-notes.md), by the orchestrator, to save a second
+ensemble and dry run: section E. Reviewed
 at 6f3a08694 (REV-MKR2, six P1s: A2, B2, B4, D) and at 648d7d38c (two left: the words
 of a city measured in part, and the saved slot; both B2). Two briefs, kept apart here and in the commits: MKR2's row of `QUEUE.md`,
 and PH1's, `docs/queue/PH1.md` (ASH4-A's helper, 2026-11-23). The manual is not
@@ -231,9 +233,9 @@ readings. None contains an old label.
 - The ship file approves the eight exact lines shown red, all `a decade on`.
 - **DK1's nine rows** (`docs/notes/known-reds.txt`) and `gate.txt`'s eighteen
   lines are in the old labels, so they match nothing any more: the approvals are
-  dead, and a fresh month, year or decade red of any other line is NEW. A ship
-  file cannot take a base row out. DK1's own ship, or the next sweep of that file,
-  drops them; what DK1 would still have to show is a `a ... on` line of its own.
+  dead, and a fresh month, year or decade red of any other line is NEW. The nine go
+  out by the orchestrator's records push after the ship; what DK1 would still have to
+  show is a `a ... on` line of its own.
 - What DK1 was filed on (a full share desk's room, main's path at HN1) was not
   seen on the branch: the twins' bank is equal to 1.5e-16 at the month they part.
 
@@ -327,6 +329,19 @@ of `carryTheFlows()`, and in the generated maps. HO1 keeps:
 4. `SecurityRoute.claimed`, which `poolMeals()` reads.
 
 `HouseholdFlowCheck` section 9 is red if any of them is lost.
+
+## E. OX2 inside
+
+Merged at 24ef7e83a (751700fd1 and records). Its four source files (`FamilyModel`,
+`DeathRecordCheck`, `FundLedger`, `FundLedgerCheck`) are touched by nothing of MKR2's, so
+the merge conflicted in the generated docs alone, regenerated here. Its changelog is the
+second half of this batch's block; it had no queued or known-reds rows left (FAR1 and KT4
+are FAR1's batch). Its two `DeathRecordCheck` approvals and DK1's nine dead ones go out of
+`known-reds.txt` by the orchestrator's records push after the ship. They meet in the
+census: OX2 moves who is in which household, PH1 what each brings there. One ensemble and
+one ALL dry run judge both; a fail takes them apart again.
+
+@@OX2RUN@@
 
 ## For the manual
 

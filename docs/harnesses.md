@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**277 harness files, 32,632 labelled assertions.** AllChecks runs 277 of them.
+**277 harness files, 32,635 labelled assertions.** AllChecks runs 277 of them.
 
 ## Which harnesses read which class
 
@@ -9002,7 +9002,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L553 the money audit's worst month is within 0.01% of what moved
   - L554 ...and nothing moved a pool after it
 
-## DeathRecordCheck.java - 62 labelled assertions
+## DeathRecordCheck.java - 65 labelled assertions
 
 > The running totals of the dead, by age and for the orphans and the unhoused.
 > 
@@ -9045,44 +9045,48 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L334 ...so no adult is left over in either month while a child waits: each is in a household or outside the families
   - L335 pinned, unexplained: the children waiting when the adults ran out are more with the arrivals, fewer than the children who came
   - L337 ...and every person is still somewhere, band by band
-- **L349 a layoff with adults outside the families who have no child: the families with children are kept**
-  - L376 fixture: the owner families stand outside the families at their cap
-  - L377 ...so the layoff took the families' adults faster than their children
-  - L378 the layoff adds at most one orphan against its twin in any month of it
-  - L379 ...and every person is still somewhere
-- **L395 the later starts: the families' laws in every month of them**
-  - L441 fixture: every closing put adults out of work: more at home than the twin in some month
-  - L442 fixture: children arrived, at every start
-  - L443 fixture: the households of adults alone were short of adults in some months of the starts together
-  - L444 from every later start, every month, each child who arrived is placed with the adults who came
-  - L445 ...the households of adults alone keep every adult the families left them, up to what they need
-  - L446 ...and every person is somewhere, band by band
-- **L467 1. who among the dead**
-  - L481 a tenth of the babies orphaned, at forty times the rate: their share of the dead
-  - L483 a tenth of the adults with no home, at 3.7 times: their share
-  - L488 the sick die alike across the band, so an orphan takes a tenth of the babies' illness deaths
-  - L490 ...and the unhoused a tenth of the adults'
-  - L494 a city with no orphans and nobody unhoused attributes none of its dead to them
-- **L497 2. the running total**
-  - L501 months before a series was recorded stay unrecorded
-  - L503 ...then it sums
-  - L504 ...carries across a gap
-  - L505 ...and goes on
-- **L507 3. a city whose employer closes**
-  - L521 the graph holds this month's dead:
-  - L525 ...and the bands add up to the month's dead
-  - L529 the running total is every month's dead since the founding
-  - L530 fixture: the city has buried somebody
-- **L532 CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES.**
-  - L620 fixture: the closing put adults out of work
-  - L635 ...and big enough that the old rule would have at least doubled the orphans
-  - L658 the orphan section does not fill behind it, in any month of the two years
-  - L661 ...because the children went with their parents
-  - L663 fixture: the city still has orphans for the record to count
-  - L665 ...and some of them died
-  - L666 the graph holds this month's orphans who died
-  - L668 ...and this month's dead with no home
-  - L671 ...and its running total grew with them
+- **L351 a band placed whole leaves nobody in the orphan section (PH1)**
+  - L376 fixture: bands the builder placed whole, and bands it left children of
+  - L377 no band holds an orphan under a billionth of a child
+  - L378 ...and every person is somewhere, each month
+- **L390 a layoff with adults outside the families who have no child: the families with children are kept**
+  - L417 fixture: the owner families stand outside the families at their cap
+  - L418 ...so the layoff took the families' adults faster than their children
+  - L419 the layoff adds at most one orphan against its twin in any month of it
+  - L420 ...and every person is still somewhere
+- **L436 the later starts: the families' laws in every month of them**
+  - L482 fixture: every closing put adults out of work: more at home than the twin in some month
+  - L483 fixture: children arrived, at every start
+  - L484 fixture: the households of adults alone were short of adults in some months of the starts together
+  - L485 from every later start, every month, each child who arrived is placed with the adults who came
+  - L486 ...the households of adults alone keep every adult the families left them, up to what they need
+  - L487 ...and every person is somewhere, band by band
+- **L508 1. who among the dead**
+  - L522 a tenth of the babies orphaned, at forty times the rate: their share of the dead
+  - L524 a tenth of the adults with no home, at 3.7 times: their share
+  - L529 the sick die alike across the band, so an orphan takes a tenth of the babies' illness deaths
+  - L531 ...and the unhoused a tenth of the adults'
+  - L535 a city with no orphans and nobody unhoused attributes none of its dead to them
+- **L538 2. the running total**
+  - L542 months before a series was recorded stay unrecorded
+  - L544 ...then it sums
+  - L545 ...carries across a gap
+  - L546 ...and goes on
+- **L548 3. a city whose employer closes**
+  - L562 the graph holds this month's dead:
+  - L566 ...and the bands add up to the month's dead
+  - L570 the running total is every month's dead since the founding
+  - L571 fixture: the city has buried somebody
+- **L573 CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES.**
+  - L661 fixture: the closing put adults out of work
+  - L676 ...and big enough that the old rule would have at least doubled the orphans
+  - L699 the orphan section does not fill behind it, in any month of the two years
+  - L702 ...because the children went with their parents
+  - L704 fixture: the city still has orphans for the record to count
+  - L706 ...and some of them died
+  - L707 the graph holds this month's orphans who died
+  - L709 ...and this month's dead with no home
+  - L712 ...and its running total grew with them
 
 ## DebtExchangeCheck.java - 126 labelled assertions
 
