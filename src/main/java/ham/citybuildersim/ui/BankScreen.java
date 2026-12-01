@@ -306,7 +306,7 @@ final class BankScreen {
                 frame.getChildren().add(Kept.scope("strip", central::strip));
                 Node books = central.bookTabs();
                 if (books != null) frame.getChildren().add(books);
-                frame.getChildren().add(Kept.scope("figures", () -> PanelPieces.figures(central.figures())));
+                frame.getChildren().add(Kept.scope("figures", central::figuresWide));
             } else if (side != null) {
                 frame.getChildren().add(Kept.scope("strip", () -> StatementView.stripWithSwitch(
                         chipStrip(CHIPS, CHIP_ICONS, bankArea == null ? OVERVIEW : bankPage, Palette.SIZE_LABEL, this::pick),

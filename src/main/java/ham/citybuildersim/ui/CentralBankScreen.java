@@ -168,12 +168,17 @@ final class CentralBankScreen {
                 OVERVIEW.equals(page) ? null : () -> bank.openCentral(OVERVIEW), pageInfo(page), dialsDoor());
     }
 
-    /** The door to its dials, at the policy rate. */
-    Label dialsDoor() { return door("The policy rate", Palette.ACCENT, () -> bank.openCentral(DIALS, CentralDials.RATE)); }
+    /** The door to its dials, at the policy rate; on the dials themselves, the one to Policy's pages of the rate. */
+    Label dialsDoor() {
+        boolean on = BankScreen.CENTRAL.equals(bank.side) && DIALS.equals(page);
+        return door(on ? "The rate, on Policy" : "The policy rate", Palette.ACCENT,
+                on ? () -> bank.openPolicy("Money", "The policy rate") : () -> bank.openCentral(DIALS, CentralDials.RATE));
+    }
 
-    /** The chips, the one of the page open lit. */
+    /** The chips, the one of the page open lit; without their icons in the panel, where they are one row. */
     Node strip() {
         List<String> names = chips();
+        if (ui.narrowNow()) return chipStrip(names.toArray(new String[0]), null, isBook(page) ? BOOKS : page, Palette.SIZE_LABEL, bank::openCentral);
         String[] icons = new String[names.size()];
         for (int i = 0; i < icons.length; i++) icons[i] = iconOf(names.get(i));
         return chipStrip(names.toArray(new String[0]), icons, isBook(page) ? BOOKS : page, Palette.SIZE_LABEL, bank::openCentral);
@@ -206,6 +211,17 @@ final class CentralBankScreen {
                         .to("Over the last twelve months, against the target.", () -> bank.openCentral(INFLATION)),
                 PanelPieces.Figure.of("Trust", trust(e.getCredibility()), Danger.trust(e), "expect " + ratePct(ui.game.getExpectedInflation()))
                         .to("How far people trust it to hold its target, and the inflation they expect.", () -> bank.openCentral(INFLATION)));
+    }
+
+    /** ...as the wide page's strip of cells, in one row. */
+    HBox figuresWide() {
+        List<PanelPieces.Figure> six = figures();
+        VBox[] cells = new VBox[six.size()];
+        for (int i = 0; i < cells.length; i++) {
+            PanelPieces.Figure f = six.get(i);
+            cells[i] = Kept.scope(f.label(), () -> limitCell(f.label().toUpperCase(), f.value(), f.note(), f.tone(), f.tip(), f.go()));
+        }
+        return vitalsBar(cells);
     }
 
     /** The page open, drawn into the scroller's page. */
@@ -415,10 +431,12 @@ final class CentralBankScreen {
                            Node ratios) {
         SectorScreen sectors = ui.sectorScreen;
         Formats.Unit unit = SectorStatements.unit(t);
-        StatementView.Columns c = sectors.columns(shareWord);
+        // In the panel (UX12, as the sectors' are) this column and the last alone: the change and the share are the wide statement's.
+        boolean narrow = StatementView.narrow();
+        StatementView.Columns c = narrow ? new StatementView.Columns(true, false, false, shareWord) : sectors.columns(shareWord);
         VBox table = StatementView.table(t, key, nowWord, thenWord, c, base, baseThen, openLines, null, info, ui::redraw);
         VBox card = StatementView.card(StatementView.titleBlock("The central bank", t.title(), period, unit),
-                StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
+                narrow ? null : StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
                         () -> { sectors.showShare = !sectors.showShare; ui.redraw(); }, null, null), table);
         return StatementView.beside(card, ratios);
     }

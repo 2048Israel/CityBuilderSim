@@ -17,7 +17,6 @@ import java.util.function.DoubleFunction;
 import javafx.scene.Node;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import static ham.citybuildersim.ui.BankScreen.card;
@@ -190,7 +189,7 @@ final class CentralDials {
             return out;
         };
         return Levers.dialCard(new Levers.DialCard(Icons.FLAME, Palette.MONEY, "THE INFLATION TARGET", TARGET_INFO,
-                DebtManager.targetWords(target) + " a year", null, null, ladder, target, effects, null, null, null), LADDER, true);
+                null, null, null, ladder, target, effects, null, null, null), LADDER, true);
     }
 
     /** How strictly: five steps, chips - a choice of five is not a slider. */
@@ -227,7 +226,7 @@ final class CentralDials {
         Game.HoldingsPlan plan = ui.game.holdingsPlan();
         if (plan.movesTheBank()) extras.add(Kept.scope("bank", () -> words(policy.holdingsBankWords(plan), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
         return Levers.dialCard(new Levers.DialCard(Icons.SAFE, Palette.MONEY, "ITS SHARE OF THE TERM PAPER", policy.holdingsInfo() + " " + PolicyScreen.QE_LINE,
-                exactShare(cb.getTargetShare()), cb.getPaperHeld() > 0 ? "holds " + m(cb.getPaperHeld()) + ", " + share1(market.centralBankShareOfTerm()) + " of it" : "holds none now",
+                null, cb.getPaperHeld() > 0 ? "holds " + m(cb.getPaperHeld()) + ", " + share1(market.centralBankShareOfTerm()) + " of it" : "holds none now",
                 extras, ladder, cb.getTargetShare(), policy.holdingsEffects(), null, null, null), LADDER, true);
     }
 
@@ -241,10 +240,10 @@ final class CentralDials {
                     again();
                 });
         double used = CentralBankStatements.ceilingUsed(cb);
-        HBox owed = Kept.scope("owed", () -> cardLine("The treasury owes it" + (Double.isNaN(used) ? "" : ", " + share1(used) + " of the ceiling"),
-                m(cb.getAdvancesToTreasury()), Danger.advances(cb)));
+        List<Node> owed = something(cb.getAdvancesToTreasury()) ? List.of(Kept.scope("owed", () -> cardLine("The treasury owes it"
+                + (Double.isNaN(used) ? "" : ", " + share1(used) + " of the ceiling"), m(cb.getAdvancesToTreasury()), Danger.advances(cb)))) : List.of();
         return Levers.dialCard(new Levers.DialCard(Icons.BANKNOTE, Palette.MONEY, "HOW FAR IT ADVANCES THE TREASURY", PolicyScreen.CEILING_INFO,
-                exactMonths(cb.getAdvancesCeilingMonths()) + " of revenue", "a ceiling of " + m(cb.ceiling()), List.of(owed), ladder,
+                null, "months of revenue: a ceiling of " + m(cb.ceiling()), owed, ladder,
                 cb.getAdvancesCeilingMonths(), ui.policyScreen.ceilingEffects(), null, null, null), LADDER, true);
     }
 
