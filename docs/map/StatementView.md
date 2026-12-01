@@ -1,6 +1,6 @@
 # StatementView.java - 649 lines · 38 methods · 11 constants · interface
 
-`ham/citybuildersim/ui/StatementView.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/StatementView.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > A formal statement on the page (0.7.74): SectorStatements' rows set as an
 > accountant sets them - a title block, the columns (note, this month, last

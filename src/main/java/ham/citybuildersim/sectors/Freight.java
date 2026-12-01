@@ -884,7 +884,7 @@ public final class Freight extends Sector {
      */
     private double monthlyCost(double fuelBill) {
         return railPayroll()
-                + (1 - haulageShareOf(BuildingsTemplate::getElectricityConsumption)) * getElectricityCost()
+                + (1 - haulageShareOf(this::powerBought)) * getElectricityCost()
                 + (1 - haulageShareOf(BuildingsTemplate::getWaterConsumption)) * getWaterCost()
                 + (1 - haulageShareOf(BuildingsTemplate::getCashCost)) * getMaintenanceExpense()
                 + (1 - haulageShareOf(BuildingsTemplate::getCashCost)) * getPropertyTaxExpense()

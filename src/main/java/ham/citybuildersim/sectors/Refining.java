@@ -1002,8 +1002,13 @@ public final class Refining extends Sector {
 
     @Override
     protected void afterClearing(Good g) {
-        if (g == Good.CRUDE && keepsCrude()) crudeCleared = true;
+        if (g != Good.CRUDE || !keepsCrude()) return;
+        if (powerShort()) wholeCrudeFill = wholePurchase(Good.CRUDE, withWholePower(() -> bid(Good.CRUDE)), markets.get(Good.CRUDE).importPrice());
+        crudeCleared = true;
     }
+
+    /** The crude it would have bought this month with its power whole (PL1): its order at that rate, as far as its purse went round it; what the rate is held to then. */
+    private double wholeCrudeFill;
 
     /** The crude bought this month, at home and from the world, in tonnes. */
     double monthsCrudeFill() {
@@ -1035,7 +1040,7 @@ public final class Refining extends Sector {
     public double getOperatingRate() {
         double rate = super.getOperatingRate() * runShare;
         if (!crudeCleared) return rate;
-        double cap = crudeRunCap(getPantry(Good.CRUDE), monthsCrudeFill(), getInputAtCapacity(Good.CRUDE));
+        double cap = crudeRunCap(getPantry(Good.CRUDE), readWhole() ? wholeCrudeFill : monthsCrudeFill(), getInputAtCapacity(Good.CRUDE));
         return cap < rate ? cap : rate;
     }
 
@@ -1062,9 +1067,10 @@ public final class Refining extends Sector {
        LUBRICANTS). Its crude: the wells' at the local price while they
        lift it, the rest at the net import price, landed and hauled. Only
        what the run moves counts - the crude, the haulage in and out (inside
-       those prices) and the vans' diesel; the wages, the power and the
-       water (billed at nameplate, Sector.getElectricityCost()) and the
-       capital are paid whether the barrel runs or not.
+       those prices) and the vans' diesel; the wages, the water (billed at
+       nameplate) and the capital are paid whether the barrel runs or not, and
+       the power is left out with them (its part that follows the run moves
+       with it since PL1, and is not weighed here: its own batch).
 
        THE BARRELS IN ORDER. The campus's barrel is its flow at nameplate a
        tonne of crude (THE FLOW: one crew at one rate, so every tonne of
@@ -1100,6 +1106,26 @@ public final class Refining extends Sector {
 
     /** The share of the crude units' nameplate they run this month (THE RUN). */
     public double runShare() { return runShare; }
+
+    /** Every refinery building's draw follows the run and not its staffing (PL1; Sector, THE POWER IT DRAWS FOLLOWS WHAT IT DOES): the units make their products together, off the flow. */
+    @Override
+    protected boolean runsALine(BuildingsTemplate t) {
+        return t.refineryUnit() != null || t.uses(Good.CRUDE) > 0 || super.runsALine(t);
+    }
+
+    /** What the month left of a refinery building's run (PL1): the run, and the crude there was for it (getOperatingRate() over plantRate()), and of a conversion unit the share of its feed the flow gave its kind. */
+    @Override
+    protected double runCut(BuildingsTemplate t) {
+        double plant = plantRate();
+        double run = plant > 0 ? getOperatingRate() / plant : runShare;
+        if (t.refineryUnit() == null) return run;
+        double feed = unitFeed(false)[t.refineryUnit().ordinal()];
+        return feed > 0 ? run * Math.min(1, flow().run(t.refineryUnit()) / feed) : 0;
+    }
+
+    /** A refined product's cost is struck on the power of the month as it ran (PL1): the run, not an order, is what cuts it, and its output is the run's. */
+    @Override
+    public double getElectricityCostAtRun() { return getElectricityCost(); }
 
     /** The plant's own rate - staffing, power, water, roads, health and vans (Sector.getOperatingRate()) - without the run: what the planner weighs an order at. */
     public double plantRate() { return super.getOperatingRate(); }
