@@ -111,11 +111,14 @@ public final class StepsCheck {
             check("...its tile not drawn", !bench.buildTileNames().contains(x) && bench.buildTileNames().contains(y) && x.equals(bench.buildPicked()) && bench.buildField() != null);
             bench.buildType("5");
             check("A COUNT TYPED ON A FOLDED TILE IS IN THE BAR with the other's", bench.buildBarSays("5 × " + x) && bench.buildBarSays("2 × " + y));
+            check("...and on its family's header, the page not drawn again", bench.buildFamilySays(families.get(0), "×5") && !bench.buildFamilySays(families.get(1), "×2"));
             bench.buildClick(y);
             bench.drawKept(page);
             bench.buildType("");
             check("...and alone, the keys' caption on the page", bench.buildBarSays("5 × " + x) && bench.buildHint());
+            check("...the header's count there after a draw", bench.buildFamilySays(families.get(0), "×5"));
             check("BACKSPACE CLEARS IT", bench.buildBackspace() && bench.buildOrdered(x) == 0 && !bench.buildHint());
+            check("...on the header too", !bench.buildFamilySays(families.get(0), "×5") && !bench.buildFamilySays(families.get(0), "×0"));
             bench.buildType("2");
             bench.buildPick(x);
             bench.drawKept(page);

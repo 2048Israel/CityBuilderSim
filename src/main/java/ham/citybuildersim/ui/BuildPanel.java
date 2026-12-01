@@ -125,6 +125,7 @@ final class BuildPanel {
         unfilter();
         sort = BuildTiles.Sort.ORDER;
         folded.clear();
+        forgetHeads();
     }
 
     /** The filters, in the order they stand in. */
@@ -441,10 +442,11 @@ final class BuildPanel {
 
     /**
      * A family's header: its colour, its name, how many groups and kinds, and at its right its counts; folded, the group it is shortest
-     * of too. A click folds and unfolds it.
+     * of and how many are dialled of it too. A click folds and unfolds it.
      */
     HBox family(BuildTiles.Fold fold, boolean open) {
         BuildingLook.Family f = fold.family();
+        HBox counts = Kept.scope("counts", () -> counts(fold.citys(), fold.markets(), fold.onSite()));
         Region swatch = Kept.region();
         swatch.setMinSize(10, 10);
         Pieces.prefSize(swatch, 10, 10);
@@ -470,7 +472,17 @@ final class BuildPanel {
         }
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        row.getChildren().addAll(gap, Kept.scope("counts", () -> counts(fold.citys(), fold.markets(), fold.onSite())));
+        row.getChildren().addAll(gap, counts);
+        // ...and, folded, how many are dialled of its kinds, which have no tile to say it on: there while any are, as on a tile.
+        Label dialled = open ? null : Kept.scope("dialled", BuildPanel::dialled);
+        typed.put(f, () -> {
+            if (dialled == null) return;
+            long n = 0;
+            for (BuildScreen.PageCard card : build.pageCards) if (BuildingLook.family(card.template()) == f) n += build.orderQty.getOrDefault(card.template().getName(), 0L);
+            dialled.setText("×" + shortCount(n));
+            if (n <= 0) counts.getChildren().remove(dialled);
+            else if (!counts.getChildren().contains(dialled)) counts.getChildren().add(0, dialled);
+        });
         row.setAlignment(Pos.CENTER_LEFT);
         String rest = "-fx-padding: 5 8 5 8; -fx-background-radius: 6; -fx-border-radius: 6; -fx-cursor: hand; -fx-border-color: "
                 + Palette.EDGE + "; -fx-background-color: ";
@@ -720,11 +732,9 @@ final class BuildPanel {
 
         // How many are dialled, in the square's corner while any are: the tile's own reprice, which the foot's card reprices with.
         Label dialled = Kept.scope("dialled", () -> {
-            Label l = Kept.label("");
+            Label l = dialled();
             StackPane.setAlignment(l, Pos.TOP_LEFT);
             StackPane.setMargin(l, MARK);
-            l.setStyle(Palette.Fonts.monoSemiBold() + " -fx-font-size: 9.5px; -fx-text-fill: " + Palette.ON_FILL
-                    + "; -fx-padding: 0 4 0 4; -fx-background-radius: 4; -fx-background-color: " + Palette.BUILDING + ";");
             return l;
         });
         build.file(t.template(), () -> {
@@ -736,6 +746,26 @@ final class BuildPanel {
         });
         build.landed(t.name(), tile);
         return tile;
+    }
+
+    /** How many are dialled, as a tile's corner and a folded family's header say it. */
+    private static Label dialled() {
+        Label l = Kept.label("");
+        l.setMinWidth(Region.USE_PREF_SIZE);
+        l.setStyle(Palette.Fonts.monoSemiBold() + " -fx-font-size: 9.5px; -fx-text-fill: " + Palette.ON_FILL
+                + "; -fx-padding: 0 4 0 4; -fx-background-radius: 4; -fx-background-color: " + Palette.BUILDING + ";");
+        return l;
+    }
+
+    /** What each family's header on show says its count with; each draw of a category starts it again (forgetHeads()). */
+    private final java.util.Map<BuildingLook.Family, Runnable> typed = new java.util.HashMap<>();
+
+    void forgetHeads() { typed.clear(); }
+
+    /** A count typed of a kind with no tile drawn: its family's header says it, if it is folded. */
+    void typedIn(BuildingLook.Family f) {
+        Runnable head = typed.get(f);
+        if (head != null) head.run();
     }
 
     private static final Insets MARK = new Insets(3), COUNTS = new Insets(0, 3, 3, 4);

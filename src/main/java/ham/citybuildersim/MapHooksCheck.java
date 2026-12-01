@@ -1054,7 +1054,7 @@ public class MapHooksCheck {
         if (bare == null || on == null) return;
         b.leave();
         int[][] none = b.map.picture();
-        double[] box = b.boxAt(bare[0], bare[1]), tag = { bare[0] + 120, bare[1] + 22, bare[0] + 220, bare[1] + 62 };
+        double[] box = b.boxAt(bare[0], bare[1]), tag = { bare[0] + 70, bare[1] + 22, bare[0] + 170, bare[1] + 76 };
         check("with the pointer off the map no ghost is on it", edge(none, box, true) == 0 && edge(none, box, false) == 0);
         b.hover(bare[0], bare[1]);
         int[][] there = b.map.picture();
@@ -1069,6 +1069,7 @@ public class MapHooksCheck {
         b.leave();
         int[][] gone = b.map.picture();
         check("THE POINTER LEAVING THE MAP TAKES IT AWAY", edge(gone, box, true) == 0 && changed(none, gone, tag) == 0, edge(gone, box, true) + " " + changed(none, gone, tag));
+        tagRoom();
         b.hover(bare[0], bare[1]);
         double[] room = b.room();
         double mid = b.map.frame.window()[1] / 2;
@@ -1081,6 +1082,31 @@ public class MapHooksCheck {
         check("...and so does Esc", b.placing() == null && edge(stopped, box, true) == 0 && changed(there, stopped, tag) >= TAG_SHARE, edge(stopped, box, true) + " " + changed(there, stopped, tag));
         b.start(t);
     }
+
+    /** Where its tag stands, by its numbers: beside Build's page, by the needs, and round the ticket, which stands at the foot with ground at its left and right. */
+    static void tagRoom() {
+        double wide = 210, right = 1836, foot = 1032;
+        double[] ticket = { 250, 790, 1590 };
+        for (double left : new double[] { 0, 560 }) for (double[] t : left > 0 ? new double[][] { null } : new double[][] { null, ticket }) {
+            int under = 0, far = 0, n = 0;
+            String odd = "";
+            for (double y = 2; y < foot; y += 7) for (double x = left + 1; x < right; x += 7) {
+                if (t != null && x >= t[0] && x <= t[2] && y >= t[1]) continue;
+                n++;
+                double[] at = PlaceBench.tagAt(x, y, wide, left, right, foot, t);
+                boolean clear = at[0] >= left && at[2] <= right && at[1] >= 0 && at[3] <= foot && (t == null || at[2] <= t[0] || at[0] >= t[2] || at[3] <= t[1]);
+                boolean by = Math.hypot(Math.max(0, Math.max(at[0] - x, x - at[2])), Math.max(0, Math.max(at[1] - y, y - at[3]))) <= TAG_BY;
+                if (!clear) under++;
+                if (!by) far++;
+                if (odd.isEmpty() && !(clear && by)) odd = String.format("at %.0f,%.0f its tag is %.0f,%.0f to %.0f,%.0f", x, y, at[0], at[1], at[2], at[3]);
+            }
+            check("its tag is by its pointer and under nothing " + (t != null ? "with the ticket out, beside it too" : left > 0 ? "beside Build's page" : "on the bare ground") + " (" + n + " points)",
+                    under == 0 && far == 0 && n > 1000, under + " under, " + far + " far off: " + odd);
+        }
+    }
+
+    /** The most between a pointer and its tag (px). */
+    static final double TAG_BY = 25;
 
     /** The tag with the pointer at each point: nothing of it outside the map's room. */
     static void tagStands(PlaceBench b, String label, double[] room, double[]... points) throws Exception {
@@ -1097,7 +1123,7 @@ public class MapHooksCheck {
                 // Its footprint is the plots' under the pointer, wherever they are.
                 if (x >= box[0] - 3 && x <= box[2] + 3 && y >= box[1] - 3 && y <= box[3] + 3) continue;
                 if (none[1][y * w + x] == there[1][y * w + x]) continue;
-                if (x < room[0] || x >= room[2] || y >= room[1]) out++;
+                if (x < room[0] || x >= room[2] || y >= room[1] && x >= room[3] && x < room[4]) out++;
                 else in++;
             }
             least = Math.min(least, in);
@@ -1864,17 +1890,14 @@ public class MapHooksCheck {
             look(b, steep[0], steep[1], PLACE_NEAR);
             double[] no = b.find((w, f) -> "steep ground".equals(w));
             check("ON STEEP GROUND OF THE CITY'S IT SAYS SO, and does not fit", no != null && !b.fits(no[0], no[1]), b.tags().toString());
-            double[] yes = b.find((w, f) -> f);
-            if (yes != null) {
-                long[] plot = b.plotAt(yes[0], yes[1]);
-                check("...and where it fits the ground is what the model builds on", World.buildable(world.terrainAt(plot[0], plot[1]), world.reliefAt(plot[0], plot[1])));
-            }
         }
         // Every tile's ground let go, as the map lets it go: the pointer asks for it, and waits for none of it.
         look(b, land.siteX(), land.siteY(), PLACE_NEAR);
         double[] bare = b.find((w, f) -> f);
         check("fixture: ground it fits on", bare != null, b.tags().toString());
         if (bare != null) {
+            long[] plot = b.plotAt(bare[0], bare[1]);
+            check("where it fits the ground is what the model builds on", World.buildable(world.terrainAt(plot[0], plot[1]), world.reliefAt(plot[0], plot[1])));
             boolean away = b.groundGone(bare[0], bare[1]);
             check("OVER GROUND THAT IS NOT IN HAND IT DOES NOT FIT, says that the map is being drawn, and reads none of it", away);
             b.painted();

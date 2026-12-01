@@ -2905,7 +2905,7 @@ public class BuildCardCheck {
         }
         boolean level = !new BuildCard.Supply(100, 99.9999, null).isShort() && !new BuildCard.Supply(.3, 0, null).isShort() && !new BuildCard.Supply(0, 0, null).isShort()
                 && !new BuildCard.Supply(5, 5, null).isShort() && new BuildCard.Supply(100, 99.9999, null).lack() == 0 && new BuildCard.Supply(.3, 0, null).lack() == 0;
-        assertTrue("A DIFFERENCE NO FIGURE ON THE PAGE SHOWS IS NO SHORTFALL: 99.9999 made of 100 used, and none of three tenths of one", level);
+        assertTrue("A SHORTFALL OF LESS THAN HALF A UNIT OR A TWENTIETH OF A PERCENT IS NONE: 99.9999 made of 100 used, and none of three tenths of one", level);
         boolean under = new BuildCard.Supply(100, 99, null).isShort() && new BuildCard.Supply(1, 0, null).isShort() && new BuildCard.Supply(1e9, .999e9, null).isShort()
                 && Math.abs(new BuildCard.Supply(100, 99, null).lack() - .01) < 1e-9;
         assertTrue("...99 of 100 is, none of one, and 999 million of a billion", under);

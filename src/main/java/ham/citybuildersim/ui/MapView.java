@@ -445,6 +445,9 @@ final class MapView {
     private boolean pressed;
     /** The button the press was made with (MS1): only the primary clicks or draws a box; the others pan. */
     private javafx.scene.input.MouseButton pressButton;
+
+    /** The press's own count of a double-click's (UX7): 0 where it has none. */
+    private int pressClicks;
     private double[] hoverAt;
     /** Whether Shift was held when the pointer last moved over the map: the cursor says a press would box from anywhere (MS1). */
     private boolean hoverShift;
@@ -1355,6 +1358,9 @@ final class MapView {
 
     /** The keys are the map's: a page's field lets them go (UX7: Esc stops what is being placed, as its tag says). */
     void takeKeys() { canvas.requestFocus(); }
+
+    /** A box of the window's, in the map's own pixels: what stands over it, for the tag of a kind being placed (UX7). */
+    javafx.geometry.Bounds overMap(javafx.geometry.Bounds scene) { return canvas.sceneToLocal(scene); }
 
     /** What under() says where a tile's plans are not drawn, or its ground is not in hand. */
     static final String BEING_DRAWN = "the map is being drawn";
@@ -3813,6 +3819,7 @@ final class MapView {
             hoverQuotes.leave();
             pointerAt = null;       // a press pans or boxes: no boat is named under it (WN7)
             pressButton = e.getButton();
+            pressClicks = e.getClickCount();
             pressX = lastX = boxX = e.getX();
             pressY = lastY = boxY = e.getY();
             moved = 0;
@@ -3856,8 +3863,9 @@ final class MapView {
             pointerAt = hoverAt;
             hoverShift = e.isShiftDown();
             if (box) boxed(pressX, pressY, e.getX(), e.getY());
-            // (UX7) A double-click's second click is no press where a click orders (the house's rule, Pieces' cards).
-            else if (click && !(ghost != null && e.getClickCount() > 1)) click(e.getX(), e.getY(), e.isShiftDown());
+            // (UX7) A double-click's second click is no press where a click orders (the house's rule, Pieces' cards): by the press's own count,
+            // since a sitting followed lets go with none (Reenactor.release()).
+            else if (click && !(ghost != null && pressClicks > 1)) click(e.getX(), e.getY(), e.isShiftDown());
             else requestDraw();
         });
         Kept.give(canvas.onScrollProperty(), e -> {

@@ -52,6 +52,9 @@ final class PlaceGhost implements MapView.Ghost {
     /** Between its tag and the edge of the map's room, and from the pointer to the tag: across and down (px). */
     private static final double EDGE = 6, ACROSS = 16, DOWN = 18;
 
+    /** Its tag's height: its name and three lines (px). */
+    static final double TAG_HEIGHT = 63;
+
     private final UserInterface ui;
     private final BuildScreen build;
 
@@ -78,7 +81,8 @@ final class PlaceGhost implements MapView.Ghost {
     BuildingsTemplate kind() {
         if (what == null) return null;
         BuildingsTemplate now = ui.game == null ? null : ui.game.getBuildingManager().getTemplate(what.getId());
-        if (now != what) {
+        if (now == null) stop();        // no kind of this city's: nothing is placed, and the map's clicks are its own again
+        else if (now != what) {
             what = now;
             read = null;
         }
@@ -113,10 +117,7 @@ final class PlaceGhost implements MapView.Ghost {
     /** With the frame at every draw: it goes on over the bare ground and beside Build's pages, and stops anywhere else. */
     void place(String mode) {
         if (what == null) return;
-        if (kind() == null) {
-            stop();
-            return;
-        }
+        if (kind() == null) return;     // ...which stopped it
         boolean stays = "ground".equals(mode) && !ui.landScreen.mapView().landTools()
                 || "panel".equals(mode) && BuildScreen.SCREEN.equals(ui.currentScreen);
         if (!stays) stop();
@@ -236,11 +237,12 @@ final class PlaceGhost implements MapView.Ghost {
     /** The tag by the cursor: the kind, "fits" or why not, and what a click and Esc do. */
     private void tag(GraphicsContext gc, MapFrame f, double sx, double sy, String name, String words, Color tone) {
         double w = 0;
-        String[] lines = { name, words, "a click orders one; its plot is the map's when it opens · Esc stops" };
+        String[] lines = { name, words, "a click orders one · Esc stops", "its plot is the map's when it opens" };
         for (int i = 0; i < lines.length; i++) w = Math.max(w, TimeChart.textWidth(lines[i], i == 0 ? nameFont : wordsFont));
         w += 16;
-        double h = 50;
-        double[] at = tagAt(sx, sy, w, h, "panel".equals(ui.frame.modeName()) ? Frame.PANEL_WIDTH : 0, map().cardsWidth(), f.height() - ui.frame.ticket.covers());
+        double h = TAG_HEIGHT;
+        javafx.geometry.Bounds ticket = ui.frame.ticket.covers();
+        double[] at = tagAt(sx, sy, w, h, "panel".equals(ui.frame.modeName()) ? Frame.PANEL_WIDTH : 0, map().cardsWidth(), f.height(), ticket == null ? null : map().overMap(ticket));
         double x = at[0], y = at[1];
         gc.setFill(Color.web(Palette.RAISED, 0.94));
         gc.fillRoundRect(x, y, w, h, 8, 8);
@@ -257,14 +259,29 @@ final class PlaceGhost implements MapView.Ghost {
         gc.fillText(lines[1], x + 8, y + 21);
         gc.setFill(Color.web(Palette.TEXT_MUTED));
         gc.fillText(lines[2], x + 8, y + 34);
+        gc.fillText(lines[3], x + 8, y + 47);
         gc.setTextBaseline(VPos.BASELINE);
     }
 
-    /** Where the tag stands, {left, top}: right of and under the pointer, or the other side of it where what stands over the map would cover it - the page at the left, the needs at the right, the ticket at the foot. */
-    static double[] tagAt(double sx, double sy, double w, double h, double left, double right, double foot) {
-        double x = sx + ACROSS + w > right - EDGE ? sx - ACROSS - w : sx + ACROSS;
-        double y = sy + DOWN + h > foot - EDGE ? sy - DOWN - h : sy + DOWN;
-        return new double[] { Math.max(left + EDGE, Math.min(x, right - EDGE - w)), Math.max(EDGE, Math.min(y, foot - EDGE - h)) };
+    /**
+     * Where the tag stands, {left, top}: right of and under the pointer, or the other side of it where what stands over the map would cover
+     * it - the page at the left, the needs at the right, the ticket at the foot, which has ground beside it. Where no side of it has the room:
+     * under or over the pointer, in the ground beside the ticket if the pointer is there and that is wide enough, else over the ticket.
+     */
+    static double[] tagAt(double sx, double sy, double w, double h, double left, double right, double foot, javafx.geometry.Bounds ticket) {
+        for (double y : new double[] { sy + DOWN, sy - DOWN - h }) for (double x : new double[] { sx + ACROSS, sx - ACROSS - w }) {
+            boolean inside = x >= left + EDGE && x + w <= right - EDGE && y >= EDGE && y + h <= foot - EDGE;
+            boolean over = ticket != null && x + w > ticket.getMinX() - EDGE && x < ticket.getMaxX() + EDGE && y + h > ticket.getMinY() - EDGE;
+            if (inside && !over) return new double[] { x, y };
+        }
+        double from = left, to = right, floor = foot;
+        if (ticket != null) {
+            if (sx < ticket.getMinX() && ticket.getMinX() - left >= w + 2 * EDGE) to = ticket.getMinX();
+            else if (sx > ticket.getMaxX() && right - ticket.getMaxX() >= w + 2 * EDGE) from = ticket.getMaxX();
+            else floor = ticket.getMinY();
+        }
+        double y = sy + DOWN + h > floor - EDGE ? sy - DOWN - h : sy + DOWN;
+        return new double[] { Math.max(from + EDGE, Math.min(sx - w / 2, to - EDGE - w)), Math.max(EDGE, Math.min(y, floor - EDGE - h)) };
     }
 
     /** A click on the ground: one ordered where it fits, through the path every order takes; where it does not, nothing - the tag has said why. */

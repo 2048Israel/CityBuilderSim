@@ -26,8 +26,8 @@ public final class PlaceBench {
     /** How long the map's worker is given to paint what is in view (ms). */
     private static final long PAINT_MS = 180_000;
 
-    /** What the map's pulses are given to draw what was asked of them (ms). */
-    private static final int FRAME_MS = 150;
+    /** The longest the map's pulses are waited for to draw what was asked of them, and between two looks (ms). */
+    private static final int FRAME_MS = 60_000, LOOK_MS = 5;
 
     /** What a point of the view is looked for by: the tag's words, and whether it fits there. */
     public interface Want { boolean of(String words, boolean fits); }
@@ -181,18 +181,25 @@ public final class PlaceBench {
     }
 
     /** A frame of the map's own, and nothing drawn for it: the pulses a press is given. */
+    /** The frame that was asked for, drawn: no draw is owed (MapView.dirty), and the pointer's last move is read (MapView.hoverAt). */
     private void frame() throws Exception {
-        Thread.sleep(FRAME_MS);
-        fx(() -> null);
+        java.lang.reflect.Field dirty = MapView.class.getDeclaredField("dirty"), hover = MapView.class.getDeclaredField("hoverAt");
+        dirty.setAccessible(true);
+        hover.setAccessible(true);
+        long until = System.currentTimeMillis() + FRAME_MS;
+        while (fx(() -> dirty.getBoolean(ui.landScreen.mapView()) || hover.get(ui.landScreen.mapView()) != null)) {
+            if (System.currentTimeMillis() > until) throw new IllegalStateException("the map's frame is not drawn after " + FRAME_MS + " ms");
+            Thread.sleep(LOOK_MS);
+        }
     }
 
-    /** A point pressed and let go as many times over as a quick hand does it: the window counts them, 1, 2 and on. */
+    /** A point pressed and let go as many times over as a quick hand does it: the window counts the presses, 1, 2 and on, and a release has no count, as a sitting followed fires it (Reenactor.release()). */
     public void clicks(double sx, double sy, int times) throws Exception {
         fx(() -> {
             Canvas c = canvas(ui.frame.ground);
             javafx.geometry.Point2D at = c.localToScene(sx, sy);
             for (int i = 1; i <= times; i++) for (javafx.event.EventType<MouseEvent> e : java.util.List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED)) {
-                Event.fireEvent(c, new MouseEvent(e, at.getX(), at.getY(), 0, 0, MouseButton.PRIMARY, i, false, false, false, false, e == MouseEvent.MOUSE_PRESSED, false, false,
+                Event.fireEvent(c, new MouseEvent(e, at.getX(), at.getY(), 0, 0, MouseButton.PRIMARY, e == MouseEvent.MOUSE_PRESSED ? i : 0, false, false, false, false, e == MouseEvent.MOUSE_PRESSED, false, false,
                         true, false, true, null));
             }
             return null;
@@ -216,15 +223,27 @@ public final class PlaceBench {
         });
     }
 
-    /** The map's room clear of what stands over it: {left, foot, right}. */
+    /** The map's room clear of what stands over it: {left, foot, right, and the ticket's left and right, over whose width alone the foot is its top}. */
     public double[] room() throws Exception {
         return fx(() -> {
             MapView m = ui.landScreen.mapView();
             Canvas c = canvas(ui.frame.ground);
-            double foot = c.getHeight();
-            if (ui.frame.ticket.showing()) foot = c.sceneToLocal(ui.frame.ticket.box.localToScene(0, 0)).getY();
-            return new double[] { "panel".equals(ui.frame.modeName()) ? Frame.PANEL_WIDTH : 0, foot, m.cardsWidth() };
+            double foot = c.getHeight(), from = 0, to = c.getWidth();
+            if (ui.frame.ticket.showing()) {
+                javafx.geometry.Bounds t = c.sceneToLocal(ui.frame.ticket.box.localToScene(ui.frame.ticket.box.getLayoutBounds()));
+                foot = t.getMinY();
+                from = t.getMinX();
+                to = t.getMaxX();
+            }
+            return new double[] { "panel".equals(ui.frame.modeName()) ? Frame.PANEL_WIDTH : 0, foot, m.cardsWidth(), from, to };
         });
+    }
+
+    /** Where its tag stands with the pointer at a point, {left, top, right, foot}, in a room of a width and a foot with a ticket {left, top, right} at its foot, or null. */
+    public static double[] tagAt(double sx, double sy, double wide, double left, double right, double foot, double[] ticket) {
+        double[] at = PlaceGhost.tagAt(sx, sy, wide, PlaceGhost.TAG_HEIGHT, left, right, foot,
+                ticket == null ? null : new javafx.geometry.BoundingBox(ticket[0], ticket[1], ticket[2] - ticket[0], foot - ticket[1]));
+        return new double[] { at[0], at[1], at[0] + wide, at[1] + PlaceGhost.TAG_HEIGHT };
     }
 
     /** The borrow ticket opened over the bare ground, and whether it is out. */
@@ -265,15 +284,6 @@ public final class PlaceBench {
         return last;
     }
 
-    /** A replay's other month put on (UserInterface.replayAnotherMonth()), and drawn. */
-    public void replayMonth() throws Exception {
-        fx(() -> {
-            ui.replayAnotherMonth();
-            ui.redraw();
-            return null;
-        });
-        map.frame.redraw();
-    }
 
     /** Another city opened by the player, as a founding and a load that went through begin it (UserInterface.leaveTheLastCity(), anotherCity()). */
     public void anotherCity() throws Exception {

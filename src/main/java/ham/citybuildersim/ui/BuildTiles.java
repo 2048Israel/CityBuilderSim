@@ -88,7 +88,7 @@ public final class BuildTiles {
                 case STANDING: return Comparator.comparingLong(t -> -t.figures().owned());
                 case NAME:     return Comparator.comparing(Tile::name);
                 case COST:     return Comparator.comparingDouble(t -> -t.figures().price());
-                case OWNER:    return Comparator.comparingDouble(t -> t.weighed() ? -t.investors().estimate() : Double.POSITIVE_INFINITY);
+                case OWNER:    return Comparator.comparingDouble(t -> t.buysByEstimate() ? -t.investors().estimate() : Double.POSITIVE_INFINITY);
                 case POSTS:    return Comparator.comparingLong(t -> -t.posts());
                 default:       return null;
             }
@@ -120,8 +120,8 @@ public final class BuildTiles {
         /** None stands, whatever is on site: drawn dashed. */
         public boolean none() { return figures.owned() == 0; }
 
-        /** Whether the investors' estimate is what its owner buys it by (BuildCard.weighed()). */
-        public boolean weighed() { return BuildCard.weighed(figures.template(), investors); }
+        /** Whether the investors' estimate is what its owner buys it by (BuildCard.buysByEstimate()). */
+        public boolean buysByEstimate() { return BuildCard.buysByEstimate(figures.template(), investors); }
 
         /** The posts one opens with. */
         public long posts() {
@@ -291,7 +291,7 @@ public final class BuildTiles {
             // ...weighed once (KT3), for its mark and its figures here and for the line and the estimate on its card.
             inv[i] = f.market() ? BuildCard.investors(game, f.template(), homes) : null;
             losing[i] = BuildCard.loses(f.template(), inv[i]);
-            notPaying[i] = losing[i] || f.market() && !BuildCard.weighed(f.template(), inv[i]);
+            notPaying[i] = losing[i] || f.market() && !BuildCard.buysByEstimate(f.template(), inv[i]);
         }
         int best = BuildCard.bestThatPays(group, notPaying);
         BuildCard.Supply supply = m != null ? null : BuildCard.supply(game, group);

@@ -3895,6 +3895,7 @@ public final class BuildScreen {
         Kept.scope("category:" + c.name(), () -> {
             boolean narrow = ui.narrowNow();
             pageCards.clear();
+            panel.forgetHeads();
             chosenReprice = null;
             chosenCount = null;
             chosenName = null;
@@ -3941,7 +3942,7 @@ public final class BuildScreen {
         reprice.run();
     }
 
-    /** Every kind of the page filed in its whole order, whatever is drawn: one no tile is drawn of has none to say its count in. */
+    /** Every kind of the page filed in its whole order, whatever is drawn: one no tile is drawn of says its count in its folded family's header, if that is where it is. */
     private void filed(BuildTiles.Page whole) {
         java.util.Map<String, PageCard> drawn = new java.util.HashMap<>();
         for (PageCard card : pageCards) drawn.put(card.template().getName(), card);
@@ -3949,7 +3950,7 @@ public final class BuildScreen {
         for (BuildTiles.Tile t : whole.tiles()) {
             PageCard card = drawn.get(t.name());
             if (card != null) pageCards.add(card);
-            else file(t.template(), () -> { });
+            else file(t.template(), () -> panel.typedIn(BuildingLook.family(t.template())));
         }
     }
 

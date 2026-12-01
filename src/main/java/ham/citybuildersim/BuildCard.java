@@ -979,13 +979,13 @@ public final class BuildCard {
         /** The share of what was used that is made here, 0 to 1; 1 with nothing used. */
         public double share() { return used > 0 ? Math.max(0, Math.min(1, made / used)) : 1; }
 
-        /** Less than this many units short is none of it, as a home's door is (HomesNote): no figure on the page would show it. */
+        /** Less than this many units short is none of it, as a home's door is (HomesNote). */
         public static final double LEAST = .5;
 
-        /** ...and less than this part of what was used, which the page's three and four figures round away. */
+        /** ...and less than this part of what was used, a twentieth of a percent: too little to build for. */
         public static final double PART = .0005;
 
-        /** Whether the city used more than is made here, by more than a figure on the page can fail to show. */
+        /** Whether the city used more than is made here, by half a unit and by a twentieth of a percent of what it used. */
         public boolean isShort() { return used - made >= Math.max(LEAST, used * PART); }
 
         /** The share of what was used that is not made here; 0 where it is not short. */
@@ -1050,14 +1050,14 @@ public final class BuildCard {
      * Whether its owner would lose on it: the investors' estimate nothing or less, the LOSS gate's own test, whatever gate it fails before
      * that - of a kind its owner weighs by that estimate.
      */
-    public static boolean loses(BuildingsTemplate t, Investors inv) { return weighed(t, inv) && !(inv.estimate() > 0); }
+    public static boolean loses(BuildingsTemplate t, Investors inv) { return buysByEstimate(t, inv) && !(inv.estimate() > 0); }
 
     /**
      * Whether the investors' estimate is what its owner buys a kind by (REV-UX7A): not a research lab, whose income is a find's prize
      * (Game.considerLabs()), nor a tank farm, whose is the crude it takes off a full port (Refining.farmCandidate()) - the estimate sees
      * neither, so neither loses by it nor pays by it.
      */
-    public static boolean weighed(BuildingsTemplate t, Investors inv) {
+    public static boolean buysByEstimate(BuildingsTemplate t, Investors inv) {
         return inv != null && !ResearchView.isLab(t) && !ham.citybuildersim.sectors.Refining.isTankFarm(t);
     }
 
@@ -1066,7 +1066,7 @@ public final class BuildCard {
      * lose on them, where the group has another to compare with - the one that pays, or strictly under the dearest of them. It
      * was "adds the most per $" on the least of them all: the Bakery wore it while it would lose $576.9M a month.
      *
-     * @param losing whose owner would lose - or is not known to gain (weighed()) - by the group's order of cards
+     * @param losing whose owner would lose - or is not known to gain (buysByEstimate()) - by the group's order of cards
      */
     public static int bestThatPays(Group group, boolean[] losing) {
         int best = -1, paying = 0;

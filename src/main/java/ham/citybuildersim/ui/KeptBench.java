@@ -2523,6 +2523,12 @@ public final class KeptBench {
         return clicked(find(column, Region.class, r -> r.getProperties().get(BuildPanel.FAMILY) instanceof BuildingLook.Family f && f.label().equals(name)));
     }
 
+    /** Whether a family's header says words, in a label of its own. */
+    public boolean buildFamilySays(String name, String words) {
+        Region head = find(column, Region.class, r -> r.getProperties().get(BuildPanel.FAMILY) instanceof BuildingLook.Family f && f.label().equals(name));
+        return head != null && find(head, Label.class, l -> words.equals(l.getText())) != null;
+    }
+
     /** A filter clicked - "All", "Needed now", "Can staff", "The city's own" - or a column's head of the catalogue, by the words it starts with. */
     public boolean buildPress(String words) {
         return clicked(find(column, Label.class, l -> l.getText() != null && l.getText().startsWith(words) && l.getOnMouseClicked() != null));

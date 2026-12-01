@@ -225,7 +225,7 @@ final class BuildCatalogue {
         Kept.tip(priced, bars[0], 400);
 
         HBox owner = Kept.row(4);
-        if (t.weighed()) {
+        if (t.buysByEstimate()) {
             double makes = t.investors().estimate();
             if (t.loses()) owner.getChildren().add(Kept.scope("loses", () -> BuildPanel.mark(BuildPanel.TRIANGLE, Palette.WARN, 10, 9)));
             owner.getChildren().add(Kept.scope("makes", () -> {
