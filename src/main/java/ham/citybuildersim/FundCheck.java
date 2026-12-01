@@ -1225,6 +1225,8 @@ public class FundCheck {
         for (int c = 0; c < Sectors.KEYS.length && k < 2; c++) {
             if (c == Equity.BANK || !(reg.getShares(c) > 0) || ex.atFloor(c)) continue;
             double take = .05 * reg.getShares(c), households = unencumberedShares(g.getHouseholdBalance(), c);
+            // HO1: in a town where the desk holds nearly all of a listed company the households are handed what they lack of it, as the band's copy is (handTheHouseholds()).
+            if (households < take && handTheHouseholds(g, c, 2 * .05)) households = unencumberedShares(g.getHouseholdBalance(), c);
             if (households < take) continue;
             double fraction = take / households, actual = 0, basis = 0;
             for (Household cell : g.getHouseholdBalance().cellsForMarket()) {

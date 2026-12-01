@@ -1328,7 +1328,7 @@ public class PriceLevelCheck {
             }
             if (m == PLAYED_DEMOLITION) {
                 BuildingsTemplate house = g.getBuildingManager().getTemplateByName("House");
-                if (house != null) g.getBuildingManager().retire(house, 10);
+                if (house != null) g.homesDestroyed(house, 10);   // ten lost, whoever owned them (HO1)
             }
             if (m == PLAYED_IRON && g.getLandManager().getIronDeposits() == 0) {
                 MiningCheck.makeRoom(g, 0, true);
@@ -1481,31 +1481,46 @@ public class PriceLevelCheck {
         /**
          * The history the game keeps, every series of it, classified by the model's own definition of money: the series HistorySave.redenominate()
          * divides are money, but for the four rates it divides by the unit (the D$ per US$ is a ratio of two moneys and a price level moves neither);
-         * and the US-dollar series it leaves (the vault, foreign debt, ground price and passive custody) are money in the world's.
+         * and the US-dollar series it leaves (the vault, foreign debt, ground price and passive custody) are money in the world's. Read on copies
+         * whose every entry is one (HO1): a series' kind is the model's, and a fund a city never opened is all zeros, which halve to zeros.
          */
         void history(Game g) throws Exception {
             HistorySave h = g.getHistorySave();
-            HistorySave probe = h.snapshot();
+            HistorySave ones = ones(h), probe = ones(h);
             probe.redenominate(.5);
             java.util.Set<String> rates = java.util.Set.of("fxRate", "fxParity", "fxFair", "fxShadow");
             java.util.Set<String> usd = java.util.Set.of("reservesUsd", "foreignDebtUsd", "landPrice", "custodyUsd");
             for (Field f : HistorySave.class.getDeclaredFields()) {
                 if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
                 f.setAccessible(true);
-                Object now = f.get(h), after = f.get(probe);
-                if (now instanceof List<?> l && after instanceof List<?> l2) {
+                Object now = f.get(h), one = f.get(ones), after = f.get(probe);
+                if (now instanceof List<?> l && one instanceof List<?> l1 && after instanceof List<?> l2) {
                     if (l.isEmpty() || !hasNumber(l)) continue;
-                    boolean halved = halved(l, l2);
+                    boolean halved = halved(l1, l2);
                     char kind = (halved && !rates.contains(f.getName())) || usd.contains(f.getName()) ? 'N' : 'R';
                     addList("h." + f.getName(), kind, l);
-                } else if (now instanceof Map<?, ?> m1 && after instanceof Map<?, ?> m2 && isListMap(f)) {
-                    for (Map.Entry<?, ?> e : m1.entrySet()) {
-                        Object other = m2.get(e.getKey());
-                        if (!(e.getValue() instanceof List<?> l) || !(other instanceof List<?> l2)) continue;
-                        addList("h." + f.getName() + "." + e.getKey(), halved(l, l2) ? 'N' : 'R', l);
+                } else if (now instanceof Map<?, ?> m0 && one instanceof Map<?, ?> m1 && after instanceof Map<?, ?> m2 && isListMap(f)) {
+                    for (Map.Entry<?, ?> e : m0.entrySet()) {
+                        Object its = m1.get(e.getKey()), other = m2.get(e.getKey());
+                        if (!(e.getValue() instanceof List<?> l) || !(its instanceof List<?> l1) || !(other instanceof List<?> l2)) continue;
+                        addList("h." + f.getName() + "." + e.getKey(), halved(l1, l2) ? 'N' : 'R', l);
                     }
                 }
             }
+        }
+
+        /** A copy of the history with one in every entry that is a figure (a count of type int stays as it is). */
+        @SuppressWarnings("unchecked")
+        static HistorySave ones(HistorySave h) throws Exception {
+            HistorySave copy = h.snapshot();
+            for (Field f : HistorySave.class.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                f.setAccessible(true);
+                Object o = f.get(copy);
+                if (o instanceof List<?> l) ((List<Object>) l).replaceAll(x -> x instanceof Double ? Double.valueOf(1) : x);
+                else if (o instanceof Map<?, ?> m && isListMap(f)) for (Object l : m.values()) if (l instanceof List<?> row) ((List<Object>) row).replaceAll(x -> x instanceof Double ? Double.valueOf(1) : x);
+            }
+            return copy;
         }
 
         /** How many entries each history list held at each month (FS2), named as history() names them: the L lines prefix() cuts the history by. */

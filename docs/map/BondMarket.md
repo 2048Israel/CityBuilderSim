@@ -1,4 +1,4 @@
-# BondMarket.java - 2,352 lines · 195 methods · 16 constants · model
+# BondMarket.java - 2,362 lines · 196 methods · 16 constants · model
 
 `ham/citybuildersim/BondMarket.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -45,7 +45,7 @@
 > CorporateBond.TERM_MONTHS. SZ1 also keeps the city's reference-price issue
 > lot dials here, shared by the borrowing pages and automatic funding.
 
-**Uses:** [CorporateBond](CorporateBond.md) (78), [OrderBook](OrderBook.md) (42), [BusinessDebtManager](BusinessDebtManager.md) (22), [OutwardInvestment](OutwardInvestment.md) (18), [Household](Household.md) (16), [SaveCopy](SaveCopy.md) (13), [Bank](Bank.md) (12), [CapitalFlows](CapitalFlows.md) (11), [HouseholdBalance](HouseholdBalance.md) (9), [Game](Game.md) (6), [TreasuryFund](TreasuryFund.md) (5), [MagnitudeSteps](MagnitudeSteps.md) (2), [PriceLevel](PriceLevel.md) (2), [EconomyManager](EconomyManager.md) (2), [EstateCustody](EstateCustody.md) (2), [Sectors](Sectors.md) (2), [FundLedger](FundLedger.md) (1)
+**Uses:** [CorporateBond](CorporateBond.md) (78), [OrderBook](OrderBook.md) (42), [BusinessDebtManager](BusinessDebtManager.md) (22), [OutwardInvestment](OutwardInvestment.md) (18), [Household](Household.md) (18), [SaveCopy](SaveCopy.md) (13), [Bank](Bank.md) (12), [CapitalFlows](CapitalFlows.md) (11), [HouseholdBalance](HouseholdBalance.md) (9), [Game](Game.md) (6), [TreasuryFund](TreasuryFund.md) (5), [MagnitudeSteps](MagnitudeSteps.md) (2), [PriceLevel](PriceLevel.md) (2), [EconomyManager](EconomyManager.md) (2), [EstateCustody](EstateCustody.md) (2), [Sectors](Sectors.md) (2), [FundLedger](FundLedger.md) (1)
 
 **Used by (37):** [BankFailureCheck](BankFailureCheck.md), [BankScreen](BankScreen.md), [BondCheck](BondCheck.md), [BorrowCheck](BorrowCheck.md), [Borrowing](Borrowing.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CurveCheck](CurveCheck.md), [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [EstateCustody](EstateCustody.md), [Exchange](Exchange.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [HoldersCheck](HoldersCheck.md), [HouseholdBalance](HouseholdBalance.md), [IssueCapCheck](IssueCapCheck.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandMap](LandMap.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [MapCheck](MapCheck.md), [MoneyAudit](MoneyAudit.md), [MortgageCheck](MortgageCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SectorScreen](SectorScreen.md), [StepsCheck](StepsCheck.md), [TradeScreen](TradeScreen.md)
 
@@ -66,13 +66,13 @@
 | 907 | WHO ISSUES, AND WHEN |
 | 1084 | THE COUPONS AND THE PRINCIPAL |
 | 1256 | THE ORDERS ARE GOOD FOR A MONTH |
-| 1605 | · the city's fund (0.7.14) |
-| 1698 | A HOUSEHOLD SHORT OF MONEY SELLS |
-| 1787 | one order, settled |
-| 1927 | the people who leave |
-| 1972 | reading |
-| 2062 | · THE FINANCES TAB'S SUMS (0.7.32) |
-| 2130 | save and load |
+| 1611 | · the city's fund (0.7.14) |
+| 1704 | A HOUSEHOLD SHORT OF MONEY SELLS |
+| 1797 | one order, settled |
+| 1937 | the people who leave |
+| 1982 | reading |
+| 2072 | · THE FINANCES TAB'S SUMS (0.7.32) |
+| 2140 | save and load |
 
 ## Constants
 
@@ -166,34 +166,34 @@
 | 1074 | `private String lastIssue` | The last issue, for the Bonds page: who, how much, at what, against the bank's rate, when. |
 | 1075 | `private double lastIssueFace, lastIssueCoupon, lastIssueLoanRate` |  |
 | 1076 | `private int lastIssueMonth` |  |
-| 1581 | `private Household posting` | The cell posting its bids at the step right now, and what it may still spend this month. |
-| 1582 | `private double postingBudget` |  |
-| 1585 | `private transient Set<Household> deferredBondRecounts` | Only postHouseholds defers Settle's folds; every other settlement stays eager. |
-| 1586 | `private transient boolean eagerBondRecounts` |  |
-| 1587 | `private transient long settledBondWrites, settledBondRecounts` |  |
-| 1747 | `private Household selling` | The cell selling in the waterfall right now, whose proceeds go back to its waterfall rather than into its savings. |
-| 1748 | `private double raised` |  |
-| 1784 | `private double companiesSoldShort` | What companies short of money raised selling their bonds this month, from the credit settle (round 4); a month's figure, cleared with the market's month. |
-| 1803 | `final CorporateBond b` |  |
-| 2134 | `List<CorporateBond> bonds` |  |
-| 2135 | `List<OrderBook> books` |  |
-| 2136 | `int nextId` |  |
-| 2137 | `double[] month` |  |
-| 2138 | `double[] life` |  |
-| 2139 | `String lastIssue` |  |
-| 2140 | `double[] lastIssueFigures` |  |
-| 2141 | `Map<String, Double> issuedBySector, proceedsBySector, repaidBySector, boughtBySector, couponsBySector` |  |
-| 2142 | `double[] couponDues` |  |
-| 2143 | `boolean couponRecordOpen, couponsCharged, bankCouponsBooked` |  |
-| 2144 | `double couponCash, couponIssuerDebit, couponBankPaid` |  |
-| 2145 | `Map<String, Double> dueCells, recordDueCells, dueCompanies, dueByIssuer` |  |
-| 2146 | `Map<Integer, Double> dueCityById, dueCustodyById` |  |
+| 1587 | `private Household posting` | The cell posting its bids at the step right now, and what it may still spend this month. |
+| 1588 | `private double postingBudget` |  |
+| 1591 | `private transient Set<Household> deferredBondRecounts` | Only postHouseholds and sellForCell (AP11: a fold a fill was a tenth of a late month) defer Settle's folds; every other settlement stays eager. |
+| 1592 | `private transient boolean eagerBondRecounts` |  |
+| 1593 | `private transient long settledBondWrites, settledBondRecounts` |  |
+| 1757 | `private Household selling` | The cell selling in the waterfall right now, whose proceeds go back to its waterfall rather than into its savings. |
+| 1758 | `private double raised` |  |
+| 1794 | `private double companiesSoldShort` | What companies short of money raised selling their bonds this month, from the credit settle (round 4); a month's figure, cleared with the market's month. |
+| 1813 | `final CorporateBond b` |  |
+| 2144 | `List<CorporateBond> bonds` |  |
+| 2145 | `List<OrderBook> books` |  |
+| 2146 | `int nextId` |  |
+| 2147 | `double[] month` |  |
+| 2148 | `double[] life` |  |
+| 2149 | `String lastIssue` |  |
+| 2150 | `double[] lastIssueFigures` |  |
+| 2151 | `Map<String, Double> issuedBySector, proceedsBySector, repaidBySector, boughtBySector, couponsBySector` |  |
+| 2152 | `double[] couponDues` |  |
+| 2153 | `boolean couponRecordOpen, couponsCharged, bankCouponsBooked` |  |
+| 2154 | `double couponCash, couponIssuerDebit, couponBankPaid` |  |
+| 2155 | `Map<String, Double> dueCells, recordDueCells, dueCompanies, dueByIssuer` |  |
+| 2156 | `Map<Integer, Double> dueCityById, dueCustodyById` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 2298 | **type** `public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtManager.BondDesk` | The corporate bond market: every bond the city's businesses have issued, who holds each, the order book each trades on, and the rule each participant trades by. |
+| 55 | 2308 | **type** `public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtManager.BondDesk` | The corporate bond market: every bond the city's businesses have issued, who holds each, the order book each trades on, and the rule each participant trades by. |
 
 ### THE PARTICIPANTS (lines 57-162)
 
@@ -348,7 +348,7 @@
 | 1171 | 38 | `public void redeemMaturing(int month)` | PAYS EVERY BOND THAT FALLS DUE THIS MONTH: its face out of the issuer's till - which may go short, for the credit settle to cover (see THE COUPONS AND THE PRINCIPAL) - to each holder: every cell its own face, into its... |
 | 1211 | 44 | `private void payCoupons()` | Pays the saved record-date holders after the actual issuer charge and bank booking. |
 
-### THE ORDERS ARE GOOD FOR A MONTH (lines 1256-1604)
+### THE ORDERS ARE GOOD FOR A MONTH (lines 1256-1610)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -359,137 +359,138 @@
 | 1379 | 29 | `private void postBank(int month, Map<String, Double> el, double[] value)` | The bank: over its target, a bid at its loan-equivalent price on its spare capital; under it, an ask at the bond's value for what takes it back. |
 | 1410 | 26 | `private void postWorld(int month, Map<String, Double> el)` | The world: hot money's target in each bond, its share of the stock the spread calls for; a bid for a month of the gap, an ask for the excess. |
 | 1438 | 43 | `private void postCompanies(int month, Map<String, Double> el)` | The companies: OutwardInvestment's share of each owing-nothing company's wealth, spread over the other sectors' bonds by face; a bid for OUT_SPEED of the gap, an ask for HOME_SPEED of the excess. |
-| 1496 | 83 | `private void postHouseholds(int month, Map<String, Double> el)` | THE HOUSEHOLDS, CELL BY CELL (0.7.12 round 2): round 1's rule for the pool, applied to each cell's own savings and holdings. |
-| 1590 | 1 | `void eagerBondRecountsForCheck(boolean eager)` | BondCheck's per-market twin and work counts; neither changes settlement arithmetic. |
-| 1591 | 1 | `long bondWritesForCheck()` |  |
-| 1592 | 1 | `long bondRecountsForCheck()` |  |
-| 1594 | 10 | `private void settleBondFace(Household c, int id, double face)` |  |
+| 1496 | 76 | `private void postHouseholds(int month, Map<String, Double> el)` | THE HOUSEHOLDS, CELL BY CELL (0.7.12 round 2): round 1's rule for the pool, applied to each cell's own savings and holdings. |
+| 1574 | 11 | `private void foldTouched(Set<Household> touched)` | The end of a deferral: each cell it touched, folded once (null: nothing was deferred). |
+| 1596 | 1 | `void eagerBondRecountsForCheck(boolean eager)` | BondCheck's per-market twin and work counts; neither changes settlement arithmetic. |
+| 1597 | 1 | `long bondWritesForCheck()` |  |
+| 1598 | 1 | `long bondRecountsForCheck()` |  |
+| 1600 | 10 | `private void settleBondFace(Household c, int id, double face)` |  |
 
-### the city's fund (0.7.14) (lines 1605-1697)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1623 | 53 | `private void postFund(int month, double[] value)` | THE CITY'S FUND (TreasuryFund), BY ITS RULE AND THEN BY THE PLAYER'S HAND, last: the rest of the fund's market book and cash in bonds - the share Exchange's rule leaves, 1 - TreasuryFund.EQUITY_WEIGHT - spread over th... |
-| 1678 | 4 | `private int indexOf(int id)` | Where a bond is in the list, by its id, or -1. |
-| 1684 | 1 | `public double faceHeldByCity()` | The city's fund's face in every bond, together (0.7.14). |
-| 1687 | 10 | `public double fundBondRoom(int month)` | The money that would buy every live bond's face the city's fund does not hold, at the bonds' value this month (RB1): the room its rule's bond bids could still take, for TreasuryFund.idleCash(). |
-
-### A HOUSEHOLD SHORT OF MONEY SELLS (lines 1698-1786)
+### the city's fund (0.7.14) (lines 1611-1703)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1712 | 33 | `double sellForCell(Household cell, double needPer, double borrowingRate)` |  |
-| 1764 | 18 | `public double sellForCompany(String sector, double need, double borrowingRate)` | A COMPANY SHORT OF MONEY SELLS (0.7.12 round 4, CAN'T PAY MEANS DEFAULT - see BusinessDebtManager), by the households' rule above: in each other sector's bond it holds, it asks the price at which the buyer's yield wou... |
-| 1785 | 1 | `public double getCompaniesSoldShort()` |  |
+| 1629 | 53 | `private void postFund(int month, double[] value)` | THE CITY'S FUND (TreasuryFund), BY ITS RULE AND THEN BY THE PLAYER'S HAND, last: the rest of the fund's market book and cash in bonds - the share Exchange's rule leaves, 1 - TreasuryFund.EQUITY_WEIGHT - spread over th... |
+| 1684 | 4 | `private int indexOf(int id)` | Where a bond is in the list, by its id, or -1. |
+| 1690 | 1 | `public double faceHeldByCity()` | The city's fund's face in every bond, together (0.7.14). |
+| 1693 | 10 | `public double fundBondRoom(int month)` | The money that would buy every live bond's face the city's fund does not hold, at the bonds' value this month (RB1): the room its rule's bond bids could still take, for TreasuryFund.idleCash(). |
 
-### one order, settled (lines 1787-1926)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1790 | 3 | `List<OrderBook.Fill> tradeForCheck(CorporateBond b, String who, OrderBook.Side side, double price, double quantity)` | One order on a bond's book, settled, between two steps: for FundLedgerCheck (0.7.39), as Exchange.tradeForCheck(). |
-| 1794 | 6 | `private List<OrderBook.Fill> submit(CorporateBond b, String who, OrderBook.Side side, double price, double quantity, int month)` |  |
-| 1802 | 119 | **type** `private final class Settle implements OrderBook.Clearing` | Where each participant's money and holding is, for one bond's book. |
-| 1804 | 1 | `Settle(CorporateBond b)` _(in BondMarket.Settle)_ |  |
-| 1806 | 26 | `public double capacity(String who, OrderBook.Side side, double price)` _(in BondMarket.Settle)_ |  |
-| 1834 | 3 | `public boolean mayTrade(String buyer, String seller)` _(in BondMarket.Settle)_ | The fund's rule and its hand never trade with each other (0.7.14). |
-| 1838 | 82 | `public void settle(String buyer, String seller, double q, double price)` _(in BondMarket.Settle)_ |  |
-| 1923 | 3 | `private Household cellOf(String who)` | The cell a participant's name is, or null. |
-
-### the people who leave (lines 1927-1971)
+### A HOUSEHOLD SHORT OF MONEY SELLS (lines 1704-1796)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1936 | 8 | `public void householdLeft(int id, double face)` | WHAT A HOUSEHOLD THAT LEAVES TAKES WITH IT: its bonds, which it holds from abroad from then on - as a leaver's shares are held abroad (Equity.followEmigrants()) - taken off the households' face of the bond and put on ... |
-| 1955 | 9 | `public void recountHouseholds()` | Every bond's households' face, checked against the cells that hold it after a load, which restores the two separately (round 2). |
-| 1966 | 5 | `public Map<Integer, Double> householdsFaceById()` | The households' face in each bond, by its id: what an old pooled save hands the cells (HouseholdBalance.claimPooledBonds()). |
+| 1718 | 37 | `double sellForCell(Household cell, double needPer, double borrowingRate)` |  |
+| 1774 | 18 | `public double sellForCompany(String sector, double need, double borrowingRate)` | A COMPANY SHORT OF MONEY SELLS (0.7.12 round 4, CAN'T PAY MEANS DEFAULT - see BusinessDebtManager), by the households' rule above: in each other sector's bond it holds, it asks the price at which the buyer's yield wou... |
+| 1795 | 1 | `public double getCompaniesSoldShort()` |  |
 
-### reading (lines 1972-2061)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1975 | 1 | `public double getHouseholdsBought()` | The households' cash into the pools for bonds this month: at issue and from the bank and the companies. |
-| 1977 | 1 | `public double getHouseholdsSold()` | ...and out of the pools to them, for bonds they sold to the bank and the companies. |
-| 1979 | 1 | `public double getHouseholdsBoughtAbroad()` | What the households paid the world for bonds, and the world paid them: both outside the pools, declared as pairs. |
-| 1980 | 1 | `public double getHouseholdsSoldAbroad()` |  |
-| 1982 | 1 | `public double getWorldBought()` | The world's money into the pools for bonds - at issue and from the bank and the companies - and out of them for bonds it sold them. |
-| 1983 | 1 | `public double getWorldSold()` |  |
-| 1985 | 1 | `public double getWorldPurchases()` | Every bond purchase the world made this month, whoever sold, and every sale. |
-| 1986 | 1 | `public double getWorldSales()` |  |
-| 1987 | 1 | `public double getCouponsToHouseholds()` |  |
-| 1988 | 1 | `public double getCouponsToBank()` |  |
-| 1989 | 1 | `public double getCouponsToCompanies()` |  |
-| 1990 | 1 | `public double getCouponsAbroad()` |  |
-| 1991 | 1 | `public double getPrincipalToHouseholds()` |  |
-| 1992 | 1 | `public double getPrincipalToBank()` |  |
-| 1993 | 1 | `public double getPrincipalToCompanies()` |  |
-| 1994 | 1 | `public double getPrincipalAbroad()` |  |
-| 1996 | 1 | `public double getOrphanedToHouseholds()` | The principal and coupons the issuers paid this month on the households' face that no cell was credited (HL1): the bond's record less the cells' own. |
-| 1998 | 1 | `public double getLossHouseholds()` | Face written off this month's defaults, by holder. |
-| 1999 | 1 | `public double getLossBank()` |  |
-| 2000 | 1 | `public double getLossCompanies()` |  |
-| 2001 | 1 | `public double getWorldWrittenOff()` |  |
-| 2002 | 1 | `public double getIssuedFace()` |  |
-| 2003 | 1 | `public double getIssuedCosts()` |  |
-| 2004 | 1 | `public int getIssues()` |  |
-| 2005 | 1 | `public double getEmigrantsFace()` |  |
-| 2008 | 1 | `public double getIssued(String sector)` | One sector's month: the face it issued, what that handed it, the principal it repaid, what it spent on other sectors' bonds (net of sales and principal back), and the coupons it was paid. |
-| 2009 | 1 | `public double getProceeds(String sector)` |  |
-| 2010 | 1 | `public double getRepaid(String sector)` |  |
-| 2011 | 1 | `public double getBoughtNet(String sector)` |  |
-| 2012 | 1 | `public double getCouponsTo(String sector)` |  |
-| 2015 | 1 | `public double getLastPostedBuy()` | Last month's order book, every bond together: posted to buy and to sell, filled, sell orders posted and those that waited unfilled, and trades. |
-| 2016 | 1 | `public double getLastPostedSell()` |  |
-| 2017 | 1 | `public double getLastFilled()` |  |
-| 2018 | 1 | `public int getLastSellsPosted()` |  |
-| 2019 | 1 | `public int getLastSellsWaited()` |  |
-| 2020 | 1 | `public double getLastSellQuantityWaited()` |  |
-| 2021 | 1 | `public int getLastTrades()` |  |
-| 2024 | 1 | `public double getLifeIssued()` | Over the city's life. |
-| 2025 | 1 | `public double getLifeCosts()` |  |
-| 2026 | 1 | `public int getLifeIssues()` |  |
-| 2027 | 1 | `public double getLifeCouponsHouseholds()` |  |
-| 2028 | 1 | `public double getLifeCouponsBank()` |  |
-| 2029 | 1 | `public double getLifeCouponsCompanies()` |  |
-| 2030 | 1 | `public double getLifeCouponsAbroad()` |  |
-| 2031 | 1 | `public double getLifeLossHouseholds()` |  |
-| 2032 | 1 | `public double getLifeLossBank()` |  |
-| 2033 | 1 | `public double getLifeLossCompanies()` |  |
-| 2034 | 1 | `public double getLifeLossWorld()` |  |
-| 2035 | 1 | `public double getLifeVolume()` |  |
-| 2036 | 1 | `public double getLifePostedSell()` |  |
-| 2037 | 1 | `public double getLifeFilledSell()` |  |
-| 2038 | 1 | `public int getLifeSellsPosted()` |  |
-| 2039 | 1 | `public int getLifeSellsWaited()` |  |
-| 2040 | 1 | `public double getLifeWorldBought()` |  |
-| 2041 | 1 | `public double getLifeWorldSold()` |  |
-| 2043 | 1 | `public double getBetweenHouseholds()` | One cell buying from another (round 2): this month's cash and trades, and the city's life's - a transfer inside the households. |
-| 2044 | 1 | `public int getBetweenHouseholdsTrades()` |  |
-| 2045 | 1 | `public double getLifeBetweenHouseholds()` |  |
-| 2046 | 1 | `public int getLifeBetweenHouseholdsTrades()` |  |
-| 2049 | 5 | `public double averageCoupon(String sector)` | One sector's bonds' coupon, weighted by face: what its bond debt costs a year. |
-| 2056 | 5 | `public double averageCoupon()` | ...and every bond's. |
-
-### THE FINANCES TAB'S SUMS (0.7.32) (lines 2062-2129)
+### one order, settled (lines 1797-1936)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2068 | 3 | `public double getCouponsPaid()` | The month's coupons, every holder's: the households', the bank's, the companies' and the world's. |
-| 2073 | 3 | `public double getPrincipalRepaid()` | ...the principal repaid at maturity, to every holder. |
-| 2078 | 3 | `public double getWrittenOffThisMonth()` | ...and the face written off in defaults, every holder's. |
-| 2088 | 3 | **type** `public record Issuer(String issuer, int bonds, double face, double lowCoupon, double highCoupon, int neares...` | One issuer's bonds outstanding together: how many and their face, the lowest and highest coupon, the nearest maturity, its largest bond's number (the one its book opens on), and the face each holder class holds - the ... |
-| 2093 | 26 | `public List<Issuer> byIssuer()` | Every issuer with a bond outstanding, biggest face first. |
-| 2121 | 8 | `public double valueHeld(java.util.function.ToDoubleFunction<CorporateBond> holding, int month)` | What a holder class's bonds are worth at the bonds' value this month. |
+| 1800 | 3 | `List<OrderBook.Fill> tradeForCheck(CorporateBond b, String who, OrderBook.Side side, double price, double quantity)` | One order on a bond's book, settled, between two steps: for FundLedgerCheck (0.7.39), as Exchange.tradeForCheck(). |
+| 1804 | 6 | `private List<OrderBook.Fill> submit(CorporateBond b, String who, OrderBook.Side side, double price, double quantity, int month)` |  |
+| 1812 | 119 | **type** `private final class Settle implements OrderBook.Clearing` | Where each participant's money and holding is, for one bond's book. |
+| 1814 | 1 | `Settle(CorporateBond b)` _(in BondMarket.Settle)_ |  |
+| 1816 | 26 | `public double capacity(String who, OrderBook.Side side, double price)` _(in BondMarket.Settle)_ |  |
+| 1844 | 3 | `public boolean mayTrade(String buyer, String seller)` _(in BondMarket.Settle)_ | The fund's rule and its hand never trade with each other (0.7.14). |
+| 1848 | 82 | `public void settle(String buyer, String seller, double q, double price)` _(in BondMarket.Settle)_ |  |
+| 1933 | 3 | `private Household cellOf(String who)` | The cell a participant's name is, or null. |
 
-### save and load (lines 2130-2352)
+### the people who leave (lines 1937-1981)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2133 | 45 | **type** `public static final class State implements Cloneable` | Everything the market carries from one month to the next, as the save writes it. |
-| 2155 | 22 | `State copy()` _(in BondMarket.State)_ | A copy that shares nothing with this state (UP1, 2026-10-22): toState() lists the market's own bonds and books, which the months go on changing while the autosave is written. |
-| 2179 | 36 | `public State toState()` |  |
-| 2217 | 62 | `public void restore(State s)` | Puts a saved market back. |
-| 2281 | 1 | `private static double finite(double v)` | A save carries no NaN: nothing where there was none. |
-| 2283 | 5 | `private static void putAll(Map<String, Double> into, Map<String, Double> from)` |  |
-| 2290 | 27 | `public void reset()` | No bonds, no books, nothing over the city's life: a new city. |
-| 2319 | 33 | `public void redenominate(double scale)` | Every money figure in the new unit: the bonds' faces and holdings, the orders' quantities, the month's flows. |
+| 1946 | 8 | `public void householdLeft(int id, double face)` | WHAT A HOUSEHOLD THAT LEAVES TAKES WITH IT: its bonds, which it holds from abroad from then on - as a leaver's shares are held abroad (Equity.followEmigrants()) - taken off the households' face of the bond and put on ... |
+| 1965 | 9 | `public void recountHouseholds()` | Every bond's households' face, checked against the cells that hold it after a load, which restores the two separately (round 2). |
+| 1976 | 5 | `public Map<Integer, Double> householdsFaceById()` | The households' face in each bond, by its id: what an old pooled save hands the cells (HouseholdBalance.claimPooledBonds()). |
+
+### reading (lines 1982-2071)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1985 | 1 | `public double getHouseholdsBought()` | The households' cash into the pools for bonds this month: at issue and from the bank and the companies. |
+| 1987 | 1 | `public double getHouseholdsSold()` | ...and out of the pools to them, for bonds they sold to the bank and the companies. |
+| 1989 | 1 | `public double getHouseholdsBoughtAbroad()` | What the households paid the world for bonds, and the world paid them: both outside the pools, declared as pairs. |
+| 1990 | 1 | `public double getHouseholdsSoldAbroad()` |  |
+| 1992 | 1 | `public double getWorldBought()` | The world's money into the pools for bonds - at issue and from the bank and the companies - and out of them for bonds it sold them. |
+| 1993 | 1 | `public double getWorldSold()` |  |
+| 1995 | 1 | `public double getWorldPurchases()` | Every bond purchase the world made this month, whoever sold, and every sale. |
+| 1996 | 1 | `public double getWorldSales()` |  |
+| 1997 | 1 | `public double getCouponsToHouseholds()` |  |
+| 1998 | 1 | `public double getCouponsToBank()` |  |
+| 1999 | 1 | `public double getCouponsToCompanies()` |  |
+| 2000 | 1 | `public double getCouponsAbroad()` |  |
+| 2001 | 1 | `public double getPrincipalToHouseholds()` |  |
+| 2002 | 1 | `public double getPrincipalToBank()` |  |
+| 2003 | 1 | `public double getPrincipalToCompanies()` |  |
+| 2004 | 1 | `public double getPrincipalAbroad()` |  |
+| 2006 | 1 | `public double getOrphanedToHouseholds()` | The principal and coupons the issuers paid this month on the households' face that no cell was credited (HL1): the bond's record less the cells' own. |
+| 2008 | 1 | `public double getLossHouseholds()` | Face written off this month's defaults, by holder. |
+| 2009 | 1 | `public double getLossBank()` |  |
+| 2010 | 1 | `public double getLossCompanies()` |  |
+| 2011 | 1 | `public double getWorldWrittenOff()` |  |
+| 2012 | 1 | `public double getIssuedFace()` |  |
+| 2013 | 1 | `public double getIssuedCosts()` |  |
+| 2014 | 1 | `public int getIssues()` |  |
+| 2015 | 1 | `public double getEmigrantsFace()` |  |
+| 2018 | 1 | `public double getIssued(String sector)` | One sector's month: the face it issued, what that handed it, the principal it repaid, what it spent on other sectors' bonds (net of sales and principal back), and the coupons it was paid. |
+| 2019 | 1 | `public double getProceeds(String sector)` |  |
+| 2020 | 1 | `public double getRepaid(String sector)` |  |
+| 2021 | 1 | `public double getBoughtNet(String sector)` |  |
+| 2022 | 1 | `public double getCouponsTo(String sector)` |  |
+| 2025 | 1 | `public double getLastPostedBuy()` | Last month's order book, every bond together: posted to buy and to sell, filled, sell orders posted and those that waited unfilled, and trades. |
+| 2026 | 1 | `public double getLastPostedSell()` |  |
+| 2027 | 1 | `public double getLastFilled()` |  |
+| 2028 | 1 | `public int getLastSellsPosted()` |  |
+| 2029 | 1 | `public int getLastSellsWaited()` |  |
+| 2030 | 1 | `public double getLastSellQuantityWaited()` |  |
+| 2031 | 1 | `public int getLastTrades()` |  |
+| 2034 | 1 | `public double getLifeIssued()` | Over the city's life. |
+| 2035 | 1 | `public double getLifeCosts()` |  |
+| 2036 | 1 | `public int getLifeIssues()` |  |
+| 2037 | 1 | `public double getLifeCouponsHouseholds()` |  |
+| 2038 | 1 | `public double getLifeCouponsBank()` |  |
+| 2039 | 1 | `public double getLifeCouponsCompanies()` |  |
+| 2040 | 1 | `public double getLifeCouponsAbroad()` |  |
+| 2041 | 1 | `public double getLifeLossHouseholds()` |  |
+| 2042 | 1 | `public double getLifeLossBank()` |  |
+| 2043 | 1 | `public double getLifeLossCompanies()` |  |
+| 2044 | 1 | `public double getLifeLossWorld()` |  |
+| 2045 | 1 | `public double getLifeVolume()` |  |
+| 2046 | 1 | `public double getLifePostedSell()` |  |
+| 2047 | 1 | `public double getLifeFilledSell()` |  |
+| 2048 | 1 | `public int getLifeSellsPosted()` |  |
+| 2049 | 1 | `public int getLifeSellsWaited()` |  |
+| 2050 | 1 | `public double getLifeWorldBought()` |  |
+| 2051 | 1 | `public double getLifeWorldSold()` |  |
+| 2053 | 1 | `public double getBetweenHouseholds()` | One cell buying from another (round 2): this month's cash and trades, and the city's life's - a transfer inside the households. |
+| 2054 | 1 | `public int getBetweenHouseholdsTrades()` |  |
+| 2055 | 1 | `public double getLifeBetweenHouseholds()` |  |
+| 2056 | 1 | `public int getLifeBetweenHouseholdsTrades()` |  |
+| 2059 | 5 | `public double averageCoupon(String sector)` | One sector's bonds' coupon, weighted by face: what its bond debt costs a year. |
+| 2066 | 5 | `public double averageCoupon()` | ...and every bond's. |
+
+### THE FINANCES TAB'S SUMS (0.7.32) (lines 2072-2139)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2078 | 3 | `public double getCouponsPaid()` | The month's coupons, every holder's: the households', the bank's, the companies' and the world's. |
+| 2083 | 3 | `public double getPrincipalRepaid()` | ...the principal repaid at maturity, to every holder. |
+| 2088 | 3 | `public double getWrittenOffThisMonth()` | ...and the face written off in defaults, every holder's. |
+| 2098 | 3 | **type** `public record Issuer(String issuer, int bonds, double face, double lowCoupon, double highCoupon, int neares...` | One issuer's bonds outstanding together: how many and their face, the lowest and highest coupon, the nearest maturity, its largest bond's number (the one its book opens on), and the face each holder class holds - the ... |
+| 2103 | 26 | `public List<Issuer> byIssuer()` | Every issuer with a bond outstanding, biggest face first. |
+| 2131 | 8 | `public double valueHeld(java.util.function.ToDoubleFunction<CorporateBond> holding, int month)` | What a holder class's bonds are worth at the bonds' value this month. |
+
+### save and load (lines 2140-2362)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2143 | 45 | **type** `public static final class State implements Cloneable` | Everything the market carries from one month to the next, as the save writes it. |
+| 2165 | 22 | `State copy()` _(in BondMarket.State)_ | A copy that shares nothing with this state (UP1, 2026-10-22): toState() lists the market's own bonds and books, which the months go on changing while the autosave is written. |
+| 2189 | 36 | `public State toState()` |  |
+| 2227 | 62 | `public void restore(State s)` | Puts a saved market back. |
+| 2291 | 1 | `private static double finite(double v)` | A save carries no NaN: nothing where there was none. |
+| 2293 | 5 | `private static void putAll(Map<String, Double> into, Map<String, Double> from)` |  |
+| 2300 | 27 | `public void reset()` | No bonds, no books, nothing over the city's life: a new city. |
+| 2329 | 33 | `public void redenominate(double scale)` | Every money figure in the new unit: the bonds' faces and holdings, the orders' quantities, the month's flows. |
 
