@@ -8167,11 +8167,13 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             ResearchPreview.Result asIs = fx(() -> ResearchView.preview(town, ResearchView.Staged.none()));
             List<String> sig = shownWith(bench, page, null);
             List<ResearchView.SchoolRow> schools = ResearchView.schoolRows(town);
-            boolean supported = schools.size() == 3
+            // ...and the founding faculty's own row last (EDU2; no building of theirs stands, its kind is NONE).
+            boolean supported = schools.size() == 4
+                    && schools.get(3).kind() == EducationType.NONE && schools.get(3).name().equals(ResearchView.FOUNDING_FACULTY)
                     && schools.get(0).kind() == EducationType.UNIVERSITY && schools.get(0).count() == 2
                     && schools.get(1).kind() == EducationType.MEDICAL && schools.get(1).count() == 1
                     && schools.get(2).kind() == EducationType.ENGINEERING && schools.get(2).count() == 1;
-            check("fixture: the actual standing schools are two Universities, one Medical School and one Institute of Technology", supported, schools.toString());
+            check("fixture: the actual standing schools are two Universities, one Medical School and one Institute of Technology, and the founding faculty's row", supported, schools.toString());
             boolean caused = supported && town.getMonth() == 1 && town.foundedUnfitted();
             boolean reads = true;
             String facts = "month=" + town.getMonth();
@@ -8276,7 +8278,27 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         check("the Overview, with a grant set, says what its posts are doing: " + Money.people(dov.researchers()) + " researchers, " + dov.posts() + " posts, " + Money.people(dov.idle()) + " of them idle, " + Money.money(dov.researchBill()) + " a month",
                 has(posts, label("NOTHING TO RESEARCH")) && has(posts, label(Money.people(dov.researchers()) + " researchers at work, the schools' own staff and the " + dov.posts()
                         + " posts a grant bought, " + Money.people(dov.idle()) + " of them idle; the posts cost " + Money.money(dov.researchBill()) + " a month.")) && !has(posts, label("BY FIELD")));
-        check("...and with no researcher (the played city) there is no such line", !has(quiet, "a grant bought") && !has(quiet, "the schools' own staff"));
+        // The played city's researchers are the founding faculty (EDU2), with no grant's post, and it says so; the city with no researcher is founded without them.
+        check("...the played city's researchers are the founding faculty (" + Money.people(ov.researchers()) + "), said to be the schools' own staff, and no post a grant bought",
+                ov.researchers() > 0 && ov.posts() == 0 && has(quiet, "the schools' own staff") && !has(quiet, "a grant bought"));
+        Game bare = fx(() -> {
+            ResearchViewCheck.ensureQuiet();
+            Game t = FittingCheck.village("kept-research-bare", Founding.defaults(), false, false);
+            t.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
+            ResearchViewCheck.play(t, 1);
+            return t;
+        });
+        KeptBench bareBench = fx(() -> new KeptBench(bare));
+        fx(() -> {
+            bareBench.clock(false, null);
+            bareBench.speed(0);
+            return null;
+        });
+        KeptBench.Page barePage = fx(() -> bareBench.policy("Policy, Research's Overview in a city with no researcher", "Research", "Overview"));
+        List<String> none = shownWith(bareBench, barePage, null);
+        double bareResearchers = fx(() -> ResearchView.overview(bare)).researchers();
+        check("...and with no researcher (a city founded without the founding faculty, " + Money.people(bareResearchers) + ") there is no such line",
+                bareResearchers == 0 && has(none, label("NOTHING TO RESEARCH")) && !has(none, "a grant bought") && !has(none, "the schools' own staff"));
         nothingSet(dBench, dOverview, "Policy, Research, Overview in a default city with a grant set");
 
         // A grant staged: the tray, the chip and the card's rows follow it, and the posts it buys are the model's.
@@ -8338,8 +8360,9 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         ResearchView.Overview ov = fx(() -> ResearchView.overview(town));
         List<ResearchView.SchoolRow> schools = fx(() -> ResearchView.schoolRows(town));
         List<String> sig = shownWith(bench, page, null);
-        check("fixture: the town has researchers at work, a bill, problems in reach in some field and none in others, and three kinds of school",
-                ov.working() > 0 && ov.researchBill() > 0 && ov.inReach() > 0 && ov.fields().stream().anyMatch(f -> f.inReach() == 0) && schools.size() == 3,
+        check("fixture: the town has researchers at work, a bill, problems in reach in some field and none in others, and three kinds of school and the founding faculty",
+                ov.working() > 0 && ov.researchBill() > 0 && ov.inReach() > 0 && ov.fields().stream().anyMatch(f -> f.inReach() == 0) && schools.size() == 4
+                        && schools.get(3).kind() == EducationType.NONE,
                 ov.working() + " at work, bill " + ov.researchBill() + ", " + ov.inReach() + " in reach, " + schools.size() + " kinds");
         // The four figures.
         List<String> idle = new ArrayList<>();
@@ -8579,10 +8602,12 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         List<ResearchView.SchoolRow> schools = fx(() -> ResearchView.schoolRows(town));
         List<String> eduSig = shownWith(bench, edu, open);
         boolean lines = true;
-        for (ResearchView.SchoolRow s : schools) lines &= has(eduSig, label("Research posts · " + KeptBench.researchPostsWords(s.posts())));
+        // The cards are the standing schools': the founding faculty (EDU2, kind NONE) have no building and no card.
+        List<ResearchView.SchoolRow> built = schools.stream().filter(s -> s.kind() != EducationType.NONE).toList();
+        for (ResearchView.SchoolRow s : built) lines &= has(eduSig, label("Research posts · " + KeptBench.researchPostsWords(s.posts())));
         long shown = eduSig.stream().filter(l -> l.contains("\"Research posts · ")).count();
         check("each kind of school that hosts research and stands has its research posts line - the University, the Institute of technology and the Medical school - saying the field, the posts filled and the room (" + shown + " lines)",
-                lines && shown == schools.size() && schools.size() == 3);
+                lines && shown == built.size() && built.size() == 3 && schools.size() == 4);
         check("...and no other card has one (the Business and Law schools, not built; the ladder's stages and the college host none)", shown == 3);
         nothingSet(bench, edu, "Services, Education in the town (the schools' research posts)", open);
         monthsAgainstNew(town, bench, edu, "Services, Education in the town", R5_MONTHS, open);

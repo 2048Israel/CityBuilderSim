@@ -419,6 +419,37 @@ above, each mended and rerun green. The whole suite is the dry run's.
     parts far enough to move one person. Named on HCT1. The schools' and the hold's
     arms would say nothing (it is the machine).
 
+- The bundle's first ALL dry run (6973ff48a, on 0.9.244; 13 unnamed lines, three
+  harnesses). Two are EDU2's own effect met by a fixture and one is the box's path:
+  - `KeptCheck` (five lines; it was the dry run's to read). Sections 99 to 101 read
+    the research schools and the no-researcher line as they were before the
+    founding faculty (EDU2's `ResearchView.schoolRows()` gives them a row of their
+    own, kind NONE, last). The kinds of school are the three standing and the
+    faculty's row; the schools' cards on Services are the standing schools' alone
+    (the faculty has no building), and the played city's Overview says its
+    researchers are the schools' own staff and claims no post a grant bought. The
+    line "with no researcher there is no such line" now reads a city with no
+    researcher, founded without the founding faculty, for a founded city has some.
+  - `LongPlaytest` section 13, "the books closed WITH their own lines": the
+    240-month industrial city fired no `UnsettledIncome` (0 of 240; main's run
+    fired it). The line arises only in the month the first college's first intake is
+    paid its tuition grant with no student household yet counted (RES3c), and a
+    founded city has students, and so the household, from its first month since
+    EDU2. The section's city is founded without the founding's schools
+    (`FoundingSchools.NONE`) and the new college's first intake is its first again.
+    The line, the 1e-4 of the money audit and the bounds are as they were; the
+    founded city's schools are in the trace's 2,400 months.
+  - `PassThroughCheck` section 3, "fixture: the imported cost sets the shelf in both
+    twins in each of the 12 months" (11 of 12, the floor 1.00 to 1.39 times the
+    opening price) with its law, main's known red (the pass-through, -58.6% of the
+    step). The box's path alone: on the laptop this tree reads 12 of 12 (1.26 to
+    1.39) and 12.6%, the schools off 12 of 12, the hold off 12 of 12, and main's
+    box run 12 of 12 and 12.9%. The twins' saved city ends 240 months with the
+    D$ at .3427 on the box and .3477 on the laptop (a last digit, HCT1's class), and
+    in one month of one twin the shops' own basket cost stood under the opening
+    price. Not traced past that month. Named on HT1-H beside the three rows of the
+    same section's fixture that main carries.
+
 ## For the ensemble (REV-EDU2's reader's list)
 
 - 34 students at month 60, so a median 9% fewer people and 12 to 14% fewer
