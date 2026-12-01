@@ -1,6 +1,6 @@
 # Frame.java - 730 lines · 33 methods · 8 constants · interface
 
-`ham/citybuildersim/ui/Frame.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Frame.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > The window's frame (UX2): the city's map as the ground of every screen, and the page laid over it - in the panel,
 > {@link #PANEL_WIDTH} px beside the rail, or in the wide sheet from the rail to the map's gutter - with the path line
@@ -27,7 +27,7 @@
 
 **Uses:** [Palette](Palette.md) (29), [Kept](Kept.md) (28), [MapView](MapView.md) (9), [Icons](Icons.md) (8), [Pieces](Pieces.md) (5), [BankScreen](BankScreen.md) (5), [AlertsScreen](AlertsScreen.md) (4), [UserInterface](UserInterface.md) (4), [AlertRow](AlertRow.md) (4), [SectorScreen](SectorScreen.md) (4), [BuildScreen](BuildScreen.md) (3), [ServicesScreen](ServicesScreen.md) (3), [TradeScreen](TradeScreen.md) (3), [NeedsBar](NeedsBar.md) (2), [MapCards](MapCards.md) (2), [ConstructionScreen](ConstructionScreen.md) (2), [InfrastructureScreen](InfrastructureScreen.md) (2), [GovernmentScreen](GovernmentScreen.md) (2), [FinancesScreen](FinancesScreen.md) (2), [PolicyScreen](PolicyScreen.md) (2), [Sector](Sector.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [Alerts](Alerts.md) (1)
 
-**Used by (13):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [FollowBench](FollowBench.md), [FrameBench](FrameBench.md), [HarbourRenders](HarbourRenders.md), [JavaScan](JavaScan.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapView](MapView.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [ReplayMode](ReplayMode.md), [UserInterface](UserInterface.md)
+**Used by (14):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [FollowBench](FollowBench.md), [FrameBench](FrameBench.md), [HarbourRenders](HarbourRenders.md), [JavaScan](JavaScan.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapView](MapView.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [OpeningBench](OpeningBench.md), [ReplayMode](ReplayMode.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

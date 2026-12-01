@@ -1331,6 +1331,13 @@ public class MapHooksCheck {
         check("with no card logged the clicks after the gestures open their buildings in the copy", clicked.size() >= 3 && clicked.subList(clicked.size() - 3, clicked.size()).equals(opened.subList(opened.size() - 3, opened.size())), clicked.toString());
         quiet(() -> { b.leaveReplay(); return null; });
 
+        // The log's first card alone: the clicks after it, caught up on, open others in the copy, and the log has the first open still.
+        Path single = without(folder, log, e -> e.kind() == InputLog.Kind.CARD && !opened.get(0).equals(e.standing()));
+        CityMap.Standing[] again = quiet(() -> b.rejoined(single, from, opened.get(0)));
+        check("fixture: stopped mid-month where a click has opened a card the log has not", again[0] != null && !again[0].equals(opened.get(0)), java.util.Arrays.toString(again));
+        check("a Follow joined again mid-month has the log's card, whatever the clicks it caught up on opened", opened.get(0).equals(again[1]), java.util.Arrays.toString(again));
+        quiet(() -> { b.leaveReplay(); return null; });
+
         // The same log without the views and the cards: what Follow did before they were kept.
         Path bare = without(folder, log, Set.of(InputLog.Kind.MAP_VIEW, InputLog.Kind.CARD));
         List<MapBench.Followed> blind = quiet(() -> b.follow(bare, from, points));
@@ -1343,7 +1350,10 @@ public class MapHooksCheck {
     static List<Double> asList(double[] v) { return List.of(v[0], v[1], v[2]); }
 
     /** A copy of a recording whose log has none of the kinds. */
-    static Path without(Path folder, List<InputLog.Event> log, Set<InputLog.Kind> kinds) throws Exception {
+    static Path without(Path folder, List<InputLog.Event> log, Set<InputLog.Kind> kinds) throws Exception { return without(folder, log, e -> kinds.contains(e.kind())); }
+
+    /** A copy of a recording whose log has none of the events left out. */
+    static Path without(Path folder, List<InputLog.Event> log, java.util.function.Predicate<InputLog.Event> left) throws Exception {
         Path bare = TempDirs.create("mapfollow").resolve(folder.getFileName().toString());
         java.nio.file.Files.createDirectories(bare);
         List<Path> logs = InputLog.sittings(folder);
@@ -1356,7 +1366,7 @@ public class MapHooksCheck {
             }
         }
         InputLog.Writer writer = InputLog.open(bare, Recording.at(folder).id(), InputLog.startOf(logs.get(0)));
-        for (InputLog.Event e : log) if (!kinds.contains(e.kind())) writer.add(e);
+        for (InputLog.Event e : log) if (!left.test(e)) writer.add(e);
         writer.close();
         return bare;
     }

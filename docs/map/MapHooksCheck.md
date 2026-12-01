@@ -1,4 +1,4 @@
-# MapHooksCheck.java - 1,391 lines · 38 methods · 14 constants · harnesses
+# MapHooksCheck.java - 1,401 lines · 39 methods · 14 constants · harnesses
 
 `ham/citybuildersim/MapHooksCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -56,7 +56,7 @@
 > 
 >  13. THE GLOBE HIDES THE CARD, whose building it does not draw, and the plane shows it again (REV-UX5).
 
-**Uses:** [CityMap](CityMap.md) (116), [MapBench](MapBench.md) (75), [World](World.md) (70), [MapBuildings](MapBuildings.md) (48), [BuildingsTemplate](BuildingsTemplate.md) (23), [Game](Game.md) (17), [InputLog](InputLog.md) (15), [BuildingVisual](BuildingVisual.md) (14), [MapCheck](MapCheck.md) (11), [CityNeeds](CityNeeds.md) (11), [BuildCard](BuildCard.md) (6), [Founding](Founding.md) (6), [TilePainter](TilePainter.md) (6), [FrameBench](FrameBench.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [Sectors](Sectors.md) (4), [JobType](JobType.md) (4), [MapFrame](MapFrame.md) (4), [Recording](Recording.md) (4), [FollowBench](FollowBench.md) (3), [BuildingManager](BuildingManager.md) (3), [LongPlaytest](LongPlaytest.md) (2), [LandMap](LandMap.md) (2), [Sector](Sector.md) (2), [BuildingCatalog](BuildingCatalog.md) (2), [BuildAdvice](BuildAdvice.md) (2), [EarthSite](EarthSite.md) (2), [BuildingsStacks](BuildingsStacks.md) (1), [NewUnit](NewUnit.md) (1)... and 8 more
+**Uses:** [CityMap](CityMap.md) (117), [MapBench](MapBench.md) (75), [World](World.md) (70), [MapBuildings](MapBuildings.md) (48), [BuildingsTemplate](BuildingsTemplate.md) (23), [InputLog](InputLog.md) (18), [Game](Game.md) (17), [BuildingVisual](BuildingVisual.md) (14), [MapCheck](MapCheck.md) (11), [CityNeeds](CityNeeds.md) (11), [BuildCard](BuildCard.md) (6), [Founding](Founding.md) (6), [TilePainter](TilePainter.md) (6), [FrameBench](FrameBench.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [Sectors](Sectors.md) (4), [JobType](JobType.md) (4), [MapFrame](MapFrame.md) (4), [Recording](Recording.md) (4), [FollowBench](FollowBench.md) (3), [BuildingManager](BuildingManager.md) (3), [LongPlaytest](LongPlaytest.md) (2), [LandMap](LandMap.md) (2), [Sector](Sector.md) (2), [BuildingCatalog](BuildingCatalog.md) (2), [BuildAdvice](BuildAdvice.md) (2), [EarthSite](EarthSite.md) (2), [BuildingsStacks](BuildingsStacks.md) (1), [NewUnit](NewUnit.md) (1)... and 8 more
 
 ## Sections
 
@@ -70,7 +70,7 @@
 | 778 | · 8 and 9 |
 | 830 | · 11: a grown city |
 | 1193 | · 12: a sitting recorded and followed |
-| 1364 | · 13: the globe |
+| 1374 | · 13: the globe |
 
 ## Constants
 
@@ -102,7 +102,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 71 | 1321 | **type** `public class MapHooksCheck` | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT S... |
+| 71 | 1331 | **type** `public class MapHooksCheck` | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT S... |
 | 76 | 1 | `static void check(String label, boolean ok)` |  |
 | 78 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 125 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -174,17 +174,18 @@
 | 990 | 168 | `static void inNoPlan(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception` | What stands in no plan - mines and wells on their sites, the shore's works, the railway's yard - is counted by the tile too, and made only to be outlined (REV-UX5 2). |
 | 1160 | 32 | `static void laterSites(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception` | Far out, every district with a site of a works that stands on several, not its first one's alone (REV-UX5 7). |
 
-### 12: a sitting recorded and followed (lines 1193-1363)
+### 12: a sitting recorded and followed (lines 1193-1373)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1195 | 147 | `static void followed(Game g, MapBench b) throws Exception` |  |
-| 1343 | 1 | `static List<Double> asList(double[] v)` |  |
-| 1346 | 17 | `static Path without(Path folder, List<InputLog.Event> log, Set<InputLog.Kind> kinds) throws Exception` | A copy of a recording whose log has none of the kinds. |
+| 1195 | 154 | `static void followed(Game g, MapBench b) throws Exception` |  |
+| 1350 | 1 | `static List<Double> asList(double[] v)` |  |
+| 1353 | 1 | `static Path without(Path folder, List<InputLog.Event> log, Set<InputLog.Kind> kinds) throws Exception` | A copy of a recording whose log has none of the kinds. |
+| 1356 | 17 | `static Path without(Path folder, List<InputLog.Event> log, java.util.function.Predicate<InputLog.Event> left) throws Exception` | A copy of a recording whose log has none of the events left out. |
 
-### 13: the globe (lines 1364-1391)
+### 13: the globe (lines 1374-1401)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1366 | 25 | `static void onTheGlobe() throws Exception` |  |
+| 1376 | 25 | `static void onTheGlobe() throws Exception` |  |
 

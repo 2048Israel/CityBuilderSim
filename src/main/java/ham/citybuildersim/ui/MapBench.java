@@ -481,6 +481,35 @@ public final class MapBench {
         return out;
     }
 
+    /** A recording followed from a month until the copy has a card open that is neither none nor {@code but}, stopped there, mid-month, and joined again: the card at the stop and the one as it was joined. */
+    public CityMap.Standing[] rejoined(Path folder, int month, CityMap.Standing but) throws Exception {
+        act(() -> ui.replayMode().enterFolder(folder));
+        act(() -> {
+            ui.replayMode().showMonth(month);
+            ui.replayMode().setFollow(true);
+        });
+        CityMap.Standing[] got = new CityMap.Standing[2];
+        long until = System.currentTimeMillis() + WORK_WAIT_MS;
+        while (System.currentTimeMillis() < until && fx(() -> {
+            CityMap.Standing now = ui.frame.cards.opened();
+            if (now == null || now.equals(but)) return ui.replayMode().following();
+            got[0] = now;
+            ui.replayMode().setFollow(false);
+            return false;
+        })) Thread.sleep(FOLLOW_LOOK_MS);
+        Thread.sleep(REJOIN_MS);
+        fx(() -> {
+            ui.replayMode().setFollow(true);
+            got[1] = ui.frame.cards.opened();
+            ui.replayMode().setFollow(false);
+            return null;
+        });
+        return got;
+    }
+
+    /** Between a sitting's stop and its being joined again (ms): the copy's month drawn. */
+    private static final int REJOIN_MS = 400;
+
     /** Between two looks at a sitting followed (ms): under the replay's frame. */
     private static final int FOLLOW_LOOK_MS = 8;
 

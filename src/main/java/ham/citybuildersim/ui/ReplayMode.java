@@ -946,6 +946,8 @@ final class ReplayMode {
         player.setSkipIdle(skipIdle);
         followLive = true;
         player.start(moment);
+        // The clicks caught up on are made in the moment's view until the month's first is played, and may have opened another card.
+        showLoggedCard(state.card());
         if (pendingMap != null) {
             applyMapMarker(pendingMap);
             pendingMap = null;
