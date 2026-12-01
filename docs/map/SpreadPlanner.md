@@ -1,6 +1,6 @@
-# SpreadPlanner.java - 863 lines · 72 methods · 10 constants · sectors
+# SpreadPlanner.java - 879 lines · 74 methods · 10 constants · sectors
 
-`ham/citybuildersim/sectors/SpreadPlanner.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/SpreadPlanner.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > The spread planner (0.7.82, batch O5; docs/studies/spec-oil.md 2.4, and
 > docs/studies/spec-materials.md 2.6): what a processing sector orders - of the
@@ -118,14 +118,14 @@
 | 759 | `private final java.util.ArrayDeque<Double> figures` |  |
 | 760 | `private int month` |  |
 | 761 | `private double holding` |  |
-| 781 | `private final Map<String, Trail> margins` | What one more of each kind was appraised to earn, its last TRAILING_MONTHS. |
-| 784 | `private final Map<String, Trail> lasts` | What the last one of each kind standing earned, its last TRAILING_MONTHS. |
+| 786 | `private final Map<String, Trail> margins` | What one more of each kind was appraised to earn, its last TRAILING_MONTHS. |
+| 789 | `private final Map<String, Trail> lasts` | What the last one of each kind standing earned, its last TRAILING_MONTHS. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 93 | 771 | **type** `public final class SpreadPlanner` | The spread planner (0.7.82, batch O5; docs/studies/spec-oil.md 2.4, and docs/studies/spec-materials.md 2.6): what a processing sector orders - of the buildings that pass its gates, the one that earns most on its cost ... |
+| 93 | 787 | **type** `public final class SpreadPlanner` | The spread planner (0.7.82, batch O5; docs/studies/spec-oil.md 2.4, and docs/studies/spec-materials.md 2.6): what a processing sector orders - of the buildings that pass its gates, the one that earns most on its cost ... |
 
 ### 1. the city's own price (spec-oil 2.4, cityValue) (lines 104-299)
 
@@ -224,20 +224,22 @@
 | 715 | 5 | `public void restoreIdle(Map<String, Double> extras)` | ...and back, every kind the extras name (0.7.112): for a client whose kinds are not known until its buildings are (ProcessingSector). |
 | 722 | 5 | `public void reset()` | A founding sector: no kind idle. |
 
-### 7. over its year (CY1) (lines 728-863)
+### 7. over its year (CY1) (lines 728-879)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 758 | 21 | **type** `private static final class Trail` | One kind's figures over its year: the last TRAILING_MONTHS, newest first, the month the newest was noted, and the holding they were noted at (the last one's; NaN where none is known). |
+| 758 | 26 | **type** `private static final class Trail` | One kind's figures over its year: the last TRAILING_MONTHS, newest first, the month the newest was noted, and the holding they were noted at (the last one's; NaN where none is known). |
 | 764 | 6 | `void note(int m, double x)` _(in SpreadPlanner.Trail)_ | The month's figure: a second in the same month replaces the first (a check that weighs twice, the planner asked again). |
-| 772 | 6 | `double mean()` _(in SpreadPlanner.Trail)_ | Their mean; NaN with none. |
-| 787 | 3 | `public static double lesser(double month, double year)` | The lesser of a month's figure and its year's mean (pure): the month's where the year is not a number. |
-| 792 | 3 | `public void noteMargin(String kind, int month, double earns)` | Notes what one more of `kind` was appraised to earn in `month`; a second note in the same month replaces the first, and a figure that is not finite is not noted. |
-| 797 | 4 | `public double marginOverYear(String kind)` | The mean of what one more of `kind` was appraised to earn over its year, this month's with it; NaN with none noted. |
-| 803 | 4 | `public int marginMonths(String kind)` | The months of `kind`'s appraisals noted, at most TRAILING_MONTHS. |
-| 809 | 4 | `public double lastOverYear(String kind)` | The mean of what the last one of `kind` standing earned over its year; NaN with none standing or none noted. |
-| 815 | 7 | `public void saveMargins(Map<String, Double> extras)` | Into a client's extras: each kind's year, newest first (MARGIN_KEY and LAST_KEY + its name + "." + the figure's age). |
-| 824 | 11 | `public void restoreMargins(Map<String, Double> extras)` | ...and back, every kind the extras name; a save from before CY1 reads none, and its planner reads the month alone until its year fills. |
-| 836 | 6 | `private static void save(Map<String, Double> extras, String prefix, Map<String, Trail> trails)` |  |
-| 843 | 20 | `private static void restore(Map<String, Double> extras, String prefix, Map<String, Trail> trails)` |  |
+| 772 | 3 | `void scale(double k)` _(in SpreadPlanner.Trail)_ | Every figure times `k`, in its place. |
+| 777 | 6 | `double mean()` _(in SpreadPlanner.Trail)_ | Their mean; NaN with none. |
+| 792 | 3 | `public static double lesser(double month, double year)` | The lesser of a month's figure and its year's mean (pure): the month's where the year is not a number. |
+| 797 | 3 | `public void noteMargin(String kind, int month, double earns)` | Notes what one more of `kind` was appraised to earn in `month`; a second note in the same month replaces the first, and a figure that is not finite is not noted. |
+| 802 | 4 | `public double marginOverYear(String kind)` | The mean of what one more of `kind` was appraised to earn over its year, this month's with it; NaN with none noted. |
+| 808 | 4 | `public int marginMonths(String kind)` | The months of `kind`'s appraisals noted, at most TRAILING_MONTHS. |
+| 814 | 4 | `public double lastOverYear(String kind)` | The mean of what the last one of `kind` standing earned over its year; NaN with none standing or none noted. |
+| 825 | 4 | `public void redenominate(double scale)` | The years' figures in the new unit: money a month, all of them. |
+| 831 | 7 | `public void saveMargins(Map<String, Double> extras)` | Into a client's extras: each kind's year, newest first (MARGIN_KEY and LAST_KEY + its name + "." + the figure's age). |
+| 840 | 11 | `public void restoreMargins(Map<String, Double> extras)` | ...and back, every kind the extras name; a save from before CY1 reads none, and its planner reads the month alone until its year fills. |
+| 852 | 6 | `private static void save(Map<String, Double> extras, String prefix, Map<String, Trail> trails)` |  |
+| 859 | 20 | `private static void restore(Map<String, Double> extras, String prefix, Map<String, Trail> trails)` |  |
 

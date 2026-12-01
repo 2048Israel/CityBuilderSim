@@ -1,6 +1,6 @@
 # UiSteadyCheck.java - 181 lines · 5 methods · 2 constants · harnesses
 
-`ham/citybuildersim/UiSteadyCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/UiSteadyCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > The window holds still: a redraw with nothing changed changes nothing on screen, and a month keeps the player's place.
 > 

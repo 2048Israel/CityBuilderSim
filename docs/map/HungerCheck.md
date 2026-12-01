@@ -1,6 +1,6 @@
-# HungerCheck.java - 758 lines · 34 methods · 17 constants · harnesses
+# HungerCheck.java - 759 lines · 34 methods · 17 constants · harnesses
 
-`ham/citybuildersim/HungerCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HungerCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > A town with no shop goes hungry, the screens say so, and the price index does not wait for the shop (HG1).
 > 
@@ -42,7 +42,7 @@
 > 
 > Every city lives in GameFiles.scratch(); none touches a save slot.
 
-**Uses:** [PriceIndex](PriceIndex.md) (88), [CityNeeds](CityNeeds.md) (46), [Game](Game.md) (15), [Sector](Sector.md) (15), [Pieces](Pieces.md) (9), [Retail](Retail.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (7), [HouseholdBalance](HouseholdBalance.md) (5), [Founding](Founding.md) (4), [MoneyAudit](MoneyAudit.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [PopulationManager](PopulationManager.md) (2), [JobType](JobType.md) (2), [WageBand](WageBand.md) (1), [GameFiles](GameFiles.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [BuildingManager](BuildingManager.md) (1)
+**Uses:** [PriceIndex](PriceIndex.md) (88), [CityNeeds](CityNeeds.md) (48), [Game](Game.md) (15), [Sector](Sector.md) (15), [Pieces](Pieces.md) (9), [Retail](Retail.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (7), [HouseholdBalance](HouseholdBalance.md) (5), [Founding](Founding.md) (4), [MoneyAudit](MoneyAudit.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [PopulationManager](PopulationManager.md) (2), [JobType](JobType.md) (2), [WageBand](WageBand.md) (1), [GameFiles](GameFiles.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [BuildingManager](BuildingManager.md) (1)
 
 **Used by (1):** [AshbourneMendsCheck](AshbourneMendsCheck.md)
 
@@ -54,9 +54,9 @@
 | 225 | 1. the trap, caused |
 | 312 | 2. the trap played |
 | 358 | 3. the screens |
-| 449 | 4. the index |
-| 677 | 5. the gap |
-| 746 | 6. the money audit |
+| 450 | 4. the index |
+| 678 | 5. the gap |
+| 747 | 6. the money audit |
 
 ## Constants
 
@@ -74,11 +74,11 @@
 | 96 | `HungerCheck.PRICED_MONTHS` | `2` |  |
 | 205 | `HungerCheck.playedAudit` | `new Audit(), otherAudit = new Audit()` |  |
 | 206 | `HungerCheck.watch` | `new FoodWatch()` |  |
-| 451 | `HungerCheck.LEAD` | `5` |  |
-| 452 | `HungerCheck.RENT_PRICE` | `100, RENT_SPEND = 1000, MEAL_PRICE = 20, MEAL_SPEND = 1000, SHELF_PRICE = 2, ...` |  |
-| 453 | `HungerCheck.GOOD_PRICE` | `50, GOOD_SPEND = 1000, FEE_PRICE = 10, FEE_SPEND = 100` |  |
-| 454 | `HungerCheck.RENT_DRIFT` | `.005, MEAL_DRIFT =.003, MEAL_RISE =.01, SHELF_STEP =.10` |  |
-| 681 | `HungerCheck.STALL_COVERAGE` | `6` | The coverage of the harness's corner stall: a Convenience Store's posts on a smaller floor, so the trapped town's gap takes several (6 since ASH3: the trap springs in the arrivals' first month now, at a gap of about f... |
+| 452 | `HungerCheck.LEAD` | `5` |  |
+| 453 | `HungerCheck.RENT_PRICE` | `100, RENT_SPEND = 1000, MEAL_PRICE = 20, MEAL_SPEND = 1000, SHELF_PRICE = 2, ...` |  |
+| 454 | `HungerCheck.GOOD_PRICE` | `50, GOOD_SPEND = 1000, FEE_PRICE = 10, FEE_SPEND = 100` |  |
+| 455 | `HungerCheck.RENT_DRIFT` | `.005, MEAL_DRIFT =.003, MEAL_RISE =.01, SHELF_STEP =.10` |  |
+| 682 | `HungerCheck.STALL_COVERAGE` | `6` | The coverage of the harness's corner stall: a Convenience Store's posts on a smaller floor, so the trapped town's gap takes several (6 since ASH3: the trap springs in the arrivals' first month now, at a gap of about f... |
 
 ## Fields (state)
 
@@ -104,7 +104,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 53 | 706 | **type** `public class HungerCheck` | A town with no shop goes hungry, the screens say so, and the price index does not wait for the shop (HG1). |
+| 53 | 707 | **type** `public class HungerCheck` | A town with no shop goes hungry, the screens say so, and the price index does not wait for the shop (HG1). |
 | 59 | 1 | `static void check(String label, boolean ok)` |  |
 | 61 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 67 | 3 | `static void near(String label, double actual, double expected, double tol)` | A figure against the harness's own, to an absolute tolerance. |
@@ -139,42 +139,42 @@
 |---:|---:|---|---|
 | 314 | 43 | `static void sectionTwo()` |  |
 
-### 3. the screens (lines 358-448)
+### 3. the screens (lines 358-449)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 360 | 83 | `static void sectionThree()` |  |
-| 444 | 4 | `static CityNeeds.Need rowOf(List<CityNeeds.Need> all)` |  |
+| 360 | 84 | `static void sectionThree()` |  |
+| 445 | 4 | `static CityNeeds.Need rowOf(List<CityNeeds.Need> all)` |  |
 
-### 4. the index (lines 449-676)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 456 | 7 | `static double[] prices(double groceries, double rent, double meals)` |  |
-| 464 | 1 | `static double[] spends(double groceries, double rent, double meals)` |  |
-| 466 | 3 | `static void take(PriceIndex px, int month, double[] prices, double[] spends)` |  |
-| 470 | 5 | `static double[] filled(int n, double value)` |  |
-| 476 | 8 | `static void sectionFour()` |  |
-| 486 | 39 | `static void basesWithoutGroceries()` | (a) rent and a good bought beside it base the basket at the SETTLING_MONTHS-th such month, groceries absent. |
-| 527 | 8 | `static boolean neverBased(double[] prices, double[] spends, double[] fees, double[] feeSpends)` | Whether the index never bases in three settlings of the same month fed to it. |
-| 537 | 18 | `static void neverBasesOnHalf()` | (b) BOTH HALVES: rent beside nothing from outside the loop never bases the basket. |
-| 556 | 1 | `static double driftRent(int month)` |  |
-| 558 | 1 | `static double driftMeal(int month)` |  |
-| 561 | 60 | `static void groceriesJoin()` | (c) groceries appearing after a basing with none join it once a whole year of them is in the weights, with the level running on. |
-| 623 | 28 | `static void theRateIsReal()` | (d) with no groceries the rule still reads a real rate: the one the meals' price makes of the level, a year on. |
-| 653 | 23 | `static void groceriesFromTheStart()` | (e) a basket with groceries from the start is as it was: both halves at SETTLING_MONTHS, groceries in it from the basing, no relink. |
-
-### 5. the gap (lines 677-745)
+### 4. the index (lines 450-677)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 684 | 9 | `static BuildingsTemplate stall(BuildingsTemplate conv)` | A Convenience Store's posts, costs and ground, serving STALL_COVERAGE baskets: not in the catalogue, asked of the gate by hand. |
-| 694 | 5 | `static double total(double[] wanted)` |  |
-| 700 | 45 | `static void sectionFive()` |  |
+| 457 | 7 | `static double[] prices(double groceries, double rent, double meals)` |  |
+| 465 | 1 | `static double[] spends(double groceries, double rent, double meals)` |  |
+| 467 | 3 | `static void take(PriceIndex px, int month, double[] prices, double[] spends)` |  |
+| 471 | 5 | `static double[] filled(int n, double value)` |  |
+| 477 | 8 | `static void sectionFour()` |  |
+| 487 | 39 | `static void basesWithoutGroceries()` | (a) rent and a good bought beside it base the basket at the SETTLING_MONTHS-th such month, groceries absent. |
+| 528 | 8 | `static boolean neverBased(double[] prices, double[] spends, double[] fees, double[] feeSpends)` | Whether the index never bases in three settlings of the same month fed to it. |
+| 538 | 18 | `static void neverBasesOnHalf()` | (b) BOTH HALVES: rent beside nothing from outside the loop never bases the basket. |
+| 557 | 1 | `static double driftRent(int month)` |  |
+| 559 | 1 | `static double driftMeal(int month)` |  |
+| 562 | 60 | `static void groceriesJoin()` | (c) groceries appearing after a basing with none join it once a whole year of them is in the weights, with the level running on. |
+| 624 | 28 | `static void theRateIsReal()` | (d) with no groceries the rule still reads a real rate: the one the meals' price makes of the level, a year on. |
+| 654 | 23 | `static void groceriesFromTheStart()` | (e) a basket with groceries from the start is as it was: both halves at SETTLING_MONTHS, groceries in it from the basing, no relink. |
 
-### 6. the money audit (lines 746-758)
+### 5. the gap (lines 678-746)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 748 | 10 | `static void sectionSix()` |  |
+| 685 | 9 | `static BuildingsTemplate stall(BuildingsTemplate conv)` | A Convenience Store's posts, costs and ground, serving STALL_COVERAGE baskets: not in the catalogue, asked of the gate by hand. |
+| 695 | 5 | `static double total(double[] wanted)` |  |
+| 701 | 45 | `static void sectionFive()` |  |
+
+### 6. the money audit (lines 747-759)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 749 | 10 | `static void sectionSix()` |  |
 

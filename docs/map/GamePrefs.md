@@ -1,6 +1,6 @@
 # GamePrefs.java - 267 lines · 29 methods · 3 constants · model
 
-`ham/citybuildersim/GamePrefs.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GamePrefs.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > How the player likes the window, kept between runs.
 > 

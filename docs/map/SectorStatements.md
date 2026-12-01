@@ -1,6 +1,6 @@
 # SectorStatements.java - 1,092 lines · 67 methods · 21 constants · model
 
-`ham/citybuildersim/SectorStatements.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorStatements.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > A business's month as formal statements (0.7.74): the income statement
 > classified down through gross and operating profit, the balance sheet in

@@ -1,6 +1,6 @@
-# HouseholdFlowCheck.java - 932 lines · 25 methods · 5 constants · harnesses
+# HouseholdFlowCheck.java - 934 lines · 25 methods · 5 constants · harnesses
 
-`ham/citybuildersim/HouseholdFlowCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HouseholdFlowCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > Money follows people: the households' balance carries each month's own flows
 > - the retiring, the ageing on, the dead and the leavers - with the stocks
@@ -64,7 +64,7 @@
 >      households into that dust, into a real cell that went hungry, and out
 > ... (4 more lines in the source)
 
-**Uses:** [FamilyStructure](FamilyStructure.md) (103), [PayTier](PayTier.md) (85), [Household](Household.md) (76), [HouseholdBalance](HouseholdBalance.md) (36), [UnemployedHousehold](UnemployedHousehold.md) (17), [LongPlaytest](LongPlaytest.md) (6), [Pieces](Pieces.md) (5), [AgeBand](AgeBand.md) (4), [CityNeeds](CityNeeds.md) (4), [AdultStage](AdultStage.md) (3), [GameFiles](GameFiles.md) (2), [Game](Game.md) (2), [Equity](Equity.md) (1), [TempDirs](TempDirs.md) (1), [PriceLevel](PriceLevel.md) (1)
+**Uses:** [FamilyStructure](FamilyStructure.md) (103), [PayTier](PayTier.md) (85), [Household](Household.md) (76), [HouseholdBalance](HouseholdBalance.md) (36), [UnemployedHousehold](UnemployedHousehold.md) (17), [CityNeeds](CityNeeds.md) (8), [LongPlaytest](LongPlaytest.md) (6), [Pieces](Pieces.md) (5), [AgeBand](AgeBand.md) (4), [AdultStage](AdultStage.md) (3), [GameFiles](GameFiles.md) (2), [Game](Game.md) (2), [Equity](Equity.md) (1), [TempDirs](TempDirs.md) (1), [PriceLevel](PriceLevel.md) (1)
 
 **Used by (3):** [CapitalGainsCheck](CapitalGainsCheck.md), [CardCheck](CardCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md)
 
@@ -108,7 +108,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 79 | 854 | **type** `public class HouseholdFlowCheck` | Money follows people: the households' balance carries each month's own flows - the retiring, the ageing on, the dead and the leavers - with the stocks they hold, before the census pool nets what is left (HS1). |
+| 79 | 856 | **type** `public class HouseholdFlowCheck` | Money follows people: the households' balance carries each month's own flows - the retiring, the ageing on, the dead and the leavers - with the stocks they hold, before the census pool nets what is left (HS1). |
 | 88 | 5 | `static void check(String label, double got, double want)` |  |
 | 94 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 99 | 5 | `static void quietly(Runnable r)` |  |
@@ -134,5 +134,5 @@
 | 262 | 6 | `private HouseholdBalance.Census census()` _(in HouseholdFlowCheck.Town)_ |  |
 | 271 | 6 | `static Household ate(Household c, double shortBy, double shortAtFull)` | A cell whose last sale left `shortBy` of its baskets unbought, and `shortAtFull` of them with the shelves full. |
 | 282 | 3 | `static boolean isZero(double x)` | True for a figure that is nought to the tolerance. |
-| 286 | 646 | `public static void main(String[] args) throws Exception` |  |
+| 286 | 648 | `public static void main(String[] args) throws Exception` |  |
 
