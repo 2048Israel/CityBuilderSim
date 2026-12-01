@@ -133,6 +133,14 @@ empties `ask.txt` and waits for one more ask that sees the gate. (b) The refusal
 known: it says "no branch here, no ship file, and origin has none or GitHub does not answer: git fetch first". The box-only cases of
 `ship-selftest.sh` run in the branch-gate dry run itself.
 
+## 5b. The branch-gate dry run
+
+`sh tools/gate.sh GB8 --dry-run --no-tag --branch-gate` from this worktree, by the orchestrator, on the box, on `bc11975c4` with main
+`db8e5f5d5` (the main this branch had merged, 49 commits later than its first cut): **gate exit 0**, `check-box-selftest.sh` **160 of 160**
+and `ship-selftest.sh` **256 of 256** with its ten box-only cases, `--fast` exit 0, `unnamed.txt` empty. The run is
+`/home/jerus/cbs/runs/cbs-gate-GB8-Piyi1xcj` on the box, copied to `C:/Users/Jerus/AppData/Local/Temp/cbs-gate-GB8-Piyi1xcj`; its output is
+`target/dry-GB8.txt` here. The ship file's first line names it. After it only the notes and the ship file changed.
+
 ## 6. My slip
 
 While trying the refusals I put a real id, `GB8`, in my loop of test words, with the ssh faked to fail and a scratch HOME and bus:

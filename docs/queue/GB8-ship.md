@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-GB8-Piyi1xcj -->
 <!-- readiness: provisional -->
 ## changelog
 ### GB8 — The gate's tools refuse a word that is no batch — 2026-11-30, ready, see docs/queue/GB8-notes.md
