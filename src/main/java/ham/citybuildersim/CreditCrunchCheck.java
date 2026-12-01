@@ -413,6 +413,14 @@ public final class CreditCrunchCheck {
                 if (door && removedRoom > 0) singleDoorRoom = removedRoom;
             }
         }
+        // A home takes more room the fewer are left, so the last cut may take more than the one before it did (HO1's AP11 town: 11.7 left): what it
+        // took too much of stands again, a single door at a time, as the one above was stood.
+        for (double before; (before = room(g)) < MARGIN; ) {
+            g.setCashForTest(Math.max(g.getCash(), g.quoteBuild(single, 1).total));
+            if (g.buildStack(single, 1, true) != Game.BuildResult.SUCCESS || !(room(g) > before)) break;
+            cutHomes--;
+            singleDoorRoom = room(g) - before;
+        }
         roomAfterCut = room(g);
     }
 

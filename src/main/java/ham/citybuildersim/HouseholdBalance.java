@@ -7389,7 +7389,7 @@ public class HouseholdBalance {
             sum[recipe] += v;
             has[recipe] = true;
         }
-        void clear() { java.util.Arrays.fill(sum, 0); java.util.Arrays.fill(has, false); }
+        void clear() { sum = new double[0]; has = new boolean[0]; }
         void scale(double f) { for (int i = 0; i < sum.length; i++) sum[i] *= f; }
         double total() { double t = 0; for (int i = 0; i < sum.length; i++) if (has[i]) t += sum[i]; return t; }
         java.util.TreeMap<Integer, Double> map() {
