@@ -1,6 +1,6 @@
 # MarketClearCheck.java - 712 lines · 48 methods · 15 constants · harnesses
 
-`ham/citybuildersim/MarketClearCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MarketClearCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > A market that has offers enough gives every buyer its whole bid, and the buyer imports nothing (MKR1).
 > 

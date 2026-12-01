@@ -1,6 +1,6 @@
 # DataSave.java - 3,187 lines · 519 methods · 1 constants · model
 
-`ham/citybuildersim/DataSave.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DataSave.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > (no class header - the file explains itself in its section banners)
 

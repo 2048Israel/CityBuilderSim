@@ -1,6 +1,6 @@
 # KeptBench.java - 6,479 lines · 648 methods · 13 constants · interface
 
-`ham/citybuildersim/ui/KeptBench.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/KeptBench.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > The game's kept screens on scenes of their own, without a stage, for KeptCheck and KeptTimingCheck.
 > Each Page draws the real screen code from its retained pool or an empty pool. The methods below

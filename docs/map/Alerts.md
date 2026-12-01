@@ -1,6 +1,6 @@
 # Alerts.java - 1,022 lines · 90 methods · 14 constants · model
 
-`ham/citybuildersim/Alerts.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Alerts.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > Every open condition the game warns of, one entry a kind, and what the player has put away.
 > 

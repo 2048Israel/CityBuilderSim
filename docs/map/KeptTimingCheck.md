@@ -1,6 +1,6 @@
 # KeptTimingCheck.java - 687 lines · 21 methods · 26 constants · harnesses
 
-`ham/citybuildersim/KeptTimingCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/KeptTimingCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > What the kept pages cost: KeptCheck's timed sections, each kept month on a page against the same month built new, within its
 > budget through Timing.
