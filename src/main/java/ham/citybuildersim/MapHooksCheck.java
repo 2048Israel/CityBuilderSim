@@ -1,12 +1,17 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.FrameBench;
 import ham.citybuildersim.ui.MapBench;
+import ham.citybuildersim.ui.UserInterface;
 import ham.citybuildersim.sectors.Construction;
 import javafx.scene.input.KeyCode;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -55,7 +60,7 @@ import java.util.Set;
  *
  *   9. THE KEY FOLDS TO ITS DOOR by the zoom, from its own head too.
  *
- *  10. ANOTHER CITY FORGETS what was open and lit.
+ *  10. ANOTHER CITY FORGETS what was open and lit, and every figure, flag and word of the parts over the map (NGR1).
  *
  *  11. A GROWN CITY COSTS WHAT IS IN VIEW (REV-UX5): past the most outlined no building is made, a frame drawn again reads no box,
  *      a change elsewhere reads none but indexes the yards and the shore's works again once, and a pointer reads its own tile; and
@@ -64,7 +69,8 @@ import java.util.Set;
  *
  *  12. A SITTING ON THE PLAIN GROUND REPLAYS TO THE SAME BUILDINGS (REV-UX5): its view is logged with the click, Follow puts it on,
  *      and the cards open in their turn, a month loaded or not; after a turn of the wheel, a drag and a key held too, which a replay
- *      eases in, each click is in the view it was made in, to the last digit, and opens its building with no card logged.
+ *      eases in, each click is in the view it was made in, to the last digit, and opens its building with no card logged;
+ *      a Follow joined again mid-month has the log's card.
  *
  *  13. THE GLOBE HIDES THE CARD, whose building it does not draw, and the plane shows it again (REV-UX5).
  */
@@ -200,10 +206,44 @@ public class MapHooksCheck {
         check("fixture: a set is lit", b.lit() != null && b.legendBox() != null);
         b.frame.anotherCity();
         check("another city forgets the card and the set", b.opened() == null && b.lit() == null && b.legendBox() == null && b.cardBox() == null);
+        Set<String> names = new HashSet<>();
+        List<String> still = quiet(() -> keeps(b, names));
+        still.removeAll(NewGameCheck.SHOWN.keySet());
+        check("...and every figure, flag and word of the frame, the alerts' row, the needs, the card and the lit set (" + names.size() + "), or it is named as the window's", still.isEmpty() && names.size() > 10, still.toString());
+        check("...and every one so named is there to be", names.containsAll(NewGameCheck.SHOWN.keySet()), NewGameCheck.SHOWN.keySet().stream().filter(n -> !names.contains(n)).toList().toString());
         grown();
         followed(g, b);
         b.frame.shut();
         onTheGlobe();
+    }
+
+    /** What the parts over the map keep of a city (NewGameCheck 19's question, in a window shown): each number, flag, word and choice set to what it is not, another city opened as Found and Load open one, and what is still so, by name; put back after. */
+    static List<String> keeps(MapBench b, Set<String> names) throws Exception {
+        record Put(Object on, Field f, String name, Object was, Object put) { }
+        return FollowBench.fx(() -> {
+            List<Put> all = new ArrayList<>();
+            for (Object o : b.overTheMap()) for (Field f : o.getClass().getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers()) || Modifier.isFinal(f.getModifiers()) || f.isSynthetic()) continue;
+                f.setAccessible(true);
+                Object was = f.get(o), put = NewGameCheck.poison(f.getType(), was);
+                if (put == null) continue;
+                String name = o.getClass().getSimpleName() + "." + f.getName();
+                names.add(name);
+                all.add(new Put(o, f, name, was, put));
+            }
+            for (Put p : all) p.f.set(p.on, p.put);
+            for (String step : List.of("leaveTheLastCity", "anotherCity")) {   // what foundCity() and loadSlot() do before they open it
+                Method m = UserInterface.class.getDeclaredMethod(step);
+                m.setAccessible(true);
+                m.invoke(b.window());
+            }
+            List<String> still = new ArrayList<>();
+            for (Put p : all) if (p.put.equals(p.f.get(p.on))) {
+                still.add(p.name);
+                p.f.set(p.on, p.was);
+            }
+            return still;
+        });
     }
 
     /* ----- 1 and 2: the model ----- */

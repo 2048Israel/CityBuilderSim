@@ -103,6 +103,10 @@ public final class MapBench {
 
     private MapView map() { return ui.landScreen.mapView(); }
 
+    /** The window, and its parts that stand over the map: the frame, the alerts' row, the needs' bar, the cards and the lit set. */
+    public UserInterface window() { return ui; }
+    public List<Object> overTheMap() { return List.of(ui.frame, ui.frame.alerts, ui.frame.needs, ui.frame.cards, map().lit()); }
+
     /* ----- the map ----- */
 
     /** How many times the districts are walked for a map's plans: a plan waits for its neighbours' and a band's packing for its plans. */

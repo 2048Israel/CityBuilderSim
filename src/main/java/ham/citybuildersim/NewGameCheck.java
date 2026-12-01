@@ -1745,10 +1745,17 @@ public class NewGameCheck {
                 "GovernmentScreen.scrollTarget", "HistoryScreen.scrollTarget", "InfrastructureScreen.toTop", "ServicesScreen.atTop", "TradeScreen.scrollTarget");
         windows("the clock's pace, struck a frame at a time", "ClockPace.afterRedraw", "ClockPace.dropped", "ClockPace.redrawBegan", "ClockPace.redrawCost", "ClockPace.redrawGap",
                 "ClockPace.redrawing", "ClockPace.secondsPerMonth", "ClockPace.sinceRedraw");
+        windows("set for the length of one call", "UserInterface.replayMonth");
         windows("the Save of a city the player has left is still his news", "UserInterface.savesAsked");
         windows("the saved cities' board, made again for the city in play", "RankingsScreen.leftOut", "RankingsScreen.notAtAge", "RankingsScreen.onBoardAtAge",
                 "RankingsScreen.onBoardMonth", "RankingsScreen.overKey", "RankingsScreen.readAgain", "RankingsScreen.reading", "RankingsScreen.savedReadable");
     }
+
+    /** The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map's card and lit set (UX2-UX5) - which MapHooksCheck 10 reads in one. */
+    static final Map<String, String> SHOWN = Map.of(
+            "Frame.mode", "how the sheet is laid, set at each redraw", "Frame.cinematic", "the window itself", "AlertRow.small", "laid again at each redraw",
+            "NeedsBar.lit", "read again at each redraw", "MapCards.left", "laid again at each frame", "MapLit.rowsAt", "read again at each frame",
+            "MapLit.districtsTinted", "counted again at each frame", "MapLit.tilesTinted", "counted again at each frame", "MapLit.most", "a check's hold");
 
     static void theWindowKeepsItsOwn(Path root) throws Exception {
         System.out.println("\n--- 19. what the window keeps of a city (NGR1) ---");

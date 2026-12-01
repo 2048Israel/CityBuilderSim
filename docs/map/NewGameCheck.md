@@ -1,6 +1,6 @@
-# NewGameCheck.java - 1,833 lines · 32 methods · 9 constants · harnesses
+# NewGameCheck.java - 1,840 lines · 32 methods · 10 constants · harnesses
 
-`ham/citybuildersim/NewGameCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NewGameCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > Does "Start New Game" actually start a new game?
 > 
@@ -66,7 +66,7 @@
 
 **Uses:** [Game](Game.md) (178), [Founding](Founding.md) (162), [Currency](Currency.md) (42), [WorldEconomy](WorldEconomy.md) (27), [SaveFileCheck](SaveFileCheck.md) (16), [World](World.md) (13), [FoundingName](FoundingName.md) (10), [GameFiles](GameFiles.md) (8), [Nations](Nations.md) (8), [Rollover](Rollover.md) (7), [MoneyAudit](MoneyAudit.md) (6), [EarthData](EarthData.md) (6), [ForeignAccounts](ForeignAccounts.md) (5), [DebtQuote](DebtQuote.md) (5), [Auction](Auction.md) (4), [EarthCheck](EarthCheck.md) (4), [Denomination](Denomination.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [Sector](Sector.md) (3), [LongTermBond](LongTermBond.md) (3), [EarthSite](EarthSite.md) (3), [UserInterface](UserInterface.md) (3), [Good](Good.md) (2), [ClockPace](ClockPace.md) (2), [EconomyManager](EconomyManager.md) (1), [PopulationManager](PopulationManager.md) (1), [Retail](Retail.md) (1), [RealEstate](RealEstate.md) (1), [ServicesManager](ServicesManager.md) (1), [Construction](Construction.md) (1)... and 13 more
 
-**Used by (4):** [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md)
+**Used by (5):** [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [MapHooksCheck](MapHooksCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md)
 
 ## Sections
 
@@ -113,6 +113,7 @@
 | 1503 | `NewGameCheck.FIVE_YEARS` | `60, A_YEAR_ON = 13` | How long section 17's longest life is, months; and the short ones, which is past a year's close. |
 | 1697 | `NewGameCheck.POISON` | `77` |  |
 | 1725 | `NewGameCheck.WINDOWS` | `new LinkedHashMap<>()` | The window's own, each by who holds it and its name; the first word says which kind. |
+| 1755 | `NewGameCheck.SHOWN` | `Map.of("Frame.mode", "how the sheet is laid, set at each redraw", "Frame.cine...` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map's card and lit set (UX2-UX5) - which MapHooksCheck 10 reads in one. |
 
 ## Fields (state)
 
@@ -124,7 +125,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 76 | 1758 | **type** `public class NewGameCheck` | Does "Start New Game" actually start a new game? |
+| 76 | 1765 | **type** `public class NewGameCheck` | Does "Start New Game" actually start a new game? |
 | 80 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 85 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
 | 93 | 189 | `static Map<String, Double> snapshot(Game g)` | Everything a previous city could possibly leave behind. |
@@ -194,13 +195,13 @@
 | 1661 | 35 | `static void everyFieldIsPutBack(Path root) throws Exception` |  |
 | 1700 | 12 | `static Object poison(Class<?> type, Object was)` | A value no city has, for a number, a flag, a word or a choice; null for an object. |
 
-### 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) (lines 1713-1833)
+### 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) (lines 1713-1840)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1726 | 1 | `static void windows(String kind, String...names)` |  |
-| 1727 | 25 | `static { ... }` |  |
-| 1753 | 64 | `static void theWindowKeepsItsOwn(Path root) throws Exception` |  |
-| 1819 | 6 | `static boolean aScreens(Object o)` | A part of the window that holds something of its own: a tab, a page of one, its chips, the clock's pace. |
-| 1826 | 7 | `static void cleanUp(Path root)` |  |
+| 1727 | 26 | `static { ... }` |  |
+| 1760 | 64 | `static void theWindowKeepsItsOwn(Path root) throws Exception` |  |
+| 1826 | 6 | `static boolean aScreens(Object o)` | A part of the window that holds something of its own: a tab, a page of one, its chips, the clock's pace. |
+| 1833 | 7 | `static void cleanUp(Path root)` |  |
 

@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**281 harness files, 33,019 labelled assertions.** AllChecks runs 281 of them.
+**281 harness files, 33,021 labelled assertions.** AllChecks runs 281 of them.
 
 ## Which harnesses read which class
 
@@ -405,7 +405,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [UiProbe](map/UiProbe.md) | **none** |
 | [UnemployedHousehold](map/UnemployedHousehold.md) | HouseholdCheck, HouseholdFlowCheck, HousingMarketCheck, LongPlaytest, OutsideCheck |
 | [Unemployment](map/Unemployment.md) | DeathRecordCheck, GovernmentViewCheck, LongPlaytest, OutsideCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck |
-| [UserInterface](map/UserInterface.md) | BondPremiumCheck, BuildMenuCheck, ClockCheck, LandCheck, MapCheck, NewGameCheck, ZoningViewCheck |
+| [UserInterface](map/UserInterface.md) | BondPremiumCheck, BuildMenuCheck, ClockCheck, LandCheck, MapCheck, MapHooksCheck, NewGameCheck, ZoningViewCheck |
 | [UtilitiesHandler](map/UtilitiesHandler.md) | AshbourneCheck, AskProceedsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ElectrolyserCheck, EssentialWorksCheck, ForestryCheck, Forms1900Check, HistoricalLicenceCheck, HydroCheck, HydrogenSteelCheck, LongPlaytest, MaterialsCheck, ModernRowsCheck, NewUnitCheck, OrderDoorCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PublicLicenceCheck, QuarryingCheck, ReadPathCheck, ResearchCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterPowerCheck, WaterStaffCheck, WoodProductsCheck, WorksFinanceCheck |
 | [VaultTable](map/VaultTable.md) | **none** |
 | [VaultView](map/VaultView.md) | PartnersCheck |
@@ -26096,7 +26096,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L16797 ...two of one month, one sent on: the oldest one counted drawn (0), the oldest two hold it (1); both sent on, the oldest is (1)
   - L16800 ...and none sent on, or a count fallen to none, is no term (0)
 
-## MapHooksCheck.java - 130 labelled assertions
+## MapHooksCheck.java - 132 labelled assertions
 
 > The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page
 > that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT STANDS WHERE, ui/MapLit,
@@ -26112,149 +26112,151 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. WHOSE. Every kind of the catalog is the city's, a sector's or the bank's, by the model's own ownership: a school and a
 > ...
 
-- **L199 10. another city: nothing of the last one's is open or lit**
-  - L200 fixture: a set is lit
-  - L202 another city forgets the card and the set
-- **L212 1. whose a building is, by the model's own ownership**
-  - L219 a
-  - L233 every kind of the catalog by its template's owner (
-- **L238 2. the card's figures are the model's getters'**
-  - L267 what each of
-  - L268 ...and is BuildCard's of one that stands
-  - L269 its posts are the template's, and no more are filled
-  - L270 how many stand and are on site are the building manager's
-  - L271 its cost is BuildCard's running cost of one that stands (
-  - L285 a sector's kinds' filled posts add up to its workers (
-  - L298 a Research Lab's card says the research posts it holds (
-  - L299 no kind's card says it exports nothing
-  - L330 ...their kinds' cards' posts add up to the posts the books offer, job type by job type
-  - L331 ...their staff to the sector's workers
-  - L332 ...and their pay to its payroll
-- **L340 3. what stands where is what the map paints, plot for plot**
-  - L374 fixture: every plan of the coast is drawn
-  - L405 fixture: buildings in plans, yards, works on the shore and sites (
-  - L406 every plot painted with a building lies in a box of its kind
-  - L407 every box of a kind holds a plot painted with it
-  - L408 the kinds with a box are the kinds painted
-  - L424 asked for one kind at a time no other comes, and they add up to them all (
-  - L432 the building of a kind at a plot of its box is found (
-  - L434 ...and none of a kind where none stands
-- **L461 4. a click on each kind of building opens its card, its owner and its figures told right**
-  - L499 every kind the city's map draws is drawn where the map says one stands (
-  - L500 a click on each opens its own card (
-  - L502 ...its icon, its name, its owner, its figure, its staff and its cost a month the model's getters', as the window formats them
-  - L503 ...beside the building and inside the view
-  - L504 ...and the building outlined
-- **L523 5. the card closes, and a month keeps it**
-  - L524 fixture: a school's card is open, the city's
-  - L525 another building's click opens its own in its place: an investor's works
-  - L528 Esc closes it, and opens no menu
-  - L533 a click on no building closes it
-  - L537 its × closes it
-  - L539 fixture: open again
-  - L544 a month keeps it on the same building, the view where it was, its figures the new month's
-  - L551 the card follows its building as the map moves
-  - L553 ...is out of sight with it off the view
-  - L555 ...and back with it
-  - L558 the land office's tools put it away
-  - L561 fixture: open again, on the plain ground
-  - L567 pulled down, its card closes with it
-  - L569 fixture: a works' card is open
-  - L572 its link opens its sector's books, and the card closes (
-  - L575 fixture: a clinic's card is open
-  - L578 a city's building's link opens the system it is of (
-  - L583 every kind's card has a link
-  - L594 at
-- **L631 6. a set asked lit is lit and nothing else**
-  - L640 Manufacturing's works are its own kinds and no other's,
-  - L641 fixture: one of them in view
-  - L669 ...the canvas lit differs from it unlit inside their outlines alone (
-  - L673 ...and put out, it is the picture before
-  - L676 fixture: a building stands in the plan of a district that counts none of its kind, carried there or packed
-  - L681 ...and is lit with its kind all the same (
-  - L695 far out the districts that hold any are tinted and no other (
-  - L700 the legend says what is lit: the set, its kinds and how many of each
-  - L702 ...in at most
-  - L704 Esc puts a set lit by hand out, and opens no menu
-  - L706 one kind lights that kind alone, the city's
-- **L713 7. a page lights its buildings**
-  - L719 a business's books, wide: nothing is lit under them, and the path line has \"On the map\"
-  - L722 pressed, the map comes forward where it was, the business's works lit
-  - L725 a month keeps them lit, the legend and the view
-  - L730 the legend's link leads back to the books, and the set is put out
-  - L735 the same books in the panel: their works are lit beside them while they are up
-  - L737 ...the legend clear of the panel, and no \"On the map\" is needed
-  - L741 ...a click on one opens its card beside the panel
-  - L743 ...Esc closes the card first, the page still up
-  - L745 ...and the page put away, nothing is lit
-  - L750 a system's page lights the system's kinds, all the city's
-  - L753 ...on the map, lit with a way back
-  - L755 ...its legend's × puts it out, the map still forward
-  - L759 Ports lights the sea terminals
-  - L761 Roads lights nothing, and has no \"On the map\": its streets are no buildings
-  - L763 a page about no building lights nothing
-  - L766 Build with nothing on its order lights nothing
-  - L769 a kind on Build's order lights the city's of that kind
-  - L772 ...and the market's beside it, told apart
-- **L781 8. a need lights the kinds that answer it**
-  - L799 every need of the city's that a building answers lights its measure's kinds (
-  - L805 fixture: the schools' need is measured
-  - L807 the schools' need lights the schools on the ground
-  - L809 ...and tints no district for it
-  - L812 the homes' need lights the landlords'
-  - L813 none, and nothing lit, for no need
-- **L817 9. the map's key folds to its button by the zoom**
-  - L819 folded to begin with
-  - L821 the button opens it
-  - L823 its own head folds it to the button again
-  - L827 ...which opens it, and folds it
-- **L853 11. a grown city's lit frames and pointer cost what is in view**
-  - L865 fixture: every plan of a city of
-  - L894 fixture: more than the most outlined are in view (
-  - L895 past the most outlined their tiles are tinted, each that holds any (
-  - L897 ...each box of the tiles in view looked at, twice at most: lit, and whose
-  - L901 the same frame drawn again looks at no box, makes no building and indexes nothing
-  - L905 the view panned a tile looks at the new column's boxes alone
-  - L916 near, every one in view is outlined and no other (
-  - L921 ...and drawn again none is made or looked at
-  - L933 fixture: one building more is in one district's counts
-  - L938 fixture: its plan is drawn again
-  - L948 a building more elsewhere: the frame looks at no box it had read, and the yards and the shore's works are indexed again once
-  - L968 the pointer on a building looks at its own tile's boxes alone (
-  - L1032 fixture: a coast of
-  - L1056 fixture: a view with a work on the shore
-  - L1098 fixture:
-  - L1100 fixture:
-  - L1105 one more than the most outlined: the tiles that hold any are tinted (
-  - L1107 ...each box of the tiles in view looked at, twice at most: lit, and whose (
-  - L1111 ...and drawn again it looks at no box, makes none and indexes nothing
-  - L1117 ...and panned a tile it looks at the new column's boxes, lit and whose, and makes none
-  - L1122 at the most outlined each in view is outlined once and no other (
-  - L1127 ...and drawn again none is made or looked at
-  - L1137 with the sites' lists let go, those held stand and nothing is indexed
-  - L1156 the pointer on one of them looks at its own tile's boxes alone (
-  - L1189 fixture: works on several sites stand, with sites in districts that count none of them (
-  - L1190 far out every district with a site of theirs is tinted
-- **L1196 12. a sitting on the plain ground replays to the buildings that were clicked**
-  - L1214 fixture: two buildings of two kinds to click, neither in the other's view
-  - L1260 fixture: the wheel and the drag moved the view, and a building was clicked after each gesture (
-  - L1272 fixture: a sitting of
-  - L1299 the plain ground's view is logged before the press made in it, to the last digit, and no land office's is
-  - L1303 ...the gestures' too
-  - L1304 ...and the cards as they opened
-  - L1310 followed, the same five cards open in their turn, and a month loaded closes none
-  - L1313 ...and each is the building under the recorded click in the copy's own view
-  - L1316 after the wheel, the drag and the key each click is in the view it was made in, to the last digit
-  - L1318 ...and the sitting ends in the view its last gesture left, whatever the replay had still to ease
-  - L1324 ...and no view on the way is one the sitting did not have (
-  - L1331 with no card logged the clicks after the gestures open their buildings in the copy
-  - L1337 fixture: stopped mid-month where a click has opened a card the log has not
-  - L1338 a Follow joined again mid-month has the log's card, whatever the clicks it caught up on opened
-  - L1346 ...which a log without the views and the cards does not (what they are kept for)
-- **L1377 13. the globe hides the card, and the plane shows it again**
-  - L1390 fixture: a house's card is open over the city on Earth, the clock stopped
-  - L1395 on the globe, which draws no building, the card is not shown, and not closed
-  - L1398 ...and back on the plane it is, with its building
+- **L205 10. another city: nothing of the last one's is open or lit**
+  - L206 fixture: a set is lit
+  - L208 another city forgets the card and the set
+  - L212 ...and every figure, flag and word of the frame, the alerts' row, the needs, the card and the lit set (
+  - L213 ...and every one so named is there to be
+- **L252 1. whose a building is, by the model's own ownership**
+  - L259 a
+  - L273 every kind of the catalog by its template's owner (
+- **L278 2. the card's figures are the model's getters'**
+  - L307 what each of
+  - L308 ...and is BuildCard's of one that stands
+  - L309 its posts are the template's, and no more are filled
+  - L310 how many stand and are on site are the building manager's
+  - L311 its cost is BuildCard's running cost of one that stands (
+  - L325 a sector's kinds' filled posts add up to its workers (
+  - L338 a Research Lab's card says the research posts it holds (
+  - L339 no kind's card says it exports nothing
+  - L370 ...their kinds' cards' posts add up to the posts the books offer, job type by job type
+  - L371 ...their staff to the sector's workers
+  - L372 ...and their pay to its payroll
+- **L380 3. what stands where is what the map paints, plot for plot**
+  - L414 fixture: every plan of the coast is drawn
+  - L445 fixture: buildings in plans, yards, works on the shore and sites (
+  - L446 every plot painted with a building lies in a box of its kind
+  - L447 every box of a kind holds a plot painted with it
+  - L448 the kinds with a box are the kinds painted
+  - L464 asked for one kind at a time no other comes, and they add up to them all (
+  - L472 the building of a kind at a plot of its box is found (
+  - L474 ...and none of a kind where none stands
+- **L501 4. a click on each kind of building opens its card, its owner and its figures told right**
+  - L539 every kind the city's map draws is drawn where the map says one stands (
+  - L540 a click on each opens its own card (
+  - L542 ...its icon, its name, its owner, its figure, its staff and its cost a month the model's getters', as the window formats them
+  - L543 ...beside the building and inside the view
+  - L544 ...and the building outlined
+- **L563 5. the card closes, and a month keeps it**
+  - L564 fixture: a school's card is open, the city's
+  - L565 another building's click opens its own in its place: an investor's works
+  - L568 Esc closes it, and opens no menu
+  - L573 a click on no building closes it
+  - L577 its × closes it
+  - L579 fixture: open again
+  - L584 a month keeps it on the same building, the view where it was, its figures the new month's
+  - L591 the card follows its building as the map moves
+  - L593 ...is out of sight with it off the view
+  - L595 ...and back with it
+  - L598 the land office's tools put it away
+  - L601 fixture: open again, on the plain ground
+  - L607 pulled down, its card closes with it
+  - L609 fixture: a works' card is open
+  - L612 its link opens its sector's books, and the card closes (
+  - L615 fixture: a clinic's card is open
+  - L618 a city's building's link opens the system it is of (
+  - L623 every kind's card has a link
+  - L634 at
+- **L671 6. a set asked lit is lit and nothing else**
+  - L680 Manufacturing's works are its own kinds and no other's,
+  - L681 fixture: one of them in view
+  - L709 ...the canvas lit differs from it unlit inside their outlines alone (
+  - L713 ...and put out, it is the picture before
+  - L716 fixture: a building stands in the plan of a district that counts none of its kind, carried there or packed
+  - L721 ...and is lit with its kind all the same (
+  - L735 far out the districts that hold any are tinted and no other (
+  - L740 the legend says what is lit: the set, its kinds and how many of each
+  - L742 ...in at most
+  - L744 Esc puts a set lit by hand out, and opens no menu
+  - L746 one kind lights that kind alone, the city's
+- **L753 7. a page lights its buildings**
+  - L759 a business's books, wide: nothing is lit under them, and the path line has \"On the map\"
+  - L762 pressed, the map comes forward where it was, the business's works lit
+  - L765 a month keeps them lit, the legend and the view
+  - L770 the legend's link leads back to the books, and the set is put out
+  - L775 the same books in the panel: their works are lit beside them while they are up
+  - L777 ...the legend clear of the panel, and no \"On the map\" is needed
+  - L781 ...a click on one opens its card beside the panel
+  - L783 ...Esc closes the card first, the page still up
+  - L785 ...and the page put away, nothing is lit
+  - L790 a system's page lights the system's kinds, all the city's
+  - L793 ...on the map, lit with a way back
+  - L795 ...its legend's × puts it out, the map still forward
+  - L799 Ports lights the sea terminals
+  - L801 Roads lights nothing, and has no \"On the map\": its streets are no buildings
+  - L803 a page about no building lights nothing
+  - L806 Build with nothing on its order lights nothing
+  - L809 a kind on Build's order lights the city's of that kind
+  - L812 ...and the market's beside it, told apart
+- **L821 8. a need lights the kinds that answer it**
+  - L839 every need of the city's that a building answers lights its measure's kinds (
+  - L845 fixture: the schools' need is measured
+  - L847 the schools' need lights the schools on the ground
+  - L849 ...and tints no district for it
+  - L852 the homes' need lights the landlords'
+  - L853 none, and nothing lit, for no need
+- **L857 9. the map's key folds to its button by the zoom**
+  - L859 folded to begin with
+  - L861 the button opens it
+  - L863 its own head folds it to the button again
+  - L867 ...which opens it, and folds it
+- **L893 11. a grown city's lit frames and pointer cost what is in view**
+  - L905 fixture: every plan of a city of
+  - L934 fixture: more than the most outlined are in view (
+  - L935 past the most outlined their tiles are tinted, each that holds any (
+  - L937 ...each box of the tiles in view looked at, twice at most: lit, and whose
+  - L941 the same frame drawn again looks at no box, makes no building and indexes nothing
+  - L945 the view panned a tile looks at the new column's boxes alone
+  - L956 near, every one in view is outlined and no other (
+  - L961 ...and drawn again none is made or looked at
+  - L973 fixture: one building more is in one district's counts
+  - L978 fixture: its plan is drawn again
+  - L988 a building more elsewhere: the frame looks at no box it had read, and the yards and the shore's works are indexed again once
+  - L1008 the pointer on a building looks at its own tile's boxes alone (
+  - L1072 fixture: a coast of
+  - L1096 fixture: a view with a work on the shore
+  - L1138 fixture:
+  - L1140 fixture:
+  - L1145 one more than the most outlined: the tiles that hold any are tinted (
+  - L1147 ...each box of the tiles in view looked at, twice at most: lit, and whose (
+  - L1151 ...and drawn again it looks at no box, makes none and indexes nothing
+  - L1157 ...and panned a tile it looks at the new column's boxes, lit and whose, and makes none
+  - L1162 at the most outlined each in view is outlined once and no other (
+  - L1167 ...and drawn again none is made or looked at
+  - L1177 with the sites' lists let go, those held stand and nothing is indexed
+  - L1196 the pointer on one of them looks at its own tile's boxes alone (
+  - L1229 fixture: works on several sites stand, with sites in districts that count none of them (
+  - L1230 far out every district with a site of theirs is tinted
+- **L1236 12. a sitting on the plain ground replays to the buildings that were clicked**
+  - L1254 fixture: two buildings of two kinds to click, neither in the other's view
+  - L1300 fixture: the wheel and the drag moved the view, and a building was clicked after each gesture (
+  - L1312 fixture: a sitting of
+  - L1339 the plain ground's view is logged before the press made in it, to the last digit, and no land office's is
+  - L1343 ...the gestures' too
+  - L1344 ...and the cards as they opened
+  - L1350 followed, the same five cards open in their turn, and a month loaded closes none
+  - L1353 ...and each is the building under the recorded click in the copy's own view
+  - L1356 after the wheel, the drag and the key each click is in the view it was made in, to the last digit
+  - L1358 ...and the sitting ends in the view its last gesture left, whatever the replay had still to ease
+  - L1364 ...and no view on the way is one the sitting did not have (
+  - L1371 with no card logged the clicks after the gestures open their buildings in the copy
+  - L1377 fixture: stopped mid-month where a click has opened a card the log has not
+  - L1378 a Follow joined again mid-month has the log's card, whatever the clicks it caught up on opened
+  - L1386 ...which a log without the views and the cards does not (what they are kept for)
+- **L1417 13. the globe hides the card, and the plane shows it again**
+  - L1430 fixture: a house's card is open over the city on Earth, the clock stopped
+  - L1435 on the globe, which draws no building, the card is not shown, and not closed
+  - L1438 ...and back on the plane it is, with its building
 
 ## MarketCheck.java - 117 labelled assertions
 
@@ -28089,14 +28091,14 @@ _(no printed sections or labelled assertions found)_
   - L1674 no field of the city's is final, for a founding could not put it back
   - L1675 every field the game keeps says why
   - L1692 the fixture: all
-- **L1754 19. what the window keeps of a city (NGR1)**
-  - L1780 the fixture: the window, its tabs and their parts are found (
-  - L1808 every figure, flag and word of the last city's is put back, or is named as the window's
-  - L1809 ...and every one so named is there to be
-  - L1810 nothing is dialled up, staged or read of the new city
-  - L1811 the caps are the defaults
-  - L1812 the business open is the new city's, of the same trade
-  - L1814 the clock is paused, on the city's first day
+- **L1761 19. what the window keeps of a city (NGR1)**
+  - L1787 the fixture: the window, its tabs and their parts are found (
+  - L1815 every figure, flag and word of the last city's is put back, or is named as the window's
+  - L1816 ...and every one so named is there to be
+  - L1817 nothing is dialled up, staged or read of the new city
+  - L1818 the caps are the defaults
+  - L1819 the business open is the new city's, of the same trade
+  - L1821 the clock is paused, on the city's first day
 
 ## NewUnitCheck.java - 95 labelled assertions
 
