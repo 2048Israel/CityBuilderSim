@@ -42,7 +42,7 @@ The seven original harness repairs (nine keys) remain; Car's OE1 repair
 is now the eighth complete source harness (one more mended key). Three unchanged
 full runs each retire RailDepot's two keys and ForeignDebt/Auction's one
 each. All nine calls in that first baseline group are terminal exit 0.
-The current disposition is ten mended, eighteen retired, 41 open of 69;
+The current disposition is ten mended, twenty-one retired, 38 open of 69;
 `target/ht1-h/resume-dispositions.json` is the working key ledger, not a
 registry edit. Only CarCheck adds an owned source change since the main merge.
 
@@ -96,13 +96,14 @@ all fresh receipts under `resume-baselines/`. Source base `eb88d2d6c`,
 model `0b0ed123e`, origin ref `47a920150` (unmerged interface update).
 The trade/load/rail helper and all nine native children/three wrappers are
 TERMINAL exit 0 on model `3f045f47b`, source `82fc5e562`. Reload's one
-retirement is recorded below. Record HomeRail's main replacement/two current
-rows and PassThrough's first three green3 rows separately next. Its fourth
+retirement and HomeRail's main replacement/two current rows are recorded
+below. Record PassThrough's first three green3 rows separately next. Its fourth
 floor row stays OPEN: one native box green, two laptop greens, not three box
 proofs. Complete receipts are under `resume-baselines/`, including the
 machine-specific proof matrix and preserved scratch autosave warning.
-No owned helper/check is active. Reload is the eighteenth harness step;
-push/fetch/merge moved main before dispatching the current HO1-model cheap
+No owned helper/check is active. After Reload's eighteenth harness step,
+pushed `48e997795` and fetched: main is still `3f045f47b`, no merge needed.
+HomeRail is the nineteenth step. Next dispatch the current HO1-model cheap
 CreditCrunch/OrderDoor/Holders baselines from
 `target/ht1-h/housing-current-baselines-brief.md`.
 After Float's twelfth harness commit, push/fetch still finds main
@@ -800,6 +801,32 @@ This is neither a successful-write claim for the trailing job nor a waived
 comparison. Source/receipt classification is preserved separately in
 `resume-baselines/load-trade-reload-autosave-warning.txt`; no model change,
 probe or repeat was made for it. All owned jobs are terminal.
+
+### HomeRailCheck — three rows retired, no owned source mend
+
+The two exact existing partial-room/home-bulk predicates execute green in
+three complete unchanged named runs on source `82fc5e562`, main/model
+`3f045f47b`. The partial city offers 62690 tonnes, carries 62125, share
+0.9910; the boundary deals 386000 of 448125 tonnes, leaving exactly 62125.
+Every physical allocation, save and next-haul equality remains unchanged;
+section 8's loaded shares both read 0.408709349. Section 9's real simulation
+also finishes with no room/share violations in all three runs.
+
+The registered three-spur label is absent, not green. CY1's main commit
+`abd0e0aa6619113b881f6fb3b60b71952e864f58` changed only its input to two
+spurs and its label, preserving the identical positive-offer, saturated-
+boundary, zero-home-share and zero-home-bill predicate. Its replacement
+executes green 3/3: offered 34346 tonnes, boundary 149375 of 149375,
+home share and bill zero. CY1's notes explain the former m22 share 0.034
+and m23 bill 0.022k; two spurs stay under the available boundary bulk.
+★ Retire two current-main-green keys and the stale main-superseded key;
+do not claim this batch mended the fixture or ran the absent old label.
+
+All three native/wrapper exits are 0; first run gatebox, two admitted laptop,
+same commits/source hashes and shared-stage verdicts as Reload above.
+Evidence: `target/ht1-h/resume-baselines/HomeRailCheck/run-{1,2,3}/`,
+`load-trade-proof-matrix.tsv`, and `load-trade-homerail-history.txt`.
+All owned jobs are terminal, with no source or registry edit.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
