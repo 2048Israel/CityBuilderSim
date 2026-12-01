@@ -293,7 +293,24 @@ current result, not an invented mechanism or a Partners code mend.
 
 ## What is next
 
-Current successor state, 2026-12-01 18:09: main HO1/0.9.247 shipped at
+Current successor state, 2026-12-01 19:50: the complete latest-main trace
+proof is done, archived and exact at both required month counts. Both
+1,200-month full batches exited 0; all 32 current CSVs / 16 pairs match,
+with no runtime columns excluded. The source model remains `484cebcb3`,
+main `3f045f47b`; subsequent commits change only these notes. The integration
+helper ended normally at 19:48, all owned jobs ended and both tracked trees
+clean. No other helper is active. Its full report and final matrix are in
+`target/SFP1-evidence/trace-0247/`, with canonical `closed-matrix/` copied
+separately and verified. Native root `--pick` (54 literal / 58 native names)
+is still active: guard 43840, AllChecks 41136, CentralBankCheck 10448.
+The fresh SFP1 component is green, while the full current FRW1/AU1/Partners
+and remaining suite results must still be collected. After the complete
+pick, run current `--fast`, regenerate/review/commit the indexes and final
+notes, then write/validate/push the provisional ship file last and mail
+mends. No ensemble is owed for the exact trace, and the bounded pick owes
+no dry run. No readiness claim or provisional ship file exists yet.
+
+Integration and live call began at 18:09: main HO1/0.9.247 shipped at
 `3f045f47b` and is merged and pushed in `484cebcb3`. The source conflict
 was adjacent SaveFileCheck additions: both complete unchanged FRW1 methods
 and HO1's complete home-save methods, with both main calls, are retained.
@@ -399,6 +416,18 @@ The helper retained insufficient-256MB source lookup attempts and their
 successful reruns in execution notes; no harness or assertion changed.
 Its full final batch still waits at the exact post-suite guard and is not
 called exit 0 or finished. All model CSV figures are already exact.
+
+At 19:47 the post-suite guard cleared naturally; maps and Stale finished,
+the final batch exited 0 and original matrix session 33449 returned 0.
+All helper-owned jobs ended and both tracked source trees are clean. The
+final discovery verification has 32 CSVs / 16 exact pairs, zero runtime
+headers, and unchanged start/snapshot/end input hashes. Its final
+`all-hashes.tsv` SHA256 is
+`CDC3F5135715DAEDF20C96F91648ED3A7BB7294F5738F14898D5FA4CC5E0CC82`.
+The 14-line final report and completed matrix are copied to
+`target/SFP1-evidence/trace-0247/SFP1c2-247-report.md` and `matrix-0247/`.
+The earlier pending snapshot remains historical; it is not the final
+verdict. No ensemble or other check was started by the helper.
 
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
