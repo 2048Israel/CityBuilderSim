@@ -380,7 +380,7 @@ source hashes and mutant receipts: `target/ht1-h/invest/evidence.txt`;
 full named archive: `full-checks/`. The one HT1-H InvestCheck row is mended
 and retires through the ship file, no other row.
 
-### FloatLinkCheck / DeskCheck (in progress)
+### FloatLinkCheck / DeskCheck — historical tax investigation, patch not applied
 
 Both shared-fixture rows are being checked on 0.9.238. Source review finds
 FC2 already added a second Coal Power Plant at m55 to generate construction
@@ -561,6 +561,20 @@ claiming the whole harness green. No HCT1 exemption or assertion is changed.
 All three fresh native log hashes match; source hashes remain unchanged.
 Complete per-run archives: `target/ht1-h/resume-baselines/DenominationCheck/`
 `run-1`, `run-2`, `run-3`. All owned baseline/Where jobs are terminal.
+
+### FloatLinkCheck — one row retired, no source mend
+
+Three unchanged full named runs on model `0b0ed123e`, branch `d5daf42a1`,
+execute the exact shared fee target green seven times per run; native exits
+0/0/0. First execution uses gatebox, the later ones the admitted laptop.
+All shared stages pass. The one old HT1-H fee row retires; no rate allowance,
+sale cap, price, payment, coupon, conservation or save law is changed.
+★ The current native fixture already supports its fee, so follow the resume
+rule and retire rather than apply the historical paid-tax patch above.
+The target-only patch/probes remain evidence, not shipped source.
+Archives: `target/ht1-h/resume-baselines/FloatLinkCheck/run-{1,2,3}/`,
+with fresh full checks, wrappers, exits, commits and source hashes; combined
+verification: `group3-diagnosis/verification.txt`. All owned jobs terminal.
 
 ## Checks and integration
 
