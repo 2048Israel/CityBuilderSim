@@ -170,3 +170,7 @@ Runs on the bundle (8652ade64, main db8e5f5d5; both data files named; the laptop
 `./batch-check.sh MapHooksCheck NewGameCheck NeedsBarCheck MapCheck FrameCheck UiSteadyCheck ReplayCheck SaveFileCheck OpeningPoliciesCheck KeptCheck` exit 3, the one red
 UiSteadyCheck's government-revenue (UX10's row); KeptCheck whole, no FAIL. Before PL1 and UX5 (main 0.9.238, FO2, BMD1), the same green and besides BuildMenuCheck,
 BuildCardCheck, MoneyWordsCheck, MoneySignCheck and ReloadCheck, with KeptCheck on the box 488 s, gate.txt's two lines alone. On 0.9.240: `--fast` exit 0 and `./batch-check.sh MapHooksCheck NewGameCheck MapWaitCheck`, all OK, the box taken. The whole suite is the dry run's.
+
+**The dry runs** (the gate box, ALL, 282 harnesses, main f29334077 = 0.9.240). The first, at 0e6ad20fb (cbs-gate-NGR1-dSR76xvg, 2,151 s): one red, DiscoveryCheck 11, which asked that a new
+game's `Research` be the same object emptied; NGR1 gives the city a new one. ★ Restated: the new city's own, not the last city's, and empty (270 ok, e05119041). The second, at e05119041
+(cbs-gate-NGR1-dzO6i1y7, 2,152 s): exit 0, known reds only.
