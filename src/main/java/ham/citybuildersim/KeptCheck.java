@@ -4448,13 +4448,13 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         pages.add(choice("the hub again", financesOn(null, null)));
         pageReshapedCaused(g, bench, tab, 60, pages);
 
-        // The bond market: its folds opened (each has to add to the page), and the book of a bond, two of the largest.
+        // The bond market: every bond a row of its table and a bond's levels opened (each has to add to the page), and the book of a bond, two of the largest.
         List<Integer> bonds = fx(bench::bondIdsLasting);
-        System.out.println("  " + bonds.size() + " businesses' bonds outstanding; the book of the two that fall due last (they outlast the section), and the fold of every issue as tables");
+        System.out.println("  " + bonds.size() + " businesses' bonds outstanding; the book of the two that fall due last (they outlast the section), and every issue a row of the table");
         List<Choice> market = new ArrayList<>();
         market.add(choice("The bond market, every issue", financesOn("The bond market", "Every issue")));
-        market.add(new Choice("every bond as tables, the fold opened", b -> { b.financesFold("bonds:grids", true); return null; }, true));
-        market.add(choice("...and closed", b -> { b.financesFold("bonds:grids", false); return null; }));
+        market.add(new Choice("every bond a row, by due date", b -> { b.financesFold("bonds:each", true); return null; }, true));
+        market.add(choice("...and by business again", b -> { b.financesFold("bonds:each", false); return null; }));
         for (int i = 0; i < Math.min(2, bonds.size()); i++) {
             final int id = bonds.get(i);
             market.add(choice("bond " + id + "'s book", b -> { b.financesBondBook(id); return null; }));
@@ -6276,7 +6276,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
 
     /* ----- the hover (67) and the cost (68) ----- */
 
-    /** Section 67: the hover. A Bank door card, a rung's name on the rate ladder, a Finances area card, a row of the book and a fund holding's row keep the look their own mouse-entered gives them across a kept draw, and the exit's once the pointer is off. */
+    /** Section 67: the hover. A Bank door card, a rung's name on the rate ladder, a Finances area card, a row of the book and a row of a wide table (the issues, the fund's holdings) keep the look their own mouse-entered gives them across a kept draw, and the exit's once the pointer is off. */
     static void moneyHover(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 67: the hover is kept (Bank, Finances, the fund) ---");
         java.util.Map<String, Boolean> found = new java.util.LinkedHashMap<>();
@@ -6289,7 +6289,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 new Spot("the bond market", fx(() -> bench.finances("the bond market", "The bond market", "Every issue")), b -> null),
                 new Spot("the fund's Portfolio", fx(() -> bench.finances("the fund's Portfolio", "The city's fund", "Portfolio")), b -> null)));
         String[][] kinds = {{"the Bank Overview", "bankCard"}, {"the Bank Overview", "rungName"}, {"the Bank's Lending page", "rungName"},
-                {"the Finances hub", "financeCard"}, {"the Finances hub", "bookRow"}, {"the bond market", "financeCard"}, {"the fund's Portfolio", "holdingRow"}};
+                {"the Finances hub", "financeCard"}, {"the Finances hub", "bookRow"}, {"the bond market", "sheetRow"}, {"the fund's Portfolio", "sheetRow"}};
         for (String[] k : kinds) {
             Spot spot = null;
             for (Spot s : spots) if (s.label().equals(k[0])) spot = s;
@@ -6303,7 +6303,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             });
             hoverLine(found, at.label(), k[1], d);
         }
-        for (String kind : List.of("bankCard", "rungName", "financeCard", "bookRow", "holdingRow")) {
+        for (String kind : List.of("bankCard", "rungName", "financeCard", "bookRow", "sheetRow")) {
             check("a " + kind + " was found on a money page of this city, to put the pointer on", found.getOrDefault(kind, false));
         }
     }

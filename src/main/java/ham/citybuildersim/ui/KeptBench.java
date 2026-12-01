@@ -3029,7 +3029,7 @@ public final class KeptBench {
      * a click on it opens the chart), "landRow" (an offer's row), "oreCard" (the land office's ore card), "doorCard"
      * (Services' card made a door), and since KP3 Build's "jobTile" (the Overview's tile for a city category), "marketTile" (its row's tile for a market
      * category) and "ringCard" (a small ring card that is not the one picked, on a category with many rings: Education's), and since KP4 the
-     * Sectors list's "sectorCard" (a business's card), since KP5 the money screens' "bankCard", "rungName", "financeCard", "bookRow" and "holdingRow",
+     * Sectors list's "sectorCard" (a business's card), since KP5 the money screens' "bankCard", "rungName", "financeCard", "bookRow" and "sheetRow" (UX11: a table's row that opens),
      * and since KP6 "ringKeyRow", "bridgeRow", "rankRow", "mirrorGround" and "policyRow".
      */
     public Node hoverTarget(String kind) {
@@ -3053,7 +3053,7 @@ public final class KeptBench {
                 case "sectorCard" -> n instanceof VBox && n.getOnMouseClicked() != null
                         && style.contains("-fx-padding: 12; -fx-cursor: hand; -fx-background-color: " + Palette.RAISED);
                 // KP5: the Bank's door cards (BankScreen.doorCard), a rung's name on the rate ladder (a door with " ›", in a row of the ladder),
-                // Finances' area and issuer cards and the book's rows, and the fund's holding, issuer and result rows.
+                // Finances' area cards and the hub's rows of the book, and since UX11 a row of a wide table that opens (the bond market's issues, the fund's holdings).
                 case "bankCard" -> n instanceof VBox && n.getOnMouseClicked() != null
                         && style.contains("-fx-padding: 12; -fx-background-color: " + Palette.RAISED) && style.contains("-fx-cursor: hand");
                 case "rungName" -> n instanceof Label l && l.getText() != null && l.getText().endsWith(" ›") && style.contains("-fx-cursor: hand")
@@ -3062,8 +3062,7 @@ public final class KeptBench {
                         && style.contains("-fx-padding: 10 12 12 12; -fx-background-color: " + Palette.RAISED) && style.contains("-fx-cursor: hand");
                 case "bookRow" -> n instanceof HBox && n.getOnMouseClicked() != null
                         && style.contains("-fx-padding: 2 4 2 4; -fx-background-radius: 4; -fx-cursor: hand");
-                case "holdingRow" -> n instanceof HBox && n.getOnMouseClicked() != null
-                        && style.contains("-fx-background-radius: 6; -fx-cursor: hand");
+                case "sheetRow" -> n instanceof HBox && n.getOnMouseClicked() != null && n.getProperties().containsKey(SheetTable.DOOR);
                 // KP6: the key rows of the Government tab's split ring (Pieces.ringKey), its bridge's rows (Pieces.bridgeRow), the rows of its ranked bars
                 // (Pieces.rankBars, which carry their line's key), the grounds of Trade's mirror rows (Pieces.MirrorRows), and the tall rows of Policy that
                 // are clicked (a payer's, a course's, a zone's).
@@ -3295,9 +3294,9 @@ public final class KeptBench {
         return List.of(FinancesScreen.pagesOf(area));
     }
 
-    /** The keys of the "details" folds on the area's pages: the bond market's two (every bond as tables, a bond's bids and asks). */
+    /** What opens on the bond market's pages: every bond a row of the issues' table ("By due date"), and a bond's bids and asks as tables. */
     public static List<String> financeFolds() {
-        return List.of("bonds:grids", "bond:levels");
+        return List.of(FinancesScreen.EVERY_BOND, "bond:levels");
     }
 
     /**

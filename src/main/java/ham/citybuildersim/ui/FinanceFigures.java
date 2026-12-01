@@ -179,6 +179,74 @@ final class FinanceFigures {
         return out;
     }
 
+    /* ----- the bond market ----- */
+
+    /** The businesses' bonds: the face outstanding, its share of all they owe, the coupons by face, and how many businesses have one. */
+    static List<Fig> bonds(Game g) {
+        BondMarket market = g.getBondMarket();
+        double face = market.totalFace(), business = g.getEconomyManager().getBusinessDebtManager().getEverythingOwed();
+        int n = market.getBonds().size(), issuers = market.byIssuer().size();
+        return List.of(
+                money("bonds.face", "OUTSTANDING", face, n + (n == 1 ? " bond" : " bonds")),
+                new Fig("bonds.share", "OF BUSINESS DEBT", business > 0 ? face / business : Double.NaN, business > 0 ? pc1(face / business) : "—",
+                        "of " + Money.money(business) + ", loans and bonds", Palette.TEXT_HEAD, null, null, null),
+                new Fig("bonds.coupon", "AVERAGE COUPON", face > 0 ? market.averageCoupon() : Double.NaN, face > 0 ? pct2(market.averageCoupon()) : "—", "weighted by face", Palette.TEXT_HEAD, null, null, null),
+                new Fig("bonds.issuers", "ISSUERS", issuers, String.valueOf(issuers), issuers == 1 ? "business with a bond out" : "businesses with a bond out", Palette.TEXT_HEAD, null, null, null));
+    }
+
+    /** One bond's book: what is owed on it, its coupon, what it is worth at the curve and its issuer's risk with the yield there, and its last trade. */
+    static List<Fig> bond(Game g, CorporateBond b) {
+        BondMarket market = g.getBondMarket();
+        int month = g.getMonth();
+        double last = market.lastPrice(b), worth = market.modelPrice(b, month), yield = market.modelYield(b, month);
+        return List.of(
+                money("bond.face", "OWED", b.face(), "due " + CityCalendar.formatShort(b.maturityMonth())),
+                rate("bond.coupon", "COUPON", b.coupon(), "a year, paid monthly"),
+                new Fig("bond.worth", "WORTH", worth, FinancesScreen.per100(worth), "per 100", Palette.TEXT_HEAD, "At the curve and its issuer's risk: what the rule bids.", null, null),
+                rate("bond.yield", "ITS YIELD", yield, "at that worth"),
+                new Fig("bond.last", "LAST TRADED", last, Double.isNaN(last) ? "not yet" : FinancesScreen.per100(last),
+                        Double.isNaN(last) ? "no trade yet" : "per 100, " + CityCalendar.formatShort(market.bookOf(b).lastTradeMonth()), Palette.TEXT_HEAD, null, null, null));
+    }
+
+    /* ----- the city's fund ----- */
+
+    /** The fund's: what it is worth, what it has made since it began, its cash, what came in last month and what it paid the treasury. */
+    static List<Fig> fund(Game g) {
+        FundView.Portfolio p = FundView.portfolio(g);
+        FundScreen.Hero h = FundScreen.hero(g, null);
+        int lots = FundView.positions(g).size();
+        return List.of(
+                money("fund.worth", "WORTH", p.value(), lots == 0 ? "all of it cash" : lots + (lots == 1 ? " holding" : " holdings") + " and its cash"),
+                new Fig("fund.made", "MADE SINCE IT BEGAN", p.gain(), Money.signed(p.gain(), false),
+                        p.putIn() > 0 ? "on " + Money.money(p.putIn()) + " put in" : "nothing put in yet", FinanceSheets.gainTone(p.gain()),
+                        "Its worth, plus all it has paid out, less all that was put in: what every year of it has made, the dividends, coupons and lending fees with the prices.", null, null),
+                money("fund.cash", "ITS CASH", p.cash(), p.reserved() > 0 ? Money.money(p.reserved()) + " held for your orders" : "it earns nothing"),
+                money("fund.income", "INCOME LAST MONTH", p.incomeLastMonth(), h.incomeNote()),
+                new Fig("fund.paid", "PAID THE TREASURY", p.transferLastMonth(), Money.money(p.transferLastMonth()), "last month · " + h.transferNote(),
+                        h.transferTone() == null ? Palette.TEXT_HEAD : h.transferTone(), null, null, null));
+    }
+
+    /** A security's page: its price, what the fund holds of it at its mark, and what it has made on it. */
+    static List<Fig> security(Game g, String key) {
+        FundScreen.Security s = FundScreen.security(g, key);
+        double worth = 0, cost = 0, unrealized = 0, all = 0;
+        boolean held = false;
+        for (FundView.Position p : FundView.positions(g)) {
+            if (!FundView.sameLot(key, p.key())) continue;
+            held = true;
+            worth += p.value();
+            cost += Double.isNaN(p.acb()) ? 0 : p.acb();
+            unrealized += Double.isNaN(p.unrealized()) ? 0 : p.unrealized();
+            all += p.totalReturn();
+        }
+        List<Fig> out = new ArrayList<>();
+        out.add(new Fig("sec.price", "PRICE", Double.NaN, s.price(), null, Palette.TEXT_HEAD, s.priceNote(), null, null));
+        out.add(money("sec.worth", "YOU HOLD", worth, held ? "at cost " + Money.money(cost) : "none of it"));
+        out.add(new Fig("sec.unrealized", "UNREALIZED", unrealized, Money.signed(unrealized, false), held && cost > 0 ? FinanceSheets.ofCarried(unrealized / cost) : "", FinanceSheets.gainTone(unrealized), null, null, null));
+        out.add(new Fig("sec.all", "MADE IN ALL", all, Money.signed(all, false), "with what it paid", FinanceSheets.gainTone(all), null, null, null));
+        return out;
+    }
+
     /** The figure of a list asked by its id; null for none. */
     static Fig find(List<Fig> figs, String id) {
         for (Fig f : figs) if (f.id().equals(id)) return f;
