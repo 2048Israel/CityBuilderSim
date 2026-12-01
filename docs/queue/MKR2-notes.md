@@ -489,6 +489,14 @@ follow main closely (at m61 population 4,877 and 4,878, the bank's equity 567k a
 - **ForeignChoiceCheck (1).** Its figures were 1,629 owed and 1,630 on site, `> 1` of which is 1: at least one point less
   half a point of rounding (`A_POINT`, `HALF_TICK`). Red with the terms read off the site.
 
+### E7. AP10 inside (2026-12-01)
+
+AP10 (batch/AP10 at cf212ca92, REV-AP10 SHIP) rides in this batch: merged after main f29334077, the generated docs alone
+in conflict; Game.java merged by itself. Its notes are `docs/queue/AP10-notes.md`; its ship block is in this batch's (the
+AP12 row queued), so its ship file is not here. It moves no figure (its notes, section 3), so E5's ensemble stands. On the
+merged tree `--fast` is clean and HeldQuotesCheck, which compares the orders this batch's `Markets.quote()` prices, is green
+with E6's seven (exit 0). Section C's dry run is of this tree.
+
 ## For the manual
 
 Not this batch's; for the next edition. GOING SHORT on the People screen is the share

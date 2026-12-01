@@ -5,14 +5,16 @@
 (one in eleven). It and `quote()` share one `split()`: a shed a draw empties is sold whole, a quote is its draw, and `local` is its
 trades' own sum to the bit. PH1: `Unemployment.reconcile()` put a pool's last digit in the off-EI group, 2^-43 households whose hunger,
 means income and debt ceiling were the next arrivals'; a residue is nobody now and the three go with the people who move. Hunger's share
-is of the people the last sale measured, saved beside everybody here (no floor move); the screens say how many are not. `SpreadPlanner`'s
-year of margins (CY1) was money no reform divided: DenominationCheck's year is green, its lines open with when they were read, and its
-decade parts in `HousingChoice` (HCT1). With it, OX2: the arrivals' children come with their adults (`FamilyModel.arrive`, before last
-month's households are kept), and a month short of adults keeps the established's families with children first. A layoff's greatest
-excess of orphans over its twin falls from 2.013 to 0.604, a young city's arrivals wave's from 10.66 to 0.43; the residue Jerus named
-stays ("they're the orphans"); a rounding of it is not an orphan (PH1). DeathRecordCheck 5-7, 5b are new. A lot the fund wrote off keeps the month it closed in. docs/queue/OX2-notes.md.
+is of the people the last sale measured, saved beside everybody here (no floor move). `SpreadPlanner`'s year of margins (CY1) was money
+no reform divided; DenominationCheck's decade parts in `HousingChoice` still (HCT1). With it, OX2: the arrivals' children come with their
+adults (`FamilyModel.arrive`), a month short of adults keeps the established's families with children first: a layoff's greatest excess
+of orphans over its twin falls from 2.013 to 0.604, an arrivals wave's from 10.66 to 0.43. docs/queue/OX2-notes.md. And AP10, the
+auto-builder's share of Ersia's month, 44.4 to 20.6%: a reading of the advice reads the bidders, runs each auction and prices each order
+once (`WorksValue`) and lets them go at its end, and a sale its households can buy whole at the dearest reads no 170-band table. No figure
+moves; `HeldQuotesCheck` (36 mutations) compares every held quote with the bare one. docs/queue/AP10-notes.md.
 ## queued
 | HCT1 | `HousingChoice.allocate()` groups its demands by `DemandSignature`, the budget to the bit, and serves a group in the order of its first member's rotated key: one budget reached by three sums is one group or two as its last digit falls, so the served order, and who gets the last home, turn on the money unit (DenominationCheck's twins at month 137: 174 groups against 173, COUPLE_CHILD:PROFESSIONAL served 136th or 95th, 0.11 of a home; scores and rankings the same). The same key to the bit in the completion pass and in OfferSignature. Group on what no unit moves (the budget against the clearing's widest, say); and read a rounding residue as nobody in HousingMarket's emergency passes: emergencyDoubling's door halves (n > 0 where its neighbours ask packingRounding), emergencySharing's groups, the second doubling's guests; 1e-14 of somebody regroups everybody (73 groups against 46, 78 demands against 79). On MKR2's path with OX2 these are what part the decade: seven lines, 1.1e-6 at most (docs/queue/MKR2-notes.md D3). The shops' till's band belongs against the month's takings, not itself | docs/queue/MKR2-notes.md |
+| AP12 | A played city's pass, after AP10: at month 1204 (602,000 people) still a third of its month, `BuildAdvice.supplyDemand` 15%, `runningChange`'s roads 9% and the job fill rate 5%, none of it one repeated figure; measured by JFR in the notes | docs/queue/AP10-notes.md |
 ## known-reds
 DenominationCheck | a decade on, output is the same | HCT1 | 2026-11-30 | The decade's twins part in the housing clearing, whose served order follows a last digit: DemandSignature's budget to the bit, and HousingMarket's emergency passes reading 1e-14 of a door, a group or a guest as somebody (docs/queue/MKR2-notes.md D3); the month, the year, the people and the till are green
 DenominationCheck | a decade on, and so is its year's | HCT1 | 2026-11-30 | The decade's twins part in the housing clearing, whose served order follows a last digit: DemandSignature's budget to the bit, and HousingMarket's emergency passes reading 1e-14 of a door, a group or a guest as somebody (docs/queue/MKR2-notes.md D3); the month, the year, the people and the till are green

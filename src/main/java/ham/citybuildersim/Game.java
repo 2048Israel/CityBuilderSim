@@ -8765,6 +8765,14 @@ public class Game {
 
     /** ...and what that leaves for the sites after repairs with every post offered; fittings add a finite priority delay to the wait, not a permanent capacity loss (R1d). */
     public int getBuildingOutputAtEveryPost() {
+        // AP10: inside one reading of the advice, the one it has found already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? buildingOutputAtEveryPostNow()
+                : (int) held.figure(WorksValue.Figure.OUTPUT_AT_EVERY_POST, this::buildingOutputAtEveryPostNow);
+    }
+
+    /** getBuildingOutputAtEveryPost()'s figure, found as the city stands. */
+    private int buildingOutputAtEveryPostNow() {
         return (int) Math.max(0,
                 Math.round(getConstructionOutputAtEveryPost() - getMaintenancePoints()));
     }
@@ -9872,7 +9880,10 @@ public class Game {
      * the sales tax the builders pass on. See THE BUILDERS' PRICE.
      */
     public BuildQuote quoteBuild(BuildingsTemplate selected, long quantity) {
-        return quoteBuild(selected, quantity, buildingManager.getConstructionMaterials());
+        // AP10: inside one reading of the advice, the order it has priced already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? quoteBuild(selected, quantity, buildingManager.getConstructionMaterials())
+                : held.order(selected, quantity, () -> quoteBuild(selected, quantity, buildingManager.getConstructionMaterials()));
     }
 
     /** ...against a yard holding `yardHolds` units (0.7.40): an order in a run, priced on the yard the orders before it leave (buildRunInvoice()). */
@@ -12722,6 +12733,14 @@ public class Game {
      * bids - passes none, and such a bank reads as having no room.
      */
     public Auction.Bidders auctionBidders(int months, double face) {
+        // AP10: inside one reading of the advice, the bidders it has read already; a bank with no equity alone reads the face.
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? biddersNow(months, face)
+                : held.bidders(months, bank.equity() <= 0 ? face : 0, () -> biddersNow(months, face));
+    }
+
+    /** auctionBidders()'s reading, as the city stands. */
+    private Auction.Bidders biddersNow(int months, double face) {
         double pendingHouseholds = 0, pendingBank = 0, pendingFirmsCash = 0, pendingFirmsFace = 0, pendingWorldFace = 0;
         for (Debt d : debtManager.getDebt()) {
             if (d.isForeign() || !(d.getSettleDue() > 0)) continue;
@@ -12782,6 +12801,16 @@ public class Game {
      */
     private Auction.Result runAuction(Auction.Kind kind, int months, double face, double lineCoupon, Auction.Cap cap,
                                       int firstCallAhead) {
+        // AP10: inside one reading of the advice, the auction it has run already for this paper (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? auctionNow(kind, months, face, lineCoupon, cap, firstCallAhead)
+                : held.auction(kind, months, face, lineCoupon, cap, firstCallAhead,
+                        () -> auctionNow(kind, months, face, lineCoupon, cap, firstCallAhead));
+    }
+
+    /** runAuction()'s auction, run as the city stands. */
+    private Auction.Result auctionNow(Auction.Kind kind, int months, double face, double lineCoupon, Auction.Cap cap,
+                                      int firstCallAhead) {
         /*
          * PRICED ON THE CURVE THE ISSUE STANDS ON (CD2, slice 3's finding): the
          * same curve fair is read off, with the issue priced in, and the tail
@@ -12793,7 +12822,7 @@ public class Game {
          */
         YieldCurve curve = debtManager.quoteCurve(Math.max(0, face));
         double fair = DebtManager.fairYieldOn(curve, kind, months);
-        Auction.Pricer pricer = curve::pvAtSpread;
+        Auction.Pricer pricer = curve.pricer();
         if (firstCallAhead >= 0 && kind == Auction.Kind.BOND) {
             final double sigma = rateVolatility();
             fair += CallTree.optionSpread(curve, sigma, months, firstCallAhead);
