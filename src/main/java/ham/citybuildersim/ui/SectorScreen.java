@@ -968,7 +968,7 @@ final class SectorScreen {
             });
 
             if (narrow) {
-                panel.business(sector, now, then, plant, si, page);
+                panel.business(sector, now, then, plant, si, page, animate);
                 return;
             }
             // The pages, and at the strip's right end the switch (0.7.74, board SectorFrame).
@@ -978,12 +978,15 @@ final class SectorScreen {
 
             VBox frame = Kept.column(Palette.GAP, Kept.scope("head", () -> sectorHead(sector)),
                     Kept.scope("vitals", () -> sectorVitals(sector, now, then, plant, animate)));
-            // Investors says its own word at its head: the banner is drawn once (UX10).
-            if (!"Investors".equals(sectorPage)) frame.getChildren().add(Kept.scope("investors", () -> investorsLine(si, animate, 22)));
+            // Investors' summary says its own word at its head: the banner is drawn once (UX10).
+            if (!saysItself(now)) frame.getChildren().add(Kept.scope("investors", () -> investorsLine(si, animate, 22)));
             frame.getChildren().add(strip);
             frameOver(frame, page, FRAME_CHROME);
         });
     }
+
+    /** Whether the page on show has its investors' word in itself, the decision card at its head: Investors' summary, of a business with a month recorded (its statement draws no card, and a page with nothing recorded draws one line). */
+    boolean saysItself(SectorBooks.SectorMonth now) { return "Investors".equals(sectorPage) && !statementView && !now.isEmpty(); }
 
     /** The open business's page, on the column it is drawn in. */
     private VBox pageOf(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, BuildCard.SectorInvestors si, boolean animate,

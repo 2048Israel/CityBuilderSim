@@ -338,7 +338,7 @@ final class GovernmentScreen {
                 new Kpi("TAX TAKE", annual > 0 ? String.format("%.1f%%", yearOf(revenue, REVENUE_KEYS) / annual * 100) : "—",
                         annual > 0 ? ofAnnualGdp(na) + (trailing(REVENUE_KEYS) ? ", the last twelve months" : "")
                                 : "no output to compare yet", Palette.TEXT_HEAD,
-                        "Revenue: who pays it, line by line", annual > 0 ? "of GDP, the year" : "no output yet"));
+                        "Revenue: who pays it, line by line", annual > 0 ? trailing(REVENUE_KEYS) ? "of GDP, the year" : "of GDP, this month" : "no output yet"));
     }
 
     /** Where each of the five figures goes. */
@@ -557,6 +557,9 @@ final class GovernmentScreen {
     /** ...and the exchange gain (loss) on the city's foreign-currency paper, which the balance carries and spending does not (CD7). */
     static final String DEBT_EXCHANGE_KEY = "debtExchange";
 
+    /** ...and the gain (loss) on the city's own paper come to it unclaimed, the third of them (HT1's series; UX10). */
+    static final String CUSTODY_GAIN_KEY = "custodyDebtGain";
+
     /**
      * ...what was paid out: what came in less the balance, plus the gain on debt retired that the
      * balance carries (NationalAccounts.getBalance() is revenue less expenses plus that gain) - their
@@ -564,13 +567,15 @@ final class GovernmentScreen {
      * a year while the month's "Paid out" left it out (CD3's ★5). A month before the gain was
      * recorded counts as none (recentTotal() skips it). CD7: the balance carries the exchange gain
      * (loss) on the foreign paper too, so the year adds that series as well - without it a year of the
-     * D$ falling read as less spending while the month's "Paid out" left it out.
+     * D$ falling read as less spending while the month's "Paid out" left it out. UX10: and the gain on the city's own
+     * paper come to it, the balance's third.
      */
     double spendingYear(double monthly) {
         return trailing(REVENUE_KEYS) && trailing(SURPLUS_KEYS)
                 ? yearOf(0, REVENUE_KEYS) - yearOf(0, SURPLUS_KEYS)
                         + ui.game.getHistorySave().recentTotal(RETIRED_GAIN_KEY, TRAILING_MONTHS)
                         + ui.game.getHistorySave().recentTotal(DEBT_EXCHANGE_KEY, TRAILING_MONTHS)
+                        + ui.game.getHistorySave().recentTotal(CUSTODY_GAIN_KEY, TRAILING_MONTHS)
                 : monthly * 12;
     }
 
@@ -1151,7 +1156,7 @@ final class GovernmentScreen {
     static Node custodyGainLine(NationalAccounts na, double wide) {
         double gain = na.getCustodyDebtGain();
         if (Money.nothing(gain)) return null;
-        return infoLine("Gain (loss) on its own paper come to it " + s(gain) + ", in the balance", CLAIMS_INFO, true,
+        return infoLine("Gain (loss) on its own paper come to it " + s(gain) + ", in the balance", CUSTODY_GAIN_INFO, true,
                 Palette.SIZE_LABEL, Palette.TEXT_MUTED, wide);
     }
 
@@ -1177,6 +1182,20 @@ final class GovernmentScreen {
         HBox.setHgrow(gap, Priority.ALWAYS);
         HBox row = Kept.row(Palette.GAP,
                 infoLine("Exchange gain (loss) on foreign debt", debtExchangeInfo(), true, Palette.SIZE_BODY, Palette.TEXT_BODY, 300),
+                gap, figure(s(gain), Palette.SIZE_BODY + 1, Palette.TEXT_BODY));
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 4 6 0 6;");
+        return row;
+    }
+
+    /** UX10: ...and the gain (loss) on the city's own paper come to it, the third such row. Null at nothing. */
+    static Node custodyGainRow(NationalAccounts na) {
+        double gain = na.getCustodyDebtGain();
+        if (Money.nothing(gain)) return null;
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox row = Kept.row(Palette.GAP,
+                infoLine("Gain (loss) on its own paper come to it", CUSTODY_GAIN_INFO, true, Palette.SIZE_BODY, Palette.TEXT_BODY, 300),
                 gap, figure(s(gain), Palette.SIZE_BODY + 1, Palette.TEXT_BODY));
         row.setAlignment(Pos.CENTER_LEFT);
         row.setStyle("-fx-padding: 4 6 0 6;");
@@ -1273,6 +1292,15 @@ final class GovernmentScreen {
     static final String NOT_CASH_GAIN_INFO = "Buying paper back for less than it is carried at books a gain, and for "
             + "more a loss. No cash came in for it: the price the city paid is in the buyback line below. So the "
             + "budget is higher than the cash by a gain, and this step takes it off.";
+
+    /** The gain (loss) on the city's own paper come to it unclaimed (UX10): what its line and its row say of it. */
+    static final String CUSTODY_GAIN_INFO = "The city's own paper in an estate nobody came for comes to the city, and what it owes "
+            + "itself is no debt: it is taken off the books. The gain is what the paper was carried at here less what its holder had it at, "
+            + "a loss when that was more. It is below the lines above and in the balance, not in what was paid out, and it moves no cash.";
+
+    /** ...and the bridge's step for it. */
+    static final String NOT_CASH_CUSTODY_INFO = "The city's own paper that came to it unclaimed is taken off what it owes, and the balance has "
+            + "the gain (or the loss) of it. No cash moved, so the budget is higher than the cash by a gain, and this step takes it off; a loss it puts back.";
 
     /** The not-cash uplift step's tooltip (CD5): the indexation of the linked bonds, charged to the budget and paid in the bond's last month. */
     static final String NOT_CASH_UPLIFT_INFO = "A linked bond's principal follows the price index, and the budget "
@@ -1392,9 +1420,12 @@ final class GovernmentScreen {
         out.add(BridgeStep.of("Inflation uplift not yet paid", na.getUpliftNotCash(), Icons.FINANCES)
                 .tip(NOT_CASH_UPLIFT_INFO).go(() -> openFinances("The position", "Debt service")));
         // ...and the D$'s move on the dollar paper (CD7): booked in the budget every month and paid by nobody, so a gain
-        // comes off and a loss goes back. The four steps sum to Game.getTreasuryNotCash() (interest + uplift - gain - exchange).
+        // comes off and a loss goes back.
         out.add(BridgeStep.of("Exchange gain (loss) that was no cash", -na.getDebtExchangeGain(), Icons.FINANCES)
                 .tip(notCashExchangeInfo()).go(() -> openFinances("The book", "Every piece")));
+        // ...and the gain on the city's own paper come to it unclaimed (UX10: the balance's third, and on no step until then).
+        // The five steps sum to Game.getTreasuryNotCash() (interest + uplift - the three gains).
+        out.add(BridgeStep.of("Gain (loss) on its own paper come to it", -na.getCustodyDebtGain(), Icons.FINANCES).tip(NOT_CASH_CUSTODY_INFO));
         for (TreasuryJournal.Entry e : ui.game.getTreasuryJournal()) {
             BridgeStep step = BridgeStep.of(e.label(), e.amount(), journalIcon(e.label()));
             Runnable go = journalDoor(e.label());
@@ -1482,6 +1513,9 @@ final class GovernmentScreen {
             row = moved(grid, row, "Exchange gain (loss) on foreign debt (no cash: the " + Money.ours() + "'s move on the dollar paper)",
                     -na.getDebtExchangeGain(), false);
         }
+        if (Money.something(na.getCustodyDebtGain())) {
+            row = moved(grid, row, "Gain (loss) on its own paper come to it unclaimed (no cash)", -na.getCustodyDebtGain(), false);
+        }
         if (Money.something(na.getUpliftNotCash())) {
             row = moved(grid, row, "Inflation uplift not yet paid (the linked bonds' indexation, no cash until they fall due)",
                     na.getUpliftNotCash(), false);
@@ -1494,13 +1528,16 @@ final class GovernmentScreen {
         return c;
     }
 
-    /** CD7: the rows under the Spending page's total that the balance carries and the total does not: the retired gain's and the exchange gain's, one or both, or null at neither. */
+    /** CD7: the rows under the Spending page's total that the balance carries and the total does not: the retired gain's, the exchange gain's and, since UX10, the one on its own paper come to it; null at none. */
     static Node outsideRows(NationalAccounts na) {
         // Kept (KP6): a row that comes or goes is a scope of its own.
         Node gain = Kept.scope("gain", () -> retiredGainRow(na));
         Node exchange = Kept.scope("exchange", () -> debtExchangeRow(na));
-        if (gain == null || exchange == null) return gain != null ? gain : exchange;
-        return Kept.column(0, gain, exchange);
+        Node custody = Kept.scope("custody", () -> custodyGainRow(na));
+        List<Node> rows = new ArrayList<>();
+        for (Node n : new Node[] {gain, exchange, custody}) if (n != null) rows.add(n);
+        if (rows.size() < 2) return rows.isEmpty() ? null : rows.get(0);
+        return Kept.column(0, rows.toArray(new Node[0]));
     }
 
     /**

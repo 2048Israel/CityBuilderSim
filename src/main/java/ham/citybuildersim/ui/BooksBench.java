@@ -335,6 +335,31 @@ public final class BooksBench {
         return sum;
     }
 
+    /** The last twelve months' revenue and balance, as History has them: what Spending's year is made of, before the gains the balance carries. */
+    public double[] twelve() {
+        double in = 0, balance = 0;
+        for (String k : GovernmentScreen.REVENUE_KEYS) in += g.getHistorySave().recentTotal(k, GovernmentScreen.TRAILING_MONTHS);
+        for (String k : GovernmentScreen.SURPLUS_KEYS) balance += g.getHistorySave().recentTotal(k, GovernmentScreen.TRAILING_MONTHS);
+        return new double[] {in, balance, GovernmentScreen.TRAILING_MONTHS};
+    }
+
+    /** The first words on the page that have these in them pressed, at the node under them that takes a press; false with none. */
+    public boolean press(String part) throws Exception {
+        boolean any = FollowBench.fx(() -> {
+            Node[] hand = new Node[1];
+            every(sheet(), n -> {
+                if (hand[0] == null && n instanceof Text t && t.getText().contains(part)) {
+                    for (Node p = n; p != null; p = p.getParent()) if (p.getOnMouseClicked() != null) { hand[0] = p; return; }
+                }
+            });
+            if (hand[0] == null) return false;
+            FrameBench.click(hand[0]);
+            return true;
+        });
+        settle();
+        return any;
+    }
+
     /** The order Build lays its market out in, which the list keeps its businesses in. */
     public List<String> marketOrder() {
         List<String> out = new ArrayList<>();
@@ -355,7 +380,7 @@ public final class BooksBench {
     }
 
     /** What the list's fold line says of so many. */
-    public static String nothingWords(int count) { return SectorPanel.nothingWords(count); }
+    public static String nothingWords(int count, double kept) { return SectorPanel.nothingWords(count, kept); }
 
     /** How many pills on the page hold a dash and nothing else. */
     public int emptyPills() throws Exception {

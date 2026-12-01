@@ -39,7 +39,8 @@ Asserted by BooksPanelCheck 1, 2 and 5, from the words drawn.
 | SURPLUS / DEFICIT, on the strip and in the block | `getBalance()` | revenue - spending + the gains, each on a line under the bars |
 | kept / short | revenue - spending | the two bars' difference |
 | EARNED | `Game.getIncome()` | the balance, less its steps |
-| BANKED | `Game.getTreasuryChange()` | the balance and its steps |
+| BANKED | `Game.getTreasuryChange()` | the balance and its steps, footed with an exchange gain and a custody gain in the month |
+| the year's paid out: Spending's line, AGAINST THE ECONOMY's | `spendingYear()` | twelve months' revenue less their balances, plus the three gains the balances have |
 | TAX TAKE | the last twelve months' revenue over the year's output | Revenue's line for the year; AGAINST THE ECONOMY's Taken in |
 | OWED | `DebtManager.getAllPrincipal()` | Spending's THE DEBT |
 | Output's GDP, and the top strip's way to it | `getGdp()` | consumption + investment + government + net exports, its four cards |
@@ -56,7 +57,10 @@ Each ★ is a design choice of mine, the brief silent on it.
 - ★ **The balance's verdict** is green only for a surplus in a year that was not a deficit and that NEEDS YOU does not warn
   of. A month's surplus in a deficit year is in the headings' ink, and the year has a figure of its own with its own word.
 - ★ **kept / short is the two bars' difference**, where it was the balance, gains and all; each gain has a line. The third,
-  on the city's own paper come to it unclaimed (`getCustodyDebtGain()`), was in the balance and on no line.
+  on the city's own paper come to it unclaimed (`getCustodyDebtGain()`), was in the balance and on no line. It is no cash, as
+  the model's `getTreasuryNotCash()` has it, so it is a step from the balance to BANKED, a line of the treasury's month, a row
+  under Spending's total and in the year's paid out (REV-UX10 1 and 2). **Main's gap**: a month with one had DEFICIT/SURPLUS and
+  its steps miss BANKED by the gain, the model's own residual having taken it off.
 - ★ **A bridge step in the player's words**: "Exchange gain (loss) that was no cash"; "Its own paper come to it, no cash".
 - ★ **The assessed claims are a fold** on Revenue ("gains tax and unclaimed property: owed and held, not revenue"), a row a
   figure, drawn while any is something. The developer's line of eleven figures, and the flicker, went with it.
@@ -114,6 +118,15 @@ line back (8).
 
 **The panel's width**: every page of both tabs, folds closed and open, on the stock city, the young town (slot 1's copy),
 month 600 and month 2,405: no words past a card or the panel, none cut short, none over another.
+
+**REV-UX10** (a stranger, on fd77183f3; one P1, two P2, three P3), all mended, seven mutations red (the step; the treasury's
+line; the year; Spending's row; the banner off on Statement; off with nothing recorded; the fold's sum):
+1 the step above, BooksPanelCheck 2 footed with both gains in the month; 2 the year and Spending's rows, the gain put in
+History's last month; 3 the investors' banner is left out of Investors' Summary alone, which has the word at its head: its
+Statement and a business with nothing recorded draw none (BooksPanelCheck 5: both views, wide and in the panel, Retail's bank
+branches, an empty business); 4 the panel's other pages flash a "Built" month as the wide ones do; 5 TAX TAKE's note is "of
+GDP, this month" before there are twelve; 6 the fold's line says what its businesses kept, so the rows and it come to KEPT
+(BooksPanelCheck 1: a folded business given an earning month).
 
 ## 6. Files
 

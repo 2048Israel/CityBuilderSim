@@ -225,7 +225,9 @@ final class SectorPanel {
     /** The businesses with nothing standing, one line that opens to a line each. */
     private VBox nothing(List<Sector> which) {
         boolean shown = s.detailsOpen.contains(NOTHING);
-        Label toggle = Kept.label((shown ? "▾ " : "▸ ") + nothingWords(which.size()));
+        double kept = 0;
+        for (Sector x : which) kept += s.ui.game.getSectorBooks().get(x).netIncome();
+        Label toggle = Kept.label((shown ? "▾ " : "▸ ") + nothingWords(which.size(), kept));
         toggle.setStyle(Palette.words(Palette.SIZE_BODY, Palette.ACCENT) + " -fx-cursor: hand;");
         toggle.setId("sectors.nothing");
         Kept.give(toggle.onMouseClickedProperty(), e -> {
@@ -238,8 +240,10 @@ final class SectorPanel {
         return box;
     }
 
-    /** "13 sectors with nothing built". */
-    static String nothingWords(int count) { return count + (count == 1 ? " sector" : " sectors") + " with nothing built"; }
+    /** "13 sectors with nothing built", and what they kept where it is something, so the rows and this come to KEPT. */
+    static String nothingWords(int count, double kept) {
+        return count + (count == 1 ? " sector" : " sectors") + " with nothing built" + (Math.abs(toDollars(kept)) < .5 ? "" : " · kept " + SectorScreen.m(kept));
+    }
 
     private HBox bare(Sector x) {
         BuildCard.SectorInvestors si = BuildCard.sectorInvestors(s.ui.game, x);
@@ -264,12 +268,12 @@ final class SectorPanel {
        ===================================================================== */
 
     /** The open business's page in its scroller, under what stays. */
-    void business(Sector x, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorFlow.Plant plant, BuildCard.SectorInvestors si, VBox page) {
+    void business(Sector x, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorFlow.Plant plant, BuildCard.SectorInvestors si, VBox page, boolean animate) {
         // Its investors' word at the page's head, on every page but the one that says it itself.
-        boolean says = !"Investors".equals(s.sectorPage);
+        boolean says = !s.saysItself(now);
         VBox column = Kept.scope("column", () -> {
             VBox c = PanelPieces.column();
-            if (says) c.getChildren().add(Kept.scope("investors", () -> s.investorsLine(si, false, 22)));
+            if (says) c.getChildren().add(Kept.scope("investors", () -> s.investorsLine(si, animate, 22)));
             c.getChildren().add(page);
             return c;
         });

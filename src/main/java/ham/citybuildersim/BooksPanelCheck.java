@@ -70,6 +70,9 @@ public class BooksPanelCheck {
     /** An exchange gain the books carry (founding thousands). */
     static final double GAIN = 40;
 
+    /** ...a gain on the city's own paper come to it unclaimed, which no month of the town has (founding thousands). */
+    static final double CUSTODY = 25;
+
     /** How many folds of a page are opened, which is more than any page has. */
     static final int FOLDS = 40;
 
@@ -180,15 +183,61 @@ public class BooksPanelCheck {
         String standing = "";
         for (String k : bare) if (g.getSectors().byKey(k).buildingsStanding() > 0) standing += " " + k;
         check("no business with a building standing is folded", standing.isEmpty(), standing);
-        check("the businesses with nothing built are one line that counts them",
-                b.at("sectors.nothing") != null && b.at("sectors.nothing").endsWith(BooksBench.nothingWords(bare.size())), b.at("sectors.nothing"));
+        check("the businesses with nothing built are one line that counts them, and says what they kept",
+                b.at("sectors.nothing") != null && b.at("sectors.nothing").endsWith(BooksBench.nothingWords(bare.size(), keptBy(bare))), b.at("sectors.nothing"));
+        check("...in no words at nothing", !BooksBench.nothingWords(2, 0).contains("kept"), BooksBench.nothingWords(2, 0));
+        // One of them given the month of a business that kept something: what is folded is in KEPT, so it is said on the line.
+        String earner = ranked.get(1).get(0);
+        for (String k : ranked.get(1)) if (g.getSectorBooks().get(k).netIncome() > g.getSectorBooks().get(earner).netIncome()) earner = k;
+        SectorBooks.SectorMonth lent = g.getSectorBooks().get(earner), was = swap(bare.get(0), lent);
+        b.redraw();
+        check("...and a folded business that kept " + BooksBench.sectorMoney(lent.netIncome()) + " is in the line's figure, as it is in KEPT",
+                lent.netIncome() > 0 && b.at("sectors.nothing").endsWith(BooksBench.nothingWords(bare.size(), keptBy(bare))) && b.at("sectors.nothing").contains(" · kept "),
+                b.at("sectors.nothing"));
+        rows("one of the folded earning");
+        swap(bare.get(0), was);
+        b.redraw();
         check("...and none of them is a row until it is opened", b.all("sectors.bare.").isEmpty());
         b.click("sectors.nothing");
         check("...which a click on it opens, a line each", b.all("sectors.bare.").size() == bare.size(), b.all("sectors.bare.").size() + " lines");
         check("...and the list with it open still fits", b.faults().isEmpty(), faults());
         b.click("sectors.nothing");
         check("...and a click folds it again", b.all("sectors.bare.").isEmpty());
-        check("one business is \"1 sector\"", BooksBench.nothingWords(1).startsWith("1 sector "), BooksBench.nothingWords(1));
+        check("one business is \"1 sector\"", BooksBench.nothingWords(1, 0).startsWith("1 sector "), BooksBench.nothingWords(1, 0));
+    }
+
+    /** What these kept, summed. */
+    static double keptBy(List<String> keys) {
+        double sum = 0;
+        for (String k : keys) sum += g.getSectorBooks().get(k).netIncome();
+        return sum;
+    }
+
+    /** A business's month put in another's place (null takes it away, as a business with nothing recorded), and the month that stood there. */
+    @SuppressWarnings("unchecked")
+    static SectorBooks.SectorMonth swap(String key, SectorBooks.SectorMonth month) throws Exception {
+        java.lang.reflect.Field f = SectorBooks.class.getDeclaredField("now");
+        f.setAccessible(true);
+        Map<String, SectorBooks.SectorMonth> now = (Map<String, SectorBooks.SectorMonth>) f.get(g.getSectorBooks());
+        return FollowBench.fx(() -> month == null ? now.remove(key) : now.put(key, month));
+    }
+
+    /** The gain on the city's own paper come to it, as the accounts have it for the month. */
+    static void custody(double gain) throws Exception {
+        java.lang.reflect.Field f = NationalAccounts.class.getDeclaredField("custody");
+        f.setAccessible(true);
+        double[] to = na().getCustodyDisclosures();
+        to[3] = gain;
+        FollowBench.fx(() -> { f.set(na(), to); return null; });
+    }
+
+    /** ...and as History has it for the last month, with what stood there. */
+    @SuppressWarnings("unchecked")
+    static double custodyInHistory(double gain) throws Exception {
+        java.lang.reflect.Field f = HistorySave.class.getDeclaredField("custodyDebtGain");
+        f.setAccessible(true);
+        List<Double> series = (List<Double>) f.get(g.getHistorySave());
+        return FollowBench.fx(() -> series.set(series.size() - 1, gain));
     }
 
     /** The rows drawn are the ranking's, each with its figure, and the strip's figure is their sum. */
@@ -271,14 +320,16 @@ public class BooksPanelCheck {
         listed("Revenue", na().getTotalRevenue(), "taken in");
         listed("Spending", na().getTotalExpenses(), "paid out");
 
-        // The two gains the books carry, moved here (a month of the town has none): the balance takes them and the bars do not.
+        // Two of the gains the books carry, moved here (a month of the town has neither): the balance takes them and the bars do not.
         FollowBench.fx(() -> { na().setDebtExchangeGain(GAIN); return null; });
+        custody(CUSTODY);
         b.government("Overview");
         double revenue = na().getTotalRevenue(), spending = na().getTotalExpenses(), balance = na().getBalance();
         double gains = na().getRetiredGain() + na().getDebtExchangeGain() + na().getCustodyDebtGain();
         check("the balance is what came in less what was paid out and the gains the books carry",
                 Math.abs(balance - (revenue - spending + gains)) <= SAME * Math.max(1, Math.abs(revenue)), balance + " for " + (revenue - spending + gains));
         check("...a gain on a line of its own under the bars", said("Exchange gain (loss) on foreign debt ").contains(BooksBench.signed(GAIN)), said("Exchange gain"));
+        check("...and the one on its own paper come to it", said("Gain (loss) on its own paper come to it ").contains(BooksBench.signed(CUSTODY)), said("Gain (loss) on its own"));
         String word = balance >= 0 ? "SURPLUS" : "DEFICIT";
         check("the strip's verdict is the balance's, figure and word", BooksBench.signed(balance).equals(after(word)), word + " " + after(word));
         check("...and the block's", word.equals(b.at("gov.verdict")), b.at("gov.verdict"));
@@ -289,16 +340,41 @@ public class BooksPanelCheck {
             String at = b.at("gov.anchor." + end);
             check("the walk passes " + end + " at the strip's figure", at != null && at.contains(after(end)), at + " for " + after(end));
         }
-        double[] steps;
-        FollowBench.fx(() -> { na().setDebtExchangeGain(0); return null; });
-        balance = na().getBalance();
-        steps = b.steps();
+        // Footed with the gains in: none of them is cash, so each is a step on the way to BANKED.
+        double[] steps = b.steps();
         check("EARNED and its steps come to the balance", Math.abs(g.getIncome() + steps[0] - balance) <= SAME * Math.max(1, Math.abs(revenue)),
                 g.getIncome() + " + " + steps[0] + " for " + balance);
         check("the balance and its steps come to BANKED", Math.abs(balance + steps[1] - g.getTreasuryChange()) <= SAME * Math.max(1, Math.abs(g.getTreasuryClosing())),
                 balance + " + " + steps[1] + " for " + g.getTreasuryChange());
+        check("...the gain on its own paper a step of it", after("Gain (loss) on its own paper come to it").equals(BooksBench.signed(-CUSTODY)),
+                after("Gain (loss) on its own paper come to it"));
+        String treasury = "the treasury's month, line by line", line = "Gain (loss) on its own paper come to it unclaimed (no cash)";
+        boolean opened = b.press(treasury);
+        check("...and a line of the treasury's month", opened && after(line).equals(BooksBench.signed(-CUSTODY)), after(line));
+        b.press(treasury);
         check("EARNED is the header's figure, BANKED the cash's", after("EARNED").equals(BooksBench.signed(g.getIncome()))
                 && after("BANKED").equals(BooksBench.signed(g.getTreasuryChange())), after("EARNED") + ", " + after("BANKED"));
+
+        // Spending has the gains under its total, and its year leaves them out as the month does: a year's balance has them in it.
+        b.government("Spending");
+        check("Spending's gains stand under its total, the exchange's and its own paper's", after("Exchange gain (loss) on foreign debt").equals(BooksBench.signed(GAIN))
+                && after("Gain (loss) on its own paper come to it").equals(BooksBench.signed(CUSTODY)), after("Exchange gain (loss) on foreign debt")
+                + ", " + after("Gain (loss) on its own paper come to it"));
+        FollowBench.fx(() -> { na().setDebtExchangeGain(0); return null; });
+        custody(0);
+        double[] twelve = b.twelve();
+        double gainsOfYear = 0, big = Math.abs(twelve[0]) / 2;
+        for (String k : List.of("retiredGain", "debtExchange", "custodyDebtGain")) gainsOfYear += g.getHistorySave().recentTotal(k, (int) twelve[2]);
+        double before = custodyInHistory(big);
+        double paid = twelve[0] - twelve[1] + gainsOfYear - before + big;
+        b.redraw();
+        check("the year's paid out is what came in less the balance and the gains the balance has, its own paper's with them",
+                said("the last twelve months ").startsWith("the last twelve months " + BooksBench.money(paid) + " "), said("the last twelve months ") + " for " + BooksBench.money(paid));
+        b.government("Overview");
+        String against = b.at("gov.economy");
+        check("...which is AGAINST THE ECONOMY's Paid out", against != null && against.contains("Paid out | " + String.format("%.2f%%", paid / b.year()[0] * 100)), against);
+        custodyInHistory(before);
+        b.redraw();
 
         // The tax take is one figure wherever it is said: the strip's, Revenue's year, and the economy card's bar.
         double take = b.year()[1] * 100;
@@ -453,8 +529,8 @@ public class BooksPanelCheck {
     static void oneBusiness() throws Exception {
         if (!runs(5)) return;
         out.println("--- 5. one business: its banner once, Investors by its tab, what it owns, no empty pill ---");
-        String twice = "", doors = "", pills = "", owns = "";
-        int pages = 0;
+        String twice = "", doors = "", pills = "", owns = "", views = "";
+        int pages = 0, seen = 0;
         for (Sector s : g.getSectors().all()) {
             for (String p : PAGES) {
                 b.sector(s.key(), p, false);
@@ -472,6 +548,40 @@ public class BooksPanelCheck {
             if (Math.abs(owned - now.totalAssets()) > OWNED_OFF + SAME * Math.abs(now.totalAssets())) owns += " " + s.key() + " " + owned + " for " + now.totalAssets();
         }
         check("its investors' banner is drawn once on every page (" + pages + ")", pages > 0 && twice.isEmpty(), twice);
+        // ...in the Statement view too, wide and beside the map; and of a business with nothing recorded, which says one line and no card.
+        for (Sector s : g.getSectors().all()) {
+            for (String p : List.of("Income", "Investors")) {
+                b.sector(s.key(), p, true);
+                for (boolean wide : new boolean[] {false, true}) {
+                    if (wide) b.wide();
+                    seen++;
+                    int banners = b.all("sectors.investors").size();
+                    if (banners != 1) views += " " + s.key() + " " + p + (wide ? " wide " : " ") + banners;
+                }
+                b.panel();
+            }
+        }
+        check("...and on the statements, in the panel and wide (" + seen + ")", seen > 0 && views.isEmpty(), views);
+        Sector retail = g.getSectors().retail();
+        b.sector(retail.key(), "Investors", true);
+        boolean branches = b.at("sectors.investors") != null && b.at("sectors.investors").contains("its bank branches");
+        b.sector(retail.key(), "Investors", false);
+        check("Retail's bank branches are said on both of Investors' views, or on neither",
+                branches == (b.at("sectors.investors") != null && b.at("sectors.investors").contains("its bank branches")), b.at("sectors.investors"));
+        SectorBooks.SectorMonth was = swap(retail.key(), null);
+        String empty = "";
+        for (String p : PAGES) {
+            for (boolean wide : new boolean[] {false, true}) {
+                b.sector(retail.key(), p, false);
+                if (wide) b.wide();
+                boolean said = b.words().stream().anyMatch(w -> w.contains("Nothing recorded yet"));
+                int banners = b.all("sectors.investors").size();
+                if (!said || banners != 1) empty += " " + p + (wide ? " wide " : " ") + said + " " + banners;
+            }
+            b.panel();
+        }
+        swap(retail.key(), was);
+        check("a business with nothing recorded has its investors' banner on every page, in the panel and wide", empty.isEmpty(), empty);
         check("Investors is reached by its tab, and by no second door", doors.isEmpty(), doors);
         check("no pill holds a dash and nothing else", pills.isEmpty(), pills);
         check("what a business owns, line by line, is its total assets", owns.isEmpty(), owns);
