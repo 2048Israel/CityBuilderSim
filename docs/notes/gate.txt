@@ -1,8 +1,8 @@
-# gate of Merge batch/MKR2: the draw hands over what it says it took: `Markets.draw()` splits by `local * stock / held` a maker and returns `local = min(units, held)`, so a lone maker gives `local * s / s`, a step either way, and nothing books the step; on MKR1's `handOver()`, with `quote()` predicting the same figures (MKR1's slice found it), 0.9.242
+# gate of Merge batch/SW2: the water works first on the city's own crews while water is short (SW1's finding, the cause of the two years): the works takes 12 to 52 months because it gets 17-27% of the builders (0.9.205 ZERO_HOT seed 6: 1,450-2,540 of 8,500-9,290 points a month, 4,845 of 44,000 owed at m402; 0.9.199 seed 15: 103-236 of 595-1,124, 345 months quoted, the city's own roads taking the rest; 0.9.229 seed 6: 1,173-1,600 of about 5,000, three Lime Kilns about 3,300). The shape of DEATH CARE FIRST WHILE THE DEAD WAIT (T1-B, Jerus's pick), for water short today, on the city's own crews; weigh the wires, the power and the roads it would starve (strict first), say what each share is on the three seeds, and whether a share rather than a first is what holds, 0.9.243
 # date: 2026-12-01
 # earth-2.bin: named
 # nightly: 2026-12-01 03:23 0.9.240 f29334077 4,000 months: RED, exit 1 in 610 s: FAIL a building on the map moved 3 time(s), months 3989-3991; nightly tier OK; observations: 9 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-01-f29334077-p9LOnKvK
-# suite: 278 harnesses run in 2060s: 262 passed, 16 failed
+# suite: 277 harnesses run in 1982s: 262 passed, 15 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -40,6 +40,11 @@ DenominationCheck | a decade on, the price level is the same                    
 DenominationCheck | a decade on, the currency is the same                          FAIL  0.0084256648 != 0.0084256646  (2.34e-08 apart)
 DenominationCheck | a decade on, the bank is the same                              FAIL  216.6494584869 != 216.6494591758  (3.18e-09 apart)
 DenominationCheck | 6 FAILED
+PriceLevelCheck | exit 1
+PriceLevelCheck | FAIL h.fundValue is N at the factor and R at today's prices
+PriceLevelCheck | FAIL h.fundPutIn is N at the factor and R at today's prices
+PriceLevelCheck | FAIL h.fundTakenOut is N at the factor and R at today's prices
+PriceLevelCheck | 3 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
@@ -50,12 +55,6 @@ PlanCheck | 2 FAILED
 CarCheck | exit 1
 CarCheck | the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at FAIL  4800 trials, no edge found
 CarCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | 1 FAILED
-LongPlaytest | exit 1
-LongPlaytest | FAIL a building on the map moved                        3 time(s), months 2392-2396
-LongPlaytest | FAIL industry stands farther out than the homes         1 time(s), months 2400-2400
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 59 month(s) FAIL
 GroundSkipCheck | 1 FAILED

@@ -529,6 +529,13 @@ public class SaveFileCheck {
         assertTrue("fixture: the rights wrote themselves", landSave.saveGame(trip, 2).ok);
         assertEquals("the water rights survived (0.7.59)",
                 gson.fromJson(Files.readString(trip.saveFile(2)), DataSave.class).getFreshRights(), 12_345.5);
+        // ...and its water as the last month settled it (SW2), every figure; absent on an older save.
+        double[] water = { 19_876.543_21, 0.238_1, 12_345.678_9, 10, 59_999.1, 73, 0 };
+        landSave.setWaterSettled(water);
+        assertTrue("fixture: the settled water wrote itself", landSave.saveGame(trip, 2).ok);
+        double[] waterRead = gson.fromJson(Files.readString(trip.saveFile(2)), DataSave.class).getWaterSettled();
+        assertTrue("the water the last month settled survived, every figure to the bit (SW2)", java.util.Arrays.equals(waterRead, water));
+        assertTrue("...and back in the reading the crews' rule takes", java.util.Arrays.equals(WaterSettled.fromState(waterRead).toState(), water));
         // ...and the city map's sidecar stamp (0.7.60), boxed: absent when the city had no map.
         landSave.setMapStamp(-1_234_567_890_123_456_789L);
         assertTrue("fixture: the map's stamp wrote itself", landSave.saveGame(trip, 2).ok);
@@ -563,6 +570,11 @@ public class SaveFileCheck {
         assertEquals("...and its tonnes", format30.getIronReserveTonnes(), 508088779.4794291);
         assertTrue("...and no land of its own", format30.getLandCentre() == null && format30.getWorldSeaTheta() == null);
         assertTrue("...and no water rights, which the load derives (0.7.59)", format30.getFreshRights() == null);
+        assertTrue("...and no settled water, which the load strikes (SW2)", format30.getWaterSettled() == null && WaterSettled.fromState(null) == null);
+        assertTrue("...as it does one that is not whole: short of its figures, a works' id without what it treats, or a figure that is none", WaterSettled.fromState(new double[] { 1, 1 }) == null
+                && WaterSettled.fromState(new double[] { 1, 1, 1, 10 }) == null && WaterSettled.fromState(new double[] { 1, 1, 1, 10, Double.NaN }) == null);
+        assertTrue("...and what one works would treat is a finite figure in the save, as the rest is",
+                java.util.Arrays.equals(new WaterSettled(5, .5, 0, java.util.Map.of(10, Double.NaN)).toState(), new double[] { 5, .5, 0, 10, 0 }));
         assertTrue("...and no city map, which waits to be asked for (0.7.60)", format30.getMapStamp() == null);
         assertTrue("...and no fuel month, which the load derives as that build struck it (0.7.62)",
                 format30.getHouseholdFuel() == null);
