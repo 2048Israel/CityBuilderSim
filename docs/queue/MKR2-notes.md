@@ -341,8 +341,7 @@ The mend is HousingChoice's, not built here: the queue row HCT1.
 
 ## C. Owed
 
-- The ensemble is run (E5) and the dry run of 27aa4a08a stopped on seven fixtures, mended (E6): a dry
-  run again, on the orchestrator's go (ALL: HouseholdBalance has 55 readers). The money review asked for
+- Nothing of the checks: the ensemble is run (E5) and the ALL dry run is green (E8). The money review asked for
   by intent is REV-MKR2; the orchestrator read E2's and E4's code itself (11-30).
 
 ### What HO1 must keep when it merges (REV-MKR2 6)
@@ -495,7 +494,20 @@ AP10 (batch/AP10 at cf212ca92, REV-AP10 SHIP) rides in this batch: merged after 
 in conflict; Game.java merged by itself. Its notes are `docs/queue/AP10-notes.md`; its ship block is in this batch's (the
 AP12 row queued), so its ship file is not here. It moves no figure (its notes, section 3), so E5's ensemble stands. On the
 merged tree `--fast` is clean and HeldQuotesCheck, which compares the orders this batch's `Markets.quote()` prices, is green
-with E6's seven (exit 0). Section C's dry run is of this tree.
+with E6's seven (exit 0). E8's dry run is of this tree on main 0.9.241.
+
+### E8. Main 0.9.241 (bundle B) and the ALL dry run (2026-12-01)
+
+Merged main 7596317ad: `HouseholdBalance.reset()` went with main's (a founding is a new game now, NGR1), so this batch's
+`measuredPeople = 0` line in it went too; AllChecks keeps main's two and HeldQuotesCheck. NewGameCheck (19 and all), MapHooksCheck,
+HeldQuotesCheck and E6's seven exit 0 on the laptop; no field of this batch is a kept field of a screen. The ALL dry run of 23f005ca4 on the
+gate box, run `/home/jerus/cbs/runs/cbs-gate-MKR2-wf4Y0M15`: gate exit 0, 283 harnesses, 16 red on known lines alone, 0 unnamed, 3 timing
+lines soft. The dry run of 27aa4a08a's 33 lines are all green.
+
+DenominationCheck's decade: six of the seven HCT1 rows red on the box (1.1e-9 to 4.2e-8), "the treasury" green there
+(3e-10, 1e-9 allowed) and red on the laptop (1.6e-9), where all seven are, 6.6e-7 at most: the row stays. The two machines' decade is
+not one city (output 9.53247 on the box, 9.53203 on the laptop): the served order HCT1 is for follows a last digit, and
+whose last digit it is was not traced.
 
 ## For the manual
 

@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-MKR2-wf4Y0M15 -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — MKR2, the draw hands over what it says it took, and a residue is no household (PH1) — 2026-11-30, ready, see docs/queue/MKR2-notes.md
