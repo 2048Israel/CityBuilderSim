@@ -803,6 +803,11 @@ public class MapHooksCheck {
         MapBuildings.Lit care = b.pageSet();
         check("a system's page lights the system's kinds, all the city's", care != null && care.has(kind(g, "Walk-in Clinic").getId()) && care.has(kind(g, "General Hospital").getId())
                 && !care.has(kind(g, "Police Station").getId()) && care.kinds().stream().allMatch(MapBuildings.Kind::citys), care == null ? "none" : care.title());
+        // Services opens in the panel since UX9, as Sectors does: its set is lit beside it, and wide has "On the map".
+        check("...in the panel they are lit beside it, and no \"On the map\" is needed", "panel".equals(b.frame.mode()) && b.lit() != null && b.lit().key().equals(care.key())
+                && !b.frame.pathWords().contains("On the map"), b.frame.mode() + " " + b.frame.pathWords());
+        b.frame.pathButton("Wide");
+        check("...and wide nothing is lit under it", "wide".equals(b.frame.mode()) && b.lit() == null);
         b.frame.pathButton("On the map");
         check("...on the map, lit with a way back", b.lit() != null && b.lit().key().equals(care.key()) && b.legendWords().stream().anyMatch(s -> s.startsWith("Back to")));
         b.press(true, "×");

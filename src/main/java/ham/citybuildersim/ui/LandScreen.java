@@ -2893,15 +2893,15 @@ final class LandScreen {
         }
         freeBeforeBuying = Double.NaN;
         depositsBeforeBuying = -1;
-        // Kept (KP2): its own screen name and, as before, `again` is the office: a month landing leaves this page for the
-        // office, an arrival that forgets the pool, so this page is only ever drawn afresh.
+        // Kept (KP2) under its own screen name. A month landing draws it again (UX9): it went to the office instead, and the red card
+        // that says what was not bought was gone before it was read.
         final int asked = ids.size();
         showFellShort(paper, bought, asked);
     }
 
     /** The page for when the city fell short, kept as the funding page is: what buyOnTheLoan() opens, and the walk's pictures and checks. */
     void showFellShort(String paper, int bought, int asked) {
-        ui.keepMenu("showLandFellShort", () -> showLandMenu(), pool, () -> drawFellShort(paper, bought, asked));
+        ui.keepMenu("showLandFellShort", () -> showFellShort(paper, bought, asked), pool, () -> drawFellShort(paper, bought, asked));
     }
 
     /**
@@ -2944,7 +2944,7 @@ final class LandScreen {
     private VBox fellShortCard(String paper, int bought, int asked) {
         return alert(paper == null ? "The land is not bought" : "The money is in, the land is not",
                 String.format("%s%d of %d plot%s bought: the rest still cost more than the city "
-                                + "holds. Nothing beyond %s was spent.",
+                                + "held. Nothing beyond %s was spent.",
                         paper == null ? "" : "The " + paper + " was issued. ",
                         bought, asked, asked == 1 ? "" : "s",
                         paper == null ? "the plots bought" : "the " + paper + " and the plots bought"));
