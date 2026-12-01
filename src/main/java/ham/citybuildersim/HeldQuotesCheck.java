@@ -544,6 +544,8 @@ public final class HeldQuotesCheck {
             g.simulateMonths(1);
         });
         busy(g, 1);
+        // Enough drawn that the variable plants are a share of it, where their credit falls with it.
+        g.getServicesManager().getUtilitiesHandler().setWattsConsumption(60_000);
         HistorySave h = g.getHistorySave();
         h.getPopulation().clear();
         h.getMonth().clear();
@@ -657,8 +659,25 @@ public final class HeldQuotesCheck {
                     changeWrittenOut(g, Map.of(), after) && WorksValue.quotesHeldWhile(g, () -> changeWrittenOut(g, Map.of(), after)));
         check("...a removal's too, of works on site already counted", changeWrittenOut(g, Map.of(house, 1L), Map.of(house, 3L, gravel, -1L))
                 && changeWrittenOut(g, Map.of(house, 1L, paved, 2L), Map.of(house, 3L, gravel, -1L)));
+        check("...and of gravel roads on site before it", changeWrittenOut(g, Map.of(gravel, 2L), Map.of(gravel, 2L, paved, 4L)) && changeWrittenOut(g, Map.of(gravel, 2L), Map.of(gravel, 1L, paved, 4L)));
         check("fixture: the stock change moves the road's use and so the gravel's wear", InfrastructureManager.gravelWearAt(BuildAdvice.roads(g, Map.of(paved, 5L)).getUtilisation())
                 != InfrastructureManager.gravelWearAt(g.getInfrastructureManager().getUtilisation()));
+
+        // A record too short to read is no trend, held or not, and one whose span is none.
+        HistorySave h = g.getHistorySave();
+        List<Long> people = new ArrayList<>(h.getPopulation());
+        List<Integer> months = new ArrayList<>(h.getMonth());
+        for (int points = 2; points >= 0; points--) {
+            h.getPopulation().clear();
+            h.getMonth().clear();
+            for (int i = 0; i < points; i++) { h.getPopulation().add(1_000L + i); h.getMonth().add(5); }
+            check("a record of " + points + " point(s), of no span, is no trend, bare and held and held again", BuildAdvice.lifeTrend(g, 120) == 1
+                    && WorksValue.quotesHeldWhile(g, () -> BuildAdvice.lifeTrend(g, 120) == 1 && BuildAdvice.lifeTrend(g, 480) == 1));
+        }
+        h.getPopulation().clear();
+        h.getPopulation().addAll(people);
+        h.getMonth().clear();
+        h.getMonth().addAll(months);
 
         // The caller's copy.
         check("a caller's copy of the fill rates is its own", WorksValue.quotesHeldWhile(g, () -> {
