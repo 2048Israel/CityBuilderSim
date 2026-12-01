@@ -1,4 +1,4 @@
-# BorrowScreenCheck.java - 530 lines · 22 methods · 2 constants · harnesses
+# BorrowScreenCheck.java - 529 lines · 22 methods · 2 constants · harnesses
 
 `ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -73,7 +73,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 474 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
+| 57 | 473 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
 | 65 | 4 | `static void check(String label, boolean ok)` |  |
 | 70 | 4 | `static void check(String label, boolean ok, String said)` |  |
 | 75 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -104,7 +104,7 @@
 | 247 | 12 | `static void books(On on) throws Exception` |  |
 | 260 | 7 | `static void month() throws Exception` |  |
 
-### what stands where (lines 268-530)
+### what stands where (lines 268-529)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -112,5 +112,5 @@
 | 274 | 3 | `static boolean apart(double[] a, double[] c)` |  |
 | 278 | 1 | `static String box(double[] d)` |  |
 | 280 | 33 | `static void stands(String at) throws Exception` |  |
-| 315 | 215 | `static void run() throws Exception` | Every check, in the order the header lists them. |
+| 315 | 214 | `static void run() throws Exception` | Every check, in the order the header lists them. |
 

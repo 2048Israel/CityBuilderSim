@@ -107,5 +107,9 @@ build gives each one a getter, with a check: "the screen recomputes nothing".
     drawn in `ui/Icons.java`'s outline style (Lucide, ISC). The game has none for them yet.
 - To render one, run Edge headless from PowerShell: `--headless=new --disable-gpu --user-data-dir=<a scratch
   folder> --window-size=1920,1080 --screenshot=<png> file:///<html>`. Without its own profile, Edge writes nothing.
-- `pictures/`: today's Borrow page, at home and abroad, on the same city: the figures' source, and the build's
+- `pictures/`: the old Borrow page, at home and abroad, on the same city: the figures' source, and the build's
   "before".
+- `pictures/after/`: the build (2026-12-01, on main at 0.9.241, the same playtest at the same month 2,406, whose figures the batches
+  between have moved): the page with nothing asked, at home and abroad (064, 065), asked for a month's spending in the panel (073), with
+  More open (074), wide (075), abroad (076), and the ticket over the map (077).
+  `ui.PagePictures playtest 2400 1 OUT finances-borrow` draws them.
