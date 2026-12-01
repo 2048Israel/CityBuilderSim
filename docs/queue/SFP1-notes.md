@@ -311,6 +311,25 @@ The corrected admission runner is PID 33600, with a 7,200-second check
 timeout and logs at `target/SFP1c2-pick-run.txt`. This is pending evidence,
 not a pass. No ensemble or dry run is owed if the model trace is equal.
 
+The integrated SectorFlowCheck finished with ten new failures in the old
+fixture's assumptions, while every output/statement/SectorBooks revenue
+comparison passed. At paid m6 Iron & Steel sold zero; Wood Products sold
+2.627698555. At supposed unpaid m9 Iron & Steel still sold 3.776031656 and
+Wood Products 43.928604223: setting only House draw to zero did not clear
+PL1's remaining standing loads at a zero tariff. The nameplate-equality
+premises also failed. These are not approved away. A fixture-only repair
+must explicitly cause production, provide adequate generation and wires,
+and cause a genuine zero-price book while retaining every generating sector,
+the finished pulp mill, both reloads and all cent-level revenue laws.
+
+The same-host zero-month comparison is complete: all eight CSVs are exactly
+equal, including the header-only borrowing trace; the headers have no runtime
+column, so no figure was suppressed. Both native shortened calls exit 1
+(batch 4), with the same three short-run assertions about bread liveness and
+household own-line/UnsettledShopping coverage at m19. This is trace evidence,
+not a passing full default-playtest verdict. The 1,200-month pair remains
+pending. No model source has changed in this continuation.
+
 ### Predecessor checkpoint (historical)
 
 Successor recovery of the completed jobs: the predecessor's other-picks
