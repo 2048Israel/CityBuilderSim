@@ -60,14 +60,14 @@ final class SectorPanel {
             List<Sector> rest = new ArrayList<>(), nothing = new ArrayList<>();
             for (Sector x : order) {
                 if (losing.contains(x)) continue;
-                (bare(books, x) ? nothing : rest).add(x);
+                (bare(x) ? nothing : rest).add(x);
             }
             return new Ranked(losing, rest, nothing);
         }
 
-        /** Nothing standing, nobody at work and nothing kept: no row to read. */
-        private static boolean bare(SectorBooks books, Sector x) {
-            return SectorFlow.plant(x).none() && x.getWorkers() < .5 && Math.abs(toDollars(books.get(x).netIncome())) < .5;
+        /** Nothing standing and nobody at work: no row to read (what its cash earned is on its line). */
+        private static boolean bare(Sector x) {
+            return SectorFlow.plant(x).none() && x.getWorkers() < .5;
         }
     }
 
@@ -247,7 +247,9 @@ final class SectorPanel {
         Label name = Kept.label(x.label());
         name.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_BODY));
         name.setMinWidth(Region.USE_PREF_SIZE);
-        Label says = PanelPieces.note(onSite > 0 ? onSite + " being built" : SectorScreen.kindWord(si.kind()), Palette.TEXT_MUTED);
+        double kept = s.ui.game.getSectorBooks().get(x).netIncome();
+        Label says = PanelPieces.note((onSite > 0 ? onSite + " being built" : SectorScreen.kindWord(si.kind()))
+                + (Math.abs(toDollars(kept)) < .5 ? "" : " · kept " + SectorScreen.m(kept)), Palette.TEXT_MUTED);
         says.setMinWidth(0);
         HBox row = Kept.row(10, Pieces.iconSquare(Icons.ofSector(x), Palette.TEXT_LABEL, 22, 12), name, SectorScreen.spring(), says);
         row.setAlignment(Pos.CENTER_LEFT);

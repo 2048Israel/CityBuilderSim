@@ -4363,6 +4363,7 @@ final class SectorScreen {
                         if (inv.onSite() > 0) {
                             h.getChildren().add(Kept.scope("on site", () -> caption(String.format("%,d on site", inv.onSite()), Palette.BUILDING)));
                         }
+                        h.setAlignment(Pos.CENTER_LEFT);
                         return h;
                     });
                     Label value = valueOf(template);

@@ -1097,6 +1097,9 @@ final class GovernmentScreen {
         // ...and the exchange gain (loss) on the foreign paper (CD7), in the balance the same way.
         Node exchangeLine = Kept.scope("exchange gain", () -> debtExchangeLine(na, wide));
         if (exchangeLine != null) block.getChildren().add(exchangeLine);
+        // ...and the gain on the city's own paper that came to it unclaimed (BM2), which the balance takes and no line said (UX10).
+        Node custodyLine = Kept.scope("custody gain", () -> custodyGainLine(na, wide));
+        if (custodyLine != null) block.getChildren().add(custodyLine);
         // The last twelve months, a figure of their own with their own verdict (UX10: "a year's deficit" stood under a green SURPLUS).
         if (b.yearKnown()) {
             block.getChildren().add(Kept.scope("year", () -> {
@@ -1141,6 +1144,14 @@ final class GovernmentScreen {
         double gain = na.getDebtExchangeGain();
         if (Money.nothing(gain)) return null;
         return infoLine("Exchange gain (loss) on foreign debt " + s(gain) + ", in the balance", debtExchangeInfo(), true,
+                Palette.SIZE_LABEL, Palette.TEXT_MUTED, wide);
+    }
+
+    /** UX10: the gain (loss) on the city's own paper among what came to it unclaimed, as a muted line with its (i), or null at nothing: the third of the gains in the balance and not in the two bars. */
+    static Node custodyGainLine(NationalAccounts na, double wide) {
+        double gain = na.getCustodyDebtGain();
+        if (Money.nothing(gain)) return null;
+        return infoLine("Gain (loss) on its own paper come to it " + s(gain) + ", in the balance", CLAIMS_INFO, true,
                 Palette.SIZE_LABEL, Palette.TEXT_MUTED, wide);
     }
 
@@ -1350,7 +1361,8 @@ final class GovernmentScreen {
         List<BridgeStep> out = new ArrayList<>();
         for (TreasuryJournal.Entry e : ui.game.getEarnedToBudget()) {
             Door d = doorOf(e.label());
-            BridgeStep step = BridgeStep.of(e.label(), e.amount(), iconOf(e.label()));
+            // In the player's words (UX10): the journal's own for it are "Own estate paper consolidation, noncash".
+            BridgeStep step = BridgeStep.of(e.label().startsWith("Own estate paper") ? "Its own paper come to it, no cash" : e.label(), e.amount(), iconOf(e.label()));
             if (d != null) step = step.go(d.go());
             out.add(step);
         }

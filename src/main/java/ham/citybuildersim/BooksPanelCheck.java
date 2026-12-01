@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  *      and KEPT the sum of every business's.
  *   2. THE GOVERNMENT'S HEADLINES ARE THEIR ROWS': Revenue's and Spending's headline, the total under their rows, the
  *      ring's centre and the Overview's bar are getTotalRevenue() and getTotalExpenses() and the rows' sum, and a
- *      headline's share of GDP is its rows' shares summed; the balance is revenue less spending and the two gains; EARNED
+ *      headline's share of GDP is its rows' shares summed; the balance is revenue less spending and the gains the books carry, each on a line; EARNED
  *      and its steps are the balance and the balance and its steps are BANKED; TAX TAKE is the last twelve months' on
  *      every page that says it; OWED is the debt card's; the output's four parts are GDP.
  *   3. A DEFICIT IS NEVER GREEN, nor a month's surplus in a year that was a deficit: every balance and level NEEDS YOU
@@ -66,6 +66,9 @@ public class BooksPanelCheck {
 
     /** What the stocked town borrows (founding thousands). */
     static final double BORROWS = 2000;
+
+    /** An exchange gain the books carry (founding thousands). */
+    static final double GAIN = 40;
 
     /** How many folds of a page are opened, which is more than any page has. */
     static final int FOLDS = 40;
@@ -268,11 +271,14 @@ public class BooksPanelCheck {
         listed("Revenue", na().getTotalRevenue(), "taken in");
         listed("Spending", na().getTotalExpenses(), "paid out");
 
+        // The two gains the books carry, moved here (a month of the town has none): the balance takes them and the bars do not.
+        FollowBench.fx(() -> { na().setDebtExchangeGain(GAIN); return null; });
         b.government("Overview");
         double revenue = na().getTotalRevenue(), spending = na().getTotalExpenses(), balance = na().getBalance();
-        check("the balance is what came in less what was paid out and the two gains the books carry",
-                Math.abs(balance - (revenue - spending + na().getRetiredGain() + na().getDebtExchangeGain())) <= SAME * Math.max(1, Math.abs(revenue)),
-                balance + " for " + (revenue - spending + na().getRetiredGain() + na().getDebtExchangeGain()));
+        double gains = na().getRetiredGain() + na().getDebtExchangeGain() + na().getCustodyDebtGain();
+        check("the balance is what came in less what was paid out and the gains the books carry",
+                Math.abs(balance - (revenue - spending + gains)) <= SAME * Math.max(1, Math.abs(revenue)), balance + " for " + (revenue - spending + gains));
+        check("...a gain on a line of its own under the bars", said("Exchange gain (loss) on foreign debt ").contains(BooksBench.signed(GAIN)), said("Exchange gain"));
         String word = balance >= 0 ? "SURPLUS" : "DEFICIT";
         check("the strip's verdict is the balance's, figure and word", BooksBench.signed(balance).equals(after(word)), word + " " + after(word));
         check("...and the block's", word.equals(b.at("gov.verdict")), b.at("gov.verdict"));
@@ -283,7 +289,10 @@ public class BooksPanelCheck {
             String at = b.at("gov.anchor." + end);
             check("the walk passes " + end + " at the strip's figure", at != null && at.contains(after(end)), at + " for " + after(end));
         }
-        double[] steps = b.steps();
+        double[] steps;
+        FollowBench.fx(() -> { na().setDebtExchangeGain(0); return null; });
+        balance = na().getBalance();
+        steps = b.steps();
         check("EARNED and its steps come to the balance", Math.abs(g.getIncome() + steps[0] - balance) <= SAME * Math.max(1, Math.abs(revenue)),
                 g.getIncome() + " + " + steps[0] + " for " + balance);
         check("the balance and its steps come to BANKED", Math.abs(balance + steps[1] - g.getTreasuryChange()) <= SAME * Math.max(1, Math.abs(g.getTreasuryClosing())),
