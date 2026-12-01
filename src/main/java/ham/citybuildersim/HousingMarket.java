@@ -780,22 +780,32 @@ public final class HousingMarket {
             expanded+=n-l.count();
         }
         if(!(expanded>0))return false;
-        if(expanded-result.crowded()>FamilyModel.packingRounding(expanded))throw new IllegalStateException("Normal completion exceeds paid crowding");
-        double crowded=Math.max(0,result.crowded()-expanded);
-        if(hosted-crowded>FamilyModel.packingRounding(hosted))throw new IllegalStateException("Normal completion erases hosted provenance");
+        double crowded=stillCrowded(result.crowded(),expanded,hosted,"Normal completion");
         Map<String,Double> oldBudgets=new HashMap<>();for(var shift:sharing)oldBudgets.put(shift.target(),shift.targetBudget());
         result=HousingChoice.summarize(demand,offers,all,result.kept(),result.suitable()+expanded,crowded,oldBudgets);
         return true;
     }
 
 
+    /**
+     * The households crowded still, once `moved` of them have a whole door: the crowded less the moved, never less than the hosted (guests pay no half and stay with
+     * their hosts). Both totals are sums of the same leases' shares in different orders, so where every paid half moves their difference can stand a rounding under
+     * the hosted (KeptCheck's city on HO1's path stopped its month at one). A lease itself gives up no more than its own paid halves and keeps its guests to the bit.
+     * The rounding is of the totals' size, what they were summed at; past it a guest, or somebody in no crowd, was moved, and the month stops (HO1, 2026-12-01).
+     */
+    static double stillCrowded(double crowded,double moved,double hosted,String pass){
+        double left=crowded-moved;
+        if(hosted-left>FamilyModel.packingRounding(crowded))
+            throw new IllegalStateException(pass+" erases emergency provenance: crowded "+crowded+", moved "+moved+", hosted "+hosted);
+        return hosted-left>FamilyModel.packingRounding(hosted)?hosted:Math.max(0,left);
+    }
+
     private record Pool(Household source,HousingChoice.Demand original,HousingChoice.Demand target) { }
     /** New normal contracts follow every mover and same-class completion, without releasing old claims. */
     private boolean completePaidExcess(int currentMonth){
         var completed=HousingChoice.completePaidExcess(demand,offers,result.leases(),currentMonth);
         if(!(completed.moved()>0))return false;
-        double crowded=result.crowded()-completed.moved();
-        if(crowded<0||hosted-crowded>FamilyModel.packingRounding(hosted))throw new IllegalStateException("Paid excess erases emergency provenance");
+        double crowded=stillCrowded(result.crowded(),completed.moved(),hosted,"Paid excess");
         Map<String,Double> oldBudgets=new HashMap<>();for(var shift:sharing)oldBudgets.put(shift.target(),shift.targetBudget());
         result=HousingChoice.summarize(demand,offers,completed.leases(),result.kept(),result.suitable()+completed.moved(),crowded,oldBudgets);
         return true;

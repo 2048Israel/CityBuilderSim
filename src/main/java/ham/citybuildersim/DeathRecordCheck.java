@@ -87,7 +87,7 @@ public class DeathRecordCheck {
          * work have a year's pay by them, and the fixture asserts that nobody was evicted in either.
          *
          * HO1: ONE ORPHAN WHILE THE WAVE LASTS. The closing's wave is over in the month, after its widest, the closed town has no more out of work
-         * than its twin: from there the pair differ by what each town hires (the slump ended in both at month 78, and the closed town went on
+         * than its twin: from there the pair differ by what each town hires (the slump ended in both in month 19, and the closed town went on
          * taking its people back, 222 out of work to 128 in the last five months, as the twin laid off, 236 to 300), and their orphans by the
          * residue the builder leaves of the month's newcomers (1.6 against .1; OX2's notes read the same steady 1.84 at start 72 with nobody out
          * of work at all, and call it the builder's). A child's parents finding work orphans nobody, and none is lost there: in every month of

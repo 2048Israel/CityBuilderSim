@@ -842,6 +842,55 @@ its own); the laptop repeats the box's EDU2 bit for bit (seeds 13 and 14, 719 mo
 - Never try a switch on seeds chosen for their gap: whatever it is, it brings them back. All sixteen, or seeds chosen by lot, and the same switch in the base's tree.
 - Sixteen against sixteen can see a factor of about 1.5 at 720 (log sd .5 to .7); thirty-two against thirty-two about 1.4. The history of mains (T1, SHOCK's and HIGH's people) costs nothing and goes first.
 
+## The first dry run's 13 reds (5a6479111, gate run cbs-gate-HO1-MoBsJ3ZF, 2026-12-01)
+
+62 lines in 13 harnesses (my first mail said 14). Each traced on the laptop, which repeats the box's figures but KeptCheck's. Where a fixture found its
+condition in a played town, HO1's path no longer gives it and the fixture now causes it; nothing is loosened but to a rounding named below.
+
+| Harness | The cause | What it reads now |
+|---|---|---|
+| AutoBuildCheck, EssentialWorksCheck (2 towns) | `ChildcareCheck.town()` stands depots until the builders have any point past the repairs; here that was 2 points a month, and the repairs had them the month after, so no order could be placed | `withBuilders()`: paid depots on their own ground until 100 points are spare, for the three sections that order later (put in `town()` itself it moved five other lines) |
+| BuildCardCheck | the queue stands past the foreign crews' threshold (17,261.3 points at home), so the run adds `queueAtHome() + ahead - away` and the orders the sites' own sum: one sum in two orders, 1 ulp apart | within 3 ulp, a step a sum |
+| CreditCrunchCheck | the bank stands overdrawn at its central bank, and `cashReserves()` is floored at 0, so the owners' money read short | `getCash()`, with its sign |
+| ForeignDebtCheck | the bank opens under its capital minimum, its room (`biddersNow()`) is nothing and the note cannot be placed | the fixture's owners put in what carries the ladder's three pieces |
+| ForeignChoiceCheck, TownGridCheck | three months ended between two buildings of the site (all 1,630 points owed); the school's own points passed the crews' threshold (282 of them abroad at 15.10 months of 20.91) | months on until the condition holds, bounded |
+| PopulationCheck | 60 houses were dear no longer: an asked burden of .2911 on HO1's path, where the fixture asks for .30 | 40 houses: .4453, 52.2 households for 38 doors |
+| SaveFileCheck | no common class had a vacant home to make an estate's | a block stands after the month |
+| Village1900Check | the apprentices were read between two villages founded two ways (712 people and 544); 4.1 of 64 diplomas are theirs | one village's next month from one save, the switch on and off: that month's apprentices exactly |
+| DeathRecordCheck | 1.515 orphans over the twin in months 20 to 24, the closing's wave over in month 11; below | one orphan while the wave lasts (.424); each child back and each arrived placed, every month of two years, both towns, to 1e-9 |
+| DenominationCheck | HCT1; below | nine known-reds rows under HCT1 |
+| KeptCheck | `completePaidExcess()` threw; below | mended |
+
+**DeathRecordCheck, what the 1.5 is.** Two bare family models on the closed town's own pyramid, one given its out of work and one its twin's share, repeat the closed
+town's orphans and the twin's to the third digit in every month (1.598 and .085 in the last), so the pyramids and the arrivals have no part in it. The slump ended
+in both towns in month 19; the closed town then took its people back (222 out of work to 128) while the twin laid off (236 to 300). Every child who came back is placed
+with the adults who came back, and the orphans are the builder's residue of a month with 43 to 57 new households against 10 to 25. OX2's notes found the same steady
+1.84 at start 72 with nobody out of work, and left it: "the builder's and Jerus's"; REV-OX2 had section 7 print its means for that reason. Reality: a parent's
+new job orphans nobody, and here none is orphaned by it (every child back is home to 1e-9). The months after the wave compare two towns' hiring, not a layoff, and section 4 holds
+the year after a wave to one orphan where nothing but the wave parts the twins. The wave is over in the first month, after its widest, with no more out of work than the twin.
+
+**DenominationCheck, why HCT1.** The twins of the world city, read figure by figure (1,544 of them, the money normalised), agree to 1e-12 through the second month after the
+reform but for 26 figures, 20 of leases and 6 of the classes they sit in; people, money, prices, homes and the home market's rows (quotes, loans, accounts, charges) among the equal. Every call of `HousingChoice.allocate()` in that month compared: the calls before have the same order and needs
+to 9e-14, and `emergencyDoubling()` is offered one door more in the reformed city: 1.42e-14 of a home (2^-46) with a rent of .0218. It turns `freeOffers` off, so the guests are grouped by budget, 68 groups against 40, and 63 of the
+places in the order move. That is the second mechanism of HCT1's row to the letter (`n > 0` where its neighbours ask `packingRounding`). The first mechanism is in the same month's forecasts (77 groups against 76 on a budget's last digit), which change nothing.
+HO1 wrote none of the emergency passes' code. Its nine labels are in the ship file; the same labels are green in the months before the reform and right after it.
+
+**KeptCheck's throw, "Paid excess erases emergency provenance" (RES3's `HousingMarket.completePaidExcess()`, HO1 wrote none of it).** The last pass of the month's clearing moves the second
+of two households that pay half a door each to a door of its own where one stands free and it can pay it. The clearing keeps two totals of those it
+placed past the doors: `crowded` (everybody past the doors) and, in it, `hosted` (guests, who pay nothing: the emergency's provenance, what a save's sponsored shares must add to).
+An erased provenance meant that the pass had taken more households out of the crowd than pay a half, so a guest would have left the books as a guest. It cannot: a
+lease gives up at most its own paid halves and its sponsored share is carried over to the bit (`HousingChoice.completePaidExcess()`), and HousingChoiceCheck
+has that lease by lease. What threw is the totals' test, `crowded < 0` to the bit: `crowded` is summed over leases as they were placed and `moved` by cell, the
+same shares in two orders, so where every paid half finds a door the one can stand a rounding over the other. It is no rarity: of 57 plain books in HousingChoiceCheck's new section 12 have
+`moved` over `crowded`, by 5.4e-16 at most, and each of them stopped the month of a game. Its sibling `completeNormalFootprints()` allowed a rounding of `moved` there and one of `hosted`
+after it; neither is the totals' own size (.02 hosted in a crowd of 500 leaves 1e-13, over the 2e-14 allowed). Both passes now ask `stillCrowded()`: a rounding
+of the crowded total is nobody (`packingRounding`, 64 steps or 1e-12 of it), what is crowded still is never under the hosted, and past a rounding it stops as before (three faults caused).
+Wherever the old passes did not throw it returns what they did, to the bit (the difference floored at 0), so no month of the 80 moves: 16 cities to month 2,400 each reached their ends.
+
+**The Services page after 1980 (KeptCheck 26, two lines, with 0.9.246 merged).** Not HO1's: UX9 gives the causes' table no row once the last cause of the era has gone, and the words
+under it then took over the node the table's first head label had, as wide as its column (-fx-max-width), in the kept page and not in a new one. HO1's city has no
+cause left at months 941 to 965 and main's has one. One line in ServicesScreen gives the words a scope, as TB's have.
+
 ## Where I am (2026-12-01)
 
 0.9.245 merged (eaf48f388); bundle C's faults and REV-HO1-C's four looks mended (the fourth: SHIP at 78a225cf9, no P1; its P2s and P3s mended, written here or in HO1-S). HomeMarketCheck 1-43

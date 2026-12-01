@@ -1370,7 +1370,7 @@ public class PopulationCheck {
     /** The Houses the standard played city starts with. */
     static final int STANDARD_HOUSES = 200;
 
-    /** The Houses the dear twin starts with, the same shops and depots: its households outnumber its doors, so the landlord's asks rise on the pressure. */
+    /** The Houses the dear twin starts with, the same shops and depots: its households outnumber its doors, so the landlord's asks rise on the pressure (HO1: 40, where 60 asked .2911 against .30 on its path). */
     static final int DEAR_HOUSES = 40;
 
     /** Plays a standard city for a given number of months and reports it. */
