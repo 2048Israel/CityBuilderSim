@@ -748,6 +748,30 @@ the box; the time of a run, AUTO2's median, 412.2 s against 402.6 (1.02x), all 8
 361, 11.8% at 604, 12.8% at 905, 14.6% at 1,205, 11.3% at 1,505, 8.5% at 1,805, 9.9% at 2,105, 10.0% at 2,405; moves are about 26% of it and the search about 37%. A
 tiny town (1,400 to 2,200 households) reads 12.2-17.8%: an absolute 10-20 ms on a short month. The 80's 1.02x is the same work inside whole runs.
 
+## The 80 of the mend (eaf48f388 against 0.9.245's baseline, 2026-12-01)
+
+docs/ensemble/HO1.md. **PASS, hard 10/10: M1 0, F1 0, 80 of 80 runs, pairing 64/64**, 21 of 25 criteria (H2 vacuous: no burst to stop); every other one is information (EI1). A run's
+time, AUTO2's median, 399.4 s (EDU2 402.6, HO1's first 412.2), all 80 266.5 minutes (254.5, 264.2). The three draws beside each other:
+
+| | HO1, the mend (eaf48f388) | HO1, the first (29493a1fb) | EDU2 (0.9.245) |
+|---|---|---|---|
+| AUTO2 T1 (40,000 people) | 16/16, m640 [512-751] | 16/16, m620 [505-1,135] | 16/16, m564 [489-611] |
+| AUTO2 T2 | 6.26 M [3.56-8.52], PASS (79%) | 6.56 M [.63-10.1], PASS (83%) | 7.92 M [5.19-9.93] |
+| ZERO_SLACK T2 | 4.23 M, PASS | 4.68 M, PASS | 5.60 M |
+| ZERO_HOT T2 | 12,722, PASS | 12,730, PASS | 12,663 |
+| SHOCK T2 | 126,544, FAIL (info) | 146,080, FAIL (info) | 263,777 |
+| HIGH T2 | 55,514, FAIL (info) | 69,975, FAIL (info) | 137,766 |
+| AUTO2 A1, inflation | 2.68% (13/16), PASS | 2.85% (11/16), FAIL | 2.96%, FAIL |
+| AUTO2 A2, longest spell over 10% | 18 [12-35], FAIL | 18 [11-34], FAIL | 23 [14-33], FAIL |
+| SHOCK K2 | PASS | PASS | FAIL |
+| bank failures: AUTO2, ZERO_SLACK, ZERO_HOT, SHOCK, HIGH | 36, 28, 14, 25, 25 | 63, 51, 18, 25, 24 | 35, 24, 12, 25, 24 |
+| AUTO2's median people over EDU2's, 360/480/600/720/960/1,200/1,800/2,400 | .87/.76/.68/.48/.40/.44/.74/.79 | .81/.74/.74/.58/.40/.44/.73/.83 | |
+| ...and the cities' geometric mean, 240/360/480/600/720/960/1,200/2,400 | .96/.89/.73/.67/.52/.46/.49/.81 | .96/.85/.77/.64/.52/.45/.43/.73 | |
+
+The mend moves none of it but the banks: they fail as often as EDU2's again (36 and 28 against 63 and 51; not shown to be the mend's, two draws). The lag against EDU2's 0-15 is the first draw's (.52
+at 720 both times, t -4.0): HO1's 0-15 reads 70,162 at 720 and its 16-31 and 32-47 51,010 and 70,537, EDU2's 16-31 and 32-47 54,937 and 69,275, EDU2's 0-15 135,682. So HO1's three blocks and two of EDU2's are one
+population and EDU2's 0-15 the odd one, which is what "HO1-G settled", 4, says, and "unexplained" stays its word. Past 720 nobody has a control.
+
 ## HO1-G settled (2026-12-01): not HO1's, and one defect found on the way
 
 The orchestrator asked why the 80's median AUTO2 city had 44% of EDU2's people at month 1,200. All runs are AUTO2, the laptop's, to month 720 unless said (so 1,200 has no control of
@@ -821,8 +845,8 @@ its own); the laptop repeats the box's EDU2 bit for bit (seeds 13 and 14, 719 mo
 ## Where I am (2026-12-01)
 
 0.9.245 merged (eaf48f388); bundle C's faults and REV-HO1-C's four looks mended (the fourth: SHIP at 78a225cf9, no P1; its P2s and P3s mended, written here or in HO1-S). HomeMarketCheck 1-43
-(1,454 checks). The 80 runs on eaf48f388 (baseline 0.9.245, EDU2's); b4e216db2 after it makes a reading make no row and adds one assertion: no trace moves. Left: the 80's verdict
-(docs/ensemble/HO1.md again), merge 0.9.246 when it ships, the dry run.
+(1,454 checks). The 80 of eaf48f388 (baseline 0.9.245, EDU2's) is PASS, hard 10/10 (docs/ensemble/HO1.md); b4e216db2 after it makes a reading make no row and adds one assertion: no trace moves.
+Left: merge 0.9.246 when it ships, the dry run.
 
 - **A demolition over a family's home** (HousingDoorCheck's fire crashed: "Housing titles prevent removal"; play reached the same throw). The city's
   buy-out (Game.buyOutAndDemolish) pays the sector for a building it owns; with families' titles in the class, an order for more than Real Estate holds whole
