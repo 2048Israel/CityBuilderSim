@@ -763,6 +763,9 @@ public class MapHooksCheck {
         double[] view = b.view();
         b.openBooks(works);
         String screen = b.frame.screen();
+        // Sectors opens in the panel since UX10: its narrow form taken away, for a page with a set that covers the map.
+        b.frame.narrow(screen, false);
+        b.frame.redraw();
         check("a business's books, wide: nothing is lit under them, and the path line has \"On the map\"", "wide".equals(b.frame.mode()) && b.lit() == null && b.legendBox() == null
                 && b.frame.pathWords().contains("On the map"), b.frame.mode() + " " + b.frame.pathWords());
         b.frame.pathButton("On the map");
@@ -782,6 +785,11 @@ public class MapHooksCheck {
         check("the same books in the panel: their works are lit beside them while they are up", "panel".equals(b.frame.mode()) && b.lit() != null && b.lit().title().equals(works.label()) && b.legendBox() != null,
                 b.frame.mode());
         check("...the legend clear of the panel, and no \"On the map\" is needed", b.legendBox()[0] >= MapBench.panelWidth() && !b.frame.pathWords().contains("On the map"));
+        b.frame.pathButton("Wide");
+        check("...Wide pressed, nothing is lit under them, and there is \"On the map\"", "wide".equals(b.frame.mode()) && b.lit() == null && b.legendBox() == null
+                && b.frame.pathWords().contains("On the map"), b.frame.mode() + " " + b.frame.pathWords());
+        b.frame.key(KeyCode.ESCAPE);
+        check("...and folded back, they are lit again", "panel".equals(b.frame.mode()) && b.lit() != null && b.lit().title().equals(works.label()) && b.legendBox() != null, b.frame.mode());
         CityMap.Standing shop = b.all(MapBuildings.kind(g, kind(g, "Fabrication Shop")).types()).get(0);
         double[] at = b.show(new CityMap.Standing(shop.type(), shop.x(), shop.y(), shop.w(), shop.h()), MapBench.NEAR);
         if (at != null) b.click(at[0], at[1]);
@@ -790,7 +798,6 @@ public class MapHooksCheck {
         check("...Esc closes the card first, the page still up", b.opened() == null && screen.equals(b.frame.screen()) && "panel".equals(b.frame.mode()));
         b.frame.close();
         check("...and the page put away, nothing is lit", "ground".equals(b.frame.mode()) && b.lit() == null && b.legendBox() == null);
-        b.frame.narrow(screen, false);
 
         b.frame.open("services", "Health", FrameBench.servicesHome());
         MapBuildings.Lit care = b.pageSet();
