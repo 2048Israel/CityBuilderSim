@@ -5507,8 +5507,10 @@ public class Game {
        inbox, TARP's terms (Bank, THE CITY'S CAPITAL). Accepted, the treasury
        buys it, a purchase; a treasury short of it is offered the funding
        page's local paper first. After either answer the bank asks again
-       only after a quarter (TreasuryFund.OFFER_AGAIN_MONTHS), while it is
-       still under. Each block is repaid whole at its third anniversary, from
+       only after a quarter (TreasuryFund.OFFER_AGAIN_MONTHS): declined, while
+       its capital plan holds (BKH1; Bank, the capital plan); bought, once it
+       is under its minimum again. The offer ends with the plan. Each block is
+       repaid whole at its third anniversary, from
        the bank's capital over its target and then new shares sold to the
        public, which dilute the city's (settleThePreferred(); Jerus: "Sell
        new shares to repay"). During a time skip the offer waits:
@@ -5640,19 +5642,25 @@ public class Game {
 
     /**
      * A STANDING BANK UNDER ITS MINIMUM ASKS, AND AN ANSWERED OFFER WAITS A
-     * QUARTER: at the bottom of the month, once the bank's month is final.
-     * An offer still waiting lapses if the bank is back over its minimum on
-     * its own. Moves no money.
+     * QUARTER: at the bottom of the month, once the bank's month is final and
+     * its close struck. An offer waits with the bank's capital plan (BKH1), not
+     * with the line: it lapses when the plan ends, released or failed.
+     * Declined, it comes back after the quarter while the plan holds; bought,
+     * the rest is left to the bank's own share issues, and it asks again only
+     * once it is under its minimum again. Moves no money.
      */
     private void considerPreferredOffer() {
         if (fund.isOfferPending()) {
             if (!bank.wantsPreferred()) fund.noteLapsed();
             return;
         }
-        if (bank.wantsPreferred() && fund.mayOffer(month) && bank.preferredOfferSize() > 0) {
+        boolean bought = fund.getAcceptedMonth() > fund.getDeclinedMonth();
+        if (bank.wantsPreferred() && fund.mayOffer(month) && (!bought || bank.isUnderMinimum())
+                && bank.preferredOfferSize() > 0) {
             fund.noteOffered(month);
-            GameLog.note(String.format("The bank is under its minimum capital and asks the city to buy %s"
-                    + " of preferred shares.", cityK("%,.0fk", bank.preferredOfferSize())));
+            GameLog.note(String.format("The bank is %s and asks the city to buy %s of preferred shares.",
+                    bank.isUnderMinimum() ? "under its minimum capital" : "on its capital plan",
+                    cityK("%,.0fk", bank.preferredOfferSize())));
         }
     }
 
@@ -5669,7 +5677,10 @@ public class Game {
     public double preferredOfferStrike() { return exchange.price(Equity.BANK); }
 
     /** What the treasury is short of the offer: what the funding page raises first. */
-    public double preferredOfferShortBy() { return Math.max(0, bank.preferredOfferSize() - cash); }
+    public double preferredOfferShortBy() {
+        double size = bank.preferredOfferSize();
+        return size > 0 ? Math.max(0, size - cash) : 0;
+    }
 
     /**
      * THE CITY ACCEPTS: the treasury buys the preferred, a purchase
@@ -5682,7 +5693,11 @@ public class Game {
     public boolean acceptPreferredOffer() {
         if (!fund.isOfferPending()) return false;
         double size = bank.preferredOfferSize();
-        if (!(size > 0)) { fund.noteLapsed(); return false; }
+        if (!(size > 0)) {
+            // A month its plan holds it at its target asks for nothing: the card stays with the plan (BKH1).
+            if (!bank.wantsPreferred()) fund.noteLapsed();
+            return false;
+        }
         if (cash < size) return false;
         double paid = treasuryPays(TreasuryLine.BANK_CAPITAL, size);
         if (paid < size) { cash += paid; return false; }
@@ -5700,13 +5715,13 @@ public class Game {
         return true;
     }
 
-    /** THE CITY DECLINES: the offer comes back after a quarter while the bank is still under its minimum. */
+    /** THE CITY DECLINES: the offer comes back after a quarter while the bank's capital plan holds. */
     public void declinePreferredOffer() {
         if (!fund.isOfferPending()) return;
         fund.noteDeclined(month);
         decisions.record(DecisionLog.BANK, "Declined the bank's preferred shares");
         GameLog.note("The city declined the bank's preferred shares; it will ask again in "
-                + TreasuryFund.OFFER_AGAIN_MONTHS + " months if it is still under its minimum.");
+                + TreasuryFund.OFFER_AGAIN_MONTHS + " months while its capital plan holds.");
     }
 
     /**
@@ -15074,12 +15089,11 @@ public class Game {
          * month. The hot money below moves its cash and what it owes
          * together, so it cannot break it.
          * ...AND RESOLVED THE SAME MONTH WHEN THE TREASURY'S SETTING IS
-         * AUTOMATIC (0.7.14), and a standing bank under its minimum asks the
-         * city for preferred (considerPreferredOffer()).
+         * AUTOMATIC (0.7.14). What a standing bank asks the city for is
+         * considered once its close is struck, below (BKH1).
          */
         bank.resolveIfFailed();
         resolveIfAutomatic();
-        considerPreferredOffer();
 
         /* =================================================================
            AND THE MONEY THAT IS HERE BECAUSE THE RATE IS GOOD.
@@ -15152,6 +15166,12 @@ public class Game {
         // their final shortfall inside the audited month, with no second interest bill.
         centralBank.settleWindow(bank.windowFunding());
         bank.settleForeignFunding(centralBank.getAdvancesToBank());
+
+        // BKH1: THE BANK'S CLOSE IS READ FOR ITS CAPITAL PLAN, and its offer follows it: after the late losses, the
+        // resolution and the hot money, whose deposits raise the minimum while they leave the equity where it was.
+        // Nothing here moves money; the plan struck is what next month's distributions read.
+        bank.strikePayoutStance();
+        considerPreferredOffer();
 
         lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);
         lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);
@@ -23959,6 +23979,8 @@ public class Game {
             bank.restoreHeldBooks(restoredFlows.getBankHeldBooks());
             buildingManager.restoreAbroadClaims(restoredFlows.getAbroadClaimById());
         }
+        // A save from before the capital plan (BKH1) is on one or not by its own books, now the last of them is back.
+        bank.initializePayoutStance();
         // ...and what had moved each sector's debt so far (FW2, R7), over whatever the rebuild counted.
         if (restoredFlows != null) economyManager.getBusinessDebtManager().restoreMoved(restoredFlows.getCreditMoved());
         /*
