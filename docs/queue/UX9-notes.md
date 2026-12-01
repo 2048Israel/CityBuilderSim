@@ -70,6 +70,7 @@ Getters added to the model, each with its sentence: `CausesOfDeath` (`KILLED`, `
   first month; the cells the same.
 - ★ **The Roads curve stays the streets'** with a highway standing, its point on its line (a dot at every trip's flow would hang off
   the curve), and a line under it names both figures where they round apart.
+- ★ **The fell-short page stays** as a month lands (above): main's went to the office.
 - ★ **The panel gives no foot to the toasts** (`ToastRoom.beside()`): they stand over the map, and the page shrank by 49 px and
   moved up to 5 px as one came. UX10's pages have it too.
 
@@ -103,7 +104,21 @@ KeptCheck: sections 25 to 27's folds of the books pages are gone with the folds;
 prisons with none) has no fold, by the model's own word; `cityInThePanel` (new) draws the seven pages in the panel month after month,
 reshaped, wide and back, each redraw equal to a page built new.
 
-RESULTS
+**On the merge with 0.9.243** (and UX10), all green, on the box or the laptop as it was free: KeptCheck, UiSteadyCheck (173 pages of
+the walk in both windows: `-services-` and `-infrastructure-` green, UX10's `-government-revenue` green, nothing new), FrameCheck,
+NeedsBarCheck, PanelPagesCheck, BooksPanelCheck, SchoolingPageCheck, SchoolingLadderCheck, CausesOfDeathCheck, FreightViewCheck,
+MoneyWordsCheck, ChartFitCheck, HungerCheck, HouseholdFlowCheck, NewGameCheck, MapHooksCheck, ToastCheck, OpeningPoliciesCheck,
+BooksCheck. `--fast`: compile, maps, Stale 0 firm, tree. The first pass had these red, each mended:
+
+- NewGameCheck 19: `PeopleScreen.shownCell` was another city's: `leaveCity()` puts it back.
+- MoneyWordsCheck 2: "cleared at $0" was a "$" in a Krona city: `tightMoney(0)`. 3: the estate line with nothing left in it is named in
+  the one line (C2b), and a row of $0 was asked for; the check says now that it is out of the rows and named, and that nothing but
+  the rows of the lines with nothing was let go.
+- UiSteadyCheck `025-land-short` (a page this batch added to the walk): its redraw was the office (main's, `again` = `showLandMenu()`),
+  so a month landing took the red card that says what was not bought away. It redraws itself now, its words in the past.
+- NeedsBarCheck 6: Jobs, Freight and Land open in the panel; the mode asked is the page's own ("panel" where it has the form).
+- MapHooksCheck 7: Services opens in the panel with its buildings lit beside it and no "On the map" needed; Wide has it, as the books do.
+- PanelPagesCheck: a note of CARS ran to four lines ("per household · 1.01× on the commute"): "a household · the commute ×1.01".
 
 ## 6. Pictures
 
