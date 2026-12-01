@@ -232,6 +232,19 @@ helper's clean handoff retains the baseline and method extracts at
 `../codex-BKH1-mutations/target/bkh1-mutations/`; its baseline command took 878
 seconds and started no mutant. PIDs 34392, 37148, 12340 and 35156 all ended.
 
+The mended five-check baseline on `d579452c3` exits 3: BankStanceCheck,
+SaveFileCheck, ReadPathCheck and PolicyPreviewCheck pass; FundCheck has only its
+existing HT1-H limit-order red (34.3 seconds on the box). All 18 pre-press
+reference comparisons are mended with the complete save law intact. The local
+compile took 247 seconds including memory holds; the gate box compiled in 16
+seconds and returned the suite in 117 seconds. Maps regenerate unchanged,
+Stale has zero firm findings, and PID 43508 ends. Logs are preserved at
+`target/BKH1-mended-baseline.txt` and `target/BKH1-mended-baseline-checks/`.
+The current pick is ALL, 279 harnesses against `883902655`; review names Bank,
+TreasuryFund and BankScreen, with the load/capital-record path also requiring
+the save review. While the fresh mutation helper is queued, the root runs this
+required pick; the helper's heavy JVM lane remains on hold until root sends go.
+
 ★ The duration proof also holds equity strictly between minimum and target:
 eleven adequate closes retain the plan; the twelfth releases to REBUILDING,
 with no dividend. This distinguishes the chosen adequate-capital duration
