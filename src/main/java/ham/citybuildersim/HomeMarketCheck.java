@@ -902,6 +902,7 @@ public class HomeMarketCheck {
         check("a restore refuses a contract out of its order", refuses.apply(l -> l.remove(3)) && refuses.apply(l -> java.util.Collections.swap(l, 3, 4)));
         check("...one that owes less than nothing or no number", refuses.apply(l -> l.get(3).owes = -1) && refuses.apply(l -> l.get(3).rate = Double.NaN) && refuses.apply(l -> l.get(3).pays = Double.POSITIVE_INFINITY));
         check("...one with more payments left than its life, or with none of it", refuses.apply(l -> l.get(3).left = AM + 1) && refuses.apply(l -> l.get(3).amortization = 0));
+        check("...one that owes and has no payment left to pay it in, or has payments left and owes nothing", refuses.apply(l -> l.get(3).left = 0) && refuses.apply(l -> l.get(3).owes = 0));
         check("...a loan on a contract it has not", refuses.apply(l -> l.remove(l.size() - 1)));
         check("...and nothing changed", sameRows(mark, back.homePositionsForSave()) && sameContracts(good, back.homeContracts().forSave()));
         check("no loan is made at a rate that is no number or less than nothing, nor over no months", refusedIAE(() -> new HomeContracts().open(0, true, Double.NaN, AM)) && refusedIAE(() -> new HomeContracts().open(0, true, -.01, AM))
@@ -1043,6 +1044,21 @@ public class HomeMarketCheck {
         check("...a home's loss counted once: " + hm.flow(HomeMarket.HOMES_DESTROYED) + " homes", near(hm.flow(HomeMarket.HOMES_DESTROYED), 27 * x) && fees >= 0);
         check("the homes that stand are no order's to take down", g.demolishable(t) == bm.removable(t) && bm.removable(t) < bm.getQuantity(t.getId()));
         check("none wanted, and a building with no homes, lose nothing", g.homesDestroyed(t, 0) == 0 && g.homesDestroyed(bm.getTemplates().stream().filter(b -> b != null && b.getHousingRecipe() == null).findFirst().orElse(null), 5) == 0);
+        // the bank's capital: what is owed on a home that is gone has no property behind it, and weighs as a card does
+        AshbourneMendsCheck.refreshBank(g);
+        double cardsOwed = 0, secured = 0, unsecured = 0;
+        for (Household c : hb.cells()) {
+            cardsOwed += c.debt() * c.households();
+            for (Map.Entry<HomeKey, HomePosition> e : c.homePositions().entrySet()) {
+                if (e.getKey().lost()) unsecured += e.getValue().balance * c.households();
+                else if (!e.getKey().insured()) secured += e.getValue().balance * c.households();
+            }
+        }
+        double families = 0;
+        for (Bank.WeightRow row : g.getBank().weightTable()) if (row.book() == Bank.Book.FAMILIES) families = row.weighted();
+        check("fixture: a loan is owed on homes that stand, and on homes that are gone, an insured one's too", secured > 0 && unsecured > owesPoor && stillCovered.balance > 0);
+        close("what is owed on a home that is gone, insured or not, weighs RISK_HOUSEHOLD and not a mortgage's weight: no property secures it", families,
+                cardsOwed * Bank.RISK_HOUSEHOLD + unsecured * Bank.RISK_HOUSEHOLD + (secured + hm.cohortLoans(false)) * Bank.RISK_UNINSURED_MORTGAGE, 1e-9 * families);
         double owedThen = owedOnHomes(g), repaidThen = g.getBank().getHomeRepaid(), writtenThen = g.getBank().getHomeWrittenOff();
         check("more than stand takes every one, and no title is left of it", g.homesDestroyed(t, 1_000_000) == standing - n && bm.getQuantity(t.getId()) == 0 && conveyed(inv, t) == 0 && positionHomes(g, key) == 0
                 && hm.cohorts().isEmpty());

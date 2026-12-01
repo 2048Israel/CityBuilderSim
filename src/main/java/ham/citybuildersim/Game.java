@@ -5425,10 +5425,11 @@ public class Game {
             // settle (Debt.bankPrincipalPaid(), bankBook()).
             cityWeighted += Bank.cityPaperWeight(paper.bankPrincipalPaid(), paper.getRemainingMonths());
         }
-        // ...the families' cards at RISK_HOUSEHOLD, and their home mortgages at their own weights (HO1).
+        // ...the families' cards at RISK_HOUSEHOLD, with what they owe on homes that are gone (no property secures it), and their home mortgages at their own weights (HO1).
+        double homeLost = householdBalance.lostHomeBalance();
         bank.setWeightedBook(businessWeighted, cityWeighted,
-                householdBalance.bookOwed() * Bank.RISK_HOUSEHOLD
-                        + homeUninsured * Bank.RISK_UNINSURED_MORTGAGE
+                (householdBalance.bookOwed() + homeLost) * Bank.RISK_HOUSEHOLD
+                        + (homeUninsured - homeLost) * Bank.RISK_UNINSURED_MORTGAGE
                         + homeInsured * Bank.RISK_INSURED_MORTGAGE);
         bank.setMortgageBook(mortgageFace, mortgageWeighted);
         bank.setHomeMortgageBook(homeInsured, homeUninsured);

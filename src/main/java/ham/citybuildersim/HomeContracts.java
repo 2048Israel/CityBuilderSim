@@ -133,7 +133,8 @@ public final class HomeContracts {
 
     /**
      * Loads the contracts a save held, replacing these; null or none clears them. Checked whole first, and nothing changes if one is
-     * refused: the ids of a kind run on without a gap, and no figure is negative or not a number.
+     * refused: the ids of a kind run on without a gap, no figure is negative or not a number, and what is owed has payments left to be
+     * paid in (a contract with none is freed by the next month, whatever it owed), and payments left have something to pay.
      */
     public void restore(List<Contract> saved) {
         List<Contract> none = saved == null ? List.of() : saved;
@@ -147,6 +148,7 @@ public final class HomeContracts {
             for (double v : new double[] {c.posted, c.rate, c.owes, c.pays})
                 if (!Double.isFinite(v) || v < 0) throw new IllegalArgumentException("Home loan contract " + c.id + " has " + v);
             if (c.left < 0 || c.term < 0 || c.amortization < 1 || c.left > c.amortization) throw new IllegalArgumentException("Home loan contract " + c.id + " has " + c.left + " payments left of " + c.amortization);
+            if (c.left == 0 ? c.owes > 0 || c.pays > 0 : !(c.owes > 0)) throw new IllegalArgumentException("Home loan contract " + c.id + " owes " + c.owes + " and has " + c.left + " payments left");
         }
         for (int k = 0; k < 2; k++) { live[k].clear(); first[k] = from[k]; }
         for (Contract c : none) live[kind(c.insured)].add(c.copy());

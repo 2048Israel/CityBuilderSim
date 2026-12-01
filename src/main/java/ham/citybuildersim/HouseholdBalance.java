@@ -5630,6 +5630,16 @@ public class HouseholdBalance {
         });
     }
 
+    /** ...the part of the uninsured owed on homes that are gone: a debt no property secures, whatever the loan was (HomeKey.lost). */
+    public double lostHomeBalance() {
+        return sum(c -> {
+            double t = 0;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet())
+                if (e.getKey().lost()) t += e.getValue().balance;
+            return t * c.households();
+        });
+    }
+
     /**
      * The census alone (HS1): the month's flows used up, the pool, the fold -
      * no month settled and nobody arriving with a buffer, so a harness reads
