@@ -592,6 +592,24 @@ Evidence: `target/ht1-h/resume-baselines/DeskCheck/run-{1,2,3}/`, including
 `section-execution.txt` per run; `group3-diagnosis/verification.txt`.
 All owned jobs terminal. The historical tax patch remains unapplied.
 
+### Village1900Check — obsolete row superseded by main's EDU2 mend
+
+The registry's old `aloneToday < 1.5 * TARGET_RENT_BURDEN` line executes
+zero times: EDU2 `5ad4f92f7` removed it, then review `63d1189c81` installed
+schoolless-alone affordability plus schools-on ordering controls (see
+`docs/queue/EDU2-notes.md:223–229`). The asked-burden threshold remains.
+Current controls execute green in three complete unchanged native runs,
+all exit 0: schoolless-alone <0.45, schools-on student/alone-burden ordering,
+and today's asked burden <0.45. All runs report asked burden 0.243 and
+alone 0.454, against village-alone 0.866. The removed old schools-on-alone
+predicate would be false; it is explicitly NOT called green here.
+★ Retire the obsolete exemption after main's reviewed two-context mend,
+not as an HT1-H source repair or a passing execution of the absent law.
+The current replacement assertions and their bounds are unchanged here.
+Evidence/source-history/predicates: `target/ht1-h/resume-baselines/`
+`Village1900Check/run-{1,2,3}/` and `group3-diagnosis/`; model `0b0ed123e`,
+branch `d5daf42a1`, all shared stages passed, all owned jobs terminal.
+
 ## Checks and integration
 
 ### Successor / 0.9.245 integration — 2026-12-01
