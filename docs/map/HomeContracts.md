@@ -1,6 +1,6 @@
-# HomeContracts.java - 156 lines · 14 methods · 0 constants · model
+# HomeContracts.java - 181 lines · 19 methods · 0 constants · model
 
-`ham/citybuildersim/HomeContracts.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HomeContracts.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The city's home-loan contracts (HO1): one for the loans of a month, a kind (insured or not), a posted rate and an amortization, and what a
 > dollar first lent on it owes and pays now. A cell's position holds, for each, the dollars first lent it still carries
@@ -32,25 +32,31 @@
 | 34 | `public double owes, pays` | What a dollar first lent still owes, and the level payment a month on it. |
 | 52 | `private final List<Contract>[] live` | Each kind's contracts still owing, in order of their ids: uninsured, insured; and the id the first of them has. |
 | 53 | `private final int[] first` |  |
+| 55 | `private final double[][] owes` | What a dollar first lent on each of a kind's contracts owes, what that owes times its rate, what it pays, and the principal in it times its rate, in their order: struck by whatever changes a contract (strike()), so a ... |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 134 | **type** `public final class HomeContracts` | The city's home-loan contracts (HO1): one for the loans of a month, a kind (insured or not), a posted rate and an amortization, and what a dollar first lent on it owes and pays now. |
+| 23 | 159 | **type** `public final class HomeContracts` | The city's home-loan contracts (HO1): one for the loans of a month, a kind (insured or not), a posted rate and an amortization, and what a dollar first lent on it owes and pays now. |
 | 25 | 24 | **type** `public static final class Contract` | One contract, what a dollar first lent on it stands at (Gson-friendly: public fields). |
 | 37 | 1 | `double interest()` _(in HomeContracts.Contract)_ | The interest in the month's payment on a dollar first lent. |
 | 39 | 1 | `double principal()` _(in HomeContracts.Contract)_ | ...and the principal in it: the rest, and all that is owed in the last. |
 | 40 | 6 | `Contract copy()` _(in HomeContracts.Contract)_ |  |
 | 47 | 1 | `private void lastIsWhole()` _(in HomeContracts.Contract)_ | The last payment is what is owed and its month's interest. |
-| 55 | 1 | `private static int kind(boolean insured)` |  |
-| 58 | 1 | `public int next(boolean insured)` | The id a new contract of the kind would take: every live one's is below it. |
-| 61 | 1 | `public int first(boolean insured)` | The first id of the kind that may still owe: what a position holds below it is repaid. |
-| 64 | 5 | `public Contract get(boolean insured, int id)` | The contract of the kind with an id, null once repaid (or for no contract). |
-| 71 | 1 | `public List<Contract> of(boolean insured)` | The contracts of the kind still owing, oldest first. |
-| 77 | 17 | `public int open(int month, boolean insured, double posted, int amortization)` | The contract of the loans made in a month at a posted rate over an amortization, made if it is the first of them: a month's closings of a kind are one. |
-| 99 | 20 | `public void advance(ToDoubleFunction<Boolean> rateToday)` | A month's payments are made on every contract: each owes its principal less, the last of them nothing, and one whose term has ended meets the day's rate (by kind; none keeps its own), its payment struck again over the... |
-| 121 | 5 | `void free(boolean insured, int lowest)` | Frees the kind's contracts below an id that nobody owes on (all of them, when nobody carries a loan of the kind): the lowest a position carries. |
-| 128 | 5 | `public List<Contract> forSave()` | Every contract still owing, for the save: the uninsured then the insured, each oldest first. |
-| 139 | 17 | `public void restore(List<Contract> saved)` | Loads the contracts a save held, replacing these; null or none clears them. |
+| 57 | 8 | `private void strike(int k)` |  |
+| 67 | 1 | `double[] owes(boolean insured)` | What a dollar first lent on the kind's contracts owes, from the first(): read only. |
+| 69 | 1 | `double[] weighs(boolean insured)` | ...that times the rate it bears. |
+| 71 | 1 | `double[] pays(boolean insured)` | ...the payment on it. |
+| 73 | 1 | `double[] repays(boolean insured)` | ...and the principal in that, times the rate. |
+| 75 | 1 | `private static int kind(boolean insured)` |  |
+| 78 | 1 | `public int next(boolean insured)` | The id a new contract of the kind would take: every live one's is below it. |
+| 81 | 1 | `public int first(boolean insured)` | The first id of the kind that may still owe: what a position holds below it is repaid. |
+| 84 | 5 | `public Contract get(boolean insured, int id)` | The contract of the kind with an id, null once repaid (or for no contract). |
+| 91 | 1 | `public List<Contract> of(boolean insured)` | The contracts of the kind still owing, oldest first. |
+| 97 | 18 | `public int open(int month, boolean insured, double posted, int amortization)` | The contract of the loans made in a month at a posted rate over an amortization, made if it is the first of them: a month's closings of a kind are one. |
+| 120 | 21 | `public void advance(ToDoubleFunction<Boolean> rateToday)` | A month's payments are made on every contract: each owes its principal less, the last of them nothing, and one whose term has ended meets the day's rate (by kind; none keeps its own), its payment struck again over the... |
+| 143 | 7 | `void free(boolean insured, int lowest)` | Frees the kind's contracts below an id that nobody owes on (all of them, when nobody carries a loan of the kind): the lowest a position carries. |
+| 152 | 5 | `public List<Contract> forSave()` | Every contract still owing, for the save: the uninsured then the insured, each oldest first. |
+| 163 | 18 | `public void restore(List<Contract> saved)` | Loads the contracts a save held, replacing these; null or none clears them. |
 
