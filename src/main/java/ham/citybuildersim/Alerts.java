@@ -140,7 +140,7 @@ public final class Alerts {
         AUTO_BUILD("Automatic building", "A service is under its margin and automatic building could not order for it. What held it back is said below."),
         TREASURY("Treasury", "The city holds less cash than a month of its tax."),
         BANK("The bank", "The commercial bank cannot lend as it should: there is none, it has failed, or it has lent all it can fund."),
-        BANK_MINIMUM("The bank's capital", "The bank's capital is under the minimum the city requires. It lends only what keeps its borrowers going until it has earned its way back over it, or been given it."),
+        BANK_MINIMUM("The bank's capital", "The bank's capital fell under the minimum the city requires. Under it, it lends only what keeps its borrowers going; back over it, it pays nothing out until it has stayed there a year."),
         BORROWING("Borrowing", "The market's rate for the city is at its ceiling: what the city owes is more than lenders will price."),
         FALLS_DUE("Falls due", "City paper matures within three months."),
         PENSIONS("Pensions", "The pensions cost more than is put aside for them, and the budget does not cover the gap."),
@@ -581,11 +581,14 @@ public final class Alerts {
             }
             boolean under = bank.payoutStance() == Bank.Payout.UNDER_MINIMUM;
             double least = bank.bindingMinimum(), capital = bank.getBranches() > 0 ? finite(bank.bindingRatio()) : Double.NaN;
-            put(Kind.BANK_MINIMUM, under, true, capital, new double[] {least, least * .75, least * .5, least * .25, 0}, false, Unit.FINE_SHARE,
-                    "The bank is restoring capital", !under ? "" : words(Unit.FINE_SHARE, capital) + " against the " + words(Unit.FINE_SHARE, least)
+            // Held with its capital plan (BKH1): red only while it is under its minimum now.
+            boolean now = bank.isUnderMinimum();
+            put(Kind.BANK_MINIMUM, under, now, capital, new double[] {least, least * .75, least * .5, least * .25, 0}, false, Unit.FINE_SHARE,
+                    now || !under ? "The bank is under the minimum" : "The bank is on its capital plan", !under ? "" : words(Unit.FINE_SHARE, capital) + " against the " + words(Unit.FINE_SHARE, least)
                             + " the city requires" + (bank.leverageBinds() ? ", of everything it has lent" : ""), 1, null,
-                    !under ? List.of() : List.of("Its capital restoration plan has closed " + bank.adequateCapitalMonths()
-                            + " of " + Bank.RESTORATION_MONTHS + " consecutive months at or above the minimum."), Page.BANK_CAPITAL);
+                    !under ? List.of() : List.of(now ? Formats.INSTANCE.sum(bank.recapitalisationNeeded()) + " would take it back to its own target of "
+                            + words(Unit.FINE_SHARE, bank.bindingTarget()) + "." : "It has closed " + bank.adequateCapitalMonths() + " of "
+                            + Bank.RESTORATION_MONTHS + " months in a row back over it, and pays nothing out until it has."), Page.BANK_CAPITAL);
 
             CityNeeds.Need borrowing = need(CityNeeds.Kind.BORROWING);
             if (borrowing != null) row(Kind.BORROWING, borrowing, borrowing.level(), new double[] {1, 2}, true, Unit.NONE, "The city is priced out of the market", Page.RATE);

@@ -740,15 +740,6 @@ public class Equity {
         if (paid > 0) listings[company].paidThisMonth += paid;
     }
 
-    /** BKH1: a bank dividend settles after the desk has traded; amend its already filed month without filing another month. */
-    public void noteLateDividendPaid(int company, double paid) {
-        if (!(paid > 0)) return;
-        Listing listing = listings[company];
-        if (listing.paidMonths <= 0) throw new IllegalStateException("No dividend month closed");
-        listing.paid[(listing.paidMonths - 1) % RECORD_MONTHS] += paid;
-        ordinaryPaidAtClose += paid;
-    }
-
     /** Files every company's month of dividends into its ring, paid or not: once a month, after the dividends. */
     public void closeDividendMonth() {
         ordinaryPaidAtClose = 0;

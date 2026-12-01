@@ -169,6 +169,9 @@ public final class TreasuryFund {
     /** The months of the bank share's price history its volatility is read over, for the warrants' value: a year of the monthly prices the history keeps (HistorySave's share prices). */
     public static final int VOLATILITY_MONTHS = 12;
 
+    /** A declined offer comes back after this many months while the bank's capital plan holds (under its minimum until BKH1): a quarter (Jerus, round 2: "Quarter") - and the bank asks no sooner after an accepted one either, whose size was what it asked for (the rest, past 3% of its risk-weighted assets, is left to its own share issues). */
+    public static final int OFFER_AGAIN_MONTHS = 3;
+
     /* ============================== the settings ============================== */
 
     /** When the bank fails: resolved the month it fails, or frozen until the player presses the button. */
@@ -773,13 +776,18 @@ public final class TreasuryFund {
     /** The month one was last accepted, or -1. */
     public int getAcceptedMonth()    { return acceptedMonth; }
 
-    /** The restoration plan posts one offer; the Bank carries whether that spell has already asked. */
+    /** Whether the bank may ask again this month: nothing pending, and a quarter since the city last answered, either way. */
+    public boolean mayOffer(int month) {
+        int answered = Math.max(declinedMonth, acceptedMonth);
+        return !offerPending && (answered < 0 || month - answered >= OFFER_AGAIN_MONTHS);
+    }
+
     void noteOffered(int month)   { offerPending = true; offerMonth = month; offersMade++; }
     void noteAccepted(int month, double par) {
         offerPending = false; acceptedMonth = month; offersAccepted++; notePreferredBought(par);
     }
     void noteDeclined(int month)  { offerPending = false; declinedMonth = month; offersDeclined++; }
-    /** The bank is back over its minimum on its own: the offer lapses, answered by nobody. */
+    /** The bank's capital plan is over: the offer lapses, answered by nobody. */
     void noteLapsed()             { offerPending = false; }
 
     public int getOffersMade()     { return offersMade; }

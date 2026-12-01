@@ -726,7 +726,7 @@ public class ReadPathCheck {
         fund.getToRaise(); fund.getTransferPaidLate(); fund.getTransferFromIdle(); fund.getTransfersFromIdle();
         fund.getTransferShort(); fund.getTransfersThisYear(); fund.getTransferShortThisYear(); fund.getRescueCost();
         fund.isOfferPending(); fund.getOfferMonth(); fund.getDeclinedMonth(); fund.getAcceptedMonth();
-        fund.getOffersMade(); fund.getOffersAccepted(); fund.getOffersDeclined();
+        fund.mayOffer(g.getMonth()); fund.getOffersMade(); fund.getOffersAccepted(); fund.getOffersDeclined();
         fund.getHandOrders(); fund.getLastPayInMonth(); fund.getLastPayInYearSurplus(); fund.getLastPayInFromSurplus();
         fund.getLastPayInFromCash(); fund.getPaidInFromSurplus(); fund.getPaidInFromCash(); fund.getHandPaidIn();
         fund.getHandDrawnOut(); fund.getTransfersPaid(); fund.getTransfersShort(); fund.getDividendsMarket();
@@ -773,7 +773,8 @@ public class ReadPathCheck {
         }
         bk.getShortfallThisMonth(); bk.getShortfallLifetime(); bk.isInResolution(); bk.resolutionExitEquity();
         bk.preferredOutstanding(); bk.getPreferred(); bk.getPreferredArrears(); bk.inConsentPeriod();
-        bk.wantsPreferred(); bk.preferredOfferSize(); bk.mayOfferPreferred(); bk.adequateCapitalMonths();
+        bk.onCapitalPlan(); bk.isUnderMinimum(); bk.adequateCapitalMonths();
+        bk.wantsPreferred(); bk.preferredOfferSize(); bk.preferredOfferCapped(); bk.preferredOfferShortOfTarget();
         bk.warrantSharesOut(); bk.warrantValue(1, .3, .02); bk.getPreferredIn(); bk.getPreferredRedeemedThisMonth();
         bk.getPreferredDividendsThisMonth(); bk.getPreferredAccruedThisMonth(); bk.getOwnersWipedThisMonth();
         bk.getPreferredCancelledThisMonth(); bk.getPreferredDividendsLifetime(); bk.getPreferredRedeemedLifetime();

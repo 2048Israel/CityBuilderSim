@@ -108,7 +108,7 @@ public class Inbox {
                 "The bank failed, and the city took it over",
                 resolvedBody(game, resolved));
 
-        // ...and a standing bank under its minimum asks for preferred: the
+        // ...and a standing bank on its capital plan asks for preferred: the
         // popup Jerus asked for, answered on the Bank tab.
         take(game, month, "preferred",
                 game.isPreferredOfferPending(),
@@ -902,16 +902,29 @@ public class Inbox {
     private static List<String> preferredBody(Game game) {
         List<String> lines = new ArrayList<>();
         if (!game.isPreferredOfferPending()) return lines;
-        lines.add("The bank's capital restoration plan asks the city to");
+        Bank bank = game.getBank();
+        if (!(game.preferredOfferSize() > 0)) {
+            lines.add("The bank's capital is back at its target, and it asks the city");
+            lines.add("for nothing this month. Its offer stands with its capital plan:");
+            lines.add(String.format("%d of %d months in a row over its minimum, so far.", bank.adequateCapitalMonths(), Bank.RESTORATION_MONTHS));
+            return lines;
+        }
+        lines.add("The bank fell under its minimum capital and asks the city to");
         lines.add(String.format("buy %s of preferred shares: %.0f%% a year for five", money(game.preferredOfferSize()),
                 Bank.PREFERRED_RATE * 100));
         lines.add(String.format("years, then %.0f%%, repayable at par after three years;",
                 Bank.PREFERRED_STEP_RATE * 100));
         lines.add(String.format("with warrants on %s of its shares at %s.",
                 money(game.preferredOfferWarrantValue()), money(game.preferredOfferStrike())));
+        if (bank.preferredOfferCapped()) {
+            lines.add("");
+            lines.add("That is 3% of its risk-weighted assets, the most it may ask;");
+            lines.add(String.format("the other %s it leaves to its own share issues.",
+                    money(bank.preferredOfferShortOfTarget())));
+        }
         lines.add("");
-        lines.add("Accept or decline it on the Bank tab. It asks once per plan;");
-        lines.add("a new offer waits for a new capital restoration spell.");
+        lines.add("Accept or decline it on the Bank tab. Declined, it asks again");
+        lines.add("in three months while its capital plan holds.");
         return lines;
     }
 
