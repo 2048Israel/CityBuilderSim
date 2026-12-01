@@ -32,7 +32,7 @@ import java.util.List;
 final class GovernmentPanel {
 
     /** How wide a list row's two shares are, and its door: the bar is what they leave, the same length in every row, so the bars compare. */
-    private static final double ROW_SHARES = 218, ROW_DOOR = 84;
+    private static final double ROW_SHARES = 232, ROW_DOOR = 84;
 
     /** How many steps a column of the bridge shows before the rest fold: the wide page's. */
     private static final int BRIDGE_FOLD = 5;

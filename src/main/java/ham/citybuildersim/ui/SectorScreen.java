@@ -48,7 +48,7 @@ import static ham.citybuildersim.ui.Levers.*;
 final class SectorScreen {
 
     /** The window this screen draws into: its game, its root, its clearMenu(). */
-    private final UserInterface ui;
+    final UserInterface ui;
 
     SectorScreen(UserInterface ui) { this.ui = ui; }
 
@@ -94,6 +94,9 @@ final class SectorScreen {
        city's throttles named, a door to the Build category that relieves the
        thinnest of them.
        ===================================================================== */
+
+    /** The tab as the panel draws it (UX10). */
+    private final SectorPanel panel = new SectorPanel(this);
 
     /** Which sector's books are open, or null for the list. */
     Sector openSector = null;
@@ -173,8 +176,9 @@ final class SectorScreen {
             drawSectorScreen();
             return;
         }
-        // Kept (KP4): the list is a scope of its own, so nothing of it is handed to a business's page.
-        Kept.scope("list", () -> listScreen());
+        // Kept (KP4): the list is a scope of its own, so nothing of it is handed to a business's page; in the panel (UX10) another.
+        if (ui.narrowNow()) Kept.scope("panel/list", () -> panel.list());
+        else Kept.scope("list", () -> listScreen());
     }
 
     /** Whether this draw of a view is the first since its month changed - the count-ups and the sweep run then and on no other redraw (and, with UserInterface.countsUp(), only at a clock speed a figure can count at). */
@@ -218,7 +222,7 @@ final class SectorScreen {
     private static final String BOUND_TO_FRAME = "sector.frame", BOUND_TO_SCROLLER = "sector.scroller";
 
     /** The page's scroller. */
-    private javafx.scene.control.ScrollPane body;
+    javafx.scene.control.ScrollPane body;
 
     /* ---------------------------------------------------------------------
        THE LIST (0.7.30)
@@ -827,8 +831,8 @@ final class SectorScreen {
     /**
      * The investors' line (0.7.30): under every page's strip, 36 high on the
      * raised ground with a 3 px edge in the kind's colour - its icon in a
-     * tinted square, the kind in a word, the sector's word whole, and
-     * "Investors ›" at the right. On a new month whose word is "Built", it
+     * tinted square, the kind in a word and the sector's word whole ("Investors ›"
+     * at the right until UX10: the page is reached by its tab). On a new month whose word is "Built", it
      * flashes once in the building pink with what was built. Retail's bank
      * branches, asked separately, are a second line.
      */
@@ -863,9 +867,6 @@ final class SectorScreen {
         lines.setStyle("-fx-padding: " + room + "; -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;"
                 + " -fx-border-color: transparent transparent transparent " + kindColour(k) + ";"
                 + " -fx-border-width: 0 0 0 3; -fx-border-radius: 6;");
-        Region gap = Kept.region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        first.getChildren().addAll(gap, door("Investors", Palette.ACCENT, () -> open("Investors")));
         Tooltip tip = Kept.tip(lines, si.word().isEmpty() ? sectorWords(si) : si.word(), 300);
         tip.setWrapText(true);
         tip.setMaxWidth(460);
@@ -940,12 +941,13 @@ final class SectorScreen {
         // view, so another business, another page or the Summary/Statement switch shares no node with the last, and opens at
         // its top; a month's redraw of the same page keeps every node and the scroll. Freight's Operations page is keyed by the
         // division it is open on too (KP4, slice C): a division picked is "drawn again from the top", as openFreightDivision() says.
-        Kept.scope(sector.key() + "/" + sectorPage + "/" + (statementView ? "statement" : "summary")
+        boolean narrow = ui.narrowNow();
+        Kept.scope((narrow ? "panel/" : "") + sector.key() + "/" + sectorPage + "/" + (statementView ? "statement" : "summary")
                 + (sector instanceof ham.citybuildersim.sectors.Freight && SECTOR_HOME.equals(sectorPage) ? "/" + freightDivision : ""), () -> {
             // ...the page itself in a scope of its own, so what its sections make (as many boxes as they like, however
             // many are kept yet) shifts none of the frame's nodes below it.
             VBox page = Kept.scope("page", () -> {
-                VBox p = widePage();
+                VBox p = narrow ? Kept.column(PanelPieces.GAP) : widePage();
                 if (now.isEmpty()) {
                     p.getChildren().add(Kept.scope("empty", () ->
                             alertLine(Icons.ALERT, Palette.WARN, "Nothing recorded yet", NOTHING_YET_SECTOR, null)));
@@ -974,14 +976,20 @@ final class SectorScreen {
                 return p;
             });
 
+            if (narrow) {
+                panel.business(sector, now, then, plant, si, page);
+                return;
+            }
             // The pages, and at the strip's right end the switch (0.7.74, board SectorFrame).
             HBox strip = Kept.scope("strip", () -> StatementView.stripWithSwitch(
                     chipStrip(SECTOR_PAGES, PAGE_ICONS, sectorPage, Palette.SIZE_LABEL, this::open),
                     SECTOR_HOME.equals(sectorPage) ? null : statementView, this::pickView));
 
             VBox frame = Kept.column(Palette.GAP, Kept.scope("head", () -> sectorHead(sector)),
-                    Kept.scope("vitals", () -> sectorVitals(sector, now, then, plant, animate)),
-                    Kept.scope("investors", () -> investorsLine(si, animate, 22)), strip);
+                    Kept.scope("vitals", () -> sectorVitals(sector, now, then, plant, animate)));
+            // Investors says its own word at its head: the banner is drawn once (UX10).
+            if (!"Investors".equals(sectorPage)) frame.getChildren().add(Kept.scope("investors", () -> investorsLine(si, animate, 22)));
+            frame.getChildren().add(strip);
             frameOver(frame, page, FRAME_CHROME);
         });
     }
@@ -2200,15 +2208,7 @@ final class SectorScreen {
                 balanceRatios(sector, t, now, then))));
         Node bridge = Kept.scope("bridge", () -> equityBridge(now, then));
         if (bridge != null) page.getChildren().add(bridge);
-
-        // Its owners' card is on Investors (0.7.75, D7): a door to it.
-        if (ui.game.getEquity().getShares(Equity.indexOf(sector.key())) > 0) {
-            page.getChildren().add(Kept.scope("owners door", () -> controlDoor(Icons.EXCHANGE, OWNERS_DOOR, () -> open("Investors"))));
-        }
     }
-
-    /** The Balance sheet's door to its owners' card (D7). */
-    static final String OWNERS_DOOR = "its owners, its share's price and what it pays: Investors";
 
     /**
      * The Balance sheet's ratios, both views: current and quick (what falls
