@@ -2371,7 +2371,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 > ...
 
 - **L73 1. closes either side of the minimum: one change of stance, where the old rule changes every month**
-  - L77 fixture: it starts at its target, off any plan
+  - L77 fixture: it starts over its target, off any plan
   - L83 fixture m
   - L97 the old rule, the equity read fresh, changes at all twelve closes
   - L98 the first close under enters at once and every straddling close stays
@@ -2421,42 +2421,42 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L290 played on, the restored plan ends on the same close, to the bit
   - L296 an old record under its minimum starts a plan from its own equity
   - L300 ...and one over it starts none
-  - L303 a new city's bank carries none of it
-  - L329 fixture: before the late desk loss the native bank is solvent and above target
-  - L335 fixture: the native exchange's hard mark writer booked the late loss
-  - L366 fixture: the native close is under the minimum, the bank solvent
-  - L373 fixture: the native close is between the minimum and the target
-  - L381 fixture: the native adequate close really finishes above target
-  - L398 native reads and the policy preview leave the plan, the month's lines, the offer and every pool as they were
-- **L411 7. a played city: the offer stands with the plan, and only distributions wait**
-  - L414 fixture: the bank stands, its common shares issued
-  - L417 fixture: off the plan it pays its owners
-  - L419 a late native loss is on the plan and posts its offer on that very close
-  - L421 ...after the dividend of a month that began off it, paid where main pays it
-  - L423 the offer is main's size of the need
-  - L428 over its target on the plan: the offer stands, asks for nothing, and pressed, stays
-  - L431 ...and nothing is paid to the owners
-  - L435 between its minimum and its target the same offer stands and asks for what it is short of the target
-  - L440 a close under again starts the year again, the same offer still there
-  - L445 native close
-  - L449 released, the next month pays its owners again
-  - L455 fixture: an offer to decline
-  - L460 declined,
-  - L465 a quarter on, at its target, there is nothing to ask for
-  - L471 the city buys the offer at its size
-  - L474 bought, past the quarter and over its minimum, it does not ask again on the plan
-  - L476 ...the preferred's dividend accruing, unpaid
-  - L478 ...and under its minimum again, it does
-  - L487 fixture: on its plan before the failure
-  - L491 a late failure is counted in its own month, and ends the plan and its offer
-  - L494 resolved the same month, it reads as it stands, not under its minimum
-  - L497 on the button it reads broken
-  - L499 ...and the press that resolves it is read at once, before any close
-  - L502 ...as is one that breaks it
-- **L524 8. the month's hot money raises the minimum, and that same close reads it**
-  - L547 fixture: raw equity is bounded between the native pre-arrival and final minimum
-  - L551 fixture: the native hot-money writer arrived and raised the minimum after the late desk loss
-  - L556 the close is on the plan and posts its offer, over the minimum before the arrival
+  - L305 a new city's bank carries none of it
+  - L331 fixture: before the late desk loss the native bank is solvent and above target
+  - L337 fixture: the native exchange's hard mark writer booked the late loss
+  - L368 fixture: the native close is under the minimum, the bank solvent
+  - L375 fixture: the native close is between the minimum and the target
+  - L383 fixture: the native adequate close really finishes above target
+  - L400 native reads and the policy preview leave the plan, the month's lines, the offer and every pool as they were
+- **L413 7. a played city: the offer stands with the plan, and only distributions wait**
+  - L416 fixture: the bank stands, its common shares issued
+  - L419 fixture: off the plan it pays its owners
+  - L421 a late native loss is on the plan and posts its offer on that very close
+  - L423 ...after the dividend of a month that began off it, paid where main pays it
+  - L425 the offer is main's size of the need
+  - L430 over its target on the plan: the offer stands, asks for nothing, and pressed, stays
+  - L433 ...and nothing is paid to the owners
+  - L437 between its minimum and its target the same offer stands and asks for what it is short of the target
+  - L442 a close under again starts the year again, the same offer still there
+  - L447 native close
+  - L451 released, the next month pays its owners again
+  - L457 fixture: an offer to decline
+  - L462 declined,
+  - L467 a quarter on, at its target, there is nothing to ask for
+  - L473 the city buys the offer at its size
+  - L476 bought, past the quarter and over its minimum, it does not ask again on the plan
+  - L478 ...the preferred's dividend accruing, unpaid
+  - L480 ...and under its minimum again, it does
+  - L489 fixture: on its plan before the failure
+  - L493 a late failure is counted in its own month, and ends the plan and its offer
+  - L496 resolved the same month, it reads as it stands, not under its minimum
+  - L499 on the button it reads broken
+  - L501 ...and the press that resolves it is read at once, before any close
+  - L504 ...as is one that breaks it
+- **L526 8. the month's hot money raises the minimum, and that same close reads it**
+  - L549 fixture: raw equity is bounded between the native pre-arrival and final minimum
+  - L553 fixture: the native hot-money writer arrived and raised the minimum after the late desk loss
+  - L558 the close is on the plan and posts its offer, over the minimum before the arrival
 
 ## BasketYearCheck.java - 109 labelled assertions
 

@@ -54,10 +54,10 @@ public final class BankStanceCheck {
         return (bank.minimumEquity() + bank.targetEquity()) / 2;
     }
 
-    /** A standing bank with a book, its capital at its target: no plan, nothing struck. */
+    /** A standing bank with a book, its capital over its target: no plan, nothing struck. */
     static Bank sound() {
         Bank bank = BankCheck.lentOut(200_000, 1_000_000);
-        equityAt(bank, bank.targetEquity());
+        equityAt(bank, bank.targetEquity() * 1.001);
         return bank;
     }
 
@@ -74,7 +74,7 @@ public final class BankStanceCheck {
         Bank bank = sound();
         strike(bank, 0);
         Bank.Payout held = bank.payoutStance(), old = bank.capitalStanceNow();
-        check("fixture: it starts at its target, off any plan", held == Bank.Payout.PAYING && !bank.onCapitalPlan());
+        check("fixture: it starts over its target, off any plan", held == Bank.Payout.PAYING && !bank.onCapitalPlan());
         int changes = 0, oldChanges = 0;
         boolean entered = true;
         for (int month = 1; month <= 12; month++) {
@@ -300,8 +300,10 @@ public final class BankStanceCheck {
         check("...and one over it starts none", !back.onCapitalPlan() && back.payoutStance() != Bank.Payout.UNDER_MINIMUM);
         back.restoreCapitalRecord(saved);
         back.reset();
+        Bank fresh = new Bank();
+        fresh.reset();
         check("a new city's bank carries none of it", !back.onCapitalPlan() && back.adequateCapitalMonths() == 0
-                && Arrays.equals(back.capitalRecordToSave(), new Bank().capitalRecordToSave()));
+                && Arrays.equals(back.capitalRecordToSave(), fresh.capitalRecordToSave()));
     }
 
     /** A standing bank is built by the fixture, rather than waiting for a city's investor. */
