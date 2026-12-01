@@ -129,7 +129,7 @@ check w1 AaCheck; LABEL='...once an outage, not once a check'; ok test "$(wc -l 
 echo 90 > pct; : > runs.log; OUTF=wait.txt check w1 AaCheck & WP=$!; upto "grep -q 'waits for either' '$TA/wait.txt'"
 LABEL='...and over 85% it waits, said'; ok sh -c "grep -q 'the laptop is at 90% committed (it takes one under 85%), so this check waits for either' '$TA/wait.txt' && [ ! -s '$TA/runs.log' ]"
 rm -f boxdown; wait "$WP"; LABEL='...and takes the box when it answers again'; ok grep -q '^box ' runs.log; ok test ! -e home/.cbs-gate-box-down
-echo 50 > pct; gate() { mkdir -p proc/7; printf "${1:-sh\\0/tmp/cbs-gate-XX-12345678/ship.sh\\0batch/XX\\0}" > proc/7/cmdline; }   # a gate on the laptop, as its /proc shows it
+echo 50 > pct; gate() { rm -rf proc/.7; mkdir -p proc/.7; printf "${1:-sh\\0/tmp/cbs-gate-XX-12345678/ship.sh\\0batch/XX\\0}" > proc/.7/cmdline; rm -rf proc/7; mv proc/.7 proc/7; }   # a gate on the laptop, as its /proc shows it: whole when it appears (GB8: an ask between mkdir and printf saw none)
 admit() { CBS_PROC="$TA/proc" PATH="$TA/bin:$PATH" bash w1/tools/check-box.sh --admit > out.txt; R1=$?; }
 for c in 'sh\0tools/gate.sh\0XX\0--dry-run\0' '/usr/bin/sh\0/c/a b/tools/gate.sh\0XX\0' 'sh\0/tmp/cbs-gate-XX-12345678/ship.sh\0batch/XX\0'; do
     gate "$c"; admit; LABEL="a gate on the laptop is seen: $(printf "$c" | tr "\000" " ")"; ok sh -c "[ $R1 = 1 ] && grep -q -x 'a gate or dry run is on the laptop' '$TA/out.txt'"; done
