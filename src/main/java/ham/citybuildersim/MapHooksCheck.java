@@ -1126,6 +1126,9 @@ public class MapHooksCheck {
         return all == 0 ? 0 : (double) n / all;
     }
 
+    /** How far off a building's middle the pointer is put (px). */
+    static final double OFF_MIDDLE = 2.3;
+
     /** 14.6: what it read of the plots under it is kept while they are as it read them, and read again when they are not. */
     static void kept(Game g, PlaceBench b) throws Exception {
         CityMap.Standing s = null;
@@ -1135,9 +1138,11 @@ public class MapHooksCheck {
         Set<CityMap.Standing> had = new HashSet<>();
         while (found != null && s == null) {
             BuildingsTemplate k = g.getBuildingManager().getTemplate(found.building().type());
-            if (BuildCard.citys(k) && g.demolishable(k) > 0 && b.words(found.at()[0], found.at()[1]).equals(k.getName() + " is there")) {
+            // Off its very middle, which is where four plots meet and the pointer would be on now one, now another.
+            double[] in = { found.at()[0] + OFF_MIDDLE, found.at()[1] + OFF_MIDDLE };
+            if (BuildCard.citys(k) && g.demolishable(k) > 0 && b.words(in[0], in[1]).equals(k.getName() + " is there")) {
                 s = found.building();
-                at = found.at();
+                at = in;
                 t = k;
             } else {
                 had.add(found.building());
@@ -1156,6 +1161,7 @@ public class MapHooksCheck {
         b.frames(1);
         Object two = b.underRead();
         check("the pointer on other plots reads those", two != null && two != one);
+        check("fixture: ...and its tag asked is that reading", b.words(at[0], at[1]).equals(t.getName() + " is there") && two == b.underRead());
         BuildingsTemplate kind = t;
         boolean down = quiet(() -> FollowBench.fx(() -> {
             g.setCashForTest(Founding.WEALTHY_CASH);

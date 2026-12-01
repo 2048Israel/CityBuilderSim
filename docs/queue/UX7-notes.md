@@ -50,7 +50,8 @@ Measured on main's classes, on copies of the saves in scratch: the young town (m
   (`BuildCard.VerdictKind.BILL` is the credit case, its look CREDIT), and the foot's Build button, the order bar's and the ghost's click
   (`PlaceGhost.fit()`, "fits, on credit") all read it and all go through `BuildScreen.placeRun()`. A change there reaches every way in.
 - **UX14, the funds and the land beside the order:** the foot's idle lines are `BuildScreen`'s limits; nothing of them is kept.
-- **Shared pieces added beside what is there:** `MapView.Ghost`/`ghost()`/`ghosting()`/`standsUnder()`; `UserInterface.narrowNow()` and `benchNarrow`,
+- **Shared pieces added beside what is there:** `MapView.Ghost`/`ghost()`/`ghosting()`/`under()`/`takeKeys()`, `BorrowTicket.covers()`,
+  `BuildScreen.placeRun(run, from, then)`; `UserInterface.narrowNow()` and `benchNarrow`,
   `ToastRoom.beside()`/`moved()`, `FrameBench.opensAs()` and `NeedsBarCheck`'s line are **UX9's and UX10's text, taken as it stands**, so whichever
   ships second merges clean (`Frame.NARROW` is a set: the union). `KeptBench.narrow()` is UX10's shape.
 - **The borrow ticket** (UX15) is untouched: its place is judged on the ground's box, and the panel is the frame's own 560 px.
@@ -59,7 +60,7 @@ Measured on main's classes, on copies of the saves in scratch: the young town (m
 
 - ★ **Two counts by the kind's owner.** On a tile: what stands in Building pink (the city's) or Business violet (the market's); "+n" in its payer's colour
   for what is on site; a family's head sums both. "The city's own" shows the city's kinds and every kind it has an order on.
-- ★ **The map picks the plot.** The ghost says "fits" where the map shows the city's bare, dry ground, and why not elsewhere; a kind the map places by a rule
+- ★ **The map picks the plot.** The ghost says "fits" where the map shows the city's bare ground a building can stand on (dry, and flat or foothill), and why not elsewhere; a kind the map places by a rule
   of its own (a mine on its field, a road, a port, a work at sea) says "the map picks where it stands". One click, one order, and it goes on.
 - ★ **The best plot** is the card's second button, "Build n · $X / on the best plot"; where the order is held, "Place on the map" goes away and the button says
   why, with the Land office's best offer beside it when land is what is short.
@@ -73,7 +74,10 @@ Measured on main's classes, on copies of the saves in scratch: the young town (m
   were the money's blue).
 - ★ **A bar is empty where nothing is made or used** (it was full: the share of nothing). Its words: "none made, none used", "X made, none used", "X made of Y used" when short,
   "X made, Y used" when not.
-- **Cut, and said elsewhere:** who builds this (the market set's label's tip), the constraints bar (the foot's limits), the page's key line (the wide Overview keeps it).
+- **Cut, and said elsewhere:** who builds this (the market set's label's tip); the constraints bar (the foot's limits while nothing is picked, the card's price's tip while
+  something is); the page's key line (the wide Overview keeps it); a ring's line and its scarcest staff (its head's tip, which asks `measureSubtitle()` and
+  `scarceWords()` as the old heading did); the ground a kind stands on (under its card's price).
+- **Kept off a tile, and why:** a count typed on a kind whose tile a fold or a filter hides is an order of the page, as a card's off the window's foot was.
 - **The checks' `MapHooksCheck` 14** is the ghost's: a harness of its own would have made the pick ALL for one registry line. DM5 holds the map harnesses; the section is
   one method and one call.
 
@@ -119,3 +123,42 @@ Not this batch's. What its chapter on building should say next time:
 - Pick a tile for the card at the foot: what it makes, what it costs all in, its price in months, its staff, and what its owner would make. "Place on the map" hands you the ghost: a click
   where it fits orders one; the map chooses the plot when it opens. "Build n" orders n on the best plot. Esc stops placing.
 - Construction (Sites, Timeline, Demolish) is the "n sites" chip.
+
+## 8. The review's mends (REV-UX7A and REV-UX7B on 3cd52f413)
+
+Each shown red on 3cd52f413's classes with the check that is now in the tree (the changed harness before the old classes), then green. "pre" is 3cd52f413.
+
+| finding | the mend | red on pre |
+|---|---|---|
+| A1 the NEW strip twice in the panel | `drawCategory` gives `lay()` none in the panel; `BuildPanel.tiles()` keeps its own | `KeptCheck` 97, "ONCE, in the panel and wide": 2 and 1, now 1 and 1 |
+| A2 a count typed on a hidden tile no order | `filed()`: every kind of the page in `pageCards`, in the whole order, drawn or not | `StepsCheck` 5, a folded pick and a filtered one: the bar, the hint, Backspace, Enter (0 of it, 2 of the other) |
+| A3 a false empty line | `BuildTiles.noneShown()`: the one filter in its own words, several by their names; the search is the catalogue's alone | `StepsCheck` 5: 2 |
+| A4 a ring opened on nothing | `openOn()` puts the filters away (`BuildPanel.unfilter()`, which `reveal()` and a new city use) | `StepsCheck` 5: 1 |
+| A5 a loss its owner does not weigh | `BuildCard.weighed()`: not a lab, not a tank farm. Neither mark nor line, "–" in the catalogue's owner column and last by it, never starred | `BuildCardCheck` 16: 2 (the 5 labs and tank farms, all at nothing or less by the estimate) |
+| A6 supply without a tolerance | short from half a unit and from five parts in ten thousand of what was used; `lack()` 0 under it | `BuildCardCheck` 16: 1 |
+| A7 a huge count overflows | the bar's units a long; a count is a billion at most | `StepsCheck` 5: "Build -1,294,967,296", and the cap |
+| A8 (P3) the legend, `none()`'s javadoc | each key in the look a tile has it in, "n" for the number; the javadoc says none stands, whatever is on site | no check: words |
+| A9 (P3) the pick, the sorts, `measureSubtitle` | the pick is of the category on show; a catalogue's sort stays the catalogue's and the owner's a market page's (`Sort.on()`); the ring head's tip | `StepsCheck` 5: the sort, 1 |
+| A10 (P3) lost or further off | the limits in the price's tip, the ground under the price, a ring's "why" in the wide head, "one a click, where it fits" | no check: words |
+| B1 a press on the globe | `ghosting()` asks the plane's frame, `fit()` and `click()` too, whatever kind | `MapHooksCheck` 14 on Earth: the tag, the click (0 to 1) |
+| B2 the Earth's file in a drawing | `under()` asks WORKER for a tile whose ground or plans are not in hand and reads only the ground the tiles keep | 14 on Earth, "ground not in hand" |
+| B3 "fits" on steep ground | `World.buildable()` on the tile's terrain and relief | 14 on Earth: 16,878 points said "fits" |
+| B4 a replay's month drops the kind | `anotherCity()` leaves it in a replay's month; the kind is found again by id at every ask | 14 in a replay: 1 |
+| B5 a double-click orders two | a second click is no press while a kind is placed | 14: 1 to 3 on site |
+| B6 an order from the bare ground | `placeRun(…, then)`: the ground redrawn, no page of Build's; a refusal and the funding page as before | 14: the ticket, the lit set, the category |
+| B7 Esc from the count's field | `start()` gives the map the keys | 14: 2 |
+| B8 the ghost stays when the pointer leaves | the exit asks for a frame | 14: 1 |
+| B9 nothing checks it is drawn | the picture: changed in the footprint and the tag, the edge by the fit, gone after Esc, the exit and the stop; the ticket; a replay's month | mutations below |
+| B10 the tag's room | `tagAt()`: the panel, `cardsWidth()`, the ticket's top (`BorrowTicket.covers()`) | 14: 2 |
+| B11 no figure for its cost | the reading kept by its plots, pointer and tiles' keys | the figures below; 14, "read once" 1 |
+| B P3 the port's landmass; an unpainted tile; a hand-lit set | in `verdict()`'s key; `under()` says the map is being drawn; `MapCards` puts the placing's first | 14: the set, 1 |
+| B P3 the harnesses | `NeedsBarCheck` asks the panel of Build's doors by name; `StepsCheck` 5 presses a family's head, the filters and a column's head, `MapHooksCheck` 14 a tile, `KeptCheck` the card's (i) | - |
+
+- **Not done.** `KeptBench`'s sort from the panel's menu still sets the field (the menu is a popover over the window, which the bench has none of). `NewGameCheck` 19 poisons no
+  object, so `PlaceGhost.what` and `MapView.ghost` are section 14's: "another city opened stops it" goes by `leaveTheLastCity()` and `anotherCity()` now, the road a founding and a load take.
+- **Mutations** of the mended tree (the mechanism reverted, section 14 rerun): @@MUT@@
+- **The ghost's cost** (big city, month 2,405, 1844x1028, a 2x3 footprint, the laptop under other builders): a point of new plots, all read, median 0.21 ms, p95 0.57, worst 1.02; the
+  same plots again, 0.04 ms. A frame of the map with no ghost 0.39 to 0.66 ms (median), with it 0.54 to 0.74: about 0.15 ms. A click's order 30 to 73 ms, and the view has its plans
+  again 10 to 22 ms after; at the point clicked the tag goes on saying what it said.
+- **The merge of 0.9.246** (UX9, UX10): `Frame.NARROW` the union; the ghost's click before the office's pick (the office stops a placing); `NeedsBarCheck`'s line kept as strengthened.
+@@RUN@@
