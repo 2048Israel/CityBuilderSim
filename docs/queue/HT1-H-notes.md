@@ -42,7 +42,7 @@ The seven original harness repairs (nine keys) remain; Car's OE1 repair
 is now the eighth complete source harness (one more mended key). Three unchanged
 full runs each retire RailDepot's two keys and ForeignDebt/Auction's one
 each. All nine calls in that first baseline group are terminal exit 0.
-The current disposition is ten mended, twenty-one retired, 38 open of 69;
+The current disposition is ten mended, twenty-four retired, 35 open of 69;
 `target/ht1-h/resume-dispositions.json` is the working key ledger, not a
 registry edit. Only CarCheck adds an owned source change since the main merge.
 
@@ -96,15 +96,15 @@ all fresh receipts under `resume-baselines/`. Source base `eb88d2d6c`,
 model `0b0ed123e`, origin ref `47a920150` (unmerged interface update).
 The trade/load/rail helper and all nine native children/three wrappers are
 TERMINAL exit 0 on model `3f045f47b`, source `82fc5e562`. Reload's one
-retirement and HomeRail's main replacement/two current rows are recorded
-below. Record PassThrough's first three green3 rows separately next. Its fourth
+retirement, HomeRail's main replacement/two current rows and PassThrough's
+first three green3 rows are recorded below. PassThrough's fourth
 floor row stays OPEN: one native box green, two laptop greens, not three box
 proofs. Complete receipts are under `resume-baselines/`, including the
 machine-specific proof matrix and preserved scratch autosave warning.
 No owned helper/check is active. After Reload's eighteenth harness step,
 pushed `48e997795` and fetched: main is still `3f045f47b`, no merge needed.
-HomeRail is the nineteenth step. Next dispatch the current HO1-model cheap
-CreditCrunch/OrderDoor/Holders baselines from
+HomeRail and PassThrough are steps nineteen/twenty. Next dispatch the current
+HO1-model cheap CreditCrunch/OrderDoor/Holders baselines from
 `target/ht1-h/housing-current-baselines-brief.md`.
 After Float's twelfth harness commit, push/fetch still finds main
 `0b0ed123e`; no merge needed. Continue cheapest remaining harnesses;
@@ -827,6 +827,33 @@ same commits/source hashes and shared-stage verdicts as Reload above.
 Evidence: `target/ht1-h/resume-baselines/HomeRailCheck/run-{1,2,3}/`,
 `load-trade-proof-matrix.tsv`, and `load-trade-homerail-history.txt`.
 All owned jobs are terminal, with no source or registry edit.
+
+### PassThroughCheck — three rows retired; box-only floor still open
+
+The exact stocking, twelve-month hand-over and positive-groceries predicates
+execute green in three complete unchanged named runs, source `82fc5e562`,
+model/main `3f045f47b`. Shelf filling takes 2 months in each. The shops cover
+household need in all 12 months; groceries rise by 12.1% of the FX step on
+the box and 12.7% on the laptop. Opening shelf/hand-over/need are respectively
+9827/6073/3933 on the box and 8132/5680/3587 on the laptop. Every existing
+struck-rate and pass-through law remains unchanged. ★ Retire these three
+current-main-green keys under the resume rule, without claiming a repair.
+
+The fourth imported-floor key stays OPEN. It executes green once natively
+on gatebox, plus twice on laptop; laptop proofs do not satisfy its box-only
+assignment. The box's saved played city has FX 0.4210, the laptop's 0.3469;
+the cost floor is active 12/12 with ranges 1.31–1.45 and 1.26–1.39 times
+opening price respectively. No fourth run is added just to chase a box.
+The saved-city dependency is explicit: `theWiring` plays the default founding
+240 months and saves BASE_SLOT; `aStepReachesTheGoods` loads that city before
+reading its imported basket, Retail operating rate/need, cash and coverage.
+These greens do not prove that every moved played city causes the floor.
+
+All three wrappers and native children exit 0, first run box and two admitted
+laptop, Maps/Stale/tree green. Evidence:
+`target/ht1-h/resume-baselines/PassThroughCheck/run-{1,2,3}/`, sibling
+`load-trade-proof-matrix.tsv` and machine table. Hashes/commits match Reload
+above, all owned jobs terminal. No source, law or registry change.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
