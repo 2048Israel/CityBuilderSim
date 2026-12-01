@@ -1371,7 +1371,7 @@ public class PopulationCheck {
     static final int STANDARD_HOUSES = 200;
 
     /** The Houses the dear twin starts with, the same shops and depots: its households outnumber its doors, so the landlord's asks rise on the pressure. */
-    static final int DEAR_HOUSES = 60;
+    static final int DEAR_HOUSES = 40;
 
     /** Plays a standard city for a given number of months and reports it. */
     static double[] play(Path root, String name, int months) throws Exception {

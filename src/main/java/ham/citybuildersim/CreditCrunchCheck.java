@@ -827,7 +827,8 @@ public final class CreditCrunchCheck {
         // The price the month's own offer reads (Game.capitaliseBank()): the bank's traded price once its shares have traded, else its book's.
         boolean traded = g.getExchange().hasTraded(Equity.BANK);
         double offerPrice = traded ? g.getExchange().price(Equity.BANK) : bookOfferPrice(g);
-        double priorBankCash = g.getBank().cashReserves();
+        // The bank's cash with its sign (HO1): one that owes its central bank holds no reserves, and the owners' money pays that off first.
+        double priorBankCash = g.getBank().getCash();
         java.lang.reflect.Method capitalise = Game.class.getDeclaredMethod("capitaliseBank", double.class);
         capitalise.setAccessible(true);
         double bankRaised = (double) capitalise.invoke(g, priorMeans);
@@ -859,7 +860,7 @@ public final class CreditCrunchCheck {
                 && Math.abs(bankRaised - homePaid) < 1e-9 * priorMeans
                 && bought > 0 && Math.abs(issued - bought) < 1e-9 * Math.max(1, issued)
                 && Double.isFinite(basisAdded) && Math.round((basisAdded - homePaid) / MoneyAudit.CENT) == 0
-                && Math.round((g.getBank().cashReserves() - priorBankCash - homePaid) / MoneyAudit.CENT) == 0);
+                && Math.round((g.getBank().getCash() - priorBankCash - homePaid) / MoneyAudit.CENT) == 0);
         check("fixture: that native capital purchase transfers the owners' savings to the bank, conserving money to the cent",
                 Double.isFinite(pooledDelta) && Double.isFinite(savingsDelta)
                 && Math.round((pooledDelta - homePaid) / MoneyAudit.CENT) == 0

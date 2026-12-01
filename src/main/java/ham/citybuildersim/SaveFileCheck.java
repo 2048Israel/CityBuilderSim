@@ -5391,6 +5391,8 @@ public class SaveFileCheck {
             ParkingCheck.play(live, 0);
         });
         assertTrue("(b) ...some households owe on homes they lost (" + HomeMarketCheck.lostOwers(live) + ")", HomeMarketCheck.lostOwed(live) > 0);
+        // ...and a block of homes stands after the month, so a class has vacant ones whatever the month let (none had in the town the founding schools and the reserve make)
+        ParkingCheck.build(live, "C07", 1, true);
         HousingInventory.Stock heldStock = HomeMarketCheck.pickClass(live, true, 1, -1);
         HousingInventory.Key held = heldStock == null ? null : heldStock.key();
         assertTrue("(b) fixture: the households own homes (" + live.getHouseholdBalance().ownerHouseholds() + "), and a class has a vacant home to make an estate's", live.getHouseholdBalance().ownerHouseholds() > 0 && held != null);

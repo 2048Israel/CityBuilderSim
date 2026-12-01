@@ -1260,7 +1260,13 @@ public class BuildCardCheck {
             }
         });
         assertTrue("fixture: the three orders were placed", placed[0]);
-        bits("...and what they were charged, added in turn, is the run's invoice to the bit", charged[0], invoice);
+        /*
+         * HO1 (2026-12-01): to a rounding, where it was to the bit. This town's queue stands past the foreign crews' threshold (17,261.3 points at home), so the
+         * second order's points are split, and the third is priced on queueAtHome() + ahead - away in the run and on the sites' own sum as placed: one sum
+         * added in two orders, a last digit apart (charged 4,734.516737144496 against 4,734.516737144495, one ulp). Three sums, a step each, is the most it may be.
+         */
+        assertTrue("...and what they were charged, added in turn, is the run's invoice, to the last digit of its three sums (" + charged[0] + " against " + invoice + ")",
+                Math.abs(charged[0] - invoice) <= 3 * Math.ulp(invoice));
 
         // Ground: the second order short once the first has taken its own, though each fits alone.
         double owned = land.getOwnedSqFt();
