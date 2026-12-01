@@ -31,6 +31,16 @@ to the byte, section 3). SW1's recorded waits agree in kind: 0.9.205 seed 6
 1,450-2,540 of 8,500-9,290 a month; 0.9.199 seed 15 103-236 of 595-1,124; 0.9.229
 seed 6 1,173-1,600 of about 5,000.
 
+On main's 0.9.238 (FC3, 0.9.237, moved every path), the same sixteen seeds:
+three are short with a works of the city's on site, and one of section 1's four
+(5) is among them.
+
+| seed | months short with a works on site | served | the works' share of the city's points | of all the builders' | opened |
+|---|---|---|---|---|---|
+| 4 | 26 (m372-397) | 36-43% | 41% | 24% | m398 |
+| 5 | 6 (m298-303) | 42-43% | 48% | 35% | m315 |
+| 13 | 13 (m353-365) | 37-38% | 76% | 62% | m366 |
+
 What a strict rule can do at the most is the city's own share of the month: the
 26-72% of it the private orders take stays theirs by the brief.
 
@@ -40,12 +50,15 @@ What a strict rule can do at the most is the city's own share of the month: the
 water is short, as last month settled it, the city's own water works on site
 are served first out of the city's share of the crews, after the death care and
 any depots served first. Only the buildings that would cover what is short, at
-what one more adds today (`BuildAdvice.unit()`), and only those points; what a
-works owes past them shares the rest by the crews' rule; every other owner's
-slot is the rule's to the bit. The plan (`Plan.waterFirst`, `line()`), the city's
+what one more would treat (`BuildAdvice.treats()`, the advice's unit before the
+fresh water's limit), the fresh works no more between them than the fresh water
+left, and only those points; what a works owes past them shares the rest by the
+crews' rule; every other owner's slot is the rule's to the bit. The plan (`Plan.waterFirst`, `line()`), the city's
 order, the advance (`planned`), the one wait (`handOn`, `handWait`, `firstWait`,
-`joined`, `siteUnitMonthsAfter`, `siteStamp`) all read it. `Game` hands the
-reading to the building manager (`setWater()`), as it does the dead. The
+`joined`, `siteUnitMonthsAfter`, `siteStamp`) all read it, a quote in the order
+the sites stand in once the order is placed (`citySiteKeysWith()`). What it reads
+is `WaterSettled`, struck by `Game` once the month's services settle and saved
+(`DataSave.waterSettled`; no format change), handed over by `setWater()`. The
 construction page's line is in the warning colour while the rule is on and its
 (i) has a paragraph. `LongPlaytest` counts and prints "water works first".
 
@@ -79,6 +92,31 @@ city's share is chosen: it is the only one that shortens the wait in all four, b
 3 of 15, 15 of 25 and 2 of 11 months (seed 3's was ended by its mills, not its
 works: they opened 4 months sooner than main's).
 
+Again on 0.9.238, with the review's mends (the box; main's own classes, the rule
+off, strict, half; 402 months, sixteen seeds): the rule off plays real main's
+0.9.238 to the byte, csv and trace, on 16 of 16; with the rule 13 of 16 are the
+same to the byte. 0.9.237's and 0.9.238's strict runs are the same.
+
+| seed | main | strict (shipped) | half of the city's month |
+|---|---|---|---|
+| 4 | short 26, works opened m398 | 13, m385 | 16, m388 |
+| 5 | 6, m315 | 6, m315 | 6, m316 |
+| 13 | 13, m366 | 10, m363 | 13, m366 |
+
+Seed 5's six months ended with its demand (18,339 units asked in m303, 6,746 in
+m304), not its works, which opened in m315 either way. What strict starved there:
+
+- seed 4: its police station was held back longest (opened m401 for main's m385,
+  m397 at half), served over the thirty months
+  from the rule's first (m372-401) 0.12 strict, 0.25 at half, 0.61 on main, and
+  general care 0.92, 0.95 and 0.995; against water at 0.75, 0.69 and 0.47, and GDP
+  a month of 5,087, 5,060 and 4,147. Power unchanged.
+- seed 5: streets 0.80 against 0.92 for its seven months.
+- seed 13: power 0.97 against 0.99 for the 24 months after.
+
+The call stands: half is nearly as hard on the station and gives seed 13 nothing.
+It is a months-long priority with a cost, and a player's order ends it.
+
 ## 4. Calls and their reasons (★ a design choice)
 
 1. ★ Strict: section 3.
@@ -97,8 +135,10 @@ works: they opened 4 months sooner than main's).
 5. ★ A works that would add nothing is left alone: no staff, no fresh water
    left, no coast. No staffing rule of its own beyond the advice's unit.
 6. ★ Read from last month's settlement: the services settle after the sites
-   advance, so this month's shortage is next month's rule. The first works'
-   quote and the second's agree with the plan that follows.
+   advance, so this month's shortage is next month's rule; since the review a
+   saved record of it (`WaterSettled`), not the utilities' totals, which a load
+   strikes again. The first works' quote and the second's agree with the plan
+   that follows.
 7. ★ The hook's null (a bare manager in a harness) reads no shortage, so every
    harness that has no Game plays what it played.
 8. The brief's "the card or the inbox says when it acts, as death care's does":
@@ -107,7 +147,9 @@ works: they opened 4 months sooner than main's).
 9. The unregistered, throwaway probe `Sw2ProbeCheck` ran the traces on the gate
    box from a detached worktree (removed); the laptop was at 85-88% committed. No
    file of it is in the branch. The box ran main and the strict rule; the half
-   ran on the laptop (a dry run took the box).
+   ran on the laptop (a dry run took the box). The second measure's two worktrees
+   (this branch, and main at 0.9.238 for its own classes) ran on the box, and are
+   removed.
 
 ## 5. The checks
 
@@ -117,22 +159,73 @@ schools, six roads and 600 landlords' houses. The plant opens in month 9 with th
 rule and month 31 without (main's: red on main by 22 months; the works' wait at
 the start is 23.1 months against 113.7, short all the while); every other owner's
 site the same to the bit; money audited every month (worst residual 5.6e-13).
-Mutations, each red: rule off 30, order ignored 6, short read as 1 unit 9,
-every plant first 3, adds ignored 3, cancelling ignored 2, no plan in the advance
-5, the depot's path without it 1, half a share 26, the wait not read 3, the
-additional order's wait not read 1.
 
-Named harnesses on this branch at 94862c287's code (0.9.235's model; the
-laptop, one harness at a time, the box being taken by a dry run): WaterFirst,
-DeathCareFirst, BuildersFirst, ConstructionControl, ConstructionTrap,
-ForeignCrews, FoundingYard, GapOrder, WaterStaff, Water, EssentialWorks,
-WorksFinance, AutoBuild, AskProceeds, BuildAdvice, BuildCard, BuildingData,
-SaveFile, Stale, Kept, LongPlaytest: exit 3 (one known red, KeptCheck's Profit
-page policyRow, known-reds.txt's HT1-H; one path assertion of AutoBuildCheck
-OBSERVED, not counted). LongPlaytest's run had water short in 24 months, a
-works of the city's on site in 13 of them and the rule on in 14 (m352 to m951),
-142,182 points over the crews' share. After the merge of 0.9.236, WaterFirstCheck
-is green again (month 9 against 31).
+The counterfactual's bound: the twin's works has its crew's share of the month,
+753 points in the first of the 44,000 it owes, and that share only grows as the
+sites beside it finish, nothing being ordered in the town but by the fixture. So
+it opens within 44,000 / 753, 59 months, and one more for the month it opens in;
+it opens in 31, because the houses and the schools were done by then.
+
+Mutations, each red (assertions): rule off 49, order ignored 6, every plant first
+17, the room ignored 11, cancelling ignored 2, no plan in the advance 5, the wait
+after an order not read 1, the depot's path without it 1, the hand's path 14; and
+the review's: the reading live 5, not saved 8, saved and not restored 7, not
+struck at the month 12, an older save not struck 1, the fresh water not spent 4,
+the sea's spending it 1, a works' share of it not held to it 7, no limit 15, the
+quoted site at the order's end 11.
+
+Named harnesses on this branch (0.9.238 merged, a522e6f03's code; the box and
+the laptop, whichever was free): WaterFirst, DeathCareFirst, BuildersFirst,
+ConstructionControl, WaterStaff, AutoBuild, Water, EssentialWorks, WorksFinance,
+SaveFile, ForeignCrews, ConstructionTrap, GapOrder, FoundingYard, BuildAdvice,
+BuildCard, BuildingData, Stale, AskProceeds: exit 0. KeptCheck and LongPlaytest
+were last run on 94862c287's code (0.9.235's model): KeptCheck's one red was main's
+(HT1-H); LongPlaytest had water short in 24 months, a works of the city's on site
+in 13 of them and the rule on in 14 (m352 to m951), 142,182 points over the crews'
+share.
+
+## 5b. The review (REV-SW2 at 8f1826fa7): four findings, all stood
+
+1. P1, the hook read the utilities' recomputed totals: mended. The reading is
+   `WaterSettled`: what was short, the share served, the fresh water left and
+   what one more works of each kind would treat, struck in
+   `finalUpdateEconomy()` once the services settle, in `DataSave` (nothing saved
+   carried it: the history's water ratio is rounded to four places and clamped at
+   one, and `PowerState.pendingWater` has the served and not the asked), restored
+   before the rebuild; a save without it is struck off the rebuilt services. Not
+   only the shortage: what one more adds read the live fresh headroom, which a
+   purchase and a load move too. WaterFirstCheck 9: a town caused to be held to
+   its fresh water and short, a plant of its own on site adding nothing; lakes
+   bought past what its plants would treat; the purchase moves nothing; saved and
+   loaded, its services read 18,768 short and 13,641 left against the month's
+   33,144 and none, and the settled water, the works first and the month's plan
+   are the same to the bit; so after the services are struck again by hand, a
+   quote, and a second save and load; its next month settles the lakes and the
+   plant goes first in both. SaveFileCheck holds the field's own round trip.
+2. P1, a quote's order: mended. `citySiteKeysWith()` is the order once placed: a
+   building standing at its stack's place, one the city has none of after every
+   stack, a demolition last, and one whose stack is another owner's (or partly
+   abroad) not the city's at all. `handWait()` and `firstWait()` read it, so the
+   quotes, `siteUnitMonthsAfter()` and the plan are one; the death care's and
+   the player's order's too, whose quotes were wrong the same way. WaterFirstCheck
+   3 (`oneOrder()`): a fresh plant and a desalination plant, each quoted
+   beside the other on site, standing before it and new after it, with a depot
+   first and without, and a cemetery beside a crematorium: the quote, the other's
+   wait and the University's are what they are once placed.
+3. P1, the fresh limit spent again and again: mended. `worksToCover()` holds the
+   fresh works of whatever kinds to the fresh water left between them. The
+   finding's figures are a check, from a town caused to have 9,908 left of 19,816
+   short, with a month (148,000 points of the city's) which builds one fresh
+   plant and the desalination plant: the second fresh plant, which would add
+   nothing once the first is built, is not served before the sea's; the arithmetic with two fresh kinds (the data has one) in section 1.
+4. P2, the counterfactual: it must open, half as long again after the rule's or
+   later, within the bound above, short all the while.
+
+A note on main, not this batch's: a purchase of land between a month and a save
+moves the water the loaded town's sectors are served in its first month (the
+rebuild strikes the services on the land owned then); in the test's town its next
+month settles 0.4% less short than the town not loaded. The rule no longer reads
+it.
 
 ## 6. For SW3 (next in the queue, not this batch's)
 

@@ -6613,6 +6613,10 @@ public class BuildingManager {
        With the rule those waits are 8, 12, 10 and 9 months (seed 3's ended
        with its mills' demand, not its works), and the runs of the other
        twelve seeds are the same to the byte.
+       FC3 (0.9.237) moved every path; on it three seeds of the sixteen were
+       short with a works on site, 4 for 26 months, 5 for 6 and 13 for 13 (the
+       works 41%, 48% and 76% of the city's points), and with the rule for 13,
+       6 and 10, the other thirteen the same to the byte.
 
        STRICT, NOT A SHARE. With half of the city's share of the month the
        works' own and the rest by the rule, the four waits were 8, 15, 15 and
@@ -6621,7 +6625,11 @@ public class BuildingManager {
        What the whole holds back is the city's own: power served no less while
        the rule was on in any of the four, streets 0.81 against 0.91 in seed 3
        for its nine months, police 0.11 against 0.52 in seed 6 for its eleven;
-       a station's and a road's months, against water for everybody. The
+       a station's and a road's months, against water for everybody; on
+       0.9.237 half gave 16, 6 and 13 months, and seed 4's police station was
+       held back longest: served 0.12 over the thirty months from its first
+       with the rule, 0.25 at half, 0.61 without, against water at 0.75, 0.69
+       and 0.47 and a fifth more GDP a month at either. The
        private builders' orders keep their crews: seed 6's plant still waits
        behind the 77% that were theirs.
 
@@ -6637,7 +6645,8 @@ public class BuildingManager {
        ONE WAIT. Every wait reads it as it does death care's (handOn(),
        handWait(), firstWait(), joined()), and so do an order's quote
        (quoteCityMonths()), the auto-builder's reading of a site and the
-       works' value (siteStamp()). WaterFirstCheck holds it, on a town it
+       works' value (siteStamp()); a site not placed yet stands in the order
+       it will once it is (citySiteKeysWith()). WaterFirstCheck holds it, on a town it
        keeps short: the works opens in 9 months with the rule and 31 without.
        How often it acts is LongPlaytest's line "water works first".
        --------------------------------------------------------------------- */
