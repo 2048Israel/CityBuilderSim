@@ -27,27 +27,34 @@ import java.util.List;
  *      income of nothing one line, and neither Holdings nor History is a chip until it has something; a door to it still lands on it.
  *
  *   2. IT FITS, in the panel and wide, at 1920 x 1080 and at the laptop's 1536 x 864, after a month, in a city of millions, with its banks in
- *      danger, on a peg and in a band: every page of the two tabs opens in the panel, nothing stands past its side, no words are cut
- *      short and none lie over others.
+ *      danger, on a peg and in a band: every page of the two tabs opens in the panel, and Trade's with the choices that change what is on it
+ *      (the river, by business, every line, the year, an ask, a sale, a nation nothing was traded with); nothing stands past its side, no
+ *      words are cut short and none lie over others.
  *
  *   3. THE DIALS, each one control. Its ends and its step are the model's, its thumb and its reading the value the model holds, on the
  *      step or off it; one step moves the model one step (a staged dial its staged value alone, until Apply), a drag says what it will
  *      set and sets it, and a step past an end is not offered. A choice lights the one in force and no other. What the rule or the law
  *      refuses has no control or a shut one: a tied rate has no slider, gold with no price is shut, the auction share while the law
- *      forbids buying. "Leave it as it is" and Apply drop the card's own staging and nothing else's.
+ *      forbids buying. Under a peg and on gold the card says whose hand the rate is in and whose the spread is, as the model strikes it, and
+ *      in a band what the rule in force wants. "Leave it as it is" and Apply drop the card's own staging and nothing else's.
  *
  *   4. THE DOORS. The policy rate's door, the figures' and every dial's land with the dial's card in view; a page named as it was before
  *      (the nine tabs) lands on a page there is; the alerts' links land on the bank's pages.
  *
- *   5. DANGER, from both sides of each of the model's lines (Danger), and on the pages: the central bank's equity, its loss, inflation
- *      off its target, trust, the advances at their ceiling, the two ratios, the bank's profit and the money from abroad.
+ *   5. DANGER, from both sides of each of the model's lines (Danger), and on the pages: the central bank's equity, its loss, the year's
+ *      inflation in the header's own colour, the smoothed one off its target, trust, the advances at their ceiling, the two ratios, the bank's profit and the money from abroad.
  *
- *   6. ONE ALERT, ONCE: with the bank under its minimum no page of the central bank or of Trade says it in a card, and the page that
- *      measures it says it beside its gauge; with it failed, its rescue is a card on the choice, the Overview and Capital & owners, and
+ *   6. ONE ALERT, ONCE: with the bank under its minimum no page of the central bank says it in a card, and the page that measures it says
+ *      it beside its gauge; with it failed, its funding's legend has the capital under nothing in red, its rescue is a card on the choice, the Overview and Capital & owners, and
  *      one line with a door to it on the bank's other pages.
  *
  *   7. KEPT: a redraw of the same month makes no node of a page in the panel, a month keeps nine in ten, and the page is equal to one
- *      built new.
+ *      built new: in the panel, wide and back, and with a line of it come and gone.
+ *
+ *   8. TRADE'S FIGURES AND DOORS. Its five figures are the model's, in the panel and wide; each is a door to its page, as the chips, a
+ *      partner's row, the gauges, "Buy reserves", the alerts' links and the map's "Its trade with us" are, and lands with the card it names
+ *      in view. "Open wide" opens the wide page with the table it names on show. A nation's figures say a fall in prices and leave out what
+ *      the world file does not have.
  *
  * {@code -Dmoney.only=3,5} runs the named sections alone.
  */
@@ -109,6 +116,10 @@ public class MoneyPagesCheck {
         if (runs(4)) doors();
         if (runs(5)) danger();
         if (runs(6)) onceOnly();
+        if (runs(8)) {
+            trade();
+            found(MONTHS);
+        }
         b.frame.shut();
         if (runs(7)) kept();
     }
@@ -200,7 +211,7 @@ public class MoneyPagesCheck {
         for (double[] w : WINDOWS) {
             b.frame.size(w[0], w[1]);
             out.printf("--- 2. every page at %.0f x %.0f ---%n", w[0], w[1]);
-            for (String page : b.pages()) {
+            for (String page : b.states()) {
                 b.open(page);
                 check(page + ": opens in the panel", b.inPanel());
                 whole(page);
@@ -210,11 +221,15 @@ public class MoneyPagesCheck {
                 b.panel();
             }
         }
+        check("fixture: there is a nation nothing was traded with, and one that was", b.stranger() > 0 && b.partner() > 0);
+        river("the young town");
+        List<String> over = b.riverFaults();
+        check("the river in the panel with all eight of its bands, six of them a hair tall: no words over others", over.isEmpty(), over.toString());
         b.open("bank/Profit");
         check("what the fit is worth: words held to a letter's width are seen as cut", b.faultsNarrowed().stream().anyMatch(f -> f.startsWith("cut")));
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         out.println("--- 2. ...and after a month ---");
-        for (String page : b.pages()) {
+        for (String page : b.states()) {
             b.open(page);
             month();
             whole(page + " after a month");
@@ -223,6 +238,7 @@ public class MoneyPagesCheck {
             BuildingManager bm = g.getBuildingManager();
             for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (TIMES - 1), true);
         });
+        river("the city of millions");
         everyPage("...its banks in danger", false, () -> {
             Bank bank = g.getBank();
             bank.setCash(bank.getCash() + .5 * bank.minimumEquity() - bank.equity());
@@ -241,6 +257,12 @@ public class MoneyPagesCheck {
         found(MONTHS);
     }
 
+    /** The river's bands are the ones the panel's river is tried with. */
+    static void river(String city) throws Exception {
+        List<List<String>> bands = b.riverBands();
+        check(city + ": the river's bands are of the eight (" + bands + ")", MoneyBench.RIVER_IN.containsAll(bands.get(0)) && MoneyBench.RIVER_OUT.containsAll(bands.get(1)));
+    }
+
     /** How many of each of its buildings the city of millions has. */
     static final int TIMES = 10_000;
 
@@ -250,7 +272,7 @@ public class MoneyPagesCheck {
         quietly(() -> b.frame.change(put));
         if (played) month();
         b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
-        for (String page : b.pages()) {
+        for (String page : b.states()) {
             b.open(page);
             whole(city + ", " + page);
             b.wide();
@@ -403,8 +425,63 @@ public class MoneyPagesCheck {
         check("fixture: the peg ties the rate", market.isTied());
         check("a tied rate has no slider and no step: it says whose rate it is tied to", b.sliders(MoneyBench.RATE) == 0
                 && b.cardWords(MoneyBench.RATE).stream().anyMatch(w -> w.startsWith("No dial: it is tied to")), b.cardWords(MoneyBench.RATE).toString());
+        boolean auto = market.isAutopilot();
+        DebtManager.Aim aim = market.getAim();
+        double spread = market.getPegSpread();
+        hands(ForeignAccounts.Regime.PEG);
+        change(() -> market.setPegSpread(spread));
+        hands(ForeignAccounts.Regime.GOLD);
+
+        out.println("--- 3. in a band the figure is what the rule in force wants ---");
+        change(() -> g.setCurrencyRegime(ForeignAccounts.Regime.BAND));
+        b.chip(MoneyBench.RATE, null, MoneyBench.rule());
+        double core = g.getPriceIndex().ruleInflation(), gap = fx.currencyGap();
+        for (DebtManager.Aim a : new DebtManager.Aim[] {DebtManager.Aim.INFLATION, DebtManager.Aim.CURRENCY, DebtManager.Aim.MIX}) {
+            change(() -> market.setAim(a));
+            double wants = a == DebtManager.Aim.CURRENCY ? market.currencyRate(gap) : a == DebtManager.Aim.MIX ? market.mixRate(core, gap) : market.ruleRate(core);
+            check("fixture: what each aim wants reads differently", a == DebtManager.Aim.INFLATION || !MoneyBench.rate(wants).equals(MoneyBench.rate(market.ruleRate(core))), MoneyBench.rate(wants));
+            check("in a band, aiming at " + a.words.toLowerCase() + ", the rule wants " + MoneyBench.rate(wants), MoneyBench.rate(wants).equals(b.figure("The rule wants")), b.figure("The rule wants"));
+        }
+        change(() -> {
+            market.setAim(aim);
+            market.setAutopilot(auto);
+        });
         change(() -> g.setCurrencyRegime(now));
         check("...and has its slider again off it", !market.isTied() && b.sliders(MoneyBench.RATE) == 1);
+    }
+
+    /** Under a regime that ties the rate: the hand pressed is the one lit, and the words give the spread to whom the model does. */
+    static void hands(ForeignAccounts.Regime way) throws Exception {
+        DebtManager market = g.getDebtManager();
+        ForeignAccounts fx = g.getForeignAccounts();
+        boolean gold = way == ForeignAccounts.Regime.GOLD;
+        change(() -> g.setCurrencyRegime(way));
+        check("fixture: the regime is " + way.words, fx.getRegime() == way);
+        for (DebtManager.Aim a : DebtManager.Aim.values()) {
+            change(() -> market.setAim(a));
+            for (boolean rules : new boolean[] {true, false}) {
+                b.chip(MoneyBench.RATE, null, MoneyBench.hand(rules));
+                String at = way.words + ", aim " + a.words + ", in " + (rules ? "the rule's hand" : "the player's");
+                List<String> chips = b.chips(MoneyBench.RATE, null), words = b.cardWords(MoneyBench.RATE);
+                check(at + ": the chip pressed sets it, and it alone is lit", market.isAutopilot() == rules
+                        && chips.equals(List.of((rules ? "" : "*") + MoneyBench.hand(false), (rules ? "*" : "") + MoneyBench.hand(true))), chips.toString());
+                check("...no slider, and no button that sets a rate", b.sliders(MoneyBench.RATE) == 0 && words.stream().noneMatch(w -> w.startsWith("Set the policy rate")), words.toString());
+                if (gold && rules && a == DebtManager.Aim.INFLATION) {
+                    check("fixture: the one case gold does not tie", !market.isTied());
+                    check("...says the rule sets its rate, and that a hand would tie it", words.stream().anyMatch(w -> w.startsWith("No dial: the city is on gold"))
+                            && words.stream().anyMatch(w -> w.contains("In your hand gold ties it")), words.toString());
+                    continue;
+                }
+                double was = market.getPegSpread(), gap = fx.currencyGap(), cover = g.getGoldCover();
+                double here = gold ? market.goldRate(gap, cover) : market.tiedRate(gap);
+                market.setPegSpread(was > 0 ? was - .01 : was + .01);
+                boolean yours = Math.abs((gold ? market.goldRate(gap, cover) : market.tiedRate(gap)) - here) > SAME;
+                market.setPegSpread(was);
+                check("...it is tied, with no figure of a rule's or of a dial's", market.isTied() && words.stream().noneMatch(w -> w.startsWith("THE RULE WANTS") || w.startsWith("THE DIAL STOPS")), words.toString());
+                check("...the spread is said to be " + (yours ? "the player's" : "the rule's") + ", as the model strikes it", words.stream().anyMatch(w -> w.endsWith("the spread is yours.")) == yours
+                        && words.stream().anyMatch(w -> w.contains("it sets the spread")) != yours, words.toString());
+            }
+        }
     }
 
     static boolean pressed(ForeignAccounts.Regime r) throws Exception {
@@ -560,19 +637,26 @@ public class MoneyPagesCheck {
         change(back);
         line("its month is red for a loss and never green", Danger.centralProfit(-1), MoneyBench.BAD, Danger.centralProfit(1), MoneyBench.NONE);
 
-        // Inflation off its target, by the lines trust is judged by.
+        // The inflation smoothed over a year, off its target by the lines trust is judged by.
         double hair = 1e-6, amber = Expectations.TOLERANCE, far = Expectations.TOLERANCE + Expectations.MISS_SCALE;
-        line("inflation off its target turns amber past Expectations.TOLERANCE", Danger.off(amber - hair), MoneyBench.NONE, Danger.off(amber + hair), MoneyBench.WARN);
+        line("the smoothed inflation off its target turns amber past Expectations.TOLERANCE", Danger.off(amber - hair), MoneyBench.NONE, Danger.off(amber + hair), MoneyBench.WARN);
         line("...and red past MISS_SCALE more", Danger.off(far - hair), MoneyBench.WARN, Danger.off(far + hair), MoneyBench.BAD);
         double target = market.getInflationTarget();
         double[] prices = px.toSaveArray();
         check("fixture: a year of prices is known", px.hasRate());
-        for (double[] at : new double[][] {{0, 0}, {amber + .005, 1}, {far + .01, 2}, {-(far + .01), 2}}) {
-            change(() -> yearOf(px, prices, target + at[0]));
-            String tone = at[1] == 0 ? MoneyBench.NONE : at[1] == 1 ? MoneyBench.WARN : MoneyBench.BAD;
-            check(String.format("fixture: inflation %+.1f points off its target", at[0] * 100), Math.abs(px.inflation() - target - at[0]) < 1e-9, String.valueOf(px.inflation()));
-            check("...is " + name(tone), Danger.inflation(px, target).equals(tone), name(Danger.inflation(px, target)));
-            shown(String.format("...%+.1f points off", at[0] * 100), "central/Overview", "Inflation", tone);
+        // This year's is the header's tile too, so it has the header's colour: from both sides of each of its three lines.
+        double quiet = MoneyBench.quiet(), high = MoneyBench.over();
+        for (Object[] at : new Object[][] {{0., MoneyBench.GOOD}, {quiet - .005, MoneyBench.GOOD}, {quiet + .005, MoneyBench.WARN}, {high + .005, MoneyBench.BAD}, {-(quiet + .005), MoneyBench.WARN},
+                {-MoneyBench.falling() + .002 - target, MoneyBench.WARN}, {-MoneyBench.falling() - .01 - target, MoneyBench.BAD}}) {
+            double off = (double) at[0];
+            String tone = (String) at[1];
+            if (off < 0 && Math.abs(off) <= quiet) tone = MoneyBench.GOOD;
+            change(() -> yearOf(px, prices, target + off));
+            check(String.format("fixture: inflation %+.1f points off its target", off * 100), Math.abs(px.inflation() - target - off) < 1e-9, String.valueOf(px.inflation()));
+            check("...is " + name(tone) + ", and the header's tile with it", Danger.inflation(px, target).equals(tone) && tone.equals(b.headTone("INFLATION")),
+                    name(Danger.inflation(px, target)) + ", the header " + name(b.headTone("INFLATION")));
+            shown(String.format("...%+.1f points off", off * 100), "central/Overview", px.inflation() < 0 ? "Deflation" : "Inflation", tone);
+            shown(String.format("...%+.1f points off", off * 100), MoneyBench.DIALS, px.inflation() < 0 ? "Deflation" : "Inflation", tone);
         }
         double[] young = prices.clone();
         young[MONTHS_SEEN] = 3;
@@ -671,7 +755,7 @@ public class MoneyPagesCheck {
         change(() -> bank.setCash(cash + .5 * bank.minimumEquity() - equityAt(bank, cash)));
         check("fixture: the bank is under its minimum", bank.payoutStance() == Bank.Payout.UNDER_MINIMUM, String.valueOf(bank.payoutStance()));
         for (String page : b.pages()) {
-            if (!page.startsWith("central/") && !page.startsWith("trade/")) continue;
+            if (!page.startsWith("central/")) continue;
             b.open(page);
             check(page + " has no card of it", b.words().stream().noneMatch(w -> w.contains("under the minimum") || w.contains("under its minimum")), b.words().toString());
         }
@@ -690,8 +774,11 @@ public class MoneyPagesCheck {
             if (WHOLE.contains(page)) continue;
             check("...and the line is the door to the page with the card", b.press(FAILED) && "bank/Capital & owners".equals(b.bankAt()) && count(b.words(), RESCUE) == 1, b.bankAt());
         }
+        b.open("bank/Funding");
+        check("the funding's legend has the capital under nothing, in red, in the panel", bank.equity() < 0 && b.inPanel() && b.tonesOf(MoneyBench.money(bank.equity())).contains(MoneyBench.BAD)
+                && b.words().contains("its own capital"), b.words().toString());
         for (String page : b.pages()) {
-            if (!page.startsWith("central/") && !page.startsWith("trade/")) continue;
+            if (!page.startsWith("central/")) continue;
             b.open(page);
             check(page + " has neither", count(b.words(), RESCUE) + count(b.words(), FAILED) == 0, b.words().toString());
         }
@@ -764,5 +851,223 @@ public class MoneyPagesCheck {
             });
             check(p.name() + ": wide and back in the panel, equal to one built new", differs == null, differs);
         }
+        comesAndGoes(bench);
     }
+
+    /** A nation nothing was traded with, then something, then nothing again: its card and its line are scopes of their own. */
+    static void comesAndGoes(KeptBench bench) throws Exception {
+        PartnerTrade record = g.partnerTradeForTest();
+        int nation = stranger();
+        check("fixture: a nation nothing was traded with", nation > 0);
+        KeptBench.Page page = FollowBench.fx(() -> bench.tradeNation("that nation's page", nation));
+        KeptCheck.arrive(bench, page);
+        List<PartnerTrade.Table> was = record.snapshot().history();
+        List<PartnerTrade.Table> more = new ArrayList<>(was);
+        more.add(new PartnerTrade.Table(Nations.yearOf(g.getMonth()) - 1, List.of(new PartnerTrade.Cell(Good.values()[0], nation, 1, 0, 1000, 0))));
+        for (boolean some : new boolean[] {true, false, true, false}) {
+            String differs = FollowBench.fx(() -> {
+                record.restoreHistory(some ? more : was);
+                bench.drawKept(page);
+                bench.passes();
+                return KeptCheck.againstNew(bench, page);
+            });
+            check("a nation's page, " + (some ? "something traded with it" : "nothing again") + ": equal to one built new", differs == null, differs);
+        }
+    }
+
+    static int stranger() throws Exception {
+        for (int n = 1; n <= g.getNations().count(); n++) {
+            PartnersView.Page p = PartnersView.nation(g, n);
+            if (p != null && p.monthSold() + p.monthBought() + p.yearSold() + p.yearBought() == 0 && p.goods().isEmpty()
+                    && p.years().stream().allMatch(y -> y.valueOut() + y.valueIn() == 0)) return n;
+        }
+        return 0;
+    }
+
+    /* ===== 8. Trade's figures and its doors ===== */
+
+    /** Where each of the five figures leads. */
+    static final String[][] FIVE = {{"SOLD ABROAD", MoneyBench.GOODS}, {"BOUGHT ABROAD", MoneyBench.GOODS}, {"THE MONTH", MoneyBench.MONTH}, {"THE CURRENCY", MoneyBench.THE_RATE},
+            {"IN THE VAULT", MoneyBench.RESERVES}};
+
+    /** What each "Open wide" of the two tabs opens on the wide page: its page, how its line starts, and how the fold's own line starts when it is open ("" where the table is under no fold). */
+    static final String[][] WIDE = {
+        {MoneyBench.MONTH, "The balance of payments", "details ▾  the balance of payments"}, {MoneyBench.GOODS, "What the world pays", "details ▾  what the world pays"},
+        {MoneyBench.GOODS, "Each good's gap", "details ▾  each good's gap"}, {MoneyBench.PARTNERS, "Each nation's money", ""}, {MoneyBench.THE_RATE, "The rule the rate follows", "details ▾  the rule the rate follows"},
+        {MoneyBench.RESERVES, "The move this month", "details ▾  the eight over the years"}, {MoneyBench.RESERVES, "The two claims", "details ▾  the two claims"},
+        {"trade/nation", "", "details ▾  "}, {"bank/Profit", "the income statement", "details ▾  the income statement"}, {"bank/Balance sheet", "the balance sheet", "details ▾  the balance sheet"},
+        {"bank/Lending", "the businesses one by one", "details ▾  the businesses' bonds it holds"}, {"bank/Lending", "", ""}, {"bank/Funding", "what is banked", "details ▾  what is banked"},
+        {"bank/Capital & owners", "its capital, against", "details ▾  its capital, against"}, {"bank/Capital & owners", "the order book", ""}};
+
+    static void trade() throws Exception {
+        ForeignAccounts fx = g.getForeignAccounts();
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            out.println("--- 8. Trade's five figures, and the pages they open" + form + " ---");
+            check("fixture: the month is counted, with something sold and bought", fx.isMonthCounted() && fx.getExports() > 0 && fx.tradeImports() > 0);
+            List<String[]> five = b.tradeFigures();
+            for (int i = 0; i < FIVE.length; i++) {
+                String[] f = five.get(i);
+                for (String page : new String[] {"trade/Overview", MoneyBench.RESERVES}) {
+                    b.open(page);
+                    if (wide) b.wide();
+                    String says = b.figure(f[0]);
+                    check(f[0] + " on " + page + form + " is the model's (" + f[1] + ")", wide ? says.contains(f[1].replace("−", "")) || says.startsWith(f[1]) : f[1].equals(says), says);
+                    boolean pressed = b.press(f[0]);
+                    check("...pressed, it opens " + FIVE[i][1], pressed && FIVE[i][1].equals(b.tradeAt()) && b.inPanel() == !wide, b.tradeAt());
+                    if (wide) b.panel();
+                }
+            }
+            out.println("--- 8. its chips and its partners" + form + " ---");
+            b.open("trade/Overview");
+            if (wide) b.wide();
+            for (String page : KeptBench.tradePages()) check("the chip \"" + page + "\" opens its page", b.pageChip(page) && ("trade/" + page).equals(b.tradeAt()), b.tradeAt());
+            int first = b.partner();
+            String named = g.getNations().name(first);
+            for (String page : new String[] {"trade/Overview", MoneyBench.PARTNERS}) {
+                for (String back : new String[] {"‹ All partners", "All partners"}) {
+                    b.open(page);
+                    if (wide) b.wide();
+                    boolean pressed = b.press(named);
+                    check(named + " on " + page + form + " opens its page", pressed && ("trade/nation:" + first).equals(b.tradeAt()) && b.inPanel() == !wide, b.tradeAt());
+                    check("...and \"" + back + "\" the table", b.press(back) && MoneyBench.PARTNERS.equals(b.tradeAt()), b.tradeAt());
+                    if (wide) b.panel();
+                }
+            }
+            b.open("trade/Overview");
+            if (wide) b.wide();
+            check("\"All the partners\" opens the table", b.press("All the partners") && MoneyBench.PARTNERS.equals(b.tradeAt()), b.tradeAt());
+            out.println("--- 8. its gauges and \"Buy reserves\" land on their cards" + form + " ---");
+            double held = fx.getReserves();
+            change(() -> vault(fx.monthlyImports() * ForeignAccounts.THIN_COVER / 2));
+            check("fixture: the vault would last less than " + ForeignAccounts.THIN_COVER + " months of imports", fx.importCover() < ForeignAccounts.THIN_COVER && fx.monthlyImports() > 0, String.valueOf(fx.importCover()));
+            for (String[] d : new String[][] {{"trade/Overview", "IMPORT COVER", MoneyBench.COVER}, {"trade/Overview", "BACKING FOR THE MONEY", MoneyBench.LEAVE}}) {
+                b.open(d[0]);
+                if (wide) b.wide();
+                check(d[1] + " opens the reserves with its card in view" + form, b.press(d[1]) && MoneyBench.RESERVES.equals(b.tradeAt()) && b.tradeInView(d[2]), b.tradeAt());
+                if (wide) b.panel();
+            }
+            b.open(MoneyBench.RESERVES);
+            if (wide) b.wide();
+            b.exchangeOn(false);
+            check("fixture: the exchange is on selling", !b.buying());
+            check("\"Buy reserves\" lands on the exchange, on buying" + form, b.press("Buy reserves") && MoneyBench.RESERVES.equals(b.tradeAt()) && b.buying() && b.tradeInView(MoneyBench.EXCHANGE), b.tradeAt() + " " + b.buying());
+            if (wide) b.panel();
+            change(() -> vault(held));
+            for (String[] d : new String[][] {{"alert: reserves", MoneyBench.RESERVES, MoneyBench.EXCHANGE}, {"alert: the money that can leave", MoneyBench.RESERVES, MoneyBench.LEAVE},
+                    {"alert: the dollar debt", MoneyBench.THE_RATE, MoneyBench.DEBT}}) {
+                b.open("central/Overview");
+                if (wide) b.wide();
+                b.door(d[0]);
+                check("the " + d[0].replace("alert: ", "alerts' link to ") + " lands on " + d[1] + " with its card in view" + form, d[1].equals(b.tradeAt()) && b.tradeInView(d[2]), b.tradeAt());
+                if (wide) b.panel();
+            }
+        }
+
+        out.println("--- 8. every \"Open wide\" opens the table it names ---");
+        List<String> pages = new ArrayList<>(b.pages());
+        java.util.Set<String> met = new java.util.TreeSet<>();
+        for (String page : pages) {
+            b.open(page);
+            for (String line : b.wideLines()) {
+                String[] w = null;
+                for (String[] k : WIDE) if (w == null && k[0].equals(page) && line.startsWith(k[1])) w = k;
+                check(page + ": \"" + line + "\" is a line this check knows", w != null);
+                if (w == null) continue;
+                b.shutFolds();
+                b.open(page);
+                boolean shut = b.words().stream().noneMatch(x -> x.startsWith("details ▾"));
+                boolean opened = b.openWide(line) && !b.inPanel();
+                List<String> words = b.words();
+                String fold = w[2];
+                check("...it opens the page wide" + (fold.isEmpty() ? "" : ", its table on show"), shut && opened && (fold.isEmpty() || words.stream().anyMatch(x -> x.startsWith(fold))),
+                        words.stream().filter(x -> x.startsWith("details")).toList().toString());
+                met.add(w[0] + "/" + w[1]);
+                b.panel();
+            }
+        }
+        check("the lines there are to open: " + met.size() + " of " + WIDE.length + ", those of every page of Trade among them", met.containsAll(List.of(MoneyBench.MONTH + "/The balance of payments",
+                MoneyBench.GOODS + "/What the world pays", MoneyBench.GOODS + "/Each good's gap", MoneyBench.PARTNERS + "/Each nation's money", MoneyBench.THE_RATE + "/The rule the rate follows",
+                MoneyBench.RESERVES + "/The move this month", MoneyBench.RESERVES + "/The two claims")), met.toString());
+
+        out.println("--- 8. the map's door ---");
+        b.open("bank/Overview");
+        int far = b.stranger();
+        check("the map's card of a nation: \"Its trade with us\" opens the nation's page", b.mapDoor(far) && ("trade/nation:" + far).equals(b.tradeAt()) && b.inPanel(), b.tradeAt());
+
+        out.println("--- 8. a nation's figures ---");
+        int fell = 0, rose = 0, missing = 0;
+        for (int n = 1; n <= g.getNations().count(); n++) {
+            PartnersView.Page p = PartnersView.nation(g, n);
+            if (p == null || Double.isNaN(p.inflation())) { if (p != null) missing = n; continue; }
+            if (Math.round(p.inflation() * 1000) < 0 && fell == 0) fell = n;
+            if (Math.round(p.inflation() * 1000) > 0 && rose == 0) rose = n;
+        }
+        out.println("  a fall in prices: " + name(fell) + "; a rise: " + name(rose) + "; none in the file: " + name(missing));
+        for (int n : new int[] {fell, rose}) {
+            if (n == 0) continue;
+            b.openNation(n);
+            double share = PartnersView.nation(g, n).inflation();
+            String want = String.format(java.util.Locale.US, "%.1f%%", share * 100);
+            check(name(n) + "'s page has its prices, " + want, want.equals(b.figure("Prices")), b.figure("Prices"));
+        }
+        if (missing > 0) {
+            b.openNation(missing);
+            check(name(missing) + "'s page has no figure of prices", b.figure("Prices").isEmpty(), b.figure("Prices"));
+        }
+        for (String[] c : new String[][] {{"-0.9%", "-0.9%"}, {"-12.4%", "-12.4%"}, {"3.1%", "3.1%"}, {"0.0%", "0.0%"}, {"-", null}}) {
+            List<String[]> f = MoneyBench.nationFigures(List.of(new NationsMap.Row("This year", "+1.0% real · " + c[0] + " prices", "")));
+            List<String> prices = f.stream().filter(x -> x[0].equals("Prices")).map(x -> x[1]).toList();
+            check("\"" + c[0] + " prices\" is " + (c[1] == null ? "no figure" : "the figure " + c[1]), prices.equals(c[1] == null ? List.of() : List.of(c[1])), prices.toString());
+        }
+        List<String[]> none = MoneyBench.nationFigures(List.of(new NationsMap.Row("GDP", "-", ""), new NationsMap.Row("GDP a head", "US$-", ""), new NationsMap.Row("This year", "-", "")));
+        check("a nation the file has no figures for has none", none.isEmpty(), none.stream().map(x -> x[0]).toList().toString());
+        List<String[]> half = MoneyBench.nationFigures(List.of(new NationsMap.Row("This year", "- real · 2.0% prices", "")));
+        check("...and one with no growth and a price has the price alone", half.size() == 1 && half.get(0)[0].equals("Prices"), half.stream().map(x -> x[0]).toList().toString());
+
+        out.println("--- 8. whose the vault is, and what is owed in a money it has none of ---");
+        CapitalFlows hot = g.getCapitalFlows();
+        double[] flows = hot.toSaveArray();
+        change(() -> {
+            vault(50_000);
+            hot.setStockForTest(1_000);
+        });
+        b.open(MoneyBench.RESERVES);
+        check("fixture: the vault holds something and money is parked against it", fx.getReserves() > 0 && hot.getStock() > 0);
+        check("the parked money has its line", b.words().contains("parked in the bank, free to leave"));
+        List<javafx.scene.Node> own = b.nodesOf("the city's own");
+        change(() -> hot.setStockForTest(0));
+        check("...and none when there is none", !b.words().contains("parked in the bank, free to leave"));
+        check("...and the lines that stay are the nodes they were", own.size() == 1 && b.nodesOf("the city's own").equals(own));
+        change(() -> hot.restore(flows));
+        String said = owe("CHF");
+        double owes = g.getDebtManager().getForeignPrincipalIn("CHF");
+        int k = ForeignAccounts.moneyIndex("CHF");
+        check("fixture: the city owes francs (" + owes + ") and holds none (it said \"" + said + "\")", owes > 0 && fx.getHolding(k) == 0);
+        b.open(MoneyBench.RESERVES);
+        check("the vault's card in the panel says what is owed in a money it has none of", b.words().stream().anyMatch(w -> w.startsWith("Owed, with none of it in the vault")), b.words().toString());
+        change(() -> vault(0));
+        check("fixture: the vault is empty", fx.getReserves() == 0);
+        b.open(MoneyBench.RESERVES);
+        check("...and has the door to the wide table with the vault empty", b.words().contains("The vault holds nothing yet.") && b.wideLines().stream().anyMatch(l -> l.startsWith("The move this month")), b.wideLines().toString());
+    }
+
+    /** The vault put at this much of the city's money. */
+    static void vault(double local) {
+        ForeignAccounts fx = g.getForeignAccounts();
+        fx.sellReserves(Double.MAX_VALUE);
+        fx.buyReserves(local);
+    }
+
+    /** The city owing in a money, by the desk abroad (DebtMoneysCheck's): what it said. */
+    static String owe(String code) throws Exception {
+        String[] said = new String[1];
+        quietly(() -> FollowBench.fx(() -> {
+            said[0] = DebtMoneysCheck.sell(g, "Term", code, DebtMoneysCheck.askIn(g, code), 10, true);
+            return null;
+        }));
+        return said[0];
+    }
+
+    static String name(int nation) { return nation == 0 ? "none" : g.getNations().name(nation); }
 }

@@ -179,7 +179,7 @@ final class TradeScreen {
     private Good popGood;
 
     /** The nodes a door on this tab can scroll to, by key, as the page draws them. */
-    private final Map<String, Node> targets = new HashMap<>();
+    final Map<String, Node> targets = new HashMap<>();
 
     /** The page's scroller. */
     javafx.scene.control.ScrollPane body;
@@ -1619,8 +1619,8 @@ final class TradeScreen {
                 c.getChildren().add(Kept.scope("nothing crossed", () -> said("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
                 return c;
             }
-            c.getChildren().add(Kept.scope("river", () -> narrow ? bopRiver(r.in(), r.out(), PanelPieces.CARD_WIDE, 260, RIVER_LABEL)
-                    : bopRiver(r.in(), r.out(), 1180, 260, 160)));
+            c.getChildren().add(Kept.scope("river", () -> narrow ? bopRiver(r.in(), r.out(), PanelPieces.CARD_WIDE, RIVER_TALL, RIVER_LABEL)
+                    : bopRiver(r.in(), r.out(), 1180, RIVER_TALL, 160)));
         } else {
             Walk w = monthWalk();
             c.getChildren().add(Kept.scope("steps", () -> waterfall(w.steps(), this::signedD, 0, 250)));
@@ -1646,6 +1646,9 @@ final class TradeScreen {
         if (!hand.isEmpty()) c.getChildren().add(Kept.scope("hand", () -> chips(hand.toArray(new Node[0]))));
         return c;
     }
+
+    /** How tall the river is. */
+    static final double RIVER_TALL = 260;
 
     /** The width of each side's words on the river in the panel (UX12), where each band's name has its one line; the ribbons keep what is left of the card's 494. */
     static final double RIVER_LABEL = 136;

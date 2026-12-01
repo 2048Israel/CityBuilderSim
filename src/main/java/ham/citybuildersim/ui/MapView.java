@@ -5245,7 +5245,7 @@ final class MapView {
     /* ----- the card ----- */
 
     /** A nation's card opened beside the point clicked: the buying card (and its picks) goes, as there is only ever one. */
-    private void showNationCard(int nation, double sx, double sy) {
+    void showNationCard(int nation, double sx, double sy) {
         closeCard();
         nationShown = nation;
         nationX = sx;

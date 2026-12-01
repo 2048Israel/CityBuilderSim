@@ -67,6 +67,20 @@ public final class MoneyBench {
         return out;
     }
 
+    /** ...and what a page of Trade is with a choice made on it: the river, by business, every line of a table, the year, an ask, a sale, a nation nothing was traded with. */
+    public List<String> states() {
+        List<String> out = new ArrayList<>(pages());
+        out.add("trade/" + TradeScreen.MONTH + "/river");
+        out.add("trade/" + TradeScreen.GOODS + "/business");
+        out.add("trade/" + TradeScreen.GOODS + "/all");
+        out.add("trade/" + TradeScreen.PARTNERS + "/year");
+        out.add("trade/" + TradeScreen.PARTNERS + "/all");
+        out.add("trade/" + TradeScreen.RESERVES + "/ask");
+        out.add("trade/" + TradeScreen.RESERVES + "/sell");
+        out.add("trade/nation/nothing");
+        return out;
+    }
+
     /** A page opened by its screen's own door, in the form the window opens it in. */
     public void open(String page) throws Exception {
         String[] at = page.split("/");
@@ -81,18 +95,43 @@ public final class MoneyBench {
                 }
                 case "central" -> frame.ui.bankScreen.openCentral(at[1]);
                 default -> {
-                    if ("nation".equals(at[1])) frame.ui.tradeScreen.openNation(partner());
-                    else frame.ui.tradeScreen.open(at[1]);
+                    TradeScreen s = frame.ui.tradeScreen;
+                    String state = at.length == 3 ? at[2] : "";
+                    s.showRiver = "river".equals(state);
+                    s.byBusiness = "business".equals(state);
+                    for (String key : List.of("goods:all", "band:all", "partners:all")) {
+                        if ("all".equals(state)) s.openLines.add(key);
+                        else s.openLines.remove(key);
+                    }
+                    s.partners.span = "year".equals(state) ? ham.citybuildersim.PartnersView.Span.YEAR : ham.citybuildersim.PartnersView.Span.MONTH;
+                    s.tradeBuying = !"sell".equals(state);
+                    s.tradeMoney = null;
+                    s.tradeExchange = "ask".equals(state) ? Math.max(0, g.getCash()) / 3 : "sell".equals(state) ? g.getForeignAccounts().sellableReserves() / 3 : 0;
+                    if ("nation".equals(at[1])) s.openNation("nothing".equals(state) ? stranger() : partner());
+                    else s.open(at[1]);
                 }
             }
         });
     }
 
     /** The nation the month's table ranks first (its number), or the first there is. */
-    private int partner() {
+    public int partner() {
         ham.citybuildersim.PartnersView.Table t = ham.citybuildersim.PartnersView.table(g, ham.citybuildersim.PartnersView.Span.MONTH);
         return t == null || t.rows().isEmpty() ? 1 : t.rows().get(0).nation();
     }
+
+    /** The first nation nothing was ever sold to or bought from (its number), 0 with none. */
+    public int stranger() {
+        for (int n = 1; n <= g.getNations().count(); n++) {
+            ham.citybuildersim.PartnersView.Page p = ham.citybuildersim.PartnersView.nation(g, n);
+            if (p != null && p.monthSold() + p.monthBought() + p.yearSold() + p.yearBought() == 0 && p.goods().isEmpty()
+                    && p.years().stream().allMatch(y -> y.valueOut() + y.valueIn() == 0)) return n;
+        }
+        return 0;
+    }
+
+    /** A nation's page opened, as a row's link opens it. */
+    public void openNation(int nation) throws Exception { act(() -> frame.ui.tradeScreen.openNation(nation)); }
 
     /** The page on show laid wide, and back in the panel. */
     public void wide() throws Exception { act(() -> frame.ui.frame.widen(true)); }
@@ -112,6 +151,9 @@ public final class MoneyBench {
                 case "alert: the bank"          -> frame.ui.alertsScreen.go(ham.citybuildersim.Alerts.Page.BANK, null);
                 case "alert: the bank's capital" -> frame.ui.alertsScreen.go(ham.citybuildersim.Alerts.Page.BANK_CAPITAL, null);
                 case "alert: lending"           -> frame.ui.alertsScreen.go(ham.citybuildersim.Alerts.Page.LENDING, null);
+                case "alert: reserves"          -> frame.ui.alertsScreen.go(ham.citybuildersim.Alerts.Page.RESERVES, null);
+                case "alert: the money that can leave" -> frame.ui.alertsScreen.go(ham.citybuildersim.Alerts.Page.LEAVING, null);
+                case "alert: the dollar debt"   -> frame.ui.alertsScreen.go(ham.citybuildersim.Alerts.Page.DOLLAR_DEBT, null);
                 default -> throw new IllegalArgumentException(which);
             }
         });
@@ -126,14 +168,37 @@ public final class MoneyBench {
         });
     }
 
+    /** Where the Trade tab stands: its page, "trade/The month", or the nation's, "trade/nation:12". */
+    public String tradeAt() throws Exception {
+        return FollowBench.fx(() -> {
+            TradeScreen s = frame.ui.tradeScreen;
+            return !"showForeignMenu".equals(frame.ui.currentScreen) ? frame.ui.currentScreen
+                    : "trade/" + (TradeScreen.PARTNERS.equals(s.tradePage) && s.partners.nation > 0 ? "nation:" + s.partners.nation : s.tradePage);
+        });
+    }
+
+    /** Whether the top of a card of Trade a door names stands in the window of its page's scroller. */
+    public boolean tradeInView(String target) throws Exception {
+        return FollowBench.fx(() -> inView(frame.ui.tradeScreen.targets.get(target), frame.ui.tradeScreen.body));
+    }
+
     /** Whether the top of a dial's card stands in the window of its page's scroller: where a door that names it lands. */
     public boolean dialInView(String key) throws Exception {
+        return FollowBench.fx(() -> inView(frame.ui.bankScreen.targets.get(key), frame.ui.bankScreen.body));
+    }
+
+    private static boolean inView(Node card, ScrollPane sp) {
+        if (card == null || sp == null || card.getScene() == null) return false;
+        Bounds c = card.localToScene(card.getLayoutBounds()), v = sp.localToScene(sp.getLayoutBounds());
+        return c.getMinY() >= v.getMinY() - EDGE && c.getMinY() < v.getMaxY();
+    }
+
+    /** The nodes that write these words on the page, in order. */
+    public List<Node> nodesOf(String words) throws Exception {
         return FollowBench.fx(() -> {
-            Node card = frame.ui.bankScreen.targets.get(key);
-            ScrollPane sp = frame.ui.bankScreen.body;
-            if (card == null || sp == null) return false;
-            Bounds c = card.localToScene(card.getLayoutBounds()), v = sp.localToScene(sp.getLayoutBounds());
-            return c.getMinY() >= v.getMinY() - EDGE && c.getMinY() < v.getMaxY();
+            List<Node> out = new ArrayList<>();
+            every(frame.ui.frame.sheet, n -> { if (n instanceof Labeled l && words.equals(l.getText())) out.add(l); });
+            return out;
         });
     }
 
@@ -160,13 +225,40 @@ public final class MoneyBench {
     /** The colour of the figure under a label at the top of the page: the words after the first that say the label (a door's, with its chevron); "" with none. */
     public String figureTone(String label) throws Exception {
         return FollowBench.fx(() -> {
+            Labeled l = figureOf(label);
+            return l == null ? "" : tone(l);
+        });
+    }
+
+    /** ...and its words; "" with none. */
+    public String figure(String label) throws Exception {
+        return FollowBench.fx(() -> {
+            Labeled l = figureOf(label);
+            return l == null ? "" : l.getText();
+        });
+    }
+
+    private Labeled figureOf(String label) {
+        Labeled[] out = {null};
+        boolean[] met = {false};
+        every(frame.ui.frame.sheet, n -> {
+            if (!(n instanceof Labeled l) || l.getText() == null || l.getText().isBlank() || out[0] != null) return;
+            if (met[0]) out[0] = l;
+            String says = l.getText().replace("\u203a", "").strip();
+            met[0] |= label.equals(says) || label.toUpperCase().equals(says);
+        });
+        return out[0];
+    }
+
+    /** The colour of a tile of the header, by its label. */
+    public String headTone(String label) throws Exception {
+        return FollowBench.fx(() -> {
             String[] out = {""};
-            boolean[] met = {false};
-            every(frame.ui.frame.sheet, n -> {
-                if (!(n instanceof Labeled l) || l.getText() == null || l.getText().isBlank() || !out[0].isEmpty()) return;
-                if (met[0]) out[0] = tone(l);
-                String says = l.getText().replace("\u203a", "").strip();
-                met[0] |= label.equals(says) || label.toUpperCase().equals(says);
+            every(frame.ui.frame.sheet.getScene().getRoot(), n -> {
+                if (!(n instanceof HeadlineTile t)) return;
+                List<Labeled> said = new ArrayList<>();
+                every(t, k -> { if (k instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) said.add(l); });
+                if (said.size() > 1 && label.equals(said.get(0).getText())) for (Labeled l : said) if (l.getParent() == t && out[0].isEmpty()) out[0] = tone(l);
             });
             return out[0];
         });
@@ -207,19 +299,24 @@ public final class MoneyBench {
                     if (c instanceof Text t && !flat(t.getText()).equals(flat(l.getText()))) out.add("cut short: \"" + t.getText() + "\" of \"" + l.getText() + "\"");
                 }
             });
-            List<Bounds> at = new ArrayList<>();
-            for (Text t : texts) at.add(t.localToScene(t.getLayoutBounds()));
-            for (int i = 0; i < texts.size(); i++) {
-                for (int j = i + 1; j < texts.size(); j++) {
-                    if (texts.get(i).getParent() instanceof TextFlow && texts.get(i).getParent() == texts.get(j).getParent()) continue;
-                    Bounds a = at.get(i), b = at.get(j);
-                    double w = Math.min(a.getMaxX(), b.getMaxX()) - Math.max(a.getMinX(), b.getMinX());
-                    double h = Math.min(a.getMaxY(), b.getMaxY()) - Math.max(a.getMinY(), b.getMinY());
-                    if (w > OVER_WIDE && h > OVER_TALL) out.add("over each other: \"" + texts.get(i).getText() + "\" and \"" + texts.get(j).getText() + "\"");
-                }
-            }
+            over(texts, out);
             return out;
         });
+    }
+
+    /** Which words lie over others. */
+    private static void over(List<Text> texts, List<String> out) {
+        List<Bounds> at = new ArrayList<>();
+        for (Text t : texts) at.add(t.localToScene(t.getLayoutBounds()));
+        for (int i = 0; i < texts.size(); i++) {
+            for (int j = i + 1; j < texts.size(); j++) {
+                if (texts.get(i).getParent() instanceof TextFlow && texts.get(i).getParent() == texts.get(j).getParent()) continue;
+                Bounds a = at.get(i), b = at.get(j);
+                double w = Math.min(a.getMaxX(), b.getMaxX()) - Math.max(a.getMinX(), b.getMinX());
+                double h = Math.min(a.getMaxY(), b.getMaxY()) - Math.max(a.getMinY(), b.getMinY());
+                if (w > OVER_WIDE && h > OVER_TALL) out.add("over each other: \"" + texts.get(i).getText() + "\" and \"" + texts.get(j).getText() + "\"");
+            }
+        }
     }
 
     /** The same with the page's first long words held to a letter's width: what the fault finder must see (the words put back after). */
@@ -358,6 +455,122 @@ public final class MoneyBench {
         return done[0];
     }
 
+    /** A chip of a strip (Pieces.chipStrip()) pressed, by its words; false with none. */
+    public boolean pageChip(String words) throws Exception {
+        boolean[] done = {false};
+        act(() -> every(frame.ui.frame.sheet, n -> {
+            if (done[0] || !(n instanceof Button k) || !(n.getParent() instanceof FlowPane) || !words.equals(k.getText())) return;
+            done[0] = true;
+            k.fire();
+        }));
+        return done[0];
+    }
+
+    /** The lines of the page that have an "Open wide" beside them. */
+    public List<String> wideLines() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            for (Label l : wideButtons()) out.add(lineOf(l));
+            return out;
+        });
+    }
+
+    /** The "Open wide" beside a line pressed; false with no such line. */
+    public boolean openWide(String line) throws Exception {
+        boolean[] done = {false};
+        act(() -> {
+            for (Label l : wideButtons()) {
+                if (done[0] || !lineOf(l).equals(line)) continue;
+                done[0] = true;
+                FrameBench.click(l.getParent());
+            }
+        });
+        return done[0];
+    }
+
+    private List<Label> wideButtons() {
+        List<Label> out = new ArrayList<>();
+        every(PagePictures.pageScroller(frame.ui.frame.sheet), n -> { if (n instanceof Label l && PanelPieces.OPEN_WIDE.equals(l.getText()) && l.getParent().getOnMouseClicked() != null) out.add(l); });
+        return out;
+    }
+
+    /** The first words of the row an "Open wide" is in. */
+    private static String lineOf(Label button) {
+        String[] out = {""};
+        every(button.getParent().getParent(), n -> { if (out[0].isEmpty() && n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out[0] = l.getText(); });
+        return out[0];
+    }
+
+    /** Every fold of the Bank and of Trade shut. */
+    public void shutFolds() throws Exception {
+        act(() -> {
+            frame.ui.bankScreen.openLines.clear();
+            frame.ui.tradeScreen.openLines.clear();
+        });
+    }
+
+    /** The map card of a nation opened as a click on the globe opens it, and its door to the nation's trade pressed; false with no door. */
+    public boolean mapDoor(int nation) throws Exception {
+        act(() -> frame.ui.landScreen.mapView().showNationCard(nation, 300, 300));
+        return pressIn(() -> frame.ui.frame.sheet.getScene().getRoot(), "Its trade with us");
+    }
+
+    /** Whether the exchange is on buying. */
+    public boolean buying() throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.tradeBuying); }
+
+    /** The exchange's own toggle pressed, to buy or to sell. */
+    public void exchangeOn(boolean buy) throws Exception {
+        if (!pageChip(buy ? "Buy \u2014 cash into the vault" : "Sell \u2014 the vault into cash")) throw new IllegalStateException("no toggle");
+    }
+
+    /** What Trade's five figures say in the panel, as the model has them. */
+    public List<String[]> tradeFigures() throws Exception {
+        return FollowBench.fx(() -> {
+            ham.citybuildersim.ForeignAccounts fx = g.getForeignAccounts();
+            TradeScreen t = frame.ui.tradeScreen;
+            return List.of(new String[] {"SOLD ABROAD", t.d(fx.getExports())}, new String[] {"BOUGHT ABROAD", t.d(fx.tradeImports())},
+                    new String[] {"THE MONTH", t.signedD(fx.balance())}, new String[] {"THE CURRENCY", Money.write(Money.fxRate(fx.getRate()))},
+                    new String[] {"IN THE VAULT", Money.usd(fx.getReservesUsd())});
+        });
+    }
+
+    /** A nation's figures as the strip has them, {label, figure}, of the map card's rows; and a row to give it. */
+    public static List<String[]> nationFigures(List<ham.citybuildersim.NationsMap.Row> rows) {
+        List<String[]> out = new ArrayList<>();
+        for (PanelPieces.Figure f : PartnersPage.figuresOf(rows)) out.add(new String[] {f.label(), f.value()});
+        return out;
+    }
+
+    /** The bands the river can have, and what is wrong with it drawn in the panel with every one of them, all but the first two px tall. */
+    public static final List<String> RIVER_IN = List.of("Sold abroad", "Income from abroad, net", "Capital in", "The month's deficit"),
+            RIVER_OUT = List.of("Bought abroad", "Paid abroad, net", "Capital out", "The month's surplus");
+
+    /** The bands of the river as it stands: {the in side's, the out side's}. */
+    public List<List<String>> riverBands() throws Exception {
+        return FollowBench.fx(() -> {
+            TradeScreen.River r = frame.ui.tradeScreen.river();
+            return List.of(r.in().stream().map(TradeScreen.Flow::name).toList(), r.out().stream().map(TradeScreen.Flow::name).toList());
+        });
+    }
+
+    public List<String> riverFaults() throws Exception {
+        return FollowBench.fx(() -> {
+            List<TradeScreen.Flow> in = new ArrayList<>(), out = new ArrayList<>();
+            for (String n : RIVER_IN) in.add(new TradeScreen.Flow(n, "", in.isEmpty() ? 123_456_000 : 23_456, Palette.MONEY));
+            for (String n : RIVER_OUT) out.add(new TradeScreen.Flow(n, "", out.isEmpty() ? 123_456_000 : 23_456, Palette.MONEY));
+            Parent river = frame.ui.tradeScreen.bopRiver(in, out, PanelPieces.CARD_WIDE, TradeScreen.RIVER_TALL, TradeScreen.RIVER_LABEL);
+            new javafx.scene.Scene(new javafx.scene.Group(river));
+            river.applyCss();
+            river.autosize();
+            river.layout();
+            List<Text> texts = new ArrayList<>();
+            every(river, n -> { if (n instanceof Text t && t.getText() != null && !t.getText().isBlank()) texts.add(t); });
+            List<String> faults = new ArrayList<>();
+            over(texts, faults);
+            return faults;
+        });
+    }
+
     /** Every word of a card. */
     public List<String> cardWords(String card) throws Exception {
         return FollowBench.fx(() -> {
@@ -398,6 +611,15 @@ public final class MoneyBench {
     public static double advancesStep() { return PolicyScreen.CEILING_STEP; }
     public static String regimeKey() { return PolicyScreen.XR_REGIME; }
     public static String anchorKey() { return PolicyScreen.XR_ANCHOR; }
+    public static String rate(double v) { return Money.ratePct(v); }
+    public static String money(double thousands) { return BankScreen.m(thousands); }
+    public static double quiet() { return UserInterface.STRIP_INFLATION_QUIET; }
+    public static double over() { return UserInterface.STRIP_INFLATION_OVER_TARGET; }
+    public static double falling() { return UserInterface.STRIP_DEFLATION_ALARM; }
+    public static String hand(boolean rules) { return rules ? CentralDials.RULES : CentralDials.YOURS; }
+    public static final String EXCHANGE = TradeScreen.EXCHANGE_CARD, COVER = TradeScreen.COVER, LEAVE = TradeScreen.LEAVE, DEBT = TradeScreen.DEBT,
+            MONTH = "trade/" + TradeScreen.MONTH, GOODS = "trade/" + TradeScreen.GOODS, PARTNERS = "trade/" + TradeScreen.PARTNERS,
+            THE_RATE = "trade/" + TradeScreen.CURRENCY, RESERVES = "trade/" + TradeScreen.RESERVES;
     public static String you() { return CentralDials.YOU; }
     public static String rule() { return CentralDials.RULE; }
 

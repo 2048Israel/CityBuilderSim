@@ -919,8 +919,18 @@ final class PartnersPage {
 
     /** The nation's figures in one strip (UX12): the map card's rows that are one figure each, the year's growth and prices two; its money is the money card's. */
     private Node figureStrip(PartnersView.Page p) {
+        List<PanelPieces.Figure> out = figuresOf(p.figureRows());
+        if (out.isEmpty()) return PanelPieces.nothing("The world file has no figures for " + p.name() + ".");
+        VBox box = Kept.column(Palette.GAP, PanelPieces.heading("ITS FIGURES", FIGURES_INFO, String.valueOf(p.year())),
+                PanelPieces.figures(out.subList(0, Math.min(8, out.size()))));
+        if (Double.isFinite(p.distanceKm())) box.getChildren().add(Kept.scope("distance", () -> muted(String.format("%,.0f km from the city.", p.distanceKm()))));
+        return box;
+    }
+
+    /** The strip's figures of the map card's rows: each that is a figure. */
+    static List<PanelPieces.Figure> figuresOf(List<NationsMap.Row> rows) {
         List<PanelPieces.Figure> out = new ArrayList<>();
-        for (NationsMap.Row r : p.figureRows()) {
+        for (NationsMap.Row r : rows) {
             String v = r.value();
             if (v == null || v.isEmpty() || NO_FIGURE.equals(v) || NO_DOLLARS.equals(v) || "Its money".equals(r.label()) || r.label().startsWith("Policy")) continue;
             if ("This year".equals(r.label())) {
@@ -932,11 +942,7 @@ final class PartnersPage {
             }
             out.add(PanelPieces.Figure.of(r.label(), v, Palette.TEXT_HEAD, r.rank()));
         }
-        if (out.isEmpty()) return PanelPieces.nothing("The world file has no figures for " + p.name() + ".");
-        VBox box = Kept.column(Palette.GAP, PanelPieces.heading("ITS FIGURES", FIGURES_INFO, String.valueOf(p.year())),
-                PanelPieces.figures(out.subList(0, Math.min(8, out.size()))));
-        if (Double.isFinite(p.distanceKm())) box.getChildren().add(Kept.scope("distance", () -> muted(String.format("%,.0f km from the city.", p.distanceKm()))));
-        return box;
+        return out;
     }
 
     /** Whether anything has crossed between the city and the nation: this month, this year or in a finished one. */
