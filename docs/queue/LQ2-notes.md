@@ -241,6 +241,14 @@ quote/settlement callers, FundCheck 9f and the two-phase save coverage. The
 restored checks above include its actual settlement, ledger, preview and
 save laws. Implementation commits so far: OP2 `1c36c49a7`, LQ2 `1101430aa`.
 
+RB2 is committed as `5426f5114`. Main `47a920150` (0.9.246, UX9+UX10)
+is merged before the study snapshot. Both owned source files merge cleanly;
+the six conflicts are generated maps, regenerated from the merged source.
+The fractional ceiling remains `%.1f` in SectorScreen. The merged `--fast`
+passes, native 0 (`target/LQ2-main246-fast.txt`), with zero firm Stale findings.
+The orchestrator identifies this main update as interface-only with no trace
+move. The study's three cases use one fresh, labelled compiled snapshot.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
