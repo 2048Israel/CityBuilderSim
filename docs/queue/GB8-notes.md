@@ -49,7 +49,8 @@ word `gate-id.sh` (absent on main) cannot be asked about. The cause was the brie
   a build, and the flock and `/proc` ones). The Linux-only additions (a real serve of each kind seen once by `--status`, as
   `--heavy` has it) **have not run**: I may not run my own commands on the box, and there is no WSL here. They are the same
   `ok` lines as the canned ones with a real `ps`; run `sh tools/check-box-selftest.sh` on the box once, as GB7's 141 were.
-- **`sh tools/ship-selftest.sh`: SHIPST**
+- **`sh tools/ship-selftest.sh`: 237 of 237 on the laptop** (about 45 minutes; the 35 new cases and BT1's changed one among them). Its
+  GB1/GB2/GB3 box sections ran as they do here, the flock and `/proc` ones skipped; GB7's own run of it was on the box.
 - **Mutations**, each red, run on a scratch copy against the GB8 cases alone (35 on the real origin of a throwaway repo, 21 s):
   no refusal in `gate.sh`; none in `gate-box.sh`; no `ls-remote`; no ship-file way in; an unreachable origin refusing; `--help` taken
   for an id; the refusal exiting 0; `--nightly` with a word; `--ensemble` unchecked. For `--status` (15 cases, canned box):
@@ -62,7 +63,8 @@ word `gate-id.sh` (absent on main) cannot be asked about. The cause was the brie
   `--serve`, job (`set -- $a`), and the canned box carries the real text of the old command line. (2) My `set -f` for that
   read also switched off the glob of `cbs/reserved/*`, so a reservation never showed ("reserved: none"); the self-test's
   reservation case caught it and `set -f` is now inside the ps loop alone.
-- **`./batch-check.sh --fast`**: FAST.
+- **`./batch-check.sh --fast`**: exit 0 (compile 113 s, maps, Stale 0 firm findings, tree 0 changed). **`./batch-check.sh StaleCheck
+  KnownRedsCheck`**: exit 0, run on the box (docs changed, so Stale's firm half is asserted).
 - **The pick** (`sh tools/pick.sh origin/main HEAD`): NONE of 277 harnesses read what changed; the tool says "review not needed",
   and the brief asks for a stranger's review of the gate's tool all the same.
 
@@ -107,9 +109,11 @@ Nothing: no player sees a tool of the gate. The manual is not this batch's.
 
 ## 7. One in, one out
 
-`git diff --numstat origin/main` over the scripts and the rules a session reads, notes and ship file left out: COUNT. The refusal
-replaces `gate.sh`'s one usage line and the "shipped" mail (4 lines); the rest is new: the look (`--status`, 40 lines), the id
-(`gate-id.sh`, 34) and their tests, which are most of it. Nothing of the existing text was long enough to take back in exchange.
+`git diff --numstat origin/main` over the scripts and the rules a session reads, notes and ship file left out: **+194, -7**
+(`gate-id.sh` 34, `check-box.sh` 50 of which the look is 42, `gate-box.sh` 7, `gate.sh` +5 -2, the two self-tests +79 -3, the
+four documents +19 -2). It is not one in, one out: the refusal and the look are new, no line of the old text was left to take back, and
+the tests are 79 of the 194 (a refusal that is not held by a case on each script is the one that goes missing). The gate's mail and
+usage line are the 7 removed. Said, not hidden.
 
 ## 8. Left for Jerus
 
