@@ -9515,10 +9515,11 @@ public final class CityMap {
         fillInput(tx, ty, in);
     }
 
-    /** ...with the tile's ground given (a view keeps it: MapTiles.terrain(), batch J4) rather than read from the world. */
-    public void tileInput(long tx, long ty, TilePainter.Input in, byte[] terrain) {
+    /** ...with the tile's ground given (a view keeps it: MapTiles.terrain(), batch J4; its relief too since MWT1, null for FLAT) rather than read from the world. */
+    public void tileInput(long tx, long ty, TilePainter.Input in, byte[] terrain, byte[] relief) {
         System.arraycopy(terrain, 0, in.terrain, 0, TilePainter.PLOTS);
-        World.of(worldKey).tileRelief(tx, ty, in.relief);   // the Earth keeps its tiles' relief itself (EarthTerrain.tileRelief()); a generated world's is FLAT
+        if (relief != null) System.arraycopy(relief, 0, in.relief, 0, TilePainter.PLOTS);
+        else Arrays.fill(in.relief, 0, TilePainter.PLOTS, World.FLAT);
         fillInput(tx, ty, in);
     }
 

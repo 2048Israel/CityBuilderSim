@@ -6,6 +6,8 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 WINDOWS=0; case "$(uname -s)" in MINGW*|MSYS*) WINDOWS=1 ;; esac
+# GB8: a first word that is no batch (--help, status, a typo) is refused before anything is opened here or on the box (tools/gate-id.sh).
+[ -n "${CBS_GATE_ON_BOX:-}" ] || { . "$HERE/gate-id.sh"; gate_first gate.sh "$@"; }
 # GB1: a gate box (CBS_GATE_HOST, else ~/.cbs-gate-box) runs the whole call, through tools/gate-box.sh; CBS_GATE_HOST= runs it here.
 [ -n "${CBS_GATE_ON_BOX:-}" ] || [ -z "${CBS_GATE_HOST-$(cat "$HOME/.cbs-gate-box" 2>/dev/null)}" ] || exec sh "$HERE/gate-box.sh" "$@"
 tree_stop() {
@@ -25,7 +27,6 @@ if [ "${1:-}" = --stop ]; then
     sh "$HERE/gate-report.sh" "$RUN"
     exit 0
 fi
-[ "$#" -gt 0 ] || { echo 'usage: tools/gate.sh ID [ship.sh options] | --stop RUN_DIRECTORY'; exit 2; }
 ID=$1; shift
 case "$ID" in ''|*[!A-Za-z0-9_-]*) echo 'gate: invalid batch id'; exit 2 ;; esac
 SOURCE=$(cd "$HERE/.." && git rev-parse --path-format=absolute --git-common-dir) || exit 1
@@ -155,7 +156,7 @@ rm -f "$RUN/active"
 git -C "$CLONE" rev-parse HEAD > "$RUN/head.after"
 git -C "$CLONE" ls-remote origin refs/heads/main "refs/heads/batch/$ID" 'refs/tags/*' > "$RUN/refs.after"
 echo "$CODE" > "$RUN/exit"
-# BW1: the outcome, to the gate's file, the batch's own and, on a publication or a stop, one message to the batch.
+# BW1: the outcome, to the gate's file, the batch's own and, on a stop, one message to the batch (a publication: its state line, GB8).
 CHECKS=$CLONE/target/checks; TAG=$(cat "$RUN/tag" 2>/dev/null); KNOWN=$(grep -c . "$RUN/stages/used-parts" 2>/dev/null) || :
 # BW2: published only when origin's main after the run holds the batch's tip, which the main it began on did not; a dry run
 # never. Main moves under any run when another gate pushes (HS2's dry run beside FB13's ship was told "HS2 shipped",
@@ -182,8 +183,9 @@ V=$(version); set --; [ "$PUBLISHED" = no ] || set -- version="$V"
 bus gate "$ID" "$STEP" "$@" outcome="$OUTCOME" published=$PUBLISHED reused="$REUSED" known_reds="${KNOWN:-0}" \
     skipped="$(names 'skipped (needs' "$CHECKS/suite.txt" 's/ .*//')" timed_out="$(names 'FAIL: timed out after' "$CHECKS/reds.txt" 's/ |.*//')"
 if [ "$PUBLISHED" = yes ]; then
-    AS="untagged on $V"; [ -z "$TAG" ] || AS="as $TAG"
-    bus state "$ID" shipped version="$V"; bus send "$ID" --kind info --body "$ID shipped $AS"
+    # GB8: no mail to the batch: it woke a shipped builder for nothing and held its worktree while the orchestrator cleaned up.
+    # The state line says shipped and the version; the gate's own line above says done, tagged or pushed.
+    bus state "$ID" shipped version="$V"
 elif [ "$STEP" = stopped ]; then
     WHAT=gate; MARKER=", restore the readiness marker"; [ "$DRY" = no ] || { WHAT="dry run"; MARKER=""; }
     {   echo "$ID's $WHAT stopped, $OUTCOME: ${REASON:-the log names no reason}"

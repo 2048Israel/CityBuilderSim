@@ -7,10 +7,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 /**
  * The real Earth's ground on the world's plots: a tile, a plot, a line or a region at a time, each world cell's land and forest (the cells pass), the founding site snapped to dry ground, and a point's sea - spec-earth 3's detail below the data, drawn from earth-1 through EarthData and EarthProj.
@@ -304,28 +305,38 @@ public final class EarthTerrain {
     /** Makes a reader of Earth's data available to the worlds whose keys name it: returns its identity, the key's `data`. A harness's fixture, or the game's file. */
     public static String use(EarthData data) {
         String id = data.identity();
-        synchronized (SOURCES) { SOURCES.put(id, data); }
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (SOURCES) { SOURCES.put(id, data); }
+        } finally {
+            EarthMemory.backTo(was);
+        }
         return id;
     }
 
     /** The reader a key's data names: one use() made available, else the file EarthData.locate() finds when its identity is that. */
     static EarthData source(String identity) {
-        synchronized (SOURCES) {
-            EarthData d = SOURCES.get(identity);
-            if (d != null) return d;
-            Path p = EarthData.locate();
-            if (p != null && Files.isRegularFile(p)) {
-                try {
-                    EarthData f = EarthData.open(p);
-                    if (f.identity().equals(identity)) {
-                        SOURCES.put(identity, f);
-                        return f;
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (SOURCES) {
+                EarthData d = SOURCES.get(identity);
+                if (d != null) return d;
+                Path p = EarthData.locate();
+                if (p != null && Files.isRegularFile(p)) {
+                    try {
+                        EarthData f = EarthData.open(p);
+                        if (f.identity().equals(identity)) {
+                            SOURCES.put(identity, f);
+                            return f;
+                        }
+                        f.close();
+                    } catch (IOException e) {
+                        throw new UncheckedIOException(e);
                     }
-                    f.close();
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
                 }
             }
+        } finally {
+            EarthMemory.backTo(was);
         }
         throw new IllegalStateException("the Earth's data " + identity + " is not here: name it with -D" + EarthData.PROPERTY
                 + "=<path> or put it at " + EarthData.DATA_FILE);
@@ -387,20 +398,25 @@ public final class EarthTerrain {
     static double[] quantile() {
         double[] q = quantile;
         if (q != null) return q;
-        synchronized (EarthTerrain.class) {
-            if (quantile == null) {
-                long[] s = new long[NOISE_HI + 1];
-                for (int k = NOISE_LO; k <= NOISE_HI; k++) s[k] = World.mix(QUANTILE_SALT ^ (k * 0x632BE59BD9B4E019L));
-                double[] v = new double[QUANTILE_SAMPLES];
-                for (int i = 0; i < QUANTILE_SAMPLES; i++) {
-                    long h = World.mix(QUANTILE_SALT + i * 0x9E3779B97F4A7C15L);
-                    long x = h >>> 40, y = World.mix(h) >>> 40;
-                    v[i] = noiseAt(s, x + 0.5, y + 0.5, 1);
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (EarthTerrain.class) {
+                if (quantile == null) {
+                    long[] s = new long[NOISE_HI + 1];
+                    for (int k = NOISE_LO; k <= NOISE_HI; k++) s[k] = World.mix(QUANTILE_SALT ^ (k * 0x632BE59BD9B4E019L));
+                    double[] v = new double[QUANTILE_SAMPLES];
+                    for (int i = 0; i < QUANTILE_SAMPLES; i++) {
+                        long h = World.mix(QUANTILE_SALT + i * 0x9E3779B97F4A7C15L);
+                        long x = h >>> 40, y = World.mix(h) >>> 40;
+                        v[i] = noiseAt(s, x + 0.5, y + 0.5, 1);
+                    }
+                    Arrays.sort(v);
+                    quantile = v;
                 }
-                Arrays.sort(v);
-                quantile = v;
+                return quantile;
             }
-            return quantile;
+        } finally {
+            EarthMemory.backTo(was);
         }
     }
 
@@ -960,22 +976,16 @@ public final class EarthTerrain {
        A PLOT, A LINE, A REGION AND A POINT'S SEA
        ===================================================================== */
 
-    private final Map<Long, byte[]> tiles = new LinkedHashMap<>(256, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Long, byte[]> eldest) {
-            return size() > TILES_KEPT;
-        }
-    };
+    private final EarthMemory<Long, byte[]> tiles = new EarthMemory<>(256, TILES_KEPT);
 
     /** A tile's ground, kept (TILES_KEPT): shared, do not write into it. */
     byte[] keptTile(long tx, long ty) {
         long k = (tx << 32) ^ (ty & 0xffffffffL);
-        synchronized (tiles) {
-            byte[] t = tiles.get(k);
-            if (t != null) return t;
-        }
-        byte[] t = new byte[World.TILE * World.TILE];
+        byte[] t = tiles.get(k);
+        if (t != null) return t;
+        t = new byte[World.TILE * World.TILE];
         tileTerrain(tx, ty, t);
-        synchronized (tiles) { tiles.put(k, t); }
+        tiles.put(k, t);
         return t;
     }
 
@@ -993,8 +1003,7 @@ public final class EarthTerrain {
             Arrays.fill(out, 0, n, World.SALT);
             return;
         }
-        byte[] t;
-        synchronized (tiles) { t = tiles.get((tx << 32) ^ (ty & 0xffffffffL)); }
+        byte[] t = tiles.get((tx << 32) ^ (ty & 0xffffffffL));
         if (t != null) {
             for (int i = 0; i < n; i++) out[i] = column ? t[i * n + at] : t[at * n + i];
             return;
@@ -1183,22 +1192,16 @@ public final class EarthTerrain {
        widest octaves and over it a pixel holds the whole of them.
        ===================================================================== */
 
-    private final Map<Long, byte[]> reliefTiles = new LinkedHashMap<>(256, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Long, byte[]> eldest) {
-            return size() > RELIEF_KEPT;
-        }
-    };
+    private final EarthMemory<Long, byte[]> reliefTiles = new EarthMemory<>(256, RELIEF_KEPT);
 
     /** A tile's relief, kept (RELIEF_KEPT): shared, do not write into it. The tile's cover is drawn first, kept as it is (keptTile()). */
     byte[] keptRelief(long tx, long ty) {
         long k = (tx << 32) ^ (ty & 0xffffffffL);
-        synchronized (reliefTiles) {
-            byte[] t = reliefTiles.get(k);
-            if (t != null) return t;
-        }
-        byte[] t = new byte[World.TILE * World.TILE];
+        byte[] t = reliefTiles.get(k);
+        if (t != null) return t;
+        t = new byte[World.TILE * World.TILE];
         drawRelief(tx, ty, keptTile(tx, ty), t);
-        synchronized (reliefTiles) { reliefTiles.put(k, t); }
+        reliefTiles.put(k, t);
         return t;
     }
 
@@ -1307,13 +1310,9 @@ public final class EarthTerrain {
     /** Cells whose nearest land cell is kept (resolvedCell()) before the memory is cleared: 65,536. */
     static final int RESOLVED_KEPT = 65_536;
 
-    private final Map<Long, Integer> resolved = new HashMap<>();
+    private final Map<Long, Integer> resolved = new ConcurrentHashMap<>();
 
-    private final Map<Long, int[]> landmassTiles = new LinkedHashMap<>(256, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Long, int[]> eldest) {
-            return size() > RELIEF_KEPT;
-        }
-    };
+    private final EarthMemory<Long, int[]> landmassTiles = new EarthMemory<>(256, RELIEF_KEPT);
 
     /** Whether the data has the landmass layer (EarthData.hasRelief()): without it every plot's landmass is 0. */
     public boolean hasLandmasses() { return relief; }
@@ -1332,10 +1331,8 @@ public final class EarthTerrain {
         int cpd = data.landmassCellsPerDegree();
         long wrap = 360L * cpd;
         long key = g * wrap + Math.floorMod(c, wrap);
-        synchronized (resolved) {
-            Integer hit = resolved.get(key);
-            if (hit != null) return hit;
-        }
+        Integer hit = resolved.get(key);
+        if (hit != null) return hit;
         int best = 0;
         long bestD = Long.MAX_VALUE;
         int gridTile = -1;
@@ -1360,23 +1357,18 @@ public final class EarthTerrain {
                 }
             }
         }
-        synchronized (resolved) {
-            if (resolved.size() >= RESOLVED_KEPT) resolved.clear();
-            resolved.put(key, best);
-        }
+        keep(resolved, key, best, RESOLVED_KEPT);
         return best;
     }
 
     /** A tile's landmass, kept (RELIEF_KEPT): shared, do not write into it. The tile's cover is drawn first, kept as it is (keptTile()). */
     int[] keptLandmass(long tx, long ty) {
         long k = (tx << 32) ^ (ty & 0xffffffffL);
-        synchronized (landmassTiles) {
-            int[] t = landmassTiles.get(k);
-            if (t != null) return t;
-        }
-        int[] t = new int[World.TILE * World.TILE];
+        int[] t = landmassTiles.get(k);
+        if (t != null) return t;
+        t = new int[World.TILE * World.TILE];
         drawLandmass(tx, ty, keptTile(tx, ty), t);
-        synchronized (landmassTiles) { landmassTiles.put(k, t); }
+        landmassTiles.put(k, t);
         return t;
     }
 
@@ -1458,23 +1450,29 @@ public final class EarthTerrain {
         if (!relief || tx < 0 || ty < 0 || tx >= World.SIDE / n || ty >= World.SIDE / n) return new int[0];
         // (AP2) Kept a tile (IDS_KEPT): a bridge's survey asks it again for every tile of its corridor at every land purchase.
         long key = (tx << 32) | ty;
-        synchronized (idsKept) {
-            int[] hit = idsKept.get(key);
-            if (hit != null) return hit;
-        }
+        int[] hit = idsKept.get(key);
+        if (hit != null) return hit;
         int[] out = idsNearDrawn(tx, ty);
-        synchronized (idsKept) {
-            if (idsKept.size() >= IDS_KEPT) idsKept.clear();
-            idsKept.put(key, out);
-        }
+        keep(idsKept, key, out, IDS_KEPT);
         return out;
+    }
+
+    /** A thing kept in a memory that is cleared at its most, at normal priority for as long: a map keeps it under a lock of its own (EarthMemory). */
+    private static <V> void keep(Map<Long, V> memory, long key, V thing, int most) {
+        int was = EarthMemory.ceiling();
+        try {
+            if (memory.size() >= most) memory.clear();
+            memory.put(key, thing);
+        } finally {
+            EarthMemory.backTo(was);
+        }
     }
 
     /** Tiles whose landmass ids (idsNear()) are kept before the memory is cleared: 100,000 (about 8 MB), Landmasses.NEAR_KEPT's size. */
     static final int IDS_KEPT = 100_000;
 
     /** idsNear() by tile, (tx << 32 | ty): the data is frozen, so a tile's window of cells never changes; shared, do not write into one. */
-    private final Map<Long, int[]> idsKept = new HashMap<>();
+    private final Map<Long, int[]> idsKept = new ConcurrentHashMap<>();
 
     /** idsNear() read from the cells, never kept: a harness's (LandmassCheck, AP2) beside idsNear(). */
     int[] idsNearDrawn(long tx, long ty) {
@@ -1663,22 +1661,23 @@ public final class EarthTerrain {
         private static final Map<EarthData, FarShares> OF = new WeakHashMap<>();
         /** A tile built and found flat or without land, kept in place of an array. */
         private static final byte[] NONE = new byte[0];
-        private final byte[][] tiles = new byte[EarthData.TILES][];
+        private final AtomicReferenceArray<byte[]> tiles = new AtomicReferenceArray<>(EarthData.TILES);
 
         static FarShares of(EarthData d) {
-            synchronized (OF) { return OF.computeIfAbsent(d, k -> new FarShares()); }
+            int was = EarthMemory.ceiling();
+            try {
+                synchronized (OF) { return OF.computeIfAbsent(d, k -> new FarShares()); }
+            } finally {
+                EarthMemory.backTo(was);
+            }
         }
 
         /** Tile t's blocks, three planes of (cpd / FAR_BLOCK)^2; null where the tile has no slope to speak of. */
         byte[] blocks(EarthData d, int t) {
-            synchronized (this) {
-                byte[] b = tiles[t];
-                if (b != null) return b == NONE ? null : b;
-            }
-            byte[] b = build(d, t);
-            synchronized (this) {
-                if (tiles[t] == null) tiles[t] = b == null ? NONE : b;
-            }
+            byte[] b = tiles.get(t);
+            if (b != null) return b == NONE ? null : b;
+            b = build(d, t);
+            tiles.compareAndSet(t, null, b == null ? NONE : b);
             return b;
         }
 
@@ -1757,25 +1756,15 @@ public final class EarthTerrain {
     /** A district's water where it lies off the world or off the planet: no river and no small lake. */
     private static final Water NO_WATER = new Water();
 
-    private final Map<Integer, Water> dataTiles = new LinkedHashMap<>(64, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Integer, Water> eldest) {
-            return size() > DATA_TILES_KEPT;
-        }
-    };
+    private final EarthMemory<Integer, Water> dataTiles = new EarthMemory<>(64, DATA_TILES_KEPT);
 
-    private final Map<Long, Water> districts = new LinkedHashMap<>(256, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Long, Water> eldest) {
-            return size() > DISTRICTS_KEPT;
-        }
-    };
+    private final EarthMemory<Long, Water> districts = new EarthMemory<>(256, DISTRICTS_KEPT);
 
     /** A 1-degree tile's rivers and small lakes through the projection, kept: every run's segments as stored (one crossing the tile's edge is in each tile it touches), each half-width at least RIVER_MIN_HALF. */
     private Water dataTile(int tile) {
-        synchronized (dataTiles) {
-            Water w = dataTiles.get(tile);
-            if (w != null) return w;
-        }
-        Water w = new Water();
+        Water w = dataTiles.get(tile);
+        if (w != null) return w;
+        w = new Water();
         double[] a = new double[2], b = new double[2];
         for (EarthData.Run run : data.rivers(tile)) {
             boolean have = run.size() > 0 && proj.plotOf(run.lat(0), run.lon(0), a);
@@ -1794,7 +1783,7 @@ public final class EarthTerrain {
             if (!proj.plotOf(sl.lat(k), sl.lon(k), a)) continue;
             w.addLake(a[0], a[1], Math.sqrt(sl.areaKm2(k) * 1e6 / Math.PI) / World.PLOT_M);
         }
-        synchronized (dataTiles) { dataTiles.put(tile, w); }
+        dataTiles.put(tile, w);
         return w;
     }
 
@@ -1804,12 +1793,10 @@ public final class EarthTerrain {
     /** A district's rivers and small lakes, kept: those of the 1-degree tiles within WATER_PAD_DEG of it whose reach touches it. */
     private Water water(long dx, long dy) {
         long key = (dx << 32) ^ (dy & 0xffffffffL);
-        synchronized (districts) {
-            Water w = districts.get(key);
-            if (w != null) return w;
-        }
-        Water w = districtWater(dx, dy);
-        synchronized (districts) { districts.put(key, w); }
+        Water w = districts.get(key);
+        if (w != null) return w;
+        w = districtWater(dx, dy);
+        districts.put(key, w);
         return w;
     }
 
@@ -2829,11 +2816,16 @@ public final class EarthTerrain {
     /** The cells pass and the snap, once (World.build() asks). */
     void build() {
         if (built) return;
-        synchronized (this) {
-            if (built) return;
-            cellsPass();
-            snap();
-            built = true;
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (this) {
+                if (built) return;
+                cellsPass();
+                snap();
+                built = true;
+            }
+        } finally {
+            EarthMemory.backTo(was);
         }
     }
 
@@ -2878,11 +2870,7 @@ public final class EarthTerrain {
     /** Depths kept, by plot: 4,096 (a field's depth is asked again every time the city's ground changes). */
     static final int DEPTHS_KEPT = 4096;
 
-    private final Map<Long, Double> depths = new LinkedHashMap<>(256, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Long, Double> eldest) {
-            return size() > DEPTHS_KEPT;
-        }
-    };
+    private final EarthMemory<Long, Double> depths = new EarthMemory<>(256, DEPTHS_KEPT);
 
     /**
      * The sea's depth at a plot's centre, metres below its level (ET1, the
@@ -2896,14 +2884,12 @@ public final class EarthTerrain {
     public double depthAt(long x, long y) {
         if (!World.salt(terrainAt(x, y))) return 0;
         long k = (x << 32) ^ (y & 0xffffffffL);
-        synchronized (depths) {
-            Double d = depths.get(k);
-            if (d != null) return d;
-        }
+        Double d = depths.get(k);
+        if (d != null) return d;
         if (!data.hasRelief()) throw new IllegalStateException("this data has no depth layer; earth-2.bin does (" + data.identity() + ")");
         double[] ll = new double[2];
         double depth = proj.latLonOfPlot(x + 0.5, y + 0.5, ll) ? depthOf(ll[0], ll[1]) : EarthData.DEPTH_DEEPEST_M;
-        synchronized (depths) { depths.put(k, depth); }
+        depths.put(k, depth);
         return depth;
     }
 
@@ -3068,9 +3054,14 @@ public final class EarthTerrain {
     private PointWeights pointWeights() {
         PointWeights p = pointWeights;
         if (p == null) {
-            synchronized (this) {
-                if (pointWeights == null) pointWeights = new PointWeights(geology());
-                p = pointWeights;
+            int was = EarthMemory.ceiling();
+            try {
+                synchronized (this) {
+                    if (pointWeights == null) pointWeights = new PointWeights(geology());
+                    p = pointWeights;
+                }
+            } finally {
+                EarthMemory.backTo(was);
             }
         }
         return p;

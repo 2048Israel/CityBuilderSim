@@ -958,8 +958,13 @@ public final class Geology {
 
     /** The geology of a data file, made once a reader: its classes the rules' with the hand table over them. Refused where a hand row's province is not the data's, a KNOWN row's province is missing, differently named or already holds a figure, or a patch's code is not the data's. */
     public static Geology of(EarthData d) {
-        synchronized (OF) {
-            return OF.computeIfAbsent(d, Geology::new);
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (OF) {
+                return OF.computeIfAbsent(d, Geology::new);
+            }
+        } finally {
+            EarthMemory.backTo(was);
         }
     }
 
