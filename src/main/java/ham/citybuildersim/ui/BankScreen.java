@@ -698,12 +698,13 @@ final class BankScreen {
 
     /* ------------------------------ the stance ------------------------------ */
 
-    /** Good at or over its target, a warning while it rebuilds, bad under the minimum or failed. */
+    /** Good at or over its target, a warning while it rebuilds or its capital plan holds it over the minimum (BKH1), bad under the minimum or failed. */
     static String stanceTone(Bank bank) {
         return switch (bank.payoutStance()) {
             case PAYING, RETURNING -> Palette.GOOD;
             case REBUILDING        -> Palette.WARN;
-            case UNDER_MINIMUM, FAILED -> Palette.BAD;
+            case UNDER_MINIMUM     -> bank.isUnderMinimum() ? Palette.BAD : Palette.WARN;
+            case FAILED            -> Palette.BAD;
             case NO_BANK           -> Palette.TEXT_MUTED;
         };
     }
@@ -731,7 +732,7 @@ final class BankScreen {
         return switch (bank.payoutStance()) {
             case PAYING, RETURNING -> "HEALTHY";
             case REBUILDING        -> "REBUILDING";
-            case UNDER_MINIMUM     -> "UNDER ITS MINIMUM";
+            case UNDER_MINIMUM     -> bank.onCapitalPlan() ? "CAPITAL PLAN" : "UNDER ITS MINIMUM";
             case FAILED            -> "FAILED";
             case NO_BANK           -> "NO BANK";
         };
@@ -4821,11 +4822,13 @@ final class BankScreen {
 
     /** The payout rule (Capital 1948). */
     static String payoutInfo() {
-        return String.format("Under its target it keeps everything. Inside its band it pays out %.0f%% of its profit after "
+        return String.format("Once a month closes with it under its minimum it is on a capital plan: it pays no dividend, buys no "
+                + "share back and repays the city nothing until it has closed %d months in a row at or over it. "
+                + "Off one, under its target it keeps everything. Inside its band it pays out %.0f%% of its profit after "
                 + "tax, never so much that it would fall under the target; over the top it also returns a twelfth of the "
                 + "excess a month. Its desk buys its own shares back only with what it holds over its target, never taking "
                 + "it under, and issues new ones only while it is under it; it buys other companies' shares only while its "
-                + "capital carries them at the desk's weight.", Bank.PAYOUT_IN_BAND * 100);
+                + "capital carries them at the desk's weight.", Bank.RESTORATION_MONTHS, Bank.PAYOUT_IN_BAND * 100);
     }
 
     /** PAYOUT: its decision; last month's profit after tax with what it paid and bought back on it; what it held over its target and the top; the year's. */
@@ -4967,7 +4970,8 @@ final class BankScreen {
         return String.format("Each block is repaid whole at its %d-month anniversary, at par with its unpaid dividends: from "
                 + "what the bank holds over its target first, and the rest by selling new shares to the public - the "
                 + "households, then the world - which dilutes the city's own. Once none is left it buys the city's warrants "
-                + "back at their value, the same way. No common dividend is paid while any preferred dividend is owed.",
+                + "back at their value, the same way. On its capital plan it pays and repays none of it; the dividends accrue. "
+                + "No common dividend is paid while any preferred dividend is owed.",
                 Bank.PREFERRED_REDEEM_MONTHS);
     }
 
@@ -5219,13 +5223,15 @@ final class BankScreen {
        offered two loans first, as the land office's cards side by side
        (Pieces.offerCard(), since 0.7.33; Build's statement page's until
        then), then buys. Decline, and the bank asks again in
-       a quarter while it is still under its minimum.
+       a quarter while its capital plan holds. The card stands with the plan
+       (BKH1): a month it holds the bank at its target asks for nothing.
        ===================================================================== */
 
     VBox preferredOffer() {
         Game game = ui.game;
         Bank bank = game.getBank();
-                double size = game.preferredOfferSize();
+        double size = game.preferredOfferSize();
+        boolean asks = size > 0;
         double shortBy = game.preferredOfferShortBy();
         java.util.function.DoubleFunction<String> written = Money::money;
 
@@ -5234,8 +5240,10 @@ final class BankScreen {
                 Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
                 money(game.preferredOfferWarrantValue()), unitPrice(game.preferredOfferStrike()));
         VBox c = actionCard(Icons.BANK, Palette.WARN, "The bank asks the city for capital",
-                "It is under its minimum capital and asks the city to buy " + terms,
-                "The bank is under its minimum capital and asks the city to buy " + terms + " The terms: its dividend is "
+                asks ? "It fell under its minimum capital and asks the city to buy " + terms
+                        : "Its capital is back at its target and it asks for nothing this month. The offer stands until its capital plan ends: "
+                                + bank.adequateCapitalMonths() + " of " + Bank.RESTORATION_MONTHS + " months in a row over its minimum so far.",
+                "A bank that fell under its minimum capital asks the city to buy " + terms + " The terms: its dividend is "
                         + "cumulative - what the bank cannot pay accrues - and no common dividend is paid while any is owed. "
                         + "For three years it buys back none of its shares and raises no dividend a share. It counts in the "
                         + "bank's capital, ahead of its common. At its third anniversary the bank repays it at par with any "
@@ -5296,10 +5304,10 @@ final class BankScreen {
         }
         HBox act = Kept.scope("act", () -> {
             Button accept = Kept.of(Button.class, Button::new);
-            accept.setText("Accept – buy " + money(size));
-            Kept.give(accept.disableProperty(), shortBy > 0);
+            accept.setText(asks ? "Accept – buy " + money(size) : "Nothing asked this month");
+            Kept.give(accept.disableProperty(), shortBy > 0 || !asks);
             // Set on both sides (KP5): a button kept from a draw with the treasury short is not left grey of its green.
-            accept.setStyle(shortBy > 0 ? "" : "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;"
+            accept.setStyle(shortBy > 0 || !asks ? "" : "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;"
                     + " -fx-padding: 8 18 8 18;");
             Kept.give(accept.onActionProperty(), e -> { game.acceptPreferredOffer(); showBankMenu(); });
             Button decline = Kept.of(Button.class, Button::new);
@@ -5311,8 +5319,9 @@ final class BankScreen {
         });
         c.getChildren().add(act);
         c.getChildren().add(noteLine(String.format("Declined, it asks again in %d months.", TreasuryFund.OFFER_AGAIN_MONTHS),
-                String.format("Declined, it asks again in %d months if it is still under its minimum. Left unanswered it "
-                        + "waits, and a time skip passes without the city's capital.", TreasuryFund.OFFER_AGAIN_MONTHS), 1100));
+                String.format("Declined, it asks again in %d months while its capital plan holds. Left unanswered it waits "
+                        + "until the plan ends, %d months in a row at or over its minimum, and a time skip passes without the "
+                        + "city's capital.", TreasuryFund.OFFER_AGAIN_MONTHS, Bank.RESTORATION_MONTHS), 1100));
         return c;
     }
 

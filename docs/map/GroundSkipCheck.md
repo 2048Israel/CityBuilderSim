@@ -1,4 +1,4 @@
-# GroundSkipCheck.java - 338 lines · 12 methods · 5 constants · harnesses
+# GroundSkipCheck.java - 352 lines · 13 methods · 6 constants · harnesses
 
 `ham/citybuildersim/GroundSkipCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -33,16 +33,16 @@
 >   4. EACH CITY KEEPS ITS OWN LOOK. Two towns built alike and skipped watched in step, a month of one and a month of
 >      the other, look at their ground in the same months and end alike: the record of the last look is the city's.
 
-**Uses:** [LongPlaytest](LongPlaytest.md) (46), [Game](Game.md) (20), [BuildAdvice](BuildAdvice.md) (13), [LandManager](LandManager.md) (5), [Sectors](Sectors.md) (2), [GameFiles](GameFiles.md) (2), [CityLand](CityLand.md) (2), [LandParcel](LandParcel.md) (2), [DebtManager](DebtManager.md) (1), [LandMarket](LandMarket.md) (1)
+**Uses:** [LongPlaytest](LongPlaytest.md) (48), [Game](Game.md) (21), [BuildAdvice](BuildAdvice.md) (15), [LandManager](LandManager.md) (5), [Sectors](Sectors.md) (2), [GameFiles](GameFiles.md) (2), [CityLand](CityLand.md) (2), [LandParcel](LandParcel.md) (2), [DebtManager](DebtManager.md) (1), [LandMarket](LandMarket.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 169 | · · 1. the old skip |
-| 210 | · · 2. the watched skip |
-| 266 | · · 3. the unaffordable offer |
-| 316 | · · 4. each city its own look |
+| 183 | · · 1. the old skip |
+| 224 | · · 2. the watched skip |
+| 280 | · · 3. the unaffordable offer |
+| 330 | · · 4. each city its own look |
 
 ## Constants
 
@@ -52,7 +52,8 @@
 | 45 | `GroundSkipCheck.SKIP` | `60` | The rhythm's sixty-month skip (LongPlaytest.main(), stop % 6 == 3): the gap the default playtest's m743-m805 was. |
 | 48 | `GroundSkipCheck.UNDER_THE_LINE` | `.002` | How far under the player's line the fixture leaves the ground built on: a look there buys nothing. |
 | 94 | `GroundSkipCheck.TOWN_MONTHS` | `240` | The months the town is played before its look: past the founding's surge, when the businesses' forecast reads a town growing by the tenth of a percent a month and not by percents. |
-| 98 | `GroundSkipCheck.TOWN_SLOT` | `1` |  |
+| 97 | `GroundSkipCheck.TOWN_SEARCH` | `36` | The months past TOWN_MONTHS the town may be played on until its growth is the look's premise (holdsTheHorizonNotTheSkip()). |
+| 101 | `GroundSkipCheck.TOWN_SLOT` | `1` |  |
 
 ## Fields (state)
 
@@ -61,24 +62,25 @@
 | 39 | `static int fails` |  |
 | 40 | `static PrintStream out` |  |
 | 67 | `static Game audited` | The city whose M0 the playtest's audit read last. |
-| 97 | `static GameFiles townFiles` | The town's save, in its own scratch folder, which each section loads a copy of. |
+| 100 | `static GameFiles townFiles` | The town's save, in its own scratch folder, which each section loads a copy of. |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 301 | **type** `public class GroundSkipCheck` | The test player's ground across its long skips (LP-G1): a growing town whose ground holds the look's BuildAdvice.HORIZON months but not the skip after it, skipped as the player skipped until LP-G1 and as it skips now ... |
+| 38 | 315 | **type** `public class GroundSkipCheck` | The test player's ground across its long skips (LP-G1): a growing town whose ground holds the look's BuildAdvice.HORIZON months but not the skip after it, skipped as the player skipped until LP-G1 and as it skips now ... |
 | 50 | 4 | `static void check(String label, boolean ok)` |  |
 | 55 | 5 | `static void quietly(Runnable action)` |  |
 | 62 | 3 | `static void month(Game g)` | One month of the player's own play, as the playtest's skip runs it (LongPlaytest.runPlayer()). |
 | 75 | 7 | `static void play(Game g)` | A month of runPlayer() on `g`, the audit's M0 its own: LongPlaytest.lastM0 is one static for the JVM, and this harness plays several towns, so a month of another town than the last is first given its own M0 - else its... |
 | 84 | 3 | `static boolean landlordsHeld(Game g)` | Whether the landlords' order held for ground this month (Game.getLandBlockedSectors(): BusinessInvestment's noLand()). |
 | 89 | 3 | `static double homesOnSite(Game g)` | The homes the landlords have on site. |
-| 101 | 13 | `static void playTheTown()` | The playtest's own town, today's (LongPlaytest.probeTodayCity(), R1g: its moment is today's played path's; then probePlay(): its rhythm of skips, looks and moves) to TOWN_MONTHS, saved. |
-| 120 | 14 | `static Game town()` | A copy of the town, loaded from its save, at its look: the look made (keepGroundAhead()), then its dry ground built on up to UNDER_THE_LINE below the player's line (LandManager.allocate(), as LandCheck 22 builds a cit... |
-| 136 | 1 | **type** `record Seen(int month, double cash, double used, double line, int sinceLook, boolean held, double onSite, S...` | What a month of a skip saw. |
-| 138 | 6 | `static Seen seen(Game g)` |  |
-| 146 | 5 | `static java.util.Map<String, Integer> findingCounts()` | The months the playtest's audit has flagged each finding in so far, by its name (LongPlaytest.Finding.count). |
-| 157 | 5 | `static java.util.Set<String> flaggedSince(java.util.Map<String, Integer> before)` | The findings the audit flagged since `before`: each whose count of months grew, so a name the founding, the town's play or an earlier section raised already is counted again when a month of this skip raises it again (... |
-| 163 | 175 | `public static void main(String[] args) throws Exception` |  |
+| 104 | 14 | `static void playTheTown()` | The playtest's own town, today's (LongPlaytest.probeTodayCity(), R1g: its moment is today's played path's; then probePlay(): its rhythm of skips, looks and moves) to TOWN_MONTHS, saved. |
+| 123 | 5 | `static boolean holdsTheHorizonNotTheSkip(Game g)` | The look's premise: ground built on up to the player's line holds HORIZON months' growth with the slack and not the skip's. |
+| 134 | 14 | `static Game town()` | A copy of the town, loaded from its save, at its look: the look made (keepGroundAhead()), then its dry ground built on up to UNDER_THE_LINE below the player's line (LandManager.allocate(), as LandCheck 22 builds a cit... |
+| 150 | 1 | **type** `record Seen(int month, double cash, double used, double line, int sinceLook, boolean held, double onSite, S...` | What a month of a skip saw. |
+| 152 | 6 | `static Seen seen(Game g)` |  |
+| 160 | 5 | `static java.util.Map<String, Integer> findingCounts()` | The months the playtest's audit has flagged each finding in so far, by its name (LongPlaytest.Finding.count). |
+| 171 | 5 | `static java.util.Set<String> flaggedSince(java.util.Map<String, Integer> before)` | The findings the audit flagged since `before`: each whose count of months grew, so a name the founding, the town's play or an earlier section raised already is counted again when a month of this skip raises it again (... |
+| 177 | 175 | `public static void main(String[] args) throws Exception` |  |
 
