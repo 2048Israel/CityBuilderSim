@@ -2106,7 +2106,7 @@ final class ServicesScreen {
         boolean none = ovens <= 0 && service.getCremations() <= 0;
         String cremated = none ? "No crematorium is staffed, and nobody was cremated this month."
                 : flowText(service.getCremations()) + " cremated of " + people(ovens) + " the staffed ovens take";
-        page.getChildren().add(Kept.scope("crematoria", () -> none ? PanelPieces.nothing(cremated)
+        page.getChildren().add(Kept.scope(none ? "no crematoria" : "crematoria", () -> none ? PanelPieces.nothing(cremated)
                 : card(supplyBar(0, ovens, service.getCremations(), Palette.PEOPLE, null, null, cremated, PanelPieces.CARD_WIDE, 8),
                         PanelPieces.note(cremated, Palette.TEXT_LABEL))));
         page.getChildren().add(Kept.scope("fee", this::deathFeeLine));
@@ -2295,12 +2295,12 @@ final class ServicesScreen {
         page.getChildren().add(Kept.scope("adult head", () -> PanelPieces.heading("ADULT STUDY", null,
                 "the diploma-holders go on to college or to university")));
         for (EducationType t : new EducationType[] {EducationType.COLLEGE, EducationType.UNIVERSITY}) {
-            page.getChildren().add(Kept.scope(t, () -> unbuilt(t) ? unbuiltRow(t) : schoolRow(t, all)));
+            page.getChildren().add(Kept.scope(t + (unbuilt(t) ? " not built" : ""), () -> unbuilt(t) ? unbuiltRow(t) : schoolRow(t, all)));
         }
         page.getChildren().add(Kept.scope("professions head", () -> PanelPieces.heading("THE LICENSED PROFESSIONS", PROFESSIONS_INFO,
                 "from university: each licenses a job no other school can")));
         for (EducationType t : EducationType.values()) {
-            if (t.isProfessional()) page.getChildren().add(Kept.scope(t, () -> unbuilt(t) ? unbuiltRow(t) : schoolRow(t, all)));
+            if (t.isProfessional()) page.getChildren().add(Kept.scope(t + (unbuilt(t) ? " not built" : ""), () -> unbuilt(t) ? unbuiltRow(t) : schoolRow(t, all)));
         }
         page.getChildren().add(Kept.scope("in class", () -> PanelPieces.note(people(sum(ui.game.getEducation().getStudying()))
                 + " adults are in class, out of the workforce until they finish.", Palette.TEXT_MUTED)));

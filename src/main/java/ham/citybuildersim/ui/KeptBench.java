@@ -4418,6 +4418,31 @@ public final class KeptBench {
         return out;
     }
 
+    /**
+     * WHO GOES SHORT's rows in the panel in the two shapes a month can draw them in - every kind at one share, a line each; the
+     * kinds parted, a bar each - kept from the one into the other and back, beside the same rows built new: the lines of the
+     * kept that are not the new's, none when every draw is what a new page shows (KeptCheck 84).
+     */
+    public List<String> shortRowsReshaped() {
+        List<PeopleScreen.ShortRow> same = List.of(new PeopleScreen.ShortRow(0, "One adult", 1, "got the whole basket", "no food voucher"),
+                new PeopleScreen.ShortRow(1, "A couple, one child", 1, "got the whole basket", "3 on food assistance"));
+        List<PeopleScreen.ShortRow> parted = List.of(new PeopleScreen.ShortRow(0, "One adult", .5, "got 50% of the basket", "12 on food assistance"),
+                new PeopleScreen.ShortRow(1, "A couple, one child", 1, "got the whole basket", "no food voucher"));
+        Kept.Pool kept = new Kept.Pool();
+        List<String> out = new ArrayList<>();
+        for (List<PeopleScreen.ShortRow> rows : List.of(same, parted, same)) {
+            Node[] drawn = new Node[2];
+            Kept.draw(kept, () -> drawn[0] = ui.peopleScreen.panelShortRows(rows));
+            Kept.draw(new Kept.Pool(), () -> drawn[1] = ui.peopleScreen.panelShortRows(rows));
+            List<String> a = new ArrayList<>(), b = new ArrayList<>();
+            sign(drawn[0], "", a);
+            sign(drawn[1], "", b);
+            if (a.size() != b.size()) out.add(a.size() + " lines kept, " + b.size() + " new");
+            for (int i = 0; i < Math.min(a.size(), b.size()); i++) if (!a.get(i).equals(b.get(i))) out.add(a.get(i) + " / new: " + b.get(i));
+        }
+        return out;
+    }
+
     /** Whether a signature writes a node's place and size to four decimals instead of one (-Dkeptbench.precise=true). */
     static final boolean PRECISE = Boolean.getBoolean("keptbench.precise");
 

@@ -110,6 +110,12 @@ bottom line) and, with nothing billed yet, "Nothing is spent on the schools yet:
 one sum `educationNotRunYet()` and they read. PanelPagesCheck 6 asks the founding schools alone first, then takes them and whoever is in
 class away (the save from before both) for the city with no school: its fixture, where retiring the city's own schools was enough before EDU2.
 
+**The first dry run** (on the merge with 0.9.245, the whole suite) had one red, KeptCheck 84, and it was this batch's: the rows of WHO GOES SHORT in
+the panel are a line each while every kind got one share and a bar each when the shares part, and both shapes were drawn under one kept key, so
+a month that changed the shape left the row the other's alignment. A key a shape now, and the same for the schools' rows (built, not built) and
+the crematoria's. Whether the city parts them in section 84's months is its path (the box's did, the laptop's did not), so
+`KeptBench.shortRowsReshaped()` draws one shape over the other on any city (KeptCheck 84; red with the one key put back).
+
 **On the merge with 0.9.244** (UX15): `--fast` (Stale 0 firm) and 38 harnesses of UX9, UX10 and UX15 on the box, all green but KeptCheck 84,
 which found a fault of this batch: an open household whose cell empties put itself away in the middle of Household money's draw, after the
 page had chosen what to show, so that month drew the quiet card and the next draw the most common household's books. It is put away before
