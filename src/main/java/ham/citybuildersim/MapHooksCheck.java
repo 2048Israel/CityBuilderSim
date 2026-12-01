@@ -1118,6 +1118,15 @@ public class MapHooksCheck {
             check("...and drawn again none is made or looked at", r[0] == 0 && r[1] == 0 && r[2] == 0 && r[3] == 0 && at.outlined().size() == shown, java.util.Arrays.toString(r));
         }
 
+        // A view of more districts than the map keeps the sites' lists of: what is held is known to stand by the district alone.
+        List<CityMap.Apart> held = new ArrayList<>();
+        for (CityMap.District d : m.districts()) held.add(m.sitesOn(d, null));
+        for (int i = 0; i <= CityMap.SITE_LISTS_KEPT; i++) m.siteList(1_000 + i, 1_000);
+        long[] listed = m.standCounts();
+        int moved = 0;
+        for (int i = 0; i < held.size(); i++) if (m.sitesOn(m.districts().get(i), held.get(i)) != held.get(i)) moved++;
+        check("with the sites' lists let go, those held stand and nothing is indexed", moved == 0 && read(m, listed)[3] == 0, moved + " of " + held.size());
+
         // The pointer on one of them.
         java.util.Map<List<Long>, Integer> onTile = new java.util.HashMap<>();
         for (List<CityMap.Standing> some : List.of(loose, inPlans)) for (CityMap.Standing s : some) {

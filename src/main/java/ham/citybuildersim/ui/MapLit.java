@@ -278,7 +278,7 @@ final class MapLit {
             if (h == null) continue;
             long left = dx * CityMap.TILES_A_SIDE, top = dy * CityMap.TILES_A_SIDE, n = CityMap.TILES_A_SIDE - 1;
             // A site reaches a tile past its district at most.
-            h.sites.take(map.sitesOn(d), types);
+            h.sites.take(map.sitesOn(d, h.sites.of), types);
             reach(h.sites, Math.max(tx0, left - 1), Math.max(ty0, top - 1), Math.min(tx1, left + n + 1), Math.min(ty1, top + n + 1), loose);
             if (left > tx1 || top > ty1 || left + n < tx0 || top + n < ty0) continue;
             parts.add(new Part(h, left, top, (int) Math.max(0, tx0 - left), (int) Math.max(0, ty0 - top), (int) Math.min(n, tx1 - left), (int) Math.min(n, ty1 - top)));

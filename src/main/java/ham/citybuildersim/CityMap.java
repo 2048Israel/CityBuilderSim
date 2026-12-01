@@ -9638,7 +9638,7 @@ public final class CityMap {
     }
 
     /** The mines and wells of the types wanted on the sites of district d's ground, a box a site, into out. The screen's thread. */
-    public void sitesIn(District d, boolean[] wanted, List<Standing> out) { sitesOn(d).all(wanted, out); }
+    public void sitesIn(District d, boolean[] wanted, List<Standing> out) { sitesOn(d, null).all(wanted, out); }
 
     /** District d's buildings of the types wanted, its sites' too, into out: false, and nothing added, while its plan is not drawn. The screen's thread. */
     public boolean standingIn(District d, boolean[] wanted, List<Standing> out) {
@@ -9657,6 +9657,8 @@ public final class CityMap {
         private final CityMap map;
         /** What it was read from: another is made when that is no longer the one that stands. */
         private final Object from;
+        /** A district's sites: the version of it and the sites' generation they were read at, so one held on to is known without its list. */
+        private long version, gen = -1;
         private int n;
         private int[] types = new int[8], ws = new int[8], hs = new int[8];
         private long[] xs = new long[8], ys = new long[8];
@@ -9791,8 +9793,14 @@ public final class CityMap {
         @Override protected boolean removeEldestEntry(Map.Entry<Long, Apart> e) { return size() > SITE_LISTS_KEPT; }
     };
 
-    /** The mines and wells on the sites of district d's ground, a box a site: a site is under a tile across and is its middle's district's, so it may reach a tile past the district. The same one while the district's list of sites stands. The screen's thread. */
-    public Apart sitesOn(District d) { return sitesOn(d.dx, d.dy); }
+    /** The mines and wells on the sites of district d's ground, a box a site: a site is under a tile across and is its middle's district's, so it may reach a tile past the district. The same one while the district's list of sites stands: `was`, the one handed out last, with the list not asked for. The screen's thread. */
+    public Apart sitesOn(District d, Apart was) {
+        if (was != null && was.version == d.version && was.gen == siteGen) return was;
+        Apart now = sitesOn(d.dx, d.dy);
+        now.version = d.version;
+        now.gen = siteGen;
+        return now;
+    }
 
     private Apart sitesOn(int dx, int dy) {
         List<DrawnSite> list = siteList(dx, dy);

@@ -10,9 +10,9 @@
 > (UserInterface.start at 1920x1080 on a transparent stage off the screen) with the frame's handles: every reading and
 > every press runs on the FX thread and is followed by the layout's pulses.
 
-**Uses:** [FollowBench](FollowBench.md) (21), [PagePictures](PagePictures.md) (12), [Frame](Frame.md) (9), [UserInterface](UserInterface.md) (6), [Alerts](Alerts.md) (6), [AlertRow](AlertRow.md) (4), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
+**Uses:** [FollowBench](FollowBench.md) (21), [PagePictures](PagePictures.md) (12), [Frame](Frame.md) (9), [UserInterface](UserInterface.md) (7), [Alerts](Alerts.md) (6), [AlertRow](AlertRow.md) (4), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
 
-**Used by (3):** [FrameCheck](FrameCheck.md), [MapBench](MapBench.md), [MapHooksCheck](MapHooksCheck.md)
+**Used by (5):** [FrameCheck](FrameCheck.md), [MapBench](MapBench.md), [MapHooksCheck](MapHooksCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md)
 
 ## Sections
 
@@ -46,7 +46,7 @@
 | line | field | says |
 |---:|---|---|
 | 37 | `private final Game g` |  |
-| 38 | `private UserInterface ui` |  |
+| 38 | `UserInterface ui` |  |
 | 39 | `private Stage stage` |  |
 | 510 | `private javafx.geometry.Insets padded` | The page column's padding before the first monthGrowing(), or null before it. |
 
@@ -75,11 +75,11 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 81 | 1 | `UserInterface ui()` | The window, for a bench built on this one (MapBench). |
-| 83 | 3 | `private<T> T read(Callable<T> c) throws Exception` |  |
+| 83 | 3 | `<T> T read(Callable<T> c) throws Exception` |  |
 | 88 | 1 | `public String screen() throws Exception` | The screen on show (UserInterface.currentScreen). |
 | 91 | 1 | `public String mode() throws Exception` | How the sheet is laid: "ground", "wide", "panel" or "menu" (Frame.modeName()). |
 | 94 | 1 | `public double[] window() throws Exception` | The window's size, as the stage has it. |
-| 97 | 5 | `private static double[] box(Node n)` | A node's box in the scene: {x, y, width, height}; null when it is not on the scene or not shown. |
+| 97 | 5 | `static double[] box(Node n)` | A node's box in the scene: {x, y, width, height}; null when it is not on the scene or not shown. |
 | 104 | 1 | `public double[] groundBox() throws Exception` | The stage's middle, the map's ground: its box. |
 | 107 | 1 | `public double[] sheetBox() throws Exception` | The page's sheet: its box, or null while it is put away. |
 | 110 | 1 | `public double[] pathBox() throws Exception` | The path line: its box, or null while it is not shown. |
@@ -93,7 +93,7 @@
 | 133 | 1 | `public boolean landTools() throws Exception` | Whether the land office's map has its own head on the ground (the old expanded map). |
 | 136 | 7 | `public double[] canvasOnGround() throws Exception` | Whether the map's canvas is drawn on the ground (under Frame.ground), and its box there. |
 | 145 | 7 | `public boolean canvasInHero() throws Exception` | Whether the map's canvas is in the office's hero (MapView.smallNode()), on the page. |
-| 153 | 8 | `private Node canvas()` |  |
+| 153 | 8 | `Node canvas()` |  |
 | 163 | 1 | `public double[] view() throws Exception` | The map's view: {1 on Earth else 0, a, b, scale, roll} (MapView.replayView()), or null when it is not on the ground. |
 | 166 | 1 | `public boolean legendShown() throws Exception` | Whether the map's key is out. |
 | 169 | 1 | `public long mapFrames() throws Exception` | Frames the map has drawn (MapView.framesDrawn()). |
@@ -124,7 +124,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 385 | 5 | `private void act(Runnable r) throws Exception` |  |
+| 385 | 5 | `void act(Runnable r) throws Exception` |  |
 | 392 | 1 | `public void rail(String key) throws Exception` | A rail button pressed, as the player's click does (its page again closes it). |
 | 395 | 6 | `public void key(KeyCode code) throws Exception` | A key pressed on the window, through the scene's filter as the keyboard's are; released after. |
 | 403 | 1 | `public void keyDown(KeyCode code) throws Exception` | A key pressed on the window and held (keyUp lets it go): W held while a number key opens a page. |
@@ -191,9 +191,9 @@
 | 933 | 1 | `public void change(Runnable r) throws Exception` | The city changed by the model's own hand on the FX thread, and the window drawn. |
 | 935 | 5 | `private static List<String> words(Node n)` |  |
 | 941 | 9 | `private static void click(Node n, boolean left)` |  |
-| 952 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
+| 952 | 6 | `static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
 | 959 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
-| 965 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 965 | 4 | `static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
 | 971 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
 | 986 | 3 | `public void shut() throws Exception` | The stage put away. |
 

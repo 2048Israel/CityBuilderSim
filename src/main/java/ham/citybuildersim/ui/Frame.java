@@ -253,8 +253,8 @@ final class Frame {
         // path line over the wide sheet.
         alerts.place(!menu && !cinematic, now == WIDE, now == PANEL ? PANEL_WIDTH : tools ? map.sideRoom() : 0, tools ? map.headRoom() : 0,
                 AlertRow.CLOSE_ROOM + (narrow.contains(screen) ? AlertRow.FOLD_ROOM : 0));
-        cards.place(modeName());
         needs.place(map, !menu && map != null && !cinematic, now == WIDE);
+        cards.place(modeName());
     }
 
     /** The sheet laid for a mode, when the mode changes. */
