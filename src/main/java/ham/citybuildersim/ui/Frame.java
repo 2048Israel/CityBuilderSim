@@ -87,6 +87,9 @@ final class Frame {
     /** The alert row (UX3), laid with the rest of the frame at every draw. */
     final AlertRow alerts;
 
+    /** The needs sidebar (UX4): the bar over the map, its circles alone in the gutter under the wide sheet. */
+    final NeedsBar needs;
+
     final Kept.Pool pathPool = new Kept.Pool();
     private final Kept.Pool groundPool = new Kept.Pool();
 
@@ -127,6 +130,7 @@ final class Frame {
         this.ui = ui;
         this.alerts = new AlertRow(ui);
         this.cards = new MapCards(ui);
+        this.needs = new NeedsBar(ui);
         // The map never pushes the window: whatever its canvas measures, the ground takes the stage's size and clips to it.
         ground.setMinSize(0, 0);
         ground.setPrefSize(0, 0);
@@ -250,6 +254,7 @@ final class Frame {
         alerts.place(!menu && !cinematic, now == WIDE, now == PANEL ? PANEL_WIDTH : tools ? map.sideRoom() : 0, tools ? map.headRoom() : 0,
                 AlertRow.CLOSE_ROOM + (narrow.contains(screen) ? AlertRow.FOLD_ROOM : 0));
         cards.place(modeName());
+        needs.place(map, !menu && map != null && !cinematic, now == WIDE);
     }
 
     /** The sheet laid for a mode, when the mode changes. */

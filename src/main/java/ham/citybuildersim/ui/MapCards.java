@@ -306,7 +306,7 @@ final class MapCards {
         boolean seen = b != null && b[2] > left;
         card.setVisible(seen);
         if (!seen) return;
-        double vw = f.width(), vh = f.height(), cw = card.getWidth(), ch = card.getHeight();
+        double vw = map.cardsWidth(), vh = f.height(), cw = card.getWidth(), ch = card.getHeight();
         double x = b[2] + CARD_GAP;
         if (x + cw > vw - EDGE) x = b[0] - CARD_GAP - cw;
         double y = (b[1] + b[3]) / 2 - ch / 2;

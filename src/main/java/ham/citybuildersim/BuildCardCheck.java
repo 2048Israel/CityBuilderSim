@@ -144,6 +144,17 @@ import java.util.Set;
  *       that and the order holds; and the same home at today's rate passes
  *       the card and the order builds it on a mortgage.
  *
+ *   15. ONE HOUSING FORECAST A READING (KT3): the landlords' homes weighed
+ *       together (their Investors page's list, the statement's every gate)
+ *       are read on one housing forecast and one home on one, not on three
+ *       each; a page's cards are handed one, and no other building reads
+ *       any; each home's estimate, rent, gate and lender's answer is to the
+ *       bit what it says alone on forecasts of its own; and nothing is kept:
+ *       an ask moved, an order on the site, a month played, and the next
+ *       reading is the bare one again. An order's rent is read at each size
+ *       the lender is shown, and one the lender passes is bought on one
+ *       forecast, the lender's.
+ *
  * Every fixture causes its condition.
  */
 public class BuildCardCheck {
@@ -248,6 +259,7 @@ public class BuildCardCheck {
         theMaterials(g, root);
         theBerthAndTheDepot(root, g);
         theLender(g);
+        theHomesOnOneForecast(g);
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -754,14 +766,14 @@ public class BuildCardCheck {
                     // ...a market card's: the city's own Strategic Reserve (0.7.85) has no investors.
                     if (!f.market()) continue;
                     BuildCard.Investors i = BuildCard.investors(g, f.template());
-                    words &= i.word().equals(g.getLastInvestment(i.slot()))
+                    words &= i.word().equals(Formats.INSTANCE.read(g.getLastInvestment(i.slot())))
                             && i.slot().equals(ham.citybuildersim.sectors.Retail.isStation(f.template()) ? Game.STATIONS_SLOT
                                     : f.template().isOwnedBySector() ? f.template().getSector() : "Bank");
                     if (!i.word().isEmpty()) said++;
                 }
             }
         }
-        assertTrue("every market card's word is Game.getLastInvestment() under its sector, the branch's under"
+        assertTrue("every market card's word is Game.getLastInvestment(), its money as a page reads it (UX8), under its sector, the branch's under"
                 + " \"Bank\" and a filling station's under the forecourts' own (0.7.83; " + said
                 + " of them with a word, the month after the load)", words && said > 0);
         assertTrue("...and the bank has a word of its own, filed under \"Bank\": "
@@ -1132,7 +1144,7 @@ public class BuildCardCheck {
             }
             List<BuildCard.Investors> weighed = BuildCard.sectorBuildings(g, s);
             weighsEach &= BuildCard.weighings == before + mine;
-            own &= si.word().equals(g.getLastInvestment(s.key())) && weighed.size() == mine
+            own &= si.word().equals(Formats.INSTANCE.read(g.getLastInvestment(s.key()))) && weighed.size() == mine
                     && si.landBlocked() == g.getLandBlockedSectors().contains(s.key());
             for (BuildCard.Investors i : weighed) own &= i.owner() == s;
             same &= saysWhatTheyWeigh(si, weighed);
@@ -1295,8 +1307,74 @@ public class BuildCardCheck {
        verdict is them read the other way up, so where a row is listed it
        must be the row's colour - checked on the constants at every load and
        crowd from 25% to 300% and every cover from 25% to 100% - and the
-       figures are the owners' own.
+       figures are the owners' own. UX4 (2026-11-30): never red at 100% or
+       more - the road's red line is FREE_FLOW, which 111% served is under,
+       and a red ring read 104% - so there the verdict is tight, amber, where
+       the row's level is red (colour()).
        --------------------------------------------------------------------- */
+
+    /** A row's level as its rings' colour: red only where less than the whole of it is served (UX4). */
+    private static int colour(int level, double share) { return level == 2 && share >= 1 ? 1 : level; }
+
+    /**
+     * A served row in its own colour: listed with nothing on the way, the
+     * row's (amber for red with the whole of it served, UX4); never red off
+     * the list; on the way only ever lowers the level. A CARE its fee turns
+     * people away from is the one exception (REV-UX4): its level is of the
+     * places (A20: a dear fee is no call to build), its colour of who is
+     * treated (CityNeeds.treats()), by the same lines, so it can be red off
+     * the list and is never better than the list says.
+     */
+    private static boolean inItsColour(Game g, CityNeeds.Need n) {
+        CityNeeds.Served v = n.served();
+        if (n.kind() == CityNeeds.Kind.CARE && g.getHealthcare().getPricedOut(n.care()) >= .5) {
+            boolean general = n.care() == CareType.GENERAL;
+            double yellow = general ? CityNeeds.GENERAL_YELLOW : CityNeeds.OTHER_CARE_YELLOW, red = general ? CityNeeds.GENERAL_RED : CityNeeds.OTHER_CARE_RED;
+            return v.level() == (v.share() <= red ? 2 : v.share() < 1 || v.share() <= yellow ? 1 : 0) && v.level() >= colour(n.level(), v.share());
+        }
+        return n.onSite() == 0 && n.level() > 0 ? v.level() == colour(n.level(), v.share())
+                : n.level() == 0 ? v.level() < 2 : v.level() >= colour(n.level(), v.share());
+    }
+
+    /** Places for the people and a fee half of them cannot pay: off the list, half served and in that half's colour (REV-UX4). */
+    private static void theAffordable(Game g) {
+        // 200 places, 100 people, 50 priced out: the list's 150 places cover all, and 50 are treated.
+        double half = CityNeeds.servedShare(CityNeeds.treats(200 - 50, 100, 50), 100);
+        assertTrue("200 places for 100 people of whom 50 cannot pay: covered on the list, and half of them served, red",
+                Health.coverageOf(200 - 50, 100) == 1 && half == .5 && CityNeeds.verdict(CityNeeds.Kind.CARE, CareType.GENERAL, half).level() == 2);
+        Healthcare hc = g.getHealthcare();
+        double[] held = hc.getAccessState(), month = hc.getState(), fill = g.getPopulationManager().getJobFillRate();
+        double pay = .49;   // just under half can pay
+        boolean all = true;
+        int red = 0;
+        for (CareType care : new CareType[] {CareType.CHILDCARE, CareType.GENERAL, CareType.SENIOR}) {
+            double people = care.populationServed(g.getCohorts()), beds = g.getBuildingManager().getStaffedCareCapacity(care, fill);
+            // The access state's order is what the beds take of the three kinds, then who can pay; the month's, at its end, whom it treated.
+            int k = care == CareType.CHILDCARE ? 0 : care == CareType.GENERAL ? 1 : 2;
+            double[] dear = held.clone(), treats = month.clone();
+            dear[k] = Math.min(beds, people);
+            dear[k + 3] = pay;
+            treats[Healthcare.STATE_BEFORE_SERVED + k] = dear[k] * pay;
+            hc.restoreAccessState(dear);
+            hc.restore(treats);
+            double priced = hc.getPricedOut(care), treated = people > 0 ? Math.min(1, beds / people) * pay : 1;
+            // The list is of the places less the people turned away: off it past its amber line.
+            boolean off = Health.coverageOf(beds - priced, people) > (care == CareType.GENERAL ? CityNeeds.GENERAL_YELLOW : CityNeeds.OTHER_CARE_YELLOW);
+            for (CityNeeds.Need n : CityNeeds.measure(g, CityNeeds.PLAIN)) {
+                if (n.kind() != CityNeeds.Kind.CARE || n.care() != care) continue;
+                all &= people > 1 && Math.abs(priced - dear[k] * (1 - pay)) < 1e-9 && inItsColour(g, n)
+                        && Math.abs(n.served().share() - treated) < 1e-9 && (!off || n.level() == 0);
+                if (off && n.level() == 0 && n.served().level() == 2) red++;
+                out.printf("      %s: %.0f staffed places for %.0f, %.0f priced out: served %.1f%%, the list's level %d, the colour's %d%n", care.getLabel(),
+                        beds, people, priced, n.served().share() * 100, n.level(), n.served().level());
+            }
+            hc.restoreAccessState(held);
+            hc.restore(month);
+        }
+        assertTrue("...and in the town each care half its people cannot pay serves half of what its places do, in that share's colour; with places "
+                + "enough it is off the list all the same (" + red + " red off the list)", all && red > 0);
+    }
+
     static void theServed(Game g) {
         out.println("\n--- 10. served: every gauge is supply over demand, and one verdict, NEEDS YOU's lines turned over (0.7.41) ---");
 
@@ -1306,11 +1384,11 @@ public class BuildCardCheck {
             double x = k / 1000.0;
             // ...power's yellow its reserve (PW3: POWER_YELLOW, 1 / (1 + PowerDispatch.RESERVE)), water's NETWORK_YELLOW
             CityNeeds.Served net = CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, 1 / x);
-            networks &= net.level() == CityNeeds.level(x, CityNeeds.POWER_YELLOW, CityNeeds.NETWORK_RED, true);
+            networks &= net.level() == colour(CityNeeds.level(x, CityNeeds.POWER_YELLOW, CityNeeds.NETWORK_RED, true), 1 / x);
             CityNeeds.Served wet = CityNeeds.verdict(CityNeeds.Kind.WATER, CareType.NONE, 1 / x);
-            networks &= wet.level() == CityNeeds.level(x, CityNeeds.NETWORK_YELLOW, CityNeeds.NETWORK_RED, true);
+            networks &= wet.level() == colour(CityNeeds.level(x, CityNeeds.NETWORK_YELLOW, CityNeeds.NETWORK_RED, true), 1 / x);
             CityNeeds.Served road = CityNeeds.verdict(CityNeeds.Kind.ROADS, CareType.NONE, 1 / x);
-            roads &= road.level() == CityNeeds.level(x, InfrastructureManager.STRAINED, InfrastructureManager.FREE_FLOW, true);
+            roads &= road.level() == colour(CityNeeds.level(x, InfrastructureManager.STRAINED, InfrastructureManager.FREE_FLOW, true), 1 / x);
             CityNeeds.Served seats = CityNeeds.verdict(CityNeeds.Kind.HIGHER_SCHOOL, CareType.NONE, 1 / x);
             int listed = CityNeeds.level(x, CityNeeds.SEATS_YELLOW, CityNeeds.SEATS_RED, true);
             // ...a crowd off the list but over its seats (1 < x < SEATS_YELLOW) is short of 100%: amber, not listed
@@ -1330,13 +1408,16 @@ public class BuildCardCheck {
             for (CityNeeds.Served v : new CityNeeds.Served[] {net, road, seats}) {
                 words &= v.word().equals(v.level() == 0 ? CityNeeds.ENOUGH : v.share() < 1 ? CityNeeds.SHORT : CityNeeds.TIGHT)
                         && (v.level() != 0 || v.share() >= 1);
+                // UX4: "served" is said from 100% and never under it, red never from it, and the arc is whole exactly from it.
+                words &= v.words().contains(CityNeeds.SERVED) == (v.share() >= 1) && (v.level() < 2 || v.share() < 1)
+                        && (v.arc() == 1) == (v.share() >= 1);
             }
         }
-        assertTrue("a network's verdict on what it serves is NEEDS YOU's level on its load, at every load from 25% to 300% (power's yellow its reserve, PW3)", networks);
+        assertTrue("a network's verdict on what it serves is NEEDS YOU's level on its load, at every load from 25% to 300% (power's yellow its reserve, PW3) - amber where that is red with the whole of it served (UX4)", networks);
         assertTrue("...the road's, on STRAINED and FREE_FLOW", roads);
         assertTrue("...a school's seats, on who would come and be hired over them - and a crowd off the list but over its seats is amber", crowds);
         assertTrue("...care and the basic ladder, listed, the row's level; off the list, green only at 100% and amber under it", covers);
-        assertTrue("...and every word is the verdict's: enough only green and at 100% or more, short under 100%, tight from it", words);
+        assertTrue("...and every word is the verdict's: enough only green and at 100% or more, short under 100%, tight from it; \"served\" and a whole arc from 100% and only from it, red never (UX4)", words);
 
         CityNeeds.Served jerus = CityNeeds.verdict(CityNeeds.Kind.CARE, CareType.GENERAL, .9);
         assertTrue("general care at 90%, past GENERAL_YELLOW and off the list, is amber and short - no tick (Jerus's case)",
@@ -1395,9 +1476,7 @@ public class BuildCardCheck {
             };
             rows &= n.kind() != CityNeeds.Kind.POWER ? Double.doubleToLongBits(v.share()) == Double.doubleToLongBits(want)
                     : variable ? v.share() > 0 && v.share() <= want * (1 + 1e-9) : Math.abs(v.share() / want - 1) < 1e-9;
-            // listed with nothing on the way: the row's colour; never red off the list; on the way only ever lowers the level
-            rows &= n.onSite() == 0 && n.level() > 0 ? v.level() == n.level()
-                    : n.level() == 0 ? v.level() < 2 : v.level() >= n.level();
+            rows &= inItsColour(g, n);
             rows &= n.reading().startsWith(n.kind() == CityNeeds.Kind.BASIC_SCHOOLS ? n.school().getLabel().toLowerCase() + " "
                     + CityNeeds.servedPct(v.share()) + " served" : n.kind() == CityNeeds.Kind.HIGHER_SCHOOL ? ""
                     // ...the through need (FR7) reads the through trips on highways, its share held to 100%
@@ -1407,7 +1486,9 @@ public class BuildCardCheck {
         }
         assertTrue("every served NEEDS YOU row (" + servedRows + " in the town, " + listedRows + " listed) reads its owner's "
                 + "figure, to the bit (power's the grid's own at the peak hour's draw, to 1e-9, at most it with wind or sun standing: "
-                + variable + "), as served, in the colour of its level where it is listed", rows && servedRows >= 6);
+                + variable + "), as served, in the colour of its level where it is listed (a care's people are priced out of, of who is treated)",
+                rows && servedRows >= 6);
+        theAffordable(g);
         // ASH1 finding 1: ...and it says "by the wires", and measures the grid's units, when and only when they serve less of the peak than the plants.
         double[] plantPair = BuildAdvice.supplyDemand(g, BuildAdvice.Measure.of(BuildAdvice.Kind.POWER), Map.of());
         boolean wiresLess = wiresAtPeak < CityNeeds.servedShare(plantPair[0], plantPair[1]);
@@ -1431,14 +1512,16 @@ public class BuildCardCheck {
                     continue;
                 }
                 double[] sd = BuildAdvice.supplyDemand(g, m, Map.of());
-                measures &= Double.doubleToLongBits(served) == Double.doubleToLongBits(CityNeeds.servedShare(sd[0], sd[1]))
-                        && (!(sd[1] > 0) || BuildAdvice.cover(g, m, Map.of()) == Math.max(0, Math.min(1, served)));
+                // A care's places serve the people who can pay (UX4, CityNeeds.treats()); cover(), the advice's share, is of the places.
+                double serves = m.kind() == BuildAdvice.Kind.CARE ? CityNeeds.treats(sd[0], sd[1], g.getHealthcare().getPricedOut(m.care())) : sd[0];
+                measures &= Double.doubleToLongBits(served) == Double.doubleToLongBits(CityNeeds.servedShare(serves, sd[1]))
+                        && (!(sd[1] > 0) || BuildAdvice.cover(g, m, Map.of()) == Math.max(0, Math.min(1, sd[0] / sd[1])));
                 counted++;
             }
         }
         measures &= notServed.equals(Set.of(BuildAdvice.Kind.DEATH, BuildAdvice.Kind.POLICE, BuildAdvice.Kind.CELLS));
         assertTrue("every Build ring of power, water, the road, transit, care and the schools (" + counted + ") reads its "
-                + "supply over its demand, the arc that held to 0-1; the police, the cells and the dead are not served", measures);
+                + "supply over its demand (a care's, of those who can pay: UX4), the arc that held to 0-1; the police, the cells and the dead are not served", measures);
         BuildAdvice.Measure power = BuildAdvice.Measure.of(BuildAdvice.Kind.POWER);
         BuildAdvice.Measure roadM = BuildAdvice.Measure.of(BuildAdvice.Kind.ROADS);
         // ...the ring as the row (above): the grid's own figure at the peak hour's draw with no wind or sun, at most it with either (PW1-R).
@@ -1453,7 +1536,7 @@ public class BuildCardCheck {
         assertTrue("the curve the Roads page draws against served is the road's flow at what it serves",
                 Math.abs(InfrastructureManager.throughputAtServed(road.getServed()) - road.getThroughputRatio()) < 1e-12);
 
-        // Build's tile: a served row off the list that is not enough is shown before the tick.
+        // Build's tile: a served row off the list that is not enough is shown before the tick (the one need that speaks for the category since UX4: least()).
         CityNeeds.Need short90 = new CityNeeds.Need("GENERAL CARE", "90% served", 0, .89, CityNeeds.Kind.CARE,
                 CityNeeds.Go.HEALTHCARE, CareType.GENERAL, EducationType.NONE, .9, CityNeeds.GENERAL_YELLOW,
                 CityNeeds.GENERAL_RED, false, 0, Double.NaN, 900, 1000);
@@ -1462,10 +1545,10 @@ public class BuildCardCheck {
                 CityNeeds.OTHER_CARE_RED, false, 0, Double.NaN, 1000, 1000);
         assertTrue("fixture: with general care at 90% off the list, NEEDS YOU lists nothing for Healthcare, and the tile shows "
                         + "the care, amber - with every care at 100%, nothing, and the tick",
-                CityNeeds.worst(List.of(short90, enough), CityNeeds.Go.HEALTHCARE) == null
-                && CityNeeds.worstUnlisted(List.of(short90, enough), CityNeeds.Go.HEALTHCARE) == short90
+                CityNeeds.biting(List.of(short90, enough)).isEmpty()
+                && CityNeeds.least(List.of(enough, short90), n -> n.go() == CityNeeds.Go.HEALTHCARE) == short90
                 && short90.verdictLevel() == 1 && enough.verdictLevel() == 0
-                && CityNeeds.worstUnlisted(List.of(enough), CityNeeds.Go.HEALTHCARE) == null);
+                && CityNeeds.least(List.of(enough), n -> n.go() == CityNeeds.Go.HEALTHCARE).verdictLevel() == 0);
     }
 
     /* ============================ 11. THE INTEREST ON ITS WHOLE COST ============================ */
@@ -1654,7 +1737,7 @@ public class BuildCardCheck {
                 SpreadPlanner.Candidate c = p.appraise(t, plans);
                 boolean same = w != null && Double.doubleToLongBits(w.earns()) == Double.doubleToLongBits(c.earns())
                         && Double.doubleToLongBits(w.cost()) == Double.doubleToLongBits(c.cost()) && w.failed() == c.failed()
-                        && java.util.Objects.equals(w.why(), c.why())
+                        && java.util.Objects.equals(w.why(), Formats.INSTANCE.read(c.why()))
                         && Double.doubleToLongBits(w.hurdle()) == Double.doubleToLongBits(p.planner().hurdle(p, plans, g, c.cost()))
                         && Math.abs(c.cost() - plans.getCostOf(t, 1) - w.fleet()) <= 1e-9 * c.cost()
                         && w.vans() == ProcessingSector.vansFor(t);
@@ -1691,7 +1774,7 @@ public class BuildCardCheck {
         assertTrue("only a materials building is one (its owner a ProcessingSector or an ExtractionSector), and only it is weighed",
                 onlyThem);
         assertTrue("a works is weighed as its sector's appraisal weighs it: what it earns, its whole cost with its vans, the"
-                + " planner's bar, its first gate and its words, to the bit", worksSame);
+                + " planner's bar, its first gate and its words (their money as a page reads it), to the bit", worksSame);
         assertTrue("...a mine, a quarry and the washing plant as their plan weighs one - ExtractionSector's estimate on its cost"
                 + " and vans, its field (or the raw coal it washes) the feed", minesSame);
         assertTrue("...a crew under E, and a planted stand not at all (Forestry plants it, nothing orders it)", crewsSame);
@@ -1800,8 +1883,8 @@ public class BuildCardCheck {
         // chained world prices (CU2) the plant earns, and its words name that bar; where it lost, as on main, they named no bar and the two agreed.
         assertTrue("its refusal is the planner's money gate in its own words (SpreadPlanner.City.money()), on its whole cost - the plant"
                 + " alone, no van and no truck in it, since the pellets and their feed are bulk and go by Haulage's trucks (FR2) - with"
-                + " its city legs at the quote in what it earns", w.why().equals(c.refusal(SpreadPlanner.Gate.MONEY))
-                && w.why().equals(steel.planner().city(steel, plans, g).money(pellets, w.earns(), w.cost())) && w.fleet() == 0 && w.vans() == 0
+                + " its city legs at the quote in what it earns", w.why().equals(Formats.INSTANCE.read(c.refusal(SpreadPlanner.Gate.MONEY)))
+                && w.why().equals(Formats.INSTANCE.read(steel.planner().city(steel, plans, g).money(pellets, w.earns(), w.cost()))) && w.fleet() == 0 && w.vans() == 0
                 && Math.abs(w.cost() - plans.getCostOf(pellets, 1)) <= 1e-9 * w.cost()
                 && ProcessingSector.cityLegs(pellets, 1, steel.legPrice()) > 0);
         BuildCard.Investors inv = BuildCard.investors(g, pellets);
@@ -1929,7 +2012,7 @@ public class BuildCardCheck {
         assertTrue("a Logging Camp's card: no room under E, none more, and its refusal the plan's own words, to the letter",
                 !rule.room() && rule.more() == 0 && rule.cuttable() == f.getLandManager().cuttableForest()
                 && rule.committed() == fo.crewsCut(true) && rule.cut() == Forestry.cutOf(camp)
-                && w != null && w.failed() == SpreadPlanner.Gate.FEED && w.why().equals(d.reason));
+                && w != null && w.failed() == SpreadPlanner.Gate.FEED && w.why().equals(Formats.INSTANCE.read(d.reason)));
         ForestryCheck.protect(f, f.getLandManager().getRemaining(Resource.FOREST));
         rule = BuildCard.crewRule(f, camp);
         double horizon = Forestry.FOREST_CREW_MONTHS;
@@ -2239,14 +2322,37 @@ public class BuildCardCheck {
 
     /** Game.considerOnMortgage(), the landlords' order, run for one home with the funds and the rent given: the order the card is held to. */
     static void landlordsOrder(Game g, BuildingsTemplate home, double cash, double rent) {
+        landlordsOrder(g, home, 1, cash, rent);
+    }
+
+    /** ...for n of them. */
+    static void landlordsOrder(Game g, BuildingsTemplate home, long n, double cash, double rent) {
         try {
             java.lang.reflect.Method order = Game.class.getDeclaredMethod("considerOnMortgage", BusinessInvestment.Decision.class,
                     String.class, double.class, double.class);
             order.setAccessible(true);
-            BusinessInvestment.Decision one = new BusinessInvestment.Decision(Sectors.REAL_ESTATE, home, 1, "the check's", true);
+            BusinessInvestment.Decision one = new BusinessInvestment.Decision(Sectors.REAL_ESTATE, home, n, "the check's", true);
             quietly(() -> {
                 try {
                     order.invoke(g, one, BuildCard.slot(home), cash, rent);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException("the landlords' order could not be run: " + e, e);
+                }
+            });
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException("the landlords' order could not be found: " + e, e);
+        }
+    }
+
+    /** Game.consider(), the month's own door, run for one home: the order from the estimate on. */
+    static void landlordsConsider(Game g, BuildingsTemplate home) {
+        try {
+            java.lang.reflect.Method consider = Game.class.getDeclaredMethod("consider", BusinessInvestment.Decision.class, Investor.class);
+            consider.setAccessible(true);
+            BusinessInvestment.Decision one = new BusinessInvestment.Decision(Sectors.REAL_ESTATE, home, 1, "the check's", true);
+            quietly(() -> {
+                try {
+                    consider.invoke(g, one, g.getSectorInvestor(Sectors.REAL_ESTATE));
                 } catch (ReflectiveOperationException e) {
                     throw new IllegalStateException("the landlords' order could not be run: " + e, e);
                 }
@@ -2412,6 +2518,177 @@ public class BuildCardCheck {
                     && g.getBuildingManager().getQuantity(house.getId()) + g.getBuildingManager().underConstructionByName("House") == standing + 1);
         } finally {
             credit.setInsuredMortgageRate(insured);
+            economy.setSectorCash(re, till);
+        }
+    }
+
+    /* ============================ 15. ONE HOUSING FORECAST A READING ============================ */
+
+    /** What something reads, and how many housing forecasts it builds (HousingMarket.forecasts). */
+    record Forecasts<T>(T read, long built) { }
+
+    static <T> Forecasts<T> forecasts(java.util.function.Supplier<T> reading) {
+        long before = HousingMarket.forecasts;
+        T read = reading.get();
+        return new Forecasts<>(read, HousingMarket.forecasts - before);
+    }
+
+    static boolean sameBits(double a, double b) { return Double.doubleToLongBits(a) == Double.doubleToLongBits(b); }
+
+    /** Mortgage.decide() asked of one home call by call, its rent given: the lender's answer the card has to say. */
+    static Mortgage.Decision bareLender(Game g, BuildingsTemplate home, double rent) {
+        BusinessInvestment plans = g.getBusinessInvestment();
+        double[] f = g.financingOf(Sectors.REAL_ESTATE, home);
+        double insured = g.getEconomyManager().getBusinessDebtManager().getInsuredMortgageRate();
+        return Mortgage.decide(1, n -> g.doorPriceOf(home, n), f[1] + f[2], rent - g.getEconomyManager().housingCarry(home),
+                plans.realTestRate(insured), n -> plans.carryOf(home, n, insured), g.getBank().rules());
+    }
+
+    /** The landlords' homes weighed and appraised together, held to each home read alone, on forecasts of its own; the first that differs, or null. Each home's rent is put in the map. */
+    static String homesDiffer(Game g, Map<String, Double> rents) {
+        Sector landlords = g.getSectors().realEstate();
+        HousingMarket market = g.getSectors().realEstate().housingMarket();
+        List<BuildCard.Investors> weighed = BuildCard.sectorBuildings(g, landlords);
+        List<BuildCard.Appraisal> appraised = BuildCard.appraiseAll(g, landlords);
+        for (int k = 0; k < weighed.size(); k++) {
+            BuildCard.Investors w = weighed.get(k);
+            BuildCard.Appraisal a = appraised.get(k);
+            BuildingsTemplate home = template(g, w.building());
+            double rent = market.candidateIncome(g, home, 1);
+            rents.put(w.building(), rent);
+            if (a.template() != home) return w.building() + " is weighed where " + a.template().getName() + " is appraised";
+            if (!sameBits(w.estimate(), rent) || !sameBits(a.estimate(), rent)
+                    || !sameBits(g.getBusinessInvestment().estimatedMonthlyProfit(landlords.key(), home), rent))
+                return w.building() + "'s estimate " + w.estimate() + " / " + a.estimate() + " against " + rent;
+            if (!w.equals(BuildCard.investors(g, home))) return w.building() + "'s line is not what it says alone";
+            if (!a.equals(BuildCard.appraise(g, home))) return w.building() + "'s gates are not what they say alone";
+            Mortgage.Decision bare = bareLender(g, home, rent);
+            Game.LenderTest alone = g.lenderTest(landlords.key(), home);
+            if (!sameBits(alone.rent(), rent) || !alone.decision().equals(bare)
+                    || !sameBits(alone.noi(), rent - g.getEconomyManager().housingCarry(home))) return w.building() + "'s lender's test alone is not the bare one";
+            BuildCard.Gate said = null;
+            for (BuildCard.GateMark m : a.gates()) if (m.kind() == BuildCard.GateKind.LENDER) said = m.failure();
+            if (bare.quantity() > 0 ? said != null : said == null || !said.lender().equals(alone))
+                return w.building() + "'s lender's gate is not the bare test's";
+        }
+        return null;
+    }
+
+    /** One way the forecast's inputs move, between two readings of the homes: the first reads what stood before it, the second the bare figures after it. */
+    static void homesMove(Game g, String what, Runnable move) {
+        Map<String, Double> before = new LinkedHashMap<>(), after = new LinkedHashMap<>();
+        String first = homesDiffer(g, before);
+        quietly(move);
+        String then = homesDiffer(g, after);
+        int moved = 0;
+        for (Map.Entry<String, Double> e : before.entrySet()) if (!sameBits(e.getValue(), after.get(e.getKey()))) moved++;
+        out.println("      a House: " + before.get("House") + " then " + after.get("House"));
+        assertTrue("fixture: " + what + " moves what " + moved + " of the " + before.size() + " homes would let for", moved > 0);
+        if (first != null || then != null) out.println("      before: " + first + "; after: " + then);
+        assertTrue("...and the homes weighed together say the bare figures before it and after it", first == null && then == null);
+    }
+
+    static void theHomesOnOneForecast(Game g) {
+        out.println("\n--- 15. one housing forecast a reading: the homes weighed together, to the bit what each says alone (KT3) ---");
+        String re = Sectors.REAL_ESTATE;
+        Sector landlords = g.getSectors().realEstate();
+        HousingMarket market = g.getSectors().realEstate().housingMarket();
+        EconomyManager economy = g.getEconomyManager();
+        BuildingsTemplate house = template(g, "House"), bakery = template(g, "Industrial Bakery");
+        double till = economy.getSectorCash(re);
+        try {
+            // A till of twice a House's down payment (section 14): the lender is asked for the rest of it.
+            economy.setSectorCash(re, 2 * Mortgage.ownFundsFor(g.doorPriceOf(house, 1)));
+
+            // 1. How many forecasts each reading builds.
+            Forecasts<List<BuildCard.Investors>> weighed = forecasts(() -> BuildCard.sectorBuildings(g, landlords));
+            Forecasts<List<BuildCard.Appraisal>> appraised = forecasts(() -> BuildCard.appraiseAll(g, landlords));
+            int homes = weighed.read().size(), lent = 0, refused = 0;
+            for (BuildCard.Investors i : weighed.read()) {
+                if (i.own() == null || i.own().kind() == BuildCard.GateKind.LENDER) lent++;
+                if (i.own() != null && i.own().kind() == BuildCard.GateKind.LENDER) refused++;
+            }
+            assertTrue("fixture: the typed market has cleared, " + lent + " of the landlords' " + homes + " homes reach the lender's gate, the last, and "
+                    + refused + " are refused at it", market.active() && homes > 1 && lent > 1 && refused > 0);
+            assertTrue("THE LANDLORDS' " + homes + " HOMES WEIGHED TOGETHER build one housing forecast (" + weighed.built() + "), as at every gate ("
+                    + appraised.built() + ", of " + appraised.read().size() + ")", weighed.built() == 1 && appraised.built() == 1
+                    && appraised.read().size() == homes);
+            Forecasts<BuildCard.Investors> line = forecasts(() -> BuildCard.investors(g, house));
+            Forecasts<BuildCard.Appraisal> gates = forecasts(() -> BuildCard.appraise(g, house));
+            Forecasts<Game.LenderTest> test = forecasts(() -> g.lenderTest(re, house));
+            assertTrue("...one home weighed, one at every gate and its lender's test one each (" + line.built() + ", " + gates.built() + ", " + test.built()
+                    + "), the lender asked in each", line.built() == 1 && gates.built() == 1 && test.built() == 1 && !test.read().outright()
+                    && line.read().own() != null && line.read().own().kind() == BuildCard.GateKind.LENDER);
+            List<BuildCard.Group> cards = BuildCard.groups(g, BuildAdvice.HOMES, null), shops = BuildCard.groups(g, BuildAdvice.SHOPS, null);
+            Forecasts<HousingMarket.Forecast> page = forecasts(() -> BuildCard.homes(g, cards)), other = forecasts(() -> BuildCard.homes(g, shops));
+            assertTrue("a page of homes' cards is handed one (" + page.built() + "), a page of shops none (" + other.built() + ")",
+                    page.built() == 1 && page.read() != null && other.built() == 0 && other.read() == null);
+            Forecasts<Boolean> handed = forecasts(() -> {
+                boolean same = true;
+                for (BuildCard.Investors i : weighed.read()) same &= i.equals(BuildCard.investors(g, template(g, i.building()), page.read()));
+                return same;
+            });
+            assertTrue("...on which each home's card says what it says weighed together, and builds none of its own (" + handed.built() + ")",
+                    handed.read() && handed.built() == 0);
+            Forecasts<Boolean> rest = forecasts(() -> {
+                for (Sector s : g.getSectors().all()) {
+                    if (s == landlords) continue;
+                    BuildCard.sectorBuildings(g, s);
+                    BuildCard.appraiseAll(g, s);
+                }
+                return BuildCard.investors(g, bakery, page.read()).equals(BuildCard.investors(g, bakery)) && g.lenderTest(Sectors.INDUSTRY, bakery) == null;
+            });
+            assertTrue("no other sector's building reads a forecast (" + rest.built() + "), and one in hand changes nothing it says",
+                    rest.built() == 0 && rest.read());
+
+            // 2. An order's rent is read at each size the lender is shown (Mortgage.decide()).
+            long asked = 4_000;
+            boolean[] seen = new boolean[1], bare = { true }, falls = new boolean[1];
+            g.watchOrders(new BusinessInvestment.OrderWatch() {
+                @Override public void mortgaged(long n, java.util.function.LongToDoubleFunction costOf, java.util.function.LongToDoubleFunction noiOf,
+                                                double cash, double noiPerUnit, double annualRate, Mortgage.Decision found) {
+                    double carry = economy.housingCarry(house);
+                    seen[0] = n == asked;
+                    for (long q = asked; q >= 1; q /= 2) bare[0] &= sameBits(noiOf.applyAsDouble(q), market.candidateIncome(g, house, q) / q - carry);
+                    bare[0] &= sameBits(noiPerUnit, noiOf.applyAsDouble(asked));
+                    falls[0] = noiOf.applyAsDouble(asked) < noiOf.applyAsDouble(1);
+                }
+            });
+            try {
+                landlordsOrder(g, house, asked, g.lenderTest(re, house).cash(), market.candidateIncome(g, house, 1));
+            } finally {
+                g.watchOrders(null);
+            }
+            assertTrue("fixture: " + asked + " Houses would let for less apiece than one", seen[0] && falls[0]);
+            assertTrue("the lender of an order reads the rent at each size it is shown, to the bit the bare reading's", bare[0]);
+
+            // ...and an order is read on one forecast, the lender's, its count asked of itself on the same (Game.lendsOn()): from a till a hundredth
+            // short of the whole cost (section 14 builds one House at that).
+            economy.setSectorCash(re, .99 * g.doorPriceOf(house, 1));
+            long standing = g.getBuildingManager().getQuantity(house.getId()) + g.getBuildingManager().underConstructionByName("House");
+            Forecasts<Boolean> order = forecasts(() -> {
+                landlordsConsider(g, house);
+                return g.getBuildingManager().getQuantity(house.getId()) + g.getBuildingManager().underConstructionByName("House") == standing + 1;
+            });
+            assertTrue("an order of one House that the lender passes is bought on one forecast (" + order.built() + "): \""
+                    + g.getLastInvestment(BuildCard.slot(house)) + "\"", order.read() && order.built() == 1);
+
+            // 3. To the bit what each says alone, and nothing is kept: each thing a forecast reads moves, and the next reading is the bare one.
+            homesMove(g, "a House's ask up by half", () -> {
+                for (HousingRecipe.Dwelling d : house.getHousingRecipe().mix()) {
+                    HousingInventory.Key key = new HousingInventory.Key(house.getId(), d.id());
+                    market.setAsk(key, market.price(key) * 1.5);
+                }
+            });
+            homesMove(g, "one more House on the site", () -> g.buildStack(house, 1, true));
+            homesMove(g, "a month played, no sector building", () -> {
+                List<Sector> stopped = new ArrayList<>();
+                for (Sector s : g.getSectors().all()) if (!g.getBusinessInvestment().isHeld(s.key())) stopped.add(s);
+                for (Sector s : stopped) g.getBusinessInvestment().holdSector(s.key());
+                g.simulateMonths(1);
+                for (Sector s : stopped) g.getBusinessInvestment().releaseSector(s.key());
+            });
+        } finally {
             economy.setSectorCash(re, till);
         }
     }

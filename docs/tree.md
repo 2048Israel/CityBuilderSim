@@ -11,6 +11,7 @@ adds its line here, not in `CLAUDE.md`.
     src/main/java/ham/citybuildersim/
         Alerts.java                every open condition the game warns of, one entry a kind (38), its state, figure and steps, the page that mends it, and what the player has put away: measure() reads the city, takeMonth() moves the standings, view() is the row (UX3)
         AlertsCheck.java           one mark a kind, bad before warnings, eight then +N, a dismissed alert out while its figure holds and back a step worse or twelve months on, gone when its condition clears, the dismissed set through a save, and each kind caused on a founded city (UX3)
+        NeedsBarCheck.java         the needs sidebar (UX4): every kind's verdict from nothing met to three times over (its ring, colour and word agreeing, never "served" under a short ring nor red from 100%), the eleven circles on a town and on caused needs, and in the real window at 1,920 and 1,536 the bar's rows, hovers, clicks and lit circle, clear of the zoom, the map's key and its cards, the same need on Build and Services, and still through a month
         FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
         MapBuildings.java          what the map says of a building and which buildings a page lights (UX5): whose a kind is, a card's figures, the sets - a sector's works, a system's kinds, a need's, one kind's - off the model's getters, read-only
         MapHooksCheck.java         the map's hooks (UX5): whose each kind is, the card's figures against the getters, what stands where against the painter plot for plot, a click on every kind the window's map draws (ui.MapBench), the card's closing, a set lit and nothing else, the pages' and the needs' sets, the key's fold
@@ -231,7 +232,9 @@ adds its line here, not in `CLAUDE.md`.
                                    through Alerts) and the Build overview read one list;
                                    and SERVED (0.7.41), the one verdict every service gauge is read by -
                                    supply over demand, its lines turned over; since 0.7.106 a care row's
-                                   supply the staffed beds less the priced out
+                                   supply the staffed beds less the priced out; since UX4 every kind's
+                                   (met()), the eleven circles of the needs sidebar (rings()) and the one need
+                                   that speaks for a group (least())
         BuildAdvice.java           the Build tab's categories and measures, each measure's figure before and
                                    after an order by the model's own arithmetic, and the rule behind the
                                    overview's WHAT WOULD HELP MOST (0.7.24; since 0.7.51 priced with its
@@ -1004,7 +1007,11 @@ adds its line here, not in `CLAUDE.md`.
                                    from outside), and MapCards.java (UX5: the clicked building's card and the lit set's legend over
                                    the ground, the pages' sets, "On the map") with MapLit.java (the set drawn over the map's own
                                    picture: outlines, tiles past 4,000 boxes, districts far out) and MapBench.java (the map clicked
-                                   and read in FrameBench's window for MapHooksCheck, UiSteadyCheck and the pictures), and HeadlineRow.java and HeadlineTile.java (UX2: the strip's
+                                   and read in FrameBench's window for MapHooksCheck, UiSteadyCheck and the pictures), and NeedsBar.java (UX4, 2026-11-30: the needs sidebar at the window's right
+                                   edge - eleven circles, words and figures, CityNeeds.rings(), each need's one verdict as
+                                   Build's and the Services rings read it - the circles alone in the gutter under the wide
+                                   sheet) with NeedsBench.java (its handles, and the other screens' rings, for
+                                   NeedsBarCheck), and HeadlineRow.java and HeadlineTile.java (UX2: the strip's
                                    figures, out of UserInterface; a figure's line yields to the tooltip when the
                                    row lacks the room, as at the laptop's 1,536 window), and AlertRow.java (UX3: a
                                    mark per open warning under the strip, red before amber, eight and then "+N", its

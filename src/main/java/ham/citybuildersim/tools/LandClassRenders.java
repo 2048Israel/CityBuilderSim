@@ -122,7 +122,7 @@ public final class LandClassRenders {
     private static void office(List<String> text, Game g, String title) {
         LandManager lm = g.getLandManager();
         LandMarket m = lm.getMarket();
-        String mark = g.getCurrency().qualifiedSymbol();
+        String mark = g.getCurrency().symbol();
         text.add("== " + title + " ==");
         text.add(String.format("The city owns %s: flat %s, foothill %s, steep and very steep %s (%s of it worked).",
                 LandManager.areaWords(lm.getOwnedSqFt()), LandManager.areaWords(lm.getFlatSqFt()), LandManager.areaWords(lm.getFoothillSqFt()),
@@ -148,7 +148,7 @@ public final class LandClassRenders {
     private static void notes(List<String> text, Game g, String title) {
         SectorBooks books = g.getSectorBooks();
         BuildingManager bm = g.getBuildingManager();
-        String mark = g.getCurrency().qualifiedSymbol();
+        String mark = g.getCurrency().symbol();
         text.add("== " + title + " ==");
         int shown = 0, works = 0;
         for (Sector s : g.getSectors().all()) {
