@@ -526,7 +526,7 @@ public final class MapWaitCheck {
                 return f.raw("sea", sea.get(2));
             });
             check("a file changed under the game is refused where it would be opened again, not read half of each",
-                    shut.ends() && shut.threw instanceof UncheckedIOException u && u.getCause().getMessage().contains("not the file that was opened"));
+                    shut.ends() && shut.threw instanceof UncheckedIOException u && String.valueOf(u.getCause().getMessage()).contains("not the file that was opened"));
             f.close();
         } finally {
             Files.deleteIfExists(file);
@@ -845,6 +845,7 @@ public final class MapWaitCheck {
         String id = EarthTerrain.use(d);
         LandmassCheck.City city = new LandmassCheck.City("mwt1-window", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
         for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> city.g.toggleNextMonth());
+        World.forgetForTest();                                       // a city loaded at the game's start: nothing has read its ground yet
         gate.clear();
         MapWaitBench b = new MapWaitBench(city.g);
         try {

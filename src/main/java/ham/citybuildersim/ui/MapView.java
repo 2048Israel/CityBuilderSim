@@ -1004,13 +1004,13 @@ final class MapView {
         final long slot = move == null ? 0 : ((long) cacheIndex(picturesFor(frame().level(), MapFrame.tilePx(frame().level(), frame().scale()))) << 58) ^ MapTiles.key(tx, ty);
         WORKER.submit(() -> {
             if (tiles != askedFor) return;      // a map a replay has stepped past
-            byte[] ground = null;
+            MapTiles.Ground ground = null;
             try {
                 ground = MapTiles.ground(world, tx, ty);
             } catch (RuntimeException e) {
                 System.out.println("A tile's ground could not be read: " + e);
             }
-            final byte[] got = ground;
+            final MapTiles.Ground got = ground;
             Platform.runLater(() -> {
                 if (got == null && moveSerial != 0 && move != null && move.serial == moveSerial) move.stuckTiles.add(slot);
                 askedFor.keepGround(tx, ty, got);

@@ -55,8 +55,11 @@ public final class MapTiles {
     }
 
     private final CityMap map;
-    private final Map<Long, byte[]> terrain = new LinkedHashMap<>(TERRAIN_KEPT * 2, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Long, byte[]> e) { return size() > TERRAIN_KEPT; }
+    /** A tile's ground: its terrain, and on Earth its relief beside it (MWT1), which the world reads its file for as well; null on a generated world, whose relief is FLAT. */
+    public record Ground(byte[] terrain, byte[] relief) { }
+
+    private final Map<Long, Ground> terrain = new LinkedHashMap<>(TERRAIN_KEPT * 2, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<Long, Ground> e) { return size() > TERRAIN_KEPT; }
     };
     private final Map<Long, Kept> painted = new LinkedHashMap<>(PAINTED_KEPT * 2, 0.75f, true) {
         @Override protected boolean removeEldestEntry(Map.Entry<Long, Kept> e) { return size() > PAINTED_KEPT; }
@@ -93,16 +96,17 @@ public final class MapTiles {
     /** A tile's key: its column and row, the world's tiles numbering under 2^20 each way. */
     public static long key(long tx, long ty) { return (tx << 24) ^ (ty & 0xffffffL); }
 
-    /** A tile's ground, from the world the first time and kept. */
-    public byte[] terrain(long tx, long ty) {
+    /** A tile's terrain, from the world the first time and kept. */
+    public byte[] terrain(long tx, long ty) { return groundOf(tx, ty).terrain; }
+
+    private Ground groundOf(long tx, long ty) {
         long k = key(tx, ty);
-        byte[] t = terrain.get(k);
-        if (t == null) {
-            t = new byte[TilePainter.PLOTS];
-            World.of(map.worldKey()).tileTerrain(tx, ty, t);
-            terrain.put(k, t);
+        Ground g = terrain.get(k);
+        if (g == null) {
+            g = ground(map.worldKey(), tx, ty);
+            terrain.put(k, g);
         }
-        return t;
+        return g;
     }
 
     /* ----- an Earth tile's ground, read away from the screen (MWT1, 2026-11-30) -----
@@ -124,14 +128,16 @@ public final class MapTiles {
     public boolean askGround(long tx, long ty) { return groundAsked.add(key(tx, ty)); }
 
     /** A tile's ground from its world: any thread. */
-    public static byte[] ground(World.Key world, long tx, long ty) {
-        byte[] t = new byte[TilePainter.PLOTS];
-        World.of(world).tileTerrain(tx, ty, t);
-        return t;
+    public static Ground ground(World.Key world, long tx, long ty) {
+        World w = World.of(world);
+        byte[] t = new byte[TilePainter.PLOTS], r = world.earth() ? new byte[TilePainter.PLOTS] : null;
+        w.tileTerrain(tx, ty, t);
+        if (r != null) w.tileRelief(tx, ty, r);
+        return new Ground(t, r);
     }
 
     /** A tile's ground read away, kept; null where it could not be read, which is asked again after groundAgain(). */
-    public void keepGround(long tx, long ty, byte[] ground) {
+    public void keepGround(long tx, long ty, Ground ground) {
         long k = key(tx, ty);
         if (ground == null) {
             groundUnread.add(k);
@@ -159,7 +165,8 @@ public final class MapTiles {
 
     /** A tile's inputs into `in` (its ground from the cache), and their stamp - its plans made here if they are not drawn (a harness's way; the view asks ready() first). */
     public long input(long tx, long ty, TilePainter.Input in) {
-        map.tileInput(tx, ty, in, terrain(tx, ty));
+        Ground g = groundOf(tx, ty);
+        map.tileInput(tx, ty, in, g.terrain, g.relief);
         stamps++;
         return stamp(in);
     }

@@ -47,6 +47,11 @@ final class EarthMemory<K, V> {
         }
     }
 
+    /** Nothing kept, as at the game's start: a check's. */
+    void forgetForTest() {
+        synchronized (kept) { kept.clear(); }
+    }
+
     /** Lifts this thread to NORM_PRIORITY if it is under it and returns what it was, for backTo(): while it reads the Earth's file, or holds one of the Earth's locks. */
     static int ceiling() {
         Thread t = Thread.currentThread();

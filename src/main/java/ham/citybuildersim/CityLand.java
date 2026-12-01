@@ -1011,6 +1011,12 @@ public final class CityLand {
 
     private static final EarthMemory<CellKey, List<Deposit>> CELLS = new EarthMemory<>(64, CELLS_KEPT);
 
+    /** What is kept of the worlds' cells and tiles let go, as at the game's start: a check's. */
+    static void forgetForTest() {
+        CELLS.forgetForTest();
+        TILE_COUNTS.forgetForTest();
+    }
+
     /** A cell's fields of a resource (World.fieldsInCell()), kept: drawing them places every field again, and the offers of one city ask for the same few cells. */
     static List<Deposit> fields(World world, int cell, Resource r) {
         return kept(world, cell, r, false);

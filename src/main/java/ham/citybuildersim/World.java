@@ -671,6 +671,12 @@ public final class World {
         }
     }
 
+    /** The Earth worlds kept let go, as at the game's start: a check's, for a city that has just been loaded. */
+    static void forgetForTest() {
+        synchronized (KEPT_EARTH) { KEPT_EARTH.clear(); }
+        CityLand.forgetForTest();
+    }
+
     /** The world a key names, shared (0.7.115): a generated key's is World.of(its seed), the same object; an Earth key's is kept apart, the last WORLDS_KEPT asked for. */
     public static World of(Key key) {
         if (!key.earth()) return of(key.seed());
