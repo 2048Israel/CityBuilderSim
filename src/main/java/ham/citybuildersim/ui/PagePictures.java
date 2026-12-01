@@ -159,6 +159,10 @@ public final class PagePictures {
         out.add(new Page("rankings", () -> ui.pressRail("rankings")));
         // The map alone, the whole window, as Follow's cinematic mode draws it (no header, rail or legend): the ground the mockups are drawn on.
         out.add(new Page("map-ground", () -> { ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); ui.replayCinematic(true); }));
+        // (UX5) The map's hooks: a building's card open on the ground, a business's works lit from its books, and lit beside them in the panel.
+        out.add(new Page("map-card", () -> MapBench.pictureCard(ui, g)));
+        out.add(new Page("map-lit", () -> MapBench.pictureLit(ui, g)));
+        out.add(new Page("map-panel", () -> MapBench.picturePanel(ui, g)));
         // The opening policies (FO2), a founding's popup: last, so that no other page's number moves with them.
         for (String p : OpeningPolicies.PAGES) {
             out.add(new Page("opening-" + slug(p), () -> { ui.replayCinematic(false); ui.openingPolicies.show(); ui.openingPolicies.open(p); }));

@@ -5,6 +5,7 @@ import ham.citybuildersim.ui.SteadyBench;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -36,6 +37,10 @@ import java.util.List;
  *
  *   4. A MONTH KEEPS THE PLACE. The page's scroller set a third of the way down, a month played and the page
  *      redrawn as the clock does, the scroller is at the same pixel (Kept: "the scroll never moves").
+ *
+ *   5. WHAT STANDS OVER THE MAP STAYS (UX5). With a building's card open, and with a set of buildings lit, on the ground
+ *      and beside a page in the panel, an unchanged redraw moves neither the card, the lit legend nor the map; a month
+ *      keeps the map's place and zoom, the card on its building and the legend where it was.
  *
  * Every page is named on its line, so a red is one page's and a known red is scoped to it.
  */
@@ -103,15 +108,19 @@ public class UiSteadyCheck {
         out.println("the window at " + bench.size() + ", the playtest's young town at month " + g.getMonth() + ", " + pages.size() + " pages");
 
         int[] movedPages = {0}, madePages = {0}, grewPages = {0}, placePages = {0};
-        StringBuilder s1 = new StringBuilder(), s2 = new StringBuilder(), s3 = new StringBuilder(), s4 = new StringBuilder();
+        StringBuilder s1 = new StringBuilder(), s2 = new StringBuilder(), s3 = new StringBuilder(), s4 = new StringBuilder(), s5 = new StringBuilder();
         PrintStream keep = out;
         for (String page : pages) {
             System.setOut(new PrintStream(OutputStream.nullOutputStream()));
             try {
                 bench.open(page);
                 SteadyBench.Shape a = bench.shape();
+                String bare = page.substring(page.indexOf('-') + 1);
+                boolean hooks = SteadyBench.HOOKS.contains(bare);
+                double[] up = hooks ? bench.hooks() : null;
                 bench.redraw();
                 SteadyBench.Shape b = bench.shape();
+                if (hooks) s5.append(hooks(bare, up, bench.hooks()));
                 SteadyBench.Diff d = SteadyBench.compare(a, b);
                 s1.append(line("1. " + page + ": an unchanged redraw moves no node and no scroller",
                         d.moved.isEmpty() && d.scrolled.isEmpty(),
@@ -150,6 +159,13 @@ public class UiSteadyCheck {
                                     : String.format("%.1f px before, %.1f after, of %.1f", before, after[0], after[1])));
                     if (!ok) placePages[0]++;
                 }
+                if (hooks) {
+                    double[] before5 = bench.hooks();
+                    bench.month();
+                    double[] after5 = bench.hooks();
+                    s5.append(line("5. " + bare + ": a month keeps the map's place and zoom, and it where it was", still(before5, after5),
+                            Arrays.toString(before5) + " then " + Arrays.toString(after5)));
+                }
                 if (!d.moved.isEmpty() || !d.scrolled.isEmpty()) movedPages[0]++;
                 if (!d.made.isEmpty() || !d.lost.isEmpty()) madePages[0]++;
                 if (grew || overflow) grewPages[0]++;
@@ -168,9 +184,26 @@ public class UiSteadyCheck {
         out.print(s3);
         out.println("--- 4. a month keeps the place: the page's scroller a third down, a month played and redrawn ---");
         out.print(s4);
+        out.println("--- 5. what stands over the map stays: a card open and a set lit, over a redraw and over a month ---");
+        out.print(s5);
         out.printf("pages that move %d, rebuild %d, grow %d, lose their place %d, of %d%n",
                 movedPages[0], madePages[0], grewPages[0], placePages[0], pages.size());
         bench.close();
+    }
+
+    /** Section 5's lines for a page's redraw: what stood over the map before it, and after. */
+    static String hooks(String page, double[] up, double[] redrawn) {
+        boolean card = "map-card".equals(page);
+        String at = Arrays.toString(up);
+        return line("5. " + page + ": " + (card ? "its card is open beside its building" : "its set is lit, its legend up"),
+                        card ? up[8] > 0 && up[9] > 0 : up[12] > 0 && up[13] > 0, at)
+                + line("5. " + page + ": an unchanged redraw moves neither it nor the map", still(up, redrawn), at + " then " + Arrays.toString(redrawn));
+    }
+
+    /** Whether two readings of hooks() are the same to a layout's rounding. */
+    static boolean still(double[] a, double[] b) {
+        for (int i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > SteadyBench.STILL) return false;
+        return true;
     }
 
     /** One assertion's line, counted, for a section printed after the walk. */

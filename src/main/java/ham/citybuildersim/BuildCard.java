@@ -560,7 +560,13 @@ public final class BuildCard {
      */
     public static Figures of(Game game, BuildingsTemplate t, BuildAdvice.Measure m) {
         // One new building of the template as it would open now (QN1): the posts, power, output and input every figure below reads, resolved once.
-        NewUnit nu = NewUnit.of(game, t);
+        return of(game, t, m, NewUnit.of(game, t));
+    }
+
+    /** ...of one that stands (UX5, the map's card): what an installed building of the template does, at its own recipe and posts. */
+    public static Figures standing(Game game, BuildingsTemplate t) { return of(game, t, null, NewUnit.standing(t)); }
+
+    private static Figures of(Game game, BuildingsTemplate t, BuildAdvice.Measure m, NewUnit nu) {
         Kind kind = kindOf(t);
         Game.BuildQuote one = game.quoteBuild(t, 1);
         double price = one.total, sticker = one.sticker;

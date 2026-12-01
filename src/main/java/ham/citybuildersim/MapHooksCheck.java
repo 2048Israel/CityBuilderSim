@@ -1,0 +1,1391 @@
+package ham.citybuildersim;
+
+import ham.citybuildersim.ui.FrameBench;
+import ham.citybuildersim.ui.MapBench;
+import ham.citybuildersim.sectors.Construction;
+import javafx.scene.input.KeyCode;
+
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page
+ * that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT STANDS WHERE, ui/MapLit,
+ * ui/MapCards).
+ *
+ * WHY (UX5, 2026-11-30). UX1's mockups 2, 5 and 9 make the map the pages' ground, so it has to say what stands on it: whose a
+ * building is, what it does and costs, and where the buildings a page is about are. A card that names the wrong owner, a figure
+ * worked out in the screen, or an outline on a building that is not of the set says something false of the city in front of the
+ * player's eyes, and no other harness reads the map against the model.
+ *
+ * WHAT THIS HAS TO PROVE:
+ *
+ *   1. WHOSE. Every kind of the catalog is the city's, a sector's or the bank's, by the model's own ownership: a school and a
+ *      police station the city's, the Strategic Reserve and a sea terminal the city's though a market page builds them, a
+ *      fabrication shop Manufacturing's, a house the landlords', a bank branch the bank's.
+ *
+ *   2. THE CARD'S FIGURES ARE THE MODEL'S. For every kind: what it does is BuildCard's of one that stands, its posts the
+ *      template's, its cost BuildCard.runningCost() where its employer offers every post, its counts the building manager's;
+ *      and a sector's kinds' filled posts add up to the sector's workers.
+ *
+ *   3. WHAT STANDS WHERE IS WHAT THE MAP PAINTS, plot for plot, on a coast with every kind the map can place: every plot the
+ *      painter gives a building lies in a box of that kind, every box holds a plot of it, and asking for one kind finds no other.
+ *
+ *   4. A CLICK OPENS THE CARD, in the real window, for every kind the city's map draws: its kind, its owner, its figure, its
+ *      staff and its cost as the getters have them, beside the building and inside the view, the building outlined.
+ *
+ *   5. THE CARD CLOSES on Esc (which opens no menu), on its ×, on a click on no building, with the land office's tools, when
+ *      its building is pulled down, and with another city; another building's click replaces it; a month keeps it, sets its
+ *      figures and keeps the view; its link opens its page.
+ *
+ *   6. A SET LIT IS LIT AND NOTHING ELSE. The buildings outlined are every one of the set in view and no other, and the canvas
+ *      differs from the same view unlit inside their outlines alone; far out, the districts that hold any are tinted; put out,
+ *      the picture is the one before.
+ *
+ *   7. A PAGE LIGHTS ITS BUILDINGS. A business's books in the panel light its works while the page is up; laid wide, "On the
+ *      map" brings the map forward with them lit and a legend that leads back; a system's page, the infrastructure's and Build's
+ *      order light theirs; a page about no building lights nothing and has no such button; Esc puts a set lit by hand out.
+ *
+ *   8. A NEED LIGHTS THE KINDS THAT ANSWER IT, and no district is tinted by it (the model has no need's figure by district).
+ *
+ *   9. THE KEY FOLDS TO ITS DOOR by the zoom, from its own head too.
+ *
+ *  10. ANOTHER CITY FORGETS what was open and lit.
+ *
+ *  11. A GROWN CITY COSTS WHAT IS IN VIEW (REV-UX5): past the most outlined no building is made, a frame drawn again reads no box,
+ *      a change elsewhere reads none but indexes the yards and the shore's works again once, and a pointer reads its own tile; and
+ *      so for what stands in no plan, hundreds of mines and wells on their sites, the shore's works and the railway's yard, each
+ *      counted once however many tiles it reaches over.
+ *
+ *  12. A SITTING ON THE PLAIN GROUND REPLAYS TO THE SAME BUILDINGS (REV-UX5): its view is logged with the click, Follow puts it on,
+ *      and the cards open in their turn, a month loaded or not; after a turn of the wheel, a drag and a key held too, which a replay
+ *      eases in, each click is in the view it was made in, to the last digit, and opens its building with no card logged.
+ *
+ *  13. THE GLOBE HIDES THE CARD, whose building it does not draw, and the plane shows it again (REV-UX5).
+ */
+public class MapHooksCheck {
+
+    static int fails = 0;
+    static PrintStream out = System.out;
+
+    static void check(String label, boolean ok) { check(label, ok, ""); }
+
+    static void check(String label, boolean ok, String detail) {
+        if (!ok) fails++;
+        out.printf("%-118s %s%s%n", label, ok ? "OK" : "FAIL", ok || detail.isEmpty() ? "" : "  " + detail);
+    }
+
+    /** The ground bought for the town's kinds: a square of twice GROUND plots a side, from GROUND_FROM plots east of its middle. */
+    static final int GROUND = 2 * World.DISTRICT, GROUND_FROM = World.DISTRICT;
+
+    /** How far past a lit building's box its outline may draw, in pixels: the stroke, and a pixel's blending. */
+    static final int OUTLINE_PX = 4;
+
+    /** The middle view's scale, at L1 (a window this wide has no L2: it holds too many tiles), and the far one's, in pixels a plot. */
+    static final double MIDDLE = 2, FAR = 0.02;
+
+    /** The share of their posts the builders offer in section 2's layoffs: of hardly any kind's posts a whole number. */
+    static final double LAID_OFF = 0.437;
+
+    /** Section 11's wide view, at L1 on its sheet, and its near one, with fewer than the most outlined in it, in pixels a plot. */
+    static final double GROWN_VIEW = 1.5, GROWN_NEAR = 16;
+
+    /** Section 11's city: the districts a side, the buildings of each small kind it is given, and how many of its buildings the pointer is put on. */
+    static final int GROWN_SIDE = 5, GROWN_EACH = 1_200, POINTED = 400;
+
+    /** The most works of a kind that takes several sites that section 11 stands on its ground, and that ground's districts a side. */
+    static final int SITED_MOST = 24, SITED_SIDE = 8;
+
+    /** The coast section 11 works every site of: the districts a side, the least sites and the least boxes in its view. */
+    static final int MINED_SIDE = 8, MINED_LEAST = 300, MINED_IN_VIEW = 100;
+
+    /** Before a step of section 12's sitting (ms), so that the log's events and the copy's frames are apart. */
+    static final long STEP_MS = 900;
+
+    /** How long section 12 holds a key (ms). */
+    static final long HELD_MS = 120;
+
+    /** How long section 12 waits for the recording's months to be written (ms). */
+    static final long WRITTEN_MS = 60_000;
+
+    /** The place on Earth section 13's city is founded at. */
+    static final String EARTH_SPOT = "Rotterdam";
+
+    /** The least kinds the coast's map has to paint for section 3, and the young town's ground has to hold for section 4. */
+    static final int PAINTED_LEAST = 150, CLICKED_LEAST = 100;
+
+    /** How long the map is given to stop drawing before its picture is taken (ms). */
+    static final long IDLE_MS = 8000;
+
+    public static void main(String[] args) throws Exception {
+        String cannot = FrameBench.startJavaFx();
+        if (cannot != null) {
+            out.println("MapHooksCheck: skipped, JavaFX cannot start here (" + cannot + ")");
+            System.exit(0);
+        }
+        try {
+            run();
+        } catch (Throwable t) {
+            t.printStackTrace(out);
+            fails++;
+        }
+        out.println(fails == 0 ? "MapHooksCheck: all OK" : "MapHooksCheck: " + fails + " FAILED");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** Run with the game's own lines to the console kept out of the check's. */
+    interface Act<T> { T run() throws Exception; }
+
+    static <T> T quiet(Act<T> a) throws Exception {
+        PrintStream real = System.out;
+        System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+        try {
+            return a.run();
+        } finally {
+            System.setOut(real);
+        }
+    }
+
+    static BuildingsTemplate kind(Game g, String name) {
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) if (t.getName().equals(name)) return t;
+        throw new IllegalArgumentException("no kind " + name);
+    }
+
+    static void run() throws Exception {
+        whatStandsWhere();
+
+        GameFiles files = GameFiles.scratch("maphookscheck");
+        GamePrefs prefs = GamePrefs.load(files);
+        prefs.setFullScreen(false);
+        prefs.setConstructionOpen(false);
+        prefs.save(files);
+        // The playtest's young town with one of every kind the map can draw on dry land, opened: the month after puts them on the map.
+        Game g = quiet(() -> ham.citybuildersim.ui.FollowBench.fx(() -> {
+            Game city = LongPlaytest.probeTodayCity(files, null);
+            BuildingManager bm = city.getBuildingManager();
+            // Ground for them east of what it has, and those the sections ask for by name first.
+            double[] centre = LandMap.centre(city.getLandManager().getCityLand());
+            long cx = Math.floorDiv((long) centre[0], World.TILE) * World.TILE, cy = Math.floorDiv((long) centre[1], World.TILE) * World.TILE;
+            city.getLandManager().buyRectForTest(cx + GROUND_FROM, cy - GROUND, cx + GROUND_FROM + 2 * GROUND, cy + GROUND, city.getMonth());
+            for (String name : List.of("Elementary School", "Fabrication Shop", "Walk-in Clinic", "Police Station", "Wind Farm", "Commercial Bank", "Truck Depot")) {
+                if (bm.getQuantity(kind(city, name).getId()) == 0) bm.addStack(kind(city, name), 1, true);
+            }
+            city.toggleNextMonth();
+            for (BuildingsTemplate t : List.copyOf(bm.getTemplates())) {
+                if (BuildingVisual.of(t).drawn() && BuildingVisual.of(t).site() == null && bm.getQuantity(t.getId()) == 0) bm.addStack(t, 1, true);
+            }
+            city.toggleNextMonth();
+            return city;
+        }));
+        whose(g);
+        figures(g);
+
+        MapBench b = quiet(() -> new MapBench(g));
+        double[] win = b.frame.window();
+        out.printf("the window at %.0fx%.0f, the playtest's young town with every kind at month %d%n", win[0], win[1], g.getMonth());
+        clicks(g, b);
+        closes(g, b);
+        lit(g, b);
+        pages(g, b);
+        needs(g, b);
+        key(b);
+        // Last: another city forgets what was open.
+        quiet(() -> { b.light(MapBuildings.works(g, g.getSectors().byKey(Sectors.MANUFACTURING))); return null; });
+        out.println("--- 10. another city: nothing of the last one's is open or lit ---");
+        check("fixture: a set is lit", b.lit() != null && b.legendBox() != null);
+        b.frame.anotherCity();
+        check("another city forgets the card and the set", b.opened() == null && b.lit() == null && b.legendBox() == null && b.cardBox() == null);
+        grown();
+        followed(g, b);
+        b.frame.shut();
+        onTheGlobe();
+    }
+
+    /* ----- 1 and 2: the model ----- */
+
+    static void whose(Game g) {
+        out.println("--- 1. whose a building is, by the model's own ownership ---");
+        String[][] known = { { "Elementary School", "The city's" }, { "Police Station", "The city's" }, { "Walk-in Clinic", "The city's" },
+                { "Wind Farm", "The city's" }, { "Strategic Reserve", "The city's" }, { "Container Terminal", "The city's" },
+                { "Fabrication Shop", "The market's · Manufacturing" }, { "Mixed Farm", "The market's · Agriculture" },
+                { "Truck Depot", "The market's · Freight" }, { "House", "The market's · Real Estate" }, { "Commercial Bank", "The market's · the bank" } };
+        for (String[] k : known) {
+            String said = MapBench.owner(MapBuildings.card(g, kind(g, k[0])));
+            check("a " + k[0] + ": " + k[1].replace(" · ", ", "), k[1].equals(said), "said " + said);
+        }
+        int wrong = 0, city = 0, market = 0, bank = 0;
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+            MapBuildings.Card c = MapBuildings.card(g, t);
+            boolean citys = BuildCard.citys(t);
+            boolean ok = switch (c.owner()) {
+                case CITY -> citys && c.citys() && c.sector() == null;
+                case SECTOR -> !citys && t.isOwnedBySector() && c.sector() != null && c.sector().key().equals(t.getSector());
+                case BANK -> !citys && !t.isOwnedBySector() && c.sector() == null;
+            };
+            if (!ok) wrong++;
+            if (c.owner() == MapBuildings.Owner.CITY) city++; else if (c.owner() == MapBuildings.Owner.SECTOR) market++; else bank++;
+        }
+        check("every kind of the catalog by its template's owner (" + city + " the city's, " + market + " the sectors', " + bank + " the bank's)",
+                wrong == 0 && city > 0 && market > 0 && bank > 0, wrong + " wrong");
+    }
+
+    static void figures(Game g) {
+        out.println("--- 2. the card's figures are the model's getters' ---");
+        BuildingManager bm = g.getBuildingManager();
+        int words = 0, does = 0, posts = 0, counts = 0, cost = 0, compared = 0;
+        StringBuilder odd = new StringBuilder();
+        double[] fill = g.getPopulationManager().getJobFillRate();
+        for (BuildingsTemplate t : bm.getTemplates()) {
+            MapBuildings.Card c = MapBuildings.card(g, t);
+            BuildCard.Figures f = BuildCard.standing(g, t);
+            if (f.verb() == null || f.verb().isBlank() || f.words() == null || !Double.isFinite(f.figure())) {
+                words++;
+                odd.append(' ').append(t.getName());
+            }
+            if (f.figure() != c.does().figure() || !f.verb().equals(c.does().verb()) || !f.words().equals(c.does().words())) does++;
+            if (c.posts() != t.getTotalJobs() || c.filled() < 0 || c.filled() > c.posts() + 1e-9) posts++;
+            BuildingsStacks stack = bm.getStack(t);
+            if (c.standing() != bm.getQuantity(t.getId()) || c.onSite() != (stack == null ? 0 : stack.getUnderConstruction())) counts++;
+            // Where the employer offers every post, the card's cost is Build's own running cost of a standing one, to the cent.
+            double full = 0;
+            for (JobType j : JobType.values()) full += t.getJobs(j) * fill[j.ordinal()];
+            if (Math.abs(full - c.filled()) < 1e-9) {
+                compared++;
+                double run = BuildCard.runningCost(g, NewUnit.standing(t));
+                if (Math.abs(run - c.cost()) > 1e-6 * Math.max(1, run)) {
+                    cost++;
+                    odd.append(' ').append(t.getName()).append(' ').append(c.cost()).append('/').append(run);
+                }
+            }
+        }
+        int kinds = bm.getTemplates().size();
+        check("what each of " + kinds + " kinds does has its verb, its words and a figure", words == 0, words + ":" + odd);
+        check("...and is BuildCard's of one that stands", does == 0, does + " differ");
+        check("its posts are the template's, and no more are filled", posts == 0, posts + " differ");
+        check("how many stand and are on site are the building manager's", counts == 0, counts + " differ");
+        check("its cost is BuildCard's running cost of one that stands (" + compared + " kinds whose every post is offered)", cost == 0 && compared > kinds / 2, cost + ":" + odd);
+
+        StringBuilder off = new StringBuilder();
+        int staffed = 0;
+        for (Sector s : g.getSectors().all()) {
+            double sum = 0;
+            for (BuildingsTemplate t : bm.getTemplates()) {
+                // The kinds it owns, and the city's sea terminals it works, whose crews are on its books (MapBuildings.works()).
+                if (s.key().equals(t.isOwnedBySector() ? t.getSector() : t.getOperator())) sum += MapBuildings.filled(g, t) * bm.getQuantity(t.getId());
+            }
+            double workers = s.getWorkers();
+            if (workers > 0) staffed++;
+            if (Math.abs(sum - workers) > 1e-6 * Math.max(1, workers)) off.append(' ').append(s.label()).append(String.format(" %.3f/%.3f", sum, workers));
+        }
+        check("a sector's kinds' filled posts add up to its workers (" + staffed + " sectors with any)", off.length() == 0 && staffed > 5, off.toString());
+
+        // A figure of nothing: a lab makes no good, and its card said "exports 0 a month" (REV-UX5 4).
+        int labs = 0, notLabs = 0;
+        StringBuilder nothing = new StringBuilder();
+        for (BuildingsTemplate t : bm.getTemplates()) {
+            BuildCard.Figures f = MapBuildings.card(g, t).does();
+            if (ResearchView.isLab(t)) {
+                labs++;
+                if (!"holds ".equals(f.verb()) || f.figure() != Research.LAB_POSTS || !f.words().contains("research posts")) notLabs++;
+            }
+            if (f.verb().startsWith("exports") && f.figure() == 0) nothing.append(' ').append(t.getName());
+        }
+        check("a Research Lab's card says the research posts it holds (" + labs + " of them)", labs > 0 && notLabs == 0, notLabs + " do not");
+        check("no kind's card says it exports nothing", nothing.length() == 0, nothing.toString());
+        layoffs(g);
+    }
+
+    /** The builders laid off to a share that is no whole number of most kinds' posts: the cards add up to the books all the same (REV-UX5 3). */
+    static void layoffs(Game g) {
+        BuildingManager bm = g.getBuildingManager();
+        Construction c = g.getSectors().construction();
+        double was = c.getPostsOfferedShare();
+        double[] wages = g.getPopulationManager().getWagesPerType();
+        c.strikeCrews(LAID_OFF * c.getAverageFill(), 1);
+        c.updateWages(wages, c.postsPerTier());
+        JobType[] types = JobType.values();
+        long[] raw = bm.getJobArrayBySector(c.key()), said = bm.getPostsOfferedBySector(c.key());
+        int parts = 0, kinds = 0;
+        for (int j = 0; j < types.length; j++) if (raw[j] > 0 && Math.abs(raw[j] * c.getPostsOfferedShare() - said[j]) > 1e-3) parts++;
+        double[] sum = new double[types.length];
+        double staff = 0, pay = 0;
+        for (BuildingsTemplate t : bm.getTemplates()) {
+            long n = bm.getQuantity(t.getId());
+            if (n == 0 || !t.isOwnedBySector() || !c.key().equals(t.getSector())) continue;
+            kinds++;
+            double[] offered = MapBuildings.offered(g, t);
+            for (int j = 0; j < types.length; j++) sum[j] += n * offered[j];
+            staff += n * MapBuildings.filled(g, t);
+            pay += n * (MapBuildings.cost(g, t) - t.getUpkeep());
+        }
+        StringBuilder off = new StringBuilder();
+        for (int j = 0; j < types.length; j++) if (Math.abs(sum[j] - said[j]) > 1e-6) off.append(' ').append(types[j]).append(String.format(" %.4f/%d", sum[j], said[j]));
+        check(String.format("fixture: the builders offer %.3f of their posts, no whole number of them in %d job types, over %d kinds", c.getPostsOfferedShare(), parts, kinds),
+                Math.abs(c.getPostsOfferedShare() - LAID_OFF) < 1e-9 && parts > 1 && kinds > 1);
+        check("...their kinds' cards' posts add up to the posts the books offer, job type by job type", off.length() == 0, off.toString());
+        check("...their staff to the sector's workers", Math.abs(staff - c.getWorkers()) < 1e-6 * Math.max(1, staff), String.format("%.6f of %.6f", staff, c.getWorkers()));
+        check("...and their pay to its payroll", pay > 0 && Math.abs(pay - c.getPayroll()) < 1e-6 * pay, String.format("%.4f of %.4f", pay, c.getPayroll()));
+        c.strikeCrews(was * c.getAverageFill(), 1);
+        c.updateWages(wages, c.postsPerTier());
+    }
+
+    /* ----- 3: the map against the painter ----- */
+
+    static void whatStandsWhere() {
+        out.println("--- 3. what stands where is what the map paints, plot for plot ---");
+        List<BuildingsTemplate> catalog = new BuildingCatalog().load();
+        BuildingVisual.Type[] types = BuildingVisual.table(catalog);
+        String[] names = new String[types.length];
+        for (BuildingsTemplate t : catalog) names[t.getId()] = t.getName();
+        World w = World.of(Founding.DEFAULT_WORLD_SEED);
+        long[] counts = MapCheck.shoreCounts(types);
+        for (BuildingVisual.Type t : types) if (t != null && t.drawn() && counts[t.id()] == 0) counts[t.id()] = t.site() == null ? 2 : 1;
+        CityMap m = MapCheck.coastal(Founding.DEFAULT_WORLD_SEED, w.foundingX() - CityMap.DISTRICT, w.foundingY(), types, MapCheck.SHORE_SIDE, counts);
+
+        long[] box = MapCheck.tilesOf(m);
+        int side = (int) Math.max(box[2], box[3]) * World.TILE;
+        int[] painted = new int[side * side];
+        long x0 = box[0] * World.TILE, y0 = box[1] * World.TILE;
+        TilePainter.Input in = new TilePainter.Input();
+        TilePainter.Painted p = new TilePainter.Painted();
+        long plots = 0;
+        Set<Integer> kinds = new HashSet<>();
+        for (long ty = box[1]; ty < box[1] + box[3]; ty++) {
+            for (long tx = box[0]; tx < box[0] + box[2]; tx++) {
+                m.tileInput(tx, ty, in);
+                TilePainter.paint(in, p);
+                for (int i = 0; i < TilePainter.PLOTS; i++) {
+                    int type = LandMap.buildingAt(in, p, i);
+                    if (type < 0) continue;
+                    plots++;
+                    kinds.add(type);
+                    int x = (int) (tx * World.TILE - x0) + i % World.TILE, y = (int) (ty * World.TILE - y0) + i / World.TILE;
+                    painted[y * side + x] = type + 1;
+                }
+            }
+        }
+        boolean[] all = new boolean[types.length];
+        java.util.Arrays.fill(all, true);
+        check("fixture: every plan of the coast is drawn", MapBench.plan(m));
+        List<CityMap.Standing> standing = MapBench.standing(m, all);
+        int[] held = new int[side * side];
+        int empty = 0, sites = 0, apart = 0;
+        StringBuilder odd = new StringBuilder();
+        Set<Integer> boxed = new HashSet<>();
+        for (CityMap.Standing s : standing) {
+            boxed.add(s.type());
+            if (types[s.type()].site() != null) sites++;
+            if (m.districtOfTile(Math.floorDiv(s.x(), World.TILE), Math.floorDiv(s.y(), World.TILE)) == null) apart++;
+            boolean any = false;
+            for (long y = s.y(); y < s.y() + s.h(); y++) {
+                for (long x = s.x(); x < s.x() + s.w(); x++) {
+                    int at = (int) (y - y0) * side + (int) (x - x0);
+                    if (x < x0 || y < y0 || x >= x0 + side || y >= y0 + side) continue;
+                    any |= painted[at] == s.type() + 1;
+                    held[at] = s.type() + 1;
+                }
+            }
+            if (!any && empty++ < 3) odd.append(' ').append(names[s.type()]).append(" at ").append(s.x()).append(',').append(s.y()).append(' ').append(s.w()).append('x').append(s.h());
+        }
+        long missed = 0;
+        StringBuilder miss = new StringBuilder();
+        for (int i = 0; i < painted.length; i++) {
+            if (painted[i] != 0 && painted[i] != held[i] && missed++ < 3) {
+                miss.append(' ').append(names[painted[i] - 1]).append(" at ").append(x0 + i % side).append(',').append(y0 + i / side)
+                        .append(held[i] == 0 ? " in no box" : " in a box of " + names[held[i] - 1]);
+            }
+        }
+        out.printf("      the playtest's coast, %d districts: %,d buildings of %d kinds in %,d painted plots; %d on deposits' sites, %d boxes starting off the city's districts%n",
+                m.districts().size(), standing.size(), boxed.size(), plots, sites, apart);
+        check("fixture: buildings in plans, yards, works on the shore and sites (" + kinds.size() + " kinds painted)", kinds.size() >= PAINTED_LEAST && sites > 0 && !m.shore().works().isEmpty());
+        check("every plot painted with a building lies in a box of its kind", missed == 0, missed + ":" + miss);
+        check("every box of a kind holds a plot painted with it", empty == 0, empty + ":" + odd);
+        check("the kinds with a box are the kinds painted", boxed.equals(kinds), "boxed " + boxed.size() + ", painted " + kinds.size());
+
+        // One kind asked for alone, kind by kind: no other comes, and the counts add up to the whole.
+        long sum = 0;
+        boolean other = false;
+        StringBuilder less = new StringBuilder();
+        for (int type : boxed) {
+            boolean[] one = new boolean[type + 1];
+            one[type] = true;
+            List<CityMap.Standing> got = MapBench.standing(m, one);
+            sum += got.size();
+            for (CityMap.Standing s : got) other |= s.type() != type;
+            List<CityMap.Standing> lost = new ArrayList<>(standing.stream().filter(s -> s.type() == type).toList());
+            lost.removeAll(got);
+            for (CityMap.Standing s : lost) less.append(' ').append(names[type]).append(" at ").append(s.x()).append(',').append(s.y());
+        }
+        check("asked for one kind at a time no other comes, and they add up to them all (" + sum + ")", !other && sum == standing.size(), sum + " of " + standing.size() + ":" + less);
+        int asked = 0, wrongAt = 0;
+        for (CityMap.Standing s : standing) {
+            if (asked >= 400) break;
+            asked++;
+            CityMap.Standing at = m.standingAt(s.type(), s.x() + s.w() / 2, s.y() + s.h() / 2);
+            if (at == null || at.type() != s.type() || !at.holds(s.x() + s.w() / 2, s.y() + s.h() / 2)) wrongAt++;
+        }
+        check("the building of a kind at a plot of its box is found (" + asked + " asked)", wrongAt == 0, wrongAt + " not");
+        int type = standing.get(0).type();
+        check("...and none of a kind where none stands", m.standingAt(type, x0 - 4 * World.TILE, y0 - 4 * World.TILE) == null && m.standingAt(-1, standing.get(0).x(), standing.get(0).y()) == null);
+    }
+
+    /* ----- 4 and 5: the card in the window ----- */
+
+    static boolean inside(double[] inner, double[] view) {
+        return inner[0] >= 0 && inner[1] >= 0 && inner[0] + inner[2] <= view[2] + 0.5 && inner[1] + inner[3] <= view[3] + 0.5;
+    }
+
+    /** Whether a card's box {x, y, w, h} and a building's {left, top, right, bottom} have no point in common. */
+    static boolean clear(double[] card, double[] b) {
+        return card[0] >= b[2] || card[0] + card[2] <= b[0] || card[1] >= b[3] || card[1] + card[3] <= b[1];
+    }
+
+    /** One building of each kind the city's map draws. */
+    static List<CityMap.Standing> oneOfEach(Game g, MapBench b) throws Exception {
+        boolean[] drawn = new boolean[g.getBuildingManager().getTemplates().size() + 64];
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) drawn[t.getId()] = BuildingVisual.of(t).drawn();
+        List<CityMap.Standing> one = new ArrayList<>();
+        Set<Integer> had = new HashSet<>();
+        for (CityMap.Standing s : b.all(drawn)) if (had.add(s.type())) one.add(s);
+        return one;
+    }
+
+    static BuildingsTemplate template(Game g, int type) { return g.getBuildingManager().getTemplate(type); }
+
+    static void clicks(Game g, MapBench b) throws Exception {
+        out.println("--- 4. a click on each kind of building opens its card, its owner and its figures told right ---");
+        List<CityMap.Standing> one = oneOfEach(g, b);
+        double[] view = b.frame.groundBox();
+        int unseen = 0, unopened = 0, wrongWords = 0, badly = 0, unmarked = 0, city = 0, market = 0, bank = 0;
+        StringBuilder odd = new StringBuilder();
+        for (CityMap.Standing s : one) {
+            BuildingsTemplate t = template(g, s.type());
+            double[] at = b.show(s, MapBench.NEAR);
+            if (at == null) {
+                unseen++;
+                odd.append(" [unseen ").append(t.getName()).append(']');
+                continue;
+            }
+            b.click(at[0], at[1]);
+            CityMap.Standing open = b.opened();
+            double[] card = b.cardBox();
+            if (open == null || open.type() != t.getId() || card == null) {
+                unopened++;
+                odd.append(" [unopened ").append(t.getName()).append(']');
+                continue;
+            }
+            MapBuildings.Card c = MapBuildings.card(g, t);
+            if (c.owner() == MapBuildings.Owner.CITY) city++; else if (c.owner() == MapBuildings.Owner.SECTOR) market++; else bank++;
+            List<String> words = b.cardWords();
+            boolean told = words.contains(t.getName()) && ham.citybuildersim.ui.BuildingLook.icon(t).equals(b.cardIcon()) && words.contains(MapBench.owner(c)) && words.contains(MapBench.figure(c.does()))
+                    && words.contains(MapBench.money(c.cost()))
+                    && (c.posts() == 0 ? !words.contains("Staff") : words.contains(MapBench.people(c.filled()) + " of " + MapBench.people(c.posts())));
+            if (!told) {
+                wrongWords++;
+                odd.append(" [").append(t.getName()).append(": ").append(words).append(']');
+            }
+            double[] box = b.boxOf(open);
+            if (box == null || !inside(card, view) || (box[2] - box[0] < 400 && box[3] - box[1] < 400 && !clear(card, box))) {
+                badly++;
+                odd.append(" [").append(t.getName()).append(" card ").append(FrameCheck.box(card)).append(" building ").append(java.util.Arrays.toString(box)).append(']');
+            }
+            if (!open.equals(b.marked())) unmarked++;
+        }
+        check("every kind the city's map draws is drawn where the map says one stands (" + one.size() + " kinds)", unseen == 0 && one.size() >= CLICKED_LEAST, unseen + " unseen" + odd);
+        check("a click on each opens its own card (" + city + " the city's, " + market + " the market's, " + bank + " the bank's)",
+                unopened == 0 && city > 30 && market > 50 && bank == 1, unopened + " not" + odd);
+        check("...its icon, its name, its owner, its figure, its staff and its cost a month the model's getters', as the window formats them", wrongWords == 0, wrongWords + " not" + odd);
+        check("...beside the building and inside the view", badly == 0, badly + " not" + odd);
+        check("...and the building outlined", unmarked == 0, unmarked + " not");
+    }
+
+    /** The card of a kind opened by a click; whether it opened. */
+    static boolean openOn(Game g, MapBench b, String name) throws Exception {
+        BuildingsTemplate t = kind(g, name);
+        boolean[] wanted = new boolean[t.getId() + 1];
+        wanted[t.getId()] = true;
+        for (CityMap.Standing s : b.all(wanted)) {
+            double[] at = b.show(s, MapBench.NEAR);
+            if (at == null) continue;
+            b.click(at[0], at[1]);
+            CityMap.Standing open = b.opened();
+            return open != null && open.type() == t.getId();
+        }
+        return false;
+    }
+
+    static void closes(Game g, MapBench b) throws Exception {
+        out.println("--- 5. the card closes, and a month keeps it ---");
+        check("fixture: a school's card is open, the city's", openOn(g, b, "Elementary School") && b.cardWords().contains("The city's"));
+        check("another building's click opens its own in its place: an investor's works", openOn(g, b, "Fabrication Shop")
+                && b.cardWords().contains("The market's · Manufacturing") && !b.cardWords().contains("The city's"));
+        b.frame.key(KeyCode.ESCAPE);
+        check("Esc closes it, and opens no menu", b.opened() == null && b.cardBox() == null && b.marked() == null && FrameBench.ground().equals(b.frame.screen()), b.frame.screen());
+
+        openOn(g, b, "Elementary School");
+        double[] bare = b.bareGround();
+        b.click(bare[0], bare[1]);
+        check("a click on no building closes it", b.opened() == null && b.cardBox() == null);
+
+        openOn(g, b, "Elementary School");
+        b.press(false, "×");
+        check("its × closes it", b.opened() == null && b.cardBox() == null);
+
+        check("fixture: open again", openOn(g, b, "Elementary School"));
+        CityMap.Standing was = b.opened();
+        double[] view = b.view();
+        quiet(() -> { b.frame.month(); return null; });
+        MapBuildings.Card c = MapBuildings.card(g, kind(g, "Elementary School"));
+        check("a month keeps it on the same building, the view where it was, its figures the new month's",
+                was.equals(b.opened()) && java.util.Arrays.equals(view, b.view()) && b.cardWords().contains(MapBench.money(c.cost()))
+                        && b.cardWords().contains(MapBench.people(c.filled()) + " of " + MapBench.people(c.posts())), b.cardWords().toString());
+
+        double[] at = b.cardBox();
+        b.lookAt(view[0] + 6, view[1], view[2]);
+        double[] moved = b.cardBox();
+        check("the card follows its building as the map moves", at != null && moved != null && moved[0] < at[0] - 20);
+        b.lookAt(view[0] + 4000, view[1], view[2]);
+        check("...is out of sight with it off the view", b.cardBox() == null && was.equals(b.opened()));
+        b.lookAt(view[0], view[1], view[2]);
+        check("...and back with it", b.cardBox() != null);
+
+        b.frame.open("land-map", null, null);
+        check("the land office's tools put it away", b.frame.landTools() && b.opened() == null && b.cardBox() == null);
+        b.frame.open("ground", null, null);
+
+        check("fixture: open again, on the plain ground", openOn(g, b, "Elementary School"));
+        quiet(() -> {
+            ham.citybuildersim.ui.FollowBench.fx(() -> g.getBuildingManager().retire(kind(g, "Elementary School"), g.getBuildingManager().getQuantity(kind(g, "Elementary School").getId())));
+            b.frame.month();
+            return null;
+        });
+        check("pulled down, its card closes with it", g.getBuildingManager().getQuantity(kind(g, "Elementary School").getId()) == 0 && b.opened() == null && b.cardBox() == null);
+
+        check("fixture: a works' card is open", openOn(g, b, "Fabrication Shop"));
+        String door = b.doorOf(kind(g, "Fabrication Shop"));
+        b.press(false, door);
+        check("its link opens its sector's books, and the card closes (" + door + ")", b.opened() == null && "sector".equals(b.frame.tabOf(b.frame.screen())) && b.frame.crumbs().contains("Manufacturing"),
+                b.frame.screen() + " " + b.frame.crumbs());
+        b.frame.open("ground", null, null);
+        check("fixture: a clinic's card is open", openOn(g, b, "Walk-in Clinic"));
+        door = b.doorOf(kind(g, "Walk-in Clinic"));
+        b.press(false, door);
+        check("a city's building's link opens the system it is of (" + door + ")", b.opened() == null && "services".equals(b.frame.tabOf(b.frame.screen())) && door.startsWith(b.frame.crumbs().get(1)),
+                b.frame.screen() + " " + b.frame.crumbs());
+        b.frame.open("ground", null, null);
+        int noDoor = 0;
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) if (b.doorOf(t) == null || b.doorOf(t).isBlank()) noDoor++;
+        check("every kind's card has a link", noDoor == 0, noDoor + " have none");
+
+        for (double scale : new double[] { MIDDLE, FAR }) {
+            b.frame.open("ground", null, null);
+            openOn(g, b, "Fabrication Shop");
+            CityMap.Standing shop = b.opened();
+            b.frame.key(KeyCode.ESCAPE);
+            b.lookAt(shop.x() + shop.w() / 2.0, shop.y() + shop.h() / 2.0, scale);
+            b.frame.mapIdle(IDLE_MS);
+            double[] box = b.boxOf(shop);
+            b.click((box[0] + box[2]) / 2, (box[1] + box[3]) / 2);
+            check("at " + scale + " px a plot, where the map draws blocks or less and no building, a click on one opens none",
+                    b.level() == (scale == MIDDLE ? MapFrame.L1 : MapFrame.FAR) && b.opened() == null, "level " + b.level());
+        }
+    }
+
+    /* ----- 6: a set lit ----- */
+
+    static boolean of(MapBuildings.Lit set, List<CityMap.Standing> seen) {
+        for (CityMap.Standing s : seen) if (!set.has(s.type())) return false;
+        return true;
+    }
+
+    /** The buildings of a set whose boxes are in the view. */
+    static Set<CityMap.Standing> inView(MapBench b, MapBuildings.Lit set) throws Exception {
+        Set<CityMap.Standing> out = new HashSet<>();
+        for (CityMap.Standing s : b.all(set.types())) if (b.boxOf(s) != null) out.add(s);
+        return out;
+    }
+
+    /** A building in the plan of a district that counts none of its kind, or null. */
+    static CityMap.Standing carried(Game g, MapBench b) throws Exception {
+        CityMap m = g.getCityMap();
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+            if (!MapBuildings.onMap(t) || g.getBuildingManager().getQuantity(t.getId()) <= 0) continue;
+            boolean[] only = new boolean[t.getId() + 1];
+            only[t.getId()] = true;
+            List<CityMap.Standing> apart = new ArrayList<>();
+            m.standingApart(only, apart);
+            for (CityMap.Standing s : b.all(only)) {
+                CityMap.District d = m.districtOfTile(Math.floorDiv(s.x(), World.TILE), Math.floorDiv(s.y(), World.TILE));
+                if (d != null && CityMap.countOf(d, only) == 0 && !apart.contains(s)) return s;
+            }
+        }
+        return null;
+    }
+
+    static void lit(Game g, MapBench b) throws Exception {
+        out.println("--- 6. a set asked lit is lit and nothing else ---");
+        b.frame.open("ground", null, null);
+        MapBuildings.Lit set = MapBuildings.works(g, g.getSectors().byKey(Sectors.MANUFACTURING));
+        boolean[] types = set.types();
+        boolean right = true;
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+            boolean in = t.getId() < types.length && types[t.getId()];
+            right &= in == (t.isOwnedBySector() && Sectors.MANUFACTURING.equals(t.getSector()) && MapBuildings.onMap(t));
+        }
+        check("Manufacturing's works are its own kinds and no other's, " + set.standing() + " standing", right && set.standing() > 0);
+        check("fixture: one of them in view", openOn(g, b, "Fabrication Shop"));
+        b.frame.key(KeyCode.ESCAPE);
+        double[] v = b.view();
+        for (double scale : new double[] { MapBench.NEAR, MIDDLE }) {
+            b.putOut();
+            b.lookAt(v[0], v[1], scale);
+            boolean still = b.frame.mapIdle(IDLE_MS);
+            int[][] plain = b.picture(), again = b.picture();
+            b.light(set);
+            b.frame.mapIdle(IDLE_MS);
+            int[][] lit = b.picture();
+            List<CityMap.Standing> seen = b.outlined();
+            Set<CityMap.Standing> want = inView(b, set);
+            check(String.format("at %.0f px a plot every one of the set in view is outlined and nothing else (%d)", scale, seen.size()),
+                    !want.isEmpty() && want.equals(new HashSet<>(seen)) && of(set, seen) && seen.size() == want.size(), seen.size() + " outlined, " + want.size() + " in view");
+            boolean[] may = new boolean[plain[1].length];
+            int w = plain[0][0], h = plain[1].length / w;
+            for (CityMap.Standing s : seen) {
+                double[] box = b.boxOf(s);
+                for (int y = Math.max(0, (int) box[1] - OUTLINE_PX); y < Math.min(h, box[3] + OUTLINE_PX); y++) {
+                    for (int x = Math.max(0, (int) box[0] - OUTLINE_PX); x < Math.min(w, box[2] + OUTLINE_PX); x++) may[y * w + x] = true;
+                }
+            }
+            int noise = 0, inBox = 0, outside = 0;
+            for (int i = 0; i < may.length; i++) {
+                if (plain[1][i] != again[1][i]) noise++;
+                if (plain[1][i] != lit[1][i]) { if (may[i]) inBox++; else outside++; }
+            }
+            check("...the canvas lit differs from it unlit inside their outlines alone (" + inBox + " pixels there)", still && noise == 0 && inBox > 0 && outside == 0,
+                    "still " + still + ", noise " + noise + ", outside " + outside);
+            b.putOut();
+            b.frame.mapIdle(IDLE_MS);
+            check("...and put out, it is the picture before", java.util.Arrays.equals(plain[1], b.picture()[1]) && b.outlined().isEmpty() && b.lit() == null);
+        }
+        CityMap.Standing carried = carried(g, b);
+        check("fixture: a building stands in the plan of a district that counts none of its kind, carried there or packed", carried != null);
+        if (carried != null) {
+            b.show(carried, MapBench.NEAR);
+            b.light(MapBuildings.kind(g, template(g, carried.type())));
+            b.frame.mapIdle(IDLE_MS);
+            check("...and is lit with its kind all the same (" + template(g, carried.type()).getName() + ")", b.outlined().contains(carried), b.outlined().size() + " outlined");
+            b.putOut();
+        }
+        b.light(set);
+        b.lookAt(v[0], v[1], FAR);
+        int holding = 0, inSight = 0;
+        for (CityMap.District d : g.getCityMap().districts()) {
+            if (CityMap.countOf(d, types) == 0 && CityMap.sitesOf(d, types) == 0) continue;
+            holding++;
+            long[] from = g.getCityMap().originOf(d);
+            if (b.boxOf(new CityMap.Standing(0, from[0], from[1], World.DISTRICT, World.DISTRICT)) != null) inSight++;
+        }
+        b.frame.mapIdle(IDLE_MS);
+        int[] tinted = b.tinted();
+        check("far out the districts that hold any are tinted and no other (" + tinted[1] + " of " + g.getCityMap().districts().size() + ")",
+                b.level() == MapFrame.FAR && holding > 0 && tinted[1] == inSight && inSight == holding && b.outlined().isEmpty(), tinted[1] + " tinted, " + holding + " hold any");
+
+        List<String> legend = b.legendWords();
+        MapBuildings.Kind most = set.present().get(0);
+        check("the legend says what is lit: the set, its kinds and how many of each", legend.contains(set.title()) && legend.contains(most.template().getName())
+                && legend.contains(MapBench.people(most.standing())), legend.toString());
+        check("...in at most " + MapBench.legendRows() + " kinds", legend.size() <= 2 * MapBench.legendRows() + 5);
+        b.frame.key(KeyCode.ESCAPE);
+        check("Esc puts a set lit by hand out, and opens no menu", b.lit() == null && b.legendBox() == null && FrameBench.ground().equals(b.frame.screen()));
+        MapBuildings.Lit schools = MapBuildings.kind(g, kind(g, "Police Station"));
+        check("one kind lights that kind alone, the city's", schools.kinds().size() == 1 && schools.kinds().get(0).citys() && schools.title().equals("Police Station"));
+        b.lookAt(v[0], v[1], MapBench.NEAR);
+    }
+
+    /* ----- 7: what a page lights ----- */
+
+    static void pages(Game g, MapBench b) throws Exception {
+        out.println("--- 7. a page lights its buildings ---");
+        Sector works = g.getSectors().byKey(Sectors.MANUFACTURING);
+        b.frame.open("ground", null, null);
+        double[] view = b.view();
+        b.openBooks(works);
+        String screen = b.frame.screen();
+        check("a business's books, wide: nothing is lit under them, and the path line has \"On the map\"", "wide".equals(b.frame.mode()) && b.lit() == null && b.legendBox() == null
+                && b.frame.pathWords().contains("On the map"), b.frame.mode() + " " + b.frame.pathWords());
+        b.frame.pathButton("On the map");
+        check("pressed, the map comes forward where it was, the business's works lit", "ground".equals(b.frame.mode()) && b.lit() != null && b.lit().title().equals(works.label())
+                && b.legendBox() != null && java.util.Arrays.equals(view, b.view()));
+        quiet(() -> { b.frame.month(); return null; });
+        check("a month keeps them lit, the legend and the view", b.lit() != null && b.legendBox() != null && java.util.Arrays.equals(view, b.view())
+                && b.lit().standing() == MapBuildings.works(g, works).standing());
+        List<String> crumbs = List.of();
+        b.press(true, "Back to");
+        crumbs = b.frame.crumbs();
+        check("the legend's link leads back to the books, and the set is put out", screen.equals(b.frame.screen()) && crumbs.contains(works.label()) && b.lit() == null && b.legendBox() == null,
+                b.frame.screen() + " " + crumbs);
+
+        b.frame.narrow(screen, true);
+        b.frame.redraw();
+        check("the same books in the panel: their works are lit beside them while they are up", "panel".equals(b.frame.mode()) && b.lit() != null && b.lit().title().equals(works.label()) && b.legendBox() != null,
+                b.frame.mode());
+        check("...the legend clear of the panel, and no \"On the map\" is needed", b.legendBox()[0] >= MapBench.panelWidth() && !b.frame.pathWords().contains("On the map"));
+        CityMap.Standing shop = b.all(MapBuildings.kind(g, kind(g, "Fabrication Shop")).types()).get(0);
+        double[] at = b.show(new CityMap.Standing(shop.type(), shop.x(), shop.y(), shop.w(), shop.h()), MapBench.NEAR);
+        if (at != null) b.click(at[0], at[1]);
+        check("...a click on one opens its card beside the panel", b.opened() != null && b.cardBox() != null && b.cardBox()[0] >= MapBench.panelWidth());
+        b.frame.key(KeyCode.ESCAPE);
+        check("...Esc closes the card first, the page still up", b.opened() == null && screen.equals(b.frame.screen()) && "panel".equals(b.frame.mode()));
+        b.frame.close();
+        check("...and the page put away, nothing is lit", "ground".equals(b.frame.mode()) && b.lit() == null && b.legendBox() == null);
+        b.frame.narrow(screen, false);
+
+        b.frame.open("services", "Health", FrameBench.servicesHome());
+        MapBuildings.Lit care = b.pageSet();
+        check("a system's page lights the system's kinds, all the city's", care != null && care.has(kind(g, "Walk-in Clinic").getId()) && care.has(kind(g, "General Hospital").getId())
+                && !care.has(kind(g, "Police Station").getId()) && care.kinds().stream().allMatch(MapBuildings.Kind::citys), care == null ? "none" : care.title());
+        b.frame.pathButton("On the map");
+        check("...on the map, lit with a way back", b.lit() != null && b.lit().key().equals(care.key()) && b.legendWords().stream().anyMatch(s -> s.startsWith("Back to")));
+        b.press(true, "×");
+        check("...its legend's × puts it out, the map still forward", b.lit() == null && "ground".equals(b.frame.mode()));
+
+        b.openInfrastructure("Ports");
+        MapBuildings.Lit ports = b.pageSet();
+        check("Ports lights the sea terminals", ports != null && ports.has(kind(g, "Container Terminal").getId()) && ports.kinds().stream().allMatch(k -> Ports.isPort(k.template())));
+        b.openInfrastructure("Roads");
+        check("Roads lights nothing, and has no \"On the map\": its streets are no buildings", b.pageSet() == null && !b.frame.pathWords().contains("On the map"));
+        b.frame.open("finances", "The position", "Debt service");
+        check("a page about no building lights nothing", b.pageSet() == null && !b.frame.pathWords().contains("On the map"));
+
+        b.frame.rail("build");
+        check("Build with nothing on its order lights nothing", b.pageSet() == null);
+        b.order("Wind Farm", 1);
+        MapBuildings.Lit order = b.pageSet();
+        check("a kind on Build's order lights the city's of that kind", order != null && order.title().equals("Wind Farm") && order.kinds().size() == 1 && order.kinds().get(0).citys());
+        b.order("Fabrication Shop", 2);
+        order = b.pageSet();
+        check("...and the market's beside it, told apart", order != null && order.kinds().size() == 2 && order.kinds().stream().filter(MapBuildings.Kind::citys).count() == 1);
+        b.order("Wind Farm", 0);
+        b.order("Fabrication Shop", 0);
+        b.frame.open("ground", null, null);
+    }
+
+    /* ----- 8 and 9 ----- */
+
+    static void needs(Game g, MapBench b) throws Exception {
+        out.println("--- 8. a need lights the kinds that answer it ---");
+        int answered = 0, wrong = 0, none = 0;
+        StringBuilder odd = new StringBuilder();
+        for (CityNeeds.Need n : CityNeeds.measure(g, CityNeeds.PLAIN)) {
+            MapBuildings.Lit set = MapBuildings.need(g, n);
+            BuildAdvice.Measure m = BuildAdvice.measureOf(n);
+            if (set == null) {
+                none++;
+                // A road need's kinds are streets and bridges, which the map draws as lines.
+                if (m != null && n.kind() != CityNeeds.Kind.ROADS && n.kind() != CityNeeds.Kind.HIGHWAYS) {
+                    wrong++;
+                    odd.append(' ').append(n.label());
+                }
+                continue;
+            }
+            answered++;
+            if (m != null) for (MapBuildings.Kind k : set.kinds()) if (!m.serves(k.template())) { wrong++; odd.append(' ').append(n.label()); break; }
+        }
+        check("every need of the city's that a building answers lights its measure's kinds (" + answered + " do, " + none + " no building answers)", wrong == 0 && answered > 4, wrong + ":" + odd);
+        CityNeeds.Need school = null, homes = null;
+        for (CityNeeds.Need n : CityNeeds.measure(g, CityNeeds.PLAIN)) {
+            if (n.kind() == CityNeeds.Kind.BASIC_SCHOOLS && school == null) school = n;
+            if (n.kind() == CityNeeds.Kind.HOMES) homes = n;
+        }
+        check("fixture: the schools' need is measured", school != null);
+        if (school != null) {
+            check("the schools' need lights the schools on the ground", b.lightNeed(school) && b.lit() != null && b.lit().title().equals(school.label())
+                    && b.lit().has(kind(g, "Elementary School").getId()) && !b.lit().has(kind(g, "House").getId()) && "ground".equals(b.frame.mode()));
+            check("...and tints no district for it", b.tinted()[1] == 0);
+            b.putOut();
+        }
+        if (homes != null) check("the homes' need lights the landlords'", MapBuildings.need(g, homes).has(kind(g, "House").getId()));
+        check("none, and nothing lit, for no need", !b.lightNeed(null) && b.lit() == null);
+    }
+
+    static void key(MapBench b) throws Exception {
+        out.println("--- 9. the map's key folds to its button by the zoom ---");
+        b.frame.open("ground", null, null);
+        check("folded to begin with", !b.frame.legendShown());
+        b.frame.zoomButton(2);
+        check("the button opens it", b.frame.legendShown());
+        b.keyHead();
+        check("its own head folds it to the button again", !b.frame.legendShown());
+        b.frame.zoomButton(2);
+        boolean again = b.frame.legendShown();
+        b.frame.zoomButton(2);
+        check("...which opens it, and folds it", again && !b.frame.legendShown());
+    }
+
+    /* ----- 11: a grown city ----- */
+
+    /** A set of every kind a map counts, as a page's would be. */
+    static MapBuildings.Lit every(List<BuildingsTemplate> catalog, long[] counts) {
+        List<MapBuildings.Kind> kinds = new ArrayList<>();
+        for (BuildingsTemplate t : catalog) {
+            if (t.getId() < counts.length && counts[t.getId()] > 0) kinds.add(new MapBuildings.Kind(t, BuildCard.citys(t) ? MapBuildings.Owner.CITY : MapBuildings.Owner.SECTOR, counts[t.getId()], 0));
+        }
+        return new MapBuildings.Lit("every", "Every kind", kinds);
+    }
+
+    /** What was read since: {boxes, buildings made, times the yards and the shore's works were indexed, times sites were}. */
+    static long[] read(CityMap m, long[] before) {
+        long[] now = m.standCounts();
+        return new long[] { now[0] - before[0], now[1] - before[1], now[2] - before[2], now[3] - before[3] };
+    }
+
+    /** The tile a box's first plot is on, as a box of plots. */
+    static CityMap.Standing tileOf(CityMap.Standing s) {
+        return new CityMap.Standing(0, Math.floorDiv(s.x(), World.TILE) * World.TILE, Math.floorDiv(s.y(), World.TILE) * World.TILE, World.TILE, World.TILE);
+    }
+
+    static void grown() throws Exception {
+        out.println("--- 11. a grown city's lit frames and pointer cost what is in view ---");
+        List<BuildingsTemplate> catalog = new BuildingCatalog().load();
+        BuildingVisual.Type[] types = BuildingVisual.table(catalog);
+        World w = World.of(Founding.DEFAULT_WORLD_SEED);
+        long[] place = MapCheck.dryPlace(w, GROWN_SIDE);
+        // The small kinds by the thousand, and two of every other the plans hold.
+        long[] counts = new long[types.length];
+        for (BuildingVisual.Type t : types) {
+            if (t == null || !t.drawn() || t.site() != null || t.shore() || t.campus() || t.berth() >= 0) continue;
+            counts[t.id()] = t.plots() <= 4 ? GROWN_EACH : 2;
+        }
+        CityMap m = CityMap.square(Founding.DEFAULT_WORLD_SEED, place[0], place[1], types, GROWN_SIDE, CityMap.DISTRICT * CityMap.DISTRICT, counts);
+        check("fixture: every plan of a city of " + GROWN_SIDE + " x " + GROWN_SIDE + " districts is drawn", MapBench.plan(m));
+        MapBuildings.Lit set = every(catalog, counts);
+        boolean[] wanted = set.types();
+        List<CityMap.Standing> all = MapBench.standing(m, wanted);
+        java.util.Map<CityMap.Standing, Integer> onTile = new java.util.HashMap<>();
+        // A yard counts on each tile it reaches over.
+        for (CityMap.Standing s : all) {
+            for (long ty = Math.floorDiv(s.y(), (long) World.TILE); ty <= Math.floorDiv(s.y() + s.h() - 1, (long) World.TILE); ty++) {
+                for (long tx = Math.floorDiv(s.x(), (long) World.TILE); tx <= Math.floorDiv(s.x() + s.w() - 1, (long) World.TILE); tx++) {
+                    onTile.merge(new CityMap.Standing(0, tx * World.TILE, ty * World.TILE, World.TILE, World.TILE), 1, Integer::sum);
+                }
+            }
+        }
+        // The views' middle: the tile with the most on it.
+        CityMap.Standing mid = null;
+        for (java.util.Map.Entry<CityMap.Standing, Integer> e : onTile.entrySet()) if (mid == null || e.getValue() > onTile.get(mid)) mid = e.getKey();
+        double x = mid.x() + 10.5, y = mid.y() + 12.5;
+
+        MapBench.Sheet sheet = new MapBench.Sheet(m, set);
+        long[] before = m.standCounts();
+        double first = sheet.frame(x, y, GROWN_VIEW);
+        long[] r = read(m, before);
+        int tiles = 0, seen = 0;
+        for (java.util.Map.Entry<CityMap.Standing, Integer> e : onTile.entrySet()) {
+            if (!sheet.sees(e.getKey())) continue;
+            tiles++;
+            seen += e.getValue();
+        }
+        out.printf("      %,d buildings in the plans, %,d of them on the tiles in view at %.1f px a plot%n", all.size(), seen, GROWN_VIEW);
+        check("fixture: more than the most outlined are in view (" + seen + ", past " + MapBench.mostBoxes() + ")", seen > 2 * MapBench.mostBoxes());
+        check("past the most outlined their tiles are tinted, each that holds any (" + sheet.tiles() + "), and not one building is made",
+                sheet.outlined().isEmpty() && sheet.tiles() == tiles && r[1] == 0, sheet.tiles() + " of " + tiles + ", " + r[1] + " made");
+        check("...each box of the tiles in view looked at, twice at most: lit, and whose", r[0] >= seen && r[0] <= 2L * seen, r[0] + " boxes for " + seen);
+        before = m.standCounts();
+        double again = sheet.frame(x, y, GROWN_VIEW);
+        r = read(m, before);
+        check("the same frame drawn again looks at no box, makes no building and indexes nothing", r[0] == 0 && r[1] == 0 && r[2] == 0 && sheet.tiles() == tiles, java.util.Arrays.toString(r));
+        before = m.standCounts();
+        sheet.frame(x + World.TILE, y, GROWN_VIEW);
+        r = read(m, before);
+        check("the view panned a tile looks at the new column's boxes alone", r[0] <= seen / 4 && r[1] == 0, r[0] + " boxes, of " + seen + " in view");
+
+        MapBench.Sheet near = new MapBench.Sheet(m, set);
+        before = m.standCounts();
+        near.frame(x, y, GROWN_NEAR);
+        r = read(m, before);
+        Set<CityMap.Standing> inView = new HashSet<>();
+        double[] v = near.inView();
+        for (CityMap.Standing s : all) if (s.x() < v[2] && s.y() < v[3] && s.x() + s.w() > v[0] && s.y() + s.h() > v[1]) inView.add(s);
+        int there = 0;
+        for (java.util.Map.Entry<CityMap.Standing, Integer> e : onTile.entrySet()) if (near.sees(e.getKey())) there += e.getValue();
+        check("near, every one in view is outlined and no other (" + inView.size() + "), and those of its tiles alone are made", !inView.isEmpty() && inView.equals(new HashSet<>(near.outlined()))
+                && near.outlined().size() == inView.size() && r[1] <= there, near.outlined().size() + " outlined, " + r[1] + " made of " + there);
+        before = m.standCounts();
+        near.frame(x, y, GROWN_NEAR);
+        r = read(m, before);
+        check("...and drawn again none is made or looked at", r[0] == 0 && r[1] == 0 && r[2] == 0 && near.outlined().size() == inView.size(), java.util.Arrays.toString(r));
+
+        // One more of a kind in a district that is not in view: what is in view is not read again.
+        int type = set.kinds().get(0).template().getId();
+        boolean[] only = new boolean[type + 1];
+        only[type] = true;
+        long[] held = new long[m.districts().size()];
+        for (int i = 0; i < held.length; i++) held[i] = CityMap.countOf(m.districts().get(i), only);
+        counts[type]++;
+        m.reconcile(counts);
+        CityMap.District moved = null;
+        for (int i = 0; i < held.length; i++) if (held[i] != CityMap.countOf(m.districts().get(i), only)) moved = m.districts().get(i);
+        check("fixture: one building more is in one district's counts", moved != null);
+        long[] at = moved == null ? new long[] { mid.x(), mid.y() } : m.originOf(moved);
+        // ...a view on the tile with buildings farthest from it.
+        CityMap.Standing corner = mid;
+        for (CityMap.Standing t : onTile.keySet()) if (Math.hypot(t.x() - at[0], t.y() - at[1]) > Math.hypot(corner.x() - at[0], corner.y() - at[1])) corner = t;
+        check("fixture: its plan is drawn again", MapBench.plan(m));
+        MapBench.Sheet far = new MapBench.Sheet(m, set);
+        far.frame(corner.x() + 16, corner.y() + 16, GROWN_NEAR);
+        counts[type]++;
+        m.reconcile(counts);
+        before = m.standCounts();
+        far.frame(corner.x() + 16, corner.y() + 16, GROWN_NEAR);
+        long[] once = read(m, before);
+        far.frame(corner.x() + 16, corner.y() + 16, GROWN_NEAR);
+        r = read(m, before);
+        check("a building more elsewhere: the frame looks at no box it had read, and the yards and the shore's works are indexed again once",
+                once[0] == 0 && once[1] == 0 && once[2] == 1 && r[0] == 0 && r[2] == 1 && !far.outlined().isEmpty(), java.util.Arrays.toString(once) + " " + java.util.Arrays.toString(r));
+        MapBench.plan(m);
+
+        // The pointer on a building: its own tile's boxes, at most.
+        int asked = 0, wrong = 0, over = 0;
+        m.standingAt(type, 0, 0);
+        before = m.standCounts();
+        double us = 0;
+        for (int i = 0; i < all.size() && asked < POINTED; i += Math.max(1, all.size() / POINTED)) {
+            CityMap.Standing s = all.get(i);
+            long[] was = m.standCounts();
+            long t0 = System.nanoTime();
+            CityMap.Standing got = m.standingAt(s.type(), s.x(), s.y());
+            us += (System.nanoTime() - t0) / 1e3;
+            asked++;
+            if (got == null || got.type() != s.type()) wrong++;
+            // A building more may have come to the tile since.
+            if (read(m, was)[0] > onTile.get(tileOf(s)) + 2) over++;
+        }
+        check("the pointer on a building looks at its own tile's boxes alone (" + asked + " asked), and indexes nothing", asked >= POINTED / 2 && wrong <= asked / 100 && over == 0 && read(m, before)[2] == 0,
+                wrong + " not found, " + over + " past their tile's");
+        out.printf("      a lit frame past the most outlined %.2f ms, drawn again %.2f ms; a pointer %.1f us%n", first, again, us / Math.max(1, asked));
+        laterSites(catalog, types, w);
+        inNoPlan(catalog, types, w);
+    }
+
+    /** The tiles a view's plots {left, top, right, bottom} lie on: {first column, first row, last column, last row}. */
+    static long[] tilesOf(double[] v) {
+        return new long[] { Math.floorDiv((long) Math.floor(v[0]), (long) World.TILE), Math.floorDiv((long) Math.floor(v[1]), (long) World.TILE),
+                Math.floorDiv((long) Math.floor(v[2]), (long) World.TILE), Math.floorDiv((long) Math.floor(v[3]), (long) World.TILE) };
+    }
+
+    /** Whether a box reaches over any tile of these. */
+    static boolean onTiles(CityMap.Standing s, long[] t) {
+        return Math.floorDiv(s.x(), (long) World.TILE) <= t[2] && Math.floorDiv(s.y(), (long) World.TILE) <= t[3]
+                && Math.floorDiv(s.x() + s.w() - 1, (long) World.TILE) >= t[0] && Math.floorDiv(s.y() + s.h() - 1, (long) World.TILE) >= t[1];
+    }
+
+    static boolean inView(CityMap.Standing s, double[] v) { return s.x() < v[2] && s.y() < v[3] && s.x() + s.w() > v[0] && s.y() + s.h() > v[1]; }
+
+    /** What stands in no plan - mines and wells on their sites, the shore's works, the railway's yard - is counted by the tile too, and made only to be outlined (REV-UX5 2). */
+    static void inNoPlan(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception {
+        long[] counts = MapCheck.shoreCounts(types);
+        for (BuildingVisual.Type t : types) if (t != null && t.drawn() && t.site() == null && counts[t.id()] == 0) counts[t.id()] = 2;
+        CityMap m = MapCheck.coastal(Founding.DEFAULT_WORLD_SEED, w.foundingX() - CityMap.DISTRICT, w.foundingY(), types, MINED_SIDE, counts);
+        // Every site of the ground worked, a kind of field at a time.
+        java.util.Map<String, Long> left = new java.util.HashMap<>();
+        for (BuildingVisual.Type t : types) {
+            if (t == null || t.site() == null) continue;
+            String field = t.site() + " " + t.field();
+            long free = left.computeIfAbsent(field, k -> MapCheck.mineSites(m, t.id()));
+            counts[t.id()] = free / Math.max(1, t.sites());
+            left.put(field, free - counts[t.id()] * Math.max(1, t.sites()));
+        }
+        m.reconcile(counts);
+        boolean planned = MapBench.plan(m);
+        // What stands in no plan as the map has it, not by the reader under test.
+        List<CityMap.Standing> loose = new ArrayList<>(), inPlans = new ArrayList<>();
+        boolean[] looseKinds = new boolean[types.length], all = new boolean[types.length];
+        java.util.Arrays.fill(all, true);
+        int sites = 0, shore = 0, yards = 0;
+        for (CityMap.District d : m.districts()) {
+            for (CityMap.DrawnSite s : m.siteList(d.dx, d.dy)) {
+                if (s.mine() < 0) continue;
+                sites++;
+                loose.add(new CityMap.Standing(s.mine(), s.x0(), s.y0(), (int) (s.x1() - s.x0() + 1), (int) (s.y1() - s.y0() + 1)));
+            }
+            CityMap.Stand plan = m.standOf(d, null);
+            for (int tile = 0; plan != null && tile < CityMap.TILES; tile++) plan.into(tile, all, inPlans);
+        }
+        for (CityShore.Work k : m.shore().works()) {
+            shore++;
+            loose.add(new CityMap.Standing(k.type(), k.x0(), k.y0(), k.w(), k.h()));
+        }
+        for (int i = 0; i < m.runs().yards().size(); i++) {
+            long[] y = m.runs().yards().get(i);
+            if (m.yardTypeOf(i) < 0) continue;
+            yards++;
+            loose.add(new CityMap.Standing(m.yardTypeOf(i), y[0], y[1], (int) y[2], (int) y[3]));
+        }
+        for (CityMap.Standing s : loose) looseKinds[s.type()] = true;
+        long[] looseCounts = counts.clone();
+        for (int t = 0; t < looseCounts.length; t++) if (t >= looseKinds.length || !looseKinds[t]) looseCounts[t] = 0;
+        check("fixture: a coast of " + m.districts().size() + " districts, every plan drawn, " + sites + " sites worked, " + shore + " works on the shore, " + yards + " yards",
+                planned && sites >= MINED_LEAST && shore > 0 && yards > 0 && !inPlans.isEmpty());
+
+        // The view that holds the most of them with a work on the shore among them.
+        MapBench.Sheet size = new MapBench.Sheet(m, every(catalog, new long[types.length]));
+        size.frame(0, 0, GROWN_VIEW);
+        double[] span = size.inView();
+        CityMap.Standing mid = null;
+        int most = -1;
+        for (CityMap.Standing c : loose) {
+            double[] v = { c.x() + 0.5 + span[0], c.y() + 0.5 + span[1], c.x() + 0.5 + span[2], c.y() + 0.5 + span[3] };
+            int here = 0;
+            boolean work = false;
+            for (CityMap.Standing s : loose) {
+                if (!inView(s, v)) continue;
+                here++;
+                work |= types[s.type()].shore() || types[s.type()].berth() >= 0;
+            }
+            if (work && here > most) {
+                most = here;
+                mid = c;
+            }
+        }
+        if (mid == null) {
+            check("fixture: a view with a work on the shore", false);
+            return;
+        }
+        for (boolean every : new boolean[] { false, true }) {
+            String what = every ? "every kind" : "the mines, the wells, the shore's works and the yard";
+            MapBuildings.Lit set = every(catalog, every ? counts : looseCounts);
+            List<CityMap.Standing> of = new ArrayList<>();
+            boolean[] wanted = set.types();
+            for (List<CityMap.Standing> some : List.of(loose, inPlans)) for (CityMap.Standing s : some) if (s.type() < wanted.length && wanted[s.type()]) of.add(s);
+            double x = mid.x() + 0.5, y = mid.y() + 0.5;
+            size.frame(x, y, GROWN_VIEW);
+            double[] v = size.inView();
+            long[] t = tilesOf(v);
+            int n = 0, shown = 0, over = 0;
+            Set<CityMap.Standing> seen = new HashSet<>();
+            Set<List<Long>> tiles = new HashSet<>();
+            long right = 0, leftward = 0, looks = 0;
+            // What a frame looks at: the boxes of its tiles, of any kind; a pan of a tile brings the next column's in.
+            for (List<CityMap.Standing> some : List.of(loose, inPlans)) for (CityMap.Standing s : some) {
+                long rows = Math.min(t[3], Math.floorDiv(s.y() + s.h() - 1, (long) World.TILE)) - Math.max(t[1], Math.floorDiv(s.y(), (long) World.TILE)) + 1;
+                long columns = Math.min(t[2], Math.floorDiv(s.x() + s.w() - 1, (long) World.TILE)) - Math.max(t[0], Math.floorDiv(s.x(), (long) World.TILE)) + 1;
+                if (rows > 0 && columns > 0) looks += rows * columns;
+                if (onTiles(s, new long[] { t[2] + 1, t[1], t[2] + 1, t[3] })) right += rows;
+                if (onTiles(s, new long[] { t[0] - 1, t[1], t[0] - 1, t[3] })) leftward += rows;
+            }
+            for (CityMap.Standing s : of) {
+                if (!onTiles(s, t)) continue;
+                n++;
+                long reached = 0;
+                for (long ty = Math.max(t[1], Math.floorDiv(s.y(), (long) World.TILE)); ty <= Math.min(t[3], Math.floorDiv(s.y() + s.h() - 1, (long) World.TILE)); ty++) {
+                    for (long tx = Math.max(t[0], Math.floorDiv(s.x(), (long) World.TILE)); tx <= Math.min(t[2], Math.floorDiv(s.x() + s.w() - 1, (long) World.TILE)); tx++) {
+                        reached++;
+                        tiles.add(List.of(tx, ty));
+                    }
+                }
+                if (reached > 1) over++;
+                if (inView(s, v)) {
+                    shown++;
+                    seen.add(s);
+                }
+            }
+            out.printf("      %s: %,d of %,d on the tiles in view at %.1f px a plot, %,d of them over several tiles%n", what, n, of.size(), GROWN_VIEW, over);
+            check("fixture: " + what + ": some reach over several of the tiles in view", n > over && over > 0 && n >= MINED_IN_VIEW);
+            long column = Math.max(right, leftward);
+            check("fixture: " + what + ": some on the column a tile past the view (" + column + ")", column > 0);
+            MapBench.Sheet past = new MapBench.Sheet(m, set, n - 1);
+            long[] before = m.standCounts();
+            past.frame(x, y, GROWN_VIEW);
+            long[] r = read(m, before);
+            check("one more than the most outlined: the tiles that hold any are tinted (" + tiles.size() + ") and not one is made", past.outlined().isEmpty() && past.tiles() == tiles.size() && r[1] == 0,
+                    past.outlined().size() + " outlined, " + past.tiles() + " tiles, " + r[1] + " made");
+            check("...each box of the tiles in view looked at, twice at most: lit, and whose (" + r[0] + " of " + looks + ")", r[0] > 0 && r[0] <= 2 * looks);
+            before = m.standCounts();
+            past.frame(x, y, GROWN_VIEW);
+            r = read(m, before);
+            check("...and drawn again it looks at no box, makes none and indexes nothing", r[0] == 0 && r[1] == 0 && r[2] == 0 && r[3] == 0 && past.tiles() == tiles.size(), java.util.Arrays.toString(r));
+            MapBench.Sheet none = new MapBench.Sheet(m, set, 0);
+            none.frame(x, y, GROWN_VIEW);
+            before = m.standCounts();
+            none.frame(x + (right >= leftward ? World.TILE : -World.TILE), y, GROWN_VIEW);
+            r = read(m, before);
+            check("...and panned a tile it looks at the new column's boxes, lit and whose, and makes none", r[0] <= 2 * column && r[1] == 0 && r[2] == 0 && none.outlined().isEmpty(), java.util.Arrays.toString(r) + " for " + column);
+            MapBench.Sheet at = new MapBench.Sheet(m, set, n);
+            before = m.standCounts();
+            at.frame(x, y, GROWN_VIEW);
+            r = read(m, before);
+            check("at the most outlined each in view is outlined once and no other (" + shown + "), those of its tiles alone made", at.outlined().size() == shown && new HashSet<>(at.outlined()).equals(seen) && r[1] <= n,
+                    at.outlined().size() + " outlined, " + r[1] + " made of " + n);
+            before = m.standCounts();
+            at.frame(x, y, GROWN_VIEW);
+            r = read(m, before);
+            check("...and drawn again none is made or looked at", r[0] == 0 && r[1] == 0 && r[2] == 0 && r[3] == 0 && at.outlined().size() == shown, java.util.Arrays.toString(r));
+        }
+
+        // A view of more districts than the map keeps the sites' lists of: what is held is known to stand by the district alone.
+        List<CityMap.Apart> held = new ArrayList<>();
+        for (CityMap.District d : m.districts()) held.add(m.sitesOn(d, null));
+        for (int i = 0; i <= CityMap.SITE_LISTS_KEPT; i++) m.siteList(1_000 + i, 1_000);
+        long[] listed = m.standCounts();
+        int moved = 0;
+        for (int i = 0; i < held.size(); i++) if (m.sitesOn(m.districts().get(i), held.get(i)) != held.get(i)) moved++;
+        check("with the sites' lists let go, those held stand and nothing is indexed", moved == 0 && read(m, listed)[3] == 0, moved + " of " + held.size());
+
+        // The pointer on one of them.
+        java.util.Map<List<Long>, Integer> onTile = new java.util.HashMap<>();
+        for (List<CityMap.Standing> some : List.of(loose, inPlans)) for (CityMap.Standing s : some) {
+            for (long ty = Math.floorDiv(s.y(), (long) World.TILE); ty <= Math.floorDiv(s.y() + s.h() - 1, (long) World.TILE); ty++) {
+                for (long tx = Math.floorDiv(s.x(), (long) World.TILE); tx <= Math.floorDiv(s.x() + s.w() - 1, (long) World.TILE); tx++) onTile.merge(List.of(tx, ty), 1, Integer::sum);
+            }
+        }
+        int asked = 0, lost = 0, far = 0;
+        for (CityMap.Standing s : loose) {
+            m.standingAt(s.type(), s.x(), s.y());
+            long[] before = m.standCounts();
+            CityMap.Standing got = m.standingAt(s.type(), s.x(), s.y());
+            long[] r = read(m, before);
+            asked++;
+            if (got == null || got.type() != s.type() || !got.holds(s.x(), s.y())) lost++;
+            if (r[0] > onTile.get(List.of(Math.floorDiv(s.x(), (long) World.TILE), Math.floorDiv(s.y(), (long) World.TILE))) || r[1] > 0 || r[2] > 0 || r[3] > 0) far++;
+        }
+        check("the pointer on one of them looks at its own tile's boxes alone (" + asked + " asked), makes none and indexes nothing", lost == 0 && far == 0, lost + " not found, " + far + " past their tile's");
+    }
+
+    /** Far out, every district with a site of a works that stands on several, not its first one's alone (REV-UX5 7). */
+    static void laterSites(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception {
+        int works = 0, laterOnly = 0;
+        StringBuilder odd = new StringBuilder();
+        long[] place = MapCheck.dryPlace(w, MapCheck.x1Side(types));
+        for (BuildingVisual.Type t : types) {
+            if (t == null || t.site() == null || t.sites() < 2) continue;
+            long[] counts = new long[types.length];
+            CityMap m = CityMap.square(Founding.DEFAULT_WORLD_SEED, place[0], place[1], types, SITED_SIDE, CityMap.DISTRICT * CityMap.DISTRICT / 2, counts);
+            counts[t.id()] = Math.min(SITED_MOST, MapCheck.mineSites(m, t.id()) / t.sites());
+            if (counts[t.id()] == 0) continue;
+            m.reconcile(counts);
+            String name = "";
+            for (BuildingsTemplate k : catalog) if (k.getId() == t.id()) name = k.getName();
+            boolean[] only = new boolean[t.id() + 1];
+            only[t.id()] = true;
+            // Where the map draws them: the district each site's middle is in.
+            Set<List<Long>> drawn = new HashSet<>();
+            List<CityMap.Standing> sites = new ArrayList<>();
+            for (CityMap.District d : m.districts()) m.sitesIn(d, only, sites);
+            for (CityMap.Standing s : sites) drawn.add(List.of(Math.floorDiv(s.x() + s.w() / 2, World.DISTRICT), Math.floorDiv(s.y() + s.h() / 2, World.DISTRICT)));
+            int counted = 0;
+            for (CityMap.District d : m.districts()) if (CityMap.countOf(d, only) > 0) counted++;
+            works++;
+            if (counted < drawn.size()) laterOnly++;
+            MapBench.Sheet sheet = new MapBench.Sheet(m, every(catalog, counts));
+            long[] mid = m.originOf(m.districts().get(m.districts().size() / 2));
+            sheet.frame(mid[0], mid[1], FAR);
+            if (sheet.level() != MapFrame.FAR || sheet.districts() != drawn.size()) odd.append(' ').append(name).append(' ').append(sheet.districts()).append(" of ").append(drawn.size());
+        }
+        check("fixture: works on several sites stand, with sites in districts that count none of them (" + works + " kinds, " + laterOnly + " so)", works > 0 && laterOnly > 0);
+        check("far out every district with a site of theirs is tinted", odd.length() == 0, odd.toString());
+    }
+
+    /* ----- 12: a sitting recorded and followed ----- */
+
+    static void followed(Game g, MapBench b) throws Exception {
+        out.println("--- 12. a sitting on the plain ground replays to the buildings that were clicked ---");
+        b.frame.open("ground", null, null);
+        // Two buildings of two kinds, far enough apart that neither is in the other's view; each point found in its own view, for the second's click comes in the pulse its view does.
+        CityMap.Standing one = null, two = null;
+        double[] first = null, second = null;
+        for (CityMap.Standing s : oneOfEach(g, b)) {
+            if (one != null && Math.abs(s.x() - one.x()) < World.DISTRICT && Math.abs(s.y() - one.y()) < World.DISTRICT) continue;
+            double[] at = b.show(s, MapBench.NEAR);
+            if (at == null) continue;
+            if (one == null) {
+                one = s;
+                first = at;
+            } else {
+                two = s;
+                second = at;
+                break;
+            }
+        }
+        check("fixture: two buildings of two kinds to click, neither in the other's view", one != null && two != null);
+        if (one == null || two == null) return;
+        b.show(one, MapBench.NEAR);
+        quiet(() -> { b.recording(true); return null; });
+        Path folder = g.recordingFolder();
+        Thread.sleep(STEP_MS);
+        quiet(() -> { b.frame.month(); return null; });
+        int from = g.getMonth();
+        Thread.sleep(STEP_MS);
+        b.show(one, MapBench.NEAR);
+        b.click(first[0], first[1]);
+        CityMap.Standing x = b.opened();
+        Thread.sleep(STEP_MS);
+        quiet(() -> { b.frame.month(); return null; });
+        Thread.sleep(STEP_MS);
+        b.show(two, MapBench.NEAR);
+        b.show(one, MapBench.NEAR);
+        Thread.sleep(STEP_MS);
+        b.lookAndClick(two.x() + two.w() / 2.0, two.y() + two.h() / 2.0, MapBench.NEAR, second[0], second[1]);
+        CityMap.Standing y = b.opened();
+        double[] view = b.view();
+        Thread.sleep(STEP_MS);
+        // The hand's own gestures, each with a click some frames after and nothing between that moves the view: the wheel, which a
+        // replay eases in; a drag the log keeps some points of; a key held. The wheel again, and the view it leaves is the last.
+        b.show(one, MapBench.NEAR);
+        List<CityMap.Standing> opened = new ArrayList<>(List.of(x == null ? one : x, y == null ? two : y));
+        List<double[]> points = new ArrayList<>(List.of(first, second)), views = new ArrayList<>();
+        Set<CityMap.Standing> had = new HashSet<>(List.of(one, two));
+        had.addAll(opened);
+        StringBuilder moved = new StringBuilder();
+        for (int i = 0; i < 3; i++) {
+            Thread.sleep(STEP_MS);
+            double[] was = b.view();
+            if (i == 0) b.wheel(700, 300, -2);
+            else if (i == 1) b.drag(500, 500, 60, 40);
+            else b.hold(KeyCode.W, HELD_MS);
+            Thread.sleep(STEP_MS);
+            if (!java.util.Arrays.equals(was, b.view())) moved.append(i);
+            MapBench.Found f = b.find(had);
+            if (f == null) continue;
+            had.add(f.building());
+            views.add(b.view());
+            points.add(f.at());
+            b.click(f.at()[0], f.at()[1]);
+            opened.add(b.opened());
+        }
+        check("fixture: the wheel and the drag moved the view, and a building was clicked after each gesture (" + moved + (moved.indexOf("2") < 0 ? ", no key heard: the window has no focus)" : ")"),
+                moved.indexOf("01") == 0 && opened.size() == 5 && new HashSet<>(opened).size() == 5 && !opened.contains(null), opened.toString());
+        Thread.sleep(STEP_MS);
+        b.wheel(700, 300, 1);
+        Thread.sleep(STEP_MS);
+        double[] end = b.view();
+        quiet(() -> { b.frame.month(); return null; });
+        int last = g.getMonth();
+        Thread.sleep(2 * STEP_MS);
+        quiet(() -> { b.recording(false); return null; });
+        long until = System.currentTimeMillis() + WRITTEN_MS;
+        while (java.util.Arrays.binarySearch(Recording.at(folder).months(), last) < 0 && System.currentTimeMillis() < until) Thread.sleep(50);
+        check("fixture: a sitting of " + (last - from + 1) + " months, a building clicked in each of two views", x != null && x.type() == one.type() && y != null && y.type() == two.type() && !x.equals(y)
+                && java.util.Arrays.binarySearch(Recording.at(folder).months(), from) >= 0 && java.util.Arrays.binarySearch(Recording.at(folder).months(), last) >= 0, x + " " + y);
+
+        // The log: before every press its view, to the last digit; the cards as they opened.
+        List<InputLog.Event> log = InputLog.read(InputLog.sittings(folder).get(0));
+        List<CityMap.Standing> cards = new ArrayList<>();
+        int presses = 0, plain = 0, land = 0;
+        double[] lastView = null;
+        boolean exact = false;
+        Set<List<Double>> logged = new HashSet<>();
+        List<double[]> atPress = new ArrayList<>();
+        for (InputLog.Event e : log) {
+            switch (e.kind()) {
+                case MAP_VIEW -> {
+                    if ((e.code() & InputLog.PLAIN) != 0) plain++; else if (e.c() > 0) land++;
+                    lastView = new double[] { e.a(), e.b(), e.c() };
+                    logged.add(List.of(e.a(), e.b(), e.c()));
+                }
+                case PRESS -> {
+                    presses++;
+                    atPress.add(lastView);
+                    if (presses == 2) exact = java.util.Arrays.equals(lastView, view);
+                }
+                case CARD -> cards.add(e.standing());
+                default -> { }
+            }
+        }
+        check("the plain ground's view is logged before the press made in it, to the last digit, and no land office's is", presses == 6 && plain >= 2 && land == 0 && exact, presses + " presses, " + plain + " plain views");
+        // The fourth press is the drag's.
+        boolean gestures = views.size() == 3 && presses == 6;
+        for (int i = 0; gestures && i < 3; i++) gestures = java.util.Arrays.equals(atPress.get(i == 0 ? 2 : i + 3), views.get(i));
+        check("...the gestures' too", gestures);
+        check("...and the cards as they opened", cards.equals(opened), cards.toString());
+
+        // Followed, from the first month, by the replay's own clock.
+        List<MapBench.Followed> got = quiet(() -> b.follow(folder, from, points));
+        List<CityMap.Standing> shown = new ArrayList<>();
+        for (MapBench.Followed f : got) shown.add(f.card());
+        check("followed, the same five cards open in their turn, and a month loaded closes none", shown.equals(opened), shown.toString());
+        boolean under = got.size() == opened.size();
+        for (MapBench.Followed f : got) under &= f.plot() != null && f.card() != null && f.card().holds((long) Math.floor(f.plot()[0]), (long) Math.floor(f.plot()[1]));
+        check("...and each is the building under the recorded click in the copy's own view", under, got.toString());
+        StringBuilder off = new StringBuilder();
+        for (int i = 0; i < views.size() && i + 2 < got.size(); i++) if (!java.util.Arrays.equals(got.get(i + 2).view(), views.get(i))) off.append(' ').append(i).append(' ').append(java.util.Arrays.toString(got.get(i + 2).view())).append(" for ").append(java.util.Arrays.toString(views.get(i)));
+        check("after the wheel, the drag and the key each click is in the view it was made in, to the last digit", off.length() == 0 && got.size() == 5 && views.size() == 3, off.toString());
+        Thread.sleep(STEP_MS);
+        check("...and the sitting ends in the view its last gesture left, whatever the replay had still to ease", java.util.Arrays.equals(b.view(), end), java.util.Arrays.toString(b.view()) + " for " + java.util.Arrays.toString(end));
+        // From the first of the log's views on.
+        int from0 = 0, strange = 0;
+        List<double[]> shownViews = b.followedViews();
+        while (from0 < shownViews.size() && !logged.contains(asList(shownViews.get(from0)))) from0++;
+        for (int i = from0; i < shownViews.size(); i++) if (!logged.contains(asList(shownViews.get(i)))) strange++;
+        check("...and no view on the way is one the sitting did not have (" + (shownViews.size() - from0) + " seen)", strange == 0 && shownViews.size() - from0 >= 5, strange + " of " + shownViews.size());
+        quiet(() -> { b.leaveReplay(); return null; });
+
+        // The cards left out of the log: each click alone opens its building.
+        Path uncarded = without(folder, log, Set.of(InputLog.Kind.CARD));
+        List<CityMap.Standing> clicked = new ArrayList<>();
+        for (MapBench.Followed f : quiet(() -> b.follow(uncarded, from, points))) if (f.card() != null) clicked.add(f.card());
+        check("with no card logged the clicks after the gestures open their buildings in the copy", clicked.size() >= 3 && clicked.subList(clicked.size() - 3, clicked.size()).equals(opened.subList(opened.size() - 3, opened.size())), clicked.toString());
+        quiet(() -> { b.leaveReplay(); return null; });
+
+        // The same log without the views and the cards: what Follow did before they were kept.
+        Path bare = without(folder, log, Set.of(InputLog.Kind.MAP_VIEW, InputLog.Kind.CARD));
+        List<MapBench.Followed> blind = quiet(() -> b.follow(bare, from, points));
+        List<CityMap.Standing> blindly = new ArrayList<>();
+        for (MapBench.Followed f : blind) blindly.add(f.card());
+        check("...which a log without the views and the cards does not (what they are kept for)", !blindly.equals(opened), blindly.toString());
+        quiet(() -> { b.leaveReplay(); return null; });
+    }
+
+    static List<Double> asList(double[] v) { return List.of(v[0], v[1], v[2]); }
+
+    /** A copy of a recording whose log has none of the kinds. */
+    static Path without(Path folder, List<InputLog.Event> log, Set<InputLog.Kind> kinds) throws Exception {
+        Path bare = TempDirs.create("mapfollow").resolve(folder.getFileName().toString());
+        java.nio.file.Files.createDirectories(bare);
+        List<Path> logs = InputLog.sittings(folder);
+        try (java.util.stream.Stream<Path> files = java.nio.file.Files.walk(folder)) {
+            for (Path f : (Iterable<Path>) files::iterator) {
+                if (logs.contains(f) || f.equals(folder)) continue;
+                Path to = bare.resolve(folder.relativize(f).toString());
+                if (java.nio.file.Files.isDirectory(f)) java.nio.file.Files.createDirectories(to);
+                else java.nio.file.Files.copy(f, to);
+            }
+        }
+        InputLog.Writer writer = InputLog.open(bare, Recording.at(folder).id(), InputLog.startOf(logs.get(0)));
+        for (InputLog.Event e : log) if (!kinds.contains(e.kind())) writer.add(e);
+        writer.close();
+        return bare;
+    }
+
+    /* ----- 13: the globe ----- */
+
+    static void onTheGlobe() throws Exception {
+        out.println("--- 13. the globe hides the card, and the plane shows it again ---");
+        if (!EarthSite.gameData().here()) {
+            out.println("      skipped: no Earth data here (" + EarthSite.gameData().words() + ")");
+            return;
+        }
+        GameFiles files = GameFiles.scratch("maphooksearth");
+        GamePrefs prefs = GamePrefs.load(files);
+        prefs.setFullScreen(false);
+        prefs.setConstructionOpen(false);
+        prefs.save(files);
+        Game g = quiet(() -> ham.citybuildersim.ui.FollowBench.fx(() -> LongPlaytest.probeTodayCity(files, EARTH_SPOT)));
+        MapBench b = quiet(() -> new MapBench(g));
+        b.frame.open("ground", null, null);
+        check("fixture: a house's card is open over the city on Earth, the clock stopped", openOn(g, b, "House") && b.cardBox() != null && !b.frame.clockRunning());
+        double[] view = b.view();
+        CityMap.Standing at = b.opened();
+        b.toGlobe();
+        b.frame.mapIdle(IDLE_MS);
+        check("on the globe, which draws no building, the card is not shown, and not closed", b.view() == null && b.cardBox() == null && at != null && at.equals(b.opened()));
+        if (view != null) b.lookAt(view[0], view[1], view[2]);
+        b.frame.mapIdle(IDLE_MS);
+        check("...and back on the plane it is, with its building", b.cardBox() != null && at != null && b.boxOf(at) != null && inside(b.cardBox(), b.frame.groundBox()));
+        b.frame.shut();
+    }
+}

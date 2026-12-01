@@ -3830,9 +3830,11 @@ public class UserInterface extends Application {
         buildScreen.buildCategory = BuildScreen.BUILD_HOME;
         buildScreen.measurePicked.clear();
         // ...and the land office forgets what it last showed: nothing on a new shelf is NEW (0.7.26).
-        if (!replayKeepsMap()) landScreen.forget();     // (TR1) a replay's load keeps the map that is over the window, and its view
+        boolean keepsMap = replayKeepsMap();
+        if (!keepsMap) landScreen.forget();     // (TR1) a replay's load keeps the map that is over the window, and its view
+        else if (replayMonth) landScreen.mapView().replayMonth();
         // ...and the frame the scrolls the path's levels were left at, and its Wide (UX2, REV-UX2).
-        if (frame != null) frame.forget();
+        if (frame != null) frame.forget(replayMonth && keepsMap);
         // ...and the alerts' page: nothing of the last city's open (UX3).
         alertsScreen.forget();
         // ...and People: no month has just landed on it (0.7.27).
@@ -6721,6 +6723,11 @@ public class UserInterface extends Application {
         return panKeys != null && panKeys.landTools() ? panKeys : null;
     }
 
+    /** The plain ground where it is in front of the page or beside the panel, or null: where a click opens a building's card (UX5). */
+    private MapView groundMap() {
+        return panKeys != null && !panKeys.landTools() ? panKeys : null;
+    }
+
     /**
      * Lays the chart's pane over the whole window. `leave` is the screen's
      * own way back, which Esc calls with true - come back and redraw the
@@ -7045,9 +7052,22 @@ public class UserInterface extends Application {
         if (replayOn()) stage.setTitle(replayMode.title());
     }
 
-    /** Whether a load in a replay leaves alone the land office's map that is over the window: its view is the next shot's start. */
+    /** Whether a load in a replay leaves alone the map and its view: the land office's is the next shot's start, and the plain ground's (UX5) the one the sitting's next click is in. */
     private boolean replayKeepsMap() {
-        return replayOn() && landMap() != null;
+        return replayOn() && (landMap() != null || replayMonth && landScreen.mapView().grounded());
+    }
+
+    /** Set while a replay's other month of the city on show is put on (replayAnotherMonth()). */
+    private boolean replayMonth;
+
+    /** Another month of the replay's city on screen, loaded whole: as replayAnotherCity(), and the plain ground keeps its view, its card and its lit set, under a page too, as the sitting it replays did from month to month (UX5). */
+    void replayAnotherMonth() {
+        replayMonth = true;
+        try {
+            replayAnotherCity();
+        } finally {
+            replayMonth = false;
+        }
     }
 
     /** The land office's map redrawn from the copy's new map (a quick step swapped it). */
@@ -7055,10 +7075,33 @@ public class UserInterface extends Application {
         landScreen.replayMapChanged();
     }
 
-    /** The expanded map's view for the input log, or null (MapView.replayView()). */
-    double[] expandedMapView() {
-        MapView m = landMap();
-        return m == null ? null : m.replayView();
+    /** The view the input log keeps, {globe, a, b, scale, roll, plain} (MapView.replayView()): the land office's map's, else the plain ground's where that is in front of the page or beside the panel (UX5), else null. */
+    double[] loggedMapView() {
+        MapView m = landMap(), g = groundMap();
+        double[] v = m != null ? m.replayView() : g != null ? g.replayView() : null;
+        if (v == null) return null;
+        double[] out = java.util.Arrays.copyOf(v, v.length + 1);
+        out[v.length] = m == null ? 1 : 0;
+        return out;
+    }
+
+    /** The plain ground's view as the map reads it, or null while it is not in front. */
+    double[] replayGroundView() {
+        MapView g = groundMap();
+        return g == null ? null : g.replayView();
+    }
+
+    /** Whether Follow holds the plain ground in front to the view its log has (ReplayMode.holdsGround()): the input re-enacted on it moves no view. */
+    boolean replayHoldsGround() {
+        return groundMap() != null && replayMode != null && replayMode.holdsGround();
+    }
+
+    /** A logged view put on the plain ground: false, and nothing done, while it is not in front. */
+    boolean replaySetGroundView(CameraPath.View view) {
+        MapView g = groundMap();
+        if (g == null || g.replayView() == null) return false;
+        g.replayShowView(view);
+        return true;
     }
 
     /** The replay's camera (MapView.replayCamera()), or null when no replay is on. */
