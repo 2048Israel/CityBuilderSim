@@ -1798,33 +1798,33 @@ final class TradeScreen {
 
         // A LABEL PER BAND, PUSHED APART: a band worth $347k beside one worth
         // $46M is two pixels tall, and its name would land on its neighbour's.
+        // Pushed down from the one above, and back up from the river's foot where a
+        // big first band would put the hairs under it past the end (UX12).
         // Kept (KP6): each band is a scope keyed by its side and its name, which the bands that come and go leave alone.
-        double sourceY = 0, trunkInY = 0, labelFloor = 0;
-        for (Flow f : in) {
-            double h = Math.max(2, f.amount() * scale);
-            double at = Math.max(labelFloor, sourceY + h / 2 - 14);
+        double sourceY = 0, trunkInY = 0;
+        double[] inTops = labelTops(in, scale, GAP, H), outTops = labelTops(out, scale, GAP, H);
+        for (int i = 0; i < in.size(); i++) {
+            Flow f = in.get(i);
+            double h = Math.max(2, f.amount() * scale), at = inTops[i];
             double y0 = sourceY, y1 = trunkInY;
             Kept.scope("in:" + f.name(), () -> {
                 face.getChildren().add(ribbon(leftBarX + BAR, y0, trunkX0, y1, h, f.colour()));
                 face.getChildren().add(riverBar(f, leftBarX, y0, BAR, h));
                 face.getChildren().add(bandLabel(f, 0, at, LABEL - 8, true));
             });
-            labelFloor = at + 28;
             sourceY += h + GAP;
             trunkInY += h + GAP;
         }
         double useY = 0, trunkOutY = 0;
-        labelFloor = 0;
-        for (Flow f : out) {
-            double h = Math.max(2, f.amount() * scale);
-            double at = Math.max(labelFloor, useY + h / 2 - 14);
+        for (int i = 0; i < out.size(); i++) {
+            Flow f = out.get(i);
+            double h = Math.max(2, f.amount() * scale), at = outTops[i];
             double y0 = trunkOutY, y1 = useY;
             Kept.scope("out:" + f.name(), () -> {
                 face.getChildren().add(ribbon(trunkX1, y0, rightBarX, y1, h, f.colour()));
                 face.getChildren().add(riverBar(f, rightBarX, y1, BAR, h));
                 face.getChildren().add(bandLabel(f, rightBarX + BAR + 8, at, LABEL - 8, false));
             });
-            labelFloor = at + 28;
             useY += h + GAP;
             trunkOutY += h + GAP;
         }
@@ -1894,6 +1894,27 @@ final class TradeScreen {
         // Translucent, so a ribbon crossing another still reads as two ribbons.
         Kept.give(band.opacityProperty(), .55);
         return band;
+    }
+
+    /** A river label's height: a name over a figure. */
+    private static final double RIVER_LABEL_TALL = 28;
+
+    /** Where each band's label starts: beside its bar, RIVER_LABEL_TALL under the one above at the least, and all of them above the river's foot. */
+    private static double[] labelTops(List<Flow> flows, double scale, double gap, double tall) {
+        double[] tops = new double[flows.size()];
+        double y = 0, floor = 0;
+        for (int i = 0; i < tops.length; i++) {
+            double h = Math.max(2, flows.get(i).amount() * scale);
+            tops[i] = Math.max(floor, y + h / 2 - RIVER_LABEL_TALL / 2);
+            floor = tops[i] + RIVER_LABEL_TALL;
+            y += h + gap;
+        }
+        double foot = tall;
+        for (int i = tops.length - 1; i >= 0; i--) {
+            tops[i] = Math.max(0, Math.min(tops[i], foot - RIVER_LABEL_TALL));
+            foot = tops[i];
+        }
+        return tops;
     }
 
     /** A band's name and figure, beside its bar; the name wraps rather than end in "…". */

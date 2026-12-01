@@ -655,8 +655,8 @@ public class MoneyPagesCheck {
             check(String.format("fixture: inflation %+.1f points off its target", off * 100), Math.abs(px.inflation() - target - off) < 1e-9, String.valueOf(px.inflation()));
             check("...is " + name(tone) + ", and the header's tile with it", Danger.inflation(px, target).equals(tone) && tone.equals(b.headTone("INFLATION")),
                     name(Danger.inflation(px, target)) + ", the header " + name(b.headTone("INFLATION")));
-            shown(String.format("...%+.1f points off", off * 100), "central/Overview", px.inflation() < 0 ? "Deflation" : "Inflation", tone);
-            shown(String.format("...%+.1f points off", off * 100), MoneyBench.DIALS, px.inflation() < 0 ? "Deflation" : "Inflation", tone);
+            shown(String.format("...%+.1f points off", off * 100), "central/Overview", "Inflation", tone);
+            shown(String.format("...%+.1f points off", off * 100), MoneyBench.DIALS, "Inflation", tone);
         }
         double[] young = prices.clone();
         young[MONTHS_SEEN] = 3;

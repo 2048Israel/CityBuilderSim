@@ -152,7 +152,7 @@ final class CentralDials {
         out.add(PanelPieces.Figure.of(holder(market), pct2(rate), Danger.NONE,
                 tied ? "no dial" : !answers ? "a year" : Math.abs(rate - stops) < RATE_STEP / 2 ? "as the rule says"
                         : points(rate - stops) + (past ? " from there" : " from it")));
-        out.add(PanelPieces.Figure.of(known && px.inflation() < 0 ? "Deflation" : "Inflation", known ? ratePct(px.inflation()) : "—",
+        out.add(PanelPieces.Figure.of("Inflation", known ? ratePct(px.inflation()) : "—",
                 Danger.inflation(px, target), "aims at " + DebtManager.targetWords(target)));
         return CentralBankScreen.capitals(out);
     }
