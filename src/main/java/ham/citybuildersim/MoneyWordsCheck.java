@@ -632,15 +632,30 @@ public class MoneyWordsCheck {
         ScrollPane scroll = bench.householdScroller();
         scroll.setVvalue(.43);
         Set<Node> nodes = bench.nodesOnPage();
+        // The nodes of each estate and tax line, by its label: a line with nothing in it is named in one line since UX9, not a row of nothing.
+        java.util.Map<String, Set<Node>> lineNodes = new java.util.HashMap<>();
+        for (Node n : nodes) if (n instanceof Labeled l && java.util.Arrays.asList(labels).contains(l.getText())) {
+            Set<Node> row = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+            under(n.getParent(), row);
+            lineNodes.computeIfAbsent(l.getText(), k -> java.util.Collections.newSetFromMap(new IdentityHashMap<>())).addAll(row);
+        }
         // A second census consumes the next month's zero death input and resets that month's estate disclosures.
         bal.setFlows(0, 0, 0, 0, 0, 0, 0);
         bal.censusOnly(families);
         bench.showHousehold();
         bench.passes();
         check("the real redraw keeps the same scroller and its position", scroll == bench.householdScroller() && scroll.getVvalue() == .43);
-        check("the redraw updates the estate line to the new month's model", bal.getEstatePassed() == 0
-                && lineShows(bench, labels[0], ham.citybuildersim.ui.Money.tightMoney(0)));
-        check("the redraw retains the month's disclosure nodes", bench.nodesOnPage().containsAll(nodes));
+        boolean named = false;
+        for (String w : pageWords(bench)) named |= w.startsWith("Nothing this month: ") && w.contains("estate cash passed to heirs");
+        check("the redraw updates the estate line to the new month's model: with nothing in it, out of the rows and named in the one line",
+                bal.getEstatePassed() == 0 && named && !pageWords(bench).contains(labels[0]));
+        amounts = new double[] {bal.getEstatePassed(), bal.getEstateRepaid(), bal.getEstateWrittenOff(), bal.getCapitalGainsTax(), bal.getDividendTax()};
+        Set<Node> gone = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        gone.addAll(nodes);
+        gone.removeAll(bench.nodesOnPage());
+        int inLines = gone.size();
+        for (int i = 0; i < labels.length; i++) if (amounts[i] == 0) gone.removeAll(lineNodes.getOrDefault(labels[i], Set.of()));
+        check("the redraw retains the month's disclosure nodes, but for the rows of the lines with nothing in them now (" + inLines + " nodes)", gone.isEmpty(), gone.toString());
         bench.release();
     }
 
@@ -648,6 +663,12 @@ public class MoneyWordsCheck {
         Set<String> out = new LinkedHashSet<>();
         for (Node n : bench.pageTop()) words(n, out, new IdentityHashMap<>());
         return out;
+    }
+
+    /** A node and everything under it. */
+    static void under(Node n, Set<Node> out) {
+        if (n == null || !out.add(n)) return;
+        if (n instanceof javafx.scene.Parent p) for (Node c : p.getChildrenUnmodifiable()) under(c, out);
     }
 
     static boolean lineShows(KeptBench bench, String label, String amount) {

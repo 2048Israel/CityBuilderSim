@@ -202,7 +202,16 @@ public final class FreightView {
             double dueRate,       // the due a tonne paid the city, the dial in it
             double dues,          // dues paid the city on the kind
             double handlingBilled,// handling billed to the shippers for the kind
-            Quote quote) { }      // the handling a tonne; floor is the due alone, target the rule's
+            Quote quote) {        // the handling a tonne; floor is the due alone, target the rule's
+        /** Whether the kind's berths are full (UX9): the month's tonnes are at or over the room they have, so a ship waits; false with no berth. */
+        public boolean full() { return capacity > 0 && tonnes >= capacity; }
+
+        /** Whether the kind has a berth, or a tonne or a bill in the month (the month the last one went is billed still): a row of the month's table. */
+        public boolean inUse() { return berths > 0 || tonnes > 0 || handlingBilled > 0 || dues > 0; }
+
+        /** ...or a berth on site: a kind with none of these has nothing to say on the Ports page. */
+        public boolean listed() { return inUse() || onSite > 0; }
+    }
 
     /** The Ports page: berths by kind, the month's handling billed and dues paid, the dial and the calls. */
     public record PortsPage(
@@ -216,6 +225,15 @@ public final class FreightView {
             int calls) {          // the month's ship calls, all kinds
         /** The row of one kind. */
         public Berth of(Ports.Cargo kind) { return kinds.get(kind.ordinal()); }
+
+        /** Whether any kind is listed: a terminal standing or on site, or a tonne or a bill in the month. */
+        public boolean listed() { return kinds.stream().anyMatch(Berth::listed); }
+
+        /** ...and whether any has a row of the month's table. */
+        public boolean inUse() { return kinds.stream().anyMatch(Berth::inUse); }
+
+        /** The tonnes a month on site, all kinds. */
+        public double onSite() { return kinds.stream().mapToDouble(Berth::onSite).sum(); }
     }
 
     /** A shipper billed in the month: what each division charged it (Haulage's, the railway's, the quay's handling) and the sum. */
@@ -463,6 +481,29 @@ public final class FreightView {
     private static Plan plan(Haulage haulage, double truckTonnes, double sidingTonnes, double quote) {
         double trucks = truckTonnes / haulage.tonnesATruck();
         return new Plan(truckTonnes, sidingTonnes, trucks, trucks * haulage.driverPostsATruck(), truckTonnes * quote);
+    }
+
+    /**
+     * The goods this city can move in its era (UX9): those a building it knows makes or uses by a recipe it knows this month, and those that
+     * crossed its boundary last month. A good neither made, used nor moved here is one it can neither make nor buy yet
+     * (the 1909 town's jet fuel), and Freight's table leaves it out.
+     */
+    public static java.util.Set<Good> inPlay(Game game) {
+        java.util.Set<Good> out = java.util.EnumSet.noneOf(Good.class);
+        int month = game.getMonth();
+        for (BuildingsTemplate t : game.getBuildingManager().getTemplates()) {
+            if (!game.knows(t)) continue;
+            for (Recipe r : t.getRecipes()) {
+                if (month < game.getResearch().knownFrom(r.getSince())) continue;
+                out.addAll(r.makes().keySet());
+                out.addAll(r.uses().keySet());
+            }
+        }
+        for (Good g : Good.values()) {
+            GoodsMarket m = game.getMarkets().get(g);
+            if (m != null && (fin(m.getImported()) > 0 || fin(m.getExported()) > 0)) out.add(g);
+        }
+        return out;
     }
 
     /** A finite figure: NaN and infinity read 0, so no page ever draws or divides by one. */

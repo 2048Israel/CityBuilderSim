@@ -90,6 +90,9 @@ public final class FrameBench {
     /** How the sheet is laid: "ground", "wide", "panel" or "menu" (Frame.modeName()). */
     public String mode() throws Exception { return read(() -> ui.frame.modeName()); }
 
+    /** How a page with this one's form opens: "panel" where it has a narrow form, else "wide". */
+    public String opensAs() throws Exception { return read(() -> ui.frame.narrow.contains(ui.currentScreen) ? "panel" : "wide"); }
+
     /** The window's size, as the stage has it. */
     public double[] window() throws Exception { return read(() -> new double[] {stage.getScene().getWidth(), stage.getScene().getHeight()}); }
 
@@ -956,7 +959,7 @@ public final class FrameBench {
         n.getOnMouseClicked().handle(mouse(n, MouseEvent.MOUSE_CLICKED, false));
     }
 
-    private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down) {
+    static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down) {
         Bounds b = n.getLayoutBounds();
         return new MouseEvent(type, b.getCenterX(), b.getCenterY(), 0, 0, javafx.scene.input.MouseButton.PRIMARY, 1,
                 false, false, false, false, down, false, false, true, false, true, null);
