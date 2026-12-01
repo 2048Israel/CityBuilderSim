@@ -61,7 +61,7 @@ last digit, are the same before and after on all three (45, 36 and 14 months). W
 held also found bare and compared field by field) the three played 45, 36 and 14 months: 169,180, 2,509,957 and 22,509 compared, none
 different; and 1,860,235 in the harness's own cities, none different.
 
-## 4. The harness: HeldQuotesCheck (new, about 45 s, in `AllChecks`)
+## 4. The harness: HeldQuotesCheck (new, about 25 s, in `AllChecks`)
 
 Six sections (its header). **Red on main with the fixture**: main's path is the hold off (`readingOf()` null): a reading of a city short of
 power runs 29 auctions of 16 different asks, so "a reading runs one auction for one paper" and "reads the bidders once" are red; with it, 16.
@@ -94,7 +94,12 @@ Nothing. Ersia's months play faster; no rule, figure or screen changed.
 
 ## 7. Checks
 
-`./batch-check.sh --fast` clean (compile, maps, Stale 0 firm, tree). The named harnesses: see the last section of this file's
-history and the "mends at" mail. `sh tools/pick.sh` says ALL (`AllChecks` edited), review for threading (`ThreadLocal`, `AtomicLong`, `LongAdder`).
+`./batch-check.sh --fast` clean (compile, maps, Stale 0 firm, tree). Named, on the laptop (the box had SW2's ensemble and NGR1's dry run), exit
+3, 19 run (StaleCheck and BridgeMapCheck among them): HeldQuotesCheck, AuctionCheck, IssueCapCheck, AutoBuildCheck, WorksFinanceCheck, BuildAdviceCheck,
+BuildCardCheck, EssentialWorksCheck, PowerPlanCheck, NewUnitCheck, AskProceedsCheck, MapCheck, PowerWiresCheck, DeterminismCheck, IslandLinkCheck and
+the rest green; RoadCheck red on main's two FS12 lines alone (`known-reds.txt`, rows 38 and 39). MapCheck's five soft timing assertions and
+AutoBuildCheck's one OBSERVED path are the loaded laptop's and the fixture's, neither counted. `sh tools/pick.sh` says ALL (`AllChecks`
+edited), so a dry run is owed; review for threading (`ThreadLocal`, `AtomicLong`, `LongAdder`). **Owed still: the timing on the gate box when it is free**
+(section 3 says what was measured on what).
 
 Logs and probes: `C:/Users/Jerus/AppData/Local/Temp/ap10-scratch` (`src/`, `run.sh`, `same.sh`, `mut.py`, `mut.txt`, `jfr/`, `played/`).
