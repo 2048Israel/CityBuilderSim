@@ -439,6 +439,9 @@ public class OutwardInvestment {
 
     public void setPaperDesk(PaperDesk desk) { this.paperDesk = desk; }
 
+    /** The desk it sells to, for a harness that watches every leg the desk buys. */
+    PaperDesk paperDesk() { return paperDesk; }
+
     /**
      * What a dollar of face of the businesses' paper is worth this month (the
      * businesses' book at the curve over its face, DebtManager.firmBookRatio())

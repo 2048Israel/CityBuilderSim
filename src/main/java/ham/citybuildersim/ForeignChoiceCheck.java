@@ -380,6 +380,9 @@ public class ForeignChoiceCheck {
         month(g);
         if (cityHouses > 0 && !ForeignCrewsCheck.cityOrders(g, house, cityHouses)) throw new IllegalStateException("the city's Houses could not be ordered");
         for (int k = 0; k < played; k++) month(g);
+        // HO1 (2026-12-01): ...and on until a building of the site is part built. Three months end between two buildings on HO1's path: 486 stand, all 1,630 points on
+        // site are owed, and a figure read off the site is the one read off what is owed.
+        for (int k = 0; played > 0 && k < MOST_MONTHS && !(bm.getStack(house).owedPoints() < bm.getStack(house).pointsOnSite()); k++) month(g);
         double months = Math.max(SEARCH_FROM, Math.ceil(bm.monthsQueued()));
         while (true) {
             roads(g, roadsFor(g, months));

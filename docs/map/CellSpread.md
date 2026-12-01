@@ -8,7 +8,7 @@
 
 **Uses:** [BusinessDebtManager](BusinessDebtManager.md) (4)
 
-**Used by (6):** [CardCheck](CardCheck.md), [DebtStatistics](DebtStatistics.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [HealthCheck](HealthCheck.md), [Household](Household.md), [OutsideCheck](OutsideCheck.md)
+**Used by (9):** [CardCheck](CardCheck.md), [DebtStatistics](DebtStatistics.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [HealthCheck](HealthCheck.md), [HomeLoan](HomeLoan.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [Household](Household.md), [OutsideCheck](OutsideCheck.md)
 
 ## Constants
 

@@ -3606,7 +3606,7 @@ final class BankScreen {
                 return some;
             }));
         }
-        moneyLine(ui.narrowNow(), c, "Claims the city paid it this month", na.getMortgageClaims(), null);
+        moneyLine(ui.narrowNow(), c, "Claims the city paid it this month", na.getMortgageClaims() - na.getHomeClaims(), null);
         moneyLine(ui.narrowNow(), c, "...and over the city's life", credit.getInsuredWrittenOffTotal(), Palette.TEXT_MUTED);
         return c;
     }

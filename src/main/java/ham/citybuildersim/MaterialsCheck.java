@@ -1845,8 +1845,9 @@ public class MaterialsCheck {
     /**
      * What a paying month of section 20's cycle sells rod at, of its literals (rodPays() sells at 2). Under 2 since PL1: a mill that runs part of its month
      * draws part of its power, so a mill weighed at the town's rate loses less in a trough, and at 2 the cycle's year paid - which is no cycle whose year does not.
+     * 1.6 until HO1: with the bank's room given, the year of the last peak (its month 90k) had climbed to the hurdle.
      */
-    static final double CYCLE_PEAK = 1.6;
+    static final double CYCLE_PEAK = 1.5;
 
     /** One real month of section 20's cycle. */
     static void cycleMonth(Game g, boolean peak) {
@@ -1868,6 +1869,12 @@ public class MaterialsCheck {
         BuildingsTemplate rod = b.getTemplate(CopperRefining.ROD_MILL);
         return b.getQuantity(rod.getId()) + b.underConstructionByName(rod.getName());
     }
+
+    /** The bank's capital raised past what a works' loans ask of it. */
+    static void roomyBank(Game g) { g.getBank().setCash(g.getBank().getCash() + BANK_CAPITAL); }
+
+    /** What roomyBank() adds to the bank's capital, thousands: two Rod Mills' whole price. */
+    static final double BANK_CAPITAL = 3_000;
 
     /** Whether Copper Refining is barred from borrowing (a default's ban, BusinessDebtManager.restructure()). */
     static boolean barred(Game g) {
@@ -2009,6 +2016,9 @@ public class MaterialsCheck {
         String kind = ProcessingSector.kindOf(rod);
         BusinessInvestment hp = h.getBusinessInvestment();
         hp.holdSector(Sectors.COPPER_REFINING);
+        // ...with capital in the bank for a Rod Mill's loan, so an order is refused or placed on what the mill earns and not on the bank's room: its
+        // households' mortgages take the capital of a town this young (HO1), and the twin's every peak was refused for it.
+        for (Game town : new Game[] { g, twin, h }) roomyBank(town);
         // ...a year of the trough first, so the cycle is read on a full year (a short one reads the months it has).
         for (int k = 1; k <= n; k++) {
             rodMonth(g, false);
