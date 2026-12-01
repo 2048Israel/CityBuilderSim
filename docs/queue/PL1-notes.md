@@ -261,6 +261,37 @@ The five places, read month by month beside the baseline's own 80 CSVs (FC3's, o
 - Charges against served load: the ensemble has no column; M1 is the money's and `PowerDrawCheck` 8 holds the utility's bill to the
   load served times the price to the cent over played months.
 
+## 6d. The dry run's reds (7f5d83b24, 0.9.238; run cbs-gate-PL1-lblUrZl4, exit 1), judged
+
+Every red but two harnesses' was known.
+
+- **AlertsCheck** (POWER not held, and the two lines that follow it): the harness's fixture, not the rule. It caused a power
+  shortage by writing the private `consumption` by reflection, leaving `plannedConsumption` unmoved: a load above what the city
+  plans to draw, which the model never has (planned is at least the load), and the alert's need is the build advice's, which reads the plan since PL1 (section 2).
+  It is caused now through the utility's own `setWattsConsumption()`, which moves both. Green on the box.
+- **FoodProcessingCheck**, the crash: its town loop ran to a month the test player prints at (`LongPlaytest.MARKET_MONTHS`, 600) and
+  `LongPlaytest.out` was null. The loop's own lines now go where its months do. On main the loop had always stopped earlier.
+- **FoodProcessingCheck**, "...and the sector still owns nothing in it" (the town never wants a first plant in its 600 months; main
+  wants a Bottling Plant at m166). Reality first, played with the food sector held, both laws (`PowerDraw.wholeForTest` is main's),
+  the fixture's 40 houses and its neighbours:
+
+  | houses in the first order | main's law | PL1 |
+  |---|---|---|
+  | 38 | m121 | m116 |
+  | 39 | m138 | m129 |
+  | 40 (the fixture) | m166 | never: at m163 it could staff 74 % of a Bottling Plant, 80 % is wanted |
+  | 41 | m63 | m63 |
+  | 42 | m148 | m149 |
+
+  Every other town wants its first plant, and both laws within ten months of each other. At 40 the town misses the 80 % by six
+  points once, at m163, and then plays another town: its power served is .22 at m188 (.58 in main's law, .50 to .37 by m248), for
+  the test player stood four desalination plants and five coke ovens where main's law's town stood none and three. So the line is
+  the moved path at one house count, and it is the sweep's (FS11, "people" fixture): named in the ship file. The Meat Works
+  line of the same harness is main's, FS11's.
+- Found, not built: those 240,000 units of desalination for a town that uses 22,000 (the test player orders a water plant a move
+  while one is on site; 180,000 of treatment for 20,000 in main's law too) draw their full power whatever they make. A water works
+  is the city's own building, which the brief keeps at its draw (item 2); no player town was looked at.
+
 ## 7. For the manual
 
 (Not this batch's edition.) Power: "A works draws power for what it makes. Idle, it draws its standing share - lighting,

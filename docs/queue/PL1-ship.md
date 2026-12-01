@@ -14,3 +14,5 @@ so a plant built ahead is not undersized. `PowerDrawCheck` (426 assertions): a w
 1e-9; brownouts; the held figures, each red by mutation; saves in the founding month and mid-month.
 ## queued
 | PWF1 | The order floors (`flowCostPerUnit`, the refinery's run rule) count the power a run saves, which follows the run since PL1 | [PWF1](docs/queue/PWF1.md) |
+## known-reds
+FoodProcessingCheck | ...and the sector still owns nothing in it, which is what these two rules are about | FS11 | 2026-11-30 | The played town's moved path at 40 houses: it misses the 80 % staffing of its first Bottling Plant by six points at m163 (main's law plants it at m166) and never wants one in 600 months; at 38, 39, 41 and 42 houses both laws want it at m63 to m149, within ten months of each other (PL1-notes 6d)
