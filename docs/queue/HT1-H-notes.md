@@ -32,7 +32,35 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### Allowance checkpoint — 2026-11-30 20:20
+### What is next — successor checkpoint, 2026-12-01 14:58
+
+Current pushed branch tip is `587005e56`, model main `0b0ed123e` (0.9.245).
+The seven original harness repairs (nine keys) remain; three unchanged
+full runs each retire RailDepot's two keys and ForeignDebt/Auction's one
+each. All nine calls in that first baseline group are terminal exit 0.
+The current disposition is nine mended, four retired, 56 open of 69;
+`target/ht1-h/resume-dispositions.json` is the working key ledger, not a
+registry edit. No new harness source has been edited since the main merge.
+
+One foreground helper, `cheap_baselines`, is executing grouped unchanged
+DenominationCheck, OrderDoorCheck and HoldersCheck runs. Its owned controller
+is Bash PID 946920, named wrapper PID 946949, tool session 58346. Its brief
+is `target/ht1-h/next-baselines-brief.md`, receipts under
+`target/ht1-h/resume-baselines/<Harness>/run-N/`. Wait for its final report;
+do not start another check/helper beside it. Confirm green rows three times,
+trace a red only once before deciding its fixture mend, and commit each
+harness's complete proof separately. Continue cheapest remaining harnesses;
+the FloatLink/Desk paid-tax patch stays unapplied until current-model
+baselines require it. Read the remaining row's current line before mending.
+
+After each sixth harness step push and merge main if moved, regenerating
+indexes. Final named/picked checks (current pick 53), fast check and
+provisional ship file are still owed; no final suite, ship, ensemble or dry
+run is claimed. Stop taking new work at December 2 noon, transferring any
+unfinished rows by a checked-unused HT1-H2 in the ship file before UI.
+No ensemble, no version, `--no-tag`; stranger's review at the mends handoff.
+
+### Allowance checkpoint — 2026-11-30 20:20 (historical)
 
 Orchestrator mail `20261130-201827-662-orchestrator-35aa` directs an immediate
 commit/push of whole work before the weekly allowance runs out; it was read
