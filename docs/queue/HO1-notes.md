@@ -611,13 +611,14 @@ took the savings, so the owners' cells sell bonds in more months).
 6. A default of less than HOME_DUST (1e-9 of a home) in a cell waits: 1,765 of 6,026 default flows a month at m1207 were under it, each a foreclosure and a sale.
 7. Reached's sums run by set and not by region.
 
-**AUTO2 beside main** (Ensemble AUTO2, seed k, both JVMs at once on the same loaded laptop; the box was never free): @@PAIR@@ Most of what is left is not the
+**AUTO2 beside main** (Ensemble AUTO2, seed k, both JVMs at once on the same loaded laptop; the box held an ensemble and a dry run): seed 1 1,617 s against 1,355 s (1.19; it was 1.48 at the search's own gain alone, 1,704 against 1,148);
+@@PAIR@@Most of what is left is not the
 homes': the homes' part of an AUTO2 city is 7.8% of it (6-12% by window). On one saved city (m1200, main's code beside HO1's, CPU ms a month over three
 windows) 447/253/263 against 533/309/338: 1.19-1.28. The bond ledger is larger in HO1's city (bonds 104/127/143 against 111/140/167, held rows 12.3-19.3
 thousand against 12.5-21.6: its households hold less cash and the city issues more), and the rows a month reads them by (Household.bondFace's TreeMap, the
 housing census) are main's own cost, 14% and 11% of a late month.
 
-**What proves it** (HomeMarketCheck 42, {CHECKS} checks in all): every cut of savings by every cut of income against the slow sum (240 cells), the sets' masses and their
+**What proves it** (HomeMarketCheck 42, 1,320 checks in all): every cut of savings by every cut of income against the slow sum (240 cells), the sets' masses and their
 down payments, a set far up the tail keeps its digits, the requests merged are the tenancies' apart by listing and tier, what nobody sold is told to the same
 classes (both ways round: a home that is its tenants' alone and one they would all take first), a loaded city plays to the bit, the sums against the loans
 (loans, a default, a move, two lives in one list), the contracts' arrays after everything that changes a contract, the sharing is the sharing (own homes),
