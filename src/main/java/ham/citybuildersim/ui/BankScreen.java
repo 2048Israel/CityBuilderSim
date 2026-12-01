@@ -93,7 +93,7 @@ import static ham.citybuildersim.ui.Levers.*;
 final class BankScreen {
 
     /** The window this screen draws into: its game, its root, its clearMenu(). */
-    private final UserInterface ui;
+    final UserInterface ui;
 
     BankScreen(UserInterface ui) {
         this.ui = ui;
@@ -102,6 +102,9 @@ final class BankScreen {
 
     /** The central bank's pages, drawn inside this screen's frame and pool when `side` is CENTRAL (CBK1). */
     final CentralBankScreen central;
+
+    /** The tab in the panel (UX12). */
+    final BankPanel panel = new BankPanel(this);
 
     /** The nodes this screen made at its last draw, handed back to it at the next (KP5; study UP4, docs/studies/spec-screens-in-place.md). */
     final Kept.Pool pool = new Kept.Pool();
@@ -188,8 +191,11 @@ final class BankScreen {
     /** The nodes a door on this tab can scroll to, by key, as the page draws them. */
     private final java.util.Map<String, Node> targets = new java.util.HashMap<>();
 
+    /** A node a door can land on, by its key (the central bank's dials name theirs). */
+    void target(String key, Node node) { targets.put(key, node); }
+
     /** The page's scroller. */
-    private javafx.scene.control.ScrollPane body;
+    javafx.scene.control.ScrollPane body;
 
     /** History's window, shared by its charts and kept across the month's redraw, for a chart dragged back to stay where it was put - though no chart here takes a drag (a small TimeChart does not pan; 0.7.38 took "Drag to look back" out of ITS RATES' (i)), so it stays on its range: the last ten years, or the whole history while it is younger. */
     private final ChartModel historyWindow = new ChartModel();
@@ -280,69 +286,62 @@ final class BankScreen {
         boolean fresh = ui.game.getMonth() != drawnMonth && ui.countsUp();
         drawnMonth = ui.game.getMonth();
 
-        // CBK1: the choice of the two banks, built as the page below is - a scope of its own, a page, a head, then the frame.
-        if (side == null) {
-            Kept.scope("choice", () -> {
-                VBox page = Kept.scope("page", () -> {
-                    VBox p = widePage();
-                    p.getChildren().addAll(actionCards());
-                    choicePage(p);
-                    return p;
-                });
-                VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head));
-                frameOver(frame, page);
-            });
+        // The panel and the wide page share no node, nor do two pages, nor the two views of one: each is a scope of its own (KP5, UX12), so
+        // another page opens at its top, and a month's redraw of the same one keeps every node and the scroll.
+        String key = side == null ? "choice" : CENTRAL.equals(side) ? "central/" + central.page
+                : (bankArea == null ? OVERVIEW : bankPage) + (switched() && ui.sectorScreen.statementView ? "/statement" : "/summary");
+        if (ui.narrowNow()) {
+            Kept.scope("panel/" + key, () -> panel.draw(fresh));
             return;
         }
-        // ...and the central bank's page, keyed by the page so another page shares no node with the last.
-        if (CENTRAL.equals(side)) {
-            Kept.scope("central/" + central.page, () -> {
-                VBox page = Kept.scope("page", () -> {
-                    VBox p = widePage();
-                    p.getChildren().addAll(actionCards());
-                    central.page(p);
-                    return p;
-                });
-                HBox strip = Kept.scope("strip", central::strip);
-                VBox frame = Kept.column(Palette.GAP, Kept.scope("head", central::head), strip);
-                frameOver(frame, page);
-            });
-            return;
-        }
-
-        // The pages, and on Profit and Balance sheet the Summary | Statement switch the sector pages share (0.7.74, D9).
-        boolean switched = bankArea != null && ("Profit".equals(bankPage) || "Balance sheet".equals(bankPage));
-        boolean formal = switched && ui.sectorScreen.statementView;
-        // Kept (KP5): the whole page - its frame, its scroller and its page - is a scope keyed by the page and the view, so another
-        // page or the Summary/Statement switch shares no node with the last, and opens at its top; a month's redraw of the same
-        // page keeps every node and the scroll.
-        Kept.scope((bankArea == null ? OVERVIEW : bankPage) + (formal ? "/statement" : "/summary"), () -> {
+        Kept.scope(key, () -> {
             // ...the page itself in a scope of its own, so what its sections make shifts none of the frame's nodes.
             VBox page = Kept.scope("page", () -> {
                 VBox p = widePage();
-                p.getChildren().addAll(actionCards());
-                if (bankArea == null) {
-                    overviewPage(p, fresh);
-                } else {
-                    switch (bankPage) {
-                        case "Balance sheet"    -> { if (formal) sheetStatementView(p); else sheetPage(p); }
-                        case "Lending"          -> lendingPage(p);
-                        case "Funding"          -> fundingPage(p);
-                        case "Capital & owners" -> capitalPage(p);
-                        case "History"          -> historyPage(p);
-                        default                 -> { if (formal) profitStatementView(p); else profitPage(p); }
-                    }
-                }
+                sections(p, fresh);
                 return p;
             });
-
-            HBox strip = Kept.scope("strip", () -> StatementView.stripWithSwitch(
-                    chipStrip(CHIPS, CHIP_ICONS, bankArea == null ? OVERVIEW : bankPage, Palette.SIZE_LABEL, this::pick),
-                    switched ? ui.sectorScreen.statementView : null, this::pickView));
-            VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head), strip);
-            if (bankArea != null) frame.getChildren().add(Kept.scope("status", () -> statusStrip(fresh)));
+            VBox frame = Kept.column(Palette.GAP, Kept.scope("head", CENTRAL.equals(side) ? central::head : this::head));
+            if (CENTRAL.equals(side)) {
+                frame.getChildren().add(Kept.scope("strip", central::strip));
+                Node books = central.bookTabs();
+                if (books != null) frame.getChildren().add(books);
+                frame.getChildren().add(Kept.scope("figures", () -> PanelPieces.figures(central.figures())));
+            } else if (side != null) {
+                frame.getChildren().add(Kept.scope("strip", () -> StatementView.stripWithSwitch(
+                        chipStrip(CHIPS, CHIP_ICONS, bankArea == null ? OVERVIEW : bankPage, Palette.SIZE_LABEL, this::pick),
+                        switched() ? ui.sectorScreen.statementView : null, this::pickView)));
+                if (bankArea != null) frame.getChildren().add(Kept.scope("status", () -> statusStrip(fresh)));
+            }
             frameOver(frame, page);
         });
+    }
+
+    /** Whether the page open has the Summary | Statement switch the sector pages share (0.7.74, D9): Profit and Balance sheet. */
+    boolean switched() { return COMMERCIAL.equals(side) && bankArea != null && ("Profit".equals(bankPage) || "Balance sheet".equals(bankPage)); }
+
+    /** The page open, in the panel's column or the wide page's: what must be acted on first, then its own. */
+    void sections(VBox p, boolean fresh) {
+        if (CENTRAL.equals(side)) {
+            central.page(p);
+            return;
+        }
+        p.getChildren().addAll(actionCards());
+        if (side == null) {
+            choicePage(p);
+        } else if (bankArea == null) {
+            overviewPage(p, fresh);
+        } else {
+            boolean formal = switched() && ui.sectorScreen.statementView;
+            switch (bankPage) {
+                case "Balance sheet"    -> { if (formal) sheetStatementView(p); else sheetPage(p); }
+                case "Lending"          -> lendingPage(p);
+                case "Funding"          -> fundingPage(p);
+                case "Capital & owners" -> capitalPage(p);
+                case "History"          -> historyPage(p);
+                default                 -> { if (formal) profitStatementView(p); else profitPage(p); }
+            }
+        }
     }
 
     /** The switch picked (0.7.74): this page in the other view, at its top - one choice with the sector pages' (D1). */
@@ -510,11 +509,15 @@ final class BankScreen {
     }
 
     /** One page of the central bank, at its top (CBK1): a chip, a door on the choice or on its Overview. */
-    void openCentral(String page) {
+    void openCentral(String page) { openCentral(page, null); }
+
+    /** ...scrolled to a card on it: a dial's, for a door that names one (UX12). */
+    void openCentral(String page, String target) {
         side = CENTRAL;
-        central.page = page;
+        central.page = CentralBankScreen.pageNamed(page);
+        scrollTarget = target;
         ui.innerScrollAt.remove("showBankMenu:body");
-        toTop();
+        if (target == null) toTop();
         showBankMenu();
     }
 
@@ -609,17 +612,23 @@ final class BankScreen {
      * banks; on the commercial bank (CBK1) "Bank › Commercial bank", the first
      * word a way back to the choice and, on a page behind its Overview, the
      * second a way back to the Overview; at its right the two doors - the
-     * policy rate (Policy › Money › The policy rate) and the treasury's
+     * policy rate (the central bank's dials, UX12) and the treasury's
      * setting for a failed bank (Finances, WHEN THE BANK FAILS).
      */
     HBox head() {
-        Label policy = door("The policy rate", Palette.ACCENT, () -> openPolicy("Money", "The policy rate"));
-        Label fails = door("When it fails", Palette.ACCENT,
-                () -> ui.financesScreen.open(null, null, FinancesScreen.RESCUE));
+        Label policy = central.dialsDoor(), fails = failsDoor();
         if (side == null) return pageHead("Bank", Palette.MONEY, null, null, CHOICE_INFO, policy, fails);
         return pageHeadTo("Bank", Palette.MONEY, this::openChoice, COMMERCIAL,
-                bankArea == null ? null : this::openOverview, bankArea == null ? LEAD_INFO : pageInfo(bankPage),
-                policy, fails);
+                bankArea == null ? null : this::openOverview, pageSaid(), policy, fails);
+    }
+
+    /** The door to the treasury's setting for a failed bank. */
+    Label failsDoor() { return door("When it fails", Palette.ACCENT, () -> ui.financesScreen.open(null, null, FinancesScreen.RESCUE)); }
+
+    /** The open page's (i): the choice's, the central bank's page's, the Overview's lead or the commercial bank's page's. */
+    String pageSaid() {
+        return side == null ? CHOICE_INFO : CENTRAL.equals(side) ? CentralBankScreen.pageInfo(central.page)
+                : bankArea == null ? LEAD_INFO : pageInfo(bankPage);
     }
 
     /** Policy, on one of its areas and pages, at its top (FinancesScreen.openPolicy()'s). */
@@ -643,24 +652,15 @@ final class BankScreen {
        Which bank? The tab opens on the two side by side, a card each, the
        whole card a door and a pill at its foot: the commercial bank in a
        sentence and the four figures its Overview's scorecard leads with;
-       the central bank as what it has made and the six figures that say
-       how it stands - M0, the rate it sets, its month, what it owes the
-       treasury, how much of the city's term paper it holds, and inflation
-       against its target. Every figure is the getter its own pages read.
+       the central bank as the six figures at the top of its own pages, the
+       ones in danger in the danger's colour (UX12). Every figure is the
+       getter its own pages read.
        ===================================================================== */
 
-    /** The choice: the two banks in equal columns, as tall as each other, the pill of each at its card's foot. */
+    /** The choice: the two banks in equal columns, as tall as each other, the pill of each at its card's foot; one under the other in the panel (UX12). */
     void choicePage(VBox page) {
-        GridPane pair = equalColumns(2, TILE_GAP);
-        VBox commercial = Kept.scope("commercial", this::commercialChoice);
-        VBox centralBank = Kept.scope("central", this::centralChoice);
-        GridPane.setFillHeight(commercial, true);
-        GridPane.setFillHeight(centralBank, true);
-        commercial.setMaxHeight(Double.MAX_VALUE);
-        centralBank.setMaxHeight(Double.MAX_VALUE);
-        pair.add(commercial, 0, 0);
-        pair.add(centralBank, 1, 0);
-        page.getChildren().add(pair);
+        List<VBox> two = List.of(Kept.scope("commercial", this::commercialChoice), Kept.scope("central", this::centralChoice));
+        page.getChildren().add(PanelPieces.cards(ui.narrowNow(), 2, two));
     }
 
     /** The commercial bank's card: its state as the Overview's banner says it, and four figures of the scorecard's; a click opens its Overview. */
@@ -672,30 +672,25 @@ final class BankScreen {
         VBox.setVgrow(foot, Priority.ALWAYS);
         return doorCard(this::openOverview, head, line(statusNow(bank)),
                 cardLine("Capital, against its target", capital, stanceTone(bank)),
-                cardLine("Its profit this month", m(bank.getNetIncome()), bank.getNetIncome() < 0 ? Palette.BAD : Palette.GOOD),
+                cardLine("Its profit this month", m(bank.getNetIncome()), Danger.profit(bank, bank.getNetIncome())),
                 cardLine("What it has lent", m(bank.getBook()), null),
                 cardLine("What is banked with it", m(bank.getDeposits()), null),
                 foot, doorPill("Open the commercial bank", Icons.BANK, Palette.MONEY, this::openOverview));
     }
 
-    /** The central bank's card: what it has made, and six figures of how it stands; a click opens its Overview. */
+    /** The central bank's card: its six figures as lines, the ones in danger in the danger's colour; a click opens its Overview. */
     VBox centralChoice() {
-        CentralBank cb = ui.game.getCentralBank();
-        DebtManager ledger = ui.game.getDebtManager();
-        PriceIndex prices = ui.game.getPriceIndex();
         HBox head = cardHead(Icons.BANKNOTE, Palette.MONEY, "THE CENTRAL BANK", null, null);
-        String inflation = (prices.hasRate() ? ratePct(prices.inflation()) : "—") + " against " + ratePct(ledger.getInflationTarget());
         Region foot = Kept.region();
         VBox.setVgrow(foot, Priority.ALWAYS);
-        return doorCard(() -> openCentral(CentralBankScreen.OVERVIEW), head,
-                line("It has made " + m(cb.m0()) + " and not taken it back."),
-                cardLine("M0: its reserves and the currency out", m(cb.m0()), null),
-                cardLine("The policy rate", ratePerYear(ledger.getPolicyRate()), null),
-                cardLine("Its profit this month", m(cb.getStruckProfit()), cb.getStruckProfit() < 0 ? Palette.BAD : null),
-                cardLine("What it owes the treasury", m(cb.getRemittanceDue()), null),
-                cardLine("Its share of the city's term paper", share1(ledger.centralBankShareOfTerm()), null),
-                cardLine("Inflation, against its target", inflation, null),
-                foot, doorPill("Open the central bank", Icons.BANKNOTE, Palette.MONEY, () -> openCentral(CentralBankScreen.OVERVIEW)));
+        List<Node> rows = new ArrayList<>();
+        rows.add(head);
+        for (PanelPieces.Figure f : central.figures()) {
+            rows.add(Kept.scope(f.label(), () -> cardLine(f.label() + ", " + f.note(), f.value(), f.tone())));
+        }
+        rows.add(foot);
+        rows.add(doorPill("Open the central bank", Icons.BANKNOTE, Palette.MONEY, () -> openCentral(CentralBankScreen.OVERVIEW)));
+        return doorCard(() -> openCentral(CentralBankScreen.OVERVIEW), rows.toArray(new Node[0]));
     }
 
     /* ------------------------------ the stance ------------------------------ */
@@ -748,11 +743,7 @@ final class BankScreen {
     HBox statusStrip(boolean fresh) {
         Bank bank = ui.game.getBank();
         List<Cell> four = stripCells();
-        Runnable[] go = {
-                () -> openPage("Profit"),
-                () -> openPage("Capital & owners"),
-                () -> open("Lending", PRICING),
-                () -> openPage("Lending")};
+        Runnable[] go = stripDoors();
         VBox[] cells = new VBox[four.size()];
         for (int i = 0; i < cells.length; i++) {
             Cell c = four.get(i);
@@ -788,8 +779,19 @@ final class BankScreen {
         if (pip.getScaleY() != 1) pip.setScaleY(1);
     }
 
-    /** One figure of a strip or the scorecard, worked out without drawing it: its label, its figure, its note, its colour, and where its click goes. */
-    record Cell(String label, String value, String note, String tone, String where) { }
+    /** Where each of the status strip's four goes. */
+    Runnable[] stripDoors() {
+        return new Runnable[] {
+                () -> openPage("Profit"),
+                () -> openPage("Capital & owners"),
+                () -> open("Lending", PRICING),
+                () -> openPage("Lending")};
+    }
+
+    /** One figure of a strip or the scorecard, worked out without drawing it: its label, its figure, its note, its colour, and where its click goes; `brief` is the note in the panel's width (UX12). */
+    record Cell(String label, String value, String note, String tone, String where, String brief) {
+        Cell(String label, String value, String note, String tone, String where) { this(label, value, note, tone, where, note); }
+    }
 
     /** The status strip's four (pure: the probe reads them as the strip shows them). */
     List<Cell> stripCells() {
@@ -798,15 +800,15 @@ final class BankScreen {
         boolean onLeverage = bank.leverageBinds();
         return List.of(
                 new Cell("PROFIT", m(bank.getNetIncome()), "this month",
-                        bank.getNetIncome() < 0 ? Palette.BAD : Palette.GOOD,
+                        Danger.profit(bank, bank.getNetIncome()),
                         "Profit: from what it earned to what it kept"),
                 new Cell(onLeverage ? "LEVERAGE RATIO" : "CAPITAL RATIO", capitalFigure(bank),
                         "its target " + share1(bank.bindingTarget()), stanceTone(bank),
                         "Capital & owners: both ratios on their bands"),
                 new Cell("PRIME", ratePct(bank.prime(dial)), "what a sound business pays a year", Palette.TEXT_HEAD,
-                        "Lending: how the next loan is priced"),
+                        "Lending: how the next loan is priced", "a sound business pays"),
                 new Cell("LENT OUT", m(bank.getBook()), "loans at face, bonds at cost", Palette.TEXT_HEAD,
-                        "Lending: who owes it"));
+                        "Lending: who owes it", "loans and bonds"));
     }
 
     /** The binding ratio as the gauge and the strip write it: "failed", "—" with nothing lent, else "14.1%". */
@@ -1406,7 +1408,7 @@ final class BankScreen {
                         l.policy(), "set by the central bank")
                 .info("Set by the central bank - and what the bank's reserves earn there. Every rate on this ladder "
                         + "is built on it. A click goes to it.")
-                .go(() -> openPolicy("Money", "The policy rate")));
+                .go(() -> openCentral(CentralBankScreen.DIALS, CentralDials.RATE)));
 
         List<Segment> savers = new ArrayList<>();
         savers.add(seg(Math.max(0, l.savers()), Palette.PEOPLE, "what savers get\n" + ratePerYear(l.savers())));

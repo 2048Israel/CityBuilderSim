@@ -1,0 +1,82 @@
+package ham.citybuildersim.ui;
+
+import ham.citybuildersim.Bank;
+import java.util.ArrayList;
+import java.util.List;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+/**
+ * The Bank tab in the panel (UX12): the choice of the two banks, the commercial bank's Overview and the six pages behind it, and the
+ * central bank's, each in the panel's 560 px. What stays at the top is the page's figures in one strip of cells, its chips and, on a
+ * page with two views or three books, its tabs; under them is BankScreen's own page ({@link BankScreen#sections}), drawn narrow.
+ *
+ * <p>WHY. The tab was one of the wide pages over the map (Frame), and Jerus asked for the window's other pages in the panel, with
+ * the map beside them (UX1's mockup 5). Nothing here reads the model: a figure is the cell the wide page's strip shows.
+ */
+final class BankPanel {
+
+    private final BankScreen bank;
+
+    BankPanel(BankScreen bank) { this.bank = bank; }
+
+    /** The page open, put in the window through setPage(). */
+    void draw(boolean fresh) {
+        VBox column = Kept.scope("page", () -> {
+            VBox c = PanelPieces.column();
+            StatementView.in(StatementView.PANEL_TABLE, () -> bank.sections(c, fresh));
+            c.getChildren().add(Kept.scope("doors", this::doors));
+            return c;
+        });
+        ScrollPane body = PanelPieces.body(bank.ui, column);
+        bank.body = body;
+        VBox head = Kept.scope("head", this::head);
+        bank.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
+    }
+
+    /** What stays: the figures, the chips, the tabs; nothing on the choice, which is two cards. */
+    private VBox head() {
+        if (bank.side == null) return PanelPieces.head();
+        if (BankScreen.CENTRAL.equals(bank.side)) {
+            return PanelPieces.head(Kept.scope("figures", () -> PanelPieces.figures(bank.central.figures())),
+                    Kept.scope("strip", bank.central::strip), bank.central.bookTabs());
+        }
+        return PanelPieces.head(Kept.scope("figures", () -> PanelPieces.figures(figures())),
+                Kept.scope("strip", () -> Pieces.chipStrip(BankScreen.CHIPS, BankScreen.CHIP_ICONS,
+                        bank.bankArea == null ? BankScreen.OVERVIEW : bank.bankPage, Palette.SIZE_LABEL, bank::pick)),
+                bank.switched() ? Kept.scope("views", () -> PanelPieces.tabs(new String[] {StatementView.SUMMARY, StatementView.STATEMENT},
+                        bank.ui.sectorScreen.statementView ? StatementView.STATEMENT : StatementView.SUMMARY,
+                        name -> bank.pickView(StatementView.STATEMENT.equals(name)))) : null);
+    }
+
+    /** The commercial bank's four, the wide strip's own cells, each a door; the stance is said under the ratio it is read from. */
+    List<PanelPieces.Figure> figures() {
+        Bank b = bank.ui.game.getBank();
+        List<BankScreen.Cell> cells = bank.stripCells();
+        Runnable[] go = bank.stripDoors();
+        List<PanelPieces.Figure> out = new ArrayList<>();
+        for (int i = 0; i < cells.size(); i++) {
+            BankScreen.Cell c = cells.get(i);
+            PanelPieces.Figure f = PanelPieces.Figure.of(c.label(), c.value(), c.tone(), c.brief()).to(c.note() + "\n" + c.where(), go[i]);
+            out.add(i == 1 ? f.moved(bank.stanceNow(b).toLowerCase()) : f);
+        }
+        return out;
+    }
+
+    /** The page's (i) and the doors its wide head has, at its foot. */
+    private HBox doors() {
+        boolean centralBank = BankScreen.CENTRAL.equals(bank.side);
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox row = Kept.row(Palette.GAP_LOOSE, Kept.scope("info", () -> Pieces.infoButton(bank.pageSaid(), true)), gap,
+                Kept.scope("rate", bank.central::dialsDoor));
+        if (!centralBank) row.getChildren().add(Kept.scope("fails", bank::failsDoor));
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+}
