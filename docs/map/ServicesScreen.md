@@ -1,4 +1,4 @@
-# ServicesScreen.java - 4,769 lines · 229 methods · 44 constants · interface
+# ServicesScreen.java - 4,803 lines · 234 methods · 44 constants · interface
 
 `ham/citybuildersim/ui/ServicesScreen.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -21,7 +21,7 @@
 > system and page are open (serviceArea, servicePage) for the rail and the
 > scroll memory.
 
-**Uses:** [Palette](Palette.md) (585), [Kept](Kept.md) (387), [CityNeeds](CityNeeds.md) (183), [PanelPieces](PanelPieces.md) (160), [CareType](CareType.md) (97), [EducationType](EducationType.md) (92), [BuildAdvice](BuildAdvice.md) (71), [Healthcare](Healthcare.md) (57), [Icons](Icons.md) (36), [Crime](Crime.md) (34), [AgeBand](AgeBand.md) (34), [BuildScreen](BuildScreen.md) (32), [Sickness](Sickness.md) (28), [Education](Education.md) (27), [BuildingManager](BuildingManager.md) (24), [SafetyType](SafetyType.md) (21), [Health](Health.md) (20), [CausesOfDeath](CausesOfDeath.md) (17), [Money](Money.md) (13), [PowerView](PowerView.md) (12), [Pieces](Pieces.md) (10), [Migration](Migration.md) (10), [UtilitiesHandler](UtilitiesHandler.md) (9), [LabourMarket](LabourMarket.md) (6), [PopulationManager](PopulationManager.md) (5), [PopulationCohorts](PopulationCohorts.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [ResearchScreen](ResearchScreen.md) (3), [ResearchView](ResearchView.md) (3), [UserInterface](UserInterface.md) (2)... and 9 more
+**Uses:** [Palette](Palette.md) (585), [Kept](Kept.md) (387), [CityNeeds](CityNeeds.md) (183), [PanelPieces](PanelPieces.md) (160), [CareType](CareType.md) (99), [EducationType](EducationType.md) (92), [BuildAdvice](BuildAdvice.md) (73), [Healthcare](Healthcare.md) (60), [Icons](Icons.md) (36), [Crime](Crime.md) (34), [AgeBand](AgeBand.md) (34), [BuildScreen](BuildScreen.md) (33), [Sickness](Sickness.md) (28), [Education](Education.md) (27), [BuildingManager](BuildingManager.md) (24), [SafetyType](SafetyType.md) (22), [Health](Health.md) (20), [CausesOfDeath](CausesOfDeath.md) (17), [Money](Money.md) (13), [PowerView](PowerView.md) (12), [Pieces](Pieces.md) (10), [Migration](Migration.md) (10), [UtilitiesHandler](UtilitiesHandler.md) (9), [LabourMarket](LabourMarket.md) (6), [PopulationManager](PopulationManager.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [PopulationCohorts](PopulationCohorts.md) (4), [ResearchScreen](ResearchScreen.md) (3), [ResearchView](ResearchView.md) (3), [UserInterface](UserInterface.md) (2)... and 10 more
 
 **Used by (13):** [BuildScreen](BuildScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [GovernmentScreen](GovernmentScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MapCards](MapCards.md), [NeedsBench](NeedsBench.md), [PanelBench](PanelBench.md), [PanelPieces](PanelPieces.md), [SummaryScreen](SummaryScreen.md), [UserInterface](UserInterface.md)
 
@@ -40,27 +40,27 @@
 | 1145 | · what people die of (R0b) |
 | 1284 | · the care cards |
 | 1457 | · general care |
-| 1652 | · childcare and senior care |
-| 1749 | · death care |
-| 1899 | HEALTH IN THE PANEL (UX9, 2026-12-01) |
-| 2112 | THE BOOKS' LINES in the panel's width, and the one voice on a full cemetery |
-| 2145 | EDUCATION IN THE PANEL (UX9, 2026-12-01) |
-| 2511 | EDUCATION |
-| 2608 | · the pipeline |
-| 2824 | · the basic ladder |
-| 2919 | · a course |
-| 3188 | UTILITIES |
-| 3630 | SAFETY (2026-09-11) |
-| 4061 | THE BOOKS. |
-| 4127 | · HEALTH |
-| 4233 | · · what it costs |
-| 4245 | · · where the money goes |
-| 4297 | · EDUCATION |
-| 4392 | · · what it costs |
-| 4401 | · · where the money goes |
-| 4431 | · UTILITIES |
-| 4571 | · SAFETY |
-| 4653 | UTILITIES AND SAFETY IN THE PANEL (UX9, 2026-12-01) |
+| 1654 | · childcare and senior care |
+| 1751 | · death care |
+| 1902 | HEALTH IN THE PANEL (UX9, 2026-12-01) |
+| 2115 | THE BOOKS' LINES in the panel's width, and the one voice on a full cemetery |
+| 2174 | EDUCATION IN THE PANEL (UX9, 2026-12-01) |
+| 2540 | EDUCATION |
+| 2637 | · the pipeline |
+| 2853 | · the basic ladder |
+| 2948 | · a course |
+| 3217 | UTILITIES |
+| 3659 | SAFETY (2026-09-11) |
+| 4090 | THE BOOKS. |
+| 4156 | · HEALTH |
+| 4262 | · · what it costs |
+| 4274 | · · where the money goes |
+| 4326 | · EDUCATION |
+| 4421 | · · what it costs |
+| 4430 | · · where the money goes |
+| 4460 | · UTILITIES |
+| 4600 | · SAFETY |
+| 4685 | UTILITIES AND SAFETY IN THE PANEL (UX9, 2026-12-01) |
 
 ## Constants
 
@@ -77,39 +77,39 @@
 | 1416 | `ServicesScreen.BURIAL_INFO` | `"A household that can save a plot's price over ten years chooses burial; " + ...` | The burial choice (the death care page's note). |
 | 1532 | `ServicesScreen.LONG_SICK_INFO` | `String.format("Everybody sick this month, by how long they have been ill: the...` | The long sick's (i): who can die of it, at what chance by age (the elders' too, which the old note left out). |
 | 1541 | `ServicesScreen.RECOVERY_INFO` | `String.format("The share of the sick who get better in a month: %.0f%% with n...` | What care cures, in words. |
-| 1705 | `ServicesScreen.INFANT_DEATHS_INFO` | `"The largest single effect in the health model — an uncovered city loses babi...` | What each effect of childcare and senior care says behind its (i), on the wide page and in the panel. |
-| 1823 | `ServicesScreen.PLOTS_INFO` | `"Plots are consumed permanently — the land never comes back, and a cemetery "...` | Plots are permanent (the ground's note). |
-| 1827 | `ServicesScreen.CREMATORIA_INFO` | `"A rate rather than a stock, and it needs almost no land — which makes it " +...` | The crematoria's note. |
-| 2128 | `ServicesScreen.GROUND_FULL_WORDS` | `"every plot is taken"` | What a ground with no plot free says under its figure and beside its ring. |
-| 2131 | `ServicesScreen.DISEASES_GONE` | `"The diseases of 1900 are gone; people die of age, illness and violence."` | What the wide page says where the diseases of 1900 are gone, and the panel's one line. |
-| 2134 | `ServicesScreen.CAUSES_WIDTHS` | `{ 300, 64, 150, 215 }` | The columns of the causes' table: its widths. |
-| 2143 | `ServicesScreen.HEALTH_BOOKS_NOTHING` | `"No hospital stands; nothing is spent."` | ...and the one line it is. |
-| 2158 | `ServicesScreen.NO_SCHOOL` | `"no school stands"` | What the first figure's note says of a city with no school of any kind (the Alerts' SCHOOLS and COLLEGES marks are on the tab). |
-| 2161 | `ServicesScreen.STAGES` | `{ EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH }` | The three stages a child passes through, in order. |
-| 2190 | `ServicesScreen.WOULD_COME_LEAST` | `.5` | The fewest people who would come to a school for it to be worth a button to build it: half a person, which people() writes as one. |
-| 2208 | `ServicesScreen.GAUGES_WORDS` | `"The wage return and who can afford it read off live wages, so they answer th...` | What the two gauges are, said once where a page has several courses (the Professions), and at the foot of a course not built. |
-| 2212 | `ServicesScreen.NOBODY_WOULD_COME` | `"Nobody would come, at today's wages and tuition: a school built now would te...` | What a course page says first where nobody would come: the school would teach nobody. |
-| 2473 | `ServicesScreen.PRICE_ALIKE` | `1e-9` | Two prices this near are one (a rounding), in the model's thousands. |
-| 2476 | `ServicesScreen.GAUGE_WIDE` | `260, GAUGE_COMPACT = 200` | The widths a course's two gauges are drawn at in the wide page's card and in the professions' cards. |
-| 2494 | `ServicesScreen.GAUGE_GAP` | `12` | The gap between two gauges side by side. |
-| 2803 | `ServicesScreen.DIPLOMA_INFO` | `"Teens age out at a steady rate and the ones who were in school leave with " ...` | The diplomas' (i): the teens' note, and what the figure is (and is not). |
-| 2811 | `ServicesScreen.LADDER_INFO` | `String.format("The ladder serves the minimum of its three stages, not the ave...` | The basic ladder's notes: the minimum of three, and the four-and-three split. |
-| 2819 | `ServicesScreen.PROFESSIONS_INFO` | `"A band row on the People screen can say the city has eight hundred " + "grad...` | The professions page's sentence. |
-| 3059 | `ServicesScreen.GATES_INFO` | `String.format("The funnel is why that many and not more.Who could enrol holds...` | The gates' (i): why that many and not more, as the old page said it under its five lines. |
-| 3071 | `ServicesScreen.COULD_ENROL` | `"Who holds the level this course takes, in the workforce - and for a " + "pro...` | Who could enrol, in words (the old page's note). |
-| 3075 | `ServicesScreen.RETURN_INFO_PREFIX` | `"How much better off somebody is for doing it - 0 means not worth it.\n\n"` | The wage return's (i) opens on this, then says what the return is measured against (returnNote()). |
-| 3554 | `ServicesScreen.POWER_INFO` | `"Power is counted in kilowatts, a rate - the screens wrote watts until " + "0...` | The power row's (i): the unit, the staff discount, one workforce, who is billed. |
-| 3564 | `ServicesScreen.BROWNOUT_INFO` | `"Every industrial and commercial building's output is cut in proportion " + "...` | A brownout's (i), as the grid's old alert said it. |
-| 3569 | `ServicesScreen.WATER_INFO` | `"Water is counted in units of 10,000 gallons a month.The people draw " + "the...` | The water row's (i). |
-| 3855 | `ServicesScreen.CAUSES_INFO` | `"Every adult at liberty is counted once, at the heaviest reason they have.The...` | The causes' (i). |
-| 3861 | `ServicesScreen.STOLEN_INFO` | `"What is stolen goes to the offenders' households.The killings are next" + " ...` | What is stolen, and the injured (the old "what it did" note). |
-| 3865 | `ServicesScreen.CAUGHT_INFO` | `"Anybody caught with no staffed cell free stays on the street and keeps" + " ...` | Anybody caught with no cell (the prisons' note). |
-| 3870 | `ServicesScreen.OFFICERS_INFO` | `crime -> String.format("%s officers per 100,000 people.Canada has %s; full co...` | The officers against Canada, and the founding constabulary. |
-| 4160 | `ServicesScreen.PRICE_DOOR` | `120` | What a "Set the fee" door and its gap take of a price line's width in the panel. |
-| 4163 | `ServicesScreen.PRICED_OUT_SHOWN` | `.5` | The fewest people priced out that the books say so of: half a person, which people() writes as one (a figure under it wrote "0 priced out"). |
-| 4338 | `ServicesScreen.EDUCATION_BOOKS_NOTHING` | `"No school stands; nothing is spent.", EDUCATION_BOOKS_NOT_RUN = "Nothing is ...` | ...and the one line it is, with no school standing: and with one standing, the loaded city that has not run a month. |
-| 4495 | `ServicesScreen.UTILITY_BOOKS_NOTHING` | `"The plants sell nothing and cost nothing this month."` | ...and the one line it is. |
-| 4614 | `ServicesScreen.SAFETY_BOOKS_NOTHING` | `"No police station or prison stands; nothing is spent."` | What the safety books say with nothing spent on a station or a cell: one line. |
+| 1707 | `ServicesScreen.INFANT_DEATHS_INFO` | `"The largest single effect in the health model — an uncovered city loses babi...` | What each effect of childcare and senior care says behind its (i), on the wide page and in the panel. |
+| 1825 | `ServicesScreen.PLOTS_INFO` | `"Plots are consumed permanently — the land never comes back, and a cemetery "...` | Plots are permanent (the ground's note). |
+| 1829 | `ServicesScreen.CREMATORIA_INFO` | `"A rate rather than a stock, and it needs almost no land — which makes it " +...` | The crematoria's note. |
+| 2143 | `ServicesScreen.GROUND_FULL_WORDS` | `"every plot is taken"` | What a ground with no plot free says under its figure and beside its ring. |
+| 2146 | `ServicesScreen.DISEASES_GONE` | `"The diseases of 1900 are gone; people die of age, illness and violence."` | What the wide page says where the diseases of 1900 are gone, and the panel's one line. |
+| 2149 | `ServicesScreen.CAUSES_WIDTHS` | `{ 300, 64, 150, 215 }` | The columns of the causes' table: its widths. |
+| 2171 | `ServicesScreen.HEALTH_BOOKS_NOTHING` | `"No care building stands; nothing is spent.", HEALTH_BOOKS_NOT_RUN = "Nothing...` |  |
+| 2187 | `ServicesScreen.NO_SCHOOL` | `"no school stands"` | What the first figure's note says of a city with no school of any kind (the Alerts' SCHOOLS and COLLEGES marks are on the tab). |
+| 2190 | `ServicesScreen.STAGES` | `{ EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH }` | The three stages a child passes through, in order. |
+| 2219 | `ServicesScreen.WOULD_COME_LEAST` | `.5` | The fewest people who would come to a school for it to be worth a button to build it: half a person, which people() writes as one. |
+| 2237 | `ServicesScreen.GAUGES_WORDS` | `"The wage return and who can afford it read off live wages, so they answer th...` | What the two gauges are, said once where a page has several courses (the Professions), and at the foot of a course not built. |
+| 2241 | `ServicesScreen.NOBODY_WOULD_COME` | `"Nobody would come, at today's wages and tuition: a school built now would te...` | What a course page says first where nobody would come: the school would teach nobody. |
+| 2502 | `ServicesScreen.PRICE_ALIKE` | `1e-9` | Two prices this near are one (a rounding), in the model's thousands. |
+| 2505 | `ServicesScreen.GAUGE_WIDE` | `260, GAUGE_COMPACT = 200` | The widths a course's two gauges are drawn at in the wide page's card and in the professions' cards. |
+| 2523 | `ServicesScreen.GAUGE_GAP` | `12` | The gap between two gauges side by side. |
+| 2832 | `ServicesScreen.DIPLOMA_INFO` | `"Teens age out at a steady rate and the ones who were in school leave with " ...` | The diplomas' (i): the teens' note, and what the figure is (and is not). |
+| 2840 | `ServicesScreen.LADDER_INFO` | `String.format("The ladder serves the minimum of its three stages, not the ave...` | The basic ladder's notes: the minimum of three, and the four-and-three split. |
+| 2848 | `ServicesScreen.PROFESSIONS_INFO` | `"A band row on the People screen can say the city has eight hundred " + "grad...` | The professions page's sentence. |
+| 3088 | `ServicesScreen.GATES_INFO` | `String.format("The funnel is why that many and not more.Who could enrol holds...` | The gates' (i): why that many and not more, as the old page said it under its five lines. |
+| 3100 | `ServicesScreen.COULD_ENROL` | `"Who holds the level this course takes, in the workforce - and for a " + "pro...` | Who could enrol, in words (the old page's note). |
+| 3104 | `ServicesScreen.RETURN_INFO_PREFIX` | `"How much better off somebody is for doing it - 0 means not worth it.\n\n"` | The wage return's (i) opens on this, then says what the return is measured against (returnNote()). |
+| 3583 | `ServicesScreen.POWER_INFO` | `"Power is counted in kilowatts, a rate - the screens wrote watts until " + "0...` | The power row's (i): the unit, the staff discount, one workforce, who is billed. |
+| 3593 | `ServicesScreen.BROWNOUT_INFO` | `"Every industrial and commercial building's output is cut in proportion " + "...` | A brownout's (i), as the grid's old alert said it. |
+| 3598 | `ServicesScreen.WATER_INFO` | `"Water is counted in units of 10,000 gallons a month.The people draw " + "the...` | The water row's (i). |
+| 3884 | `ServicesScreen.CAUSES_INFO` | `"Every adult at liberty is counted once, at the heaviest reason they have.The...` | The causes' (i). |
+| 3890 | `ServicesScreen.STOLEN_INFO` | `"What is stolen goes to the offenders' households.The killings are next" + " ...` | What is stolen, and the injured (the old "what it did" note). |
+| 3894 | `ServicesScreen.CAUGHT_INFO` | `"Anybody caught with no staffed cell free stays on the street and keeps" + " ...` | Anybody caught with no cell (the prisons' note). |
+| 3899 | `ServicesScreen.OFFICERS_INFO` | `crime -> String.format("%s officers per 100,000 people.Canada has %s; full co...` | The officers against Canada, and the founding constabulary. |
+| 4189 | `ServicesScreen.PRICE_DOOR` | `120` | What a "Set the fee" door and its gap take of a price line's width in the panel. |
+| 4192 | `ServicesScreen.PRICED_OUT_SHOWN` | `.5` | The fewest people priced out that the books say so of: half a person, which people() writes as one (a figure under it wrote "0 priced out"). |
+| 4367 | `ServicesScreen.EDUCATION_BOOKS_NOTHING` | `"No school stands; nothing is spent.", EDUCATION_BOOKS_NOT_RUN = "Nothing is ...` | ...and the one line it is, with no school standing: and with one standing, the loaded city that has not run a month. |
+| 4524 | `ServicesScreen.UTILITY_BOOKS_NOTHING` | `"The plants sell nothing and cost nothing this month."` | ...and the one line it is. |
+| 4645 | `ServicesScreen.SAFETY_BOOKS_NOTHING` | `"No police station or prison stands; nothing is spent.", SAFETY_BOOKS_NOT_RUN...` |  |
 
 ## Fields (state)
 
@@ -128,7 +128,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 4733 | **type** `final class ServicesScreen` | The services tab: the four systems the city runs for its people - health, education, utilities and safety - each opening on an Overview whose one picture answers the system's question, then the pages behind it and the... |
+| 37 | 4767 | **type** `final class ServicesScreen` | The services tab: the four systems the city runs for its people - health, education, utilities and safety - each opening on an Overview whose one picture answers the system's question, then the pages behind it and the... |
 | 42 | 1 | `ServicesScreen(UserInterface ui)` |  |
 
 ### SERVICES - WHAT THE CITY PROVIDES, AND HOW WELL IT COVERS. (lines 44-123)
@@ -266,7 +266,7 @@
 | 1423 | 24 | `VBox careCard(CareWords w)` | One care card: head, ring and what it buys, its places as a supply bar, and its two doors. |
 | 1449 | 7 | `static javafx.scene.text.Text textRun(String text, double size, String tone, boolean mono)` | A run of text in a flow: a figure in mono, or words. |
 
-### general care (lines 1457-1651)
+### general care (lines 1457-1653)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -274,237 +274,242 @@
 | 1516 | 7 | `void outbreakLines(VBox page, List<Event> events)` | The outbreak's events, or its running line where its news is already seen. |
 | 1525 | 5 | `double[] longSick()` | The long sick, a bar a slot: everybody ill under a month to a year or more, in people (Sickness.peopleInSlot()). |
 | 1550 | 14 | `javafx.scene.layout.GridPane deathChances(int size, double[] widths)` | The death chances by age, with the share of each band past two months and its dead last month. |
-| 1573 | 25 | `VBox careFunnel(CareType care, List<CityNeeds.Need> all, double wide)` | Who a kind of care reaches, as a funnel: the people (or, for senior care, the places) it is measured against, the places built, the places staffed, and those it treated - with the people the fee turned away as a step ... |
-| 1600 | 4 | `double shortBy(CareType care, List<CityNeeds.Need> all)` | How many of those a kind of care serves it does not reach, from the ring's share (UX9): nobody while the ring is full. |
-| 1606 | 21 | `List<FunnelStep> careSteps(CareType care)` | ...its steps, worked out without drawing them. |
-| 1634 | 6 | `boolean healthNotRunYet()` | True when a save from before 0.7.46 has been loaded and no month has run since: care that stands treated nobody, by the count (Healthcare's served[] was not saved until A3), while the fees it raised were. |
-| 1642 | 9 | `HBox feeLine(CareType care, String per)` | "fee $10 a visit · Set the fee ›": the price of a kind of care, and the dial (Policy › Promises › Health). |
+| 1573 | 27 | `VBox careFunnel(CareType care, List<CityNeeds.Need> all, double wide)` | Who a kind of care reaches, as a funnel: the people (or, for senior care, the places) it is measured against, the places built, the places staffed, and those it treated - with the people the fee turned away as a step ... |
+| 1602 | 4 | `double shortBy(CareType care, List<CityNeeds.Need> all)` | How many of those a kind of care serves it does not reach, from the ring's share (UX9): nobody while the ring is full. |
+| 1608 | 21 | `List<FunnelStep> careSteps(CareType care)` | ...its steps, worked out without drawing them. |
+| 1636 | 6 | `boolean healthNotRunYet()` | True when a save from before 0.7.46 has been loaded and no month has run since: care that stands treated nobody, by the count (Healthcare's served[] was not saved until A3), while the fees it raised were. |
+| 1644 | 9 | `HBox feeLine(CareType care, String per)` | "fee $10 a visit · Set the fee ›": the price of a kind of care, and the dial (Policy › Promises › Health). |
 
-### childcare and senior care (lines 1652-1748)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1662 | 41 | `void livingCarePage(VBox page, CareType care, List<CityNeeds.Need> all)` | Childcare or senior care: what does it buy? |
-| 1719 | 4 | `HBox scaleRow(String label, double now, double atNone, double atAll, boolean log, String whole)` | One effect: its name, the scale, and today's figure with the old note behind its (i). |
-| 1725 | 23 | `VBox careStatement(CareType care, List<CityNeeds.Need> all)` | The old page's first block - covers, the people or places it serves, built, staffed, short by - as it was. |
-
-### death care (lines 1749-1898)
+### childcare and senior care (lines 1654-1750)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1759 | 42 | `void deathCarePage(VBox page, List<CityNeeds.Need> all, List<Event> events)` | Death care, which is the one service in the game that is a STOCK. |
-| 1803 | 9 | `HBox deathFeeLine()` | The funeral fees' line, with the door to the dial. |
-| 1814 | 7 | `void groundLines(VBox page, List<Event> events)` | The events of the ground: nowhere to put the dead, the plots running out. |
-| 1831 | 33 | `void deathNotices(VBox page)` | The two alerts the death care page always had - nowhere to bury them, filling up - as lines, on that page and on Health's Overview. |
-| 1866 | 8 | `String outbreakWhole()` | The outbreak's (i), as the old alert said it. |
-| 1876 | 22 | `VBox deathStatement()` | The old page's three blocks - this month, the ground, the crematoria - as they were, but for the ground's words. |
+| 1664 | 41 | `void livingCarePage(VBox page, CareType care, List<CityNeeds.Need> all)` | Childcare or senior care: what does it buy? |
+| 1721 | 4 | `HBox scaleRow(String label, double now, double atNone, double atAll, boolean log, String whole)` | One effect: its name, the scale, and today's figure with the old note behind its (i). |
+| 1727 | 23 | `VBox careStatement(CareType care, List<CityNeeds.Need> all)` | The old page's first block - covers, the people or places it serves, built, staffed, short by - as it was. |
 
-### HEALTH IN THE PANEL (UX9, 2026-12-01) (lines 1899-2111)
+### death care (lines 1751-1901)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1910 | 10 | `void healthPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | One of Health's pages in the panel (UX9): its events, the four figures, the page. |
-| 1922 | 3 | `private void figuresRow(VBox page, List<CityNeeds.Need> all)` | The system's four figures, as the first thing after the events. |
-| 1926 | 28 | `private void healthOverviewPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
-| 1960 | 13 | `VBox careRow(CareWords w, Node...extra)` | A care card as a row (UX9): the served ring, the name with its (i) and "Build for it", the one thing it buys with its range, the places as a bar at the width beside the ring, and its caption; a click opens its page. |
-| 1978 | 14 | `VBox causesOfDeathLine()` | What people die of, in the panel (UX9): the causes with a death in the last twelve months and their counts, the largest first, and what the table is; the table itself is Wide's. |
-| 1994 | 3 | `private static VBox countCell(String value, String words)` | One of the long sick's three counts: its figure over its words. |
-| 1998 | 36 | `private void generalCarePanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
-| 2036 | 10 | `private VBox effectPanel(String label, boolean lowerIsBetter, double now, double atNone, double atAll, boolean log, java.util.f...` | One effect of childcare or senior care in the panel: its name and which way is better, today's figure, and the scale under them. |
-| 2047 | 35 | `private void livingCarePanel(VBox page, CareType care, List<CityNeeds.Need> all)` |  |
-| 2083 | 28 | `private void deathCarePanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
+| 1761 | 42 | `void deathCarePage(VBox page, List<CityNeeds.Need> all, List<Event> events)` | Death care, which is the one service in the game that is a STOCK. |
+| 1805 | 9 | `HBox deathFeeLine()` | The funeral fees' line, with the door to the dial. |
+| 1816 | 7 | `void groundLines(VBox page, List<Event> events)` | The events of the ground: nowhere to put the dead, the plots running out. |
+| 1833 | 34 | `void deathNotices(VBox page)` | The two alerts the death care page always had - nowhere to bury them, filling up - as lines, on that page and on Health's Overview. |
+| 1869 | 8 | `String outbreakWhole()` | The outbreak's (i), as the old alert said it. |
+| 1879 | 22 | `VBox deathStatement()` | The old page's three blocks - this month, the ground, the crematoria - as they were, but for the ground's words. |
 
-### THE BOOKS' LINES in the panel's width, and the one voice on a full cemetery (lines 2112-2144)
+### HEALTH IN THE PANEL (UX9, 2026-12-01) (lines 1902-2114)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2117 | 4 | `boolean groundFull()` | The ground has no plot free: a burial ground stands and every plot in it is taken (groundWords()' "full"). |
-| 2123 | 3 | `static String groundFullTone()` | A full ground's colour: NEEDS YOU's own step for the plots at no months left (CityNeeds.PLOTS_YELLOW, PLOTS_RED), red. |
-| 2137 | 4 | `boolean healthBooksEmpty()` | Health's books with nothing in them: nothing is spent and nothing comes back (UX9). |
+| 1913 | 10 | `void healthPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | One of Health's pages in the panel (UX9): its events, the four figures, the page. |
+| 1925 | 3 | `private void figuresRow(VBox page, List<CityNeeds.Need> all)` | The system's four figures, as the first thing after the events. |
+| 1929 | 28 | `private void healthOverviewPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
+| 1963 | 13 | `VBox careRow(CareWords w, Node...extra)` | A care card as a row (UX9): the served ring, the name with its (i) and "Build for it", the one thing it buys with its range, the places as a bar at the width beside the ring, and its caption; a click opens its page. |
+| 1981 | 14 | `VBox causesOfDeathLine()` | What people die of, in the panel (UX9): the causes with a death in the last twelve months and their counts, the largest first, and what the table is; the table itself is Wide's. |
+| 1997 | 3 | `private static VBox countCell(String value, String words)` | One of the long sick's three counts: its figure over its words. |
+| 2001 | 36 | `private void generalCarePanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
+| 2039 | 10 | `private VBox effectPanel(String label, boolean lowerIsBetter, double now, double atNone, double atAll, boolean log, java.util.f...` | One effect of childcare or senior care in the panel: its name and which way is better, today's figure, and the scale under them. |
+| 2050 | 35 | `private void livingCarePanel(VBox page, CareType care, List<CityNeeds.Need> all)` |  |
+| 2086 | 28 | `private void deathCarePanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
 
-### EDUCATION IN THE PANEL (UX9, 2026-12-01) (lines 2145-2510)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2164 | 1 | `boolean noSchoolStands()` | Whether no school of any kind stands: not one seat built for any course. |
-| 2167 | 5 | `boolean noBasicStands()` | Whether no stage of the basic ladder has a seat built. |
-| 2174 | 1 | `boolean basicShort()` | Whether a stage of the ladder is short: the narrowest stage's coverage (Education.basicCoverage()) is under all of it. |
-| 2177 | 3 | `String heldUpBy()` | "held up by elementary", said only while a stage is short; null while every stage is served. |
-| 2182 | 3 | `String noLadderWords()` | The ladder page's one line where no stage has a seat. |
-| 2187 | 1 | `boolean unbuilt(EducationType t)` | Whether a school of this kind is not built at all: no seat, nobody in class (gate()'s "built"). |
-| 2193 | 1 | `boolean wouldAnyoneCome(EducationType t)` | Whether anybody would come to a school of this kind built today (CityNeeds.wouldCome()). |
-| 2196 | 4 | `String postsWords(EducationType t)` | "156 posts": the posts a school's graduates would take (CityNeeds.hires()). |
-| 2202 | 4 | `String notBuiltWords(EducationType t)` | What a school not built says in its row: how many would come and the posts, or that nobody would. |
-| 2215 | 1 | **type** `record ServedRing(String figure, double arc, String tone)` | A school's served ring as the panel reads it (UX9): its figure, how much of the ring is drawn, its tone. |
-| 2218 | 4 | `ServedRing servedRing(EducationType t, List<CityNeeds.Need> all)` | The one served reading of a school, as NEEDS YOU's row and Build's ring show it: seats over who would come, a stage's coverage. |
-| 2224 | 3 | `private static String pageOf(EducationType t)` | The Education page a school's click opens. |
-| 2229 | 15 | `void educationPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | One of Education's pages in the panel (UX9): its events, the four figures, the page. |
-| 2245 | 24 | `private void educationOverviewPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
-| 2271 | 13 | `private VBox schoolRow(EducationType t, List<CityNeeds.Need> all)` | A school built, as a row: the served ring, its name with "Build for it", what it holds, and what holds it. |
-| 2286 | 8 | `private VBox unbuiltRow(EducationType t)` | A school not built, as a compact row: "not built · N would come, M posts" with its door, or "nobody would come", quiet, with none. |
-| 2296 | 5 | `private VBox noLadderRow()` | The ladder with no seat in it: one row, and the door to the first stage. |
-| 2303 | 7 | `private VBox diplomaRow()` | The ladder's end as a row: the diplomas the school leavers took this month. |
-| 2312 | 27 | `private void basicLadderPanel(VBox page, List<CityNeeds.Need> all)` | The ladder's page: its three stages, each a ring with its bar, in the one card that opens with the seat's price. |
-| 2341 | 21 | `private HBox stageBlock(EducationType stage, List<CityNeeds.Need> all)` | One stage of the ladder inside the page's card: its ring, its name with "Build for it", its bar at the width beside the ring, its seats. |
-| 2364 | 8 | `private void coursePanel(VBox page, EducationType course, List<CityNeeds.Need> all)` | College's or University's page: its head, one card (the seat's price, then what the course is), and the statement's line. |
-| 2378 | 42 | `private VBox courseBody(EducationType course)` | What a course is, in the panel's card: not built, the sentence, who would come and the two gauges as bars - with the door only while somebody would come, and where nobody would, the sentence that says so first (a door... |
-| 2422 | 9 | `private void professionsPanel(VBox page, List<CityNeeds.Need> all)` | The Professions page: the four schools as rows, and under them what they share, once. |
-| 2433 | 17 | `private VBox professionRow(EducationType course, List<CityNeeds.Need> all)` | One professional school: not built, its words and its two gauges side by side; built, its card as the course page's. |
-| 2452 | 19 | `VBox professionsFootnote()` | What the four professional schools have in common, once, in both forms: what the gauges are, and the price of a seat. |
-| 2479 | 13 | `Region gaugeBars(EducationType course, LabourMarket market, double width, boolean across)` | The two reasons somebody is willing (the wage return, who can afford it) as bars of a share: stacked, or side by side at half the width each. |
-| 2497 | 13 | `static VBox shareBar(String name, double share, String info, double width)` | A share as a bar: its name and its (i) over it at the left, its figure at the right; held to one (a return past a doubling is full participation already). |
-
-### EDUCATION (lines 2511-2607)
+### THE BOOKS' LINES in the panel's width, and the one voice on a full cemetery (lines 2115-2173)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2532 | 36 | `List<Kpi> educationKpis(List<CityNeeds.Need> all)` |  |
-| 2582 | 5 | `boolean educationNotRunYet()` | True when a save has been loaded and no month has run since. |
-| 2588 | 19 | `void educationPage(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
+| 2120 | 4 | `boolean groundFull()` | The ground has no plot free: a burial ground stands and every plot in it is taken (groundWords()' "full"). |
+| 2129 | 6 | `String groundFullTone()` | A full ground's colour: a warning while the city deals with all of its dead (the ovens take them), NEEDS YOU's own step in the month it counts the plots' months left (the last plot's), and red while somebody is lying ... |
+| 2137 | 4 | `boolean deathCareFilling()` | Death care is filling up: the ovens near full, whatever the ground, or the ground running out while a plot is free (with none, the full ground's own notice says it). |
+| 2152 | 4 | `boolean healthBooksEmpty()` | Health's books with nothing in them: nothing is spent and nothing comes back (UX9). |
+| 2158 | 1 | `String healthBooksNothing()` | ...and the one line it is: that nothing stands, or, where something does, that its month cost nothing. |
+| 2161 | 1 | `boolean noCareStands()` | No care building of any kind stands (the founding's own plots are no building). |
+| 2164 | 6 | `private boolean noneStands(java.util.function.Predicate<BuildingsTemplate> which)` | No building of these stands. |
 
-### the pipeline (lines 2608-2823)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2618 | 2 | **type** `record SchoolNode(EducationType type, String ring, double arc, String ringTone, String line1, String line2,...` | One school as the pipeline draws it, worked out without drawing it: its ring - since 0.7.41 what it serves in the one verdict on it: a basic stage's coverage, a school above the ladder its seats over who would come (i... |
-| 2621 | 35 | `SchoolNode schoolNode(EducationType t, List<CityNeeds.Need> all)` |  |
-| 2664 | 1 | **type** `record Gate(String binding, String words)` | Which gate holds a course above the ladder, from the reads the course page draws its funnel from: no seats built (how many would come, and since 0.7.51 the posts for them, CityNeeds.hires()), built and unstaffed, the ... |
-| 2666 | 20 | `Gate gate(EducationType t)` |  |
-| 2687 | 40 | `void educationOverview(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
-| 2733 | 6 | `static Node lane(List<? extends Node> nodes)` | A lane of nodes that wraps rather than overflowing a narrow window. |
-| 2740 | 6 | `static Label chevron()` |  |
-| 2748 | 34 | `VBox node(SchoolNode n)` | One node of the pipeline: icon, name and ring; two lines; the gate as a chip. |
-| 2784 | 17 | `VBox diplomaNode()` | The ladder's end: the diplomas the school leavers took this month (Education.getNewDiplomas(), gross), or "not recorded yet" after a load. |
-
-### the basic ladder (lines 2824-2918)
+### EDUCATION IN THE PANEL (UX9, 2026-12-01) (lines 2174-2539)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2834 | 60 | `void basicLadderPage(VBox page, List<CityNeeds.Need> all)` | The three stages a child passes through, and the one holding up the rest. |
-| 2896 | 22 | `javafx.scene.layout.GridPane ladderTable()` | The old ladder table: stage, to teach, seats, staffed, in class, served ("covered" until 0.7.41). |
+| 2193 | 1 | `boolean noSchoolStands()` | Whether no school of any kind stands: not one seat built for any course. |
+| 2196 | 5 | `boolean noBasicStands()` | Whether no stage of the basic ladder has a seat built. |
+| 2203 | 1 | `boolean basicShort()` | Whether a stage of the ladder is short: the narrowest stage's coverage (Education.basicCoverage()) is under all of it. |
+| 2206 | 3 | `String heldUpBy()` | "held up by elementary", said only while a stage is short; null while every stage is served. |
+| 2211 | 3 | `String noLadderWords()` | The ladder page's one line where no stage has a seat. |
+| 2216 | 1 | `boolean unbuilt(EducationType t)` | Whether a school of this kind is not built at all: no seat, nobody in class (gate()'s "built"). |
+| 2222 | 1 | `boolean wouldAnyoneCome(EducationType t)` | Whether anybody would come to a school of this kind built today (CityNeeds.wouldCome()). |
+| 2225 | 4 | `String postsWords(EducationType t)` | "156 posts": the posts a school's graduates would take (CityNeeds.hires()). |
+| 2231 | 4 | `String notBuiltWords(EducationType t)` | What a school not built says in its row: how many would come and the posts, or that nobody would. |
+| 2244 | 1 | **type** `record ServedRing(String figure, double arc, String tone)` | A school's served ring as the panel reads it (UX9): its figure, how much of the ring is drawn, its tone. |
+| 2247 | 4 | `ServedRing servedRing(EducationType t, List<CityNeeds.Need> all)` | The one served reading of a school, as NEEDS YOU's row and Build's ring show it: seats over who would come, a stage's coverage. |
+| 2253 | 3 | `private static String pageOf(EducationType t)` | The Education page a school's click opens. |
+| 2258 | 15 | `void educationPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | One of Education's pages in the panel (UX9): its events, the four figures, the page. |
+| 2274 | 24 | `private void educationOverviewPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
+| 2300 | 13 | `private VBox schoolRow(EducationType t, List<CityNeeds.Need> all)` | A school built, as a row: the served ring, its name with "Build for it", what it holds, and what holds it. |
+| 2315 | 8 | `private VBox unbuiltRow(EducationType t)` | A school not built, as a compact row: "not built · N would come, M posts" with its door, or "nobody would come", quiet, with none. |
+| 2325 | 5 | `private VBox noLadderRow()` | The ladder with no seat in it: one row, and the door to the first stage. |
+| 2332 | 7 | `private VBox diplomaRow()` | The ladder's end as a row: the diplomas the school leavers took this month. |
+| 2341 | 27 | `private void basicLadderPanel(VBox page, List<CityNeeds.Need> all)` | The ladder's page: its three stages, each a ring with its bar, in the one card that opens with the seat's price. |
+| 2370 | 21 | `private HBox stageBlock(EducationType stage, List<CityNeeds.Need> all)` | One stage of the ladder inside the page's card: its ring, its name with "Build for it", its bar at the width beside the ring, its seats. |
+| 2393 | 8 | `private void coursePanel(VBox page, EducationType course, List<CityNeeds.Need> all)` | College's or University's page: its head, one card (the seat's price, then what the course is), and the statement's line. |
+| 2407 | 42 | `private VBox courseBody(EducationType course)` | What a course is, in the panel's card: not built, the sentence, who would come and the two gauges as bars - with the door only while somebody would come, and where nobody would, the sentence that says so first (a door... |
+| 2451 | 9 | `private void professionsPanel(VBox page, List<CityNeeds.Need> all)` | The Professions page: the four schools as rows, and under them what they share, once. |
+| 2462 | 17 | `private VBox professionRow(EducationType course, List<CityNeeds.Need> all)` | One professional school: not built, its words and its two gauges side by side; built, its card as the course page's. |
+| 2481 | 19 | `VBox professionsFootnote()` | What the four professional schools have in common, once, in both forms: what the gauges are, and the price of a seat. |
+| 2508 | 13 | `Region gaugeBars(EducationType course, LabourMarket market, double width, boolean across)` | The two reasons somebody is willing (the wage return, who can afford it) as bars of a share: stacked, or side by side at half the width each. |
+| 2526 | 13 | `static VBox shareBar(String name, double share, String info, double width)` | A share as a bar: its name and its (i) over it at the left, its figure at the right; held to one (a return past a doubling is full participation already). |
 
-### a course (lines 2919-3187)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2930 | 8 | `void coursePage(VBox page, EducationType course, List<CityNeeds.Need> all)` | One adult course: why that many and not more. |
-| 2940 | 4 | `static String courseHead(EducationType course)` | A course's heading line: its length and who it takes. |
-| 2952 | 73 | `VBox courseView(EducationType course, boolean compact)` | The course's picture: the funnel (could enrol, willing, start a month, seats free, enrolling) with the gate that binds outlined, the two gauges (the wage return, who can afford it), and the cohort bars - or, for a cou... |
-| 3031 | 26 | `List<FunnelStep> courseSteps(EducationType course)` | A course's gates as funnel steps, worked out without drawing them: who could enrol, of whom willing, who start in a month, the seats free and who enrols - the old page's figures, from the same reads. |
-| 3078 | 15 | `static String affordNote(double afford)` | Who can afford it, in words. |
-| 3095 | 18 | `String returnNote(EducationType course, LabourMarket market, double back)` | What the wage return is actually comparing, in words. |
-| 3115 | 22 | `void professionsPage(VBox page, List<CityNeeds.Need> all)` | The four schools that gate a job rather than raise a level, two by two. |
-| 3139 | 28 | `VBox courseStatement(EducationType course)` | The old course block's lines - the pipeline, the gates, the two things that move it - as they were. |
-| 3175 | 12 | `HBox tuitionLine(EducationType course)` | The price of a seat, and the dial that decides who pays it, in one line (0.7.28: "What a seat costs" and its three lines). |
-
-### UTILITIES (lines 3188-3629)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3212 | 23 | `List<Kpi> utilityKpis(List<CityNeeds.Need> all)` | SERVED (0.7.41): POWER and WATER read what they serve, in the one verdict - they were the share supplied, held to 100%, in NEEDS YOU's colour for the load (ui9's decision 5). |
-| 3237 | 1 | `static String energy(double kwh)` | A month's energy in MWh, whole, for a figure (the dispatch's own lines keep their tenths). |
-| 3245 | 1 | **type** `record PowerStory(CityNeeds.Served served, String words, String note, boolean left, double delivered)` | The power as the page tells it, once (UX9): `served` is the ring and the figure - the peak hour's share, or the share of the load asked at the grid that the month's dispatch delivered, whichever is smaller (CityNeeds.... |
-| 3247 | 14 | `PowerStory powerStory(List<CityNeeds.Need> all)` |  |
-| 3263 | 3 | `static String areaNotListed(String area)` | What a dot says when a system's rows do not: the page's own reason (UX9). |
-| 3267 | 14 | `void utilityPage(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
-| 3283 | 79 | `VBox powerMarket(PowerView.View v)` | The retained dispatch's six supply stacks and its matching prices; the capacity card above remains today's plant. |
-| 3364 | 6 | `String dispatchWords(PowerView.View v)` | The dispatch's head (UX9): how much of the load asked at the grid was delivered and how much was left unserved - the card's own story, from the same dispatch. |
-| 3371 | 10 | `VBox powerRun(PowerView.Row row)` |  |
-| 3382 | 1 | `static String powerMonth(int month)` |  |
-| 3383 | 1 | `static String powerEnergy(double kwh)` |  |
-| 3384 | 1 | `static String powerPrice(double thousandsPerKwh)` |  |
-| 3385 | 5 | `static String powerColour(int id)` |  |
-| 3392 | 24 | `static javafx.scene.layout.FlowPane utilityColumns(Region left, Region middle, Region right, double leftWidth, double rightWidth)` | The utility columns wrap when their readable side widths leave no room for the middle, without widening the scrolled page. |
-| 3418 | 4 | `static CityNeeds.Served met(CityNeeds.Need n)` | A row's verdict; with no row - nothing built and nothing asked - all of it met. |
-| 3424 | 5 | `static String powerWords(CityNeeds.Served power, List<CityNeeds.Need> all)` | The power's words (UX4): the verdict's, and what it is read at - the peak hour, by the wires when they serve the less of it. |
-| 3441 | 4 | **type** `record UtilityRow(String name, String icon, String figure, String figureWords, String tone, double could, d...` | One capacity row, worked out without drawing it: its name and icon; the verdict figure - what it serves, unclamped, in the one verdict on it (0.7.41; the share supplied, held to 100%, in NEEDS YOU's colour for the loa... |
-| 3446 | 43 | `List<UtilityRow> utilityRows(List<CityNeeds.Need> all)` |  |
-| 3497 | 7 | `static String shortWords(double asked, double now, double could, java.util.function.DoubleFunction<String> unit)` | How short or spare a supply is, both ways (spec bug 17: the page's "Short by" was full staff against the draw and its alert was now against the draw, and neither said which): "short 38.9 MW now · 26.6 MW even fully st... |
-| 3506 | 9 | `SegmentBar capacityBar(UtilityRow r, double width, double band)` | A capacity row's bar: now solid, at full staff light, the city's ask the white tick. |
-| 3517 | 3 | `static String capacityWords(UtilityRow r)` | ...and what it says: now, at full staff, and what the city asks. |
-| 3522 | 30 | `VBox utilityCard(UtilityRow r)` | One capacity row: the name and its verdict figure; the bar with who draws it under it; how short, and the door. |
-| 3584 | 45 | `VBox utilityStatement(String key)` | A row's old lines, in its fold - kW for watts, and the homes for "resident draw". |
-
-### SAFETY (2026-09-11) (lines 3630-4060)
+### EDUCATION (lines 2540-2636)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3645 | 24 | `List<Kpi> safetyKpis(List<CityNeeds.Need> all)` |  |
-| 3671 | 4 | `String foundingShort()` | ...in the few words a figure's cell holds (two lines at the label's size): "4 founding officers, not on the payroll". |
-| 3681 | 10 | `String foundingWords()` | "4 officers of the founding constabulary, not on the city's payroll" (UX9): said only while officers are on shift and the police cost nothing - the constabulary is not a building and nobody is paid for it (BuildingMan... |
-| 3697 | 5 | `double[] policeFigures()` | The officers on shift and the officers full cover takes (UX9), both of the month the crime was struck on, as Crime.getCoverage() - the one over the other - is: the figures row, the ring, the bar and the words are one ... |
-| 3704 | 5 | `double[] cellFigures()` | ...and the staffed cells with the cells the month's caught need, the same month's: the prisoners beside them were put in these. |
-| 3710 | 8 | `void safetyPage(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
-| 3725 | 14 | `List<Part> crimeParts()` | The crime's reasons as parts of the month's crime: Crime's own split (getCrimes(cause), each cause's share of the pressure), in the causes' order and the categories' colours - never a verdict's. |
-| 3741 | 76 | `void crimeOverview(VBox page, List<CityNeeds.Need> all)` | Where the crime comes from, and what the police and the cells are doing about it. |
-| 3822 | 15 | `VBox liveCauses(List<Part> parts, double width, double band, java.util.function.DoubleFunction<String> figure)` | A cause bar of the parts that are something, and the parts that are nothing said in one line under it (UX9): the bar's key greyed "none" entries out beside the live ones, in a row of their own. |
-| 3839 | 7 | `HBox footDoors(String pageName, BuildAdvice.Measure m)` | A card's two doors: its page, and Build on its ring. |
-| 3848 | 5 | `static VBox didLine(String name, String value, String line)` | One line of what the crime did: a count, its name, and a smaller line. |
-| 3878 | 23 | `VBox causesTable()` | The old "Where it comes from" table: reason, adults, weight, crimes. |
-| 3906 | 22 | `void policePage(VBox page)` | What the police are doing, and what more of them would, in both forms (UX9): with no police against with these, and the officers' card with the forecast of one more station beside its one Build button. |
-| 3930 | 21 | `VBox officersCard(double[] police)` | The officers' card: the bar, the line, the founding constabulary's words while they hold, and the forecast beside the one Build button. |
-| 3953 | 8 | `String forecastWords()` | One more police station, as the model works it: "One more police station: coverage 89% → 100%, crimes a month 196.8 → 61.3"; null with no station to build or nobody to police. |
-| 3962 | 13 | `private VBox policeStatement(double[] police)` |  |
-| 3977 | 10 | `HBox crimeRow(String name, double crimes, double scale, String colour)` | One of the police page's two bars: its name, the bar on the shared scale, the crimes a month. |
-| 3989 | 3 | `boolean noPrison()` | Whether no prison stands: no cell built and nobody inside. |
-| 3994 | 5 | `String noPrisonWords()` | The one line a city with no prison gets (UX9): nothing is spent, and how many of the caught were let go. |
-| 4004 | 56 | `void prisonsPage(VBox page)` | Who is inside, and whether the city can hold who the police catch, in both forms (UX9): the cells against the cells needed as one supply bar, with what is spare said; with no prison standing, one line and no bar or ch... |
+| 2561 | 36 | `List<Kpi> educationKpis(List<CityNeeds.Need> all)` |  |
+| 2611 | 5 | `boolean educationNotRunYet()` | True when a save has been loaded and no month has run since. |
+| 2617 | 19 | `void educationPage(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
 
-### THE BOOKS. (lines 4061-4126)
+### the pipeline (lines 2637-2852)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4082 | 3 | `HBox bookRow(String label, double thousands, String tone)` | One line of a set of books: label, figure, and a colour when it matters. |
-| 4092 | 3 | `HBox sLine(String label, String value, String tone)` | A statement's line: its name and its figure. |
-| 4097 | 1 | `HBox sLine(String label, String value)` | A statement's line with no tone. |
-| 4100 | 6 | `VBox sColumn(Node...rows)` | A statement's column: its lines one under another, as wide as the page (the panel's) or as the old statement (STATEMENT). |
-| 4108 | 3 | `Node sTotal(String label, String value, String tone)` | A statement's total: a rule, then its figure in full. |
-| 4113 | 3 | `Node sHead(String title)` | A statement's block heading. |
-| 4118 | 3 | `Node sSub(String title)` | A statement's sub-heading. |
-| 4123 | 3 | `Node sNote(String text)` | A note under a statement's lines. |
+| 2647 | 2 | **type** `record SchoolNode(EducationType type, String ring, double arc, String ringTone, String line1, String line2,...` | One school as the pipeline draws it, worked out without drawing it: its ring - since 0.7.41 what it serves in the one verdict on it: a basic stage's coverage, a school above the ladder its seats over who would come (i... |
+| 2650 | 35 | `SchoolNode schoolNode(EducationType t, List<CityNeeds.Need> all)` |  |
+| 2693 | 1 | **type** `record Gate(String binding, String words)` | Which gate holds a course above the ladder, from the reads the course page draws its funnel from: no seats built (how many would come, and since 0.7.51 the posts for them, CityNeeds.hires()), built and unstaffed, the ... |
+| 2695 | 20 | `Gate gate(EducationType t)` |  |
+| 2716 | 40 | `void educationOverview(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
+| 2762 | 6 | `static Node lane(List<? extends Node> nodes)` | A lane of nodes that wraps rather than overflowing a narrow window. |
+| 2769 | 6 | `static Label chevron()` |  |
+| 2777 | 34 | `VBox node(SchoolNode n)` | One node of the pipeline: icon, name and ring; two lines; the gate as a chip. |
+| 2813 | 17 | `VBox diplomaNode()` | The ladder's end: the diplomas the school leavers took this month (Education.getNewDiplomas(), gross), or "not recorded yet" after a load. |
 
-### HEALTH (lines 4127-4296)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4133 | 25 | `void healthBooksPage(VBox page)` | Health's books, in both forms (UX9): what care costs against what comes back as a chart, and under it the statement, open, every line with its amount. |
-| 4166 | 13 | `String pricedOutWords()` | ...and who the price turned away (2026-09-19): the dial is on the Policy tab's Health page; this line says what it did. |
-| 4187 | 109 | `VBox healthBooksStatement()` | The old Health books, every line: what care charges for, what it costs, where the money goes. |
-
-### EDUCATION (lines 4297-4430)
+### the basic ladder (lines 2853-2947)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4303 | 27 | `void educationBooksPage(VBox page)` | Education's books, in both forms (UX9), as Health's: what the schools cost against what comes back as a chart, and under it the statement, open, every line with its amount. |
-| 4332 | 4 | `boolean educationBooksEmpty()` | Whether the schools' books hold nothing: nothing spent, no tuition billed and none forgiven. |
-| 4348 | 82 | `VBox educationBooksStatement()` | The old Education books, every line but two: "Tuition the city covers" listed as a cost and the alert that the subsidy was counted twice. |
+| 2863 | 60 | `void basicLadderPage(VBox page, List<CityNeeds.Need> all)` | The three stages a child passes through, and the one holding up the rest. |
+| 2925 | 22 | `javafx.scene.layout.GridPane ladderTable()` | The old ladder table: stage, to teach, seats, staffed, in class, served ("covered" until 0.7.41). |
 
-### UTILITIES (lines 4431-4570)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4438 | 48 | `void utilityBooksPage(VBox page)` | The utilities' books, in both forms (UX9): what each plant sells against what it costs as two bars, the sum of the two, and under them the statement, open, every line with its amount. |
-| 4488 | 5 | `boolean utilityBooksEmpty()` | Whether the utilities' books hold nothing: nothing sold, no wages, nothing bought. |
-| 4501 | 7 | `String powerSalesWords(UtilitiesHandler uh)` | Why power sold nothing while load is billed (UX9), or null while it sold something or billed nothing: sales are the kWh served at the month's clearing price, and the price is nothing while the founding grid, which run... |
-| 4510 | 1 | `static double billedShare(double billed, double draw)` | The share of a draw that is billed: the measured share, where the books said "four fifths" (0.7.28). |
-| 4520 | 50 | `VBox utilityBooksStatement()` | The old utilities' books, every line - but: kW for watts; the unbilled draw is the homes and the city's own buildings, not "resident draw"; households are not billed, rather than "have no cash account" (they have bala... |
-
-### SAFETY (lines 4571-4652)
+### a course (lines 2948-3216)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4578 | 34 | `void safetyBooksPage(VBox page)` | What safety costs, in both forms (UX9): the police against the prisons as two bars, and under them the statement, open, every line with its amount, and what crime took. |
-| 4616 | 1 | `private static String capital(String words)` |  |
-| 4619 | 19 | `private VBox safetyBooksStatement(double policePay, double policeKeep, double prisonPay, double prisonKeep)` | The books' statement, every line, in both forms; the cost lines only while something is spent. |
-| 4643 | 9 | `String perHead(Crime crime, double police, double prisons)` | "$X an officer on shift a year, and $Y a prisoner a year" - the officers past the founding constabulary, which costs nothing; while the police cost nothing it says so instead (foundingWords()), not "$0 an officer" wit... |
+| 2959 | 8 | `void coursePage(VBox page, EducationType course, List<CityNeeds.Need> all)` | One adult course: why that many and not more. |
+| 2969 | 4 | `static String courseHead(EducationType course)` | A course's heading line: its length and who it takes. |
+| 2981 | 73 | `VBox courseView(EducationType course, boolean compact)` | The course's picture: the funnel (could enrol, willing, start a month, seats free, enrolling) with the gate that binds outlined, the two gauges (the wage return, who can afford it), and the cohort bars - or, for a cou... |
+| 3060 | 26 | `List<FunnelStep> courseSteps(EducationType course)` | A course's gates as funnel steps, worked out without drawing them: who could enrol, of whom willing, who start in a month, the seats free and who enrols - the old page's figures, from the same reads. |
+| 3107 | 15 | `static String affordNote(double afford)` | Who can afford it, in words. |
+| 3124 | 18 | `String returnNote(EducationType course, LabourMarket market, double back)` | What the wage return is actually comparing, in words. |
+| 3144 | 22 | `void professionsPage(VBox page, List<CityNeeds.Need> all)` | The four schools that gate a job rather than raise a level, two by two. |
+| 3168 | 28 | `VBox courseStatement(EducationType course)` | The old course block's lines - the pipeline, the gates, the two things that move it - as they were. |
+| 3204 | 12 | `HBox tuitionLine(EducationType course)` | The price of a seat, and the dial that decides who pays it, in one line (0.7.28: "What a seat costs" and its three lines). |
 
-### UTILITIES AND SAFETY IN THE PANEL (UX9, 2026-12-01) (lines 4653-4769)
+### UTILITIES (lines 3217-3658)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4665 | 13 | `void utilityPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | One of Utilities' pages in the panel (UX9): its events, the four figures, the page. |
-| 4680 | 11 | `private VBox utilityRow(UtilityRow r)` | A capacity row as the panel's row: the served ring, the name with its (i) and "Build for it", what it says, the bar, who draws it, how short or spare. |
-| 4693 | 9 | `void safetyPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | One of Safety's pages in the panel (UX9): the four figures, then the page. |
-| 4704 | 59 | `private void crimePanel(VBox page, List<CityNeeds.Need> all)` | Where the crime comes from, and what the police and the cells are doing about it, as rows. |
-| 4764 | 5 | `private static HBox rowOf(Node...kids)` |  |
+| 3241 | 23 | `List<Kpi> utilityKpis(List<CityNeeds.Need> all)` | SERVED (0.7.41): POWER and WATER read what they serve, in the one verdict - they were the share supplied, held to 100%, in NEEDS YOU's colour for the load (ui9's decision 5). |
+| 3266 | 1 | `static String energy(double kwh)` | A month's energy in MWh, whole, for a figure (the dispatch's own lines keep their tenths): under half a MWh, its kWh. |
+| 3274 | 1 | **type** `record PowerStory(CityNeeds.Served served, String words, String note, boolean left, double delivered)` | The power as the page tells it, once (UX9): `served` is the ring and the figure - the peak hour's share, or the share of the load asked at the grid that the month's dispatch delivered, whichever is smaller (CityNeeds.... |
+| 3276 | 14 | `PowerStory powerStory(List<CityNeeds.Need> all)` |  |
+| 3292 | 3 | `static String areaNotListed(String area)` | What a dot says when a system's rows do not: the page's own reason (UX9). |
+| 3296 | 14 | `void utilityPage(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
+| 3312 | 79 | `VBox powerMarket(PowerView.View v)` | The retained dispatch's six supply stacks and its matching prices; the capacity card above remains today's plant. |
+| 3393 | 6 | `String dispatchWords(PowerView.View v)` | The dispatch's head (UX9): how much of the load asked at the grid was delivered and how much was left unserved - the card's own story, from the same dispatch. |
+| 3400 | 10 | `VBox powerRun(PowerView.Row row)` |  |
+| 3411 | 1 | `static String powerMonth(int month)` |  |
+| 3412 | 1 | `static String powerEnergy(double kwh)` |  |
+| 3413 | 1 | `static String powerPrice(double thousandsPerKwh)` |  |
+| 3414 | 5 | `static String powerColour(int id)` |  |
+| 3421 | 24 | `static javafx.scene.layout.FlowPane utilityColumns(Region left, Region middle, Region right, double leftWidth, double rightWidth)` | The utility columns wrap when their readable side widths leave no room for the middle, without widening the scrolled page. |
+| 3447 | 4 | `static CityNeeds.Served met(CityNeeds.Need n)` | A row's verdict; with no row - nothing built and nothing asked - all of it met. |
+| 3453 | 5 | `static String powerWords(CityNeeds.Served power, List<CityNeeds.Need> all)` | The power's words (UX4): the verdict's, and what it is read at - the peak hour, by the wires when they serve the less of it. |
+| 3470 | 4 | **type** `record UtilityRow(String name, String icon, String figure, String figureWords, String tone, double could, d...` | One capacity row, worked out without drawing it: its name and icon; the verdict figure - what it serves, unclamped, in the one verdict on it (0.7.41; the share supplied, held to 100%, in NEEDS YOU's colour for the loa... |
+| 3475 | 43 | `List<UtilityRow> utilityRows(List<CityNeeds.Need> all)` |  |
+| 3526 | 7 | `static String shortWords(double asked, double now, double could, java.util.function.DoubleFunction<String> unit)` | How short or spare a supply is, both ways (spec bug 17: the page's "Short by" was full staff against the draw and its alert was now against the draw, and neither said which): "short 38.9 MW now · 26.6 MW even fully st... |
+| 3535 | 9 | `SegmentBar capacityBar(UtilityRow r, double width, double band)` | A capacity row's bar: now solid, at full staff light, the city's ask the white tick. |
+| 3546 | 3 | `static String capacityWords(UtilityRow r)` | ...and what it says: now, at full staff, and what the city asks. |
+| 3551 | 30 | `VBox utilityCard(UtilityRow r)` | One capacity row: the name and its verdict figure; the bar with who draws it under it; how short, and the door. |
+| 3613 | 45 | `VBox utilityStatement(String key)` | A row's old lines, in its fold - kW for watts, and the homes for "resident draw". |
+
+### SAFETY (2026-09-11) (lines 3659-4089)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3674 | 24 | `List<Kpi> safetyKpis(List<CityNeeds.Need> all)` |  |
+| 3700 | 4 | `String foundingShort()` | ...in the few words a figure's cell holds (two lines at the label's size): "4 founding officers, not on the payroll". |
+| 3710 | 10 | `String foundingWords()` | "4 officers of the founding constabulary, not on the city's payroll" (UX9): said only while officers are on shift and the police cost nothing - the constabulary is not a building and nobody is paid for it (BuildingMan... |
+| 3726 | 5 | `double[] policeFigures()` | The officers on shift and the officers full cover takes (UX9), both of the month the crime was struck on, as Crime.getCoverage() - the one over the other - is: the figures row, the ring, the bar and the words are one ... |
+| 3733 | 5 | `double[] cellFigures()` | ...and the staffed cells with the cells the month's caught need, the same month's: the prisoners beside them were put in these. |
+| 3739 | 8 | `void safetyPage(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
+| 3754 | 14 | `List<Part> crimeParts()` | The crime's reasons as parts of the month's crime: Crime's own split (getCrimes(cause), each cause's share of the pressure), in the causes' order and the categories' colours - never a verdict's. |
+| 3770 | 76 | `void crimeOverview(VBox page, List<CityNeeds.Need> all)` | Where the crime comes from, and what the police and the cells are doing about it. |
+| 3851 | 15 | `VBox liveCauses(List<Part> parts, double width, double band, java.util.function.DoubleFunction<String> figure)` | A cause bar of the parts that are something, and the parts that are nothing said in one line under it (UX9): the bar's key greyed "none" entries out beside the live ones, in a row of their own. |
+| 3868 | 7 | `HBox footDoors(String pageName, BuildAdvice.Measure m)` | A card's two doors: its page, and Build on its ring. |
+| 3877 | 5 | `static VBox didLine(String name, String value, String line)` | One line of what the crime did: a count, its name, and a smaller line. |
+| 3907 | 23 | `VBox causesTable()` | The old "Where it comes from" table: reason, adults, weight, crimes. |
+| 3935 | 22 | `void policePage(VBox page)` | What the police are doing, and what more of them would, in both forms (UX9): with no police against with these, and the officers' card with the forecast of one more station beside its one Build button. |
+| 3959 | 21 | `VBox officersCard(double[] police)` | The officers' card: the bar, the line, the founding constabulary's words while they hold, and the forecast beside the one Build button. |
+| 3982 | 8 | `String forecastWords()` | One more police station, as the model works it: "One more police station: coverage 89% → 100%, crimes a month 196.8 → 61.3"; null with no station to build or nobody to police. |
+| 3991 | 13 | `private VBox policeStatement(double[] police)` |  |
+| 4006 | 10 | `HBox crimeRow(String name, double crimes, double scale, String colour)` | One of the police page's two bars: its name, the bar on the shared scale, the crimes a month. |
+| 4018 | 3 | `boolean noPrison()` | Whether no prison stands: no cell built and nobody inside. |
+| 4023 | 5 | `String noPrisonWords()` | The one line a city with no prison gets (UX9): nothing is spent, and how many of the caught were let go. |
+| 4033 | 56 | `void prisonsPage(VBox page)` | Who is inside, and whether the city can hold who the police catch, in both forms (UX9): the cells against the cells needed as one supply bar, with what is spare said; with no prison standing, one line and no bar or ch... |
+
+### THE BOOKS. (lines 4090-4155)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4111 | 3 | `HBox bookRow(String label, double thousands, String tone)` | One line of a set of books: label, figure, and a colour when it matters. |
+| 4121 | 3 | `HBox sLine(String label, String value, String tone)` | A statement's line: its name and its figure. |
+| 4126 | 1 | `HBox sLine(String label, String value)` | A statement's line with no tone. |
+| 4129 | 6 | `VBox sColumn(Node...rows)` | A statement's column: its lines one under another, as wide as the page (the panel's) or as the old statement (STATEMENT). |
+| 4137 | 3 | `Node sTotal(String label, String value, String tone)` | A statement's total: a rule, then its figure in full. |
+| 4142 | 3 | `Node sHead(String title)` | A statement's block heading. |
+| 4147 | 3 | `Node sSub(String title)` | A statement's sub-heading. |
+| 4152 | 3 | `Node sNote(String text)` | A note under a statement's lines. |
+
+### HEALTH (lines 4156-4325)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4162 | 25 | `void healthBooksPage(VBox page)` | Health's books, in both forms (UX9): what care costs against what comes back as a chart, and under it the statement, open, every line with its amount. |
+| 4195 | 13 | `String pricedOutWords()` | ...and who the price turned away (2026-09-19): the dial is on the Policy tab's Health page; this line says what it did. |
+| 4216 | 109 | `VBox healthBooksStatement()` | The old Health books, every line: what care charges for, what it costs, where the money goes. |
+
+### EDUCATION (lines 4326-4459)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4332 | 27 | `void educationBooksPage(VBox page)` | Education's books, in both forms (UX9), as Health's: what the schools cost against what comes back as a chart, and under it the statement, open, every line with its amount. |
+| 4361 | 4 | `boolean educationBooksEmpty()` | Whether the schools' books hold nothing: nothing spent, no tuition billed and none forgiven. |
+| 4377 | 82 | `VBox educationBooksStatement()` | The old Education books, every line but two: "Tuition the city covers" listed as a cost and the alert that the subsidy was counted twice. |
+
+### UTILITIES (lines 4460-4599)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4467 | 48 | `void utilityBooksPage(VBox page)` | The utilities' books, in both forms (UX9): what each plant sells against what it costs as two bars, the sum of the two, and under them the statement, open, every line with its amount. |
+| 4517 | 5 | `boolean utilityBooksEmpty()` | Whether the utilities' books hold nothing: nothing sold, no wages, nothing bought. |
+| 4530 | 7 | `String powerSalesWords(UtilitiesHandler uh)` | Why power sold nothing while load is billed (UX9), or null while it sold something or billed nothing: sales are the kWh served at the month's clearing price, and the price is nothing while the founding grid, which run... |
+| 4539 | 1 | `static double billedShare(double billed, double draw)` | The share of a draw that is billed: the measured share, where the books said "four fifths" (0.7.28). |
+| 4549 | 50 | `VBox utilityBooksStatement()` | The old utilities' books, every line - but: kW for watts; the unbilled draw is the homes and the city's own buildings, not "resident draw"; households are not billed, rather than "have no cash account" (they have bala... |
+
+### SAFETY (lines 4600-4684)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4607 | 34 | `void safetyBooksPage(VBox page)` | What safety costs, in both forms (UX9): the police against the prisons as two bars, and under them the statement, open, every line with its amount, and what crime took. |
+| 4643 | 1 | `String safetyBooksNothing()` | What the safety books say with nothing spent on a station or a cell, one line: that none stands, or, where one does, that its month cost nothing. |
+| 4648 | 1 | `private static String capital(String words)` |  |
+| 4651 | 19 | `private VBox safetyBooksStatement(double policePay, double policeKeep, double prisonPay, double prisonKeep)` | The books' statement, every line, in both forms; the cost lines only while something is spent. |
+| 4675 | 9 | `String perHead(Crime crime, double police, double prisons)` | "$X an officer on shift a year, and $Y a prisoner a year" - the officers past the founding constabulary, which costs nothing; while the police cost nothing it says so instead (foundingWords()), not "$0 an officer" wit... |
+
+### UTILITIES AND SAFETY IN THE PANEL (UX9, 2026-12-01) (lines 4685-4803)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4697 | 13 | `void utilityPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | One of Utilities' pages in the panel (UX9): its events, the four figures, the page. |
+| 4712 | 11 | `private VBox utilityRow(UtilityRow r)` | A capacity row as the panel's row: the served ring, the name with its (i) and "Build for it", what it says, the bar, who draws it, how short or spare. |
+| 4725 | 9 | `void safetyPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | One of Safety's pages in the panel (UX9): the four figures, then the page. |
+| 4736 | 61 | `private void crimePanel(VBox page, List<CityNeeds.Need> all)` | Where the crime comes from, and what the police and the cells are doing about it, as rows. |
+| 4798 | 5 | `private static HBox rowOf(Node...kids)` |  |
 

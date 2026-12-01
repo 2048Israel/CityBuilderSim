@@ -193,7 +193,7 @@
 | 938 | 5 | `private static List<String> words(Node n)` |  |
 | 944 | 9 | `private static void click(Node n, boolean left)` |  |
 | 955 | 6 | `static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
-| 962 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
+| 962 | 5 | `static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
 | 968 | 4 | `static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
 | 974 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
 | 989 | 3 | `public void shut() throws Exception` | The stage put away. |

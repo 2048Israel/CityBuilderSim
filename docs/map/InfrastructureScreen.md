@@ -1,4 +1,4 @@
-# InfrastructureScreen.java - 2,879 lines · 115 methods · 52 constants · interface
+# InfrastructureScreen.java - 2,897 lines · 115 methods · 54 constants · interface
 
 `ham/citybuildersim/ui/InfrastructureScreen.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -25,7 +25,7 @@
 > a division strip (All, Haulage, Rail, Ports), and the Ports are a page of
 > their own (FREIGHT AND PORTS, below). open("The railway") is still a door in.
 
-**Uses:** [Palette](Palette.md) (447), [Kept](Kept.md) (247), [PanelPieces](PanelPieces.md) (106), [InfrastructureManager](InfrastructureManager.md) (64), [Traffic](Traffic.md) (39), [CityNeeds](CityNeeds.md) (36), [ServicesScreen](ServicesScreen.md) (35), [BuildAdvice](BuildAdvice.md) (32), [Icons](Icons.md) (24), [Freight](Freight.md) (24), [FreightView](FreightView.md) (24), [Pieces](Pieces.md) (18), [TaxPolicy](TaxPolicy.md) (13), [EconomyManager](EconomyManager.md) (9), [Sector](Sector.md) (9), [BuildScreen](BuildScreen.md) (8), [Ports](Ports.md) (7), [Haulage](Haulage.md) (6), [Money](Money.md) (5), [Good](Good.md) (5), [MiniMapFrame](MiniMapFrame.md) (4), [CareType](CareType.md) (3), [PolicyScreen](PolicyScreen.md) (3), [UserInterface](UserInterface.md) (2), [GoodsMarket](GoodsMarket.md) (2), [SummaryScreen](SummaryScreen.md) (1), [Ladder](Ladder.md) (1), [Levers](Levers.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1), [PayTier](PayTier.md) (1)... and 3 more
+**Uses:** [Palette](Palette.md) (447), [Kept](Kept.md) (249), [PanelPieces](PanelPieces.md) (106), [InfrastructureManager](InfrastructureManager.md) (64), [Traffic](Traffic.md) (39), [CityNeeds](CityNeeds.md) (36), [ServicesScreen](ServicesScreen.md) (35), [BuildAdvice](BuildAdvice.md) (32), [Icons](Icons.md) (24), [Freight](Freight.md) (24), [FreightView](FreightView.md) (24), [Pieces](Pieces.md) (18), [TaxPolicy](TaxPolicy.md) (13), [EconomyManager](EconomyManager.md) (9), [Sector](Sector.md) (9), [BuildScreen](BuildScreen.md) (8), [Ports](Ports.md) (7), [Haulage](Haulage.md) (6), [Money](Money.md) (5), [Good](Good.md) (5), [MiniMapFrame](MiniMapFrame.md) (4), [CareType](CareType.md) (3), [PolicyScreen](PolicyScreen.md) (3), [UserInterface](UserInterface.md) (2), [GoodsMarket](GoodsMarket.md) (2), [SummaryScreen](SummaryScreen.md) (1), [Ladder](Ladder.md) (1), [Levers](Levers.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1), [PayTier](PayTier.md) (1)... and 3 more
 
 **Used by (5):** [Frame](Frame.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [PanelBench](PanelBench.md), [UserInterface](UserInterface.md)
 
@@ -46,7 +46,7 @@
 | 2317 | FREIGHT AND PORTS (FR4, 2026-10-19) |
 | 2389 | · Haulage |
 | 2531 | · Ports |
-| 2779 | THE BOOKS (UX9, 2026-12-01) |
+| 2784 | THE BOOKS (UX9, 2026-12-01) |
 
 ## Constants
 
@@ -101,9 +101,11 @@
 | 2395 | `InfrastructureScreen.NO_DEPOT_CARD` | `"No truck depot stands."` | What the depots card says with no depot standing (UX9). |
 | 2534 | `InfrastructureScreen.NO_TERMINAL` | `"No sea terminal stands: every tonne goes by lorry or by train."` | What the Ports page says with no sea terminal standing (UX9): this one line, in both forms, and the one build button. |
 | 2537 | `InfrastructureScreen.FULL` | `"full"` | The word a kind of berth says when its tonnes are at or over its room (UX9). |
-| 2793 | `InfrastructureScreen.BOOKS_NOTHING` | `"No road is kept, no transit line runs and no port stands; nothing is spent."` | The Books with no road kept, no line and no port: one line and no chart. |
-| 2796 | `InfrastructureScreen.ROADS_BOOKS_NOTHING` | `"No road is built, so nothing is kept up."` | ...and a part with nothing in it. |
-| 2797 | `InfrastructureScreen.PORTS_BOOKS_NOTHING` | `"No port stands; nothing is spent."` |  |
+| 2800 | `InfrastructureScreen.BOOKS_NOTHING` | `"No road is kept, no transit line runs and no port stands; nothing is spent."` | The Books with no road kept, no line and no port: one line and no chart. |
+| 2803 | `InfrastructureScreen.ROADS_BOOKS_NOTHING` | `"No road or line is built, so nothing is kept up."` | ...and a part with nothing in it. |
+| 2806 | `InfrastructureScreen.ROADS_UPKEEP` | `"Upkeep of the roads and the transit lines"` | The first part's line: the roads' repairs and the transit lines', which are one bill (EconomyManager.getRoadUpkeep(), the INFRASTRUCTURE category's). |
+| 2809 | `InfrastructureScreen.LINES_REPAIRS` | `"The lines' repairs are in the upkeep above, one bill with the roads'."` | ...and why Transit's own net has no repair in it. |
+| 2810 | `InfrastructureScreen.PORTS_BOOKS_NOTHING` | `"No port stands; nothing is spent."` |  |
 
 ## Fields (state)
 
@@ -134,7 +136,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 44 | 2836 | **type** `final class InfrastructureScreen` | The infrastructure tab: the roads, the trams, the freight and the ports - four pages under the five figures the whole tab is about, each page led by the one picture that answers its question. |
+| 44 | 2854 | **type** `final class InfrastructureScreen` | The infrastructure tab: the roads, the trams, the freight and the ports - four pages under the five figures the whole tab is about, each page led by the one picture that answers its question. |
 | 49 | 1 | `InfrastructureScreen(UserInterface ui)` |  |
 | 52 | 12 | `void open(String page)` | The tab opened on one of its pages, at the top of it (0.7.28): Services' road card, Build's road and transit doors, a figure or a part of a picture on this tab. |
 | 72 | 3 | `void forget()` | A new city or a load: nothing of the last city's page is kept. |
@@ -295,7 +297,7 @@
 | 2493 | 24 | `VBox depotsCard(FreightView.HaulagePage h)` | THE DEPOTS: how many stand, the trucks they keep, and the ones parked on the street. |
 | 2519 | 11 | `VBox haulageBusinessCard(ham.citybuildersim.sectors.Freight freight, FreightView.HaulagePage h)` | THE BUSINESS: billed against what the rule allows, the diesel, the share of the need its trucks reach, and the door to the books. |
 
-### Ports (lines 2531-2778)
+### Ports (lines 2531-2783)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -304,24 +306,24 @@
 | 2548 | 5 | `static String fullKinds(FreightView.PortsPage p)` | The kinds whose berths are full, in the kinds' order, as words: "Dry bulk and Liquid bulk"; empty when none is. |
 | 2555 | 7 | `static String fullLine(FreightView.PortsPage p)` | The first line's words for berths that are full (UX9): what is full, and what is on site beside it. |
 | 2564 | 3 | `static VBox statCell(String label, String value, String tone)` | A figure with its label over it (UX9): "handling billed" over $12.0B, so two figures side by side are not read as one sentence. |
-| 2569 | 15 | `void portsPage(VBox page)` | The Ports page, in both forms: the month's handling and dues, the berths by kind, then each kind's bill and the ships that called (UX9: with no terminal, one line and the build button). |
-| 2586 | 1 | `void buildPorts()` | Build opened on the category the berths are built in: Infrastructure's (BuildingType.PORTS is among its types). |
-| 2589 | 3 | `static String roomLine(FreightView.PortsPage p)` | The month's line under the figures: the berths, the room they are and the dues' dial. |
-| 2594 | 22 | `private void portsPanel(VBox page, ham.citybuildersim.sectors.Freight freight, FreightView.PortsPage p)` | The Ports page in the panel (UX9): the month in a row of figures, the berths with their bars, the table of handling, the ships under it. |
-| 2618 | 22 | `private void portsWide(VBox page, ham.citybuildersim.sectors.Freight freight, FreightView.PortsPage p)` | The Ports page wide (UX9: today's page, with the two figures each under its own label, only the kinds in use, the full ones in the warning's tone). |
-| 2642 | 7 | `private HBox portDoors(ham.citybuildersim.sectors.Freight freight)` | The two quiet doors under the Ports page: the ships on the map, the ports' books on Sectors. |
-| 2654 | 34 | `VBox berthRow(FreightView.Berth b)` | One kind of berth: its name, how many stand and the room they are, and the month's tonnes against it (UX9: the same reading in the bar, the words and the table; a kind at or over its room is the warning's tone with th... |
-| 2690 | 28 | `VBox portBillCard(FreightView.PortsPage p)` | HANDLING AND DUES, BY KIND: what a tonne is billed, what the kind billed, and the dues it paid the city; the kinds with a berth or a tonne, and the All line. |
-| 2720 | 29 | `VBox shipsCard(FreightView.PortsPage p)` | THE SHIPS THAT CALLED: the month's calls by ship class, and what a call carries (UX9: under the table in the panel, beside it wide). |
-| 2751 | 7 | `java.util.Map<Ports.Ship, Integer> callsByShip()` | The month's calls by ship class, in the classes' order, those with none left out. |
-| 2766 | 12 | `void openMapAtPort()` | "The ships on the map": the land office's map over the window on the city's terminals (the same door the minimap opens, UserInterface .openMapOn()) - the box round every berthed work on the shore, its quay's end inclu... |
+| 2569 | 16 | `void portsPage(VBox page)` | The Ports page, in both forms: the month's handling and dues, the berths by kind, then each kind's bill and the ships that called (UX9: with no terminal, one line and the build button). |
+| 2587 | 1 | `void buildPorts()` | Build opened on the category the berths are built in: Infrastructure's (BuildingType.PORTS is among its types). |
+| 2590 | 5 | `static String roomLine(FreightView.PortsPage p)` | The month's line under the figures: the berths, the room they are and the dues' dial; with none, what is on site, or that the month billed was its last. |
+| 2597 | 22 | `private void portsPanel(VBox page, ham.citybuildersim.sectors.Freight freight, FreightView.PortsPage p)` | The Ports page in the panel (UX9): the month in a row of figures, the berths with their bars, the table of handling, the ships under it. |
+| 2621 | 24 | `private void portsWide(VBox page, ham.citybuildersim.sectors.Freight freight, FreightView.PortsPage p)` | The Ports page wide (UX9: today's page, with the two figures each under its own label, only the kinds in use, the full ones in the warning's tone). |
+| 2647 | 7 | `private HBox portDoors(ham.citybuildersim.sectors.Freight freight)` | The two quiet doors under the Ports page: the ships on the map, the ports' books on Sectors. |
+| 2659 | 34 | `VBox berthRow(FreightView.Berth b)` | One kind of berth: its name, how many stand and the room they are, and the month's tonnes against it (UX9: the same reading in the bar, the words and the table; a kind at or over its room is the warning's tone with th... |
+| 2695 | 28 | `VBox portBillCard(FreightView.PortsPage p)` | HANDLING AND DUES, BY KIND: what a tonne is billed, what the kind billed, and the dues it paid the city; the kinds with a berth or a tonne, and the All line. |
+| 2725 | 29 | `VBox shipsCard(FreightView.PortsPage p)` | THE SHIPS THAT CALLED: the month's calls by ship class, and what a call carries (UX9: under the table in the panel, beside it wide). |
+| 2756 | 7 | `java.util.Map<Ports.Ship, Integer> callsByShip()` | The month's calls by ship class, in the classes' order, those with none left out. |
+| 2771 | 12 | `void openMapAtPort()` | "The ships on the map": the land office's map over the window on the city's terminals (the same door the minimap opens, UserInterface .openMapOn()) - the box round every berthed work on the shore, its quay's end inclu... |
 
-### THE BOOKS (UX9, 2026-12-01) (lines 2779-2879)
+### THE BOOKS (UX9, 2026-12-01) (lines 2784-2897)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2800 | 5 | `boolean booksEmpty()` | Whether Infrastructure's books hold nothing: no upkeep, no bill, no fares, no dues. |
-| 2807 | 1 | `static String netFigure(double thousands)` | A net as the books write it, the sign in the figure (UX9): "−$1.2M" while it costs the city, "+$40k" while it brings money in. |
-| 2810 | 25 | `void booksPage(VBox page)` | The Books page, in both forms (UX9): the money as two bars and the net, and under them the statement, open. |
-| 2837 | 42 | `VBox booksStatement(ServicesScreen s, EconomyManager econ)` | The books' lines (UX9): the roads' upkeep, transit's costs and fares, the ports' dues and upkeep, and the net of all three. |
+| 2813 | 5 | `boolean booksEmpty()` | Whether Infrastructure's books hold nothing: no upkeep, no bill, no fares, no dues. |
+| 2820 | 1 | `static String netFigure(double thousands)` | A net as the books write it, the sign in the figure (UX9): "−$1.2M" while it costs the city, "+$40k" while it brings money in. |
+| 2823 | 25 | `void booksPage(VBox page)` | The Books page, in both forms (UX9): the money as two bars and the net, and under them the statement, open. |
+| 2850 | 47 | `VBox booksStatement(ServicesScreen s, EconomyManager econ)` | The books' lines (UX9): the roads' and lines' upkeep, transit's crews and fares, the ports' dues and upkeep, and the net of all three. |
 
