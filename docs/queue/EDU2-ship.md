@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-EDU2-glkY52Yc -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — EDU2, the founding schools (with BKH1) — 2026-12-01, ready, see docs/queue/EDU2-notes.md

@@ -449,6 +449,11 @@ above, each mended and rerun green. The whole suite is the dry run's.
     in one month of one twin the shops' own basket cost stood under the opening
     price. Not traced past that month. Named on HT1-H beside the three rows of the
     same section's fixture that main carries.
+- The bundle's second ALL dry run (f004ac691, on 0.9.244) is green: exit 0 on the
+  gate box, no unnamed line, 2,186 s; run
+  `/home/jerus/cbs/runs/cbs-gate-EDU2-glkY52Yc`. Its reds are main's and the ship
+  file's rows: DenominationCheck's person to the decade (HCT1), PassThroughCheck's
+  twelve months (HT1-H) and the rents' two lines of MonetaryCheck (HT1-H).
 
 ## For the ensemble (REV-EDU2's reader's list)
 
