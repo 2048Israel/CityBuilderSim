@@ -1,0 +1,36 @@
+# The first works at their opening, and the site clock
+
+The water shortage in the SW3 brief is still present on 0.9.245. In the
+402-month ZERO_HOT towns, seed 9 has 91 short months and seed 15 has seven;
+every one has no water works on site, an unwarranted first works and no
+Water line in the automatic builder's held list. The founding wells give
+8,000 units, while 30% of the first treatment plant's 60,000 units is
+18,000. The town can therefore remain short while the builder waits for
+the demand that warrants its first works.
+
+The 30% share is Jerus's and stays. The decision now reads demand grown to
+the smallest works' quoted opening, using the population trend already
+saved by the game and the housing standing or on site as its bound. A
+shrinking town or one with fewer than two observations gets no trend
+uplift. The quote itself supplies the lead, without the advice's reserve
+margin or extra planning horizon. In the caused water fixture, 14,479
+units today become 28,958 at a 16.57-month opening: the advice and the
+automatic player order, and the works opens after 17 played months. The
+same fixture on main places no order in 60 months.
+
+That decision needs an honest clock. SW4 first closes the missing floor
+after an additional order and in a restarted shell, and counts a capped
+site in the city's hand-timed wait. The actual-opening check then exposed
+another part of the same clock: as the first building finishes, the
+site's remaining points and its build-time cap shrink. Two Wind Farms
+quoted 36 months while the first actually opened at 19 and the last at
+53. The quote now projects that existing monthly arithmetic on scalar
+progress and unit prefixes; the allocation, contracts and payments keep
+their existing rules. The works' schedule reads each capped unit's date
+through its existing search, since those dates do not form a straight
+line. The construction checks hold the catalogue's first and final
+actual openings to their clocks.
+
+No saved field or format changes. Checks, paired traces, mutations and
+the ensemble are recorded in `docs/queue/SW3-notes.md`; the manual's
+wording belongs there for its next edition.

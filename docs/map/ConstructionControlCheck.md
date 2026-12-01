@@ -1,4 +1,4 @@
-# ConstructionControlCheck.java - 907 lines · 22 methods · 1 constants · harnesses
+# ConstructionControlCheck.java - 919 lines · 22 methods · 1 constants · harnesses
 
 `ham/citybuildersim/ConstructionControlCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -98,7 +98,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 75 | 833 | **type** `public class ConstructionControlCheck` | The player's hand on the construction queue (0.7.22): each of ConstructionControl's five rules held to its own arithmetic, in a played city. |
+| 75 | 845 | **type** `public class ConstructionControlCheck` | The player's hand on the construction queue (0.7.22): each of ConstructionControl's five rules held to its own arithmetic, in a played city. |
 | 81 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 86 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 92 | 5 | `static void bits(String label, double actual, double expected)` |  |
@@ -164,11 +164,11 @@
 |---:|---:|---|---|
 | 659 | 89 | `static void saveAndLoad(Path root) throws Exception` |  |
 
-### 10. ONE WAIT, AND THE ORDER'S LIFE (lines 749-907)
+### 10. ONE WAIT, AND THE ORDER'S LIFE (lines 749-919)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 751 | 119 | `static void oneWaitAndTheOrder(Path root)` |  |
-| 872 | 31 | `static void siteClockFloor()` | Every catalogue kind with a build time keeps it in a restart and after another order (SW4). |
-| 904 | 3 | `static String fmt(double thousands)` |  |
+| 872 | 43 | `static void siteClockFloor()` | Every catalogue kind with a build time keeps it in a restart and after another order (SW4). |
+| 916 | 3 | `static String fmt(double thousands)` |  |
 

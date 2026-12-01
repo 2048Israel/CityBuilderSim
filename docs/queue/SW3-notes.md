@@ -118,6 +118,89 @@ Retained main traces also establish **no Water held line** in all 91 and
 ordered 0, cut NONE: a recorded step, not an absent one. Evidence:
 `.claude/worktrees/SW3-verify/target/sw3-verify/baseline-water-held.json`.
 
+On final candidate `877ae509f`, the full construction check passes with
+the stronger first-and-last opening assertions. Quoted/observed dates:
+Coal 30/30, 90/90; Wind first `18 + next-tick hair`/19, last 53/53;
+Oil-Fired Plant 24/24, 72/72; Diesel 15/15, 45/45; Oil-Fired Turbine
+12/12, 36/36; Biomass first `30 + next-tick hair`/31, last 89/89;
+Solar 12/12, 36/36; Small Steam first 7.5/8, last 22/22.
+`WaterFirstCheck` also passes whole: slip 36 → 36 (zero), WorksValue
+opens none before the floor and one at it; its three-unit ordinary and
+prospective schedules both count two before the last quote and three at
+it. Sixty-eight played months audited, worst relative residual 2.69e-13,
+post-audit drift zero. The frozen run archives each named check under
+`target/sw3/final-<Harness>/`, with its batch log beside that folder.
+
+## Paired towns on the corrected model
+
+Unchanged ensemble policy/player, model `877ae509f`, ZERO_HOT, 402 months;
+one fresh named-harness JVM per seed, the same Earth/world data as main.
+
+| seed | main short / no works / unwarranted without works | SW3 short / no works / unwarranted without works | first order / observed opening |
+|---|---|---|---|
+| 9 | 91 / 91 / 91 | 7 / 3 / 0 | m147 / m159 |
+| 15 | 7 / 7 / 7 | 16 / 1 / 0 | m279 / m294 |
+
+Seed 9's short span is m144–150 (no site m144–146), served
+47.6998%–51.6216%. It orders one treatment plant; the post-placement
+first-unit quote is 11.5893 months and its promise 12. Seed 15's short
+span moves to m278–293, served 45.3671%–46.4161%, with no site only in
+m278. It orders one treatment plant, post-placement quote 19.4898 months
+and promise 24; it actually opens sooner as the live crews change. Its
+total short months increase, even though the unwarranted/no-site defect
+disappears. These are measured differences, not a claim that all shortage
+vanished.
+Both seeds have no audit failures or new findings. The kept paired
+driver is byte-identical to main's Ensemble (SHA256
+`f5792ad152d1e4d4a1dd8cb4176e938f74e1ab9d3564d3762ba374f123689a9b`).
+Files: `.claude/worktrees/SW3-verify/target/sw3-probe/final877-ZERO_HOT-*`,
+with traces, events, CSV and summaries; the baseline is retained alongside
+and in `.claude/worktrees/SW3-diagnose/target/sw3-probe/`.
+
+The paired context explains the different phases. Seed 9 recovers in m151,
+before its plant opens: demand falls from 14,780 to 3,183. A non-distress
+`Wood Products` retirement is recorded then; the approximately 11,600-unit
+drop matches the Pulp Mill's draw. Main seed 15's early episode likewise
+ends with a recorded retirement at m87, demand falling from 13,729 to
+2,139. The corrected seed 15 has no such early load: its later m278 step
+from 5,232 to 16,966 persists until the plant opens at m294, then supply is
+64,340 against 17,156 demand. The later opening's Pulp Mill identity is an
+inference from its unique draw, not a captured construction event.
+
+The cities' end positions are mixed. Seed 15 population rises 12,865 →
+13,594 and monthly GDP/price-index 1,176 → 3,105, with nominal cash
+63,725 → 1,929 and debt 222 → 93,800 (model money units). Seed 9 population
+15,343 → 15,212, GDP/index 1,827 → 1,501, debt 8,095 → 15,429. The paired
+warrant finding is improved, not a claim of overall welfare: the 80-run
+ensemble is still owed. Context extraction:
+`.claude/worktrees/SW3-verify/target/sw3-verify/final-paired-city-context.json`.
+
+## The existing native-wind finding under the corrected clock
+
+★ Keep the fixture inputs and the actual clock; restate the plant-name
+pin to the physical bridge law. Main's exact production classes make the
+original three assertions pass. On the corrected clock the growth-complete
+five-Wind order finishes at +81, after pending coal's +37.5; two Diesel
+Stations finish at +45. No complete reserve candidate survives that
+window. The existing fallback chooses one Diesel Station (+30), whose
+saving ratio is 0.5186648 against one Wind Farm's 0.5092941 (+36). Both
+close their own calendar month's physical shortage. Thus requiring Wind
+to win is unsupported by the corrected dates; restoring the flat cap or
+moving the coal/load dates would hide the finding.
+
+The earlier diagnostic always added Wind, even when printing a Diesel
+card. The repaired check independently proves one eligible Wind Farm
+closes the native gap before coal, its staffing agrees with native
+dispatch, and the ordinary planner still considers a positive-saving,
+positive-net wind option. It then evaluates the chosen template/count at
+its own fresh quote, requires actual native closure before coal, keeps
+the positive used/avoided-value assertions, and holds the automatic order
+and saved first-opening deadline to that same choice. No shortlist,
+fixture date, load, growth cap, price or staffing input was changed; no
+conservation or save check was changed. `EssentialWorksCheck` passes
+whole after this test-law repair (compile 183 s, laptop 84%). The
+production model remains `877ae509f`, so its paired traces remain valid.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using

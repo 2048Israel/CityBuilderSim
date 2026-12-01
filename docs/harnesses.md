@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**288 harness files, 33,756 labelled assertions.** AllChecks runs 288 of them.
+**288 harness files, 33,768 labelled assertions.** AllChecks runs 288 of them.
 
 ## Which harnesses read which class
 
@@ -423,7 +423,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Where](map/Where.md) | KeptCheck |
 | [WoodProducts](map/WoodProducts.md) | BankFailureCheck, BuildCardCheck, BuildingDataCheck, GdpCheck, IndustryViewCheck, WoodProductsCheck |
 | [WorkingHousehold](map/WorkingHousehold.md) | BankCheck, CapitalGainsCheck, CardCheck, DenominationCheck, HoldersCheck, HouseholdCheck, HouseholdStageCheck, HousingMarketCheck, MoneyWordsCheck, SaveFileCheck |
-| [WorksValue](map/WorksValue.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, ChildcareCheck, EssentialWorksCheck, HeldQuotesCheck, LabourCheck, NewUnitCheck, PowerPlanCheck, PowerWiresCheck, SubstationCheck, WorksFinanceCheck |
+| [WorksValue](map/WorksValue.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, ChildcareCheck, EssentialWorksCheck, HeldQuotesCheck, LabourCheck, NewUnitCheck, PowerPlanCheck, PowerWiresCheck, SubstationCheck, WaterFirstCheck, WorksFinanceCheck |
 | [World](map/World.md) | BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CrossingCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, FittingCheck, ForestryCheck, GatewayCheck, GlobeCheck, GridCheck, HydroCheck, InterestAbroadCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, NewGameCheck, OilCheck, PartnerCallsCheck, PlanCheck, PortCheck, PowerPlanCheck, PowerPlantsCheck, PriceLevelCheck, QuarryingCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SulphideLeachCheck, TruckRouteCheck, WaterCheck, WellCheck, WorldCheck, ZoningCheck |
 | [WorldChain](map/WorldChain.md) | WorldMarketCheck |
 | [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, NationsCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
@@ -7043,7 +7043,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L670 a wash plant is not a worked-out mine (washed=
   - L671 the thermal type still has coal and its mines may not be sold
 
-## ConstructionControlCheck.java - 163 labelled assertions
+## ConstructionControlCheck.java - 165 labelled assertions
 
 > The player's hand on the construction queue (0.7.22): each of
 > ConstructionControl's five rules held to its own arithmetic, in a played
@@ -7232,7 +7232,9 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L891 ...and with the player's order
   - L896 a second order's first-unit quote is its wait once placed
   - L898 ...and its whole site's quote is the site's clock
-  - L901 fixture: the catalogue has kinds with a build time
+  - L909 ...and its first unit actually opens in the quoted month
+  - L910 ...and the isolated site actually opens in the quoted month
+  - L913 fixture: the catalogue has kinds with a build time
 
 ## ConstructionTrapCheck.java - 288 labelled assertions
 
@@ -11798,7 +11800,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L578 ...and every month of it is conserved
   - L587 ...with the register and the households agreeing on every company
 
-## EssentialWorksCheck.java - 102 labelled assertions
+## EssentialWorksCheck.java - 106 labelled assertions
 
 > Essential works ordered for their unmet service, including their ground (HW1).
 > WHY. Highways waited behind street sites at the twelve-month cap; schools
@@ -11901,41 +11903,45 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L1043 native wind bridges a physical month before coal, with its next seasonal peak covered**
   - L1056 new control reaches the native offered year after Steam retires; all ordinary eligible plants remain on the menu
   - L1064 new wind control has unrelated essential services in operation
-  - L1120 the automatic path orders the closing wind before the forecast shortage becomes physical (
-  - L1124 the earlier wind's native opening advances the saved pending deadline ahead of coal
-- **L1129 pending fresh water at its cap cannot be called a closing plan**
-  - L1149 fixture: pending fresh plants exhaust the cap, water remains short, and one more cannot reduce its shortage
-  - L1156 the fresh-only path offers no zero-help order
-  - L1159 the normal water card chooses desalination and its count closes the demand
-- **L1165 priority work waits in front of the first pending plant**
-  - L1193 fixture: even the whole yard needs more than the valued horizon to finish the priority roads before coal
-  - L1196 the first coal quote retains the entire earlier priority delay
-  - L1199 coal that cannot open inside the horizon erases none of the earlier wind's physical benefit
-- **L1204 power delivered for fewer than six months still prevents lost work**
-  - L1230 fixture: constant demand is short, coal will cover it, and wind opens between one and six months earlier
-  - L1237 the sub-six-month service window has positive relief and avoided output loss
-- **L1242 paving is sized to the final order's own opening**
-  - L1273 fixture: paving is worth offering and the growing city needs more than its unprojected paving count
-  - L1277 the paving quote and projection both use the final count's complete opening
-- **L1290 pending capacity keeps its deadline through a real mid-construction save and load**
-  - L1309 fixture: the wires' law is held off for this section (AutoBuilder.wiresOffForTest, main())
-  - L1326 fixture: operating power is short, pending diesel covers it (
-  - L1335 pending capacity covers the shortage before its quoted deadline (
-  - L1365 the original city reaches its unchanged mid-construction save month
-  - L1367 the native additional Oil order precedes the original checkpoint (
-  - L1403 the mid-construction scratch save loaded through DataSave with its original pending date
-  - L1413 both scratch timelines advance every compared month
-  - L1416 fixture: later priority work kept operating power short throughout the original deadline
-  - L1420 fixture: the later priority work finished nothing, so the repairs left the builders a site output at the last pass
-  - L1423 the persistent post-checkpoint industrial load causes a further real power order (
-  - L1425 ...and the plant it orders is the one that opens before the diesels (
-  - L1428 the real loaded city and its unbroken twin place the same later automatic orders, one by one (
-- **L1496 the first-work share at opening: the trend, young towns and its housing bound (SW3)**
-  - L1505 fixture: demand below the share now and above it by the finite quote
-  - L1507 one observed interval is enough for an opening warrant
-  - L1512 no invented growth from history
-  - L1516 a rising trend cannot warrant demand beyond its housing
-  - L1519 even a very long quote has finite growth, bounded by housing
+  - L1117 the ordinary planner considers a wind option with positive fuel savings and net benefit
+  - L1133 the automatic path orders the same physically closing bridge (
+  - L1137 the chosen bridge's first opening advances the saved pending deadline ahead of coal
+- **L1143 pending fresh water at its cap cannot be called a closing plan**
+  - L1163 fixture: pending fresh plants exhaust the cap, water remains short, and one more cannot reduce its shortage
+  - L1170 the fresh-only path offers no zero-help order
+  - L1173 the normal water card chooses desalination and its count closes the demand
+- **L1179 priority work waits in front of the first pending plant**
+  - L1207 fixture: even the whole yard needs more than the valued horizon to finish the priority roads before coal
+  - L1210 the first coal quote retains the entire earlier priority delay
+  - L1213 coal that cannot open inside the horizon erases none of the earlier wind's physical benefit
+- **L1218 power delivered for fewer than six months still prevents lost work**
+  - L1244 fixture: constant demand is short, coal will cover it, and wind opens between one and six months earlier
+  - L1251 the sub-six-month service window has positive relief and avoided output loss
+- **L1256 paving is sized to the final order's own opening**
+  - L1287 fixture: paving is worth offering and the growing city needs more than its unprojected paving count
+  - L1291 the paving quote and projection both use the final count's complete opening
+- **L1304 pending capacity keeps its deadline through a real mid-construction save and load**
+  - L1323 fixture: the wires' law is held off for this section (AutoBuilder.wiresOffForTest, main())
+  - L1340 fixture: operating power is short, pending diesel covers it (
+  - L1349 pending capacity covers the shortage before its quoted deadline (
+  - L1379 the original city reaches its unchanged mid-construction save month
+  - L1381 the native additional Oil order precedes the original checkpoint (
+  - L1417 the mid-construction scratch save loaded through DataSave with its original pending date
+  - L1427 both scratch timelines advance every compared month
+  - L1430 fixture: later priority work kept operating power short throughout the original deadline
+  - L1434 fixture: the later priority work finished nothing, so the repairs left the builders a site output at the last pass
+  - L1437 the persistent post-checkpoint industrial load causes a further real power order (
+  - L1439 ...and the plant it orders is the one that opens before the diesels (
+  - L1442 the real loaded city and its unbroken twin place the same later automatic orders, one by one (
+- **L1510 the first-work share at opening: the trend, young towns and its housing bound (SW3)**
+  - L1519 fixture: demand below the share now and above it by the finite quote
+  - L1521 one observed interval is enough for an opening warrant
+  - L1526 no invented growth from history
+  - L1530 a rising trend cannot warrant demand beyond its housing
+  - L1533 even a very long quote has finite growth, bounded by housing
+  - L1539 fixture: demand crosses the share after the quote, within the advice's extra horizon
+  - L1543 the first-work warrant does not borrow the advice's extra horizon
+  - L1545 ...or the player's slack
 
 ## ExchangeCheck.java - 291 labelled assertions
 
@@ -40695,7 +40701,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L497 a city with no fresh plants is given no rights
   - L530 A FORMAT-30 SAVE IS REFUSED (0.7.120): below the floor, in P7's words, nothing of it applied, its file as it was
 
-## WaterFirstCheck.java - 158 labelled assertions
+## WaterFirstCheck.java - 164 labelled assertions
 
 > The water works first while water is short (SW2, 2026-11-30): the rule
 > that serves the city's own water works, as far as they would cover what is
@@ -40711,176 +40717,183 @@ _(this harness does not label its checks through a helper - it prints its findin
 > month measured against the whole of it, are at BuildingManager's banner
 > ...
 
-- **L184 1. the rule's arithmetic: the works first out of the city's share, the rest by the rule**
-  - L200 the death care first: what it owes, or the pool
-  - L204 the works take the points they are served first, or all that is left
-  - L207 ...more than without it
-  - L208 the city's sites together keep the share the rule gave them
-  - L212 what the works owe past those points shares the rest by the rule
-  - L213 ...the university beside it
-  - L214 ...and the schools
-  - L215 the landlords' site keeps the rule's share, to the bit
-  - L218 with no works served first the death care's split, to the bit
-  - L233 the sea's first in the order takes none of the fresh water: 100,000 short, 30,000 left, one of each
-  - L235 a kind that would treat none is passed over, and takes none of it
-- **L281 2. the short town, caused: under half its water served, a works on site among the city's others**
-  - L288 fixture: under half the water asked is served
-  - L289 fixture: a Water Treatment Plant on site, the city's own
-  - L290 fixture: beside it the city's own
-  - L291 fixture: and the landlords' Houses on site, not the city's
-  - L292 fixture: one plant would cover what is short
-  - L293 fixture: the twins stand alike
-- **L300 3. before the rule and with it, the same month: only the city's sites move**
-  - L309 without the rule no works is served first
-  - L310 ...every share is its crew-rule share
-  - L311 ...the city's order the stacks'
-  - L312 with it, the works is served first, and all it owes
-  - L314 ...and takes what it owes, or the city's pool if less
-  - L315 ...more than twice the rule's share
-  - L318 the city's sites together keep the rule's share
-  - L319 the landlords' site's share is the rule's
-  - L320 ...and the same as in the town without it
-  - L321 the city's order has the works at its top
-  - L322 ...which the page's arrows may move, so it is not one of the order's first
-  - L323 the plan's line says so, for the page
-  - L336 the one wait: the works' months are what it owes over the city's pace
-  - L337 ...the universities', the works' at that pace and then their own by the rule
-  - L339 ...the landlords' the rule's in both towns
-  - L341 ...under half of what it is without it
-  - L344 another University's quote waits behind it
-  - L351 fixture: short of water with no works on site
-  - L360 a first works' quote is under half of what it is without the rule
-  - L361 ...and the wait it then has
-  - L362 ...as the first University's, were a works ordered, is the one it then has
-  - L389 fixture: the one on site alone is served first
-  - L397 placed, the one whose stack stands first is first
-  - L398 ...its wait is the quote
-  - L399 ...the other's the one it was said to have
-  - L400 ...and the University's
-  - L423 a works added to a site being cancelled: the site is still being cancelled, and none goes first
-  - L425 ...its wait is the quote
-  - L426 ...the University's the one it was said to have
-  - L435 fixture: a month in which a Wind Farm on site is worked at its build time's pace
-  - L438 a fresh works ordered with no fresh water left does not go first
-  - L439 ...and its wait is the quote, a Wind Farm beside it at its build time's pace
-  - L457 fixture: a works on unprepared ground, its preparation served first with it
-  - L458 ...its wait is the quote
-  - L459 ...the University's the one it was said to have
-  - L460 ...and the first works' on site
-  - L477 fixture: less owed than the buildings' own points
-  - L478 the first of them goes first, at its own points
-  - L479 ...the site's wait is the quote
-  - L480 ...the University's the one it was said to have
-- **L489 3b. the site clock keeps the build-time floor after an order (SW4)**
-  - L513 fixture: the city's sites timed by it
-  - L525 fixture: the crews would stand one in under a third of its build time
-  - L530 fixture: it is on site
-  - L531 a power plant is quoted no sooner than its build time
-  - L532 ...and the wait it then has is the quote
-  - L533 ...its one building's that of the whole site
-  - L536 with another University ordered, no sooner than its build time
-  - L538 ...a second one ordered, the first opens no sooner than half of it: the site's pace is both's
-  - L539 ...which is what it then waits
-  - L540 ...the second the whole of it
-- **L546 3c. a capped site's crews are counted in the works' wait (SW4)**
-  - L559 fixture: a Wind Farm is held to its build time
-  - L563 the works' clock counts the capped site's released crews
-  - L567 its quote after another order is its clock once placed
-- **L575 4. the wait ends: the works opens, the town is served all it asks, the rule is off**
-  - L592 the first month built the landlords' Houses as the town without it did
-  - L599 ...the works took the city's whole month of the crews
-  - L600 ...and in the town without it the crews' rule's share of it
-  - L616 with the rule the works opens
-  - L617 ...within the months its points take at the first month's pace, and one more (
-  - L618 ...the rule on each of them
-  - L621 without it the works opens too, half as long again after, or later
-  - L622 ...within the months its points take at the first month's crew-rule share, and one more (
-  - L624 ...short all the while
-  - L625 with it the town is short no month after the one it opened in
-  - L626 the city's other sites are behind the twin's by no more than the works' points
-  - L627 with water served no works goes first
-  - L629 ...and the month's advance applied no plan
-- **L643 5. the player's order is his: no works goes first while he has set one**
-  - L647 fixture: water is short and the works goes first before he sets an order
-  - L653 an order with the works at its bottom: no works goes first
-  - L654 ...and the city's order is his, exactly
-  - L666 ...and the page says nothing of the works
-  - L671 the works' wait in his order is the one without the rule, to the bit
-  - L674 back at the crews' rule the works goes first again
-  - L677 an arrow moves the works from the top the rule gave it
-  - L681 ...the order is then the player's, the works second in it
-  - L682 ...and no works goes first
-  - L684 back at the crews' rule the order is the one shown before
-  - L686 a works he is cancelling does not go first
-  - L687 ...so the plan is the rule's to the bit
-  - L689 ...and one he keeps does
-- **L695 6. only what the shortage needs: the buildings that would cover it, and none that would add nothing**
-  - L702 fixture: one of the three covers what is short
-  - L703 the first is served first, and no more
-  - L707 fixture: a month of the crews' that would build more than one
-  - L717 ...of which the other two take their crews' share of the rest
-  - L721 short by one and a half of what one adds, two go first
-  - L723 short by ten of it, the three on site
-  - L725 ...with fresh water for one and a half of them, two
-  - L727 ...and with none, none
-  - L730 a works that would add nothing does not go first (nobody to staff it, no fresh water left it)
-  - L731 ...so the plan is the rule's to the bit
-  - L734 fixture: the works goes first while there is fresh water for it
-  - L736 the land's fresh water spent between two months moves nothing
-  - L738 with the land's fresh water spent one more plant adds nothing
-  - L739 ...and, the month settled, does not go first, short as the town is
-  - L756 fixture: two fresh plants on site and a desalination plant after them; the fresh water left is half of what is short, under what one treats
-  - L760 one fresh plant goes first, which treats all the fresh water left, and the desalination plant for the rest
-  - L766 fixture: a month that builds one of each, and not the desalination plant as well were both fresh plants first
-  - L776 the month gives the desalination plant all it owes
-  - L777 ...and the fresh plants one's points first, the second's by the crews' rule of the rest
-  - L781 20,000 units short with 10,000 of fresh water left: one of the two fresh plants, and the desalination plant
-  - L783 ...with 30,000 left the one fresh plant covers it alone
-- **L799 7. one priority with the other two: the dead, the builders' depots, then the works**
-  - L807 fixture: the dead wait, a cemetery on site beside the works, and the month covers it
-  - L808 the death care takes what it owes
-  - L809 ...and the works all that is left of the city's pool
-  - L810 the city's order says so: the cemetery, then the works
-  - L811 ...and the page's line says both
-  - L826 fixture: the builders' own depot goes first off the top of the month
-  - L828 the depot takes what it owes
-  - L838 ...and the works all of the city's share of the rest
-  - L839 ...the landlords' Houses their share of it
-  - L840 the page's line says both
-- **L847 8. where water is not short nothing moves**
-  - L854 fixture: the town is served all it asks
-  - L855 fixture: a works of the city's on site among its other sites
-  - L856 no works goes first
-  - L857 the city's order is the stacks', the works where its stack stands
-  - L859 the plan is the rule's, every slot to the bit
-  - L860 ...and has no line
-  - L863 the works' wait is the one without the rule, to the bit
-  - L864 ...the university's
-  - L865 ...and another works' quote
-  - L868 the month's advance applied no plan
-- **L920 9. a saved town loads to the same water and the same works first, a lake bought between**
-  - L927 fixture: the short town a month on, saved, its works first
-  - L928 its settled water loads to the bit
-  - L929 ...the same works first, the same points of them, to the bit
-  - L930 ...and the same month's plan, every slot to the bit
-  - L940 fixture: the month settled the town short, its fresh plants held to its fresh water
-  - L942 fixture: another on site, which adds nothing, so none goes first
-  - L953 the purchase moves nothing of it
-  - L955 fixture: saved
-  - L962 fixture: the load struck the services again on the land bought: less short, and fresh water for the plant on site
-  - L964 the water the month settled loads to the bit
-  - L965 ...so none goes first there either
-  - L966 ...and the same month's plan, every slot to the bit
-  - L974 ...nor does a save and load of the loaded town
-  - L979 the next month was worked with no works first in both, and settled the lakes: less short, and a works first
-  - L982 ...struck once its services settled, in both
-  - L987 fixture: the save carried its settled water
-  - L996 so does a damaged one that has not the whole of it
-  - L997 a save from before it starts at what its services say
-- **L1019 10. money is conserved**
-  - L1021 every month played here was audited
-  - L1022 the money audit's worst month is within 0.01% of what moved
-  - L1023 ...and nothing moved a pool after it
+- **L185 1. the rule's arithmetic: the works first out of the city's share, the rest by the rule**
+  - L201 the death care first: what it owes, or the pool
+  - L205 the works take the points they are served first, or all that is left
+  - L208 ...more than without it
+  - L209 the city's sites together keep the share the rule gave them
+  - L213 what the works owe past those points shares the rest by the rule
+  - L214 ...the university beside it
+  - L215 ...and the schools
+  - L216 the landlords' site keeps the rule's share, to the bit
+  - L219 with no works served first the death care's split, to the bit
+  - L234 the sea's first in the order takes none of the fresh water: 100,000 short, 30,000 left, one of each
+  - L236 a kind that would treat none is passed over, and takes none of it
+- **L282 2. the short town, caused: under half its water served, a works on site among the city's others**
+  - L289 fixture: under half the water asked is served
+  - L290 fixture: a Water Treatment Plant on site, the city's own
+  - L291 fixture: beside it the city's own
+  - L292 fixture: and the landlords' Houses on site, not the city's
+  - L293 fixture: one plant would cover what is short
+  - L294 fixture: the twins stand alike
+- **L301 3. before the rule and with it, the same month: only the city's sites move**
+  - L310 without the rule no works is served first
+  - L311 ...every share is its crew-rule share
+  - L312 ...the city's order the stacks'
+  - L313 with it, the works is served first, and all it owes
+  - L315 ...and takes what it owes, or the city's pool if less
+  - L316 ...more than twice the rule's share
+  - L319 the city's sites together keep the rule's share
+  - L320 the landlords' site's share is the rule's
+  - L321 ...and the same as in the town without it
+  - L322 the city's order has the works at its top
+  - L323 ...which the page's arrows may move, so it is not one of the order's first
+  - L324 the plan's line says so, for the page
+  - L337 the one wait: the works' months are what it owes over the city's pace
+  - L338 ...the universities', the works' at that pace and then their own by the rule
+  - L340 ...the landlords' the rule's in both towns
+  - L342 ...under half of what it is without it
+  - L345 another University's quote waits behind it
+  - L352 fixture: short of water with no works on site
+  - L361 a first works' quote is under half of what it is without the rule
+  - L362 ...and the wait it then has
+  - L363 ...as the first University's, were a works ordered, is the one it then has
+  - L390 fixture: the one on site alone is served first
+  - L398 placed, the one whose stack stands first is first
+  - L399 ...its wait is the quote
+  - L400 ...the other's the one it was said to have
+  - L401 ...and the University's
+  - L424 a works added to a site being cancelled: the site is still being cancelled, and none goes first
+  - L426 ...its wait is the quote
+  - L427 ...the University's the one it was said to have
+  - L436 fixture: a month in which a Wind Farm on site is worked at its build time's pace
+  - L439 a fresh works ordered with no fresh water left does not go first
+  - L440 ...and its wait is the quote, a Wind Farm beside it at its build time's pace
+  - L458 fixture: a works on unprepared ground, its preparation served first with it
+  - L459 ...its wait is the quote
+  - L460 ...the University's the one it was said to have
+  - L461 ...and the first works' on site
+  - L478 fixture: less owed than the buildings' own points
+  - L479 the first of them goes first, at its own points
+  - L480 ...the site's wait is the quote
+  - L481 ...the University's the one it was said to have
+- **L490 3b. the site clock keeps the build-time floor after an order (SW4)**
+  - L514 fixture: the city's sites timed by it
+  - L526 fixture: the crews would stand one in under a third of its build time
+  - L531 fixture: it is on site
+  - L532 a power plant is quoted no sooner than its build time
+  - L533 ...and the wait it then has is the quote
+  - L534 ...its one building's that of the whole site
+  - L537 with another University ordered, no sooner than its build time
+  - L539 ...a second one ordered, the first opens no sooner than half of it: the site's pace is both's
+  - L540 ...which is what it then waits
+  - L541 ...the second the whole of it
+- **L547 3c. a capped site's crews are counted in the works' wait (SW4)**
+  - L560 fixture: a Wind Farm is held to its build time
+  - L564 the works' clock counts the capped site's released crews
+  - L568 its quote after another order is its clock once placed
+- **L575 3d. the slip and the works' schedule read the same opening (SW4)**
+  - L586 fixture: the game's quoted output holds the Wind Farm to its build time
+  - L592 another order cannot make a floor-bound plant open sooner (the slip)
+  - L593 WorksValue's prospective schedule opens none before the floor and one at it
+  - L597 fixture: three capped units have a nonlinear completion schedule
+  - L600 WorksValue's ordinary schedule reads the third unit's own clock
+  - L604 ...and the prospective schedule does too
+- **L612 4. the wait ends: the works opens, the town is served all it asks, the rule is off**
+  - L629 the first month built the landlords' Houses as the town without it did
+  - L636 ...the works took the city's whole month of the crews
+  - L637 ...and in the town without it the crews' rule's share of it
+  - L653 with the rule the works opens
+  - L654 ...within the months its points take at the first month's pace, and one more (
+  - L655 ...the rule on each of them
+  - L658 without it the works opens too, half as long again after, or later
+  - L659 ...within the months its points take at the first month's crew-rule share, and one more (
+  - L661 ...short all the while
+  - L662 with it the town is short no month after the one it opened in
+  - L663 the city's other sites are behind the twin's by no more than the works' points
+  - L664 with water served no works goes first
+  - L666 ...and the month's advance applied no plan
+- **L680 5. the player's order is his: no works goes first while he has set one**
+  - L684 fixture: water is short and the works goes first before he sets an order
+  - L690 an order with the works at its bottom: no works goes first
+  - L691 ...and the city's order is his, exactly
+  - L703 ...and the page says nothing of the works
+  - L708 the works' wait in his order is the one without the rule, to the bit
+  - L711 back at the crews' rule the works goes first again
+  - L714 an arrow moves the works from the top the rule gave it
+  - L718 ...the order is then the player's, the works second in it
+  - L719 ...and no works goes first
+  - L721 back at the crews' rule the order is the one shown before
+  - L723 a works he is cancelling does not go first
+  - L724 ...so the plan is the rule's to the bit
+  - L726 ...and one he keeps does
+- **L732 6. only what the shortage needs: the buildings that would cover it, and none that would add nothing**
+  - L739 fixture: one of the three covers what is short
+  - L740 the first is served first, and no more
+  - L744 fixture: a month of the crews' that would build more than one
+  - L754 ...of which the other two take their crews' share of the rest
+  - L758 short by one and a half of what one adds, two go first
+  - L760 short by ten of it, the three on site
+  - L762 ...with fresh water for one and a half of them, two
+  - L764 ...and with none, none
+  - L767 a works that would add nothing does not go first (nobody to staff it, no fresh water left it)
+  - L768 ...so the plan is the rule's to the bit
+  - L771 fixture: the works goes first while there is fresh water for it
+  - L773 the land's fresh water spent between two months moves nothing
+  - L775 with the land's fresh water spent one more plant adds nothing
+  - L776 ...and, the month settled, does not go first, short as the town is
+  - L793 fixture: two fresh plants on site and a desalination plant after them; the fresh water left is half of what is short, under what one treats
+  - L797 one fresh plant goes first, which treats all the fresh water left, and the desalination plant for the rest
+  - L803 fixture: a month that builds one of each, and not the desalination plant as well were both fresh plants first
+  - L813 the month gives the desalination plant all it owes
+  - L814 ...and the fresh plants one's points first, the second's by the crews' rule of the rest
+  - L818 20,000 units short with 10,000 of fresh water left: one of the two fresh plants, and the desalination plant
+  - L820 ...with 30,000 left the one fresh plant covers it alone
+- **L836 7. one priority with the other two: the dead, the builders' depots, then the works**
+  - L844 fixture: the dead wait, a cemetery on site beside the works, and the month covers it
+  - L845 the death care takes what it owes
+  - L846 ...and the works all that is left of the city's pool
+  - L847 the city's order says so: the cemetery, then the works
+  - L848 ...and the page's line says both
+  - L863 fixture: the builders' own depot goes first off the top of the month
+  - L865 the depot takes what it owes
+  - L875 ...and the works all of the city's share of the rest
+  - L876 ...the landlords' Houses their share of it
+  - L877 the page's line says both
+- **L884 8. where water is not short nothing moves**
+  - L891 fixture: the town is served all it asks
+  - L892 fixture: a works of the city's on site among its other sites
+  - L893 no works goes first
+  - L894 the city's order is the stacks', the works where its stack stands
+  - L896 the plan is the rule's, every slot to the bit
+  - L897 ...and has no line
+  - L900 the works' wait is the one without the rule, to the bit
+  - L901 ...the university's
+  - L902 ...and another works' quote
+  - L905 the month's advance applied no plan
+- **L957 9. a saved town loads to the same water and the same works first, a lake bought between**
+  - L964 fixture: the short town a month on, saved, its works first
+  - L965 its settled water loads to the bit
+  - L966 ...the same works first, the same points of them, to the bit
+  - L967 ...and the same month's plan, every slot to the bit
+  - L977 fixture: the month settled the town short, its fresh plants held to its fresh water
+  - L979 fixture: another on site, which adds nothing, so none goes first
+  - L990 the purchase moves nothing of it
+  - L992 fixture: saved
+  - L999 fixture: the load struck the services again on the land bought: less short, and fresh water for the plant on site
+  - L1001 the water the month settled loads to the bit
+  - L1002 ...so none goes first there either
+  - L1003 ...and the same month's plan, every slot to the bit
+  - L1011 ...nor does a save and load of the loaded town
+  - L1016 the next month was worked with no works first in both, and settled the lakes: less short, and a works first
+  - L1019 ...struck once its services settled, in both
+  - L1024 fixture: the save carried its settled water
+  - L1033 so does a damaged one that has not the whole of it
+  - L1034 a save from before it starts at what its services say
+- **L1056 10. money is conserved**
+  - L1058 every month played here was audited
+  - L1059 the money audit's worst month is within 0.01% of what moved
+  - L1060 ...and nothing moved a pool after it
 
 ## WaterPowerCheck.java - 42 labelled assertions
 
