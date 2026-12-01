@@ -511,7 +511,9 @@ public final class TownGridCheck {
         Game g = settledTown("pace-abroad", PACE_WARM_MONTHS, 0);
         BuildingManager bm = g.getBuildingManager();
         BuildingsTemplate big = bm.getTemplate(Substations.ID);
-        // The Substation is ordered and months run, his crews' month settled on it (the first they bring, EDU2: none in the order's own month); then the roads' repairs take the builders' whole month.
+        // The Substation is ordered and months run until a month of his is settled: his month is his book's, and the book is what the other payers' orders hand him past the threshold
+        // (Construction.handAbroad()). On the schools' path none had handed him any by the order's month (0 settled; schools off 400 were, 154 left) and the next month's did (160, EDU2).
+        // Then the roads' repairs take the builders' whole month.
         quietly(() -> {
             bm.addStack(big, 1, false);
             g.getServicesManager().updateServices();

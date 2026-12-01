@@ -315,7 +315,8 @@ above, each mended and rerun green. The whole suite is the dry run's.
     last five months (the two behind are one with and one NONE) and in twelve
     over the last 24, 1.34 times or more. The law is read over 24 months
     (`GROWTH_MONTHS`): 330 against 241 here, about 455 against 207 NONE. At month
-    120 the home's village is the larger in all twelve.
+    120 the home's village is the larger in all twelve. Lost with the five months:
+    only a stall in those five alone (REV-EDU2).
   - `MaterialsCheck` 14: the statement's month before had .52 kW of surplus of
     14,400 on main and none here (15.7 a month on), so the town is played five
     months and not four. Every other figure of the section is as it was.
@@ -327,41 +328,54 @@ above, each mended and rerun green. The whole suite is the dry run's.
   water works the crews first while water is short and ARL1 refuses bonds the
   interest alone lent (the test player's), so the fixtures' towns are played
   another month's crews and another month's cash, and the schools' students, who
-  work less early, move them again. No bound is widened and no game class is
-  touched. The law each now reads:
+  work less early, move them again. No bound is widened (REV-EDU2 found one that
+  was, 15b's, and it is mended below) and no game class is touched. The law each
+  now reads, with REV-EDU2's second look at 5b2c66bed taken:
   - `CurrencyRegimeCheck` 7 plays a year of prices rising `PRICE_RISE` so the
     inflation rule's dial is its own, and asserts it is not the peg's (the US's rate
     plus the spread). At 6% the rule's 7.96% stood beside the peg's 7.75% on main
     and 7.76% on this path: a hundredth of a point on the same side. The year rises
     9%; the assertion and the rule are as they were.
   - `PopulationCheck`, the dear twin: the law is the rent's effect alone, at most
-    1 on every draw (REV-MR1, RES3), so the target stands under the draws *at
-    their other pulls*. The line read the draws at no pull at all, which is the
-    law only while senior care's lift (`Migration.seniorCarePull()`, homes only)
-    is smaller than the rent's cut. The played twin's homes pull is 1.157 (the
-    rent's .968, senior care's lift 1.195, crime 1): the target, 471.5, is
-    349.9 x .968 + 115 x 1.157, and the two draws sum to 464.9. The premise the
-    played town broke is which lift wins; the rent's cut is there (it reads the
-    asked burden, .3101) and is what is compared now, with the rent divided out.
+    1 on every draw (REV-MR1, RES3). The line read the target against the draws at
+    no pull at all, which is the law only while senior care's lift
+    (`Migration.seniorCarePull()`, homes only) is smaller than the rent's cut; the
+    played twin's homes pull is 1.157 (the rent's .968, senior care's lift 1.195,
+    crime 1), the target 471.5 and the two draws 464.9. Each pull is now under the
+    same pull with no rent in it, by the model's own `jobsPull(1, crime)` and
+    `homesPull(getLastSeniorPull(), 1, crime)`, and the target under the draws at
+    them. REV-EDU2: the first mend (dividing the twin's own pulls by its affordability)
+    could not fail. Shown red by mutation: the rent dropped from `homesPull()` reads
+    "the homes' pull 1.195030 under ... 1.195030 FAIL" alone (that line and nothing
+    else of the harness), and from `jobsPull()` two lines red.
   - `HealthCheck` 15b, fees 0 and a premium serve the same people as fees 1x: the
     law is that what the clinics *offer* does not depend on who pays, and a fee
     turns away whoever cannot pay it (`served = offered x affordability`, the
     check's own section 12). The line read the served alone, the same thing only
-    where a standard fee is within everybody's means. On this path it is not
-    quite: 204.344 and 3,378.951 people are offered in both cities, and the fee's
-    1x prices out .0029 and .0411 of them (affordability .999986 and .999988). The
-    people are the served and the priced out together, and the insured city is
-    asserted to price out nobody; the tolerance is the one before. The students
-    the schools hold are the same in both cities (34.44) and closing the schools
-    in both before the month changes nothing, so it is not enrolment.
+    where a standard fee is within everybody's means. The people are the served and
+    the priced out together, the insured city prices out nobody, and (REV-EDU2) the
+    fee's half is bound by who could not pay, for served plus priced out is the
+    offered whoever the fee turns away: every cell of half a household or more pays
+    whole, exactly; what is left is at most 1e-4 of the offered (`FEE_PRICED_OUT`;
+    read 1.4e-5 at the nurseries, 1.2e-5 at the wards); and each cell below 1 has
+    its money under its basket and its bill. The cell is the one the affordability
+    implied and the check now names it: the out of work whose EI has run out, .026 of
+    a household, with .0000045 against a basket of .0098 and a full bill of .00077.
+    The tolerance of the first line is the one before. The mutation: a care payment
+    capped at .9 of the bill (`Household.affordCare()`) reds five of these lines
+    (the cells, the naming, and the three of 1e-4; the mutant's 0 of 61 cells pay
+    whole).
   - `ParkingCheck` 18, the empty cell: the cell outside the matrix with the
     largest bay bill was picked before the month the pool's transfer is struck,
     and a month later the lease had gone (a cell of a few households moves). The
     cell is picked again, in the same recipe's pool, in the month it is read.
   - `TownGridCheck` 4b: the Substation's first month had none of the contractor's
-    crews (his month settled 0 points, 400 with the schools off): his crews come
-    the month after the order here. The fixture plays on to the first month his
-    crews worked, at most `CONTRACTOR_MONTHS` (6).
+    crews. His month is his book's, and the book is what the other payers' orders
+    hand him past the threshold (`Construction.handAbroad()`): with the schools off
+    400 points were settled on it in the order's month and 154 were left, and on this
+    path none was handed him that month (the book 0) and 160 were worked the next. The fixture
+    plays on to the first month his crews worked, at most `CONTRACTOR_MONTHS` (6);
+    it fails with none in six months. A late contractor is tolerated, not read.
   - `GroundSkipCheck` 1's premise, the ground holds `HORIZON` months' growth and
     not the skip's: the town's forecast at m242 was .04% a month, and a town
     standing still outgrows its ground in no skip. The town is played on to the
@@ -370,21 +384,33 @@ above, each mended and rerun green. The whole suite is the dry run's.
   - `MonetaryCheck`, three lines. "the whole policy curve has no upward trend"
     is the third of ASH3's: the pooled effect and (b) read the demand channel with
     the groceries at the shelf's floor since the 40% rate's shortage is priced, and
-    this read the observed curve, whose last point *is* that shortage (a rise of
-    .75 of a point over the dial's range, .09 with the schools off). It reads the
-    curve at the floor, with the same bound (`ORDERING_RESOLUTION`), and prints both
-    slopes; the towns' effects at the floor are as they were (16 of 16 positive,
-    +2.02 points pooled against +2.10). The two rents' lines are known reds (below).
+    this read the observed curve (.75 of a point over the dial's range, .09 with the
+    schools off). REV-EDU2: the shortage did not move it, for the non-shelter
+    low-to-high effect is as it was (-7.77 against -7.52); the curve's low end
+    fell: the mean CPI at 3 / 10 / 20 / 40% is 12.17 / 10.74 / 11.37 / 12.42 against
+    13.50 / 13.15 / 12.70 / 13.52, the rents' (below). It reads the curve at the
+    floor, with the same bound (`ORDERING_RESOLUTION`; -1.66 points), and prints both
+    slopes. The towns' effects at the floor are as they were (16 of 16 positive, +2.02
+    points pooled against +2.10) and a broken demand channel still fails the pooled
+    point, (a) and (b). New (d): wherever a rate's shelf closes over its floor the
+    groceries ran short in its window ((c) reads the 3 and 40% runs only). 64 of 64
+    rates of 16 towns: 21 close over by 12.6% or more, each short; town 21's 3 and 10%
+    runs close 1.25 and .93% over with none (a shelf settling after the January
+    solve of month 61, `SHELF_SETTLING` 2%). The two rents' lines are known reds.
   - Named under `## known-reds`, with the same probe (hold off red, schools off
     green), for a mend was not obvious: `MonetaryCheck`'s "that higher-rate supply
     shortage raises the same class's rents later" and its paid-rent twin. The law
-    is that fewer homes started at the higher rate raise the rents later. The
-    original town's premise is there (78 homes started before the window at 3%, 54
-    at 10%) and the rents are the same to four figures (.036309 and .036295 asked,
-    .036410 and .036399 paid). That the shortfall is no shortage in a town the
-    students slow is read off those figures, not probed. The assertion reads one
-    town; whether the other sixteen's rents rise is not asserted and was not read.
-    HT1-H.
+    stated is that fewer homes started at the higher rate raise the rents later
+    (starts fall, and it is asserted: 78 at 3%, 54 at 10%). The sign it reads is
+    not the town's alone (REV-EDU2, read again off the logs' family rent per
+    capacity at the window's end, 10% against 3%): with the schools it is lower in 16
+    of the 17 towns (mean -3.4%, the original -4.4%) and lower at 20 and 40% in
+    all 17 (-4.2%, -4.7%); with the schools off lower in 9 of 17 (mean -.9%, the
+    original +.4%). So main's line held on one seed at about even odds, and on this
+    path demand outweighs the supply shortfall across the towns. (The C01 rent itself,
+    -.04%, is printed for the original town only.) What decides it, the demand the
+    rate cuts against the supply it cuts (Dias and Duarte find rents rise after a
+    tightening), is queued under HT1-H as RTS1.
   - `DenominationCheck`'s "a decade on, as many people live there, to the person"
     is red on the gate box (n16) and green on the laptop (n17) on this same tree:
     the eighth of the "a decade on" lines, whose seven siblings are main's known

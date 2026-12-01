@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**286 harness files, 33,636 labelled assertions.** AllChecks runs 286 of them.
+**286 harness files, 33,639 labelled assertions.** AllChecks runs 286 of them.
 
 ## Which harnesses read which class
 
@@ -17342,7 +17342,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1665 ...the smallest standing demands are served first and whole: every sector but the largest keeps a literal 1 and runs at one
   - L1668 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
 
-## HealthCheck.java - 239 labelled assertions
+## HealthCheck.java - 241 labelled assertions
 
 > Sickness: what it moves, and - much more importantly - what it does not.
 > 
@@ -17599,32 +17599,34 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1659 ...off the wages, so the retired pay none
   - L1661 ...and it comes off take-home, like the EI premium
   - L1667 the money audit saw it as a household-to-treasury flow
-  - L1702 
-  - L1707 ...and the insured city priced nobody out
-  - L1708 the insured city charged no treatment fee
-  - L1709 ...and the fee-funded one did
-  - L1710 the insured city's wage earners paid a premium
-  - L1712 ...and the fee-funded city's paid none
-  - L1713 the gross cost is the same either way: a ward is paid for whether or not its patients are
-- **L1716 16. both dials survive a save, and a reform**
-  - L1726 the fee scale came back
-  - L1727 ...and the premium
-  - L1728 ...and the service charges at the reloaded scale
-  - L1729 ...and the full-service bill the next strike reads came back
-  - L1737 a save from before the dials is still read
-  - L1738 ...at the founding fee
-  - L1739 ...with no premium
-  - L1742 ...and so is the service's state from before the full-service bill
-  - L1744 ...which reads the bill it charged as the bill at full service
-  - L1746 ...and a coverage of 1 until a month strikes it
-  - L1751 ...and the state from before the coverages were kept
-  - L1752 ...which reads the full bill at 1x it carried
-  - L1753 the reloaded service kept the coverage the month read
-  - L1755 ...which is the figure the sick rate read, not the beds
-  - L1762 a currency reform leaves the fee scale alone
-  - L1763 ...and the premium
-  - L1767 ...and the service's scale
-  - L1768 ...while its fees move with the money
+  - L1705 
+  - L1710 ...and the insured city priced nobody out
+  - L1721 in the fee-funded city every cell of half a household or more pays its whole care bill
+  - L1722 ...and each cell that does not has its money under its basket and its bill:
+  - L1728 the insured city charged no treatment fee
+  - L1729 ...and the fee-funded one did
+  - L1730 the insured city's wage earners paid a premium
+  - L1732 ...and the fee-funded city's paid none
+  - L1733 the gross cost is the same either way: a ward is paid for whether or not its patients are
+- **L1736 16. both dials survive a save, and a reform**
+  - L1746 the fee scale came back
+  - L1747 ...and the premium
+  - L1748 ...and the service charges at the reloaded scale
+  - L1749 ...and the full-service bill the next strike reads came back
+  - L1757 a save from before the dials is still read
+  - L1758 ...at the founding fee
+  - L1759 ...with no premium
+  - L1762 ...and so is the service's state from before the full-service bill
+  - L1764 ...which reads the bill it charged as the bill at full service
+  - L1766 ...and a coverage of 1 until a month strikes it
+  - L1771 ...and the state from before the coverages were kept
+  - L1772 ...which reads the full bill at 1x it carried
+  - L1773 the reloaded service kept the coverage the month read
+  - L1775 ...which is the figure the sick rate read, not the beds
+  - L1782 a currency reform leaves the fee scale alone
+  - L1783 ...and the premium
+  - L1787 ...and the service's scale
+  - L1788 ...while its fees move with the money
 
 ## HeldQuotesCheck.java - 42 labelled assertions
 
@@ -27608,7 +27610,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L848 the loaded legacy plant runs the undo before E22, with no count
   - L854 from E22's month the legacy plant, with no record of the exchanger lacking, runs today's electricity with no fitting ordered
 
-## MonetaryCheck.java - 137 labelled assertions
+## MonetaryCheck.java - 138 labelled assertions
 
 > Money: what a basket costs, what the world charges, and what the rate does.
 > 
@@ -27624,152 +27626,153 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L259 1. the basket**
-  - L265 a young city has no basket yet
-  - L267 ...and a settled one does
-  - L268 the basket is what they actually spent
-  - L269 ...and it starts at one
-  - L279 doubling food moves the index by the food weight
-  - L281 ...and the weights did not move to hide it
-- **L283 the high and low water marks**
-  - L291 the peak is the dearest month, not the last one
-  - L292 ...and it remembers which month that was
-  - L293 the trough opens where the basket was based
-  - L294 ...on the month it was based
-  - L298 cheaper food moves the index
-  - L299 ...and the peak does not come down with it
-  - L300 ...while the trough follows it down
-  - L301 ...and stamps the new month
-  - L302 the swing is peak over trough
-  - L311 the peak reloads
-  - L312 ...with its month
-  - L313 the trough reloads
-  - L314 ...with its month
-  - L324 an older save opens both marks on where it is now
-  - L326 ...both of them
-  - L332 a rate is not quoted before there is a year of readings
-- **L335 nine components, the year's weights, chained (0.7.43)**
-- **L342 nine components, the year's weights, chained**
-  - L350 fixture: the five-component basket is based
-  - L357 every component the households spent on is in the basket
-  - L358 ...the weights summing to one
-  - L359 luxury keeps its true reference expenditure share above the former cap
-  - L361 ...its excess spread pro rata: groceries to rent as spent
-  - L363 ...and the services weighed as their fees were paid
-  - L365 a fee line's share of the services is its share of the fees paid
-  - L367 ...and a line nobody paid has none
-  - L370 a tenth on the doctor moves the index by a tenth of its share of the services' weight
-  - L375 a month with no meal sold holds meals at their last price
-  - L401 the basket is linked again REBASE_MONTHS after it was based
-  - L402 ...at the level the old basket reached: the index does not jump
-  - L404 ...and the link is that level
-  - L405 with every price rising alike, the year's rate runs through the link unbroken
-  - L407 the new basket weighs what was spent in the year before it
-  - L421 fixture: at the link every component's relative restarts at 1
-  - L422 ...while each component's chained level runs straight through it, a month's rise and no jump
-  - L432 ...and a tenth on meals moves the index by the new weight of meals, on the link
-  - L435 a chained basket reloads and prices the next month the same
-  - L436 ...with the same year's rate
-  - L441 ...and the same chained level for every component (0.7.45)
-  - L442 ...and the same capped level parity is struck from (XR1)
-  - L450 a truncated current array is not read as a historical chain
-  - L452 a save from before the capped basket's link still reads as a chain, and its capped level runs on from the link
-  - L462 a save from 0.7.43 or 0.7.44, the chain without the levels, still reads as a chain
-  - L464 ...its components running on from the level of the link
-  - L474 an older save waits to link its basket
-  - L478 ...and its first month opens at the level its own basket strikes
-  - L480 ...linked, that month
-  - L481 ...weighed on that month's spending
-  - L482 ...its groceries' own level seeded from the old basket's, the shelf over its base (0.7.45)
-  - L484 ...and its rent's likewise
-  - L485 ...and a component the old basket did not price at the level of the link
-  - L489 ...and the next month, nothing dearer, it stays there
-- **L491 2. prices ration**
-  - L509 shelves that clear under the floor charge the floor
-  - L511 ...and stay there
-  - L516 a total shortage aims at the cap over the floor
-  - L518 ...and moves a sixth of the way there in its first month, in logs
-  - L523 ...and reaches it, at the clear speed
-  - L528 ...and half a shortage is between the two
-- **L532 3. the world is a real place**
-  - L544 it stays inside its band
-  - L547 ...and it actually moves around in it
-  - L548 ...and the price level stays a usable number
-  - L557 two worlds from the same seed agree exactly
-  - L563 a pinned world does not move
-- **L565 4. and the rate does something**
-  - L569 it opens at neutral
-  - L572 the dial moves it
-  - L574 ...and will not go below zero
-  - L577 ...nor past the guard that stops a typo setting 9,900%
-  - L590 on target it advises neutral
-  - L591 above target it advises more than one for one
-  - L593 ...and below target, less
-  - L594 ...and says why in words about inflation
-- **L613 the target is a dial**
-  - L615 it opens at the target it always had
-  - L617 ...where the rule is the rule it always was
-  - L625 the same inflation aimed at 0% and at 5% differs by (TAYLOR_WEIGHT - 1) x 5 points
-  - L627 ...and on its target the rule advises the neutral real rate plus the target, whatever the target is
-  - L629 ...the dial's rule being the rule at that target
-  - L631 ...and the advice it clamps to the dial reads it too
-  - L634 ...and the reason names the target it aims at, half point and all
-  - L637 the dial stops at MAX_INFLATION_TARGET
-  - L640 ...which is Jerus's 20%
-  - L642 a target of 15%, past the old stop at 10%, is kept
-  - L643 ...and the rule aims at it: on it, the neutral real rate plus the target
-  - L646 ...and 25% is held at MAX_INFLATION_TARGET
-  - L649 ...and at MIN_INFLATION_TARGET below
-  - L680 paying under the world in real terms weakens the currency
-  - L681 ...and paying over it supports the currency
-  - L682 ...by exactly -GAP_CAP x tanh(PERSISTENCE x gap / GAP_CAP) for a gap of four points
-  - L685 ...and the same the other way
-  - L688 ...and past any gap a city reaches (a hundred points), held inside GAP_CAP
-  - L691 ...either way
-- **L693 5. in a city, and across a reload**
-  - L732 fixture: a basket one shopping month short of PriceIndex.SETTLING_MONTHS is not based
-  - L734 fixture: PriceIndex.SETTLING_MONTHS shopping months base it
-  - L743 fixture: the index stands where the restored basket struck it
-  - L744 fixture: the restored basket's year of readings reads a rise
-  - L745 fixture: the world's price level stands where it was set
-  - L746 fixture: the rate stands where it was pinned
-  - L748 the city based its basket
-  - L749 ...and the world's prices moved
-  - L751 ...and the currency is not against a bound
-  - L770 the policy rate reloads
-  - L772 ...and the world's price level
-  - L774 ...and the price index
-  - L776 ...and the basket it is measured on
-  - L785 ...and the year of history the inflation rate is struck from
-  - L792 ...and the inflation target, the player's dial
-  - L797 fixture: the save carried the target under its own key
-  - L809 a save from before the dial reads the default: 2%, the constant it was
-  - L1222 fixture: the measurement window keeps its basket and fee quantities fixed
-  - L1225 fixture: observed physical quantities reconstruct the model's CPI change
-  - L1309 the highest rate lowers pooled headline inflation across the fixed declared towns by at least the effect bound, with the groceries at the shelf's floor
-  - L1383 (a) in every declared town the expected inflation the shelf's floor and the fees are struck at falls from the lowest rate to the highest
-  - L1385 (b) with the groceries at the shelf's floor the highest rate lowers common-basket non-shelter inflation in the median declared town
-  - L1387 (b) ...and in at least
-  - L1397 (c) contrary town
-  - L1414 the whole policy curve has no upward trend beyond the retained ordering resolution, with the groceries at the shelf's floor
-  - L1430 a month's delay leaves the multi-town inflation estimate inside the timing bound
-  - L1431 each whole calendar year's multi-town estimate stays inside the timing bound
-  - L1435 a higher rate causes fewer funded homes to start before the window
-  - L1436 that higher-rate supply shortage raises the same class's rents later
-  - L1442 declared C01 physical homes are positive in every measured month at both 3 and 10 percent
-  - L1444 declared C01 actual trade quantity is positive in every measured month at both 3 and 10 percent
-  - L1446 that higher-rate supply shortage raises the same class's actual paid rent per door later
-  - L1521 the higher real saving return reaches this town's live spending plan
-  - L1561 the runs differ by the dial and by nothing else
-  - L1566 fixture: the builders kept every crew on through every run's window
-  - L1567 fixture: the window is
-  - L1569 fixture: the basket was based before every run's window opened
-  - L1570 fixture: in every run the shelf's floor, struck again on its own basket and invoices, is the shops' own to the bit, at the
-  - L1610 the original highest rate lowers observed headline inflation over the original window, or its own grocery shortage carries the rise (below)
-  - L1612 the original common headline basket at observed grocery floors retains at least the effect bound
-  - L1613 the original highest rate also lowers the expected inflation used to strike floors and fees
-  - L1622 the observed grocery reprices become the following sales' charged prices and the closing paid CPI price
-  - L1628 the original smaller headline response is carried by measured physical shortages and an adverse grocery scarcity price contribution
+- **L264 1. the basket**
+  - L270 a young city has no basket yet
+  - L272 ...and a settled one does
+  - L273 the basket is what they actually spent
+  - L274 ...and it starts at one
+  - L284 doubling food moves the index by the food weight
+  - L286 ...and the weights did not move to hide it
+- **L288 the high and low water marks**
+  - L296 the peak is the dearest month, not the last one
+  - L297 ...and it remembers which month that was
+  - L298 the trough opens where the basket was based
+  - L299 ...on the month it was based
+  - L303 cheaper food moves the index
+  - L304 ...and the peak does not come down with it
+  - L305 ...while the trough follows it down
+  - L306 ...and stamps the new month
+  - L307 the swing is peak over trough
+  - L316 the peak reloads
+  - L317 ...with its month
+  - L318 the trough reloads
+  - L319 ...with its month
+  - L329 an older save opens both marks on where it is now
+  - L331 ...both of them
+  - L337 a rate is not quoted before there is a year of readings
+- **L340 nine components, the year's weights, chained (0.7.43)**
+- **L347 nine components, the year's weights, chained**
+  - L355 fixture: the five-component basket is based
+  - L362 every component the households spent on is in the basket
+  - L363 ...the weights summing to one
+  - L364 luxury keeps its true reference expenditure share above the former cap
+  - L366 ...its excess spread pro rata: groceries to rent as spent
+  - L368 ...and the services weighed as their fees were paid
+  - L370 a fee line's share of the services is its share of the fees paid
+  - L372 ...and a line nobody paid has none
+  - L375 a tenth on the doctor moves the index by a tenth of its share of the services' weight
+  - L380 a month with no meal sold holds meals at their last price
+  - L406 the basket is linked again REBASE_MONTHS after it was based
+  - L407 ...at the level the old basket reached: the index does not jump
+  - L409 ...and the link is that level
+  - L410 with every price rising alike, the year's rate runs through the link unbroken
+  - L412 the new basket weighs what was spent in the year before it
+  - L426 fixture: at the link every component's relative restarts at 1
+  - L427 ...while each component's chained level runs straight through it, a month's rise and no jump
+  - L437 ...and a tenth on meals moves the index by the new weight of meals, on the link
+  - L440 a chained basket reloads and prices the next month the same
+  - L441 ...with the same year's rate
+  - L446 ...and the same chained level for every component (0.7.45)
+  - L447 ...and the same capped level parity is struck from (XR1)
+  - L455 a truncated current array is not read as a historical chain
+  - L457 a save from before the capped basket's link still reads as a chain, and its capped level runs on from the link
+  - L467 a save from 0.7.43 or 0.7.44, the chain without the levels, still reads as a chain
+  - L469 ...its components running on from the level of the link
+  - L479 an older save waits to link its basket
+  - L483 ...and its first month opens at the level its own basket strikes
+  - L485 ...linked, that month
+  - L486 ...weighed on that month's spending
+  - L487 ...its groceries' own level seeded from the old basket's, the shelf over its base (0.7.45)
+  - L489 ...and its rent's likewise
+  - L490 ...and a component the old basket did not price at the level of the link
+  - L494 ...and the next month, nothing dearer, it stays there
+- **L496 2. prices ration**
+  - L514 shelves that clear under the floor charge the floor
+  - L516 ...and stay there
+  - L521 a total shortage aims at the cap over the floor
+  - L523 ...and moves a sixth of the way there in its first month, in logs
+  - L528 ...and reaches it, at the clear speed
+  - L533 ...and half a shortage is between the two
+- **L537 3. the world is a real place**
+  - L549 it stays inside its band
+  - L552 ...and it actually moves around in it
+  - L553 ...and the price level stays a usable number
+  - L562 two worlds from the same seed agree exactly
+  - L568 a pinned world does not move
+- **L570 4. and the rate does something**
+  - L574 it opens at neutral
+  - L577 the dial moves it
+  - L579 ...and will not go below zero
+  - L582 ...nor past the guard that stops a typo setting 9,900%
+  - L595 on target it advises neutral
+  - L596 above target it advises more than one for one
+  - L598 ...and below target, less
+  - L599 ...and says why in words about inflation
+- **L618 the target is a dial**
+  - L620 it opens at the target it always had
+  - L622 ...where the rule is the rule it always was
+  - L630 the same inflation aimed at 0% and at 5% differs by (TAYLOR_WEIGHT - 1) x 5 points
+  - L632 ...and on its target the rule advises the neutral real rate plus the target, whatever the target is
+  - L634 ...the dial's rule being the rule at that target
+  - L636 ...and the advice it clamps to the dial reads it too
+  - L639 ...and the reason names the target it aims at, half point and all
+  - L642 the dial stops at MAX_INFLATION_TARGET
+  - L645 ...which is Jerus's 20%
+  - L647 a target of 15%, past the old stop at 10%, is kept
+  - L648 ...and the rule aims at it: on it, the neutral real rate plus the target
+  - L651 ...and 25% is held at MAX_INFLATION_TARGET
+  - L654 ...and at MIN_INFLATION_TARGET below
+  - L685 paying under the world in real terms weakens the currency
+  - L686 ...and paying over it supports the currency
+  - L687 ...by exactly -GAP_CAP x tanh(PERSISTENCE x gap / GAP_CAP) for a gap of four points
+  - L690 ...and the same the other way
+  - L693 ...and past any gap a city reaches (a hundred points), held inside GAP_CAP
+  - L696 ...either way
+- **L698 5. in a city, and across a reload**
+  - L737 fixture: a basket one shopping month short of PriceIndex.SETTLING_MONTHS is not based
+  - L739 fixture: PriceIndex.SETTLING_MONTHS shopping months base it
+  - L748 fixture: the index stands where the restored basket struck it
+  - L749 fixture: the restored basket's year of readings reads a rise
+  - L750 fixture: the world's price level stands where it was set
+  - L751 fixture: the rate stands where it was pinned
+  - L753 the city based its basket
+  - L754 ...and the world's prices moved
+  - L756 ...and the currency is not against a bound
+  - L775 the policy rate reloads
+  - L777 ...and the world's price level
+  - L779 ...and the price index
+  - L781 ...and the basket it is measured on
+  - L790 ...and the year of history the inflation rate is struck from
+  - L797 ...and the inflation target, the player's dial
+  - L802 fixture: the save carried the target under its own key
+  - L814 a save from before the dial reads the default: 2%, the constant it was
+  - L1233 fixture: the measurement window keeps its basket and fee quantities fixed
+  - L1236 fixture: observed physical quantities reconstruct the model's CPI change
+  - L1320 the highest rate lowers pooled headline inflation across the fixed declared towns by at least the effect bound, with the groceries at the shelf's floor
+  - L1394 (a) in every declared town the expected inflation the shelf's floor and the fees are struck at falls from the lowest rate to the highest
+  - L1396 (b) with the groceries at the shelf's floor the highest rate lowers common-basket non-shelter inflation in the median declared town
+  - L1398 (b) ...and in at least
+  - L1408 (c) contrary town
+  - L1423 (d) wherever a rate's shelf closes over its floor the groceries ran short in its window
+  - L1441 the whole policy curve has no upward trend beyond the retained ordering resolution, with the groceries at the shelf's floor
+  - L1457 a month's delay leaves the multi-town inflation estimate inside the timing bound
+  - L1458 each whole calendar year's multi-town estimate stays inside the timing bound
+  - L1462 a higher rate causes fewer funded homes to start before the window
+  - L1463 that higher-rate supply shortage raises the same class's rents later
+  - L1469 declared C01 physical homes are positive in every measured month at both 3 and 10 percent
+  - L1471 declared C01 actual trade quantity is positive in every measured month at both 3 and 10 percent
+  - L1473 that higher-rate supply shortage raises the same class's actual paid rent per door later
+  - L1548 the higher real saving return reaches this town's live spending plan
+  - L1588 the runs differ by the dial and by nothing else
+  - L1593 fixture: the builders kept every crew on through every run's window
+  - L1594 fixture: the window is
+  - L1596 fixture: the basket was based before every run's window opened
+  - L1597 fixture: in every run the shelf's floor, struck again on its own basket and invoices, is the shops' own to the bit, at the
+  - L1639 the original highest rate lowers observed headline inflation over the original window, or its own grocery shortage carries the rise (below)
+  - L1641 the original common headline basket at observed grocery floors retains at least the effect bound
+  - L1642 the original highest rate also lowers the expected inflation used to strike floors and fees
+  - L1651 the observed grocery reprices become the following sales' charged prices and the closing paid CPI price
+  - L1657 the original smaller headline response is carried by measured physical shortages and an adverse grocery scarcity price contribution
 
 ## MoneyDatesCheck.java - 29 labelled assertions
 
@@ -31469,57 +31472,57 @@ _(no printed sections or labelled assertions found)_
   - L1147 the dear twin has both pre-pull draws
   - L1148 the dear twin's own affordability pull is below one
   - L1149 ...and it is the pull its asked burden names (Migration.affordabilityPull)
-  - L1155 the dear twin's target is its own jobs and homes at their own pulls, the affordability effect among them
-  - L1169 a city does not fill in a single month
-  - L1171 the decade city has a positive migration target
-  - L1172 ...but it does fill, given a decade
-  - L1226 ...and does not run away entirely
-  - L1230 ...because a city past its target stops pulling people in
-  - L1252 the workforce is the city's adults, within a month's growth
-  - L1283 ...and the share is the pyramid's, not a constant
-- **L1287 5. and it survives a save**
-  - L1308 the city has a pyramid
-  - L1314 the pyramid came back
-  - L1315 ...and the households with it
-  - L1318 
-  - L1340 a declining streak survives a save
-  - L1345 ...and a malformed one is refused, not half-read
-  - L1355 a malformed pyramid is refused, not half-read
-- **L1461 the pyramid survives a band being added**
-  - L1469 the names travel beside the pyramid
-  - L1475 restored by name:
-  - L1477 and the births beside it
-  - L1478 and the deaths
-  - L1497 order does not matter:
-  - L1517 an unknown band shifts nothing:
-  - L1519 ...and the births are still the births
-  - L1520 ...and the stranger is not in the pyramid
-  - L1530 the legacy format is five bands, in writing
-  - L1536 a nameless save puts babies in BABY
-  - L1537 ...and seniors in SENIOR
-  - L1538 ...and reads births after the fifth
-  - L1539 ...and deaths after that
-  - L1540 ...and nobody else is in the city
-  - L1555 a save from before the names carries none
-  - L1559 a real old save: its adults are its adults
-  - L1561 ...its seniors are its seniors
-  - L1563 ...last month's births are births, not a band
-  - L1565 ...and the city is the size it was saved at
-  - L1573 a malformed named pyramid is refused too
-- **L1602 the families and the sick ring survive it too**
-- **L1611 families**
-  - L1613 the fixture actually has families to save
-  - L1618 the families round-trip by name
-  - L1628 a today-save read as five bands and thirteen shapes is refused whole
-  - L1655 ...and a band from the future shifts nothing behind it
-  - L1660 a malformed family array is refused whole
-- **L1662 the ring**
-  - L1665 the ring restores by name
-  - L1666 ...and round-trips
-  - L1675 a today-ring read as five bands is refused whole
-  - L1687 a five-band ring from before the names still loads
-  - L1688 ...and it put somebody in the ring
-  - L1691 a ring is refused whole when the width does not match its names
+  - L1160 the dear twin's target is its own jobs and homes at their own pulls, the affordability effect among them
+  - L1174 a city does not fill in a single month
+  - L1176 the decade city has a positive migration target
+  - L1177 ...but it does fill, given a decade
+  - L1231 ...and does not run away entirely
+  - L1235 ...because a city past its target stops pulling people in
+  - L1257 the workforce is the city's adults, within a month's growth
+  - L1288 ...and the share is the pyramid's, not a constant
+- **L1292 5. and it survives a save**
+  - L1313 the city has a pyramid
+  - L1319 the pyramid came back
+  - L1320 ...and the households with it
+  - L1323 
+  - L1345 a declining streak survives a save
+  - L1350 ...and a malformed one is refused, not half-read
+  - L1360 a malformed pyramid is refused, not half-read
+- **L1469 the pyramid survives a band being added**
+  - L1477 the names travel beside the pyramid
+  - L1483 restored by name:
+  - L1485 and the births beside it
+  - L1486 and the deaths
+  - L1505 order does not matter:
+  - L1525 an unknown band shifts nothing:
+  - L1527 ...and the births are still the births
+  - L1528 ...and the stranger is not in the pyramid
+  - L1538 the legacy format is five bands, in writing
+  - L1544 a nameless save puts babies in BABY
+  - L1545 ...and seniors in SENIOR
+  - L1546 ...and reads births after the fifth
+  - L1547 ...and deaths after that
+  - L1548 ...and nobody else is in the city
+  - L1563 a save from before the names carries none
+  - L1567 a real old save: its adults are its adults
+  - L1569 ...its seniors are its seniors
+  - L1571 ...last month's births are births, not a band
+  - L1573 ...and the city is the size it was saved at
+  - L1581 a malformed named pyramid is refused too
+- **L1610 the families and the sick ring survive it too**
+- **L1619 families**
+  - L1621 the fixture actually has families to save
+  - L1626 the families round-trip by name
+  - L1636 a today-save read as five bands and thirteen shapes is refused whole
+  - L1663 ...and a band from the future shifts nothing behind it
+  - L1668 a malformed family array is refused whole
+- **L1670 the ring**
+  - L1673 the ring restores by name
+  - L1674 ...and round-trips
+  - L1683 a today-ring read as five bands is refused whole
+  - L1695 a five-band ring from before the names still loads
+  - L1696 ...and it put somebody in the ring
+  - L1699 a ring is refused whole when the width does not match its names
 
 ## PortCheck.java - 171 labelled assertions
 
@@ -38954,23 +38957,23 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L491 fixture: a second school paid for on the site leaves a part owed abroad and a part at home, which the plan works
   - L497 the line says built on, at the later of the part at home (its points over the plan's work) and the part abroad (its points over their pace)
   - L499 ...the same as the build card's and the construction page's, to the bit
-  - L527 fixture: the city's own crews give the sites nothing (the city's plan gives the Substation no share and no rule's share), while his crews' month as last sett...
-  - L537 the right panel's line and the construction page's status (Game.siteLeft(), the getter both call) say the site is built on, at finite months, the site's pace...
-  - L539 ...the same months as the overview's, the build card's and the construction page's, to the bit
-  - L552 fixture: with him off and the roads' repairs taking the builders' whole month, the plan gives the Substation no work and no rule's share, and nothing of it i...
-  - L555 ...and the line says stalled, at never (NaN) months, the overview's, the card's and the page's never too
-  - L594 fixture: his month as last settled is
-  - L605 fixture: the site's pace is under the rule's wait by a month or more (
-  - L608 the POWER row reads the wires and has the Substation on the way:
-  - L609 ...its months equal the site's owed points over the points the month's plan gives it (
-  - L618 ...and every screen reads that one figure, to the bit: the build card's \"1 on site\", the construction page's and the right panel's, the overview's, none of...
-  - L623 the pace reading includes his points: the plan gives the site more with them (
-  - L626 with him off the plan is the city's crews' alone, to the bit (
-  - L634 the month's advance is the reading's pace within the change of his month,
-  - L636 ...and nearer the reading with his points (
-  - L639 the month then advances the site by exactly the points the plan gave it, so the reading is the site's real pace
-- **L646 5. the money audit stays exact over section 2's months**
-  - L649 every one of section 2's
+  - L529 fixture: the city's own crews give the sites nothing (the city's plan gives the Substation no share and no rule's share), while his crews' month as last sett...
+  - L539 the right panel's line and the construction page's status (Game.siteLeft(), the getter both call) say the site is built on, at finite months, the site's pace...
+  - L541 ...the same months as the overview's, the build card's and the construction page's, to the bit
+  - L554 fixture: with him off and the roads' repairs taking the builders' whole month, the plan gives the Substation no work and no rule's share, and nothing of it i...
+  - L557 ...and the line says stalled, at never (NaN) months, the overview's, the card's and the page's never too
+  - L596 fixture: his month as last settled is
+  - L607 fixture: the site's pace is under the rule's wait by a month or more (
+  - L610 the POWER row reads the wires and has the Substation on the way:
+  - L611 ...its months equal the site's owed points over the points the month's plan gives it (
+  - L620 ...and every screen reads that one figure, to the bit: the build card's \"1 on site\", the construction page's and the right panel's, the overview's, none of...
+  - L625 the pace reading includes his points: the plan gives the site more with them (
+  - L628 with him off the plan is the city's crews' alone, to the bit (
+  - L636 the month's advance is the reading's pace within the change of his month,
+  - L638 ...and nearer the reading with his points (
+  - L641 the month then advances the site by exactly the points the plan gave it, so the reading is the site's real pace
+- **L648 5. the money audit stays exact over section 2's months**
+  - L651 every one of section 2's
 
 ## TradeBandCheck.java - 41 labelled assertions
 
