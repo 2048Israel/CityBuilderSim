@@ -110,6 +110,7 @@ Measured on main's classes, on copies of the saves in scratch: the young town (m
 
 `docs/studies/ux7/README.md`: six pairs (the Overview, Homes and Industry; the young town at month 114 and the big city at month 2,405; main f8cbfa658 against
 the branch) and six states (the card, the folds, a filter, the ghost, the wide tables).
+Taken at 3cd52f413, before the review's mends (section 8): the key's "n", the ground under a card's price and the button's second line are newer than they are.
 
 ## 7. For the manual
 
