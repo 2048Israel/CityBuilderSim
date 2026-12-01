@@ -2477,6 +2477,37 @@ public class MapCheck {
     }
 
     /** Actual mines, yards and shore works record their source flows during reconcile, before the first plan or view (DM2, MF2-S). */
+    /** The snapshot `now` with one 1 x 1 box of type t more, in a district that lost boxes of it since `before`, on a free plot of a resource's field or on one that is none. */
+    static java.util.Map<Long, LongPlaytest.LayoutSnap> boxAdded(CityMap m, java.util.Map<Long, LongPlaytest.LayoutSnap> before, java.util.Map<Long, LongPlaytest.LayoutSnap> now, int t, boolean onField) {
+        java.util.Map<Long, LongPlaytest.LayoutSnap> out = new java.util.HashMap<>(now);
+        for (java.util.Map.Entry<Long, LongPlaytest.LayoutSnap> e : now.entrySet()) {
+            LongPlaytest.LayoutSnap a = before.get(e.getKey()), b = e.getValue();
+            if (a == null || a.byType[t] <= b.byType[t]) continue;
+            DistrictPlan.Input in = m.planInputHere(m.district((int) (e.getKey() >> 32), (int) (long) e.getKey()));
+            for (int p = 0; p < DistrictPlan.AREA; p++) {
+                int x = p % DistrictPlan.FRAME, y = p / DistrictPlan.FRAME;
+                long key = (long) t << 40 | (long) x << 20 | y;
+                if ((in.site[p] == DistrictPlan.SITE_FIELD) != onField || in.site[p] == DistrictPlan.SITE_MINED || Arrays.binarySearch(b.boxes, key) >= 0) continue;
+                LongPlaytest.LayoutSnap s = new LongPlaytest.LayoutSnap();
+                int at = -1 - Arrays.binarySearch(b.boxes, key), n = b.boxes.length;
+                s.boxes = new long[n + 1];
+                s.dims = new int[n + 1];
+                for (int i = 0; i <= n; i++) {
+                    s.boxes[i] = i < at ? b.boxes[i] : i == at ? key : b.boxes[i - 1];
+                    s.dims[i] = i < at ? b.dims[i] : i == at ? 0 : b.dims[i - 1];
+                }
+                s.byType = b.byType.clone();
+                s.byType[t]++;
+                s.carryIn = b.carryIn;
+                s.carryLog = b.carryLog;
+                s.counted = b.counted;
+                out.put(e.getKey(), s);
+                return out;
+            }
+        }
+        return out;
+    }
+
     static void shoreUnitsDated(Game g) {
         g = fixtureTown("site-events", true);
         out.println("\n--- 2h-c. actual site, yard and shore transitions displace only intersected boxes and keep their source dates while unseen (DM2, MF2-S) ---");
@@ -2505,6 +2536,8 @@ public class MapCheck {
                 standing.add(new Snap(watched, d));
                 siteBefore.add(watched.planInput(d).site.clone());
             }
+            // The layout watch's picture of the month before the mine (DM5).
+            java.util.Map<Long, LongPlaytest.LayoutSnap> watch99 = mine ? LongPlaytest.layoutSnapshot(watched) : null;
             model[unit] = 1;
             boolean reconciled = true, physicalAtBirth = false;
             for (int month = 100; month <= 150; month++) {
@@ -2538,6 +2571,26 @@ public class MapCheck {
                             name, prior, physicalHit, fieldHit, hit, moved, outside);
                     check("fixture: boxes stand on the " + name + " source's actual future ground before month 100", prior > 0 && physicalHit > 0 && (!mine || fieldHit > 0));
                     check("the actual " + name + " source born at 100 displaces exactly its intersected boxes and leaves every other box standing", moved == hit && outside == 0);
+                    if (mine) {
+                        long moved0 = LongPlaytest.layoutMoved + LongPlaytest.layoutMovedInSpill, run0 = LongPlaytest.layoutMovedOffRun, mine0 = LongPlaytest.layoutMovedOffMine,
+                                back0 = LongPlaytest.layoutBackOnField;
+                        java.util.Map<Long, LongPlaytest.LayoutSnap> watch100 = LongPlaytest.layoutSnapshot(watched);
+                        LongPlaytest.layoutCompare(g, watched, month, watch99, watch100);
+                        long watchMoved = LongPlaytest.layoutMoved + LongPlaytest.layoutMovedInSpill - moved0, offRun = LongPlaytest.layoutMovedOffRun - run0,
+                                offMine = LongPlaytest.layoutMovedOffMine - mine0, back = LongPlaytest.layoutBackOnField - back0;
+                        out.printf("      the layout watch on that month: %d moved off the mine's ground, %d off a new way, %d others moved, %d of the mine's built on a field again%n", offMine, offRun, watchMoved, back);
+                        check("the layout watch counts those boxes moved off the mine's ground (or a way's), and no other box moved (DM5)", offMine > 0 && offMine + offRun == hit && watchMoved == 0);
+                        check("...and finds none of them built on a resource's field again, in the way of the mine's next ring (DM5)", back == 0);
+                        // The watch's own eyes: a house put back by hand on a field plot of the district the mine moved houses in is found, and one put on other ground is not.
+                        int[] found = new int[2];
+                        for (int f = 0; f < 2; f++) {
+                            boolean onField = f == 0;
+                            back0 = LongPlaytest.layoutBackOnField;
+                            LongPlaytest.layoutCompare(g, watched, month, watch99, boxAdded(watched, watch99, watch100, house, onField));
+                            found[f] = (int) (LongPlaytest.layoutBackOnField - back0);
+                        }
+                        check("...where it would: one house put back on the field by hand is found (" + found[0] + "), one put on other ground is not (" + found[1] + ")", found[0] == 1 && found[1] == 0);
+                    }
                 }
                 for (CityMap.District d : watched.districts()) watched.plan(d);
             }
