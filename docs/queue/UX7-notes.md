@@ -95,7 +95,12 @@ Measured on main's classes, on copies of the saves in scratch: the young town (m
   the page's figures are asked when it draws, once a kind, as the old cards were.
 - **No ensemble, and no trace:** no model file a month runs is in the batch. `BuildCard` is the one model class changed, and it gained readers only; what calls them is
   the screen and the harnesses. `LongPlaytest` runs in the pick (below).
-- **The pick** (`tools/pick.sh origin/main HEAD`): 60 of 288 harnesses; "read by no harness": Frame, MapCards, MapView. PICKLINE
+- **The pick** (`tools/pick.sh origin/main HEAD`): 60 of 288 harnesses; "read by no harness": Frame, MapCards, MapView. The 60 ran on the gate box
+  at the merge of 0.9.245: two harnesses red, both mended and green since, `KeptCheck` (46: a category page had no door, a group's "why" was a plain label and is `Pieces.door` again;
+  97: the NEW card's mark is the tile's, so its bench draws the panel) and `FrameCheck` (12: the page that opens wide over the map is Build, its narrow form taken away for
+  the line, as UX9 and UX10 do for theirs). `UiSteadyCheck`'s one red is main's known government-revenue line. Rerun on the laptop: `FrameCheck`, `BuildMenuCheck`,
+  `UiSteadyCheck` green, and `KeptCheck` with one red, section 87's "the read of the saved cities landed" - its worker, at priority 1, had 0.0 s of CPU in 618 s under a
+  dozen builders (KS1-Saved prints it; the saved city reads in 14.9 s); on the box at the merge it was green.
 
 ## 6. The pictures
 
