@@ -4,7 +4,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 715 files, 765,130 lines, 34,164 methods, 7,675 constants. `GameVersion.VERSION` is "0.9.245", `SAVE_FORMAT` 67.
+**The tree:** 715 files, 765,150 lines, 34,164 methods, 7,675 constants. `GameVersion.VERSION` is "0.9.245", `SAVE_FORMAT` 67.
 
 ## model (298 files)
 
@@ -464,7 +464,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [CallCheck.java](CallCheck.md) | 870 | 32 | Callable bonds, the call and "worth calling" (CD4, spec-city-debt.md sections 2.6 and 6.4; D22, D23, D24): a bond of ten years or more may be sold ... | 2 |
 | [CapitalFlowCheck.java](CapitalFlowCheck.md) | 906 | 10 | Hot money: does it come for the right reason, and does it leave for one? | 0 |
 | [CapitalGainsCheck.java](CapitalGainsCheck.md) | 1,038 | 34 | Household average-cost stocks and investment taxes, through the real fills, census and city (HT1). | 2 |
-| [CarCheck.java](CarCheck.md) | 1,423 | 12 | The cars: who buys one, what it costs them, and what it does to the road. | 2 |
+| [CarCheck.java](CarCheck.md) | 1,443 | 12 | The cars: who buys one, what it costs them, and what it does to the road. | 2 |
 | [CardCheck.java](CardCheck.md) | 434 | 15 | Cards inside a household cell: shapes, shocks, minimums, arrears, and the bank (HC1). | 2 |
 | [CarryTradeCheck.java](CarryTradeCheck.md) | 430 | 5 | The carry trade: the other side of hot money, and the bank's first borrower. | 0 |
 | [CausesOfDeathCheck.java](CausesOfDeathCheck.md) | 1,023 | 30 | Proves the causes of death of 1900 (R0b, slice 1): the model on its own, before the month hands its rates to the cohorts. | 1 |

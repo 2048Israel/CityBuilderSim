@@ -32,19 +32,21 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — successor checkpoint, 2026-12-01 15:30
+### What is next — successor checkpoint, Car complete, 2026-12-01
 
-Current pushed branch tip is `587005e56`, model main `0b0ed123e` (0.9.245).
-The seven original harness repairs (nine keys) remain; three unchanged
+Successor source integration is `67858c6ca`, model main `0b0ed123e` (0.9.245).
+The first retirement checkpoint was pushed at `587005e56`; latest notes
+and retirement commits are in the branch log (Float pushed `dc137eb5f`).
+The seven original harness repairs (nine keys) remain; Car's OE1 repair
+is now the eighth complete source harness (one more mended key). Three unchanged
 full runs each retire RailDepot's two keys and ForeignDebt/Auction's one
 each. All nine calls in that first baseline group are terminal exit 0.
-The current disposition is nine mended, five retired, 55 open of 69;
+The current disposition is ten mended, ten retired, 49 open of 69;
 `target/ht1-h/resume-dispositions.json` is the working key ledger, not a
-registry edit. No new harness source has been edited since the main merge.
+registry edit. Only CarCheck adds an owned source change since the main merge.
 
 Denomination's TP1 row has since passed three full runs; its six unrelated
-HCT1 reds remain. Local notes tip is `13a99d412`; the next push is due with
-the next whole harness step. OrderDoor and Holders reproduce one and four
+HCT1 reds remain. OrderDoor and Holders reproduce one and four
 owned red lines respectively on unchanged main; no repeats were made.
 All baseline/diagnosis jobs from `cheap_baselines` are terminal.
 Holders' two native candidates are terminal, no tracked source changed,
@@ -53,11 +55,23 @@ one row while taking cheaper remaining harnesses. Read the failed-policy
 and partial opening-census evidence under `target/ht1-h/holders/` before
 returning; do not repeat either unchanged attempt. No model defect is
 asserted for the untraced bank-paper tail, and no hook is approved.
-One helper, `cheap_baselines`, is now ranking remaining cheap baseline
-candidates from timing artifacts/map fixture counts, read-only, no JVM.
-Wait for that report, then dispatch one grouped unchanged baseline task.
-No other helper/check is active. Fresh fetch at 15:29 still has main
-`0b0ed123e`; no new merge is needed. Continue cheapest remaining harnesses;
+The cheap four-harness group is terminal: FloatLink/Desk exact targets
+green3/3 with all Desk downstream sections; Car CI1 two rows green3/3;
+Village's old law absent, superseded by EDU2, current controls green3/3.
+OE1 is red3/3; repeats served CI1 proof only. Four completed grouped/isolated
+wrappers cover twelve native child runs, archived with source and judge
+receipts. No tax patch applied.
+Car's native spending reserve and held maker sectors now cause its opening
+premises. Final source hash is
+`ffb5b9294efd190bd28024da72841a796f87c13814e82a6ff67c49e2c5a5bd2c`.
+Final full named run is exit 0, box `check-HT1-H.ffGrmq`; clean phase-scoped
+ceil and spurious-loan faults exit 1 at the old fixture/payment laws.
+All owned jobs are terminal; root diff review passes, no stock/asset wipe.
+Next: grouped unchanged BankCheck/CurrencyRegimeCheck/ScaleCheck baselines,
+the next timing tier (17–29 seconds each on the box). Use three executions
+per green row; diagnose reds once. One foreground helper/check at a time.
+After Float's twelfth harness commit, push/fetch still finds main
+`0b0ed123e`; no merge needed. Continue cheapest remaining harnesses;
 the FloatLink/Desk paid-tax patch stays unapplied until current-model
 baselines require it. Read the remaining row's current line before mending.
 
@@ -497,6 +511,87 @@ and `retired/` complete receipts/hashes.
 ★ Park Holders as unfinished; do not round the bank tail to zero, move the
 existing bounds or claim three of four conditions repaired. Take another
 cheap harness and return only with a new concrete native cause if time allows.
+
+### CarCheck — CI1 two rows retired, OE1 one row mended
+
+Three complete unchanged full runs on `0b0ed123e` / `d5daf42a1` pass both
+CI1 rows: 65 cars, 17 price steps, zero maker shelves. Households pay and
+imports declare 64.350590539947320; the ship product is
+64.350590539947330. Preserve the exact distinction and all original bounds.
+OE1 remains red in all three: 4,800 trials, no edge, its following laws
+unexecuted. The two repeated red executions were incidental to obtaining
+the required independent CI1 three-run retirement proof, not red diagnosis.
+Each native Car child exits 1; mixed wrappers are 4 solely for OE1;
+all shared stages pass. No CI1 source change is needed.
+
+Source history verifies ASH4 `e91b8dfe858` moves native car demand to
+`spendingCushion(c)` (3 × disposable), but `drawnIsPaid` still anchors and
+resets savings with `cushion(c)` (3 × max(disposable, everyday)). Its
+"none wants a car" premise is therefore not caused. OE1 entry stock is
+not yet observed; the old FC2b ambient-stock cause is not assumed current.
+★ Align only OE1's opening inputs with the native spending cushion, keeping
+all old laws, labels, power-of-two households and price bit-boundary work.
+Do not widen a search or bound, and do not erase positive maker inventory.
+This is a candidate until focused native, model-mutant and full named proofs.
+Exact baseline/history receipts:
+`target/ht1-h/resume-baselines/CarCheck/run-{1,2,3}/`,
+`group3-diagnosis/verification.txt` and adjacent scoped source/history.
+All baseline jobs terminal; implementation proof belongs under `car/`.
+
+The original-source observation confirms the current cause at m26: the old
+reset leaves native wanted=4 at both 1e-9 and the import price; a 121.00409175647637
+household cell has emergency reserve 0.04157648342753936 but spending reserve
+zero, leaving aggregate spare 5.030924615577592. Maker stock and quote.local
+are zero. Thus the current red differs from FC2b's old local-stock account:
+the native ASH4 reserve mismatch is observed, not merely inferred.
+
+The first focused driver's m25/no-funded-plan approximation is diagnostic
+only; it is retained and superseded by the correct original funded m26
+setup. Reserve alignment then finds the edge at 1,601 trials. A full named
+interim source passes, but autonomous production over its 26 months leaves
+the import-only premise uncontrolled. ★ Complete the fixture with native
+Manufacturing/Automotive investment holds immediately after newGame, before
+production. Capture a hard zero opening capacity/pipeline/stock guard;
+Automotive needs native fabricated-steel capacity, held private orders and
+retirements cannot add it, and the explicit build list adds neither works.
+The separate manually built works-town stays unheld and its production
+proofs remain green. No stock or asset is erased.
+
+One hold-control prototype records all 26 opening/month-end checkpoints
+zero through m26, then the SAME actual `drawnIsPaid` method finds the edge
+on its first trial: 1,024 households, wanted 3; sizing price
+0.98999999999999990, strike 0.99; one car drawn/placed/imported/paid,
+held -0.99, spent/imported 0.99, credit zero. Both new premise reports are
+hard failures if false; all old labels, numerical bounds, power-of-two
+inputs and bit-boundary work remain. No wider search or assertion.
+
+Final-source phase-scoped copied-model proofs activate only AFTER native
+setup, with zero stock: floor-to-ceil car demand makes the exact old fixture
+label fail (still wants a car at the unaffordable 1e12 boundary), exit 1.
+Classifying the full draw bill as bank finance rather than actual financing,
+then using native lender booking, leaves edge/month/placement green but
+fails the original payment law: held -0.99 versus credit-import zero, exit 1.
+No positive-credit opening is added or claimed. Earlier wrong take-price,
+omitted cash-debit and omitted imports faults fail placement/payment laws;
+their interim receipts remain separate. The zero-credit loan-omission
+attempt is honestly vacuous, not used as evidence. The first global ceil
+fault changed prehistory stock and is superseded by the clean phase proof.
+All mutants are target-only copied source/classes, normal model classes intact.
+
+Final native `batch-check.sh CarCheck` is terminal exit 0: local compile
+87 seconds, gatebox `check-HT1-H.ffGrmq` child 11 seconds / 19-second return,
+Maps green, Stale 0 firm / 218 soft, tree expected. Manual works rows stay
+60/120 cars with 210/420 steel. Unedited CI1 remains green in final setup:
+64 cars / 3 price steps, paid and declared 63.360000000000020 versus ship
+63.360000000000014, shelves zero. Its baseline retirement figures above are
+the three unchanged-main executions, not these changed-setup figures.
+Root reviews final 23+/3- source diff: native opening controls, no stock
+write, no old law/label/bound change, no CI1 or manual works-town edit.
+Final source SHA256 `ffb5b9294efd190bd28024da72841a796f87c13814e82a6ff67c49e2c5a5bd2c`;
+source base `cefc9a0c8` plus this patch, model `0b0ed123e`.
+All owned jobs terminal. Final/interim call, source, PID and model receipts:
+`target/ht1-h/car/evidence.md`, `full-named-final/`, `final-mutants/`,
+`hold-control/`. Retire only CI1's two keys and mend only OE1's one key.
 
 ## Rows retired on merged main
 

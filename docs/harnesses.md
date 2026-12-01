@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**288 harness files, 33,768 labelled assertions.** AllChecks runs 288 of them.
+**288 harness files, 33,770 labelled assertions.** AllChecks runs 288 of them.
 
 ## Which harnesses read which class
 
@@ -5505,7 +5505,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1016 extinction cannot invent pooled cash
   - L1018 another market step cannot lose the same positions twice
 
-## CarCheck.java - 73 labelled assertions
+## CarCheck.java - 75 labelled assertions
 
 > The cars: who buys one, what it costs them, and what it does to the road.
 > 
@@ -5543,81 +5543,83 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L332 one good month does not empty the trams
 - **L336 4, 5, 6. IN A CITY**
 - **L340 and now a city that buys them**
-  - L418 a city with money in the bank motorises
-  - L422 ...and the road is told about them
-  - L436 a month of car sales is a month of real money
-  - L444 ...and every car sold was paid for at the same price
-  - L447 ...and the savings really left
-  - L459 no household owns less than none of a car, or more than one
-  - L460 ...and the fleet is the cells' own count
-- **L466 and a fleet is a stock, not a flow**
-  - L475 a fleet wears out at one part in CAR_LIFE_MONTHS a month
-  - L480 ...and a household whose car died replaces it at once, not at the diffusion rate
-- **L501 WHY THE BAR IS 95% AND NOT 100%, and why it is not the plateau this**
-  - L520 a city that can afford cars ends up with one per household, bar the grain of a whole car
-  - L542 ...and a city that cannot loses its fleet over the life of a car
-- **L546 THE DEPOSIT AND THE LOAN (2026-09-17)**
-- **L550 and they borrow for it**
-  - L569 a household short of the cash still buys, on credit
-  - L583 ...and the seller is paid in full
-  - L586 ...of which the household paid every penny it had spare
-  - L589 ...and a lender found the difference, and said so
-  - L592 ...and the financed car creates actual cardholders in the cell
-  - L595 ...and the two halves are the whole price
-  - L597 ...and the bank's fee on the loan is added to what they owe, a share of it
-  - L619 a household that can pay cash borrows nothing
-  - L633 a household with nothing down and no room left buys nothing
-  - L648 ...but a household that owes a little still buys one
-- **L653 AND A FAMILY IN TROUBLE SELLS IT (2026-09-17)**
-- **L664 and a family in trouble sells the car**
-  - L695 a household that cannot feed itself puts the car up
-  - L705 ...and somebody buys it
-  - L707 ...for less than a new one, and more than scrap
-  - L717 the fleet did not shrink - it changed hands
-  - L720 ...off the family that could not keep it
-  - L723 ...and onto the one that could
-  - L736 the seller was paid what the car went for
-  - L739 ...and every dollar of it came out of a buyer or a lender
-  - L758 a household that can ride the gap out keeps it
-  - L783 a city where everybody is selling gets the floor and nothing else
-  - L788 ...so the cars stay where they were, and so does the hunger
-  - L796 a city whose transit could carry everybody halves what it will own
-  - L802 ...and a city with no transit deters nobody, exactly
-  - L823 a metro built after the cars unmotorises the city to its ceiling
-- **L830 and it all survives a save**
-  - L839 a reloaded city has the same fleet
-  - L842 ...the same ownership rate on the road
-  - L845 ...and the same memory of the commute
-  - L861 a save from before cars existed still loads
-  - L863 ...and the city it loads owns none
-- **L866 7. THE PLANTS' PAGE READS THE MONTH (B3, 0.7.47)**
-- **L870 and the car plants' page reads the month**
-  - L910 fixture: a town with a fabrication shop makes cars under its nameplate, ordering under the full rate
-  - L932 Automotive's lines read the month: made, ordered, bought
-- **L936 8. THE BUYER WEIGHS THE FARE (0.7.49)**
-- **L940 and the buyer weighs the fare**
-  - L995 fixture: both towns' lines could carry every commuter
-  - L998 a household without a car buys one only when its full cost beats the fare
-  - L1034 ...and ten years on the town where the fare deters nobody owns more cars a household
-  - L1044 the car's monthly cost is its payment over its life at the card rate
-  - L1073 a journey's fuel is its litres of petrol at the pump price on the import price, in a town with no refinery:
-  - L1085 ...so at the default fare fewer owners take the bus on cost alone than the pump price's journey sent there
-- **L1091 THE PLAYTEST'S PLAYER ORDERS NO MORE LINES THAN ITS RIDERS FILL**
-- **L1103 and the playtest's player orders no more lines than its riders would fill (0.7.67)**
-  - L1155 fixture: a Bus Network pays its crew at the town's output, so the player offers the move
-  - L1163 fixture: the road's gap asks for more lines than the riders would fill
-  - L1177 the bus move orders no more Bus Networks than the riders would fill
-- **L1181 and a car moved with the steel in it, its plants' margin a car to the cent (0.7.120)**
-  - L1182 a car is the world's at 41.3125 in and 33.3125 out: 44 and 36 less 3.5 t of fabricated steel at .665 and 0.4 t of
-  - L1190 ...so each car plant makes of a car over the parts in it what it did, landed and shipped, to the cent
-- **L1224 and a car drawn is a car placed and paid for, on the whole-car edge (OE1)**
-  - L1306 the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at
-  - L1330 ...and the month is the one found: its ceiling the probe's, one car drawn from the world at the edge's price
-  - L1334 every car drawn is a car placed: the take places the car the draw was sized for
-  - L1337 ...and paid for: the households' money moves by what the world was paid less what the bank lent them, to the cent
-- **L1384 and the imports declared are what the households paid, to the bit (CI1)**
-  - L1416 fixture: a month of cars all off a ship whose two roundings part: the cells' sum at cost / units against the ship's one product
-  - L1420 ...and the imports declared are what the households paid, not the ship's product: to the bit
+  - L373 the import-only opening: no fabrication or car capacity, pipeline or cars on the makers' shelves
+  - L433 a city with money in the bank motorises
+  - L437 ...and the road is told about them
+  - L451 a month of car sales is a month of real money
+  - L459 ...and every car sold was paid for at the same price
+  - L462 ...and the savings really left
+  - L474 no household owns less than none of a car, or more than one
+  - L475 ...and the fleet is the cells' own count
+- **L481 and a fleet is a stock, not a flow**
+  - L490 a fleet wears out at one part in CAR_LIFE_MONTHS a month
+  - L495 ...and a household whose car died replaces it at once, not at the diffusion rate
+- **L516 WHY THE BAR IS 95% AND NOT 100%, and why it is not the plateau this**
+  - L535 a city that can afford cars ends up with one per household, bar the grain of a whole car
+  - L557 ...and a city that cannot loses its fleet over the life of a car
+- **L561 THE DEPOSIT AND THE LOAN (2026-09-17)**
+- **L565 and they borrow for it**
+  - L584 a household short of the cash still buys, on credit
+  - L598 ...and the seller is paid in full
+  - L601 ...of which the household paid every penny it had spare
+  - L604 ...and a lender found the difference, and said so
+  - L607 ...and the financed car creates actual cardholders in the cell
+  - L610 ...and the two halves are the whole price
+  - L612 ...and the bank's fee on the loan is added to what they owe, a share of it
+  - L634 a household that can pay cash borrows nothing
+  - L648 a household with nothing down and no room left buys nothing
+  - L663 ...but a household that owes a little still buys one
+- **L668 AND A FAMILY IN TROUBLE SELLS IT (2026-09-17)**
+- **L679 and a family in trouble sells the car**
+  - L710 a household that cannot feed itself puts the car up
+  - L720 ...and somebody buys it
+  - L722 ...for less than a new one, and more than scrap
+  - L732 the fleet did not shrink - it changed hands
+  - L735 ...off the family that could not keep it
+  - L738 ...and onto the one that could
+  - L751 the seller was paid what the car went for
+  - L754 ...and every dollar of it came out of a buyer or a lender
+  - L773 a household that can ride the gap out keeps it
+  - L798 a city where everybody is selling gets the floor and nothing else
+  - L803 ...so the cars stay where they were, and so does the hunger
+  - L811 a city whose transit could carry everybody halves what it will own
+  - L817 ...and a city with no transit deters nobody, exactly
+  - L838 a metro built after the cars unmotorises the city to its ceiling
+- **L845 and it all survives a save**
+  - L854 a reloaded city has the same fleet
+  - L857 ...the same ownership rate on the road
+  - L860 ...and the same memory of the commute
+  - L876 a save from before cars existed still loads
+  - L878 ...and the city it loads owns none
+- **L881 7. THE PLANTS' PAGE READS THE MONTH (B3, 0.7.47)**
+- **L885 and the car plants' page reads the month**
+  - L925 fixture: a town with a fabrication shop makes cars under its nameplate, ordering under the full rate
+  - L947 Automotive's lines read the month: made, ordered, bought
+- **L951 8. THE BUYER WEIGHS THE FARE (0.7.49)**
+- **L955 and the buyer weighs the fare**
+  - L1010 fixture: both towns' lines could carry every commuter
+  - L1013 a household without a car buys one only when its full cost beats the fare
+  - L1049 ...and ten years on the town where the fare deters nobody owns more cars a household
+  - L1059 the car's monthly cost is its payment over its life at the card rate
+  - L1088 a journey's fuel is its litres of petrol at the pump price on the import price, in a town with no refinery:
+  - L1100 ...so at the default fare fewer owners take the bus on cost alone than the pump price's journey sent there
+- **L1106 THE PLAYTEST'S PLAYER ORDERS NO MORE LINES THAN ITS RIDERS FILL**
+- **L1118 and the playtest's player orders no more lines than its riders would fill (0.7.67)**
+  - L1170 fixture: a Bus Network pays its crew at the town's output, so the player offers the move
+  - L1178 fixture: the road's gap asks for more lines than the riders would fill
+  - L1192 the bus move orders no more Bus Networks than the riders would fill
+- **L1196 and a car moved with the steel in it, its plants' margin a car to the cent (0.7.120)**
+  - L1197 a car is the world's at 41.3125 in and 33.3125 out: 44 and 36 less 3.5 t of fabricated steel at .665 and 0.4 t of
+  - L1205 ...so each car plant makes of a car over the parts in it what it did, landed and shipped, to the cent
+- **L1239 and a car drawn is a car placed and paid for, on the whole-car edge (OE1)**
+  - L1252 the opening: at the spending cushion no household wants a car
+  - L1326 the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at
+  - L1350 ...and the month is the one found: its ceiling the probe's, one car drawn from the world at the edge's price
+  - L1354 every car drawn is a car placed: the take places the car the draw was sized for
+  - L1357 ...and paid for: the households' money moves by what the world was paid less what the bank lent them, to the cent
+- **L1404 and the imports declared are what the households paid, to the bit (CI1)**
+  - L1436 fixture: a month of cars all off a ship whose two roundings part: the cells' sum at cost / units against the ship's one product
+  - L1440 ...and the imports declared are what the households paid, not the ship's product: to the bit
 
 ## CardCheck.java - 102 labelled assertions
 
