@@ -157,21 +157,18 @@ public final class MoneyBench {
         });
     }
 
-    /** The colours of the figure under a label at the top of the page: the nearest node over the label with another word in a larger type. */
-    public List<String> figureTones(String label) throws Exception {
+    /** The colour of the figure under a label at the top of the page: the words after the first that say the label (a door's, with its chevron); "" with none. */
+    public String figureTone(String label) throws Exception {
         return FollowBench.fx(() -> {
-            List<String> out = new ArrayList<>();
+            String[] out = {""};
+            boolean[] met = {false};
             every(frame.ui.frame.sheet, n -> {
-                if (!(n instanceof Labeled l) || !label.equalsIgnoreCase(l.getText())) return;
-                Parent cell = l.getParent();
-                for (int up = 0; up < 2 && cell != null; up++, cell = cell.getParent()) {
-                    int[] words = {0};
-                    every(cell, k -> { if (k instanceof Labeled m && m != l && m.getText() != null && !m.getText().isBlank()) words[0]++; });
-                    if (words[0] > 0) break;
-                }
-                every(cell, k -> { if (k instanceof Labeled m && m != l && m.getText() != null && !m.getText().isBlank()) out.add(tone(m)); });
+                if (!(n instanceof Labeled l) || l.getText() == null || l.getText().isBlank() || !out[0].isEmpty()) return;
+                if (met[0]) out[0] = tone(l);
+                String says = l.getText().replace("\u203a", "").strip();
+                met[0] |= label.equals(says) || label.toUpperCase().equals(says);
             });
-            return out;
+            return out[0];
         });
     }
 

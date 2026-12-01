@@ -26,8 +26,9 @@ import java.util.List;
  *   1. NOTHING YET IS ONE LINE. In a city a month old the central bank's Holdings is one line with a door to the dial and no table, its
  *      income of nothing one line, and neither Holdings nor History is a chip until it has something; a door to it still lands on it.
  *
- *   2. IT FITS, in the panel and wide, at 1920 x 1080 and at the laptop's 1536 x 864, and after a month: every page of the two tabs opens
- *      in the panel, nothing stands past its side, no words are cut short and none lie over others.
+ *   2. IT FITS, in the panel and wide, at 1920 x 1080 and at the laptop's 1536 x 864, after a month, in a city of millions, with its banks in
+ *      danger, on a peg and in a band: every page of the two tabs opens in the panel, nothing stands past its side, no words are cut
+ *      short and none lie over others.
  *
  *   3. THE DIALS, each one control. Its ends and its step are the model's, its thumb and its reading the value the model holds, on the
  *      step or off it; one step moves the model one step (a staged dial its staged value alone, until Apply), a drag says what it will
@@ -64,8 +65,8 @@ public class MoneyPagesCheck {
     /** The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. */
     static final double[][] WINDOWS = {{1920, 1080}, {1536, 864}};
 
-    /** How many months the played town has had: past a year, so inflation over the year is known. */
-    static final int MONTHS = 14;
+    /** How many months the played town has had at the least, and at the most while a year of prices is still to come (PriceIndex.hasRate()). */
+    static final int MONTHS = 14, MOST = 60;
 
     /** Two of the model's figures are the same to this: a double's own rounding. */
     static final double SAME = 1e-9;
@@ -123,6 +124,7 @@ public class MoneyPagesCheck {
             g = FollowBench.fx(() -> LongPlaytest.probeTodayCity(files, null));
             FollowBench.fx(() -> {
                 LongPlaytest.probePlay(g, months);
+                while (months >= MONTHS && !g.getPriceIndex().hasRate() && g.getMonth() < MOST) LongPlaytest.probePlay(g, g.getMonth() + 1);
                 return null;
             });
             b = new MoneyBench(g);
@@ -216,6 +218,45 @@ public class MoneyPagesCheck {
             month();
             whole(page + " after a month");
         }
+        everyPage("a city of millions", true, () -> {
+            BuildingManager bm = g.getBuildingManager();
+            for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (TIMES - 1), true);
+        });
+        everyPage("...its banks in danger", false, () -> {
+            Bank bank = g.getBank();
+            bank.setCash(bank.getCash() + .5 * bank.minimumEquity() - bank.equity());
+            CentralBank cb = g.getCentralBank();
+            double[] s = cb.toSaveArray();
+            s[CURRENCY] += 2 * Math.abs(cb.equity()) + 1e9;
+            s[TREASURY] += 1e9;
+            restore(cb, s, .4, 0);
+            g.getCapitalFlows().setStockForTest(Math.max(1e6, g.getForeignAccounts().getReserves() * 100));
+            g.getCapitalFlows().startStopForTest("the fixture's");
+        });
+        check("fixture: the bank is under its minimum and the central bank owes more than it holds", g.getBank().payoutStance() == Bank.Payout.UNDER_MINIMUM && g.getCentralBank().equity() < 0,
+                g.getBank().payoutStance() + " " + g.getCentralBank().equity());
+        everyPage("...its currency on a peg, a month on", true, () -> g.setCurrencyRegime(ForeignAccounts.Regime.PEG));
+        everyPage("...and in a band", true, () -> g.setCurrencyRegime(ForeignAccounts.Regime.BAND));
+        found(MONTHS);
+    }
+
+    /** How many of each of its buildings the city of millions has. */
+    static final int TIMES = 10_000;
+
+    /** The city put as it is told (with a month played on it, or as it stands), and every page of it in the panel and wide at the laptop's window. */
+    static void everyPage(String city, boolean played, Runnable put) throws Exception {
+        out.println("--- 2. " + city + " ---");
+        quietly(() -> b.frame.change(put));
+        if (played) month();
+        b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
+        for (String page : b.pages()) {
+            b.open(page);
+            whole(city + ", " + page);
+            b.wide();
+            whole(city + ", " + page + " wide");
+            b.panel();
+        }
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
     }
 
     static void whole(String page) throws Exception {
@@ -465,7 +506,7 @@ public class MoneyPagesCheck {
         }
         // The figures at the top of every page of the central bank are doors: the rate's is the dial's.
         b.open("central/Balance sheet");
-        b.frame.pageButton("POLICY RATE");
+        b.frame.pageButton("Policy rate");
         check("the rate's figure opens its dial", MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(MoneyBench.RATE), b.bankAt());
     }
 
@@ -485,8 +526,8 @@ public class MoneyPagesCheck {
         b.open(page);
         for (boolean wide : new boolean[] {false, true}) {
             if (wide) b.wide();
-            List<String> tones = b.figureTones(label);
-            check(what + ": " + name(tone) + " at the top of " + page + (wide ? ", wide" : ", in the panel"), tones.contains(tone), tones.stream().map(MoneyPagesCheck::name).toList().toString());
+            String at = b.figureTone(label);
+            check(what + ": " + name(tone) + " at the top of " + page + (wide ? ", wide" : ", in the panel"), tone.equals(at), name(at));
             if (wide) b.panel();
         }
     }
@@ -666,7 +707,6 @@ public class MoneyPagesCheck {
         for (KeptBench.Page p : pages) {
             KeptCheck.arrive(bench, p);
             Object[] r = FollowBench.fx(() -> {
-                java.util.Set<javafx.scene.Node> was = bench.nodesOnPage();
                 KeptCheck.month(g);
                 bench.drawKept(p);
                 bench.passes();
@@ -674,13 +714,11 @@ public class MoneyPagesCheck {
                 bench.drawKept(p);
                 bench.passes();
                 int again = bench.counts(p)[0];
-                java.util.Set<javafx.scene.Node> now = bench.nodesOnPage();
-                long same = now.stream().filter(was::contains).count();
-                return new Object[] {again, same, now.size(), month[0], KeptCheck.againstNew(bench, p)};
+                return new Object[] {again, month[0], month[1], KeptCheck.againstNew(bench, p)};
             });
-            check(p.name() + ": a redraw of the same month makes no node, a month keeps nine in ten (" + r[1] + " of " + r[2] + ")",
-                    (int) r[0] == 0 && (long) r[1] * 10 >= (int) r[2] * 9L, r[0] + " made again, " + r[3] + " made by the month");
-            check("...and it is equal to the page built new", r[4] == null, String.valueOf(r[4]));
+            check(p.name() + ": a redraw of the same month makes no node, a month hands back nine in ten (" + r[2] + " of " + ((int) r[1] + (int) r[2]) + ")",
+                    (int) r[0] == 0 && (int) r[1] * 10L <= (int) r[1] + (int) r[2], r[0] + " made again, " + r[1] + " made by the month");
+            check("...and it is equal to the page built new", r[3] == null, String.valueOf(r[3]));
         }
         // The panel and the wide page share no node: there and back, equal to one built new.
         for (KeptBench.Page p : pages) {

@@ -3394,6 +3394,11 @@ final class BankScreen {
         return box;
     }
 
+    /** A business's leverage in its row-card: a figure too small for two decimals is "under 0.01×", as its bar draws it. */
+    static String leverageWords(double leverage) {
+        return leverage > 0 && leverage < .01 ? "under 0.01×" : Formats.times(leverage);
+    }
+
     /** One business as a row-card in the panel: its name and its rate over prime, the figures in a line, its leverage on its scale with its default rate, its chips; a click opens its Cash & debt page. */
     VBox borrowerRow(Borrower b) {
         Label name = Kept.label(b.key());
@@ -3423,7 +3428,7 @@ final class BankScreen {
                 0, 10);
         HBox.setHgrow(lev, Priority.ALWAYS);
         lev.setMinWidth(LEVERAGE_BAR);
-        Label lean = figure("leverage " + Formats.times(b.leverage()), Palette.SIZE_LABEL + 1, levTone);
+        Label lean = figure("leverage " + leverageWords(b.leverage()), Palette.SIZE_LABEL + 1, levTone);
         Label defaults = figure((b.owesBank() + b.bonds() > 0 ? defaultShare(b.defaultRate()) : "none") + " default a year",
                 Palette.SIZE_LABEL, Palette.TEXT_LABEL);
         // The two words at either side of the bar are one width in every card, so the bars start and end level.
@@ -3471,7 +3476,7 @@ final class BankScreen {
     }
 
     /** The least a borrower's leverage bar is drawn at in the panel, and the widths of its words at either side of it (px). */
-    private static final double LEVERAGE_BAR = 110, LEAN_WIDE = 108, DEFAULT_WIDE = 150;
+    private static final double LEVERAGE_BAR = 110, LEAN_WIDE = 136, DEFAULT_WIDE = 150;
 
     /** One business as a card: its rate over prime, what it owes the bank and of its bonds, its leverage on its scale, its default rate, its chips; a click opens its Cash & debt page. */
     VBox borrowerCard(Borrower b) {
