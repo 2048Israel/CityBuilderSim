@@ -16985,7 +16985,7 @@ public class Game {
          * paid at. The posts the month struck were counted among the jobs and are paid with the households' wages already; their bill (the
          * pay, and the laboratories' other costs on top of it) is struck here for the treasury (finalUpdateEconomy(), TreasuryLine.RESEARCH).
          * The researchers (the faculty's 40% and the filled posts) then work the open problems, and a law find brings its lever forward.
-         * Nothing at all with no post and no school that hosts research; the default city's researchers are all idle.
+         * Nothing at all with no post, no founding faculty (EDU2) and no school that hosts research; the default city's researchers are all idle.
          */
         settleResearchBill(fill);
         workTheResearch(fill);

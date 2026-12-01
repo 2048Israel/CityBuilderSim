@@ -546,9 +546,15 @@ public class OutsideCheck {
             check("the premium is the dial times the staffed wage bill",
                     e.getEiPremiums(), e.getTaxPolicy().getEiPremiumRate()
                             * g.getPopulationManager().getTotalWage(), 1e-6);
-            check("the pool is the labour market's", u.getPool(), g.getPopulationManager().getUnemployed(), 1e-6);
-
+            // ...at the month's strike, before its classes (EDU2; REV-EDU2 P1-3): the students enrolled after it were in the pool and are out of
+            // the labour force at the month's end. The families hold the students as the strike had them (setSeekers()).
             FamilyModel f = g.getFamilies();
+            PopulationManager people = g.getPopulationManager();
+            double enrolled = people.getStudyingTotal() - f.getSeekers(FamilyModel.Seeker.STUDENT);
+            assertTrue("fixture: the town has students, and the month's classes moved them", people.getStudyingTotal() > 0 && enrolled != 0);
+            check("the pool is the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike",
+                    u.getPool(), Math.round(people.getLabourForce() + enrolled - people.getJobsFilled()), 1e-6);
+
             double adults = 0;
             for (FamilyStructure s : FamilyStructure.values()) adults += f.totalOf(s) * s.membersOf(AgeBand.ADULT);
             check("the families hold the adults who are not outside them",

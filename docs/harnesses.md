@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**279 harness files, 32,711 labelled assertions.** AllChecks runs 279 of them.
+**279 harness files, 32,713 labelled assertions.** AllChecks runs 279 of them.
 
 ## Which harnesses read which class
 
@@ -142,7 +142,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Formats](map/Formats.md) | AgricultureCheck, BuildAdviceCheck, BuildCardCheck, CarCheck, CurrencyCheck, FarmlandReserveCheck, FoodProcessingCheck, FormatsCheck, LandCheck, MoneySignCheck, MortgageCheck, PolicyPreviewCheck, ScaleCheck, SectorFlowCheck, SulphideLeachCheck, TradeCostCheck, WellCheck, ZoningCheck |
 | [Founding](map/Founding.md) | AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BridgeCheck, BridgeMapCheck, BuildAdviceCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, DeathCareFirstCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DriverlessTruckCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ExchangeRateCheck, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GridCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OutsideCheck, PartnerCallsCheck, PartnersCheck, PassThroughCheck, PlanCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDrawCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RoadCheck, SaveFileCheck, SectorFlowCheck, SectorStatementCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TreasuryCheck, TruckRouteCheck, VanCheck, Village1900Check, WageLadderCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, WorldCheck, WorldMoneysCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [FoundingName](map/FoundingName.md) | NewGameCheck |
-| [FoundingSchools](map/FoundingSchools.md) | AshbourneCheck, ChildcareCheck, CrimeCheck, DeathCareFirstCheck, DiscoveryCheck, EducationCheck, FoundingSchoolsCheck, HousingCheck, ScaleCheck |
+| [FoundingSchools](map/FoundingSchools.md) | AshbourneCheck, ChildcareCheck, DeathCareFirstCheck, DiscoveryCheck, EducationCheck, FoundingSchoolsCheck, HousingCheck, ScaleCheck |
 | [FoundingScreen](map/FoundingScreen.md) | **none** |
 | [Frame](map/Frame.md) | **none** |
 | [FrameBench](map/FrameBench.md) | FrameCheck, NeedsBarCheck |
@@ -8064,7 +8064,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L483 a null text has no paragraphs
 - **L485 each shipped file names the page**
 
-## CrimeCheck.java - 85 labelled assertions
+## CrimeCheck.java - 86 labelled assertions
 
 > Crime, the police and the prisons: every claim in
 > claude/crime-has-reasons.md, each with its own cause.
@@ -8127,45 +8127,46 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L211 a police station with half its staff patrols with half its officers
   - L214 ...and the buildings hold what they hold
 - **L217 6. a played city**
-  - L274 with only the founding constabulary, coverage is 4.32 officers over the city
-  - L276 ...and crime is above Canada's
-  - L277 a police station brings it well under
-  - L278 ...but not to nothing
-  - L279 every month passed the money audit, the thefts from the tills declared
-  - L280 every business's cash flow explained its till, the thefts a line of their own
-  - L281 fixture: something was stolen from the businesses
-  - L284 ...and the tills' lines add up to it
-  - L285 violence killed somebody
-  - L286 the graph holds this month's killed
-  - L289 injuries are on the sick rate
-  - L290 the crime notice is up exactly when crime is at 1.5x Canada's or worse
-  - L293 migration read last month's crime
-  - L299 a theft takes from the households' savings what it says it took
-  - L305 ...and handing it to the offenders puts every dollar back
-  - L316 fixture: a cell with nobody in it
-  - L317 fixture: the month wants a theft
-  - L320 an offender's weight on an empty cell is none of it creditable
-  - L326 ...so a theft with no offender's household to take it home takes nothing from the homes
-  - L327 ...nor from the tills
-  - L328 ...and records nothing stolen
-  - L332 fixture: somebody is in prison
-  - L334 the prisoners are out of the labour force
-  - L336 ...the whole of them
-  - L337 the pool is still the labour market's
-  - L341 the families hold the adults outside nothing: not the pool, the students or the prisoners
-  - L345 the prisoners' ledger holds the prisoners, as the month opened
-  - L347 ...pays no rent
-  - L348 ...buys no food
-  - L349 ...and pays no interest
-  - L350 ...and none of them is caught but not held with cells to spare
-  - L353 the treasury pays the police and the prisons
-  - L354 ...on the government's books
-  - L355 ...and it costs something
-- **L358 a save**
-  - L362 the crime comes back, the prisoners in their months
-  - L364 ...and out of the labour force on the load path
-  - L366 ...and the bill
-  - L367 ...and the ledger
+  - L271 with only the founding constabulary, coverage is 4.32 officers over the city
+  - L273 ...and crime is above Canada's
+  - L274 a police station brings it well under
+  - L275 ...but not to nothing
+  - L276 every month passed the money audit, the thefts from the tills declared
+  - L277 every business's cash flow explained its till, the thefts a line of their own
+  - L278 fixture: something was stolen from the businesses
+  - L281 ...and the tills' lines add up to it
+  - L282 violence killed somebody
+  - L283 the graph holds this month's killed
+  - L286 injuries are on the sick rate
+  - L287 the crime notice is up exactly when crime is at 1.5x Canada's or worse
+  - L290 migration read last month's crime
+  - L296 a theft takes from the households' savings what it says it took
+  - L302 ...and handing it to the offenders puts every dollar back
+  - L313 fixture: a cell with nobody in it
+  - L314 fixture: the month wants a theft
+  - L317 an offender's weight on an empty cell is none of it creditable
+  - L323 ...so a theft with no offender's household to take it home takes nothing from the homes
+  - L324 ...nor from the tills
+  - L325 ...and records nothing stolen
+  - L329 fixture: somebody is in prison
+  - L331 the prisoners are out of the labour force
+  - L333 ...the whole of them
+  - L339 fixture: the town has students, and the month's classes moved them
+  - L340 the pool is still the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike
+  - L344 the families hold the adults outside nothing: not the pool, the students or the prisoners
+  - L348 the prisoners' ledger holds the prisoners, as the month opened
+  - L350 ...pays no rent
+  - L351 ...buys no food
+  - L352 ...and pays no interest
+  - L353 ...and none of them is caught but not held with cells to spare
+  - L356 the treasury pays the police and the prisons
+  - L357 ...on the government's books
+  - L358 ...and it costs something
+- **L361 a save**
+  - L365 the crime comes back, the prisoners in their months
+  - L367 ...and out of the labour force on the load path
+  - L369 ...and the bill
+  - L370 ...and the ledger
 
 ## CrossingCheck.java - 54 labelled assertions
 
@@ -28653,7 +28654,7 @@ _(no printed sections or labelled assertions found)_
   - L835 every mortgage in
   - L836 no order in
 
-## OutsideCheck.java - 109 labelled assertions
+## OutsideCheck.java - 110 labelled assertions
 
 > The people outside the families: the out of work, the students, the
 > unhoused and the orphans (2026-09-11).
@@ -28753,41 +28754,42 @@ _(no printed sections or labelled assertions found)_
 - **L501 7. a real city: the treasury and the books agree**
   - L544 the treasury pays the EI the ring struck on the pool the month opened with
   - L546 the premium is the dial times the staffed wage bill
-  - L549 the pool is the labour market's
-  - L554 the families hold the adults who are not outside them
-  - L592 fixture: the city has more workers than posts
-  - L619 fixture: the closing cost filled posts
-  - L621 ...and put people on EI
-  - L634 the closing month pays the EI of the pool it opened with
-  - L636 ...and the out of work are credited that figure, the same month
-  - L639 fixture: the closing moved the bill, so a month's lag would show
-  - L641 fixture: there is EI to pay
-  - L644 the month after pays the bill the closing struck
-  - L646 ...and the out of work are credited it in the month it is paid
-  - L649 and both months pass the money audit
-- **L653 8. a city with a college: the students' money, and a save**
-  - L719 fixture: the stayers, the first finishers and the last finishers went into the university's courses
-  - L757 fixture: the college has students
-  - L765 fixture: the grant is on its default basis, a fixed amount at today's prices
-  - L768 the grant is the fixed amount at the month's expected price level, for every student
-  - L771 the students pay the tuition (Jerus: \"students pay it\")
-  - L773 ...and no family does
-  - L774 the treasury lent student loans
-  - L775 every month, the students the census saw finish left with their loans
-  - L777 fixture: people graduated
-  - L778 ...so the working families carry student loans
-  - L779 ...and graduates have repaid some of them
-  - L780 a student is never cut off
-  - L781 every month passed the money audit
-  - L787 the city saved
-  - L790 the student loans came back
-  - L791 ...and the pool
-  - L792 ...and who was on EI
-  - L793 ...and the EI dial
-  - L794 ...and the orphans
-  - L795 ...and who finished a course, which the families read next
-  - L797 fixture: somebody finished that month
-  - L799 a temporary directory for the save:
+  - L554 fixture: the town has students, and the month's classes moved them
+  - L555 the pool is the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike
+  - L560 the families hold the adults who are not outside them
+  - L598 fixture: the city has more workers than posts
+  - L625 fixture: the closing cost filled posts
+  - L627 ...and put people on EI
+  - L640 the closing month pays the EI of the pool it opened with
+  - L642 ...and the out of work are credited that figure, the same month
+  - L645 fixture: the closing moved the bill, so a month's lag would show
+  - L647 fixture: there is EI to pay
+  - L650 the month after pays the bill the closing struck
+  - L652 ...and the out of work are credited it in the month it is paid
+  - L655 and both months pass the money audit
+- **L659 8. a city with a college: the students' money, and a save**
+  - L725 fixture: the stayers, the first finishers and the last finishers went into the university's courses
+  - L763 fixture: the college has students
+  - L771 fixture: the grant is on its default basis, a fixed amount at today's prices
+  - L774 the grant is the fixed amount at the month's expected price level, for every student
+  - L777 the students pay the tuition (Jerus: \"students pay it\")
+  - L779 ...and no family does
+  - L780 the treasury lent student loans
+  - L781 every month, the students the census saw finish left with their loans
+  - L783 fixture: people graduated
+  - L784 ...so the working families carry student loans
+  - L785 ...and graduates have repaid some of them
+  - L786 a student is never cut off
+  - L787 every month passed the money audit
+  - L793 the city saved
+  - L796 the student loans came back
+  - L797 ...and the pool
+  - L798 ...and who was on EI
+  - L799 ...and the EI dial
+  - L800 ...and the orphans
+  - L801 ...and who finished a course, which the families read next
+  - L803 fixture: somebody finished that month
+  - L805 a temporary directory for the save:
 
 ## OwnerCheck.java - 147 labelled assertions
 
@@ -36456,35 +36458,35 @@ _(no printed sections or labelled assertions found)_
   - L1036 ...and its businesses pay the city's price for it
   - L1051 ...and in any month its own pull parts from the city's by more, its take-home a person is under the city's:
   - L1165 the copy at K =
-  - L1174 fixture: neither city's bank fails in the months (EDU2)
-  - L1245 fixture: the grown city loads, to have its building sites emptied
-  - L1256 fixture: ...and nothing is under construction when the copies are taken (within
-  - L1472 the month's money audit closes, to the cent (BankCheck and four more)
-  - L1481 a sector's cash-flow statement closes (MortgageCheck, BankCheck)
-  - L1491 the bank's equity moved by its income and named causes (MortgageCheck, BankCheck)
-  - L1496 the money the audit saw made is the central bank's (LongPlaytest)
-  - L1500 M0 moved by the money made (LongPlaytest, already relative)
-  - L1508 nothing moved after the audit struck (LongPlaytest, MoneyCheck)
-  - L1513 the treasury's window opens where it closed (TreasuryCheck)
-  - L1517 the treasury's closing balance is its cash (TreasuryCheck)
-  - L1523 the treasury's bridge foots (TreasuryCheck)
-  - L1541 the history's GDP parts are the accounts' own, to the cent (HistoryCheck)
-  - L1544 the history's GDP parts add up to its GDP, to the cent (HistoryCheck)
-  - L1550 the history's net income is the sector books', to the cent (HistoryCheck)
-  - L1557 the history's bank figures are the bank's own, to the cent (HistoryCheck)
-  - L1570 ...
-  - L1629 no order judged on its interest asked the bond desk more than Game.deskCallsMost() times
-  - L1650 fixture: the free copy has ground for some building
-  - L1654 orderSize() (BA1) of a gap past the int range is the plots, never a wrapped negative:
-  - L1656 ...a gap of a million buildings is a million where the ground holds them, and the plots where it does not
-  - L1659 ...and the same gap in a building holding more is fewer: ceil(gap / capacity)
-  - L1681 every post,
-  - L1684 ...the posts on offer by job type add up to the total
-  - L1685 ...and the total is every post less those withheld plus the posts past the buildings
-  - L1690 every home is the stacks' quantity times their doors
-  - L1691 ...and the homes by size add up to it
-  - L1693 ...and the landlords' studio and family doors to it too
-  - L1695 the household places are the city's hundred for each founding endowment and the stacks' places
+  - L1176 fixture: neither city's bank fails in the months (EDU2)
+  - L1247 fixture: the grown city loads, to have its building sites emptied
+  - L1258 fixture: ...and nothing is under construction when the copies are taken (within
+  - L1474 the month's money audit closes, to the cent (BankCheck and four more)
+  - L1483 a sector's cash-flow statement closes (MortgageCheck, BankCheck)
+  - L1493 the bank's equity moved by its income and named causes (MortgageCheck, BankCheck)
+  - L1498 the money the audit saw made is the central bank's (LongPlaytest)
+  - L1502 M0 moved by the money made (LongPlaytest, already relative)
+  - L1510 nothing moved after the audit struck (LongPlaytest, MoneyCheck)
+  - L1515 the treasury's window opens where it closed (TreasuryCheck)
+  - L1519 the treasury's closing balance is its cash (TreasuryCheck)
+  - L1525 the treasury's bridge foots (TreasuryCheck)
+  - L1543 the history's GDP parts are the accounts' own, to the cent (HistoryCheck)
+  - L1546 the history's GDP parts add up to its GDP, to the cent (HistoryCheck)
+  - L1552 the history's net income is the sector books', to the cent (HistoryCheck)
+  - L1559 the history's bank figures are the bank's own, to the cent (HistoryCheck)
+  - L1572 ...
+  - L1631 no order judged on its interest asked the bond desk more than Game.deskCallsMost() times
+  - L1652 fixture: the free copy has ground for some building
+  - L1656 orderSize() (BA1) of a gap past the int range is the plots, never a wrapped negative:
+  - L1658 ...a gap of a million buildings is a million where the ground holds them, and the plots where it does not
+  - L1661 ...and the same gap in a building holding more is fewer: ceil(gap / capacity)
+  - L1683 every post,
+  - L1686 ...the posts on offer by job type add up to the total
+  - L1687 ...and the total is every post less those withheld plus the posts past the buildings
+  - L1692 every home is the stacks' quantity times their doors
+  - L1693 ...and the homes by size add up to it
+  - L1695 ...and the landlords' studio and family doors to it too
+  - L1697 the household places are the city's hundred for each founding endowment and the stacks' places
 
 ## SchoolingLadderCheck.java - 30 labelled assertions
 
@@ -39094,7 +39096,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      way LongPlaytest.main() does it (its switches, the village by hand, the advisor at the run's stops, the automatic works)
 >   2. THE RENT: 1901's wages pay for today's homes, so the 1900 village's homes ask a household alone well over TARGET_RENT_BURDEN of
 >      its households' take-home in rent (HousingMarket.aloneBurden(); RES3: on the typed market doubled-up households pay little or
->      nothing, so the paid burden is not what a mover reads), today's twin's ask a household alone DEAR_RENT times less of theirs (EDU2)
+>      nothing, so the paid burden is not what a mover reads), and today's twin's ask under DEAR_RENT times the target, the line the
 > ...
 
 - **L127 1. the two cities: the playtest's founding, the 1900 way and today's, played the playtest's way**
@@ -39103,66 +39105,66 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L130 both are played to month
 - **L156 2. the rent: 1901's wages pay for today's homes**
   - L178 the 1900 village's homes ask a household alone over
-  - L182 today's twin's homes ask a household alone
-  - L184 today's twin's homes ask under
-  - L186 so the 1900 village doubles up: a larger share of its households pay half shares, two households to a door, than today's twin's
-  - L189 ...and a mover there weighs a half share's ask, under what a household alone is asked
-  - L191 so the affordability pull cuts the 1900 village's draw, as Migration.affordabilityPull() strikes it
-  - L202 the rent is what binds: the pull strikes more off the city the 1900 village's jobs and homes would support than the room it leaves the village to grow
-  - L204 ...so the room it leaves the village to grow (the target over its people, less one) is under today's twin's
-  - L206 while today's twin's supports more than its people
-- **L220 3. the skills: posts drawn for today's diploma-holders, and 1901's workers**
-  - L226 the 1900 village's diploma posts outnumber its diploma workers over
-  - L228 today's twin's diploma workers cover its diploma posts
-  - L233 the 1900
-  - L236 the 1900 village could staff under MIN_STAFFABLE_TO_ORDER of a
-  - L240 today's twin's diploma workers at month
-  - L242 while the 1900 village's do not cover its own
-- **L249 4. the draw: smaller than the rent pull, no exporter built, and the money not what holds it**
-  - L259 the 1900 village draws a smaller share of today's twin's arrivals in the last
-  - L261 while people still arrive in today's twin
-  - L262 no
-  - L263 and its
-  - L268 the 1900 village's treasury holds cash and owes nothing, so the dated money is not what holds it
-  - L272 and it holds more cash a head than today's twin, which grows on less
-- **L279 5. the 1900 home (Recipes.HOMES_1900): built to 1900's standard, and the rent a 1901 household pays**
-  - L285 the 1900 home is built at about three tenths of today's: Recipes.homeScale() between a fifth and two fifths
-  - L287 the village's
-  - L290 its materials and its points are today's times the scale, rounded
-  - L294 and its plot is today's
-  - L295 the city knows the home is dated
-  - L302 the 1900 home's homes ask at most
-  - L304 and it draws more arrivals at the end of the five years than the stalled village
-- **L311 6. the apprentices (PopulationManager.APPRENTICES_1900): the young learn the year's trade at work**
-  - L316 the young learn trades in the 1900 village
-  - L317 as many as came of age times the year's trade share, there being no high school
-  - L320 so the village holds more diploma workers than the stalled one
-  - L322 and the stalled village, the switch off, made none
-- **L328 7. today's city does not move: both switches on and both off, the same city to the bit**
-  - L330 the same people
-  - L332 the same cash and the same month's GDP
-  - L335 the same rent burden and the same workers by band
-  - L337 the same
-  - L340 and no apprentice
-- **L347 8. the walk (Recipes.HOME_WALK): the home's cost moves with the households' pay, on its last twelve months' mean**
-  - L358 each month takes the households' pay once: the window grows by a month a month to PAY_MONTHS and holds there
-  - L362 the pay each month takes is Recipes.homeScaleOfPay() as the month before ended (the households' pay, founding money, over today's)
-  - L367 the
-  - L369 ...which the village's pay has moved off homeScale(), 1901's household, by more than a hundredth
-  - L378 the village saved and loaded into a fresh Game holds the same months, to the bit, and its
-  - L384 ...and a month on, both have taken the same month's pay and stand at the same scale, to the bit
-- **L519 9. the last horse: fitting every farm clears the captive crop**
-  - L529 fixture: unfitted farms feed their horses from the crop
-  - L537 fixture: every farm now has its tractor, so no crop is captive
-  - L540 the next crop keeps none of the last horse's feed
-- **L546 10. school diplomas cover the apprentice quota before degree outflow**
-  - L577 fixture: both school towns are founded the 1900 way with the same skilled heads
-  - L579 fixture: college and university students are due to finish next month
-  - L592 fixture: gross school diplomas already cover a positive apprentice quota
-  - L593 fixture: college and university completions leave the diploma band and put net movement below the quota
-  - L596 fixture: both controls have the same gross diplomas and net school/degree flows
-  - L598 Game adds no extra trade qualification after the schools cover the quota
-  - L600 the actual Game month keeps the school-only control's skilled heads, including degree outflow
+  - L180 today's twin's homes ask a household alone under
+  - L182 today's twin's homes ask under
+  - L184 so the 1900 village doubles up: a larger share of its households pay half shares, two households to a door, than today's twin's
+  - L187 ...and a mover there weighs a half share's ask, under what a household alone is asked
+  - L189 so the affordability pull cuts the 1900 village's draw, as Migration.affordabilityPull() strikes it
+  - L200 the rent is what binds: the pull strikes more off the city the 1900 village's jobs and homes would support than the room it leaves the village to grow
+  - L202 ...so the room it leaves the village to grow (the target over its people, less one) is under today's twin's
+  - L204 while today's twin's supports more than its people
+- **L218 3. the skills: posts drawn for today's diploma-holders, and 1901's workers**
+  - L224 the 1900 village's diploma posts outnumber its diploma workers over
+  - L226 today's twin's diploma workers cover its diploma posts
+  - L231 the 1900
+  - L234 the 1900 village could staff under MIN_STAFFABLE_TO_ORDER of a
+  - L238 today's twin's diploma workers at month
+  - L240 while the 1900 village's do not cover its own
+- **L247 4. the draw: smaller than the rent pull, no exporter built, and the money not what holds it**
+  - L257 the 1900 village draws a smaller share of today's twin's arrivals in the last
+  - L259 while people still arrive in today's twin
+  - L260 no
+  - L261 and its
+  - L266 the 1900 village's treasury holds cash and owes nothing, so the dated money is not what holds it
+  - L270 and it holds more cash a head than today's twin, which grows on less
+- **L277 5. the 1900 home (Recipes.HOMES_1900): built to 1900's standard, and the rent a 1901 household pays**
+  - L283 the 1900 home is built at about three tenths of today's: Recipes.homeScale() between a fifth and two fifths
+  - L285 the village's
+  - L288 its materials and its points are today's times the scale, rounded
+  - L292 and its plot is today's
+  - L293 the city knows the home is dated
+  - L300 the 1900 home's homes ask at most
+  - L302 and it draws more arrivals at the end of the five years than the stalled village
+- **L309 6. the apprentices (PopulationManager.APPRENTICES_1900): the young learn the year's trade at work**
+  - L314 the young learn trades in the 1900 village
+  - L315 as many as came of age times the year's trade share, there being no high school
+  - L318 so the village holds more diploma workers than the stalled one
+  - L320 and the stalled village, the switch off, made none
+- **L326 7. today's city does not move: both switches on and both off, the same city to the bit**
+  - L328 the same people
+  - L330 the same cash and the same month's GDP
+  - L333 the same rent burden and the same workers by band
+  - L335 the same
+  - L338 and no apprentice
+- **L345 8. the walk (Recipes.HOME_WALK): the home's cost moves with the households' pay, on its last twelve months' mean**
+  - L356 each month takes the households' pay once: the window grows by a month a month to PAY_MONTHS and holds there
+  - L360 the pay each month takes is Recipes.homeScaleOfPay() as the month before ended (the households' pay, founding money, over today's)
+  - L365 the
+  - L367 ...which the village's pay has moved off homeScale(), 1901's household, by more than a hundredth
+  - L376 the village saved and loaded into a fresh Game holds the same months, to the bit, and its
+  - L382 ...and a month on, both have taken the same month's pay and stand at the same scale, to the bit
+- **L517 9. the last horse: fitting every farm clears the captive crop**
+  - L527 fixture: unfitted farms feed their horses from the crop
+  - L535 fixture: every farm now has its tractor, so no crop is captive
+  - L538 the next crop keeps none of the last horse's feed
+- **L544 10. school diplomas cover the apprentice quota before degree outflow**
+  - L575 fixture: both school towns are founded the 1900 way with the same skilled heads
+  - L577 fixture: college and university students are due to finish next month
+  - L590 fixture: gross school diplomas already cover a positive apprentice quota
+  - L591 fixture: college and university completions leave the diploma band and put net movement below the quota
+  - L594 fixture: both controls have the same gross diplomas and net school/degree flows
+  - L596 Game adds no extra trade qualification after the schools cover the quota
+  - L598 the actual Game month keeps the school-only control's skilled heads, including degree outflow
 
 ## WageLadderCheck.java - 63 labelled assertions
 

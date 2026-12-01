@@ -15,8 +15,9 @@ import java.io.PrintStream;
  *      way LongPlaytest.main() does it (its switches, the village by hand, the advisor at the run's stops, the automatic works)
  *   2. THE RENT: 1901's wages pay for today's homes, so the 1900 village's homes ask a household alone well over TARGET_RENT_BURDEN of
  *      its households' take-home in rent (HousingMarket.aloneBurden(); RES3: on the typed market doubled-up households pay little or
- *      nothing, so the paid burden is not what a mover reads), today's twin's ask a household alone DEAR_RENT times less of theirs (EDU2)
- *      and, as it lives, under the line the village is over, DEAR_RENT times the target (0.277 at month 60 on EDU2). So the village doubles up as 1900's households did, two
+ *      nothing, so the paid burden is not what a mover reads), and today's twin's ask under DEAR_RENT times the target, the line the
+ *      village is over (0.331 at month 60 on 0.9.174, 0.232 on 0.9.159), without the founding schools (EDU2) and for the paid burden with
+ *      them; with them its students are housed and earn nothing, and its homes ask a household alone more, under the village's. So the village doubles up as 1900's households did, two
  *      households to a door on paid half shares, a larger share of them than today's twin's, and a mover there weighs a half share's
  *      ask (HousingMarket.askedBurden(), the orchestrator's call of 2026-11-25), under a household alone's. The affordability pull still
  *      cuts its draw below today's twin's, and the rent is what binds: the pull strikes more off the city the village's jobs and homes
@@ -132,7 +133,7 @@ public class Village1900Check {
         out.printf("   population at month %d: 1900 %d, today %d%n", MONTHS,
                 y1900.g.getPopulationManager().getPopulation(), today.g.getPopulationManager().getPopulation());
 
-        rent(y1900, today);
+        rent(y1900, today, play("village1900-schoolless", false, false, false, FoundingSchools.NONE));
         skills(y1900, today);
         stall(y1900, today);
 
@@ -152,7 +153,7 @@ public class Village1900Check {
 
     /* ---------------------------------------------------------------- 2 */
 
-    static void rent(Seen y1900, Seen today) {
+    static void rent(Seen y1900, Seen today, Seen schoolless) {
         out.println("\n--- 2. the rent: 1901's wages pay for today's homes ---");
         double target = ham.citybuildersim.sectors.RealEstate.TARGET_RENT_BURDEN;
         Migration m1900 = y1900.g.getMigration(), mToday = today.g.getMigration();
@@ -177,10 +178,16 @@ public class Village1900Check {
                 alone1900, aloneToday, shared1900[0], shared1900[1], sharedToday[0], sharedToday[1]);
         check("the 1900 village's homes ask a household alone over " + DEAR_RENT + " times TARGET_RENT_BURDEN of its households' take-home in rent",
                 alone1900 > DEAR_RENT * target, String.format("%.3f", alone1900));
-        // Against the 1900 village's own and not the line (EDU2): since a city is founded with a college's and a university's places, a tenth of
-        // the twin's workers study and earn nothing, and its homes ask a household alone .52 of the take-home that is left (.43 without them).
-        check("today's twin's homes ask a household alone " + DEAR_RENT + " times less of its take-home than the 1900 village's do",
-                aloneToday * DEAR_RENT < alone1900, String.format("%.3f against %.3f", aloneToday, alone1900));
+        // The line is the village's it was drawn for, without the founding schools (EDU2; REV-EDU2 P1-4). Their full-time students earn nothing
+        // and are housed, so the homes ask more of the take-home that is left, as today's do: of renter households whose head is a full-time
+        // student about two thirds pay over 30% of their income in rent, and half or more over half of it.
+        double aloneSchoolless = schoolless.g.getSectors().realEstate().housingMarket().aloneBurden(schoolless.g, schoolless.g.getHouseholds().getDisposableIncome());
+        check("a twin of today's without the founding schools: its homes ask a household alone under " + DEAR_RENT + " times TARGET_RENT_BURDEN, the line the 1900 village's are over",
+                aloneSchoolless < DEAR_RENT * target, String.format("%.3f", aloneSchoolless));
+        double students = today.g.getPopulationManager().getStudyingTotal();
+        check("...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's",
+                students > 0 && schoolless.g.getPopulationManager().getStudyingTotal() == 0 && aloneToday > aloneSchoolless && aloneToday < alone1900,
+                String.format("%.3f with %.0f students, against %.3f and %.3f", aloneToday, students, aloneSchoolless, alone1900));
         check("today's twin's homes ask under " + DEAR_RENT + " times TARGET_RENT_BURDEN, the line the 1900 village's are over",
                 bToday < DEAR_RENT * target, String.format("%.3f", bToday));
         check("so the 1900 village doubles up: a larger share of its households pay half shares, two households to a door, than today's twin's",
@@ -410,6 +417,11 @@ public class Village1900Check {
      * are set for the city's play and put back after it.
      */
     static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices) {
+        return play(label, the1900Way, home, apprentices, null);
+    }
+
+    /** ...and with the founding schools given, or its founding's own where none is (EDU2). */
+    static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices, FoundingSchools schools) {
         Seen seen = new Seen(the1900Way);
         PrintStream real = System.out, report = LongPlaytest.out;
         System.setOut(QUIET);
@@ -423,6 +435,7 @@ public class Village1900Check {
             Game g = new Game(GameFiles.scratch(label), founding);
             seen.g = g;
             g.run();
+            if (schools != null) g.getBuildingManager().setFoundingSchools(schools);
             g.getDebtManager().setAutopilot(LongPlaytest.AUTOPILOT);
             g.setRolloverMode(LongPlaytest.ROLLOVER);
             g.getCityMap();

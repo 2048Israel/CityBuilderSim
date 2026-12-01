@@ -1164,11 +1164,13 @@ public class ScaleCheck {
             Game g = trackCopy(root, sites, times[c], "track" + times[c], null);
             assertTrue("the copy at K = " + times[c] + " loads", g.getLoadFailure() == null);
             registers[c][0] = registersMiss(g);
+            // Read by its failures and not by isInsolvent(): the treasury resolves a failed bank in the same month (REV-EDU2 P1-2).
+            int failures = g.getBank().getFailures();
             for (int i = 0; i < FREE_MONTHS; i++) {
                 quietly(() -> g.simulateMonths(1));
                 seen[c][i] = new Figures(g);
                 registers[c][i + 1] = registersMiss(g);
-                failed |= g.getBank().isInsolvent();
+                failed |= g.getBank().getFailures() != failures;
             }
         }
         assertTrue("fixture: neither city's bank fails in the months (EDU2)", !failed);

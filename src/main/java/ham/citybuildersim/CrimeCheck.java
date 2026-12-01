@@ -227,9 +227,6 @@ public class CrimeCheck {
         for (Game g : new Game[] {bare, policed}) {
             quietly(() -> {
                 g.run();
-                // NO FOUNDING SCHOOLS (EDU2): the pool is the labour market's at its strike, before the month's enrolments and graduates, so in a
-                // town with students the two part by the month's change in them; this town's prisoners are what it measures.
-                g.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
                 // XR1 (2026-10-21): this city measures crime and its police, not the currency. Under THE FLOAT the bare
                 // twin stood at 1,586 people, 76% covered by the founding constabulary and 0.88x Canada, so "crime is
                 // above Canada's" had no city to read; the rate is held where the founding leaves it, in both twins.
@@ -257,6 +254,12 @@ public class CrimeCheck {
                 }
                 for (int m = 0; m < 72; m++) {
                     if (g == policed) prisonersBefore[0] = g.getCrime().prisoners();
+                    // The last month's classes are caused to move (EDU2): its founding schools' places are full month after month, and at the
+                    // dearest price nobody enrols as the month's graduates leave.
+                    if (g == policed && m == 71) {
+                        g.getEducation().setTuitionSubsidy(0);
+                        g.getEconomyManager().getTaxPolicy().setTuitionScale(TaxPolicy.MAX_TUITION_SCALE);
+                    }
                     g.simulateMonths(1);
                     worstAudit[0] = Math.max(worstAudit[0], g.getLastMoneyAudit().relative());
                     for (SectorBooks.SectorMonth s : g.getSectorBooks().thisMonth()) {
@@ -334,8 +337,14 @@ public class CrimeCheck {
         check("the prisoners are out of the labour force",
                 pm.getLabourForce(), pm.getWorkforce() - pm.getStudyingTotal() - cp.prisoners() - pm.getOwners(), 1e-9);
         check("...the whole of them", pm.getImprisoned(), cp.prisoners(), 1e-12);
-        check("the pool is still the labour market's", policed.getUnemployment().getPool(), pm.getUnemployed(), 1e-6);
+        // THE POOL IS THE LABOUR MARKET'S AT THE MONTH'S STRIKE (EDU2), which is before the month's classes: the students who enrolled after it
+        // are out of the labour force at the month's end and were in the pool, those who finished the other way. The families hold the
+        // students as the strike had them (setSeekers()).
         FamilyModel f = policed.getFamilies();
+        double enrolled = pm.getStudyingTotal() - f.getSeekers(FamilyModel.Seeker.STUDENT);
+        assertTrue("fixture: the town has students, and the month's classes moved them", pm.getStudyingTotal() > 0 && enrolled != 0);
+        check("the pool is still the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike",
+                policed.getUnemployment().getPool(), Math.round(pm.getLabourForce() + enrolled - pm.getJobsFilled()), 1e-6);
         double inFamilies = 0;
         for (FamilyStructure s : FamilyStructure.values()) inFamilies += f.totalOf(s) * s.membersOf(AgeBand.ADULT);
         check("the families hold the adults outside nothing: not the pool, the students or the prisoners",

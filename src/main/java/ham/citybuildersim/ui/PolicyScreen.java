@@ -6201,9 +6201,15 @@ final class PolicyScreen {
         Education schools = ui.game.getEducation();
         TaxPolicy policy = policy();
         double share = schools.getTuitionSubsidy();
-        double[] places = ui.game.getBuildingManager().getBuiltEducationPlaces();
-        boolean anyStanding = false;
-        for (EducationType kind : schoolKinds()) anyStanding |= places[kind.ordinal()] > 0;
+        // A school the city built: the founding schools' places (EDU2) were there before it.
+        BuildingManager buildings = ui.game.getBuildingManager();
+        double[] places = buildings.getBuiltEducationPlaces();
+        boolean anyStanding = false, founded = false;
+        for (EducationType kind : schoolKinds()) {
+            anyStanding |= places[kind.ordinal()] > buildings.foundingPlaces(kind);
+            founded |= buildings.foundingPlaces(kind) > 0;
+        }
+        boolean foundingOnly = founded;
 
         // Every dial on the page registered first, open or not, so the tray can name and apply them all.
         Lever shareLever = register(new Lever("tuition", "The city's share of tuition", share, 0, 1, .01,
@@ -6218,7 +6224,9 @@ final class PolicyScreen {
         if (!anyStanding) {
             page.getChildren().add(Kept.scope("noSchool", () -> {
                 HBox banner = statusBanner("No school yet", Palette.TEXT_LABEL,
-                        "No school is standing yet. The dials still set the price, the share and the grant for the first one.",
+                        foundingOnly ? "The city has built no school of its own yet. The dials set the price, the share and the grant of the founding schools' places, "
+                                + "and of the first it builds."
+                                : "No school is standing yet. The dials still set the price, the share and the grant for the first one.",
                         Icons.EDUCATION);
                 banner.getChildren().add(doorPill("Build · Education", Icons.BUILD, Palette.BUILDING,
                         () -> ui.buildScreen.openCategory(BuildAdvice.EDUCATION)));
