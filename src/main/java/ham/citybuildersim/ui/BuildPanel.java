@@ -610,15 +610,9 @@ final class BuildPanel {
         figure.setMinWidth(Region.USE_PREF_SIZE);
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        Label why = Kept.label("why ›");
-        why.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.PEOPLE) + " -fx-cursor: hand;");
-        why.setMinWidth(Region.USE_PREF_SIZE);
+        Label why = Pieces.door("why", Palette.PEOPLE, () -> build.why(m));
         Kept.tip(why, BuildAdvice.roadKind(m) ? "What is on the road: Infrastructure" : m.kind() == BuildAdvice.Kind.TRANSIT ? "Who rides: Infrastructure"
                 : "The Services page behind this reading", 300);
-        Kept.give(why.onMouseClickedProperty(), e -> {
-            e.consume();
-            build.why(m);
-        });
         HBox top = Kept.row(6, title(m.label(), on ? Palette.TEXT_HEAD : Palette.TEXT_LABEL), figure, gap, why);
         top.setAlignment(Pos.CENTER_LEFT);
         Label said = Kept.label(w.shortLine() + (w.units() > 0 ? " · " + w.onSite() : ""));

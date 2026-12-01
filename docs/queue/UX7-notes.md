@@ -76,3 +76,41 @@ Measured on main's classes, on copies of the saves in scratch: the young town (m
 - **Cut, and said elsewhere:** who builds this (the market set's label's tip), the constraints bar (the foot's limits), the page's key line (the wide Overview keeps it).
 - **The checks' `MapHooksCheck` 14** is the ghost's: a harness of its own would have made the pick ALL for one registry line. DM5 holds the map harnesses; the section is
   one method and one call.
+
+## 5. The checks
+
+- **New:** `BuildCardCheck` 16 (the tiles: every kind once, in its family and group; the counts by owner; ★ never on a loser; the filters, the toggle, the
+  sorts, the fold's counts; 167 kinds in 53 groups, Industry's 18 in five families; 77 kinds would lose, 7 groups whose cheapest loses, 30 stars).
+  `MapHooksCheck` 14 (the ghost: the button starts it; "fits" on bare dry ground of the city's; why not over a building, by its name, over water and
+  off the city's land; a click that fits orders one through the order's own road, and one that does not orders none; the card of a building does not
+  open under the click; Esc, another category and another city stop it, another tile's goes on with that kind). `KeptCheck` 107 (the pages wide, every filter,
+  sort and fold), last of its pages: a choice there is a month of the played city, and section 44's covered-funding fixture went red when the new choices stood in 38.
+- **Mutations** (the mechanism reverted, the section rerun): `BuildCardCheck` 16: 13 of 13 red - a group dropped 1, a site's owner 3, a star that ignores the loss 2,
+  a loser past a thousand months 3, the city's-own toggle 1, the shortfall's order reversed 1, the groups unordered 1, the supply's two figures swapped 1,
+  every count the city's 3, needed whatever the ring 1, staffed with fewer posts 1, the fold's count 4, the dearest first 1.
+  `MapHooksCheck` 14: 13 of 13 red (the thirteenth, "the click opens the card too", stayed green until its assertion clicked a building's own point).
+- **The draw** (`ui.redraw()` with its layout, big city, month 2,405, before on main's classes, after on the branch's, a loaded machine): Industry 784.69 ms
+  (median; p90 1,664.76; 13,162 nodes, 13,507 px) to 125.50 (p90 161.54; 1,363 nodes, 984 px; 42.33 in a quieter run); Homes 189.31 (2,328 nodes) to 67.43 (361
+  nodes; 23.23 quieter); Utilities 503.46 (463 nodes; noisy) to 31.43 (360 nodes; 13.79 quieter). The Overview after is 23.69 (396 nodes). Nothing is weighed a month:
+  the page's figures are asked when it draws, once a kind, as the old cards were.
+- **No ensemble, and no trace:** no model file a month runs is in the batch. `BuildCard` is the one model class changed, and it gained readers only; what calls them is
+  the screen and the harnesses. `LongPlaytest` runs in the pick (below).
+- **The pick** (`tools/pick.sh origin/main HEAD`): 60 of 288 harnesses; "read by no harness": Frame, MapCards, MapView. PICKLINE
+
+## 6. The pictures
+
+`docs/studies/ux7/README.md`: six pairs (the Overview, Homes and Industry; the young town at month 114 and the big city at month 2,405; main f8cbfa658 against
+the branch) and six states (the card, the folds, a filter, the ghost, the wide tables).
+
+## 7. For the manual
+
+Not this batch's. What its chapter on building should say next time:
+
+- Build opens beside the map. The two labelled sets are the categories: the city's job, each with a dot for its need, and the market's, which you may add to. The path's "Build" is the
+  Overview. Wide opens a category as one table.
+- A building is a tile: its icon, its name, how many stand (pink the city's, violet the market's) and how many are on site (+n, in the payer's colour). ▲ its
+  owner would lose at today's prices; ★ the most per money of those that pay; dashed, none standing. A family folds and keeps its counts.
+- Filters: Needed now, Can staff, All; the city's own. Sort: the game's order, the price in months, the shortfall, how many stand.
+- Pick a tile for the card at the foot: what it makes, what it costs all in, its price in months, its staff, and what its owner would make. "Place on the map" hands you the ghost: a click
+  where it fits orders one; the map chooses the plot when it opens. "Build n" orders n on the best plot. Esc stops placing.
+- Construction (Sites, Timeline, Demolish) is the "n sites" chip.

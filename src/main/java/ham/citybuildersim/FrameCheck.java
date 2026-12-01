@@ -489,6 +489,8 @@ public class FrameCheck {
         b.keyDown(KeyCode.W);
         boolean held = b.mapPanHeld();
         check("fixture: W held on the map pans it", held);
+        // Build has a narrow form since UX7: taken from it for this one, and given back.
+        b.narrow("handleAllBuildingMenus", false);
         b.key(KeyCode.DIGIT1);
         String opened1 = b.screen();
         boolean over = "wide".equals(b.mode());
@@ -500,6 +502,7 @@ public class FrameCheck {
         check("...and W let go under it leaves the map still: no key held, the view where it was",
                 held && over && !b.mapPanHeld() && same(still0, still1), "\n      view " + Arrays.toString(still0) + ", then " + Arrays.toString(still1));
         b.open("ground", null, null);
+        b.narrow("handleAllBuildingMenus", true);
 
         b.rail("population");
         b.scrollTo(SCROLLED);

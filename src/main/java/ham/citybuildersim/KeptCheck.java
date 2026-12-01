@@ -2838,7 +2838,7 @@ public class KeptCheck {
             bench.passes();
             return null;
         });
-        for (String kind : List.of("jobTile", "marketTile", "door")) {
+        for (String kind : List.of("jobTile", "marketTile")) {
             String d = fx(() -> bench.hoverKept(kind, () -> bench.drawKept(overview)));
             hoverLine(found, "the Build Overview, wide", kind, d);
         }
@@ -3109,7 +3109,12 @@ public class KeptCheck {
         java.util.Map<String, Integer> finds = new java.util.HashMap<>(town.getResearch().foundHere());
         finds.put("PE1", 9);
         ResearchViewCheck.setFinds(town, finds);
-        KeptBench bench = fx(() -> new KeptBench(town));
+        // Beside the map, where its tiles are (UX7); the catalogue's row says NEW in its name's colour.
+        KeptBench bench = fx(() -> {
+            KeptBench of = new KeptBench(town);
+            of.narrow(true);
+            return of;
+        });
         BuildingsTemplate furnace = ResearchViewCheck.template(town, "Electric Arc Furnace");
         ResearchView.Origin origin = ResearchView.origin(town, furnace);
         List<BuildingsTemplate> fresh = ResearchView.newTemplates(town);
