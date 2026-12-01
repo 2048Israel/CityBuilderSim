@@ -3762,6 +3762,9 @@ public final class Pieces {
         });
     }
 
+    /** What a letter of a fact's label takes, what one of its figure takes, and what the two have of a line in the panel (UX10): past it the figure stands under its label. */
+    static final double FACT_WORD = 6.4, FACT_FIGURE = 7.7, FACT_LINE = 430;
+
     /**
      * A fact grid: a sector's lines as figures. A HEAD is a small heading; a
      * LINE is its label at the left, wrapping, and its figure at the right in
@@ -3818,6 +3821,30 @@ public final class Pieces {
                             group = Kept.scope(groupKey, () -> Kept.column(2));
                             groups.add(group);
                         }
+                        // ...a figure too long for its label's line in the panel stands under it (UX10).
+                        boolean under = StatementView.narrow() && l.label().length() * FACT_WORD + l.value().length() * FACT_FIGURE > FACT_LINE;
+                        if (under) {
+                            HBox over = Kept.scope(groupKey + "/over:" + l.label(), () -> {
+                                Label what = Kept.label(l.label());
+                                what.setWrapText(true);
+                                what.setMinWidth(0);
+                                what.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+                                HBox r = Kept.row(Palette.GAP_TIGHT, what);
+                                r.setAlignment(Pos.CENTER_LEFT);
+                                return r;
+                            });
+                            group.getChildren().addAll(over, Kept.scope(groupKey + "/under:" + l.label(), () -> {
+                                Label figure = Kept.label(l.value());
+                                figure.setWrapText(true);
+                                figure.setMaxWidth(Double.MAX_VALUE);
+                                String colour = tone == null ? null : tone.apply(l.tone());
+                                figure.setStyle(Palette.figure(Palette.SIZE_LABEL + 1, colour == null ? Palette.TEXT_HEAD : colour)
+                                        + " -fx-padding: 0 0 2 0; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 0 0 1 0;");
+                                return figure;
+                            }));
+                            last = over;
+                            continue;
+                        }
                         HBox row = Kept.scope(groupKey + "/line:" + l.label(), () -> {
                             Label what = Kept.label(l.label());
                             what.setWrapText(true);
@@ -3843,9 +3870,10 @@ public final class Pieces {
                     }
                 }
             }
-            javafx.scene.layout.GridPane grid = equalColumns(Math.max(1, columns), 24);
-            int[] used = new int[Math.max(1, columns)];
-            VBox[] col = new VBox[Math.max(1, columns)];
+            int across = StatementView.narrow() ? 1 : Math.max(1, columns);
+            javafx.scene.layout.GridPane grid = equalColumns(across, 24);
+            int[] used = new int[across];
+            VBox[] col = new VBox[across];
             for (int c = 0; c < col.length; c++) {
                 col[c] = Kept.scope("column:" + c, () -> Kept.column(Palette.GAP_LOOSE));
                 grid.add(col[c], c, 0);

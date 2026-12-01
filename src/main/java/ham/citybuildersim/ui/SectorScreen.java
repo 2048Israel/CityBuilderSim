@@ -5177,6 +5177,16 @@ final class SectorScreen {
         Label sub = Kept.label(REFINERY_SUB);
         sub.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         sub.setMinWidth(Region.USE_PREF_SIZE);
+        // ...in the panel its strip of products, and the picture in Wide (UX10): ribbons laid across 1,300 px say nothing in 500.
+        if (StatementView.narrow()) {
+            return Kept.scope("panel", () -> {
+                HBox top = Kept.row(Palette.GAP, head, infoButton(REFINERY_INFO, true));
+                top.setAlignment(Pos.CENTER_LEFT);
+                if (!v.drawn()) return card(top, Kept.scope("empty", () -> caption(RefineryView.emptyWords(v), Palette.TEXT_MUTED)));
+                return card(top, Kept.scope("strip", () -> refineryStrip(v)),
+                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "The refinery as a picture", REFINERY_SUB)));
+            });
+        }
         HBox row = Kept.row(Palette.GAP, head, infoButton(REFINERY_INFO, true), sub, spring());
         row.setAlignment(Pos.CENTER_LEFT);
         // Kept (KP4): what the card holds when there is nothing to draw is a scope of its own, and so is each part of what it holds when there is.
@@ -5483,20 +5493,39 @@ final class SectorScreen {
         head.setMinWidth(Region.USE_PREF_SIZE);
         Label words = Kept.label(RefineryView.STRIP_WORDS);
         words.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        HBox top = Kept.row(Palette.GAP_LOOSE, head, words);
-        top.setAlignment(Pos.BASELINE_LEFT);
+        Node top = stripTop(head, words);
         GridPane grid = Kept.grid();
         grid.setHgap(6);
+        grid.setVgap(6);
         List<RefineryView.Cell> cells = RefineryView.strip(v);
+        int across = stripAcross(grid, cells.size());
         for (int i = 0; i < cells.size(); i++) {
             RefineryView.Cell cell = cells.get(i);
-            javafx.scene.layout.ColumnConstraints c = new javafx.scene.layout.ColumnConstraints();
-            c.setPercentWidth(100.0 / cells.size());
-            Kept.columns(grid).add(c);
             // Kept (KP4): a scope a product, by its name, so one that comes or goes shifts no other cell's nodes.
-            grid.add(Kept.scope("cell:" + cell.name(), () -> stripCell(cell)), i, 0);
+            grid.add(Kept.scope("cell:" + cell.name(), () -> stripCell(cell)), i % across, i / across);
         }
         return Kept.column(6, top, grid);
+    }
+
+    /** A strip's columns: a cell each across the page, or two in the panel (UX10). */
+    private static int stripAcross(GridPane grid, int cells) {
+        int across = StatementView.narrow() ? 2 : Math.max(1, cells);
+        for (int i = 0; i < across; i++) {
+            javafx.scene.layout.ColumnConstraints c = new javafx.scene.layout.ColumnConstraints();
+            c.setPercentWidth(100.0 / across);
+            Kept.columns(grid).add(c);
+        }
+        return across;
+    }
+
+    /** A strip's heading and its words: beside it, or under it and wrapping in the panel. */
+    private static Node stripTop(Label head, Label words) {
+        words.setWrapText(StatementView.narrow());
+        words.setMinWidth(StatementView.narrow() ? 0 : Region.USE_COMPUTED_SIZE);
+        if (StatementView.narrow()) return Kept.scope("under", () -> Kept.column(2, head, words));
+        HBox top = Kept.row(Palette.GAP_LOOSE, head, words);
+        top.setAlignment(Pos.BASELINE_LEFT);
+        return top;
     }
 
     /** One product's cell: its swatch and name, its bar, and its five lines. */
@@ -5589,9 +5618,19 @@ final class SectorScreen {
         Label sub = Kept.label(IndustryPicture.subWords(v));
         sub.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         sub.setMinWidth(0);
+        IndustryPicture.Picture wide = IndustryPicture.picture(ui.game, v, PAGE_WIDE, IndustryPicture.HEIGHT);
+        // ...in the panel its cells, and the picture in Wide (UX10).
+        if (StatementView.narrow()) {
+            return Kept.scope("panel", () -> {
+                HBox top = Kept.row(Palette.GAP, head, infoButton(INDUSTRY_INFO, true));
+                top.setAlignment(Pos.CENTER_LEFT);
+                if (!v.drawn() || wide.empty()) return card(top, Kept.scope("empty", () -> caption(IndustryPicture.emptyWords(v), Palette.TEXT_MUTED)));
+                return card(top, Kept.scope("strip", () -> industryStrip(v)),
+                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "The industry as a picture", IndustryPicture.subWords(v))));
+            });
+        }
         HBox row = Kept.row(Palette.GAP, head, infoButton(INDUSTRY_INFO, true), sub, spring());
         row.setAlignment(Pos.CENTER_LEFT);
-        IndustryPicture.Picture wide = IndustryPicture.picture(ui.game, v, PAGE_WIDE, IndustryPicture.HEIGHT);
         // Kept (KP4): what the card holds when there is nothing to draw is a scope of its own, and so is each part of what it holds when there is.
         if (!v.drawn() || wide.empty()) {
             return card(row, Kept.scope("empty", () -> caption(IndustryPicture.emptyWords(v), Palette.TEXT_MUTED)));
@@ -5706,18 +5745,16 @@ final class SectorScreen {
         head.setMinWidth(Region.USE_PREF_SIZE);
         Label words = Kept.label(IndustryPicture.STRIP_WORDS);
         words.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        HBox top = Kept.row(Palette.GAP_LOOSE, head, words);
-        top.setAlignment(Pos.BASELINE_LEFT);
+        Node top = stripTop(head, words);
         GridPane grid = Kept.grid();
         grid.setHgap(6);
+        grid.setVgap(6);
         List<IndustryPicture.Cell> cells = IndustryPicture.strip(v);
+        int across = stripAcross(grid, cells.size());
         for (int i = 0; i < cells.size(); i++) {
             IndustryPicture.Cell cell = cells.get(i);
-            javafx.scene.layout.ColumnConstraints c = new javafx.scene.layout.ColumnConstraints();
-            c.setPercentWidth(100.0 / cells.size());
-            Kept.columns(grid).add(c);
             // Kept (KP4): a scope a cell, by its name, so one that comes or goes shifts no other cell's nodes.
-            grid.add(Kept.scope("cell:" + cell.name(), () -> industryCell(cell)), i, 0);
+            grid.add(Kept.scope("cell:" + cell.name(), () -> industryCell(cell)), i % across, i / across);
         }
         return Kept.column(6, top, grid);
     }
@@ -5828,16 +5865,21 @@ final class SectorScreen {
         List<Node> out = new ArrayList<>();
         // Kept (KP4): a scope a panel, so one that grows or goes shifts no node of another.
         out.add(Kept.scope("figures", () -> oilFigures(v)));
+        boolean narrow = StatementView.narrow();
         VBox wells = Kept.scope("wells", () -> oilWells(v)), units = Kept.scope("units", () -> oilUnits(v));
-        wells.setMinWidth(OilView.WELLS_W);
-        wells.setPrefWidth(OilView.WELLS_W);
-        wells.setMaxWidth(OilView.WELLS_W);
+        wells.setMinWidth(narrow ? 0 : OilView.WELLS_W);
+        wells.setPrefWidth(narrow ? Region.USE_COMPUTED_SIZE : OilView.WELLS_W);
+        wells.setMaxWidth(narrow ? Double.MAX_VALUE : OilView.WELLS_W);
         units.setMinWidth(0);
         units.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(units, Priority.ALWAYS);
-        HBox two = Kept.row(OilView.BOX_GAP, wells, units);
-        two.setAlignment(Pos.TOP_LEFT);
-        out.add(two);
+        HBox.setHgrow(units, narrow ? null : Priority.ALWAYS);
+        // ...the wells over the refinery in the panel (UX10).
+        if (narrow) out.addAll(List.of(wells, units));
+        else {
+            HBox two = Kept.row(OilView.BOX_GAP, wells, units);
+            two.setAlignment(Pos.TOP_LEFT);
+            out.add(two);
+        }
         out.add(Kept.scope("products", () -> oilProducts(v)));
         out.add(Kept.scope("reserve", () -> oilReserve(v)));
         return out;
@@ -5933,12 +5975,17 @@ final class SectorScreen {
     static GridPane oilFigures(OilView.View v) {
         GridPane grid = Kept.grid();
         grid.setHgap(OilView.TILE_GAP);
+        grid.setVgap(OilView.TILE_GAP);
         List<OilView.Figure> figures = OilView.figures(v);
+        boolean narrow = StatementView.narrow();
+        int across = narrow ? 2 : figures.size();
+        for (int i = 0; i < across; i++) {
+            javafx.scene.layout.ColumnConstraints c = new javafx.scene.layout.ColumnConstraints();
+            c.setPercentWidth(100.0 / across);
+            Kept.columns(grid).add(c);
+        }
         for (int i = 0; i < figures.size(); i++) {
             OilView.Figure f = figures.get(i);
-            javafx.scene.layout.ColumnConstraints c = new javafx.scene.layout.ColumnConstraints();
-            c.setPercentWidth(100.0 / figures.size());
-            Kept.columns(grid).add(c);
             // Kept (KP4): a scope a tile, by its label.
             grid.add(Kept.scope("tile:" + f.label(), () -> {
                 Label label = Kept.label(f.label());
@@ -5949,13 +5996,14 @@ final class SectorScreen {
                 Label line = Kept.label(f.line());
                 line.setStyle("-fx-font-size: " + OilView.TILE_WORDS + "px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
                 line.setMinWidth(0);
+                line.setWrapText(narrow);
                 VBox tile = Kept.column(2, label, value, line);
                 tile.setMaxWidth(Double.MAX_VALUE);
                 tile.setStyle(String.format("-fx-padding: 8 %s 8 %s; -fx-background-color: %s; -fx-background-radius: 4;"
                         + " -fx-border-color: %s; -fx-border-radius: 4;", OilView.TILE_PAD_X, OilView.TILE_PAD_X, Palette.RAISED, Palette.EDGE));
                 oilTip(tile, f.tip());
                 return tile;
-            }), i, 0);
+            }), i % across, i / across);
         }
         return grid;
     }
@@ -5980,18 +6028,22 @@ final class SectorScreen {
         // ...side by side, as tall as the taller (mockup 2's .wt grid).
         land.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         sea.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        boolean narrow = StatementView.narrow();
         GridPane cards = Kept.grid();
         cards.setHgap(OilView.CARD_GAP);
-        for (int i = 0; i < 2; i++) {
+        cards.setVgap(OilView.CARD_GAP);
+        for (int i = 0; i < (narrow ? 1 : 2); i++) {
             javafx.scene.layout.ColumnConstraints c = new javafx.scene.layout.ColumnConstraints();
-            c.setPercentWidth(50);
+            c.setPercentWidth(narrow ? 100 : 50);
             Kept.columns(cards).add(c);
         }
         cards.add(land, 0, 0);
-        cards.add(sea, 1, 0);
+        cards.add(sea, narrow ? 0 : 1, narrow ? 1 : 0);
 
-        HBox legend = Kept.row(10);
-        legend.setAlignment(Pos.CENTER_RIGHT);
+        HBox beside = narrow ? null : Kept.row(10);
+        if (beside != null) beside.setAlignment(Pos.CENTER_RIGHT);
+        javafx.scene.layout.FlowPane under = narrow ? Kept.flow(12, 4) : null;
+        javafx.scene.layout.Pane legend = narrow ? under : beside;
         for (OilView.Series s : v.series()) {
             // Kept (KP4): a scope a series, by its name.
             legend.getChildren().add(Kept.scope("series:" + s.name(), () -> {
@@ -6004,14 +6056,15 @@ final class SectorScreen {
             }));
         }
         javafx.scene.layout.Pane chart = Kept.plain();
-        chart.setMinSize(OilView.CHART_W, OilView.CHART_HEIGHT);
-        Pieces.prefSize(chart, OilView.CHART_W, OilView.CHART_HEIGHT);
-        chart.setMaxSize(OilView.CHART_W, OilView.CHART_HEIGHT);
+        double wide = narrow ? PanelPieces.WIDE - 2 * OilView.BOX_PAD_X - 2 * OilView.BOX_EDGE : OilView.CHART_W;
+        chart.setMinSize(wide, OilView.CHART_HEIGHT);
+        Pieces.prefSize(chart, wide, OilView.CHART_HEIGHT);
+        chart.setMaxSize(wide, OilView.CHART_HEIGHT);
         // Kept (KP4): the chart's shapes are the last draw's, in a scope of their own (paint() makes each kind in a scope of its own).
-        chart.getChildren().setAll(Kept.scope("chart", () -> paint(v.chart(OilView.CHART_W, OilView.CHART_HEIGHT), ui.game.getSectors())));
+        chart.getChildren().setAll(Kept.scope("chart", () -> paint(v.chart(wide, OilView.CHART_HEIGHT), ui.game.getSectors())));
 
         VBox box = oilBox(oilHead("THE WELLS", "by type", OIL_WELLS_INFO, null), cards,
-                oilHead("LOCAL CRUDE · B/D", null, null, legend), chart);
+                oilHead("LOCAL CRUDE · B/D", null, null, beside), under, chart);
         for (String w : OilView.drillingWords(v)) box.getChildren().add(oilWords(w, Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         return box;
     }
@@ -6128,7 +6181,8 @@ final class SectorScreen {
     }
 
     /** THE REFINERY: its units as a table, and the refiners' word. */
-    static VBox oilUnits(OilView.View v) {
+    VBox oilUnits(OilView.View v) {
+        if (StatementView.narrow()) return Kept.scope("panel", () -> oilUnitRows(v));
         boolean[] right = { false, true, true, true, false };
         GridPane t = oilTable(OilView.UNIT_WIDTHS, OilView.UNIT_HEADS, right);
         int row = 1;
@@ -6143,6 +6197,46 @@ final class SectorScreen {
         String w = OilView.orderingWords(v);
         if (w != null) box.getChildren().add(oilWords(w, Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         return box;
+    }
+
+    /** ...in the panel (UX10): a unit a few lines - its name, count and state, what it turns into what, its three figures named, and its words. */
+    private VBox oilUnitRows(OilView.View v) {
+        VBox rows = Kept.column(0);
+        boolean first = true;
+        for (OilView.UnitLine u : OilView.unitLines(v)) {
+            final boolean top = first;
+            first = false;
+            rows.getChildren().add(Kept.scope("unit:" + u.name(), () -> {
+                Label name = Kept.label(u.name());
+                name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT));
+                name.setMinWidth(0);
+                HBox head = Kept.row(6, name, oilFigure(u.count(), OilView.CELL, Palette.TEXT_MUTED), spring(), oilPill(u.state(), u.stateColour()));
+                head.setAlignment(Pos.CENTER_LEFT);
+                javafx.scene.layout.FlowPane figures = Kept.flow(16, 2);
+                figures.getChildren().addAll(
+                        unitFigure(OilView.UNIT_HEADS[1], u.barrels(), Palette.TEXT_LABEL),
+                        unitFigure(OilView.UNIT_HEADS[2], u.running(), "on site".equals(u.running()) ? Palette.ACCENT : "idle".equals(u.running()) ? Palette.WARN : Palette.TEXT_LABEL),
+                        unitFigure(OilView.UNIT_HEADS[3], u.spread(), u.spreadColour()));
+                VBox row = Kept.column(2, head, oilWords(u.what(), OilView.CELL, Palette.TEXT_MUTED), figures);
+                if (u.words() != null && !u.words().isEmpty()) row.getChildren().add(Kept.scope("words", () -> oilWords(u.words(), OilView.CELL, Palette.TEXT_MUTED)));
+                row.setStyle("-fx-padding: 6 0 6 0; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: " + (top ? 0 : 1) + " 0 0 0;");
+                oilTip(row, u.tip());
+                return row;
+            }));
+        }
+        VBox box = oilBox(oilHead("THE REFINERY", "its units", OIL_UNITS_INFO, null), rows);
+        box.getChildren().add(Kept.scope("spread", () -> oilWords("spread: what a unit makes less its feed, a litre of feed, at the city's own prices", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+        String w = OilView.orderingWords(v);
+        if (w != null) box.getChildren().add(Kept.scope("ordering", () -> oilWords(w, Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+        return box;
+    }
+
+    private static HBox unitFigure(String what, String figure, String tone) {
+        return Kept.scope("unitFigure:" + what, () -> {
+            HBox h = Kept.row(5, caption(what, Palette.TEXT_MUTED), oilFigure(figure, OilView.CELL, tone));
+            h.setAlignment(Pos.CENTER_LEFT);
+            return h;
+        });
     }
 
     /** One unit's two grid rows, a rule and its cells, from grid row `row` of the table. */
@@ -6171,7 +6265,8 @@ final class SectorScreen {
     }
 
     /** PRODUCTS: crude and the nine, a row each. */
-    static VBox oilProducts(OilView.View v) {
+    VBox oilProducts(OilView.View v) {
+        if (StatementView.narrow()) return Kept.scope("panel", () -> oilProductRows(v));
         boolean[] right = { false, true, true, true, true, true, true, true, false };
         GridPane t = oilTable(OilView.PRODUCT_WIDTHS, OilView.PRODUCT_HEADS, right);
         int row = 1;
@@ -6183,6 +6278,40 @@ final class SectorScreen {
         }
         return oilBox(oilHead("PRODUCTS", OilView.PRODUCTS_WORDS, OIL_PRODUCTS_INFO, oilWords(OilView.PRODUCTS_RIGHT,
                 Palette.SIZE_LABEL, Palette.TEXT_MUTED)), t);
+    }
+
+    /** The products' columns in the panel: the product takes the rest. */
+    static final double[] PANEL_PRODUCTS = { 0, 66, 64, 64, 64, 64 };
+
+    /** ...and their heads. */
+    static final String[] PANEL_PRODUCT_HEADS = { "Product", "price", "made", "used", "imports", "exports" };
+
+    /** The products in the panel (UX10): what each costs here and the month's litres; the world's price, its ladder and where each went are the wide table's. */
+    private VBox oilProductRows(OilView.View v) {
+        GridPane t = oilTable(PANEL_PRODUCTS, PANEL_PRODUCT_HEADS, new boolean[] { false, true, true, true, true, true });
+        int row = 1;
+        for (OilView.ProductLine p : OilView.productLines(v)) {
+            final int at = row;
+            Kept.scope("product:" + p.name(), () -> {
+                t.add(oilRule(), 0, at, PANEL_PRODUCTS.length, 1);
+                Label name = Kept.label(p.name());
+                name.setStyle("-fx-font-size: " + OilView.CELL + "px; -fx-text-fill: " + Palette.TEXT + ";");
+                name.setWrapText(true);
+                name.setMinWidth(0);
+                HBox first = Kept.row(7, oilSwatch(p.colour()), name);
+                first.setAlignment(Pos.CENTER_LEFT);
+                HBox c0 = oilCell(first, false);
+                oilTip(c0, p.tip());
+                t.add(c0, 0, at + 1);
+                String[] figs = { p.price(), p.made(), p.used(), p.imported(), p.exported() };
+                for (int i = 0; i < figs.length; i++) {
+                    t.add(oilCell(oilFigure(figs[i], OilView.CELL, i == 3 && p.hot() ? Palette.WARN : Palette.TEXT_LABEL), true), i + 1, at + 1);
+                }
+            });
+            row += 2;
+        }
+        return oilBox(oilHead("PRODUCTS", null, OIL_PRODUCTS_INFO, null), oilWords(OilView.PRODUCTS_WORDS, Palette.SIZE_LABEL, Palette.TEXT_MUTED), t,
+                Kept.scope("wide", () -> PanelPieces.openWide(ui, "The world's prices, and where each went", null)));
     }
 
     /** One product's two grid rows, a rule and its cells, from grid row `row` of the table. */
@@ -6212,13 +6341,14 @@ final class SectorScreen {
         GridPane facts = Kept.grid();
         facts.setHgap(24);
         facts.setVgap(2);
-        for (int i = 0; i < 2; i++) {
+        int across = StatementView.narrow() ? 1 : 2;
+        for (int i = 0; i < across; i++) {
             javafx.scene.layout.ColumnConstraints c = new javafx.scene.layout.ColumnConstraints();
-            c.setPercentWidth(50);
+            c.setPercentWidth(100.0 / across);
             Kept.columns(facts).add(c);
         }
         List<OilView.Fact> lines = OilView.reserveFacts(v);
-        for (int i = 0; i < lines.size(); i++) facts.add(oilFact(lines.get(i)), i % 2, i / 2);
+        for (int i = 0; i < lines.size(); i++) facts.add(oilFact(lines.get(i)), i % across, i / across);
         Game g = ui.game;
 
         // The two dials keep the player's hand (KP2: Kept.held in Ladder.build(), the listener added once and reading the
@@ -6425,11 +6555,12 @@ final class SectorScreen {
                     : b.berths() + " · " + BuildScreen.pct(b.use())));
         }
         port.add(Sector.Line.of("Dues to the city", m(p.duesPaid()) + " a month"));
-        GridPane trio = equalColumns(3, Palette.GAP_LOOSE);
+        boolean narrow = StatementView.narrow();
+        GridPane trio = equalColumns(narrow ? 1 : 3, Palette.GAP_LOOSE);
         // Kept (KP4): the legs card and a card a division are a scope each, the divisions keyed by their own.
         trio.add(Kept.scope(FreightView.Division.HAULAGE, () -> divisionCard("HAULAGE", FreightView.Division.HAULAGE, haul)), 0, 0);
-        trio.add(Kept.scope(FreightView.Division.RAIL, () -> divisionCard("RAIL", FreightView.Division.RAIL, rail)), 1, 0);
-        trio.add(Kept.scope(FreightView.Division.PORTS, () -> divisionCard("PORTS", FreightView.Division.PORTS, port)), 2, 0);
+        trio.add(Kept.scope(FreightView.Division.RAIL, () -> divisionCard("RAIL", FreightView.Division.RAIL, rail)), narrow ? 0 : 1, narrow ? 1 : 0);
+        trio.add(Kept.scope(FreightView.Division.PORTS, () -> divisionCard("PORTS", FreightView.Division.PORTS, port)), narrow ? 0 : 2, narrow ? 2 : 0);
         return List.of(Kept.scope("legs", () -> freightLegs(v.legs())), trio);
     }
 
@@ -6491,7 +6622,7 @@ final class SectorScreen {
         }
         key.getChildren().add(Kept.scope("hatched", () -> figure("hatched: paid abroad", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         VBox card = card(head("THE CITY'S FREIGHT THIS MONTH, IN LEGS", FREIGHT_LEGS_INFO,
-                hint("tonnes a month, by leg and mode")), rows, key);
+                StatementView.narrow() ? null : hint("tonnes a month, by leg and mode")), rows, key);
         if (!(scale > 0)) {
             card.getChildren().add(Kept.scope("none yet", () ->
                     caption("No freight has been hauled yet: the bars fill after the first month.", Palette.TEXT_MUTED)));
@@ -6724,6 +6855,9 @@ final class SectorScreen {
         HBox say = Kept.row(Palette.GAP_LOOSE, figure(words, Palette.SIZE_LEAD, Palette.TEXT_HEAD),
                 figure(note, Palette.SIZE_BODY, noteColour));
         say.setAlignment(Pos.BASELINE_LEFT);
+        if (StatementView.narrow()) {
+            return card(head(title, info, null), Kept.scope("said", () -> caption(sub, Palette.TEXT_MUTED)), say, bar, factGrid(lines, 1, SectorScreen::toneColour));
+        }
         return card(head(title, info, hint(sub)), say, bar, factGrid(lines, 2, SectorScreen::toneColour));
     }
 
@@ -6740,11 +6874,12 @@ final class SectorScreen {
         if (q.floor().isPresent() && floor > 0) ticks.add(new Tick(floor, Palette.TEXT_2, 2, "floor", null));
         if (q.target().isPresent() && target > 0) ticks.add(new Tick(target, Palette.TEXT_HEAD, 2, "target", null));
         SegmentBar bar = segmentBar(List.of(Segment.of(q.quote(), Palette.ACCENT)), top > 0 ? top * 1.25 : 1, ticks, 0, 8);
-        HBox tiles = Kept.row(Palette.GAP_SECTION,
-                quoteTile("FLOOR", floorIs, q.floor().isPresent() ? say(q, floor) : "—"),
+        VBox[] three = { quoteTile("FLOOR", floorIs, q.floor().isPresent() ? say(q, floor) : "—"),
                 quoteTile("TARGET", targetIs, q.target().isPresent() ? say(q, target) : "—"),
-                quoteTile("QUOTE", q.known() ? "in force" : "estimated: no month has struck it", say(q, q.quote())));
-        return card(head(title, info, hint(sub)), bar, tiles);
+                quoteTile("QUOTE", q.known() ? "in force" : "estimated: no month has struck it", say(q, q.quote())) };
+        // ...one under the other in the panel (UX10): "99% of the lorry rate" three times over is 700 px.
+        if (StatementView.narrow()) return card(head(title, info, hint(sub)), bar, Kept.scope("under", () -> Kept.column(6, three)));
+        return card(head(title, info, hint(sub)), bar, Kept.row(Palette.GAP_SECTION, three));
     }
 
     /** One of a quote's three figures: its name, the figure, what it is. */
@@ -7330,6 +7465,9 @@ final class SectorScreen {
         return Formats.INSTANCE.units(n, g);
     }
 
+    /** The plant's ring and its words, beside the cascade in the panel (UX10). */
+    static final double PLANT_RING = 170;
+
     /**
      * THE PLANT: how many stand and are on site; a ring of the rate it runs
      * at, sweeping up on a new month; the six throttles as a cascade, each its
@@ -7337,9 +7475,6 @@ final class SectorScreen {
      * and its posts filled. The landlords' ring is their homes let, with no
      * cascade; with nothing standing the ring is empty and says so.
      */
-    /** The plant's ring and its words, beside the cascade in the panel (UX10). */
-    static final double PLANT_RING = 170;
-
     VBox plantCard(Sector sector, SectorFlow.Flow flow, boolean animate) {
         SectorFlow.Plant p = flow.plant();
         Label count = Kept.label(p.none() ? "nothing standing"
