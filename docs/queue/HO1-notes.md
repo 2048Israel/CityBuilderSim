@@ -333,6 +333,29 @@ has more than one home per structure ★; else freehold.
   are), 528 of 4 kinds before; asking cohorts 0 at the month read, 1,426 settled by the last month's closings; L accounts 1; 5,874 requests at most, 61
   regions a group, 7 offerings. A month 318 ms (12 months; another town than the first reading's), heap 144 MB, a save 647 ms and a load 1,903 ms; the
   positions' JSON 1.85 MB, 496 KB gzipped with the HomeMarket's, of a slot's 9.5 MB.
+- **The vintages against the contracts** (the second look's item 1: what the count of pools costs; target/Ho1Ms, LongPlaytest's 1900 probe city with the
+  homes built as play builds them, thread CPU over the 60 months before each stop, laptop under six builders' load; before = 72976b1d1, after = the
+  contracts on 0.9.237; the two towns part early, so read the rows with their households, in thousands):
+
+  | month | | households | position rows / kinds | contracts | ms a month | homes' part | positions' JSON | a save |
+  |---|---|---|---|---|---|---|---|---|
+  | 362 | before | 899 | 12,440 / 156 | - | 400 | 47% | 4.8 MB | 726 ms |
+  | 362 | after | 879 | 1,680 / 16 | 352 + 352 | 202 | 41% | 6.1 MB | 553 ms |
+  | 1,203 | before | 2,040 | 26,026 / 274 | - | 1,228 | 60% | 10.3 MB | 1,371 ms |
+  | 1,205 | after | 5,850 | 4,590 / 34 | 360 + 360 | 776 | 49% | 19.2 MB | 2,041 ms |
+  | 2,405 | before | 19,089 | 51,150 / 392 | - | 2,667 | 64% | 19.9 MB | 2,558 ms |
+  | 2,405 | after | 76,918 | 8,704 / 64 | 347 + 347 | 2,043 | 51% | 35.7 MB | 2,236 ms |
+
+  The contracts cost the month less than the vintages did at every stop (a position is one array where it was up to eighteen rows), so no pool is merged.
+  LongPlaytest on the box, 2,405 months: 1,359 s before (565 ms a month), 751 s after (312), each beside other checks (load 11 to 15). Half of a late
+  month is still the homes' (51% at m2405): the search for a home is the largest part of it, the same before and after.
+  The save: a row's loans are saved as one Base64 string of their doubles' bits (HouseholdBalance.Packed); one a line, as Gson pretty-prints an array,
+  they were 24 MB of a 35 MB save at m913. Packed it is 8 bytes a loan and cannot be made smaller without giving up a bit: the doubles do not compress.
+  8,704 rows of up to 360 is its most here (cell x class x insured x lost, whatever the counts are).
+- **Three lookups made cheaper, bit for bit** (a profile of m1300's months: the homes' part was 3,636 of 5,329 samples, 1,431 of them plan() and 349 of
+  5,080 the list of every class made again for one of them): HousingInventory.stock(Key) reads the one class; HomeLoan.regions() sorts its cuts in arrays and
+  reads each cut's share once (Cuts); search() adds what a cell buys in a table in place of a map of records. A probe city's positions, households and
+  cash at m63, 125, 204, 302 and 422 are the same to the bit as 194c779d5's, and 308,022 regions of 4,000 random cells; m422's month 199 ms to 170.
 - **Integrated month.** Detroit m348-384, ms a month: on 544, owners not buying 214; HomeMarket.month is 28 of 937
   samples (3%). The 421 samples between are the map's (Gateways.run and EarthTerrain under CityMap.layRuns, the
   reconcile of a city that built more), not HO1's. Kingston m204-240: HomeMarket 4.9%.
@@ -532,13 +555,19 @@ Findings 2, 3, 5, 6 and 7 of the first look stood mended. Each mutation below is
    today's the first month asks and nothing is given. Reds: nothing given, in that town, 2 (the two lines alone); the bank never short of capital 11, both
    lines among them (after all 24 months); a lender that passes nothing 3: the stricter line and not main's.
 
-## Where I am (2026-11-30, 16:30)
+Found while measuring item 1 (the figures are under "The first played figures"): **the save** held each loan on its own line, 24 MB of a 35 MB save at m913;
+packed (Packed; HomeMarketCheck 39's two lines; mutated to a float a loan and no length read: 11 red). **BondPremiumCheck** met one red on 0.9.237's town:
+the desk's purchase from the households "booked nothing" to exactly 0, where Bank.takePaperOntoTheBook() says nothing "beyond the rounding of the lines' sum"
+(a face less its discount less its price, over several lines here): held to 1e-12 of what they raised; the premium booked as a loss, as before BPM1, is red
+at -0.0917 of it and 27 other lines.
 
-Done and pushed: the mends of REV-HO1's eight, 0.9.231 to 0.9.236 merged (KT2, HBS1, UX3, KTO1, WM1, GB7, ASH4-A), HomeMarketCheck 1-40 (1,159 checks).
-Green on the mends (laptop): HomeMarket, SaveFile, SectorStatement, Reload, BankRules, Bank, PriceLevel, BondPremium, Parking, HousingMarket,
-HousingInventory, Housing, Mortgage, BusinessServices, Equity; HousingDoorCheck's one red is FS11's; OrderDoorCheck's is main's; ScaleCheck's and
-CreditCrunchCheck's are known-reds rows (HT1-H); MapCheck's 13 are wall-clock lines under six builders' load (HO1 touches no map). LongPlaytest to
-m1836 without a FAIL before 0.9.236 stopped it. Left: the reviewer's look, the ensemble, the dry run.
+## Where I am (2026-11-30, 21:00)
+
+Done and pushed: the second look's four, 0.9.237 (FC3) and 0.9.238 (UX4, UX8, FAR1, KT4, KT3) merged (maps conflicted alone), HomeMarketCheck 1-41 (1,272
+checks). Green on the merged tree, on the box: HomeMarket, SaveFile, HousingMarket, HousingInventory, Parking, BondPremium, CreditCrunch, IssueCap, Reload,
+SectorStatement, KnownReds, HouseholdFlow, BankRules, ForeignChoice, PriceLevel, SaveSlot, LongPlaytest (2,405 months, 751 s beside ten others), and what
+those names match (Bank, CentralBank, Books, Card, Household, Housing, Mortgage and more); HousingDoorCheck's one red is FS11's and DenominationCheck's 16
+are main's rows (known-reds). Left: the third look (these four only), the ensemble, the dry run.
 
 - **A demolition over a family's home** (HousingDoorCheck's fire crashed: "Housing titles prevent removal"; play reached the same throw). The city's
   buy-out (Game.buyOutAndDemolish) pays the sector for a building it owns; with families' titles in the class, an order for more than Real Estate holds whole

@@ -1,4 +1,4 @@
-# IssueCapCheck.java - 938 lines · 31 methods · 6 constants · harnesses
+# IssueCapCheck.java - 947 lines · 32 methods · 6 constants · harnesses
 
 `ham/citybuildersim/IssueCapCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -52,21 +52,21 @@
 > 
 > Every fixture CAUSES its condition; every figure is read off the model's own getters and constants.
 
-**Uses:** [Auction](Auction.md) (155), [MoneyAudit](MoneyAudit.md) (15), [Game](Game.md) (14), [HouseholdBalance](HouseholdBalance.md) (12), [AshbourneCheck](AshbourneCheck.md) (11), [Debt](Debt.md) (8), [DebtManager](DebtManager.md) (8), [Household](Household.md) (7), [HoldingsRules](HoldingsRules.md) (4), [CentralBank](CentralBank.md) (3), [BondMarket](BondMarket.md) (3), [LongPlaytest](LongPlaytest.md) (2), [AuctionTally](AuctionTally.md) (2), [FloatingRateNote](FloatingRateNote.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [PriceLevel](PriceLevel.md) (1), [OwnerHousehold](OwnerHousehold.md) (1), [GameFiles](GameFiles.md) (1), [YieldCurve](YieldCurve.md) (1), [LongTermBond](LongTermBond.md) (1), [Sectors](Sectors.md) (1)
+**Uses:** [Auction](Auction.md) (156), [Game](Game.md) (15), [MoneyAudit](MoneyAudit.md) (15), [HouseholdBalance](HouseholdBalance.md) (12), [AshbourneCheck](AshbourneCheck.md) (11), [Debt](Debt.md) (8), [DebtManager](DebtManager.md) (8), [Household](Household.md) (7), [HoldingsRules](HoldingsRules.md) (4), [CentralBank](CentralBank.md) (3), [BondMarket](BondMarket.md) (3), [LongPlaytest](LongPlaytest.md) (2), [AuctionTally](AuctionTally.md) (2), [FloatingRateNote](FloatingRateNote.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [PriceLevel](PriceLevel.md) (1), [OwnerHousehold](OwnerHousehold.md) (1), [GameFiles](GameFiles.md) (1), [YieldCurve](YieldCurve.md) (1), [LongTermBond](LongTermBond.md) (1), [Sectors](Sectors.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 109 | what a sale was run on, and what the ledger holds of it |
-| 235 | 1. one large issue takes at most a quarter of each cell's spare |
-| 306 | 2. the rest falls to the bidders after the households |
-| 443 | 3. a small issue under the cap reads as on main, to the bit |
-| 473 | 4. nothing holds the bid |
-| 535 | 5. the cap fires in a played city |
-| 665 | what each cell paid, against the share of its own spare |
-| 706 | 6. a reopening over par: the cap is read in money |
-| 882 | 7. a business's bond at issue reads as on main |
+| 245 | 1. one large issue takes at most a quarter of each cell's spare |
+| 316 | 2. the rest falls to the bidders after the households |
+| 451 | 3. a small issue under the cap reads as on main, to the bit |
+| 481 | 4. nothing holds the bid |
+| 543 | 5. the cap fires in a played city |
+| 673 | what each cell paid, against the share of its own spare |
+| 714 | 6. a reopening over par: the cap is read in money |
+| 891 | 7. a business's bond at issue reads as on main |
 
 ## Constants
 
@@ -91,84 +91,85 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 878 | **type** `public class IssueCapCheck` | One issue of the city's paper takes at most a quarter of the households' savings past their cushion (ASH4-A; Jerus, 2026-11-29, "Yes cap for now"; docs/queue/ASH4-A.md, docs/queue/ASH4-notes.md). |
+| 61 | 887 | **type** `public class IssueCapCheck` | One issue of the city's paper takes at most a quarter of the households' savings past their cushion (ASH4-A; Jerus, 2026-11-29, "Yes cap for now"; docs/queue/ASH4-A.md, docs/queue/ASH4-notes.md). |
 | 85 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 90 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 97 | 5 | `static void within(String label, double actual, double expected, double by)` | ...to an absolute figure (a cent of the money audit), not a share of it. |
 | 103 | 5 | `static void quietly(Runnable r)` |  |
 
-### what a sale was run on, and what the ledger holds of it (lines 109-234)
+### what a sale was run on, and what the ledger holds of it (lines 109-244)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 116 | 1 | **type** `record Sold(Auction.Bidders bidders, Auction.Result result, double allotFace, double allotCash)` | The production sale of a 30-year bond: the bidders the auction ran on and what it came to, and the households' allotment the sale booked. |
 | 118 | 3 | `static Sold sell(Game g, double ask)` |  |
 | 123 | 19 | `static Sold sell(Game g, double ask, Auction.Cap cap)` | ...at this cap on the yield (section 6 sells at fair: Cap.at(0), which is never under fair). |
-| 144 | 5 | `static double pendingFace(Game g)` | The households' allotted face, on every piece of the city's paper still to settle (what Game.auctionBidders() nets off their spare, in cash). |
-| 150 | 5 | `static double pendingCash(Game g)` |  |
-| 156 | 4 | `static boolean anyPending(Game g)` |  |
-| 162 | 8 | `static double bareSpare(Game g)` | The households' spare as Game.auctionBidders() reads it, rebuilt from the cells and the ledger in the same order of summation. |
-| 171 | 3 | `static boolean sameBits(double a, double b)` |  |
-| 175 | 3 | `static String pct(double x)` |  |
-| 179 | 5 | `static double savingsInAll(HouseholdBalance hb)` |  |
-| 186 | 11 | `static void othersAreFilledPro(Auction.Result r, Auction.Bidders b)` | The households first and in full, the other three pro rata to their bids at the stop (Auction.run()): each fill is its bid times one share. |
-| 198 | 5 | `static void closes(Game g, String what)` |  |
-| 204 | 30 | `public static void main(String[] args) throws Exception` |  |
+| 148 | 4 | `static double pastEveryBid(Game g)` | An issue no bidders cover, at any yield: four times the households' spare (the cap binds) and, over it, the bank's room and the firms' idle cash, read before it is sold. |
+| 154 | 5 | `static double pendingFace(Game g)` | The households' allotted face, on every piece of the city's paper still to settle (what Game.auctionBidders() nets off their spare, in cash). |
+| 160 | 5 | `static double pendingCash(Game g)` |  |
+| 166 | 4 | `static boolean anyPending(Game g)` |  |
+| 172 | 8 | `static double bareSpare(Game g)` | The households' spare as Game.auctionBidders() reads it, rebuilt from the cells and the ledger in the same order of summation. |
+| 181 | 3 | `static boolean sameBits(double a, double b)` |  |
+| 185 | 3 | `static String pct(double x)` |  |
+| 189 | 5 | `static double savingsInAll(HouseholdBalance hb)` |  |
+| 196 | 11 | `static void othersAreFilledPro(Auction.Result r, Auction.Bidders b)` | The households first and in full, the other three pro rata to their bids at the stop (Auction.run()): each fill is its bid times one share. |
+| 208 | 5 | `static void closes(Game g, String what)` |  |
+| 214 | 30 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. one large issue takes at most a quarter of each cell's spare (lines 235-305)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 236 | 69 | `static void section1() throws Exception` |  |
-
-### 2. the rest falls to the bidders after the households (lines 306-442)
+### 1. one large issue takes at most a quarter of each cell's spare (lines 245-315)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 307 | 135 | `static void section2() throws Exception` |  |
+| 246 | 69 | `static void section1() throws Exception` |  |
 
-### 3. a small issue under the cap reads as on main, to the bit (lines 443-472)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 444 | 28 | `static void section3() throws Exception` |  |
-
-### 4. nothing holds the bid (lines 473-534)
+### 2. the rest falls to the bidders after the households (lines 316-450)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 474 | 60 | `static void section4() throws Exception` |  |
+| 317 | 133 | `static void section2() throws Exception` |  |
 
-### 5. the cap fires in a played city (lines 535-664)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 538 | 1 | **type** `record Call(int month, Auction.Bidders bidders, Auction.Result result)` | An auction the played city ran, in its month, on its bidders. |
-| 540 | 102 | `static void section5() throws Exception` |  |
-| 644 | 3 | `static double perFace(Auction.Result r)` | What a unit of face may cost the households at this sale's stop, as their bid read it: the dearest the sale could strike there or above, up to its ceiling. |
-| 649 | 4 | `static Auction.Bidders withBank(Auction.Bidders b, double room, double extra)` | These bidders with the bank's room and the funding it asks over fair set as given, the rest as they are. |
-| 655 | 3 | `static Auction.Fill mainBidsAt(double y, Auction.Bidders b, Auction.Ask a)` | The four bids at y on main's households' rule, read in face (min(want, spare x share, face), no money conversion): main's own at a share of 1. |
-| 660 | 4 | `static boolean bound(Call c)` | Whether the cap held the households' bid back at the stop of this auction: what they would have bid at it on main's rule is more. |
-
-### what each cell paid, against the share of its own spare (lines 665-705)
+### 3. a small issue under the cap reads as on main, to the bit (lines 451-480)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 668 | 37 | **type** `record Cells(Household[] cells, double[] savings, double[] cushions, double[] spares)` | The cells as they stood before a payment: savings, cushion and spare for paper, each cell's for every household of it. |
-| 670 | 10 | `static Cells of(HouseholdBalance hb)` _(in IssueCapCheck.Cells)_ |  |
-| 682 | 3 | `double paidSince(String what)` _(in IssueCapCheck.Cells)_ | What they paid since, in all; and the assertions that each cell paid at most the share of its spare to the cent, and none out of its cushion. |
-| 687 | 17 | `double paidSince(String what, double share)` _(in IssueCapCheck.Cells)_ | ...and at this share of its spare at most: 1 for a business's bond, which the cap does not reach. |
+| 452 | 28 | `static void section3() throws Exception` |  |
 
-### 6. a reopening over par: the cap is read in money (lines 706-881)
+### 4. nothing holds the bid (lines 481-542)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 707 | 174 | `static void section6() throws Exception` |  |
+| 482 | 60 | `static void section4() throws Exception` |  |
 
-### 7. a business's bond at issue reads as on main (lines 882-938)
+### 5. the cap fires in a played city (lines 543-672)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 883 | 48 | `static void section7() throws Exception` |  |
-| 933 | 5 | `static double businessRule(BondMarket.Demand dm, double y)` | What the households bid for a business's bond at this yield on main 0.9.226 (BondMarket.Demand.households()): the paper's share of the issue offered, out of all their spare. |
+| 546 | 1 | **type** `record Call(int month, Auction.Bidders bidders, Auction.Result result)` | An auction the played city ran, in its month, on its bidders. |
+| 548 | 102 | `static void section5() throws Exception` |  |
+| 652 | 3 | `static double perFace(Auction.Result r)` | What a unit of face may cost the households at this sale's stop, as their bid read it: the dearest the sale could strike there or above, up to its ceiling. |
+| 657 | 4 | `static Auction.Bidders withBank(Auction.Bidders b, double room, double extra)` | These bidders with the bank's room and the funding it asks over fair set as given, the rest as they are. |
+| 663 | 3 | `static Auction.Fill mainBidsAt(double y, Auction.Bidders b, Auction.Ask a)` | The four bids at y on main's households' rule, read in face (min(want, spare x share, face), no money conversion): main's own at a share of 1. |
+| 668 | 4 | `static boolean bound(Call c)` | Whether the cap held the households' bid back at the stop of this auction: what they would have bid at it on main's rule is more. |
+
+### what each cell paid, against the share of its own spare (lines 673-713)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 676 | 37 | **type** `record Cells(Household[] cells, double[] savings, double[] cushions, double[] spares)` | The cells as they stood before a payment: savings, cushion and spare for paper, each cell's for every household of it. |
+| 678 | 10 | `static Cells of(HouseholdBalance hb)` _(in IssueCapCheck.Cells)_ |  |
+| 690 | 3 | `double paidSince(String what)` _(in IssueCapCheck.Cells)_ | What they paid since, in all; and the assertions that each cell paid at most the share of its spare to the cent, and none out of its cushion. |
+| 695 | 17 | `double paidSince(String what, double share)` _(in IssueCapCheck.Cells)_ | ...and at this share of its spare at most: 1 for a business's bond, which the cap does not reach. |
+
+### 6. a reopening over par: the cap is read in money (lines 714-890)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 715 | 175 | `static void section6() throws Exception` |  |
+
+### 7. a business's bond at issue reads as on main (lines 891-947)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 892 | 48 | `static void section7() throws Exception` |  |
+| 942 | 5 | `static double businessRule(BondMarket.Demand dm, double y)` | What the households bid for a business's bond at this yield on main 0.9.226 (BondMarket.Demand.households()): the paper's share of the issue offered, out of all their spare. |
 
