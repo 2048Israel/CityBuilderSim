@@ -6,6 +6,7 @@ import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.CityNeeds;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.HousingMarket;
+import ham.citybuildersim.JobType;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -61,11 +62,29 @@ public final class BuildTiles {
         /** The groups the city is shortest of first. */
         SHORTFALL("the shortfall"),
         /** The kinds most of which stand first. */
-        STANDING("how many stand");
+        STANDING("how many stand"),
+        /** The catalogue's other columns: by name, the dearest first, the one its owner would make most on first, the most posts first. */
+        NAME("its name"), COST("all in"), OWNER("what its owner would make"), POSTS("its posts");
 
         private final String label;
         Sort(String label) { this.label = label; }
         public String label() { return label; }
+
+        /** Those the panel's menu offers; the rest are the catalogue's columns. */
+        public static final List<Sort> PANEL = List.of(ORDER, PRICE, SHORTFALL, STANDING);
+
+        /** A group's tiles in its order; null where it leaves them as they are. */
+        Comparator<Tile> tiles() {
+            switch (this) {
+                case PRICE:    return Comparator.comparingDouble(BuildTiles::price);
+                case STANDING: return Comparator.comparingLong(t -> -t.figures().owned());
+                case NAME:     return Comparator.comparing(Tile::name);
+                case COST:     return Comparator.comparingDouble(t -> -t.figures().price());
+                case OWNER:    return Comparator.comparingDouble(t -> t.investors() == null ? Double.POSITIVE_INFINITY : -t.investors().estimate());
+                case POSTS:    return Comparator.comparingLong(t -> -t.posts());
+                default:       return null;
+            }
+        }
     }
 
     /**
@@ -92,6 +111,13 @@ public final class BuildTiles {
 
         /** Neither stands nor is being built: drawn dashed. */
         public boolean none() { return figures.owned() == 0; }
+
+        /** The posts one opens with. */
+        public long posts() {
+            long n = 0;
+            for (JobType j : JobType.values()) n += figures.newUnit().getJobs(j);
+            return n;
+        }
 
         /** The city has something of its own in it: the kind is its own, or it has an order on its site. */
         public boolean mine() { return citys || onSite.citys() > 0; }
@@ -180,8 +206,7 @@ public final class BuildTiles {
                     List<Tile> kept = new ArrayList<>();
                     for (Tile t : c.tiles()) if (t.shown(show, mine) && (words.isEmpty() || t.name().toLowerCase().contains(words))) kept.add(t);
                     if (kept.isEmpty()) continue;
-                    if (sort == Sort.PRICE) kept.sort(Comparator.comparingDouble(BuildTiles::price));
-                    if (sort == Sort.STANDING) kept.sort(Comparator.comparingLong((Tile t) -> -t.figures().owned()));
+                    if (sort.tiles() != null) kept.sort(sort.tiles());
                     groups.add(c.with(kept));
                 }
                 if (groups.isEmpty()) continue;
