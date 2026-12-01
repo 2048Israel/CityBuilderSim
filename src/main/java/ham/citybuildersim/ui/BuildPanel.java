@@ -74,6 +74,9 @@ final class BuildPanel {
     /** The height the tiles ask for before they grow into what the head and the foot leave. */
     private static final double BODY_LEAST = 120;
 
+    /** The page's margin: the window's own padding under every page, taken back. */
+    private static final Insets FLUSH = new Insets(0, 0, -14, 0);
+
     private static final Insets HEAD = new Insets(6, 16, 8, 16), BODY = new Insets(8, 12, 14, 16), FOOT = new Insets(9, 16, 10, 16);
 
     private final UserInterface ui;
@@ -153,6 +156,8 @@ final class BuildPanel {
             p.setFillWidth(true);
             p.setMaxWidth(Double.MAX_VALUE);
             VBox.setVgrow(p, Priority.ALWAYS);
+            // The foot is the panel's own: the window's padding under a page is under its scroller's words, and nothing scrolls out here.
+            VBox.setMargin(p, FLUSH);
             return p;
         });
         ui.setPage(page);
@@ -563,7 +568,7 @@ final class BuildPanel {
         words.setStyle(BuildScreen.wordsAt(9.5, Palette.TEXT_MUTED));
         HBox row = Kept.row(6);
         row.setAlignment(Pos.CENTER_LEFT);
-        if (s != null) row.getChildren().add(Kept.scope("bar", () -> Pieces.bar(s.share(), supplyTone(s), 36, 4)));
+        if (s != null) row.getChildren().add(Kept.scope("bar", () -> Pieces.bar(s.used() < .5 ? 0 : s.share(), supplyTone(s), 36, 4)));
         row.getChildren().add(words);
         row.setMinWidth(0);
         return row;
@@ -585,7 +590,8 @@ final class BuildPanel {
         String made = BuildScreen.shortOrWhole(s.made()), used = BuildScreen.shortOrWhole(s.used());
         if (s.good() != null) {
             String what = BuildCard.goodWords(s.good());
-            return s.used() < .5 ? made + what + " made, none used" : made + " made of " + used + what + " used";
+            if (s.used() < .5) return s.made() < .5 ? "none made, none used" : made + what + " made, none used";
+            return s.isShort() ? made + " made of " + used + what + " used" : made + " made, " + used + what + " used";
         }
         switch (n.kind()) {
             case RAIL:   return "carries " + made + " of " + used + " t traded";

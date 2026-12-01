@@ -73,6 +73,8 @@ public final class ToastRoom {
         stack.getChildren().addListener((ListChangeListener<javafx.scene.Node>) c -> ask());
         stack.visibleProperty().addListener((o, was, now) -> ask());
         stack.parentProperty().addListener((o, was, now) -> ask());
+        // The page folded to the panel or back (UX7).
+        scroller.widthProperty().addListener((o, was, now) -> { if (!stack.getChildren().isEmpty()) ask(); });
         ask();
     }
 
@@ -87,7 +89,19 @@ public final class ToastRoom {
         Insets corner = StackPane.getMargin(stack);
         // A toast just added has not been styled yet (the pulse does it), and unstyled it has neither its padding nor its font.
         stack.applyCss();
+        if (beside(corner)) return 0;
         return Math.ceil(stack.prefHeight(-1)) + (corner == null ? 0 : corner.getBottom());
+    }
+
+    /**
+     * Whether the toasts stand wholly right of the scroller: over the map beside the panel, where they cover nothing of the page
+     * (UX7: Build's foot holds the panel's bottom, and rose a toast's height for each).
+     */
+    private boolean beside(Insets corner) {
+        if (!(stack.getParent() instanceof Region stage) || stage.getScene() == null || stage.getScene() != scroller.getScene()
+                || stage.getWidth() <= 0 || scroller.getWidth() <= 0) return false;
+        double left = stage.localToScene(stage.getWidth(), 0).getX() - (corner == null ? 0 : corner.getRight()) - stack.prefWidth(-1);
+        return scroller.localToScene(scroller.getWidth(), 0).getX() <= left;
     }
 
     /** A toast came or went, or the stack was shown, hidden or moved: fit once, when what is in flight has finished. */

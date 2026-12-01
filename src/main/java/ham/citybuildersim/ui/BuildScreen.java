@@ -368,6 +368,9 @@ public final class BuildScreen {
     private BuildAdvice.Measure landRing;
     private Region landCard;
 
+    /** Pixels of the page kept over the tile or the group it lands on: the group's name and its supply line. */
+    private static final double LAND_ABOVE = 56;
+
     /** A node brought to the top of the scroller it is in: the page's tiles', or the menu's (LandScreen's way). */
     private void bringToTop(Region target) {
         javafx.scene.Parent up = target.getParent();
@@ -379,7 +382,7 @@ public final class BuildScreen {
         javafx.geometry.Bounds at = content.sceneToLocal(target.localToScene(target.getBoundsInLocal()));
         double span = content.getBoundsInLocal().getHeight() - scroller.getViewportBounds().getHeight();
         if (at == null || span <= 0) return;
-        scroller.setVvalue(Math.max(0, Math.min(1, (at.getMinY() - 12) / span)));
+        scroller.setVvalue(Math.max(0, Math.min(1, (at.getMinY() - LAND_ABOVE) / span)));
     }
 
     /**
@@ -3957,6 +3960,7 @@ public final class BuildScreen {
     HBox ways(String current) {
         HBox row = Kept.row(6);
         row.setAlignment(Pos.CENTER_RIGHT);
+        row.getChildren().add(Kept.scope("receipt", () -> receiptCorner(pageTitle, pageCategories)));
         if (ui.game.getAutoBuilder().isOn() && !BuildAdvice.OVERVIEW.equals(current)) {
             row.getChildren().add(Kept.scope("auto", () -> {
                 Label chip = stepChip("auto ›", this::showOverview, true);
@@ -3972,7 +3976,6 @@ public final class BuildScreen {
             Kept.tip(chip, "Construction: what is on site, its timeline, and what may be demolished", 300);
             return chip;
         }));
-        row.getChildren().add(Kept.scope("receipt", () -> receiptCorner(pageTitle, pageCategories)));
         return row;
     }
 

@@ -34,7 +34,7 @@ import static ham.citybuildersim.ui.Money.unitPrice;
 final class BuildCatalogue {
 
     /** The columns' widths, in order: the group, the building, the city's, the market's, what it makes, all in, its price, its owner's month, its posts. */
-    static final double GROUP = 108, NAME = 196, COUNT = 50, MAKES = 138, COST = 66, PRICE = 92, OWNER = 84, POSTS = 46;
+    static final double GROUP = 108, NAME = 196, COUNT = 60, MAKES = 146, COST = 66, PRICE = 92, OWNER = 84, POSTS = 46;
 
     /** A table's width, and the room between two. */
     static final double WIDE = GROUP + NAME + 2 * COUNT + MAKES + COST + PRICE + OWNER + POSTS, APART = 18;
@@ -111,7 +111,7 @@ final class BuildCatalogue {
                 column("BUILDING", NAME, Pos.CENTER_LEFT, BuildTiles.Sort.NAME, "By name"),
                 column("CITY'S", COUNT, Pos.CENTER_RIGHT, market ? null : BuildTiles.Sort.STANDING, "The most standing first"),
                 column(market ? "MARKET'S" : "", COUNT, Pos.CENTER_RIGHT, market ? BuildTiles.Sort.STANDING : null, "The most standing first"),
-                column("GIVES A MONTH", MAKES, Pos.CENTER_RIGHT, null, null),
+                column("GIVES", MAKES, Pos.CENTER_RIGHT, null, null),
                 column("ALL IN", COST, Pos.CENTER_RIGHT, BuildTiles.Sort.COST, "The dearest first"),
                 column(market ? "ITS PRICE" : "ITS COST", PRICE, Pos.CENTER_RIGHT, BuildTiles.Sort.PRICE, market ? "In months of what it adds, the least first" : "Per unit of what it gives, the least first"),
                 column(market ? "ITS OWNER" : " ", OWNER, Pos.CENTER_RIGHT, market ? BuildTiles.Sort.OWNER : null, "What its owner would make on one a month, the most first"),
@@ -201,7 +201,7 @@ final class BuildCatalogue {
         HBox theirs = Kept.scope("theirs", () -> counted(t.onSite().markets(), t.marketsStanding(), Palette.BUSINESS));
 
         boolean kw = BuildCard.KILOWATTS.equals(f.words());
-        Label gives = cell(kw ? Money.power(f.figure()) : (BuildScreen.shortOrWhole(f.figure()) + " " + f.words().trim()).trim(), MAKES, Pos.CENTER_RIGHT);
+        Label gives = cell(kw ? Money.power(f.figure()) : (BuildScreen.shortOrWhole(f.figure()) + " " + f.words().trim()).trim().replace(" a month", "/mo"), MAKES, Pos.CENTER_RIGHT);
         gives.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL) + PADDED);
         Label cost = cell(unitPrice(f.price()), COST, Pos.CENTER_RIGHT);
         cost.setStyle(Palette.figure(Palette.SIZE_LABEL, f.price() <= ui.game.getCash() ? Palette.TEXT_BODY : Palette.BAD) + PADDED);
