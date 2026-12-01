@@ -338,6 +338,20 @@ trace directory. It discovers all CSV names and columns, rather than
 silently limiting equality to the old eight-file expectation. All latest
 verdicts remain pending; stale previous logs are not evidence for this run.
 
+The read-only fallback audit ended at 18:48: all 54 literal queries are
+present on the actual native command and expand to 58 native names. The
+verified active chain is launcher 19404, AllChecks 41136 (18:33:36), then
+LandCheck 44820 followed by LandmassCheck 30100. Seven fresh logs have green
+terminal markers and no FAIL lines: NewGame, Water, Substation, PowerPrice,
+EarthFounding, MoneyDates and Land. Landmass output/CPU were advancing;
+this is log-level progress, not a completed suite. No current NEW assertion
+was observed in those logs. The root `.started` marks the earlier box
+stage, the suite is not finished, and the old bank/new-red files are stale.
+Report, owned PID proofs and fresh-log attribution are archived in
+`target/SFP1-evidence/merged-0247/progress/`. No JVM or process signal was
+made by this audit; its owned work ended. The native call and separate
+matrix continue under their guards.
+
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
