@@ -52,11 +52,11 @@ over cells that lost all their households), left to it.
 
 | line | gate's, 0.9.235 | gate's, 0.9.239 | nightly's, 0.9.235 | before | now |
 |---|---|---|---|---|---|
-| Unfunded | 4.49e-3 | 6.18e-3 | 4.07e-3 | 9e-3 | 9e-3 (three times the larger is 2e-2: kept, **not widened**) |
+| Unfunded | 4.49e-3 | 6.18e-3 (the laptop 5.24e-3) | 4.07e-3 | 9e-3 | 9e-3 (three times the larger is 2e-2: kept, **not widened**) |
 | UnsettledIncome | 3.6e-17 | 3.3e-17 | 3.4e-17 | 5e-3 | 1e-7 |
 | UnsettledRent | 0 | 0 | 0 | 5e-4 | 1e-7 |
 | UnsettledFees | 4.9e-18 | 4.5e-18 | 5.2e-18 | 3e-5 | 1e-7 |
-| UnsettledShopping | 1.75e-5 | 2.08e-5 | 1.08e-5 | 7e-5 | 7e-5 |
+| UnsettledShopping | 1.75e-5 | 2.08e-5 (the laptop 2.18e-5) | 1.08e-5 | 7e-5 | 7e-5 |
 | CensusStranded | 0 | 0 | 0 | 2e-7 | 1e-7 |
 | CensusCreated | 0 | 0 | 0 | 7e-8 | 7e-8 (already the lower) |
 | BondFaceOrphaned | 4.0e-17 | 5.2e-17 | 4.3e-17 | 1e-7 | 1e-7 |
@@ -153,9 +153,11 @@ average annual principal and interest payable"). Not verified: the statute's tre
 - `./batch-check.sh --fast` exit 0, maps regenerated. `--pick` on the merged code (0.9.239, main db8e5f5d5) names 99 of
   279 harnesses, "review not needed - no money, saves or threading in the diff"; the pick is not ALL, so **no dry run**. It
   ran on the gate box: **exit 3**, only reds main's records name (InvestCheck, HousingDoorCheck, OrderDoorCheck,
-  RoadCheck among them). ER1Check and LongPlaytest are green in it. An earlier attempt of the pick, run in pieces on the
-  laptop, was stopped twice (a 2-hour background limit, then the gate box taken); its results are not counted here. After
-  the pick only comments and one bound (`UnsettledShopping` back to 7e-5) changed.
+  RoadCheck among them). ER1Check and LongPlaytest are green in it. An earlier attempt of the pick, a runner in pieces on
+  the laptop, was stopped at its 2-hour background limit and not restarted; its script went on as an orphan beside a second
+  run in the same `target/checks`, so its tree was ended by its own process ids and its results are not counted here. After
+  the pick only comments and one bound (`UnsettledShopping` back to 7e-5) changed: ER1Check and LongPlaytest ran again on the
+  laptop, exit 0.
 
 ## 7. Where the runs are
 

@@ -1368,14 +1368,14 @@ public class LongPlaytest {
        code that skipped the cells under HouseholdBalance.EMPTY_CELL. RES3 (0.9.216) settles every cell that holds anybody, so the
        fees, the incomes and the rents the cells took with them, and the census's two, read nought in the 2,400 months and the
        4,000 (both below a cent in every month). The measurements below are ARL1's own runs of the 1900 city: on 0.9.235's code
-       for the 4,000 and one of the 2,400s, on 0.9.239's for the other.
+       for the 4,000 and one of the 2,400s, on 0.9.239's for two more (the gate box's and the laptop's, which part).
 
        HL2 takes the lines to nought and deletes all of this.
        ================================================================== */
 
     /** The part in ten million the identity itself allows (audit()'s 1e-7 of what moved), the bound of a line that fired in neither run it was set from. */
     static final double OWN_BOUND_UNFIRED = 1e-7;
-    /** Unfunded: a mean monthly share of 6.18e-3 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.239's code, 4.49e-3 on 0.9.235's; 4.07e-3 in the nightly's 4,000 on 0.9.235's); three times the larger rounded up is 2e-2, so the bound that stood is kept. */
+    /** Unfunded: a mean monthly share of 6.18e-3 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.239's code on the gate box, 5.24e-3 on the laptop, 4.49e-3 on 0.9.235's; 4.07e-3 in the nightly's 4,000 on 0.9.235's); three times the larger rounded up is 2e-2, so the bound that stood is kept. */
     static final double OWN_BOUND_UNFUNDED = 9e-3;
     /** UnsettledIncome: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 3.6e-17 of what moved in the gate's run of the 1900 city (2,400 months; 3.4e-17 in the nightly's 4,000). */
     static final double OWN_BOUND_UNSETTLED_INCOME = OWN_BOUND_UNFIRED;
@@ -1383,7 +1383,7 @@ public class LongPlaytest {
     static final double OWN_BOUND_UNSETTLED_RENT = OWN_BOUND_UNFIRED;
     /** UnsettledFees: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 4.9e-18 of what moved in the gate's run of the 1900 city (2,400 months; 5.2e-18 in the nightly's 4,000). */
     static final double OWN_BOUND_UNSETTLED_FEES = OWN_BOUND_UNFIRED;
-    /** UnsettledShopping: a mean monthly share of 2.08e-5 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.239's code, 1.75e-5 on 0.9.235's; 1.08e-5 in the nightly's 4,000 on 0.9.235's), three times the larger rounded up, the bound that stood. */
+    /** UnsettledShopping: a mean monthly share of 2.18e-5 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.239's code on the laptop, 2.08e-5 on the gate box, 1.75e-5 on 0.9.235's; 1.08e-5 in the nightly's 4,000 on 0.9.235's), three times the larger rounded up, the bound that stood. */
     static final double OWN_BOUND_UNSETTLED_SHOPPING = 7e-5;
     /** CensusStranded: fired in neither run, so held to OWN_BOUND_UNFIRED: nought of what moved in the gate's run of the 1900 city (2,400 months) and in the nightly's 4,000. */
     static final double OWN_BOUND_CENSUS_STRANDED = OWN_BOUND_UNFIRED;
