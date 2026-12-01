@@ -163,6 +163,27 @@ final class FinanceFigures {
                 money("point", "A POINT ON THE CURVE", desk.valueOfAPoint(), "moves the worth"));
     }
 
+    /* ----- a line ----- */
+
+    /**
+     * A LINE's, on its page and on Close it now: what is owed on it, what the books carry it at, what it is worth today, its
+     * coupon a month ("discount" for a line with none, a bill's) and its yield today: the real one for a linker and the one
+     * on the payments the market expects for a floater, as the book's table says them (FinanceSheets.book). The desk's own
+     * figures for the line, struck once (Game.bookLine()).
+     */
+    static List<Fig> line(Game g, BookDesk.Line l) {
+        Debt debt = l.debt();
+        boolean linker = debt instanceof InflationLinkedBond, floater = debt instanceof FloatingRateNote;
+        double yield = linker ? l.realYield() : l.yield();
+        return List.of(
+                money("face", "FACE", l.face(), "falls due " + CityCalendar.until(g.getMonth(), debt.getMaturityMonth())),
+                money("carried", "CARRIED", l.carried(), String.format("%.2f per 100", l.carriedPer100())),
+                money("worth", "WORTH TODAY", l.worth(), "on today's curve"),
+                l.coupon() < Money.NOTHING ? Fig.of("coupon", "COUPON", l.coupon(), "discount", "wears off as interest")
+                        : money("coupon", "COUPON", l.coupon(), "a month, at " + FinanceSheets.coupon(l)),
+                rate("yield", "YIELD", yield, linker ? "real, today" : floater ? "expected, today" : "today"));
+    }
+
     /* ----- money ----- */
 
     /** MONEY's: what the public holds, what the central bank has made, its equity, and what it has advanced the treasury. */

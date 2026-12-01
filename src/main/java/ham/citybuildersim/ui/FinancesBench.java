@@ -1,0 +1,336 @@
+package ham.citybuildersim.ui;
+
+import ham.citybuildersim.Game;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
+import javafx.scene.control.Labeled;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.shape.Shape;
+import javafx.scene.text.Text;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page
+ * of the walk (PagePictures) opened as the player opens it, what a page must not do read off its nodes, the figures its
+ * head says, the tables it draws and the settings it offers.
+ *
+ * <p>WHY. A page drawn in 560 px fails by being clipped, and a headline that contradicts its table fails by being read;
+ * neither throws. The readings are the window's own after its layout, so a page added to Finances is read the day it is
+ * added, with no list to keep.
+ */
+public final class FinancesBench {
+
+    /** How far past the sheet's side a node may lie (px): the layout's rounding. */
+    public static final double SIDE_PX = 1.0;
+
+    /** How far two words' boxes may share each way (px): a line's leading and the rounding. */
+    public static final double OVERLAP_PX = 3.0;
+
+    /** The least type on a page (px), the least in a table's cells, and the least in a paragraph of this many lines. */
+    public static final double LEAST_TYPE = Palette.SIZE_CAPTION, LEAST_CELL = Palette.SIZE_LABEL, LEAST_PARAGRAPH = Palette.SIZE_BODY;
+    public static final int PARAGRAPH_LINES = 3;
+
+    /** The columns that make a grid of words a table. */
+    private static final int TABLE_COLUMNS = 4;
+
+    /** The window the pages are in, and its presses. */
+    public final FrameBench frame;
+    private final Game g;
+    private List<PagePictures.Page> pages;
+
+    public FinancesBench(Game g) throws Exception {
+        this.g = g;
+        this.frame = new FrameBench(g);
+        again();
+    }
+
+    /** The walk's pages listed again: the book and the fund's holdings moved. */
+    public void again() throws Exception { this.pages = frame.read(() -> PagePictures.pages(frame.ui, g)); }
+
+    /** The walk's names of Finances' pages ("finances-the-book-every-piece"), the wide forms and Borrow's own left out. */
+    public List<String> pages() {
+        List<String> out = new ArrayList<>();
+        for (PagePictures.Page p : pages) {
+            String name = p.name().substring(4);
+            if ((name.equals("finances") || name.startsWith("finances-")) && !name.startsWith("finances-borrow") && !name.endsWith("-wide")) out.add(name);
+        }
+        return out;
+    }
+
+    /** A page of the walk opened, as the player's press opens it. */
+    public void open(String name) throws Exception {
+        Runnable go = null;
+        for (PagePictures.Page p : pages) if (p.name().substring(4).equals(name)) go = p.open();
+        if (go == null) throw new IllegalArgumentException("no page " + name);
+        Runnable r = go;
+        frame.act(() -> { frame.ui.frame.showGround(); r.run(); });
+    }
+
+    /** The page on show laid wide (Wide pressed). */
+    public void wide() throws Exception { frame.act(() -> frame.ui.frame.openWide()); }
+
+    /** The screen's page: its area, and its page's name. */
+    public String at() throws Exception { return frame.read(() -> frame.ui.financesScreen.financeArea + " › " + frame.ui.financesScreen.financePage); }
+
+    /* =====================================================================
+       WHAT A PAGE MUST NOT DO
+       ===================================================================== */
+
+    /** The faults of the page on show, each a line: past the sheet's side, words cut, words over words, type too small. */
+    public List<String> faults() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            Node sheet = frame.ui.frame.sheet;
+            Bounds box = sheet.localToScene(sheet.getLayoutBounds());
+            List<Text> words = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n)) return;
+                if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) {
+                    Text t = inner(l);
+                    if (t == null) return;
+                    words.add(t);
+                    if (!t.getText().equals(l.getText()) && t.getText().endsWith("…")) out.add("cut: \"" + t.getText() + "\" for \"" + l.getText() + "\"");
+                } else if (n instanceof Text t && !t.getText().isEmpty() && !(t.getParent() instanceof Labeled)) {
+                    words.add(t);
+                }
+                if ((n instanceof Text || n instanceof Shape || n instanceof Labeled) && !(n.getParent() instanceof ScrollPane) && !inTable(n)) side(n, box, out);
+            });
+            for (Text t : words) {
+                double size = t.getFont().getSize();
+                int lines = (int) Math.max(1, Math.round(t.getLayoutBounds().getHeight() / (size * 1.25)));
+                if (size < LEAST_TYPE - 0.01) out.add(String.format("%.0f px type: \"%s\"", size, brief(t)));
+                else if (size < LEAST_CELL - 0.01 && inGrid(t)) out.add(String.format("%.0f px in a table: \"%s\"", size, brief(t)));
+                else if (size < LEAST_PARAGRAPH - 0.01 && lines >= PARAGRAPH_LINES) out.add(String.format("%.0f px paragraph of %d lines: \"%s\"", size, lines, brief(t)));
+            }
+            overlaps(words, out);
+            return out;
+        });
+    }
+
+    /** A control's drawn text (its skin's), or null before its skin. */
+    private static Text inner(Labeled l) {
+        for (Node k : l.getChildrenUnmodifiable()) if (k instanceof Text t) return t;
+        return null;
+    }
+
+    private static void side(Node n, Bounds sheet, List<String> out) {
+        Bounds b = n.localToScene(n.getLayoutBounds());
+        if (b.getWidth() <= 0 || b.getHeight() <= 0) return;
+        if (b.getMaxX() > sheet.getMaxX() + SIDE_PX || b.getMinX() < sheet.getMinX() - SIDE_PX) {
+            out.add(String.format("past the side: %s from %.0f to %.0f in a sheet %.0f to %.0f", name(n), b.getMinX(), b.getMaxX(), sheet.getMinX(), sheet.getMaxX()));
+        }
+    }
+
+    private static void overlaps(List<Text> words, List<String> out) {
+        for (int i = 0; i < words.size(); i++) {
+            Bounds a = seen(words.get(i));
+            if (a == null) continue;
+            for (int j = i + 1; j < words.size(); j++) {
+                Bounds b = seen(words.get(j));
+                if (b == null) continue;
+                double wide = Math.min(a.getMaxX(), b.getMaxX()) - Math.max(a.getMinX(), b.getMinX());
+                double tall = Math.min(a.getMaxY(), b.getMaxY()) - Math.max(a.getMinY(), b.getMinY());
+                if (wide > OVERLAP_PX && tall > OVERLAP_PX) out.add("words over words: \"" + brief(words.get(i)) + "\" and \"" + brief(words.get(j)) + "\"");
+            }
+        }
+    }
+
+    /** A text's box in the scene; null where a scroller it is in has it scrolled out of sight. */
+    private static Bounds seen(Node n) {
+        Bounds b = n.localToScene(n.getLayoutBounds());
+        for (Node at = n; at != null; at = at.getParent()) {
+            if (!(at instanceof ScrollPane sp)) continue;
+            Bounds view = sp.localToScene(sp.getLayoutBounds());
+            if (b.getMaxY() < view.getMinY() || b.getMinY() > view.getMaxY() || b.getMaxX() < view.getMinX() || b.getMinX() > view.getMaxX()) return null;
+            // A column that runs on under a table's still column, or past its side, is cut there by its own scroller.
+            double left = Math.max(b.getMinX(), view.getMinX()), right = Math.min(b.getMaxX(), view.getMaxX());
+            b = new javafx.geometry.BoundingBox(left, b.getMinY(), Math.max(0, right - left), b.getHeight());
+        }
+        return b;
+    }
+
+    /** Whether a node is in a wide table, whose columns run on past the sheet's side under its own bar. */
+    private static boolean inTable(Node n) {
+        for (Node at = n; at != null; at = at.getParent()) if (at.getProperties().containsKey(SheetTable.SHEET)) return true;
+        return false;
+    }
+
+    /** Whether a text is a cell of a grid of at least TABLE_COLUMNS columns. */
+    private static boolean inGrid(Node n) {
+        for (Node at = n; at != null && at.getParent() != null; at = at.getParent()) {
+            if (at.getParent() instanceof GridPane grid) {
+                int across = 0;
+                for (Node k : grid.getChildren()) across = Math.max(across, GridPane.getColumnIndex(k) == null ? 1 : GridPane.getColumnIndex(k) + 1);
+                return across >= TABLE_COLUMNS && grid.getChildren().size() > 2 * across;
+            }
+        }
+        return false;
+    }
+
+    private static String brief(Text t) {
+        String s = t.getText().replace('\n', ' ');
+        return s.length() > 48 ? s.substring(0, 47) + "…" : s;
+    }
+
+    private static String name(Node n) {
+        if (n instanceof Text t) return "\"" + brief(t) + "\"";
+        if (n instanceof Labeled l) return "\"" + (l.getText() == null ? "" : l.getText()) + "\"";
+        return n.getClass().getSimpleName();
+    }
+
+    /* =====================================================================
+       WHAT A PAGE SAYS
+       ===================================================================== */
+
+    /** Every word on the page on show, in drawing order. */
+    public List<String> words() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n)) return;
+                if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) out.add(l.getText());
+                else if (n instanceof Text t && !t.getText().isEmpty() && !(t.getParent() instanceof Labeled)) out.add(t.getText());
+            });
+            return out;
+        });
+    }
+
+    /** Whether the page on show says this anywhere. */
+    public boolean says(String part) throws Exception {
+        for (String w : words()) if (w.contains(part)) return true;
+        return false;
+    }
+
+    /** How far down the sheet the first words holding this part stand (px from the sheet's top), or -1. */
+    public double downPage(String part) throws Exception {
+        return frame.read(() -> {
+            double[] at = {-1};
+            Node sheet = frame.ui.frame.sheet;
+            double top = sheet.localToScene(sheet.getLayoutBounds()).getMinY();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (at[0] >= 0 || !PagePictures.shown(n)) return;
+                String s = n instanceof Labeled l ? l.getText() : n instanceof Text t && !(t.getParent() instanceof Labeled) ? t.getText() : null;
+                if (s != null && s.contains(part)) at[0] = n.localToScene(n.getLayoutBounds()).getMinY() - top;
+            });
+            return at[0];
+        });
+    }
+
+    /* ----- the head's figures ----- */
+
+    /** A figure at the head of the page on show: what it is, the figure it writes, the words it is drawn in. */
+    public record Head(String id, String label, double raw, String shown) { }
+
+    /** The figures the head of the page on show draws; one it was given and does not draw is left out. */
+    public List<Head> heads() throws Exception {
+        List<String> words = words();
+        return frame.read(() -> {
+            List<Head> out = new ArrayList<>();
+            for (FinanceFigures.Fig f : frame.ui.financesScreen.figures(ham.citybuildersim.CityNeeds.measure(g, SummaryScreen.WORDS))) {
+                if (words.contains(f.label()) && words.contains(f.value())) out.add(new Head(f.id(), f.label(), f.raw(), f.value()));
+            }
+            return out;
+        });
+    }
+
+    /** How many figures the page on show has for its head, drawn or not. */
+    public int headsGiven() throws Exception { return frame.read(() -> frame.ui.financesScreen.figures(ham.citybuildersim.CityNeeds.measure(g, SummaryScreen.WORDS)).size()); }
+
+    /** A figure of the head by its name; null for one that is not drawn. */
+    public Head head(String id) throws Exception {
+        for (Head h : heads()) if (h.id().equals(id)) return h;
+        return null;
+    }
+
+    /* ----- the tables ----- */
+
+    /** A row of a drawn table: its name, whether it is a heading or a row inside another, and the figure in each column. */
+    public record Line(String id, String name, boolean section, boolean inside, java.util.Map<String, Double> raw) { }
+
+    /** A drawn table: its columns, its groups of columns, its rows, its totals row (null for none), and the sums of its rows. */
+    public record Table(List<String> columns, List<String> groups, List<Line> lines, Line total, java.util.Map<String, Double> sums, int rows) { }
+
+    /** The wide tables on the page, in drawing order. */
+    public List<Table> tables() throws Exception {
+        return frame.read(() -> {
+            List<Table> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n) || !(n.getProperties().get(SheetTable.SHEET) instanceof SheetTable.Sheet s)) return;
+                List<String> columns = new ArrayList<>(), groups = new ArrayList<>();
+                java.util.Map<String, Double> sums = new java.util.LinkedHashMap<>();
+                for (SheetTable.Column c : s.columns()) {
+                    columns.add(c.id());
+                    sums.put(c.id(), s.sum(c.id()));
+                }
+                for (SheetTable.Group group : s.groups()) groups.add(group.name());
+                List<Line> lines = new ArrayList<>();
+                for (SheetTable.Row r : s.rows()) lines.add(line(s, r));
+                out.add(new Table(columns, groups, lines, s.total() == null ? null : line(s, s.total()), sums, s.lines()));
+            });
+            return out;
+        });
+    }
+
+    private static Line line(SheetTable.Sheet s, SheetTable.Row r) {
+        java.util.Map<String, Double> raw = new java.util.LinkedHashMap<>();
+        for (SheetTable.Column c : s.columns()) raw.put(c.id(), s.raw(r, c.id()));
+        return new Line(String.valueOf(r.id()), r.name(), r.section(), r.inside(), raw);
+    }
+
+    /* ----- the settings, the doors and the boxes ----- */
+
+    /** The options the page's settings offer, in drawing order. */
+    public List<String> settings() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (PagePictures.shown(n) && n.getProperties().get(Settings.NAME) instanceof String name) out.add(name);
+            });
+            return out;
+        });
+    }
+
+    /** An option of a setting pressed. */
+    public void press(String option) throws Exception {
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && option.equals(n.getProperties().get(Settings.NAME))) at[0] = n; });
+            if (at[0] == null) throw new IllegalArgumentException("no option " + option);
+            click(at[0]);
+        });
+    }
+
+    /** The row of a table that opens something, pressed; false when no row on show carries the id. */
+    public boolean pressRow(String id) throws Exception {
+        boolean[] there = {false};
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && id.equals(n.getProperties().get(SheetTable.DOOR))) at[0] = n; });
+            there[0] = at[0] != null;
+            if (there[0]) click(at[0]);
+        });
+        return there[0];
+    }
+
+    /** Words typed in the page's box. */
+    public void type(String words) throws Exception {
+        frame.act(() -> {
+            javafx.scene.control.TextField[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n instanceof javafx.scene.control.TextField f) at[0] = f; });
+            if (at[0] == null) throw new IllegalArgumentException("no box on the page");
+            at[0].setText(words);
+        });
+    }
+
+    private static void click(Node n) {
+        if (n instanceof javafx.scene.control.ButtonBase b) {
+            b.fire();
+            return;
+        }
+        n.getOnMouseClicked().handle(new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_CLICKED, 2, 2, 2, 2, javafx.scene.input.MouseButton.PRIMARY, 1,
+                false, false, false, false, false, false, false, true, false, true, null));
+    }
+}
