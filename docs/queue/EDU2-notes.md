@@ -215,8 +215,8 @@ proves). Restated, each for a reason of the model and not to hide a red:
 `setFoundingSchools` removed from `Game.buildWorld()` 65 of them fail
 (`target/edu2/mut`, out of the tree).
 
-Runs, by `batch-check`: 160 harnesses by name on the laptop and the gate box
-(the ones that found or play a city), green but for main's known reds
+Runs, by `batch-check`: 133 of the 279 by name, on the laptop and the gate
+box (those of the town, its people, its money and its saves), green but for main's known reds
 (FundCheck, HoldersCheck, BondCheck, OrderDoorCheck, HealthCheck,
 DeathRecordCheck, CarCheck, GroundSkipCheck, UiSteadyCheck), and the reds
 above, each mended and rerun green. The whole suite is the dry run's.
