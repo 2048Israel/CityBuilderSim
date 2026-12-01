@@ -260,6 +260,7 @@ final class CentralDials {
         String[] names = new String[all.length];
         for (int i = 0; i < all.length; i++) names[i] = all[i].words;
         Node chips = Kept.scope("chips", () -> choiceOf(names, want.ordinal(), i -> {
+            policy.dropForOther(now, all[i]);
             if (all[i] == now) policy.unstage(PolicyScreen.XR_REGIME); else policy.stage(PolicyScreen.XR_REGIME, i);
             again();
         }, null, i -> !open(fx, now, all[i])));

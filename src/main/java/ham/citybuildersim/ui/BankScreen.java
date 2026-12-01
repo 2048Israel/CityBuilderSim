@@ -189,7 +189,7 @@ final class BankScreen {
     private String scrollTarget;
 
     /** The nodes a door on this tab can scroll to, by key, as the page draws them. */
-    private final java.util.Map<String, Node> targets = new java.util.HashMap<>();
+    final java.util.Map<String, Node> targets = new java.util.HashMap<>();
 
     /** A node a door can land on, by its key (the central bank's dials name theirs). */
     void target(String key, Node node) { targets.put(key, node); }
@@ -4509,7 +4509,7 @@ final class BankScreen {
 
         /* ------------------------ its account at the central bank ------------------------ */
         column.getChildren().add(statementHead("Its account at the central bank"));
-        column.getChildren().add(statementLine("Reserves held there", moneyFull(bank.cashReserves())));
+        column.getChildren().add(statementLine("Cash not lent, held there", moneyFull(bank.cashReserves())));
         column.getChildren().add(statementLine("...earning the policy rate", ratePerYear(l.policy())));
         column.getChildren().add(statementLine("...which paid it this month", moneyFull(bank.getPlacementIncome())));
         column.getChildren().add(statementLine("Borrowed overnight from the central bank",

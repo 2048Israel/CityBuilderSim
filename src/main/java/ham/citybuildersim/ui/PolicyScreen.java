@@ -4536,10 +4536,7 @@ final class PolicyScreen {
                 continue;
             }
             cols[i] = option(r.words, regimeSays(r), r == want, r == now, () -> {
-                // A money staged for a peg the city is not entering (and is not in) has nothing to apply to: it goes with the choice (WN4b).
-                if (now != ForeignAccounts.Regime.PEG && r != ForeignAccounts.Regime.PEG) unstage(XR_ANCHOR);
-                // ...and so does a par staged for gold the city is not entering (GD3).
-                if (now != ForeignAccounts.Regime.GOLD && r != ForeignAccounts.Regime.GOLD) unstage(XR_MINT);
+                dropForOther(now, r);
                 choose(XR_REGIME, now, r);
             });
         }
@@ -4553,6 +4550,14 @@ final class PolicyScreen {
         if (broke != null && now != ForeignAccounts.Regime.PEG) c.getChildren().add(Kept.scope("broke", () -> muted(broke)));
         c.getChildren().addAll(regimeFoot(fx, now, want, this::showPolicyMenu));
         return c;
+    }
+
+    /** What a regime picked leaves nothing to apply to goes with the choice, here and on the central bank's page (UX12). */
+    void dropForOther(ForeignAccounts.Regime now, ForeignAccounts.Regime r) {
+        // A money staged for a peg the city is not entering (and is not in) has nothing to apply to (WN4b).
+        if (now != ForeignAccounts.Regime.PEG && r != ForeignAccounts.Regime.PEG) unstage(XR_ANCHOR);
+        // ...and so does a par staged for gold the city is not entering (GD3).
+        if (now != ForeignAccounts.Regime.GOLD && r != ForeignAccounts.Regime.GOLD) unstage(XR_MINT);
     }
 
     /** The regime staged: its Apply and "Leave it as it is", or nothing while none is; the same on the central bank's page (UX12), which draws itself again. */
