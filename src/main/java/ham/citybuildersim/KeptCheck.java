@@ -7339,6 +7339,8 @@ public class KeptCheck {
         String none, reading0, dragged, kept, differs, dropped, firstHeard;
         boolean sameReading, sameBar, heldPressed, heldStill, heldAfter, same, tray, trayGone, stagedMid, saysDragged, saysHeld, saysCity;
         int heardText, heardStyle, control, arrowsBefore, arrowsDragged, arrowsMid;
+        /** The profit tax a month at the city's rate, each month the thumb was held through (the profit tax's dial alone). */
+        final List<Double> takes = new ArrayList<>();
         double shown, valueNow, thumb, cityAt, cityMid, cityAfter, cityBack, step, min;
         Double stagedAt;
     }
@@ -7402,9 +7404,15 @@ public class KeptCheck {
             r.dragged = KeptBench.readingOf(bar).getText();
             r.arrowsDragged = bench.policyArrows();
             r.saysDragged = says == null || bench.pageSays(says.apply(r.thumb));
-            month(g);
-            bench.showPolicy();
-            bench.passes();
+            // (UX12: the profit tax's card moves nothing in a month nobody pays it, whatever the rate, and KeptCheck's city lands on such a
+            // month or not by how many pages the sections before played: the thumb is held until a month that has a profit to tax lands.)
+            do {
+                month(g);
+                bench.showPolicy();
+                bench.passes();
+                if (!"base:profit".equals(key)) break;
+                r.takes.add(PolicyPreview.taxTake(g, g.getEconomyManager().getTaxPolicy()).profitTotal());
+            } while (r.takes.get(r.takes.size() - 1) <= 0 && r.takes.size() < 12);
             r.sameBar = pick.apply(bench.policySliders()) == bar;
             r.kept = KeptBench.readingOf(bar).getText();
             r.shown = KeptBench.shownBy(bar);
@@ -7451,6 +7459,10 @@ public class KeptCheck {
         check("...its value still the thumb's (" + h.valueNow + ")", Math.abs(h.valueNow - h.thumb) < 1e-9);
         check("...the reading the thumb's words (\"" + h.kept + "\", was \"" + h.dragged + "\")", h.kept.equals(h.dragged));
         check("...Ladder.shown() the thumb's value", Math.abs(h.shown - h.thumb) < 1e-9);
+        if (!h.takes.isEmpty()) {
+            System.out.println("  the profit tax at the city's rate, each month the thumb was held: " + h.takes);
+            check("fixture: a month with a profit to tax landed on the held thumb (" + h.takes.size() + ")", h.takes.get(h.takes.size() - 1) > 0);
+        }
         if (cardEffects) check("...the card's effects drawn at the thumb (" + h.arrowsMid + " moved rows, " + h.arrowsDragged + " while dragged)", h.arrowsMid > 0);
         if (says != null) {
             check("...the line under the dial followed the thumb while it was dragged (it says the held step's words)", h.saysDragged);
