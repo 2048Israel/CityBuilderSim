@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX15-vAo9drnC -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UX15, a new borrow screen — 2026-12-01, ready, see docs/queue/UX15-notes.md
 **Jerus, 2026-11-27: "not the old borrow, a new much better borrow screen, that shows the info, but is also very intuitive and easy to
