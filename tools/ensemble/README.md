@@ -60,6 +60,30 @@ overflow). `CBS_GATE_HOST=` runs the working tree here.
 | `RESUME` | 1 | keep completed runs, or 0 to rerun |
 | `ENSEMBLE_DEPS` | Maven's classpath | caller's dependency classpath file |
 
+## Reading a lag (HO1 and REV-HO1-C, 2026-12-01)
+
+WHY: HO1's 80 read 44% of its base's people at month 1,200; a day went on a
+defect found in five picked seeds, and like for like the two trees were level
+(.93 to 1.16 over 32 seeds each). Before hunting a mechanism:
+
+- A difference of two AUTO2 medians at months 480 to 1,200 within 1.5x says
+  nothing: at a log sd of .5 two medians of 16 part by 1.5x in 1 pair of 20,
+  and main's last thirteen did so in 3 of 10. The history of mains' baselines
+  (T1, SHOCK's and HIGH's people) costs nothing and is read first.
+- Past 2x, run a control on the SAME seed block, both trees, 32 seeds (two
+  blocks of 16), with the blocks' founding houses beside it: the founding is a
+  function of the seed, so two blocks are not exchangeable (EDU2's 16-31 over
+  its 0-15: .66/.53/.40 at 480/600/720, unexplained).
+- Seeds do not pair between trees that part in the founding years (r .1 to .3
+  by seed to month 960): "15 of 16 behind" is one low sample. Read two samples,
+  Welch's t on the logs, and the sd. A dollar's nudge is no fresh draw before
+  about month 600.
+- Never try a switch on seeds chosen for their gap: whatever it is, it brings
+  them back. All sixteen, or seeds by lot, and the same switch in the base's
+  tree.
+- Sixteen against sixteen can see a factor of about 1.5 at month 720, thirty-two
+  against thirty-two about 1.4.
+
 ## Outputs and verification
 
 Under `$ENSEMBLE_OUT/<label>/`, `score.md` holds the criteria, changed
