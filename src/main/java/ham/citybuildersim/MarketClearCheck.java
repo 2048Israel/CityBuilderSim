@@ -12,7 +12,7 @@ import java.util.function.DoubleFunction;
 import java.util.function.Predicate;
 
 /**
- * A market that has offers enough gives every buyer its whole bid, and the buyer imports nothing (MKR1).
+ * A market that has offers enough gives every buyer its whole bid, and the buyer imports nothing (MKR1); a draw hands over what it says it took (MKR2).
  *
  * WHY. Markets.clear() took each buyer's share of the local fill as bid * fill / bid, and with the offers covering the bids (fill == bid)
  * that product rounds, and the quotient comes out a step low in about one bid in twelve. The step was bought from the world: RefineryCheck's
@@ -47,6 +47,12 @@ import java.util.function.Predicate;
  *      home and abroad its bid; no seller past its offer; the sellers' units the buyers'; the city handed what the market recorded; the money
  *      each side booked (Sector.bookSale, Sector.bookPurchase: the sales, the purchases from each supplier, the imports) moved by the values
  *      of the trades; and the maker's stock fell by what it sold and shipped.
+ *
+ *   8. THE DRAW HANDS OVER WHAT IT SAYS IT TOOK (MKR2). Markets.draw() split a draw by local * stock / held a maker and returned local, so a
+ *      lone maker gave x * s / s, a step off in about one draw in eleven. From a lone maker, x low and x high by the old piece: the one trade
+ *      is x, the shed falls by x and the books by its value. From two makers (copper, the only good two sectors make), their old pieces
+ *      missing the draw: the units add up to it. A draw past what they hold: each shed is sold whole, to nothing, and the rest is imported.
+ *      And Markets.quote() is the draw to the bit: alone, after a draw ahead of it (a run's invoice), and in seeded draws of every size.
  *
  * The city is a trader of the harness's own (Markets.CityTrader), which bids for the one good (or releases it) and records every trade it
  * is handed. It reads the sector's bid inside cityBid(), which the clearing calls before it reads the sectors' bids and nothing changes
@@ -694,6 +700,167 @@ public class MarketClearCheck {
         for (String line : broken) out.println(line);
     }
 
+    /* ----------------------------------------------------------------------------------------------------------------------------------
+       THE DRAWS (MKR2)
+       ---------------------------------------------------------------------------------------------------------------------------------- */
+
+    /** The good two sectors make, and how many seeded draws of it are quoted and taken, what each shed holds at most, and how far past the two a draw may ask. */
+    static final Good TWICE = Good.COPPER;
+    static final int DRAWS = 2_000;
+    static final double SHED = 9_000, PAST = 1.5;
+
+    /** Where the search for a lone maker's draw starts: high in [4096, 8192), where x * s / s is a step off more often than low in it. */
+    static final double LONE = 7_000.5;
+
+    /** What one draw did: the quote before it, the draw, its trades in order, what the sheds held before and after, and the sale and the purchase it booked. */
+    record Drawn(Markets.Draw quote, Markets.Draw draw, List<Trade> local, List<Trade> world, double[] before, double[] after, double sold, double bought) {
+        double gave() { return summed(local, t -> true); }
+        BigDecimal exactly() { return units(local, t -> true); }
+        /** Each shed fell by what it gave, and never below nothing. */
+        boolean shedsMoved(List<Sector> makers) {
+            for (int i = 0; i < before.length; i++) {
+                double give = 0;
+                for (Trade t : local) if (t.seller().equals(makers.get(i).key())) give += t.units();
+                if (after[i] != Math.max(0, before[i] - give)) return false;
+            }
+            return true;
+        }
+    }
+
+    static List<Sector> makersOf(Game g, Good good) {
+        List<Sector> makers = new ArrayList<>();
+        for (Sector s : g.getSectors().all()) if (s.isMaker(good)) makers.add(s);
+        return makers;
+    }
+
+    static double soldHome(List<Sector> makers, Good good) {
+        double sold = 0;
+        for (Sector s : makers) sold += s.pending().soldOf(good).atHome;
+        return sold;
+    }
+
+    /** A quote of `units` with `ahead` drawn first, then the two draws, by the railway's sector (it draws its coal this way), off sheds holding `stocks`. */
+    static Drawn draw(Game g, Good good, double units, double[] stocks, double ahead) {
+        List<Sector> makers = makersOf(g, good);
+        double[] before = new double[makers.size()], after = new double[makers.size()];
+        for (int i = 0; i < before.length; i++) makers.get(i).setStock(good, stocks[i]);
+        Sector buyer = g.getSectors().freight();
+        GoodsMarket m = g.getMarkets().get(good);
+        Markets.Draw quote = g.getMarkets().quote(good, units, g.getSectors(), ahead);
+        if (ahead > 0) g.getMarkets().draw(good, buyer, null, ahead, g.getSectors());
+        for (int i = 0; i < before.length; i++) before[i] = makers.get(i).getStock(good);
+        int made = m.monthsDraws().size();
+        double sold = soldHome(makers, good), bought = buyer.pending().boughtOf(good).atHome;
+        Markets.Draw d = g.getMarkets().draw(good, buyer, null, units, g.getSectors());
+        List<Trade> local = new ArrayList<>(), world = new ArrayList<>();
+        for (Trade t : m.monthsDraws().subList(made, m.monthsDraws().size())) (t.isImport() ? world : local).add(t);
+        for (int i = 0; i < after.length; i++) after[i] = makers.get(i).getStock(good);
+        return new Drawn(quote, d, local, world, before, after, soldHome(makers, good) - sold, buyer.pending().boughtOf(good).atHome - bought);
+    }
+
+    /** A draw whose old piece from a lone maker holding BIG of it is a step low, or a step high. */
+    static double stepOff(boolean low) {
+        for (int k = 0; k < MIXES; k++) {
+            double x = LONE + k * STEP, piece = x * (BIG * x) / (BIG * x);
+            if (low ? piece < x : piece > x) return x;
+        }
+        return Double.NaN;
+    }
+
+    static void section8(Town t) {
+        out.println("\n--- 8. the draw hands over what it says it took, and the quote is the draw (MKR2) ---");
+        List<Sector> one = makersOf(t.g, GOOD), two = makersOf(t.g, TWICE);
+        double price = t.market().getLocalPrice(), pair = t.g.getMarkets().get(TWICE).getLocalPrice();
+        check("fixture: one sector makes the fixture's good and two make " + TWICE + ", both priced, and the world sells both",
+                one.size() == 1 && two.size() == 2 && GOOD.importable() && TWICE.importable() && price > 0 && pair > 0);
+        if (one.size() != 1 || two.size() != 2) return;
+        for (boolean low : new boolean[] { true, false }) {
+            double x = stepOff(low);
+            String side = low ? "low" : "high";
+            check("fixture: the shed holds s = " + BIG + " x, and x * s / s is a step " + side, !Double.isNaN(x));
+            Drawn d = draw(t.g, GOOD, x, new double[] { BIG * x }, 0);
+            check("the lone maker gave x in one trade, to the bit, as the draw says, and nothing was imported (a step " + side + ")",
+                    d.local().size() == 1 && d.gave() == x && d.draw().local() == x && d.draw().units() == x && d.draw().imported() == 0 && d.world().isEmpty());
+            check("...its shed fell by x, and it booked x at the price, as its buyer did",
+                    d.shedsMoved(one) && d.after()[0] == BIG * x - x && near(d.sold(), x * price, CLOSE) && near(d.bought(), d.sold(), CLOSE));
+            check("...and the quote before it was the draw, to the bit", d.quote().equals(d.draw()));
+        }
+
+        for (boolean firstMore : new boolean[] { true, false }) {
+            double x = START, big = BIG * x, small = Double.NaN;
+            for (int k = 0; k < MIXES && Double.isNaN(small); k++) {
+                double o = (SMALL + k * SMALL_STEP) * x;
+                if (piecesMiss(x, firstMore ? big : o, firstMore ? o : big)) small = o;
+            }
+            String who = two.get(firstMore ? 0 : 1).key() + " holds more";
+            check("fixture: the two makers' old pieces do not add up to the draw (" + who + ")", !Double.isNaN(small));
+            Drawn d = draw(t.g, TWICE, x, firstMore ? new double[] { big, small } : new double[] { small, big }, 0);
+            check("both gave, and their units add up to the draw, as the model sums them, to the bit (" + who + ")",
+                    d.local().size() == 2 && d.gave() == x && d.draw().local() == x && d.draw().imported() == 0 && d.world().isEmpty());
+            check("...pro rata to what each held", d.local().size() == 2
+                    && near(d.local().get(0).units() / d.before()[0], d.local().get(1).units() / d.before()[1], CLOSE));
+            check("...the sheds fell by it, and the sales and the purchase were its value",
+                    d.shedsMoved(two) && near(d.sold(), x * pair, CLOSE) && near(d.bought(), d.sold(), CLOSE));
+            check("...and the quote before it was the draw, to the bit", d.quote().equals(d.draw()));
+        }
+
+        // Past what they hold: the old piece of a shed's whole stock, h * s / h, is a step low for one of the two.
+        double s1 = BIG * START, s2 = Double.NaN;
+        for (int k = 0; k < MIXES && Double.isNaN(s2); k++) {
+            double o = (SMALL + k * SMALL_STEP) * START, h = s1 + o;
+            if (h * s1 / h < s1 || h * o / h < o) s2 = o;
+        }
+        Drawn d = draw(t.g, TWICE, PAST * (s1 + s2), new double[] { s1, s2 }, 0);
+        check("fixture: the draw is past what the two hold, and the old piece of one shed's whole stock is a step low", !Double.isNaN(s2) && d.draw().units() > s1 + s2);
+        check("each shed was sold whole, to the bit, and nothing is left in either",
+                d.local().size() == 2 && d.local().get(0).units() == s1 && d.local().get(1).units() == s2 && d.after()[0] == 0 && d.after()[1] == 0);
+        check("...the draw says what they held, and the world sold the rest", d.draw().local() == s1 + s2
+                && d.draw().imported() == d.draw().units() - d.draw().local() && summed(d.world(), w -> true) == d.draw().imported());
+        check("...and the quote before it was the draw, to the bit", d.quote().equals(d.draw()));
+
+        // A run's invoice quotes an order on what the orders before it leave (takenAhead): the second draw takes the shed's rest.
+        double x = stepOff(true);
+        Drawn after = draw(t.g, GOOD, BIG * x, new double[] { BIG * x }, x);
+        check("fixture: an order a step low by the old piece drawn first, and one after it for more than it leaves",
+                after.before()[0] < BIG * x && after.draw().local() > 0 && after.draw().imported() > 0);
+        check("the quote of the second, the first's units ahead of it, was its draw, to the bit", after.quote().equals(after.draw()));
+        Drawn afterTwo = draw(t.g, TWICE, START / 2, new double[] { BIG * START, SMALL * START }, SMALL * START);
+        check("...and so from two makers", afterTwo.quote().equals(afterTwo.draw()) && afterTwo.local().size() == 2 && afterTwo.world().isEmpty());
+
+        // REV-MKR2's own: the pieces are the draw to half its last digit, and added up as doubles they are a step under it.
+        double stepOver = Math.nextUp(1.0), dust = Math.nextDown(0x1p-52);
+        Drawn split = draw(t.g, TWICE, stepOver, new double[] { 2, dust }, 0);
+        check("fixture: two makers' pieces are half a last digit under the draw, and their sum as the model adds them is a step under it",
+                split.local().size() == 2 && bd(stepOver).subtract(split.exactly()).compareTo(bd(Math.ulp(1.0) / 2)) == 0 && split.gave() == 1);
+        check("the draw says the sum of its trades, as the model adds them, to the bit, and nothing was imported",
+                split.draw().local() == split.gave() && split.draw().units() == stepOver && split.draw().imported() == 0 && split.world().isEmpty());
+        check("...the sheds fell by them, and the quote before it was the draw, to the bit", split.shedsMoved(two) && split.quote().equals(split.draw()));
+
+        java.util.Random random = new java.util.Random(SEED);
+        int quoted = 0, booked = 0, sheds = 0, covered = 0, gave = 0, whole = 0, miss = 0;
+        for (int i = 0; i < DRAWS; i++) {
+            double a = SHED * random.nextDouble(), b = SHED * random.nextDouble(), units = PAST * (a + b) * random.nextDouble();
+            Drawn seeded = draw(t.g, TWICE, units, new double[] { a, b }, 0);
+            double local = Math.min(units, a + b);
+            boolean holds = units < a + b;
+            if (holds) covered++;
+            if (piecesMiss(local, a, b)) miss++;
+            if (seeded.quote().equals(seeded.draw())) quoted++;
+            if (seeded.shedsMoved(two)) sheds++;
+            if (seeded.draw().local() == seeded.gave()) gave++;
+            if (seeded.exactly().subtract(bd(local)).abs().compareTo(bd(Math.ulp(local) / 2)) <= 0) whole++;
+            if (seeded.draw().imported() == (holds ? 0 : units - (a + b)) && seeded.world().isEmpty() == holds
+                    && summed(seeded.world(), w -> true) == seeded.draw().imported()) booked++;
+        }
+        check("fixture: of " + DRAWS + " seeded draws " + covered + " are covered, " + (DRAWS - covered) + " are past the sheds, and " + miss + " miss by the old pieces",
+                covered > 0 && covered < DRAWS && miss > 0);
+        check("in every one the draw says the sum of its trades, as the model adds them, to the bit (" + gave + ")", gave == DRAWS);
+        check("...and they are the units asked of the makers, exactly, to half their last digit (" + whole + ")", whole == DRAWS);
+        check("...the quote before it was the draw, to the bit (" + quoted + ")", quoted == DRAWS);
+        check("...each shed fell by what it gave, and none below nothing (" + sheds + ")", sheds == DRAWS);
+        check("...and the world sold what was past the sheds, and nothing where they held it (" + booked + ")", booked == DRAWS);
+    }
+
     public static void main(String[] args) {
         out.println("=== MarketClearCheck: a market with offers enough fills every bid whole, and the buyer imports nothing (MKR1) ===\n");
         Town alone = town("alone");
@@ -706,6 +873,7 @@ public class MarketClearCheck {
         section5(beside);
         section6(beside);
         section7();
+        section8(town("drawn"));
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
