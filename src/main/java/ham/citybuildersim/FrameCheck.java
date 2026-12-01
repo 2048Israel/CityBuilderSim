@@ -757,6 +757,7 @@ public class FrameCheck {
         long dismiss = b.pageWords().stream().filter("Dismiss"::equals).count();
         check("the +N mark opens the whole list in the panel (" + dismiss + " rows of " + all + ")", "panel".equals(b.mode()) && dismiss == all);
         b.rail("finances");
+        b.pathButton("Wide");   // UX11: Finances opens in the panel
         double[] path = b.pathBox();
         boolean inPath = path != null && !b.markBoxes().isEmpty();
         double lastRight = 0;
