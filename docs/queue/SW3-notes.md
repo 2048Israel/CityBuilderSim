@@ -311,6 +311,43 @@ ended every mutation job. Its last classes are a mutant and need a
 recompile before reuse; the builder's named checks use a different
 worktree and class tree.
 
+HO1 shipped while the checks were running. `bfc11d374` merges main
+`3f045f47b` (0.9.247, inherited format 67); all production merges are
+automatic, with only generated-index conflicts. Those indexes are
+regenerated from the merged source. SW3 adds no saved field or format
+change; the published HO1 format policy is retained.
+
+The pre-HO1 retry passes ConstructionControl, WaterFirst, WaterStaff,
+EssentialWorks, BuildAdvice, WorksFinance, BuildersFirst, DeathCareFirst
+and ReadPath whole. AutoBuild exits 3 with only the same FS12 replay-order
+fixture (233.6 s, zero replay drift), independently confirmed from the
+archive. SaveFile's inner batch finishes suite/maps/Stale green, but an
+edit to the local scratch wrapper while Bash was reading it causes an
+outer parse error after that result. That wrapper run is not counted as
+the final save validation; its logs are retained under
+`target/sw3/review-Save-wrapper-edit/`. The wrapper is restored and syntax
+checked after its process ended. Fresh named validation follows the HO1
+merge; no running script is edited again.
+
+The newest published ensemble baseline is `docs/ensemble/0.9.247.md`
+(HO1's label is resolved to its version by publication). The normal CSV
+genuinely starts at month 2: its `pre` field is a policy phase, not a
+before-month observation. An optional founding sidecar is being added
+before delta review so the one final 80 can read literal months 1–24
+without changing the scored CSV or manufacturing an unread M1 audit row.
+
+The HO1 merge's fast check passes (compile 164 s, Stale zero firm / 219
+soft). Refreshed complete ConstructionControl, WaterFirst, WaterStaff,
+EssentialWorks and BuildAdvice pass. Refreshed AutoBuild has a **new**
+coverage red: `after every pass every service it keeps is at the margin's
+target, has works under way, or the pass said why not (1 otherwise)`.
+The chain stops there. This is not the accepted FS12 replay-order line and
+is not passed as known. Its whole output and suite/batch verdict are kept
+in `target/sw3/ho1-AutoBuild-new-red/`. A helper runs the unchanged owning
+603-month fixture with diagnostic output, then the same fixture on main,
+before any mend or check-law decision. Telemetry work pauses for that
+diagnosis; no coverage assertion or premise is weakened.
+
 ★ Keep the actual advance and the player's order unchanged. The three
 broader defects are explicit Queued rows in the ship file, each with a
 brief and measured figures: SW5 combines the crew and site clock (two Coal
