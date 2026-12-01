@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-HO1-lJg2byqO -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — HO1, owning a home — 2026-12-01, ready, see docs/queue/HO1-notes.md
 Families buy homes. Each month, after the cars and before the luxuries, Real Estate lists homes whose quote is above both what a lender values
