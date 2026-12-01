@@ -514,6 +514,9 @@ public class FinancesPanelCheck {
             if (w == null) continue;
             check("...and writes its start, " + form, b.says("Worth in " + CityCalendar.formatShort(w.fromMonth())) && b.says(Money.money(w.start())));
             check("...its end, " + form, b.says("Worth in " + CityCalendar.formatShort(w.toMonth())) && b.says(Money.money(w.end())));
+            check("fixture: something was put in, and something paid out, " + form, Money.something(w.putIn()) && Money.something(w.takenOut()), w.toString());
+            check("...what was put in, " + form, b.says("Put in since") && b.says(Money.signed(w.putIn(), false)));
+            check("...what was paid out, " + form, b.says("Paid out since, to the budget and by hand") && b.says(Money.signed(-w.takenOut(), false)));
             check("...and what was made, " + form, b.says("Made since") && b.says(Money.money(Math.abs(w.made()))));
             check("the chart opens on the worth alone, " + form, b.fundChartLines().equals(List.of("fundValue")), b.fundChartLines().toString());
         }
@@ -540,16 +543,25 @@ public class FinancesPanelCheck {
         prefs.save(files);
         b.frame.shut();
         quietly(() -> {
+            g = FollowBench.fx(() -> { Game bare = new Game(files); bare.run(); return bare; });
+            b = new FinancesBench(g);
+            return null;
+        });
+        on("finances-the-position-debt-service", false);
+        check("fixture: a city just founded, where nothing has come in", !(g.getEconomyManager().getNationalAccounts().getTotalRevenue() > 0));
+        check("it has the same first figure", b.heads().get(0).label().equals(first), b.heads().get(0).label());
+        fits("debt service of a city just founded");
+        quietly(() -> { for (int i = 0; i < 2; i++) b.frame.month(); return null; });
+        on("finances-the-position-debt-service", false);
+        check("...and two months on", b.heads().get(0).label().equals(first), b.heads().get(0).label());
+        b.frame.shut();
+        quietly(() -> {
             g = FollowBench.fx(() -> LongPlaytest.probeTodayCity(files, null));
             b = new FinancesBench(g);
             return null;
         });
         on("finances-the-position-debt-service", false);
-        check("a town with no month closed has the same first figure", b.heads().get(0).label().equals(first), b.heads().get(0).label());
-        fits("debt service of a town with no month closed");
-        quietly(() -> { for (int i = 0; i < 3; i++) b.frame.month(); return null; });
-        on("finances-the-position-debt-service", false);
-        check("...and three months on", b.heads().get(0).label().equals(first), b.heads().get(0).label());
+        check("a town with little paper has the same first figure", b.heads().get(0).label().equals(first), b.heads().get(0).label());
         for (String page : b.pages()) {
             b.open(page);
             fits(page + " of a town with little paper, in the panel");

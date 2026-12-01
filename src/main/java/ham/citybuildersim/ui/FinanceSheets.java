@@ -40,8 +40,9 @@ final class FinanceSheets {
         return Math.abs(v) < Money.NOTHING ? Palette.TEXT_LABEL : v > 0 ? Palette.GOOD : Palette.BAD;
     }
 
-    /** A share of what a line is carried at, signed, for the quiet word under a gain. */
+    /** A share of what a line is carried at, signed, for the quiet word under a gain; ten times it and over, how many times it is worth. */
     static String ofCarried(double share) {
+        if (Double.isFinite(share) && share >= 10) return String.format("×%,.0f", share + 1);
         return Double.isFinite(share) && Math.abs(share) >= .0005 ? String.format("%+.1f%%", share * 100).replace('-', '−') : "";
     }
 
