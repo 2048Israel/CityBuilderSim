@@ -273,7 +273,7 @@ public class BorrowScreenCheck {
     static boolean strip(On on, Borrowing.Effect e) throws Exception {
         List<String> says = b.says(on);
         int owed = Collections.indexOfSubList(says, List.of("OWED", BorrowBench.money(e.debtBefore())));
-        int rate = Collections.indexOfSubList(says, List.of("THE RATE", BorrowBench.percent(e.rateBefore())));
+        int rate = Collections.indexOfSubList(says, List.of("YOUR RATE", BorrowBench.percent(e.rateBefore())));
         return owed >= 0 && says.get(owed + 2).startsWith(BorrowBench.owedWords()) && rate >= 0 && says.get(rate + 2).startsWith("rated " + e.ratingBefore() + "\n")
                 && Collections.indexOfSubList(says, List.of("COUPON", BorrowBench.money(g.getDebtManager().getMonthlyCoupon()))) >= 0;
     }

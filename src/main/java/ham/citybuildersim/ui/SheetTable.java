@@ -206,8 +206,8 @@ final class SheetTable {
         for (Row r : rows) {
             boolean shaded = !r.section() && shade++ % 2 == 1;
             // Kept (KP5): a row is a scope keyed by what it is, its two halves in it, so a row that comes or goes shifts no other's nodes.
-            Kept.scope(r.id(), () -> pair(firsts, rests, r, s.groups(), r.section() ? Palette.PINNED : shaded ? Palette.PANEL : "transparent", false));
-            high += r.high();
+            Kept.scope(r.id(), () -> pair(firsts, rests, r, s, r.section() ? Palette.PINNED : shaded ? Palette.PANEL : "transparent", false));
+            high += high(r, s.firstWide(), false);
             if (seen != null && !r.section()) seen.accept(r.id(), firsts.get(firsts.size() - 1));
         }
         if (cut) {
@@ -220,7 +220,7 @@ final class SheetTable {
             high += ROW;
         }
         if (s.total() != null) {
-            Kept.scope("the total", () -> pair(firsts, rests, s.total(), s.groups(), Palette.PINNED, true));
+            Kept.scope("the total", () -> pair(firsts, rests, s.total(), s, Palette.PINNED, true));
             high += s.total().two() ? TOTAL_OF_TWO : TOTAL;
         }
         Kept.set(first.getChildren(), firsts);
@@ -355,8 +355,9 @@ final class SheetTable {
     }
 
     /** A row's two halves, lit together under the pointer and opened by a click on either. */
-    private static void pair(List<Node> firsts, List<Node> rests, Row r, List<Group> groups, String ground, boolean total) {
-        double high = !total ? r.high() : r.two() ? TOTAL_OF_TWO : TOTAL;
+    private static void pair(List<Node> firsts, List<Node> rests, Row r, Sheet s, String ground, boolean total) {
+        List<Group> groups = s.groups();
+        double high = high(r, s.firstWide(), total);
         HBox name = name(r, total);
         fix(name, -1, high);
         name.setMaxWidth(Double.MAX_VALUE);
@@ -402,12 +403,29 @@ final class SheetTable {
         rests.add(cells);
     }
 
+    /** A row's height: its own, and a line more for a name longer than the column that holds it (UX11), which wraps there and is not cut. */
+    static double high(Row r, double firstWide, boolean total) {
+        double own = !total ? r.high() : r.two() ? TOTAL_OF_TWO : TOTAL;
+        return own + (lines(r, firstWide) - 1) * LINE;
+    }
+
+    /** How many lines a row's name takes in the first column: its letters at their usual width, in the room its padding, its tag and its step in leave. */
+    private static int lines(Row r, double firstWide) {
+        double room = firstWide - 2 * PAD - (r.inside() ? IN : 0) - (r.tag() == null ? 0 : 20 + LETTER * r.tag().length());
+        return Math.max(1, (int) Math.ceil(r.name().length() * LETTER / Math.max(LETTER, room)));
+    }
+
+    /** A letter of a name's usual width, and the height a line more of it takes. */
+    private static final double LETTER = 6.6, LINE = 15;
+
     /** A row's first cell: its tag, its name and the line under it. */
     private static HBox name(Row r, boolean total) {
         Label name = Kept.label(r.name());
         name.setStyle(r.section() ? Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL)
                 : total ? Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD) : Palette.words(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
-        name.setMinWidth(Region.USE_PREF_SIZE);
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        HBox.setHgrow(name, Priority.ALWAYS);
         HBox top = Kept.row(6);
         if (r.tag() != null) top.getChildren().add(Kept.scope("tag", () -> Pieces.tag(r.tag(), r.tagTone())));
         top.getChildren().add(name);
@@ -422,6 +440,8 @@ final class SheetTable {
             }));
         }
         said.setAlignment(Pos.CENTER_LEFT);
+        said.setMinWidth(0);
+        HBox.setHgrow(said, Priority.ALWAYS);
         HBox box = Kept.row(0);
         if (r.inside()) {
             box.getChildren().add(Kept.scope("in", () -> {

@@ -230,7 +230,8 @@ public final class FinancesBench {
         return frame.read(() -> {
             List<Head> out = new ArrayList<>();
             for (FinanceFigures.Fig f : frame.ui.financesScreen.figures(ham.citybuildersim.CityNeeds.measure(g, SummaryScreen.WORDS))) {
-                if (words.contains(f.label()) && words.contains(f.value())) out.add(new Head(f.id(), f.label(), f.raw(), f.value()));
+                // A figure that is a door has its mark after its name on the wide sheet.
+                if ((words.contains(f.label()) || words.contains(f.label() + "  ›")) && words.contains(f.value())) out.add(new Head(f.id(), f.label(), f.raw(), f.value()));
             }
             return out;
         });
@@ -323,6 +324,97 @@ public final class FinancesBench {
             if (at[0] == null) throw new IllegalArgumentException("no box on the page");
             at[0].setText(words);
         });
+    }
+
+    /** The hub's doors, in drawing order. */
+    public List<String> doors() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (PagePictures.shown(n) && n.getProperties().get(FinancesScreen.DOOR) instanceof String name) out.add(name);
+            });
+            return out;
+        });
+    }
+
+    /** How far down the sheet the hub's last door ends, and how far down its first other heading starts (px from the sheet's top); -1 for none. */
+    public double[] doorsAndRest(String heading) throws Exception {
+        double rest = downPage(heading);
+        return frame.read(() -> {
+            double[] low = {-1};
+            Node sheet = frame.ui.frame.sheet;
+            double top = sheet.localToScene(sheet.getLayoutBounds()).getMinY();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (PagePictures.shown(n) && n.getProperties().containsKey(FinancesScreen.DOOR)) low[0] = Math.max(low[0], n.localToScene(n.getLayoutBounds()).getMaxY() - top);
+            });
+            return new double[] {low[0], rest};
+        });
+    }
+
+    /** A door of the hub pressed. */
+    public void door(String name) throws Exception {
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && name.equals(n.getProperties().get(FinancesScreen.DOOR))) at[0] = n; });
+            if (at[0] == null) throw new IllegalArgumentException("no door " + name);
+            click(at[0]);
+        });
+    }
+
+    /** Whether the console over the page has these words. */
+    public boolean consoleSays(String words) throws Exception {
+        return frame.read(() -> {
+            boolean[] has = {false};
+            FrameBench.walk(frame.ui.header, n -> {
+                String s = n instanceof Labeled l ? l.getText() : n instanceof Text t ? t.getText() : null;
+                has[0] |= s != null && s.contains(words);
+            });
+            return has[0];
+        });
+    }
+
+    /* ----- the fund's chart ----- */
+
+    /** The walk between the ends of the fund's chart as the page has it; null with none. */
+    public ham.citybuildersim.FundView.RangeWalk fundWalk() throws Exception {
+        return frame.read(() -> {
+            var window = frame.ui.financesScreen.fundScreen.worthWindow;
+            return window.span() <= 0 ? null : ham.citybuildersim.FundView.rangeWalk(g.getHistorySave(),
+                    ham.citybuildersim.FundView.rangeReturn(g.getHistorySave(), window.firstMonthShown(), window.lastMonthShown()));
+        });
+    }
+
+    /** The lines the fund's chart draws: those it has, less those hidden. */
+    public List<String> fundChartLines() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (n instanceof TimeChart c && PagePictures.shown(n)) out.addAll(c.shownLines()); });
+            return out;
+        });
+    }
+
+    /** A share as the pages write one ("39.2%"). */
+    public static String percent(double share) { return FinancesScreen.pc1(share); }
+
+    /* ----- a table not written for ----- */
+
+    /** A table of a group, a column and rows no page has, drawn on the page on show in place of it: one row with every figure, one with fewer, one with more and a name longer than its column. */
+    public Table strange() throws Exception {
+        frame.act(() -> {
+            List<SheetTable.Column> cols = List.of(SheetTable.Column.of("figure", "A figure", "$ millions", 110), SheetTable.Column.of("strange", "A column not written for", "an unknown unit", 130));
+            List<SheetTable.Group> groups = List.of(new SheetTable.Group("KNOWN", List.of(cols.get(0))), new SheetTable.Group("A GROUP NOT WRITTEN FOR", List.of(cols.get(1))));
+            List<SheetTable.Row> rows = List.of(
+                    SheetTable.Row.of("whole", "A row with every figure", null, List.of(SheetTable.Cell.of("1.0", 1), SheetTable.Cell.of("10%", .1)), null),
+                    SheetTable.Row.of("short", "A row with fewer", "and a line under it", List.of(SheetTable.Cell.of("2.0", 2)), null),
+                    SheetTable.Row.of("long", "A line with a name a good deal longer than the column that holds the names was made for", null,
+                            List.of(SheetTable.Cell.of("3.0", 3), SheetTable.Cell.of("30%", .3), SheetTable.Cell.of("more", 4)), null));
+            javafx.scene.layout.VBox page = new javafx.scene.layout.VBox(SheetTable.of(new SheetTable.Sheet("A line", 220, groups, rows,
+                    SheetTable.Row.of("total", "All", null, List.of(SheetTable.Cell.of("6.0", 6), SheetTable.Cell.words("")), null)), true, () -> { }));
+            page.setMaxWidth(PanelPieces.WIDE);
+            frame.ui.setPage(page);
+        });
+        List<Table> drawn = tables();
+        return drawn.isEmpty() ? null : drawn.get(0);
     }
 
     private static void click(Node n) {

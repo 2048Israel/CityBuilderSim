@@ -620,7 +620,7 @@ final class FundScreen {
     /* ------------------------------ a security ------------------------------ */
 
     /** A security's head and its eight facts, in words. */
-    record Security(String name, String tag, String price, String priceNote, List<String[]> facts) { }
+    record Security(String name, String tag, String price, double raw, String priceNote, List<String[]> facts) { }
 
     static Security security(Game g, String key) {
         int now = g.getMonth();
@@ -651,8 +651,7 @@ final class FundScreen {
                     : "both books"});
             double mkt = reg.getShares(c) > 0 ? reg.getCityMarketShares(c) / reg.getShares(c) : 0;
             facts.add(new String[] {"AGAINST THE CAP", pct1(mkt) + " of " + pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", ""),
-                    "the market book; past the cap the rule asks " + nth(TreasuryFund.LIMIT_SALE_SHARE)
-                            + " of the excess a month at fair value, ahead of the buybacks"});
+                    "past it the rule sells " + nth(TreasuryFund.LIMIT_SALE_SHARE) + " of the excess a month at fair value"});
             facts.add(new String[] {"IN ISSUE", shares(reg.getShares(c)), "shares"});
             double bid = ex.bestBid(c), ask = ex.bestAsk(c);
             facts.add(new String[] {"BID / ASK / LAST", (Double.isNaN(bid) ? "none" : price(g, false, bid)) + " / "
@@ -661,7 +660,7 @@ final class FundScreen {
                     ? "the desk's asks are new shares; the fund never buys them"
                     : "on today's book, the step posts it afresh; last traded " + (ex.hasTraded(c) ? month(book.lastTradeMonth()) : "never")});
             String tag = c == Equity.BANK ? "BANK" : "SHARES";
-            return new Security(Equity.COMPANIES[c], tag, price(g, false, p), note, facts);
+            return new Security(Equity.COMPANIES[c], tag, price(g, false, p), p, note, facts);
         }
         int id = FundView.bondIdOf(key);
         CorporateBond b = g.getBondMarket().bond(id);
@@ -681,16 +680,16 @@ final class FundScreen {
                     + " of it; the bar, everyone who holds it"});
             facts.add(new String[] {"OUTSTANDING", d(g, b.face()), b.writtenOff() > 0 ? d(g, b.writtenOff()) + " written off"
                     : "none written off"});
-            return new Security(FundView.bondName(b), "BOND", per100(v) + " per 100", note, facts);
+            return new Security(FundView.bondName(b), "BOND", per100(v) + " per 100", v, note, facts);
         }
         if (key.equals(FundLedger.PREFERRED_KEY) || key.equals(FundLedger.WARRANTS_KEY)) {
             FundView.Position p = FundView.position(g, key);
             String v = p == null ? d(g, 0) : d(g, p.value());
             boolean pref = key.equals(FundLedger.PREFERRED_KEY);
-            return new Security(securityName(g, key), pref ? "PREFERRED" : "WARRANTS", v, pref
+            return new Security(securityName(g, key), pref ? "PREFERRED" : "WARRANTS", v, p == null ? 0 : p.value(), pref
                     ? "held, not traded: the bank redeems it at par" : "held, not traded: the bank buys them back, or they are exercised", facts);
         }
-        return new Security(securityName(g, key), "GONE", "—", "no longer on any book", facts);
+        return new Security(securityName(g, key), "GONE", "—", Double.NaN, "no longer on any book", facts);
     }
 
     /** The lines of YOUR POSITION: a label, a figure, its colour (null: the head's ink), and a muted line under it (null: none). */
@@ -1434,7 +1433,7 @@ final class FundScreen {
         String[] heads = {"", "PUT IN", "GOT BACK", "WORTH", "INCOME", "GAIN"};
         for (int i = 0; i < heads.length; i++) {
             Label l = Kept.label(heads[i]);
-            l.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+            l.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
             l.setWrapText(true);
             t.add(l, i, 0);
             if (i > 0) GridPane.setHalignment(l, javafx.geometry.HPos.RIGHT);
@@ -1464,7 +1463,7 @@ final class FundScreen {
                 GridPane.setHalignment(gain, javafx.geometry.HPos.RIGHT);
                 if (k.note() != null) {
                     Kept.scope("note", () -> {
-                        Label n = words(k.note(), Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+                        Label n = words(k.note(), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
                         t.add(n, 0, at + 1, 6, 1);
                     });
                     return true;

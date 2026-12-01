@@ -146,6 +146,36 @@ final class FinanceSheets {
         return b;
     }
 
+    /* ----- a line's months on the books ----- */
+
+    /** THE NEXT SIX MONTHS ON THE BOOKS: a row a month, what each opens and closes at and what moves it between; the months' own sums under them. */
+    static Sheet months(List<Debt.BooksMonth> ahead, int month, Formats.Unit unit) {
+        boolean repaid = false;
+        for (Debt.BooksMonth b : ahead) repaid |= b.repaid() >= Money.NOTHING;
+        List<Column> cols = new ArrayList<>(List.of(Column.of("opening", "Opening", "", 78), Column.of("interest", "Interest", "", 74), Column.of("coupon", "Coupon", "", 74),
+                Column.of("amortised", "Amortised", "", 80)));
+        if (repaid) cols.add(Column.of("repaid", "Repaid", "", 74));
+        cols.add(Column.of("closing", "Closing", "", 78));
+        List<Row> rows = new ArrayList<>();
+        double interest = 0, coupon = 0, amortised = 0, back = 0;
+        for (Debt.BooksMonth b : ahead) {
+            List<Cell> cells = new ArrayList<>(List.of(Cell.of(Formats.cell(b.opening(), unit), b.opening()), Cell.of(Formats.cell(b.interest(), unit), b.interest()),
+                    Cell.of(Formats.cell(b.coupon(), unit), b.coupon()), Cell.of(StatementView.change(b.amortised(), unit), b.amortised())));
+            if (repaid) cells.add(Cell.of(Formats.cell(b.repaid(), unit), b.repaid()));
+            cells.add(Cell.of(Formats.cell(b.closing(), unit), b.closing()));
+            rows.add(Row.of("month:" + b.ahead(), CityCalendar.formatShort(month + b.ahead()), null, cells, null));
+            interest += b.interest();
+            coupon += b.coupon();
+            amortised += b.amortised();
+            back += b.repaid();
+        }
+        List<Cell> foot = new ArrayList<>(List.of(Cell.words(""), Cell.of(Formats.cell(interest, unit), interest), Cell.of(Formats.cell(coupon, unit), coupon),
+                Cell.of(StatementView.change(amortised, unit), amortised)));
+        if (repaid) foot.add(Cell.of(Formats.cell(back, unit), back));
+        foot.add(Cell.words(""));
+        return new Sheet("Month", 86, List.of(new Group("", cols)), rows, Row.of("months", "In all", null, foot, null));
+    }
+
     /* ----- the bond market ----- */
 
     /** How a bond is named in its tables and its picker: its issuer and its number. */

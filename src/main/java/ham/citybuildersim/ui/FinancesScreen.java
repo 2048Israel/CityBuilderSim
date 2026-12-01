@@ -985,7 +985,8 @@ final class FinancesScreen {
                             + "because it cannot get dearer. That is not good news.",
                     door("Your rate", Palette.BAD_SOFT, () -> open("The position", "Your rate", null)))));
         }
-        if (ledger.getDefaultScar() > 0) {
+        // Until what is left of it rounds to nothing: "0.0 points" is no warning (UX11).
+        if (ledger.getDefaultScar() >= .0005) {
             out.add(Kept.scope("default", () -> alertBand(String.format("A default abroad is still charged for: %.1f points on what the world lends at",
                             ledger.getDefaultScar() * 100),
                     String.format("%.1f points on the city's premium abroad, %d months after it happened, fading over "
@@ -1934,8 +1935,7 @@ final class FinancesScreen {
                 new AreaCard("Money", d(g.getM2()), "held by the public · " + d(cb.m0()) + " made",
                         Palette.TEXT_LABEL, cb.getAdvancesToTreasury() > 0 ? "printed " + d(cb.getAdvancesToTreasury()) : null),
                 new AreaCard("The bond market", bondFace > 0 ? d(bondFace) : "no bonds",
-                        bondFace > 0 ? (business > 0 ? pc(bondFace / business) + " of what businesses owe · " : "")
-                                + market.getBonds().size() + (market.getBonds().size() == 1 ? " bond" : " bonds")
+                        bondFace > 0 ? business > 0 ? pc(bondFace / business) + " of businesses' debt" : market.getBonds().size() + (market.getBonds().size() == 1 ? " bond" : " bonds")
                                 : "the businesses borrow from the bank",
                         Palette.TEXT_LABEL, null),
                 new AreaCard("The city's fund", fundValue > 0 ? d(fundValue) : "empty",
@@ -3910,10 +3910,7 @@ final class FinancesScreen {
             card.getChildren().add(Kept.scope("nothing left", () -> muted("Nothing is left to book.")));
             return card;
         }
-        boolean repaid = false;
-        for (Debt.BooksMonth b : ahead) repaid |= b.repaid() >= Money.NOTHING;
-        final boolean withRepaid = repaid;
-        card.getChildren().add(Kept.scope(repaid ? "table with repaid" : "table", () -> booksTable(ahead, month, withRepaid, unit)));
+        card.getChildren().add(Kept.scope("table", () -> SheetTable.of(FinanceSheets.months(ahead, month, unit), true, null)));
         return card;
     }
 
@@ -3921,30 +3918,6 @@ final class FinancesScreen {
     static Formats.Unit booksUnit(List<Debt.BooksMonth> ahead) {
         return Formats.Unit.ofRows(ahead.stream().flatMapToDouble(b -> java.util.stream.DoubleStream.of(b.opening(), b.interest(), b.coupon(),
                 b.amortised(), b.repaid(), b.closing())).toArray());
-    }
-
-    /** The books' table: a row a month, in six columns, or seven where any of the months repays principal. */
-    private Node booksTable(List<Debt.BooksMonth> ahead, int month, boolean repaid, Formats.Unit unit) {
-        GridPane t = repaid
-                ? grid(new double[] {52, 62, 52, 52, 60, 56, 62}, rightAfterFirst(7))
-                : grid(new double[] {52, 66, 56, 56, 64, 66}, rightAfterFirst(6));
-        t.setHgap(4);
-        // Kept (KP2b): the headings made in the words' face, not made in the figures' and set again.
-        if (repaid) gridHead(t, true, "Month", "Opening", "Interest", "Coupon", "Amortised", "Repaid", "Closing");
-        else gridHead(t, true, "Month", "Opening", "Interest", "Coupon", "Amortised", "Closing");
-        int row = 1;
-        for (Debt.BooksMonth b : ahead) {
-            int c = 0;
-            t.add(gridCell(CityCalendar.formatShort(month + b.ahead()), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, false), c++, row);
-            t.add(gridCell(Formats.cell(b.opening(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(Formats.cell(b.interest(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(Formats.cell(b.coupon(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(StatementView.change(b.amortised(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            if (repaid) t.add(gridCell(Formats.cell(b.repaid(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(Formats.cell(b.closing(), unit), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), c, row);
-            row++;
-        }
-        return acrossWhenNarrow(t);
     }
 
     /** WHO HOLDS IT: the holders bar and a line a holder with its face and its share. */
@@ -4189,7 +4162,8 @@ final class FinancesScreen {
             if (hi - lo < step) hi = lo + step;
             final double bottom = lo, span = hi - lo;
             java.util.function.DoubleUnaryOperator y = v -> plotB - (v - bottom) / span * (plotB - plotT);
-            java.util.function.DoubleUnaryOperator x = m -> plotL + Math.sqrt(Math.max(0, m) / maxMonths) * (plotR - plotL);
+            // A line longer than the curve stands at its end (UX11): its name and its tip say how long it has.
+            java.util.function.DoubleUnaryOperator x = m -> plotL + Math.sqrt(Math.clamp(m / maxMonths, 0, 1)) * (plotR - plotL);
 
             for (double v = lo; v <= hi + 1e-9; v += step) {
                 stroke(plotL, y.applyAsDouble(v), plotR, y.applyAsDouble(v), Palette.EDGE, 1);

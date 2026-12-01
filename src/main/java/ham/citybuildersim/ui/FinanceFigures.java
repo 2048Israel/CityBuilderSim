@@ -242,9 +242,11 @@ final class FinanceFigures {
                         p.putIn() > 0 ? "on " + Money.money(p.putIn()) + " put in" : "nothing put in yet", FinanceSheets.gainTone(p.gain()),
                         "Its worth, plus all it has paid out, less all that was put in: what every year of it has made, the dividends, coupons and lending fees with the prices.", null, null),
                 money("fund.cash", "ITS CASH", p.cash(), p.reserved() > 0 ? Money.money(p.reserved()) + " held for your orders" : "it earns nothing"),
-                money("fund.income", "INCOME LAST MONTH", p.incomeLastMonth(), h.incomeNote()),
-                new Fig("fund.paid", "PAID THE TREASURY", p.transferLastMonth(), Money.money(p.transferLastMonth()), "last month · " + h.transferNote(),
-                        h.transferTone() == null ? Palette.TEXT_HEAD : h.transferTone(), null, null, null));
+                // The whole notes are in the tips: a fifth of the panel holds two lines of them.
+                new Fig("fund.income", "INCOME LAST MONTH", p.incomeLastMonth(), Money.money(p.incomeLastMonth()),
+                        FundScreen.INCOME_KINDS.equals(h.incomeNote()) ? "dividends, coupons" : h.incomeNote(), Palette.TEXT_HEAD, FinancesScreen.upFirst(FundScreen.INCOME_KINDS) + ".", null, null),
+                new Fig("fund.paid", "PAID THE TREASURY", p.transferLastMonth(), Money.money(p.transferLastMonth()), h.transferTone() == null ? "last month" : "not all of it",
+                        h.transferTone() == null ? Palette.TEXT_HEAD : h.transferTone(), FinancesScreen.upFirst(h.transferNote()) + ".", null, null));
     }
 
     /** A security's page: its price, what the fund holds of it at its mark, and what it has made on it. */
@@ -261,7 +263,7 @@ final class FinanceFigures {
             all += p.totalReturn();
         }
         List<Fig> out = new ArrayList<>();
-        out.add(new Fig("sec.price", "PRICE", Double.NaN, s.price(), null, Palette.TEXT_HEAD, s.priceNote(), null, null));
+        out.add(new Fig("sec.price", "PRICE", s.raw(), s.price(), null, Palette.TEXT_HEAD, s.priceNote(), null, null));
         out.add(money("sec.worth", "YOU HOLD", worth, held ? "at cost " + Money.money(cost) : "none of it"));
         out.add(new Fig("sec.unrealized", "UNREALIZED", unrealized, Money.signed(unrealized, false), held && cost > 0 ? FinanceSheets.ofCarried(unrealized / cost) : "", FinanceSheets.gainTone(unrealized), null, null, null));
         out.add(new Fig("sec.all", "MADE IN ALL", all, Money.signed(all, false), "with what it paid", FinanceSheets.gainTone(all), null, null, null));
