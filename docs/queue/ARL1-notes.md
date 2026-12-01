@@ -47,24 +47,25 @@ over cells that lost all their households), left to it.
 
 ## 2. The nine bounds
 
-`LongPlaytest.OWN_BOUNDS`, the measurement beside each. ARL1's own runs of the 1900 city on 0.9.235's code, the gate's
-2,400 months and the nightly's 4,000 (the laptop; a box run may part in the fourth figure):
+`LongPlaytest.OWN_BOUNDS`, the measurement beside each. ARL1's own runs of the 1900 city: the gate's 2,400 months on
+0.9.235's code (the laptop) and on 0.9.239's, merged (the box, in the pick), and the nightly's 4,000 on 0.9.235's:
 
-| line | gate's | nightly's | before | now |
-|---|---|---|---|---|
-| Unfunded | 4.49e-3 | 4.07e-3 | 9e-3 | 9e-3 (three times the larger is 2e-2: kept, **not widened**) |
-| UnsettledIncome | 3.6e-17 | 3.4e-17 | 5e-3 | 1e-7 |
-| UnsettledRent | 0 | 0 | 5e-4 | 1e-7 |
-| UnsettledFees | 4.9e-18 | 5.2e-18 | 3e-5 | 1e-7 |
-| UnsettledShopping | 1.75e-5 | 1.08e-5 | 7e-5 | 6e-5 |
-| CensusStranded | 0 | 0 | 2e-7 | 1e-7 |
-| CensusCreated | 0 | 0 | 7e-8 | 7e-8 (already the lower) |
-| BondFaceOrphaned | 4.0e-17 | 4.3e-17 | 1e-7 | 1e-7 |
-| PublicWagesRestruck | 1.22e-4 | 7.63e-5 | 4e-4 | 4e-4 |
+| line | gate's, 0.9.235 | gate's, 0.9.239 | nightly's, 0.9.235 | before | now |
+|---|---|---|---|---|---|
+| Unfunded | 4.49e-3 | 6.18e-3 | 4.07e-3 | 9e-3 | 9e-3 (three times the larger is 2e-2: kept, **not widened**) |
+| UnsettledIncome | 3.6e-17 | 3.3e-17 | 3.4e-17 | 5e-3 | 1e-7 |
+| UnsettledRent | 0 | 0 | 0 | 5e-4 | 1e-7 |
+| UnsettledFees | 4.9e-18 | 4.5e-18 | 5.2e-18 | 3e-5 | 1e-7 |
+| UnsettledShopping | 1.75e-5 | 2.08e-5 | 1.08e-5 | 7e-5 | 7e-5 |
+| CensusStranded | 0 | 0 | 0 | 2e-7 | 1e-7 |
+| CensusCreated | 0 | 0 | 0 | 7e-8 | 7e-8 (already the lower) |
+| BondFaceOrphaned | 4.0e-17 | 5.2e-17 | 4.3e-17 | 1e-7 | 1e-7 |
+| PublicWagesRestruck | 1.22e-4 | 8.01e-5 | 7.63e-5 | 4e-4 | 4e-4 |
 
 Main's two other readings of the 1900 city fit too (WM1: shopping 20.9 ppm, wages 113, unfunded 3.82e3 ppm; ASH4-A: 18.4,
 89.5, 4.47e3). Today's city at 2,400 months is inside every bound (unfunded 1.18e3 ppm, shopping 13.6, wages 120, the rest
-under 1e-4). The rule is now "never past the bound that stood". HL2, if it ships, deletes all nine.
+under 1e-4). The rule is now "never past the bound that stood". ★ Unfunded has the least room (1.46 times its largest reading): if a
+later path reads past 9e-3, take 2e-2, which is the rule without the hold. HL2, if it ships, deletes all nine.
 
 ## 3. ARL1: what was there
 
@@ -149,9 +150,12 @@ average annual principal and interest payable"). Not verified: the statute's tre
 - **The ensemble is owed.** `tools/ensemble/Ensemble.java:471` and `:493` call `LongPlaytest.advise(g)`, which reaches
   `build()`, `buyWhole()`, `fundGround()` and `pave()`, whose loans go through `canService()`. Every policy plays
   through it, so every policy's borrowing reads the change.
-- `./batch-check.sh --fast` exit 0 on the merged code (0.9.236), maps regenerated. `--pick` names 98 of 277 harnesses,
-  "review not needed - no money, saves or threading in the diff"; the pick is not ALL, so **no dry run**. Result: see the
-  mail.
+- `./batch-check.sh --fast` exit 0, maps regenerated. `--pick` on the merged code (0.9.239, main db8e5f5d5) names 99 of
+  279 harnesses, "review not needed - no money, saves or threading in the diff"; the pick is not ALL, so **no dry run**. It
+  ran on the gate box: **exit 3**, only reds main's records name (InvestCheck, HousingDoorCheck, OrderDoorCheck,
+  RoadCheck among them). ER1Check and LongPlaytest are green in it. An earlier attempt of the pick, run in pieces on the
+  laptop, was stopped twice (a 2-hour background limit, then the gate box taken); its results are not counted here. After
+  the pick only comments and one bound (`UnsettledShopping` back to 7e-5) changed.
 
 ## 7. Where the runs are
 
