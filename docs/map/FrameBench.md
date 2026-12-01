@@ -12,7 +12,7 @@
 
 **Uses:** [FollowBench](FollowBench.md) (21), [PagePictures](PagePictures.md) (12), [Frame](Frame.md) (9), [Alerts](Alerts.md) (6), [UserInterface](UserInterface.md) (5), [AlertRow](AlertRow.md) (4), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
 
-**Used by (3):** [FrameCheck](FrameCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md)
+**Used by (5):** [BorrowBench](BorrowBench.md), [BorrowScreenCheck](BorrowScreenCheck.md), [FrameCheck](FrameCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md)
 
 ## Sections
 

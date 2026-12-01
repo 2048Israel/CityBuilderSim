@@ -4568,6 +4568,15 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 return null;
             }));
         }
+        // Every choice above has the rarer settings open (UX15); here they are folded, and opened again.
+        for (boolean open : new boolean[]{false, true}) {
+            out.add(choice("Borrow at home: the rarer settings " + (open ? "opened again" : "folded"), b -> {
+                b.financesOpen("Borrow", "At home");
+                b.financesBorrow("Term", 10, moneys.get(0), ask, false, false);
+                b.financesMore(open);
+                return null;
+            }));
+        }
         for (String money : moneys) {
             for (boolean hold : new boolean[]{false, true}) {
                 if (hold && !money.equals(moneys.get(0)) && !money.equals(moneys.get(moneys.size() - 1))) continue;
