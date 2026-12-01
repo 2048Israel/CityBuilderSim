@@ -1746,6 +1746,7 @@ public class NewGameCheck {
         windows("the clock's pace, struck a frame at a time", "ClockPace.afterRedraw", "ClockPace.dropped", "ClockPace.redrawBegan", "ClockPace.redrawCost", "ClockPace.redrawGap",
                 "ClockPace.redrawing", "ClockPace.secondsPerMonth", "ClockPace.sinceRedraw");
         windows("set for the length of one call", "UserInterface.replayMonth");
+        windows("the form a bench's window, which has no frame, draws its pages in (KeptBench, UX10)", "UserInterface.benchNarrow");
         windows("the Save of a city the player has left is still his news", "UserInterface.savesAsked");
         windows("the saved cities' board, made again for the city in play", "RankingsScreen.leftOut", "RankingsScreen.notAtAge", "RankingsScreen.onBoardAtAge",
                 "RankingsScreen.onBoardMonth", "RankingsScreen.overKey", "RankingsScreen.readAgain", "RankingsScreen.reading", "RankingsScreen.savedReadable");

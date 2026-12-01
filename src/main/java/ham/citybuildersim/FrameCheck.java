@@ -337,10 +337,14 @@ public class FrameCheck {
         }
 
         out.println("--- 6. esc ---");
+        // Government has a narrow form since UX10: taken from it for this one, and given back.
+        String government = "showGovernmentMenu";
+        b.narrow(government, false);
         b.rail("government");
-        check("fixture: Government is open wide", "wide".equals(b.mode()) && b.escapeTakes());
+        check("fixture: Government, its narrow form taken away, is open wide", "wide".equals(b.mode()) && b.escapeTakes());
         b.key(KeyCode.ESCAPE);
         check("Esc on a wide page with no narrow form folds it onto the map (" + b.screen() + ")", FrameBench.ground().equals(b.screen()));
+        b.narrow(government, true);
         b.open("land-map", null, null);
         check("fixture: Expand lays the land office's map head on the ground, no page over it", b.landTools() && "ground".equals(b.mode()) && b.escapeTakes());
         b.key(KeyCode.ESCAPE);

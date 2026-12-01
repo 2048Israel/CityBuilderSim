@@ -3907,8 +3907,15 @@ public class KeptCheck {
         hoverLine(found, "the Sectors list", "sectorCard", fx(() -> bench.hoverKept("sectorCard", bench::showSectors)));
         KeptBench.Page business = fx(() -> bench.sectors(possessive(called(g, plain)) + " Operations page", plain, ops, false));
         arrive(bench, business);
-        hoverLine(found, possessive(called(g, plain)) + " page", "door", fx(() -> bench.hoverKept("door", bench::showSectors)));
         hoverLine(found, possessive(called(g, plain)) + " page", "crumb", fx(() -> bench.hoverCrumb(bench::showSectors)));
+        // The door in the panel's form (UX10): the wide page's was the one to Investors, which its tab alone opens now.
+        fx(() -> { bench.narrow(true); bench.showSectors(); return null; });
+        try {
+            arrive(bench, business);
+            hoverLine(found, possessive(called(g, plain)) + " page in the panel", "door", fx(() -> bench.hoverKept("door", bench::showSectors)));
+        } finally {
+            fx(() -> { bench.narrow(false); bench.showSectors(); return null; });
+        }
         for (String kind : List.of("sectorCard", "door", "crumb")) {
             check("a " + kind + " was found on a Sectors page of this city, to put the pointer on",
                     found.getOrDefault(kind, false));
@@ -6505,6 +6512,69 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             if (!proof.controls() || !proof.dimensions() || !proof.pixels() || !proof.retained() || !proof.unchanged())
                 throw new IllegalStateException("Native government gutter proof failed");
         } finally { fx(() -> { isolated.release(); return null; }); }
+    }
+
+    /**
+     * Sections 49 and 71 in the panel (UX10): the Sectors tab's list and businesses, and the Government tab's pages, drawn in their panel form
+     * month after month, shown, reshaped, and drawn wide and back: each redraw equal to a page built new.
+     */
+    static void booksInThePanel(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== Sectors and Government in the panel (UX10) ===");
+        System.out.println("  " + fx(() -> ensureWorks(g)));
+        SectorKinds kinds = fx(() -> sectorKinds(g));
+        String plain = kinds.plain(), works = kinds.materials(), ops = KeptBench.sectorPages().get(0);
+        check("the city has a plain business with a plant standing (" + plain + "), and works (" + works + ")", plain != null && works != null);
+        if (plain == null || works == null) return;
+        List<String> heldHere = new ArrayList<>();
+        for (Sector sector : g.getSectors().all()) {
+            if (!g.getBusinessInvestment().isHeld(sector.key())) {
+                g.getBusinessInvestment().holdSector(sector.key());
+                heldHere.add(sector.key());
+            }
+        }
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            bench.narrow(true);
+            return null;
+        });
+        try {
+            KeptBench.Page list = fx(bench::sectors);
+            List<KeptBench.Page> pages = new ArrayList<>(List.of(list));
+            for (String p : KeptBench.sectorPages()) pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " " + p + " page in the panel", plain, p, false)));
+            pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " Income page as a statement in the panel", plain, "Income", true)));
+            for (String p : KeptBench.governmentPages()) pages.add(fx(() -> bench.government("the Government " + p + " page in the panel", p)));
+            for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 49);
+
+            // The list's two folds (its second rows, the businesses with nothing built), and every business from it and back.
+            List<Choice> lists = new ArrayList<>();
+            lists.add(new Choice("Show more", b -> { b.sectorsOpen(null, ops, false); b.sectorsMore(true); return null; }, true));
+            lists.add(choice("Show less", b -> { b.sectorsMore(false); return null; }));
+            lists.add(choice("the businesses with nothing built opened", b -> { b.sectorsNothing(true); return null; }));
+            lists.add(choice("...and folded", b -> { b.sectorsNothing(false); return null; }));
+            for (String key : new String[]{plain, Sectors.RETAIL, Sectors.REAL_ESTATE, works, Sectors.FREIGHT, Sectors.OIL, Sectors.REFINING}) {
+                for (String page : KeptBench.sectorPages()) {
+                    lists.add(choice(called(g, key) + ", " + page, on(key, page, false)));
+                    if (!page.equals(ops)) lists.add(choice(called(g, key) + ", " + page + " as a statement", on(key, page, true)));
+                }
+            }
+            for (String division : KeptBench.freightDivisions()) {
+                lists.add(choice("Freight on its " + division + " division", b -> { b.sectorsOpen(Sectors.FREIGHT, ops, false); b.sectorsDivision(division); return null; }));
+            }
+            lists.add(choice("Freight on All again, wide", b -> { b.sectorsOpen(Sectors.FREIGHT, ops, false); b.sectorsDivision("All"); b.narrow(false); return null; }));
+            lists.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            lists.add(choice("the list again", b -> { b.sectorsOpen(null, ops, false); return null; }));
+            pageReshapedCaused(g, bench, list, 49, lists);
+
+            KeptBench.Page tab = fx(bench::government);
+            List<Choice> acts = new ArrayList<>(governmentChoices(false));
+            acts.add(choice("Overview wide", b -> { b.governmentOpen("Overview"); b.narrow(false); return null; }));
+            acts.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            pageReshapedCaused(g, bench, tab, 71, acts);
+        } finally {
+            fx(() -> { bench.narrow(false); return null; });
+            for (String key : heldHere) g.getBusinessInvestment().releaseSector(key);
+        }
     }
 
     /** Sections 69 to 71: the Government tab kept. */
@@ -10591,6 +10661,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         researchScreens(g, bench);
         money(g, bench);
         screensKP6(g, bench);
+        booksInThePanel(g, bench);
         screensKP7(g, bench);
         researchFound(g, bench);
         researchFunding(g, bench);

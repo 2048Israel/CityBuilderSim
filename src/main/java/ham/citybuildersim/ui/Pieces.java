@@ -552,7 +552,8 @@ public final class Pieces {
                                   java.util.function.DoubleFunction<String> figure) {
         return Kept.scope("trendChart", () -> {
 
-            final double WIDE = STATEMENT - 40;
+            // ...in the panel a card's room, less the stroke a line has past the plot's edge (UX10).
+            final double WIDE = StatementView.narrow() ? PanelPieces.CARD_WIDE - 6 : STATEMENT - 40;
             final double TALL = 130;
 
             /* --------------------- where the recording starts ---------------------
@@ -1056,11 +1057,19 @@ public final class Pieces {
         if (popover != null) popover.hide();
     }
 
+    /** The letters a payer's note has in its own column; a longer one stands under the payer's name. */
+    static final int PAYER_NOTE = 12;
+
+    /** ...and the room it has there (px). */
+    static final double PAYER_NOTED = 240;
+
     /** One payer inside an opened line: who, how much, at what rate. */
     public static HBox payerRow(String who, double amount, double total, String rate) {
         // Kept (KP6): a payer's row is a scope of its own (its caller keys it by who), so a line opened with more or fewer payers
         // than last month hands no other row's labels to this one.
-        return Kept.scope("payerRow", () -> {
+        // ...a note too long for its column stands under the payer's name (UX10: "left the tr…"), a row of its own kind.
+        boolean under = rate != null && rate.length() > PAYER_NOTE;
+        return Kept.scope(under ? "payerRow:noted" : "payerRow", () -> {
 
             Label name = Kept.label(who);
             name.setPrefWidth(150);
@@ -1088,13 +1097,22 @@ public final class Pieces {
             share.setAlignment(Pos.CENTER_RIGHT);
             share.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
 
-            Label at = Kept.label(rate == null ? "" : rate);
+            Label at = Kept.label(rate == null || under ? "" : rate);
             at.setPrefWidth(80);
             at.setMinWidth(80);
             at.setAlignment(Pos.CENTER_RIGHT);
             at.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_SPENT));
 
-            HBox row = Kept.row(Palette.GAP_TIGHT, name, gap, money, share, at);
+            HBox row = Kept.row(Palette.GAP_TIGHT, under ? Kept.scope("noted", () -> {
+                Label note = Kept.label(rate);
+                note.setWrapText(true);
+                note.setMaxWidth(PAYER_NOTED);
+                note.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_SPENT));
+                name.setMaxWidth(PAYER_NOTED);
+                VBox two = Kept.column(0, name, note);
+                two.setMinWidth(0);
+                return two;
+            }) : name, gap, money, share, at);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setMaxWidth(STATEMENT - 22);
             row.setStyle("-fx-padding: 2 0 2 0;");
@@ -3784,6 +3802,9 @@ public final class Pieces {
         });
     }
 
+    /** What a letter of a fact's label takes, what one of its figure takes, and what the two have of a line in the panel (UX10): past it the figure stands under its label. */
+    static final double FACT_WORD = 6.4, FACT_FIGURE = 7.7, FACT_LINE = 430;
+
     /**
      * A fact grid: a sector's lines as figures. A HEAD is a small heading; a
      * LINE is its label at the left, wrapping, and its figure at the right in
@@ -3840,6 +3861,30 @@ public final class Pieces {
                             group = Kept.scope(groupKey, () -> Kept.column(2));
                             groups.add(group);
                         }
+                        // ...a figure too long for its label's line in the panel stands under it (UX10).
+                        boolean under = StatementView.narrow() && l.label().length() * FACT_WORD + l.value().length() * FACT_FIGURE > FACT_LINE;
+                        if (under) {
+                            HBox over = Kept.scope(groupKey + "/over:" + l.label(), () -> {
+                                Label what = Kept.label(l.label());
+                                what.setWrapText(true);
+                                what.setMinWidth(0);
+                                what.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+                                HBox r = Kept.row(Palette.GAP_TIGHT, what);
+                                r.setAlignment(Pos.CENTER_LEFT);
+                                return r;
+                            });
+                            group.getChildren().addAll(over, Kept.scope(groupKey + "/under:" + l.label(), () -> {
+                                Label figure = Kept.label(l.value());
+                                figure.setWrapText(true);
+                                figure.setMaxWidth(Double.MAX_VALUE);
+                                String colour = tone == null ? null : tone.apply(l.tone());
+                                figure.setStyle(Palette.figure(Palette.SIZE_LABEL + 1, colour == null ? Palette.TEXT_HEAD : colour)
+                                        + " -fx-padding: 0 0 2 0; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 0 0 1 0;");
+                                return figure;
+                            }));
+                            last = over;
+                            continue;
+                        }
                         HBox row = Kept.scope(groupKey + "/line:" + l.label(), () -> {
                             Label what = Kept.label(l.label());
                             what.setWrapText(true);
@@ -3865,9 +3910,10 @@ public final class Pieces {
                     }
                 }
             }
-            javafx.scene.layout.GridPane grid = equalColumns(Math.max(1, columns), 24);
-            int[] used = new int[Math.max(1, columns)];
-            VBox[] col = new VBox[Math.max(1, columns)];
+            int across = StatementView.narrow() ? 1 : Math.max(1, columns);
+            javafx.scene.layout.GridPane grid = equalColumns(across, 24);
+            int[] used = new int[across];
+            VBox[] col = new VBox[across];
             for (int c = 0; c < col.length; c++) {
                 col[c] = Kept.scope("column:" + c, () -> Kept.column(Palette.GAP_LOOSE));
                 grid.add(col[c], c, 0);

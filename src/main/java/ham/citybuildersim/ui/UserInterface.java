@@ -2271,16 +2271,16 @@ public class UserInterface extends Application {
                     arrow + " " + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", ""));
             gdpTone = grew > 0 ? Palette.GOOD : Palette.BAD;
         }
-        out.add(new Headline("GDP", Palette.BUSINESS, money(annualGdp(na)) + " / yr", Palette.TEXT_HEAD,
+        out.add(new Headline(GDP, Palette.BUSINESS, money(annualGdp(na)) + " / yr", Palette.TEXT_HEAD,
                 gdpLine, gdpTone,
                 String.format("What the city made in a year: the last twelve months of output%s.%n"
                         + "Under it, real growth: the last twelve months against the twelve before,"
-                        + " with prices taken out%s.%nThe sparkline is the month's output. %s%s",
+                        + " with prices taken out%s.%nClick for what it is made of: Government's Output page.%s",
                         recorded > 0 && recorded < 12
                                 ? ", scaled up from the " + recorded + " month" + (recorded == 1 ? "" : "s")
                                   + " recorded so far, since the city has not lived a year"
                                 : "",
-                        Double.isNaN(grew) ? " - it needs two years of output" : "", click,
+                        Double.isNaN(grew) ? " - it needs two years of output" : "",
                         // D29 (WN6): the same output in the real 2015 US$ the nations' are counted in, where the city has nations to compare with.
                         realGdpLine()),
                 null, new String[] {"gdp"}));
@@ -2576,10 +2576,23 @@ public class UserInterface extends Application {
             Kept.give(tile.onMouseExitedProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + Palette.EDGE + ";"));
             // The line opens the tooltip (UX2): a row too narrow for every line leaves some out (HeadlineRow), and its words are here.
             Kept.tip(tile, t.change().length == 0 ? t.tip() : t.change()[0] + "\n" + t.tip(), 300);
-            Kept.give(tile.onMouseClickedProperty(), e -> openHistory(t.keys()));
+            Kept.give(tile.onMouseClickedProperty(), e -> openHeadline(t));
             return tile;
         });
     }
+
+    /** What a tile's click opens: GDP its own page, Government's Output - which has its "Over the years" door to the line (UX10; GDP had no way in but that tab's fourth chip) - and the others their line in City History. */
+    private void openHeadline(Headline t) {
+        if (!GDP.equals(t.label())) {
+            openHistory(t.keys());
+            return;
+        }
+        railJump = true;            // clearMenu: arriving, not redrawing - the page opens at its top
+        governmentScreen.open("Output", null);
+    }
+
+    /** The tile of the city's output. */
+    static final String GDP = "GDP";
 
     /**
      * Opens City History with these lines picked: the tiles' click. The
