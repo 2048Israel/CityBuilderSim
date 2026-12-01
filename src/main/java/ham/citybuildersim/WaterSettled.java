@@ -39,7 +39,8 @@ public final class WaterSettled {
         this.served = Double.isFinite(served) ? served : 1;
         // ...a city with no limit has every unit left; a finite figure, for the save's JSON.
         this.freshLeft = freshLeft > 0 ? Math.min(freshLeft, Double.MAX_VALUE) : 0;
-        this.treats = this.shortUnits > 0 ? new LinkedHashMap<>(treats) : Map.of();
+        this.treats = new LinkedHashMap<>();
+        if (this.shortUnits > 0) treats.forEach((id, each) -> this.treats.put(id, each > 0 && Double.isFinite(each) ? each : 0));
     }
 
     /** What one more building of t would treat, units a month, before the fresh water's limit; 0 for one that would treat none. */
@@ -72,11 +73,12 @@ public final class WaterSettled {
         return s;
     }
 
-    /** Read back off a save, to the bit; null when it carries none (a save from before SW2, which the load strikes). */
+    /** Read back off a save, to the bit; null when it carries none (a save from before SW2) or not the whole of it, which the load strikes. */
     static WaterSettled fromState(double[] s) {
-        if (s == null || s.length < 3) return null;
+        if (s == null || s.length < 3 || s.length % 2 == 0) return null;
+        for (double v : s) if (!Double.isFinite(v)) return null;
         Map<Integer, Double> each = new LinkedHashMap<>();
-        for (int i = 3; i + 1 < s.length; i += 2) each.put((int) s[i], s[i + 1]);
+        for (int i = 3; i < s.length; i += 2) each.put((int) s[i], s[i + 1]);
         return new WaterSettled(s[0], s[1], s[2], each);
     }
 }

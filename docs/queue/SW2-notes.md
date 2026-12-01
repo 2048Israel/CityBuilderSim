@@ -221,6 +221,41 @@ share.
 4. P2, the counterfactual: it must open, half as long again after the rule's or
    later, within the bound above, short all the while.
 
+## 5c. The second look (REV-SW2-C at 8ac5e32e4)
+
+1. P1, a power plant's quote lost its build time (PW2) while the rule was on:
+   mended. `cityOrderWait()`'s hand and first-group waits are floored by
+   `floorWait()`, as `siteMonths()` floors them once placed, and so for the
+   player's order, the dead and the depots, which were main's hole; the hand's and
+   the first group's branches of `siteUnitMonths()` and `siteUnitMonthsAfter()` by
+   `unitFloor()`, its units' own points over the site's pace, the preparation left
+   to the crews (so on a site with preparation owed it is under the rule's branch's
+   `waitWith() x points / owed`, which counts it). WaterFirstCheck 3 (`theFloor()`):
+   a Wind Farm (36 months; the town's year does not know the Diesel Station of 1910)
+   beside the works, in a player's order, behind the dead and behind a depot, in a
+   month in which the crews would stand it in 6 to 11 months: quoted 36.0, placed
+   36.0, its one building 36.0, the first of two 18 at the least. Not moved:
+   `siteUnitMonthsAfter()`'s rule branch, which has no floor on main either and is
+   read in every month of every city (the trace would move where water is not
+   short); a row's if it is wanted.
+2. P3: an order's preparation is served first with its buildings (`waterFirst(...)`,
+   and less of a restarted shell's), so a works on a foothill is quoted as placed;
+   WaterFirstCheck 3 (`prepared()`), the first and beside one that covers the shortage.
+3. P3: a settled water that is not whole (short, a works' id without its figure, a
+   figure that is none) is struck off the services; `treats` is finite.
+   WaterFirstCheck 9 and SaveFileCheck.
+4. P3: a works added to a site being cancelled, quoted and placed (`cancelled()`).
+   It found one more of its kind: a works quoted which would not go first (none of
+   the fresh water left, or its site being cancelled) was timed by the hand's
+   arithmetic, which has no capped site in it, and placed by the rule's, which has;
+   `joined()` asks whether the works would go first in the order it would stand in.
+
+Mutations, each red (assertions): no floor in the hand's quote 6, the first group's
+2, a unit's by the hand 9, by the first group 3, after an order by the hand 9, by
+the first group 3, the pace without the second one ordered 4; the preparation left
+out of a quote 2, of a wait after an order 10; a cut save not struck 1; the works
+that would not go first timed by the hand 1.
+
 A note on main, not this batch's: a purchase of land between a month and a save
 moves the water the loaded town's sectors are served in its first month (the
 rebuild strikes the services on the land owned then); in the test's town its next

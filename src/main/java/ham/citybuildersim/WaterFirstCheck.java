@@ -43,7 +43,10 @@ import java.util.Map;
  *      after it, in the stacks' order it is then placed in: a fresh works
  *      and a desalination plant, the one quoted standing before the other
  *      or new after it, with a depot first or without, and the death care
- *      the same.
+ *      the same; a works whose ground needs preparing; one added to a site
+ *      being cancelled; and a power plant, no sooner than its build time
+ *      allows, beside the works, in the player's order, behind the dead and
+ *      behind a depot.
  *   4. THE WAIT ENDS: with the rule the works opens within the months its
  *      points take at the city's share of the month, the town then served
  *      all it asks and the rule off; the twin opens too, half as long again
@@ -154,6 +157,9 @@ public class WaterFirstCheck {
         beforeAndWith(without, with);
         theQuote(root);
         oneOrder(root);
+        cancelled(root);
+        prepared(root);
+        theFloor(root);
         waitEnds(without, with);
         playersOrder(root);
         onlyTheShortage(root);
@@ -401,6 +407,114 @@ public class WaterFirstCheck {
         placed(root, "order-fresh-depot", PLANT, true, DESAL, true);
         placed(root, "order-sea-new-depot", DESAL, false, PLANT, true);
         placed(root, "order-dead", cem, true, crem, false);
+    }
+
+    /** A works added to a site he is cancelling: not served first, quoted or placed (REV-SW2-C, P3-4); nor one that would add nothing, beside a power plant at its build time's pace. */
+    static void cancelled(Path root) {
+        Game g = town(root, "cancelled", 1);
+        BuildingManager bm = g.getBuildingManager();
+        String plant = key(g, PLANT);
+        BuildingsTemplate works = template(g, PLANT), uni = template(g, UNIVERSITY);
+        g.cancelSite(plant, true);
+        double output = crews(g), quote = bm.cityOrderWait(works, 1, output);
+        double behind = bm.siteUnitMonthsAfter(uni, 1, output, works, 1, works.getConstructionPoints());
+        order(g, () -> g.buildStack(works, 1, false));
+        assertTrue("a works added to a site being cancelled: the site is still being cancelled, and none goes first",
+                bm.getControl().isCancelling(plant) && bm.stackOfKey(plant).getUnderConstruction() == 2 && bm.waterShortNow() > 0 && bm.waterFirst().isEmpty());
+        close("...its wait is the quote", bm.siteMonths(plant, output), quote, 1e-9);
+        close("...the University's the one it was said to have", bm.siteUnitMonths(uni, 1, output), behind, 1e-9);
+
+        Game h = town(root, "nothing", 0);
+        BuildingManager hm = h.getBuildingManager();
+        order(h, () -> h.buildStack(template(h, FARM), 1, false));
+        hm.setWater(fixed(h, new double[] { 20_000 }, new double[] { 0 }, new double[] { 60_000 }));
+        double large = output, cap = template(h, FARM).getConstructionPoints() / (double) template(h, FARM).buildMonths();
+        for (int k = 0; k < 40 && hm.plan(large).shareOf(key(h, FARM)) < cap * (1 - 1e-9); k++) large *= 2;
+        large *= 2;
+        assertTrue("fixture: a month in which a Wind Farm on site is worked at its build time's pace", Math.abs(hm.plan(large).shareOf(key(h, FARM)) - cap) <= 1e-9 * cap);
+        double none = hm.cityOrderWait(template(h, PLANT), 1, large);
+        order(h, () -> h.buildStack(template(h, PLANT), 1, false));
+        assertTrue("a fresh works ordered with no fresh water left does not go first", hm.waterShortNow() > 0 && hm.waterFirst().isEmpty());
+        close("...and its wait is the quote, a Wind Farm beside it at its build time's pace", hm.siteMonths(key(h, PLANT), large), none, 1e-9);
+    }
+
+    /** A works whose ground needs preparing (ET2): its preparation is served first with it, quoted as placed (REV-SW2-C, P3-2). */
+    static void prepared(Path root) {
+        for (int standing = 0; standing <= 1; standing++) {
+            Game g = town(root, "prepared" + standing, standing);
+            BuildingManager bm = g.getBuildingManager();
+            BuildingsTemplate works = template(g, PLANT), uni = template(g, UNIVERSITY);
+            String at = standing == 0 ? " (the first)" : " (beside one on site that covers the shortage)", plant = key(g, PLANT);
+            bm.setWater(fixed(g, new double[] { 20_000 }, new double[] { 100_000 }, new double[] { 60_000 }));
+            double output = crews(g), prep = .2 * works.getConstructionPoints(), points = works.getConstructionPoints() + prep;
+            double quote = bm.cityOrderWait(works, 1, prep, output), behind = bm.siteUnitMonthsAfter(uni, 1, output, works, 1, points);
+            double first = standing == 0 ? 0 : bm.siteUnitMonthsAfter(works, 1, output, works, 1, points);
+            order(g, () -> {
+                g.buildStack(works, 1, false);
+                bm.addPreparation(works, prep);
+            });
+            close("fixture: a works on unprepared ground, its preparation served first with it" + at, bm.waterFirst().getOrDefault(plant, 0.0), points, 1e-12);
+            close("...its wait is the quote" + at, bm.siteMonths(plant, output), quote, 1e-9);
+            close("...the University's the one it was said to have" + at, bm.siteUnitMonths(uni, 1, output), behind, 1e-9);
+            if (standing > 0) close("...and the first works' on site" + at, bm.siteUnitMonths(works, 1, output), first, 1e-9);
+        }
+    }
+
+    /** A power plant with a build time no crew beats (PW2), known from the founding: 36 months. */
+    static final String FARM = "Wind Farm";
+
+    /** A power plant's quote keeps its build time's floor (PW2) whoever times it: the works served first, the player's order, the dead, or a depot (REV-SW2-C, P1). */
+    static void theFloor(Path root) {
+        String[] hands = { "beside the works", "in the player's order", "behind the dead", "behind a depot" };
+        for (int hand = 0; hand < hands.length; hand++) {
+            String at = " (" + hands[hand] + ")", cem = DeathCareFirstCheck.CEMETERY;
+            Game g = town(root, "floor" + hand, hand == 0 || hand == 1 ? 1 : 0);
+            BuildingManager bm = g.getBuildingManager();
+            String plant = key(g, PLANT), q = key(g, FARM);
+            BuildingsTemplate farm = template(g, FARM), uni = template(g, UNIVERSITY);
+            if (hand == 1) g.moveSite(plant, 1);
+            if (hand == 2) {
+                order(g, () -> g.buildStack(template(g, cem), 1, false));
+                bm.setWater(null);
+                bm.setUnburied(() -> 100);
+            }
+            if (hand == 3) {
+                order(g, () -> {
+                    g.buildStack(template(g, "Penitentiary"), 6, false);
+                    g.getEconomyManager().setSectorCash(Sectors.CONSTRUCTION, g.getEconomyManager().getSectorCash(Sectors.CONSTRUCTION) + 1e6);
+                    g.buildFor(g.getSectorInvestor(Sectors.CONSTRUCTION), template(g, "Construction Depot"), 1);
+                });
+                bm.setBuildersCouldStaff((t, n) -> true);
+                bm.setWater(null);
+            }
+            assertTrue("fixture: the city's sites timed by it" + at, hand == 0 ? bm.waterFirst().keySet().equals(java.util.Set.of(plant))
+                    : hand == 1 ? bm.getControl().isPrioritySet() : hand == 2 ? bm.deathCareFirst().equals(List.of(key(g, cem))) : bm.firstGroup().size() == 1);
+            // A month of the crews large enough that they would stand one in under a third of its build time.
+            int floor = farm.buildMonths();
+            double output = crews(g), alone = Double.MAX_VALUE;
+            for (int k = 0; k < 40 && alone >= floor / 3.0; k++) {
+                output *= 2;
+                farm.setBuildMonths(0);
+                alone = bm.cityOrderWait(farm, 1, output);
+                farm.setBuildMonths(floor);
+            }
+            assertTrue("fixture: the crews would stand one in under a third of its build time" + at, floor > 0 && alone > 0 && alone < floor / 3.0);
+            double points = farm.getConstructionPoints(), quote = bm.cityOrderWait(farm, 1, output);
+            order(g, () -> g.buildStack(farm, 1, false));
+            double wait = bm.siteMonths(q, output);
+            out.printf("  a Wind Farm%s: the crews' %.1f months, quoted %.1f, its wait once ordered %.1f%n", at, alone, quote, wait);
+            assertTrue("fixture: it is on site" + at, bm.stackOfKey(q) != null && bm.stackOfKey(q).getUnderConstruction() == 1);
+            assertTrue("a power plant is quoted no sooner than its build time" + at, quote >= floor);
+            close("...and the wait it then has is the quote" + at, wait, quote, 1e-12);
+            close("...its one building's that of the whole site" + at, bm.siteUnitMonths(farm, 1, output), wait, 1e-12);
+            double second = bm.siteUnitMonthsAfter(farm, 1, output, farm, 1, points);
+            double beside = bm.siteUnitMonthsAfter(farm, 1, output, uni, 1, uni.getConstructionPoints());
+            assertTrue("with another University ordered, no sooner than its build time" + at, beside >= floor);
+            order(g, () -> g.buildStack(farm, 1, false));
+            assertTrue("...a second one ordered, the first opens no sooner than half of it: the site's pace is both's" + at, second >= floor / 2.0);
+            close("...which is what it then waits" + at, bm.siteUnitMonths(farm, 1, output), second, 1e-9);
+            close("...the second the whole of it" + at, bm.siteUnitMonths(farm, 2, output), bm.siteMonths(q, output), 1e-12);
+        }
     }
 
     /* ============================ 4. THE WAIT ENDS ============================ */
@@ -821,6 +935,13 @@ public class WaterFirstCheck {
         assertTrue("fixture: the save carried its settled water", old.remove("waterSettled") != null);
         java.nio.file.Files.writeString(file, old.toString());
         Game before = loaded(root, "saved", 3);
+        com.google.gson.JsonArray cut = new com.google.gson.JsonArray();
+        cut.add(settled.shortUnits);
+        cut.add(settled.served);
+        old.add("waterSettled", cut);
+        java.nio.file.Files.writeString(file, old.toString());
+        Game damaged = loaded(root, "saved", 3);
+        bits("so does a damaged one that has not the whole of it", damaged.getWaterSettled().shortUnits, before.getWaterSettled().shortUnits);
         assertTrue("a save from before it starts at what its services say", before.getMonth() == h.getMonth() - 1 && before.getWaterSettled().shortUnits > 0
                 && bits(before.getWaterSettled().shortUnits, shortLive(before)) && bits(before.getWaterSettled().freshLeft, before.getServicesManager().getUtilitiesHandler().getFreshHeadroom()));
     }

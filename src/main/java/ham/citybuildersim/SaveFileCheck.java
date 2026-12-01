@@ -570,6 +570,10 @@ public class SaveFileCheck {
         assertTrue("...and no land of its own", format30.getLandCentre() == null && format30.getWorldSeaTheta() == null);
         assertTrue("...and no water rights, which the load derives (0.7.59)", format30.getFreshRights() == null);
         assertTrue("...and no settled water, which the load strikes (SW2)", format30.getWaterSettled() == null && WaterSettled.fromState(null) == null);
+        assertTrue("...as it does one that is not whole: short of its figures, a works' id without what it treats, or a figure that is none", WaterSettled.fromState(new double[] { 1, 1 }) == null
+                && WaterSettled.fromState(new double[] { 1, 1, 1, 10 }) == null && WaterSettled.fromState(new double[] { 1, 1, 1, 10, Double.NaN }) == null);
+        assertTrue("...and what one works would treat is a finite figure in the save, as the rest is",
+                java.util.Arrays.equals(new WaterSettled(5, .5, 0, java.util.Map.of(10, Double.NaN)).toState(), new double[] { 5, .5, 0, 10, 0 }));
         assertTrue("...and no city map, which waits to be asked for (0.7.60)", format30.getMapStamp() == null);
         assertTrue("...and no fuel month, which the load derives as that build struck it (0.7.62)",
                 format30.getHouseholdFuel() == null);

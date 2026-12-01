@@ -1,4 +1,4 @@
-# WaterSettled.java - 82 lines · 5 methods · 1 constants · model
+# WaterSettled.java - 84 lines · 5 methods · 1 constants · model
 
 `ham/citybuildersim/WaterSettled.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -38,10 +38,10 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 63 | **type** `public final class WaterSettled` | The city's water as its last month settled it: what was asked and not served, and what one more works of each kind would treat (SW2; read by BuildingManager, THE WATER WORKS FIRST WHILE WATER IS SHORT). |
-| 37 | 7 | `public WaterSettled(double shortUnits, double served, double freshLeft, Map<Integer, Double> treats)` |  |
-| 46 | 3 | `public double treats(BuildingsTemplate t)` | What one more building of t would treat, units a month, before the fresh water's limit; 0 for one that would treat none. |
-| 51 | 9 | `static WaterSettled of(Game g)` | Struck of a city whose services have just settled (Game). |
-| 62 | 12 | `double[] toState()` | For the save: what was short, the share served, the fresh water left, then each works' id and what one more would treat. |
-| 76 | 6 | `static WaterSettled fromState(double[] s)` | Read back off a save, to the bit; null when it carries none (a save from before SW2, which the load strikes). |
+| 20 | 65 | **type** `public final class WaterSettled` | The city's water as its last month settled it: what was asked and not served, and what one more works of each kind would treat (SW2; read by BuildingManager, THE WATER WORKS FIRST WHILE WATER IS SHORT). |
+| 37 | 8 | `public WaterSettled(double shortUnits, double served, double freshLeft, Map<Integer, Double> treats)` |  |
+| 47 | 3 | `public double treats(BuildingsTemplate t)` | What one more building of t would treat, units a month, before the fresh water's limit; 0 for one that would treat none. |
+| 52 | 9 | `static WaterSettled of(Game g)` | Struck of a city whose services have just settled (Game). |
+| 63 | 12 | `double[] toState()` | For the save: what was short, the share served, the fresh water left, then each works' id and what one more would treat. |
+| 77 | 7 | `static WaterSettled fromState(double[] s)` | Read back off a save, to the bit; null when it carries none (a save from before SW2) or not the whole of it, which the load strikes. |
 

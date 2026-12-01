@@ -23226,7 +23226,7 @@ public class Game {
             reserve.restore(loaded.getReserve());
             // The merit order's struck book and the fuel it paid (PW1): a save from before it has none, and loads the founding book.
             servicesManager.getUtilitiesHandler().restorePowerState(loaded.getPowerBooks());
-            // The water as the last month settled it (SW2): a save from before it has none, and is struck below, off the rebuilt services.
+            // The water as the last month settled it (SW2): a save from before it has none, or a damaged one not the whole; struck below, off the rebuilt services.
             WaterSettled settled = WaterSettled.fromState(loaded.getWaterSettled());
             waterSettled = settled == null ? WaterSettled.NONE : settled;
             // The old steel (0.7.123): a save from before it has none, and loads with nothing thrown out.
@@ -23660,8 +23660,8 @@ public class Game {
 
         if (inFoundingMonth()) keepTheFoundingState();
         else rebuildSimulationState();
-        // A save from before SW2 carries no settled water: its last month's is what the services rebuilt above say.
-        if (restoredFlows != null && restoredFlows.getWaterSettled() == null) settleWater();
+        // A save from before SW2 carries no settled water, and a damaged one not the whole of it: the last month's is what the services rebuilt above say.
+        if (restoredFlows != null && WaterSettled.fromState(restoredFlows.getWaterSettled()) == null) settleWater();
 
         /*
          * The seam between the saved month and the next one, put back last.
