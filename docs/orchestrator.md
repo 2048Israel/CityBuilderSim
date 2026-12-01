@@ -164,7 +164,8 @@ gives back what Windows holds.
   ensemble beside a dry run or a gate (R2c-P's KeptCheck timed out at 1740 s
   beside HN1's ensemble, DQ1's died on a fork failure, 2026-11-17 and 18).
   Builders' checks give way to all of it there (GB7); `bash tools/check-box.sh
-  --reserve ID` keeps new ones off for one due in 10 minutes (`docs/gatebox.md`).
+  --reserve ID` keeps new ones off for one due in 10 minutes, and `--status` says what
+  runs there (`docs/gatebox.md`).
 - Before removing a worktree, check its session is done and its work is on
   origin, and grep `docs/queue` for references to its `target/` (2026-11-18:
   HN1's probe was lost to a `git worktree remove`).
