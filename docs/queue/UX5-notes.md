@@ -293,6 +293,8 @@ the stack the card and the legend were added to, and read none.
      `MapView.replayShowView()`): the zoom still to do and the velocity, the drift and the keys' ask kept;
    * ★ a wheel or a held key re-enacted on a held ground moves nothing of its own (`MapView.replayWheel()`, `replayCamera()`,
      `UserInterface.replayHoldsGround()`): the log has the view the turn left. An old log (no plain view) eases as it did.
+   ★ The land office's map (and the globe) in Follow settles at its markers too: its views are put on by the same
+   `CameraPath.Smooth.settle()`, which ends that map's own overshoot past the logged view. It is kept.
 2. **What stands in no plan was made before it was counted (P1).** Yards, the shore's works, the works at sea and the mines' and
    wells' sites go by the tile now, as primitives (`CityMap.Apart`: the box, not a `Standing`): `count()` says how many a tile holds
    with none made, `into()` makes them once, when they are outlined. `MapLit` counts every tile in view, in plans and not, and
@@ -341,3 +343,8 @@ ReplayCheck`, exit 3, the one red UiSteadyCheck's government-revenue (main's); b
 ran whole on the 0.9.238 merge on the laptop: two reds, both known (a policyRow on Policy's Profit page, and "nonrepeating content
 blocks", HT1-H). Section 12's own flake, found by running it alone on the laptop and mended in `find()` (a kind the city has): it clicked a Rail Depot the city had let go, found
 by the points' order (the line "found on the way").
+
+**Mended in NGR1's bundle (REV-UX5-C's P2).** A Follow joined again mid-month put on the moment's view and card, then caught up from the
+month's marker: a click made before that month's first logged view was made in the moment's, and could leave another card open. The card is
+put on again after `player.start(moment)` (`ReplayMode.beginFollow()`). `MapHooksCheck` 12: a log with its first card alone, followed until a
+click opens another, stopped and joined again, has the first; red without the line. REV-UX5-C's three P3s are in EDL1's row.

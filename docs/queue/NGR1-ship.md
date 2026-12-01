@@ -1,6 +1,6 @@
 <!-- readiness: provisional -->
 ## changelog
-### {next} — NGR1, a new city in a played game is the city founded in a fresh one (with LPM1, FO2, BMD1) — 2026-11-30, ready, see docs/queue/NGR1-notes.md
+### {next} — NGR1, a new city in a played game is the city founded in a fresh one (with LPM1, FO2, BMD1, UX5) — 2026-11-30, ready, see docs/queue/NGR1-notes.md
 A city founded, or a save loaded, in a game that had played another kept 104 fields of it after a year: the bank's customers and
 equity stood, so its founders' issue was not made, and the cash was 829.30 off at the second month, 9 people at the third.
 buildWorld() cleared what was final by a list; the list is gone. Every field of Game is the city's and is put back to a new Game's own as
@@ -27,5 +27,16 @@ thing of itself ("120 cars of cars"), and red on a mutated lab, transit line and
 sentence was mended where it was plainly false: the planted stand, transit lines, highways, substations, the refinery's units,
 the sea terminals, the filling station, the Tank Farm, platforms, the Strategic Reserve, groceries, schools, childcare and
 general care, and the iron mine's field. No figure moves and buildings.json is untouched; what is a design question is listed in the notes. docs/queue/BMD1-notes.md.
+With it, UX5, the map's hooks, a card on a building and a page that lights its buildings: From UX1 (mockups 1, 2 and 9). A click on a building on the map opens a small card beside it: its icon, whose it is (the
+city's in pink, the market's in violet, by its owner's name), what it does with its figure, its staff, its cost a month, how
+many stand, and a link to its page; Esc, its ×, or a click elsewhere closes it, and it follows its building as the map moves.
+A page about some buildings (a business's books, a service's page, Transit, Freight, Ports, Build with an order) has "On the
+map" by its path: the map comes forward with them outlined, tinted by tile or district further out, a short legend of what
+is lit, and the way back. In the panel they light by themselves. A need lights what answers it (UX4 calls it): no need has a
+figure by district, so no district is tinted. The map's key has one fold, its button by the zoom. Every figure is a getter's
+(MapBuildings, CityMap's read of what stands where); how the map is drawn is not touched, and no figure moves. A recorded sitting keeps the map's view and the card opened, and
+replays to the same building; the lit frame and the pointer read the tiles in view, not the city. MapHooksCheck
+(new) clicks all 149 kinds the young town draws and holds the set lit to the pixel; UiSteadyCheck 5 holds both still. docs/queue/UX5-notes.md.
 ## queued
 | EIF1 | P3: before a city's first month the EI card reads "up to the insured maximum of $0 a month" and the pension card's figures stand against last month's payroll of $0, the Policy tab's words since OP1 and now the first a player sees, on the opening policies (FO2) | docs/queue/FO2-notes.md |
+| EDL1 | The Earth reader's lock against the window: the globe's and the map's threads run at Java's lowest priority and hold EarthData's one lock while they inflate; on a full PC such a thread is not scheduled and the window waits on the lock (seen 2026-11-30: the first frame of a picture run stood still nine minutes, beside another session's runs; -XX:-UseThreadPriorities cleared it). Inflate outside the lock, or give those threads the window's priority. With it, three P3s of REV-UX5: the sea's path (CityMap.atSeaApart) is in no fixture of MapHooksCheck; section 12's held W is heard only in a focused window, and the globe's hold is not driven; ui/MapLit.java:268, a neighbouring district's site that reaches over 8 plots outside the view is neither counted nor tints its tile until a pan | docs/queue/UX5-notes.md 8 |
