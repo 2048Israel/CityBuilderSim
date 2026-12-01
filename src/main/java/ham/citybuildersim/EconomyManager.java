@@ -988,6 +988,25 @@ public class EconomyManager {
         return Double.isFinite(bill) && bill > 0 ? bill : 0;
     }
 
+    /** The month's repair bill for the city's roads and transit lines (BuildingType.INFRASTRUCTURE) at today's material price: the roads' upkeep, the first line of Infrastructure's books (UX9). */
+    public double getRoadUpkeep() {
+        return maintenanceBillFor(BuildingType.INFRASTRUCTURE, Math.max(0, buildingManager.getConstructionMaterialPrice()));
+    }
+
+    /** ...and for the city's sea terminals (BuildingType.PORTS): the ports' upkeep, which their dues (getPortDues()) come back against (UX9). */
+    public double getPortUpkeep() {
+        return maintenanceBillFor(BuildingType.PORTS, Math.max(0, buildingManager.getConstructionMaterialPrice()));
+    }
+
+    /**
+     * What the city's roads, transit and ports leave it in a month (UX9): the fares and the port dues, less the roads' upkeep, the
+     * transit bill and the ports' upkeep. Negative while they cost more than they bring in, as they do in most cities; the last line of
+     * Infrastructure's books.
+     */
+    public double getInfrastructureNet() {
+        return transitFares + getPortDues() - getRoadUpkeep() - transitBill - getPortUpkeep();
+    }
+
     /* ------------------------ the builders' sales tax ------------------------ */
 
     /** What the builders charge their sales tax at. */
