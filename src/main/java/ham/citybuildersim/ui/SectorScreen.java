@@ -483,7 +483,13 @@ final class SectorScreen {
         VBox running = Kept.column(3);
         running.setMinWidth(0);
         HBox.setHgrow(running, Priority.ALWAYS);
-        running.getChildren().add(caption(runningWords(sector, plant), plant.none() ? Palette.TEXT_SPENT : Palette.TEXT_LABEL));
+        // ...what it runs at and why at reading size (UX10): "power 7%" was the smallest type on the card.
+        running.getChildren().add(Kept.scope("running words", () -> {
+            Label l = Kept.label(runningWords(sector, plant));
+            l.setWrapText(true);
+            l.setStyle(Palette.words(Palette.SIZE_BODY, plant.none() ? Palette.TEXT_SPENT : Palette.TEXT_BODY));
+            return l;
+        }));
         if (!plant.none()) running.getChildren().add(Kept.scope("running bar", () -> bar(sector instanceof Retail shops ? shops.getHouseholdShare()
                 : Double.isFinite(plant.let()) ? plant.let() : plant.rate(), Palette.BUSINESS, 120, 4)));
         HBox middle = Kept.row(12, sparkline(netIncomeSeries), workers, running);

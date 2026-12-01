@@ -157,7 +157,10 @@ final class SectorPanel {
         String workers = String.format("%,.0f workers", x.getWorkers());
         String running = SectorScreen.runningWords(x, plant);
         int cut = running.indexOf(" · ");
-        HBox why = Kept.row(6, words(workers + " · " + (cut < 0 ? running : running.substring(0, cut)), Palette.TEXT_BODY));
+        Label runs = Kept.scope("runs", () -> words(workers + " · " + (cut < 0 ? running : running.substring(0, cut)), Palette.TEXT_BODY));
+        runs.setMinWidth(0);
+        runs.setWrapText(true);
+        HBox why = Kept.row(6, runs);
         if (cut >= 0) why.getChildren().add(Kept.scope("cut", () -> words("· " + running.substring(cut + 3), Palette.WARN)));
         why.getChildren().addAll(SectorScreen.spring(), Kept.scope("move", () -> words(moveWords(now, then), moveTone(now, then))));
         why.setAlignment(Pos.BASELINE_LEFT);
