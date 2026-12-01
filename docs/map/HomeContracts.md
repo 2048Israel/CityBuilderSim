@@ -1,4 +1,4 @@
-# HomeContracts.java - 154 lines · 14 methods · 0 constants · model
+# HomeContracts.java - 156 lines · 14 methods · 0 constants · model
 
 `ham/citybuildersim/HomeContracts.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -37,7 +37,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 132 | **type** `public final class HomeContracts` | The city's home-loan contracts (HO1): one for the loans of a month, a kind (insured or not), a posted rate and an amortization, and what a dollar first lent on it owes and pays now. |
+| 23 | 134 | **type** `public final class HomeContracts` | The city's home-loan contracts (HO1): one for the loans of a month, a kind (insured or not), a posted rate and an amortization, and what a dollar first lent on it owes and pays now. |
 | 25 | 24 | **type** `public static final class Contract` | One contract, what a dollar first lent on it stands at (Gson-friendly: public fields). |
 | 37 | 1 | `double interest()` _(in HomeContracts.Contract)_ | The interest in the month's payment on a dollar first lent. |
 | 39 | 1 | `double principal()` _(in HomeContracts.Contract)_ | ...and the principal in it: the rest, and all that is owed in the last. |
@@ -52,5 +52,5 @@
 | 99 | 20 | `public void advance(ToDoubleFunction<Boolean> rateToday)` | A month's payments are made on every contract: each owes its principal less, the last of them nothing, and one whose term has ended meets the day's rate (by kind; none keeps its own), its payment struck again over the... |
 | 121 | 5 | `void free(boolean insured, int lowest)` | Frees the kind's contracts below an id that nobody owes on (all of them, when nobody carries a loan of the kind): the lowest a position carries. |
 | 128 | 5 | `public List<Contract> forSave()` | Every contract still owing, for the save: the uninsured then the insured, each oldest first. |
-| 138 | 16 | `public void restore(List<Contract> saved)` | Loads the contracts a save held, replacing these; null or none clears them. |
+| 139 | 17 | `public void restore(List<Contract> saved)` | Loads the contracts a save held, replacing these; null or none clears them. |
 
