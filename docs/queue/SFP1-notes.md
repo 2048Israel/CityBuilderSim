@@ -330,6 +330,18 @@ household own-line/UnsettledShopping coverage at m19. This is trace evidence,
 not a passing full default-playtest verdict. The 1,200-month pair remains
 pending. No model source has changed in this continuation.
 
+The complete trace matrix now passes: main `0b0ed123e` versus final model
+`4698caaeb`, all eight CSVs exactly equal at both zero and 1,200 months
+(16 comparisons, 32 file hashes). Both pairs ran on JERUSALEM with the same
+JDK 21.0.4+8 and the same hashed Earth/world assets, via guarded
+`./batch-check.sh --here LongPlaytest` and explicit trace/month properties.
+At 1,200 months both native harness and batch verdicts are zero: main 863
+seconds, branch 839. The zero-month shortened verdicts above remain separate.
+Commands, asset hashes, all CSVs, file hashes and native logs are copied to
+`target/SFP1-evidence/trace-0245/matrix/`. ★ No ensemble: the trace is equal,
+as the orchestrator's 2026-12-01 resume explicitly requires. Subsequent
+fixture/record repairs change no model class used by this comparison.
+
 ### Predecessor checkpoint (historical)
 
 Successor recovery of the completed jobs: the predecessor's other-picks
