@@ -11,9 +11,9 @@ committed), and the district plans were then replayed from those inputs, month b
 | night | commit | flagged | what moved | cause of every move |
 |---|---|---|---|---|
 | 12-01 | f29334077 (0.9.240) | 3, m3989 to 3991 | 21 boxes; worst m3989, (-7,-2), 13 of 19,919: 13 Home Care Services (drawn 97 to 97) | a mine's ring born that month: 15, 16 and 29 boxes gone, every one on a newly mined plot (147, 108 and 120 plots); 13, 6 and 2 came back **on the field, all of them**; the rest sent on |
-| 11-29 | 7b41beaba | 6, m3002 to 3998 | 22 boxes, (-11,-8) and (-11,-7) | the same: m3002 2 gone on 36 mined plots, 1 back on the field; m3993 12 gone on 796, 6 back on the field; m3994 19 gone on 838, 7 back on the field |
+| 11-29 | 7b41beaba | 6, m3002 to 3998 | 22 boxes, (-11,-8) and (-11,-7) | the same: 2, 12, 19, 26, 3 and 9 gone, every one on a newly mined plot (36 to 1,534 plots), 22 built again in the district, 20 of them **on the field** |
 | 11-26 | 3bf83d20e | 3, m3005, 3006 and 3011 | 5 boxes, (-7,-3), Construction Materials Plants | the same: 1, 2 and 3 gone on 49, 85 and 120 mined plots; 1, 2 and 2 built again, **off** the field |
-| 11-21 | 4f1056f11 | 1, m3992 | 1 of 1,327, (-6,4), a Fabrication Works | NIGHT_1121 |
+| 11-21 | 4f1056f11 | 1, m3992 | 1 of 1,327, (-6,4), a Fabrication Works | the same: 3 gone, every one on 838 newly mined plots; 1 (the Fabrication Works) built again **on the field**, 2 sent on |
 
 Put back alone, the site journal (the 147 records of m3989) takes the move away; every other input (walls, carry, runs, counts)
 changes nothing. So the brief's class is the one named (the plan moves a standing box) but not its mechanism: DM1's was the
