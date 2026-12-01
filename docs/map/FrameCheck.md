@@ -1,4 +1,4 @@
-# FrameCheck.java - 804 lines · 18 methods · 16 constants · harnesses
+# FrameCheck.java - 808 lines · 18 methods · 16 constants · harnesses
 
 `ham/citybuildersim/FrameCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -83,9 +83,9 @@
 | 130 | `FrameCheck.TOAST_STEP` | `2.125` | How far apart those places are (px): an eighth over a whole pixel, so they fall all over the grid. |
 | 133 | `FrameCheck.TOAST_PX` | `0.1` | How far a toast may leave the place from where it was (px): the hold puts the pixel back, and the skin's own step is off by up to 0.8. |
 | 136 | `FrameCheck.PAN_WAIT_MS` | `300` | How long the map is watched for a pan after W comes up (ms): a dozen of its frames. |
-| 653 | `FrameCheck.ROW_MONTHS` | `6` | The months section 14 watches the row through. |
-| 656 | `FrameCheck.ROW_WAIT` | `18` | The months section 14 may wait for one that changes no alert, past the first ROW_MONTHS. |
-| 659 | `FrameCheck.MORE` | `List.of(Alerts.Kind.TREASURY, Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Ki...` | Kinds that hold for as long as the fixture's city is drawn, beside LAND: enough to fold the row. |
+| 657 | `FrameCheck.ROW_MONTHS` | `6` | The months section 14 watches the row through. |
+| 660 | `FrameCheck.ROW_WAIT` | `18` | The months section 14 may wait for one that changes no alert, past the first ROW_MONTHS. |
+| 663 | `FrameCheck.MORE` | `List.of(Alerts.Kind.TREASURY, Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Ki...` | Kinds that hold for as long as the fixture's city is drawn, beside LAND: enough to fold the row. |
 
 ## Fields (state)
 
@@ -98,7 +98,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 84 | 721 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
+| 84 | 725 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
 | 89 | 4 | `static void check(String label, boolean ok)` |  |
 | 94 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 138 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -107,15 +107,15 @@
 | 172 | 1 | `static boolean near(double a, double b, double by)` |  |
 | 174 | 3 | `static String box(double[] b)` |  |
 | 178 | 5 | `static boolean same(double[] a, double[] b)` |  |
-| 184 | 467 | `static void run() throws Exception` |  |
-| 662 | 3 | `static List<String> kinds(List<String> marks)` |  |
-| 666 | 107 | `static void alertRow(Game g, FrameBench b, double[] win, double railRight, double stripFoot) throws Exception` |  |
-| 775 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
-| 775 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
-| 777 | 9 | `static void quietly(Step step) throws Exception` |  |
-| 787 | 1 | `static String px(double[] at)` |  |
-| 790 | 8 | `static String words(FrameBench.Press how)` | How the thumb is taken hold of, in the labels' words. |
-| 799 | 1 | `static String at(double[] at)` |  |
-| 801 | 1 | `static String run(double[] at)` |  |
-| 803 | 1 | `static String view(double[] at)` |  |
+| 184 | 471 | `static void run() throws Exception` |  |
+| 666 | 3 | `static List<String> kinds(List<String> marks)` |  |
+| 670 | 107 | `static void alertRow(Game g, FrameBench b, double[] win, double railRight, double stripFoot) throws Exception` |  |
+| 779 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
+| 779 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
+| 781 | 9 | `static void quietly(Step step) throws Exception` |  |
+| 791 | 1 | `static String px(double[] at)` |  |
+| 794 | 8 | `static String words(FrameBench.Press how)` | How the thumb is taken hold of, in the labels' words. |
+| 803 | 1 | `static String at(double[] at)` |  |
+| 805 | 1 | `static String run(double[] at)` |  |
+| 807 | 1 | `static String view(double[] at)` |  |
 
