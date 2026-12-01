@@ -932,11 +932,20 @@ public class ConstructionControlCheck {
     /** Advance the real construction model, without changing the month's output or the physical fixture. */
     static int reviewOpen(BuildingManager bm, BuildingsTemplate t, int output) {
         int months = 0;
-        while (bm.getStack(t).getUnderConstruction() > 0 && months < 1000) {
-            quietly(() -> bm.advanceConstruction(output));
-            months++;
+        PrintStream real = System.out;
+        // WaterFirstCheck also calls this helper without running this owner's main.
+        try (PrintStream muted = new PrintStream(OutputStream.nullOutputStream())) {
+            System.setOut(muted);
+            while (bm.getStack(t).getUnderConstruction() > 0 && months < 1000) {
+                bm.advanceConstruction(output);
+                months++;
+            }
+        } finally {
+            System.setOut(real);
         }
-        assertTrue("fixture: physical construction opened within the bounded observation", bm.getStack(t).getUnderConstruction() == 0);
+        boolean opened = bm.getStack(t).getUnderConstruction() == 0;
+        real.println("fixture: physical construction opened within the bounded observation" + (opened ? " OK" : " FAIL"));
+        if (!opened) throw new AssertionError("fixture: physical construction did not open within the bounded observation");
         return months;
     }
 
