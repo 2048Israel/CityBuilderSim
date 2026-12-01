@@ -7191,6 +7191,7 @@ public class KeptCheck {
                 currencyName = names.get(4), reservesName = names.get(5);
         List<Integer> partners = fx(() -> bench.tradePartners(3));
         List<Good> goods = fx(bench::tradeGoods);
+        ForeignAccounts.Mix mix = g.getForeignAccounts().getReserveMix();
         System.out.println("  the city trades with nations " + partners + " and " + goods.size() + " goods are on the Partners board");
         check("the city trades with three nations, whose pages can be opened (" + partners.size() + ")", partners.size() >= 3);
 

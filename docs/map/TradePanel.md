@@ -26,6 +26,6 @@
 | 20 | 43 | **type** `final class TradePanel` | Trade &amp; the world in the panel (UX12): its six pages in the panel's 560 px. |
 | 24 | 1 | `TradePanel(TradeScreen trade)` |  |
 | 27 | 13 | `void draw(boolean fresh)` | The page open, put in the window through setPage(). |
-| 42 | 10 | `List<PanelPieces.Figure> figures()` | The tab's five, the wide strip's own cells with their figure and note as the panel says them; the currency's says its move. |
+| 42 | 10 | `List<PanelPieces.Figure> figures()` | The tab's five, the wide strip's own cells with their figure and note as the panel says them; the currency's says how far it is from parity. |
 | 54 | 8 | `private HBox doors()` | The page's (i) and the wide head's door to its lines over the years, at its foot. |
 
