@@ -458,6 +458,26 @@ public class WaterFirstCheck {
             close("...the University's the one it was said to have" + at, bm.siteUnitMonths(uni, 1, output), behind, 1e-9);
             if (standing > 0) close("...and the first works' on site" + at, bm.siteUnitMonths(works, 1, output), first, 1e-9);
         }
+        // Three ordered, of which one covers the shortage: without a piece of equipment (R1e), and a shell of three restarted.
+        for (boolean shell : new boolean[] { false, true }) {
+            Game g = town(root, shell ? "shell" : "left-off", 0);
+            BuildingManager bm = g.getBuildingManager();
+            BuildingsTemplate works = template(g, PLANT), uni = template(g, UNIVERSITY);
+            order(g, () -> g.buildStack(works, 1, true));
+            bm.setWater(fixed(g, new double[] { 20_000 }, new double[] { 100_000 }, new double[] { 60_000 }));
+            Fitout fit = Fitout.without(works, List.of(works.getEquipment().get(0).getId()));
+            double output = crews(g), points = works.getConstructionPoints(), done = .3 * points, owed = shell ? 3 * points - done : 3 * fit.points();
+            String at = shell ? " (a shell of three restarted)" : " (three without a piece of equipment)", plant = key(g, PLANT);
+            double quote = shell ? bm.restartWait(works, 3, owed, output) : bm.cityOrderWait(works, 3, -3 * fit.pointsLeftOff(), output);
+            double behind = shell ? 0 : bm.siteUnitMonthsAfter(uni, 1, output, works, 3, owed);
+            if (shell) bm.getStack(works).resumeShell(3, done, 0);
+            else bm.addStack(works, 3, false, fit);
+            bm.bookContract(works, "City", 0, 1e6, 0, 0);
+            assertTrue("fixture: less owed than the buildings' own points" + at, owed < 3 * points && Math.abs(bm.plan(output).owedOf(plant) - owed) <= 1e-9 * owed);
+            close("the first of them goes first, at its own points" + at, bm.waterFirst().getOrDefault(plant, 0.0), shell ? points - done : fit.points(), 1e-12);
+            close("...the site's wait is the quote" + at, bm.siteMonths(plant, output), quote, 1e-9);
+            if (!shell) close("...the University's the one it was said to have" + at, bm.siteUnitMonths(uni, 1, output), behind, 1e-9);
+        }
     }
 
     /** A power plant with a build time no crew beats (PW2), known from the founding: 36 months. */

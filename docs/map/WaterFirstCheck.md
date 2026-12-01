@@ -1,4 +1,4 @@
-# WaterFirstCheck.java - 973 lines · 41 methods · 8 constants · harnesses
+# WaterFirstCheck.java - 993 lines · 41 methods · 8 constants · harnesses
 
 `ham/citybuildersim/WaterFirstCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      month settles the lake. A save from before SW2 starts at what its
 > ... (5 more lines in the source)
 
-**Uses:** [BuildingManager](BuildingManager.md) (58), [Game](Game.md) (45), [Sectors](Sectors.md) (12), [WaterStaffCheck](WaterStaffCheck.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (6), [BuildingsStacks](BuildingsStacks.md) (6), [WaterSettled](WaterSettled.md) (6), [UtilitiesHandler](UtilitiesHandler.md) (5), [BuildAdvice](BuildAdvice.md) (4), [DeathCareFirstCheck](DeathCareFirstCheck.md) (4), [GameFiles](GameFiles.md) (2), [ConstructionControl](ConstructionControl.md) (1), [MoneyAudit](MoneyAudit.md) (1), [TempDirs](TempDirs.md) (1), [Founding](Founding.md) (1), [LandManager](LandManager.md) (1), [LandParcel](LandParcel.md) (1), [ServicesManager](ServicesManager.md) (1)
+**Uses:** [BuildingManager](BuildingManager.md) (59), [Game](Game.md) (46), [Sectors](Sectors.md) (12), [WaterStaffCheck](WaterStaffCheck.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (7), [BuildingsStacks](BuildingsStacks.md) (6), [WaterSettled](WaterSettled.md) (6), [UtilitiesHandler](UtilitiesHandler.md) (5), [BuildAdvice](BuildAdvice.md) (4), [DeathCareFirstCheck](DeathCareFirstCheck.md) (4), [Fitout](Fitout.md) (2), [GameFiles](GameFiles.md) (2), [ConstructionControl](ConstructionControl.md) (1), [MoneyAudit](MoneyAudit.md) (1), [TempDirs](TempDirs.md) (1), [Founding](Founding.md) (1), [LandManager](LandManager.md) (1), [LandParcel](LandParcel.md) (1), [ServicesManager](ServicesManager.md) (1)
 
 ## Sections
 
@@ -73,13 +73,13 @@
 | 175 | 1. THE RULE'S ARITHMETIC |
 | 238 | 2. THE SHORT TOWN, CAUSED |
 | 296 | 3. BEFORE AND WITH |
-| 520 | 4. THE WAIT ENDS |
-| 588 | 5. THE PLAYER'S ORDER |
-| 640 | 6. ONLY WHAT THE SHORTAGE NEEDS |
-| 744 | 7. ONE PRIORITY |
-| 792 | 8. WHERE WATER IS NOT SHORT |
-| 819 | 9. A SAVED TOWN |
-| 964 | 10. CONSERVED |
+| 540 | 4. THE WAIT ENDS |
+| 608 | 5. THE PLAYER'S ORDER |
+| 660 | 6. ONLY WHAT THE SHORTAGE NEEDS |
+| 764 | 7. ONE PRIORITY |
+| 812 | 8. WHERE WATER IS NOT SHORT |
+| 839 | 9. A SAVED TOWN |
+| 984 | 10. CONSERVED |
 
 ## Constants
 
@@ -89,10 +89,10 @@
 | 125 | `WaterFirstCheck.OTHERS` | `{ { UNIVERSITY, "2" }, { SCHOOL, "12" }, { ROAD, "6" } }` | The city's other sites beside the works: between them most of its crews by the rule, as in SW1's seeds. |
 | 128 | `WaterFirstCheck.HOUSES` | `600` | The landlords' Houses on site beside them, a private site whose crews are not the city's to move. |
 | 131 | `WaterFirstCheck.MONTHS` | `120` | The most months the twins are played for. |
-| 464 | `WaterFirstCheck.FARM` | `"Wind Farm"` | A power plant with a build time no crew beats (PW2), known from the founding: 36 months. |
-| 580 | `WaterFirstCheck.OTHER_KEYS` | `new ArrayList<>()` |  |
-| 864 | `WaterFirstCheck.MILLS_MORE` | `8, PLANTS_STANDING = 3` | The mills past the town's two, the plants and the share of the spare ground which leave the town held to its fresh water and short. |
-| 865 | `WaterFirstCheck.GROUND_KEPT` | `.02` |  |
+| 484 | `WaterFirstCheck.FARM` | `"Wind Farm"` | A power plant with a build time no crew beats (PW2), known from the founding: 36 months. |
+| 600 | `WaterFirstCheck.OTHER_KEYS` | `new ArrayList<>()` |  |
+| 884 | `WaterFirstCheck.MILLS_MORE` | `8, PLANTS_STANDING = 3` | The mills past the town's two, the plants and the share of the spare ground which leave the town held to its fresh water and short. |
+| 885 | `WaterFirstCheck.GROUND_KEPT` | `.02` |  |
 
 ## Fields (state)
 
@@ -108,7 +108,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 78 | 896 | **type** `public class WaterFirstCheck` | The water works first while water is short (SW2, 2026-11-30): the rule that serves the city's own water works, as far as they would cover what is short, first out of its share of the crews, held on a town caught in th... |
+| 78 | 916 | **type** `public class WaterFirstCheck` | The water works first while water is short (SW2, 2026-11-30): the rule that serves the city's own water works, as far as they would cover what is short, first out of its share of the crews, held on a town caught in th... |
 | 84 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 89 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 95 | 5 | `static void bits(String label, double actual, double expected)` |  |
@@ -137,7 +137,7 @@
 | 273 | 5 | `static double pool(BuildingManager bm, BuildingManager.Plan p)` | The city's points a month by the rule: its sites' shares together, which its first sites are served out of. |
 | 279 | 16 | `static void shortTown(Game without, Game with)` |  |
 
-### 3. BEFORE AND WITH (lines 296-519)
+### 3. BEFORE AND WITH (lines 296-539)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -146,58 +146,58 @@
 | 368 | 33 | `static void placed(Path root, String name, String quoted, boolean stands, String other, boolean depot)` | The order a quote is timed in is the one the order is then placed in (REV-SW2, P1-2): `quoted`, of which one stands and none is on site, or (`stands` false) none of either, beside `other` on site. |
 | 402 | 9 | `static void oneOrder(Path root)` |  |
 | 413 | 27 | `static void cancelled(Path root)` | A works added to a site he is cancelling: not served first, quoted or placed (REV-SW2-C, P3-4); nor one that would add nothing, beside a power plant at its build time's pace. |
-| 442 | 20 | `static void prepared(Path root)` | A works whose ground needs preparing (ET2): its preparation is served first with it, quoted as placed (REV-SW2-C, P3-2). |
-| 467 | 52 | `static void theFloor(Path root)` | A power plant's quote keeps its build time's floor (PW2) whoever times it: the works served first, the player's order, the dead, or a depot (REV-SW2-C, P1). |
+| 442 | 40 | `static void prepared(Path root)` | A works whose ground needs preparing (ET2): its preparation is served first with it, quoted as placed (REV-SW2-C, P3-2). |
+| 487 | 52 | `static void theFloor(Path root)` | A power plant's quote keeps its build time's floor (PW2) whoever times it: the works served first, the player's order, the dead, or a depot (REV-SW2-C, P1). |
 
-### 4. THE WAIT ENDS (lines 520-587)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 522 | 57 | `static void waitEnds(Game without, Game with)` |  |
-| 583 | 4 | `static double built(Game g, String name, int n)` | The points built of `n` of these ordered: those finished, and what is in the one being built. |
-
-### 5. THE PLAYER'S ORDER (lines 588-639)
+### 4. THE WAIT ENDS (lines 540-607)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 590 | 49 | `static void playersOrder(Path root)` |  |
+| 542 | 57 | `static void waitEnds(Game without, Game with)` |  |
+| 603 | 4 | `static double built(Game g, String name, int n)` | The points built of `n` of these ordered: those finished, and what is in the one being built. |
 
-### 6. ONLY WHAT THE SHORTAGE NEEDS (lines 640-743)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 642 | 48 | `static void onlyTheShortage(Path root)` |  |
-| 692 | 42 | `static void oneLimit(Path root)` | The fresh works on site share one limit: what one takes of it the next does not add (REV-SW2, P1-3). |
-| 736 | 7 | `static java.util.function.Supplier<WaterSettled> fixed(Game g, double[] units, double[] fresh, double[] each)` | A month that settled `units[0]` short with `fresh[0]` of fresh water left, where one more works of any kind would treat `each[0]`. |
-
-### 7. ONE PRIORITY (lines 744-791)
+### 5. THE PLAYER'S ORDER (lines 608-659)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 746 | 45 | `static void onePriority(Path root)` |  |
+| 610 | 49 | `static void playersOrder(Path root)` |  |
 
-### 8. WHERE WATER IS NOT SHORT (lines 792-818)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 794 | 24 | `static void notShort(Game g)` |  |
-
-### 9. A SAVED TOWN (lines 819-963)
+### 6. ONLY WHAT THE SHORTAGE NEEDS (lines 660-763)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 822 | 3 | `static void sameWater(String label, Game a, Game b)` | Every figure of the city's settled water, to the bit. |
-| 826 | 3 | `static void sameWorks(String label, BuildingManager a, BuildingManager b)` |  |
-| 830 | 9 | `static Game loaded(Path root, String name, int slot)` |  |
-| 841 | 4 | `static double shortLive(Game g)` | The months' shortage read off the utilities' totals as they stand: what the rule read before REV-SW2. |
-| 851 | 11 | `static Game cappedTown(Path root, String name)` | A town held to its fresh water, caused: MILLS_MORE more mills and PLANTS_STANDING fresh plants stood, and its ground taken back to a fiftieth of what it had spare, whose lakes yield less than the plants would treat an... |
-| 867 | 81 | `static void saved(Path root) throws Exception` |  |
-| 950 | 11 | `static void samePlan(String label, BuildingManager a, BuildingManager b, double output)` | The plan of one month's output and every city site's wait at it: the plan to the bit, the waits to the rounding of what they sum. |
-| 962 | 1 | `static boolean bits(double a, double b)` |  |
+| 662 | 48 | `static void onlyTheShortage(Path root)` |  |
+| 712 | 42 | `static void oneLimit(Path root)` | The fresh works on site share one limit: what one takes of it the next does not add (REV-SW2, P1-3). |
+| 756 | 7 | `static java.util.function.Supplier<WaterSettled> fixed(Game g, double[] units, double[] fresh, double[] each)` | A month that settled `units[0]` short with `fresh[0]` of fresh water left, where one more works of any kind would treat `each[0]`. |
 
-### 10. CONSERVED (lines 964-973)
+### 7. ONE PRIORITY (lines 764-811)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 966 | 7 | `static void conserved()` |  |
+| 766 | 45 | `static void onePriority(Path root)` |  |
+
+### 8. WHERE WATER IS NOT SHORT (lines 812-838)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 814 | 24 | `static void notShort(Game g)` |  |
+
+### 9. A SAVED TOWN (lines 839-983)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 842 | 3 | `static void sameWater(String label, Game a, Game b)` | Every figure of the city's settled water, to the bit. |
+| 846 | 3 | `static void sameWorks(String label, BuildingManager a, BuildingManager b)` |  |
+| 850 | 9 | `static Game loaded(Path root, String name, int slot)` |  |
+| 861 | 4 | `static double shortLive(Game g)` | The months' shortage read off the utilities' totals as they stand: what the rule read before REV-SW2. |
+| 871 | 11 | `static Game cappedTown(Path root, String name)` | A town held to its fresh water, caused: MILLS_MORE more mills and PLANTS_STANDING fresh plants stood, and its ground taken back to a fiftieth of what it had spare, whose lakes yield less than the plants would treat an... |
+| 887 | 81 | `static void saved(Path root) throws Exception` |  |
+| 970 | 11 | `static void samePlan(String label, BuildingManager a, BuildingManager b, double output)` | The plan of one month's output and every city site's wait at it: the plan to the bit, the waits to the rounding of what they sum. |
+| 982 | 1 | `static boolean bits(double a, double b)` |  |
+
+### 10. CONSERVED (lines 984-993)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 986 | 7 | `static void conserved()` |  |
 

@@ -6736,11 +6736,13 @@ public class BuildingManager {
             long standing = s == null ? 0 : Math.max(0, s.getUnderConstruction());
             double points = standing > 0 ? s.pointsOfFirst(Math.min(n, standing)) - s.getConstructionProgress() : 0;
             if (n > standing) points += (n - standing) * (double) t.getConstructionPoints();
-            // ...what its order owes past its buildings' own points: a foothill pad's preparation, or less of a shell half built.
+            // ...what its order owes past its buildings' own points: a foothill pad's preparation, owed before any of them, or less
+            // of a shell half built; or less for the equipment left off (R1e), each building's own, so the ordered ones' in n alone.
             double[] site = by.get(keys.get(k));
-            if (t == additional) points += orderPoints - quantity * (double) t.getConstructionPoints();
-            else if (on[k] > standing) points += site[1] - (standing > 0 ? Math.max(0, s.pointsOnSite() - s.getConstructionProgress()) : 0)
-                    - (on[k] - standing) * (double) t.getConstructionPoints();
+            long more = on[k] - standing;
+            double extra = more <= 0 ? 0 : t == additional ? orderPoints - quantity * (double) t.getConstructionPoints()
+                    : site[1] - (standing > 0 ? Math.max(0, s.pointsOnSite() - s.getConstructionProgress()) : 0) - more * (double) t.getConstructionPoints();
+            points += extra < 0 && site.length == 2 ? extra * Math.max(0, n - standing) / more : extra;
             out.put(keys.get(k), Math.max(0, Math.min(points, site[1])));
         }
         return out;
@@ -7864,11 +7866,14 @@ public class BuildingManager {
     public double restartWait(BuildingsTemplate t, long n, double owedPoints, double siteOutput) {
         if (!(siteOutput > 0)) return Double.MAX_VALUE;
         if (t == null || n < 1 || !(owedPoints > 0)) return 0;
-        if (firstOn(t, n)) return priorityWait(firstWait(ConstructionControl.keyOf(t), withMore(t, n, owedPoints), !isOnSite(t), true, siteOutput), siteOutput);
+        if (firstOn(t, n)) return priorityWait(firstWait(ConstructionControl.keyOf(t), aShells(withMore(t, n, owedPoints)), !isOnSite(t), true, siteOutput), siteOutput);
         double[] mine = joined(t, n, owedPoints);
         if (mine == null) return siteMonthsWith(t, n, owedPoints, siteOutput);
-        return priorityWait(handWait(ConstructionControl.keyOf(t), mine, !isOnSite(t), siteOutput), siteOutput);
+        return priorityWait(handWait(ConstructionControl.keyOf(t), aShells(mine), !isOnSite(t), siteOutput), siteOutput);
     }
+
+    /** A site with a shell's buildings on it, marked: the points built of them are its site's, off its front, where an order's left off are each building's (waterFirst()). */
+    private static double[] aShells(double[] site) { return new double[] { site[0], site[1], 1 }; }
 
     private boolean isOnSite(BuildingsTemplate t) {
         BuildingsStacks s = getStack(t);

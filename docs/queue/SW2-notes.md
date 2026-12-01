@@ -186,6 +186,9 @@ policyRow), one path assertion of AutoBuildCheck observed. LongPlaytest passes:
 water short at the end of 209 months, a works of the city's on site in 20 of them,
 served first in 22 (m537 to m998), 181,182 points over their crews' share.
 
+With ARL1 and main 0.9.239 (PL1, GB8) merged (a35da2760), 18 of them and ER1Check:
+exit 0, one path assertion of AutoBuildCheck observed.
+
 ## 5b. The review (REV-SW2 at 8f1826fa7): four findings, all stood
 
 1. P1, the hook read the utilities' recomputed totals: mended. The reading is
@@ -239,10 +242,15 @@ served first in 22 (m537 to m998), 181,182 points over their crews' share.
    36.0, its one building 36.0, the first of two 18 at the least. Not moved:
    `siteUnitMonthsAfter()`'s rule branch, which has no floor on main either and is
    read in every month of every city (the trace would move where water is not
-   short): SW4, queued by this ship file.
+   short): SW4, queued by this ship file, with `restartWait()`/`siteMonthsWith()` and
+   `handWait()`'s capped sites.
 2. P3: an order's preparation is served first with its buildings (`waterFirst(...)`,
    and less of a restarted shell's), so a works on a foothill is quoted as placed;
    WaterFirstCheck 3 (`prepared()`), the first and beside one that covers the shortage.
+   Its SHIP's P3 (a negative extra is the whole order's: the equipment left off, R1e),
+   mended in the merge: the buildings covered take their own share of it, a
+   restarted shell's points built stay the site's; three ordered or restarted, one
+   covering the shortage, are in `prepared()`.
 3. P3: a settled water that is not whole (short, a works' id without its figure, a
    figure that is none) is struck off the services; `treats` is finite.
    WaterFirstCheck 9 and SaveFileCheck.
@@ -261,7 +269,8 @@ Mutations, each red (assertions): no floor in the hand's quote 6, the first grou
 2, a unit's by the hand 9, by the first group 3, after an order by the hand 9, by
 the first group 3, the pace without the second one ordered 4; the preparation left
 out of a quote 2, of a wait after an order 10; a cut save not struck 1; the works
-that would not go first timed by the hand 1.
+that would not go first timed by the hand 1; and the merge's: the equipment left off
+taken whole 2, a shell's points shared out as an order's 1, neither read 8.
 
 A note on main, not this batch's: a purchase of land between a month and a save
 moves the water the loaded town's sectors are served in its first month (the
