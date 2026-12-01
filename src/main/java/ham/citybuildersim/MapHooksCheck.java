@@ -73,6 +73,16 @@ import java.util.Set;
  *      a Follow joined again mid-month has the log's card.
  *
  *  13. THE GLOBE HIDES THE CARD, whose building it does not draw, and the plane shows it again (REV-UX5).
+ *
+ *  15. A TILE IN VIEW IS COUNTED WHOLE (EDL1): a site that reaches over from the next district onto a tile partly in view is
+ *      counted and tints it wherever on that tile the view begins or ends, on each of its four sides.
+ *
+ *  16. WHAT STANDS ON THE SEA IS LIT (EDL1): a platform on its jacket's plot, its wells each on their own, those of the kinds lit
+ *      and no other, where no district is, off the coast and at the world's far corner; counted before one is made, indexed
+ *      once a change of the oil at sea.
+ *
+ *  17. THE GLOBE'S VIEW IS HELD TOO (EDL1): a sitting on the ground of a city on Earth, near and far out, followed, has the log's
+ *      views and no other through the wheel, a drag and a key held, and ends in its last.
  */
 public class MapHooksCheck {
 
@@ -107,6 +117,9 @@ public class MapHooksCheck {
     /** The most works of a kind that takes several sites that section 11 stands on its ground, and that ground's districts a side. */
     static final int SITED_MOST = 24, SITED_SIDE = 8;
 
+    /** The coast section 15 works every site of, in districts a side: enough that a site reaches over each side of its district. */
+    static final int EDGE_SIDE = 14;
+
     /** The coast section 11 works every site of: the districts a side, the least sites and the least boxes in its view. */
     static final int MINED_SIDE = 8, MINED_LEAST = 300, MINED_IN_VIEW = 100;
 
@@ -121,6 +134,15 @@ public class MapHooksCheck {
 
     /** The place on Earth section 13's city is founded at. */
     static final String EARTH_SPOT = "Rotterdam";
+
+    /** How far into the tile the view of section 15 begins or ends, in plots: past where a site's own district was looked for, and past the site. */
+    static final int EDGE_IN = 20;
+
+    /** How many times section 15 asks a view's plans: one waits for its neighbours'. */
+    static final int PLAN_PASSES = 6;
+
+    /** The most sites section 15 puts a view beside on each of its sides. */
+    static final int EDGE_SITES = 12;
 
     /** The least kinds the coast's map has to paint for section 3, and the young town's ground has to hold for section 4. */
     static final int PAINTED_LEAST = 150, CLICKED_LEAST = 100;
@@ -218,6 +240,9 @@ public class MapHooksCheck {
         followed(g, b);
         b.frame.shut();
         onTheGlobe();
+        pastTheEdge();
+        atSea();
+        heldOnTheGlobe();
     }
 
     /** What the map and the parts over it keep of a city (NewGameCheck 19's question, in a window shown): each number, flag, word and choice set to what it is not, another city opened as Found and Load open one, and what is still so, by name; put back after. */
@@ -1305,7 +1330,10 @@ public class MapHooksCheck {
             double[] was = b.view();
             if (i == 0) b.wheel(700, 300, -2);
             else if (i == 1) b.drag(500, 500, 60, 40);
-            else b.hold(KeyCode.W, HELD_MS);
+            else {
+                b.focus();
+                b.hold(KeyCode.W, HELD_MS);
+            }
             Thread.sleep(STEP_MS);
             if (!java.util.Arrays.equals(was, b.view())) moved.append(i);
             MapBench.Found f = b.find(had);
@@ -1316,8 +1344,8 @@ public class MapHooksCheck {
             b.click(f.at()[0], f.at()[1]);
             opened.add(b.opened());
         }
-        check("fixture: the wheel and the drag moved the view, and a building was clicked after each gesture (" + moved + (moved.indexOf("2") < 0 ? ", no key heard: the window has no focus)" : ")"),
-                moved.indexOf("01") == 0 && opened.size() == 5 && new HashSet<>(opened).size() == 5 && !opened.contains(null), opened.toString());
+        check("fixture: the wheel, the drag and the key held moved the view, and a building was clicked after each gesture (" + moved + ")",
+                moved.toString().equals("012") && opened.size() == 5 && new HashSet<>(opened).size() == 5 && !opened.contains(null), opened.toString());
         Thread.sleep(STEP_MS);
         b.wheel(700, 300, 1);
         Thread.sleep(STEP_MS);
@@ -1362,7 +1390,8 @@ public class MapHooksCheck {
         check("...the gestures' too", gestures);
         check("...and the cards as they opened", cards.equals(opened), cards.toString());
 
-        // Followed, from the first month, by the replay's own clock.
+        // Followed, from the first month, by the replay's own clock, the key heard in the copy too.
+        b.focus();
         List<MapBench.Followed> got = quiet(() -> b.follow(folder, from, points));
         List<CityMap.Standing> shown = new ArrayList<>();
         for (MapBench.Followed f : got) shown.add(f.card());
@@ -1456,5 +1485,322 @@ public class MapHooksCheck {
         b.frame.mapIdle(IDLE_MS);
         check("...and back on the plane it is, with its building", b.cardBox() != null && at != null && b.boxOf(at) != null && inside(b.cardBox(), b.frame.groundBox()));
         b.frame.shut();
+    }
+
+    /* ----- 15: a tile in view is counted whole (EDL1) ----- */
+
+    /** Whether the plans of a view's districts and of those about it are drawn, drawing them: a map keeps CityMap.PLANS_KEPT of them, fewer than section 15's coast has. */
+    static boolean planned(CityMap m, double[] v) {
+        TilePainter.Input in = new TilePainter.Input();
+        long x0 = Math.floorDiv((long) Math.floor(v[0]), (long) World.DISTRICT) - 1, x1 = Math.floorDiv((long) Math.floor(v[2]), (long) World.DISTRICT) + 1;
+        long y0 = Math.floorDiv((long) Math.floor(v[1]), (long) World.DISTRICT) - 1, y1 = Math.floorDiv((long) Math.floor(v[3]), (long) World.DISTRICT) + 1;
+        boolean all = false;
+        for (int pass = 0; pass < PLAN_PASSES && !all; pass++) {
+            all = true;
+            for (long dy = y0; dy <= y1; dy++) for (long dx = x0; dx <= x1; dx++) {
+                CityMap.District d = m.districtOfTile(dx * CityMap.TILES_A_SIDE, dy * CityMap.TILES_A_SIDE);
+                if (d == null || m.planned(d)) continue;
+                m.tileInput(dx * CityMap.TILES_A_SIDE, dy * CityMap.TILES_A_SIDE, in);
+                all &= m.planned(d);
+            }
+        }
+        return all;
+    }
+
+    /** A coast with every site of its ground worked and nothing else. */
+    static CityMap worked(BuildingVisual.Type[] types) throws Exception {
+        World w = World.of(Founding.DEFAULT_WORLD_SEED);
+        long[] counts = new long[types.length];
+        CityMap m = MapCheck.coastal(Founding.DEFAULT_WORLD_SEED, w.foundingX() - CityMap.DISTRICT, w.foundingY(), types, EDGE_SIDE, counts);
+        java.util.Map<String, Long> left = new java.util.HashMap<>();
+        for (BuildingVisual.Type t : types) {
+            if (t == null || t.site() == null) continue;
+            String field = t.site() + " " + t.field();
+            long free = left.computeIfAbsent(field, k -> MapCheck.mineSites(m, t.id()));
+            counts[t.id()] = free / Math.max(1, t.sites());
+            left.put(field, free - counts[t.id()] * Math.max(1, t.sites()));
+        }
+        m.reconcile(counts);
+        return m;
+    }
+
+    static void pastTheEdge() throws Exception {
+        out.println("--- 15. a neighbouring district's site on a tile partly in view is counted and tints it ---");
+        List<BuildingsTemplate> catalog = new BuildingCatalog().load();
+        BuildingVisual.Type[] types = BuildingVisual.table(catalog);
+        CityMap m = worked(types);
+        List<CityMap.Standing> sites = new ArrayList<>();
+        List<CityMap.District> whose = new ArrayList<>();
+        long[] counts = new long[types.length];
+        for (CityMap.District d : m.districts()) for (CityMap.DrawnSite s : m.siteList(d.dx, d.dy)) {
+            if (s.mine() < 0) continue;
+            whose.add(d);
+            sites.add(new CityMap.Standing(s.mine(), s.x0(), s.y0(), (int) (s.x1() - s.x0() + 1), (int) (s.y1() - s.y0() + 1)));
+            counts[s.mine()]++;
+        }
+        MapBuildings.Lit set = every(catalog, counts);
+        MapBench.Sheet size = new MapBench.Sheet(m, set);
+        size.frame(0, 0, GROWN_NEAR);
+        double[] span = size.inView();
+        String[] sides = { "west", "east", "north", "south" };
+        for (int side = 0; side < 4; side++) {
+            int tried = 0, tinted = 0, outlined = 0, same = 0;
+            String off = "";
+            for (int i = 0; i < sites.size() && tried < EDGE_SITES; i++) {
+                CityMap.Standing s = sites.get(i);
+                // The edge of the district it is listed with that it reaches over, toward the view.
+                boolean across = side < 2, low = side % 2 == 1;
+                long from = across ? s.x() : s.y(), size0 = across ? s.w() : s.h();
+                long edge = m.originOf(whose.get(i))[across ? 0 : 1] + (low ? 0 : World.DISTRICT);
+                if (low ? from >= edge : from + size0 <= edge) continue;
+                tried++;
+                // The view begins (or ends) EDGE_IN plots past the edge, on the tile the site reaches onto; and then half a plot past it, the site in view.
+                for (double in : new double[] { EDGE_IN, 0.5 }) {
+                    double at = low ? edge - in : edge + in;
+                    double x = across ? at - span[low ? 2 : 0] : s.x() + s.w() / 2.0, y = across ? s.y() + s.h() / 2.0 : at - span[low ? 3 : 1];
+                    size.frame(x, y, GROWN_NEAR);
+                    double[] v = size.inView();
+                    long[] t = tilesOf(v);
+                    Set<List<Long>> tiles = new HashSet<>();
+                    List<CityMap.Standing> seen = new ArrayList<>();
+                    int n = 0;
+                    boolean drawn = planned(m, v);
+                    for (CityMap.Standing o : sites) {
+                        if (!onTiles(o, t)) continue;
+                        n++;
+                        if (inView(o, v)) seen.add(o);
+                        for (long ty = Math.max(t[1], Math.floorDiv(o.y(), (long) World.TILE)); ty <= Math.min(t[3], Math.floorDiv(o.y() + o.h() - 1, (long) World.TILE)); ty++) {
+                            for (long tx = Math.max(t[0], Math.floorDiv(o.x(), (long) World.TILE)); tx <= Math.min(t[2], Math.floorDiv(o.x() + o.w() - 1, (long) World.TILE)); tx++) tiles.add(List.of(tx, ty));
+                        }
+                    }
+                    boolean here = drawn && onTiles(s, t) && inView(s, v) == (in < 1);
+                    MapBench.Sheet past = new MapBench.Sheet(m, set, n - 1);
+                    past.frame(x, y, GROWN_NEAR);
+                    boolean tint = here && past.tiles() == tiles.size() && past.outlined().isEmpty();
+                    MapBench.Sheet most = new MapBench.Sheet(m, set, n);
+                    most.frame(x, y, GROWN_NEAR);
+                    boolean out0 = here && most.tiles() == 0 && most.outlined().size() == seen.size() && new HashSet<>(most.outlined()).equals(new HashSet<>(seen));
+                    if (in < 1) {
+                        if (tint && out0) same++;
+                    } else {
+                        if (tint) tinted++;
+                        else if (off.isEmpty()) off = s + " beside " + edge + ": " + past.tiles() + " tiles tinted of " + tiles.size() + ", " + past.outlined().size() + " outlined, " + n + " counted";
+                        if (out0) outlined++;
+                    }
+                }
+            }
+            check("fixture: sites that reach over a district's edge toward a view with it on its " + sides[side] + " (" + tried + ")", tried > 0);
+            check("the " + sides[side] + ": the view " + EDGE_IN + " plots into its tile, one more than the most outlined tints each tile that holds any", tinted == tried, tinted + " of " + tried + ": " + off);
+            check("...at the most, those in view are outlined and no other", outlined == tried, outlined + " of " + tried);
+            check("...and so once the view has the site in it", same == tried, same + " of " + tried);
+        }
+    }
+
+    /* ----- 16: what stands on the sea (EDL1) ----- */
+
+    /** A plot as a jacket's wells are kept. */
+    static long plotOf(long x, long y) { return x << 32 | (y & 0xffffffffL); }
+
+    static void atSea() throws Exception {
+        out.println("--- 16. what stands on the sea is lit, and indexed once a change of it ---");
+        List<BuildingsTemplate> catalog = new BuildingCatalog().load();
+        BuildingVisual.Type[] types = BuildingVisual.table(catalog);
+        int jacket = -1, well = -1, house = -1;
+        for (BuildingsTemplate t : catalog) {
+            if (t.isPlatform()) jacket = t.getId();
+            if (t.isPlatformWell()) well = t.getId();
+            if (t.getName().equals("House")) house = t.getId();
+        }
+        World w = World.of(Founding.DEFAULT_WORLD_SEED);
+        CityMap m = MapCheck.coastal(Founding.DEFAULT_WORLD_SEED, w.foundingX() - CityMap.DISTRICT, w.foundingY(), types, 2, new long[types.length]);
+        check("fixture: the catalog's platform and platform well, and a map of a coast", jacket >= 0 && well >= 0 && house >= 0 && MapBench.plan(m));
+        // Two fields of three platforms, with wells on their own tile, on the next and two on one tile: off the coast, and at the world's far corner.
+        double[][] middles = { { w.foundingX() + 4_000.5, w.foundingY() + 3_000.25 }, { World.SIDE - 70.5, World.SIDE - 60.75 } };
+        List<CityMap.Jacket> jackets = new ArrayList<>();
+        List<List<CityMap.Standing>> truth = new ArrayList<>();
+        for (double[] at : middles) {
+            List<CityMap.Standing> here = new ArrayList<>();
+            for (int i = 0; i < 3; i++) {
+                double x = at[0] + 20.0 * i, y = at[1] - 9.0 * i;
+                long px = (long) Math.floor(x), py = (long) Math.floor(y);
+                List<Long> wells = new ArrayList<>();
+                long[][] plots = { { px + 3, py }, { px + 3, py + 1 }, { px - World.TILE, py - 2 } };
+                here.add(new CityMap.Standing(jacket, px, py, 1, 1));
+                for (int k = 0; k <= i && k < plots.length; k++) {
+                    wells.add(plotOf(plots[k][0], plots[k][1]));
+                    here.add(new CityMap.Standing(well, plots[k][0], plots[k][1], 1, 1));
+                }
+                jackets.add(new CityMap.Jacket(x, y, wells.size(), List.copyOf(wells)));
+            }
+            truth.add(here);
+        }
+        m.atSea(new CityMap.AtSea(List.copyOf(jackets), List.of()));
+        long[] both = new long[types.length];
+        both[jacket] = jackets.size();
+        both[well] = truth.get(0).size() + truth.get(1).size() - jackets.size();
+        // The wells alone first: what is kept for one set is not another's.
+        for (int lit = 2; lit >= 0; lit--) {
+            String what = lit == 0 ? "the platforms and their wells" : lit == 1 ? "the platforms alone" : "the wells alone";
+            long[] counts = both.clone();
+            if (lit == 1) counts[well] = 0;
+            if (lit == 2) counts[jacket] = 0;
+            MapBuildings.Lit set = every(catalog, counts);
+            for (int at = 0; at < 2; at++) {
+                String where = what + (at == 0 ? ", off the coast" : ", at the world's far corner");
+                double[] c = middles[at];
+                Set<CityMap.Standing> wanted = new HashSet<>();
+                Set<List<Long>> tiles = new HashSet<>();
+                for (CityMap.Standing s : truth.get(at)) {
+                    if (lit == 1 && s.type() != jacket || lit == 2 && s.type() != well) continue;
+                    wanted.add(s);
+                    tiles.add(List.of(Math.floorDiv(s.x(), (long) World.TILE), Math.floorDiv(s.y(), (long) World.TILE)));
+                }
+                MapBench.Sheet most = new MapBench.Sheet(m, set, wanted.size());
+                long[] before = m.standCounts();
+                most.frame(c[0], c[1], GROWN_NEAR);
+                long[] r = read(m, before);
+                check(where + ": each outlined on its own plot and no other (" + wanted.size() + ")", most.outlined().size() == wanted.size() && new HashSet<>(most.outlined()).equals(wanted) && most.tiles() == 0,
+                        most.outlined() + " for " + wanted);
+                before = m.standCounts();
+                most.frame(c[0], c[1], GROWN_NEAR);
+                r = read(m, before);
+                check("...drawn again nothing is made or indexed", r[1] == 0 && r[2] == 0 && r[3] == 0 && most.outlined().size() == wanted.size(), java.util.Arrays.toString(r));
+                MapBench.Sheet past = new MapBench.Sheet(m, set, wanted.size() - 1);
+                before = m.standCounts();
+                past.frame(c[0], c[1], GROWN_NEAR);
+                r = read(m, before);
+                check("...one more than the most outlined: the tiles that hold any are tinted (" + tiles.size() + ") and not one is made", past.outlined().isEmpty() && past.tiles() == tiles.size() && r[1] == 0,
+                        past.outlined().size() + " outlined, " + past.tiles() + " tiles, " + r[1] + " made");
+            }
+        }
+        // A well sunk and a platform gone: the same sheet's next frame has the sea as it is, indexed once.
+        MapBench.Sheet sheet = new MapBench.Sheet(m, every(catalog, both));
+        sheet.frame(middles[0][0], middles[0][1], GROWN_NEAR);
+        int was = sheet.outlined().size();
+        List<CityMap.Jacket> now = new ArrayList<>(jackets);
+        CityMap.Jacket first = now.get(0);
+        long px = (long) Math.floor(first.x()) + 5, py = (long) Math.floor(first.y()) + 5;
+        List<Long> more = new ArrayList<>(first.wellPlots());
+        more.add(plotOf(px, py));
+        now.set(0, new CityMap.Jacket(first.x(), first.y(), more.size(), more));
+        CityMap.Jacket gone = now.remove(1);
+        m.atSea(new CityMap.AtSea(List.copyOf(now), List.of()));
+        long[] before = m.standCounts();
+        sheet.frame(middles[0][0], middles[0][1], GROWN_NEAR);
+        long[] r = read(m, before);
+        check("the oil at sea handed over changed: the next frame has the well sunk and not the platform gone, indexed once", sheet.outlined().size() == was + 1 - 1 - gone.wellPlots().size()
+                && sheet.outlined().contains(new CityMap.Standing(well, px, py, 1, 1)) && !sheet.outlined().contains(new CityMap.Standing(jacket, (long) Math.floor(gone.x()), (long) Math.floor(gone.y()), 1, 1)) && r[3] == 1,
+                was + " outlined, then " + sheet.outlined().size() + ", indexed " + r[3]);
+        m.atSea(new CityMap.AtSea(List.copyOf(now), List.of()));
+        before = m.standCounts();
+        sheet.frame(middles[0][0], middles[0][1], GROWN_NEAR);
+        check("...and the same handed over again indexes nothing", read(m, before)[3] == 0);
+        // Another set: nothing at sea of it.
+        long[] ashore = new long[types.length];
+        ashore[house] = 1;
+        MapBench.Sheet land = new MapBench.Sheet(m, every(catalog, ashore), 0);
+        land.frame(middles[0][0], middles[0][1], GROWN_NEAR);
+        check("a set with no platform and no well lights nothing on the sea", land.outlined().isEmpty() && land.tiles() == 0);
+    }
+
+    /* ----- 17: the globe's view is held too (EDL1) ----- */
+
+    static void heldOnTheGlobe() throws Exception {
+        out.println("--- 17. a sitting on the ground of a city on Earth is followed in its own views ---");
+        if (!EarthSite.gameData().here()) {
+            out.println("      skipped: no Earth data here (" + EarthSite.gameData().words() + ")");
+            return;
+        }
+        GameFiles files = GameFiles.scratch("maphooksheld");
+        GamePrefs prefs = GamePrefs.load(files);
+        prefs.setFullScreen(false);
+        prefs.setConstructionOpen(false);
+        prefs.save(files);
+        Game g = quiet(() -> ham.citybuildersim.ui.FollowBench.fx(() -> LongPlaytest.probeTodayCity(files, EARTH_SPOT)));
+        MapBench b = quiet(() -> new MapBench(g));
+        b.frame.open("ground", null, null);
+        b.frame.mapIdle(IDLE_MS);
+        double[] home = b.view();
+        if (home != null) b.lookAt(home[0], home[1], MapBench.NEAR);
+        quiet(() -> { b.recording(true); return null; });
+        Path folder = g.recordingFolder();
+        Thread.sleep(STEP_MS);
+        quiet(() -> { b.frame.month(); return null; });
+        int from = g.getMonth();
+        // Near, then far out, and at each the wheel (which a replay eases in), a drag the log keeps some points of, and a key held; a press after each says where the view was.
+        StringBuilder moved = new StringBuilder();
+        List<double[]> views = new ArrayList<>();
+        boolean globe = true;
+        for (int far = 0; far < 2; far++) {
+            Thread.sleep(STEP_MS);
+            if (far == 1) {
+                b.toGlobe();
+                globe &= b.view() == null;
+            } else globe &= b.view() != null;
+            for (int i = 0; i < 3; i++) {
+                Thread.sleep(STEP_MS);
+                double[] was = b.logged();
+                if (i == 0) b.wheel(700, 300, far == 0 ? -2 : 1);
+                else if (i == 1) b.drag(500, 500, 60, 40);
+                else {
+                    b.focus();
+                    b.hold(KeyCode.W, HELD_MS);
+                }
+                Thread.sleep(STEP_MS);
+                double[] is = b.logged();
+                if (!java.util.Arrays.equals(was, is)) moved.append(i);
+                views.add(is);
+                globe &= is != null && is[0] == 1;
+            }
+        }
+        check("fixture: a sitting near and far out on a city on Earth, each gesture moving the globe's view (" + moved + ")", globe && moved.toString().equals("012012"));
+        quiet(() -> { b.frame.month(); return null; });
+        int last = g.getMonth();
+        Thread.sleep(2 * STEP_MS);
+        double[] end = b.logged();
+        quiet(() -> { b.recording(false); return null; });
+        long until = System.currentTimeMillis() + WRITTEN_MS;
+        while (java.util.Arrays.binarySearch(Recording.at(folder).months(), last) < 0 && System.currentTimeMillis() < until) Thread.sleep(50);
+        Set<List<Double>> logged = new HashSet<>();
+        int plain = 0;
+        for (InputLog.Event e : InputLog.read(InputLog.sittings(folder).get(0))) {
+            if (e.kind() != InputLog.Kind.MAP_VIEW || (e.code() & InputLog.PLAIN) == 0) continue;
+            plain++;
+            logged.add(List.of((double) (e.code() & InputLog.GLOBE), e.a(), e.b(), e.c(), e.d()));
+        }
+        StringBuilder unlogged = new StringBuilder();
+        for (int i = 0; i < views.size(); i++) if (!logged.contains(listed(views.get(i)))) unlogged.append(' ').append(i);
+        check("the view each gesture left is in the log as the plain ground's and the globe's (" + plain + ")", unlogged.length() == 0 && plain >= views.size(), unlogged.toString());
+        b.focus();
+        List<double[]> got = quiet(() -> b.followGround(folder, from));
+        int from0 = 0, strange = 0;
+        while (from0 < got.size() && !logged.contains(listed(got.get(from0)))) from0++;
+        String odd = "";
+        for (int i = from0; i < got.size(); i++) if (!logged.contains(listed(got.get(i)))) {
+            strange++;
+            if (odd.isEmpty()) odd = java.util.Arrays.toString(got.get(i));
+        }
+        check("followed, no view of the ground is one the sitting did not have (" + (got.size() - from0) + " seen)", strange == 0 && got.size() - from0 >= views.size(), strange + " of " + (got.size() - from0) + ": " + odd);
+        List<List<Double>> turn = new ArrayList<>();
+        for (double[] v : got) turn.add(listed(v));
+        int at = 0, met = 0;
+        for (double[] v : views) {
+            int next = at;
+            while (next < turn.size() && !turn.get(next).equals(listed(v))) next++;
+            if (next == turn.size()) break;
+            at = next;
+            met++;
+        }
+        check("...each gesture's view comes in its turn", met == views.size(), met + " of " + views.size());
+        Thread.sleep(STEP_MS);
+        check("...and the sitting ends in the view its last gesture left", java.util.Arrays.equals(b.logged(), end), java.util.Arrays.toString(b.logged()) + " for " + java.util.Arrays.toString(end));
+        quiet(() -> { b.leaveReplay(); return null; });
+        b.frame.shut();
+    }
+
+    static List<Double> listed(double[] v) {
+        List<Double> out = new ArrayList<>();
+        for (double d : v) out.add(d);
+        return out;
     }
 }
