@@ -545,7 +545,7 @@ public final class HeldQuotesCheck {
         });
         busy(g, 1);
         // Enough drawn that the variable plants are a share of it, where their credit falls with it.
-        g.getServicesManager().getUtilitiesHandler().setWattsConsumption(60_000);
+        g.getServicesManager().getUtilitiesHandler().setWattsConsumption(400_000);
         HistorySave h = g.getHistorySave();
         h.getPopulation().clear();
         h.getMonth().clear();
