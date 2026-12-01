@@ -73,10 +73,24 @@ alert's two reasons, and Trade's gauge's red: REV-UX12A 6), and the line says wh
 
 - **MoneyPagesCheck**: all OK, whole: 1 nothing yet, 2 it fits (1920x1080 and 1536x864, after a month, a city of millions, banks in danger, a
   peg, a band), 3 the dials, 4 the doors, 5 danger, 6 one alert, 7 kept,
-  8 Trade's figures and doors (REV-UX12B 3). Ten mutations, each red in its own section: the rate's step (4 red),
+  8 Trade's figures and doors (REV-UX12B 3), 9 the home book (HO1). Ten mutations, each red in its own section: the rate's step (4 red),
   the share rounded to another (3), the peg's staging left (1), the equity's line (5), trust's line (6), a door's target dropped (7), the cards
   whole everywhere (14), Holdings' line gone (2), the head not kept (9), the leverage's column too narrow (7).
-MUTS- **KeptCheck** 104-106, restated, not weakened: `CENTRAL_LONG` was two of the nine old pages typed in; the pages longer than the bench's
+- **The mends' assertions, each red with its line undone** (the section, how many red): the year's inflation by trust's lines (5, 15); gold's slider
+  back (3, 4); whose the spread is under a peg (3, 1); the chips' names while tied (3, 1); the band's aim dropped (3, 1); a rule's figure while tied
+  (3, 15); the failed bank's own capital in the legend's grey (6, 1); a fall in prices left out (8, 3); a GDP a head of nothing shown (8, 1); two
+  of the five figures' doors swapped (8, 8); the exchange's target dropped (8, 4); "Buy reserves" not buying (8, 2); a partner's row with no door
+  (8, 16); "Open wide" not opening its fold (8, 12); the vault's rows without their own scope (8, 1); what is owed with none held (8, 1) and its
+  door (8, 1) dropped; the map's door dropped (8, 1); the two shapes of a nation's card under one key (7, 4); the river's labels not held over
+  its foot (2, 1); its label 120 px wide (2, 1); the homes' line (9, 2).
+- **KeptCheck walks the panel** (`moneyInThePanel`, REV-UX12B 2): Trade's six pages and a nation's month after month (72), its picks, folds,
+  toggles, table and vault, each page wide and back (74); the Bank's seven and its Overview (55, 57) and the central bank's (104, 106) the same.
+  The lists of choices are the wide walk's own, taken out of `kp6Trade` as methods. Red with a force's bar shown by a plain `setVisible`: 2.
+  It adds about 5 minutes on this PC. **KeptTimingCheck** costs the panel's Trade Overview and its heaviest page (81, KEPT_TRADE_MS), and the
+  Bank's heaviest in the panel (68, KEPT_BANK_MS).
+- **What section 2 found beyond the brief:** in a month of one big band and hairs the river's last labels stood past its foot, over the line
+  under it (wide too, on main): they are pushed back up from the foot (`labelTops`).
+- **KeptCheck** 104-106, restated, not weakened: `CENTRAL_LONG` was two of the nine old pages typed in; the pages longer than the bench's
   window are measured now and two at least are asked for. BKH1's held offer was driven on the central bank's income statement, which
   carries no card of the commercial bank's since this batch: it is driven on Capital & owners, the page that measures it, same assertions.
 - **KeptCheck 78**, restated once: main's harness held the profit tax's thumb through one month and asked that its card show a moved row. The

@@ -42,11 +42,12 @@ import java.util.List;
  *      (the nine tabs) lands on a page there is; the alerts' links land on the bank's pages.
  *
  *   5. DANGER, from both sides of each of the model's lines (Danger), and on the pages: the central bank's equity, its loss, the year's
- *      inflation in the header's own colour, the smoothed one off its target, trust, the advances at their ceiling, the two ratios, the bank's profit and the money from abroad.
+ *      inflation in the header's own colour, the smoothed one off its target, trust, the advances at their ceiling, the two ratios, the
+ *      bank's profit and the money from abroad.
  *
  *   6. ONE ALERT, ONCE: with the bank under its minimum no page of the central bank says it in a card, and the page that measures it says
- *      it beside its gauge; with it failed, its funding's legend has the capital under nothing in red, its rescue is a card on the choice, the Overview and Capital & owners, and
- *      one line with a door to it on the bank's other pages.
+ *      it beside its gauge; with it failed, its funding's legend has the capital under nothing in red, its rescue is a card on the choice,
+ *      the Overview and Capital & owners, and one line with a door to it on the bank's other pages.
  *
  *   7. KEPT: a redraw of the same month makes no node of a page in the panel, a month keeps nine in ten, and the page is equal to one
  *      built new: in the panel, wide and back, and with a line of it come and gone.
@@ -55,6 +56,7 @@ import java.util.List;
  *      partner's row, the gauges, "Buy reserves", the alerts' links and the map's "Its trade with us" are, and lands with the card it names
  *      in view. "Open wide" opens the wide page with the table it names on show. A nation's figures say a fall in prices and leave out what
  *      the world file does not have.
+ *
  *   9. THE HOME BOOK (HO1) HAS ITS LINES: Lending's card of the families has what they owe on credit lines and on homes, and the two are the
  *      book the balance sheet's line has; without a home loan it has the book alone.
  *

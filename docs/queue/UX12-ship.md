@@ -9,5 +9,6 @@ and the bank's rules at once. What is in danger is coloured at the model's own l
 off its target, trust under a half, the bank's two ratios under their minimum, and a profit is green only while the bank pays it out. The
 bank's rescue and its offer of preferred are cards on three pages and one line on the rest; the profit's waterfall is at its page's top.
 A regime picked on the central bank's page drops a peg's staged money, as Policy's does. New: MoneyPagesCheck (every page's fit at two
-windows and in five cities, the dials, the doors, danger, one alert, kept); KeptCheck 104-106 read the pages there are, 78 a month that
-shows the profit tax.
+windows and in five cities, the dials, the doors, danger, one alert, kept, Trade's figures and doors, the home book); KeptCheck walks the
+three in the panel, its 104-106 read the pages there are, 78 a month that shows the profit tax; KeptTimingCheck costs Trade and the Bank
+in the panel. What the bank lent on the families' homes (HO1) has its lines on Lending and the balance sheet.
