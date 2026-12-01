@@ -392,6 +392,23 @@ stays positive (187,766 down to 129,181). Probe exit 0. The tracked fixture
 will stop on completion, with an asserted 120-month work bound, rather than
 wait the probe's extra months or search for a favourable fee quote.
 
+## Rows retired on merged main
+
+### RailDepotCheck — two rows retired, no source mend
+
+The unchanged harness on model `0b0ed123e`, branch source `67858c6ca`,
+passes both inherited HT1-H lines in three complete named runs. At m18,
+bulk 118,049 tonnes sizes one spur; at m21 bulk is 143,845 and dealt
+freight is exactly the 50,000-tonne sidings capacity. All three wrappers
+are terminal exit 0, including Maps and Stale 0 firm. They ran locally
+after admission; the box held HO1's ensemble and UX9's dry run, and starts
+waited while laptop committed memory exceeded 85%.
+★ Follow the resume brief: retire the two exemptions without changing the
+fixture or claiming a repair. Evidence, complete fresh checks, source
+hashes and both commits: `target/ht1-h/resume-baselines/RailDepotCheck/`
+`run-1`, `run-2`, `run-3` (each `exit` is 0). The registry stays untouched
+on this branch; both keys leave through the ship file's normal retirement.
+
 ## Checks and integration
 
 ### Successor / 0.9.245 integration — 2026-12-01
@@ -423,6 +440,15 @@ memory exceeded 85%; no rejected JVM started. Evidence:
 `target/ht1-h/merge245-fast.log` and `.exit`, source `783475c1c` plus
 `0b0ed123e`; parent Bash PID 917403, owned timeout PID 917431, tool session
 96691. The merge and all its generated indexes are committed together.
+
+Post-merge committed pick (`origin/main` to `67858c6ca`): 53 of 288,
+review floor "not needed — no money, saves or threading in the diff".
+The explicit stranger-review requirement remains. The transient ALL pick
+before committing the merge included imported main changes and is discarded.
+Successor diff review of all seven owned harnesses confirms the inherited
+labels, numerical bounds and save/conservation laws remain; the fund's
+empty-book comparison is additionally non-vacuous and its cap control makes
+actual purchases. No new source amendment was needed by this review.
 
 ### FC3 integration — 0.9.237
 
