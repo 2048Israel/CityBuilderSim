@@ -1046,7 +1046,7 @@ public class HistorySave {
         basketsHanded.add((double) shops.getProductsSold());
         HouseholdBalance fed = game.getHouseholdBalance();
         if (game.getMonth() % 12 == 0) debtSurveys.add(DebtStatistics.survey(fed, game.getMonth()));
-        hunger.add(round4(finite(fed.getHungerRate())));
+        hunger.add(round4(finite(fed.getHungerRate())));   // a month nobody was measured in is drawn at nought, as a founding month was
         hungerPricedOut.add(round4(finite(fed.getHungerPricedOut())));
         householdsAssisted.add(round2(finite(fed.getHouseholdsAssisted())));
         mealMargin.add(round4(finite(game.getSectors().restaurants().getMargin())));

@@ -475,6 +475,9 @@ public class ForeignChoiceCheck {
 
     /* ============================ 3. A HALF-BUILT SITE ============================ */
 
+    /** A half-built site's figures differ by a point of work at the least (work is done in whole points); half a point is read as rounding, so 1,629 owed of 1,630 on site is told apart and a figure read off the site is not. */
+    static final double A_POINT = 1, HALF_TICK = .5;
+
     /**
      * One half-built site handed over: the terms read before it (its payer's share of the points owed less FC2's pooled claim, not its points on
      * site; the extra struck on them), the handover made by {@code hand}, and the stack and the record after it. {@code claimed}: FC2 holds a claim on it.
@@ -495,8 +498,8 @@ public class ForeignChoiceCheck {
         if (terms == null) return;
         double share = s.homePointsShare(payer);
         near("the points handed are the payer's share of the points owed at home: what is owed less FC2's claim on his book", terms.points(), share * (s.owedPoints() - claim), 1e-12);
-        check("...not its points on site", Math.abs(terms.points() - s.pointsOnSite()) > 1, String.format("%,.1f against %,.1f on site", terms.points(), s.pointsOnSite()));
-        if (claimed) check("...nor the points owed with the claim in them", Math.abs(terms.points() - s.owedPoints()) > 1, String.format("%,.1f against %,.1f owed", terms.points(), s.owedPoints()));
+        check("...not its points on site", Math.abs(terms.points() - s.pointsOnSite()) >= A_POINT - HALF_TICK, String.format("%,.1f against %,.1f on site", terms.points(), s.pointsOnSite()));
+        if (claimed) check("...nor the points owed with the claim in them", Math.abs(terms.points() - s.owedPoints()) >= A_POINT - HALF_TICK, String.format("%,.1f against %,.1f owed", terms.points(), s.owedPoints()));
         BuildingManager.ForeignTerms ft = bm.foreignTerms();
         double excess = BuildersShort.excessAt(ft.firstShare(), ft.month() + bm.getControl().abroadMonth() + terms.pace(), ft.output());
         near("the crews' excess is struck at their month with this work in it", terms.excess(), excess, 1e-12);

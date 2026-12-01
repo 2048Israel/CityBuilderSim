@@ -28,7 +28,9 @@ import java.util.List;
  *   3. Bonds: a coupon is income, not cost; a default at
  *      BusinessDebtManager.BOND_LOSS_GIVEN_DEFAULT realizes that share of the
  *      cost; a write-down that keeps the whole face realizes nothing; a
- *      maturity realizes the face less the cost.
+ *      maturity realizes the face less the cost. A lot written to dust keeps
+ *      the month it closed in at its issuer's later defaults, with every
+ *      money figure and no row; bought again, it is written down as any other.
  *   4. A split at Exchange.SPLIT_AT: the cost stands and the average a share
  *      falls by the factor. A reform: every money figure in the ledger by
  *      the reform's scale, share counts not.
@@ -207,6 +209,7 @@ public class FundLedgerCheck {
         averageCost();
         theBooks();
         bonds();
+        closedKeepsItsMonth();
         splitAndReform();
         theSave();
         theIdentity();
@@ -542,6 +545,70 @@ public class FundLedgerCheck {
         close("a repeated native maturity creates no world principal", bm.getPrincipalAbroad(), closedWorld, 1e-12);
         close("a repeated native maturity creates no realized gain", lot.realized(), closedRealized, 1e-12);
         payerCity.awaitSaves();
+    }
+
+    /* ================= 3b. a closed lot keeps its month ================= */
+
+    /** A lot's money, to be compared to the bit. */
+    static List<Double> moneyOf(FundLedger.Lot l) {
+        return List.of(l.acb(), l.acbOut(), l.realized(), l.proceeds(), l.bought(), l.boughtValue(), l.income(), l.lastIncome());
+    }
+
+    /**
+     * A LOT WRITTEN OFF KEEPS THE MONTH IT CLOSED IN (OX2, REV-OX2's third look). WHY: BondMarket.writeDown() leaves every holder a share of its
+     * face and never nothing, so the ledger heard of a lot at dust again at each later default, and stamped it closed in that month: the fund's
+     * page moved "written off Jul" to Aug, to Sep, and drew the row again under another key.
+     */
+    static void closedKeepsItsMonth() {
+        out.println("\n--- 3b. a lot written to dust keeps the month it closed in, and its money, at its issuer's later defaults ---");
+        BondMarket bm = new BondMarket();
+        bm.attach(readings(1), null, null, null, null);
+        TreasuryFund f = new TreasuryFund();
+        bm.attachFund(f);
+        String issuer = Sectors.KEYS[0];
+        CorporateBond b = new CorporateBond(1, issuer, 10_000, .06, 0, 24);
+        b.world = 10_000;
+        BondMarket.State s = new BondMarket.State();
+        s.bonds = new java.util.ArrayList<>(List.of(b));
+        s.nextId = 2;
+        bm.restore(s);
+        b = bm.getBonds().get(0);
+        f.receive(5_000);
+        bm.tradeForCheck(b, BondMarket.WORLD, OrderBook.Side.SELL, 1, 2_000);
+        bm.tradeForCheck(b, BondMarket.FUND_HAND, OrderBook.Side.BUY, 1, 2_000);
+        FundLedger led = f.getLedger();
+        FundLedger.Lot lot = led.lot(FundLedger.bondKey(b.id()));
+        check("fixture: the fund holds 2,000 of the bond's face", lot != null && Math.abs(b.city() - 2_000) < 1e-9 && !lot.isClosed());
+        if (lot == null) return;
+        bm.writeDown(issuer, FundLedger.DUST / 10_000);
+        check("a default that leaves the fund dust closes the lot in its month", lot.closedMonth() == 1 && lot.acb() == 0);
+        close("...with the whole cost realized as a loss", lot.realized(), -2_000, 1e-9);
+        List<Double> money = moneyOf(lot);
+        List<Double> totals = List.of(led.realized(), led.acbHeld(), led.proceeds(), led.purchases());
+        int rows = led.getActivity().size();
+        int dust = 0, moved = 0;
+        for (int m = 2; m <= 4; m++) {
+            bm.attach(readings(m), null, null, null, null);
+            double before = b.city();
+            if (before > 0 && before <= FundLedger.DUST) dust++;
+            bm.writeDown(issuer, .4);
+            if (b.city() < before) moved++;
+        }
+        check("fixture: the fund's dust stood over nothing at each of three later defaults, and each took a share of it", dust == 3 && moved == 3);
+        check("the closed lot keeps the month it closed in (month " + lot.closedMonth() + ")", lot.closedMonth() == 1);
+        check("...every money figure of it, to the bit", moneyOf(lot).equals(money));
+        check("...the ledger's totals too", List.of(led.realized(), led.acbHeld(), led.proceeds(), led.purchases()).equals(totals));
+        check("...and no row says it was written down again (" + (led.getActivity().size() - rows) + " more)", led.getActivity().size() == rows);
+
+        // Bought again, it is held again: a default takes its share and its last one closes it in its own month.
+        led.boughtBond(b, true, 100, 1, 1, 5);
+        check("bought again, the lot is held again", !lot.isClosed() && Math.abs(lot.acb() - 100) < 1e-9);
+        led.writtenDown(b, 100, 40, 6);
+        close("...a default realizes its share of the new cost", lot.realized(), -2_060, 1e-9);
+        check("...and leaves it held", !lot.isClosed() && Math.abs(lot.acb() - 40) < 1e-9);
+        led.writtenDown(b, 40, 0, 7);
+        check("...and one that leaves nothing closes it in that month", lot.closedMonth() == 7 && lot.acb() == 0);
+        close("...the whole new cost realized", lot.realized(), -2_100, 1e-9);
     }
 
     /* ================= 4. a split, and a reform ================= */

@@ -492,6 +492,111 @@ public final class WorksValue {
         }
     }
 
+    /* ----- THE QUOTES HELD FOR ONE READING (AP10, 2026-12-01) -----
+       Jerus's Ersia (slot 3, m1234, 750,492 people): the pass was 40% of the month, 60 to 70% in a month that opened a
+       new bond line, and over half of it was relief()'s credit, 200 to 370 bonds quoted a month, each solving its face
+       through one or two whole auctions. Every auction read again what the pass had not changed (the bidders: each
+       household's spare, each piece of paper valued on the curve, each loan in the bank's book), and the funding lot is
+       coarse: 450 to 800 auctions a month were of 14 to 75 different faces, before 1 to 3 different sets of bidders. The
+       orders' quotes were the same: 550 a month, of 140 different orders. In the test player's city (600,000 people at
+       month 1204, a pass 46% of its month and nothing borrowed) it was the power reading: the builders' output found
+       again for every load on site, and the standing wind and sun for every count.
+       One reading of the advice (BuildAdvice.suggestFor()) changes nothing in the city (NewUnit.heldWhile(), Warrant), so
+       in it the bidders are read once, an auction is run once for what it offers, an order priced once and such a figure
+       found once; the same values, so all that is drawn from them is the bare one to the bit (HeldQuotesCheck). It ends with the reading and
+       nothing is held past it: an order, a sale or a purchase of ground, by whatever path, comes between two readings. ----- */
+
+    /** What an auction in one reading is told apart by: all else it reads is the city, which the reading does not change. */
+    private record AuctionKey(Auction.Kind kind, int months, double face, double lineCoupon, Auction.Cap cap, int firstCallAhead) { }
+
+    /** What the bidders in one reading are told apart by: the months, and the face where they read it (a bank with no equity yet). */
+    private record BiddersKey(int months, double face) { }
+
+    /** What an order's quote in one reading is told apart by. */
+    private record OrderKey(BuildingsTemplate template, long count) { }
+
+    /** The figures of the whole city that every candidate of a reading asks for. */
+    enum Figure { OUTPUT_AT_EVERY_POST, STANDING_VARIABLE_KW }
+
+    /** One reading's quotes, of one city and on one thread. */
+    static final class Reading {
+        private final Game game;
+        private final Map<AuctionKey, Auction.Result> auctions = new java.util.HashMap<>();
+        private final Map<BiddersKey, Auction.Bidders> bidders = new java.util.HashMap<>();
+        private final Map<OrderKey, Game.BuildQuote> orders = new java.util.HashMap<>();
+        private final Map<Figure, Double> figures = new java.util.EnumMap<>(Figure.class);
+
+        private Reading(Game game) { this.game = game; }
+
+        /** The auction of this paper: the one this reading ran, or `bare` run now and held. */
+        Auction.Result auction(Auction.Kind kind, int months, double face, double lineCoupon, Auction.Cap cap, int firstCallAhead,
+                               java.util.function.Supplier<Auction.Result> bare) {
+            return once(auctions, new AuctionKey(kind, months, face, lineCoupon, cap, firstCallAhead), bare);
+        }
+
+        /** The bidders for paper of these months: the ones this reading read, or `bare` read now and held. */
+        Auction.Bidders bidders(int months, double face, java.util.function.Supplier<Auction.Bidders> bare) {
+            return once(bidders, new BiddersKey(months, face), bare);
+        }
+
+        /**
+         * The quote of an order: the one this reading priced, or `bare` priced now and held; `bare` alone inside a pricing
+         * that reads every template as it stands, whose fitout is not the order's.
+         */
+        Game.BuildQuote order(BuildingsTemplate t, long count, java.util.function.Supplier<Game.BuildQuote> bare) {
+            return NewUnit.resolving() || LicenceFees.pricing() ? bare.get() : once(orders, new OrderKey(t, count), bare);
+        }
+
+        /** A figure of the whole city: the one this reading found, or `bare` found now and held. */
+        double figure(Figure what, java.util.function.DoubleSupplier bare) {
+            return once(figures, what, bare::getAsDouble);
+        }
+
+        private static <K, V> V once(Map<K, V> held, K key, java.util.function.Supplier<V> bare) {
+            V value = held.get(key);
+            if (value == null) {
+                QUOTES_READ.incrementAndGet();
+                held.put(key, value = bare.get());
+            } else {
+                java.util.function.BiPredicate<Object, Object> same = sameForTest;
+                if (same != null) {
+                    QUOTES_COMPARED.incrementAndGet();
+                    if (!same.test(value, bareWhile(bare))) QUOTES_DIFFERED.incrementAndGet();
+                }
+            }
+            return value;
+        }
+    }
+
+    private static final ThreadLocal<Reading> READING = new ThreadLocal<>();
+
+    /** Set by a harness (AP10): every quote handed back held is also read afresh and given to it with the held one. Null in play. */
+    static java.util.function.BiPredicate<Object, Object> sameForTest;
+    /** Auctions, bidders, orders and figures read in readings (not those handed back held); those compared while sameForTest was set, and those that differed. */
+    static final java.util.concurrent.atomic.AtomicLong QUOTES_READ = new java.util.concurrent.atomic.AtomicLong(),
+            QUOTES_COMPARED = new java.util.concurrent.atomic.AtomicLong(), QUOTES_DIFFERED = new java.util.concurrent.atomic.AtomicLong();
+
+    /**
+     * Runs a reading of the city that changes nothing in it (BuildAdvice.suggestFor()) with its quotes held to its end. A
+     * reading inside another of the same city holds into the outer one; another city's holds its own.
+     */
+    static <T> T quotesHeldWhile(Game g, java.util.function.Supplier<T> reading) {
+        Reading outer = READING.get();
+        if (g == null || outer != null && outer.game == g) return reading.get();
+        READING.set(new Reading(g));
+        try {
+            return reading.get();
+        } finally {
+            if (outer == null) READING.remove(); else READING.set(outer);
+        }
+    }
+
+    /** The reading of this city under way on this thread (quotesHeldWhile()); null outside one and in a bare reading. */
+    static Reading readingOf(Game g) {
+        Reading open = READING.get();
+        return open != null && open.game == g && !bareReading() ? open : null;
+    }
+
     /**
      * The held loads for this city, rebuilt when the site's stamp has moved; null when no scope for it is open, or inside
      * a pricing that reads every template as it stands (NewUnit.of() reads the template there, not the new unit).

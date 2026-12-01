@@ -312,7 +312,7 @@ final class PeopleScreen {
         for (long v : pm.getJobVacancy()) unfilled += v;
         Homes h = homes();
         double sick = ui.game.getHealth().getSickRate();
-        double hunger = ui.game.getHouseholdBalance().getHungerRate();
+        HouseholdBalance bal = ui.game.getHouseholdBalance();
         return new Cell[] {
             new Cell("LIVING HERE", formatter.format(pm.getPopulation()),
                     flowSigned(net >= 0 ? "+" : "-", Math.abs(net)) + " a month",
@@ -325,8 +325,8 @@ final class PeopleScreen {
             new Cell("OFF SICK", String.format("%.1f%%", sick * 100),
                     people(pm.getWorkforce() * sick) + " of the workforce", sickTone(sick),
                     "Services › Health › General care"),
-            new Cell("GOING SHORT", String.format("%.1f%%", hunger * 100), goingShortNote(),
-                    goingShortTone(hunger), "Who goes short, and why: Household money - struck at the top of the month"
+            new Cell("GOING SHORT", goingShortFigure(bal), goingShortNote(bal),
+                    goingShortToneOf(bal), "Who goes short, and why: Household money - struck at the top of the month"
                     + " on the last sale, a month behind the shops' own figures"),
         };
     }
@@ -342,26 +342,9 @@ final class PeopleScreen {
                 : jobless > OUT_OF_WORK_HIGH ? n + " · high" : n + " · a healthy slack";
     }
 
-    /**
-     * GOING SHORT's note: which of the two hungers it is (0.7.27). The share
-     * is mostly empty shelves in an old city and the page never said so -
-     * HouseholdBalance.getHungryAtFullShelves() is the money half, and the
-     * share the shops handed over (getDeliveredShare()) says the rest. Since
-     * 0.7.43 that share is of the baskets asked for at the price, not of what
-     * the households planned (the UI spec's B4).
-     */
-    String goingShortNote() {
-        HouseholdBalance bal = ui.game.getHouseholdBalance();
-        if (bal.getHungryPeople() < .5) return "everybody can eat";
-        double money = Math.min(bal.getHungryPeople(), bal.getHungryAtFullShelves());
-        double handed = bal.getDeliveredShare();
-        // Full shelves and nobody short of money, and still hungry: a save from before the split was
-        // kept, read before its first month. The old words until the month runs.
-        if (handed >= 1 && money <= 0) return "eating less than a full basket";
-        String shelves = String.format("the shops handed over %s of what was asked", shareWords(handed));
-        if (handed >= .995) return flowText(money) + " can't afford a basket";
-        if (money < .5) return shelves;
-        return flowText(money) + " can't afford a basket · " + shelves;
+    /** GOING SHORT's colour: no reading (HouseholdBalance.isHungerMeasured()) is no verdict. Its figure and its note are Pieces'. */
+    static String goingShortToneOf(HouseholdBalance bal) {
+        return bal.isHungerMeasured() ? goingShortTone(bal.getHungerRate()) : Palette.TEXT_LABEL;
     }
 
     /** A share in words, "under 1%" when it rounds to nothing but is not nothing. */
@@ -2986,15 +2969,14 @@ final class PeopleScreen {
         HouseholdBalance bal = ui.game.getHouseholdBalance();
         double savingRate = hh.getSavingRate();
         double burden = hh.getRentBurden();
-        double hunger = bal.getHungerRate();
         return new Cell[] {
             new Cell("THEY KEEP", String.format("%.1f%%", savingRate * 100), "of what they take home",
                     savingRate < 0 ? Palette.BAD : savingRate < .03 ? Palette.WARN : Palette.GOOD, null),
             new Cell("RENT TAKES", String.format("%.0f%%", burden * 100),
                     burden > .35 ? "over a third — rent-burdened" : "of take-home pay",
                     burden > .35 ? Palette.BAD : burden > .25 ? Palette.WARN : Palette.GOOD, null),
-            new Cell("GOING SHORT", String.format("%.1f%%", hunger * 100), goingShortNote(),
-                    goingShortTone(hunger), "The shops that feed them: Build › Shops"),
+            new Cell("GOING SHORT", goingShortFigure(bal), goingShortNote(bal),
+                    goingShortToneOf(bal), "The shops that feed them: Build › Shops"),
             // INCOME PER RESIDENT (0.7.27): PER WORKER read population over workforce under a
             // caption that said "people carried by each job" - neither of the People page's two.
             new Cell("INCOME PER RESIDENT", tightMoney(toDollars(hh.getIncomePerResident())),
