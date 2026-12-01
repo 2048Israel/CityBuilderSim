@@ -39,6 +39,12 @@ final class BankPanel {
         bank.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
     }
 
+    /** The chips as the panel's one row says them, in CHIPS' order: "Capital & owners" is its first word. */
+    private static final String[] SAYS = BankScreen.CHIPS.clone();
+    static {
+        for (int i = 0; i < SAYS.length; i++) if ("Capital & owners".equals(SAYS[i])) SAYS[i] = "Capital";
+    }
+
     /** What stays: the figures, the chips, the tabs; nothing on the choice, which is two cards. */
     private VBox head() {
         if (bank.side == null) return PanelPieces.head();
@@ -47,7 +53,7 @@ final class BankPanel {
                     Kept.scope("strip", bank.central::strip), bank.central.bookTabs());
         }
         return PanelPieces.head(Kept.scope("figures", () -> PanelPieces.figures(figures())),
-                Kept.scope("strip", () -> Pieces.chipStrip(BankScreen.CHIPS, null,
+                Kept.scope("strip", () -> Pieces.chipStripSaying(BankScreen.CHIPS, SAYS, null,
                         bank.bankArea == null ? BankScreen.OVERVIEW : bank.bankPage, Palette.SIZE_LABEL, bank::pick)),
                 bank.switched() ? Kept.scope("views", () -> PanelPieces.tabs(new String[] {StatementView.SUMMARY, StatementView.STATEMENT},
                         bank.ui.sectorScreen.statementView ? StatementView.STATEMENT : StatementView.SUMMARY,
