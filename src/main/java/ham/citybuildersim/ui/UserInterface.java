@@ -197,7 +197,7 @@ public class UserInterface extends Application {
     /** The toasts, stacked at the stage's bottom right (0.7.20); see TOASTS. */
     VBox toastStack;
     /** What gives the toasts' corner up on the page while one shows (TS1); see ToastRoom. */
-    private ToastRoom toastRoom;
+    ToastRoom toastRoom;
     /** The whole window, with a dialog laid over it when one is open (0.7.20). Not private: KeptBench gives the chart's full screen a stack to go in. */
     StackPane windowStack;
     /** The dialog that is up - Quit's, or since 0.7.22 a confirmation (confirm()) - or null. */
@@ -816,6 +816,8 @@ public class UserInterface extends Application {
         // the page will be, which the rebuild restores the player's place from (pageScrollAt), and while one is in
         // flight (settlingScroll) it holds no place of its own.
         this.toastRoom = new ToastRoom(menuScroller, rootMenu, toastStack, at -> pageScrollAt = at, () -> settlingScroll);
+        // The panel's page ends at the map's left edge, and the toasts stand over the map (UX9).
+        this.toastRoom.beside(this::narrowNow);
 
         /* =====================================================================
            AND THE TIME CONTROLS DID NOT FLOAT, WHICH WAS A CORRECTION.
@@ -5047,8 +5049,8 @@ public class UserInterface extends Application {
         frame.place();
     }
 
-    /** Whether the page on show is drawn in its narrow form, in the panel beside the map (UX10; Frame.narrowNow()); a window with no frame, a bench's, draws the form its bench asks for. */
-    boolean narrowNow() { return frame == null ? benchNarrow : frame.narrowNow(); }
+    /** Whether the page on show is drawn in its narrow form, in the panel beside the map (UX10; Frame.inPanel()); a window with no frame, a bench's, draws the form its bench asks for. */
+    boolean narrowNow() { return frame == null ? benchNarrow : frame.inPanel(); }
 
     /** The form a window with no frame draws its pages in (KeptBench). */
     boolean benchNarrow;

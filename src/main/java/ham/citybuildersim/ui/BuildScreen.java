@@ -2091,7 +2091,7 @@ public final class BuildScreen {
                 List<BuildAdvice.Suggestion> advice = BuildAdvice.suggest(ui.game, all);
                 if (ui.narrowNow()) {
                     panel.lay(Kept.scope("panel head", () -> panel.head(BuildAdvice.OVERVIEW, null, null, all, true)),
-                            Kept.scope("panel", () -> overviewPanel(all, advice)), null);
+                            null, Kept.scope("panel", () -> overviewPanel(all, advice)), null);
                     return;
                 }
 
@@ -3900,12 +3900,13 @@ public final class BuildScreen {
             VBox head = Kept.scope(narrow ? "head" : "wide head", () -> panel.head(c.name(), c, whole, all, narrow));
             Region body = narrow ? Kept.scope("tiles", () -> panel.tiles(c, whole, shown, all, on))
                     : Kept.scope("sheet", () -> catalogue.sheet(c, whole, shown, all));
+            Region fresh = Kept.scope("new strip", () -> newStrip(c));
             BuildTiles.Tile tile = panel.picked == null ? null : whole.tile(panel.picked);
             VBox foot = Kept.scope("foot", () -> foot(c, whole, tile, narrow));
             showPendingHint();
             // ONCE, after the last tile.
             Kept.scope("order", this::refreshOrderBar);
-            panel.lay(head, body, foot);
+            panel.lay(head, fresh, body, foot);
         });
     }
 

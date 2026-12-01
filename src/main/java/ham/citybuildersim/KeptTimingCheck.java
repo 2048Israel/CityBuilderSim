@@ -412,7 +412,8 @@ public final class KeptTimingCheck {
     }
 
     /**
-     * Sections 39 and 43: the kept month on Build's Overview and on a city category with two orders dialled up and a card pinned, and on
+     * Sections 39 and 43: the kept month on Build's Overview and on a city category with two orders dialled up and one's card and details open
+     * (UX7), in the panel they stand in, on Industry's every tile and, wide, its every row, and on
      * the construction page's Sites tab, with SITE_ROWS sites held on through the months as KeptCheck's 36 to 43 hold them.
      */
     static void kp3Cost(Game g, KeptBench bench) throws Exception {
@@ -422,21 +423,26 @@ public final class KeptTimingCheck {
         KeptCheck.keepSites(g);
         final String cat = BuildAdvice.HEALTHCARE;
         KeptBench.Page probe = fx(() -> bench.build("probe", cat, java.util.Map.of()));
+        fx(() -> { bench.narrow(true); return null; });
         List<String> names = fx(() -> {
             bench.home(probe);
             bench.drawKept(probe);
             bench.passes();
             return bench.buildCardNames();
         });
-        check("a city category has cards to dial an order on (" + names.size() + ")", names.size() >= 2);
+        check("a city category has tiles to order from (" + names.size() + ")", names.size() >= 2);
         if (names.size() >= 2) {
             final String first = names.get(0), second = names.get(1);
             KeptBench.Page overview = fx(() -> bench.build("the Build Overview", BuildAdvice.OVERVIEW, java.util.Map.of()));
-            KeptBench.Page ordered = fx(() -> bench.build("Build, " + cat + ", orders dialled up, a card pinned", cat,
+            KeptBench.Page ordered = fx(() -> bench.build("Build, " + cat + ", orders dialled up, a card and its details open", cat,
                     java.util.Map.of(first, 3L, second, 2L), java.util.Set.of(first)));
             pageCost(g, bench, overview, 39, KEPT_BUILD_MS, "KEPT_BUILD_MS");
             pageCost(g, bench, ordered, 39, KEPT_BUILD_MS, "KEPT_BUILD_MS");
         }
+        KeptBench.Page industry = fx(() -> bench.build("Build, " + BuildAdvice.INDUSTRY + ", every family open", BuildAdvice.INDUSTRY, java.util.Map.of()));
+        pageCost(g, bench, industry, 39, KEPT_BUILD_MS, "KEPT_BUILD_MS");
+        fx(() -> { bench.narrow(false); return null; });
+        pageCost(g, bench, fx(() -> bench.build("Build, " + BuildAdvice.INDUSTRY + ", wide", BuildAdvice.INDUSTRY, java.util.Map.of())), 39, KEPT_BUILD_MS, "KEPT_BUILD_MS");
         pageCost(g, bench, fx(bench::construction), 43, KEPT_CONSTRUCTION_MS, "KEPT_CONSTRUCTION_MS");
         KeptCheck.stopSites();
     }

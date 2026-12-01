@@ -133,10 +133,10 @@ final class BuildPanel {
        THE PAGE: a head that stays, the tiles in their scroller, the foot
        ===================================================================== */
 
-    /** The page put in the window: what stays at its top, what scrolls, and the foot (null for none). */
-    void lay(VBox head, Region body, VBox foot) {
+    /** The page put in the window: what stays at its top, what scrolls, with what is new on it over that (null for none), and the foot (null for none). */
+    void lay(VBox head, Region fresh, Region body, VBox foot) {
         VBox page = Kept.scope("page", () -> {
-            VBox content = Kept.column(0, body);
+            VBox content = fresh == null ? Kept.column(0, body) : Kept.column(8, fresh, body);
             content.setAlignment(Pos.TOP_LEFT);
             content.setPadding(BODY);
             ScrollPane scroll = Kept.of(ScrollPane.class, ScrollPane::new);
