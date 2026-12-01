@@ -70,9 +70,23 @@ public final class OpeningBench {
         return FollowBench.startJavaFx();
     }
 
-    /** The window put away; its city plays on by hand. */
+    /**
+     * The window put away; its city plays on by hand. Its timers are stopped and its screens let go: a closed stage alone is kept by
+     * them, with its tiles and pictures, and a run of a dozen windows came to the heap a harness is given (EIF1).
+     */
     public void close() throws Exception {
-        FollowBench.fx(() -> { stage.close(); return null; });
+        FollowBench.fx(() -> {
+            stage.close();
+            Field recorder = UserInterface.class.getDeclaredField("inputRecorder");
+            recorder.setAccessible(true);
+            for (Object on : new Object[] {ui, recorder.get(ui), ui.landScreen.mapView()}) for (Field f : on == null ? new Field[0] : on.getClass().getDeclaredFields()) {
+                if (f.getType() != javafx.animation.AnimationTimer.class) continue;
+                f.setAccessible(true);
+                if (f.get(on) instanceof javafx.animation.AnimationTimer t) t.stop();
+            }
+            stage.getScene().setRoot(new javafx.scene.Group());
+            return null;
+        });
     }
 
     /* ----- the popup's own names and dials, for the harness to assert against ----- */
@@ -228,6 +242,10 @@ public final class OpeningBench {
         });
         return n[0];
     }
+
+    /** What a card says whose figures come off the wages while none is paid (EIF1), and whether any word on show reads exactly this. */
+    public static String noPayroll() { return PolicyScreen.NO_PAYROLL; }
+    public boolean says(String word) throws Exception { return read(() -> words(root()).contains(word)); }
 
     /** A card's words, found by its title. */
     public List<String> card(String title) throws Exception { return read(() -> words(cardOf(title))); }
