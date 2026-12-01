@@ -311,7 +311,7 @@ own words, and it is the requirement.
   --dry-run`, 5.5), the data files named, the run's logs kept in its run
   directory; it publishes only on green (the merge, the records from the ship file, the version, the
   tag, one atomic push), posting its steps to MemWatch and mailing the batch a
-  publication or a stop (BW1). What it checks follows the diff (2026-11-11: "Yes,
+  stop (BW1; a publication is its state line alone, GB8). What it checks follows the diff (2026-11-11: "Yes,
   make it the rule"): only `.md` outside `docs/ensemble/`, `--fast` alone; no
   game code (scripts, docs, tools, harness-only repairs), the compile, the
   picked harnesses, the maps, Stale and the changed scripts' self-tests; game

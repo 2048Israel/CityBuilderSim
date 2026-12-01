@@ -149,6 +149,8 @@ the compile, the pick, the maps, Stale and the tree stay on the laptop, as do `-
 `bash tools/check-box.sh --status` is the look: one read-only ssh, in at most eight lines what runs
 there (gate, dry run, night, ensemble, each with its start and how long), the checks and their
 slots, what is reserved, and whether a new check would start. It opens, reserves and removes nothing.
+A job is counted as `heavy()` counts it, so the shell that is fetching before it becomes a serve shows as
+"(opening)"; "since" is the serve's own start, so a gate or night that waits for the box's lock counts from then.
 `gate.sh` and `gate-box.sh` take a batch's id first (`tools/gate-id.sh`: its branch on origin, or its
 `docs/queue/ID-ship.md`) and refuse every other word before anything is opened here or there: a
 word taken for an id opened a run on the box, which counts as a gate to every check and ensemble

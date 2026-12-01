@@ -208,17 +208,18 @@ BOX_ --reserve > out.txt 2>&1; R1=$?; BOX_ --reserve GA soon > out.txt 2>&1; R2=
 echo '--- a look at the box (--status) opens nothing, and says in eight lines what runs there (GB8) ---'
 mkdir -p psbin boxproc; printf '#!/bin/sh\ncat "$TA/ps.txt"\n' > psbin/ps; chmod +x psbin/ps   # the box'"'"'s ps, canned, and its /proc of the environments
 look() { ( HOME="$TA/home" PATH="$TA/psbin:$PATH" CBS_PROC="$TA/boxproc" CBS_GATE_SSH="$TA/bin/fake-ssh" CBS_GATE_HOST="${BOXNAME-box}" bash "$TA/w1/tools/check-box.sh" "$@" ) > out.txt 2>&1; R1=$?; }
-procs() { rm -rf boxproc/*; : > ps.txt; for r in "$@"; do pid=${r%% *}; echo "$r" >> ps.txt; mkdir -p "boxproc/$pid"; printf 'HOME=%s\0PATH=x\0' "$TA/boxhome" > "boxproc/$pid/environ"; done; }
+procs() { rm -rf boxproc/*; : > ps.txt; for r in "$@"; do pid=${r%% *}; printf '%s\n' "$r" >> ps.txt; mkdir -p "boxproc/$pid"; printf 'HOME=%s\0PATH=x\0' "$TA/boxhome" > "boxproc/$pid/environ"; done; }
+OWN="bash -c $(sed -n "/^    read -r -d '' THERE/,/^EOS/{//!p}" "$SRC/tools/check-box.sh" | tr '\n' ' ')"   # the look's own command line, as ps shows it: the script itself
 procs '4001 1 1380 sh /home/jerus/cbs/tools/c1/tools/gate-box.sh --serve gate GA' '4002 4001 1380 sh /home/jerus/cbs/tools/c1/tools/gate-box.sh --serve gate GA' \
     '4003 1 300 bash tools/check-box.sh --serve W1' '4004 1 9000 sh /home/jerus/cbs/tools/c1/tools/gate-box.sh --serve ensemble EN1' '4005 1 100 sh /home/jerus/cbs/tools/c1/tools/gate-box.sh --serve stop' \
-    '4006 1 60 bash -c cd; case $a in *"/gate-box.sh --serve"*) K=gate ;; *"/check-box.sh --serve"*) K=check ;; esac'
+    '4006 1 60 '"$OWN"     '4008 1 7 bash -c set -e; mkdir -p ~/cbs/tools; cd ~/cbs/main; exec 9> ../tools.lock; flock 9; git fetch -q origin; T=$HOME/cbs/tools/c1; git worktree prune; [ -d $T ] || git worktree add -q --detach $T c1; touch $T; exec 9>&-; exec sh $T/tools/gate-box.sh --serve gate GC'
 mkdir -p boxproc/4007; printf 'HOME=/elsewhere\0' > boxproc/4007/environ; echo '4007 1 500 sh /home/other/cbs/tools/c1/tools/gate-box.sh --serve gate OTHER' >> ps.txt
 mkdir -p boxhome/cbs/reserved; echo "$(( $(date +%s) + 540 )) " > boxhome/cbs/reserved/KT; echo "$(( $(date +%s) - 5 )) " > boxhome/cbs/reserved/OLD
 names() { ( cd "$TA/boxhome" && find . -path ./cbs/main/.git -prune -o -not -name '*.lock' -print | sort ); }; same() { names | cmp -s - "$TA/names.before"; }   # folders too, which snap leaves out
-snap > snap.before; names > names.before; look --status; LABEL='--status: a gate (its fork counted once), an ensemble, a check, a reservation, and no word of a stop, of another home'"'"'s serve or of its own command line'
-ok sh -c "[ $R1 = 0 ] && grep -q '^box  *box answers, [0-9:]* there$' out.txt && grep -q '^box  *ensemble EN1 since [0-9:]* (2 h 30 min)' out.txt && grep -q '^box  *gate GA since [0-9:]* (23 min)' out.txt && ! grep -q 'OTHER\|stop\|K=' out.txt"
+snap > snap.before; names > names.before; look --status; LABEL='--status: a gate (its fork counted once), one that is only opening (its shell fetching), an ensemble, a check, a reservation, and no word of a stop, of another home'"'"'s serve or of its own command line'
+ok sh -c "[ $R1 = 0 ] && grep -q '^box  *box answers, [0-9:]* there$' out.txt && grep -q '^box  *ensemble EN1 since [0-9:]* (2 h 30 min)' out.txt && grep -q '^box  *gate GA since [0-9:]* (23 min)' out.txt && grep -q '^box  *gate GC (opening) since [0-9:]* (0 min)' out.txt && ! grep -q 'OTHER\|stop\|K=' out.txt"
 LABEL='...the check with its slot count, the reservation with its minutes (an expired one not), and why no new check starts'
-ok sh -c "grep -q '^box  *checks: 1 of 3: W1 since [0-9:]* (5 min)' out.txt && grep -q '^box  *reserved: KT (9 min more)$' out.txt && ! grep -q OLD out.txt && grep -q '^box  *a new check starts there: no, ensemble EN1, gate GA; reserved KT (9 min more)$' out.txt"
+ok sh -c "grep -q '^box  *checks: 1 of 3: W1 since [0-9:]* (5 min)' out.txt && grep -q '^box  *reserved: KT (9 min more)$' out.txt && ! grep -q OLD out.txt && grep -q '^box  *a new check starts there: no, ensemble EN1, gate GA, gate GC (opening); reserved KT (9 min more)$' out.txt"
 LABEL='...in eight lines at most'; ok test "$(wc -l < out.txt | tr -d ' ')" -le 8
 LABEL='...and it touched nothing there: no file or folder made, changed or removed'; ok kept; ok same
 LABEL='...the expired reservation stays too, for the box'"'"'s own checks to sweep'; ok test -e boxhome/cbs/reserved/OLD

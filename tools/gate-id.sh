@@ -14,12 +14,13 @@ gate_usage() {   # NAME: the usage, three lines
     echo '       ID is a batch: its branch batch/ID is on origin, or docs/queue/ID-ship.md is here; any other first word is refused'
     echo 'a look at the box that opens nothing: bash tools/check-box.sh --status   (what runs there, since when, what is reserved)'
 }
-gate_known() {   # ID: true when it names a batch, or when GitHub cannot be asked (the gate then stops as it did)
-    case $1 in ''|*[!A-Za-z0-9_-]*) return 1 ;; esac
+gate_known() {   # ID: true when it names a batch. A word is judged by names, exactly: a loose ref or a file matches in any case on NTFS
+    case $1 in ''|-*|*[!A-Za-z0-9_-]*) return 1 ;; esac   # no id starts with a dash (--status, -x)
     GI_M=${CBS_GATE_MAIN:-$(dirname "$(cd "$HERE/.." && git rev-parse --path-format=absolute --git-common-dir 2> /dev/null)")}
-    for GI_D in "$HERE/.." "$GI_M"; do [ ! -f "$GI_D/docs/queue/$1-ship.md" ] || return 0; done
-    for GI_R in refs/remotes/origin/batch refs/heads/batch; do git -C "$GI_M" rev-parse -q --verify "$GI_R/$1" > /dev/null 2>&1 && return 0; done
-    git -C "$GI_M" ls-remote --exit-code origin "refs/heads/batch/$1" > /dev/null 2>&1; [ $? != 2 ]   # 2: asked, and no such branch
+    for GI_D in "$HERE/.." "$GI_M"; do ls -A "$GI_D/docs/queue" 2> /dev/null | grep -q -x -F -- "$1-ship.md" && return 0; done
+    git -C "$GI_M" for-each-ref --format='%(refname)' "refs/remotes/origin/batch/$1" "refs/heads/batch/$1" 2> /dev/null |
+        grep -q -x -F -e "refs/remotes/origin/batch/$1" -e "refs/heads/batch/$1" && return 0   # worktrees share these: a batch built here has its own
+    git -C "$GI_M" ls-remote --exit-code origin "refs/heads/batch/$1" > /dev/null 2>&1   # one pushed elsewhere, not fetched; no answer is no
 }
 gate_first() {   # NAME WORDS...
     GI_N=$1; shift

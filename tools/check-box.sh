@@ -109,15 +109,17 @@ case ${1:-} in --reserve|--release)
     $SSH $OPTS -n "$HOST" "cd && mkdir -p cbs/reserved && echo \$((\$(date +%s) + $MIN * 60)) $NOW > cbs/.$ID && mv cbs/.$ID cbs/reserved/$ID" &&
         echo "box       reserved for $ID: no new check but its own starts there for $MIN minutes, or until --release $ID${NOW:+, and those that run stop}"
     exit ;;
---status)   # GB8: one read-only ssh; the same filter as gate-box.sh's heavy() (a serve of this HOME, none the child of another)
+--status)   # GB8: one read-only ssh, the jobs as gate-box.sh's heavy() counts them (a serve of this HOME, none the child of another, and
+    # the shell that is opening one); "since" is the serve's own start, so a gate or night waiting for the box's lock counts from then
     answers || { echo "box       no gate box answers ($BOXES): nothing to look at"; exit 1; }
     read -r -d '' THERE <<'EOS'
-cd; NOW=$(date +%s); echo "now $NOW $(date +%H:%M)"
+cd; W=serve; NOW=$(date +%s); echo "now $NOW $(date +%H:%M)"   # W: so that this look's own command line holds no serve's words
 ps -eww -o pid=,ppid=,etimes=,args= 2> /dev/null | while read -r p q t a; do
-    set -f; set -- $a   # (no globbing in this loop) a serve is: the shell, the script, --serve, its job (this look's own command line holds these words, but not so)
-    case "${2:-}:${3:-}" in *gate-box.sh:--serve) K=gate ;; *check-box.sh:--serve) K=check ;; *) continue ;; esac
+    set -f; set -- $a   # (no globbing here) a serve is: the shell, the script, --serve, its job; or the shell that fetches and then execs one
+    case "${2:-}:${3:-}" in *gate-box.sh:--$W) K=gate; shift 3 ;; *check-box.sh:--$W) K=check; shift 3 ;;
+        *) case $a in *"exec sh \$T/tools/gate-box.sh --$W "*) K=open; set -- ${a#*"--$W "} ;; *) continue ;; esac ;; esac
     tr '\0' '\n' < "${CBS_PROC:-/proc}/$p/environ" 2> /dev/null | grep -q -x -F "HOME=$HOME" || continue
-    shift 3; echo "serve $K $p $q $t $(date -d "@$((NOW - t))" +%H:%M) $*"
+    echo "serve $K $p $q $t $(date -d "@$((NOW - t))" +%H:%M) $*"
 done
 for f in cbs/reserved/*; do [ -f "$f" ] && read -r E _ < "$f" && echo "reserved ${f##*/} $E"; done
 true
@@ -135,6 +137,7 @@ EOS
                 if (kind[i] == "check") { cw[++cn] = job[i]; cs[job[i]] = since[i]; continue }
                 w = job[i] == "nightly" ? "night" : job[i] == "dry-run" ? "dry run" : job[i]
                 if (who[i] != "") w = w " " who[i]
+                if (kind[i] == "open") w = w " (opening)"   # the shell that fetches, before it execs the serve: heavy() counts it too
                 hw[++hn] = w; hs[w] = since[i]
             }
             sorted(cw, cn); sorted(hw, hn)   # a fixed order, whatever awk walks in

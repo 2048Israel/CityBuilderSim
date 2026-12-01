@@ -27,7 +27,6 @@ if [ "${1:-}" = --stop ]; then
     sh "$HERE/gate-report.sh" "$RUN"
     exit 0
 fi
-[ "$#" -gt 0 ] || { echo 'usage: tools/gate.sh ID [ship.sh options] | --stop RUN_DIRECTORY'; exit 2; }
 ID=$1; shift
 case "$ID" in ''|*[!A-Za-z0-9_-]*) echo 'gate: invalid batch id'; exit 2 ;; esac
 SOURCE=$(cd "$HERE/.." && git rev-parse --path-format=absolute --git-common-dir) || exit 1
@@ -157,7 +156,7 @@ rm -f "$RUN/active"
 git -C "$CLONE" rev-parse HEAD > "$RUN/head.after"
 git -C "$CLONE" ls-remote origin refs/heads/main "refs/heads/batch/$ID" 'refs/tags/*' > "$RUN/refs.after"
 echo "$CODE" > "$RUN/exit"
-# BW1: the outcome, to the gate's file, the batch's own and, on a publication or a stop, one message to the batch.
+# BW1: the outcome, to the gate's file, the batch's own and, on a stop, one message to the batch (a publication: its state line, GB8).
 CHECKS=$CLONE/target/checks; TAG=$(cat "$RUN/tag" 2>/dev/null); KNOWN=$(grep -c . "$RUN/stages/used-parts" 2>/dev/null) || :
 # BW2: published only when origin's main after the run holds the batch's tip, which the main it began on did not; a dry run
 # never. Main moves under any run when another gate pushes (HS2's dry run beside FB13's ship was told "HS2 shipped",

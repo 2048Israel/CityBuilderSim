@@ -119,7 +119,6 @@ case $P in
     nightly.sh) [ "$#" = 0 ] || { echo "gate-box.sh: --nightly takes no word, and '$1' follows it: nothing was opened"; exit 2; } ;;
     ensemble.sh) case ${1:-} in ''|-*|*/*|*\\*|*" "*) echo "gate-box.sh: --ensemble takes a run's label, a plain name, as tools/ensemble/ensemble.sh does: nothing was opened"; exit 2 ;; esac ;;
 esac
-[ "$#" -gt 0 ] || [ "$P" = nightly.sh ] || exec env CBS_GATE_HOST= sh "$HERE/gate.sh"
 [ "${1:-}" != --stop ] || [ ! -d "${2:-}" ] || exec env CBS_GATE_HOST= sh "$HERE/gate.sh" "$@"   # a run here stops here
 if [ "$P" = ensemble.sh ]; then   # GB3: the box runs the pushed commit, so that commit must be the whole model
     LABEL=$1; cd "$HERE/.." || exit 1
