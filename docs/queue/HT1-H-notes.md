@@ -32,7 +32,7 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — successor checkpoint, Car complete / long baseline active, 2026-12-01
+### What is next — successor checkpoint, Currency/Scale complete, 2026-12-01
 
 Successor source integration is `67858c6ca`, model main `0b0ed123e` (0.9.245).
 The first retirement checkpoint was pushed at `587005e56`; latest notes
@@ -41,7 +41,7 @@ The seven original harness repairs (nine keys) remain; Car's OE1 repair
 is now the eighth complete source harness (one more mended key). Three unchanged
 full runs each retire RailDepot's two keys and ForeignDebt/Auction's one
 each. All nine calls in that first baseline group are terminal exit 0.
-The current disposition is ten mended, ten retired, 49 open of 69;
+The current disposition is ten mended, seventeen retired, 42 open of 69;
 `target/ht1-h/resume-dispositions.json` is the working key ledger, not a
 registry edit. Only CarCheck adds an owned source change since the main merge.
 
@@ -67,27 +67,37 @@ premises. Final source hash is
 Final full named run is exit 0, box `check-HT1-H.ffGrmq`; clean phase-scoped
 ceil and spurious-loan faults exit 1 at the old fixture/payment laws.
 All owned jobs are terminal; root diff review passes, no stock/asset wipe.
-Current: sole helper `mid_baselines` owns grouped unchanged BankCheck /
-CurrencyRegimeCheck / ScaleCheck run 1, controller Bash PID 990662, exec
-session 95185. Important selector cost: BankCheck ALSO selects CentralBank
+The `mid_baselines` helper and all its jobs are TERMINAL. CurrencyRegime's
+six and Scale's one target are green in THREE complete runs, native/wrappers
+all zero. Important
+selector cost: BankCheck ALSO selects CentralBank
 and YoungBank by substring; no supported exact selector exists (AllChecks
-selected() uses contains, batch-check rejects regex anchors). The owned
-CentralBank child Windows PID 21856 / AllChecks PID 3280 is progressing
-through CB2's fixed 24-city strictness set, m600 plus 240-month branches,
-not hung. Do not start another check/helper or kill it. Bank's two and
-CurrencyRegime's six exact target predicates are already green in completed
-native children; Central's two predicates are also green but its full child
-is still active. Scale follows it inside this same named wrapper.
+selected() uses contains, batch-check rejects regex anchors). First group
+controller Bash PID 990662 / exec 95185 is TERMINAL exit 0; its CentralBank
+child Windows PID 21856 / AllChecks PID 3280 are ended historical IDs, not
+processes to stop. All five selected children pass: Central 4,387.6s, Scale
+134.9s, CurrencyRegime 80.5s, Bank 53.8s, YoungBank 11.2s. Bank's two,
+CurrencyRegime's six, Central's two and Scale's one exact owned predicates
+execute green. Bank/Central have ONE completed execution each, not three. Fresh
+per-harness archives/source/exit/commit receipts are under
+`target/ht1-h/resume-baselines/<Harness>/run-1/`.
 
-After terminal/archives, confirm ONLY eligible CurrencyRegime/Scale rows
-to three complete executions. Bank/Central remaining confirmations belong
+CurrencyRegime/Scale confirmations are complete. Bank/Central remaining confirmations belong
 together in the later long tier; do not run Bank again blindly or use a
 direct-JVM workaround. Each green row needs three executions even when a
-sibling row remains red; diagnose a red only once. The same helper may
-statically refine OrderDoor's native-input proposal while the child runs,
-no extra JVM/source edit. Its brief is `target/ht1-h/mid-baselines-brief.md`,
+sibling row remains red; diagnose a red only once. OrderDoor's statically
+refined proposal is saved at `target/ht1-h/orderdoor/static-proposal.md`:
+the proven failure is debt coverage, not yet low funded demand. Observe
+asks/forecast/H/native residual budgets before changing them. No probe or
+tracked edit was made for that proposal. Helper brief is
+`target/ht1-h/mid-baselines-brief.md`,
 all fresh receipts under `resume-baselines/`. Source base `eb88d2d6c`,
-model `0b0ed123e`. No other owned JVM/helper is active.
+model `0b0ed123e`, origin ref `47a920150` (unmerged interface update).
+No owned check/helper is active. Next: record these two retirements, merge
+current main, regenerate indexes/fast check, then dispatch grouped
+PassThrough/HomeRail/Reload baselines under
+`target/ht1-h/load-trade-baselines-brief.md`. The fourth PassThrough row
+is box-only; laptop green3 is not its retirement proof.
 After Float's twelfth harness commit, push/fetch still finds main
 `0b0ed123e`; no merge needed. Continue cheapest remaining harnesses;
 the FloatLink/Desk paid-tax patch stays unapplied until current-model
@@ -726,6 +736,22 @@ The current replacement assertions and their bounds are unchanged here.
 Evidence/source-history/predicates: `target/ht1-h/resume-baselines/`
 `Village1900Check/run-{1,2,3}/` and `group3-diagnosis/`; model `0b0ed123e`,
 branch `d5daf42a1`, all shared stages passed, all owned jobs terminal.
+
+### CurrencyRegimeCheck — six rows retired, no source mend
+
+All six exact registered labels execute green in three complete unchanged
+runs, source/model `eb88d2d6c` / `0b0ed123e` (notes-only heads
+`97d638cb0` in later runs). Gap 0.204098858082 >0.10; purchase-save owed
+273.832250590 with doubt 0.001; hot-money-save outflow 74.1648309180 and
+next doubt 0.0283646304387; loaded twins have positive equal doubt;
+leaving clears doubt; the kept twin's departure prints 67.7k.
+Native and wrapper exits are zero for all credited complete runs; every
+credited completion is on admitted laptop. Run 3's stopped box attempt is
+unscored. Source/runner hashes match. Maps/Stale/tree pass; root's notes-only
+edit is the expected tree change. ★ Retire these six current-main-green
+keys under the resume rule, no fixture, bound, flow or save-law change.
+Evidence: `target/ht1-h/resume-baselines/CurrencyRegimeCheck/run-{1,2,3}/`,
+`mid-proof-matrix.tsv`, `mid-proof-lines.json`. All owned jobs terminal.
 
 ## Checks and integration
 
