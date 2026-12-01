@@ -114,8 +114,9 @@ average annual principal and interest payable"). Not verified: the statute's tre
   (222 bonds, $887bn over the run, its own limit 240% of a year's GDP) with what its treasury rolls over; the player's 64
   grants (130 under main's rule) are the small side. The row's premise, that the 32-37% is the test's doing, holds for
   the interest alone; the figure now is the automatic builder's.
-- ★ **For Jerus, not built:** should the automatic builder's limit also be on revenue (it is on GDP)? Row ARL2 in the
-  ship file.
+- **Not built, the orchestrator's call (2026-11-30):** the automatic builder borrows within both limits, its 240% of GDP and
+  a year's principal and interest within 25% of the city's own revenue; the player's own borrowing unchanged. Row ARL2 in
+  the ship file.
 
 ## 5. Calls taken, with the recommendations (★ for Jerus)
 
@@ -158,6 +159,10 @@ average annual principal and interest payable"). Not verified: the statute's tre
   run in the same `target/checks`, so its tree was ended by its own process ids and its results are not counted here. After
   the pick only comments and one bound (`UnsettledShopping` back to 7e-5) changed: ER1Check and LongPlaytest ran again on the
   laptop, exit 0.
+
+- **Review and shipping:** the orchestrator read the whole diff at 05b29c5a0 (the limit the right law, the bounds only
+  tightened) and asked for no other review. ARL1 rides with SW2, which merges this branch: one ensemble and one dry run
+  for both, SW2's. No ensemble or dry run of ARL1's own was run.
 
 ## 7. Where the runs are
 
