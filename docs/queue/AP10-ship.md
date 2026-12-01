@@ -9,4 +9,4 @@ that a new line has. The pass is 20.6% of Ersia's month (from 44.4) and 33% of t
 output and the standing wind and sun, found again for every count). No figure moves: cash, debt and population are the same to the last
 digit on three saved cities; `HeldQuotesCheck` compares every held quote with the bare one and is red under 36 mutations.
 ## queued
-| AP11 | A played city's pass, after AP10: at month 1204 (602,000 people) still a third of its month, `BuildAdvice.supplyDemand` 15%, `runningChange`'s roads 9% and the job fill rate 5%, none of it one repeated figure; measured by JFR in the notes | docs/queue/AP10-notes.md |
+| AP12 | A played city's pass, after AP10: at month 1204 (602,000 people) still a third of its month, `BuildAdvice.supplyDemand` 15%, `runningChange`'s roads 9% and the job fill rate 5%, none of it one repeated figure; measured by JFR in the notes | docs/queue/AP10-notes.md |

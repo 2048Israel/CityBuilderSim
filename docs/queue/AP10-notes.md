@@ -59,18 +59,24 @@ Before is 0.9.239, after is this branch; two alternated runs each, the laptop lo
 Ersia's auctions a month: 295 to 823 -> 47 to 183. **The traces**: cash, debt, spent, population, orders and bonds of every month, to the
 last digit, are the same before and after on all three (45, 36 and 14 months). With `WorksValue.sameForTest` set (every quote handed back
 held also found bare and compared field by field) the three played 45, 36 and 14 months: 169,180, 2,509,957 and 22,509 compared, none
-different; and 1,860,235 in the harness's own cities, none different.
+different; and 3,422,459 in the harness's own cities, none
+different. **LongPlaytest's traces**, 1,205 months of 0.9.239's classes against the branch's, the default city and Rotterdam: the eight CSVs of
+each byte for byte the same, and the printed report the same but for its clock times. So no ensemble.
 
-## 4. The harness: HeldQuotesCheck (new, about 25 s, in `AllChecks`)
+## 4. The harness: HeldQuotesCheck (new, about 40 s, in `AllChecks`)
 
 Six sections (its header). **Red on main with the fixture**: main's path is the hold off (`readingOf()` null): a reading of a city short of
 power runs 29 auctions of 16 different asks, so "a reading runs one auction for one paper" and "reads the bidders once" are red; with it, 16.
 Section 2 warms the quotes and changes every thing they read (a bond sold, an order placed, buildings and a wind farm stood, ground, the
 yard, a till, the families' savings, the bank's capital, the world's deposits, a sudden stop, a month), asserts that it moved one of them,
-that each of the five was moved by one, and that the next reading's are the bare ones. Section 5 is two cities of 24 months whose passes order
-and borrow (one twice in one pass) with every quote compared.
+that each of the five was moved by one, and that the next reading's are the bare ones. Section 5 is three cities of 24 months
+(one of 1900, unfitted, where a proposal's pricing reads a template as it stands) whose passes order and borrow (one twice in one pass),
+every quote compared: 3,422,459. Two keys (an auction's line, the bidders' months) are red through the reading asked directly, for no town here
+has two lines of one term.
 
-**Mutations: 36, every one red** (a copy of the class compiled over `target/classes`; `mut.py` in the scratch folder): the hold off; never
+**Mutations: 36, every one red on the final class** (a copy of the class compiled over `target/classes`; `mut.py`, the list in
+`mut-final.txt` and each run's whole log in `mut/NAME/log.txt`, in the scratch folder; all 36 run again after the review, the first
+34's `mut.txt` being from before the figures were held): the hold off; never
 ending; ending only without an exception; each of the six auction key fields, the bidders' months and face, the order's template and count,
 the figures' name dropped; the proposal's and the licence's pricing not set apart; a nested reading its own; another city's read held; the outer lost; a bare
 reading held; shared between threads; each of the four not held; **the hold opened over the whole pass** (red in section 5 alone: it is the one
@@ -86,13 +92,17 @@ always read and never read; the plain pricer in `Game`.
   14,652 sales of four curves, both sides met.
 - The builders' output is not a quote, but the same find-it-again in the same reading, and a third of what the played city's pass had to give.
 - **Left**: the played city's pass is still a third of its month (`supplyDemand` 15%, `runningChange`'s roads 9%, the job fill
-  rate 5%, none of it one repeated figure): queued as AP11.
+  rate 5%, none of it one repeated figure): queued as AP12.
 
 ## 6. For the manual
 
 Nothing. Ersia's months play faster; no rule, figure or screen changed.
 
 ## 7. Checks
+
+REV-AP10 (a stranger, read-only): SHIP at 2d760c427, no P1, five P3s: the comment in `Auction` that named the wrong harness (mended), the
+mutations not run on the final class (run again: above), two keys guarded by the reading alone (left, said above), no 1900 city in section 5
+(one added), no town under 600,000 timed (left).
 
 `./batch-check.sh --fast` clean (compile, maps, Stale 0 firm, tree). Named, on the laptop (the box had SW2's ensemble and NGR1's dry run), exit
 3, 19 run (StaleCheck and BridgeMapCheck among them): HeldQuotesCheck, AuctionCheck, IssueCapCheck, AutoBuildCheck, WorksFinanceCheck, BuildAdviceCheck,
