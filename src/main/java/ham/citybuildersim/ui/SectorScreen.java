@@ -7289,6 +7289,8 @@ final class SectorScreen {
 
     /** The old page, whole: Sector.operations() drawn as statement lines. */
     VBox everyLine(Sector sector) {
+        // ...as figures that fit in the panel (UX10): a statement's line is one line, and these are a sentence long.
+        if (StatementView.narrow()) return Kept.scope("panel", () -> Kept.column(0, factGrid(sector.operations(ui.game), 1, SectorScreen::toneColour)));
         VBox column = Kept.column(0);
         column.setMaxWidth(STATEMENT);
         for (Sector.Line line : sector.operations(ui.game)) {

@@ -187,6 +187,27 @@ public final class BooksBench {
         });
     }
 
+    /** Every fold on the page opened (a line that starts with or holds a right-pointing mark, and takes a click), at most `most` of them, deepest last: how many were. */
+    public int openFolds(int most) throws Exception {
+        int opened = 0;
+        for (; opened < most; opened++) {
+            boolean any = FollowBench.fx(() -> {
+                Node[] hand = new Node[1];
+                every(sheet(), n -> {
+                    if (hand[0] == null && n instanceof Text t && t.getText().indexOf('▸') >= 0) {
+                        for (Node p = n; p != null; p = p.getParent()) if (p.getOnMouseClicked() != null) { hand[0] = p; return; }
+                    }
+                });
+                if (hand[0] == null) return false;
+                FrameBench.click(hand[0]);
+                return true;
+            });
+            settle();
+            if (!any) break;
+        }
+        return opened;
+    }
+
     /** The top strip's tile under a label ("GDP") clicked: the node over its words that takes the click. */
     public void tile(String label) throws Exception {
         act(() -> {

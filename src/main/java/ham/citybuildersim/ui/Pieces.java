@@ -1047,11 +1047,19 @@ public final class Pieces {
         if (popover != null) popover.hide();
     }
 
+    /** The letters a payer's note has in its own column; a longer one stands under the payer's name. */
+    static final int PAYER_NOTE = 12;
+
+    /** ...and the room it has there (px). */
+    static final double PAYER_NOTED = 240;
+
     /** One payer inside an opened line: who, how much, at what rate. */
     public static HBox payerRow(String who, double amount, double total, String rate) {
         // Kept (KP6): a payer's row is a scope of its own (its caller keys it by who), so a line opened with more or fewer payers
         // than last month hands no other row's labels to this one.
-        return Kept.scope("payerRow", () -> {
+        // ...a note too long for its column stands under the payer's name (UX10: "left the tr…"), a row of its own kind.
+        boolean under = rate != null && rate.length() > PAYER_NOTE;
+        return Kept.scope(under ? "payerRow:noted" : "payerRow", () -> {
 
             Label name = Kept.label(who);
             name.setPrefWidth(150);
@@ -1079,13 +1087,22 @@ public final class Pieces {
             share.setAlignment(Pos.CENTER_RIGHT);
             share.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
 
-            Label at = Kept.label(rate == null ? "" : rate);
+            Label at = Kept.label(rate == null || under ? "" : rate);
             at.setPrefWidth(80);
             at.setMinWidth(80);
             at.setAlignment(Pos.CENTER_RIGHT);
             at.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_SPENT));
 
-            HBox row = Kept.row(Palette.GAP_TIGHT, name, gap, money, share, at);
+            HBox row = Kept.row(Palette.GAP_TIGHT, under ? Kept.scope("noted", () -> {
+                Label note = Kept.label(rate);
+                note.setWrapText(true);
+                note.setMaxWidth(PAYER_NOTED);
+                note.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_SPENT));
+                name.setMaxWidth(PAYER_NOTED);
+                VBox two = Kept.column(0, name, note);
+                two.setMinWidth(0);
+                return two;
+            }) : name, gap, money, share, at);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setMaxWidth(STATEMENT - 22);
             row.setStyle("-fx-padding: 2 0 2 0;");
