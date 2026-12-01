@@ -151,6 +151,12 @@ page; a page's quote reprices the market, so the band was one draw late. The ban
 wide sheet's always were. (Two choices of that run asserted that a fold adds to the panel where the fold is the wide
 sheet's: mended in the check.)
 
+**REV-UX11's second pass** (on 62710915b: SHIP, four P3). a: the panel's book on a year, laid wide, has its table
+scrolled to that year's first line (the panel's draw had spent the door's target). b: a year that is over is let go of, and
+the page is on the nearest again. Both are section 11's, each red with its mend undone: the named row 1,766 px under the
+window, at the top; "IN 1907" in 1908. c: `Pieces.keyed` says it is called at every draw of a row. d is left as it is:
+section 12 opens a row by `requestFocus`, so its "Tab stops at" is `focusTraversable` read off, and no Tab is pressed.
+
 ## 6. Checks
 
 - Before the merge of 0.9.245, on the laptop: NewGameCheck, BorrowScreenCheck and FinancesPanelCheck all OK; KeptCheck

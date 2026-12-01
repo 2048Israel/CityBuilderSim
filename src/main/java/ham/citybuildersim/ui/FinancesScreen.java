@@ -102,6 +102,7 @@ final class FinancesScreen {
         bookBondId = -1;
         bookYear = 0;
         bookOn = false;
+        wasNarrow = false;
         bondAsked = "";
         fundAsk = 0;
         fundScreen.leaveCity();
