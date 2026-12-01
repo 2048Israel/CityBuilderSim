@@ -547,6 +547,13 @@ public class UserInterface extends Application {
     private boolean letGo;
     /** The scene property that says a button is down (0.7.40), for what waits on a timer outside this class (TimeChart's settle). */
     static final String PRESS_HELD = "UserInterface.pressHeld";
+    /** Whether the button that is down went down on something the clock waits for (HOLDS_CLOCK): no month lands until it comes up. */
+    private boolean clockHeld;
+    /**
+     * The property on a node whose press books the figures on it (UX15: Borrow): no month lands between the press and the release, as none
+     * does under a confirmation (0.7.22). A month turned under one press of Borrow in four at 10x, and under every one at 50x.
+     */
+    static final String HOLDS_CLOCK = "UserInterface.holdsClock";
 
     /** The date line, kept so a day can be repainted without a whole redraw. */
     private Label dayLabel;
@@ -767,7 +774,8 @@ public class UserInterface extends Application {
         // sidebar (UX4) at its right; the overlays
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
-        this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box);
+        this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
+                frame.borrowDock, frame.ticket.box);
 
         /*
          * THE PANEL, over the stage (0.7.24): the construction panel at the
@@ -5010,6 +5018,24 @@ public class UserInterface extends Application {
        about 1,269 now, with the tab closed.
        ===================================================================== */
 
+    /** The borrow ticket opened over the map (UX15; BorrowTicket): the one method a console's Borrow calls, and Finances' "Quick borrow". */
+    public void openBorrowTicket() {
+        if (frame != null) frame.ticket.open();
+    }
+
+    /** The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out; nothing for none. */
+    void toastsOver(double tall) {
+        if (toastStack == null) return;
+        javafx.geometry.Insets m = new javafx.geometry.Insets(0, Frame.GUTTER + 8, 16 + tall, 0);
+        if (!m.equals(StackPane.getMargin(toastStack))) StackPane.setMargin(toastStack, m);
+    }
+
+    /** How far over the stage's foot the toasts stand lifted (BorrowBench). */
+    double toastsLifted() {
+        javafx.geometry.Insets m = toastStack == null ? null : StackPane.getMargin(toastStack);
+        return m == null ? 0 : m.getBottom() - 16;
+    }
+
     /** The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. */
     private void placeFrame() {
         if (frame == null) return;
@@ -6521,8 +6547,8 @@ public class UserInterface extends Application {
                 letGo = false;
 
                 // ...and while a dialog is up (0.7.22): a confirmation's figures
-                // are the ones its action will meet.
-                if (!clockRunning || game == null || isGameMenu(currentScreen) || quitDialog != null || replayOn()) {    // (TR1) a replay's clock never runs
+                // are the ones its action will meet. A press of Borrow the same (UX15).
+                if (!clockRunning || game == null || isGameMenu(currentScreen) || quitDialog != null || clockHeld || replayOn()) {    // (TR1) a replay's clock never runs
                     pace.idle(dt);
                     // A month landed and its redraw was throttled away; the
                     // clock has since stopped, so nothing else will draw it.
@@ -6570,6 +6596,7 @@ public class UserInterface extends Application {
     private void holdPresses() {
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
             buttonsDown.add(e.getButton());
+            clockHeld |= holdsClock(e.getTarget());
             setPressHeld(true);
         });
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, e -> {
@@ -6589,10 +6616,19 @@ public class UserInterface extends Application {
         if (pressHeld) setPressHeld(false);
     }
 
+    /** Whether what is pressed, or what it stands on, is something the clock waits for (HOLDS_CLOCK). */
+    private static boolean holdsClock(Object target) {
+        for (javafx.scene.Node n = target instanceof javafx.scene.Node at ? at : null; n != null; n = n.getParent()) {
+            if (n.hasProperties() && Boolean.TRUE.equals(n.getProperties().get(HOLDS_CLOCK))) return true;
+        }
+        return false;
+    }
+
     /** Holds the redraw, or lets it go - and says so on the scene, for TimeChart. */
     private void setPressHeld(boolean held) {
         if (pressHeld && !held) letGo = true;
         pressHeld = held;
+        if (!held) clockHeld = false;
         scene.getProperties().put(PRESS_HELD, held);
     }
 

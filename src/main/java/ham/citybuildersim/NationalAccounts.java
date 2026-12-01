@@ -1389,6 +1389,18 @@ public class NationalAccounts {
         return total;
     }
 
+    /**
+     * A year of output as every screen reads it (UX15; ui/Pieces.annualGdp() until then, which now hands this on): the last twelve months',
+     * a shorter history scaled up to a year, 0 with none recorded - the GDP the strip shows, which the debt is set against
+     * (Game.getDebtToGdp()).
+     */
+    public double getAnnualisedGdp() {
+        int months = getMonthsRecorded();
+        if (months <= 0) return 0;
+        if (months >= 12) return getAnnualGdp();
+        return getAnnualGdp() / months * 12;
+    }
+
     public double getGdpPerCapita(long population) {
         return (population > 0) ? getAnnualGdp() / population : 0;
     }
@@ -1555,7 +1567,8 @@ public class NationalAccounts {
         return (annual > 0) ? (getTotalRevenue() * 12) / annual : 0;
     }
 
-    public double getDebtToGdp(double debt) {
+    /** A debt over the output recorded in the last twelve months, unscaled: a first year's is over the months it has. The city's debt to GDP is Game.getDebtToGdp(), over getAnnualisedGdp(); they are one from the twelfth month on. */
+    public double debtToRecordedYear(double debt) {
         double annual = getAnnualGdp();
         return (annual > 0) ? debt / annual : 0;
     }

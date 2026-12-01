@@ -2237,8 +2237,22 @@ public class DebtManager {
      *         here, for that reason.
      */
     private double priceAt(double debt) {
-        return YieldCurve.shortRate(floorRate(), spreadFor(debt, GDP * 12),
+        return rateOwing(debt, 0);
+    }
+
+    /**
+     * The city's rate with this much owed, this much of it paper sold at home today (UX15): updateInterest()'s own arithmetic, with the
+     * floor the central bank's share of all the paper makes once that paper is on the books (floorOwing()). At what the city owes now and
+     * nothing sold it is the rate itself.
+     */
+    public double rateOwing(double debt, double soldAtHome) {
+        return YieldCurve.shortRate(floorOwing(soldAtHome), spreadFor(debt, GDP * 12),
                 spreadFor(debt, monthlyTaxRevenue * 12), ceilingRate());
+    }
+
+    /** The floor with this much more of the city's paper sold at home: floorRate() with nothing sold (UX15). */
+    public double floorOwing(double soldAtHome) {
+        return floorAt(baseRate, centralBankShareWith(soldAtHome));
     }
 
     /* =======================================================================
@@ -3112,7 +3126,12 @@ public class DebtManager {
      * none outstanding.
      */
     public double centralBankShareOfPaper() {
-        double paper = 0, held = 0;
+        return centralBankShareWith(0);
+    }
+
+    /** ...with this much more of the city's own paper sold at home, at face, none of it to the central bank, which never bids (UX15). */
+    private double centralBankShareWith(double soldAtHome) {
+        double paper = Math.max(0, soldAtHome), held = 0;
         for (Debt d : debts) {
             if (d.isForeign()) continue;
             paper += d.getOustandingPrincipal();
@@ -3481,8 +3500,13 @@ public class DebtManager {
      * until 0.7.15.
      */
     private double floorAt(double policy) {
+        return floorAt(policy, centralBankShareOfPaper());
+    }
+
+    /** ...at this share of the city's paper in the central bank's hands. */
+    private double floorAt(double policy, double share) {
         double floor = Math.max(policy, costOfFunds + Bank.MIN_MARGIN);
-        double s = Math.min(1, centralBankShareOfPaper());
+        double s = Math.min(1, share);
         if (s > 0) floor = policy + (1 - s) * (floor - policy);
         return Math.max(MIN_RATE, floor);
     }
