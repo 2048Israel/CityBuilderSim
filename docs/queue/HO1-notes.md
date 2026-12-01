@@ -850,15 +850,15 @@ condition in a played town, HO1's path no longer gives it and the fixture now ca
 | Harness | The cause | What it reads now |
 |---|---|---|
 | AutoBuildCheck, EssentialWorksCheck (2 towns) | `ChildcareCheck.town()` stands depots until the builders have any point past the repairs; here that was 2 points a month, and the repairs had them the month after, so no order could be placed | `withBuilders()`: paid depots on their own ground until 100 points are spare, for the three sections that order later (put in `town()` itself it moved five other lines) |
-| BuildCardCheck | the queue stands past the foreign crews' threshold (17,261.3 points at home), so the run adds `queueAtHome() + ahead - away` and the orders the sites' own sum: one sum in two orders, 1 ulp apart | within 3 ulp, a step a sum |
+| BuildCardCheck | the queue stands past the foreign crews' threshold (17,261.3 points at home), so the run adds `queueAtHome() + ahead - away` and the orders the sites' own sum: one sum in two orders, 1 ulp apart on the third order (the first two to the bit) | the run placed twice (REV-HO1-C's fifth look, 4): past the threshold to the bit for its first order, whose work is abroad already, and within 3 ulp, a step a sum, after it; under it (the builders' month put at the queue), every order to the bit |
 | CreditCrunchCheck | the bank stands overdrawn at its central bank, and `cashReserves()` is floored at 0, so the owners' money read short | `getCash()`, with its sign |
 | ForeignDebtCheck | the bank opens under its capital minimum, its room (`biddersNow()`) is nothing and the note cannot be placed | the fixture's owners put in what carries the ladder's three pieces |
 | ForeignChoiceCheck, TownGridCheck | three months ended between two buildings of the site (all 1,630 points owed); the school's own points passed the crews' threshold (282 of them abroad at 15.10 months of 20.91) | months on until the condition holds, bounded |
 | PopulationCheck | 60 houses were dear no longer: an asked burden of .2911 on HO1's path, where the fixture asks for .30 | 40 houses: .4453, 52.2 households for 38 doors |
 | SaveFileCheck | no common class had a vacant home to make an estate's | a block stands after the month |
 | Village1900Check | the apprentices were read between two villages founded two ways (712 people and 544); 4.1 of 64 diplomas are theirs | one village's next month from one save, the switch on and off: that month's apprentices exactly |
-| DeathRecordCheck | 1.515 orphans over the twin in months 20 to 24, the closing's wave over in month 11; below | one orphan while the wave lasts (.424); each child back and each arrived placed, every month of two years, both towns, to 1e-9 |
-| DenominationCheck | HCT1; below | nine known-reds rows under HCT1 |
+| DeathRecordCheck | 1.515 orphans over the twin in months 20 to 24, the closing's wave over in month 11; below | one orphan while the wave lasts (.424); each child back and each arrived placed, every month of two years, both towns, to 1e-9; after the wave no more than two (1.515), the residue queued as ORB1 |
+| DenominationCheck | HCT1; below | twelve known-reds rows under HCT1, one a section and label |
 | KeptCheck | `completePaidExcess()` threw; below | mended |
 
 **DeathRecordCheck, what the 1.5 is.** Two bare family models on the closed town's own pyramid, one given its out of work and one its twin's share, repeat the closed
@@ -873,7 +873,9 @@ the year after a wave to one orphan where nothing but the wave parts the twins. 
 reform but for 26 figures, 20 of leases and 6 of the classes they sit in; people, money, prices, homes and the home market's rows (quotes, loans, accounts, charges) among the equal. Every call of `HousingChoice.allocate()` in that month compared: the calls before have the same order and needs
 to 9e-14, and `emergencyDoubling()` is offered one door more in the reformed city: 1.42e-14 of a home (2^-46) with a rent of .0218. It turns `freeOffers` off, so the guests are grouped by budget, 68 groups against 40, and 63 of the
 places in the order move. That is the second mechanism of HCT1's row to the letter (`n > 0` where its neighbours ask `packingRounding`). The first mechanism is in the same month's forecasts (77 groups against 76 on a budget's last digit), which change nothing.
-HO1 wrote none of the emergency passes' code. Its nine labels are in the ship file; the same labels are green in the months before the reform and right after it.
+HO1 wrote none of the emergency passes' code. The card's four gaps printed one label in four sections, and a known-reds row is matched by its words alone: the rows excused the same gap right after the reform, where 1e-12 is the redenomination's
+law (REV-HO1-C's fifth look, P1). The four now say `when`, and the rows name "a year turned on" (three) and "with prices moved" (four); right after the reform every gap is 0.0, and a red there is nobody's. The twelve rows carry the sizes
+the dry run read (4.25e-09 to 2.3e-05), so a growth shows.
 
 **KeptCheck's throw, "Paid excess erases emergency provenance" (RES3's `HousingMarket.completePaidExcess()`, HO1 wrote none of it).** The last pass of the month's clearing moves the second
 of two households that pay half a door each to a door of its own where one stands free and it can pay it. The clearing keeps two totals of those it
