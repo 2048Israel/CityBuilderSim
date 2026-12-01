@@ -69,7 +69,7 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 122 | 5 | `private void stand()` | Clear of the needs bar, and of the construction panel it stands beside where that is open; over what stands at the foot. |
-| 129 | 1 | `double covers()` | What it covers of the map's foot (px): the tag of a kind being placed stands clear of it (UX7). |
+| 129 | 1 | `javafx.geometry.Bounds covers()` | Its box in the window while it is out, or null: the tag of a kind being placed stands clear of it (UX7). |
 | 132 | 1 | `private void toasts()` | The toasts stand over it while it is out. |
 | 138 | 10 | `void place(boolean map, boolean page)` | Laid with the rest of the frame at every draw (Frame.place()): `map` is whether the plain map is on show, `page` whether a page is over it. |
 | 150 | 19 | `void draw()` | Drawn on the ask as it stands, kept: a month that lands sets the figures on the nodes on show. |

@@ -1,4 +1,4 @@
-# ForeignDebtCheck.java - 1,095 lines · 15 methods · 3 constants · harnesses
+# ForeignDebtCheck.java - 1,101 lines · 15 methods · 3 constants · harnesses
 
 `ham/citybuildersim/ForeignDebtCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -56,7 +56,7 @@
 > hands the city its exports (earnsAbroad()) sized to its bond, and section 10 hands it exports sized to the big sale and holds the
 > dial over the world's quote for the small one.
 
-**Uses:** [DebtManager](DebtManager.md) (40), [PriceLevel](PriceLevel.md) (25), [Game](Game.md) (19), [LongPlaytest](LongPlaytest.md) (16), [Debt](Debt.md) (9), [CityCalendar](CityCalendar.md) (6), [GameFiles](GameFiles.md) (3), [MoneyAudit](MoneyAudit.md) (3), [DebtQuote](DebtQuote.md) (3), [Ladder](Ladder.md) (3), [Rollover](Rollover.md) (3), [ChartModel](ChartModel.md) (3), [DecisionLog](DecisionLog.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [Founding](Founding.md) (2), [TempDirs](TempDirs.md) (2), [ForeignAccounts](ForeignAccounts.md) (2)
+**Uses:** [DebtManager](DebtManager.md) (40), [PriceLevel](PriceLevel.md) (26), [Game](Game.md) (19), [LongPlaytest](LongPlaytest.md) (16), [Debt](Debt.md) (9), [CityCalendar](CityCalendar.md) (6), [GameFiles](GameFiles.md) (3), [MoneyAudit](MoneyAudit.md) (3), [DebtQuote](DebtQuote.md) (3), [Ladder](Ladder.md) (3), [Rollover](Rollover.md) (3), [ChartModel](ChartModel.md) (3), [DecisionLog](DecisionLog.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [Founding](Founding.md) (2), [TempDirs](TempDirs.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [Bank](Bank.md) (2)
 
 **Used by (3):** [BuybackCheck](BuybackCheck.md), [CurveCheck](CurveCheck.md), [RestructureCheck](RestructureCheck.md)
 
@@ -74,7 +74,7 @@
 | 576 | · 7. across a reload |
 | 714 | 8. the world's paper on the world's curve (0.7.2) |
 | 798 | 9. the ladder, by the calendar year it is paid in (0.7.32) |
-| 988 | 10. the test player takes the cheaper money by the quote for the sale (CC1-S) |
+| 994 | 10. the test player takes the cheaper money by the quote for the sale (CC1-S) |
 
 ## Constants
 
@@ -96,7 +96,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 1034 | **type** `public class ForeignDebtCheck` | Borrowing in somebody else's money. |
+| 62 | 1040 | **type** `public class ForeignDebtCheck` | Borrowing in somebody else's money. |
 | 68 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 73 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 83 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
@@ -114,17 +114,17 @@
 |---:|---:|---|---|
 | 715 | 82 | `static void theWorldsCurve(Path dir) throws Exception` |  |
 
-### 9. the ladder, by the calendar year it is paid in (0.7.32) (lines 798-987)
+### 9. the ladder, by the calendar year it is paid in (0.7.32) (lines 798-993)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 812 | 175 | `static void theLadder(Path dir) throws Exception` | WHAT THE FINANCES TAB DRAWS THE DEBT FROM. |
+| 812 | 181 | `static void theLadder(Path dir) throws Exception` | WHAT THE FINANCES TAB DRAWS THE DEBT FROM. |
 
-### 10. the test player takes the cheaper money by the quote for the sale (CC1-S) (lines 988-1095)
+### 10. the test player takes the cheaper money by the quote for the sale (CC1-S) (lines 994-1101)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1009 | 71 | `static void theCheaperMoney(Path dir) throws Exception` | The long playtest's build borrows abroad only when the quote for the sale is the cheaper. |
-| 1082 | 4 | `private static double[] books(Game g)` | What quoting must leave alone: cash, the debts at home and abroad, and the two rates. |
-| 1088 | 7 | `private static void quotes(String state, Game g, double small, double big)` | Both sales' quotes, abroad (the 20-year dollar bond, as the build asks it) and at home. |
+| 1015 | 71 | `static void theCheaperMoney(Path dir) throws Exception` | The long playtest's build borrows abroad only when the quote for the sale is the cheaper. |
+| 1088 | 4 | `private static double[] books(Game g)` | What quoting must leave alone: cash, the debts at home and abroad, and the two rates. |
+| 1094 | 7 | `private static void quotes(String state, Game g, double small, double big)` | Both sales' quotes, abroad (the 20-year dollar bond, as the build asks it) and at home. |
 

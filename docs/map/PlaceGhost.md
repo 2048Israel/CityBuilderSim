@@ -1,4 +1,4 @@
-# PlaceGhost.java - 281 lines · 20 methods · 4 constants · interface
+# PlaceGhost.java - 298 lines · 20 methods · 5 constants · interface
 
 `ham/citybuildersim/ui/PlaceGhost.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -28,8 +28,8 @@
 
 | line | section |
 |---:|---|
-| 152 | WHETHER IT FITS |
-| 211 | THE MAP'S HOOK (MapView.Ghost) |
+| 153 | WHETHER IT FITS |
+| 212 | THE MAP'S HOOK (MapView.Ghost) |
 
 ## Constants
 
@@ -39,52 +39,53 @@
 | 47 | `PlaceGhost.POINTS` | `5` | Points of a footprint's side whose owner is asked of the land, at most. |
 | 50 | `PlaceGhost.FITS` | `"fits", CLOSER = "closer in to place it", NOT_OURS = "not the city's ground",...` | What its tag says where it goes, and why it does not: too far out, or the ground's reason. |
 | 53 | `PlaceGhost.EDGE` | `6, ACROSS = 16, DOWN = 18` | Between its tag and the edge of the map's room, and from the pointer to the tag: across and down (px). |
+| 56 | `PlaceGhost.TAG_HEIGHT` | `63` | Its tag's height: its name and three lines (px). |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 55 | `private final UserInterface ui` |  |
-| 56 | `private final BuildScreen build` |  |
-| 64 | `private BuildingsTemplate what` | The kind being placed, or null (kind() is the one of the city on show). |
-| 67 | `private Read read` | What one order of it meets, as last read, and of which month, means and landmass (a port's, where its card picks one). |
-| 215 | `private final Font nameFont` |  |
+| 58 | `private final UserInterface ui` |  |
+| 59 | `private final BuildScreen build` |  |
+| 67 | `private BuildingsTemplate what` | The kind being placed, or null (kind() is the one of the city on show). |
+| 70 | `private Read read` | What one order of it meets, as last read, and of which month, means and landmass (a port's, where its card picks one). |
+| 216 | `private final Font nameFont` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 41 | 241 | **type** `final class PlaceGhost implements MapView.Ghost` | The kind being placed on the map: its footprint follows the cursor as a ghost, its tag says "fits" or why not, every one of its kind that stands is lit, and a click where it fits orders one (UX7; UX1's P4 A, mockup 9). |
-| 58 | 4 | `PlaceGhost(UserInterface ui, BuildScreen build)` |  |
-| 69 | 1 | **type** `private record Read(int month, int onSite, double cash, double land, int landmass, BuildCard.Verdict verdict)` |  |
-| 72 | 1 | **type** `record Fit(boolean fits, String words)` | The plot under the cursor for it: whether it goes there, and in words. |
-| 74 | 1 | `boolean on()` |  |
-| 75 | 1 | `boolean on(BuildingsTemplate t)` |  |
-| 78 | 9 | `BuildingsTemplate kind()` | The kind being placed, the city on show's own - a replay's month is loaded over the last one, or is another Game (REV-UX7B) - or null. |
-| 89 | 13 | `void start(BuildingsTemplate t)` | Starts placing a kind, or goes on with another: the page folds to its panel if it is wide, and the map comes to where its buildings are drawn one by one. |
-| 104 | 8 | `boolean stop()` | Nothing is being placed; true when something was. |
-| 114 | 11 | `void place(String mode)` | With the frame at every draw: it goes on over the bare ground and beside Build's pages, and stops anywhere else. |
-| 127 | 4 | `MapBuildings.Lit set()` | What is lit while it is placed: every one of its kind. |
-| 132 | 1 | `private MapView map()` |  |
-| 135 | 16 | `private void closer(MapView map)` | The map brought to where it draws its buildings one by one: about its own centre where that is the city's ground, else about the city's. |
+| 41 | 258 | **type** `final class PlaceGhost implements MapView.Ghost` | The kind being placed on the map: its footprint follows the cursor as a ghost, its tag says "fits" or why not, every one of its kind that stands is lit, and a click where it fits orders one (UX7; UX1's P4 A, mockup 9). |
+| 61 | 4 | `PlaceGhost(UserInterface ui, BuildScreen build)` |  |
+| 72 | 1 | **type** `private record Read(int month, int onSite, double cash, double land, int landmass, BuildCard.Verdict verdict)` |  |
+| 75 | 1 | **type** `record Fit(boolean fits, String words)` | The plot under the cursor for it: whether it goes there, and in words. |
+| 77 | 1 | `boolean on()` |  |
+| 78 | 1 | `boolean on(BuildingsTemplate t)` |  |
+| 81 | 10 | `BuildingsTemplate kind()` | The kind being placed, the city on show's own - a replay's month is loaded over the last one, or is another Game (REV-UX7B) - or null. |
+| 93 | 13 | `void start(BuildingsTemplate t)` | Starts placing a kind, or goes on with another: the page folds to its panel if it is wide, and the map comes to where its buildings are drawn one by one. |
+| 108 | 8 | `boolean stop()` | Nothing is being placed; true when something was. |
+| 118 | 8 | `void place(String mode)` | With the frame at every draw: it goes on over the bare ground and beside Build's pages, and stops anywhere else. |
+| 128 | 4 | `MapBuildings.Lit set()` | What is lit while it is placed: every one of its kind. |
+| 133 | 1 | `private MapView map()` |  |
+| 136 | 16 | `private void closer(MapView map)` | The map brought to where it draws its buildings one by one: about its own centre where that is the city's ground, else about the city's. |
 
-### WHETHER IT FITS (lines 152-210)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 157 | 4 | `static boolean mapPicks(BuildingsTemplate t)` | Whether the map places a kind by a rule of its own: on its field, on the shore, at sea, as a road, a track or a bridge. |
-| 163 | 10 | `private BuildCard.Verdict verdict()` | What one order of it meets now (BuildCard.verdict()), read once for the same month and means. |
-| 175 | 13 | `Fit fit(double sx, double sy)` | Whether it goes where the cursor is, and why not: nowhere the plane is not drawn (REV-UX7B), then what holds the order, then the plots. |
-| 190 | 5 | `private long[] box(MapFrame f, double sx, double sy)` | Its footprint about the cursor: the plots x0 to x1 and y0 to y1, the last not in it. |
-| 197 | 5 | `private boolean others(long[] box)` | Whether any of the points of its footprint is not the city's: asked of the land before the map's tiles are, which far ground may have none of. |
-| 204 | 6 | `static long[] points(long from, long to)` | The points read along a side, both ends among them. |
-
-### THE MAP'S HOOK (MapView.Ghost) (lines 211-281)
+### WHETHER IT FITS (lines 153-211)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 217 | 18 | `public void draw(GraphicsContext gc, MapFrame f, double sx, double sy)` |  |
-| 237 | 25 | `private void tag(GraphicsContext gc, MapFrame f, double sx, double sy, String name, String words, Color tone)` | The tag by the cursor: the kind, "fits" or why not, and what a click and Esc do. |
-| 264 | 5 | `static double[] tagAt(double sx, double sy, double w, double h, double left, double right, double foot)` | Where the tag stands, {left, top}: right of and under the pointer, or the other side of it where what stands over the map would cover it - the page at the left, the needs at the right, the ticket at the foot. |
-| 271 | 10 | `public void click(double sx, double sy)` | A click on the ground: one ordered where it fits, through the path every order takes; where it does not, nothing - the tag has said why. |
+| 158 | 4 | `static boolean mapPicks(BuildingsTemplate t)` | Whether the map places a kind by a rule of its own: on its field, on the shore, at sea, as a road, a track or a bridge. |
+| 164 | 10 | `private BuildCard.Verdict verdict()` | What one order of it meets now (BuildCard.verdict()), read once for the same month and means. |
+| 176 | 13 | `Fit fit(double sx, double sy)` | Whether it goes where the cursor is, and why not: nowhere the plane is not drawn (REV-UX7B), then what holds the order, then the plots. |
+| 191 | 5 | `private long[] box(MapFrame f, double sx, double sy)` | Its footprint about the cursor: the plots x0 to x1 and y0 to y1, the last not in it. |
+| 198 | 5 | `private boolean others(long[] box)` | Whether any of the points of its footprint is not the city's: asked of the land before the map's tiles are, which far ground may have none of. |
+| 205 | 6 | `static long[] points(long from, long to)` | The points read along a side, both ends among them. |
+
+### THE MAP'S HOOK (MapView.Ghost) (lines 212-298)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 218 | 18 | `public void draw(GraphicsContext gc, MapFrame f, double sx, double sy)` |  |
+| 238 | 27 | `private void tag(GraphicsContext gc, MapFrame f, double sx, double sy, String name, String words, Color tone)` | The tag by the cursor: the kind, "fits" or why not, and what a click and Esc do. |
+| 271 | 15 | `static double[] tagAt(double sx, double sy, double w, double h, double left, double right, double foot, javafx.geometry.Bounds ...` | Where the tag stands, {left, top}: right of and under the pointer, or the other side of it where what stands over the map would cover it - the page at the left, the needs at the right, the ticket at the foot, which ha... |
+| 288 | 10 | `public void click(double sx, double sy)` | A click on the ground: one ordered where it fits, through the path every order takes; where it does not, nothing - the tag has said why. |
 

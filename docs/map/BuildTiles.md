@@ -79,7 +79,7 @@
 | 117 | 1 | `public long citysStanding()` _(in BuildTiles.Tile)_ | How many of the city's stand, and how many of the market's: one of the two is none. |
 | 118 | 1 | `public long marketsStanding()` _(in BuildTiles.Tile)_ |  |
 | 121 | 1 | `public boolean none()` _(in BuildTiles.Tile)_ | None stands, whatever is on site: drawn dashed. |
-| 124 | 1 | `public boolean weighed()` _(in BuildTiles.Tile)_ | Whether the investors' estimate is what its owner buys it by (BuildCard.weighed()). |
+| 124 | 1 | `public boolean buysByEstimate()` _(in BuildTiles.Tile)_ | Whether the investors' estimate is what its owner buys it by (BuildCard.buysByEstimate()). |
 | 127 | 5 | `public long posts()` _(in BuildTiles.Tile)_ | The posts one opens with. |
 | 134 | 1 | `public boolean mine()` _(in BuildTiles.Tile)_ | The city has something of its own in it: the kind is its own, or it has an order on its site. |
 | 136 | 3 | `boolean shown(Show show, boolean mine)` _(in BuildTiles.Tile)_ |  |

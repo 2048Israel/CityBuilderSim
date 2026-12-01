@@ -2531,6 +2531,18 @@ final class PolicyScreen {
                         table.add(gridCell(money(em.getPropertyTaxFor(sector)), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 3, at);
                     });
                 }
+                // HO1: the homes Real Estate has sold are on their owners' bills, on its roll's rate.
+                double owned = em.assessedHomesHeldElsewhere();
+                if (owned > 0) {
+                    final int at = line++;
+                    Kept.scope("row:owners", () -> {
+                        table.add(gridCell("Owners of homes", Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, at);
+                        table.add(gridCell(money(owned), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 1, at);
+                        table.add(gridCell(String.format("%.2f%%", policy.effectivePropertyRate(ui.game.getSectors().realEstate()) * 100), Palette.TEXT_HEAD,
+                                Palette.SIZE_CAPTION, true), 2, at);
+                        table.add(gridCell(money(em.propertyTaxOnHomesHeldElsewhere()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 3, at);
+                    });
+                }
             }
         }
         VBox c = column(table);
@@ -2539,6 +2551,9 @@ final class PolicyScreen {
             // rate or the roll moves. Footing the column makes that a comparison rather than a contradiction.
             c.getChildren().add(Kept.scope("total", () -> statementTotal("Which comes to at today's rate",
                     money(PolicyPreview.taxTake(ui.game, policy).propertyTotal()), Palette.TEXT_HEAD)));
+            double closing = em.getNationalAccounts().getHomeClosingTax();
+            if (closing > 0) c.getChildren().add(Kept.scope("closing", () -> statementTotal("The closing tax on homes sold, in last month's take and no bill",
+                    money(closing), Palette.TEXT_MUTED)));
         }
         return c;
     }

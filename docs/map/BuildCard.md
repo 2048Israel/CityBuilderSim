@@ -123,8 +123,8 @@
 | 152 | `BuildCard.KILOWATTS` | `" kW"` | The words after a power plant's figure (0.7.28): kilowatts, the model's unit and a rate - "units a month" until then, which was neither. |
 | 255 | `BuildCard.GROUP_ORDER` | `{ "Homes", "Groceries", "Filling stations", "The bank's branches", "Food mill...` | The market groups, in the order a page lays them out. |
 | 495 | `BuildCard.ROAD_PER` | `"trip over " + BuildAdvice.LIFE_MONTHS / 12 + " years, with its land"` | What a road card's first bar is per (0.7.70): a trip it takes off the road, over its life, its ground in it - BuildAdvice.lifetime() over BuildAdvice.unit(); the bar's (i) says the rest. |
-| 983 | `BuildCard.Supply.LEAST` | `.5` | Less than this many units short is none of it, as a home's door is (HomesNote): no figure on the page would show it. |
-| 986 | `BuildCard.Supply.PART` | `.0005` | ...and less than this part of what was used, which the page's three and four figures round away. |
+| 983 | `BuildCard.Supply.LEAST` | `.5` | Less than this many units short is none of it, as a home's door is (HomesNote). |
+| 986 | `BuildCard.Supply.PART` | `.0005` | ...and less than this part of what was used, a twentieth of a percent: too little to build for. |
 | 1047 | `BuildCard.STAFFED` | `.995` | The share of its posts filled that counts as all of them, where a card says a building can be staffed. |
 | 1241 | `BuildCard.DRY_OIL` | `"dry oil"` | A DEPOSIT gate's word for a land Oil Well (0.7.103): its count is of dry sites (Game.sitesFor()). |
 | 1244 | `BuildCard.NO_FEED` | `"no feed: no crude unit stands to run its stream"` | What a conversion unit's card says in place of a loss with no crude unit standing to feed it (0.7.103). |
@@ -245,13 +245,13 @@
 | 967 | 3 | `public static List<Group> ringless(Game game, BuildAdvice.Category c)` | ...and its groups in no ring: Infrastructure's Ports, Reserve and Bridges; none on the others. |
 | 977 | 17 | **type** `public record Supply(double used, double made, Good good)` | What the city used this month of what a group makes, and what is made of it here (UX7): the group's supply line and its bar. |
 | 980 | 1 | `public double share()` _(in BuildCard.Supply)_ | The share of what was used that is made here, 0 to 1; 1 with nothing used. |
-| 989 | 1 | `public boolean isShort()` _(in BuildCard.Supply)_ | Whether the city used more than is made here, by more than a figure on the page can fail to show. |
+| 989 | 1 | `public boolean isShort()` _(in BuildCard.Supply)_ | Whether the city used more than is made here, by half a unit and by a twentieth of a percent of what it used. |
 | 992 | 1 | `public double lack()` _(in BuildCard.Supply)_ | The share of what was used that is not made here; 0 where it is not short. |
 | 996 | 16 | `public static Supply supply(Game game, Group group)` | A group's supply (Supply); null where it has none. |
 | 1022 | 17 | `public static boolean needed(Game game, Figures f, Group group, int level, Supply supply, List<CityNeeds.Need> all)` | Whether the city is short of what a kind makes (UX7's "Needed now"): a city building by its ring's verdict (near its line or past it); a maker by its own good's supply; a home by the doors its households lack, a branc... |
 | 1041 | 4 | `public static boolean staffed(Figures f)` | Whether the city can staff one, with the arrivals the owner's own gate counts: a kind with no posts, a city building whose posts all fill at today's rates, and a market one whose staffing is whole. |
 | 1053 | 1 | `public static boolean loses(BuildingsTemplate t, Investors inv)` | Whether its owner would lose on it: the investors' estimate nothing or less, the LOSS gate's own test, whatever gate it fails before that - of a kind its owner weighs by that estimate. |
-| 1060 | 3 | `public static boolean weighed(BuildingsTemplate t, Investors inv)` | Whether the investors' estimate is what its owner buys a kind by (REV-UX7A): not a research lab, whose income is a find's prize (Game.considerLabs()), nor a tank farm, whose is the crude it takes off a full port (Refi... |
+| 1060 | 3 | `public static boolean buysByEstimate(BuildingsTemplate t, Investors inv)` | Whether the investors' estimate is what its owner buys a kind by (REV-UX7A): not a research lab, whose income is a find's prize (Game.considerLabs()), nor a tank farm, whose is the crude it takes off a full port (Refi... |
 | 1071 | 12 | `public static int bestThatPays(Group group, boolean[] losing)` | The most per dollar of those that pay (UX7; ★ on Build): the least of the group's first bar among the kinds whose owner would not lose on them, where the group has another to compare with - the one that pays, or stric... |
 | 1085 | 6 | `public static Supply supplyOf(Game game, Figures f)` | A maker's own good, as its group's supply reads the group's (UX7): what the city used of it and what its owner's plants make; null for a kind that makes no traded good of its own. |
 | 1093 | 3 | **type** `public record OnSite(long citys, long markets)` | What is on site of a kind by who ordered it (UX7): the city's and the market's. |
