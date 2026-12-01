@@ -1,8 +1,9 @@
 # SW3 with SW4 — first works at their opening, and the site clock
 
 Builder: Codex (GPT-6.1-Sol), branch `batch/SW3`, initially main
-`0b0ed123e` (0.9.245). Both queue rows are the requirement; SW4 lands first
-in its own commit. Work in progress; evidence and final checks follow below.
+`0b0ed123e` (0.9.245). Both queue rows are the requirement; SW4 landed first
+in its own commit. This is the provisional review candidate; the ensemble
+and dry run follow review and the orchestrator's go.
 
 ## Findings and calls
 
@@ -90,10 +91,11 @@ laptop 82%): the card and automatic pass order and the works opens after
 
 The frozen regression at `a5d7b7f9c` stopped at the extra actual-opening
 assertion: eight catalogue kinds' isolated two-unit sites did not finish
-in their quoted month. All earlier floor checks passed. This is being
-traced by the helper before changing the assertion or the model; its kept
-run is `target/sw3/final-ConstructionControlCheck/` (gate box, local compile
-130 s, box compile 13 s). No conservation or save assertion was changed.
+in their quoted month. All earlier floor checks passed. The helper traced
+this before any assertion or model change. `target/sw3/regress.log` records
+that exit 4; the named archive was superseded by the green replacement.
+The independent diagnosis and the flat-cap mutation below retain the
+per-kind failure evidence. No conservation or save assertion was changed.
 
 ★ Keep the existing advance and project its cap in the quote. The helper's
 numeric diagnostic confirms the self-contained finding: two Coal plants
@@ -200,6 +202,49 @@ fixture date, load, growth cap, price or staffing input was changed; no
 conservation or save check was changed. `EssentialWorksCheck` passes
 whole after this test-law repair (compile 183 s, laptop 84%). The
 production model remains `877ae509f`, so its paired traces remain valid.
+
+## Final named checks and mutation proof
+
+The serial final checks pass whole: `ConstructionControlCheck`,
+`WaterFirstCheck`, `EssentialWorksCheck`, `WaterStaffCheck`,
+`WorksFinanceCheck`, `BuildAdviceCheck`, `ReadPathCheck`, `SaveFileCheck`,
+`ReloadCheck`, `NewUnitCheck`, `DeathCareFirstCheck` and `BuildersFirstCheck`.
+Each full output and suite verdict is archived under
+`target/sw3/final-<Harness>/`; batch output is the adjacent `.log`.
+`AutoBuildCheck` exits 3, known-red-only: the saved-city replay's sole
+failure is `fixture: ...and it placed orders in those months (0)`.
+The existing FS12 entry records debt/GDP above the borrowing limit, no
+new-order/debt-room premise, and identical replay orders with zero drift.
+Its false-hold and borrowing checks remain zero. The helper traced that
+existing class without changing its fixture or any conservation law.
+
+Independent mutations restore the production source between runs. The
+owner wrapper calls the new sections of their existing harnesses; it does
+not duplicate their laws in a separate check. Final green owner run:
+construction, water, essential and staff all zero failures. The mutation
+artifacts include the exact diff, compile output and assertion output in
+`.claude/worktrees/SW3-verify/target/sw3-verify/final-<mutation>-*`.
+
+| Model line restored to the defect | Failing owner assertions |
+|---|---|
+| First-work demand read today (`now`) | Essential 1, WaterStaff 4 |
+| Advice's extra horizon used for the warrant (`horizon`) | Essential 2 |
+| Player slack used for the warrant (`slack`) | Essential 1 |
+| Rule's after-order floor removed (`unitfloor`) | Construction 8, WaterFirst 18 |
+| Restarted shell's floor removed (`shellfloor`) | Construction 24 |
+| Capped other sites ignored (`cappedrates`) | WaterFirst 2 |
+| Flat whole-site cap substituted (`flatcap`) | Construction 10, WaterFirst 1 |
+| Ordinary WorksValue interval interpolation restored (`schedule`) | WaterFirst 1 |
+| Prospective WorksValue interval interpolation restored (`after-schedule`) | WaterFirst 1 |
+| Within-tick positive remainder rounded away (`precision`) | Construction 2 |
+
+The flat-cap mutation fails all eight last-opening observations and the
+Wind/Biomass first-opening observations. It also falsifies the asserted
+three-unit nonlinear schedule premise; the actual-site observations are
+independent of that premise. The precision mutation fails the Wind and
+Biomass first openings only. The other mutations above leave their fixture
+premises true and fail the guarded model laws. All ten mutated builds
+compile and exit 4; each restores the final model before the next.
 
 ## For the manual
 
