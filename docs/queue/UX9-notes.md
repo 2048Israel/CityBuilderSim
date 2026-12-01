@@ -1,7 +1,7 @@
 # UX9 - People, Services, Infrastructure and the Land office in the panel: the notes
 
-Brief: `docs/queue/UX9.md` (UX1's audit 2, its five worst problems; mockup 1). Built on 0.9.239 and merged up to 0.9.244
-(MWT1; bundle B; MKR2, PH1, OX2, AP10; SW2, ARL1, PB1; UX15) and to `batch/UX10` 3441d8d01, with which it ships (bundle D: this block
+Brief: `docs/queue/UX9.md` (UX1's audit 2, its five worst problems; mockup 1). Built on 0.9.239 and merged up to 0.9.245
+(MWT1; bundle B; MKR2, PH1, OX2, AP10; SW2, ARL1, PB1; UX15; EDU2, BKH1) and to `batch/UX10` 3441d8d01, with which it ships (bundle D: this block
 and UX10's are one; UX10's ship file is folded in and gone). The interface, and getters on the model; nothing that moves the city moves (no ensemble).
 
 ## 1. What was built
@@ -103,6 +103,12 @@ the ground; section 13 ends with a toast beside the panel, which leaves its page
 KeptCheck: sections 25 to 27's folds of the books pages are gone with the folds; a page with nothing built (the ladder with no seat,
 prisons with none) has no fold, by the model's own word; `cityInThePanel` (new) draws the seven pages in the panel month after month,
 reshaped, wide and back, each redraw equal to a page built new.
+
+**On the merge with 0.9.245** (EDU2's founding schools, BKH1): by hand only Education. A city with its founding schools alone bills tuition
+and spends nothing, so three words were no longer true and are by what was spent now: "0% back in tuition" (the figure and the Books'
+bottom line) and, with nothing billed yet, "Nothing is spent on the schools yet: advance a month". `ServicesScreen.foundingSeats()` is the
+one sum `educationNotRunYet()` and they read. PanelPagesCheck 6 asks the founding schools alone first, then takes them and whoever is in
+class away (the save from before both) for the city with no school: its fixture, where retiring the city's own schools was enough before EDU2.
 
 **On the merge with 0.9.244** (UX15): `--fast` (Stale 0 firm) and 38 harnesses of UX9, UX10 and UX15 on the box, all green but KeptCheck 84,
 which found a fault of this batch: an open household whose cell empties put itself away in the middle of Household money's draw, after the
