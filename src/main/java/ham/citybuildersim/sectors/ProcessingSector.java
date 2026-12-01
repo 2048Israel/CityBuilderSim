@@ -725,6 +725,12 @@ public abstract class ProcessingSector extends Sector {
         lastRun.clear();
     }
 
+    /** The planner's year of margins is money (SpreadPlanner.redenominate(), PH1); what its works made is units and shares of it. */
+    @Override
+    protected void redenominateExtras(double scale) {
+        planner.redenominate(scale);
+    }
+
     /* =====================================================================
        THE PICTOGRAMS' READS (0.7.141, batch I11; docs/studies/spec-materials.md
        2.13; ham.citybuildersim.IndustryView)

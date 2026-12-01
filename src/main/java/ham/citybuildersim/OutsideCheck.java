@@ -65,6 +65,11 @@ public class OutsideCheck {
     /** The adults the EI city is handed, as a multiple of the posts it offers (FS16): half as many again, so every post is filled and a pool is left over. */
     static final double OVERSUPPLY = 1.5;
 
+    /** Posts of the town the residues are read in (PH1), and how many seeded towns: hundreds of months, of which some are a last digit off their flows. */
+    static final double RESIDUE_POSTS = 2_000;
+    static final int RESIDUE_TOWNS = 40;
+    static final long RESIDUE_SEED = 11;
+
     public static void main(String[] args) {
         Locale.setDefault(Locale.CANADA);
         int tiers = PayTier.values().length;
@@ -344,6 +349,89 @@ public class OutsideCheck {
             check("...and are no longer looking for a door", e.getHoused(), e.getPool() - 30, 1e-9);
         }
 
+        /* ============ 4b. a residue is nobody (PH1) ============ */
+        System.out.println("\n--- a pool's last digit is nobody off EI (PH1) ---");
+        {
+            double wage = 3.460 * PriceLevel.FACTOR;
+            double[] wages = new double[tiers];
+            wages[unskilled] = wage; wages[skilled] = 4.500 * PriceLevel.FACTOR;
+            double out = AgeBand.ADULT.monthlyOutflowRate();
+
+            // Everybody's claim is young: nobody can be off EI, whatever a rounding leaves.
+            Unemployment u = new Unemployment();
+            double[] filled = new double[tiers], posts = new double[tiers];
+            filled[skilled] = posts[skilled] = RESIDUE_POSTS;
+            u.advanceMonth(0, filled, posts, wages, wage, 0, .55);
+            double[] fewer = filled.clone(), fewerPosts = posts.clone();
+            fewer[skilled] -= RESIDUE_POSTS / 2; fewerPosts[skilled] -= RESIDUE_POSTS / 2;
+            u.advanceMonth(RESIDUE_POSTS / 2, fewer, fewerPosts, wages, wage, 0, .55);
+            double up = Math.nextUp(u.getPool() - u.getPool() * out);
+            u.advanceMonth(up, fewer, fewerPosts, wages, wage, 0, .55);
+            assertTrue("fixture: the pool is a last digit over what the flows leave, and no door brought it",
+                    u.getEntrants() > 0 && u.getEntrants() <= 2 * Math.ulp(up));
+            assertTrue("a pool one last digit up puts nobody off EI", u.getOffEi() == 0);
+            check("...and the groups are the pool", u.getPool(), up, Math.ulp(up));
+            check("...every one of them on EI", u.onEi(), up, Math.ulp(up));
+            double down = Math.nextDown(u.onEi() - u.onEi() * out);
+            u.advanceMonth(down, fewer, fewerPosts, wages, wage, 0, .55);
+            assertTrue("...nor one last digit down", u.getOffEi() == 0 && Math.abs(u.getPool() - down) <= Math.ulp(down));
+
+            // Seeded towns that lose posts every month of their first year: no claim has ended, so nobody is off EI.
+            java.util.Random random = new java.util.Random(RESIDUE_SEED);
+            int months = 0, offEi = 0, apart = 0, inexact = 0;
+            for (int town = 0; town < RESIDUE_TOWNS; town++) {
+                Unemployment t = new Unemployment();
+                double[] f = new double[tiers];
+                f[skilled] = RESIDUE_POSTS * (1 + random.nextDouble());
+                t.advanceMonth(0, f, f.clone(), wages, wage, 0, .55);
+                for (int m = 1; m < Unemployment.EI_MONTHS; m++) {
+                    double lost = f[skilled] * .02 * random.nextDouble();
+                    double death = .001 * random.nextDouble();
+                    double existing = t.getPool();
+                    f = f.clone();
+                    f[skilled] -= lost;
+                    // The flows in another order than the pool's own: a last digit either way.
+                    double pool = (existing + lost) - existing * (death + out);
+                    t.advanceMonth(pool, f, f.clone(), wages, wage, death, .55);
+                    months++;
+                    if (t.getOffEi() != 0) offEi++;
+                    if (t.getEntrants() != 0 || t.getOtherExits() != 0) inexact++;
+                    if (Math.abs(t.getPool() - pool) > 4 * Math.ulp(pool)) apart++;
+                }
+            }
+            assertTrue("fixture: in " + inexact + " of " + months + " seeded months the pool is a digit off the flows", inexact > 0);
+            assertTrue("no group is made from one in any of them (" + offEi + ")", offEi == 0);
+            assertTrue("...and the groups sum to the pool in all of them (" + apart + ")", apart == 0);
+
+            // A residue a save holds is nobody from its next month; it went on from month to month.
+            Unemployment held = new Unemployment();
+            double[] state = u.toSaveArray();
+            state[2 * Unemployment.EI_MONTHS] = 0x1p-43;   // offEi, after the cohorts' people and wages
+            held.restore(state);
+            assertTrue("fixture: a save with PH1's 2^-43 of an adult off EI", held.getOffEi() == 0x1p-43);
+            held.advanceMonth(held.getPool() * (1 - out), fewer, fewerPosts, wages, wage, 0, .55);
+            assertTrue("...holds nobody off EI a month later", held.getOffEi() == 0);
+
+            // Real people are not a residue, however few: a ten-thousandth of one, in a pool of a thousand.
+            Unemployment few = new Unemployment();
+            state = u.toSaveArray();
+            state[2 * Unemployment.EI_MONTHS] = 1e-4;
+            few.restore(state);
+            few.advanceMonth(few.getPool() * (1 - out), fewer, fewerPosts, wages, wage, 0, .55);
+            check("a ten-thousandth of an adult off EI ages out as everybody does, and stays", few.getOffEi() / 1e-4, 1 - out, 1e-9);
+
+            // People who come into the pool by no door the flows name are off EI, as they were.
+            Unemployment more = new Unemployment();
+            more.restore(u.toSaveArray());
+            more.advanceMonth(more.getPool() * (1 - out) + 7, fewer, fewerPosts, wages, wage, 0, .55);
+            check("seven who enter the pool are off EI, as they were", more.getOffEi(), 7, 1e-9);
+            check("...counted as entrants", more.getEntrants(), 7, 1e-9);
+            Unemployment empty = new Unemployment();
+            empty.advanceMonth(0, filled, posts, wages, wage, 0, .55);
+            empty.advanceMonth(3, filled, posts, wages, wage, 0, .55);
+            check("...and a pool that held nobody holds the three who came", empty.getOffEi(), 3, 1e-12);
+        }
+
         /* ============ 5. the books ============ */
         System.out.println("\n--- the ledgers outside the families ---");
         {
@@ -546,9 +634,16 @@ public class OutsideCheck {
             check("the premium is the dial times the staffed wage bill",
                     e.getEiPremiums(), e.getTaxPolicy().getEiPremiumRate()
                             * g.getPopulationManager().getTotalWage(), 1e-6);
-            check("the pool is the labour market's", u.getPool(), g.getPopulationManager().getUnemployed(), 1e-6);
-
+            // ...at the month's strike, before its classes (EDU2; REV-EDU2 P1-3): the students enrolled after it were in the pool and are out of
+            // the labour force at the month's end. The families hold the students as the strike had them (setSeekers()).
             FamilyModel f = g.getFamilies();
+            PopulationManager people = g.getPopulationManager();
+            double enrolled = people.getStudyingTotal() - f.getSeekers(FamilyModel.Seeker.STUDENT);
+            assertTrue("fixture: the town has students, and the month's classes moved the pool by whole people", people.getStudyingTotal() > 0
+                    && Math.round(people.getLabourForce() + enrolled - people.getJobsFilled()) != Math.round(people.getLabourForce() - people.getJobsFilled()));
+            check("the pool is the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike",
+                    u.getPool(), Math.round(people.getLabourForce() + enrolled - people.getJobsFilled()), 1e-6);
+
             double adults = 0;
             for (FamilyStructure s : FamilyStructure.values()) adults += f.totalOf(s) * s.membersOf(AgeBand.ADULT);
             check("the families hold the adults who are not outside them",

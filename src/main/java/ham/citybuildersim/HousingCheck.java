@@ -679,6 +679,8 @@ public class HousingCheck {
 
         Game staffed = new Game(GameFiles.scratch("housing-landlords-staff"));
         staffed.run();
+        // NO FOUNDING SCHOOLS (EDU2): the rent its 82 people could pay for a block after two years is the one they had without places to study at.
+        staffed.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
         legacyHousingMenu(staffed);
         ham.citybuildersim.sectors.RealEstate landlords = staffed.getSectors().realEstate();
         landlords.homeMarket().setHouseholdBuying(false);   // the subject is the landlords' staffing and payroll, not homes: with owners (HO1) Real Estate's own homes, and so its rent floor, are fewer than the homes its payroll and upkeep serve

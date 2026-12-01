@@ -18,6 +18,41 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.243 — SW2, the water works first on the city's own crews while water is short (with ARL1, PB1) — 2026-12-01, ready, see docs/queue/SW2-notes.md
+While the city makes less water than it asks for and the player has set no order, the city's own water works that would cover
+it take its share of the crews before its other sites, after any death care and the builders' depots served first; only the
+buildings the shortage needs, only works that would add something, never another owner's site, never past an order of the
+player's. On 0.9.238 a town short with a works on site waited 26, 6 and 13 months in three of sixteen ZERO_HOT seeds (the other
+thirteen play the same to the byte) and waits 13, 6 and 10 with the rule; half of the city's share gave 16, 6 and 13 and was not
+taken. What the whole holds back is the city's own: one seed's police station opened in m401 for main's m385 (m397 at half). The
+shortage read is the last settled month's, saved (`DataSave.waterSettled`; an older or cut save starts at what its services
+say), so a purchase, a load or a preview moves nothing; a quote stands in the order its site will once placed, its preparation
+first, and a power plant's no sooner than its build time, by whichever hand times it. The construction page's line says when it
+acts. WaterFirstCheck: the plant opens in month 9, against 31 without. No save format change.
+With it, ARL1, the test player's servicing test counts principal, and the 1900 city's unsettled fees (PB1): The test player borrows by Ontario's Annual Repayment Limit: a year of the book's own coupons and level principal, and the
+new bond's, within 25% of a year's tax (it tested the interest alone, at the next bond's rate). `-Dplaytest.servicing=interest`
+keeps the old rule, equal to it in all eight traces over 605 months. The first bond refused that the interest alone lends:
+m119 on the 1900 city, m64 on today's Rotterdam. The 1900 city grows later (108,000 people at m1200 against 480,000, 4.5M against
+5.3M at m2400) and interest stays 45% of tax on Rotterdam at m801-1200, for most of that debt is the automatic builder's. It is
+the test player's rule only. PB1: the unsettled fees were RES3's to mend (0.9.216) and are nought; `LongPlaytest`'s nine own-line
+bounds are set again from the 1900 city's own runs, none widened. All eight LongPlaytest md5s move by design. docs/queue/ARL1-notes.md.
+The ensemble of 80 on 0.9.242 passes its hard criteria 10 of 10 and its info T2 under HIGH falls 32% (a fail): an arm with the old
+borrowing rule puts that on ARL1 (SW2 alone -4%, above the line), and three seeds' later growth on it too; ZERO_HOT's population
+is 12% lower by it, AUTO2's median is not (docs/queue/SW2-notes.md 5e).
+
+### 0.9.242 — MKR2, the draw hands over what it says it took, and a residue is no household (PH1) — 2026-11-30, ready, see docs/queue/MKR2-notes.md
+`Markets.draw()` split what it took by `local * stock / held` a maker, so a lone maker gave a step more or less than the draw said
+(one in eleven). It and `quote()` share one `split()`: a shed a draw empties is sold whole, a quote is its draw, and `local` is its
+trades' own sum to the bit. PH1: `Unemployment.reconcile()` put a pool's last digit in the off-EI group, 2^-43 households whose hunger,
+means income and debt ceiling were the next arrivals'; a residue is nobody now and the three go with the people who move. Hunger's share
+is of the people the last sale measured, saved beside everybody here (no floor move). `SpreadPlanner`'s year of margins (CY1) was money
+no reform divided; DenominationCheck's decade parts in `HousingChoice` still (HCT1). With it, OX2: the arrivals' children come with their
+adults (`FamilyModel.arrive`), a month short of adults keeps the established's families with children first: a layoff's greatest excess
+of orphans over its twin falls from 2.013 to 0.604, an arrivals wave's from 10.66 to 0.43. docs/queue/OX2-notes.md. And AP10, the
+auto-builder's share of Ersia's month, 44.4 to 20.6%: a reading of the advice reads the bidders, runs each auction and prices each order
+once (`WorksValue`) and lets them go at its end, and a sale its households can buy whole at the dearest reads no 170-band table. No figure
+moves; `HeldQuotesCheck` (36 mutations) compares every held quote with the bare one. docs/queue/AP10-notes.md.
+
 ### 0.9.241 — NGR1, a new city in a played game is the city founded in a fresh one (with LPM1, FO2, BMD1, UX5) — 2026-11-30, ready, see docs/queue/NGR1-notes.md
 A city founded, or a save loaded, in a game that had played another kept 104 fields of it after a year: the bank's customers and
 equity stood, so its founders' issue was not made, and the cash was 829.30 off at the second month, 9 people at the third.

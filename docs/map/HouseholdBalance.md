@@ -1,4 +1,4 @@
-# HouseholdBalance.java - 7,504 lines · 472 methods · 59 constants · model
+# HouseholdBalance.java - 7,665 lines · 491 methods · 59 constants · model
 
 `ham/citybuildersim/HouseholdBalance.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > tier is a view rather than the unit.
 > ... (24 more lines in the source)
 
-**Uses:** [Household](Household.md) (484), [PayTier](PayTier.md) (55), [FamilyStructure](FamilyStructure.md) (45), [Equity](Equity.md) (43), [AgeBand](AgeBand.md) (41), [AdultStage](AdultStage.md) (36), [WorkingHousehold](WorkingHousehold.md) (14), [UnemployedHousehold](UnemployedHousehold.md) (11), [RetiredHousehold](RetiredHousehold.md) (8), [HouseholdAccounts](HouseholdAccounts.md) (6), [HomeContracts](HomeContracts.md) (6), [HomeMarket](HomeMarket.md) (6), [Bank](Bank.md) (5), [TaxPolicy](TaxPolicy.md) (5), [StudentHousehold](StudentHousehold.md) (5), [FamilyModel](FamilyModel.md) (5), [OwnerHousehold](OwnerHousehold.md) (5), [OutwardInvestment](OutwardInvestment.md) (5), [BondMarket](BondMarket.md) (4), [OrphanHousehold](OrphanHousehold.md) (3), [PrisonerHousehold](PrisonerHousehold.md) (3), [HousingInventory](HousingInventory.md) (3), [JobType](JobType.md) (2), [EstateCustody](EstateCustody.md) (2), [Restaurants](Restaurants.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [Exchange](Exchange.md) (2), [Debt](Debt.md) (2), [DebtStatistics](DebtStatistics.md) (2), [WageBand](WageBand.md) (1)... and 5 more
+**Uses:** [Household](Household.md) (498), [PayTier](PayTier.md) (55), [FamilyStructure](FamilyStructure.md) (45), [Equity](Equity.md) (43), [AgeBand](AgeBand.md) (41), [AdultStage](AdultStage.md) (36), [WorkingHousehold](WorkingHousehold.md) (14), [UnemployedHousehold](UnemployedHousehold.md) (11), [RetiredHousehold](RetiredHousehold.md) (8), [HouseholdAccounts](HouseholdAccounts.md) (6), [HomeContracts](HomeContracts.md) (6), [HomeMarket](HomeMarket.md) (6), [Bank](Bank.md) (5), [TaxPolicy](TaxPolicy.md) (5), [StudentHousehold](StudentHousehold.md) (5), [FamilyModel](FamilyModel.md) (5), [OwnerHousehold](OwnerHousehold.md) (5), [OutwardInvestment](OutwardInvestment.md) (5), [BondMarket](BondMarket.md) (4), [OrphanHousehold](OrphanHousehold.md) (3), [PrisonerHousehold](PrisonerHousehold.md) (3), [HousingInventory](HousingInventory.md) (3), [JobType](JobType.md) (2), [EstateCustody](EstateCustody.md) (2), [Restaurants](Restaurants.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [Exchange](Exchange.md) (2), [Debt](Debt.md) (2), [DebtStatistics](DebtStatistics.md) (2), [WageBand](WageBand.md) (1)... and 5 more
 
 **Used by (92):** [AshbourneCheck](AshbourneCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [Auction](Auction.md), [AuctionCheck](AuctionCheck.md), [BankCheck](BankCheck.md), [BankScreen](BankScreen.md), [BasketYearCheck](BasketYearCheck.md), [BondCheck](BondCheck.md), [BondMarket](BondMarket.md), [BondPremiumCheck](BondPremiumCheck.md), [BusinessServicesCheck](BusinessServicesCheck.md), [Buyback](Buyback.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CarCheck](CarCheck.md), [CardCheck](CardCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CityBasket](CityBasket.md), [CityNeeds](CityNeeds.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CpiCoverageFinding](CpiCoverageFinding.md), [CpiReferenceFinding](CpiReferenceFinding.md), [CrimeCheck](CrimeCheck.md), [DataSave](DataSave.md), [DebtStatistics](DebtStatistics.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [DenominationCheck](DenominationCheck.md), [EducationCheck](EducationCheck.md), [Equity](Equity.md), [EquityCheck](EquityCheck.md), [EstateCustody](EstateCustody.md), [Exchange](Exchange.md), [ExchangeCheck](ExchangeCheck.md), [FamilyModel](FamilyModel.md), [FinancialOwnerFinding](FinancialOwnerFinding.md), [FloatLinkCheck](FloatLinkCheck.md), [ForestryCheck](ForestryCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GoldStandardCheck](GoldStandardCheck.md), [GovernmentScreen](GovernmentScreen.md), [GroceryCheck](GroceryCheck.md), [HealthCheck](HealthCheck.md), [HistorySave](HistorySave.md), [HoldersCheck](HoldersCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [Household](Household.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [HungerCheck](HungerCheck.md), [IssueCapCheck](IssueCapCheck.md), [KeptBench](KeptBench.md), [LongPlaytest](LongPlaytest.md), [LuxuryCounter](LuxuryCounter.md), [LuxuryRetailCheck](LuxuryRetailCheck.md), [MarketCheck](MarketCheck.md), [MaterialsCheck](MaterialsCheck.md), [MoneyAudit](MoneyAudit.md), [MoneyWordsCheck](MoneyWordsCheck.md), [Motoring](Motoring.md), [Offending](Offending.md), [OrderDoorCheck](OrderDoorCheck.md), [OutsideCheck](OutsideCheck.md), [OwnerCheck](OwnerCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [PopulationCohorts](PopulationCohorts.md), [PrizeCheck](PrizeCheck.md), [QuarryingCheck](QuarryingCheck.md), [ReadPathCheck](ReadPathCheck.md), [RestaurantsCheck](RestaurantsCheck.md), [Retail](Retail.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [ShadowBasket](ShadowBasket.md), [ShortSellingCheck](ShortSellingCheck.md), [TradeScreen](TradeScreen.md), [WoodProductsCheck](WoodProductsCheck.md)
 
@@ -85,38 +85,39 @@
 | 971 | · the student loan's rate (2026-09-21) |
 | 985 | · the bank's account fee (0.7.7) |
 | 1073 | · the month |
-| 1166 | EVERY HOUSEHOLD, OR ONE OF THEM |
-| 1376 | THE MONTH |
-| 1480 | · ...AND A MEAL OUT IS FOOD (2026-09-18) |
-| 1914 | THE STOCK BELONGS TO THE PEOPLE, NOT TO THE CELLS |
-| 2351 | POSITIVE WEIGHTED HOUSEHOLDS OWN THEIR POSITIONS (RES3) |
-| 2471 | MONEY FOLLOWS PEOPLE (HS1, 2026-11-18) |
-| 2639 | · the retired's money against the working's (HS1) |
-| 3182 | · EVERY SHARE HERE IS A FRACTION, AND IS HELD TO BEING ONE (2026-09-16) |
-| 3442 | THE CARS (2026-09-16) |
-| 3521 | AND THEY BORROW FOR IT (2026-09-17) |
-| 3606 | THE SECOND-HAND MARKET (2026-09-17) |
-| 3809 | WHOLE CARS, AND WHY THE FLOOR IS LOAD-BEARING (2026-09-16) |
-| 4000 | · the second-hand market |
-| 4065 | GROCERIES AT A PRICE, AND FOOD ASSISTANCE (0.7.43) |
-| 4255 | · who goes without, read for the screens (0.7.45) |
-| 4300 | THE LUXURY COUNTER (2026-09-17) |
-| 4401 | THE TABLE (2026-09-18) |
-| 4702 | THE MARKET |
-| 4771 | THE WORLD'S PAPER |
-| 4789 | THE ROUNDING FLOOR, AND WHY IT IS SEEDED (2026-09-16) |
-| 4890 | · THE COUPON IS PAID HOME, NOT ROLLED (2026-09-17) |
-| 4988 | THE CITY'S PAPER, AT HOME (0.7.1) |
-| 5241 | THE BUSINESSES' BONDS, AT HOME (0.7.12) |
-| 5507 | · the people outside the families |
-| 5582 | · what the bank is owed |
-| 5787 | · reading |
-| 5890 | THEFT (2026-09-11) |
-| 5969 | THE OFFER |
-| 6326 | · saving |
-| 6589 | · THE SLOT COUNT ALONE DOES NOT SAY WHAT THE SLOTS ARE (2026-09-12) |
-| 6908 | HOMES OWNED (HO1) |
-| 7267 | · the owners' bills (HO1) |
+| 1169 | EVERY HOUSEHOLD, OR ONE OF THEM |
+| 1379 | THE MONTH |
+| 1484 | · ...AND A MEAL OUT IS FOOD (2026-09-18) |
+| 1917 | THE STOCK BELONGS TO THE PEOPLE, NOT TO THE CELLS |
+| 2176 | · the last sale, carried with its people (PH1) |
+| 2447 | POSITIVE WEIGHTED HOUSEHOLDS OWN THEIR POSITIONS (RES3) |
+| 2567 | MONEY FOLLOWS PEOPLE (HS1, 2026-11-18) |
+| 2735 | · the retired's money against the working's (HS1) |
+| 3282 | · EVERY SHARE HERE IS A FRACTION, AND IS HELD TO BEING ONE (2026-09-16) |
+| 3542 | THE CARS (2026-09-16) |
+| 3621 | AND THEY BORROW FOR IT (2026-09-17) |
+| 3706 | THE SECOND-HAND MARKET (2026-09-17) |
+| 3909 | WHOLE CARS, AND WHY THE FLOOR IS LOAD-BEARING (2026-09-16) |
+| 4100 | · the second-hand market |
+| 4165 | GROCERIES AT A PRICE, AND FOOD ASSISTANCE (0.7.43) |
+| 4355 | · who goes without, read for the screens (0.7.45) |
+| 4400 | THE LUXURY COUNTER (2026-09-17) |
+| 4501 | THE TABLE (2026-09-18) |
+| 4802 | THE MARKET |
+| 4871 | THE WORLD'S PAPER |
+| 4889 | THE ROUNDING FLOOR, AND WHY IT IS SEEDED (2026-09-16) |
+| 4990 | · THE COUPON IS PAID HOME, NOT ROLLED (2026-09-17) |
+| 5088 | THE CITY'S PAPER, AT HOME (0.7.1) |
+| 5341 | THE BUSINESSES' BONDS, AT HOME (0.7.12) |
+| 5607 | · the people outside the families |
+| 5682 | · what the bank is owed |
+| 5887 | · reading |
+| 6031 | THEFT (2026-09-11) |
+| 6110 | THE OFFER |
+| 6467 | · saving |
+| 6730 | · THE SLOT COUNT ALONE DOES NOT SAY WHAT THE SLOTS ARE (2026-09-12) |
+| 7069 | HOMES OWNED (HO1) |
+| 7428 | · the owners' bills (HO1) |
 
 ## Constants
 
@@ -144,43 +145,43 @@
 | 695 | `HouseholdBalance.BoardStrike.NONE` | `new BoardStrike(java.util.Map.of(), java.util.Map.of(), 0)` |  |
 | 796 | `HouseholdBalance.EVERY_HOME` | `new Household.HomeKey(0, null, false), EVERY_HOME_LOST = EVERY_HOME.destroyed()` | The kinds a census quote's homes are: those that stand, and those lost. |
 | 837 | `HouseholdBalance.HousingRoute.NONE` | `new HousingRoute(java.util.Map.of(), java.util.Map.of())` |  |
-| 2368 | `HouseholdBalance.EMPTY_CELL` | `.5` | Minimum cohort for the existing optional eligibility paths; actual positive financial recipients still settle. |
-| 2550 | `HouseholdBalance.FLOW_RETIRE` | `0, FLOW_AGE_ON = 1, FLOW_DIE_ADULT = 2, FLOW_DIE_SENIOR = 3, FLOW_DIE_ELDER =...` | Slots of the month's flows, as setFlows() strikes them and flowsToSave() writes them: the shares of a band, and the evicted who left, a share of the out of work off benefits: every slot a share, so a scaled city's sav... |
-| 2558 | `HouseholdBalance.RETIRING` | `0, AGEING_ON = 1, PARTNER_DIES = 2, DYING_ALONE = 3, LEAVING = 4, MOVING_UP =...` | The kinds of flow, for the month's record (getFlowHouseholds(), getFlowSavings()); MOVING_UP is the young turning 35 (HS2). |
-| 2688 | `HouseholdBalance.OUT_OF_THE_CITY` | `- 1, AN_ESTATE = - 2` | A Move's destination when it leaves the city, or is an estate. |
-| 3479 | `HouseholdBalance.CAR_LIFE_MONTHS` | `180` | How long a car lasts. |
-| 3491 | `HouseholdBalance.CAR_ADOPTION` | `.02` | What share of the households who have never owned a car buy one in a month, before they are asked whether they can afford it. |
-| 3519 | `HouseholdBalance.TRANSIT_DETERRENT` | `.5` | How much of the wanting a fully-served transit system takes away. |
-| 3578 | `HouseholdBalance.CAR_DEPOSIT` | `.20` | The least of a car's price a household must find in cash before a lender will put up the rest. |
-| 3604 | `HouseholdBalance.CAR_CREDIT_SHARE` | `.5` | How much of what a household could still borrow a lender will actually advance against a car. |
-| 3663 | `HouseholdBalance.USED_CAR_FLOOR` | `.15` | What a scrapper pays, as a share of a new car. |
-| 3672 | `HouseholdBalance.USED_CAR_CEILING` | `.70` | ...and what one fetches when buyers are queueing, on the same terms. |
-| 4022 | `HouseholdBalance.CAR_SALE_HORIZON_MONTHS` | `CREDIT_LIMIT_MONTHS` | How far ahead a household looks before it decides the car has to go. |
-| 4104 | `HouseholdBalance.FOOD_ASSISTANCE_MEANS_SHARE` | `.5` | A household is eligible for food assistance when a basket a head would take more than this share of what it has after its fixed bills and its investment income over the year: half. |
-| 4118 | `HouseholdBalance.MEANS_INCOME_MONTHS` | `12` | Months the means test's investment income is smoothed over, as an exponential average - a twelfth of the gap a month, the year Expectations smooths inflation over (0.7.45; the UI spec's B16). |
-| 4819 | `HouseholdBalance.MIN_MOVE` | `PriceLevel.atFounding(1e-12)` |  |
-| 5031 | `HouseholdBalance.HOUSEHOLD_PAPER_APPETITE` | `20` | The share of an issue the households take, per unit of spread between its yield and the deposit rate: 20 - a fifth of an issue for each point. |
-| 5034 | `HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE` | `.5` | ...and, for a BUSINESS issue, never more than this share of one: half, because a bond market with no bank in it is no longer the bank's market (BondMarket). |
-| 5983 | `HouseholdBalance.SHARE_CUSHION_MONTHS` | `3` | Months of take-home, or of the month's outgoings where they are more (cushion()), a household keeps in the bank before it buys a share; months of take-home its spending budgets leave there (spendingCushion()). |
-| 6035 | `HouseholdBalance.SHARE_OF_EXCESS` | `.30` | The share of what is past the cushion it puts into one offering. |
-| 6392 | `HouseholdBalance.CELL_SLOTS_BEFORE_SHARES` | `8` | Figures carried per cell before the shares were appended (2026-09-10, evening). |
-| 6395 | `HouseholdBalance.CELL_SLOTS_BEFORE_ABROAD` | `CELL_SLOTS_BEFORE_SHARES + Equity.COMPANIES.length` | ...and before the dollars abroad were (2026-09-11). |
-| 6398 | `HouseholdBalance.CELL_SLOTS_BEFORE_STUDENT_DEBT` | `CELL_SLOTS_BEFORE_ABROAD + 1` | ...and before the student loans were (2026-09-11, afternoon). |
-| 6401 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARS` | `CELL_SLOTS_BEFORE_STUDENT_DEBT + 1` | ...and before the cars were (2026-09-16). |
-| 6404 | `HouseholdBalance.CELL_SLOTS_BEFORE_INVESTMENT_INCOME` | `CELL_SLOTS_BEFORE_CARS + 1` | ...and before the month's investment income was (2026-09-17). |
-| 6414 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEALS` | `CELL_SLOTS_BEFORE_INVESTMENT_INCOME + 1` | ...and the dinners, appended 2026-09-18. |
-| 6424 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARE` | `CELL_SLOTS_BEFORE_MEALS + 1` | ...and the share of the cell's people who paid for care, appended 2026-09-19. |
-| 6433 | `HouseholdBalance.CELL_SLOTS_BEFORE_PAPER` | `CELL_SLOTS_BEFORE_CARE + 1` | ...and the city's paper, appended 2026-09-22 (0.7.1). |
-| 6445 | `HouseholdBalance.CELL_SLOTS_BEFORE_BONDS` | `CELL_SLOTS_BEFORE_PAPER + 1` | ...and the cell's bonds at face, all together, appended 0.7.12: since round 2 the sum of what it holds bond by bond (saved under its own key, householdBondsByCell), and in a round-1 save its claim on the households' o... |
-| 6459 | `HouseholdBalance.CELL_SLOTS_BEFORE_GROCERIES` | `CELL_SLOTS_BEFORE_BONDS + 1` | ...and the last sale's groceries, appended 0.7.43: the baskets each household got, the baskets it asked for at the price, the baskets it needed, and the food assistance paid on them - written at the bottom of the mont... |
-| 6467 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEANS_INCOME` | `CELL_SLOTS_BEFORE_GROCERIES + 4` | ...and the investment income the food assistance means test reads, smoothed over MEANS_INCOME_MONTHS, appended 0.7.45. |
-| 6477 | `HouseholdBalance.CELL_SLOTS_BEFORE_AFTER_FIXED` | `CELL_SLOTS_BEFORE_MEANS_INCOME + 1` | ...and before each cell's income after its fixed bills was carried (A4). |
-| 6480 | `HouseholdBalance.CELL_SLOTS_BEFORE_BASIS` | `CELL_SLOTS_BEFORE_AFTER_FIXED + 1` | Figures carried per cell, in the order toCellSaveArray() writes them: the eight, a share count per company, the dollars abroad, the student loan, the cars, the month's investment income, the month's meals eaten out, t... |
-| 6482 | `HouseholdBalance.CELL_SLOTS_BEFORE_SECURED_TAX` | `CELL_SLOTS_BEFORE_BASIS + Equity.COMPANIES.length + 2` | Basis by company, loss carry and the current month's taxable gains appended by HT1. |
-| 6484 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARDS` | `CELL_SLOTS_BEFORE_SECURED_TAX + 2 * Equity.COMPANIES.length` | The tagged units and limited claims, appended after the basis checkpoint. |
-| 6486 | `HouseholdBalance.CELL_SLOTS_BEFORE_EVERYDAY` | `CELL_SLOTS_BEFORE_CARDS + 16` | Four card stocks, ten settled figures and two pending departure positions (HC1). |
-| 6488 | `HouseholdBalance.CELL_SLOTS` | `CELL_SLOTS_BEFORE_EVERYDAY + 1` | The plan's everyday spending, the cushion's measure of spending (ASH4); an older save reads it as nothing until the month plans. |
-| 6944 | `HouseholdBalance.HOME_DUST` | `1e-9` | How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. |
+| 2464 | `HouseholdBalance.EMPTY_CELL` | `.5` | Minimum cohort for the existing optional eligibility paths; actual positive financial recipients still settle. |
+| 2646 | `HouseholdBalance.FLOW_RETIRE` | `0, FLOW_AGE_ON = 1, FLOW_DIE_ADULT = 2, FLOW_DIE_SENIOR = 3, FLOW_DIE_ELDER =...` | Slots of the month's flows, as setFlows() strikes them and flowsToSave() writes them: the shares of a band, and the evicted who left, a share of the out of work off benefits: every slot a share, so a scaled city's sav... |
+| 2654 | `HouseholdBalance.RETIRING` | `0, AGEING_ON = 1, PARTNER_DIES = 2, DYING_ALONE = 3, LEAVING = 4, MOVING_UP =...` | The kinds of flow, for the month's record (getFlowHouseholds(), getFlowSavings()); MOVING_UP is the young turning 35 (HS2). |
+| 2784 | `HouseholdBalance.OUT_OF_THE_CITY` | `- 1, AN_ESTATE = - 2` | A Move's destination when it leaves the city, or is an estate. |
+| 3579 | `HouseholdBalance.CAR_LIFE_MONTHS` | `180` | How long a car lasts. |
+| 3591 | `HouseholdBalance.CAR_ADOPTION` | `.02` | What share of the households who have never owned a car buy one in a month, before they are asked whether they can afford it. |
+| 3619 | `HouseholdBalance.TRANSIT_DETERRENT` | `.5` | How much of the wanting a fully-served transit system takes away. |
+| 3678 | `HouseholdBalance.CAR_DEPOSIT` | `.20` | The least of a car's price a household must find in cash before a lender will put up the rest. |
+| 3704 | `HouseholdBalance.CAR_CREDIT_SHARE` | `.5` | How much of what a household could still borrow a lender will actually advance against a car. |
+| 3763 | `HouseholdBalance.USED_CAR_FLOOR` | `.15` | What a scrapper pays, as a share of a new car. |
+| 3772 | `HouseholdBalance.USED_CAR_CEILING` | `.70` | ...and what one fetches when buyers are queueing, on the same terms. |
+| 4122 | `HouseholdBalance.CAR_SALE_HORIZON_MONTHS` | `CREDIT_LIMIT_MONTHS` | How far ahead a household looks before it decides the car has to go. |
+| 4204 | `HouseholdBalance.FOOD_ASSISTANCE_MEANS_SHARE` | `.5` | A household is eligible for food assistance when a basket a head would take more than this share of what it has after its fixed bills and its investment income over the year: half. |
+| 4218 | `HouseholdBalance.MEANS_INCOME_MONTHS` | `12` | Months the means test's investment income is smoothed over, as an exponential average - a twelfth of the gap a month, the year Expectations smooths inflation over (0.7.45; the UI spec's B16). |
+| 4919 | `HouseholdBalance.MIN_MOVE` | `PriceLevel.atFounding(1e-12)` |  |
+| 5131 | `HouseholdBalance.HOUSEHOLD_PAPER_APPETITE` | `20` | The share of an issue the households take, per unit of spread between its yield and the deposit rate: 20 - a fifth of an issue for each point. |
+| 5134 | `HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE` | `.5` | ...and, for a BUSINESS issue, never more than this share of one: half, because a bond market with no bank in it is no longer the bank's market (BondMarket). |
+| 6124 | `HouseholdBalance.SHARE_CUSHION_MONTHS` | `3` | Months of take-home, or of the month's outgoings where they are more (cushion()), a household keeps in the bank before it buys a share; months of take-home its spending budgets leave there (spendingCushion()). |
+| 6176 | `HouseholdBalance.SHARE_OF_EXCESS` | `.30` | The share of what is past the cushion it puts into one offering. |
+| 6533 | `HouseholdBalance.CELL_SLOTS_BEFORE_SHARES` | `8` | Figures carried per cell before the shares were appended (2026-09-10, evening). |
+| 6536 | `HouseholdBalance.CELL_SLOTS_BEFORE_ABROAD` | `CELL_SLOTS_BEFORE_SHARES + Equity.COMPANIES.length` | ...and before the dollars abroad were (2026-09-11). |
+| 6539 | `HouseholdBalance.CELL_SLOTS_BEFORE_STUDENT_DEBT` | `CELL_SLOTS_BEFORE_ABROAD + 1` | ...and before the student loans were (2026-09-11, afternoon). |
+| 6542 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARS` | `CELL_SLOTS_BEFORE_STUDENT_DEBT + 1` | ...and before the cars were (2026-09-16). |
+| 6545 | `HouseholdBalance.CELL_SLOTS_BEFORE_INVESTMENT_INCOME` | `CELL_SLOTS_BEFORE_CARS + 1` | ...and before the month's investment income was (2026-09-17). |
+| 6555 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEALS` | `CELL_SLOTS_BEFORE_INVESTMENT_INCOME + 1` | ...and the dinners, appended 2026-09-18. |
+| 6565 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARE` | `CELL_SLOTS_BEFORE_MEALS + 1` | ...and the share of the cell's people who paid for care, appended 2026-09-19. |
+| 6574 | `HouseholdBalance.CELL_SLOTS_BEFORE_PAPER` | `CELL_SLOTS_BEFORE_CARE + 1` | ...and the city's paper, appended 2026-09-22 (0.7.1). |
+| 6586 | `HouseholdBalance.CELL_SLOTS_BEFORE_BONDS` | `CELL_SLOTS_BEFORE_PAPER + 1` | ...and the cell's bonds at face, all together, appended 0.7.12: since round 2 the sum of what it holds bond by bond (saved under its own key, householdBondsByCell), and in a round-1 save its claim on the households' o... |
+| 6600 | `HouseholdBalance.CELL_SLOTS_BEFORE_GROCERIES` | `CELL_SLOTS_BEFORE_BONDS + 1` | ...and the last sale's groceries, appended 0.7.43: the baskets each household got, the baskets it asked for at the price, the baskets it needed, and the food assistance paid on them - written at the bottom of the mont... |
+| 6608 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEANS_INCOME` | `CELL_SLOTS_BEFORE_GROCERIES + 4` | ...and the investment income the food assistance means test reads, smoothed over MEANS_INCOME_MONTHS, appended 0.7.45. |
+| 6618 | `HouseholdBalance.CELL_SLOTS_BEFORE_AFTER_FIXED` | `CELL_SLOTS_BEFORE_MEANS_INCOME + 1` | ...and before each cell's income after its fixed bills was carried (A4). |
+| 6621 | `HouseholdBalance.CELL_SLOTS_BEFORE_BASIS` | `CELL_SLOTS_BEFORE_AFTER_FIXED + 1` | Figures carried per cell, in the order toCellSaveArray() writes them: the eight, a share count per company, the dollars abroad, the student loan, the cars, the month's investment income, the month's meals eaten out, t... |
+| 6623 | `HouseholdBalance.CELL_SLOTS_BEFORE_SECURED_TAX` | `CELL_SLOTS_BEFORE_BASIS + Equity.COMPANIES.length + 2` | Basis by company, loss carry and the current month's taxable gains appended by HT1. |
+| 6625 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARDS` | `CELL_SLOTS_BEFORE_SECURED_TAX + 2 * Equity.COMPANIES.length` | The tagged units and limited claims, appended after the basis checkpoint. |
+| 6627 | `HouseholdBalance.CELL_SLOTS_BEFORE_EVERYDAY` | `CELL_SLOTS_BEFORE_CARDS + 16` | Four card stocks, ten settled figures and two pending departure positions (HC1). |
+| 6629 | `HouseholdBalance.CELL_SLOTS` | `CELL_SLOTS_BEFORE_EVERYDAY + 1` | The plan's everyday spending, the cushion's measure of spending (ASH4); an older save reads it as nothing until the month plans. |
+| 7105 | `HouseholdBalance.HOME_DUST` | `1e-9` | How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. |
 
 ## Fields (state)
 
@@ -249,87 +250,88 @@
 | 1108 | `private double lastDelivered` |  |
 | 1109 | `private double plannedSpend` |  |
 | 1110 | `private double hungryPeople` |  |
-| 1111 | `private double totalPeople` |  |
-| 1113 | `private double hungryAtFullShelves` | ...of whom hungry even had the shops handed over all that was planned: the money half (0.7.27). |
-| 1955 | `private int[] bondStockIds` | The bonds' ids in the order stocks() last listed them, one stock each from its named slot. |
-| 2141 | `final double[] delta` |  |
-| 2143 | `final double cityKeep` |  |
-| 2371 | `private int lastCellsFolded` | Ownerless cells whose remaining positions were cleared. |
-| 2460 | `private double[] spreadHad` | spread()'s reads of the cells' holdings, one array kept rather than one a call. |
-| 2555 | `private final double[] flows` | The month's flows, as the demographics struck them, waiting for the next census. |
-| 2561 | `private final double[] lastFlowHouseholds` |  |
-| 2562 | `private final double[] lastFlowSavings` |  |
-| 2564 | `private double lastEstateRepaid` | What the estates repaid the bank out of the dead's savings this month: part of totalRepaid(). |
-| 2566 | `private double lastEstateWrittenOff` | ...the debt their savings did not cover, written off with the leavers' (in getWrittenOff()). |
-| 2568 | `private double lastEstatePassed` | ...the savings passed in kind to the heirs. |
-| 2570 | `private double lastPoolSavings` | Savings the pool moved between cells this month, from its row and city pools: what the flows did not explain. |
-| 2675 | `final int kind, from, to, tier, heirs` |  |
-| 2676 | `double out, in` |  |
-| 2677 | `boolean bankrupt` |  |
-| 2692 | `final java.util.List<Move> moves` |  |
-| 2693 | `final double[] after` |  |
-| 3303 | `final Household.HomeKey[] kinds` |  |
-| 3304 | `final Household.HomePosition[][] of` |  |
-| 3341 | `final double[] stay, now` |  |
-| 3439 | `private final double[] lastSharesTakenAway` | Shares of each company that left the city with their holders this month. |
-| 3675 | `private final double[] carsToReplace` | What died this month, per cell, waiting to be replaced. |
-| 3678 | `private double lastCarsTakenAway` | ...and the cars whose owners left the city. |
-| 4121 | `private double satiationPrice` | The price a full basket is still wanted at, in today's money: told by Retail at its sale and by Game where the households plan (Retail.getSatiationPrice()). |
-| 4124 | `private double foodAssistance` | The food assistance dial, 0 to 1: the share of an eligible household's baskets the treasury's voucher covers. |
-| 4127 | `private double lastFoodAssistancePaid, lastFedByAssistance` | What the treasury paid toward the households' groceries at the last sale, and the baskets that bought. |
-| 4504 | `private double lastMealsBought, lastMealSpend, lastMealsEaten` |  |
-| 4525 | `private double lastLuxuriesBought, lastLuxurySpend` |  |
-| 4644 | `private double lastUsedOffered, lastUsedTraded, lastUsedSpend, lastUsedFinanced, lastUsedPrice, lastUsedNew...` |  |
-| 4682 | `private double lastUsedLoanFees` |  |
-| 4684 | `private double lastCarsBought` |  |
-| 4685 | `private double lastCarsFinanced` |  |
-| 4699 | `private double lastCarLoanFees` |  |
-| 4710 | `private Exchange exchange` |  |
-| 4711 | `private Equity register` |  |
-| 4712 | `private Bank bank` |  |
-| 4713 | `private Household.Liquidity liquidity` |  |
-| 4822 | `private double minMove` | The founding-money floor in the current unit. |
-| 4856 | `private double localPerUsd` | Local currency per dollar, this month: what the paper abroad is worth here. |
-| 4865 | `private double lastAbroadTakenAway` | Dollars the households that left this month took with them. |
-| 5046 | `private PaperDesk paperDesk` |  |
-| 5064 | `private double paperRatio` | What a dollar of face of the households' paper is worth this month: the households' book at the curve over its face (DebtManager .householdBookRatio()), struck once a month by Game before the households' strike and SA... |
-| 5081 | `private double spendFactor` | The month's spend factor (0.7.3): what share of its spending above subsistence every household plans, struck by Game once a month on the real deposit rate (Game.spendFactor()) before the households plan - see the bann... |
-| 5256 | `private BondMarket bondMarket` |  |
-| 5269 | `private double bondRatio` | What a dollar of face of the households' bonds is worth this month: every cell's holdings at the bonds' value over their face, struck by the market at its step and SAVED, because the plan reads it and the load path mu... |
-| 5278 | `private double lastBondsTakenAway` | The face that left the city this month with its holders, every bond together. |
-| 5318 | `private java.util.Map<String, Household> cellIndex` |  |
-| 6497 | `private java.util.function.DoubleSupplier carAssetPrice` |  |
-| 6498 | `private java.util.function.DoubleSupplier assetExchangeRate` |  |
-| 6935 | `private final HomeContracts homeContracts` | The loans' contracts (HO1): what a dollar first lent on each owes and pays, which the positions' loans are counted on. |
-| 6939 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesToEs...` | This month's estates' homes by the source cell's key and the kind, in the order the flows struck them; the live ledger's only. |
-| 6941 | `private final java.util.TreeMap<Household.HomeKey, Household.HomePosition> homesOutbound` | ...and the homes that left the city, by kind. |
-| 6947 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> estateHomeCash` | ...and what the estates had to pay on the homes they had lost. |
-| 7163 | `public String cell` |  |
-| 7164 | `public int recipe` |  |
-| 7165 | `public String dwelling` |  |
-| 7166 | `public boolean insured, lost` |  |
-| 7167 | `public double homes, basis, behind, owedLoan, owedFee, owedTax, owedCost, latePrincipal, lateRate, lostHomes` |  |
-| 7169 | `public int from` | The dollars first lent on the kind's contracts from `from` on (DataSave's homeContracts are the contracts); none without a loan. |
-| 7170 | `public double[] lent` |  |
-| 7172 | `public double unit, balance, rateWeight, payment` | What each of them is times, and the sums over the loans as they stood (none in a row without a loan, or an edited one's: struck from the loans then). |
-| 7276 | `private java.util.function.Function<Household.HomeKey, HomeMarket.Charge> homeCharges` | The charge per home of a kind that the owners are billed this month (HomeMarket's unit charges struck last month): none for a kind the market has no row for. |
-| 7278 | `private java.util.function.ToDoubleFunction<Boolean> homeRate` | ...and the rate a renewing contract reprices to today, insured or not (Bank.homeMortgageRate at the policy rate): none keeps each contract's own. |
-| 7288 | `final Household.HomeKey key` |  |
-| 7289 | `final Household.HomePosition p` |  |
-| 7290 | `final double interest, principal, tax, fee, cost, cureLate, cureLoan, cureTax, cureFee, cureCost, cure` |  |
-| 7318 | `private final java.util.Map<String, Double> ownerBill` | What a cell's owners were billed this month per household of the cell, by cell: the housing quote leaves it out of the renters' fixed bills. |
-| 7320 | `private final double[] ownerPrincipalPaid` | The month's owner bills paid, totals over the households: the bank's principal and interest by whether the loan is insured, the treasury's tax, the common accounts' fees by recipe, Real Estate's costs. |
-| 7321 | `private double ownerTaxPaid, ownerBilled` |  |
-| 7322 | `private final ByRecipe ownerFeesPaid` |  |
-| 7326 | `private double[] sum` |  |
-| 7327 | `private boolean[] has` |  |
-| 7344 | `private double unpaidInterest, unpaidPrincipal, unpaidTax, unpaidFees, unpaidCosts` | ...and not paid (arrears, never booked by a recipient): the interest, the principal that stays in the balance, the tax, the fees and the costs, totals. |
+| 1112 | `private double totalPeople` | Everybody here at the census the hunger was struck on, whether the last sale measured them or not. |
+| 1114 | `private double measuredPeople` | The people the hunger was measured on (PH1): nobody is no reading. |
+| 1116 | `private double hungryAtFullShelves` | ...of whom hungry even had the shops handed over all that was planned: the money half (0.7.27). |
+| 1958 | `private int[] bondStockIds` | The bonds' ids in the order stocks() last listed them, one stock each from its named slot. |
+| 2234 | `final double[] delta` | the households that came out of the pools: the cell's growth less the newcomers |
+| 2237 | `final double cityKeep` | the households that came out of the pools: the cell's growth less the newcomers |
+| 2467 | `private int lastCellsFolded` | Ownerless cells whose remaining positions were cleared. |
+| 2556 | `private double[] spreadHad` | spread()'s reads of the cells' holdings, one array kept rather than one a call. |
+| 2651 | `private final double[] flows` | The month's flows, as the demographics struck them, waiting for the next census. |
+| 2657 | `private final double[] lastFlowHouseholds` |  |
+| 2658 | `private final double[] lastFlowSavings` |  |
+| 2660 | `private double lastEstateRepaid` | What the estates repaid the bank out of the dead's savings this month: part of totalRepaid(). |
+| 2662 | `private double lastEstateWrittenOff` | ...the debt their savings did not cover, written off with the leavers' (in getWrittenOff()). |
+| 2664 | `private double lastEstatePassed` | ...the savings passed in kind to the heirs. |
+| 2666 | `private double lastPoolSavings` | Savings the pool moved between cells this month, from its row and city pools: what the flows did not explain. |
+| 2771 | `final int kind, from, to, tier, heirs` |  |
+| 2772 | `double out, in` |  |
+| 2773 | `boolean bankrupt` |  |
+| 2788 | `final java.util.List<Move> moves` |  |
+| 2789 | `final double[] after` |  |
+| 3403 | `final Household.HomeKey[] kinds` |  |
+| 3404 | `final Household.HomePosition[][] of` |  |
+| 3441 | `final double[] stay, now` |  |
+| 3539 | `private final double[] lastSharesTakenAway` | Shares of each company that left the city with their holders this month. |
+| 3775 | `private final double[] carsToReplace` | What died this month, per cell, waiting to be replaced. |
+| 3778 | `private double lastCarsTakenAway` | ...and the cars whose owners left the city. |
+| 4221 | `private double satiationPrice` | The price a full basket is still wanted at, in today's money: told by Retail at its sale and by Game where the households plan (Retail.getSatiationPrice()). |
+| 4224 | `private double foodAssistance` | The food assistance dial, 0 to 1: the share of an eligible household's baskets the treasury's voucher covers. |
+| 4227 | `private double lastFoodAssistancePaid, lastFedByAssistance` | What the treasury paid toward the households' groceries at the last sale, and the baskets that bought. |
+| 4604 | `private double lastMealsBought, lastMealSpend, lastMealsEaten` |  |
+| 4625 | `private double lastLuxuriesBought, lastLuxurySpend` |  |
+| 4744 | `private double lastUsedOffered, lastUsedTraded, lastUsedSpend, lastUsedFinanced, lastUsedPrice, lastUsedNew...` |  |
+| 4782 | `private double lastUsedLoanFees` |  |
+| 4784 | `private double lastCarsBought` |  |
+| 4785 | `private double lastCarsFinanced` |  |
+| 4799 | `private double lastCarLoanFees` |  |
+| 4810 | `private Exchange exchange` |  |
+| 4811 | `private Equity register` |  |
+| 4812 | `private Bank bank` |  |
+| 4813 | `private Household.Liquidity liquidity` |  |
+| 4922 | `private double minMove` | The founding-money floor in the current unit. |
+| 4956 | `private double localPerUsd` | Local currency per dollar, this month: what the paper abroad is worth here. |
+| 4965 | `private double lastAbroadTakenAway` | Dollars the households that left this month took with them. |
+| 5146 | `private PaperDesk paperDesk` |  |
+| 5164 | `private double paperRatio` | What a dollar of face of the households' paper is worth this month: the households' book at the curve over its face (DebtManager .householdBookRatio()), struck once a month by Game before the households' strike and SA... |
+| 5181 | `private double spendFactor` | The month's spend factor (0.7.3): what share of its spending above subsistence every household plans, struck by Game once a month on the real deposit rate (Game.spendFactor()) before the households plan - see the bann... |
+| 5356 | `private BondMarket bondMarket` |  |
+| 5369 | `private double bondRatio` | What a dollar of face of the households' bonds is worth this month: every cell's holdings at the bonds' value over their face, struck by the market at its step and SAVED, because the plan reads it and the load path mu... |
+| 5378 | `private double lastBondsTakenAway` | The face that left the city this month with its holders, every bond together. |
+| 5418 | `private java.util.Map<String, Household> cellIndex` |  |
+| 6638 | `private java.util.function.DoubleSupplier carAssetPrice` |  |
+| 6639 | `private java.util.function.DoubleSupplier assetExchangeRate` |  |
+| 7096 | `private final HomeContracts homeContracts` | The loans' contracts (HO1): what a dollar first lent on each owes and pays, which the positions' loans are counted on. |
+| 7100 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesToEs...` | This month's estates' homes by the source cell's key and the kind, in the order the flows struck them; the live ledger's only. |
+| 7102 | `private final java.util.TreeMap<Household.HomeKey, Household.HomePosition> homesOutbound` | ...and the homes that left the city, by kind. |
+| 7108 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> estateHomeCash` | ...and what the estates had to pay on the homes they had lost. |
+| 7324 | `public String cell` |  |
+| 7325 | `public int recipe` |  |
+| 7326 | `public String dwelling` |  |
+| 7327 | `public boolean insured, lost` |  |
+| 7328 | `public double homes, basis, behind, owedLoan, owedFee, owedTax, owedCost, latePrincipal, lateRate, lostHomes` |  |
+| 7330 | `public int from` | The dollars first lent on the kind's contracts from `from` on (DataSave's homeContracts are the contracts); none without a loan. |
+| 7331 | `public double[] lent` |  |
+| 7333 | `public double unit, balance, rateWeight, payment` | What each of them is times, and the sums over the loans as they stood (none in a row without a loan, or an edited one's: struck from the loans then). |
+| 7437 | `private java.util.function.Function<Household.HomeKey, HomeMarket.Charge> homeCharges` | The charge per home of a kind that the owners are billed this month (HomeMarket's unit charges struck last month): none for a kind the market has no row for. |
+| 7439 | `private java.util.function.ToDoubleFunction<Boolean> homeRate` | ...and the rate a renewing contract reprices to today, insured or not (Bank.homeMortgageRate at the policy rate): none keeps each contract's own. |
+| 7449 | `final Household.HomeKey key` |  |
+| 7450 | `final Household.HomePosition p` |  |
+| 7451 | `final double interest, principal, tax, fee, cost, cureLate, cureLoan, cureTax, cureFee, cureCost, cure` |  |
+| 7479 | `private final java.util.Map<String, Double> ownerBill` | What a cell's owners were billed this month per household of the cell, by cell: the housing quote leaves it out of the renters' fixed bills. |
+| 7481 | `private final double[] ownerPrincipalPaid` | The month's owner bills paid, totals over the households: the bank's principal and interest by whether the loan is insured, the treasury's tax, the common accounts' fees by recipe, Real Estate's costs. |
+| 7482 | `private double ownerTaxPaid, ownerBilled` |  |
+| 7483 | `private final ByRecipe ownerFeesPaid` |  |
+| 7487 | `private double[] sum` |  |
+| 7488 | `private boolean[] has` |  |
+| 7505 | `private double unpaidInterest, unpaidPrincipal, unpaidTax, unpaidFees, unpaidCosts` | ...and not paid (arrears, never booked by a recipient): the interest, the principal that stays in the balance, the tax, the fees and the costs, totals. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 93 | 7412 | **type** `public class HouseholdBalance` | The households' balance sheet: what they have saved, what they owe, and what happens in the month they cannot cover the shop. |
+| 93 | 7573 | **type** `public class HouseholdBalance` | The households' balance sheet: what they have saved, what they owe, and what happens in the month they cannot cover the shop. |
 
 ### the dials (lines 104-158)
 
@@ -463,541 +465,566 @@
 | 1068 | 1 | `public double totalLoanFees()` | ...and the loan fees the bank added to what they owe on the credit they drew this month. |
 | 1071 | 1 | `public double getStudentLoanRate()` | The annual rate the cells were last told. |
 
-### the month (lines 1073-1165)
+### the month (lines 1073-1168)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1115 | 50 | `public HouseholdBalance()` |  |
+| 1118 | 50 | `public HouseholdBalance()` |  |
 
-### EVERY HOUSEHOLD, OR ONE OF THEM (lines 1166-1375)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1174 | 3 | `public Household cell(FamilyStructure shape, PayTier tier)` | The cell for this shape at this tier: for a retired shape, the tier its people retired from (HS1); for a working shape, the established's (HS2: cell(shape, tier, stage) for either). |
-| 1179 | 5 | `public Household cell(FamilyStructure shape, PayTier tier, AdultStage stage)` | A working shape's cell at a tier for one adult stage (HS2), or null where the stage forms no such shape; a retired shape's is its cell(shape, tier) whatever the stage. |
-| 1186 | 8 | `public java.util.List<Household> stagesOf(FamilyStructure shape, PayTier tier)` | Every working cell of a shape at a tier, the established's first (HS2): what a screen's one cell of the matrix is the sum of. |
-| 1200 | 8 | `public java.util.List<Household> cells(FamilyStructure shape)` | A retired shape's cells, one for each tier its people retired from, in tier order (HS1: there was one cell a shape, cell(shape), until the retired kept their former tier). |
-| 1210 | 5 | `public double retiredHouseholds(FamilyStructure shape)` | Households of a retired shape, every former tier together. |
-| 1222 | 5 | `public double tierShareOf(Household c)` | A retired cell's share of its shape's households, every former tier together, as the last census left them: a sixth each when the shape is empty, so the shares always add to one. |
-| 1229 | 3 | `public UnemployedHousehold unemployed(UnemployedHousehold.Status status)` | The out-of-work cell in this situation. |
-| 1234 | 1 | `public StudentHousehold students()` | The students' cell. |
-| 1237 | 4 | `public OrphanHousehold orphans(AgeBand band)` | The orphans of a child band, or null for a band that has none. |
-| 1243 | 1 | `public PrisonerHousehold prisoners()` | The prisoners' ledger. |
-| 1246 | 1 | `public OwnerHousehold owners()` | The owner families' ledger: one two-adult household per company with a family. |
-| 1249 | 1 | `public void setOwnerLine(boolean on)` | Switches the owner line on or off (BO1); see ownerLine. |
-| 1251 | 1 | `public boolean isOwnerLine()` |  |
-| 1254 | 5 | `public int ownerFamilies()` | How many companies have an owner family. |
-| 1261 | 1 | `public boolean hasOwnerFamily(int company)` | True when this company (Equity.COMPANIES index) has an owner family. |
-| 1264 | 7 | `public java.util.Map<String, Integer> ownerLineForSave()` | The line's state for the save: company key to months at the floor, only the companies with a family, in company order. |
-| 1273 | 13 | `public void restoreOwnerLine(java.util.Map<String, Integer> line)` | Restores the line from a save; null or a missing key means no family, an unknown key is skipped. |
-| 1303 | 22 | `public void tallyOwnersAtFloor(java.util.function.IntPredicate atFloor, java.util.function.IntPredicate listed)` | A YEAR AT THE FLOOR SENDS A FAMILY BACK (BO1; Jerus, 2026-11-02: "if sector goes broke he just joins the regular pop pool"). |
-| 1331 | 5 | `public void ownerCompanyFailed(int company)` | A company whose equity was taken (a failed bank's resolution) has nothing left to own: its family leaves the line at once, for the working population (BO1). |
-| 1338 | 1 | `public java.util.List<Household> cells()` | Every cell, in the fixed order. |
-| 1340 | 1 | `public int cellCount()` |  |
-| 1342 | 3 | `public void forEach(Consumer<Household> action)` |  |
-| 1347 | 5 | `public double sum(ToDoubleFunction<Household> figure)` | Adds a figure up across every cell. |
-| 1354 | 5 | `public double sumRow(int row, ToDoubleFunction<Household> figure)` | ...or across one row: a tier's cells, or the retired. |
-| 1361 | 3 | `public double rowHouseholds(int row)` | Households in the row: the denominator of every per-household row figure. |
-| 1366 | 9 | `private double perHousehold(int row, ToDoubleFunction<Household> perCell)` | A row total, per household of the row. |
-
-### THE MONTH (lines 1376-1913)
+### EVERY HOUSEHOLD, OR ONE OF THEM (lines 1169-1378)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1409 | 337 | `public void advanceMonth(ToDoubleBiFunction<FamilyStructure, PayTier> census, double[] rowDisposable, double rentPerHousehold, ...` | months owed sit on (Bank.householdRate() since 0.7.7; the city's own borrowing rate before it) |
-| 1753 | 5 | `private static double[] padRows(double[] rows)` | A seven-row array - the tiers and the retired, from a caller written before the people outside the families had rows - padded with empty rows (or a ten-row one from before the prisons, an eleven-row one from before th... |
-| 1760 | 5 | `private static double sumOfRows(double[] rows)` | The sum of a row array, nothing for no array (HL1: what the rows were handed, against what the cells took). |
-| 1775 | 9 | **type** `public interface Census extends ToDoubleBiFunction<FamilyStructure, PayTier>` | A census by adult stage (HS2): the working households of a shape at a tier in one stage. |
-| 1776 | 1 | `double households(FamilyStructure shape, PayTier tier, AdultStage stage)` _(in HouseholdBalance.Census)_ |  |
-| 1778 | 5 | `default double applyAsDouble(FamilyStructure shape, PayTier tier)` _(in HouseholdBalance.Census)_ |  |
-| 1786 | 4 | `static Census byStage(ToDoubleBiFunction<FamilyStructure, PayTier> census)` | A census read by stage: itself when it is one, and otherwise its counts all established. |
-| 1792 | 3 | `private double[] takeCensus(ToDoubleBiFunction<FamilyStructure, PayTier> census)` | Who lives in each cell now, in cell order: the month's flows planned and not used up, for a reader before the month (the account fees). |
-| 1807 | 33 | `private double[] takeCensus(ToDoubleBiFunction<FamilyStructure, PayTier> census, double[] after)` | Who lives in each cell now, in cell order. |
-| 1847 | 26 | `private double[] retiredMix(double[] after, double[] fresh)` | The tiers a retired shape with nobody in it yet is split by: every retired household's after the flows, by people; in a city with none (a founding), the working census's grown-ups this month, so the first retirees ret... |
-| 1884 | 13 | `private double[] splitIncome(double[] fresh, double[] rowTotal)` | A row's take-home, per household of each of its cells. |
-| 1899 | 14 | `private double[] splitByPeople(double[] fresh, double[] rowTotal)` | A row's fees, per household of each of its cells, by the people in them. |
+| 1177 | 3 | `public Household cell(FamilyStructure shape, PayTier tier)` | The cell for this shape at this tier: for a retired shape, the tier its people retired from (HS1); for a working shape, the established's (HS2: cell(shape, tier, stage) for either). |
+| 1182 | 5 | `public Household cell(FamilyStructure shape, PayTier tier, AdultStage stage)` | A working shape's cell at a tier for one adult stage (HS2), or null where the stage forms no such shape; a retired shape's is its cell(shape, tier) whatever the stage. |
+| 1189 | 8 | `public java.util.List<Household> stagesOf(FamilyStructure shape, PayTier tier)` | Every working cell of a shape at a tier, the established's first (HS2): what a screen's one cell of the matrix is the sum of. |
+| 1203 | 8 | `public java.util.List<Household> cells(FamilyStructure shape)` | A retired shape's cells, one for each tier its people retired from, in tier order (HS1: there was one cell a shape, cell(shape), until the retired kept their former tier). |
+| 1213 | 5 | `public double retiredHouseholds(FamilyStructure shape)` | Households of a retired shape, every former tier together. |
+| 1225 | 5 | `public double tierShareOf(Household c)` | A retired cell's share of its shape's households, every former tier together, as the last census left them: a sixth each when the shape is empty, so the shares always add to one. |
+| 1232 | 3 | `public UnemployedHousehold unemployed(UnemployedHousehold.Status status)` | The out-of-work cell in this situation. |
+| 1237 | 1 | `public StudentHousehold students()` | The students' cell. |
+| 1240 | 4 | `public OrphanHousehold orphans(AgeBand band)` | The orphans of a child band, or null for a band that has none. |
+| 1246 | 1 | `public PrisonerHousehold prisoners()` | The prisoners' ledger. |
+| 1249 | 1 | `public OwnerHousehold owners()` | The owner families' ledger: one two-adult household per company with a family. |
+| 1252 | 1 | `public void setOwnerLine(boolean on)` | Switches the owner line on or off (BO1); see ownerLine. |
+| 1254 | 1 | `public boolean isOwnerLine()` |  |
+| 1257 | 5 | `public int ownerFamilies()` | How many companies have an owner family. |
+| 1264 | 1 | `public boolean hasOwnerFamily(int company)` | True when this company (Equity.COMPANIES index) has an owner family. |
+| 1267 | 7 | `public java.util.Map<String, Integer> ownerLineForSave()` | The line's state for the save: company key to months at the floor, only the companies with a family, in company order. |
+| 1276 | 13 | `public void restoreOwnerLine(java.util.Map<String, Integer> line)` | Restores the line from a save; null or a missing key means no family, an unknown key is skipped. |
+| 1306 | 22 | `public void tallyOwnersAtFloor(java.util.function.IntPredicate atFloor, java.util.function.IntPredicate listed)` | A YEAR AT THE FLOOR SENDS A FAMILY BACK (BO1; Jerus, 2026-11-02: "if sector goes broke he just joins the regular pop pool"). |
+| 1334 | 5 | `public void ownerCompanyFailed(int company)` | A company whose equity was taken (a failed bank's resolution) has nothing left to own: its family leaves the line at once, for the working population (BO1). |
+| 1341 | 1 | `public java.util.List<Household> cells()` | Every cell, in the fixed order. |
+| 1343 | 1 | `public int cellCount()` |  |
+| 1345 | 3 | `public void forEach(Consumer<Household> action)` |  |
+| 1350 | 5 | `public double sum(ToDoubleFunction<Household> figure)` | Adds a figure up across every cell. |
+| 1357 | 5 | `public double sumRow(int row, ToDoubleFunction<Household> figure)` | ...or across one row: a tier's cells, or the retired. |
+| 1364 | 3 | `public double rowHouseholds(int row)` | Households in the row: the denominator of every per-household row figure. |
+| 1369 | 9 | `private double perHousehold(int row, ToDoubleFunction<Household> perCell)` | A row total, per household of the row. |
 
-### THE STOCK BELONGS TO THE PEOPLE, NOT TO THE CELLS (lines 1914-2350)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1958 | 16 | **type** `private interface Stock` | One stock a household carries, for followThePeople() to move. |
-| 1959 | 1 | `double get(Household c)` _(in HouseholdBalance.Stock)_ |  |
-| 1960 | 1 | `void set(Household c, double perHousehold)` _(in HouseholdBalance.Stock)_ |  |
-| 1962 | 1 | `default boolean notAChildsToClaim()` _(in HouseholdBalance.Stock)_ | A stock an orphan never claims from the pool (HS1's review): a debt, a loan or a car - no credit, no licence. |
-| 1964 | 1 | `default int securityCompany()` _(in HouseholdBalance.Stock)_ | The share holding whose distribution this basis follows, or -1 for another stock. |
-| 1965 | 1 | `default int securityPart()` _(in HouseholdBalance.Stock)_ |  |
-| 1966 | 1 | `default boolean lossStock()` _(in HouseholdBalance.Stock)_ |  |
-| 1968 | 1 | `default boolean borrowerStatus()` _(in HouseholdBalance.Stock)_ | Borrower status ends with the borrower; an estate settles the debt separately. |
-| 1970 | 1 | `default double bankruptPosition(Household c)` _(in HouseholdBalance.Stock)_ | A charged-off household leaves with no card debt or active card status. |
-| 1971 | 1 | `default int custodyKind()` _(in HouseholdBalance.Stock)_ |  |
-| 1972 | 1 | `default int bondId()` _(in HouseholdBalance.Stock)_ | 1 USD, 2 cars, 3 city paper |
-| 1982 | 144 | `private java.util.List<Stock> stocks(int[] named)` | Every stock a household carries, in the order followThePeople() moves them and foldEmptyCells() folds them. |
-| 2128 | 10 | `private static Stock savingsStock()` | The savings, stock 0 of stocks() (named so an estate's cash can move it alone). |
-| 2140 | 49 | **type** `private final class SecurityRoute` | One existing row/city routing calculation shared by every component of each security. |
-| 2144 | 25 | `SecurityRoute(double[] fresh, double[] before, Stock stock)` _(in HouseholdBalance.SecurityRoute)_ |  |
-| 2169 | 19 | `void move(double[] fresh, double[] before)` _(in HouseholdBalance.SecurityRoute)_ |  |
-| 2189 | 1 | `private static double[] security(Household h, int c)` |  |
-| 2190 | 3 | `private static void security(Household h, int c, double[] v)` |  |
-| 2193 | 18 | `private boolean spreadSecurity(int company, double[] amount, int group)` |  |
-| 2223 | 3 | `private void followThePeople(double[] fresh, double[] buffer, Plan plan)` | Moves every stock with the people, then sets every cell's count. |
-| 2227 | 123 | `private void followThePeople(double[] fresh, double[] buffer, Plan plan, boolean quote)` |  |
-
-### POSITIVE WEIGHTED HOUSEHOLDS OWN THEIR POSITIONS (RES3) (lines 2351-2470)
+### THE MONTH (lines 1379-1916)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2379 | 1 | `int foldEmptyCells()` | Clears ownerless positions while preserving every positive weighted owner. |
-| 2381 | 33 | `private int foldEmptyCells(java.util.List<Stock> stocks, boolean quote)` |  |
-| 2422 | 36 | `private boolean spread(Stock s, double amount, int group)` | One stock's amount onto the cells that are not empty, in one stock group (or the whole city, for -1): pro rata to what each holds of it, or by households when none holds any. |
-| 2463 | 4 | `boolean holdsAnything(Household c)` | True when the cell holds any stock at all, including a positive fractional owner. |
-| 2469 | 1 | `public int getCellsFolded()` | Ownerless cells whose remaining weighted positions were folded this month. |
+| 1412 | 337 | `public void advanceMonth(ToDoubleBiFunction<FamilyStructure, PayTier> census, double[] rowDisposable, double rentPerHousehold, ...` | months owed sit on (Bank.householdRate() since 0.7.7; the city's own borrowing rate before it) |
+| 1756 | 5 | `private static double[] padRows(double[] rows)` | A seven-row array - the tiers and the retired, from a caller written before the people outside the families had rows - padded with empty rows (or a ten-row one from before the prisons, an eleven-row one from before th... |
+| 1763 | 5 | `private static double sumOfRows(double[] rows)` | The sum of a row array, nothing for no array (HL1: what the rows were handed, against what the cells took). |
+| 1778 | 9 | **type** `public interface Census extends ToDoubleBiFunction<FamilyStructure, PayTier>` | A census by adult stage (HS2): the working households of a shape at a tier in one stage. |
+| 1779 | 1 | `double households(FamilyStructure shape, PayTier tier, AdultStage stage)` _(in HouseholdBalance.Census)_ |  |
+| 1781 | 5 | `default double applyAsDouble(FamilyStructure shape, PayTier tier)` _(in HouseholdBalance.Census)_ |  |
+| 1789 | 4 | `static Census byStage(ToDoubleBiFunction<FamilyStructure, PayTier> census)` | A census read by stage: itself when it is one, and otherwise its counts all established. |
+| 1795 | 3 | `private double[] takeCensus(ToDoubleBiFunction<FamilyStructure, PayTier> census)` | Who lives in each cell now, in cell order: the month's flows planned and not used up, for a reader before the month (the account fees). |
+| 1810 | 33 | `private double[] takeCensus(ToDoubleBiFunction<FamilyStructure, PayTier> census, double[] after)` | Who lives in each cell now, in cell order. |
+| 1850 | 26 | `private double[] retiredMix(double[] after, double[] fresh)` | The tiers a retired shape with nobody in it yet is split by: every retired household's after the flows, by people; in a city with none (a founding), the working census's grown-ups this month, so the first retirees ret... |
+| 1887 | 13 | `private double[] splitIncome(double[] fresh, double[] rowTotal)` | A row's take-home, per household of each of its cells. |
+| 1902 | 14 | `private double[] splitByPeople(double[] fresh, double[] rowTotal)` | A row's fees, per household of each of its cells, by the people in them. |
 
-### MONEY FOLLOWS PEOPLE (HS1, 2026-11-18) (lines 2471-2638)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2580 | 8 | `public void setFlows(PopulationCohorts cohorts)` | Hands the month's flows to the next census (HS1), from the pyramid's own month: the shares of the adults who retired and of the seniors who aged on, of each band who died, the share of every band the month's net migra... |
-| 2590 | 4 | `void setFlows(double retire, double ageOn, double dieAdult, double dieSenior, double dieElder, double leave, double evictedLeft)` | The same, by hand: for a harness that causes one flow at a time. |
-| 2600 | 15 | `void setFlows(double retire, double ageOn, double dieAdult, double dieSenior, double dieElder, double leave, double evictedLeft...` | ...and with the stages' own (HS2): the share of the established who retire, and of the young who turn 35 and move up to the established cell of their shape and tier. |
-| 2616 | 1 | `private static double clampShare(double s)` |  |
-| 2619 | 1 | `public double[] flowsToSave()` | The month's flows waiting for the next census, in FLOW_ slot order: for the save. |
-| 2622 | 5 | `public void restoreFlows(double[] saved)` | ...and back; null or short (a save from before HS1, or HS2's nine slots) leaves none waiting: the first census back moves money by the pool alone. |
-| 2629 | 1 | `public double getFlowHouseholds(int kind)` | Households, by the flow's kind (RETIRING and the rest), that the last census's flows carried out of the cells they left. |
-| 2631 | 1 | `public double getFlowSavings(int kind)` | ...and the savings they carried with them. |
-| 2633 | 1 | `public double getEstateRepaid()` | The last census's estates: what they repaid the bank, what was written off, and the savings the heirs were handed. |
-| 2634 | 1 | `public double getEstateWrittenOff()` |  |
-| 2635 | 1 | `public double getEstatePassed()` |  |
-| 2637 | 1 | `public double getPoolSavings()` | Savings the census's pool moved between cells at the last census: what no flow explained. |
-
-### the retired's money against the working's (HS1) (lines 2639-3441)
+### THE STOCK BELONGS TO THE PEOPLE, NOT TO THE CELLS (lines 1917-2175)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2647 | 1 | `public double getRetiredToWorkingNetWorth()` | Every retired household's net worth, per household, over a working household's. |
-| 2649 | 3 | `public double getSeniorsAloneToWorkingNetWorth()` | The seniors living alone, the same way: the cell the study found poorest. |
-| 2653 | 3 | `public double getElderCouplesToWorkingNetWorth()` | The elder couples, the same way. |
-| 2657 | 15 | `private double netWorthOver(java.util.function.Predicate<Household> which)` |  |
-| 2674 | 12 | **type** `private static final class Move` | One flow out of a cell: households out of `from`, into `to` (a cell), or out of the city, or an estate to `tier` - to the heirs' adult stage there first, `heirs` (HS2; -1 for either). |
-| 2678 | 3 | `Move(int kind, int from, int to, int tier, double out, double in)` _(in HouseholdBalance.Move)_ |  |
-| 2681 | 4 | `Move(int kind, int from, int to, int tier, int heirs, double out, double in)` _(in HouseholdBalance.Move)_ |  |
-| 2691 | 5 | **type** `private static final class Plan` | The month's flows, planned off the households coming in: the moves, and every cell's households after them. |
-| 2694 | 1 | `Plan(double[] after)` _(in HouseholdBalance.Plan)_ |  |
-| 2705 | 85 | `private Plan planFlows(ToDoubleBiFunction<FamilyStructure, PayTier> census, boolean useUp)` | The month's flows as moves between cells, struck off each cell's households coming into the month and the flows setFlows() handed on - used up only for the month itself (useUp), so the account fees struck before it re... |
-| 2798 | 11 | `private void dying(Plan plan, int i, double h, double share, PayTier tier)` | The band's dead in one cell: in a couple, one of them, and the household goes whole to the alone cell of its row and tier - the survivor keeps everything; otherwise an estate, their share of the household, to the form... |
-| 2817 | 7 | `private static int heirsOf(Household c)` | The adult stage an estate goes to first, in the dead's own tier (HS2): a retiree's to the established, their children's age; an established adult's to the young, theirs; a young adult's to the established, their paren... |
-| 2826 | 9 | `private void into(Plan plan, int kind, int i, double households, int grownUps, double[] shares, PayTier tier)` | People going on to the shapes of a band at the tier they left: `households` of cell i, each `grownUps` people, split by the shapes' shares. |
-| 2837 | 13 | `private int aloneOf(Household c)` | The alone cell a couple's survivor goes to, in its row and tier: the senior or elder alone, a single adult, or a single parent where there were children. |
-| 2857 | 28 | `private double[] shapeShares(ToDoubleBiFunction<FamilyStructure, PayTier> census, double[] b0, AgeBand band)` | The shares of a band's people that go to each retired shape holding the band: by the census's own growth in the shape this month, by its grown-ups where nothing grew, by the census where it holds nobody yet, and to th... |
-| 2895 | 109 | `private double[] carryTheFlows(Plan plan, java.util.List<Stock> stocks, double[] left, int loanSlot, boolean quote, HomeCarry h...` | Carries the plan's money (see the banner above): every outflow at its cell's average coming in, then every inflow, then the estates. |
-| 3011 | 5 | `private void passOn(double[] e, PayTier tier, AdultStage heirs, double[] b, java.util.List<Stock> stocks, double[] left, boolea...` | An estate, in kind, to the working households of the tier by grown-ups - those of the heirs' adult stage first (HS2), then the tier's either - with none, the city's; with none at all (no heir after the flows), out wit... |
-| 3018 | 21 | `private boolean heirsTake(double[] e, PayTier tier, AdultStage heirs, double[] b, java.util.List<Stock> stocks)` | passOn()'s heirs: the estate's stocks, in kind, onto the pass's households by grown-ups; false when no pass has one. |
-| 3041 | 26 | `private void passToCustody(double[] e, java.util.List<Stock> stocks, boolean quote)` | passOn()'s last resort: with no heir at all the estate goes to the custody owner, in kind. |
-| 3069 | 8 | `private boolean hasHeir(PayTier tier, AdultStage heirs, double[] counts)` | Whether a cell inherits in a pass of passOn(): 0 the tier's heirs' stage, 1 the tier's, 2 the city's working households. |
-| 3077 | 6 | `private static boolean heirOf(Household c, double households, int pass, PayTier tier, AdultStage heirs)` |  |
-| 3098 | 32 | `private double[] carryGraduatesLoans(double[] before)` | The graduates' student loans, handed to the working families before the census moves anything. |
-| 3144 | 3 | `private static int poolWeight(Household c, Stock stock)` | What a household of a cell weighs in the pool: its grown-ups, and a cell with none (the orphans) by its people (OH1). |
-| 3160 | 137 | `private double moveStock(Stock stock, double[] fresh, double[] before, double[] arrival)` | One stock through the pool: released by the cells that shrank at their own average, claimed by the cells that grew - within the row first, then across the city - and what nobody claimed returned. |
-| 3302 | 36 | **type** `private final class HomeTable` | The cells' homes as a table while a month's people move: the kinds anybody owns, in their order, and each cell's positions by the kind's place (null when it has none). |
-| 3306 | 17 | `HomeTable()` _(in HouseholdBalance.HomeTable)_ |  |
-| 3325 | 4 | `private static int place(java.util.List<Household.HomeKey> kinds, int at, Household.HomeKey k)` _(in HouseholdBalance.HomeTable)_ | The first place from `at` on that is not before the kind. |
-| 3331 | 6 | `void put(int cell, int kind, Household.HomePosition p)` _(in HouseholdBalance.HomeTable)_ | A cell's position of a kind is this one now (nothing, when it is empty), in the cell too. |
-| 3340 | 4 | **type** `private static final class HomeCarry` | Where the flows' moves left the cells that anybody arrived in, for their homes to follow: the households that stayed, and those there are now (0: nobody arrived). |
-| 3342 | 1 | `HomeCarry(int n)` _(in HouseholdBalance.HomeCarry)_ |  |
-| 3353 | 78 | `private void moveHomes(Plan plan, HomeCarry carried, double[] fresh, double[] before, boolean quote)` | The homes follow the people (HO1), a kind at a time and its loans contract by contract with it: first the flows' moves, as carryTheFlows() moves a stock (a kind the cell holds or the arrivals bring, at the cell's aver... |
-| 3433 | 4 | `private void restateHomes()` | Every cell's sums struck from its loans (HomePosition.restate()): after anything that moved them, or a month of their contracts. |
-| 3440 | 1 | `public double getSharesTakenAway(int company)` |  |
+| 1961 | 16 | **type** `private interface Stock` | One stock a household carries, for followThePeople() to move. |
+| 1962 | 1 | `double get(Household c)` _(in HouseholdBalance.Stock)_ |  |
+| 1963 | 1 | `void set(Household c, double perHousehold)` _(in HouseholdBalance.Stock)_ |  |
+| 1965 | 1 | `default boolean notAChildsToClaim()` _(in HouseholdBalance.Stock)_ | A stock an orphan never claims from the pool (HS1's review): a debt, a loan or a car - no credit, no licence. |
+| 1967 | 1 | `default int securityCompany()` _(in HouseholdBalance.Stock)_ | The share holding whose distribution this basis follows, or -1 for another stock. |
+| 1968 | 1 | `default int securityPart()` _(in HouseholdBalance.Stock)_ |  |
+| 1969 | 1 | `default boolean lossStock()` _(in HouseholdBalance.Stock)_ |  |
+| 1971 | 1 | `default boolean borrowerStatus()` _(in HouseholdBalance.Stock)_ | Borrower status ends with the borrower; an estate settles the debt separately. |
+| 1973 | 1 | `default double bankruptPosition(Household c)` _(in HouseholdBalance.Stock)_ | A charged-off household leaves with no card debt or active card status. |
+| 1974 | 1 | `default int custodyKind()` _(in HouseholdBalance.Stock)_ |  |
+| 1975 | 1 | `default int bondId()` _(in HouseholdBalance.Stock)_ | 1 USD, 2 cars, 3 city paper |
+| 1985 | 145 | `private java.util.List<Stock> stocks(int[] named)` | Every stock a household carries, in the order followThePeople() moves them and foldEmptyCells() folds them. |
+| 2132 | 10 | `private static Stock savingsStock()` | The savings, stock 0 of stocks() (named so an estate's cash can move it alone). |
+| 2159 | 6 | `private void memories(java.util.List<Stock> stocks)` | What a household remembers and takes with it when it changes cell (PH1), carried as its stocks are and never a holding: the year's investment income its food assistance is judged on, and the most it may owe on the ban... |
+| 2167 | 8 | **type** `private record Memory(ToDoubleFunction<Household> read, java.util.function.ObjDoubleConsumer<Household> wri...` | One of memories(): whether it is an allowance of debt, which ends with the household, a child never claims and a charged-off household leaves without. |
+| 2169 | 1 | `public double get(Household c)` _(in HouseholdBalance.Memory)_ |  |
+| 2170 | 1 | `public void set(Household c, double v)` _(in HouseholdBalance.Memory)_ |  |
+| 2171 | 1 | `public double bankruptPosition(Household c)` _(in HouseholdBalance.Memory)_ |  |
+| 2172 | 1 | `public boolean borrowerStatus()` _(in HouseholdBalance.Memory)_ |  |
+| 2173 | 1 | `public boolean notAChildsToClaim()` _(in HouseholdBalance.Memory)_ |  |
 
-### THE CARS (2026-09-16) (lines 3442-3520)
-
-### AND THEY BORROW FOR IT (2026-09-17) (lines 3521-3605)
-
-### THE SECOND-HAND MARKET (2026-09-17) (lines 3606-3808)
+### the last sale, carried with its people (PH1) (lines 2176-2446)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3680 | 1 | `public double getCarsTakenAway()` |  |
-| 3683 | 1 | `public double totalCars()` | Every car in the city. |
-| 3696 | 7 | `public double[] commuteWorkersByRow()` | The working cells' commuters by row: households times grown-ups. |
-| 3705 | 9 | `public double[] commuteCarsByRow()` | ...and the cars they hold by row, at most one per grown-up: households times the lesser of the two. |
-| 3716 | 6 | `public double captiveShare()` | The share of those commuters with no car of their own; 1 with no commuters. |
-| 3724 | 4 | `public double carsPerHousehold()` | Cars per household, 0 to 1 - what the road reads. |
-| 3739 | 12 | `public double wearOutCars()` | Fifteen years on, every car in the city is scrapped. |
-| 3762 | 18 | `public double creditScrappedCars(double total)` | What the Scrap Yards paid for the steel in the cars scrapped this month (0.7.123, batch I4; OldMetal): into savings, each cell its share by the cars it scrapped at the month's top (wearOutCars()) - by households where... |
-| 3802 | 6 | `public double carsWanted(double price, double ceiling)` | What the households would buy this month at this price, before the market says how many there are. |
+| 2179 | 1 | `private static double[] meal(Household c)` | The figures of a meal, per household of the cell: the people a last sale measured, those who went short at it, and those who would have at full shelves. |
+| 2181 | 1 | `private static void meal(Household c, double[] v)` |  |
+| 2194 | 5 | `private static void carryMeal(double[] into, Household from, double households, double room)` | Adds the meals of households leaving a cell to `into`, in people: those still there of a household that grew smaller, each at its outcome. |
+| 2201 | 3 | `private static void shareOf(double[] meal, double people, double room)` | A meal of `people`, cut to the ones there is room for. |
+| 2206 | 5 | `private static void addMeal(Household c, double before, double now, double[] brought)` | Puts the meals brought, in people, with a cell's own: `before` households of it, `now` with the ones who came. |
+| 2213 | 18 | `private void poolMeals(double[] fresh, double[] before, SecurityRoute route)` | The meals the pool moves (the reshuffles no flow explains), by the savings' own route: released at the average, claimed by grown-ups, nothing with a newcomer. |
+| 2233 | 51 | **type** `private final class SecurityRoute` | One existing row/city routing calculation shared by every component of each security. |
+| 2238 | 26 | `SecurityRoute(double[] fresh, double[] before, Stock stock)` _(in HouseholdBalance.SecurityRoute)_ |  |
+| 2264 | 19 | `void move(double[] fresh, double[] before)` _(in HouseholdBalance.SecurityRoute)_ |  |
+| 2284 | 1 | `private static double[] security(Household h, int c)` |  |
+| 2285 | 3 | `private static void security(Household h, int c, double[] v)` |  |
+| 2288 | 18 | `private boolean spreadSecurity(int company, double[] amount, int group)` |  |
+| 2318 | 3 | `private void followThePeople(double[] fresh, double[] buffer, Plan plan)` | Moves every stock with the people, then sets every cell's count. |
+| 2322 | 124 | `private void followThePeople(double[] fresh, double[] buffer, Plan plan, boolean quote)` |  |
 
-### WHOLE CARS, AND WHY THE FLOOR IS LOAD-BEARING (2026-09-16) (lines 3809-3999)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3841 | 49 | `private double wantOf(int i, double price, double ceiling)` | What one cell would buy this month, in whole cars. |
-| 3904 | 3 | `public double takeCars(double units, double price, double ceiling)` | Hands out the cars the market actually had, pro rata over who wanted them, and takes the money out of savings. |
-| 3937 | 62 | `public double takeCars(double units, double price, double wantPrice, double ceiling)` | Hands out the cars a draw sized at one price brought in at another: each household's want read at {@code wantPrice}, the price the draw was sized at, and its bill at {@code price}, what the draw cost. |
-
-### the second-hand market (lines 4000-4064)
+### POSITIVE WEIGHTED HOUSEHOLDS OWN THEIR POSITIONS (RES3) (lines 2447-2566)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4051 | 13 | `private double offerOf(int i, double floorPrice)` | What one cell would put up for sale this month, in whole cars. |
+| 2475 | 1 | `int foldEmptyCells()` | Clears ownerless positions while preserving every positive weighted owner. |
+| 2477 | 33 | `private int foldEmptyCells(java.util.List<Stock> stocks, boolean quote)` |  |
+| 2518 | 36 | `private boolean spread(Stock s, double amount, int group)` | One stock's amount onto the cells that are not empty, in one stock group (or the whole city, for -1): pro rata to what each holds of it, or by households when none holds any. |
+| 2559 | 4 | `boolean holdsAnything(Household c)` | True when the cell holds any stock at all, including a positive fractional owner. |
+| 2565 | 1 | `public int getCellsFolded()` | Ownerless cells whose remaining weighted positions were folded this month. |
 
-### GROCERIES AT A PRICE, AND FOOD ASSISTANCE (0.7.43) (lines 4065-4254)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4129 | 1 | `public void setSatiationPrice(double price)` |  |
-| 4130 | 1 | `public double getSatiationPrice()` |  |
-| 4132 | 3 | `public void setFoodAssistance(double share)` |  |
-| 4135 | 1 | `public double getFoodAssistance()` |  |
-| 4138 | 1 | `public double getFoodAssistancePaid()` | What the treasury paid toward the groceries at the last sale: every voucher, up to the baskets got at the price charged. |
-| 4141 | 1 | `public double getFedByAssistance()` | ...and the baskets that bought, at the price charged. |
-| 4148 | 8 | `public double groceryDemandOf(Household c, double price)` | What one of these households would buy at this price, in baskets: the curve in the banner. |
-| 4158 | 5 | `public double groceriesWanted(double price)` | What the city's households would buy at this price, in baskets: every cell's demand times its households. |
-| 4165 | 5 | `public double groceriesNeeded()` | The baskets the city's households need, one a head: what the demand is a share of. |
-| 4186 | 18 | `public void allocateGroceries(double sold, double pAlloc, double pCharged)` | Hands out the baskets the shops sold, and pays the vouchers on them. |
-| 4211 | 3 | `public double foodAssistanceFor(Household c, double price)` | The voucher one of these households holds at this shelf price: the dial's share of its baskets at the price, when they would take more than FOOD_ASSISTANCE_MEANS_SHARE of what it has after its fixed bills and its inve... |
-| 4216 | 8 | `double foodAssistanceFor(Household c, double price, double share)` | ...at a dial of the caller's: the Policy tab's preview (PolicyPreview.foodAssistanceAt()). |
-| 4232 | 8 | `public double foodAssistanceAt(double share, double price)` | What the vouchers would have paid at the last sale at another dial: each eligible household's voucher at that share, up to the baskets it got at the price - the same rule allocateGroceries() pays by, against the baske... |
-| 4242 | 5 | `public double householdsEligibleForFoodAssistance(double price)` | Households whose baskets would take more than FOOD_ASSISTANCE_MEANS_SHARE of their means at this price: who a voucher would go to. |
-| 4249 | 5 | `public double[] foodAssistanceByRow()` | What the treasury paid toward each row's groceries at the last sale, row by row: the cells that were paid, summed. |
-
-### who goes without, read for the screens (0.7.45) (lines 4255-4299)
+### MONEY FOLLOWS PEOPLE (HS1, 2026-11-18) (lines 2567-2734)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4261 | 7 | **type** `public record GroceryRow(int row, double need, double asked, double got, double households, double eligible...` | The baskets one row of households needed at the last sale, asked for at the price, and got; its households, those a voucher would go to at a price, and those a voucher was paid to. |
-| 4264 | 1 | `public double gotShare()` _(in HouseholdBalance.GroceryRow)_ | Baskets got per basket needed: 1 is fed. |
-| 4266 | 1 | `public double askedShare()` _(in HouseholdBalance.GroceryRow)_ | Baskets asked for at the price per basket needed: under 1 is priced out. |
-| 4270 | 17 | `public GroceryRow[] groceriesByRow(double price)` | Every row's groceries at the last sale, with who a voucher would go to at this price (ROWS order). |
-| 4289 | 5 | `public double getHouseholdsAssisted()` | The households a voucher was paid to at the last sale. |
-| 4296 | 3 | `public double foodAssistanceBasketsAt(double share, double price)` | The baskets the vouchers would have paid for at the last sale at another dial: foodAssistanceAt() at the price, in baskets. |
+| 2676 | 8 | `public void setFlows(PopulationCohorts cohorts)` | Hands the month's flows to the next census (HS1), from the pyramid's own month: the shares of the adults who retired and of the seniors who aged on, of each band who died, the share of every band the month's net migra... |
+| 2686 | 4 | `void setFlows(double retire, double ageOn, double dieAdult, double dieSenior, double dieElder, double leave, double evictedLeft)` | The same, by hand: for a harness that causes one flow at a time. |
+| 2696 | 15 | `void setFlows(double retire, double ageOn, double dieAdult, double dieSenior, double dieElder, double leave, double evictedLeft...` | ...and with the stages' own (HS2): the share of the established who retire, and of the young who turn 35 and move up to the established cell of their shape and tier. |
+| 2712 | 1 | `private static double clampShare(double s)` |  |
+| 2715 | 1 | `public double[] flowsToSave()` | The month's flows waiting for the next census, in FLOW_ slot order: for the save. |
+| 2718 | 5 | `public void restoreFlows(double[] saved)` | ...and back; null or short (a save from before HS1, or HS2's nine slots) leaves none waiting: the first census back moves money by the pool alone. |
+| 2725 | 1 | `public double getFlowHouseholds(int kind)` | Households, by the flow's kind (RETIRING and the rest), that the last census's flows carried out of the cells they left. |
+| 2727 | 1 | `public double getFlowSavings(int kind)` | ...and the savings they carried with them. |
+| 2729 | 1 | `public double getEstateRepaid()` | The last census's estates: what they repaid the bank, what was written off, and the savings the heirs were handed. |
+| 2730 | 1 | `public double getEstateWrittenOff()` |  |
+| 2731 | 1 | `public double getEstatePassed()` |  |
+| 2733 | 1 | `public double getPoolSavings()` | Savings the census's pool moved between cells at the last census: what no flow explained. |
 
-### THE LUXURY COUNTER (2026-09-17) (lines 4300-4400)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4327 | 4 | `public double luxuriesWanted(double price)` | What the city's households would buy at this price, in whole pieces. |
-| 4333 | 5 | `private double luxuryBudget()` | What the city's households would put over a counter, in money. |
-| 4349 | 7 | `private double luxuryBudgetOf(Household c)` | What one cell would buy, in whole pieces. |
-| 4370 | 30 | `public double takeLuxuries(double units, double price)` | Hands out the pieces the shops actually had, pro rata over who wanted them, and takes the money out of savings. |
-
-### THE TABLE (2026-09-18) (lines 4401-4701)
+### the retired's money against the working's (HS1) (lines 2735-3541)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4419 | 16 | `public double mealsWanted(double price)` | What the city's households would eat out at this price, in whole meals. |
-| 4437 | 5 | `private double mealBudget()` | What the city's households would put on a table, in money. |
-| 4456 | 7 | `private double mealBudgetOf(Household c)` | What one cell would spend eating out. |
-| 4475 | 28 | `public double takeMeals(double meals, double price)` | Hands out the meals the kitchens actually served, pro rata over who wanted them, takes the money out of savings and REMEMBERS THE MEALS. |
-| 4511 | 4 | `public void clearMealsBought()` | The month starts with no meals bought (FW6, 2026-10-25). |
-| 4517 | 1 | `public double getMealsEaten()` | Meals the city ate out in the month the hunger measure just read. |
-| 4520 | 1 | `public double getMealsBought()` | Meals the households ate out this month. |
-| 4523 | 1 | `public double getMealSpend()` | ...and what they paid for them. |
-| 4528 | 4 | `public void clearLuxuriesBought()` | ...and none of the pieces (FW6, 2026-10-25): see clearMealsBought(), and the counter's shop(). |
-| 4534 | 1 | `public double getLuxuriesBought()` | Pieces the households took this month. |
-| 4537 | 1 | `public double getLuxurySpend()` | ...and what they paid for them. |
-| 4540 | 1 | `public double getLuxuryWant()` | What every household in the city would like to put over a counter this month. |
-| 4543 | 5 | `public double carsOffered(double floorPrice)` | What the city's households would put up for sale at this floor. |
-| 4571 | 72 | `public double clearUsedCars(double newPrice, double ceiling)` | Clears the month's second-hand market: strikes a price, moves the cars that find a buyer, and pays the households that sold them. |
-| 4648 | 1 | `public double getUsedCarsOffered()` | Cars put up for sale this month, whether or not anybody took them. |
-| 4651 | 1 | `public double getUsedCarsTraded()` | ...and the ones that found a buyer. |
-| 4654 | 1 | `public double getUsedCarPrice()` | What they went for. |
-| 4667 | 3 | `public double getUsedCarShare()` | ...as a share of what a NEW one cost the month it was struck, which is the only honest denominator and is between USED_CAR_FLOOR and USED_CAR_CEILING by construction. |
-| 4672 | 1 | `public double getUsedCarSpend()` | What the buyers paid, all in. |
-| 4678 | 1 | `public double getUsedCarsFinanced()` | ...and what of that a lender advanced, which the bank has to be told about in the same month. |
-| 4681 | 1 | `public double getUsedCarLoanFees()` | ...and the bank's fee on that, added to what the buyers owe (0.7.7). |
-| 4688 | 1 | `public double getCarsBought()` | Cars the households actually took this month. |
-| 4695 | 1 | `public double getCarsFinanced()` | ...and what of that a lender advanced, which the bank has to be told about in the same month or the money audit sees a pool fall for no reason. |
-| 4698 | 1 | `public double getCarLoanFees()` | ...and the bank's fee on it, added to what the buyers owe rather than paid (0.7.7). |
+| 2743 | 1 | `public double getRetiredToWorkingNetWorth()` | Every retired household's net worth, per household, over a working household's. |
+| 2745 | 3 | `public double getSeniorsAloneToWorkingNetWorth()` | The seniors living alone, the same way: the cell the study found poorest. |
+| 2749 | 3 | `public double getElderCouplesToWorkingNetWorth()` | The elder couples, the same way. |
+| 2753 | 15 | `private double netWorthOver(java.util.function.Predicate<Household> which)` |  |
+| 2770 | 12 | **type** `private static final class Move` | One flow out of a cell: households out of `from`, into `to` (a cell), or out of the city, or an estate to `tier` - to the heirs' adult stage there first, `heirs` (HS2; -1 for either). |
+| 2774 | 3 | `Move(int kind, int from, int to, int tier, double out, double in)` _(in HouseholdBalance.Move)_ |  |
+| 2777 | 4 | `Move(int kind, int from, int to, int tier, int heirs, double out, double in)` _(in HouseholdBalance.Move)_ |  |
+| 2787 | 5 | **type** `private static final class Plan` | The month's flows, planned off the households coming in: the moves, and every cell's households after them. |
+| 2790 | 1 | `Plan(double[] after)` _(in HouseholdBalance.Plan)_ |  |
+| 2801 | 85 | `private Plan planFlows(ToDoubleBiFunction<FamilyStructure, PayTier> census, boolean useUp)` | The month's flows as moves between cells, struck off each cell's households coming into the month and the flows setFlows() handed on - used up only for the month itself (useUp), so the account fees struck before it re... |
+| 2894 | 11 | `private void dying(Plan plan, int i, double h, double share, PayTier tier)` | The band's dead in one cell: in a couple, one of them, and the household goes whole to the alone cell of its row and tier - the survivor keeps everything; otherwise an estate, their share of the household, to the form... |
+| 2913 | 7 | `private static int heirsOf(Household c)` | The adult stage an estate goes to first, in the dead's own tier (HS2): a retiree's to the established, their children's age; an established adult's to the young, theirs; a young adult's to the established, their paren... |
+| 2922 | 9 | `private void into(Plan plan, int kind, int i, double households, int grownUps, double[] shares, PayTier tier)` | People going on to the shapes of a band at the tier they left: `households` of cell i, each `grownUps` people, split by the shapes' shares. |
+| 2933 | 13 | `private int aloneOf(Household c)` | The alone cell a couple's survivor goes to, in its row and tier: the senior or elder alone, a single adult, or a single parent where there were children. |
+| 2953 | 28 | `private double[] shapeShares(ToDoubleBiFunction<FamilyStructure, PayTier> census, double[] b0, AgeBand band)` | The shares of a band's people that go to each retired shape holding the band: by the census's own growth in the shape this month, by its grown-ups where nothing grew, by the census where it holds nobody yet, and to th... |
+| 2991 | 113 | `private double[] carryTheFlows(Plan plan, java.util.List<Stock> stocks, double[] left, int loanSlot, boolean quote, HomeCarry h...` | Carries the plan's money (see the banner above): every outflow at its cell's average coming in, then every inflow, then the estates. |
+| 3111 | 5 | `private void passOn(double[] e, PayTier tier, AdultStage heirs, double[] b, java.util.List<Stock> stocks, double[] left, boolea...` | An estate, in kind, to the working households of the tier by grown-ups - those of the heirs' adult stage first (HS2), then the tier's either - with none, the city's; with none at all (no heir after the flows), out wit... |
+| 3118 | 21 | `private boolean heirsTake(double[] e, PayTier tier, AdultStage heirs, double[] b, java.util.List<Stock> stocks)` | passOn()'s heirs: the estate's stocks, in kind, onto the pass's households by grown-ups; false when no pass has one. |
+| 3141 | 26 | `private void passToCustody(double[] e, java.util.List<Stock> stocks, boolean quote)` | passOn()'s last resort: with no heir at all the estate goes to the custody owner, in kind. |
+| 3169 | 8 | `private boolean hasHeir(PayTier tier, AdultStage heirs, double[] counts)` | Whether a cell inherits in a pass of passOn(): 0 the tier's heirs' stage, 1 the tier's, 2 the city's working households. |
+| 3177 | 6 | `private static boolean heirOf(Household c, double households, int pass, PayTier tier, AdultStage heirs)` |  |
+| 3198 | 32 | `private double[] carryGraduatesLoans(double[] before)` | The graduates' student loans, handed to the working families before the census moves anything. |
+| 3244 | 3 | `private static int poolWeight(Household c, Stock stock)` | What a household of a cell weighs in the pool: its grown-ups, and a cell with none (the orphans) by its people (OH1). |
+| 3260 | 137 | `private double moveStock(Stock stock, double[] fresh, double[] before, double[] arrival)` | One stock through the pool: released by the cells that shrank at their own average, claimed by the cells that grew - within the row first, then across the city - and what nobody claimed returned. |
+| 3402 | 36 | **type** `private final class HomeTable` | The cells' homes as a table while a month's people move: the kinds anybody owns, in their order, and each cell's positions by the kind's place (null when it has none). |
+| 3406 | 17 | `HomeTable()` _(in HouseholdBalance.HomeTable)_ |  |
+| 3425 | 4 | `private static int place(java.util.List<Household.HomeKey> kinds, int at, Household.HomeKey k)` _(in HouseholdBalance.HomeTable)_ | The first place from `at` on that is not before the kind. |
+| 3431 | 6 | `void put(int cell, int kind, Household.HomePosition p)` _(in HouseholdBalance.HomeTable)_ | A cell's position of a kind is this one now (nothing, when it is empty), in the cell too. |
+| 3440 | 4 | **type** `private static final class HomeCarry` | Where the flows' moves left the cells that anybody arrived in, for their homes to follow: the households that stayed, and those there are now (0: nobody arrived). |
+| 3442 | 1 | `HomeCarry(int n)` _(in HouseholdBalance.HomeCarry)_ |  |
+| 3453 | 78 | `private void moveHomes(Plan plan, HomeCarry carried, double[] fresh, double[] before, boolean quote)` | The homes follow the people (HO1), a kind at a time and its loans contract by contract with it: first the flows' moves, as carryTheFlows() moves a stock (a kind the cell holds or the arrivals bring, at the cell's aver... |
+| 3533 | 4 | `private void restateHomes()` | Every cell's sums struck from its loans (HomePosition.restate()): after anything that moved them, or a month of their contracts. |
+| 3540 | 1 | `public double getSharesTakenAway(int company)` |  |
 
-### THE MARKET (lines 4702-4770)
+### THE CARS (2026-09-16) (lines 3542-3620)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 4715 | 6 | `public void setMarket(Exchange exchange, Equity register, Bank bank)` |  |
-| 4727 | 15 | `private void rebuildLiquidity()` | The waterfall's two sales, in one object: the city's paper to the bank's desk first (0.7.1), then shares on the exchange. |
-| 4749 | 1 | `Household[] cellsForMarket()` | The cells, for the exchange and the bond market to post their orders from (0.7.12 round 2: each household type is its own participant). |
-| 4752 | 5 | `public void splitShares(int company, double k)` | A split or consolidation: every household's count of the company by the factor. |
-| 4759 | 4 | `public double marketValueOfShares()` | What the households' shares are worth at the exchange's price - the last trade on each book, or fair value before one. |
-| 4765 | 5 | `public double totalSold()` | What the households raised this month selling shares to cover the shop. |
+### AND THEY BORROW FOR IT (2026-09-17) (lines 3621-3705)
 
-### THE WORLD'S PAPER (lines 4771-4788)
-
-### THE ROUNDING FLOOR, AND WHY IT IS SEEDED (2026-09-16) (lines 4789-4987)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4825 | 3 | `public void seedConstants(double unit)` | Re-seeds the floor at a given unit. |
-| 4845 | 1 | `boolean owes(Household c)` | WHETHER A CELL OWES ANYTHING, READ AT THE SAME FLOOR (0.7.12 round 6). |
-| 4848 | 6 | `public double debtFreeShare(Household c)` | Share whose cash may buy investments: cards/exclusion belong to their holders, not every neighbour (HC1). |
-| 4858 | 3 | `public void setExchangeRate(double localPerUsd)` |  |
-| 4862 | 1 | `public double getExchangeRate()` |  |
-| 4868 | 1 | `static double foreignCouponUsd(double dollars, double worldRate)` | The existing foreign coupon is paid home; the USD principal stays abroad. |
-| 4882 | 71 | `public void investAbroad(double depositRate, double worldRate, double rate)` | Every household decides where to keep its idle money: what is past the cushion goes abroad towards the target share, a little a month; what is abroad comes home when the target falls. |
-| 4955 | 5 | `public double totalAbroadUsd()` | Dollars every household holds abroad. |
-| 4962 | 1 | `public double totalAbroadValue()` | ...worth this much at home, at the month's rate. |
-| 4965 | 5 | `public double getSentAbroad()` | Sent abroad this month, all households, local money. |
-| 4972 | 5 | `public double getBroughtHome()` | Brought home this month - to keep to the target or to eat - all households, local money. |
-| 4979 | 5 | `public double getForeignInterest()` | What the world paid the households this month, rolled abroad. |
-| 4986 | 1 | `public double getAbroadTakenAway()` | Dollars that left with the households that left this month. |
-
-### THE CITY'S PAPER, AT HOME (0.7.1) (lines 4988-5240)
+### THE SECOND-HAND MARKET (2026-09-17) (lines 3706-3908)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5041 | 4 | **type** `public interface PaperDesk` | Where the households' paper is sold, for what, and what it does to the paper on the other side. |
-| 5043 | 1 | `void buy(double face, double cash, double heldBefore)` _(in HouseholdBalance.PaperDesk)_ | The desk buys face / heldBefore of the opening household book for this much cash. |
-| 5049 | 1 | `PaperDesk paperDesk()` | The desk as set, for a harness that watches what it buys (BondPremiumCheck section 3). |
-| 5051 | 4 | `public void setPaperDesk(PaperDesk desk)` |  |
-| 5066 | 3 | `public void setPaperRatio(double ratio)` |  |
-| 5070 | 1 | `public double getPaperRatio()` |  |
-| 5083 | 3 | `public void setSpendFactor(double factor)` |  |
-| 5088 | 1 | `public double getSpendFactor()` | The factor the last plan was struck at. |
-| 5091 | 1 | `public double totalPaper()` | Every cell's paper, at face - DebtManager.householdPrincipal() from the other side. |
-| 5094 | 1 | `public double marketValueOfPaper()` | ...at this month's market value. |
-| 5097 | 5 | `public double totalPaperSold()` | Sold to the desk this month, all households, in cash. |
-| 5104 | 5 | `public double totalPaperIncome()` | Coupons and principal the city paid the households on their paper this month. |
-| 5110 | 3 | `private boolean mayBuyPaper(Household c)` |  |
-| 5114 | 3 | `private double spareFor(Household c)` |  |
-| 5119 | 5 | `public double spareForPaper()` | What every eligible household could put into paper: savings past the cushion, in total. |
-| 5131 | 17 | `public double buyAtIssue(double cash, double facePerCash)` | The households buy at issue: this much cash in total, from each eligible cell pro rata to what is past its cushion, for this much face per dollar. |
-| 5150 | 3 | `private double paperWeight(Household c, double total)` | Pro rata to the paper held: what a dollar of face in the households' book is spread as, cell by cell. |
-| 5155 | 13 | `public void creditPaperCoupon(double total)` | A coupon on the households' share, into savings and the month's investment income, pro rata to the paper. |
-| 5170 | 13 | `public void creditPaperPrincipal(double face)` | Principal on their share, into savings with the paper down by the same, pro rata. |
-| 5191 | 10 | `public void creditPaperBuyback(double face, double price)` | A bond bought back: this much of their face off the paper, this much of the price into savings, pro rata. |
-| 5203 | 10 | `private double sellPaperToDesk(Household c, double needPer)` | One cell sells to the desk for up to needPer a household. |
-| 5223 | 17 | `public double sellPaperForSpread(double bookYield, double depositRate)` | THE SPREAD HAS GONE: when the households' paper yields no more than the bank pays savers, the target for it is nothing, and they sell a little a month - HOME_SPEED of it, the pace the dollars abroad come home at - int... |
+| 3780 | 1 | `public double getCarsTakenAway()` |  |
+| 3783 | 1 | `public double totalCars()` | Every car in the city. |
+| 3796 | 7 | `public double[] commuteWorkersByRow()` | The working cells' commuters by row: households times grown-ups. |
+| 3805 | 9 | `public double[] commuteCarsByRow()` | ...and the cars they hold by row, at most one per grown-up: households times the lesser of the two. |
+| 3816 | 6 | `public double captiveShare()` | The share of those commuters with no car of their own; 1 with no commuters. |
+| 3824 | 4 | `public double carsPerHousehold()` | Cars per household, 0 to 1 - what the road reads. |
+| 3839 | 12 | `public double wearOutCars()` | Fifteen years on, every car in the city is scrapped. |
+| 3862 | 18 | `public double creditScrappedCars(double total)` | What the Scrap Yards paid for the steel in the cars scrapped this month (0.7.123, batch I4; OldMetal): into savings, each cell its share by the cars it scrapped at the month's top (wearOutCars()) - by households where... |
+| 3902 | 6 | `public double carsWanted(double price, double ceiling)` | What the households would buy this month at this price, before the market says how many there are. |
 
-### THE BUSINESSES' BONDS, AT HOME (0.7.12) (lines 5241-5506)
+### WHOLE CARS, AND WHY THE FLOOR IS LOAD-BEARING (2026-09-16) (lines 3909-4099)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5258 | 4 | `public void setBondMarket(BondMarket market)` |  |
-| 5271 | 3 | `public void setBondRatio(double ratio)` |  |
-| 5275 | 1 | `public double getBondRatio()` |  |
-| 5279 | 1 | `public double getBondsTakenAway()` |  |
-| 5282 | 1 | `public double totalBonds()` | Every cell's bonds, at face: the households' face in every bond. |
-| 5285 | 1 | `public double marketValueOfBonds()` | ...at this month's value. |
-| 5288 | 5 | `public double totalBondsSold()` | Sold this month, in cash, and the coupons and principal received. |
-| 5294 | 5 | `public double totalBondIncome()` |  |
-| 5301 | 1 | `public double getBonds(int row)` | One row's bonds, per household of the row. |
-| 5304 | 5 | `public double bondFaceHeld(int id)` | Every cell's face in one bond, together. |
-| 5311 | 7 | `public Household cellByKey(String key)` | The cell with this key, or null - from an index built once, because the markets ask on every fill. |
-| 5321 | 1 | `public double bondSpare()` | What every eligible household could put into bonds: savings past the cushion - the city's paper's rule. |
-| 5324 | 1 | `public double bondSpare(Household c)` | ...one cell's, every household of it: nothing for a cell that may not buy (the city's paper's eligibility). |
-| 5333 | 19 | `public double payForBonds(int id, double cash, double face)` | A new issue's households' part, at issue: this much cash out of every eligible cell's savings past its cushion, pro rata, for this much face of the bond, which each cell holds in the same proportion. |
-| 5364 | 30 | `public double creditBondCoupons(java.util.Map<String, Double> dueByCell)` | THE MONTH'S COUPONS, to the cells that held the bonds at the record date (BondMarket.strikeCoupons()): into savings and the month's investment income. |
-| 5396 | 13 | `public double creditBondPrincipal(int id)` | One bond's principal at maturity: every cell paid its own face of it, into savings, and the bond gone from it. |
-| 5416 | 14 | `public void writeDownBonds(java.util.Collection<Integer> ids, double keep)` | A default on one issuer's bonds together: every cell's face of each down to this share, and its total recounted once - a slice writes an issuer's bonds down every month it is past the curve's floor, and a recount per ... |
-| 5432 | 12 | `public double writeDownBonds(int id, double keep)` | A default on one bond: every cell's face of it down to this share. |
-| 5448 | 10 | `public java.util.Map<String, java.util.Map<String, Double>> bondsByCellToSave()` | Every cell's bonds, per household, by the cell's key and the bond's id: the save's (0.7.12 round 2). |
-| 5464 | 16 | `public void restoreBondsByCell(java.util.Map<String, java.util.Map<String, Double>> saved)` | ...back, by name: a cell this build does not have is dropped, as the cell arrays' rule is, and a bond id that does not parse is skipped. |
-| 5491 | 15 | `public void claimPooledBonds(java.util.Map<Integer, Double> poolById)` | A SAVE FROM ROUND 1 held the households' bonds as one pool, each cell with a claim on it at face (Household.bonds): the pool is handed to the cells by those claims - every bond's households' face split across the cell... |
+| 3941 | 49 | `private double wantOf(int i, double price, double ceiling)` | What one cell would buy this month, in whole cars. |
+| 4004 | 3 | `public double takeCars(double units, double price, double ceiling)` | Hands out the cars the market actually had, pro rata over who wanted them, and takes the money out of savings. |
+| 4037 | 62 | `public double takeCars(double units, double price, double wantPrice, double ceiling)` | Hands out the cars a draw sized at one price brought in at another: each household's want read at {@code wantPrice}, the price the draw was sized at, and its bill at {@code price}, what the draw cost. |
 
-### the people outside the families (lines 5507-5581)
+### the second-hand market (lines 4100-4164)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5510 | 1 | `public double getEvicted()` | Out-of-work households that lost their home this month. |
-| 5513 | 1 | `public double totalStudentBorrowed()` | Student loans drawn this month, all students - the treasury's money out. |
-| 5516 | 1 | `public double totalStudentRepaid()` | ...and repaid by graduates, the treasury's money back: principal, which is what the journal's line carries. |
-| 5519 | 1 | `public double totalStudentInterest()` | ...and the interest the graduates paid on top of it this month: the treasury's revenue. |
-| 5522 | 3 | `public double studentInterestAt(double annualRate)` | What a month's interest would come to at an annual rate, on the balances that are charged it - for a screen previewing a rate. |
-| 5527 | 1 | `public double totalStudentDebt()` | What every household owes the treasury in student loans. |
-| 5530 | 3 | `public double totalGraduateDebt()` | ...and the part of it that is in repayment: the graduates' balances, which the rate is charged on. |
-| 5535 | 1 | `public double getStudentDebtTakenAway()` | Student loans that left the city with graduates who left. |
-| 5556 | 1 | `public void setGraduates(double people)` | THE GRADUATES LEAVE THE STUDENT BODY WITH THEIR LOANS. |
-| 5559 | 1 | `public double getLastGraduated()` | Students who left the student body with what they carried, at the last month's census. |
-| 5562 | 1 | `public double getGraduating()` | The students who finished and wait for the next census to carry their loans (setGraduates()). |
-| 5573 | 1 | `public double[] graduatesToSave()` | ...AND BOTH ACROSS A SAVE (0.7.63). |
-| 5576 | 5 | `public void restoreGraduates(double[] saved)` | ...and back; null, a save from before 0.7.63, leaves both at nothing, as every load until then did. |
+| 4151 | 13 | `private double offerOf(int i, double floorPrice)` | What one cell would put up for sale this month, in whole cars. |
 
-### what the bank is owed (lines 5582-5786)
+### GROCERIES AT A PRICE, AND FOOD ASSISTANCE (0.7.43) (lines 4165-4354)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5585 | 1 | `public double getWrittenOff()` | Written off this month, which is the bank's loss. |
-| 5588 | 1 | `public double getSeizedAtBankruptcy()` | What the month's bankrupt households' savings repaid the bank with, before the rest was written off (HL1): already in totalRepaid(). |
-| 5591 | 1 | `public double getTakenAway()` | Savings that left the city with the households that left. |
-| 5594 | 1 | `public double getArrivedWith()` | What the month's newcomers brought as their opening buffer (OPENING_BUFFER_MONTHS): money from abroad into the savings. |
-| 5597 | 1 | `public double getUnfunded()` | Bills the sellers booked in full and the households could not fund, this month, summed over the households (HL1: an open fault, named for HL2). |
-| 5600 | 1 | `public double getUnsettledIncome()` | Income the month's rows were handed with no positive recipient weight (HL1 reconciliation). |
-| 5603 | 1 | `public double getUnsettledFees()` | Fees the month's rows were billed that no settled cell was charged (HL1: an open fault, named for HL2). |
-| 5606 | 1 | `public double getUnsettledShopping()` | Shopping the month's rows were billed for that no settled cell paid (HL1: an open fault, named for HL2). |
-| 5609 | 1 | `public double getUnsettledRent()` | Rent booked without a positive household recipient (HL1 reconciliation). |
-| 5612 | 1 | `public double getLastParkingBilled()` | RES4: the parking the month's settled cells were billed: Real Estate's bays let plus the common accounts' receipts. |
-| 5615 | 1 | `public void restoreParkingBilled(double saved)` | RES4: the month's parking bill put back from a save (REV-RES4); a save without it reads 0, as does a figure that is not finite or is negative. |
-| 5618 | 1 | `public double getCensusStranded()` | Savings the census left in a pool nobody is handed (HL1: an open fault, named for HL2). |
-| 5621 | 1 | `public double getCensusCreated()` | Savings the census made, a growing cell with no grown-ups keeping its per-household savings on more households (HL1: an open fault, named for HL2). |
-| 5624 | 1 | `public double getBankrupt(int row)` | Households discharged this month, and the share of them leaving the city. |
-| 5625 | 1 | `public double getLeavingCity()` |  |
-| 5628 | 3 | **type** `public record BankruptcyDepartures(double[] ages, double[] stages)` | The actual source families, rather than a city-wide average household size. |
-| 5629 | 1 | `public double people()` _(in HouseholdBalance.BankruptcyDepartures)_ |  |
-| 5633 | 28 | `public BankruptcyDepartures prepareBankruptcyDepartures(PopulationCohorts cohorts)` | Bound one source-preserving departure plan to the people still alive this month. |
-| 5663 | 9 | `public BankruptcyDepartures limitBankruptcyDepartures(BankruptcyDepartures plan, double admitted)` | Migration may cap total departures; apply that same cap to every source and its cash. |
-| 5674 | 1 | `public boolean isLockedOut(int row)` | True when any cell of the row the bank has stopped lending to is still locked out. |
-| 5677 | 7 | `public int getLockout(int row)` | Legacy row indicator: a shut-out share exists; the actual position is Household.shutOut(). |
-| 5686 | 1 | `public double bookOwed()` | Everything the households owe the bank. |
-| 5689 | 8 | `public double homeMortgageBalance(boolean insured)` | What the households owe on their home mortgages (HO1) of one kind, insured or not: every cell's position balance times its households, over the kinds whose HomeKey says so (a lost home's debt has no insurer). |
-| 5699 | 8 | `public double lostHomeBalance()` | ...the part of the uninsured owed on homes that are gone: a debt no property secures, whatever the loan was (HomeKey.lost). |
-| 5715 | 21 | `void censusOnly(ToDoubleBiFunction<FamilyStructure, PayTier> census)` | The census alone (HS1): the month's flows used up, the pool, the fold - no month settled and nobody arriving with a buffer, so a harness reads what the people carried to the cent (HouseholdFlowCheck). |
-| 5753 | 33 | `public void planOnly(ToDoubleBiFunction<FamilyStructure, PayTier> census, double[] rowDisposable, double rentPerHousehold, doub...` | The plan alone, without settling a month. |
+| 4229 | 1 | `public void setSatiationPrice(double price)` |  |
+| 4230 | 1 | `public double getSatiationPrice()` |  |
+| 4232 | 3 | `public void setFoodAssistance(double share)` |  |
+| 4235 | 1 | `public double getFoodAssistance()` |  |
+| 4238 | 1 | `public double getFoodAssistancePaid()` | What the treasury paid toward the groceries at the last sale: every voucher, up to the baskets got at the price charged. |
+| 4241 | 1 | `public double getFedByAssistance()` | ...and the baskets that bought, at the price charged. |
+| 4248 | 8 | `public double groceryDemandOf(Household c, double price)` | What one of these households would buy at this price, in baskets: the curve in the banner. |
+| 4258 | 5 | `public double groceriesWanted(double price)` | What the city's households would buy at this price, in baskets: every cell's demand times its households. |
+| 4265 | 5 | `public double groceriesNeeded()` | The baskets the city's households need, one a head: what the demand is a share of. |
+| 4286 | 18 | `public void allocateGroceries(double sold, double pAlloc, double pCharged)` | Hands out the baskets the shops sold, and pays the vouchers on them. |
+| 4311 | 3 | `public double foodAssistanceFor(Household c, double price)` | The voucher one of these households holds at this shelf price: the dial's share of its baskets at the price, when they would take more than FOOD_ASSISTANCE_MEANS_SHARE of what it has after its fixed bills and its inve... |
+| 4316 | 8 | `double foodAssistanceFor(Household c, double price, double share)` | ...at a dial of the caller's: the Policy tab's preview (PolicyPreview.foodAssistanceAt()). |
+| 4332 | 8 | `public double foodAssistanceAt(double share, double price)` | What the vouchers would have paid at the last sale at another dial: each eligible household's voucher at that share, up to the baskets it got at the price - the same rule allocateGroceries() pays by, against the baske... |
+| 4342 | 5 | `public double householdsEligibleForFoodAssistance(double price)` | Households whose baskets would take more than FOOD_ASSISTANCE_MEANS_SHARE of their means at this price: who a voucher would go to. |
+| 4349 | 5 | `public double[] foodAssistanceByRow()` | What the treasury paid toward each row's groceries at the last sale, row by row: the cells that were paid, summed. |
 
-### reading (lines 5787-5889)
+### who goes without, read for the screens (0.7.45) (lines 4355-4399)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5790 | 1 | `public double getSpendingCapacity()` | What the shops can sell next month, in money. |
-| 5793 | 1 | `public double getWantedSpend()` | What they would spend if money were no object - the demand behind the cap. |
-| 5796 | 1 | `public double getSubsistence(int row)` | One basket a head, per household of the row: what going short is measured against. |
-| 5809 | 12 | `public double[] plannedShare()` | The share of each row's groceries, for splitting what retail actually sold back across the rows. |
-| 5823 | 3 | `public double getHungerRate()` | Share of the city going short of food, 0-1. |
-| 5827 | 1 | `public double getHungryPeople()` |  |
-| 5835 | 3 | `public double getHungerPricedOut()` | Of getHungerRate(), the share of the city short of a basket that could not afford one at the price - the money half, at full shelves - and the share the shelves left short (0.7.45): the two add to the rate. |
-| 5840 | 1 | `public double getHungerShortOfStock()` | ...and the rest of it: the shelves ran short. |
-| 5851 | 1 | `public double getHungryAtFullShelves()` | Of getHungryPeople(), the ones who would have gone hungry even with the shelves full: the baskets they asked for at the price (0.7.43; their own plan until then), every one handed over, came up short of a basket - the... |
-| 5863 | 1 | `public double getDeliveredShare()` | The share of what households asked for at the price (0.7.43; what they planned to buy until then) that the shops could hand over - and therefore which of the two hungers is biting. |
-| 5876 | 13 | `public void creditDepositInterest(double total)` | Interest the bank paid on what these households have saved. |
+| 4361 | 7 | **type** `public record GroceryRow(int row, double need, double asked, double got, double households, double eligible...` | The baskets one row of households needed at the last sale, asked for at the price, and got; its households, those a voucher would go to at a price, and those a voucher was paid to. |
+| 4364 | 1 | `public double gotShare()` _(in HouseholdBalance.GroceryRow)_ | Baskets got per basket needed: 1 is fed. |
+| 4366 | 1 | `public double askedShare()` _(in HouseholdBalance.GroceryRow)_ | Baskets asked for at the price per basket needed: under 1 is priced out. |
+| 4370 | 17 | `public GroceryRow[] groceriesByRow(double price)` | Every row's groceries at the last sale, with who a voucher would go to at this price (ROWS order). |
+| 4389 | 5 | `public double getHouseholdsAssisted()` | The households a voucher was paid to at the last sale. |
+| 4396 | 3 | `public double foodAssistanceBasketsAt(double share, double price)` | The baskets the vouchers would have paid for at the last sale at another dial: foodAssistanceAt() at the price, in baskets. |
 
-### THEFT (2026-09-11) (lines 5890-5968)
+### THE LUXURY COUNTER (2026-09-17) (lines 4400-4500)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5909 | 16 | `public double takeFromSavings(double total)` | Takes up to `total` from the households' savings, each cell in proportion to what it has saved. |
-| 5939 | 8 | `public double creditableWeight(double[] weight)` | Of a weight per cell, in the cells' order, the part creditByWeight would pay: the cells with households in them (HS2, 2026-11-19). |
-| 5954 | 11 | `public double creditByWeight(double total, double[] weight)` | Credits `total` to the cells in proportion to a weight per cell, in the cells' order - what the offenders' households took home. |
-| 5967 | 1 | `public double getDepositInterest()` | What the bank paid the city's savers this month. |
+| 4427 | 4 | `public double luxuriesWanted(double price)` | What the city's households would buy at this price, in whole pieces. |
+| 4433 | 5 | `private double luxuryBudget()` | What the city's households would put over a counter, in money. |
+| 4449 | 7 | `private double luxuryBudgetOf(Household c)` | What one cell would buy, in whole pieces. |
+| 4470 | 30 | `public double takeLuxuries(double units, double price)` | Hands out the pieces the shops actually had, pro rata over who wanted them, and takes the money out of savings. |
 
-### THE OFFER (lines 5969-6325)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6014 | 3 | `public static double cushion(Household c)` | The cushion itself, per household: SHARE_CUSHION_MONTHS of the larger of its take-home and its month's outgoings (Household.everyday: its recurring bills, then the basket and what income adds to it, the wealth term ap... |
-| 6030 | 3 | `public static double spendingCushion(Household c)` | The cushion a household's spending leaves in the bank, per household: SHARE_CUSHION_MONTHS of its take-home, the rule cushion() had before ASH4, unchanged. |
-| 6050 | 24 | `public double subscribe(int company, double offered, double price)` | Puts an offering to every household, and takes up what they will buy. |
-| 6080 | 5 | `public double offeringMeans()` | What the households would put into an offering today, in all (REV-FC2b): subscribe()'s own weighing, cell by cell, of a share (SHARE_OF_EXCESS) of what a cell that may buy shares holds past SHARE_CUSHION_MONTHS of its... |
-| 6087 | 9 | `private double offeringWant(Household c)` | One cell's want for an offering, as subscribe() weighs it: nothing for a cell that may not, or will not, buy. |
-| 6119 | 3 | `public boolean grantFounders(int company, double shares)` | Hands out a company's founding shares to the people who founded it. |
-| 6123 | 20 | `public boolean grantFounders(int company, double shares, double price)` |  |
-| 6149 | 19 | `public double creditDividend(int company, double perShare)` | Pays every household its dividend, straight into its savings. |
-| 6180 | 13 | `public double creditLendingFee(int company, double perShare)` | Pays every household the lending fee on the shares of one company it lends, per share it holds, straight into its savings (EM2): the world pays it for the shares it sold short, which the cells lend pro rata to what ea... |
-| 6204 | 16 | `public double surrenderShares(int company)` | EVERY CELL GIVES UP ITS SHARES OF ONE COMPANY, for nothing: a failed bank's resolution (0.7.14; Equity.takeAllForCity() - the old owners are wiped out, CDIC). |
-| 6222 | 5 | `public double sharesHeld(int company)` | Shares of this company the city's households hold between them. |
-| 6229 | 5 | `public double totalDividends()` | What the households were paid in dividends this month. |
-| 6237 | 1 | `public double getSavings(int row)` | ---- the row, per household of it: what the screens and the fixtures read ---- |
-| 6240 | 1 | `public double getHouseholds(int row)` | Households this row was struck for - the multiplier on every per-row figure. |
-| 6241 | 1 | `public double getDebt(int row)` |  |
-| 6242 | 1 | `public double getAfterFixed(int row)` |  |
-| 6244 | 1 | `public double getDisposable(int row)` | What one household of the row had to spend this month, from its own ledger (0.7.27: Policy's pension lines foot on it). |
-| 6246 | 1 | `public double getFixedCosts(int row)` | ...and its rent, fees and interest: what came off that before the shop - the ledger's own, so the three foot. |
-| 6247 | 1 | `public double getInterest(int row)` |  |
-| 6263 | 14 | `public double disposableWithRowMoved(int row, double rowChange)` | What one household of a row would have had to spend with the row's income moved by `rowChange` (0.7.36, the Policy spec's M11): the move split across the row's cells by advanceMonth()'s own rule - splitIncome(), by ea... |
-| 6277 | 1 | `public double getDrawn(int row)` |  |
-| 6280 | 1 | `public double getUnfunded(int row)` | What this row wanted, could not fund, and did not get. |
-| 6283 | 4 | `public boolean isCutOff(int row)` | True when the bank has stopped lending to any cell of this row - ceiling or lockout. |
-| 6287 | 1 | `public double getBorrowed(int row)` |  |
-| 6288 | 1 | `public double getRepaid(int row)` |  |
-| 6289 | 1 | `public double getBanked(int row)` |  |
-| 6290 | 1 | `public double getWant(int row)` |  |
-| 6291 | 1 | `public double getPlanned(int row)` |  |
-| 6292 | 1 | `public double getRate(int row)` |  |
-| 6295 | 4 | `public boolean isGoingShort(int row)` | True when this row is buying less food than it wants. |
-| 6301 | 1 | `public double totalSavings()` | City totals, for the headline lines on the screen. |
-| 6302 | 1 | `public double totalDebt()` |  |
-| 6303 | 1 | `public double totalInterest()` |  |
-| 6312 | 4 | `public double averageRate()` | What the families' credit lines cost them this month on average: each cell's rate weighted by what it owes - the bank's household rate plus RISK_SLOPE for every month of income owed, capped at MAX_RATE (Household.sett... |
-| 6318 | 1 | `public double totalBorrowed()` | New lending to families this month - the bank's money out the door. |
-| 6321 | 1 | `public double totalRepaid()` | ...and what came back: the cells' repayments and the estates' (HS1, the dead's debt settled from their savings). |
-| 6324 | 1 | `public double totalNetWorth()` | What every household in the city has, less what it owes. |
-
-### saving (lines 6326-6907)
+### THE TABLE (2026-09-18) (lines 4501-4801)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6346 | 44 | `public double[] toSaveArray()` | The row array an older build reads: ROWS*8+5 since 0.7.27 (ROWS*8+3 before), per household of the row. |
-| 6491 | 3 | `public double totalEmergencyBills()` | The name of every cell, in the order toCellSaveArray() writes them. |
-| 6495 | 1 | `public DebtStatistics.Snapshot debtStatistics()` |  |
-| 6501 | 1 | `public void setCarAssetPrice(java.util.function.DoubleSupplier price)` | The city's current used-car mark, injected like its rent/census readers. |
-| 6504 | 1 | `public void setAssetExchangeRate(java.util.function.DoubleSupplier rate)` | Closing exchange rate for valuing assets, distinct from the settlement's opening rate. |
-| 6507 | 3 | `public double assets(Household c)` | The assets this model has: financial holdings and cars; owner homes arrive with HO1. |
-| 6512 | 8 | `public double financialAssets(Household c)` | A cell's financial assets at this month's marks, per household (HC2). |
-| 6521 | 5 | `public String[] cellKeys()` |  |
-| 6528 | 47 | `public double[] toCellSaveArray()` | CELL_SLOTS per cell, in cellKeys() order, then the three city figures. |
-| 6587 | 175 | `public boolean restoreCells(String[] keys, double[] saved, String[] savedCompanies)` | Puts the cells back, by name. |
-| 6781 | 58 | `public void restore(double[] saved, ToDoubleBiFunction<FamilyStructure, PayTier> census)` | Puts a ROW array back, seeding every cell of the row with the row's position: the save from a build that kept the stocks per tier. |
-| 6848 | 8 | `private void seedGroceries(Household c)` | The last sale's baskets for a household from a save before 0.7.43, which carries the money measure its hunger was struck on: its plan times the share the shops handed over, against subsistence - turned into baskets by... |
-| 6858 | 1 | `public void restore(double[] saved)` | The row array alone, with no census: the cells wait for the plan to count them. |
-| 6866 | 41 | `public void redenominate(double scale)` | The households' stocks and this month's working, in the new unit. |
+| 4519 | 16 | `public double mealsWanted(double price)` | What the city's households would eat out at this price, in whole meals. |
+| 4537 | 5 | `private double mealBudget()` | What the city's households would put on a table, in money. |
+| 4556 | 7 | `private double mealBudgetOf(Household c)` | What one cell would spend eating out. |
+| 4575 | 28 | `public double takeMeals(double meals, double price)` | Hands out the meals the kitchens actually served, pro rata over who wanted them, takes the money out of savings and REMEMBERS THE MEALS. |
+| 4611 | 4 | `public void clearMealsBought()` | The month starts with no meals bought (FW6, 2026-10-25). |
+| 4617 | 1 | `public double getMealsEaten()` | Meals the city ate out in the month the hunger measure just read. |
+| 4620 | 1 | `public double getMealsBought()` | Meals the households ate out this month. |
+| 4623 | 1 | `public double getMealSpend()` | ...and what they paid for them. |
+| 4628 | 4 | `public void clearLuxuriesBought()` | ...and none of the pieces (FW6, 2026-10-25): see clearMealsBought(), and the counter's shop(). |
+| 4634 | 1 | `public double getLuxuriesBought()` | Pieces the households took this month. |
+| 4637 | 1 | `public double getLuxurySpend()` | ...and what they paid for them. |
+| 4640 | 1 | `public double getLuxuryWant()` | What every household in the city would like to put over a counter this month. |
+| 4643 | 5 | `public double carsOffered(double floorPrice)` | What the city's households would put up for sale at this floor. |
+| 4671 | 72 | `public double clearUsedCars(double newPrice, double ceiling)` | Clears the month's second-hand market: strikes a price, moves the cars that find a buyer, and pays the households that sold them. |
+| 4748 | 1 | `public double getUsedCarsOffered()` | Cars put up for sale this month, whether or not anybody took them. |
+| 4751 | 1 | `public double getUsedCarsTraded()` | ...and the ones that found a buyer. |
+| 4754 | 1 | `public double getUsedCarPrice()` | What they went for. |
+| 4767 | 3 | `public double getUsedCarShare()` | ...as a share of what a NEW one cost the month it was struck, which is the only honest denominator and is between USED_CAR_FLOOR and USED_CAR_CEILING by construction. |
+| 4772 | 1 | `public double getUsedCarSpend()` | What the buyers paid, all in. |
+| 4778 | 1 | `public double getUsedCarsFinanced()` | ...and what of that a lender advanced, which the bank has to be told about in the same month. |
+| 4781 | 1 | `public double getUsedCarLoanFees()` | ...and the bank's fee on that, added to what the buyers owe (0.7.7). |
+| 4788 | 1 | `public double getCarsBought()` | Cars the households actually took this month. |
+| 4795 | 1 | `public double getCarsFinanced()` | ...and what of that a lender advanced, which the bank has to be told about in the same month or the money audit sees a pool fall for no reason. |
+| 4798 | 1 | `public double getCarLoanFees()` | ...and the bank's fee on it, added to what the buyers owe rather than paid (0.7.7). |
 
-### HOMES OWNED (HO1) (lines 6908-7266)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6930 | 3 | **type** `public record HomeFlow(String cell, Household.HomeKey key, Household.HomePosition total, double cash)` | Homes the people left behind, in totals (the position per household times the households that moved): `cell` is the source cell's key, and null for the homes that left the city. |
-| 6931 | 1 | `public HomeFlow(String cell, Household.HomeKey key, Household.HomePosition total)` _(in HouseholdBalance.HomeFlow)_ |  |
-| 6936 | 1 | `public HomeContracts homeContracts()` |  |
-| 6950 | 5 | `private void captureEstateHomes(String cell, Household.HomeKey key, Household.HomePosition p, double households, double cash)` | An estate's homes: `households` of the cell's, and what they leave to pay on one lost. |
-| 6957 | 4 | `void captureOutboundHomes(Household.HomeKey key, Household.HomePosition p, double households)` | Leavers' homes: `households` of a cell's (package: HomeMarketCheck makes a leaver's). |
-| 6963 | 10 | `public java.util.List<HomeFlow> takeHomesToEstate()` | The homes the month's estates left (a household that died alone), in totals with their source cell, and the capture cleared: the home market sells them. |
-| 6975 | 7 | `public java.util.List<HomeFlow> takeHomesOutbound()` | The homes that left the city (leavers, bankrupt leavers, what no cell claimed, an ownerless cell's), in totals with no cell, and the capture cleared. |
-| 6983 | 5 | `private Household homeCell(String cell)` |  |
-| 6989 | 1 | `private static void checkHomeAmounts(Household.HomePosition p, String what)` |  |
-| 6992 | 7 | `private static void checkHomeAmounts(Household.HomePosition p, String what, double slack)` | ...and less than nothing only by `slack`, what a subtraction of two equal sums leaves in a saved row (HOME_DUST). |
-| 7006 | 20 | `public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings)` | A purchase: `total` homes of one kind (totals, not per household) go to the cell's owners, at the cell's average, and the cash they paid comes out of the cell's savings. |
-| 7036 | 24 | `public java.util.List<HomeFlow> takeDefaults(double rate)` | The homes in arrears that default: `rate` of the homes behind, in every cell. |
-| 7066 | 18 | `java.util.List<HomeFlow> loseHomes(int recipe, double share)` | Homes of a recipe destroyed (HO1; HomeMarket.destroyed()): the share of every cell's positions in it that goes, every total of it in that share, its loans too, and what went, in totals with its source cell. |
-| 7090 | 7 | `void oweOnLost(String cell, Household.HomeKey key, Household.HomePosition total)` | ...and what is still owed on them, a total: a personal debt of the households whose homes they were (REV-HO1's second look, 3). |
-| 7099 | 7 | `double payFromSavings(String cell, double amount, double saved)` | What some of a cell's households pay out of their savings, a total: no more than `households` of them have saved. |
-| 7108 | 6 | `public void receiveCash(String cell, double amount)` | A defaulted seller's surplus: the amount, shared over the cell's households, into their savings. |
-| 7119 | 3 | `public void receiveEstateCash(String cell, double amount)` | An estate's net home proceeds, paid as passOn() pays the cash of an estate: to the heirs of the source cell's tier and stage first, then the tier's, then the city's working households, by grown-ups; with none, to the ... |
-| 7128 | 32 | `public void receiveEstateCash(java.util.Map<String, Double> amounts)` | Several cells' estate cash, each paid as receiveEstateCash(cell, amount) pays it, in the map's order: the census and the one stock a dollar estate moves (the savings; the others have no part in it) are built once for ... |
-| 7162 | 12 | **type** `public static final class HomeRow` | One cell's owned homes in a save, PER HOUSEHOLD of the cell (Gson-friendly: public fields, no constructor). |
-| 7179 | 19 | **type** `static final class Packed extends com.google.gson.TypeAdapter<double[]>` | A row's contracts as one Base64 string of their doubles' bits, in order (HO1): a city of owners holds up to 360 in each of some thousands of rows, and the save wrote each on its own line (24 MB of a 35 MB save at mont... |
-| 7180 | 6 | `public void write(com.google.gson.stream.JsonWriter out, double[] v) throws java.io.IOException` _(in HouseholdBalance.Packed)_ |  |
-| 7186 | 11 | `public double[] read(com.google.gson.stream.JsonReader in) throws java.io.IOException` _(in HouseholdBalance.Packed)_ |  |
-| 7200 | 15 | `public java.util.List<HomeRow> homePositionsForSave()` | Every position in the cells, per household, cell by cell and kind by kind, for the save. |
-| 7221 | 43 | `public void restoreHomePositions(java.util.List<HomeRow> rows, java.util.List<HomeContracts.Contract> contracts)` | Loads the positions a save held, replacing every cell's: the whole list is checked first and nothing changes if any row is refused (an unknown cell, a figure negative or not finite, a loan on a contract the list has n... |
-| 7265 | 1 | `private static boolean close(double held, double struck)` |  |
-
-### the owners' bills (HO1) (lines 7267-7504)
+### THE MARKET (lines 4802-4870)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7281 | 4 | `public void setHomeTerms(java.util.function.Function<Household.HomeKey, HomeMarket.Charge> charges, java.util.function.ToDouble...` | Sets where the owners' unit charges and the day's mortgage rate come from: Game sets them before each settlement. |
-| 7287 | 18 | **type** `private static final class OwnerLine` | One position's bill for the month, per household of its cell: the loans' payments split into interest and principal, the unit charges on its homes, and the cure of what is owed. |
-| 7291 | 12 | `OwnerLine(Household.HomeKey key, Household.HomePosition p, HomeMarket.Charge ch)` _(in HouseholdBalance.OwnerLine)_ |  |
-| 7303 | 1 | `double total()` _(in HouseholdBalance.OwnerLine)_ |  |
-| 7306 | 10 | `private java.util.List<OwnerLine> ownerLinesOf(Household c)` |  |
-| 7325 | 17 | **type** `private static final class ByRecipe` | A sum of money a recipe, by its id. |
-| 7328 | 5 | `void add(int recipe, double v)` _(in HouseholdBalance.ByRecipe)_ |  |
-| 7333 | 1 | `void clear()` _(in HouseholdBalance.ByRecipe)_ |  |
-| 7334 | 1 | `void scale(double f)` _(in HouseholdBalance.ByRecipe)_ |  |
-| 7335 | 1 | `double total()` _(in HouseholdBalance.ByRecipe)_ |  |
-| 7336 | 5 | `java.util.TreeMap<Integer, Double> map()` _(in HouseholdBalance.ByRecipe)_ |  |
-| 7346 | 9 | `private void clearOwnerMonth()` |  |
-| 7356 | 8 | `private void scaleOwnerMonth(double scale)` |  |
-| 7371 | 33 | `private void payOwnerBills(Household c, java.util.List<OwnerLine> lines, double bill)` | Pays a cell's owner bills after its settlement: the unpaid part is the lesser of the bill and the cell's unfunded hole times the share of its households that were billed (the hole is spread over its households), the p... |
-| 7409 | 11 | `private void homeMonth()` | The loans' month, once the cells' bills are paid: every contract a payment on and one whose term has ended at the day's rate (HomeContracts.advance()), the cells' sums struck from them, and a lost home's debt that is ... |
-| 7422 | 9 | `double settleOwners(Household c, double hole)` | One cell's owner bills alone, with `hole` a household it could not fund, settled as advanceMonth() settles them and the loans' month with them, and what they came to a household: the harness's month, of a city of one ... |
-| 7433 | 1 | `public double homeBillsPrincipal(boolean insured)` | The month's owner bills PAID, totals over the households (HO1): the principal the bank was paid, of insured loans or all of them. |
-| 7434 | 1 | `public double homeBillsPrincipal()` |  |
-| 7436 | 1 | `public double homeBillsInterest(boolean insured)` | ...the interest, of insured loans or all of them (the cure of what was owed on a loan is interest). |
-| 7437 | 1 | `public double homeBillsInterest()` |  |
-| 7439 | 1 | `public double homeBillsTax()` | ...the property tax, for the treasury. |
-| 7441 | 1 | `public java.util.Map<Integer, Double> homeBillsFees()` | ...the common fees by recipe, for the common accounts (a copy), and their sum. |
-| 7442 | 1 | `public double homeBillsFeesTotal()` |  |
-| 7444 | 1 | `public double homeBillsCosts()` | ...the private costs, for Real Estate. |
-| 7446 | 1 | `public java.util.Map<Integer, Double> homeBillsCostsByRecipe()` | ...by the building they are for (HomeMarket.serviceOf() tells the manager's own work in them from what it paid on). |
-| 7448 | 1 | `public double homeBillsBilled()` | Everything the month's owners were billed, and what they paid; the difference is the unpaid. |
-| 7449 | 1 | `public double homeBillsPaid()` |  |
-| 7451 | 1 | `public double homeBillsUnpaidInterest()` | The month's owner bills NOT paid, by part: arrears on the positions, no recipient's income (the interest and the cure of the loan, the principal that stays in the balance, tax, fees, costs), and their sum. |
-| 7452 | 1 | `public double homeBillsUnpaidPrincipal()` |  |
-| 7453 | 1 | `public double homeBillsUnpaidTax()` |  |
-| 7454 | 1 | `public double homeBillsUnpaidFees()` |  |
-| 7455 | 1 | `public double homeBillsUnpaidCosts()` |  |
-| 7456 | 1 | `public double homeBillsUnpaid()` |  |
-| 7458 | 1 | `public double ownerBillOf(String cell)` | What a cell's owners were billed this month per household of the cell (0 for a cell with none, or one skipped by the settlement). |
-| 7461 | 1 | **type** `public record OwnerCohort(String cell, HousingInventory.Key home, double homes, double billPerHome)` | One cell's owner households of one class (insured or not): the homes they hold, one household living in each, and what each home costs its owner a month at the positions NOW (the mortgage, the tax, the fee and the cos... |
-| 7468 | 25 | `public java.util.List<OwnerCohort> ownerCohorts()` | The owner cohorts, cell by cell and class by class (HO1): what Parking asks of the households that live in the homes they own, the cars of whom lease the pool's bays past the home's own like a renter's. |
-| 7495 | 1 | `public double owners(String cell)` | The share of one cell's households that own their home, per household of the cell. |
-| 7498 | 5 | `public double ownerHouseholds()` | The households that own their home, in the whole city. |
+| 4815 | 6 | `public void setMarket(Exchange exchange, Equity register, Bank bank)` |  |
+| 4827 | 15 | `private void rebuildLiquidity()` | The waterfall's two sales, in one object: the city's paper to the bank's desk first (0.7.1), then shares on the exchange. |
+| 4849 | 1 | `Household[] cellsForMarket()` | The cells, for the exchange and the bond market to post their orders from (0.7.12 round 2: each household type is its own participant). |
+| 4852 | 5 | `public void splitShares(int company, double k)` | A split or consolidation: every household's count of the company by the factor. |
+| 4859 | 4 | `public double marketValueOfShares()` | What the households' shares are worth at the exchange's price - the last trade on each book, or fair value before one. |
+| 4865 | 5 | `public double totalSold()` | What the households raised this month selling shares to cover the shop. |
+
+### THE WORLD'S PAPER (lines 4871-4888)
+
+### THE ROUNDING FLOOR, AND WHY IT IS SEEDED (2026-09-16) (lines 4889-5087)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4925 | 3 | `public void seedConstants(double unit)` | Re-seeds the floor at a given unit. |
+| 4945 | 1 | `boolean owes(Household c)` | WHETHER A CELL OWES ANYTHING, READ AT THE SAME FLOOR (0.7.12 round 6). |
+| 4948 | 6 | `public double debtFreeShare(Household c)` | Share whose cash may buy investments: cards/exclusion belong to their holders, not every neighbour (HC1). |
+| 4958 | 3 | `public void setExchangeRate(double localPerUsd)` |  |
+| 4962 | 1 | `public double getExchangeRate()` |  |
+| 4968 | 1 | `static double foreignCouponUsd(double dollars, double worldRate)` | The existing foreign coupon is paid home; the USD principal stays abroad. |
+| 4982 | 71 | `public void investAbroad(double depositRate, double worldRate, double rate)` | Every household decides where to keep its idle money: what is past the cushion goes abroad towards the target share, a little a month; what is abroad comes home when the target falls. |
+| 5055 | 5 | `public double totalAbroadUsd()` | Dollars every household holds abroad. |
+| 5062 | 1 | `public double totalAbroadValue()` | ...worth this much at home, at the month's rate. |
+| 5065 | 5 | `public double getSentAbroad()` | Sent abroad this month, all households, local money. |
+| 5072 | 5 | `public double getBroughtHome()` | Brought home this month - to keep to the target or to eat - all households, local money. |
+| 5079 | 5 | `public double getForeignInterest()` | What the world paid the households this month, rolled abroad. |
+| 5086 | 1 | `public double getAbroadTakenAway()` | Dollars that left with the households that left this month. |
+
+### THE CITY'S PAPER, AT HOME (0.7.1) (lines 5088-5340)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5141 | 4 | **type** `public interface PaperDesk` | Where the households' paper is sold, for what, and what it does to the paper on the other side. |
+| 5143 | 1 | `void buy(double face, double cash, double heldBefore)` _(in HouseholdBalance.PaperDesk)_ | The desk buys face / heldBefore of the opening household book for this much cash. |
+| 5149 | 1 | `PaperDesk paperDesk()` | The desk as set, for a harness that watches what it buys (BondPremiumCheck section 3). |
+| 5151 | 4 | `public void setPaperDesk(PaperDesk desk)` |  |
+| 5166 | 3 | `public void setPaperRatio(double ratio)` |  |
+| 5170 | 1 | `public double getPaperRatio()` |  |
+| 5183 | 3 | `public void setSpendFactor(double factor)` |  |
+| 5188 | 1 | `public double getSpendFactor()` | The factor the last plan was struck at. |
+| 5191 | 1 | `public double totalPaper()` | Every cell's paper, at face - DebtManager.householdPrincipal() from the other side. |
+| 5194 | 1 | `public double marketValueOfPaper()` | ...at this month's market value. |
+| 5197 | 5 | `public double totalPaperSold()` | Sold to the desk this month, all households, in cash. |
+| 5204 | 5 | `public double totalPaperIncome()` | Coupons and principal the city paid the households on their paper this month. |
+| 5210 | 3 | `private boolean mayBuyPaper(Household c)` |  |
+| 5214 | 3 | `private double spareFor(Household c)` |  |
+| 5219 | 5 | `public double spareForPaper()` | What every eligible household could put into paper: savings past the cushion, in total. |
+| 5231 | 17 | `public double buyAtIssue(double cash, double facePerCash)` | The households buy at issue: this much cash in total, from each eligible cell pro rata to what is past its cushion, for this much face per dollar. |
+| 5250 | 3 | `private double paperWeight(Household c, double total)` | Pro rata to the paper held: what a dollar of face in the households' book is spread as, cell by cell. |
+| 5255 | 13 | `public void creditPaperCoupon(double total)` | A coupon on the households' share, into savings and the month's investment income, pro rata to the paper. |
+| 5270 | 13 | `public void creditPaperPrincipal(double face)` | Principal on their share, into savings with the paper down by the same, pro rata. |
+| 5291 | 10 | `public void creditPaperBuyback(double face, double price)` | A bond bought back: this much of their face off the paper, this much of the price into savings, pro rata. |
+| 5303 | 10 | `private double sellPaperToDesk(Household c, double needPer)` | One cell sells to the desk for up to needPer a household. |
+| 5323 | 17 | `public double sellPaperForSpread(double bookYield, double depositRate)` | THE SPREAD HAS GONE: when the households' paper yields no more than the bank pays savers, the target for it is nothing, and they sell a little a month - HOME_SPEED of it, the pace the dollars abroad come home at - int... |
+
+### THE BUSINESSES' BONDS, AT HOME (0.7.12) (lines 5341-5606)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5358 | 4 | `public void setBondMarket(BondMarket market)` |  |
+| 5371 | 3 | `public void setBondRatio(double ratio)` |  |
+| 5375 | 1 | `public double getBondRatio()` |  |
+| 5379 | 1 | `public double getBondsTakenAway()` |  |
+| 5382 | 1 | `public double totalBonds()` | Every cell's bonds, at face: the households' face in every bond. |
+| 5385 | 1 | `public double marketValueOfBonds()` | ...at this month's value. |
+| 5388 | 5 | `public double totalBondsSold()` | Sold this month, in cash, and the coupons and principal received. |
+| 5394 | 5 | `public double totalBondIncome()` |  |
+| 5401 | 1 | `public double getBonds(int row)` | One row's bonds, per household of the row. |
+| 5404 | 5 | `public double bondFaceHeld(int id)` | Every cell's face in one bond, together. |
+| 5411 | 7 | `public Household cellByKey(String key)` | The cell with this key, or null - from an index built once, because the markets ask on every fill. |
+| 5421 | 1 | `public double bondSpare()` | What every eligible household could put into bonds: savings past the cushion - the city's paper's rule. |
+| 5424 | 1 | `public double bondSpare(Household c)` | ...one cell's, every household of it: nothing for a cell that may not buy (the city's paper's eligibility). |
+| 5433 | 19 | `public double payForBonds(int id, double cash, double face)` | A new issue's households' part, at issue: this much cash out of every eligible cell's savings past its cushion, pro rata, for this much face of the bond, which each cell holds in the same proportion. |
+| 5464 | 30 | `public double creditBondCoupons(java.util.Map<String, Double> dueByCell)` | THE MONTH'S COUPONS, to the cells that held the bonds at the record date (BondMarket.strikeCoupons()): into savings and the month's investment income. |
+| 5496 | 13 | `public double creditBondPrincipal(int id)` | One bond's principal at maturity: every cell paid its own face of it, into savings, and the bond gone from it. |
+| 5516 | 14 | `public void writeDownBonds(java.util.Collection<Integer> ids, double keep)` | A default on one issuer's bonds together: every cell's face of each down to this share, and its total recounted once - a slice writes an issuer's bonds down every month it is past the curve's floor, and a recount per ... |
+| 5532 | 12 | `public double writeDownBonds(int id, double keep)` | A default on one bond: every cell's face of it down to this share. |
+| 5548 | 10 | `public java.util.Map<String, java.util.Map<String, Double>> bondsByCellToSave()` | Every cell's bonds, per household, by the cell's key and the bond's id: the save's (0.7.12 round 2). |
+| 5564 | 16 | `public void restoreBondsByCell(java.util.Map<String, java.util.Map<String, Double>> saved)` | ...back, by name: a cell this build does not have is dropped, as the cell arrays' rule is, and a bond id that does not parse is skipped. |
+| 5591 | 15 | `public void claimPooledBonds(java.util.Map<Integer, Double> poolById)` | A SAVE FROM ROUND 1 held the households' bonds as one pool, each cell with a claim on it at face (Household.bonds): the pool is handed to the cells by those claims - every bond's households' face split across the cell... |
+
+### the people outside the families (lines 5607-5681)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5610 | 1 | `public double getEvicted()` | Out-of-work households that lost their home this month. |
+| 5613 | 1 | `public double totalStudentBorrowed()` | Student loans drawn this month, all students - the treasury's money out. |
+| 5616 | 1 | `public double totalStudentRepaid()` | ...and repaid by graduates, the treasury's money back: principal, which is what the journal's line carries. |
+| 5619 | 1 | `public double totalStudentInterest()` | ...and the interest the graduates paid on top of it this month: the treasury's revenue. |
+| 5622 | 3 | `public double studentInterestAt(double annualRate)` | What a month's interest would come to at an annual rate, on the balances that are charged it - for a screen previewing a rate. |
+| 5627 | 1 | `public double totalStudentDebt()` | What every household owes the treasury in student loans. |
+| 5630 | 3 | `public double totalGraduateDebt()` | ...and the part of it that is in repayment: the graduates' balances, which the rate is charged on. |
+| 5635 | 1 | `public double getStudentDebtTakenAway()` | Student loans that left the city with graduates who left. |
+| 5656 | 1 | `public void setGraduates(double people)` | THE GRADUATES LEAVE THE STUDENT BODY WITH THEIR LOANS. |
+| 5659 | 1 | `public double getLastGraduated()` | Students who left the student body with what they carried, at the last month's census. |
+| 5662 | 1 | `public double getGraduating()` | The students who finished and wait for the next census to carry their loans (setGraduates()). |
+| 5673 | 1 | `public double[] graduatesToSave()` | ...AND BOTH ACROSS A SAVE (0.7.63). |
+| 5676 | 5 | `public void restoreGraduates(double[] saved)` | ...and back; null, a save from before 0.7.63, leaves both at nothing, as every load until then did. |
+
+### what the bank is owed (lines 5682-5886)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5685 | 1 | `public double getWrittenOff()` | Written off this month, which is the bank's loss. |
+| 5688 | 1 | `public double getSeizedAtBankruptcy()` | What the month's bankrupt households' savings repaid the bank with, before the rest was written off (HL1): already in totalRepaid(). |
+| 5691 | 1 | `public double getTakenAway()` | Savings that left the city with the households that left. |
+| 5694 | 1 | `public double getArrivedWith()` | What the month's newcomers brought as their opening buffer (OPENING_BUFFER_MONTHS): money from abroad into the savings. |
+| 5697 | 1 | `public double getUnfunded()` | Bills the sellers booked in full and the households could not fund, this month, summed over the households (HL1: an open fault, named for HL2). |
+| 5700 | 1 | `public double getUnsettledIncome()` | Income the month's rows were handed with no positive recipient weight (HL1 reconciliation). |
+| 5703 | 1 | `public double getUnsettledFees()` | Fees the month's rows were billed that no settled cell was charged (HL1: an open fault, named for HL2). |
+| 5706 | 1 | `public double getUnsettledShopping()` | Shopping the month's rows were billed for that no settled cell paid (HL1: an open fault, named for HL2). |
+| 5709 | 1 | `public double getUnsettledRent()` | Rent booked without a positive household recipient (HL1 reconciliation). |
+| 5712 | 1 | `public double getLastParkingBilled()` | RES4: the parking the month's settled cells were billed: Real Estate's bays let plus the common accounts' receipts. |
+| 5715 | 1 | `public void restoreParkingBilled(double saved)` | RES4: the month's parking bill put back from a save (REV-RES4); a save without it reads 0, as does a figure that is not finite or is negative. |
+| 5718 | 1 | `public double getCensusStranded()` | Savings the census left in a pool nobody is handed (HL1: an open fault, named for HL2). |
+| 5721 | 1 | `public double getCensusCreated()` | Savings the census made, a growing cell with no grown-ups keeping its per-household savings on more households (HL1: an open fault, named for HL2). |
+| 5724 | 1 | `public double getBankrupt(int row)` | Households discharged this month, and the share of them leaving the city. |
+| 5725 | 1 | `public double getLeavingCity()` |  |
+| 5728 | 3 | **type** `public record BankruptcyDepartures(double[] ages, double[] stages)` | The actual source families, rather than a city-wide average household size. |
+| 5729 | 1 | `public double people()` _(in HouseholdBalance.BankruptcyDepartures)_ |  |
+| 5733 | 28 | `public BankruptcyDepartures prepareBankruptcyDepartures(PopulationCohorts cohorts)` | Bound one source-preserving departure plan to the people still alive this month. |
+| 5763 | 9 | `public BankruptcyDepartures limitBankruptcyDepartures(BankruptcyDepartures plan, double admitted)` | Migration may cap total departures; apply that same cap to every source and its cash. |
+| 5774 | 1 | `public boolean isLockedOut(int row)` | True when any cell of the row the bank has stopped lending to is still locked out. |
+| 5777 | 7 | `public int getLockout(int row)` | Legacy row indicator: a shut-out share exists; the actual position is Household.shutOut(). |
+| 5786 | 1 | `public double bookOwed()` | Everything the households owe the bank. |
+| 5789 | 8 | `public double homeMortgageBalance(boolean insured)` | What the households owe on their home mortgages (HO1) of one kind, insured or not: every cell's position balance times its households, over the kinds whose HomeKey says so (a lost home's debt has no insurer). |
+| 5799 | 8 | `public double lostHomeBalance()` | ...the part of the uninsured owed on homes that are gone: a debt no property secures, whatever the loan was (HomeKey.lost). |
+| 5815 | 21 | `void censusOnly(ToDoubleBiFunction<FamilyStructure, PayTier> census)` | The census alone (HS1): the month's flows used up, the pool, the fold - no month settled and nobody arriving with a buffer, so a harness reads what the people carried to the cent (HouseholdFlowCheck). |
+| 5853 | 33 | `public void planOnly(ToDoubleBiFunction<FamilyStructure, PayTier> census, double[] rowDisposable, double rentPerHousehold, doub...` | The plan alone, without settling a month. |
+
+### reading (lines 5887-6030)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5890 | 1 | `public double getSpendingCapacity()` | What the shops can sell next month, in money. |
+| 5893 | 1 | `public double getWantedSpend()` | What they would spend if money were no object - the demand behind the cap. |
+| 5896 | 1 | `public double getSubsistence(int row)` | One basket a head, per household of the row: what going short is measured against. |
+| 5909 | 12 | `public double[] plannedShare()` | The share of each row's groceries, for splitting what retail actually sold back across the rows. |
+| 5930 | 10 | `private void countHunger()` | The hungry, on the census the month settles (PH1): each cell's people at the last sale as they lived it, whichever cell they bought from, out of the people it measured. |
+| 5946 | 1 | `public boolean isHungerMeasured()` | Whether the last sale measured anybody who is here: without one the hunger has no reading (a city's first month, or a city of newcomers alone), and no screen may say that everybody eats. |
+| 5949 | 1 | `public double getMeasuredPeople()` | The people here the last sale measured: what the hunger is a share of. |
+| 5952 | 5 | `public double getUnmeasuredPeople()` | The people here it did not, who buy their own food: who came since. |
+| 5964 | 3 | `public double getHungerRate()` | Share of the people the last sale measured who went short of food, 0-1. |
+| 5968 | 1 | `public double getHungryPeople()` |  |
+| 5976 | 3 | `public double getHungerPricedOut()` | Of getHungerRate(), the share of the city short of a basket that could not afford one at the price - the money half, at full shelves - and the share the shelves left short (0.7.45): the two add to the rate. |
+| 5981 | 1 | `public double getHungerShortOfStock()` | ...and the rest of it: the shelves ran short. |
+| 5992 | 1 | `public double getHungryAtFullShelves()` | Of getHungryPeople(), the ones who would have gone hungry even with the shelves full: the baskets they asked for at the price (0.7.43; their own plan until then), every one handed over, came up short of a basket - the... |
+| 6004 | 1 | `public double getDeliveredShare()` | The share of what households asked for at the price (0.7.43; what they planned to buy until then) that the shops could hand over - and therefore which of the two hungers is biting. |
+| 6017 | 13 | `public void creditDepositInterest(double total)` | Interest the bank paid on what these households have saved. |
+
+### THEFT (2026-09-11) (lines 6031-6109)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6050 | 16 | `public double takeFromSavings(double total)` | Takes up to `total` from the households' savings, each cell in proportion to what it has saved. |
+| 6080 | 8 | `public double creditableWeight(double[] weight)` | Of a weight per cell, in the cells' order, the part creditByWeight would pay: the cells with households in them (HS2, 2026-11-19). |
+| 6095 | 11 | `public double creditByWeight(double total, double[] weight)` | Credits `total` to the cells in proportion to a weight per cell, in the cells' order - what the offenders' households took home. |
+| 6108 | 1 | `public double getDepositInterest()` | What the bank paid the city's savers this month. |
+
+### THE OFFER (lines 6110-6466)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6155 | 3 | `public static double cushion(Household c)` | The cushion itself, per household: SHARE_CUSHION_MONTHS of the larger of its take-home and its month's outgoings (Household.everyday: its recurring bills, then the basket and what income adds to it, the wealth term ap... |
+| 6171 | 3 | `public static double spendingCushion(Household c)` | The cushion a household's spending leaves in the bank, per household: SHARE_CUSHION_MONTHS of its take-home, the rule cushion() had before ASH4, unchanged. |
+| 6191 | 24 | `public double subscribe(int company, double offered, double price)` | Puts an offering to every household, and takes up what they will buy. |
+| 6221 | 5 | `public double offeringMeans()` | What the households would put into an offering today, in all (REV-FC2b): subscribe()'s own weighing, cell by cell, of a share (SHARE_OF_EXCESS) of what a cell that may buy shares holds past SHARE_CUSHION_MONTHS of its... |
+| 6228 | 9 | `private double offeringWant(Household c)` | One cell's want for an offering, as subscribe() weighs it: nothing for a cell that may not, or will not, buy. |
+| 6260 | 3 | `public boolean grantFounders(int company, double shares)` | Hands out a company's founding shares to the people who founded it. |
+| 6264 | 20 | `public boolean grantFounders(int company, double shares, double price)` |  |
+| 6290 | 19 | `public double creditDividend(int company, double perShare)` | Pays every household its dividend, straight into its savings. |
+| 6321 | 13 | `public double creditLendingFee(int company, double perShare)` | Pays every household the lending fee on the shares of one company it lends, per share it holds, straight into its savings (EM2): the world pays it for the shares it sold short, which the cells lend pro rata to what ea... |
+| 6345 | 16 | `public double surrenderShares(int company)` | EVERY CELL GIVES UP ITS SHARES OF ONE COMPANY, for nothing: a failed bank's resolution (0.7.14; Equity.takeAllForCity() - the old owners are wiped out, CDIC). |
+| 6363 | 5 | `public double sharesHeld(int company)` | Shares of this company the city's households hold between them. |
+| 6370 | 5 | `public double totalDividends()` | What the households were paid in dividends this month. |
+| 6378 | 1 | `public double getSavings(int row)` | ---- the row, per household of it: what the screens and the fixtures read ---- |
+| 6381 | 1 | `public double getHouseholds(int row)` | Households this row was struck for - the multiplier on every per-row figure. |
+| 6382 | 1 | `public double getDebt(int row)` |  |
+| 6383 | 1 | `public double getAfterFixed(int row)` |  |
+| 6385 | 1 | `public double getDisposable(int row)` | What one household of the row had to spend this month, from its own ledger (0.7.27: Policy's pension lines foot on it). |
+| 6387 | 1 | `public double getFixedCosts(int row)` | ...and its rent, fees and interest: what came off that before the shop - the ledger's own, so the three foot. |
+| 6388 | 1 | `public double getInterest(int row)` |  |
+| 6404 | 14 | `public double disposableWithRowMoved(int row, double rowChange)` | What one household of a row would have had to spend with the row's income moved by `rowChange` (0.7.36, the Policy spec's M11): the move split across the row's cells by advanceMonth()'s own rule - splitIncome(), by ea... |
+| 6418 | 1 | `public double getDrawn(int row)` |  |
+| 6421 | 1 | `public double getUnfunded(int row)` | What this row wanted, could not fund, and did not get. |
+| 6424 | 4 | `public boolean isCutOff(int row)` | True when the bank has stopped lending to any cell of this row - ceiling or lockout. |
+| 6428 | 1 | `public double getBorrowed(int row)` |  |
+| 6429 | 1 | `public double getRepaid(int row)` |  |
+| 6430 | 1 | `public double getBanked(int row)` |  |
+| 6431 | 1 | `public double getWant(int row)` |  |
+| 6432 | 1 | `public double getPlanned(int row)` |  |
+| 6433 | 1 | `public double getRate(int row)` |  |
+| 6436 | 4 | `public boolean isGoingShort(int row)` | True when this row is buying less food than it wants. |
+| 6442 | 1 | `public double totalSavings()` | City totals, for the headline lines on the screen. |
+| 6443 | 1 | `public double totalDebt()` |  |
+| 6444 | 1 | `public double totalInterest()` |  |
+| 6453 | 4 | `public double averageRate()` | What the families' credit lines cost them this month on average: each cell's rate weighted by what it owes - the bank's household rate plus RISK_SLOPE for every month of income owed, capped at MAX_RATE (Household.sett... |
+| 6459 | 1 | `public double totalBorrowed()` | New lending to families this month - the bank's money out the door. |
+| 6462 | 1 | `public double totalRepaid()` | ...and what came back: the cells' repayments and the estates' (HS1, the dead's debt settled from their savings). |
+| 6465 | 1 | `public double totalNetWorth()` | What every household in the city has, less what it owes. |
+
+### saving (lines 6467-7068)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6487 | 44 | `public double[] toSaveArray()` | The row array an older build reads: ROWS*8+5 since 0.7.27 (ROWS*8+3 before), per household of the row. |
+| 6632 | 3 | `public double totalEmergencyBills()` | The name of every cell, in the order toCellSaveArray() writes them. |
+| 6636 | 1 | `public DebtStatistics.Snapshot debtStatistics()` |  |
+| 6642 | 1 | `public void setCarAssetPrice(java.util.function.DoubleSupplier price)` | The city's current used-car mark, injected like its rent/census readers. |
+| 6645 | 1 | `public void setAssetExchangeRate(java.util.function.DoubleSupplier rate)` | Closing exchange rate for valuing assets, distinct from the settlement's opening rate. |
+| 6648 | 3 | `public double assets(Household c)` | The assets this model has: financial holdings and cars; owner homes arrive with HO1. |
+| 6653 | 8 | `public double financialAssets(Household c)` | A cell's financial assets at this month's marks, per household (HC2). |
+| 6662 | 5 | `public String[] cellKeys()` |  |
+| 6669 | 47 | `public double[] toCellSaveArray()` | CELL_SLOTS per cell, in cellKeys() order, then the three city figures. |
+| 6728 | 176 | `public boolean restoreCells(String[] keys, double[] saved, String[] savedCompanies)` | Puts the cells back, by name. |
+| 6906 | 1 | `public double hungerMeasuredToSave()` | The measured people to a save (REV-MKR2, 2026-11-30): beside the two arrays, whose slot for the people stays everybody here. |
+| 6909 | 3 | `public void restoreHungerMeasured(Double saved)` | ...and back, after the cells: null on a save from before it, which keeps measuredAsItWas(). |
+| 6918 | 4 | `private double measuredAsItWas()` | The measured people of a save that does not say: everybody it counted, as it read its own hunger, in a city that has made a sale; nobody in one that has made none, which read as fed and had fed nobody. |
+| 6941 | 59 | `public void restore(double[] saved, ToDoubleBiFunction<FamilyStructure, PayTier> census)` | Puts a ROW array back, seeding every cell of the row with the row's position: the save from a build that kept the stocks per tier. |
+| 7009 | 8 | `private void seedGroceries(Household c)` | The last sale's baskets for a household from a save before 0.7.43, which carries the money measure its hunger was struck on: its plan times the share the shops handed over, against subsistence - turned into baskets by... |
+| 7019 | 1 | `public void restore(double[] saved)` | The row array alone, with no census: the cells wait for the plan to count them. |
+| 7027 | 41 | `public void redenominate(double scale)` | The households' stocks and this month's working, in the new unit. |
+
+### HOMES OWNED (HO1) (lines 7069-7427)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7091 | 3 | **type** `public record HomeFlow(String cell, Household.HomeKey key, Household.HomePosition total, double cash)` | Homes the people left behind, in totals (the position per household times the households that moved): `cell` is the source cell's key, and null for the homes that left the city. |
+| 7092 | 1 | `public HomeFlow(String cell, Household.HomeKey key, Household.HomePosition total)` _(in HouseholdBalance.HomeFlow)_ |  |
+| 7097 | 1 | `public HomeContracts homeContracts()` |  |
+| 7111 | 5 | `private void captureEstateHomes(String cell, Household.HomeKey key, Household.HomePosition p, double households, double cash)` | An estate's homes: `households` of the cell's, and what they leave to pay on one lost. |
+| 7118 | 4 | `void captureOutboundHomes(Household.HomeKey key, Household.HomePosition p, double households)` | Leavers' homes: `households` of a cell's (package: HomeMarketCheck makes a leaver's). |
+| 7124 | 10 | `public java.util.List<HomeFlow> takeHomesToEstate()` | The homes the month's estates left (a household that died alone), in totals with their source cell, and the capture cleared: the home market sells them. |
+| 7136 | 7 | `public java.util.List<HomeFlow> takeHomesOutbound()` | The homes that left the city (leavers, bankrupt leavers, what no cell claimed, an ownerless cell's), in totals with no cell, and the capture cleared. |
+| 7144 | 5 | `private Household homeCell(String cell)` |  |
+| 7150 | 1 | `private static void checkHomeAmounts(Household.HomePosition p, String what)` |  |
+| 7153 | 7 | `private static void checkHomeAmounts(Household.HomePosition p, String what, double slack)` | ...and less than nothing only by `slack`, what a subtraction of two equal sums leaves in a saved row (HOME_DUST). |
+| 7167 | 20 | `public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings)` | A purchase: `total` homes of one kind (totals, not per household) go to the cell's owners, at the cell's average, and the cash they paid comes out of the cell's savings. |
+| 7197 | 24 | `public java.util.List<HomeFlow> takeDefaults(double rate)` | The homes in arrears that default: `rate` of the homes behind, in every cell. |
+| 7227 | 18 | `java.util.List<HomeFlow> loseHomes(int recipe, double share)` | Homes of a recipe destroyed (HO1; HomeMarket.destroyed()): the share of every cell's positions in it that goes, every total of it in that share, its loans too, and what went, in totals with its source cell. |
+| 7251 | 7 | `void oweOnLost(String cell, Household.HomeKey key, Household.HomePosition total)` | ...and what is still owed on them, a total: a personal debt of the households whose homes they were (REV-HO1's second look, 3). |
+| 7260 | 7 | `double payFromSavings(String cell, double amount, double saved)` | What some of a cell's households pay out of their savings, a total: no more than `households` of them have saved. |
+| 7269 | 6 | `public void receiveCash(String cell, double amount)` | A defaulted seller's surplus: the amount, shared over the cell's households, into their savings. |
+| 7280 | 3 | `public void receiveEstateCash(String cell, double amount)` | An estate's net home proceeds, paid as passOn() pays the cash of an estate: to the heirs of the source cell's tier and stage first, then the tier's, then the city's working households, by grown-ups; with none, to the ... |
+| 7289 | 32 | `public void receiveEstateCash(java.util.Map<String, Double> amounts)` | Several cells' estate cash, each paid as receiveEstateCash(cell, amount) pays it, in the map's order: the census and the one stock a dollar estate moves (the savings; the others have no part in it) are built once for ... |
+| 7323 | 12 | **type** `public static final class HomeRow` | One cell's owned homes in a save, PER HOUSEHOLD of the cell (Gson-friendly: public fields, no constructor). |
+| 7340 | 19 | **type** `static final class Packed extends com.google.gson.TypeAdapter<double[]>` | A row's contracts as one Base64 string of their doubles' bits, in order (HO1): a city of owners holds up to 360 in each of some thousands of rows, and the save wrote each on its own line (24 MB of a 35 MB save at mont... |
+| 7341 | 6 | `public void write(com.google.gson.stream.JsonWriter out, double[] v) throws java.io.IOException` _(in HouseholdBalance.Packed)_ |  |
+| 7347 | 11 | `public double[] read(com.google.gson.stream.JsonReader in) throws java.io.IOException` _(in HouseholdBalance.Packed)_ |  |
+| 7361 | 15 | `public java.util.List<HomeRow> homePositionsForSave()` | Every position in the cells, per household, cell by cell and kind by kind, for the save. |
+| 7382 | 43 | `public void restoreHomePositions(java.util.List<HomeRow> rows, java.util.List<HomeContracts.Contract> contracts)` | Loads the positions a save held, replacing every cell's: the whole list is checked first and nothing changes if any row is refused (an unknown cell, a figure negative or not finite, a loan on a contract the list has n... |
+| 7426 | 1 | `private static boolean close(double held, double struck)` |  |
+
+### the owners' bills (HO1) (lines 7428-7665)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7442 | 4 | `public void setHomeTerms(java.util.function.Function<Household.HomeKey, HomeMarket.Charge> charges, java.util.function.ToDouble...` | Sets where the owners' unit charges and the day's mortgage rate come from: Game sets them before each settlement. |
+| 7448 | 18 | **type** `private static final class OwnerLine` | One position's bill for the month, per household of its cell: the loans' payments split into interest and principal, the unit charges on its homes, and the cure of what is owed. |
+| 7452 | 12 | `OwnerLine(Household.HomeKey key, Household.HomePosition p, HomeMarket.Charge ch)` _(in HouseholdBalance.OwnerLine)_ |  |
+| 7464 | 1 | `double total()` _(in HouseholdBalance.OwnerLine)_ |  |
+| 7467 | 10 | `private java.util.List<OwnerLine> ownerLinesOf(Household c)` |  |
+| 7486 | 17 | **type** `private static final class ByRecipe` | A sum of money a recipe, by its id. |
+| 7489 | 5 | `void add(int recipe, double v)` _(in HouseholdBalance.ByRecipe)_ |  |
+| 7494 | 1 | `void clear()` _(in HouseholdBalance.ByRecipe)_ |  |
+| 7495 | 1 | `void scale(double f)` _(in HouseholdBalance.ByRecipe)_ |  |
+| 7496 | 1 | `double total()` _(in HouseholdBalance.ByRecipe)_ |  |
+| 7497 | 5 | `java.util.TreeMap<Integer, Double> map()` _(in HouseholdBalance.ByRecipe)_ |  |
+| 7507 | 9 | `private void clearOwnerMonth()` |  |
+| 7517 | 8 | `private void scaleOwnerMonth(double scale)` |  |
+| 7532 | 33 | `private void payOwnerBills(Household c, java.util.List<OwnerLine> lines, double bill)` | Pays a cell's owner bills after its settlement: the unpaid part is the lesser of the bill and the cell's unfunded hole times the share of its households that were billed (the hole is spread over its households), the p... |
+| 7570 | 11 | `private void homeMonth()` | The loans' month, once the cells' bills are paid: every contract a payment on and one whose term has ended at the day's rate (HomeContracts.advance()), the cells' sums struck from them, and a lost home's debt that is ... |
+| 7583 | 9 | `double settleOwners(Household c, double hole)` | One cell's owner bills alone, with `hole` a household it could not fund, settled as advanceMonth() settles them and the loans' month with them, and what they came to a household: the harness's month, of a city of one ... |
+| 7594 | 1 | `public double homeBillsPrincipal(boolean insured)` | The month's owner bills PAID, totals over the households (HO1): the principal the bank was paid, of insured loans or all of them. |
+| 7595 | 1 | `public double homeBillsPrincipal()` |  |
+| 7597 | 1 | `public double homeBillsInterest(boolean insured)` | ...the interest, of insured loans or all of them (the cure of what was owed on a loan is interest). |
+| 7598 | 1 | `public double homeBillsInterest()` |  |
+| 7600 | 1 | `public double homeBillsTax()` | ...the property tax, for the treasury. |
+| 7602 | 1 | `public java.util.Map<Integer, Double> homeBillsFees()` | ...the common fees by recipe, for the common accounts (a copy), and their sum. |
+| 7603 | 1 | `public double homeBillsFeesTotal()` |  |
+| 7605 | 1 | `public double homeBillsCosts()` | ...the private costs, for Real Estate. |
+| 7607 | 1 | `public java.util.Map<Integer, Double> homeBillsCostsByRecipe()` | ...by the building they are for (HomeMarket.serviceOf() tells the manager's own work in them from what it paid on). |
+| 7609 | 1 | `public double homeBillsBilled()` | Everything the month's owners were billed, and what they paid; the difference is the unpaid. |
+| 7610 | 1 | `public double homeBillsPaid()` |  |
+| 7612 | 1 | `public double homeBillsUnpaidInterest()` | The month's owner bills NOT paid, by part: arrears on the positions, no recipient's income (the interest and the cure of the loan, the principal that stays in the balance, tax, fees, costs), and their sum. |
+| 7613 | 1 | `public double homeBillsUnpaidPrincipal()` |  |
+| 7614 | 1 | `public double homeBillsUnpaidTax()` |  |
+| 7615 | 1 | `public double homeBillsUnpaidFees()` |  |
+| 7616 | 1 | `public double homeBillsUnpaidCosts()` |  |
+| 7617 | 1 | `public double homeBillsUnpaid()` |  |
+| 7619 | 1 | `public double ownerBillOf(String cell)` | What a cell's owners were billed this month per household of the cell (0 for a cell with none, or one skipped by the settlement). |
+| 7622 | 1 | **type** `public record OwnerCohort(String cell, HousingInventory.Key home, double homes, double billPerHome)` | One cell's owner households of one class (insured or not): the homes they hold, one household living in each, and what each home costs its owner a month at the positions NOW (the mortgage, the tax, the fee and the cos... |
+| 7629 | 25 | `public java.util.List<OwnerCohort> ownerCohorts()` | The owner cohorts, cell by cell and class by class (HO1): what Parking asks of the households that live in the homes they own, the cars of whom lease the pool's bays past the home's own like a renter's. |
+| 7656 | 1 | `public double owners(String cell)` | The share of one cell's households that own their home, per household of the cell. |
+| 7659 | 5 | `public double ownerHouseholds()` | The households that own their home, in the whole city. |
 

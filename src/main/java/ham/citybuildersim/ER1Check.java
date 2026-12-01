@@ -22,8 +22,12 @@ import java.io.PrintStream;
  * overdrawn treasury's bond covers the overdraft with the offer and buys it
  * (REV-FB11: a bond the size of the offer alone went to the overdraft and
  * bought nothing, look after look); and restoring the cash still buys
- * through the share. The long replays'
- * measurements belong in docs/queue/ER1-notes.md and docs/queue/FB11-notes.md.
+ * through the share. And, of the test itself (ARL1: it counted the interest alone, at the rate quoted for the next bond):
+ * a year of service is each piece's own average year of coupons and principal, read against its own schedule; the book's
+ * coupons do not move with the market's rate; the last bond lent and the first refused stand either side of a quarter of
+ * the revenue; the interest rule still lends the bond refused, and the refusal is counted; and a city with no revenue is
+ * lent nothing. The long replays'
+ * measurements belong in docs/queue/ER1-notes.md, docs/queue/FB11-notes.md and docs/queue/ARL1-notes.md.
  */
 public class ER1Check {
     static int fails;
@@ -88,6 +92,7 @@ public class ER1Check {
         held();
         funded();
         overdrawn();
+        servicing();
         out.printf("   fixture %.3f seconds%n", (System.nanoTime() - started) / 1e9);
         out.println(fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -341,5 +346,113 @@ public class ER1Check {
         // ...the fixture's overdraft is a hand in the first month's books; the second has none of it.
         quietly(() -> g.simulateMonths(2));
         check("the second month after the look closes its money audit", auditClosed(g));
+    }
+
+    /** A new piece of the city's paper, or the line a sale reopened: what the last sale left whose year of service is asked. */
+    static Debt sold(Game g, java.util.Set<Debt> before) {
+        Debt found = null;
+        for (Debt d : g.getDebtManager().getDebt()) if (!before.contains(d)) found = d;
+        return found;
+    }
+
+    /** The average year of a piece's own schedule: everything it still pays over the years it was sold for, none less than one. */
+    static double averageYear(Debt d) {
+        double paid = 0;
+        for (double flow : d.remainingCashFlows()) paid += flow;
+        return paid / Math.max(1, d.getDuration() / (double) LongPlaytest.SERVICE_YEAR);
+    }
+
+    /** The test player's own test for borrowing (ARL1): principal and interest at the book's own coupons, from both sides of the quarter. */
+    static void servicing() {
+        Game young = new Game(GameFiles.scratch("ER1-servicing-young"));
+        out.println("--- a city with no revenue is lent nothing ---");
+        check("premise: a city not yet played has no revenue", !(young.getEconomyManager().getTaxIncome() > 0));
+        check("it is lent nothing, a bond of nothing included", !LongPlaytest.canService(young, 0) && !LongPlaytest.canService(young, 1));
+
+        Game g = new Game(GameFiles.scratch("ER1-servicing"));
+        quietly(g::run);
+        g.getDebtManager().setAutopilot(false);
+        quietly(() -> g.simulateMonths((int) BusinessInvestment.PLANNING_HORIZON));
+        DebtManager debt = g.getDebtManager();
+        double revenue = g.getEconomyManager().getTaxIncome() * LongPlaytest.SERVICE_YEAR, quarter = revenue * LongPlaytest.DEBT_SERVICE_LIMIT;
+        check("premise: the city has a revenue, owes nothing, and a year of its paper asks nothing",
+                revenue > 0 && debt.getDebt().isEmpty() && LongPlaytest.yearOfService(g) == 0);
+
+        out.println("--- the largest bond lent and the least refused stand either side of a quarter of the revenue ---");
+        double lent = 0, refused = revenue * Game.BUILD_BOND_YEARS;
+        check("premise: a bond of nothing is lent and one of the term's years of revenue refused", LongPlaytest.canService(g, 0) && !LongPlaytest.canService(g, refused));
+        for (int i = 0; i < 60; i++) {
+            double mid = (lent + refused) / 2;
+            if (LongPlaytest.canService(g, mid)) lent = mid; else refused = mid;
+        }
+        double rate = debt.quoteRate(refused, Game.BUILD_BOND_YEARS * LongPlaytest.SERVICE_YEAR);
+        out.printf("   revenue %.6f a year; lent %.6f, refused %.6f at %.4f%%; a year of it %.6f of the quarter's %.6f%n",
+                revenue, lent, refused, rate * 100, LongPlaytest.yearOfServiceOn(g, refused), quarter);
+        check("the last lent asks within the quarter of the revenue and the least refused over it, nearer than a part in a million",
+                LongPlaytest.yearOfServiceOn(g, lent) <= quarter && LongPlaytest.yearOfServiceOn(g, refused) > quarter
+                && refused - lent <= 1e-6 * refused);
+        // ...the bond's own price: level interest at the quoted rate on all of it, and all of it repaid over the term.
+        double whole = refused + refused * rate * Game.BUILD_BOND_YEARS;
+        check("a year of the bond is the interest and the principal its term pays in all, over its years",
+                Math.abs(LongPlaytest.yearOfServiceOn(g, refused) * Game.BUILD_BOND_YEARS - whole) <= 1e-9 * whole);
+        check("the interest rule lends the bond the test refuses", LongPlaytest.interestRuleLends(g, refused, revenue / LongPlaytest.SERVICE_YEAR));
+        int asked = LongPlaytest.servicingAsked, said = LongPlaytest.servicingRefused, main = LongPlaytest.servicingRefusedInterestLent;
+        boolean no = !LongPlaytest.canService(g, refused), yes = LongPlaytest.canService(g, lent);
+        check("...and the refusal is counted, with the bonds the interest rule would have lent, and the one lent is not",
+                no && yes && LongPlaytest.servicingAsked == asked + 2 && LongPlaytest.servicingRefused == said + 1
+                && LongPlaytest.servicingRefusedInterestLent == main + 1 && !LongPlaytest.servicingFirstRefused.equals("none"));
+
+        out.println("--- a year of service is each piece's own average year, coupons and principal, off its own schedule ---");
+        double lot = Math.max(g.fundingLot("Term"), lent / 20), lotNote = Math.max(g.fundingLot("Note"), lent / 20);
+        String[] kinds = {"Term", "Serial", "Note", "Float", "Linked", "Term abroad"};
+        boolean every = true;
+        for (String kind : kinds) {
+            java.util.Set<Debt> before = new java.util.HashSet<>(debt.getDebt());
+            double was = LongPlaytest.yearOfService(g);
+            quietly(() -> {
+                switch (kind) {
+                    case "Term" -> g.handleLongBondLogic(lot, Game.BUILD_BOND_YEARS, lot);
+                    case "Serial" -> g.handleMediumBondLogic(lot, 10, lot);
+                    case "Note" -> g.handleTBillLogic(lotNote, Game.BUILD_NOTE_MONTHS, lotNote);
+                    case "Float" -> g.handleFloatingNoteLogic(lot, 5, lot);
+                    case "Linked" -> g.handleLinkedBondLogic(lot, 10, lot);
+                    default -> g.handleForeignLogic("Term", lot / LongPlaytest.fxRate(g), Game.BUILD_BOND_YEARS, lot / LongPlaytest.fxRate(g), false);
+                }
+            });
+            Debt piece = sold(g, before);
+            double added = LongPlaytest.yearOfService(g) - was;
+            double average = piece == null ? Double.NaN : kind.equals("Serial") ? firstYear(piece) : averageYear(piece);
+            out.printf("   %-11s %s: a year of it %.6f, its schedule's %.6f%n", kind, piece == null ? "not sold" : piece.getClass().getSimpleName(), added, average);
+            boolean right = piece != null && added > 0 && Math.abs(added - average) <= 1e-9 * average;
+            check("..." + kind + ": sold, and its year is its own schedule's", right);
+            every &= right;
+        }
+        check("every kind of paper the city can sell is counted once, whole", every && debt.getDebt().size() == kinds.length);
+        // ...none of the month's revenue moved between the two asks, so only the book did.
+        check("...and the bond that was lent with nothing owed is refused with the book owed, the quarter being the same",
+                g.getEconomyManager().getTaxIncome() * LongPlaytest.SERVICE_YEAR == revenue
+                && LongPlaytest.yearOfService(g) + LongPlaytest.yearOfServiceOn(g, lent) > quarter && !LongPlaytest.canService(g, lent));
+
+        out.println("--- the book's coupons are its own: the market's rate does not move them ---");
+        double book = LongPlaytest.yearOfService(g), quoteBefore = debt.quoteRate(0), dial = debt.getPolicyRate();
+        // ...the note's discount is in its face, and a floater's coupon is the dial's by its contract: both are left out of what must not move.
+        double floating = 0;
+        for (Debt d : debt.getDebt()) if (d instanceof FloatingRateNote) floating += d.getMonthlyCoupon() * LongPlaytest.SERVICE_YEAR;
+        debt.setPolicyRate(dial + .05);
+        double floatingAfter = 0;
+        for (Debt d : debt.getDebt()) if (d instanceof FloatingRateNote) floatingAfter += d.getMonthlyCoupon() * LongPlaytest.SERVICE_YEAR;
+        double moved = debt.quoteRate(0) - quoteBefore, bookAfter = LongPlaytest.yearOfService(g) - floatingAfter;
+        out.printf("   the quote %.4f%% to %.4f%%; a year of the book less its floaters %.6f to %.6f%n", quoteBefore * 100, (quoteBefore + moved) * 100,
+                book - floating, bookAfter);
+        check("premise: five points on the dial moved the rate the next bond is quoted", moved > .01);
+        check("...and a year of the book's service, its floating coupons apart, is what it was", Math.abs(bookAfter - (book - floating)) <= 1e-9 * book);
+    }
+
+    /** The first twelve payments of a piece, coupons and principal: a serial bond's average year, its slice and a year of its coupon. */
+    static double firstYear(Debt d) {
+        double[] flows = d.remainingCashFlows();
+        double paid = 0;
+        for (int i = 0; i < Math.min(LongPlaytest.SERVICE_YEAR, flows.length); i++) paid += flows[i];
+        return paid;
     }
 }

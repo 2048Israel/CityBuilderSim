@@ -1257,8 +1257,9 @@ public class MaterialsCheck {
             b.addStack(b.getTemplate(HeavyIndustry.BLAST_FURNACE), 1, true);
             b.addStack(b.getTemplate(HeavyIndustry.OXYGEN_STEEL_SHOP), 1, true);
             g.buildStack(b.getTemplateByName("Coal Power Plant"), 1, true);
-            // ...four months: the first two clear before the plants are staffed (at nothing, then short), and a statement is struck at the month before's book.
-            g.simulateMonths(3);
+            // ...five months: the first two clear before the plants are staffed (at nothing, then short), and a statement is struck at the month before's book.
+            // Four until EDU2, whose month before's surplus was .5 kW of 14,400, and on the founding schools' path none (15.7 a month on).
+            g.simulateMonths(4);
             struckAt[0] = g.getEconomyManager().getWorksPricePerWatt();
             struckAt[1] = g.getSectors().heavyIndustry().getPowerSurplus();
             g.simulateMonths(1);
@@ -1271,7 +1272,7 @@ public class MaterialsCheck {
         // ...at the activity each settled (PL1): the whole of it, 5,800 and 8,600 sold and 26,600 bought, is the study's.
         double sold = heavy.powerSold(ovens) + heavy.powerSold(furnace) + heavy.powerSold(shop),
                 bought = heavy.powerBought(ovens) + heavy.powerBought(furnace) + heavy.powerBought(shop);
-        report("fixture: a town with the Coke Ovens, the Blast Furnace and the Oxygen Steel Shop standing, four months on: whole they sell 5,800 and 8,600 kW and buy 26,600,"
+        report("fixture: a town with the Coke Ovens, the Blast Furnace and the Oxygen Steel Shop standing, five months on: whole they sell 5,800 and 8,600 kW and buy 26,600,"
                         + " and what Iron & Steel sells and buys is theirs at the activity the month settled",
                 b.getQuantity(HeavyIndustry.BLAST_FURNACE) == 1 && ovens.powerSold() == 5_800 && furnace.powerSold() == 8_600
                         && ovens.powerBought() + furnace.powerBought() + shop.powerBought() == 26_600
@@ -1773,6 +1774,34 @@ public class MaterialsCheck {
                         && extras.containsKey(SpreadPlanner.LAST_KEY + "109.0"),
                 seen.toString());
         assertTrue("...and what it held before the restore is gone", b.marginMonths("old") == 0 && Double.isNaN(b.marginOverYear("old")));
+
+        // A REFORM (PH1): the year is money, and a holding and a count of months are not.
+        Works reformed = new Works(new Good[] { Good.COKE }, new Good[0]), plain = new Works(new Good[] { Good.COKE }, new Good[0]);
+        for (Works w : new Works[] { reformed, plain }) {
+            for (int m = 1; m <= n; m++) {
+                w.planner().noteMargin("108", m, 40 + 13.37 * m);
+                w.planner().noteMonth("108", 3, m, 17.3 - 2.9 * m);
+            }
+        }
+        final double UNIT = 1 / 128.0;   // a power of two, so the figures divide to the bit
+        reformed.redenominate(UNIT);
+        SpreadPlanner r = reformed.planner(), pl = plain.planner();
+        assertTrue("a reform divides a kind's year of margins, and what its last one earned, to the bit",
+                r.marginOverYear("108") == pl.marginOverYear("108") * UNIT && r.lastOverYear("108") == pl.lastOverYear("108") * UNIT);
+        assertTrue("...and moves no month of them, no count and no holding", r.marginMonths("108") == n && r.idleMonths("108") == pl.idleMonths("108")
+                && reformed.extras().get(SpreadPlanner.HOLDING_KEY + "108") == 3);
+        // The order a year refuses is refused in the new unit as it was in the old: the month's figure over a bad year.
+        assertTrue("fixture: the month is over the year's mean, so the year decides", pl.marginOverYear("108") > 0
+                && SpreadPlanner.lesser(1e6, pl.marginOverYear("108")) == pl.marginOverYear("108"));
+        assertTrue("...and the same year decides in the new unit, not the month",
+                SpreadPlanner.lesser(1e6 * UNIT, r.marginOverYear("108")) == pl.marginOverYear("108") * UNIT);
+        r.noteMargin("108", n + 1, 1e6 * UNIT);
+        pl.noteMargin("108", n + 1, 1e6);
+        assertTrue("a month noted after it takes its place among them in the new unit", near(r.marginOverYear("108"), pl.marginOverYear("108") * UNIT));
+        reformed.redenominate(1 / UNIT);
+        r.noteMonth("108", 3, n + 1, 1);
+        pl.noteMonth("108", 3, n + 1, 1);
+        assertTrue("...and a holding as it was before it starts no year again", near(r.lastOverYear("108"), pl.lastOverYear("108")));
         Map<String, Double> bad = new LinkedHashMap<>();
         bad.put(SpreadPlanner.MARGIN_KEY + "K.x", 1.0);
         bad.put(SpreadPlanner.MARGIN_KEY + "K." + n, 2.0);
@@ -2287,7 +2316,7 @@ public class MaterialsCheck {
             b.addStack(b.getTemplate(HeavyIndustry.BLAST_FURNACE), 1, true);
             b.addStack(b.getTemplate(HeavyIndustry.OXYGEN_STEEL_SHOP), 1, true);
             g.buildStack(b.getTemplateByName("Coal Power Plant"), 1, true);
-            // ...four months, as section 14 plays them: the furnace and the shop load the grid past what the ovens make, so a book is struck at a price above nothing.
+            // ...four months, section 14's town a month younger: the furnace and the shop load the grid past what the ovens make, so a book is struck at a price above nothing.
             g.simulateMonths(4);
         });
         HeavyIndustry heavy = g.getSectors().heavyIndustry();

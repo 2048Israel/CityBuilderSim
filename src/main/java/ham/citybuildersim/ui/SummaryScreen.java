@@ -654,12 +654,15 @@ final class SummaryScreen {
          * points are in its tooltip.
          */
         double hungry = ui.game.getHouseholdBalance().getHungerRate();
-        over(out, "HUNGRY", hungry > 0 ? String.format("%.1f%% of people", hungry * 100) : "nobody",
+        boolean measured = ui.game.getHouseholdBalance().isHungerMeasured();
+        String rest = CityNeeds.unmeasured(ui.game.getHouseholdBalance());
+        over(out, "HUNGRY", !measured ? "nobody measured yet" : hungry > 0 ? String.format("%.1f%% of people", hungry * 100) : rest.isEmpty() ? "nobody" : "nobody measured",
                 hungry, CityNeeds.HUNGER_YELLOW, CityNeeds.HUNGER_RED, ui.peopleScreen::showHouseholdMenu);
         Watch last = out.remove(out.size() - 1);
-        out.add(new Watch(last.label(), last.reading(), last.level(), last.near(), last.go(), String.format(
-                "%.1f%% of the city ate less than a basket this month.%nHunger adds %.1f points to the sick rate.",
-                hungry * 100, health.getHungerRate() * 100)));
+        out.add(new Watch(last.label(), last.reading(), last.level(), last.near(), last.go(), !measured
+                ? "Nobody here was in the city at the last sale: the hunger has no reading, and adds nothing to the sick rate."
+                : String.format("%.1f%% of the people measured ate less than a basket this month%s.%nHunger adds %.1f points to the sick rate.",
+                hungry * 100, rest.isEmpty() ? "" : "; " + rest, health.getHungerRate() * 100)));
 
         double net = ui.game.getMigration().getLastNet()
                 + pyramid.getLastBirths() - pyramid.getLastDeaths();
@@ -1128,16 +1131,19 @@ final class SummaryScreen {
                      * here. A number with no visible cause is indistinguishable
                      * from a number that is wrong.
                      */
+                    // What trains a worker: a high school or above, of which 1900's founding schools have none (EDU2).
                     double[] built = buildings.getBuiltEducationPlaces();
-                    double seats = 0;
+                    double seats = 0, below = built[EducationType.ELEMENTARY.ordinal()] + built[EducationType.MIDDLE.ordinal()];
                     for (double p : built) seats += p;
+                    seats -= below;
                     double trained = 0;
                     for (int i = 1; i < own.length; i++) trained += own[i];
 
                     if (seats <= 0 && trained > 0) {
                         b.getChildren().add(panelNote(
-                                "no schools - every trained worker here moved in,"
-                                + " and only as many as the jobs attract"));
+                                (below > 0 ? "no high school" : "no schools") + " - every trained worker here moved in"
+                                + (ui.game.foundedUnfitted() ? " or learned a trade at work" : "")
+                                + ", and only as many as the jobs attract"));
                     }
                     /*
                      * The other half of the same question, and the one the

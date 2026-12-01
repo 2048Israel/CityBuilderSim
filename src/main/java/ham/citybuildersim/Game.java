@@ -352,6 +352,8 @@ public class Game {
         decisions.hold();
 
         buildingManager = new BuildingManager();
+        // ...with the schools and the faculty a town of its year has (EDU2); a load says its save's instead.
+        buildingManager.setFoundingSchools(FoundingSchools.of(founding));
         // ...a city founded the default way knows every building but the near future's (R6b's call 1: ResearchCatalog.NEAR_FUTURE), and since
         // PW2 every power plant from the year it was first built, in every city (spec-electricity 2.9, Jerus's Q2, 2026-11-02: "the rec, later
         // research will change this"): a 1900 city builds coal and hydro, as 1900 did.
@@ -449,6 +451,9 @@ public class Game {
         // served first (0.7.129; BuildingManager, DEATH CARE FIRST WHILE THE
         // DEAD WAIT) - read off the healthcare a load or a new city puts here.
         buildingManager.setUnburied(() -> healthcare.getUnburied());
+        // ...and the city's water as its last month settled it: what is asked and not served, and what one more works would treat,
+        // which put its works first while the player has set no order (SW2; BuildingManager, THE WATER WORKS FIRST WHILE WATER IS SHORT).
+        buildingManager.setWater(() -> waterSettled);
         // ...and whether the city could staff the builders' depots, by their own
         // plan's test, which a depot on site must pass to be built first (0.7.130;
         // BuildingManager, THE BUILDERS' OWN DEPOTS FIRST).
@@ -1417,7 +1422,8 @@ public class Game {
     /**
      * The university-band staff of the standing schools by field (R3): each school's UNIV_* jobs times the stack's standing quantity, split over
      * the fields as Research.staffByField() says. `fill` is the job fill by JobType ordinal for the STAFFED staff, who are the faculty (Research.faculty());
-     * null for the NOMINAL staff, which are the room for posts (Research.room()). Empty in a city with no school that hosts research.
+     * null for the NOMINAL staff, which are the room for posts (Research.room()). The founding faculty with them (foundingFaculty(), EDU2). Empty in a city
+     * with neither a school that hosts research nor a founding faculty.
      */
     java.util.EnumMap<ResearchCatalog.Field, Double> researchStaff(double[] fill) {
         java.util.EnumMap<ResearchCatalog.Field, Double> out = new java.util.EnumMap<>(ResearchCatalog.Field.class);
@@ -1434,6 +1440,21 @@ public class Game {
                 out.merge(share.getKey(), share.getValue(), Double::sum);
             }
         }
+        for (java.util.Map.Entry<ResearchCatalog.Field, Double> share : foundingFaculty().entrySet()) {
+            out.merge(share.getKey(), share.getValue(), Double::sum);
+        }
+        return out;
+    }
+
+    /**
+     * The founding faculty by field (EDU2; FoundingSchools): split as a University's staff are, and whole whatever the fill, for nobody is on the
+     * payroll for it. Only the fields it has anybody in; empty in a city founded without one.
+     */
+    java.util.EnumMap<ResearchCatalog.Field, Double> foundingFaculty() {
+        double[] staff = new double[JobType.values().length];
+        for (JobType type : JobType.values()) staff[type.ordinal()] = buildingManager.foundingStaff(type);
+        java.util.EnumMap<ResearchCatalog.Field, Double> out = Research.staffByField(EducationType.UNIVERSITY, staff);
+        out.values().removeIf(people -> !(people > 0));
         return out;
     }
 
@@ -5515,8 +5536,10 @@ public class Game {
        inbox, TARP's terms (Bank, THE CITY'S CAPITAL). Accepted, the treasury
        buys it, a purchase; a treasury short of it is offered the funding
        page's local paper first. After either answer the bank asks again
-       only after a quarter (TreasuryFund.OFFER_AGAIN_MONTHS), while it is
-       still under. Each block is repaid whole at its third anniversary, from
+       only after a quarter (TreasuryFund.OFFER_AGAIN_MONTHS): declined, while
+       its capital plan holds (BKH1; Bank, the capital plan); bought, once it
+       is under its minimum again. The offer ends with the plan. Each block is
+       repaid whole at its third anniversary, from
        the bank's capital over its target and then new shares sold to the
        public, which dilute the city's (settleThePreferred(); Jerus: "Sell
        new shares to repay"). During a time skip the offer waits:
@@ -5648,19 +5671,25 @@ public class Game {
 
     /**
      * A STANDING BANK UNDER ITS MINIMUM ASKS, AND AN ANSWERED OFFER WAITS A
-     * QUARTER: at the bottom of the month, once the bank's month is final.
-     * An offer still waiting lapses if the bank is back over its minimum on
-     * its own. Moves no money.
+     * QUARTER: at the bottom of the month, once the bank's month is final and
+     * its close struck. An offer waits with the bank's capital plan (BKH1), not
+     * with the line: it lapses when the plan ends, released or failed.
+     * Declined, it comes back after the quarter while the plan holds; bought,
+     * the rest is left to the bank's own share issues, and it asks again only
+     * once it is under its minimum again. Moves no money.
      */
     private void considerPreferredOffer() {
         if (fund.isOfferPending()) {
             if (!bank.wantsPreferred()) fund.noteLapsed();
             return;
         }
-        if (bank.wantsPreferred() && fund.mayOffer(month) && bank.preferredOfferSize() > 0) {
+        boolean bought = fund.getAcceptedMonth() > fund.getDeclinedMonth();
+        if (bank.wantsPreferred() && fund.mayOffer(month) && (!bought || bank.isUnderMinimum())
+                && bank.preferredOfferSize() > 0) {
             fund.noteOffered(month);
-            GameLog.note(String.format("The bank is under its minimum capital and asks the city to buy %s"
-                    + " of preferred shares.", cityK("%,.0fk", bank.preferredOfferSize())));
+            GameLog.note(String.format("The bank is %s and asks the city to buy %s of preferred shares.",
+                    bank.isUnderMinimum() ? "under its minimum capital" : "on its capital plan",
+                    cityK("%,.0fk", bank.preferredOfferSize())));
         }
     }
 
@@ -5677,7 +5706,10 @@ public class Game {
     public double preferredOfferStrike() { return exchange.price(Equity.BANK); }
 
     /** What the treasury is short of the offer: what the funding page raises first. */
-    public double preferredOfferShortBy() { return Math.max(0, bank.preferredOfferSize() - cash); }
+    public double preferredOfferShortBy() {
+        double size = bank.preferredOfferSize();
+        return size > 0 ? Math.max(0, size - cash) : 0;
+    }
 
     /**
      * THE CITY ACCEPTS: the treasury buys the preferred, a purchase
@@ -5690,7 +5722,11 @@ public class Game {
     public boolean acceptPreferredOffer() {
         if (!fund.isOfferPending()) return false;
         double size = bank.preferredOfferSize();
-        if (!(size > 0)) { fund.noteLapsed(); return false; }
+        if (!(size > 0)) {
+            // A month its plan holds it at its target asks for nothing: the card stays with the plan (BKH1).
+            if (!bank.wantsPreferred()) fund.noteLapsed();
+            return false;
+        }
         if (cash < size) return false;
         double paid = treasuryPays(TreasuryLine.BANK_CAPITAL, size);
         if (paid < size) { cash += paid; return false; }
@@ -5708,13 +5744,13 @@ public class Game {
         return true;
     }
 
-    /** THE CITY DECLINES: the offer comes back after a quarter while the bank is still under its minimum. */
+    /** THE CITY DECLINES: the offer comes back after a quarter while the bank's capital plan holds. */
     public void declinePreferredOffer() {
         if (!fund.isOfferPending()) return;
         fund.noteDeclined(month);
         decisions.record(DecisionLog.BANK, "Declined the bank's preferred shares");
         GameLog.note("The city declined the bank's preferred shares; it will ask again in "
-                + TreasuryFund.OFFER_AGAIN_MONTHS + " months if it is still under its minimum.");
+                + TreasuryFund.OFFER_AGAIN_MONTHS + " months while its capital plan holds.");
     }
 
     /**
@@ -8729,6 +8765,14 @@ public class Game {
 
     /** ...and what that leaves for the sites after repairs with every post offered; fittings add a finite priority delay to the wait, not a permanent capacity loss (R1d). */
     public int getBuildingOutputAtEveryPost() {
+        // AP10: inside one reading of the advice, the one it has found already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? buildingOutputAtEveryPostNow()
+                : (int) held.figure(WorksValue.Figure.OUTPUT_AT_EVERY_POST, this::buildingOutputAtEveryPostNow);
+    }
+
+    /** getBuildingOutputAtEveryPost()'s figure, found as the city stands. */
+    private int buildingOutputAtEveryPostNow() {
         return (int) Math.max(0,
                 Math.round(getConstructionOutputAtEveryPost() - getMaintenancePoints()));
     }
@@ -9837,7 +9881,10 @@ public class Game {
      * the sales tax the builders pass on. See THE BUILDERS' PRICE.
      */
     public BuildQuote quoteBuild(BuildingsTemplate selected, long quantity) {
-        return quoteBuild(selected, quantity, buildingManager.getConstructionMaterials());
+        // AP10: inside one reading of the advice, the order it has priced already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? quoteBuild(selected, quantity, buildingManager.getConstructionMaterials())
+                : held.order(selected, quantity, () -> quoteBuild(selected, quantity, buildingManager.getConstructionMaterials()));
     }
 
     /** ...against a yard holding `yardHolds` units (0.7.40): an order in a run, priced on the yard the orders before it leave (buildRunInvoice()). */
@@ -11774,6 +11821,15 @@ public class Game {
         return freshRights;
     }
 
+    /** The city's water as its last month settled it (SW2): what its crews' order reads, and nothing but a month's settlement moves. */
+    private WaterSettled waterSettled = WaterSettled.NONE;
+
+    /** The city's water as its last month settled it. */
+    public WaterSettled getWaterSettled() { return waterSettled; }
+
+    /** Strikes it of the services as they stand: the month, once they have settled, and an older save's load; harnesses that strike the services by hand. */
+    void settleWater() { waterSettled = WaterSettled.of(this); }
+
     /** Harnesses and the load only: sets the rights, never below nothing. */
     void setFreshRights(double units) {
         this.freshRights = Math.max(0, units);
@@ -12698,6 +12754,14 @@ public class Game {
      * bids - passes none, and such a bank reads as having no room.
      */
     public Auction.Bidders auctionBidders(int months, double face) {
+        // AP10: inside one reading of the advice, the bidders it has read already; a bank with no equity alone reads the face.
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? biddersNow(months, face)
+                : held.bidders(months, bank.equity() <= 0 ? face : 0, () -> biddersNow(months, face));
+    }
+
+    /** auctionBidders()'s reading, as the city stands. */
+    private Auction.Bidders biddersNow(int months, double face) {
         double pendingHouseholds = 0, pendingBank = 0, pendingFirmsCash = 0, pendingFirmsFace = 0, pendingWorldFace = 0;
         for (Debt d : debtManager.getDebt()) {
             if (d.isForeign() || !(d.getSettleDue() > 0)) continue;
@@ -12758,6 +12822,16 @@ public class Game {
      */
     private Auction.Result runAuction(Auction.Kind kind, int months, double face, double lineCoupon, Auction.Cap cap,
                                       int firstCallAhead) {
+        // AP10: inside one reading of the advice, the auction it has run already for this paper (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? auctionNow(kind, months, face, lineCoupon, cap, firstCallAhead)
+                : held.auction(kind, months, face, lineCoupon, cap, firstCallAhead,
+                        () -> auctionNow(kind, months, face, lineCoupon, cap, firstCallAhead));
+    }
+
+    /** runAuction()'s auction, run as the city stands. */
+    private Auction.Result auctionNow(Auction.Kind kind, int months, double face, double lineCoupon, Auction.Cap cap,
+                                      int firstCallAhead) {
         /*
          * PRICED ON THE CURVE THE ISSUE STANDS ON (CD2, slice 3's finding): the
          * same curve fair is read off, with the issue priced in, and the tail
@@ -12769,7 +12843,7 @@ public class Game {
          */
         YieldCurve curve = debtManager.quoteCurve(Math.max(0, face));
         double fair = DebtManager.fairYieldOn(curve, kind, months);
-        Auction.Pricer pricer = curve::pvAtSpread;
+        Auction.Pricer pricer = curve.pricer();
         if (firstCallAhead >= 0 && kind == Auction.Kind.BOND) {
             final double sigma = rateVolatility();
             fair += CallTree.optionSpread(curve, sigma, months, firstCallAhead);
@@ -15124,12 +15198,11 @@ public class Game {
          * month. The hot money below moves its cash and what it owes
          * together, so it cannot break it.
          * ...AND RESOLVED THE SAME MONTH WHEN THE TREASURY'S SETTING IS
-         * AUTOMATIC (0.7.14), and a standing bank under its minimum asks the
-         * city for preferred (considerPreferredOffer()).
+         * AUTOMATIC (0.7.14). What a standing bank asks the city for is
+         * considered once its close is struck, below (BKH1).
          */
         bank.resolveIfFailed();
         resolveIfAutomatic();
-        considerPreferredOffer();
 
         /* =================================================================
            AND THE MONEY THAT IS HERE BECAUSE THE RATE IS GOOD.
@@ -15202,6 +15275,12 @@ public class Game {
         // their final shortfall inside the audited month, with no second interest bill.
         centralBank.settleWindow(bank.windowFunding());
         bank.settleForeignFunding(centralBank.getAdvancesToBank());
+
+        // BKH1: THE BANK'S CLOSE IS READ FOR ITS CAPITAL PLAN, and its offer follows it: after the late losses, the
+        // resolution and the hot money, whose deposits raise the minimum while they leave the equity where it was.
+        // Nothing here moves money; the plan struck is what next month's distributions read.
+        bank.strikePayoutStance();
+        considerPreferredOffer();
 
         lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);
         lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);
@@ -16212,6 +16291,8 @@ public class Game {
                 householdBalance.getFoodAssistancePaid()));
 
         servicesManager.updateServices();
+        // ...which settles the month's water: what the crews' order reads until the next does (SW2).
+        settleWater();
         economyManager.setPowerPrices(servicesManager.getUtilitiesHandler().getPricePerWatt(),
                 servicesManager.getUtilitiesHandler().getIndustryPricePerWatt(), servicesManager.getUtilitiesHandler().getWorksPricePerWatt());
         economyManager.setPowerSeason(servicesManager.getUtilitiesHandler().getPowerSeason());
@@ -16960,7 +17041,7 @@ public class Game {
          * paid at. The posts the month struck were counted among the jobs and are paid with the households' wages already; their bill (the
          * pay, and the laboratories' other costs on top of it) is struck here for the treasury (finalUpdateEconomy(), TreasuryLine.RESEARCH).
          * The researchers (the faculty's 40% and the filled posts) then work the open problems, and a law find brings its lever forward.
-         * Nothing at all with no post and no school that hosts research; the default city's researchers are all idle.
+         * Nothing at all with no post, no founding faculty (EDU2) and no school that hosts research; the default city's researchers are all idle.
          */
         settleResearchBill(fill);
         workTheResearch(fill);
@@ -17035,7 +17116,8 @@ public class Game {
         health.advanceMonth(generalCapacity, servedThisMonth, month,
                 healthcare.getUnburied(),
                 // The last step of the household waterfall, arriving as a health
-                // problem: savings gone, credit gone, so they eat less.
+                // problem: savings gone, credit gone, so they eat less
+                // (nobody measured at the last sale: no sickness from it).
                 householdBalance.getHungerRate(),
                 // ...and the people with no home, who get sick faster.
                 unhousedShareOfCity(),
@@ -18584,6 +18666,8 @@ public class Game {
         dataSave.setResearch(research, economyManager.getResearchPayroll(), economyManager.getResearchCosts(), prizePaid);
         // ...and how many founding endowments of household places, care and police it holds (FW9).
         dataSave.setFoundingEndowments(buildingManager.getFoundingEndowments());
+        // ...and the schools and the faculty it was founded with (EDU2).
+        dataSave.setFoundingSchools(buildingManager.getFoundingSchools());
         // ...and the order the stacks stand in (0.7.43; DataSave.getStackOrder()).
         dataSave.setStackOrder(buildingManager.stackOrder());
         // ...and the player's hand on the queue (0.7.22): the order, the
@@ -18652,6 +18736,8 @@ public class Game {
         dataSave.setHouseholdBalance(householdBalance.toSaveArray());
         dataSave.setHouseholdCells(householdBalance.cellKeys(),
                 householdBalance.toCellSaveArray());
+        // ...and the people the hunger was measured on (REV-MKR2).
+        dataSave.setHungerMeasured(householdBalance.hungerMeasuredToSave());
         // ...and the owner line: which companies have a family, and its months at the floor (BO1).
         dataSave.setOwnerFamilies(householdBalance.ownerLineForSave());
         // ...and the graduates the next census carries the loans of (0.7.63).
@@ -18810,6 +18896,8 @@ public class Game {
         dataSave.setLandMarketPrices(landManager.getMarket().getPriceState());
         // ...and the city's water rights (0.7.59): THE FRESH WATER LIMIT AND THE COAST.
         dataSave.setFreshRights(freshRights);
+        // ...and its water as the last month settled it (SW2).
+        dataSave.setWaterSettled(waterSettled.toState());
         // ...and its zones, the forest law and the forest cleared for building (0.7.107, batch Z1).
         dataSave.setZoning(landManager.zoningState());
         // ...and where its sea terminals stand, when one stands off its home landmass (ET5; absent otherwise).
@@ -22652,6 +22740,7 @@ public class Game {
             // HO1: the homes the households own, per household of each cell (their titles come back with the housing inventory below); a save
             // from before has none. Nothing trades on a load: the positions and the market stand as the save left them.
             householdBalance.restoreHomePositions(loaded.getHomePositions(), loaded.getHomeContracts());
+            householdBalance.restoreHungerMeasured(loaded.getHungerMeasured());
             // The owner line (BO1): which companies have a family, and their months at the floor; null on an older save.
             householdBalance.restoreOwnerLine(loaded.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(loaded.getHouseholdInvestmentTaxes());
@@ -23021,6 +23110,8 @@ public class Game {
             // The founding endowments the city holds (FW9), always set, so a save without the figure resets the
             // manager to one; before the buildings, whose capacities it adds to.
             buildingManager.setFoundingEndowments(loaded.getFoundingEndowments());
+            // ...and the founding schools (EDU2), always set: an older save has none, whatever the world it loads into was founded with.
+            buildingManager.setFoundingSchools(loaded.getFoundingSchools());
 
             for (int id = 0; id < highestId; id++) {
 
@@ -23242,6 +23333,9 @@ public class Game {
             reserve.restore(loaded.getReserve());
             // The merit order's struck book and the fuel it paid (PW1): a save from before it has none, and loads the founding book.
             servicesManager.getUtilitiesHandler().restorePowerState(loaded.getPowerBooks());
+            // The water as the last month settled it (SW2): a save from before it has none, or a damaged one not the whole; struck below, off the rebuilt services.
+            WaterSettled settled = WaterSettled.fromState(loaded.getWaterSettled());
+            waterSettled = settled == null ? WaterSettled.NONE : settled;
             // The old steel (0.7.123): a save from before it has none, and loads with nothing thrown out.
             oldMetal.restore(loaded.getOldMetal());
             // The ports (0.7.86): a save from before them has none, and loads with nothing at sea.
@@ -23675,6 +23769,8 @@ public class Game {
 
         if (inFoundingMonth()) keepTheFoundingState();
         else rebuildSimulationState();
+        // A save from before SW2 carries no settled water, and a damaged one not the whole of it: the last month's is what the services rebuilt above say.
+        if (restoredFlows != null && WaterSettled.fromState(restoredFlows.getWaterSettled()) == null) settleWater();
 
         /*
          * The seam between the saved month and the next one, put back last.
@@ -23927,6 +24023,7 @@ public class Game {
                     restoredFlows.getHouseholdCells(), restoredFlows.getEquityKeys());
             // HO1: the homes the households own, put back over the rebuild's census (which folds and moves cells and their positions with them).
             householdBalance.restoreHomePositions(restoredFlows.getHomePositions(), restoredFlows.getHomeContracts());
+            householdBalance.restoreHungerMeasured(restoredFlows.getHungerMeasured());
             householdBalance.restoreOwnerLine(restoredFlows.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(restoredFlows.getHouseholdInvestmentTaxes());
             householdBalance.restoreSecuredTaxes(restoredFlows.getSecuredHouseholdTaxes());
@@ -24037,6 +24134,8 @@ public class Game {
             bank.restoreHeldBooks(restoredFlows.getBankHeldBooks());
             buildingManager.restoreAbroadClaims(restoredFlows.getAbroadClaimById());
         }
+        // A save from before the capital plan (BKH1) is on one or not by its own books, now the last of them is back.
+        bank.initializePayoutStance();
         // ...and what had moved each sector's debt so far (FW2, R7), over whatever the rebuild counted.
         if (restoredFlows != null) economyManager.getBusinessDebtManager().restoreMoved(restoredFlows.getCreditMoved());
         /*

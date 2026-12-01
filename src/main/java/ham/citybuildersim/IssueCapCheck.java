@@ -119,6 +119,25 @@ public class IssueCapCheck {
         return sell(g, ask, Auction.Cap.DEFAULT);
     }
 
+    /**
+     * The ask the town's own bids cannot cover: four times the households' spare, doubled until a new 30-year issue of it, on the bidders the
+     * game would show the auction, is short at the default ceiling on the capped rule and on main's. Until MKR2 the sale was four times the
+     * spare whatever the bank could take: at m61 of this town the bank stood at its 8% minimum (equity 567k on a weighted book of 6,899k) and
+     * had 920k of room for city paper; on OX2's arrivals its equity is 900k on 5,634k, 28,085k of room, over four times the spare.
+     */
+    static double shortAsk(Game g, double spare) {
+        for (double ask = 4 * spare, doublings = 0; doublings < 20; ask *= 2, doublings++) {
+            double face = Math.ceil(ask / GRANULE) * GRANULE;
+            YieldCurve curve = g.getDebtManager().quoteCurve(face);
+            Auction.Ask a = new Auction.Ask(Auction.Kind.BOND, 360, face, DebtManager.fairYieldOn(curve, Auction.Kind.BOND, 360), Double.NaN, 0,
+                    curve::pvAtSpread);
+            Auction.Bidders b = g.auctionBidders(360, face);
+            if (Auction.run(a, b, Auction.Cap.DEFAULT).shortSale()
+                    && Auction.runInFace(a, b.withSpareInOneIssue(1), Auction.Cap.DEFAULT).shortSale()) return ask;
+        }
+        throw new IllegalStateException("no ask of this town's is short at the default ceiling");
+    }
+
     /** ...at this cap on the yield (section 6 sells at fair: Cap.at(0), which is never under fair). */
     static Sold sell(Game g, double ask, Auction.Cap cap) {
         double face = Math.ceil(ask / GRANULE) * GRANULE;
@@ -138,16 +157,6 @@ public class IssueCapCheck {
         }
         if (at < 0) throw new IllegalStateException("no auction was run for a bond of face " + face + " (" + rs.size() + " calls)");
         return new Sold(bs.get(at), rs.get(at), pendingFace(g) - faceBefore, pendingCash(g) - cashBefore);
-    }
-
-    /**
-     * An issue no bidders cover, at any yield: four times the households' spare (the cap binds) and, over it, the bank's room and the firms' idle
-     * cash, read before it is sold. WHY (HO1): four times the spare alone was short on the town as it was; where families buy their homes the
-     * landlords owe the bank less, and its room for the city's paper is over that.
-     */
-    static double pastEveryBid(Game g) {
-        Auction.Bidders b = g.auctionBidders(30 * 12);
-        return 4 * g.getHouseholdBalance().spareForPaper() + b.bankRoomFace() + b.firmsIdle();
     }
 
     /** The households' allotted face, on every piece of the city's paper still to settle (what Game.auctionBidders() nets off their spare, in cash). */
@@ -327,7 +336,8 @@ public class IssueCapCheck {
                 rules.directPurchasesAllowed() && rules.auctionShare() == CB_SHARE);
         assertTrue("fixture: nothing is allotted to the households and waiting to settle", !anyPending(g));
 
-        Sold s = sell(g, pastEveryBid(g));
+        double spareAll = hb.spareForPaper();
+        Sold s = sell(g, shortAsk(g, spareAll));
         Auction.Bidders b = s.bidders();
         Auction.Result r = s.result();
         Auction.Result r0 = Auction.runInFace(r.ask(), b.withSpareInOneIssue(1), r.cap());
@@ -337,8 +347,8 @@ public class IssueCapCheck {
         assertTrue("fixture: the cap bound the households' fill: main's rule fills them with more", r0.fills().households() > r.fills().households());
         assertTrue("the stop with the cap is no lower than on main's rule", r.stop() >= r0.stop());
 
-        /* THE ASK IS SHORT, ON BOTH RULES: pastEveryBid() is more than every bid together at the default ceiling. The sale sells what was bid at the ceiling; the cap takes from what the households bid,
-           and nothing falls to the others, who bid what they bid and are filled in full. */
+        /* THE ASK IS SHORT, ON BOTH RULES (shortAsk()): more than every bid together at the default ceiling. The sale sells what was bid at
+           the ceiling; the cap takes from what the households bid, and nothing falls to the others, who bid what they bid and are filled in full. */
         Auction.Fill top = Auction.bidsAt(r.ceiling(), b, r.ask(), r.cap());
         out.printf("   at the ceiling %.4f%% the bids are households %,.0fk, firms %,.0fk, world %,.0fk, bank %,.0fk: %,.0fk against the face %,.0fk; sold %,.0fk, on main's rule %,.0fk%n",
                 100 * r.ceiling(), top.households(), top.firms(), top.world(), top.bank(), top.total(), r.ask().face(), r.sold(), r0.sold());
@@ -720,7 +730,7 @@ public class IssueCapCheck {
         assertTrue("fixture: the town has no 30-year line to reopen", g.getDebtManager().benchmarkLine(30) == null);
 
         /* The line: a large issue, short at the default ceiling, so its coupon is fair and the tail, rounded down to the step. */
-        Sold first = sell(g, pastEveryBid(g));
+        Sold first = sell(g, shortAsk(g, hb.spareForPaper()));
         Auction.Result r1 = first.result();
         out.printf("   the line: a new 30-year issue sold %,.0fk at %.4f%% (fair %.4f%%), its coupon %.4f%%, at %.4f a unit of face%n",
                 r1.sold(), 100 * r1.stop(), 100 * r1.ask().fair(), 100 * r1.coupon(), r1.pricePer100() / 100);
@@ -782,25 +792,24 @@ public class IssueCapCheck {
         /* A new line of every kind, on the town's curve, at every stop from fair to fair + MAX_TAIL: with nobody bidding it is priced at the
            stop asked, and some sells over par; on the town's own bidders the households' fill costs them at most their share at the price. */
         DebtManager dm = g.getDebtManager();
-        double face = pastEveryBid(g);
-        YieldCurve curve = dm.quoteCurve(face);
+        YieldCurve curve = dm.quoteCurve(r.ask().face());
         double[] dial = dm.expectedPolicyPath(), growth = dm.expectedInflationGrowth();
         List<Auction.Ask> asks = new ArrayList<>();
         for (int years : LongTermBond.MATURITIES)
-            asks.add(new Auction.Ask(Auction.Kind.BOND, years * 12, face,
+            asks.add(new Auction.Ask(Auction.Kind.BOND, years * 12, r.ask().face(),
                     DebtManager.fairYieldOn(curve, Auction.Kind.BOND, years * 12), Double.NaN, 0, curve::pvAtSpread));
         for (int years : new int[]{3, 5, 10, 20})
-            asks.add(new Auction.Ask(Auction.Kind.AMORTIZING, years * 12, face,
+            asks.add(new Auction.Ask(Auction.Kind.AMORTIZING, years * 12, r.ask().face(),
                     DebtManager.fairYieldOn(curve, Auction.Kind.AMORTIZING, years * 12), Double.NaN, 0, curve::pvAtSpread));
         for (int years : FloatingRateNote.MATURITIES) {
             int months = years * 12;
-            asks.add(new Auction.Ask(Auction.Kind.FLOATING, months, face, DebtManager.fairYieldOn(curve, Auction.Kind.FLOATING, months),
+            asks.add(new Auction.Ask(Auction.Kind.FLOATING, months, r.ask().face(), DebtManager.fairYieldOn(curve, Auction.Kind.FLOATING, months),
                     Double.NaN, 0, curve::pvAtSpread, DebtManager.fairMargin(curve, dial, months),
                     margin -> FloatingRateNote.flowsFor(100, margin, dial, months)));
         }
         for (int years : InflationLinkedBond.MATURITIES) {
             int months = years * 12;
-            asks.add(new Auction.Ask(Auction.Kind.LINKED, months, face, DebtManager.fairYieldOn(curve, Auction.Kind.LINKED, months),
+            asks.add(new Auction.Ask(Auction.Kind.LINKED, months, r.ask().face(), DebtManager.fairYieldOn(curve, Auction.Kind.LINKED, months),
                     Double.NaN, 0, curve::pvAtSpread, DebtManager.fairRealCoupon(curve, growth, months),
                     real -> InflationLinkedBond.flowsFor(100, real, 1.0, growth, months)));
         }

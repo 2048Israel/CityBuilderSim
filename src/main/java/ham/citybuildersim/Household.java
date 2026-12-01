@@ -847,6 +847,16 @@ public abstract class Household {
     /** ...and what the treasury paid toward them, per household: the voucher, up to the baskets got at the price. */
     double assistance;
 
+    /**
+     * The last sale as one of these households lived it (PH1): its people who
+     * went short, its people who would have at full shelves, and its people
+     * the sale measured. Struck at the top of the month off the positions
+     * above, carried with the people through the census
+     * (HouseholdBalance.carryMeal()), counted and cleared there: a month's
+     * working, never saved.
+     */
+    double wentShort, shortAtFullShelves, fedPeople;
+
     public double need()           { return need; }
     public double foodMoney()      { return foodMoney; }
     public double voucher()        { return voucher; }

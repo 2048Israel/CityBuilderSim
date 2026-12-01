@@ -928,6 +928,9 @@ public final class EssentialWorksCheck {
         }
     }
 
+    /** interimPower()'s search for the fewest stations that close its gap stops here. */
+    static final long MANY_STATIONS = 1_000;
+
     static void interimPower(Path root) {
         out.println("--- pending coal does not hide an earlier forecast power loss ---");
         Game g = town(root, "interim-power");
@@ -1014,13 +1017,18 @@ public final class EssentialWorksCheck {
                         (double) BuildAdvice.LIFE_MONTHS, windPeak, sd[0], sd[1], windCount[0]),
                 firstShort == -1 && sd[0] < sd[1] && windCount[1] == 0);
 
+        // The fewest stations that close the gap, read as the pass will read it: before it. Its own orders move the town's draw (73 kW here), and
+        // a count struck on the old draw is the fewest whole stations, so it can close it by less than that (62 kW on OX2's arrivals, 244 on
+        // main's; until MKR2 the closing was read after, where main's margin alone covered the 73).
+        BuildingsTemplate steam = g.getBuildingManager().getTemplateByName("Small Steam Station");
+        long fewest = 1;
+        while (fewest < MANY_STATIONS && !BuildAdvice.maintained(g, power, BuildAdvice.plus(opened, steam, fewest), peak)) fewest++;
+        check(String.format("fixture: %d Small Steam Stations close the gap at wind's peak, read before the pass", fewest), fewest < MANY_STATIONS);
         ab.setOn(true, null);
         quietly(() -> ab.pass(g));
         AutoBuilder.Step order = step(g, power);
-        BuildingsTemplate steam = g.getBuildingManager().getTemplateByName("Small Steam Station");
         check("the original seasonal reserve gap orders ordinary Steam which closes, ahead of the nonclosing wind (" + order + ")",
-                order != null && order.ordered() > 0 && order.building().equals(steam.getName())
-                        && BuildAdvice.maintained(g, power, BuildAdvice.plus(opened, steam, order.wanted()), peak));
+                order != null && order.ordered() > 0 && order.building().equals(steam.getName()) && order.wanted() >= fewest);
         BuildingsStacks pendingSteam = g.getBuildingManager().getStack(steam);
         if (pendingSteam == null || pendingSteam.getUnderConstruction() <= 0) return;
         double steamFirst = Math.ceil(g.getBuildingManager().siteUnitMonths(steam, 1, g.getBuildingOutputAtEveryPost()));
