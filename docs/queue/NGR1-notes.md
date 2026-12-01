@@ -136,7 +136,8 @@ Both data files named; on the laptop, one JVM at a time (the gate box was taken 
 
 ## 8. Review
 
-A stranger's (Game and saves): pending.
+A stranger's (Game and saves), REV-NGR1: SHIP at 8618172d5, 2026-11-30 16:38. The orchestrator read the delta since (the opening policies' own state, the
+ReplayMode line, the SHOWN names): good.
 
 ## 9. For the manual
 
