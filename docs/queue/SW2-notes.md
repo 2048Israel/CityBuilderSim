@@ -178,11 +178,13 @@ Named harnesses on this branch (0.9.238 merged, a522e6f03's code; the box and
 the laptop, whichever was free): WaterFirst, DeathCareFirst, BuildersFirst,
 ConstructionControl, WaterStaff, AutoBuild, Water, EssentialWorks, WorksFinance,
 SaveFile, ForeignCrews, ConstructionTrap, GapOrder, FoundingYard, BuildAdvice,
-BuildCard, BuildingData, Stale, AskProceeds: exit 0. KeptCheck and LongPlaytest
-were last run on 94862c287's code (0.9.235's model): KeptCheck's one red was main's
-(HT1-H); LongPlaytest had water short in 24 months, a works of the city's on site
-in 13 of them and the rule on in 14 (m352 to m951), 142,182 points over the crews'
-share.
+BuildCard, BuildingData, Stale, AskProceeds: exit 0. Again on c74a9e516 (the second
+look's mends; the laptop, one harness at a time), those and PowerPlan, PowerWires,
+PowerPlants, NewUnit, KeptCheck and LongPlaytest whole, 25: exit 3, KeptCheck's two
+reds main's (HT1-H: the played city's nonrepeating blocks, and the Profit page's
+policyRow), one path assertion of AutoBuildCheck observed. LongPlaytest passes:
+water short at the end of 209 months, a works of the city's on site in 20 of them,
+served first in 22 (m537 to m998), 181,182 points over their crews' share.
 
 ## 5b. The review (REV-SW2 at 8f1826fa7): four findings, all stood
 
@@ -249,6 +251,11 @@ share.
    the fresh water left, or its site being cancelled) was timed by the hand's
    arithmetic, which has no capped site in it, and placed by the rule's, which has;
    `joined()` asks whether the works would go first in the order it would stand in.
+
+The floors are main's in months the rule is off (a depot first, the dead, a
+player's order), so the sixteen seeds were played again on c74a9e516's code (the
+box, 402 months): rule off is still real main's 0.9.238 to the byte, csv and trace,
+16 of 16, and the rule on is section 3's to the byte, 16 of 16.
 
 Mutations, each red (assertions): no floor in the hand's quote 6, the first group's
 2, a unit's by the hand 9, by the first group 3, after an order by the hand 9, by
