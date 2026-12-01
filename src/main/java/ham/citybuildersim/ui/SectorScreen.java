@@ -947,33 +947,9 @@ final class SectorScreen {
             // ...the page itself in a scope of its own, so what its sections make (as many boxes as they like, however
             // many are kept yet) shifts none of the frame's nodes below it.
             VBox page = Kept.scope("page", () -> {
-                VBox p = narrow ? Kept.column(PanelPieces.GAP) : widePage();
-                if (now.isEmpty()) {
-                    p.getChildren().add(Kept.scope("empty", () ->
-                            alertLine(Icons.ALERT, Palette.WARN, "Nothing recorded yet", NOTHING_YET_SECTOR, null)));
-                } else {
-                    // Summary or Statement (0.7.74, D1): Operations has no statement.
-                    switch (sectorPage) {
-                        case "Income" -> {
-                            if (statementView) incomeStatementView(p, sector, now, then);
-                            else incomePage(p, sector, now, then, animate);
-                        }
-                        case "Balance sheet" -> {
-                            if (statementView) balanceStatementView(p, sector, now, then);
-                            else balancePage(p, sector, now, then);
-                        }
-                        case "Cash & debt" -> {
-                            if (statementView) cashStatementView(p, sector, now, then);
-                            else cashAndDebtPage(p, sector, now, then);
-                        }
-                        case "Investors" -> {
-                            if (statementView) investorStatementView(p, sector, now, then, si);
-                            else investorPage(p, sector, now, si, animate);
-                        }
-                        default -> operationsPage(p, sector, animate);
-                    }
-                }
-                return p;
+                VBox[] drawn = new VBox[1];
+                StatementView.in(narrow ? StatementView.PANEL_TABLE : StatementView.TABLE, () -> drawn[0] = pageOf(sector, now, then, si, animate, narrow));
+                return drawn[0];
             });
 
             if (narrow) {
@@ -992,6 +968,38 @@ final class SectorScreen {
             frame.getChildren().add(strip);
             frameOver(frame, page, FRAME_CHROME);
         });
+    }
+
+    /** The open business's page, on the column it is drawn in. */
+    private VBox pageOf(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, BuildCard.SectorInvestors si, boolean animate,
+                        boolean narrow) {
+        VBox p = narrow ? Kept.column(PanelPieces.GAP) : widePage();
+        if (now.isEmpty()) {
+            p.getChildren().add(Kept.scope("empty", () ->
+                    alertLine(Icons.ALERT, Palette.WARN, "Nothing recorded yet", NOTHING_YET_SECTOR, null)));
+        } else {
+            // Summary or Statement (0.7.74, D1): Operations has no statement.
+            switch (sectorPage) {
+                case "Income" -> {
+                    if (statementView) incomeStatementView(p, sector, now, then);
+                    else incomePage(p, sector, now, then, animate);
+                }
+                case "Balance sheet" -> {
+                    if (statementView) balanceStatementView(p, sector, now, then);
+                    else balancePage(p, sector, now, then);
+                }
+                case "Cash & debt" -> {
+                    if (statementView) cashStatementView(p, sector, now, then);
+                    else cashAndDebtPage(p, sector, now, then);
+                }
+                case "Investors" -> {
+                    if (statementView) investorStatementView(p, sector, now, then, si);
+                    else investorPage(p, sector, now, si, animate);
+                }
+                default -> operationsPage(p, sector, animate);
+            }
+        }
+        return p;
     }
 
     /** The head: "Sectors ›" - the way back - the business's icon and name, its blurb behind an (i), and a door to its buildings on Build. */
@@ -3106,14 +3114,17 @@ final class SectorScreen {
 
     /** A statement's columns as the toolbar left them; `shareWord` null for one with no common size. */
     StatementView.Columns columns(String shareWord) {
-        return new StatementView.Columns(true, showChange, showShare, shareWord);
+        // In the panel (UX10) this month's and last month's alone: the change and the share are the wide statement's.
+        boolean narrow = StatementView.narrow();
+        return new StatementView.Columns(true, showChange && !narrow, showShare && !narrow, shareWord);
     }
 
     /** A statement's toolbar: its two columns, and its notes opened and closed together (none without notes). */
     HBox toolbar(SectorStatements.Table t, String table, StatementView.Columns c, java.util.Set<String> open,
                  java.util.function.IntFunction<Node> notes) {
-        return StatementView.toolbar(c, () -> { showChange = !showChange; ui.redraw(); },
-                c.shareWord() == null ? null : () -> { showShare = !showShare; ui.redraw(); },
+        boolean narrow = StatementView.narrow();
+        return StatementView.toolbar(c, narrow ? null : () -> { showChange = !showChange; ui.redraw(); },
+                narrow || c.shareWord() == null ? null : () -> { showShare = !showShare; ui.redraw(); },
                 notes == null ? null : () -> { StatementView.openAll(t, table, open, notes); ui.redraw(); },
                 notes == null ? null : () -> { StatementView.closeAll(table, open); ui.redraw(); });
     }

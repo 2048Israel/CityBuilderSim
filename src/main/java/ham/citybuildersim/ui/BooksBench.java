@@ -233,6 +233,8 @@ public final class BooksBench {
             for (Text t : texts) at.add(t.localToScene(t.getLayoutBounds()));
             for (int i = 0; i < texts.size(); i++) {
                 for (int j = i + 1; j < texts.size(); j++) {
+                    // Two runs of one flow share its lines: the second's box is every line it is on.
+                    if (texts.get(i).getParent() instanceof javafx.scene.text.TextFlow && texts.get(i).getParent() == texts.get(j).getParent()) continue;
                     Bounds a = at.get(i), b = at.get(j);
                     double w = Math.min(a.getMaxX(), b.getMaxX()) - Math.max(a.getMinX(), b.getMinX());
                     double h = Math.min(a.getMaxY(), b.getMaxY()) - Math.max(a.getMinY(), b.getMinY());
