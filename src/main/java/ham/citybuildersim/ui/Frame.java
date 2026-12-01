@@ -64,8 +64,10 @@ final class Frame {
     /** A zoom button's side: the gutter less 6 px either side. */
     static final double ZOOM_BUTTON = 32;
 
-    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), Build's Overview and categories (UX7); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
-    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN, BuildScreen.SCREEN);
+    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), Build's Overview and categories (UX7), Sectors and Government (UX10), People, Services, Infrastructure and the Land office (UX9); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
+    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN, BuildScreen.SCREEN, "showSectorMenu", "showGovernmentMenu",
+            "showPopulationInfoMenu", "showHouseholdMenu", "showServicesStatsMenu", "showInfrastructureMenu", "showLandMenu", "showLandFunding",
+            "showLandFellShort");
 
     private final UserInterface ui;
 
@@ -246,9 +248,9 @@ final class Frame {
         // The land office's map with its own head (what Expand opened over the window until UX2) holds only on its office's pages.
         if (map != null && map.landTools() && !"land".equals(tab)) map.plainGround();
         boolean tools = map != null && map.landTools();
-        // The office's page draws the map in its hero; every other screen leaves it on the ground, where it was left.
+        // The office's page drawn wide has the map in its hero; every other screen, and the office in the panel (UX9), leaves it on the ground.
         if (map != null && !tools) {
-            if ("showLandMenu".equals(screen)) {
+            if ("showLandMenu".equals(screen) && !(narrow.contains(screen) && !wide)) {
                 if (map.grounded()) map.collapse(false);
             } else if (!map.grounded()) {
                 map.ground();
@@ -399,7 +401,7 @@ final class Frame {
         return true;
     }
 
-    /** A page with a narrow form shown wide, or in the panel again. */
+    /** A page with a narrow form shown wide (the path line's Wide, and a page's own "Open wide"), or in the panel again. */
     void widen(boolean on) {
         wide = on;
         ui.redraw();

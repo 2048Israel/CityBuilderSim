@@ -1,4 +1,4 @@
-# MapView.java - 6,921 lines · 321 methods · 80 constants · interface
+# MapView.java - 7,022 lines · 328 methods · 81 constants · interface
 
 `ham/citybuildersim/ui/MapView.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -64,9 +64,9 @@
 > THE OVERLAY ON THE BLOCK GRID (0.7.69, batch M5; the project's
 > ... (142 more lines in the source)
 
-**Uses:** [Palette](Palette.md) (166), [MapFrame](MapFrame.md) (131), [LandMap](LandMap.md) (80), [Kept](Kept.md) (56), [NationsMap](NationsMap.md) (55), [World](World.md) (51), [GlobeFrame](GlobeFrame.md) (48), [Game](Game.md) (35), [CityMap](CityMap.md) (33), [MapTiles](MapTiles.md) (28), [CityLand](CityLand.md) (26), [LandParcel](LandParcel.md) (21), [GlobePicture](GlobePicture.md) (20), [TradeLanes](TradeLanes.md) (19), [LandMarket](LandMarket.md) (18), [HarbourYard](HarbourYard.md) (17), [CameraPath](CameraPath.md) (15), [TilePainter](TilePainter.md) (14), [ShipShapes](ShipShapes.md) (14), [ReplayCamera](ReplayCamera.md) (14), [BoatSchedule](BoatSchedule.md) (13), [TrainSchedule](TrainSchedule.md) (13), [Nations](Nations.md) (13), [QuayCrane](QuayCrane.md) (12), [CityShore](CityShore.md) (11), [DepositMarks](DepositMarks.md) (10), [CallPartners](CallPartners.md) (10), [TruckSchedule](TruckSchedule.md) (10), [TileRaster](TileRaster.md) (9), [TrainShapes](TrainShapes.md) (9)... and 33 more
+**Uses:** [Palette](Palette.md) (166), [MapFrame](MapFrame.md) (130), [LandMap](LandMap.md) (84), [World](World.md) (57), [Kept](Kept.md) (56), [NationsMap](NationsMap.md) (55), [GlobeFrame](GlobeFrame.md) (48), [Game](Game.md) (36), [CityMap](CityMap.md) (33), [MapTiles](MapTiles.md) (29), [CityLand](CityLand.md) (26), [LandParcel](LandParcel.md) (21), [GlobePicture](GlobePicture.md) (20), [TradeLanes](TradeLanes.md) (19), [LandMarket](LandMarket.md) (18), [HarbourYard](HarbourYard.md) (17), [TilePainter](TilePainter.md) (16), [CameraPath](CameraPath.md) (15), [ShipShapes](ShipShapes.md) (14), [ReplayCamera](ReplayCamera.md) (14), [BoatSchedule](BoatSchedule.md) (13), [TrainSchedule](TrainSchedule.md) (13), [Nations](Nations.md) (13), [QuayCrane](QuayCrane.md) (12), [CityShore](CityShore.md) (11), [DepositMarks](DepositMarks.md) (10), [CallPartners](CallPartners.md) (10), [TruckSchedule](TruckSchedule.md) (10), [TileRaster](TileRaster.md) (9), [TrainShapes](TrainShapes.md) (9)... and 33 more
 
-**Used by (14):** [Frame](Frame.md), [FrameBench](FrameBench.md), [InputTimeline](InputTimeline.md), [LandScreen](LandScreen.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapWaitBench](MapWaitBench.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [PagePictures](PagePictures.md), [PlaceGhost](PlaceGhost.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [UserInterface](UserInterface.md)
+**Used by (15):** [Frame](Frame.md), [FrameBench](FrameBench.md), [InputTimeline](InputTimeline.md), [LandScreen](LandScreen.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapWaitBench](MapWaitBench.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [PagePictures](PagePictures.md), [PlaceBench](PlaceBench.md), [PlaceGhost](PlaceGhost.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
@@ -77,36 +77,36 @@
 | 452 | · buying from the map (0.7.137, batch M6) |
 | 490 | · the boats (0.7.97) |
 | 548 | · the globe (0.7.135, batch E9) |
-| 743 | A FRAME OF THE CLOCK (tick()) |
-| 1236 | THE DRAWING |
-| 1300 | THE BUILDINGS (UX5, 2026-11-30; docs/queue/UX5.md) |
-| 1442 | THE WORLD LINE (0.8.1, batch FR0; spec-freight 4.1, D13) |
-| 1527 | THE BOATS (0.7.97, batch O13) |
-| 1636 | · the harbour's quay and its boats alongside (HB1, 2026-11-08) |
-| 1665 | · the harbour's yards, their stock and the quay's rail (HB2, 2026-11-09) |
-| 1749 | · the quay's crane (HB2, 2026-11-09) |
-| 1816 | THE TRAINS (0.8.2, batch FR1; spec-freight 4.4, D16) |
-| 1886 | · a boat or a train names its partner (WN7) |
-| 1966 | · the trucks (0.8.8, batch FR5; spec-freight 4.7, D21; whole trips since FR9) |
-| 2267 | · the zones by district (0.8.0, batch I14; spec-zoning 4: "the map tints a zone's districts") |
-| 2294 | · the ground no port links (ET5, slice D; the ET5 design, section 5) |
-| 2729 | THE GLOBE (0.7.135, batch E9; docs/studies/spec-globe.md 3) |
-| 3624 | · the hover's quote lifecycle (WN5d) |
-| 3670 | · the keys (0.7.135; spec-globe 3.11) |
-| 3712 | THE POINTER AND THE KEYS |
-| 4085 | BUYING FROM THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) |
-| 4558 | THE NATIONS AND THEIR BORDERS (WN2; docs/studies/spec-nations.md 6.1, 8) |
-| 4802 | · the city's trade (WN3) |
-| 4879 | · the chips |
-| 4957 | · the legend |
-| 4985 | · drawing |
-| 5225 | · the pointer |
-| 5266 | · the card |
-| 5410 | EXPAND: THE MAP OVER THE WHOLE WINDOW |
-| 5950 | REPLAY: CINEMATIC (TR1, 2026-10-31) |
-| 6026 | REPLAY: THE CAMERA, THE PAINT BUDGET AND THE QUICK STEP (TR1, 2026-10-31) |
-| 6204 | · the move loaded before it runs (CM1) |
-| 6722 | · CM1: what a camera move shows unpainted (MoveTally) |
+| 746 | A FRAME OF THE CLOCK (tick()) |
+| 1239 | THE DRAWING |
+| 1303 | THE BUILDINGS (UX5, 2026-11-30; docs/queue/UX5.md) |
+| 1509 | THE WORLD LINE (0.8.1, batch FR0; spec-freight 4.1, D13) |
+| 1594 | THE BOATS (0.7.97, batch O13) |
+| 1703 | · the harbour's quay and its boats alongside (HB1, 2026-11-08) |
+| 1732 | · the harbour's yards, their stock and the quay's rail (HB2, 2026-11-09) |
+| 1816 | · the quay's crane (HB2, 2026-11-09) |
+| 1883 | THE TRAINS (0.8.2, batch FR1; spec-freight 4.4, D16) |
+| 1953 | · a boat or a train names its partner (WN7) |
+| 2033 | · the trucks (0.8.8, batch FR5; spec-freight 4.7, D21; whole trips since FR9) |
+| 2336 | · the zones by district (0.8.0, batch I14; spec-zoning 4: "the map tints a zone's districts") |
+| 2363 | · the ground no port links (ET5, slice D; the ET5 design, section 5) |
+| 2798 | THE GLOBE (0.7.135, batch E9; docs/studies/spec-globe.md 3) |
+| 3695 | · the hover's quote lifecycle (WN5d) |
+| 3741 | · the keys (0.7.135; spec-globe 3.11) |
+| 3783 | THE POINTER AND THE KEYS |
+| 4163 | BUYING FROM THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) |
+| 4659 | THE NATIONS AND THEIR BORDERS (WN2; docs/studies/spec-nations.md 6.1, 8) |
+| 4903 | · the city's trade (WN3) |
+| 4980 | · the chips |
+| 5058 | · the legend |
+| 5086 | · drawing |
+| 5326 | · the pointer |
+| 5367 | · the card |
+| 5511 | EXPAND: THE MAP OVER THE WHOLE WINDOW |
+| 6051 | REPLAY: CINEMATIC (TR1, 2026-10-31) |
+| 6127 | REPLAY: THE CAMERA, THE PAINT BUDGET AND THE QUICK STEP (TR1, 2026-10-31) |
+| 6305 | · the move loaded before it runs (CM1) |
+| 6823 | · CM1: what a camera move shows unpainted (MoveTally) |
 
 ## Constants
 
@@ -137,61 +137,62 @@
 | 641 | `MapView.HINT` | `"drag along the city's edge to pick the exact ground · drag elsewhere to pan"` | The expanded map's hint, at the right of its head: since 0.7.137 how to buy (spec-earth 3.1, "its hint becomes"), since MS1 by a click or a drag, since BL1 of the exact ground - blocks of the city's grid, the offers i... |
 | 644 | `MapView.KEYS_TIP` | `"Click an offer to open its card beside it, or a free block along the city's ...` | ...the hint's tooltip: every key and gesture the expanded map takes - the panning and zooming the hint said until 0.7.137, and the buying since. |
 | 654 | `MapView.SELECT_EVERY` | `"Select every offer"` | The head's chip that picks every offer listed (B7). |
-| 2138 | `MapView.OFFER_EDGE` | `"#f6a6c9"` | The offers' pink: the mockup's band edge (rgba(246, 166, 201)). |
-| 2141 | `MapView.BLOCK_LINE_ALPHA` | `0.08` | The block lines' white, its alpha: 0.08 (0.7.69, star) - faint, so the ground under them reads first; at 0.08 a line shows on the dimmed world and on the city's own ground alike (the M5 renders). |
-| 2144 | `MapView.EDGE_ALPHA` | `MapTiles.EDGE_ALPHA` | The city's edge's white, its alpha: 0.55, as since 0.7.61 - the far nodes' too (MapTiles.EDGE_ALPHA, 0.7.128). |
-| 2147 | `MapView.WORLD_LINE_ALPHA` | `LandMap.WORLD_ALPHA` | The world line's opacity (spec-freight 4.1: "faded, to the edge of the view"): the model's dial, LandMap.WORLD_ALPHA, so the line and its legend swatch are one. |
-| 2460 | `MapView.DASH_ON` | `5, DASH_PERIOD = 9` | A run's dashes: 5 px on and 4 off, as the offers' edge has been drawn since 0.7.61. |
-| 2521 | `MapView.PICKED_ALPHA` | `0.22` | The tint of a picked offer's ground and of picked blocks: the building pink at 0.22 (the picked offer's since 0.7.137). |
-| 2578 | `MapView.NEW_TAG` | `"NEW"` | The words under an offer's number on the expanded map while it is NEW (0.7.137, board 6): the office's tag (LandScreen.isNew()), in the building pink. |
-| 2640 | `MapView.ICON_EDGE` | `Color.rgb(11, 17, 24, 0.85), ICON_DARK_INK = Color.rgb(11, 17, 24)` | An icon's edge, the dots' dark (11, 17, 24) at 0.85, and the mark written dark on a light colour: the same, whole. |
-| 2734 | `MapView.DIMMED` | `GlobePicture.colours(true)` | The ground's colours on the globe, by code - a class and its relief (ET1 slice D): the world off the city's land dimmed, as the far nodes dim it (GlobePicture.colours()). |
-| 2737 | `MapView.PIECE_PX` | `MapFrame.NODE_PX` | A GROUND-tier piece past the plane, in pixels a side: 128, a far node's (MapFrame.NODE_PX) - 9 to 50 ms on the worker from 0.48 to 7.3 km a pixel (E9's probe on the full file). |
-| 2740 | `MapView.RING_PX` | `6` | The city's ring on the globe, its radius in pixels: 6, the founding globe's site mark's arms (FoundingScreen, 6 px each way). |
-| 2743 | `MapView.NODE_SAMPLE_PX` | `16` | The screen is sampled every this many pixels for the part of it the plane draws (globeNodes()): 16, an eighth of a node - the part's edge found to 16 px, and padded by as much. |
-| 2788 | `MapView.PICTURE_NOTCHES` | `4` | The planet's picture is asked for this many notches of the wheel before the plane hands over to the globe: 4, about two and a half times closer in than the handoff. |
-| 2791 | `MapView.PICTURE_KM` | `GlobeFrame.HANDOFF_KM / Math.pow(GlobeFrame.ZOOM_STEP, PICTURE_NOTCHES)` | The plane's scale, km a pixel, from which the picture is asked for: PICTURE_NOTCHES notches under GlobeFrame.HANDOFF_KM. |
-| 2811 | `MapView.ZOOMED_OUT` | `1.01` | How much over the scale the map opened at is zoomed out (pictureUp()): 1.01, a rounding's worth and under the least notch. |
-| 2924 | `MapView.CHART_NODE_OFFSET` | `1L<<19` | A chart node's indexes run negative west and north of the chart's anchor: this many are added to each to key it. |
-| 3292 | `MapView.DRAWING_EARTH` | `"Drawing the Earth…"` | The note while the planet's picture is made, the first time an Earth map is expanded. |
-| 3480 | `MapView.BLOCK_LINE_SAG_PX` | `0.25` | The most the camera may bend a block line from its chord before the line is split in two, in pixels: a quarter (the line is drawn a pixel wide, so a quarter is not seen). |
-| 3483 | `MapView.BLOCK_LINE_SPLITS` | `6` | ...and how many times a line is split at most: 6 (64 pieces - far more than the 64 px a line bends by at the widest near scale 12,000 km from the city needs). |
-| 3594 | `MapView.CLICK_TO_DROP` | `"Shift-click to drop it · Enter buys"` | The hover card's last line over a block that is picked already (BL1), in blue as the offers' is: how to drop it. |
-| 4042 | `MapView.CLICK_TO_BUY` | `"Click to buy it here"` | The hover card's last line over an offer on the expanded map (spec-earth 3.1, board 4), in blue. |
-| 4077 | `MapView.CARD_FIELDS` | `LandMap.CARD_FIELDS` | The most fields a hover card lists: 3 (LandMap.CARD_FIELDS since 0.7.135). |
-| 4121 | `MapView.CARD_GAP` | `14` | The card stands off its offer's box by this many pixels: 14, as the hover card stands off the pointer (showCard()). |
-| 4124 | `MapView.CARD_MARGIN` | `10` | ...and at least this far inside the view: 10, the hover card's (showCard()). |
-| 4127 | `MapView.BOX_FILL_ALPHA` | `0.12` | The box's fill (B7), the offers' pink at this alpha: 0.12 (star M6) - under the lit offer's 0.34 and the picked one's 0.22 (overlays()), so the offers under the box read through it. |
-| 4579 | `MapView.NATIONS_TIP` | `"A dot at each nation's largest port or city, by its output; its name, output...` | The Nations chip's tooltip (WN2). |
-| 4583 | `MapView.BORDERS_TIP` | `"The nations' borders, dashed white, at the far views; up close only where on...` | ...and the Borders chip's. |
-| 4586 | `MapView.RESOURCES_TIP` | `"The deposits: zoomed out, an icon at each one in its resource's colour with ...` | ...and the Resources chip's (LM1): what it shows, on every world, and how wide the map may be for it. |
-| 4598 | `MapView.TRADE_SELL_WORDS` | `"What we sell, a month", TRADE_BUY_WORDS = "What we buy"` | The legend's words for the two kinds of route (the board's, less its "it"). |
-| 4601 | `MapView.TRADE_ALPHA` | `0.78` | A route's colours: the business violet for what we sell and the ore's sand for what we buy (Palette's), at the board's stroke opacity, .78. |
-| 4602 | `MapView.TRADE_SELL` | `Color.web(Palette.BUSINESS, TRADE_ALPHA), TRADE_BUY = Color.web(Palette.ORE, ...` |  |
-| 4605 | `MapView.ARROW_LEN_PX` | `34` | A generated world's arrow is this many pixels long from its tip inward... |
-| 4608 | `MapView.ARROW_HEAD_PX` | `9, ARROW_HEAD_WIDE_PX = 3` | ...with a head this many pixels long, and this much wider than the shaft either side. |
-| 4611 | `MapView.NO_FIGURES` | `new double [ 0 ]` | A stand-in for a feed that gave no figures. |
-| 4614 | `MapView.LABEL_NAME_PX` | `11` | A dot's label, the name: sans semibold, 11 px (the board's .lbl)... |
-| 4617 | `MapView.LABEL_FIGURES_PX` | `9.5` | ...and the figures under it, mono, 9.5 px (the board's .lbl2). |
-| 4620 | `MapView.DOT_EDGE_PX` | `1.2` | A dot's edge, in pixels: 1.2, in NationsMap.DOT_EDGE_ARGB (the board's). |
-| 4623 | `MapView.HALO_PX` | `3, HALO_ALPHA = 0.75` | A label's halo, drawn under its words: 3 px wide in NationsMap.DOT_EDGE_ARGB at 0.75 (the board's .lbl stroke). |
-| 4626 | `MapView.WIDTHS_MOST` | `600` | The widths of label words kept, by string (the names never change and the figures change once a year): the 600 most recently used. |
-| 4629 | `MapView.NATION_CARD_W` | `330` | A nation's card is this wide, in pixels: 330 (the board's .card)... |
-| 4632 | `MapView.NATION_CARD_GAP` | `4` | ...and its head, its distance line and its rows stand this many pixels apart: 4. |
-| 5792 | `MapView.LEGEND_ROWS` | `17` | Rows a column of the legend holds: 17, its 52 entries in three columns and the first row of a fourth, and the zones set after them (since 0.8.2 the train, 51 in three columns before; since 0.8.1 the transport class, t... |
-| 5795 | `MapView.SHIP_SIZE_WORDS` | `"Ships are drawn 1.6\u00d7 their size until 6 px a plot"` | The legend's line under the boats' entries (0.7.97; the research's 4.4, mockup 3's legend). |
-| 5798 | `MapView.TRUCK_WORDS` | `"Trucks: one per %s"` | The legend's line for the trucks (0.8.8, batch FR5; spec-freight 4.7): "Trucks: one per 12 loads", the unit's words filled in by trucksWords(). |
-| 5806 | `MapView.TRACK_ENTRY` | `LandMap.TRACK_ENTRY` | The legend's unmade streets (0.7.88; spec 5): a street the city has bought no road for - the model's words since 0.7.135. |
-| 5824 | `MapView.LEGEND_NOTE_WIDTH` | `300` | The legend's note's widest, in pixels: the legend's own width at most, so it wraps under the entries. |
-| 5879 | `MapView.LEGEND_FOLD_WORDS` | `"· click to fold"` | The head line's words after its chevron and "Legend" (the board's .lh). |
-| 6045 | `MapView.REPLAY_FRAME_MS` | `24` | The most a frame spends painting tiles in a replay, in ms: 24 - a replay computes no month, so a frame's whole share is the picture's, and a view reached by the camera comes in over two or three frames, not eight. |
-| 6048 | `MapView.CAMERA_PAUSE_S` | `0.25` | A gap between two camera frames longer than this, in seconds, is not time the camera moved in: 0.25 - the pump stops when the view is idle and a glide or a fly must not find the minutes gone by in its first frame. |
-| 6219 | `MapView.STUCK_S` | `2` | How long the worker may sit idle while a view of the load still lacks something before the load passes it, in seconds: 2 - a far node or chart the worker cannot ground never comes back, and the load is not held by it;... |
-| 6222 | `MapView.LOAD_MAX_S` | `120` | The overall seconds allowed for a replay move to load, including busy worker time: 120 leaves room for CM2's whole-disc and multi-month loads. |
-| 6225 | `MapView.LOAD_HEAP_SHARE` | `0.8` | The share of the heap still available at a load's start that it may add before stopping: 0.8 leaves headroom even for a city already using most of the heap. |
-| 6228 | `MapView.LOAD_WORDS_PX` | `28` | The height of the words written over the map while a move loads or waits for its click, in pixels: 28. |
-| 6443 | `MapView.NO_MOVE` | `new MoveLoad(0, 0, false, null)` | A move with nothing passed and nothing kept, for viewSettled(). |
-| 6755 | `MapView.MoveTally.WHERES` | `{ "L0", "L1", "L2", "FAR", "GROUND", "PICTURE" }` |  |
+| 1360 | `MapView.BEING_DRAWN` | `"the map is being drawn"` | What under() says where a tile's plans are not drawn, or its ground is not in hand. |
+| 2205 | `MapView.OFFER_EDGE` | `"#f6a6c9"` | The offers' pink: the mockup's band edge (rgba(246, 166, 201)). |
+| 2208 | `MapView.BLOCK_LINE_ALPHA` | `0.08` | The block lines' white, its alpha: 0.08 (0.7.69, star) - faint, so the ground under them reads first; at 0.08 a line shows on the dimmed world and on the city's own ground alike (the M5 renders). |
+| 2211 | `MapView.EDGE_ALPHA` | `MapTiles.EDGE_ALPHA` | The city's edge's white, its alpha: 0.55, as since 0.7.61 - the far nodes' too (MapTiles.EDGE_ALPHA, 0.7.128). |
+| 2214 | `MapView.WORLD_LINE_ALPHA` | `LandMap.WORLD_ALPHA` | The world line's opacity (spec-freight 4.1: "faded, to the edge of the view"): the model's dial, LandMap.WORLD_ALPHA, so the line and its legend swatch are one. |
+| 2529 | `MapView.DASH_ON` | `5, DASH_PERIOD = 9` | A run's dashes: 5 px on and 4 off, as the offers' edge has been drawn since 0.7.61. |
+| 2590 | `MapView.PICKED_ALPHA` | `0.22` | The tint of a picked offer's ground and of picked blocks: the building pink at 0.22 (the picked offer's since 0.7.137). |
+| 2647 | `MapView.NEW_TAG` | `"NEW"` | The words under an offer's number on the expanded map while it is NEW (0.7.137, board 6): the office's tag (LandScreen.isNew()), in the building pink. |
+| 2709 | `MapView.ICON_EDGE` | `Color.rgb(11, 17, 24, 0.85), ICON_DARK_INK = Color.rgb(11, 17, 24)` | An icon's edge, the dots' dark (11, 17, 24) at 0.85, and the mark written dark on a light colour: the same, whole. |
+| 2803 | `MapView.DIMMED` | `GlobePicture.colours(true)` | The ground's colours on the globe, by code - a class and its relief (ET1 slice D): the world off the city's land dimmed, as the far nodes dim it (GlobePicture.colours()). |
+| 2806 | `MapView.PIECE_PX` | `MapFrame.NODE_PX` | A GROUND-tier piece past the plane, in pixels a side: 128, a far node's (MapFrame.NODE_PX) - 9 to 50 ms on the worker from 0.48 to 7.3 km a pixel (E9's probe on the full file). |
+| 2809 | `MapView.RING_PX` | `6` | The city's ring on the globe, its radius in pixels: 6, the founding globe's site mark's arms (FoundingScreen, 6 px each way). |
+| 2812 | `MapView.NODE_SAMPLE_PX` | `16` | The screen is sampled every this many pixels for the part of it the plane draws (globeNodes()): 16, an eighth of a node - the part's edge found to 16 px, and padded by as much. |
+| 2857 | `MapView.PICTURE_NOTCHES` | `4` | The planet's picture is asked for this many notches of the wheel before the plane hands over to the globe: 4, about two and a half times closer in than the handoff. |
+| 2860 | `MapView.PICTURE_KM` | `GlobeFrame.HANDOFF_KM / Math.pow(GlobeFrame.ZOOM_STEP, PICTURE_NOTCHES)` | The plane's scale, km a pixel, from which the picture is asked for: PICTURE_NOTCHES notches under GlobeFrame.HANDOFF_KM. |
+| 2880 | `MapView.ZOOMED_OUT` | `1.01` | How much over the scale the map opened at is zoomed out (pictureUp()): 1.01, a rounding's worth and under the least notch. |
+| 2993 | `MapView.CHART_NODE_OFFSET` | `1L<<19` | A chart node's indexes run negative west and north of the chart's anchor: this many are added to each to key it. |
+| 3361 | `MapView.DRAWING_EARTH` | `"Drawing the Earth…"` | The note while the planet's picture is made, the first time an Earth map is expanded. |
+| 3551 | `MapView.BLOCK_LINE_SAG_PX` | `0.25` | The most the camera may bend a block line from its chord before the line is split in two, in pixels: a quarter (the line is drawn a pixel wide, so a quarter is not seen). |
+| 3554 | `MapView.BLOCK_LINE_SPLITS` | `6` | ...and how many times a line is split at most: 6 (64 pieces - far more than the 64 px a line bends by at the widest near scale 12,000 km from the city needs). |
+| 3665 | `MapView.CLICK_TO_DROP` | `"Shift-click to drop it · Enter buys"` | The hover card's last line over a block that is picked already (BL1), in blue as the offers' is: how to drop it. |
+| 4120 | `MapView.CLICK_TO_BUY` | `"Click to buy it here"` | The hover card's last line over an offer on the expanded map (spec-earth 3.1, board 4), in blue. |
+| 4155 | `MapView.CARD_FIELDS` | `LandMap.CARD_FIELDS` | The most fields a hover card lists: 3 (LandMap.CARD_FIELDS since 0.7.135). |
+| 4199 | `MapView.CARD_GAP` | `14` | The card stands off its offer's box by this many pixels: 14, as the hover card stands off the pointer (showCard()). |
+| 4202 | `MapView.CARD_MARGIN` | `10` | ...and at least this far inside the view: 10, the hover card's (showCard()). |
+| 4205 | `MapView.BOX_FILL_ALPHA` | `0.12` | The box's fill (B7), the offers' pink at this alpha: 0.12 (star M6) - under the lit offer's 0.34 and the picked one's 0.22 (overlays()), so the offers under the box read through it. |
+| 4680 | `MapView.NATIONS_TIP` | `"A dot at each nation's largest port or city, by its output; its name, output...` | The Nations chip's tooltip (WN2). |
+| 4684 | `MapView.BORDERS_TIP` | `"The nations' borders, dashed white, at the far views; up close only where on...` | ...and the Borders chip's. |
+| 4687 | `MapView.RESOURCES_TIP` | `"The deposits: zoomed out, an icon at each one in its resource's colour with ...` | ...and the Resources chip's (LM1): what it shows, on every world, and how wide the map may be for it. |
+| 4699 | `MapView.TRADE_SELL_WORDS` | `"What we sell, a month", TRADE_BUY_WORDS = "What we buy"` | The legend's words for the two kinds of route (the board's, less its "it"). |
+| 4702 | `MapView.TRADE_ALPHA` | `0.78` | A route's colours: the business violet for what we sell and the ore's sand for what we buy (Palette's), at the board's stroke opacity, .78. |
+| 4703 | `MapView.TRADE_SELL` | `Color.web(Palette.BUSINESS, TRADE_ALPHA), TRADE_BUY = Color.web(Palette.ORE, ...` |  |
+| 4706 | `MapView.ARROW_LEN_PX` | `34` | A generated world's arrow is this many pixels long from its tip inward... |
+| 4709 | `MapView.ARROW_HEAD_PX` | `9, ARROW_HEAD_WIDE_PX = 3` | ...with a head this many pixels long, and this much wider than the shaft either side. |
+| 4712 | `MapView.NO_FIGURES` | `new double [ 0 ]` | A stand-in for a feed that gave no figures. |
+| 4715 | `MapView.LABEL_NAME_PX` | `11` | A dot's label, the name: sans semibold, 11 px (the board's .lbl)... |
+| 4718 | `MapView.LABEL_FIGURES_PX` | `9.5` | ...and the figures under it, mono, 9.5 px (the board's .lbl2). |
+| 4721 | `MapView.DOT_EDGE_PX` | `1.2` | A dot's edge, in pixels: 1.2, in NationsMap.DOT_EDGE_ARGB (the board's). |
+| 4724 | `MapView.HALO_PX` | `3, HALO_ALPHA = 0.75` | A label's halo, drawn under its words: 3 px wide in NationsMap.DOT_EDGE_ARGB at 0.75 (the board's .lbl stroke). |
+| 4727 | `MapView.WIDTHS_MOST` | `600` | The widths of label words kept, by string (the names never change and the figures change once a year): the 600 most recently used. |
+| 4730 | `MapView.NATION_CARD_W` | `330` | A nation's card is this wide, in pixels: 330 (the board's .card)... |
+| 4733 | `MapView.NATION_CARD_GAP` | `4` | ...and its head, its distance line and its rows stand this many pixels apart: 4. |
+| 5893 | `MapView.LEGEND_ROWS` | `17` | Rows a column of the legend holds: 17, its 52 entries in three columns and the first row of a fourth, and the zones set after them (since 0.8.2 the train, 51 in three columns before; since 0.8.1 the transport class, t... |
+| 5896 | `MapView.SHIP_SIZE_WORDS` | `"Ships are drawn 1.6\u00d7 their size until 6 px a plot"` | The legend's line under the boats' entries (0.7.97; the research's 4.4, mockup 3's legend). |
+| 5899 | `MapView.TRUCK_WORDS` | `"Trucks: one per %s"` | The legend's line for the trucks (0.8.8, batch FR5; spec-freight 4.7): "Trucks: one per 12 loads", the unit's words filled in by trucksWords(). |
+| 5907 | `MapView.TRACK_ENTRY` | `LandMap.TRACK_ENTRY` | The legend's unmade streets (0.7.88; spec 5): a street the city has bought no road for - the model's words since 0.7.135. |
+| 5925 | `MapView.LEGEND_NOTE_WIDTH` | `300` | The legend's note's widest, in pixels: the legend's own width at most, so it wraps under the entries. |
+| 5980 | `MapView.LEGEND_FOLD_WORDS` | `"· click to fold"` | The head line's words after its chevron and "Legend" (the board's .lh). |
+| 6146 | `MapView.REPLAY_FRAME_MS` | `24` | The most a frame spends painting tiles in a replay, in ms: 24 - a replay computes no month, so a frame's whole share is the picture's, and a view reached by the camera comes in over two or three frames, not eight. |
+| 6149 | `MapView.CAMERA_PAUSE_S` | `0.25` | A gap between two camera frames longer than this, in seconds, is not time the camera moved in: 0.25 - the pump stops when the view is idle and a glide or a fly must not find the minutes gone by in its first frame. |
+| 6320 | `MapView.STUCK_S` | `2` | How long the worker may sit idle while a view of the load still lacks something before the load passes it, in seconds: 2 - a far node or chart the worker cannot ground never comes back, and the load is not held by it;... |
+| 6323 | `MapView.LOAD_MAX_S` | `120` | The overall seconds allowed for a replay move to load, including busy worker time: 120 leaves room for CM2's whole-disc and multi-month loads. |
+| 6326 | `MapView.LOAD_HEAP_SHARE` | `0.8` | The share of the heap still available at a load's start that it may add before stopping: 0.8 leaves headroom even for a city already using most of the heap. |
+| 6329 | `MapView.LOAD_WORDS_PX` | `28` | The height of the words written over the map while a move loads or waits for its click, in pixels: 28. |
+| 6544 | `MapView.NO_MOVE` | `new MoveLoad(0, 0, false, null)` | A move with nothing passed and nothing kept, for viewSettled(). |
+| 6856 | `MapView.MoveTally.WHERES` | `{ "L0", "L1", "L2", "FAR", "GROUND", "PICTURE" }` |  |
 
 ## Fields (state)
 
@@ -317,139 +318,140 @@
 | 581 | `private long keyNanos` |  |
 | 584 | `private int legendTier` | The tier the legend was laid out for, and whether with the relief's entries (LandMap.reliefDrawn()). |
 | 585 | `private boolean legendRelief` |  |
-| 1178 | `private volatile long[] nodesWanted` | The far nodes the view being painted wants - {plots a pixel, nx0, nx1, ny0, ny1} - which WORKER's queue reads from its own thread (MS2). |
-| 1310 | `private final MapLit lit` |  |
-| 1313 | `private java.util.function.Consumer<CityMap.Standing> onBuilding` | Told the building a click on the plain ground found, null for none (MapCards). |
-| 1316 | `private Runnable onDrawn` | Run when a frame has been drawn: what stands beside a building follows it (MapCards). |
-| 1319 | `private java.util.function.BooleanSupplier onEscape` | Takes Esc on the plain ground before the frame does, true when it had something to close (MapCards). |
-| 1339 | `private Ghost ghost` |  |
-| 1447 | `private javafx.scene.text.Font worldLabelFont` | The world line's label as measured: its font, its width (and the shared label's) and its height above the baseline, kept until the font changes (FX2, FX5). |
-| 1448 | `private double worldLabelW, worldLabelBothW, worldLabelH` |  |
-| 1972 | `private final Map<Long, DistrictTrucks> districtTrucks` | The districts' schedules by CityMap.DistrictTrips.key(): thrown out with the shares when the month, the game month or the trips turn. |
-| 1975 | `private int truckMonth` | The boat-month and the game month the schedules were made on, and the trips (CityMap.tripsDrawn()) they were made against. |
-| 1976 | `private List<CityMap.DistrictTrips> truckTrips` |  |
-| 1979 | `private double[][] truckPerBuilding` | What one building of each type carries in the month billed and the city's truck tonnes by load (TruckSchedule.perBuilding(), Freight.truckedIn() and the others): what a district's share is made of, kept with the sched... |
-| 1980 | `private double[] truckCityTonnes` |  |
-| 1982 | `private Map<Long, double[]> truckShares` | ...and each district with trips' catchment's shares of them by CityMap.DistrictTrips.key() (TruckSchedule.sharesByTrips()): its own works' tonnes and those of the districts about it that have no trips. |
-| 1985 | `private int trucksStand` | Loads each truck drawn this frame stands for (the legend's N), or 0 when none is drawn: the largest of the districts' drawn, which is the city's N. |
-| 2258 | `private double[][] edge` | The city's edge and each offer's own ground cut out of its rectangle (by offer id), for the land and listing below: found once each time either moves, not every frame... |
-| 2259 | `private final Map<Integer, List<double[]>> ownedIn` |  |
-| 2260 | `private long shapesFor` |  |
-| 2263 | `private final Map<Integer, double[]> labelAt` | ...and the square each offer's number stands on, for those and the view's scale. |
-| 2264 | `private long labelsFor` |  |
-| 2265 | `private double labelsAtScale` |  |
-| 2270 | `private List<CityMap.Tinted> tints` | The zones' districts as last worked out (CityMap.zoneTint()), and what from: the map, its changes and the zones. |
-| 2271 | `private CityMap tintsMap` |  |
-| 2272 | `private long tintsAt` |  |
-| 2273 | `private String tintsKey` |  |
-| 2297 | `private List<long[]> islandRuns` | The runs of owned dry ground on landmasses no port links, as LandMap.unlinkedRuns() gave them, the chips beside them, and what they were worked out for: the linked set's version and the land's stamp. |
-| 2298 | `private List<LandMap.Chip> islandChips` |  |
-| 2299 | `private long islandFor` |  |
-| 2342 | `private final Map<String, Double> chipWidths` | The chip lines' widths kept by string, as nameW keeps the names' (the plate is IslandChip's). |
-| 2406 | `private final Map<Integer, List<double[]>> freeCells` | Each offer's free ground as rectangles of plots (LandMap.freeCells()) and its edge as runs (LandMap.freeOutline()), by offer id, for the land and listing above: found with the holes, not every frame. |
-| 2407 | `private final Map<Integer, double[][]> freeEdge` |  |
-| 2410 | `private java.util.Set<Long> groundFor` | The picked blocks' free ground as cells and its edge as runs (LandMap.freeCells(), freeOutline() of the blocks): worked out again only when the pick's blocks (the set picks.blocks() hands out is a new one at every cha... |
-| 2411 | `private long groundShapesFor` |  |
-| 2412 | `private List<double[]> groundCells` |  |
-| 2413 | `private double[][] groundEdge` |  |
-| 2416 | `private String previewFor` | ...and the blocks a box being drawn would take: its cells and edge, for the box of plots, the pick and the land it was found for. |
-| 2417 | `private List<double[]> previewCells` |  |
-| 2418 | `private double[][] previewEdge` |  |
-| 2746 | `private boolean globeHalf` | The globe drawn while it was half its resolution (the view on the move). |
-| 2814 | `private double openedKm` | Km a pixel where the plane's view was last opened (globeOpens()). |
-| 2823 | `private boolean pictureAsked` | Whether this globe's picture has been asked for (pictureUp()). |
-| 2881 | `private GlobeFrame globeNodesFor` |  |
-| 2882 | `private long[] globeNodesAt` |  |
-| 2919 | `private GlobeFrame chartNodesFor` |  |
-| 2920 | `private long[] chartNodesAt` |  |
-| 2921 | `private boolean chartWholeDisc` |  |
-| 2932 | `private volatile long[] chartsWanted` | The chart nodes WORKER's queue reads from its own thread (chartNodes()'s range for the view being painted): a node asked for a view that has moved on is dropped unread. |
-| 2935 | `private int chartGen` | The globe's generation as far as chart nodes go: moved by resetGlobe(), so a node that comes back from WORKER after it is dropped. |
-| 3449 | `private final Map<Integer, double[]> globeLabelAt` | The squares the globe's numbers stand on, by offer id, for the land they were found for and the scale (their last element). |
-| 3450 | `private long globeLabelsFor` |  |
-| 3626 | `private final LandMap.Quotes hoverQuotes` |  |
-| 3627 | `private boolean quoteUsed` |  |
-| 4639 | `private static volatile CompletableFuture<NationsMap> nationsBuild` | The nations' map, built once for the process on WORKER from the world file, which is kept open for the game's life - the map's exact ownerAt() reads it, so it is never closed. |
-| 4672 | `private Nations nations` | The nations' figures of the game on the screen (Game.getNations(), asked on WORKER: its first build is the path to 2100), and the game they are of; and the game they were asked for. |
-| 4673 | `private Game nationsOf, nationsAskedOf` |  |
-| 4675 | `private boolean nationsWaiting` | Whether this view waits for the map's build to come back (it draws again when it does). |
-| 4678 | `private List<NationsMap.Mark> marks` | The dots and labels of the last view drawn, and what they were made for: the view (a copy), the year, the figures and the map. |
-| 4679 | `private GlobeFrame marksView` |  |
-| 4680 | `private int marksYear` |  |
-| 4681 | `private Nations marksFrom` |  |
-| 4682 | `private NationsMap marksOf` |  |
-| 4685 | `private javafx.scene.text.Font nameFont, figuresFont` | The label fonts, and the width of words in them kept by string (the names never change, the figures once a year). |
-| 4686 | `private final javafx.scene.text.Text measure` |  |
-| 4687 | `private final Map<String, Double> nameWidths` |  |
-| 4688 | `private final java.util.function.ToDoubleFunction<String> nameW` |  |
-| 4692 | `private EarthProj planeProj` | The plane's projection round the city's spot, kept per world (the borders that cross the city's ground are found on it). |
-| 4693 | `private World.Key planeProjKey` |  |
-| 4696 | `private TradeLanes lanes` | The city's trade as the screen holds it (WN3): the lanes of the last figures and the map they were made for, a generated world's arrows. |
-| 4697 | `private NationsMap lanesOf` |  |
-| 4698 | `private TradeLanes.Arrows arrows` |  |
-| 4701 | `private Label nationsChip, bordersChip, tradeChip, resourcesChip` | The head's chips and their group, and what they were last styled for. |
-| 4702 | `private HBox nationsGroup` |  |
-| 4703 | `private String chipsFor` |  |
-| 4706 | `private VBox nationBox` | A nation's card in the pane, the nation it is of (0 for none), what it was drawn for, and the point on the screen it stands beside. |
-| 4707 | `private int nationShown` |  |
-| 4708 | `private String nationKey` |  |
-| 4709 | `private double nationX, nationY` |  |
-| 5469 | `private double besideRight` | How much of the picture's right the needs sidebar covers (UX4): the hover's, an offer's and a nation's card stand clear of it. |
-| 5826 | `private final Label legendNote` |  |
-| 5828 | `private String legendZones` | The zones the legend was laid out with (0.8.0): their words, joined. |
-| 5829 | `private final GridPane legendGrid` |  |
-| 5830 | `private final Label shipsLine` |  |
-| 5832 | `private final Label trucksLine` | The legend's trucks line: shown while trucks are drawn this frame (legendTrucks()). |
-| 5874 | `private HBox legendHead` | The legend's head line, its chevron and its "click to fold" (WN2), and its body. |
-| 5875 | `private VBox legendBody` |  |
-| 5876 | `private final Label legendChevron` |  |
-| 5967 | `private boolean cinematic` | Whether the replay's cinematic mode is on for this view: the scale bar is not drawn, the head and the legend are hidden, the cursor is none. |
-| 5970 | `private String paddedStyle` | The pane's style as buildPane() set it, kept to put back what cinematic mode took out (its padding). |
-| 5973 | `private final javafx.beans.value.ChangeListener<javafx.scene.Cursor> cursorOff` | Holds the canvas's cursor at none while cinematic mode is on, whatever cursorFor() or a press asks for. |
-| 6051 | `private boolean keepPictures` | Set while reset() runs for a replay's quick step: the pictures are kept, stale (staleAll()), not thrown out. |
-| 6054 | `private long camNanos` | When the camera's last frame was taken, for its dt (0 when it has not run). |
-| 6238 | `final int serial, of` |  |
-| 6239 | `final boolean months` |  |
-| 6240 | `final ReplayCity city` |  |
-| 6242 | `int next, passed` | The plan's next view, the views passed, whether the view {@code next} is taken, and since when the worker has sat idle on it (0 for not idle). |
-| 6243 | `boolean applied` |  |
-| 6244 | `long idleSince` |  |
-| 6245 | `final long started` |  |
-| 6246 | `final LoadMemory memory` |  |
-| 6247 | `boolean passing` |  |
-| 6248 | `boolean deficient` |  |
-| 6250 | `boolean running` | From the click's wait to the move's end: the run takes pictures from the store. |
-| 6252 | `final Set<Long> stuckNodes` | The far nodes and chart nodes that were asked and never came back, when their view was passed. |
-| 6253 | `final Set<Long> stuckTiles` |  |
-| 6254 | `final Set<CityMap.District> stuckPictures` |  |
-| 6256 | `boolean stuckDeposits` | Whether a view was passed whose deposits never came back: no view waits for them after (MWT1). |
-| 6258 | `final HashMap<Integer, HashMap<Long, TileCopy>> tilesAt` | Month, then (cache index and tile key) to the tile's picture; and (cache index and tile key) to the copies by stamp. |
-| 6259 | `final HashMap<Long, List<TileCopy>> tileCopies` |  |
-| 6261 | `final HashMap<Integer, HashMap<Long, NodeCopy>> nodesAt` | Month, then node key to the node's picture; and node key to the copies. |
-| 6262 | `final HashMap<Long, List<NodeCopy>> nodeCopies` |  |
-| 6264 | `final Set<CameraPath.View> planned` | Every view the load painted, so the run's tally can count a frame that showed any other (MoveTally.offPlan). |
-| 6275 | `private MoveLoad move` | The loaded move, or null (always, outside a replay's glide or fly). |
-| 6422 | `final long limit` |  |
-| 6423 | `boolean collected` |  |
-| 6475 | `private long framesDrawn` |  |
-| 6741 | `long frames, unpaintedFrames, halfFrames` | Frames tallied; of them the ones with anything black, coarse or stale; and those a globe drew at half resolution. |
-| 6743 | `long black, coarse, stale` | Cells drawn as nothing, from a stand-in, from an older version: each summed over the frames. |
-| 6745 | `long asks, evicted` | WORKER tasks submitted, and pictures let go by the caches, during the frames (from the camera's frame to the tally's, summed). |
-| 6747 | `long asksBelowNothing` | Frames whose asks came out below nothing: none can, Worker.asked() only grows (FB7: getTaskCount() could, under load). |
-| 6749 | `long offPlan` | Frames of a loaded move's run that showed a view its load never painted (CM1: the run stays on the plan, at any frame rate). |
-| 6751 | `long frameNanosSum, worstFrameNanos` | The gaps between consecutive tallied frames, summed and the worst, in nanoseconds (the first frame after reset() has no gap). |
-| 6753 | `final Map<String, long[]> byWhere` | By where the frame drew: {frames, unpainted frames, black, coarse, stale}. |
-| 6756 | `private long lastNanos` |  |
-| 6757 | `private boolean timed` |  |
-| 6814 | `private final MoveTally moveTally` |  |
-| 6820 | `private boolean tallyThisFrame` | Set by replayCamera() for a frame of a glide or fly, and cleared by tick() when it has tallied the frame; WORKER's asks (Worker.asked()) and the caches' evictions as that frame began. |
-| 6821 | `private long tallyTasks, tallyEvicted` |  |
+| 1181 | `private volatile long[] nodesWanted` | The far nodes the view being painted wants - {plots a pixel, nx0, nx1, ny0, ny1} - which WORKER's queue reads from its own thread (MS2). |
+| 1313 | `private final MapLit lit` |  |
+| 1316 | `private java.util.function.Consumer<CityMap.Standing> onBuilding` | Told the building a click on the plain ground found, null for none (MapCards). |
+| 1319 | `private Runnable onDrawn` | Run when a frame has been drawn: what stands beside a building follows it (MapCards). |
+| 1322 | `private java.util.function.BooleanSupplier onEscape` | Takes Esc on the plain ground before the frame does, true when it had something to close (MapCards). |
+| 1342 | `private Ghost ghost` |  |
+| 1368 | `private Under under` |  |
+| 1514 | `private javafx.scene.text.Font worldLabelFont` | The world line's label as measured: its font, its width (and the shared label's) and its height above the baseline, kept until the font changes (FX2, FX5). |
+| 1515 | `private double worldLabelW, worldLabelBothW, worldLabelH` |  |
+| 2039 | `private final Map<Long, DistrictTrucks> districtTrucks` | The districts' schedules by CityMap.DistrictTrips.key(): thrown out with the shares when the month, the game month or the trips turn. |
+| 2042 | `private int truckMonth` | The boat-month and the game month the schedules were made on, and the trips (CityMap.tripsDrawn()) they were made against. |
+| 2043 | `private List<CityMap.DistrictTrips> truckTrips` |  |
+| 2046 | `private double[][] truckPerBuilding` | What one building of each type carries in the month billed and the city's truck tonnes by load (TruckSchedule.perBuilding(), Freight.truckedIn() and the others): what a district's share is made of, kept with the sched... |
+| 2047 | `private double[] truckCityTonnes` |  |
+| 2049 | `private Map<Long, double[]> truckShares` | ...and each district with trips' catchment's shares of them by CityMap.DistrictTrips.key() (TruckSchedule.sharesByTrips()): its own works' tonnes and those of the districts about it that have no trips. |
+| 2052 | `private int trucksStand` | Loads each truck drawn this frame stands for (the legend's N), or 0 when none is drawn: the largest of the districts' drawn, which is the city's N. |
+| 2327 | `private double[][] edge` | The city's edge and each offer's own ground cut out of its rectangle (by offer id), for the land and listing below: found once each time either moves, not every frame... |
+| 2328 | `private final Map<Integer, List<double[]>> ownedIn` |  |
+| 2329 | `private long shapesFor` |  |
+| 2332 | `private final Map<Integer, double[]> labelAt` | ...and the square each offer's number stands on, for those and the view's scale. |
+| 2333 | `private long labelsFor` |  |
+| 2334 | `private double labelsAtScale` |  |
+| 2339 | `private List<CityMap.Tinted> tints` | The zones' districts as last worked out (CityMap.zoneTint()), and what from: the map, its changes and the zones. |
+| 2340 | `private CityMap tintsMap` |  |
+| 2341 | `private long tintsAt` |  |
+| 2342 | `private String tintsKey` |  |
+| 2366 | `private List<long[]> islandRuns` | The runs of owned dry ground on landmasses no port links, as LandMap.unlinkedRuns() gave them, the chips beside them, and what they were worked out for: the linked set's version and the land's stamp. |
+| 2367 | `private List<LandMap.Chip> islandChips` |  |
+| 2368 | `private long islandFor` |  |
+| 2411 | `private final Map<String, Double> chipWidths` | The chip lines' widths kept by string, as nameW keeps the names' (the plate is IslandChip's). |
+| 2475 | `private final Map<Integer, List<double[]>> freeCells` | Each offer's free ground as rectangles of plots (LandMap.freeCells()) and its edge as runs (LandMap.freeOutline()), by offer id, for the land and listing above: found with the holes, not every frame. |
+| 2476 | `private final Map<Integer, double[][]> freeEdge` |  |
+| 2479 | `private java.util.Set<Long> groundFor` | The picked blocks' free ground as cells and its edge as runs (LandMap.freeCells(), freeOutline() of the blocks): worked out again only when the pick's blocks (the set picks.blocks() hands out is a new one at every cha... |
+| 2480 | `private long groundShapesFor` |  |
+| 2481 | `private List<double[]> groundCells` |  |
+| 2482 | `private double[][] groundEdge` |  |
+| 2485 | `private String previewFor` | ...and the blocks a box being drawn would take: its cells and edge, for the box of plots, the pick and the land it was found for. |
+| 2486 | `private List<double[]> previewCells` |  |
+| 2487 | `private double[][] previewEdge` |  |
+| 2815 | `private boolean globeHalf` | The globe drawn while it was half its resolution (the view on the move). |
+| 2883 | `private double openedKm` | Km a pixel where the plane's view was last opened (globeOpens()). |
+| 2892 | `private boolean pictureAsked` | Whether this globe's picture has been asked for (pictureUp()). |
+| 2950 | `private GlobeFrame globeNodesFor` |  |
+| 2951 | `private long[] globeNodesAt` |  |
+| 2988 | `private GlobeFrame chartNodesFor` |  |
+| 2989 | `private long[] chartNodesAt` |  |
+| 2990 | `private boolean chartWholeDisc` |  |
+| 3001 | `private volatile long[] chartsWanted` | The chart nodes WORKER's queue reads from its own thread (chartNodes()'s range for the view being painted): a node asked for a view that has moved on is dropped unread. |
+| 3004 | `private int chartGen` | The globe's generation as far as chart nodes go: moved by resetGlobe(), so a node that comes back from WORKER after it is dropped. |
+| 3520 | `private final Map<Integer, double[]> globeLabelAt` | The squares the globe's numbers stand on, by offer id, for the land they were found for and the scale (their last element). |
+| 3521 | `private long globeLabelsFor` |  |
+| 3697 | `private final LandMap.Quotes hoverQuotes` |  |
+| 3698 | `private boolean quoteUsed` |  |
+| 4740 | `private static volatile CompletableFuture<NationsMap> nationsBuild` | The nations' map, built once for the process on WORKER from the world file, which is kept open for the game's life - the map's exact ownerAt() reads it, so it is never closed. |
+| 4773 | `private Nations nations` | The nations' figures of the game on the screen (Game.getNations(), asked on WORKER: its first build is the path to 2100), and the game they are of; and the game they were asked for. |
+| 4774 | `private Game nationsOf, nationsAskedOf` |  |
+| 4776 | `private boolean nationsWaiting` | Whether this view waits for the map's build to come back (it draws again when it does). |
+| 4779 | `private List<NationsMap.Mark> marks` | The dots and labels of the last view drawn, and what they were made for: the view (a copy), the year, the figures and the map. |
+| 4780 | `private GlobeFrame marksView` |  |
+| 4781 | `private int marksYear` |  |
+| 4782 | `private Nations marksFrom` |  |
+| 4783 | `private NationsMap marksOf` |  |
+| 4786 | `private javafx.scene.text.Font nameFont, figuresFont` | The label fonts, and the width of words in them kept by string (the names never change, the figures once a year). |
+| 4787 | `private final javafx.scene.text.Text measure` |  |
+| 4788 | `private final Map<String, Double> nameWidths` |  |
+| 4789 | `private final java.util.function.ToDoubleFunction<String> nameW` |  |
+| 4793 | `private EarthProj planeProj` | The plane's projection round the city's spot, kept per world (the borders that cross the city's ground are found on it). |
+| 4794 | `private World.Key planeProjKey` |  |
+| 4797 | `private TradeLanes lanes` | The city's trade as the screen holds it (WN3): the lanes of the last figures and the map they were made for, a generated world's arrows. |
+| 4798 | `private NationsMap lanesOf` |  |
+| 4799 | `private TradeLanes.Arrows arrows` |  |
+| 4802 | `private Label nationsChip, bordersChip, tradeChip, resourcesChip` | The head's chips and their group, and what they were last styled for. |
+| 4803 | `private HBox nationsGroup` |  |
+| 4804 | `private String chipsFor` |  |
+| 4807 | `private VBox nationBox` | A nation's card in the pane, the nation it is of (0 for none), what it was drawn for, and the point on the screen it stands beside. |
+| 4808 | `private int nationShown` |  |
+| 4809 | `private String nationKey` |  |
+| 4810 | `private double nationX, nationY` |  |
+| 5570 | `private double besideRight` | How much of the picture's right the needs sidebar covers (UX4): the hover's, an offer's and a nation's card stand clear of it. |
+| 5927 | `private final Label legendNote` |  |
+| 5929 | `private String legendZones` | The zones the legend was laid out with (0.8.0): their words, joined. |
+| 5930 | `private final GridPane legendGrid` |  |
+| 5931 | `private final Label shipsLine` |  |
+| 5933 | `private final Label trucksLine` | The legend's trucks line: shown while trucks are drawn this frame (legendTrucks()). |
+| 5975 | `private HBox legendHead` | The legend's head line, its chevron and its "click to fold" (WN2), and its body. |
+| 5976 | `private VBox legendBody` |  |
+| 5977 | `private final Label legendChevron` |  |
+| 6068 | `private boolean cinematic` | Whether the replay's cinematic mode is on for this view: the scale bar is not drawn, the head and the legend are hidden, the cursor is none. |
+| 6071 | `private String paddedStyle` | The pane's style as buildPane() set it, kept to put back what cinematic mode took out (its padding). |
+| 6074 | `private final javafx.beans.value.ChangeListener<javafx.scene.Cursor> cursorOff` | Holds the canvas's cursor at none while cinematic mode is on, whatever cursorFor() or a press asks for. |
+| 6152 | `private boolean keepPictures` | Set while reset() runs for a replay's quick step: the pictures are kept, stale (staleAll()), not thrown out. |
+| 6155 | `private long camNanos` | When the camera's last frame was taken, for its dt (0 when it has not run). |
+| 6339 | `final int serial, of` |  |
+| 6340 | `final boolean months` |  |
+| 6341 | `final ReplayCity city` |  |
+| 6343 | `int next, passed` | The plan's next view, the views passed, whether the view {@code next} is taken, and since when the worker has sat idle on it (0 for not idle). |
+| 6344 | `boolean applied` |  |
+| 6345 | `long idleSince` |  |
+| 6346 | `final long started` |  |
+| 6347 | `final LoadMemory memory` |  |
+| 6348 | `boolean passing` |  |
+| 6349 | `boolean deficient` |  |
+| 6351 | `boolean running` | From the click's wait to the move's end: the run takes pictures from the store. |
+| 6353 | `final Set<Long> stuckNodes` | The far nodes and chart nodes that were asked and never came back, when their view was passed. |
+| 6354 | `final Set<Long> stuckTiles` |  |
+| 6355 | `final Set<CityMap.District> stuckPictures` |  |
+| 6357 | `boolean stuckDeposits` | Whether a view was passed whose deposits never came back: no view waits for them after (MWT1). |
+| 6359 | `final HashMap<Integer, HashMap<Long, TileCopy>> tilesAt` | Month, then (cache index and tile key) to the tile's picture; and (cache index and tile key) to the copies by stamp. |
+| 6360 | `final HashMap<Long, List<TileCopy>> tileCopies` |  |
+| 6362 | `final HashMap<Integer, HashMap<Long, NodeCopy>> nodesAt` | Month, then node key to the node's picture; and node key to the copies. |
+| 6363 | `final HashMap<Long, List<NodeCopy>> nodeCopies` |  |
+| 6365 | `final Set<CameraPath.View> planned` | Every view the load painted, so the run's tally can count a frame that showed any other (MoveTally.offPlan). |
+| 6376 | `private MoveLoad move` | The loaded move, or null (always, outside a replay's glide or fly). |
+| 6523 | `final long limit` |  |
+| 6524 | `boolean collected` |  |
+| 6576 | `private long framesDrawn` |  |
+| 6842 | `long frames, unpaintedFrames, halfFrames` | Frames tallied; of them the ones with anything black, coarse or stale; and those a globe drew at half resolution. |
+| 6844 | `long black, coarse, stale` | Cells drawn as nothing, from a stand-in, from an older version: each summed over the frames. |
+| 6846 | `long asks, evicted` | WORKER tasks submitted, and pictures let go by the caches, during the frames (from the camera's frame to the tally's, summed). |
+| 6848 | `long asksBelowNothing` | Frames whose asks came out below nothing: none can, Worker.asked() only grows (FB7: getTaskCount() could, under load). |
+| 6850 | `long offPlan` | Frames of a loaded move's run that showed a view its load never painted (CM1: the run stays on the plan, at any frame rate). |
+| 6852 | `long frameNanosSum, worstFrameNanos` | The gaps between consecutive tallied frames, summed and the worst, in nanoseconds (the first frame after reset() has no gap). |
+| 6854 | `final Map<String, long[]> byWhere` | By where the frame drew: {frames, unpainted frames, black, coarse, stale}. |
+| 6857 | `private long lastNanos` |  |
+| 6858 | `private boolean timed` |  |
+| 6915 | `private final MoveTally moveTally` |  |
+| 6921 | `private boolean tallyThisFrame` | Set by replayCamera() for a frame of a glide or fly, and cleared by tick() when it has tallied the frame; WORKER's asks (Worker.asked()) and the caches' evictions as that frame began. |
+| 6922 | `private long tallyTasks, tallyEvicted` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 246 | 6676 | **type** `final class MapView` | The city map on screen: one Canvas the land office shows small, 600 x 400, and Expand lays over the window to pan and zoom, drawn from the model's map by levels of detail - painted tiles a few at a time each frame, th... |
+| 246 | 6777 | **type** `final class MapView` | The city map on screen: one Canvas the land office shows small, 600 x 400, and Expand lays over the window to pan and zoom, drawn from the model's map by levels of detail - painted tiles a few at a time each frame, th... |
 | 294 | 1 | **type** `interface Picker` | Who hears a click: a side, and an offer's place on it or -1. |
 | 294 | 1 | `void picked(int side, int place)` _(in MapView.Picker)_ |  |
 | 310 | 19 | **type** `static final class Worker extends ThreadPoolExecutor` | The map's one worker thread, counting each job as it is handed in (FB7, 2026-11-17). |
@@ -477,7 +479,7 @@
 |---:|---:|---|---|
 | 523 | 1 | **type** `private record YardKey(long x0, long y0, int w, int h, int type, int side, HarbourYard.Kind kind, int level...` | What a yard picture is made from (HB2): the box, its side and type, and the kind, stock level and rail bits it is drawn at. |
 
-### the globe (0.7.135, batch E9) (lines 548-742)
+### the globe (0.7.135, batch E9) (lines 548-745)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -487,470 +489,478 @@
 | 663 | 25 | `void forget()` | A new city or a load: everything drawn is another city's. |
 | 689 | 30 | `private void reset()` |  |
 | 721 | 5 | `void refresh(int side, int place)` | The office drawn again: the side it shows and the offer picked, and whatever moved since - a month, a purchase. |
-| 728 | 6 | `void light(int side, int place)` | An offer lit from its row in the office (-1 for none). |
-| 735 | 7 | `private void requestDraw()` |  |
+| 728 | 1 | `int[] litOffer()` | The offer lit from its row as it is drawn now, {side, place}; -1 and -1 with none, and wherever the office is not on show. |
+| 731 | 6 | `void light(int side, int place)` | An offer lit from its row in the office (-1 for none). |
+| 738 | 7 | `private void requestDraw()` |  |
 
-### A FRAME OF THE CLOCK (tick()) (lines 743-1235)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 747 | 56 | `private void tick()` |  |
-| 813 | 58 | `private boolean keepUp()` | The map caught up with the city: drawn away from the screen the first time (a draft, kept when drawn), a new map (a load, the land drawn again) thrown out with its pictures, the small map fitted again when the land gr... |
-| 873 | 9 | `private void kept(Game.MapDraft d)` | A draft drawn on WORKER, back on the FX thread: kept as the city's map when it still is the city's. |
-| 884 | 9 | `private void size()` | Each level's pictures sized to a screen of the larger view (MapTiles.tilesKept()): the small map's and the expanded one's share them. |
-| 894 | 7 | `private Pictures picturesFor(int level, int px)` |  |
-| 910 | 61 | `private boolean paint(long deadline)` | The frame's painting, until the deadline: the tiles in view with no picture at this level, or one from an older version - keyed (MapTiles.tileKey(), batch UP5), stamped again only if the key moved, and painted only wh... |
-| 973 | 27 | `private void ask(long tx, long ty)` | A tile's plans' jobs handed to WORKER, each kept on the FX thread when it has run, and the view drawn again. |
-| 1002 | 24 | `private void askGround(long tx, long ty)` | An Earth tile's ground read on WORKER (MapTiles' groundAway(), MWT1), kept on the FX thread when it is, and the view drawn again. |
-| 1028 | 9 | `private static List<long[]> tilesInView(MapFrame f)` | The tiles in view, nearest the view's middle first. |
-| 1038 | 4 | `private static double dist(long[] t, double mx, double my)` |  |
-| 1043 | 3 | `private static long nodeKey(long plots, long nx, long ny)` |  |
-| 1047 | 8 | `private boolean paintNodes(MapFrame f, long deadline)` |  |
-| 1066 | 37 | `private void askPictures(MapFrame f)` | The district pictures the far nodes drawn this frame lacked (0.7.128, batch MM1; MapTiles.wanted()): their plans' jobs (CityMap.pictureJobs()) handed to WORKER as one task, in order, while the view's districts fit wha... |
-| 1114 | 62 | `private boolean paintNodes(long plots, long nx0, long nx1, long ny0, long ny1, long deadline, long picturesKept, MapFrame asker)` | The far nodes nx0 to nx1 across and ny0 to ny1 down at `plots` plots a pixel: their ground asked of WORKER, coloured here until the deadline (0.7.135: the plane's view's, or the globe's near the city). |
-| 1187 | 45 | `private void askNodes(List<long[]> asking, long plots, long span, World.Key world, long[] wanted)` | The far nodes a call of paintNodes() found it lacked, each {nx, ny, key}, their ground asked of WORKER from the middle of `wanted` out (MS2). |
-| 1234 | 1 | `long farRecoloured()` | How many far nodes this view has coloured (batch UP3): the figure a probe reads against the nodes in view. |
-
-### THE DRAWING (lines 1236-1299)
+### A FRAME OF THE CLOCK (tick()) (lines 746-1238)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1240 | 5 | `private void draw()` |  |
-| 1246 | 53 | `private void drawView()` |  |
+| 750 | 56 | `private void tick()` |  |
+| 816 | 58 | `private boolean keepUp()` | The map caught up with the city: drawn away from the screen the first time (a draft, kept when drawn), a new map (a load, the land drawn again) thrown out with its pictures, the small map fitted again when the land gr... |
+| 876 | 9 | `private void kept(Game.MapDraft d)` | A draft drawn on WORKER, back on the FX thread: kept as the city's map when it still is the city's. |
+| 887 | 9 | `private void size()` | Each level's pictures sized to a screen of the larger view (MapTiles.tilesKept()): the small map's and the expanded one's share them. |
+| 897 | 7 | `private Pictures picturesFor(int level, int px)` |  |
+| 913 | 61 | `private boolean paint(long deadline)` | The frame's painting, until the deadline: the tiles in view with no picture at this level, or one from an older version - keyed (MapTiles.tileKey(), batch UP5), stamped again only if the key moved, and painted only wh... |
+| 976 | 27 | `private void ask(long tx, long ty)` | A tile's plans' jobs handed to WORKER, each kept on the FX thread when it has run, and the view drawn again. |
+| 1005 | 24 | `private void askGround(long tx, long ty)` | An Earth tile's ground read on WORKER (MapTiles' groundAway(), MWT1), kept on the FX thread when it is, and the view drawn again. |
+| 1031 | 9 | `private static List<long[]> tilesInView(MapFrame f)` | The tiles in view, nearest the view's middle first. |
+| 1041 | 4 | `private static double dist(long[] t, double mx, double my)` |  |
+| 1046 | 3 | `private static long nodeKey(long plots, long nx, long ny)` |  |
+| 1050 | 8 | `private boolean paintNodes(MapFrame f, long deadline)` |  |
+| 1069 | 37 | `private void askPictures(MapFrame f)` | The district pictures the far nodes drawn this frame lacked (0.7.128, batch MM1; MapTiles.wanted()): their plans' jobs (CityMap.pictureJobs()) handed to WORKER as one task, in order, while the view's districts fit wha... |
+| 1117 | 62 | `private boolean paintNodes(long plots, long nx0, long nx1, long ny0, long ny1, long deadline, long picturesKept, MapFrame asker)` | The far nodes nx0 to nx1 across and ny0 to ny1 down at `plots` plots a pixel: their ground asked of WORKER, coloured here until the deadline (0.7.135: the plane's view's, or the globe's near the city). |
+| 1190 | 45 | `private void askNodes(List<long[]> asking, long plots, long span, World.Key world, long[] wanted)` | The far nodes a call of paintNodes() found it lacked, each {nx, ny, key}, their ground asked of WORKER from the middle of `wanted` out (MS2). |
+| 1237 | 1 | `long farRecoloured()` | How many far nodes this view has coloured (batch UP3): the figure a probe reads against the nodes in view. |
 
-### THE BUILDINGS (UX5, 2026-11-30; docs/queue/UX5.md) (lines 1300-1441)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1322 | 5 | `void cardsOn(java.util.function.Consumer<CityMap.Standing> clicked, Runnable drawn, java.util.function.BooleanSupplier escape)` | The map's cards (MapCards): what a click reports to, what a frame drawn runs, and what Esc closes first. |
-| 1329 | 3 | `void light(MapBuildings.Lit set)` | Lights a set of buildings on the plain ground, or none (null). |
-| 1334 | 4 | **type** `interface Ghost` | A kind being placed on the plain ground (PlaceGhost, UX7): drawn at the pointer over the map's picture, and told of a click in the map's cards' place. |
-| 1335 | 1 | `void draw(GraphicsContext gc, MapFrame f, double sx, double sy)` _(in MapView.Ghost)_ |  |
-| 1336 | 1 | `void click(double sx, double sy)` _(in MapView.Ghost)_ |  |
-| 1342 | 6 | `void ghost(Ghost g)` | A kind being placed, or none (null). |
-| 1350 | 1 | `boolean ghosting()` | Whether a kind is being placed: on the plain ground alone. |
-| 1356 | 19 | `String standsUnder(long x0, long y0, long x1, long y1)` | What the map draws on the plots of a box - a building by its name, a street or a track - read at PlaceGhost.POINTS a side, or null where every one is bare ground or its tile is not painted yet. |
-| 1377 | 9 | `void lookAt(double x, double y, double scale)` | The view on a plot of the plane at a scale, on the globe too. |
-| 1388 | 1 | `javafx.scene.Node legendHead()` | The key's head, which folds it (the checks press it). |
-| 1391 | 3 | `void markBuilding(CityMap.Standing s)` | The building whose card is open, outlined; null for none. |
-| 1396 | 1 | `MapLit lit()` | What is lit and what the last frame drew of it (MapCards, the checks). |
-| 1399 | 1 | `MapFrame planeFrame()` | The view's frame where the plane is drawn - where a building has a place on the screen - or null on the globe and behind a loading move's words. |
-| 1406 | 17 | `CityMap.Standing buildingAt(double sx, double sy)` | The building under a point of the plain ground as the map draws it - off the painter's own plots, so it is the one the hover names - or null: none there, a scale its buildings are not drawn one by one at (L0 alone dra... |
-| 1425 | 7 | `private int atSeaAt(int work)` | The kind that a plot's work at sea is: a platform's jacket, or one of its wells; -1 for the rest. |
-| 1434 | 7 | `boolean stillStands(CityMap.Standing s)` | Whether a building the map drew still stands where it was: true while the map, or the plans about it, are being drawn. |
-
-### THE WORLD LINE (0.8.1, batch FR0; spec-freight 4.1, D13) (lines 1442-1526)
+### THE DRAWING (lines 1239-1302)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1462 | 40 | `private void worldLines(GraphicsContext gc, MapFrame f)` | The highway's and the main line's faded runs past the city's ground (CityMap.worldLines()): each from its point along its way out over dry ground, as far as the land runs (CityMap.WorldLine.reach(), at most CityMap.WO... |
-| 1504 | 22 | `private static double[] rayRect(double x, double y, double dx, double dy, double tMax, double w, double h)` | The part of the segment (x, y) + t (dx, dy), 0 <= t <= tMax, that lies on the canvas, {x0, y0, x1, y1}; null when it misses it. |
+| 1243 | 5 | `private void draw()` |  |
+| 1249 | 53 | `private void drawView()` |  |
 
-### THE BOATS (0.7.97, batch O13) (lines 1527-1635)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1532 | 3 | `private double boatClock()` | The boats' clock, in boat-months: the game's clock (UserInterface.clockMonths()) over BOAT_GAME_MONTHS. |
-| 1549 | 86 | `private void boats(GraphicsContext gc, MapFrame f, int level)` | The lanes and the boats over the tiles: the lanes on screen as a band and dashes (from L2 in), and from L1 in the boats the month's schedule puts on them at the clock - each one's hull, deck and bridge (ShipShapes), a... |
-
-### the harbour's quay and its boats alongside (HB1, 2026-11-08) (lines 1636-1664)
+### THE BUILDINGS (UX5, 2026-11-30; docs/queue/UX5.md) (lines 1303-1508)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1644 | 20 | `private void harbourQuay(GraphicsContext gc, MapFrame f)` | The harbour's quays as walls (CityShore.walls()) over the tiles and under the boats, from MapFrame.DETAIL_FROM in and not below it (HB1; Jerus, 2026-10-31, HB2's "at 500m is where the detail would be"): in the colour ... |
+| 1325 | 5 | `void cardsOn(java.util.function.Consumer<CityMap.Standing> clicked, Runnable drawn, java.util.function.BooleanSupplier escape)` | The map's cards (MapCards): what a click reports to, what a frame drawn runs, and what Esc closes first. |
+| 1332 | 3 | `void light(MapBuildings.Lit set)` | Lights a set of buildings on the plain ground, or none (null). |
+| 1337 | 4 | **type** `interface Ghost` | A kind being placed on the plain ground (PlaceGhost, UX7): drawn at the pointer over the map's picture, and told of a click in the map's cards' place. |
+| 1338 | 1 | `void draw(GraphicsContext gc, MapFrame f, double sx, double sy)` _(in MapView.Ghost)_ |  |
+| 1339 | 1 | `void click(double sx, double sy)` _(in MapView.Ghost)_ |  |
+| 1345 | 7 | `void ghost(Ghost g)` | A kind being placed, or none (null). |
+| 1354 | 1 | `boolean ghosting()` | Whether a kind is being placed and drawn at the pointer: on the plain ground alone, and where the plane is drawn - no ghost is over the globe or behind a loading move's words (REV-UX7B). |
+| 1357 | 1 | `void takeKeys()` | The keys are the map's: a page's field lets them go (UX7: Esc stops what is being placed, as its tag says). |
+| 1366 | 1 | **type** `private record Under(MapTiles tiles, long x0, long y0, long x1, long y1, long px, long py, long[] keys, Str...` | What under() read last: the plots of a box, the plot it was asked at, the tiles by the keys their inputs had (MapTiles.tileKey(): equal keys, equal inputs), and what it says. |
+| 1379 | 25 | `String under(long x0, long y0, long x1, long y1, long px, long py)` | Why a building does not stand on the plots of a box, as the map has them, or null where it does: ground that is not the city's, water, ground too steep to build on (World.buildable()), then what stands there - at (px,... |
+| 1405 | 28 | `private String readUnder(long x0, long y0, long x1, long y1, long px, long py)` |  |
+| 1435 | 7 | `private String standsOn(TilePainter.Input pin, TilePainter.Painted painted, int plot)` | What stands on a plot as the map draws it: a building by its name, or the kind of a street or a track; null for bare ground. |
+| 1444 | 9 | `void lookAt(double x, double y, double scale)` | The view on a plot of the plane at a scale, on the globe too. |
+| 1455 | 1 | `javafx.scene.Node legendHead()` | The key's head, which folds it (the checks press it). |
+| 1458 | 3 | `void markBuilding(CityMap.Standing s)` | The building whose card is open, outlined; null for none. |
+| 1463 | 1 | `MapLit lit()` | What is lit and what the last frame drew of it (MapCards, the checks). |
+| 1466 | 1 | `MapFrame planeFrame()` | The view's frame where the plane is drawn - where a building has a place on the screen - or null on the globe and behind a loading move's words. |
+| 1473 | 17 | `CityMap.Standing buildingAt(double sx, double sy)` | The building under a point of the plain ground as the map draws it - off the painter's own plots, so it is the one the hover names - or null: none there, a scale its buildings are not drawn one by one at (L0 alone dra... |
+| 1492 | 7 | `private int atSeaAt(int work)` | The kind that a plot's work at sea is: a platform's jacket, or one of its wells; -1 for the rest. |
+| 1501 | 7 | `boolean stillStands(CityMap.Standing s)` | Whether a building the map drew still stands where it was: true while the map, or the plans about it, are being drawn. |
 
-### the harbour's yards, their stock and the quay's rail (HB2, 2026-11-09) (lines 1665-1748)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1677 | 64 | `private void harbourYards(GraphicsContext gc, MapFrame f)` | The terminals' yards and the quay's rail as pictures over the tiles' flat boxes and under the walls and the boats, from MapFrame.DETAIL_FROM in and not below it: each work of the shore that meets the frame as HarbourY... |
-| 1743 | 5 | `private static WritableImage imageOf(int[] argb, int w, int h)` | An image of w by h ARGB pixels (non-premultiplied, row by row) for the canvas to draw: a yard's picture or a plot of the quay's rail. |
-
-### the quay's crane (HB2, 2026-11-09) (lines 1749-1815)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1759 | 49 | `private void cranes(GraphicsContext gc, MapFrame f, List<BoatSchedule.Boat> boats, List<BoatSchedule.Route> routes, double t)` | The cranes over the boats docked in the frame (the caller's test is MapView's DETAIL_FROM: not below it), over their ships: for each docked boat the terminal at the berth its route ends in (QuayCrane.worksByBerth(), f... |
-| 1810 | 5 | `private static void fillSpan(GraphicsContext gc, boolean vertical, double across0, double across1, double along0, double along1)` | Fills, in the colour set, the rectangle from across0 to across1 and along0 to along1 (the along pair either way round): x is across for a vertical line and y along it, the other way for a horizontal one. |
-
-### THE TRAINS (0.8.2, batch FR1; spec-freight 4.4, D16) (lines 1816-1885)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1829 | 56 | `private void trains(GraphicsContext gc, MapFrame f, int level)` | The trains over the tiles, from L1 in, as the boats: the month's schedule (TrainSchedule, from the railway's tonnes by kind) on the map's routes (CityMap.trainRoutes()) at the boats' clock. |
-
-### a boat or a train names its partner (WN7) (lines 1886-1965)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1892 | 12 | `private void aimLabel(MapFrame f)` | The pointer and the reach of it in plots for the frame about to be drawn, and nothing named yet: boats() and trains() offer the boats and vehicles they draw to nameable() as they draw them, so no second walk of the sc... |
-| 1909 | 9 | `private void nameable(Object call, double gap, double middle, double sx, double sy)` | A boat or a vehicle the pointer may be on, `gap` plots from its hull or body (0 inside), its middle `middle` plots off, drawn at (sx, sy) on the canvas: kept if it is within the reach and nearer than the one kept, the... |
-| 1920 | 9 | `private static double polygonGap(double px, double py, double[] xs, double[] ys)` | How far a point is from a polygon's outline in plots: 0 inside it. |
-| 1931 | 5 | `private static double segmentGap(double px, double py, double ax, double ay, double bx, double by)` | How far a point is from the segment (ax, ay) to (bx, by). |
-| 1942 | 23 | `private void partnerLabel(GraphicsContext gc, MapFrame f)` | The label of the boat or train under the pointer, in the world lines' style (the mono font at Palette.SIZE_BODY, white at WORLD_LINE_ALPHA, a halo under it to read on the tiles): CallPartners.words() of its call, up a... |
-
-### the trucks (0.8.8, batch FR5; spec-freight 4.7, D21; whole trips since FR9) (lines 1966-2266)
+### THE WORLD LINE (0.8.1, batch FR0; spec-freight 4.1, D13) (lines 1509-1593)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1969 | 1 | **type** `private record DistrictTrucks(List<TruckSchedule.Route> trips, TruckSchedule schedule)` | A district's trucks' schedule, with the trips it was made on: made again when its district's trips are another list. |
-| 1997 | 37 | `private void trucks(GraphicsContext gc, MapFrame f, int level)` | The trucks over the tiles, at the near view alone and while the setting is on (TruckSchedule.drawnAt()): each district's trips (CityMap.tripsDrawn(), a truck's whole way from the world line to a works' gate and back, ... |
-| 2036 | 7 | `private int fillTrucks(GraphicsContext gc, MapFrame f, TruckSchedule schedule, long x0, long y0, long x1, long y1, double t)` | One schedule's trucks in the box filled in their colours, or nothing when it has none or no route of it crosses the view; the loads a truck of it stands for, or 0 when none was drawn. |
-| 2045 | 4 | `private static void fillShape(GraphicsContext gc, MapFrame f, double[][] pts, Color c)` | A shape in plots filled on the screen. |
-| 2050 | 5 | `private static double[] screenXs(MapFrame f, double[] xs)` |  |
-| 2056 | 5 | `private static double[] screenYs(MapFrame f, double[] ys)` |  |
-| 2063 | 3 | `static Color colour(int argb, double alpha)` | A colour from the model's 0xAARRGGBB at an opacity. |
-| 2068 | 23 | `private void askRoutes()` | The sea routes found on WORKER (CityMap.routesJob()), kept on the FX thread when they are still the city's, and the view drawn again. |
-| 2092 | 29 | `private void drawTiles(GraphicsContext gc, MapFrame f, int level)` |  |
-| 2122 | 14 | `private void drawNodes(GraphicsContext gc, MapFrame f)` |  |
-| 2169 | 87 | `private void overlays(GraphicsContext gc, MapFrame f)` | Over the ground (spec-grid 2.4, since 0.7.69): the city's block lines, faint, where a block is at least MapFrame.BLOCK_LINES_FROM px; the offers as hatched shapes - each its free ground only, the city's own ground in ... |
+| 1529 | 40 | `private void worldLines(GraphicsContext gc, MapFrame f)` | The highway's and the main line's faded runs past the city's ground (CityMap.worldLines()): each from its point along its way out over dry ground, as far as the land runs (CityMap.WorldLine.reach(), at most CityMap.WO... |
+| 1571 | 22 | `private static double[] rayRect(double x, double y, double dx, double dy, double tMax, double w, double h)` | The part of the segment (x, y) + t (dx, dy), 0 <= t <= tMax, that lies on the canvas, {x0, y0, x1, y1}; null when it misses it. |
 
-### the zones by district (0.8.0, batch I14; spec-zoning 4: "the map tints a zone's districts") (lines 2267-2293)
+### THE BOATS (0.7.97, batch O13) (lines 1594-1702)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2276 | 17 | `private void zoneTints(GraphicsContext gc, MapFrame f, Game g)` | The city's zones over the ground, under the offers and the city's edge: each zone's districts in its sector's colour at LandMap.ZONE_ALPHA, the districts the map picks for it (CityMap's ZONES BY DISTRICT); nothing wit... |
+| 1599 | 3 | `private double boatClock()` | The boats' clock, in boat-months: the game's clock (UserInterface.clockMonths()) over BOAT_GAME_MONTHS. |
+| 1616 | 86 | `private void boats(GraphicsContext gc, MapFrame f, int level)` | The lanes and the boats over the tiles: the lanes on screen as a band and dashes (from L2 in), and from L1 in the boats the month's schedule puts on them at the clock - each one's hull, deck and bridge (ShipShapes), a... |
 
-### the ground no port links (ET5, slice D; the ET5 design, section 5) (lines 2294-2728)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2307 | 33 | `private void islandHatch(GraphicsContext gc, MapFrame f, Game g, CityLand land)` | The city's ground that no port links, hatched in amber over the ground (under the offers and the city's edge) and named on a chip at the middle of each landmass: "Island 2 · 12.0 km² · not linked: needs a port here (h... |
-| 2350 | 15 | `private void islandChips(GraphicsContext gc, MapFrame f, Game g, Landmasses lms)` | Each such landmass's chip (LandmassView.chipLines()): two lines of amber mono caption on a dark rounded plate the width of the longer, centred on the middle of its owned tiles, kept inside the view (MT1, BK1-L). |
-| 2367 | 7 | `private List<String[]> islandEntries()` | The amber legend entry for that hatch (LandMap.unlinkedLegend()) while any landmass is unlinked, as the zones' entries are given: {css colour, words}. |
-| 2376 | 10 | `private List<String[]> zoneEntries()` | The zones' legend entries on the plane (0.8.0): each zone set, by its sector's label. |
-| 2387 | 17 | `private void shapes(CityLand land, LandMarket market)` |  |
-| 2421 | 13 | `private void groundShapes(CityLand land)` | The picked blocks' shapes, kept (groundCells, groundEdge) for what is picked and the land it lies on. |
-| 2439 | 19 | `private boolean previewShapes(CityLand land)` | The blocks the box being drawn would take, as cells and an edge (previewCells, previewEdge): worked out when the plots it covers, the pick or the land change, not every frame. |
-| 2467 | 6 | `private static void edgeRuns(GraphicsContext gc, MapFrame f, double[][] runs, int width, boolean dashed, Color colour)` | Runs of an outline on whole pixels as one shape (BL1), `width` px deep inside the ground they bound - one the city's edge's, two the picked ground's - solid or dashed (DASH_ON on and the rest off, from each run's own ... |
-| 2475 | 29 | `private static void runRects(GraphicsContext gc, MapFrame f, double x0, double y0, double x1, double y1, int width, boolean das...` | One run of an outline added to the path as its pixels' boxes (MapFrame.runOnScreen()), `width` deep inside the ground it bounds and cut into dashes when asked. |
-| 2506 | 13 | `private void pickedGround(GraphicsContext gc, MapFrame f)` | The picked blocks (BL1): their free ground tinted as a picked offer's is and its edge solid in the offers' pink, two px deep, as one shape - the city's ground inside a block it owns part of left clear. |
-| 2524 | 11 | `private void boxPreview(GraphicsContext gc, MapFrame f)` | The blocks a box being drawn would take, tinted under it and edged a pixel wide (BL1), so the snap to the block grid is seen before the release. |
-| 2537 | 10 | `private void blockLines(GraphicsContext gc, MapFrame f, int level)` | The city's block lines in view, one shape: a pixel wide, faint, none where a block is under MapFrame.BLOCK_LINES_FROM px. |
-| 2549 | 27 | `private void placeLabels(GraphicsContext gc, MapFrame f, CityLand land, List<LandParcel> listing)` | Each offer's place, 1 to 6, at the middle of its free ground on screen - its whole box, or its freest square where it takes in the city's own (LandMap.labelBlock()) - or of its whole box where that square is too small... |
-| 2581 | 10 | `private void newTag(GraphicsContext gc, LandParcel p, double x, double y, double boxH)` | ...under the number at (x, y), where the offer's box on the screen is at least two numbers tall (MapFrame.PLACE_LABEL_FROM each). |
-| 2593 | 10 | `private boolean dotsFound(CityLand land, LandMarket market)` | The dots' deposits found, if they are not in hand, or asked for (DepositMarks.Near): whether those in hand are this city's as it stands. |
-| 2605 | 13 | `private void deposits(GraphicsContext gc, MapFrame f, CityLand land, LandMarket market)` | The fields in and about the city's land and offers, each a dot in its resource's colour, sized by its sites - the far views' deposits (spec-land 2.6). |
-| 2620 | 13 | `private void readAway(Runnable world, Runnable back)` | The world's part of a search for deposits (DepositMarks.Away) read on WORKER, then kept on the FX thread and the view drawn again (MWT1): the drawing waits for no disk. |
-| 2635 | 3 | `private static long landKey(CityLand land, LandMarket market)` | What the land's deposits are found again by (deposits(), depositIcons()): its purchases, its stamp and the next offer's number - any of which moving makes the fields in and about it a new list. |
-| 2648 | 22 | `private void depositIcons(GraphicsContext gc, MapFrame f, CityLand land, LandMarket market)` | (LM1) The far view's deposits: an icon DepositMarks.ICON_PX across at each deposit in view's centre plot, in its resource's colour, edged dark like the dots, with its mark in the caption font - dark on a light colour,... |
-| 2672 | 5 | `private void scaleBar(GraphicsContext gc, MapFrame f)` | The scale bar at the bottom left: the longest of 1, 2 or 5 times a power of ten metres in MapFrame.SCALE_BAR_PX, its length in words. |
-| 2679 | 17 | `private static void scaleBar(GraphicsContext gc, double h, double px, String words)` | ...drawn: `px` long at the bottom left of a view `h` high, and its words. |
-| 2698 | 3 | `static Color colour(int argb)` | A colour from the model's 0xAARRGGBB. |
-| 2703 | 3 | `static String css(int argb)` | ...as CSS. |
-| 2708 | 9 | `private static ImagePattern hatchPattern()` | The offers' hatch: white diagonals at 34%, eight pixels apart (the mockup's). |
-| 2719 | 9 | `private static ImagePattern islandHatchPattern()` | The hatch over the ground no port links (ET5): the offers' diagonals drawn in the warning amber (Palette.WARN, #e3b341) at the same weights. |
-
-### THE GLOBE (0.7.135, batch E9; docs/studies/spec-globe.md 3) (lines 2729-3623)
+### the harbour's quay and its boats alongside (HB1, 2026-11-08) (lines 1703-1731)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2749 | 1 | `private boolean onGlobe()` | Whether the expanded map draws the globe: on an Earth world, wider than the handoff - or, since MS1, closer than it with the view's centre past the city's reach, where the plane is not drawn (GlobeFrame.tier()). |
-| 2752 | 1 | `private boolean globeShown()` | ...or lays its picture over the plane's in the crossfade's notch (GlobeFrame.crossfade(), the view's: whole where there is no plane under it). |
-| 2755 | 15 | `private void resetGlobe()` | A new city, or another world: no globe until the map is over the window on Earth again - and no chart nodes (MS3): those in flight come back to another generation and are dropped. |
-| 2772 | 14 | `private void resetGlobePicture()` | What the globe drew from and drew: another map, or another view of the world. |
-| 2800 | 9 | `private void pictureUp()` | The planet's picture asked for, once a globe, when the view comes near needing it (MWT1): on the globe, or within PICTURE_NOTCHES notches of it and further out than the map opened. |
-| 2817 | 4 | `private void globeOpens()` | The globe's view the plane's, as the map opens; where the player has not zoomed out from, the planet's picture is not asked for (pictureUp()). |
-| 2826 | 21 | `private void globeUp(CityLand land, LandMarket market, long landKey)` | The globe made for the city's world while the map is over the window on Earth (none on a generated world), and its reach found again when the land or the offers move. |
-| 2849 | 4 | `private void follow()` | The view moved on the globe: where it draws the plane (the plane's scales, its centre within the reach) the plane's frame follows it - past the reach, closer than the handoff, there is no plane to follow (MS1); the vi... |
-| 2855 | 25 | `private long[] globeNodes(GlobeFrame v)` | The far nodes the globe reprojects for a view - {plots a pixel, nx0, nx1, ny0, ny1} - over the part of it the plane draws (GlobeFrame.drawsHold(): since MS2 at the plane's scales the part of it the world's square hold... |
-| 2892 | 26 | `private long[] chartNodes(GlobeFrame v)` | The chart nodes the globe draws for a view (MS3) - {plots a pixel, the chart's id, nx0, nx1, ny0, ny1} - over the part of it the view's chart draws (GlobeFrame.chartHolds(): at the plane's scales the ground past Globe... |
-| 2927 | 3 | `private static long chartKey(long id, long plots, long nx, long ny)` | A chart node's key (MS3): the chart's id (GlobeFrame.chartFor()'s row and column, 13 bits) in the top 20 bits, the stride's power of two in 4, and the node's two indexes in 20 bits each (a chart reaches some 400 nodes... |
-| 2942 | 18 | `private boolean paintGlobe(long deadline)` | A frame's work on the globe: in the GROUND tier the plane's far nodes near the city, their ground asked of WORKER and coloured here until the deadline, and the district pictures they lack; and the chart nodes past the... |
-| 2968 | 60 | `private void askCharts(long[] r)` | The chart nodes `r` (chartNodes()) the cache lacks asked of WORKER, each once, from the middle of the range out (MS3; askNodes()'s rule for the plane's far nodes): WORKER makes the node's classes and relief (MapTiles.... |
-| 3030 | 18 | `private void chartColoured(int id, long plots, long nx, long ny)` | A chart node come in: where the globe's still picture shows it, laid over again next frame - nodeColoured()'s rule for the plane's, the node's corners and mid-points from its chart (east and south of the anchor on its... |
-| 3050 | 14 | `private void nodeColoured(long x0, long y0, long span)` | A far node coloured (the plane's or the globe's): where the globe's still picture shows it, laid over again next frame. |
-| 3066 | 9 | `private void addPatch(double x0, double y0, double x1, double y1)` | The still picture's box to be drawn again, grown to take in another. |
-| 3084 | 32 | `private void composeGlobe(int mode)` | The globe's picture of the view, drawn again when the view, the way it is drawn or what it is drawn from moved: at half resolution while the view moves (its frame a copy of half the size at twice the km a pixel), at i... |
-| 3118 | 49 | `private void drawGlobePart(GlobeFrame t, int mode, int i0, int i1, int j0, int j1)` | The picture of frame t (the view, or its half) over its pixels [i0, i1) x [j0, j1), in bands on the frames' pool, into the image: the plane's nodes and, past the hand-over at the plane's scales, the view's chart nodes... |
-| 3169 | 18 | `private GlobeFrame.Beyond beyond(GlobeFrame t, GlobePicture pic)` | Past the plane and the charts, in the GROUND tier: the piece drawn for this view where it is in, else the last whole picture carried, else the planet's picture; space where there is none yet. |
-| 3189 | 7 | `private void drawGlobeImage(GraphicsContext gc)` | The globe's picture on the canvas: at its own size, or doubled while it was drawn at half (no smoothing - the far nodes' way). |
-| 3209 | 39 | `private void askPieces(GlobeFrame view)` | The GROUND tier's pieces past the plane for a view come to rest: the far rule through the camera (GlobeFrame.groundCodes()) a PIECE_PX square at a time on WORKER, from the middle out, each one with some of its pixels ... |
-| 3250 | 7 | `private void pieceIn(int gen, int[] q, byte[] b)` | A piece back from WORKER: kept while its view is the one shown, and laid over the still picture. |
-| 3259 | 31 | `private void drawGlobe()` | The globe on the canvas: its picture, then over it the city - its offers and centre where the plane draws in the GROUND tier, its block lines past the reach at the plane's scales, its edge through the camera in the PI... |
-| 3295 | 10 | `private double[][] onGlobe(double[] xs, double[] ys)` | A shape of plots through the camera: its corners on the screen, or null where one is not seen. |
-| 3314 | 84 | `private void globeOffers(GraphicsContext gc, CityLand land, LandMarket market)` | The offers and the centre's box through the camera, where the plane draws (spec-globe 3.7): as the plane draws them at its far level - each offer its free ground (its cells, LandMap.freeCells(), the city's own ground ... |
-| 3400 | 4 | `private double plotPx(double x, double y, long span)` | Pixels a plot spans on the globe where the plane's plot (x, y) is: the camera's step over `span` plots east of it over the span, 0 where either end is not seen. |
-| 3406 | 15 | `private boolean cellsPath(GraphicsContext gc, List<double[]> cells)` | Cells of plots (rectangles {x0, y0, x1, y1}) as one path through the camera, each a quadrilateral of its four corners - a cell with a corner not seen left out, as boxPicks() does; false when none is in the path. |
-| 3423 | 10 | `private void runsOnGlobe(GraphicsContext gc, double[][] runs, int width, boolean dashed, Color colour)` | The runs of an outline through the camera, a line each between its ends where both are seen: `width` px, solid or dashed as the plane's offers' edges are. |
-| 3435 | 12 | `private double[] labelSquare(CityLand land, LandParcel p, double plotPx)` | Where an offer's number stands on the globe, the square of plots (LandMap.labelBlock()) found for the camera's scale - a number's PLACE_LABEL_FROM px in plots, to a power of two - and kept until the land moves; null w... |
-| 3461 | 17 | `private void globeBlockLines(GraphicsContext gc, int level)` | The city's block lines through the camera past the reach at the plane's scales (MS2): the plane draws them faint over its whole ground where a block is at least MapFrame.BLOCK_LINES_FROM px across (blockLines()), and ... |
-| 3486 | 17 | `private boolean blockLine(GraphicsContext gc, double ax, double ay, double bx, double by, int depth)` | One block line from plot (ax, ay) to (bx, by) through the camera onto the path: its ends, and its middle's plot against the chord, in two where it strays more than BLOCK_LINE_SAG_PX. |
-| 3505 | 4 | `static double distanceFromChord(double[] m, double[] a, double[] b)` | How far a point is from the chord a to b, in pixels. |
-| 3511 | 12 | `private void globeEdge(GraphicsContext gc, CityLand land)` | The city's edge through the camera in the PICTURE tier (spec-globe 3.7), once the city's ground is EDGE_FROM_PX across on the screen: each run of LandMap.outline() a line, white at the edge's alpha. |
-| 3525 | 11 | `private void ring(GraphicsContext gc, CityLand land)` | The city's ring at its centre, at every scale on the globe (spec-globe 3.7): RING_PX round, the founding globe's light blue on a dark halo. |
-| 3538 | 5 | `private void globeScaleBar(GraphicsContext gc)` | The scale bar on the globe: GlobeFrame.scaleBar() at the view's centre, its words saying so. |
-| 3545 | 47 | `private void globeHover(double sx, double sy)` | The hover on the globe (spec-globe 3.7): the offer the plane lights there, and the card - LandMap.globeHoverWords(), the ground drawn there where the plane does not draw it (drawnAt(): past the hand-over, MS3, the cha... |
-| 3606 | 17 | `private List<String> groundLines(long x, long y)` | What the hover card says over free ground that is no offer's (BL1), on the expanded map where the offers are drawn to be picked: over a block that may be picked, "Your ground: one block", its area by kind and its pric... |
+| 1711 | 20 | `private void harbourQuay(GraphicsContext gc, MapFrame f)` | The harbour's quays as walls (CityShore.walls()) over the tiles and under the boats, from MapFrame.DETAIL_FROM in and not below it (HB1; Jerus, 2026-10-31, HB2's "at 500m is where the detail would be"): in the colour ... |
 
-### the hover's quote lifecycle (WN5d) (lines 3624-3669)
+### the harbour's yards, their stock and the quay's rail (HB2, 2026-11-09) (lines 1732-1815)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3630 | 7 | `private static void groundInto(List<String> lines, List<String> ground)` | The ground lines in the hover card where "Not the city's" stood (after its first line when the card has not that line), their last line, the blue one, at the card's foot. |
-| 3643 | 14 | `private byte drawnAt(double sx, double sy)` | The ground drawn at a screen point on the globe, past the plane, as a code - its class and relief (GlobePicture.code()): where the view's chart draws it (GlobeFrame.chartHolds(), MS3: at the plane's scales the ground ... |
-| 3659 | 10 | `private byte chartCode(double sx, double sy)` | The code (GlobePicture.code()) of the pixel of the view's chart node under a screen point - the node ground() lays there (GlobeFrame.chartAt()) - or -1 where the node is not in yet. |
+| 1744 | 64 | `private void harbourYards(GraphicsContext gc, MapFrame f)` | The terminals' yards and the quay's rail as pictures over the tiles' flat boxes and under the walls and the boats, from MapFrame.DETAIL_FROM in and not below it: each work of the shore that meets the frame as HarbourY... |
+| 1810 | 5 | `private static WritableImage imageOf(int[] argb, int w, int h)` | An image of w by h ARGB pixels (non-premultiplied, row by row) for the canvas to draw: a yard's picture or a plot of the quay's rail. |
 
-### the keys (0.7.135; spec-globe 3.11) (lines 3670-3711)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3673 | 24 | `private boolean keys()` | A frame of the keys held: the expanded map panned by their velocity over the time since the last frame (MapFrame.keyPan(), GlobeFrame.keyPan()); all let go when the window loses the focus, whose key-ups it would not h... |
-| 3699 | 12 | `boolean panKey(KeyCode k, boolean down)` | W, A, S or D pressed (`down`) or let go while the map is over the window: from UserInterface's key filter. |
-
-### THE POINTER AND THE KEYS (lines 3712-4084)
+### the quay's crane (HB2, 2026-11-09) (lines 1816-1882)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3716 | 99 | `private void handlers()` |  |
-| 3817 | 7 | `private void zoomBig(double sx, double sy, double notches)` | The wheel's or + and -'s notches at a point of the expanded map: the globe's view on Earth, the plane's elsewhere. |
-| 3830 | 4 | `private long[] plotAt(double sx, double sy)` | The plot of the city's plane under a screen point as the map draws it - the plane's own frame, or on the globe the camera's, where the plane is drawn (GlobeFrame.planeHolds()) - or null where there is none (the globe'... |
-| 3836 | 9 | `private double[] plotXY(double sx, double sy)` | ...as the plane's own fractions of plots {x, y} (what a box's corners are read by: LandMap.plotBox()), or null where there is none. |
-| 3851 | 12 | `private long[] boxPlots(double sx0, double sy0, double sx1, double sy1)` | The plots a box between two screen points covers (LandMap.plotBox()), its four corners read through plotXY() - the plane's frame, or on the globe the camera where the plane is drawn, a corner it does not hold left out... |
-| 3870 | 6 | `private boolean pressBoxes(double sx, double sy, boolean shift)` | Whether a left press at a screen point draws a box rather than pans (MS1, widened by BL1): where the offers are drawn to be picked (canPick()), Picks.pressBoxes() of the plot under it - an offer's free ground, a picke... |
-| 3886 | 44 | `private void click(double sx, double sy, boolean shift)` | A click: an offer's free ground picks it, anywhere else picks the side it lies on - on the globe only where the city's plane is drawn (0.7.135). |
-| 3938 | 23 | `private boolean blockClick(long x, long y, boolean shift)` | A click on ground that is no offer's (BL1), on the expanded map where the offers are drawn to be picked: a free block that may be picked is picked alone, and with Shift toggled; a block already picked keeps the picks ... |
-| 3963 | 13 | `private void hover(double sx, double sy)` | What the pointer is over: the offer it lights, and the words - one line on the small map, a card on the expanded one. |
-| 3977 | 51 | `private void hoverHere(double sx, double sy)` |  |
-| 4035 | 5 | `private void cursorFor(boolean boxHere)` | The cursor says what a left press would do (MS1, BL1): the crosshair where it would draw a box - over an offer's free ground or ground that is picked or may be (`boxHere`, LandMap.pressBoxes() without Shift), or anywh... |
-| 4045 | 3 | `private static boolean isHint(String line)` | Whether a hover card's line is the blue last line telling the player what a click does. |
-| 4050 | 25 | `private void showCard(List<String> lines, double sx, double sy, double vw, double vh)` | The expanded map's hover card: its lines, the first bold, by the pointer and inside the view - the hint last (CLICK_TO_BUY, CLICK_TO_PICK, CLICK_TO_DROP, and a nation's NationsMap.CLICK_FOR_CARD) in the accent's light... |
-| 4080 | 4 | `private String nameOf(int id)` | A model building's name, by its type id: the catalogue's. |
+| 1826 | 49 | `private void cranes(GraphicsContext gc, MapFrame f, List<BoatSchedule.Boat> boats, List<BoatSchedule.Route> routes, double t)` | The cranes over the boats docked in the frame (the caller's test is MapView's DETAIL_FROM: not below it), over their ships: for each docked boat the terminal at the berth its route ends in (QuayCrane.worksByBerth(), f... |
+| 1877 | 5 | `private static void fillSpan(GraphicsContext gc, boolean vertical, double across0, double across1, double along0, double along1)` | Fills, in the colour set, the rectangle from across0 to across1 and along0 to along1 (the along pair either way round): x is across for a vertical line and y along it, the other way for a horizontal one. |
 
-### BUYING FROM THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) (lines 4085-4557)
+### THE TRAINS (0.8.2, batch FR1; spec-freight 4.4, D16) (lines 1883-1952)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4118 | 1 | **type** `record Bought(List<Integer> ids, List<int[]> places, String title, double[] at, double[][] edge)` | A purchase from the card: the offers and drafts found listed when it was asked for, their places ({side, place, 1 for a draft or 0} each - a draft's place is where its middle lies, which no "next ground" line is about... |
-| 4130 | 3 | `private boolean canPick()` | Whether the offers are drawn to be picked where the expanded map looks (star M6; with the land office's tools only, UX2: the plain ground picks nothing): on the plane at every scale, and on Earth in the globe's GROUND... |
-| 4135 | 7 | `private LandMap.ToScreen toScreen()` | A plot of the city's plane on the screen, as the expanded map draws it now: through the globe's camera, or the plane's frame. |
-| 4144 | 3 | `private static double[] box(LandParcel p)` | An offer's box in plots, {x0, y0, x1, y1}. |
-| 4149 | 11 | `private static double[] bounds(List<LandParcel> ps)` | ...and the bounds of several, or null with none. |
-| 4162 | 9 | `private List<LandParcel> listed(List<Integer> ids)` | The listed offers among these ids, in their order. |
-| 4177 | 10 | `private void boxed(double x0, double y0, double x1, double y1)` | A drag let go (B7, MS1; BL1: a box takes ground, not offers): the blocks the box covers that join the city added to the picks (Picks.addBox(), the box's corners through plotXY(): the snap to the block grid the preview... |
-| 4189 | 13 | `void selectAll()` | "Select every offer" in the head, or Ctrl+A (B7): every offer listed onto the card, the office's best first, the card beside the best (star M6). |
-| 4204 | 34 | `private void showBuyCard()` | The card drawn again for the picks as they stand, or put away with none listed. |
-| 4240 | 8 | `private void hideBuyCard()` | The card put away. |
-| 4250 | 5 | `private String cardKey(List<Integer> ids)` | What the card was drawn from: the picks, the toggle, the cash and the vault, the month and the listing. |
-| 4257 | 16 | `private void syncCard()` | A frame's look at the card (tick()): drawn again when what it says moved - the month dropping the picks, an offer bought elsewhere falling out of them, the cash - and the receipt put away with its month. |
-| 4275 | 5 | `private void layoutBuyCard()` | The card sized to what it says, then placed. |
-| 4282 | 16 | `private void placeBuyCard()` | The card beside its box of plots as the view moves (each draw): at its right, else at its left, its top level with the box's, inside the view. |
-| 4300 | 15 | `private double[] screenBox(double[] b)` | A box of plots on the screen, {x0, y0, x1, y1} round its corners as drawn now, or null when none is seen. |
-| 4317 | 16 | `private void drawRings(GraphicsContext gc)` | The card's fields' sites, ringed wherever they lie (board 7): each a ring in its resource's colour on a dark halo, as the city's ring is drawn (ring()), round its square - RING_PX at least. |
-| 4335 | 11 | `private void drawBox(GraphicsContext gc)` | The box Shift and a drag draws (B7): the offers' pink, faint inside, dashed round. |
-| 4348 | 7 | `void closeCard()` | The card's ×, Esc, a click off the offers: no picks, no card. |
-| 4357 | 5 | `void dropPick(int id)` | A chip's × on a card of several: that one dropped. |
-| 4364 | 5 | `void dropGround(List<Integer> drafts)` | The "Your ground" chip's ×: every draft of the picked blocks dropped, which drops the blocks they were cut from - one chip for all of them, as the card names them as one (blocks that joined through them go too, said i... |
-| 4371 | 5 | `void paidOtherwise()` | The toggle moved, on the card or the head: both drawn again in the other money. |
-| 4378 | 12 | `private Bought boughtOf(List<Integer> ids)` | What a purchase from the card is of, asked for now. |
-| 4392 | 11 | `void buy(List<Integer> ids)` | The card's Buy, or Enter (B2): the offers bought as the office's Buy buys them (LandScreen.buyOrFund()) - the office drawn again under the map, which stays - and the receipt by the ground; short after all, the funding... |
-| 4405 | 11 | `void buyOnLoan(List<Integer> ids, Runnable issue)` | The card's bond or note (B1): issued as the funding page issues it, the offers bought on it (LandScreen.offers()' own action), and the receipt; what falls short shows the office's page, which comes back here. |
-| 4418 | 12 | `void toFunding(List<Integer> ids)` | "All the ways to pay" (B5): the funding page for the picks, the map put away until the page is done and brought back at the view it left (back()). |
-| 4432 | 3 | `private boolean officeShown()` | Whether the land office's own page is on show - under the map's tools, which the office is drawn again beneath when something is bought; the funding page and what it falls short with are the sheet's. |
-| 4437 | 4 | `private void toPage()` | (UX2) The funding page, or what it fell short with, is on show: the land tools off, the map staying on the ground under the sheet, the picks kept for the purchase (backFromFunding; back() brings the tools again). |
-| 4443 | 6 | `void toOffice(int s, int p)` | "Open in the land office": the map put away on the offer's row, the office's side and pick. |
-| 4457 | 11 | `void back(boolean fromFunding)` | The office drawn (LandScreen.showLandMenu()), `fromFunding` when the funding page or what it fell short with is what it comes back from: a purchase the card sent there brings the map back over the window at the view i... |
-| 4470 | 27 | `private void showBought()` | The receipt by the ground just bought (board 6): the card's purchase, those of it no longer listed - "2 of 3 offers" when it fell short - in the office's words (LandScreen.mapReceiptNode()); with none bought, the card... |
-| 4505 | 28 | `boolean cardKey(javafx.scene.input.KeyEvent e)` | Esc, Enter and Ctrl+A while the map is over the window, from UserInterface's key filter (0.7.137): Esc closes the card - a second Esc, not taken here, the map - Enter presses the card's main button (B2: Buy, or short ... |
-| 4540 | 17 | `private void syncHead()` | The head's money, pay toggle and note, drawn again when the toggle, the cash, the vault, the month or the note moved. |
+| 1896 | 56 | `private void trains(GraphicsContext gc, MapFrame f, int level)` | The trains over the tiles, from L1 in, as the boats: the month's schedule (TrainSchedule, from the railway's tonnes by kind) on the map's routes (CityMap.trainRoutes()) at the boats' clock. |
 
-### THE NATIONS AND THEIR BORDERS (WN2; docs/studies/spec-nations.md 6.1, 8) (lines 4558-4801)
+### a boat or a train names its partner (WN7) (lines 1953-2032)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4591 | 5 | `static String tradeTip()` | ...and the Trade routes chip's (WN3). |
-| 4642 | 4 | `private static synchronized CompletableFuture<NationsMap> askNationsBuild()` | The build asked of WORKER the first time it is wanted. |
-| 4648 | 22 | `private static NationsMap buildNations()` | The world file opened and the map made of it, on WORKER; null (and a line in the log) where there is no file or it will not open. |
-| 4712 | 5 | `private static Map<String, Double> widths()` | A bounded map of widths by string, the most recently used kept. |
-| 4719 | 10 | `private double widthOf(String words, javafx.scene.text.Font font, Map<String, Double> kept)` | The width of words in a font, kept: a Text measured once per string. |
-| 4731 | 11 | `private void forgetNations()` | Another city or another game: the nations of the last one are not this one's. |
-| 4749 | 35 | `private void nationsUp(CityLand land)` | Asked every frame (keepUp()): on an Earth world, once a chip is on or the map is over the window - the chips are shown only once the map is built, so a player who turned both off can turn them on - the nations' map is... |
-| 4786 | 6 | `private NationsMap nationsMap()` | The nations' map when it is built and this city stands on the real Earth; null on a generated world, before the build and where the world file is not here. |
-| 4794 | 1 | `private Nations nationsNow()` | The game's nations when they are in for the game on the screen, else null. |
-| 4797 | 4 | `private NationsMap builtMap()` | The nations' map when it is built, whatever world this is: a generated world's arrows stand by its nodes though it draws no nations. |
+| 1959 | 12 | `private void aimLabel(MapFrame f)` | The pointer and the reach of it in plots for the frame about to be drawn, and nothing named yet: boats() and trains() offer the boats and vehicles they draw to nameable() as they draw them, so no second walk of the sc... |
+| 1976 | 9 | `private void nameable(Object call, double gap, double middle, double sx, double sy)` | A boat or a vehicle the pointer may be on, `gap` plots from its hull or body (0 inside), its middle `middle` plots off, drawn at (sx, sy) on the canvas: kept if it is within the reach and nearer than the one kept, the... |
+| 1987 | 9 | `private static double polygonGap(double px, double py, double[] xs, double[] ys)` | How far a point is from a polygon's outline in plots: 0 inside it. |
+| 1998 | 5 | `private static double segmentGap(double px, double py, double ax, double ay, double bx, double by)` | How far a point is from the segment (ax, ay) to (bx, by). |
+| 2009 | 23 | `private void partnerLabel(GraphicsContext gc, MapFrame f)` | The label of the boat or train under the pointer, in the world lines' style (the mono font at Palette.SIZE_BODY, white at WORLD_LINE_ALPHA, a halo under it to read on the tiles): CallPartners.words() of its call, up a... |
 
-### the city's trade (WN3) (lines 4802-4878)
+### the trucks (0.8.8, batch FR5; spec-freight 4.7, D21; whole trips since FR9) (lines 2033-2335)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4809 | 4 | `private TradeLanes.Feed tradeFeed()` | The city's trade by partner - THE ONE SEAM the wiring filled (WN3): the game's feed over last month's trade by partner and the year to date (Game.getTradeFeed(), an immutable snapshot published through a volatile, so ... |
-| 4820 | 29 | `private CallPartners partnersNow()` | The partners the month's boats and trains go to (WN7): CallPartners over the feed's snapshot when it is one (PartnerTrade.Snapshot), the city's place - the real Earth's, the spot the globe is centred on, else a genera... |
-| 4851 | 6 | `private boolean standsIn()` | Whether this is a generated world whose feed names the place the city stands in, so its partners can be drawn as arrows. |
-| 4859 | 9 | `private TradeLanes lanesNow(NationsMap nm)` | The lanes of the feed's figures now: the ones kept while the month, the city, the map and every figure are the same, else made again (a fraction of a millisecond; never in a frame that has them). |
-| 4870 | 8 | `private TradeLanes.Arrows arrowsNow()` | A generated world's arrows of the feed's figures now, kept the same way; null where the map is not built or the feed names no stand-in. |
+| 2036 | 1 | **type** `private record DistrictTrucks(List<TruckSchedule.Route> trips, TruckSchedule schedule)` | A district's trucks' schedule, with the trips it was made on: made again when its district's trips are another list. |
+| 2064 | 37 | `private void trucks(GraphicsContext gc, MapFrame f, int level)` | The trucks over the tiles, at the near view alone and while the setting is on (TruckSchedule.drawnAt()): each district's trips (CityMap.tripsDrawn(), a truck's whole way from the world line to a works' gate and back, ... |
+| 2103 | 7 | `private int fillTrucks(GraphicsContext gc, MapFrame f, TruckSchedule schedule, long x0, long y0, long x1, long y1, double t)` | One schedule's trucks in the box filled in their colours, or nothing when it has none or no route of it crosses the view; the loads a truck of it stands for, or 0 when none was drawn. |
+| 2112 | 4 | `private static void fillShape(GraphicsContext gc, MapFrame f, double[][] pts, Color c)` | A shape in plots filled on the screen. |
+| 2117 | 5 | `private static double[] screenXs(MapFrame f, double[] xs)` |  |
+| 2123 | 5 | `private static double[] screenYs(MapFrame f, double[] ys)` |  |
+| 2130 | 3 | `static Color colour(int argb, double alpha)` | A colour from the model's 0xAARRGGBB at an opacity. |
+| 2135 | 23 | `private void askRoutes()` | The sea routes found on WORKER (CityMap.routesJob()), kept on the FX thread when they are still the city's, and the view drawn again. |
+| 2159 | 29 | `private void drawTiles(GraphicsContext gc, MapFrame f, int level)` |  |
+| 2189 | 14 | `private void drawNodes(GraphicsContext gc, MapFrame f)` |  |
+| 2236 | 89 | `private void overlays(GraphicsContext gc, MapFrame f)` | Over the ground (spec-grid 2.4, since 0.7.69): the city's block lines, faint, where a block is at least MapFrame.BLOCK_LINES_FROM px; the offers as hatched shapes - each its free ground only, the city's own ground in ... |
 
-### the chips (lines 4879-4956)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4882 | 16 | `private Label layerChip(String words, String tip, Runnable flip)` | A toggle chip of the head: a dot before its word, lit or not (styleChip()); a click runs `flip`. |
-| 4900 | 5 | `private static void styleChip(Label chip, boolean lit)` | The board's .chip and .chip.lit: lit, the pinned ground, the accent's edge and dot and the full text; not, the panel, the edge, the label's text and the grey dot. |
-| 4911 | 17 | `private void syncChips()` | The chips of the head, lit as the settings stand (each frame of the head). |
-| 4929 | 4 | `private void flipResources()` |  |
-| 4934 | 4 | `private void flipNations()` |  |
-| 4939 | 4 | `private void flipBorders()` |  |
-| 4944 | 4 | `private void flipTrade()` |  |
-| 4950 | 6 | `private void layersFlipped()` | A chip flipped: saved at once (the settings are the player's, beside the saves), the card put away if its nations are off, the chips restyled and the view drawn again - which lays the legend out again (legendFor() key... |
-
-### the legend (lines 4957-4984)
+### the zones by district (0.8.0, batch I14; spec-zoning 4: "the map tints a zone's districts") (lines 2336-2362)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4964 | 20 | `private List<String[]> nationsEntries()` | The legend's nations entries - {colour, words} - on an Earth world with the map built: the border's white while Borders is on, the dot's colour while Nations is on and the view is a globe's, and (WN3) the violet and t... |
+| 2345 | 17 | `private void zoneTints(GraphicsContext gc, MapFrame f, Game g)` | The city's zones over the ground, under the offers and the city's edge: each zone's districts in its sector's colour at LandMap.ZONE_ALPHA, the districts the map picks for it (CityMap's ZONES BY DISTRICT); nothing wit... |
 
-### drawing (lines 4985-5224)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4988 | 19 | `private static void strokeRuns(GraphicsContext gc, NationsMap.Runs r)` | Runs of border stroked as ONE path - the runs are many and short, about 6,000 on the planet - 1 px, dashed NationsMap.BORDER_DASH_PX, white at BORDER_ALPHA; the width and dashes put back. |
-| 5014 | 31 | `private void tradeLanes(GraphicsContext gc, NationsMap nm)` | The city's trade lanes on the globe, between the borders and the dots (WN3, board 1): TradeLanes.runs() of the view - the edges in view, each shared lane once - stroked a path to each colour and whole width (at most T... |
-| 5051 | 35 | `private void tradeArrows(GraphicsContext gc)` | A generated world's partners as arrows at the edge of its map (WN3, the study 6.4): the biggest TradeLanes.ARROWS_MAX over the floor, each at the edge on its bearing from the stand-in place the feed names - a violet a... |
-| 5091 | 18 | `private static void arrow(GraphicsContext gc, double tipX, double tipY, double ux, double uy, double width, double off, boolean...` | One arrow of the edge: a shaft ARROW_LEN_PX long inward from its tip, a head at the outer end if it points out (what we sell) and at the inner end if it points in (what we buy), the whole moved `off` pixels sideways (... |
-| 5111 | 8 | `private void globeNations(GraphicsContext gc)` | The globe's nations (after its picture, under the city's own drawing): the borders with Borders on, the trade's lanes with Trade routes on, the dots and labels with Nations on - each only when the map is built, and th... |
-| 5124 | 19 | `private List<NationsMap.Mark> nationMarks(NationsMap nm, Nations ns)` | The dots and labels of the globe's view now (NationsMap.marks()), made again only when the view is not the one they were made for (GlobeFrame.sameView()), the year moved, the figures or the map are another's, or a fon... |
-| 5145 | 35 | `private void drawMarks(GraphicsContext gc, List<NationsMap.Mark> list)` | The dots (NationsMap.DOT_ARGB at DOT_ALPHA, edged), then the labels of those that fit: the name as the board's .lbl and the figures as its .lbl2, centred, each on its halo. |
-| 5187 | 15 | `private void planeBorders(GraphicsContext gc, MapFrame f)` | The borders on the city's plane (the plane's tier on Earth, and the land office's small map), after the tiles and what runs over them and before the world lines and the overlays: only the lines that cross the box of p... |
-| 5204 | 20 | `private static double[] crossingBox(CityLand land, LandMarket market)` | The box of plots {x0, y0, x1, y1} of the city's land and its listed offers, as the reach is found from them (GlobeFrame.reachKm()); null with neither. |
-
-### the pointer (lines 5225-5265)
+### the ground no port links (ET5, slice D; the ET5 design, section 5) (lines 2363-2797)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5232 | 8 | `private List<String> nationHoverWords(double sx, double sy)` | What hovering a dot says (NationsMap.hoverWords(), its last line the blue CLICK_FOR_CARD), or null where the pointer is over no dot, Nations is off, or the city's plane is drawn under it: there the land office's hover... |
-| 5242 | 6 | `private String ownerWords(double sx, double sy)` | Whose land is under the pointer, where the city's plane is not drawn: a nation's or an area's name (NationsMap.ownerName() of the exact ownerAt()); null elsewhere or with Nations off. |
-| 5255 | 10 | `private boolean nationClick(double sx, double sy)` | A click on the expanded globe with Nations on, where the city's plane is not drawn under the pointer (plotAt() is null): on a dot or on a nation's land (NationsMap.nationAt(): the dot, else the exact owner) opens that... |
+| 2376 | 33 | `private void islandHatch(GraphicsContext gc, MapFrame f, Game g, CityLand land)` | The city's ground that no port links, hatched in amber over the ground (under the offers and the city's edge) and named on a chip at the middle of each landmass: "Island 2 · 12.0 km² · not linked: needs a port here (h... |
+| 2419 | 15 | `private void islandChips(GraphicsContext gc, MapFrame f, Game g, Landmasses lms)` | Each such landmass's chip (LandmassView.chipLines()): two lines of amber mono caption on a dark rounded plate the width of the longer, centred on the middle of its owned tiles, kept inside the view (MT1, BK1-L). |
+| 2436 | 7 | `private List<String[]> islandEntries()` | The amber legend entry for that hatch (LandMap.unlinkedLegend()) while any landmass is unlinked, as the zones' entries are given: {css colour, words}. |
+| 2445 | 10 | `private List<String[]> zoneEntries()` | The zones' legend entries on the plane (0.8.0): each zone set, by its sector's label. |
+| 2456 | 17 | `private void shapes(CityLand land, LandMarket market)` |  |
+| 2490 | 13 | `private void groundShapes(CityLand land)` | The picked blocks' shapes, kept (groundCells, groundEdge) for what is picked and the land it lies on. |
+| 2508 | 19 | `private boolean previewShapes(CityLand land)` | The blocks the box being drawn would take, as cells and an edge (previewCells, previewEdge): worked out when the plots it covers, the pick or the land change, not every frame. |
+| 2536 | 6 | `private static void edgeRuns(GraphicsContext gc, MapFrame f, double[][] runs, int width, boolean dashed, Color colour)` | Runs of an outline on whole pixels as one shape (BL1), `width` px deep inside the ground they bound - one the city's edge's, two the picked ground's - solid or dashed (DASH_ON on and the rest off, from each run's own ... |
+| 2544 | 29 | `private static void runRects(GraphicsContext gc, MapFrame f, double x0, double y0, double x1, double y1, int width, boolean das...` | One run of an outline added to the path as its pixels' boxes (MapFrame.runOnScreen()), `width` deep inside the ground it bounds and cut into dashes when asked. |
+| 2575 | 13 | `private void pickedGround(GraphicsContext gc, MapFrame f)` | The picked blocks (BL1): their free ground tinted as a picked offer's is and its edge solid in the offers' pink, two px deep, as one shape - the city's ground inside a block it owns part of left clear. |
+| 2593 | 11 | `private void boxPreview(GraphicsContext gc, MapFrame f)` | The blocks a box being drawn would take, tinted under it and edged a pixel wide (BL1), so the snap to the block grid is seen before the release. |
+| 2606 | 10 | `private void blockLines(GraphicsContext gc, MapFrame f, int level)` | The city's block lines in view, one shape: a pixel wide, faint, none where a block is under MapFrame.BLOCK_LINES_FROM px. |
+| 2618 | 27 | `private void placeLabels(GraphicsContext gc, MapFrame f, CityLand land, List<LandParcel> listing)` | Each offer's place, 1 to 6, at the middle of its free ground on screen - its whole box, or its freest square where it takes in the city's own (LandMap.labelBlock()) - or of its whole box where that square is too small... |
+| 2650 | 10 | `private void newTag(GraphicsContext gc, LandParcel p, double x, double y, double boxH)` | ...under the number at (x, y), where the offer's box on the screen is at least two numbers tall (MapFrame.PLACE_LABEL_FROM each). |
+| 2662 | 10 | `private boolean dotsFound(CityLand land, LandMarket market)` | The dots' deposits found, if they are not in hand, or asked for (DepositMarks.Near): whether those in hand are this city's as it stands. |
+| 2674 | 13 | `private void deposits(GraphicsContext gc, MapFrame f, CityLand land, LandMarket market)` | The fields in and about the city's land and offers, each a dot in its resource's colour, sized by its sites - the far views' deposits (spec-land 2.6). |
+| 2689 | 13 | `private void readAway(Runnable world, Runnable back)` | The world's part of a search for deposits (DepositMarks.Away) read on WORKER, then kept on the FX thread and the view drawn again (MWT1): the drawing waits for no disk. |
+| 2704 | 3 | `private static long landKey(CityLand land, LandMarket market)` | What the land's deposits are found again by (deposits(), depositIcons()): its purchases, its stamp and the next offer's number - any of which moving makes the fields in and about it a new list. |
+| 2717 | 22 | `private void depositIcons(GraphicsContext gc, MapFrame f, CityLand land, LandMarket market)` | (LM1) The far view's deposits: an icon DepositMarks.ICON_PX across at each deposit in view's centre plot, in its resource's colour, edged dark like the dots, with its mark in the caption font - dark on a light colour,... |
+| 2741 | 5 | `private void scaleBar(GraphicsContext gc, MapFrame f)` | The scale bar at the bottom left: the longest of 1, 2 or 5 times a power of ten metres in MapFrame.SCALE_BAR_PX, its length in words. |
+| 2748 | 17 | `private static void scaleBar(GraphicsContext gc, double h, double px, String words)` | ...drawn: `px` long at the bottom left of a view `h` high, and its words. |
+| 2767 | 3 | `static Color colour(int argb)` | A colour from the model's 0xAARRGGBB. |
+| 2772 | 3 | `static String css(int argb)` | ...as CSS. |
+| 2777 | 9 | `private static ImagePattern hatchPattern()` | The offers' hatch: white diagonals at 34%, eight pixels apart (the mockup's). |
+| 2788 | 9 | `private static ImagePattern islandHatchPattern()` | The hatch over the ground no port links (ET5): the offers' diagonals drawn in the warning amber (Palette.WARN, #e3b341) at the same weights. |
 
-### the card (lines 5266-5409)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5269 | 7 | `private void showNationCard(int nation, double sx, double sy)` | A nation's card opened beside the point clicked: the buying card (and its picks) goes, as there is only ever one. |
-| 5278 | 1 | `private String nationCardKey()` | What the card was drawn for: the nation and the month, which moves the year and the D$ it is struck in. |
-| 5281 | 95 | `private void fillNationCard()` | The card made (again) for the nation shown, from NationsMap.card(): its head - the name, the region as a tag, a "×" - the distance under it, and its rows in a grid of three columns. |
-| 5378 | 12 | `private void placeNationCard()` | The card beside the point clicked, as the buying card stands beside its offer: CARD_GAP off it, at its right else its left, level with it and CARD_MARGIN at least inside the view. |
-| 5392 | 7 | `private void hideNationCard()` | The card put away. |
-| 5401 | 8 | `private void syncNationCard()` | A frame's look at the card (tick()): made again when the month moved - the year's figures and the D$ it is struck in - and put away if its nation is not shown any more (Nations off, another game). |
-
-### EXPAND: THE MAP OVER THE WHOLE WINDOW (lines 5410-5949)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5421 | 1 | `void expand()` |  |
-| 5428 | 27 | `private void expand(boolean keepView)` | ...or (0.7.137, B5) back at the view it left - the funding page done - when `keepView` and it has been on the ground before. |
-| 5457 | 1 | `boolean grounded()` | The canvas is in the big pane on the frame's ground, the land office's hero left without it. |
-| 5460 | 1 | `boolean landTools()` | The map is grounded with the land office's tools on (what Expand opened until UX2): the head, the card, the buy box, the picks, the canvas's focus. |
-| 5463 | 1 | `double headRoom()` | How much of the ground's top the land office's map head takes while it is out: the alert row stands under it (UX3), and the needs sidebar (UX4). |
-| 5466 | 1 | `double sideRoom()` | ...and of its left, the pane's inset: the row stands on the pane; and of its right, where the sidebar does. |
-| 5472 | 5 | `void besideRight(double px)` | ...as the sidebar stands now (NeedsBar.place()). |
-| 5479 | 1 | `double cardsWidth()` | The width the cards stand in: the canvas's, less what the sidebar covers. |
-| 5486 | 15 | `void ground()` | The map as the ground of the window (UX2): the canvas in the big pane and the pane on the frame's ground, plain - no head, no cards, no padding, no picks, no focus taken. |
-| 5506 | 13 | `void plainGround()` | The land office's tools off, the map staying on the ground (UX2): the picks dropped unless the funding page has them (collapse() has the same rule), the cards and the head put away, the padding gone. |
-| 5521 | 1 | `List<javafx.scene.Node> overCanvas()` | What stands over the canvas of the expanded map besides the map's own cards (MapCards): the key, the buying card, a nation's and the hover's. |
-| 5524 | 8 | `private void putOnGround()` | The canvas into the big pane and the big pane onto the ground: what both expand() and ground() begin with. |
-| 5534 | 6 | `private void watchGround()` | The ground's size moves the canvas: a listener on it, put in once. |
-| 5546 | 10 | `private void layMode()` | The big pane laid for the mode it is in: with the land office's tools its head, its padding and the picture's rounded corners; plain, the picture alone to the ground's edge, which clips it. |
-| 5558 | 3 | `private void layLegend()` | The legend shown while it is asked for and the replay is not filming the picture alone. |
-| 5563 | 1 | `boolean legendShown()` | Whether the legend is out (Frame's legend button). |
-| 5566 | 6 | `void legendShown(boolean out)` | The legend out or put away: hidden on the ground by default, plain and with the land office's tools alike. |
-| 5574 | 5 | `void cover(boolean covered)` | The wide sheet is over the map (Frame.place()): while covered no frame is drawn from time alone, input that still reaches the canvas draws as ever; uncovered, it draws once. |
-| 5581 | 5 | `void zoomStep(int dir)` | One zoom step about the canvas's centre, as the + and - keys take it (Frame's buttons). |
-| 5593 | 11 | `void expandOn(MiniMapFrame.Box box)` | Expanded on a box of plots (0.7.134, batch MM2): the minimap's click, the map over the window fitted on what the stamp frames (MiniMapFrame.open()) rather than on the land office's opening; Fit goes back to that. |
-| 5606 | 29 | `void collapse(boolean redraw)` | Esc, the button, or the frame (UX2: Frame.place() on the office's page): the land tools off, the pane off the ground and the canvas back in the office, and the office drawn again when asked - the card's picks dropped ... |
-| 5636 | 87 | `private void buildPane()` |  |
-| 5730 | 22 | `private void fitPane()` | The canvas sized to the pane, which fills the frame's ground (UX2): the ground's own size - not the window's less the header - inside the padding and under the head with the land office's tools, and the whole ground p... |
-| 5754 | 11 | `private void openBig()` | The expanded map on the city, as the small map opens - on Earth too (spec-globe 3.7), the globe's view on the plane's. |
-| 5767 | 10 | `private void fitBig()` | Fit (0): on Earth the whole planet, facing the city, north up (spec-globe 3.7); on a generated world the city, as it opens. |
-| 5779 | 1 | `static List<String[]> legendEntries(int tier)` | The legend's entries in a tier (since 0.7.135 the model's, LandMap.legend(): on the globe the kinds of ground, the city's ring and edge, in the GROUND tier its offers; on the plane the plane's), as CSS colours and words. |
-| 5782 | 5 | `static List<String[]> legendEntries(int tier, boolean relief)` | ...on an Earth world with earth-2's layers (`relief`, LandMap.reliefDrawn(); ET1 slice D) also the three greys, forest on a slope and, on the plane, the shallow sea. |
-| 5789 | 1 | `static List<String[]> legendEntries()` | ...the plane's, at every scale on a generated world. |
-| 5801 | 3 | `static String trucksWords(int loads)` | ...and its words for N loads a truck: "Trucks: one per load" for one, "Trucks: one per 1,200 loads" for more. |
-| 5809 | 3 | `static String packedWords(int packed)` | The legend's note under its entries, when the city has buildings its plans hold none of (R7; spec 5): how many are packed at its edge. |
-| 5814 | 3 | `static String surplusWords(long plots)` | ...and when the city has road its streets have no room for (star RD2-4): how much, in plots. |
-| 5819 | 3 | `static String trackWords(long plots)` | ...and (FR7 slice 3) when the model has track the railway's ways do not use - its main line, its sidings and its branches - how much, in plots; the model's words (LandMap.trackSurplusWords()). |
-| 5834 | 38 | `private VBox legend()` |  |
-| 5882 | 31 | `private void legendFor(int tier)` | The legend laid out for a tier (0.7.135, spec-globe 3.7): its entries (legendEntries()), and the ships' line on the plane alone. |
-| 5915 | 1 | `private int shownTier()` | The tier the legend and the hover are for (MS2): the globe's on Earth - the plane at every scale closer than the handoff, past the reach too, where the plane's own ground is what is drawn - and the plane at every scal... |
-| 5918 | 5 | `private void legendTrucks()` | The trucks' line: how many loads a truck stands for while any is drawn this frame, on the plane; hidden otherwise. |
-| 5925 | 14 | `private void legendNote()` | The legend's note, from the map's packing at the city's edge once it is drawn (never planned here): what the city has no room for - on the plane. |
-| 5941 | 8 | `private static void clip(Region box)` | A box's corners rounded off its contents. |
-
-### REPLAY: CINEMATIC (TR1, 2026-10-31) (lines 5950-6025)
+### THE GLOBE (0.7.135, batch E9; docs/studies/spec-globe.md 3) (lines 2798-3694)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5978 | 3 | `private double padded(double px)` | A pane measure as it is now: the padding's and the head's room, none in cinematic mode and none on the plain ground (UX2). |
-| 5987 | 15 | `void setCinematic(boolean on)` | Cinematic mode on or off for the expanded map: the head, the legend, the hover card and the padding gone and the cursor none, or all of it back as it was. |
-| 6008 | 5 | `double[] replayView()` | The expanded map's view for the input log (InputRecorder): {1 on Earth else 0, a, b, scale, roll} - the globe's centre latitude and longitude, its km a pixel and its roll, or the plane's centre x and y, its scale and ... |
-| 6015 | 5 | `void replayMonth()` | Another month of a replay's city, loaded whole, with the ground kept (UX5): what is worked out against a version that starts again at every load is worked out again. |
-| 6022 | 3 | `void replayChanged()` | The city's map is another object (a replay's quick step swapped it): the view draws again, and the frame's keepUp() takes the new map, so a small map in the office and the expanded one both follow. |
+| 2818 | 1 | `private boolean onGlobe()` | Whether the expanded map draws the globe: on an Earth world, wider than the handoff - or, since MS1, closer than it with the view's centre past the city's reach, where the plane is not drawn (GlobeFrame.tier()). |
+| 2821 | 1 | `private boolean globeShown()` | ...or lays its picture over the plane's in the crossfade's notch (GlobeFrame.crossfade(), the view's: whole where there is no plane under it). |
+| 2824 | 15 | `private void resetGlobe()` | A new city, or another world: no globe until the map is over the window on Earth again - and no chart nodes (MS3): those in flight come back to another generation and are dropped. |
+| 2841 | 14 | `private void resetGlobePicture()` | What the globe drew from and drew: another map, or another view of the world. |
+| 2869 | 9 | `private void pictureUp()` | The planet's picture asked for, once a globe, when the view comes near needing it (MWT1): on the globe, or within PICTURE_NOTCHES notches of it and further out than the map opened. |
+| 2886 | 4 | `private void globeOpens()` | The globe's view the plane's, as the map opens; where the player has not zoomed out from, the planet's picture is not asked for (pictureUp()). |
+| 2895 | 21 | `private void globeUp(CityLand land, LandMarket market, long landKey)` | The globe made for the city's world while the map is over the window on Earth (none on a generated world), and its reach found again when the land or the offers move. |
+| 2918 | 4 | `private void follow()` | The view moved on the globe: where it draws the plane (the plane's scales, its centre within the reach) the plane's frame follows it - past the reach, closer than the handoff, there is no plane to follow (MS1); the vi... |
+| 2924 | 25 | `private long[] globeNodes(GlobeFrame v)` | The far nodes the globe reprojects for a view - {plots a pixel, nx0, nx1, ny0, ny1} - over the part of it the plane draws (GlobeFrame.drawsHold(): since MS2 at the plane's scales the part of it the world's square hold... |
+| 2961 | 26 | `private long[] chartNodes(GlobeFrame v)` | The chart nodes the globe draws for a view (MS3) - {plots a pixel, the chart's id, nx0, nx1, ny0, ny1} - over the part of it the view's chart draws (GlobeFrame.chartHolds(): at the plane's scales the ground past Globe... |
+| 2996 | 3 | `private static long chartKey(long id, long plots, long nx, long ny)` | A chart node's key (MS3): the chart's id (GlobeFrame.chartFor()'s row and column, 13 bits) in the top 20 bits, the stride's power of two in 4, and the node's two indexes in 20 bits each (a chart reaches some 400 nodes... |
+| 3011 | 18 | `private boolean paintGlobe(long deadline)` | A frame's work on the globe: in the GROUND tier the plane's far nodes near the city, their ground asked of WORKER and coloured here until the deadline, and the district pictures they lack; and the chart nodes past the... |
+| 3037 | 60 | `private void askCharts(long[] r)` | The chart nodes `r` (chartNodes()) the cache lacks asked of WORKER, each once, from the middle of the range out (MS3; askNodes()'s rule for the plane's far nodes): WORKER makes the node's classes and relief (MapTiles.... |
+| 3099 | 18 | `private void chartColoured(int id, long plots, long nx, long ny)` | A chart node come in: where the globe's still picture shows it, laid over again next frame - nodeColoured()'s rule for the plane's, the node's corners and mid-points from its chart (east and south of the anchor on its... |
+| 3119 | 14 | `private void nodeColoured(long x0, long y0, long span)` | A far node coloured (the plane's or the globe's): where the globe's still picture shows it, laid over again next frame. |
+| 3135 | 9 | `private void addPatch(double x0, double y0, double x1, double y1)` | The still picture's box to be drawn again, grown to take in another. |
+| 3153 | 32 | `private void composeGlobe(int mode)` | The globe's picture of the view, drawn again when the view, the way it is drawn or what it is drawn from moved: at half resolution while the view moves (its frame a copy of half the size at twice the km a pixel), at i... |
+| 3187 | 49 | `private void drawGlobePart(GlobeFrame t, int mode, int i0, int i1, int j0, int j1)` | The picture of frame t (the view, or its half) over its pixels [i0, i1) x [j0, j1), in bands on the frames' pool, into the image: the plane's nodes and, past the hand-over at the plane's scales, the view's chart nodes... |
+| 3238 | 18 | `private GlobeFrame.Beyond beyond(GlobeFrame t, GlobePicture pic)` | Past the plane and the charts, in the GROUND tier: the piece drawn for this view where it is in, else the last whole picture carried, else the planet's picture; space where there is none yet. |
+| 3258 | 7 | `private void drawGlobeImage(GraphicsContext gc)` | The globe's picture on the canvas: at its own size, or doubled while it was drawn at half (no smoothing - the far nodes' way). |
+| 3278 | 39 | `private void askPieces(GlobeFrame view)` | The GROUND tier's pieces past the plane for a view come to rest: the far rule through the camera (GlobeFrame.groundCodes()) a PIECE_PX square at a time on WORKER, from the middle out, each one with some of its pixels ... |
+| 3319 | 7 | `private void pieceIn(int gen, int[] q, byte[] b)` | A piece back from WORKER: kept while its view is the one shown, and laid over the still picture. |
+| 3328 | 31 | `private void drawGlobe()` | The globe on the canvas: its picture, then over it the city - its offers and centre where the plane draws in the GROUND tier, its block lines past the reach at the plane's scales, its edge through the camera in the PI... |
+| 3364 | 10 | `private double[][] onGlobe(double[] xs, double[] ys)` | A shape of plots through the camera: its corners on the screen, or null where one is not seen. |
+| 3383 | 86 | `private void globeOffers(GraphicsContext gc, CityLand land, LandMarket market)` | The offers and the centre's box through the camera, where the plane draws (spec-globe 3.7): as the plane draws them at its far level - each offer its free ground (its cells, LandMap.freeCells(), the city's own ground ... |
+| 3471 | 4 | `private double plotPx(double x, double y, long span)` | Pixels a plot spans on the globe where the plane's plot (x, y) is: the camera's step over `span` plots east of it over the span, 0 where either end is not seen. |
+| 3477 | 15 | `private boolean cellsPath(GraphicsContext gc, List<double[]> cells)` | Cells of plots (rectangles {x0, y0, x1, y1}) as one path through the camera, each a quadrilateral of its four corners - a cell with a corner not seen left out, as boxPicks() does; false when none is in the path. |
+| 3494 | 10 | `private void runsOnGlobe(GraphicsContext gc, double[][] runs, int width, boolean dashed, Color colour)` | The runs of an outline through the camera, a line each between its ends where both are seen: `width` px, solid or dashed as the plane's offers' edges are. |
+| 3506 | 12 | `private double[] labelSquare(CityLand land, LandParcel p, double plotPx)` | Where an offer's number stands on the globe, the square of plots (LandMap.labelBlock()) found for the camera's scale - a number's PLACE_LABEL_FROM px in plots, to a power of two - and kept until the land moves; null w... |
+| 3532 | 17 | `private void globeBlockLines(GraphicsContext gc, int level)` | The city's block lines through the camera past the reach at the plane's scales (MS2): the plane draws them faint over its whole ground where a block is at least MapFrame.BLOCK_LINES_FROM px across (blockLines()), and ... |
+| 3557 | 17 | `private boolean blockLine(GraphicsContext gc, double ax, double ay, double bx, double by, int depth)` | One block line from plot (ax, ay) to (bx, by) through the camera onto the path: its ends, and its middle's plot against the chord, in two where it strays more than BLOCK_LINE_SAG_PX. |
+| 3576 | 4 | `static double distanceFromChord(double[] m, double[] a, double[] b)` | How far a point is from the chord a to b, in pixels. |
+| 3582 | 12 | `private void globeEdge(GraphicsContext gc, CityLand land)` | The city's edge through the camera in the PICTURE tier (spec-globe 3.7), once the city's ground is EDGE_FROM_PX across on the screen: each run of LandMap.outline() a line, white at the edge's alpha. |
+| 3596 | 11 | `private void ring(GraphicsContext gc, CityLand land)` | The city's ring at its centre, at every scale on the globe (spec-globe 3.7): RING_PX round, the founding globe's light blue on a dark halo. |
+| 3609 | 5 | `private void globeScaleBar(GraphicsContext gc)` | The scale bar on the globe: GlobeFrame.scaleBar() at the view's centre, its words saying so. |
+| 3616 | 47 | `private void globeHover(double sx, double sy)` | The hover on the globe (spec-globe 3.7): the offer the plane lights there, and the card - LandMap.globeHoverWords(), the ground drawn there where the plane does not draw it (drawnAt(): past the hand-over, MS3, the cha... |
+| 3677 | 17 | `private List<String> groundLines(long x, long y)` | What the hover card says over free ground that is no offer's (BL1), on the expanded map where the offers are drawn to be picked: over a block that may be picked, "Your ground: one block", its area by kind and its pric... |
 
-### REPLAY: THE CAMERA, THE PAINT BUDGET AND THE QUICK STEP (TR1, 2026-10-31) (lines 6026-6203)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6061 | 3 | `private boolean takingSameLand(CityMap next)` | Whether the city's new map is a replay's quick step on the land on show: a replay is on and the new map is of the same world as the one shown. |
-| 6072 | 12 | `private void staleAll()` | Every kept picture made stale against the new map, none thrown out: a tile picture's version and key forgotten, so the next paint() reads its inputs again and repaints it only if their stamp (a hash of the content, th... |
-| 6086 | 5 | `CameraPath.View cameraView()` | The expanded map's view as a camera view (month 0: the camera puts the month on), or null when it is not expanded: on Earth the globe's centre and km a pixel, elsewhere the plane's centre and pixels a plot. |
-| 6093 | 5 | `CameraPath.View cameraWhole()` | The widest view as a camera view, what Fit shows: on Earth the whole planet facing the city, on a generated world the whole world from its middle; null when the map is not expanded. |
-| 6100 | 12 | `private void applyCameraView(CameraPath.View v)` | A view taken whole (a glide's, a fly's, or one of a move's load): the globe set to it and the plane following, or the plane set. |
-| 6114 | 6 | `void replayShowView(CameraPath.View v)` | A view put on the expanded map by hand (TR2: Follow's logged view), as the camera's is, and what the smooth hand had still to ease let go (UX5); nothing when the map is not over the window or the view is of the other ... |
-| 6122 | 13 | `private void applyMove(CameraPath.Move m)` | The smooth hand's step: the zoom about its anchor as the wheel's notch is applied, then the pan as a drag's. |
-| 6141 | 50 | `private boolean replayCamera()` | One frame of the replay's camera (tick()): W A S D's velocity to the smooth hand, then the camera's Shot applied. |
-| 6193 | 10 | `private boolean replayWheel(double sx, double sy, double notches)` | The wheel's notches in a replay: eased in by the smooth hand about the pointer, and a glide in flight let go; on a plain ground held to its log (UX5) nothing. |
-
-### the move loaded before it runs (CM1) (lines 6204-6721)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6231 | 1 | **type** `private record TileCopy(long stamp, WritableImage image)` | A tile's picture as a month showed it: the stamp it was painted at and its own copy of the image (the cache paints a picture in place when its stamp moves). |
-| 6234 | 1 | **type** `private record NodeCopy(long stamp, boolean partial, WritableImage image, int[] pixels)` | A far node as a month showed it: the stamp and whether it was partial, and its own copies of the image and the colours. |
-| 6237 | 36 | **type** `private static final class MoveLoad` | What a loaded move holds: where the walk is, whether the run has begun, the views given up, and (for a move across months) the pictures each month showed. |
-| 6266 | 6 | `MoveLoad(int serial, int of, boolean months, ReplayCity city)` _(in MapView.MoveLoad)_ |  |
-| 6278 | 1 | `private boolean moveRunning()` | Whether a loaded move is running across months: the pictures come from its store. |
-| 6280 | 5 | `private void beginMove(ReplayCamera cam)` |  |
-| 6287 | 7 | `private void endMove()` | The move ran out, was let go, cancelled, failed or replaced: the caches are let go of for room again, down to their sizes. |
-| 6296 | 6 | `void cancelMove(ReplayCamera cam)` | Release a cancelled move synchronously, restoring a load's starting month and view before its map can detach. |
-| 6304 | 6 | `private void backToStart(ReplayCamera cam)` | A load that did not reach its click, ended: the view and the month back to where the move begins. |
-| 6311 | 8 | `private void pin(boolean on)` |  |
-| 6326 | 73 | `private boolean loadStep(ReplayCamera cam)` | One frame of the load, within REPLAY_FRAME_MS: the plan's views from the next one on, each taken (and its month shown), painted with the real paint() and left only when loadSettled() says it lacks nothing. |
-| 6401 | 13 | `private void passView(MoveLoad m)` | Give an idle, incomplete view up once, remembering requests and visible cells that were never requested (CM1b). |
-| 6415 | 4 | `private static long heapUsed()` |  |
-| 6421 | 17 | **type** `static final class LoadMemory` | A load's incremental heap budget, with at most one collection across all its views (CM1b). |
-| 6425 | 3 | `LoadMemory(long start, long most)` _(in MapView.LoadMemory)_ |  |
-| 6429 | 8 | `boolean over(java.util.function.LongSupplier used, Runnable collect)` _(in MapView.LoadMemory)_ |  |
-| 6440 | 1 | `boolean viewSettled()` | The view as it stands lacks nothing, outside a move: loadSettled() with nothing passed (ReplayMoveProbe's and ReplayCheck's wait for a still view). |
-| 6446 | 1 | `boolean moveHeld()` | Whether a loaded move is held (CM1: ReplayMoveProbe.check(), which ReplayCheck 5d runs). |
-| 6449 | 5 | `int cachesPinned()` | How many of the six picture caches are pinned (CM1: as moveHeld(); 6 while a move is loaded, 0 otherwise). |
-| 6456 | 1 | `long framesDrawn()` | The frames tick() has drawn since this view was made (CM1: ReplayCheck 5d's "the normal game draws its map"). |
-| 6459 | 1 | `boolean pumping()` | Whether the map's pump is running, a frame asked for (FrameBench: the map gone idle). |
-| 6462 | 1 | `boolean panHeld()` | Whether W, A, S or D is held on the map (FrameBench: the keys handed away). |
-| 6466 | 1 | `void wake()` | A frame asked for though no input came (Frame.place(), REV-UX2): a redraw of the window with the map in sight, a month or a building, reaches a map whose pump has stopped with nothing to draw. |
-| 6470 | 4 | `void releaseKeys()` | W, A, S and D let go: the keys handed to the page or to nothing (UserInterface.panKeysTo(), REV-UX2), whose key-ups the map no longer hears, as keys() lets them go when the window loses the focus. |
-| 6484 | 12 | `private boolean loadSettled(MoveLoad m)` | Whether the view as it stands lacks nothing: no far node, district picture or chart node is asked of WORKER and not back (but those a passed view left stuck), and everything the draw would read is in and current - on ... |
-| 6498 | 8 | `private boolean depositsLoaded()` | Whether the deposits the view as it stands draws are in hand, or the world's cells they are found in; else they are asked of WORKER (MWT1). |
-| 6508 | 5 | `private boolean pictureComing()` | Whether the view as it stands is the planet's and the planet's first picture is being made: what a move's load waits for since it is no longer made as the city opens (MWT1). |
-| 6515 | 42 | `private boolean scanView(MoveLoad m, boolean record, int month)` | The cells of the view being loaded, as loadSettled() reads them; with {@code record} (the view settled, a move across months) each is copied into the month's store. |
-| 6559 | 24 | `private boolean nodesHold(MoveLoad m, long plots, long nx0, long nx1, long ny0, long ny1, MapFrame asker, boolean record, int m...` | The far nodes nx0 to nx1 and ny0 to ny1 at `plots` a pixel all coloured and current (and, with `record`, copied into the month's store); `asker` is the frame the pictures they lack are asked for by (paintNodes()). |
-| 6584 | 1 | `private int cacheIndex(Pictures p)` |  |
-| 6587 | 19 | `private void storeTile(MoveLoad m, int month, int cache, long key, Img img)` | A tile's picture kept as the month showed it: one copy for each stamp the tile was painted at, whatever month showed it. |
-| 6608 | 19 | `private void storeNode(MoveLoad m, int month, long key, Img img)` | A far node kept as the month showed it: one copy for each stamp (and partial or not) the node was coloured at. |
-| 6629 | 12 | `private boolean takeTile(Img img, int cacheIndex, long key)` | A stale tile picture given the month's copy from the store, current against the map; false where the store has none for it (the month on screen is the camera's). |
-| 6643 | 18 | `private boolean takeNode(Img img, long key, long picturesKept)` | ...and a stale far node given the month's colours; on a miss its image and colours are let go (they may be the store's, not to be painted over) and the node is coloured the normal way. |
-| 6666 | 12 | `private boolean drawLoading()` | The map while a move loads: nothing but the words (ReplayCamera.overlay()) on the plain ground - the walk jumps through the move's views and what it paints is not for the eye. |
-| 6680 | 1 | `private boolean loading()` | Whether a replay's move is being loaded, and the canvas holds its words alone. |
-| 6683 | 6 | `private void drawReady()` | The map as usual, and over it the words of a loaded move waiting for its click ("Ready - click to run"). |
-| 6691 | 19 | `private void overWords(GraphicsContext gc, String words)` | Words in a box in the middle of the canvas. |
-| 6712 | 9 | `private boolean replayRunsOnClick()` | A press on the map while a loaded move waits for it runs the move; one while it loads does nothing (the map under the words is not the eye's; Escape cancels); nothing outside a replay. |
-
-### CM1: what a camera move shows unpainted (MoveTally) (lines 6722-6921)
+### the hover's quote lifecycle (WN5d) (lines 3695-3740)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6739 | 74 | **type** `static final class MoveTally` | What each frame of a replay's glide or fly showed that was not painted, counted (CM1, 2026-11-02): per frame the cells (a plane tile or far node, a globe plane node or chart node, a sampled screen point on the globe) ... |
-| 6760 | 6 | `void reset()` _(in MapView.MoveTally)_ | Back to nothing counted: a move is about to begin. |
-| 6768 | 25 | `void frame(long now, String where, long blackCells, long coarseCells, long staleCells, boolean half, long asked, long letGo)` _(in MapView.MoveTally)_ | One frame taken at {@code now} (System.nanoTime()): what it drew from, what it showed unpainted, and what it cost the worker and the caches. |
-| 6795 | 17 | `String report()` _(in MapView.MoveTally)_ | The tally in a few lines: the totals, a line for each place the frames drew, and the frame rate. |
-| 6817 | 1 | `MoveTally moveTally()` | The camera move tally (CM1), for ReplayMoveProbe: reset it before a move, read it after. |
-| 6824 | 3 | `private long evictedNow()` | Every cache's evictions summed (Pictures.evicted). |
-| 6836 | 85 | `private void tallyMove()` | The frame tick() has just painted and drawn, counted into the move tally (CM1): its cells looked up as the draw looked them up (drawTiles(), drawNodes(), drawGlobePart()), in the draw's order, so the caches' access or... |
+| 3701 | 7 | `private static void groundInto(List<String> lines, List<String> ground)` | The ground lines in the hover card where "Not the city's" stood (after its first line when the card has not that line), their last line, the blue one, at the card's foot. |
+| 3714 | 14 | `private byte drawnAt(double sx, double sy)` | The ground drawn at a screen point on the globe, past the plane, as a code - its class and relief (GlobePicture.code()): where the view's chart draws it (GlobeFrame.chartHolds(), MS3: at the plane's scales the ground ... |
+| 3730 | 10 | `private byte chartCode(double sx, double sy)` | The code (GlobePicture.code()) of the pixel of the view's chart node under a screen point - the node ground() lays there (GlobeFrame.chartAt()) - or -1 where the node is not in yet. |
+
+### the keys (0.7.135; spec-globe 3.11) (lines 3741-3782)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3744 | 24 | `private boolean keys()` | A frame of the keys held: the expanded map panned by their velocity over the time since the last frame (MapFrame.keyPan(), GlobeFrame.keyPan()); all let go when the window loses the focus, whose key-ups it would not h... |
+| 3770 | 12 | `boolean panKey(KeyCode k, boolean down)` | W, A, S or D pressed (`down`) or let go while the map is over the window: from UserInterface's key filter. |
+
+### THE POINTER AND THE KEYS (lines 3783-4162)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3787 | 101 | `private void handlers()` |  |
+| 3890 | 7 | `private void zoomBig(double sx, double sy, double notches)` | The wheel's or + and -'s notches at a point of the expanded map: the globe's view on Earth, the plane's elsewhere. |
+| 3903 | 4 | `private long[] plotAt(double sx, double sy)` | The plot of the city's plane under a screen point as the map draws it - the plane's own frame, or on the globe the camera's, where the plane is drawn (GlobeFrame.planeHolds()) - or null where there is none (the globe'... |
+| 3909 | 9 | `private double[] plotXY(double sx, double sy)` | ...as the plane's own fractions of plots {x, y} (what a box's corners are read by: LandMap.plotBox()), or null where there is none. |
+| 3924 | 12 | `private long[] boxPlots(double sx0, double sy0, double sx1, double sy1)` | The plots a box between two screen points covers (LandMap.plotBox()), its four corners read through plotXY() - the plane's frame, or on the globe the camera where the plane is drawn, a corner it does not hold left out... |
+| 3943 | 6 | `private boolean pressBoxes(double sx, double sy, boolean shift)` | Whether a left press at a screen point draws a box rather than pans (MS1, widened by BL1): where the offers are drawn to be picked (canPick()), Picks.pressBoxes() of the plot under it - an offer's free ground, a picke... |
+| 3959 | 49 | `private void click(double sx, double sy, boolean shift)` | A click: an offer's free ground picks it, anywhere else picks the side it lies on - on the globe only where the city's plane is drawn (0.7.135). |
+| 4016 | 23 | `private boolean blockClick(long x, long y, boolean shift)` | A click on ground that is no offer's (BL1), on the expanded map where the offers are drawn to be picked: a free block that may be picked is picked alone, and with Shift toggled; a block already picked keeps the picks ... |
+| 4041 | 13 | `private void hover(double sx, double sy)` | What the pointer is over: the offer it lights, and the words - one line on the small map, a card on the expanded one. |
+| 4055 | 51 | `private void hoverHere(double sx, double sy)` |  |
+| 4113 | 5 | `private void cursorFor(boolean boxHere)` | The cursor says what a left press would do (MS1, BL1): the crosshair where it would draw a box - over an offer's free ground or ground that is picked or may be (`boxHere`, LandMap.pressBoxes() without Shift), or anywh... |
+| 4123 | 3 | `private static boolean isHint(String line)` | Whether a hover card's line is the blue last line telling the player what a click does. |
+| 4128 | 25 | `private void showCard(List<String> lines, double sx, double sy, double vw, double vh)` | The expanded map's hover card: its lines, the first bold, by the pointer and inside the view - the hint last (CLICK_TO_BUY, CLICK_TO_PICK, CLICK_TO_DROP, and a nation's NationsMap.CLICK_FOR_CARD) in the accent's light... |
+| 4158 | 4 | `private String nameOf(int id)` | A model building's name, by its type id: the catalogue's. |
+
+### BUYING FROM THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) (lines 4163-4658)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4196 | 1 | **type** `record Bought(List<Integer> ids, List<int[]> places, String title, double[] at, double[][] edge)` | A purchase from the card: the offers and drafts found listed when it was asked for, their places ({side, place, 1 for a draft or 0} each - a draft's place is where its middle lies, which no "next ground" line is about... |
+| 4208 | 1 | `private boolean canPick()` | Whether the offers are drawn to be picked where the expanded map looks (star M6; with the land office's tools only, UX2: the plain ground picks nothing): on the plane at every scale, and on Earth in the globe's GROUND... |
+| 4211 | 1 | `private boolean offersDrawn()` | Whether the offers are drawn where the map is now: not on the globe's picture, whose plots are under a pixel. |
+| 4214 | 7 | `private LandMap.ToScreen toScreen()` | A plot of the city's plane on the screen, as the expanded map draws it now: through the globe's camera, or the plane's frame. |
+| 4223 | 3 | `private static double[] box(LandParcel p)` | An offer's box in plots, {x0, y0, x1, y1}. |
+| 4228 | 11 | `private static double[] bounds(List<LandParcel> ps)` | ...and the bounds of several, or null with none. |
+| 4241 | 9 | `private List<LandParcel> listed(List<Integer> ids)` | The listed offers among these ids, in their order. |
+| 4256 | 10 | `private void boxed(double x0, double y0, double x1, double y1)` | A drag let go (B7, MS1; BL1: a box takes ground, not offers): the blocks the box covers that join the city added to the picks (Picks.addBox(), the box's corners through plotXY(): the snap to the block grid the preview... |
+| 4268 | 13 | `void selectAll()` | "Select every offer" in the head, or Ctrl+A (B7): every offer listed onto the card, the office's best first, the card beside the best (star M6). |
+| 4283 | 34 | `private void showBuyCard()` | The card drawn again for the picks as they stand, or put away with none listed. |
+| 4319 | 8 | `private void hideBuyCard()` | The card put away. |
+| 4329 | 5 | `private String cardKey(List<Integer> ids)` | What the card was drawn from: the picks, the toggle, the cash and the vault, the month and the listing. |
+| 4336 | 16 | `private void syncCard()` | A frame's look at the card (tick()): drawn again when what it says moved - the month dropping the picks, an offer bought elsewhere falling out of them, the cash - and the receipt put away with its month. |
+| 4354 | 5 | `private void layoutBuyCard()` | The card sized to what it says, then placed. |
+| 4361 | 16 | `private void placeBuyCard()` | The card beside its box of plots as the view moves (each draw): at its right, else at its left, its top level with the box's, inside the view. |
+| 4379 | 15 | `private double[] screenBox(double[] b)` | A box of plots on the screen, {x0, y0, x1, y1} round its corners as drawn now, or null when none is seen. |
+| 4396 | 16 | `private void drawRings(GraphicsContext gc)` | The card's fields' sites, ringed wherever they lie (board 7): each a ring in its resource's colour on a dark halo, as the city's ring is drawn (ring()), round its square - RING_PX at least. |
+| 4414 | 11 | `private void drawBox(GraphicsContext gc)` | The box Shift and a drag draws (B7): the offers' pink, faint inside, dashed round. |
+| 4427 | 7 | `void closeCard()` | The card's ×, Esc, a click off the offers: no picks, no card. |
+| 4436 | 5 | `void dropPick(int id)` | A chip's × on a card of several: that one dropped. |
+| 4443 | 5 | `void dropGround(List<Integer> drafts)` | The "Your ground" chip's ×: every draft of the picked blocks dropped, which drops the blocks they were cut from - one chip for all of them, as the card names them as one (blocks that joined through them go too, said i... |
+| 4450 | 5 | `void paidOtherwise()` | The toggle moved, on the card or the head: both drawn again in the other money. |
+| 4457 | 12 | `private Bought boughtOf(List<Integer> ids)` | What a purchase from the card is of, asked for now. |
+| 4471 | 11 | `void buy(List<Integer> ids)` | The card's Buy, or Enter (B2): the offers bought as the office's Buy buys them (LandScreen.buyOrFund()) - the office drawn again under the map, which stays - and the receipt by the ground; short after all, the funding... |
+| 4484 | 11 | `void buyOnLoan(List<Integer> ids, Runnable issue)` | The card's bond or note (B1): issued as the funding page issues it, the offers bought on it (LandScreen.offers()' own action), and the receipt; what falls short shows the office's page, which comes back here. |
+| 4497 | 12 | `void toFunding(List<Integer> ids)` | "All the ways to pay" (B5): the funding page for the picks, the map put away until the page is done and brought back at the view it left (back()). |
+| 4515 | 11 | `private boolean pickOffer(long[] at)` | (UX9) An offer picked from the plain ground while the land office is drawn in the panel: the side and the place its row lights, the office told. |
+| 4528 | 3 | `boolean clickOnPlot(long x, long y)` | A click on a plot as the plain ground takes it beside the panel's office (PanelPagesCheck: the screen point of a plot is the map's own): true when it picked an offer. |
+| 4533 | 3 | `private boolean officeShown()` | Whether the land office's own page is on show - under the map's tools, which the office is drawn again beneath when something is bought; the funding page and what it falls short with are the sheet's. |
+| 4538 | 4 | `private void toPage()` | (UX2) The funding page, or what it fell short with, is on show: the land tools off, the map staying on the ground under the sheet, the picks kept for the purchase (backFromFunding; back() brings the tools again). |
+| 4544 | 6 | `void toOffice(int s, int p)` | "Open in the land office": the map put away on the offer's row, the office's side and pick. |
+| 4558 | 11 | `void back(boolean fromFunding)` | The office drawn (LandScreen.showLandMenu()), `fromFunding` when the funding page or what it fell short with is what it comes back from: a purchase the card sent there brings the map back over the window at the view i... |
+| 4571 | 27 | `private void showBought()` | The receipt by the ground just bought (board 6): the card's purchase, those of it no longer listed - "2 of 3 offers" when it fell short - in the office's words (LandScreen.mapReceiptNode()); with none bought, the card... |
+| 4606 | 28 | `boolean cardKey(javafx.scene.input.KeyEvent e)` | Esc, Enter and Ctrl+A while the map is over the window, from UserInterface's key filter (0.7.137): Esc closes the card - a second Esc, not taken here, the map - Enter presses the card's main button (B2: Buy, or short ... |
+| 4641 | 17 | `private void syncHead()` | The head's money, pay toggle and note, drawn again when the toggle, the cash, the vault, the month or the note moved. |
+
+### THE NATIONS AND THEIR BORDERS (WN2; docs/studies/spec-nations.md 6.1, 8) (lines 4659-4902)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4692 | 5 | `static String tradeTip()` | ...and the Trade routes chip's (WN3). |
+| 4743 | 4 | `private static synchronized CompletableFuture<NationsMap> askNationsBuild()` | The build asked of WORKER the first time it is wanted. |
+| 4749 | 22 | `private static NationsMap buildNations()` | The world file opened and the map made of it, on WORKER; null (and a line in the log) where there is no file or it will not open. |
+| 4813 | 5 | `private static Map<String, Double> widths()` | A bounded map of widths by string, the most recently used kept. |
+| 4820 | 10 | `private double widthOf(String words, javafx.scene.text.Font font, Map<String, Double> kept)` | The width of words in a font, kept: a Text measured once per string. |
+| 4832 | 11 | `private void forgetNations()` | Another city or another game: the nations of the last one are not this one's. |
+| 4850 | 35 | `private void nationsUp(CityLand land)` | Asked every frame (keepUp()): on an Earth world, once a chip is on or the map is over the window - the chips are shown only once the map is built, so a player who turned both off can turn them on - the nations' map is... |
+| 4887 | 6 | `private NationsMap nationsMap()` | The nations' map when it is built and this city stands on the real Earth; null on a generated world, before the build and where the world file is not here. |
+| 4895 | 1 | `private Nations nationsNow()` | The game's nations when they are in for the game on the screen, else null. |
+| 4898 | 4 | `private NationsMap builtMap()` | The nations' map when it is built, whatever world this is: a generated world's arrows stand by its nodes though it draws no nations. |
+
+### the city's trade (WN3) (lines 4903-4979)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4910 | 4 | `private TradeLanes.Feed tradeFeed()` | The city's trade by partner - THE ONE SEAM the wiring filled (WN3): the game's feed over last month's trade by partner and the year to date (Game.getTradeFeed(), an immutable snapshot published through a volatile, so ... |
+| 4921 | 29 | `private CallPartners partnersNow()` | The partners the month's boats and trains go to (WN7): CallPartners over the feed's snapshot when it is one (PartnerTrade.Snapshot), the city's place - the real Earth's, the spot the globe is centred on, else a genera... |
+| 4952 | 6 | `private boolean standsIn()` | Whether this is a generated world whose feed names the place the city stands in, so its partners can be drawn as arrows. |
+| 4960 | 9 | `private TradeLanes lanesNow(NationsMap nm)` | The lanes of the feed's figures now: the ones kept while the month, the city, the map and every figure are the same, else made again (a fraction of a millisecond; never in a frame that has them). |
+| 4971 | 8 | `private TradeLanes.Arrows arrowsNow()` | A generated world's arrows of the feed's figures now, kept the same way; null where the map is not built or the feed names no stand-in. |
+
+### the chips (lines 4980-5057)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4983 | 16 | `private Label layerChip(String words, String tip, Runnable flip)` | A toggle chip of the head: a dot before its word, lit or not (styleChip()); a click runs `flip`. |
+| 5001 | 5 | `private static void styleChip(Label chip, boolean lit)` | The board's .chip and .chip.lit: lit, the pinned ground, the accent's edge and dot and the full text; not, the panel, the edge, the label's text and the grey dot. |
+| 5012 | 17 | `private void syncChips()` | The chips of the head, lit as the settings stand (each frame of the head). |
+| 5030 | 4 | `private void flipResources()` |  |
+| 5035 | 4 | `private void flipNations()` |  |
+| 5040 | 4 | `private void flipBorders()` |  |
+| 5045 | 4 | `private void flipTrade()` |  |
+| 5051 | 6 | `private void layersFlipped()` | A chip flipped: saved at once (the settings are the player's, beside the saves), the card put away if its nations are off, the chips restyled and the view drawn again - which lays the legend out again (legendFor() key... |
+
+### the legend (lines 5058-5085)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5065 | 20 | `private List<String[]> nationsEntries()` | The legend's nations entries - {colour, words} - on an Earth world with the map built: the border's white while Borders is on, the dot's colour while Nations is on and the view is a globe's, and (WN3) the violet and t... |
+
+### drawing (lines 5086-5325)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5089 | 19 | `private static void strokeRuns(GraphicsContext gc, NationsMap.Runs r)` | Runs of border stroked as ONE path - the runs are many and short, about 6,000 on the planet - 1 px, dashed NationsMap.BORDER_DASH_PX, white at BORDER_ALPHA; the width and dashes put back. |
+| 5115 | 31 | `private void tradeLanes(GraphicsContext gc, NationsMap nm)` | The city's trade lanes on the globe, between the borders and the dots (WN3, board 1): TradeLanes.runs() of the view - the edges in view, each shared lane once - stroked a path to each colour and whole width (at most T... |
+| 5152 | 35 | `private void tradeArrows(GraphicsContext gc)` | A generated world's partners as arrows at the edge of its map (WN3, the study 6.4): the biggest TradeLanes.ARROWS_MAX over the floor, each at the edge on its bearing from the stand-in place the feed names - a violet a... |
+| 5192 | 18 | `private static void arrow(GraphicsContext gc, double tipX, double tipY, double ux, double uy, double width, double off, boolean...` | One arrow of the edge: a shaft ARROW_LEN_PX long inward from its tip, a head at the outer end if it points out (what we sell) and at the inner end if it points in (what we buy), the whole moved `off` pixels sideways (... |
+| 5212 | 8 | `private void globeNations(GraphicsContext gc)` | The globe's nations (after its picture, under the city's own drawing): the borders with Borders on, the trade's lanes with Trade routes on, the dots and labels with Nations on - each only when the map is built, and th... |
+| 5225 | 19 | `private List<NationsMap.Mark> nationMarks(NationsMap nm, Nations ns)` | The dots and labels of the globe's view now (NationsMap.marks()), made again only when the view is not the one they were made for (GlobeFrame.sameView()), the year moved, the figures or the map are another's, or a fon... |
+| 5246 | 35 | `private void drawMarks(GraphicsContext gc, List<NationsMap.Mark> list)` | The dots (NationsMap.DOT_ARGB at DOT_ALPHA, edged), then the labels of those that fit: the name as the board's .lbl and the figures as its .lbl2, centred, each on its halo. |
+| 5288 | 15 | `private void planeBorders(GraphicsContext gc, MapFrame f)` | The borders on the city's plane (the plane's tier on Earth, and the land office's small map), after the tiles and what runs over them and before the world lines and the overlays: only the lines that cross the box of p... |
+| 5305 | 20 | `private static double[] crossingBox(CityLand land, LandMarket market)` | The box of plots {x0, y0, x1, y1} of the city's land and its listed offers, as the reach is found from them (GlobeFrame.reachKm()); null with neither. |
+
+### the pointer (lines 5326-5366)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5333 | 8 | `private List<String> nationHoverWords(double sx, double sy)` | What hovering a dot says (NationsMap.hoverWords(), its last line the blue CLICK_FOR_CARD), or null where the pointer is over no dot, Nations is off, or the city's plane is drawn under it: there the land office's hover... |
+| 5343 | 6 | `private String ownerWords(double sx, double sy)` | Whose land is under the pointer, where the city's plane is not drawn: a nation's or an area's name (NationsMap.ownerName() of the exact ownerAt()); null elsewhere or with Nations off. |
+| 5356 | 10 | `private boolean nationClick(double sx, double sy)` | A click on the expanded globe with Nations on, where the city's plane is not drawn under the pointer (plotAt() is null): on a dot or on a nation's land (NationsMap.nationAt(): the dot, else the exact owner) opens that... |
+
+### the card (lines 5367-5510)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5370 | 7 | `private void showNationCard(int nation, double sx, double sy)` | A nation's card opened beside the point clicked: the buying card (and its picks) goes, as there is only ever one. |
+| 5379 | 1 | `private String nationCardKey()` | What the card was drawn for: the nation and the month, which moves the year and the D$ it is struck in. |
+| 5382 | 95 | `private void fillNationCard()` | The card made (again) for the nation shown, from NationsMap.card(): its head - the name, the region as a tag, a "×" - the distance under it, and its rows in a grid of three columns. |
+| 5479 | 12 | `private void placeNationCard()` | The card beside the point clicked, as the buying card stands beside its offer: CARD_GAP off it, at its right else its left, level with it and CARD_MARGIN at least inside the view. |
+| 5493 | 7 | `private void hideNationCard()` | The card put away. |
+| 5502 | 8 | `private void syncNationCard()` | A frame's look at the card (tick()): made again when the month moved - the year's figures and the D$ it is struck in - and put away if its nation is not shown any more (Nations off, another game). |
+
+### EXPAND: THE MAP OVER THE WHOLE WINDOW (lines 5511-6050)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5522 | 1 | `void expand()` |  |
+| 5529 | 27 | `private void expand(boolean keepView)` | ...or (0.7.137, B5) back at the view it left - the funding page done - when `keepView` and it has been on the ground before. |
+| 5558 | 1 | `boolean grounded()` | The canvas is in the big pane on the frame's ground, the land office's hero left without it. |
+| 5561 | 1 | `boolean landTools()` | The map is grounded with the land office's tools on (what Expand opened until UX2): the head, the card, the buy box, the picks, the canvas's focus. |
+| 5564 | 1 | `double headRoom()` | How much of the ground's top the land office's map head takes while it is out: the alert row stands under it (UX3), and the needs sidebar (UX4). |
+| 5567 | 1 | `double sideRoom()` | ...and of its left, the pane's inset: the row stands on the pane; and of its right, where the sidebar does. |
+| 5573 | 5 | `void besideRight(double px)` | ...as the sidebar stands now (NeedsBar.place()). |
+| 5580 | 1 | `double cardsWidth()` | The width the cards stand in: the canvas's, less what the sidebar covers. |
+| 5587 | 15 | `void ground()` | The map as the ground of the window (UX2): the canvas in the big pane and the pane on the frame's ground, plain - no head, no cards, no padding, no picks, no focus taken. |
+| 5607 | 13 | `void plainGround()` | The land office's tools off, the map staying on the ground (UX2): the picks dropped unless the funding page has them (collapse() has the same rule), the cards and the head put away, the padding gone. |
+| 5622 | 1 | `List<javafx.scene.Node> overCanvas()` | What stands over the canvas of the expanded map besides the map's own cards (MapCards): the key, the buying card, a nation's and the hover's. |
+| 5625 | 8 | `private void putOnGround()` | The canvas into the big pane and the big pane onto the ground: what both expand() and ground() begin with. |
+| 5635 | 6 | `private void watchGround()` | The ground's size moves the canvas: a listener on it, put in once. |
+| 5647 | 10 | `private void layMode()` | The big pane laid for the mode it is in: with the land office's tools its head, its padding and the picture's rounded corners; plain, the picture alone to the ground's edge, which clips it. |
+| 5659 | 3 | `private void layLegend()` | The legend shown while it is asked for and the replay is not filming the picture alone. |
+| 5664 | 1 | `boolean legendShown()` | Whether the legend is out (Frame's legend button). |
+| 5667 | 6 | `void legendShown(boolean out)` | The legend out or put away: hidden on the ground by default, plain and with the land office's tools alike. |
+| 5675 | 5 | `void cover(boolean covered)` | The wide sheet is over the map (Frame.place()): while covered no frame is drawn from time alone, input that still reaches the canvas draws as ever; uncovered, it draws once. |
+| 5682 | 5 | `void zoomStep(int dir)` | One zoom step about the canvas's centre, as the + and - keys take it (Frame's buttons). |
+| 5694 | 11 | `void expandOn(MiniMapFrame.Box box)` | Expanded on a box of plots (0.7.134, batch MM2): the minimap's click, the map over the window fitted on what the stamp frames (MiniMapFrame.open()) rather than on the land office's opening; Fit goes back to that. |
+| 5707 | 29 | `void collapse(boolean redraw)` | Esc, the button, or the frame (UX2: Frame.place() on the office's page): the land tools off, the pane off the ground and the canvas back in the office, and the office drawn again when asked - the card's picks dropped ... |
+| 5737 | 87 | `private void buildPane()` |  |
+| 5831 | 22 | `private void fitPane()` | The canvas sized to the pane, which fills the frame's ground (UX2): the ground's own size - not the window's less the header - inside the padding and under the head with the land office's tools, and the whole ground p... |
+| 5855 | 11 | `private void openBig()` | The expanded map on the city, as the small map opens - on Earth too (spec-globe 3.7), the globe's view on the plane's. |
+| 5868 | 10 | `private void fitBig()` | Fit (0): on Earth the whole planet, facing the city, north up (spec-globe 3.7); on a generated world the city, as it opens. |
+| 5880 | 1 | `static List<String[]> legendEntries(int tier)` | The legend's entries in a tier (since 0.7.135 the model's, LandMap.legend(): on the globe the kinds of ground, the city's ring and edge, in the GROUND tier its offers; on the plane the plane's), as CSS colours and words. |
+| 5883 | 5 | `static List<String[]> legendEntries(int tier, boolean relief)` | ...on an Earth world with earth-2's layers (`relief`, LandMap.reliefDrawn(); ET1 slice D) also the three greys, forest on a slope and, on the plane, the shallow sea. |
+| 5890 | 1 | `static List<String[]> legendEntries()` | ...the plane's, at every scale on a generated world. |
+| 5902 | 3 | `static String trucksWords(int loads)` | ...and its words for N loads a truck: "Trucks: one per load" for one, "Trucks: one per 1,200 loads" for more. |
+| 5910 | 3 | `static String packedWords(int packed)` | The legend's note under its entries, when the city has buildings its plans hold none of (R7; spec 5): how many are packed at its edge. |
+| 5915 | 3 | `static String surplusWords(long plots)` | ...and when the city has road its streets have no room for (star RD2-4): how much, in plots. |
+| 5920 | 3 | `static String trackWords(long plots)` | ...and (FR7 slice 3) when the model has track the railway's ways do not use - its main line, its sidings and its branches - how much, in plots; the model's words (LandMap.trackSurplusWords()). |
+| 5935 | 38 | `private VBox legend()` |  |
+| 5983 | 31 | `private void legendFor(int tier)` | The legend laid out for a tier (0.7.135, spec-globe 3.7): its entries (legendEntries()), and the ships' line on the plane alone. |
+| 6016 | 1 | `private int shownTier()` | The tier the legend and the hover are for (MS2): the globe's on Earth - the plane at every scale closer than the handoff, past the reach too, where the plane's own ground is what is drawn - and the plane at every scal... |
+| 6019 | 5 | `private void legendTrucks()` | The trucks' line: how many loads a truck stands for while any is drawn this frame, on the plane; hidden otherwise. |
+| 6026 | 14 | `private void legendNote()` | The legend's note, from the map's packing at the city's edge once it is drawn (never planned here): what the city has no room for - on the plane. |
+| 6042 | 8 | `private static void clip(Region box)` | A box's corners rounded off its contents. |
+
+### REPLAY: CINEMATIC (TR1, 2026-10-31) (lines 6051-6126)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6079 | 3 | `private double padded(double px)` | A pane measure as it is now: the padding's and the head's room, none in cinematic mode and none on the plain ground (UX2). |
+| 6088 | 15 | `void setCinematic(boolean on)` | Cinematic mode on or off for the expanded map: the head, the legend, the hover card and the padding gone and the cursor none, or all of it back as it was. |
+| 6109 | 5 | `double[] replayView()` | The expanded map's view for the input log (InputRecorder): {1 on Earth else 0, a, b, scale, roll} - the globe's centre latitude and longitude, its km a pixel and its roll, or the plane's centre x and y, its scale and ... |
+| 6116 | 5 | `void replayMonth()` | Another month of a replay's city, loaded whole, with the ground kept (UX5): what is worked out against a version that starts again at every load is worked out again. |
+| 6123 | 3 | `void replayChanged()` | The city's map is another object (a replay's quick step swapped it): the view draws again, and the frame's keepUp() takes the new map, so a small map in the office and the expanded one both follow. |
+
+### REPLAY: THE CAMERA, THE PAINT BUDGET AND THE QUICK STEP (TR1, 2026-10-31) (lines 6127-6304)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6162 | 3 | `private boolean takingSameLand(CityMap next)` | Whether the city's new map is a replay's quick step on the land on show: a replay is on and the new map is of the same world as the one shown. |
+| 6173 | 12 | `private void staleAll()` | Every kept picture made stale against the new map, none thrown out: a tile picture's version and key forgotten, so the next paint() reads its inputs again and repaints it only if their stamp (a hash of the content, th... |
+| 6187 | 5 | `CameraPath.View cameraView()` | The expanded map's view as a camera view (month 0: the camera puts the month on), or null when it is not expanded: on Earth the globe's centre and km a pixel, elsewhere the plane's centre and pixels a plot. |
+| 6194 | 5 | `CameraPath.View cameraWhole()` | The widest view as a camera view, what Fit shows: on Earth the whole planet facing the city, on a generated world the whole world from its middle; null when the map is not expanded. |
+| 6201 | 12 | `private void applyCameraView(CameraPath.View v)` | A view taken whole (a glide's, a fly's, or one of a move's load): the globe set to it and the plane following, or the plane set. |
+| 6215 | 6 | `void replayShowView(CameraPath.View v)` | A view put on the expanded map by hand (TR2: Follow's logged view), as the camera's is, and what the smooth hand had still to ease let go (UX5); nothing when the map is not over the window or the view is of the other ... |
+| 6223 | 13 | `private void applyMove(CameraPath.Move m)` | The smooth hand's step: the zoom about its anchor as the wheel's notch is applied, then the pan as a drag's. |
+| 6242 | 50 | `private boolean replayCamera()` | One frame of the replay's camera (tick()): W A S D's velocity to the smooth hand, then the camera's Shot applied. |
+| 6294 | 10 | `private boolean replayWheel(double sx, double sy, double notches)` | The wheel's notches in a replay: eased in by the smooth hand about the pointer, and a glide in flight let go; on a plain ground held to its log (UX5) nothing. |
+
+### the move loaded before it runs (CM1) (lines 6305-6822)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6332 | 1 | **type** `private record TileCopy(long stamp, WritableImage image)` | A tile's picture as a month showed it: the stamp it was painted at and its own copy of the image (the cache paints a picture in place when its stamp moves). |
+| 6335 | 1 | **type** `private record NodeCopy(long stamp, boolean partial, WritableImage image, int[] pixels)` | A far node as a month showed it: the stamp and whether it was partial, and its own copies of the image and the colours. |
+| 6338 | 36 | **type** `private static final class MoveLoad` | What a loaded move holds: where the walk is, whether the run has begun, the views given up, and (for a move across months) the pictures each month showed. |
+| 6367 | 6 | `MoveLoad(int serial, int of, boolean months, ReplayCity city)` _(in MapView.MoveLoad)_ |  |
+| 6379 | 1 | `private boolean moveRunning()` | Whether a loaded move is running across months: the pictures come from its store. |
+| 6381 | 5 | `private void beginMove(ReplayCamera cam)` |  |
+| 6388 | 7 | `private void endMove()` | The move ran out, was let go, cancelled, failed or replaced: the caches are let go of for room again, down to their sizes. |
+| 6397 | 6 | `void cancelMove(ReplayCamera cam)` | Release a cancelled move synchronously, restoring a load's starting month and view before its map can detach. |
+| 6405 | 6 | `private void backToStart(ReplayCamera cam)` | A load that did not reach its click, ended: the view and the month back to where the move begins. |
+| 6412 | 8 | `private void pin(boolean on)` |  |
+| 6427 | 73 | `private boolean loadStep(ReplayCamera cam)` | One frame of the load, within REPLAY_FRAME_MS: the plan's views from the next one on, each taken (and its month shown), painted with the real paint() and left only when loadSettled() says it lacks nothing. |
+| 6502 | 13 | `private void passView(MoveLoad m)` | Give an idle, incomplete view up once, remembering requests and visible cells that were never requested (CM1b). |
+| 6516 | 4 | `private static long heapUsed()` |  |
+| 6522 | 17 | **type** `static final class LoadMemory` | A load's incremental heap budget, with at most one collection across all its views (CM1b). |
+| 6526 | 3 | `LoadMemory(long start, long most)` _(in MapView.LoadMemory)_ |  |
+| 6530 | 8 | `boolean over(java.util.function.LongSupplier used, Runnable collect)` _(in MapView.LoadMemory)_ |  |
+| 6541 | 1 | `boolean viewSettled()` | The view as it stands lacks nothing, outside a move: loadSettled() with nothing passed (ReplayMoveProbe's and ReplayCheck's wait for a still view). |
+| 6547 | 1 | `boolean moveHeld()` | Whether a loaded move is held (CM1: ReplayMoveProbe.check(), which ReplayCheck 5d runs). |
+| 6550 | 5 | `int cachesPinned()` | How many of the six picture caches are pinned (CM1: as moveHeld(); 6 while a move is loaded, 0 otherwise). |
+| 6557 | 1 | `long framesDrawn()` | The frames tick() has drawn since this view was made (CM1: ReplayCheck 5d's "the normal game draws its map"). |
+| 6560 | 1 | `boolean pumping()` | Whether the map's pump is running, a frame asked for (FrameBench: the map gone idle). |
+| 6563 | 1 | `boolean panHeld()` | Whether W, A, S or D is held on the map (FrameBench: the keys handed away). |
+| 6567 | 1 | `void wake()` | A frame asked for though no input came (Frame.place(), REV-UX2): a redraw of the window with the map in sight, a month or a building, reaches a map whose pump has stopped with nothing to draw. |
+| 6571 | 4 | `void releaseKeys()` | W, A, S and D let go: the keys handed to the page or to nothing (UserInterface.panKeysTo(), REV-UX2), whose key-ups the map no longer hears, as keys() lets them go when the window loses the focus. |
+| 6585 | 12 | `private boolean loadSettled(MoveLoad m)` | Whether the view as it stands lacks nothing: no far node, district picture or chart node is asked of WORKER and not back (but those a passed view left stuck), and everything the draw would read is in and current - on ... |
+| 6599 | 8 | `private boolean depositsLoaded()` | Whether the deposits the view as it stands draws are in hand, or the world's cells they are found in; else they are asked of WORKER (MWT1). |
+| 6609 | 5 | `private boolean pictureComing()` | Whether the view as it stands is the planet's and the planet's first picture is being made: what a move's load waits for since it is no longer made as the city opens (MWT1). |
+| 6616 | 42 | `private boolean scanView(MoveLoad m, boolean record, int month)` | The cells of the view being loaded, as loadSettled() reads them; with {@code record} (the view settled, a move across months) each is copied into the month's store. |
+| 6660 | 24 | `private boolean nodesHold(MoveLoad m, long plots, long nx0, long nx1, long ny0, long ny1, MapFrame asker, boolean record, int m...` | The far nodes nx0 to nx1 and ny0 to ny1 at `plots` a pixel all coloured and current (and, with `record`, copied into the month's store); `asker` is the frame the pictures they lack are asked for by (paintNodes()). |
+| 6685 | 1 | `private int cacheIndex(Pictures p)` |  |
+| 6688 | 19 | `private void storeTile(MoveLoad m, int month, int cache, long key, Img img)` | A tile's picture kept as the month showed it: one copy for each stamp the tile was painted at, whatever month showed it. |
+| 6709 | 19 | `private void storeNode(MoveLoad m, int month, long key, Img img)` | A far node kept as the month showed it: one copy for each stamp (and partial or not) the node was coloured at. |
+| 6730 | 12 | `private boolean takeTile(Img img, int cacheIndex, long key)` | A stale tile picture given the month's copy from the store, current against the map; false where the store has none for it (the month on screen is the camera's). |
+| 6744 | 18 | `private boolean takeNode(Img img, long key, long picturesKept)` | ...and a stale far node given the month's colours; on a miss its image and colours are let go (they may be the store's, not to be painted over) and the node is coloured the normal way. |
+| 6767 | 12 | `private boolean drawLoading()` | The map while a move loads: nothing but the words (ReplayCamera.overlay()) on the plain ground - the walk jumps through the move's views and what it paints is not for the eye. |
+| 6781 | 1 | `private boolean loading()` | Whether a replay's move is being loaded, and the canvas holds its words alone. |
+| 6784 | 6 | `private void drawReady()` | The map as usual, and over it the words of a loaded move waiting for its click ("Ready - click to run"). |
+| 6792 | 19 | `private void overWords(GraphicsContext gc, String words)` | Words in a box in the middle of the canvas. |
+| 6813 | 9 | `private boolean replayRunsOnClick()` | A press on the map while a loaded move waits for it runs the move; one while it loads does nothing (the map under the words is not the eye's; Escape cancels); nothing outside a replay. |
+
+### CM1: what a camera move shows unpainted (MoveTally) (lines 6823-7022)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6840 | 74 | **type** `static final class MoveTally` | What each frame of a replay's glide or fly showed that was not painted, counted (CM1, 2026-11-02): per frame the cells (a plane tile or far node, a globe plane node or chart node, a sampled screen point on the globe) ... |
+| 6861 | 6 | `void reset()` _(in MapView.MoveTally)_ | Back to nothing counted: a move is about to begin. |
+| 6869 | 25 | `void frame(long now, String where, long blackCells, long coarseCells, long staleCells, boolean half, long asked, long letGo)` _(in MapView.MoveTally)_ | One frame taken at {@code now} (System.nanoTime()): what it drew from, what it showed unpainted, and what it cost the worker and the caches. |
+| 6896 | 17 | `String report()` _(in MapView.MoveTally)_ | The tally in a few lines: the totals, a line for each place the frames drew, and the frame rate. |
+| 6918 | 1 | `MoveTally moveTally()` | The camera move tally (CM1), for ReplayMoveProbe: reset it before a move, read it after. |
+| 6925 | 3 | `private long evictedNow()` | Every cache's evictions summed (Pictures.evicted). |
+| 6937 | 85 | `private void tallyMove()` | The frame tick() has just painted and drawn, counted into the move tally (CM1): its cells looked up as the draw looked them up (drawTiles(), drawNodes(), drawGlobePart()), in the draw's order, so the caches' access or... |
 

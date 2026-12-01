@@ -45,6 +45,31 @@ final class StatementView {
     /** A formal statement's width: its five columns and a label of some fifty characters at the body size. */
     static final double TABLE = 760;
 
+    /** ...and in the panel (UX10): its card's inside, two columns of figures and labels that wrap. */
+    static final double PANEL_TABLE = PanelPieces.WIDE - 34;
+
+    /** A figure's column in the panel, and a change's where a table keeps one. */
+    private static final double PANEL_FIGURE = 84;
+
+    /** How wide the statements of the draw under way are: TABLE, or what in() was given. */
+    private static double wide = TABLE;
+
+    /** Runs a draw with its statements `at` wide - the panel's, PANEL_TABLE - and puts the width back (UX10). The interface has one thread. */
+    static void in(double at, Runnable draw) {
+        double was = wide;
+        wide = at;
+        try {
+            draw.run();
+        } finally {
+            wide = was;
+        }
+    }
+
+    /** Whether the statements of the draw under way are the panel's. */
+    static boolean narrow() { return wide < TABLE; }
+
+    private static double figureWide() { return narrow() ? PANEL_FIGURE : FIGURE_COLUMN; }
+
     /** The note column. */
     static final double NOTE_COLUMN = 28;
 
@@ -258,9 +283,9 @@ final class StatementView {
                       Function<String, String> info, Runnable redraw) {
         Formats.Unit unit = SectorStatements.unit(t);
         VBox box = Kept.column(0);
-        box.setMinWidth(TABLE);
-        box.setPrefWidth(TABLE);
-        box.setMaxWidth(TABLE);
+        box.setMinWidth(wide);
+        box.setPrefWidth(wide);
+        box.setMaxWidth(wide);
         box.getChildren().add(Kept.scope("heads", () -> heads(nowWord, thenWord, c)));
         for (SectorStatements.Row r : t.rows()) {
             if (!r.shown() || nil(r, t, c, unit)) continue;
@@ -304,8 +329,8 @@ final class StatementView {
         Region label = Kept.region();
         HBox.setHgrow(label, Priority.ALWAYS);
         row.getChildren().add(label);
-        row.getChildren().add(cell(nowWord, FIGURE_COLUMN, headStyle(), Pos.CENTER_RIGHT));
-        if (c.then()) row.getChildren().add(cell(thenWord, FIGURE_COLUMN, headStyle(), Pos.CENTER_RIGHT));
+        row.getChildren().add(cell(nowWord, figureWide(), headStyle(), Pos.CENTER_RIGHT));
+        if (c.then()) row.getChildren().add(cell(thenWord, figureWide(), headStyle(), Pos.CENTER_RIGHT));
         if (c.then() && c.change()) row.getChildren().add(cell("change", CHANGE_COLUMN, headStyle(), Pos.CENTER_RIGHT));
         if (c.share() && c.shareWord() != null) row.getChildren().add(cell(c.shareWord(), SHARE_COLUMN, headStyle(), Pos.CENTER_RIGHT));
         row.setAlignment(Pos.BOTTOM_LEFT);
@@ -346,10 +371,10 @@ final class StatementView {
         String nowStyle = sub || total ? Palette.figure(Palette.SIZE_BODY, nowTone)
                 : Palette.figureRegular(Palette.SIZE_BODY, memo ? Palette.TEXT_MUTED : Palette.TEXT_BODY);
         String quiet = Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_MUTED);
-        row.getChildren().add(ruled(figure(r.now(), unit), FIGURE_COLUMN, nowStyle, rule));
+        row.getChildren().add(ruled(figure(r.now(), unit), figureWide(), nowStyle, rule));
         // Kept (KP5): each optional column is a scope of its own, so a column that goes (the change, the share) shifts no cell after it onto its
         // neighbour's node: a kept cell that had words and wrapped keeps its height when it is handed to a cell that has none.
-        if (c.then()) row.getChildren().add(Kept.scope("then", () -> ruled(figure(then, unit), FIGURE_COLUMN, quiet, rule)));
+        if (c.then()) row.getChildren().add(Kept.scope("then", () -> ruled(figure(then, unit), figureWide(), quiet, rule)));
         if (c.then() && c.change()) {
             double move = Double.isFinite(r.now()) && Double.isFinite(then) ? r.now() - then : Double.NaN;
             row.getChildren().add(Kept.scope("change", () -> ruled(Double.isNaN(move) ? "" : figure(move, unit), CHANGE_COLUMN, quiet, rule)));
@@ -384,6 +409,7 @@ final class StatementView {
 
         Label label = Kept.label(r.label());
         label.setMinWidth(0);
+        label.setWrapText(narrow());
         label.setStyle(head ? (top ? Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD)
                         : Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL))
                 : sub || total ? Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD)
@@ -420,16 +446,16 @@ final class StatementView {
                              IntFunction<Node> notes, Function<String, String> info, Runnable redraw) {
         Formats.Unit unit = SectorStatements.unit(t);
         VBox box = Kept.column(0);
-        box.setMinWidth(TABLE);
-        box.setPrefWidth(TABLE);
-        box.setMaxWidth(TABLE);
+        box.setMinWidth(wide);
+        box.setPrefWidth(wide);
+        box.setMaxWidth(wide);
         box.getChildren().add(Kept.scope("heads", () -> {
             HBox top = Kept.row(GAP);
             top.getChildren().add(cell("note", NOTE_COLUMN, headStyle(), Pos.CENTER_LEFT));
             Region gap = Kept.region();
             HBox.setHgrow(gap, Priority.ALWAYS);
             top.getChildren().add(gap);
-            for (String h : heads) top.getChildren().add(cell(h, FIGURE_COLUMN, headStyle(), Pos.CENTER_RIGHT));
+            for (String h : heads) top.getChildren().add(cell(h, figureWide(), headStyle(), Pos.CENTER_RIGHT));
             top.setAlignment(Pos.BOTTOM_LEFT);
             top.setStyle("-fx-padding: 0 0 4 0; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 0 0 1 0;");
             return top;
@@ -477,11 +503,11 @@ final class StatementView {
         int n = r.parts() == null ? 0 : r.parts().length;
         for (int i = 0; i < n; i++) {
             String style = sub || total ? Palette.figure(Palette.SIZE_BODY, total && r.part(i) < 0 ? Palette.BAD : Palette.TEXT_HEAD) : plain;
-            row.getChildren().add(ruled(figure(r.part(i), unit), FIGURE_COLUMN, style, rule));
+            row.getChildren().add(ruled(figure(r.part(i), unit), figureWide(), style, rule));
         }
         String nowStyle = sub || total ? Palette.figure(Palette.SIZE_BODY, total && r.now() < 0 ? Palette.BAD : Palette.TEXT_HEAD)
                 : Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD);
-        row.getChildren().add(ruled(figure(r.now(), unit), FIGURE_COLUMN, nowStyle, rule));
+        row.getChildren().add(ruled(figure(r.now(), unit), figureWide(), nowStyle, rule));
         row.setStyle("-fx-padding: " + (sub || total ? "2" : "1") + " 0 " + (total ? "2" : "1") + " 0;");
         return row;
     }
@@ -531,8 +557,8 @@ final class StatementView {
         VBox c = Kept.scope("card", () -> Kept.column(Palette.GAP, title));
         if (toolbar != null) c.getChildren().add(toolbar);
         c.getChildren().add(table);
-        c.setMinWidth(TABLE + 32);
-        c.setMaxWidth(TABLE + 32);
+        c.setMinWidth(wide + (narrow() ? 34 : 32));
+        c.setMaxWidth(wide + (narrow() ? 34 : 32));
         c.setStyle("-fx-padding: 14 16 16 16; -fx-background-color: " + Palette.RAISED + ";"
                 + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
         return c;
@@ -558,11 +584,13 @@ final class StatementView {
                 box.getChildren().add(Kept.scope("row:" + r.id(), () -> {
                     Label what = Kept.label(r.label());
                     what.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+                    what.setWrapText(narrow());
+                    what.setMinWidth(0);
                     Region gap = Kept.region();
                     HBox.setHgrow(gap, Priority.ALWAYS);
-                    HBox line = Kept.row(GAP, what, gap, cell(figure(r.now(), unit), FIGURE_COLUMN,
+                    HBox line = Kept.row(GAP, what, gap, cell(figure(r.now(), unit), figureWide(),
                             Palette.figureRegular(Palette.SIZE_CAPTION, Palette.TEXT_MUTED), Pos.CENTER_RIGHT));
-                    line.setMaxWidth(TABLE - NOTE_COLUMN - GAP - INDENT - FIGURE_COLUMN * 1 - GAP);
+                    line.setMaxWidth(narrow() ? wide - NOTE_COLUMN - GAP - INDENT : TABLE - NOTE_COLUMN - GAP - INDENT - FIGURE_COLUMN * 1 - GAP);
                     return line;
                 }));
             }
@@ -570,7 +598,7 @@ final class StatementView {
                 box.getChildren().add(Kept.scope("sentence", () -> {
                     Label s = Kept.label(sentence);
                     s.setWrapText(true);
-                    s.setMaxWidth(TABLE - NOTE_COLUMN - GAP - INDENT - 40);
+                    s.setMaxWidth(wide - NOTE_COLUMN - GAP - INDENT - 40);
                     s.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED) + " -fx-padding: 2 0 0 0;");
                     return s;
                 }));

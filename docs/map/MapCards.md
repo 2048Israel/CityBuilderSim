@@ -1,4 +1,4 @@
-# MapCards.java - 533 lines · 30 methods · 4 constants · interface
+# MapCards.java - 534 lines · 30 methods · 4 constants · interface
 
 `ham/citybuildersim/ui/MapCards.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -18,7 +18,7 @@
 > the map, so a page with a set has "On the map" on its path line: the map comes forward with the set lit and the legend leads
 > back to the page. Esc, the legend's × or another page puts it away.
 
-**Uses:** [Kept](Kept.md) (52), [Palette](Palette.md) (52), [MapBuildings](MapBuildings.md) (32), [BuildAdvice](BuildAdvice.md) (15), [Money](Money.md) (9), [Pieces](Pieces.md) (6), [ServicesScreen](ServicesScreen.md) (5), [BuildCard](BuildCard.md) (5), [AlertRow](AlertRow.md) (4), [CityMap](CityMap.md) (4), [MapView](MapView.md) (4), [UserInterface](UserInterface.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [Sector](Sector.md) (2), [Ports](Ports.md) (2), [Frame](Frame.md) (2), [BuildingLook](BuildingLook.md) (2), [CityNeeds](CityNeeds.md) (1), [Game](Game.md) (1), [MapFrame](MapFrame.md) (1), [MapLit](MapLit.md) (1), [BuildScreen](BuildScreen.md) (1), [SectorScreen](SectorScreen.md) (1)
+**Uses:** [Kept](Kept.md) (52), [Palette](Palette.md) (52), [MapBuildings](MapBuildings.md) (33), [BuildAdvice](BuildAdvice.md) (15), [Money](Money.md) (9), [Pieces](Pieces.md) (6), [ServicesScreen](ServicesScreen.md) (5), [BuildCard](BuildCard.md) (5), [AlertRow](AlertRow.md) (4), [CityMap](CityMap.md) (4), [MapView](MapView.md) (4), [UserInterface](UserInterface.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [Sector](Sector.md) (2), [Ports](Ports.md) (2), [Frame](Frame.md) (2), [BuildingLook](BuildingLook.md) (2), [CityNeeds](CityNeeds.md) (1), [Game](Game.md) (1), [MapFrame](MapFrame.md) (1), [MapLit](MapLit.md) (1), [BuildScreen](BuildScreen.md) (1), [SectorScreen](SectorScreen.md) (1)
 
 **Used by (2):** [Frame](Frame.md), [MapBench](MapBench.md)
 
@@ -29,8 +29,8 @@
 | 101 | THE STATE |
 | 190 | WHAT A PAGE LIGHTS |
 | 257 | LAID WITH THE FRAME |
-| 329 | THE CARD |
-| 466 | THE LIT SET'S LEGEND |
+| 330 | THE CARD |
+| 467 | THE LIT SET'S LEGEND |
 
 ## Constants
 
@@ -60,7 +60,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 43 | 491 | **type** `final class MapCards` | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at the map's top left under the alert row. |
+| 43 | 492 | **type** `final class MapCards` | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at the map's top left under the alert row. |
 | 81 | 13 | `MapCards(UserInterface ui)` |  |
 | 95 | 5 | `private static void width(Region r, double w)` |  |
 
@@ -88,33 +88,33 @@
 | 242 | 4 | `boolean pageLights()` | Whether the page on show has buildings to show on the map: what "On the map" stands on the path line for. |
 | 248 | 8 | `void showPage(Frame.Crumb here)` | "On the map" pressed: the page's set lit on the ground, the legend leading back to the level the page is at. |
 
-### LAID WITH THE FRAME (lines 257-328)
+### LAID WITH THE FRAME (lines 257-329)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 262 | 22 | `void place(String mode)` | With the frame at every draw: what is lit for the mode it is laid in, and both boxes drawn for this month. |
-| 285 | 1 | `private boolean filming()` |  |
-| 287 | 15 | `private void draw()` |  |
-| 304 | 24 | `private void follow()` | Both boxes where they stand in the frame drawn last: the card beside its building, the legend at the map's top left under the alert row. |
+| 262 | 23 | `void place(String mode)` | With the frame at every draw: what is lit for the mode it is laid in, and both boxes drawn for this month. |
+| 286 | 1 | `private boolean filming()` |  |
+| 288 | 15 | `private void draw()` |  |
+| 305 | 24 | `private void follow()` | Both boxes where they stand in the frame drawn last: the card beside its building, the legend at the map's top left under the alert row. |
 
-### THE CARD (lines 329-465)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 333 | 1 | `private static String ownerColour(MapBuildings.Owner o)` |  |
-| 336 | 7 | `static String ownerWords(MapBuildings.Card c)` | Whose it is, as the card says it: the city's, a sector's by its name, or the bank's. |
-| 345 | 3 | `static String figureWords(BuildCard.Figures f)` | The figure the card gives for what it does, in the words Build's card gives it in (BuildScreen.heroRow()). |
-| 349 | 75 | `private List<Node> cardKids(BuildingsTemplate t)` |  |
-| 425 | 5 | `private static Region spacer()` |  |
-| 431 | 11 | `private static Label cross(String tip, Runnable go)` |  |
-| 444 | 1 | **type** `record Door(String words, Runnable go)` | A card's link: its words and what it opens. |
-| 447 | 18 | `Door doorOf(MapBuildings.Card c)` | The page a building's card opens: its sector's books, the bank, the system that a city's building is of - or, where no page is about it, its card on Build. |
-
-### THE LIT SET'S LEGEND (lines 466-533)
+### THE CARD (lines 330-466)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 470 | 38 | `private List<Node> legendKids()` |  |
-| 510 | 17 | `private static HBox kindRow(MapBuildings.Kind k)` | A kind's row: its owner's colour, its name and how many stand. |
-| 528 | 5 | `private static Label muted(String words)` |  |
+| 334 | 1 | `private static String ownerColour(MapBuildings.Owner o)` |  |
+| 337 | 7 | `static String ownerWords(MapBuildings.Card c)` | Whose it is, as the card says it: the city's, a sector's by its name, or the bank's. |
+| 346 | 3 | `static String figureWords(BuildCard.Figures f)` | The figure the card gives for what it does, in the words Build's card gives it in (BuildScreen.heroRow()). |
+| 350 | 75 | `private List<Node> cardKids(BuildingsTemplate t)` |  |
+| 426 | 5 | `private static Region spacer()` |  |
+| 432 | 11 | `private static Label cross(String tip, Runnable go)` |  |
+| 445 | 1 | **type** `record Door(String words, Runnable go)` | A card's link: its words and what it opens. |
+| 448 | 18 | `Door doorOf(MapBuildings.Card c)` | The page a building's card opens: its sector's books, the bank, the system that a city's building is of - or, where no page is about it, its card on Build. |
+
+### THE LIT SET'S LEGEND (lines 467-534)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 471 | 38 | `private List<Node> legendKids()` |  |
+| 511 | 17 | `private static HBox kindRow(MapBuildings.Kind k)` | A kind's row: its owner's colour, its name and how many stand. |
+| 529 | 5 | `private static Label muted(String words)` |  |
 
