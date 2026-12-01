@@ -30,6 +30,6 @@ gate_first() {   # NAME WORDS...
         '') gate_usage "$GI_N"; exit 2 ;;
     esac
     gate_known "$1" && return 0
-    echo "$GI_N: '$1' is no batch (no branch batch/$1 on origin, no docs/queue/$1-ship.md): nothing was opened"
+    echo "$GI_N: '$1' is no batch (no branch batch/$1 here, no docs/queue/$1-ship.md, and origin has none or GitHub does not answer: git fetch first): nothing was opened"
     gate_usage "$GI_N"; exit 2
 }

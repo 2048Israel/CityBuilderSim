@@ -143,7 +143,8 @@ LABEL='a run that falls back is one harness at a time, each asked for'; ok grep 
 ran w1 --here AaCheck; LABEL='...one that was sent with --here is not'; ok sh -c "[ '$WHERE' = 'here ' ] && ! grep -q 'cbs.admit' '$TA/runs.log'"
 set_ AaCheck HOLDS; : > hold; rm -f here.held ask.txt w1/target/checks/BbCheck.log; OUTF=wait.txt check w1 AaCheck BbCheck & WP=$!; upto "test -e '$TA/here.held'"
 echo 88 > pct; rm -f hold; upto "grep -q 88 '$TA/ask.txt'"; LABEL='...and its next one waits while the laptop is over its commit'; ok sh -c "grep -q -x 'the laptop is at 88% committed (it takes one under 85%)' '$TA/ask.txt' && [ ! -e w1/target/checks/BbCheck.log ]"
-gate; echo 50 > pct; upto "grep -q gate '$TA/ask.txt'"; LABEL='...and while a gate is there'; ok sh -c "grep -q -x 'a gate or dry run is on the laptop' '$TA/ask.txt' && [ ! -e w1/target/checks/BbCheck.log ]"
+gate; upto "grep -q gate '$TA/ask.txt'"; echo 50 > pct; : > ask.txt; upto "grep -q gate '$TA/ask.txt'"   # 88 stands until an ask has seen the gate (admits() reads /proc, then the percentage), and one more is made at 50
+LABEL='...and while a gate is there'; ok sh -c "grep -q -x 'a gate or dry run is on the laptop' '$TA/ask.txt' && [ ! -e w1/target/checks/BbCheck.log ]"
 rm -r proc/7; wait "$WP"; LABEL='...and then runs'; ok grep -q -x 'here ran BbCheck' w1/target/checks/BbCheck.log; git -C w1 checkout -q -- "$J"; rm -f boxdown
 git -C origin.git update-ref refs/heads/batch/XX "$(git -C origin.git rev-parse refs/heads/main)"   # GB8: gate.sh takes a word for a batch only when its branch is on origin
 : > hang; rm -f clone.tick; ( cd w1 && CBS_GATE_HOST= TMP="$TA" PATH="$TA/bin:$PATH" exec sh tools/gate.sh XX --dry-run ) > gate.txt 2>&1 & GP=$!; upto "test -e '$TA/clone.tick'"

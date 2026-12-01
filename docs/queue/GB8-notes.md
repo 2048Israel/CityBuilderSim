@@ -126,6 +126,13 @@ first 35 red (each refusal: no ssh, no folder, no lock, no mail, the usage said)
 7. **P3, NTFS matches a loose ref and a file in any case.** True: names are now judged exactly (`for-each-ref` and a listing, not
    `rev-parse` and `-f`); a case with `bxtest1`, `fileonly` and `localone` (red here before, green after).
 
+**REV-GB8 SHIP at e008eadb9, with two small mends.** (a) The race of `gate()` is two forks wide: `admits()` reads `/proc` first and the
+percentage after, so an ask whose grep ran before `gate()` and whose read came after `echo 50 > pct` sees no gate and 50%; moving the
+folder in whole shortens it, not closes it. The case now waits until an ask has seen the gate while 88 stands, then sets 50,
+empties `ask.txt` and waits for one more ask that sees the gate. (b) The refusal said "no branch on origin", which offline is not
+known: it says "no branch here, no ship file, and origin has none or GitHub does not answer: git fetch first". The box-only cases of
+`ship-selftest.sh` run in the branch-gate dry run itself.
+
 ## 6. My slip
 
 While trying the refusals I put a real id, `GB8`, in my loop of test words, with the ssh faked to fail and a scratch HOME and bus:
@@ -140,10 +147,10 @@ Nothing: no player sees a tool of the gate. The manual is not this batch's.
 
 ## 8. One in, one out
 
-`git diff --numstat origin/main` over the scripts and the rules a session reads, notes and ship file left out: **+216, -11**
-(`gate-id.sh` 35, `check-box.sh` 53 of which the look is 45, `gate-box.sh` +7 -1, `gate.sh` +6 -4, the two self-tests +93 -3, the
+`git diff --numstat origin/main` over the scripts and the rules a session reads, notes and ship file left out: **+219, -13**
+(`gate-id.sh` 35, `check-box.sh` 53 of which the look is 45, `gate-box.sh` +7 -1, `gate.sh` +6 -4, the two self-tests +96 -5, the
 four documents +22 -3). It is not one in, one out: the refusal and the look are new, the two dead lines are taken back, and the tests
-are 93 of the 216 (a refusal that no case holds on each script is the one that goes missing, as REV-GB8 1 showed). Said, not hidden.
+are 96 of the 219 (a refusal that no case holds on each script is the one that goes missing, as REV-GB8 1 showed). Said, not hidden.
 
 ## 9. Left for Jerus
 
