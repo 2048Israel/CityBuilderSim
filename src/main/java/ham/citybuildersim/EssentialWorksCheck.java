@@ -1518,6 +1518,18 @@ public final class EssentialWorksCheck {
         double bound = Math.max(1, trend.reachablePopulation() / p);
         check("even a very long quote has finite growth, bounded by housing",
                 Double.isFinite(trend.growthFactor(Double.MAX_VALUE)) && trend.growthFactor(Double.MAX_VALUE) == bound);
+        double horizon = BusinessInvestment.horizonFor(lead);
+        long increase = Math.round(p * (threshold / today - 1) / (lead + horizon / 2));
+        trend.restorePopulationHistory(java.util.List.of(p - increase, p));
+        double quotedDemand = today * trend.growthFactor(lead), laterDemand = today * trend.growthFactor(lead + horizon);
+        check("fixture: demand crosses the share after the quote, within the advice's extra horizon",
+                quotedDemand < threshold && laterDemand > threshold);
+        double slack = g.getAutoBuilder().getSlack();
+        g.getAutoBuilder().setSlack(0, null);
+        check("the first-work warrant does not borrow the advice's extra horizon", !BuildAdvice.warranted(g, water));
+        g.getAutoBuilder().setSlack(1, null);
+        check("...or the player's slack", !BuildAdvice.warranted(g, water));
+        g.getAutoBuilder().setSlack(slack, null);
     }
 
     public static void main(String[] args) throws Exception {

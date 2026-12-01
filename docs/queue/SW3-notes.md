@@ -45,8 +45,54 @@ catalogue-wide section 11. Kept detail:
 HEAD` is ALL (BuildingManager, 137 readers); its review line says no money,
 saves or threading in the diff. The requested stranger review is still owed.
 
+`WaterFirstCheck` passed whole on SW4 (compile 170 s, laptop admitted at
+82%), including new sections 3b/3c and the untouched money audit. Detail:
+`target/sw3/WaterFirstCheck-sw4.log`. Section 3c calibrates the month to 10%
+above the Wind Farm's cap onset, so its released crews are observed without
+finishing every site in one month. The catalogue section also advances each
+isolated site to compare its actual opening month with the quote.
+
+## Main reproduction (before SW3's model line)
+
+The isolated helper plays the unchanged ensemble policy/player at
+`0b0ed123e`, ZERO_HOT, 402 months, each seed in its own JVM via a temporary
+named harness. Seed 9: **91 months short, all 91 without a WATER works on
+site and warranted false**, no water order or opening. Spans m148–165,
+m316–321, m333–342 and m346–402; served 47.4234%–99.9393%. Both the live
+service reading and settled-water reading give these counts. Thus the
+brief's cause stands on main; its older 89-month count is not today's.
+The probe's first bookkeeping assertion expected 402 observer advances;
+the driver initializes m1 then observes m2–402 (401 advances), so it was
+corrected without changing the model/player or replaying valid seed-9 data.
+
+Seed 15: **7 months short, all 7 without a WATER works on site and warranted
+false**, m80–86; served 50.2852%–57.8270%; no water order or opening through
+m402. Initial m1 is not short. These are today's paired baselines, not the
+brief's older 74-month path. Both main seeds completed before changing
+`BuildAdvice.warranted`.
+
+★ Power's existing forecast also includes committed works' electric draw
+at their opening (PW9), even with flat population; the first-work read keeps
+that. Other measures with no positive population trend retain today's
+threshold without pricing a pointless quote. Among equally small works,
+the earliest finite quote is used; MAX_VALUE, NaN, infinity and negative
+leads cannot manufacture growth or an opening.
+
+The copied new owner sections are red on main, with no failed fixture
+premise: construction section 11 40 assertions; WaterFirst floor 3 and
+capped-clock 2; Essential first-opening warrant 1; WaterStaff first-opening
+case 4 (50 total before adding the clock-reader call). The first-water
+fixture reads 14,479.1 demand today, 18,000 threshold, a 16.57-month quote,
+and 28,958.2 at that opening. On main it orders nothing and sees no opening
+in 60 months. On SW3 `WaterStaffCheck` passes whole (compile 128 s,
+laptop 82%): the card and automatic pass order and the works opens after
+17 played months. Detail: `target/sw3/WaterStaffCheck-sw3.log`.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
-the town's recent demand growth. The site clock respects a building's build
+recent population growth and the housing standing or on site as its bound.
+A shrinking town or one with fewer than two observations gets no trend
+uplift. The player's reserve margin and the advice's extra planning months
+do not lower that threshold. The site clock respects a building's build
 time before and after another order, and when a shell resumes.

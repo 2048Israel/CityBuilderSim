@@ -897,6 +897,14 @@ public class ConstructionControlCheck {
                     after, bm.siteUnitMonths(kind, 1, output), 1e-12);
             close("...and its whole site's quote is the site's clock" + at,
                     bm.siteUnitMonths(kind, 2, output), bm.siteMonths(key, output), 1e-12);
+            double quoted = bm.siteMonths(key, output);
+            int months = 0;
+            while (bm.getStack(kind).getUnderConstruction() > 0 && months <= Math.ceil(quoted)) {
+                bm.advanceConstruction((int) Math.min(Integer.MAX_VALUE, output));
+                months++;
+            }
+            assertTrue("...and the isolated site actually opens in the quoted month" + at,
+                    bm.getStack(kind).getUnderConstruction() == 0 && months == (int) Math.ceil(quoted));
         }
         assertTrue("fixture: the catalogue has kinds with a build time", kinds > 0);
     }

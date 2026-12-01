@@ -161,6 +161,7 @@ public class WaterFirstCheck {
         prepared(root);
         theFloor(root);
         cappedClock(root);
+        clockReaders(root);
         waitEnds(without, with);
         playersOrder(root);
         onlyTheShortage(root);
@@ -567,6 +568,29 @@ public class WaterFirstCheck {
             close("its quote after another order is its clock once placed" + at,
                     quote, bm.siteUnitMonths(plant, 1, output), 1e-10);
         }
+    }
+
+    /** The auto-builder's before/after slip and WorksValue's prospective schedule read the same floor (SW4). */
+    static void clockReaders(Path root) {
+        out.println("\n--- 3d. the slip and the works' schedule read the same opening (SW4) ---");
+        Game g = town(root, "clockreaders", 0);
+        BuildingManager bm = g.getBuildingManager();
+        bm.setWater(null);
+        BuildingsTemplate farm = template(g, FARM), uni = template(g, UNIVERSITY), depot = template(g, "Construction Depot");
+        order(g, () -> g.buildStack(farm, 1, false));
+        String key = key(g, FARM);
+        for (int k = 0; k < 12 && bm.siteMonths(key, g.getBuildingOutputAtEveryPost()) > farm.buildMonths(); k++)
+            bm.addStack(depot, 1L << (k + 8), true);
+        double output = g.getBuildingOutputAtEveryPost(), before = bm.siteUnitMonths(farm, 1, output);
+        double after = bm.siteUnitMonthsAfter(farm, 1, output, uni, 1, uni.getConstructionPoints());
+        assertTrue("fixture: the game's quoted output holds the Wind Farm to its build time", output > 0 && before == farm.buildMonths());
+        java.util.Map<BuildingsTemplate, Long> site = java.util.Map.of(farm, 1L);
+        long early = WorksValue.openByAfter(g, site, before - 1, uni, 1, uni.getConstructionPoints()).getOrDefault(farm, 0L);
+        long due = WorksValue.openByAfter(g, site, before, uni, 1, uni.getConstructionPoints()).getOrDefault(farm, 0L);
+        out.printf("  pendingDelay's clock: before %.3f, after %.3f, slip %.3f; WorksValue opens %d before the floor, %d at it%n",
+                before, after, after - before, early, due);
+        close("another order cannot make a floor-bound plant open sooner (the slip)", after, before, 1e-12);
+        assertTrue("WorksValue's prospective schedule opens none before the floor and one at it", early == 0 && due == 1);
     }
 
     /* ============================ 4. THE WAIT ENDS ============================ */

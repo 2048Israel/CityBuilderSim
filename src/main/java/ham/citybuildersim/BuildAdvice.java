@@ -1403,20 +1403,41 @@ public final class BuildAdvice {
     /** Jerus's HW1 first-work threshold: 150 students for a 500-seat college, and the same share for other oversized works. */
     public static final double FIRST_WORK_SHARE = .30;
 
-    /** Below a useful share of the smallest work, no shortage is declared or forced (HW1). */
+    /**
+     * The smallest work's useful share is read at its quoted opening (HW1, SW3), without slack or the extra planning horizon.
+     * BusinessInvestment's saved population trend grows demand, never below today or past standing and pending housing;
+     * fewer than two observations, zero population or shrinkage adds no growth. No finite opening means today's demand.
+     */
     public static boolean warranted(Game game, Measure m) {
         if (m.kind() == Kind.GRID) return supplyDemand(game, m, Map.of())[1] > 0;
         if (!AutoBuilder.essential(m)) return true;
         double demand = supplyDemand(game, m, Map.of())[1];
         if (!(demand > 0)) return false;
         double least = Double.POSITIVE_INFINITY;
+        List<BuildingsTemplate> smallest = new ArrayList<>();
         for (BuildingsTemplate t : game.getBuildingManager().getKnownTemplates()) {
             if (!m.serves(t)) continue;
             double unit = built(game, m, t);
             if (m.kind() == Kind.HIGHWAYS) unit *= InfrastructureManager.FREE_FLOW;
-            if (unit > 0) least = Math.min(least, unit);
+            if (unit > 0 && unit <= least) {
+                if (unit < least) smallest.clear();
+                least = unit;
+                smallest.add(t);
+            }
         }
-        return !Double.isFinite(least) || demand >= FIRST_WORK_SHARE * least;
+        double threshold = FIRST_WORK_SHARE * least;
+        if (!Double.isFinite(least) || demand >= threshold) return true;
+        BusinessInvestment trend = game.getBusinessInvestment();
+        // Power can also see the draw of committed works opening on site (PW9), even without population growth.
+        if (m.kind() != Kind.POWER && !(trend.getPopulationGrowth() > 0)) return false;
+        double lead = Double.MAX_VALUE;
+        for (BuildingsTemplate t : smallest) {
+            double quote = game.quoteBuild(t, 1).months;
+            if (Double.isFinite(quote) && quote >= 0 && quote < lead) lead = quote;
+        }
+        if (lead == Double.MAX_VALUE) return false;
+        double atOpening = supplyDemand(game, m, Map.of(), new Ahead(lead, trend.growthFactor(lead), 0))[1];
+        return Math.max(demand, atOpening) >= threshold;
     }
 
     /* ----- warranted() read once in one search (AP7, 2026-11-26) ----- */
