@@ -5028,11 +5028,15 @@ public class HomeMarketCheck {
         Bank bank = g.getBank();
         m.put("market", marketOf(g).snapshot());
         m.put("positions", g.getHouseholdBalance().homePositionsForSave());
+        m.put("contracts", g.getHouseholdBalance().homeContracts().forSave());
         m.put("titles", invOf(g).forSave());
         m.put("cash", new double[] {c.savings(), c.realEstate(), c.bank(), c.pending(), c.treasury()});
         m.put("bank", new double[] {bank.getHomeLent(), bank.getHomeRepaid(), bank.getHomeInterest(), bank.getHomeWrittenOff(), bank.getInsuranceClaims(), bank.getHomeMortgageBook()});
         m.put("realEstate", new double[] {lender.getPrincipal(re.key()), lender.getMortgagePrincipal(re.key()), re.getOwnedHousingCapacity()});
-        return com.google.gson.JsonParser.parseString(GSON.toJson(m));
+        com.google.gson.JsonElement tree = com.google.gson.JsonParser.parseString(GSON.toJson(m));
+        for (com.google.gson.JsonElement row : tree.getAsJsonObject().getAsJsonArray("positions"))   // a row's loans are saved as one string: read as the figures they are
+            row.getAsJsonObject().add("lent", GSON.toJsonTree(GSON.fromJson(row, HomeRow.class).lent));
+        return tree;
     }
 
     /** The first place two figure trees differ by more than a rounding (a billionth of the figure, a cent's worth at ten million), or null. */

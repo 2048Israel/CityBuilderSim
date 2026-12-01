@@ -876,7 +876,8 @@ public class BondPremiumCheck {
         out.printf("   they sold $%,.6fk of face for $%,.6fk%n", sold, raised);
         if (!fixture("fixture: they sold the desk some, over its face", sold > 0 && raised > sold)) return;
         closeRel("the bank paid them what they raised", cash - bank.getCash(), raised, 1e-9);
-        close("...and booked nothing the day it bought (until BPM1 a loss of the premium)", bank.getPaperGains() - gains, 0, 0);
+        // nothing past the rounding of the lines' sum (Bank.takePaperOntoTheBook(): a face less its discount less its price, over the lines they sold)
+        close("...and booked nothing the day it bought (until BPM1 a loss of the premium)", bank.getPaperGains() - gains, 0, 1e-12 * raised);
         closeRel("...its unearned discount fell by the premium it paid: carried, to be amortised", bank.getUnearnedDiscount() - unearned,
                 sold - raised, 1e-9);
         close("...the book's figure moved with it, so nothing was re-struck", bank.getDiscountRestruck() - restruck, 0, 0);
