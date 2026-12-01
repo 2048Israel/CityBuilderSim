@@ -1,6 +1,6 @@
 # AshbourneMendsCheck.java - 952 lines · 30 methods · 27 constants · harnesses
 
-`ham/citybuildersim/AshbourneMendsCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AshbourneMendsCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6,
 > docs/queue/ASH-findings.md, and HG2, HG1's left-over).

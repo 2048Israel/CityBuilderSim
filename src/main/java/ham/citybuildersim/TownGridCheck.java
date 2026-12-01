@@ -117,6 +117,9 @@ public final class TownGridCheck {
         quietly(() -> {
             for (int guard = 0; guard < 40 && g.getBuildingOutput() < crews; guard++) bm.addStack(named(g, "Construction Depot"), 25, true);
             g.getServicesManager().updateServices();
+            // ...and the crews it was given held (PL1): whether the builders close three depots in four or build again in a town short of power is a hair's
+            // breadth of its money, so what stands is the fixture's and not the planner's.
+            if (crews > 0) g.getBusinessInvestment().holdSector(Sectors.CONSTRUCTION);
             g.simulateMonths(months);
         });
         return g;
@@ -550,6 +553,9 @@ public final class TownGridCheck {
                 && Double.isNaN(stalled.months()) && sameOnEveryScreen(g, big, stalled, powerRow(g)));
     }
 
+    /** The schools the city pays for in section 4's town with the contractor on, so some of their points are past the threshold and his. */
+    static final int HIS_SCHOOLS = 40;
+
     static void pace(Game g, boolean contractorOn) {
         String case_ = contractorOn ? "contractor on" : "contractor off";
         OUT.println("   -- " + case_ + " --");
@@ -558,6 +564,15 @@ public final class TownGridCheck {
         quietly(() -> {
             // The wires are short (the town draws past the founding grid) and a 100 MW Substation is ordered, among small sites that are nearly built.
             bm.addStack(big, 1, false);
+            // ...and, with him on, the city pays for schools while the Substation's queue at home is past the threshold, so their points past it are on his book, and a
+            // month is run, his crews' month settled on them (PL1: the orders were the town's own, which a hair's breadth of its money decides).
+            if (contractorOn) {
+                g.getServicesManager().updateServices();
+                g.setCashForTest(g.getCash() + 1e9);
+                g.buildStack(named(g, "Middle School"), HIS_SCHOOLS, false);
+                g.getServicesManager().updateServices();
+                g.simulateMonths(1);
+            }
             int sites = 0;
             for (BuildingsTemplate t : bm.getTemplates()) {
                 if (sites >= SMALL_SITES) break;

@@ -253,7 +253,7 @@ public final class WorksValue {
         }
         Map<BuildingsTemplate, Long> previousReady = null, previousWith = null;
         double[] powerBefore = null, powerAfter = null;
-        double basePowerDemand = g.getServicesManager().getUtilitiesHandler().getConsumption();
+        double basePowerDemand = g.getServicesManager().getUtilitiesHandler().getPlannedConsumption();
         int interval = power ? 1 : 12;
         double operatingMonths = Math.max(0, horizon - lead);
         for (int start = 0; start < operatingMonths; start += interval) {

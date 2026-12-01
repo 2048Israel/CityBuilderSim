@@ -303,6 +303,28 @@ public final class CoalMining extends ExtractionSector {
         return flow(surface, raw, wash);
     }
 
+    /** A preparation plant's draw follows what it washes, though the coal is the mines' to make (PL1; Sector, THE POWER IT DRAWS FOLLOWS WHAT IT DOES). */
+    @Override
+    protected boolean runsALine(BuildingsTemplate t) {
+        return t.getWash() > 0 || super.runsALine(t);
+    }
+
+    /** ...the share of its wash the raw coal dug fills: the lift's, and the plant's own at a rate of nothing (PL1). */
+    @Override
+    protected double runLimit(BuildingsTemplate t) {
+        if (!(t.getWash() > 0) || t.makes(Good.THERMAL_COAL) > 0) return super.runLimit(t);
+        Flow f = lift();
+        if (!(f.wash() > 0)) f = flow();
+        return f.wash() > 0 ? f.washed() / f.wash() : 1;
+    }
+
+    /** ...and the greater of the two coals' orders, since it washes for both (PL1). */
+    @Override
+    protected double runCut(BuildingsTemplate t) {
+        if (!(t.getWash() > 0) || t.makes(Good.THERMAL_COAL) > 0) return super.runCut(t);
+        return Math.max(orderShare(Good.COKING_COAL), orderShare(Good.THERMAL_COAL));
+    }
+
     /** Either coal this month: the lift's, the ground's limit in it (Sector.madeAtRate()). */
     @Override
     protected double madeAtRate(Good g) {

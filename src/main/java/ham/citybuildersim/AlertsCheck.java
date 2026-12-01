@@ -885,7 +885,7 @@ public class AlertsCheck {
             // What is measured on people, on a bank or on the record wants a month of them first.
             if (LIVED.contains(kind)) g.simulateMonths(1);
             switch (kind) {
-                case POWER -> set(g.getServicesManager().getUtilitiesHandler(), "consumption", 1e9);
+                case POWER -> g.getServicesManager().getUtilitiesHandler().setWattsConsumption(1e9);
                 case WATER -> set(g.getServicesManager().getUtilitiesHandler(), "waterConsumption", 1e12);
                 case STREETS -> set(g.getInfrastructureManager(), "load", 1e9);
                 case HIGHWAYS -> {

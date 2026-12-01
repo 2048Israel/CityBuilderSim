@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.239 — PL1, a building's power draw follows what it does — 2026-11-30, ready, see docs/queue/PL1-notes.md
+A building drew its template's power whatever it did: an idle works loaded the grid, and was billed, as a full one. Its
+draw is now a standing share, which no output moves, and the rest in proportion to its activity: what a works would make of
+its nameplate with its power whole, or the share of its posts filled where it makes nothing sold, struck once a month as the
+month's goods are made (`Sector.settleActivity()`, saved) and read by the load, the water works, the bill and the utility's
+invoice alike; a brownout neither lowers it nor raises it. What a works' own plant generates follows what was made, the
+brownout in it (a blast furnace not blown makes no gas), and the electrolysers' saving the hydrogen made. The shares are of
+electricity, by sector (`PowerDraw`): the EIA's MECS 2022 and CBECS 2018, the DOE's mining study, New York's farm audits (an
+estimate): a refinery 5 %, a steelworks 11 %, a coal mine 27 %, a farm 45 %, a shop 88 %. Homes, the city's own buildings,
+the bank, rail, oil and forestry draw whole. Forecasts plan at the activity no month's order cut, and weigh new units whole,
+so a plant built ahead is not undersized. `PowerDrawCheck` (426 assertions): a works staffed then idle, its load and bill to
+1e-9; brownouts; the held figures, each red by mutation; saves in the founding month and mid-month.
+
 ### 0.9.238 — UX4, the needs sidebar — 2026-11-30, ready, see docs/queue/UX4-notes.md
 The city's eleven needs stand as small circles at the window's right edge, 112 px wide over the map (UX1, mockup 1): homes,
 jobs, food; power, water, health, schools, safety; streets, freight, land. A ring is how far the need is met, in its colour,

@@ -102,7 +102,7 @@ public final class EquipmentForms {
      */
     private static void tellTheGrid(Game game) {
         if (game.getSectors() == null || game.getServicesManager() == null) return;
-        game.getServicesManager().setElectrolyserSaving(game.getSectors().heavyIndustry().getGridUnitsSaved());
+        game.getServicesManager().setElectrolyserSaving(game.getSectors().heavyIndustry().getGridUnitsSaved(), game.getSectors().heavyIndustry().getGridUnitsPlanned());
     }
 
     /**
