@@ -1235,7 +1235,8 @@ final class ServicesScreen {
                     + (Math.round(tb) == 1 ? " person." : " people."), Palette.SIZE_LABEL, Palette.TEXT_LABEL)));
         }
         if (diseasesGone()) {
-            notes.getChildren().add(words(DISEASES_GONE, Palette.SIZE_LABEL, Palette.TEXT_HEAD));
+            // HO1: in a scope of its own, as the table's and TB's labels are: the month the last cause goes, the table's first head label (as wide as its column) was handed on to it.
+            notes.getChildren().add(Kept.scope("gone", () -> words(DISEASES_GONE, Palette.SIZE_LABEL, Palette.TEXT_HEAD)));
         }
         return notes;
     }

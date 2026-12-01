@@ -161,6 +161,7 @@ public class SaveFileCheck {
         outgoingsChecks();
         hungerMeasuredChecks();
         parkingCrossesASave();
+        homesCrossASave();
         assertTrue("CBK3 rules, funding and the stable desk count survive both save paths; old prefixes read defaults", BankRulesCheck.saveChecks());
         assertTrue("CBK3 unpaid window interest and its current/last flows survive the real save; compatible old fields default", BankRulesCheck.windowInterestSaveChecks());
         assertTrue("HT1 basis, loss, policy and tax flows cross both loaders", CapitalGainsCheck.saveChecks());
@@ -4292,7 +4293,7 @@ public class SaveFileCheck {
                     "receiptSerial", "totalBuildingCost", "economyManager.sectors.construction.billedPoints");
             named("a cache, filled at its first reading", "consumptionLoaded", "consumption.*", "economyManager.sectors.retail.basket",
                     "economyManager.sectors.restaurants.basket", "estateCustody.ledger.index", "fund.ledger.index", "landManager.land.centreEdits", "landManager.land.centreStampKept",
-                    "economyManager.sectors.oil.vintagesStamp", "economyManager.sectors.oil.offshoreStamp", "buildingManager.monthPosts",
+                    "economyManager.sectors.oil.vintagesStamp", "economyManager.sectors.oil.offshoreStamp", "buildingManager.monthPosts", "buildingManager.housing.place",
                     "buildingManager.templates[].foundingCashCost", "buildingManager.templates[].foundingUpkeep", "world.head", "world.levels[]",
                     "worldMoneys.cacheYear", "goldPrice", "debtManager.curveCache", "debtManager.pathCache");
             named("what the load read off the save, for the first month to adopt", "carriedOccupiedHomes", "families.carriedUnplaced",
@@ -5364,6 +5365,143 @@ public class SaveFileCheck {
         quietly(() -> old.loadGameSave(11));
         assertTrue("(c) a save without the key loads, and its month's parking bill is none",
                 old.getLoadFailure() == null && old.getMonth() == live.getMonth() && old.getHouseholdBalance().getLastParkingBilled() == 0);
+    }
+
+    /**
+     * HO1 (4c2): the homes the households own, the market that sells them and its sellers cross a save, and a load trades nothing. An owner
+     * city is saved and loaded, every key of the market and the positions is the same to the bit, and the next two months play out identically
+     * in the city that saved and the city that loaded (the first allocation of the bays and the next owner bill included); a save from before
+     * the keys loads as a city nobody owns a home in, every home Real Estate's, with no format change (GameVersion is not touched).
+     */
+    static void homesCrossASave() throws Exception {
+        System.out.println("--- HO1: the homes the households own, the home market and its sellers cross a save ---");
+        Game live = quietlyGet(() -> HomeMarketCheck.ownerVillage("savefile-homes"));
+        GameFiles files = live.getGameFiles();
+        HomeMarket hm = HomeMarketCheck.marketOf(live);
+
+        // (b) the owner city: the households buy for nine months, a seller cohort stands, and it is saved
+        hm.setHouseholdBuying(true);
+        quietly(() -> { for (int m = 0; m < 9; m++) ParkingCheck.play(live, 0); });
+        HousingInventory inv = HomeMarketCheck.invOf(live);
+        // ...a third of the houses the households own burn, and a month is played: what is owed on the homes lost is owed still
+        quietly(() -> {
+            for (BuildingsTemplate t : live.getBuildingManager().getTemplates()) if (t.getHousingRecipe() != null && t.getHousingRecipe().mix().size() == 1 && t.getHousingRecipe().mix().get(0).count() == 1 && live.getBuildingManager().getQuantity(t.getId()) > 2)
+                for (HousingRecipe.Dwelling d : t.getHousingRecipe().mix())
+                    if (inv.owned(new HousingInventory.Key(t.getId(), d.id()), HousingInventory.Owner.HOUSEHOLD) > 0) { live.homesDestroyed(t, live.getBuildingManager().getQuantity(t.getId()) / 3); break; }
+            ParkingCheck.play(live, 0);
+        });
+        assertTrue("(b) ...some households owe on homes they lost (" + HomeMarketCheck.lostOwers(live) + ")", HomeMarketCheck.lostOwed(live) > 0);
+        // ...and a block of homes stands after the month, so a class has vacant ones whatever the month let (none had in the town the founding schools and the reserve make)
+        ParkingCheck.build(live, "C07", 1, true);
+        HousingInventory.Stock heldStock = HomeMarketCheck.pickClass(live, true, 1, -1);
+        HousingInventory.Key held = heldStock == null ? null : heldStock.key();
+        assertTrue("(b) fixture: the households own homes (" + live.getHouseholdBalance().ownerHouseholds() + "), and a class has a vacant home to make an estate's", live.getHouseholdBalance().ownerHouseholds() > 0 && held != null);
+        final HousingInventory.Key estateKey = held;
+        HomeMarketCheck.giveTitles(live, estateKey, 1);
+        double price = HomeMarketCheck.classCapital(live, estateKey);
+        Household source = live.getHouseholdBalance().cells().get(0);
+        hm.takeIn(live, java.util.List.of(new HouseholdBalance.HomeFlow(source.key(), new Household.HomeKey(estateKey.recipe(), estateKey.dwelling(), false),
+                HomeMarketCheck.totalPosition(1, price, .5 * price, .05, .5 * price, 0, .2 * price, .1 * price))), HomeMarket.Kind.ESTATE);
+        assertTrue("(b) ...a seller cohort stands, aged by its months, with its claims", hm.cohorts().size() >= 1);
+        assertTrue("(b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between",
+                live.getHouseholdBalance().takeHomesToEstate().isEmpty() && live.getHouseholdBalance().takeHomesOutbound().isEmpty());
+        assertTrue("(b) the owner city saves", quietlyGet(() -> live.saveGame(10, "homes owned")).ok);
+        Game back = new Game(files);
+        quietly(() -> back.loadGameSave(10));
+        ParkingCheck.hold(back);   // the fixture's premise (business investment and the auto-builder held) is not in a save: the twin that loads is held as the city that saved is
+        HomeMarket bm = HomeMarketCheck.marketOf(back);
+        assertTrue("(b) ...and loads at its month", back.getLoadFailure() == null && back.getMonth() == live.getMonth());
+        HomeMarket.Snapshot ls = hm.snapshot(), bs = bm.snapshot();
+        assertTrue("(b) the titles: every holder's homes, occupied and listed, exactly", HomeMarketCheck.jsonOf(inv.forSave()).equals(HomeMarketCheck.jsonOf(HomeMarketCheck.invOf(back).forSave())));
+        assertTrue("(b) the loans' contracts: every kind's, its month, rate, term, payments left and what a dollar lent on it owes and pays, exactly (" + live.getHouseholdBalance().homeContracts().forSave().size() + ")",
+                HomeMarketCheck.sameContracts(live.getHouseholdBalance().homeContracts().forSave(), back.getHouseholdBalance().homeContracts().forSave()) && live.getHouseholdBalance().homeContracts().forSave().size() > 1);
+        assertTrue("(b) ...and what is owed on them, insured and not", Double.compare(live.getHouseholdBalance().homeMortgageBalance(true), back.getHouseholdBalance().homeMortgageBalance(true)) == 0
+                && Double.compare(live.getHouseholdBalance().homeMortgageBalance(false), back.getHouseholdBalance().homeMortgageBalance(false)) == 0 && Double.compare(HomeMarketCheck.lostOwed(live), HomeMarketCheck.lostOwed(back)) == 0);
+        assertTrue("(b) the positions: every cell's and kind's homes, basis, loans on each contract, behind, owed, overdue and lost, exactly",
+                HomeMarketCheck.jsonOf(live.getHouseholdBalance().homePositionsForSave()).equals(HomeMarketCheck.jsonOf(back.getHouseholdBalance().homePositionsForSave()))
+                        && !live.getHouseholdBalance().homePositionsForSave().isEmpty());
+        assertTrue("(b) the quotes, last trades, staleness, listings and the struck charges of every class, exactly",
+                HomeMarketCheck.jsonOf(ls.classes).equals(HomeMarketCheck.jsonOf(bs.classes)) && !ls.classes.isEmpty() && ls.struck == bs.struck);
+        assertTrue("(b) the seller cohorts, exactly", HomeMarketCheck.jsonOf(ls.cohorts).equals(HomeMarketCheck.jsonOf(bs.cohorts)) && !ls.cohorts.isEmpty());
+        assertTrue("(b) the common accounts, exactly", HomeMarketCheck.jsonOf(ls.accounts).equals(HomeMarketCheck.jsonOf(bs.accounts)) && !ls.accounts.isEmpty());
+        assertTrue("(b) the month's flows, exactly", HomeMarketCheck.jsonOf(ls.flows).equals(HomeMarketCheck.jsonOf(bs.flows)) && !ls.flows.isEmpty());
+        boolean facility = false;
+        for (Parking.PoolState ps : live.getSectors().realEstate().parking().forSave().pools) facility |= ps.commonCarry > 0 && ps.service > 0;
+        assertTrue("(b) the facilities the owners share: what one costs its owners, its manager's service and the calls, exactly", facility
+                && HomeMarketCheck.jsonOf(live.getSectors().realEstate().parking().forSave()).equals(HomeMarketCheck.jsonOf(back.getSectors().realEstate().parking().forSave())));
+        Sector.Ledger lp = live.getSectors().realEstate().pending(), bp = back.getSectors().realEstate().pending();
+        assertTrue("(b) what Real Estate paid on as the owners' agent, in its open ledger and its statement, exactly (" + lp.upkeepAsAgent + ", " + live.getSectors().realEstate().statement().upkeepAsAgent + ")",
+                lp.upkeepAsAgent == bp.upkeepAsAgent && lp.upkeepSold == bp.upkeepSold && live.getSectors().realEstate().statement().upkeepAsAgent > 0
+                        && live.getSectors().realEstate().statement().upkeepAsAgent == back.getSectors().realEstate().statement().upkeepAsAgent);
+        assertTrue("(b) the bank's home book", Double.compare(live.getBank().getHomeMortgageBook(), back.getBank().getHomeMortgageBook()) == 0 && live.getBank().getHomeMortgageBook() > 0);
+        assertTrue("(b) a load trades nothing: no closing in the loaded month's flows beyond the saved ones", bm.closedHomes(0) + bm.closedHomes(1) + bm.closedHomes(2) + bm.closedHomes(3)
+                == hm.closedHomes(0) + hm.closedHomes(1) + hm.closedHomes(2) + hm.closedHomes(3));
+
+        // (c) the next two months, the city that saved and the city that loaded
+        quietly(() -> { ParkingCheck.play(live, 0); ParkingCheck.play(back, 0); });
+        HouseholdBalance ha = live.getHouseholdBalance(), hb = back.getHouseholdBalance();
+        boolean bills = Double.compare(ha.homeBillsBilled(), hb.homeBillsBilled()) == 0 && Double.compare(ha.homeBillsPaid(), hb.homeBillsPaid()) == 0
+                && Double.compare(ha.homeBillsUnpaid(), hb.homeBillsUnpaid()) == 0;
+        for (Household c : ha.cells()) bills &= Double.compare(ha.ownerBillOf(c.key()), hb.ownerBillOf(c.key())) == 0;
+        assertTrue("(c) the next month's owner bills are the same to the bit, cell by cell (billed " + ha.homeBillsBilled() + ")", bills && ha.homeBillsBilled() > 0);
+        var lre = live.getSectors().realEstate();
+        var bre = back.getSectors().realEstate();
+        sameJson("(c) ...the market's quotes, listings and charges after it", hm.snapshot().classes, bm.snapshot().classes);
+        sameJson("(c) ...its seller cohorts", hm.snapshot().cohorts, bm.snapshot().cohorts);
+        sameJson("(c) ...its common accounts", hm.snapshot().accounts, bm.snapshot().accounts);
+        sameJson("(c) ...its month's flows", hm.snapshot().flows, bm.snapshot().flows);
+        sameJson("(c) ...the positions", ha.homePositionsForSave(), hb.homePositionsForSave());
+        sameJson("(c) ...the titles", inv.forSave(), HomeMarketCheck.invOf(back).forSave());
+        sameJson("(c) ...the first post-load allocation of the bays", lre.parking().forSave(), bre.parking().forSave());
+        sameJson("(c) ...the housing market's leases", lre.housingMarket().forSave(), bre.housingMarket().forSave());
+        assertTrue("(c) ...the bank's home flows", Double.compare(live.getBank().getHomeLent(), back.getBank().getHomeLent()) == 0
+                && Double.compare(live.getBank().getHomeRepaid(), back.getBank().getHomeRepaid()) == 0
+                && Double.compare(live.getBank().getHomeInterest(), back.getBank().getHomeInterest()) == 0);
+        quietly(() -> { ParkingCheck.play(live, 0); ParkingCheck.play(back, 0); });
+        assertTrue("(c) ...and the month after, the next owner bill included", Double.compare(ha.homeBillsBilled(), hb.homeBillsBilled()) == 0);
+        sameJson("(c) ...and the market after it", hm.snapshot(), bm.snapshot());
+        sameJson("(c) ...and the positions after it", ha.homePositionsForSave(), hb.homePositionsForSave());
+        sameJson("(c) ...and the contracts", ha.homeContracts().forSave(), hb.homeContracts().forSave());
+        Game none = quietlyGet(() -> ParkingCheck.ownerFree(ParkingCheck.ownerFreeCity("savefile-homes-old")));
+        quietly(() -> { for (int m = 0; m < 2; m++) ParkingCheck.play(none, 0); });
+        GameFiles nf = none.getGameFiles();
+        // (a) a save from before the keys: a city nobody owns a home in, saved, its two keys taken out
+        assertTrue("(a) a village nobody has bought a home in saves", quietlyGet(() -> none.saveGame(10, "homes before")).ok);
+        com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(Files.readString(nf.saveFile(10))).getAsJsonObject();
+        assertTrue("(a) the save names the home market and the positions", json.has("homeMarket") && json.has("homePositions") && json.has("homeContracts"));
+        json.remove("homeMarket");
+        json.remove("homePositions");
+        json.remove("homeContracts");
+        Files.writeString(nf.saveFile(11), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
+        Files.copy(nf.historyFile(10), nf.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Game old = new Game(nf);
+        quietly(() -> old.loadGameSave(11));
+        boolean realEstates = true;
+        for (HousingInventory.Stock st : HomeMarketCheck.invOf(old).stock())
+            for (HousingInventory.Owner o : new HousingInventory.Owner[] {HousingInventory.Owner.HOUSEHOLD, HousingInventory.Owner.ESTATE, HousingInventory.Owner.OUTBOUND})
+                realEstates &= HomeMarketCheck.invOf(old).owned(st.key(), o) == 0;
+        assertTrue("(a) a save without the keys loads (no failure, the month it was saved in)", old.getLoadFailure() == null && old.getMonth() == none.getMonth());
+        assertTrue("(a) ...as a city nobody owns a home in: no position, no title but Real Estate's, an empty market",
+                realEstates && old.getHouseholdBalance().homePositionsForSave().isEmpty() && old.getHouseholdBalance().ownerHouseholds() == 0
+                        && HomeMarketCheck.marketOf(old).snapshot().classes.isEmpty() && HomeMarketCheck.marketOf(old).cohorts().isEmpty() && HomeMarketCheck.marketOf(old).accounts().isEmpty());
+        quietly(() -> ParkingCheck.play(old, 0));
+        assertTrue("(a) ...and plays its next month, striking the market anew, the books exact (residual " + old.getLastMoneyAudit().residual + ")",
+                old.getMonth() == none.getMonth() + 1 && !HomeMarketCheck.marketOf(old).snapshot().classes.isEmpty()
+                        && Math.abs(old.getLastMoneyAudit().residual) <= MoneyAudit.tolerance(Math.abs(old.getLastMoneyAudit().before) + Math.abs(old.getLastMoneyAudit().after)
+                        + old.getLastMoneyAudit().inflows + old.getLastMoneyAudit().outflows));
+
+    }
+
+    /** Asserts two saved forms are the same to the bit and, if not, prints where they first differ (what the load did not carry). */
+    static void sameJson(String label, Object live, Object loaded) {
+        String a = HomeMarketCheck.jsonOf(live), b = HomeMarketCheck.jsonOf(loaded);
+        boolean ok = a.equals(b);
+        assertTrue(label, ok);
+        if (ok) return;
+        int i = 0, n = Math.min(a.length(), b.length());
+        while (i < n && a.charAt(i) == b.charAt(i)) i++;
+        System.out.println("      first difference at " + i + ": saved city ..." + a.substring(Math.max(0, i - 90), Math.min(a.length(), i + 50))
+                + "  | loaded city ..." + b.substring(Math.max(0, i - 90), Math.min(b.length(), i + 50)));
     }
 
     /** Runs a piece of the city with the game's narration off. */

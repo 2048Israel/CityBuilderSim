@@ -1791,7 +1791,7 @@ public class AutoBuildCheck {
                 && e.landSqFt() == s.landSqFt() && e.landCost() == s.landCost() && e.landWhere().contains(first.where()));
 
         // The limit: at nothing, with the cash at a month's tax, it buys none and borrows nothing; at the most, it borrows for both.
-        Game d = noGround(root, "groundlimit0");
+        Game d = ChildcareCheck.withBuilders(noGround(root, "groundlimit0"));
         // A positive central-bank debt, rather than a played-town accident, causes the already-over-zero branch.
         d.setCashForTest(-AutoBuilder.annualGdp(d));
         quietly(() -> d.simulateMonths(1));

@@ -807,6 +807,38 @@ public class BusinessDebtManager {
         return repayLoanClaims(sector, available, true);
     }
 
+    /**
+     * PRINCIPAL PAID OFF A SECTOR'S MORTGAGES AHEAD OF THE SCHEDULE (HO1: a landlord that sold homes pays down what financed them).
+     * Only the sector's Mortgages - the housing loans Game.buildFor() writes through issueMortgage() - not its interim financing, its
+     * overdraft or its bonds, and pro rata over them by what each owes, never more than they owe in all. It is the repayment
+     * repayLoanClaims() makes: each loan is written down by its part, the part is counted repaid in the debt's kinds and in the month's
+     * mortgage principal, the whole is counted in the month's repayments so that the bank takes it at the settle
+     * (getRepaidThisMonth(); Game's bank.takeRepayment()), and a loan paid to nothing closes. No cash moves here, as nowhere in this
+     * class: the caller takes what is returned from the sector's till (EconomyManager.prepayMortgagesFromCash()). Each mortgage keeps its
+     * insurance, its rate, its term and its amortization left; its next payment is struck on what remains. With no mortgage, or nothing
+     * asked, 0 and nothing moves.
+     *
+     * @return the principal paid off
+     */
+    public double prepayMortgages(String sector, double amount) {
+        double owed = 0;
+        for (BusinessDebt loan : loans) if (loan instanceof Mortgage && loan.getSector().equals(sector)) owed += loan.getOutstandingPrincipal();
+        double take = Math.min(amount, owed);
+        if (!(take > 0)) return 0;
+        double keep = Math.max(0, 1 - take / owed);
+        for (BusinessDebt loan : loans) {
+            if (!(loan instanceof Mortgage) || !loan.getSector().equals(sector)) continue;
+            double part = loan.getOutstandingPrincipal() * (1 - keep);
+            loan.writeDown(keep);
+            moved(sector, REPAID, kindOf(loan), part);
+            mortgageRepaidBySector.merge(sector, part, Double::sum);
+        }
+        loans.removeIf(loan -> loan instanceof Mortgage && loan.getSector().equals(sector) && !(loan.getOutstandingPrincipal() > 0));
+        repaidThisMonth += take;
+        repaidBySector.merge(sector, take, Double::sum);
+        return take;
+    }
+
     private double repayLoanClaims(String sector, double available, boolean retiredOnly) {
         double left = Math.max(0, available), paid = 0;
         for (boolean interim : new boolean[] { true, false }) {
