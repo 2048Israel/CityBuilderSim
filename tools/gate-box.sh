@@ -112,7 +112,13 @@ if [ "${1:-}" = --serve ]; then   # on the box: the call's words on stdin; gate.
 fi
 
 P=gate.sh; case ${1:-} in --nightly) P=nightly.sh; shift ;; --ensemble) P=ensemble.sh; shift ;; esac; BY=${CBS_ME:-${P%.sh}}
-[ "$#" -gt 0 ] || [ "$P" = nightly.sh ] || exec env CBS_GATE_HOST= sh "$HERE/gate.sh"
+# GB8: the first word, before anything is opened here or there: any word but a batch's id, --stop, --nightly, --ensemble LABEL or --help
+# is refused with the usage (a word taken for an id opened a run on the box that stopped a check and paused an ensemble; tools/gate-id.sh).
+case $P in
+    gate.sh) . "$HERE/gate-id.sh"; gate_first gate-box.sh "$@" ;;
+    nightly.sh) [ "$#" = 0 ] || { echo "gate-box.sh: --nightly takes no word, and '$1' follows it: nothing was opened"; exit 2; } ;;
+    ensemble.sh) case ${1:-} in ''|-*|*/*|*\\*|*" "*) echo "gate-box.sh: --ensemble takes a run's label, a plain name, as tools/ensemble/ensemble.sh does: nothing was opened"; exit 2 ;; esac ;;
+esac
 [ "${1:-}" != --stop ] || [ ! -d "${2:-}" ] || exec env CBS_GATE_HOST= sh "$HERE/gate.sh" "$@"   # a run here stops here
 if [ "$P" = ensemble.sh ]; then   # GB3: the box runs the pushed commit, so that commit must be the whole model
     LABEL=$1; cd "$HERE/.." || exit 1
