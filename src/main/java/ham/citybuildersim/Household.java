@@ -395,7 +395,7 @@ public abstract class Household {
             if (dwelling == null || o.dwelling == null) {
                 if (dwelling != o.dwelling) return dwelling == null ? -1 : 1;
             } else {
-                c = dwelling.compareTo(o.dwelling);
+                c = dwelling == o.dwelling ? 0 : dwelling.compareTo(o.dwelling);
                 if (c != 0) return c;
             }
             c = Boolean.compare(insured, o.insured);
@@ -411,7 +411,9 @@ public abstract class Household {
      * `behind` is a count of homes, like `homes`.
      *
      * ITS LOANS ARE BY CONTRACT (HomeContracts): the dollars first lent on each contract of its kind that it still carries. The balance,
-     * the rate weight (rate x balance) and the payment are their SUMS, struck from them (restate()) and never averaged back into a loan.
+     * the rate weight (rate x balance) and the payment are their SUMS: struck from them once a month, when the contracts have moved
+     * (restate()), and between two strikes taken in the shares the loans themselves are (a move, a default, a purchase), so that they are
+     * the loans' without a pass over every contract for each (AP11); never averaged back into a loan.
      * What a month left unpaid of the principal due is owed beside the contracts (latePrincipal, at the rates it was due at: lateRate)
      * and is in the balance and the rate weight with them.
      */
@@ -426,9 +428,13 @@ public abstract class Household {
         public double latePrincipal, lateRate;
         /** Households whose home was lost and who still owe on it (a count, like homes: a lost kind's only). */
         public double lost;
-        /** The dollars first lent on each contract: lent[i] on the contract `from` + i of the kind, null when it carries none. */
+        /** The dollars first lent on each contract: `unit` times lent[i] on the contract `from` + i of the kind, null when it carries none. */
         int from;
         double[] lent;
+        /** What each of `lent` is times: a share of every loan alike that goes (a move out, a default) is taken of this, with no pass over the contracts (AP11). 1 when there is no list. */
+        double unit = 1;
+        /** A list cleared, kept to be filled again (clear()). */
+        private double[] spare;
 
         /** Field k of FIELDS, in the order above. */
         public double field(int k) {
@@ -483,14 +489,14 @@ public abstract class Household {
         public void lend(HomeContracts.Contract c, double dollars) {
             if (!(dollars > 0)) return;
             reach(c.id, c.id + 1);
-            lent[c.id - from] += dollars;
+            lent[c.id - from] += dollars / unit;
             balance += dollars * c.owes;
             rateWeight += dollars * c.owes * c.rate;
             payment += dollars * c.pays;
         }
 
         /** The dollars first lent it carries on a contract. */
-        public double lentOn(int id) { return lent == null || id < from || id >= from + lent.length ? 0 : lent[id - from]; }
+        public double lentOn(int id) { return lent == null || id < from || id >= from + lent.length ? 0 : lent[id - from] * unit; }
 
         /** The contracts it carries a loan on. */
         public int contracts() {
@@ -501,7 +507,13 @@ public abstract class Household {
 
         /** Makes room for the contracts from `lo` to before `hi`. */
         private void reach(int lo, int hi) {
-            if (lent == null) { from = lo; lent = new double[hi - lo]; return; }
+            if (lent == null) {
+                from = lo; unit = 1;
+                if (spare != null && spare.length == hi - lo) { lent = spare; java.util.Arrays.fill(lent, 0); }
+                else lent = new double[hi - lo];
+                spare = null;
+                return;
+            }
             int a = Math.min(from, lo), b = Math.max(from + lent.length, hi);
             if (a == from && b == from + lent.length) return;
             double[] grown = new double[b - a];
@@ -515,94 +527,100 @@ public abstract class Household {
          */
         void restate(HomeContracts contracts, boolean insured) {
             double b = 0, w = 0, p = 0;
-            int lo = -1, hi = -1;
             if (lent != null) {
-                double[] owes = contracts.owes(insured), rates = contracts.rates(insured), pays = contracts.pays(insured);
-                for (int i = 0, at = from - contracts.first(insured); i < lent.length; i++, at++) {
-                    double v = lent[i];
-                    if (!(v > 0) || at < 0 || at >= owes.length || !(owes[at] > 0)) { lent[i] = 0; continue; }
-                    double o = v * owes[at];
-                    b += o; w += o * rates[at]; p += v * pays[at];
-                    if (lo < 0) lo = i;
-                    hi = i + 1;
+                double[] owes = contracts.owes(insured), weighs = contracts.weighs(insured), pays = contracts.pays(insured);
+                int first = contracts.first(insured), lo = Math.max(0, first - from), hi = Math.min(lent.length, first + owes.length - from), at = from - first;
+                while (lo < hi && !(lent[lo] > 0 && owes[at + lo] > 0)) lo++;
+                while (lo < hi && !(lent[hi - 1] > 0 && owes[at + hi - 1] > 0)) hi--;
+                trim(lo, hi);
+                if (lent != null && !(unit > 1e-9 && unit < 1e9)) {                     // what a long time of shares taken leaves of it: the list is struck in it
+                    for (int i = 0; i < lent.length; i++) lent[i] *= unit;
+                    unit = 1;
+                }
+                if (lent != null) {
+                    // four sums side by side, none waiting for another (AP11: every cell's every loan, every month)
+                    double[] of = lent;
+                    int n = of.length, i = 0, j = from - first;
+                    double b1 = 0, b2 = 0, b3 = 0, w1 = 0, w2 = 0, w3 = 0, p1 = 0, p2 = 0, p3 = 0;
+                    for (; i + 3 < n; i += 4, j += 4) {
+                        double v = of[i], v1 = of[i + 1], v2 = of[i + 2], v3 = of[i + 3];
+                        b += v * owes[j]; b1 += v1 * owes[j + 1]; b2 += v2 * owes[j + 2]; b3 += v3 * owes[j + 3];
+                        w += v * weighs[j]; w1 += v1 * weighs[j + 1]; w2 += v2 * weighs[j + 2]; w3 += v3 * weighs[j + 3];
+                        p += v * pays[j]; p1 += v1 * pays[j + 1]; p2 += v2 * pays[j + 2]; p3 += v3 * pays[j + 3];
+                    }
+                    b += b1 + (b2 + b3); w += w1 + (w2 + w3); p += p1 + (p2 + p3);
+                    for (; i < n; i++, j++) { b += of[i] * owes[j]; w += of[i] * weighs[j]; p += of[i] * pays[j]; }
+                    b *= unit; w *= unit; p *= unit;
                 }
             }
-            trim(lo, hi);
             balance = b + latePrincipal; rateWeight = w + lateRate; payment = p;
+        }
+
+        /** It carries no loan. */
+        private void none() { lent = null; from = 0; unit = 1; }
+
+        /** Nothing, its list kept to be filled again: one of the sums a month's moves are worked out in. */
+        HomePosition clear() {
+            homes = basis = balance = rateWeight = payment = behind = owedLoan = owedFee = owedTax = owedCost = latePrincipal = lateRate = lost = 0;
+            if (lent != null) spare = lent;
+            none();
+            return this;
         }
 
         /** Keeps the contracts from place lo to before hi: the rest of the list is nothing. */
         private void trim(int lo, int hi) {
-            if (lo < 0) { lent = null; from = 0; }
+            if (lo >= hi) none();
             else if (lo > 0 || hi < lent.length) { lent = java.util.Arrays.copyOfRange(lent, lo, hi); from += lo; }
         }
 
         /**
          * Takes out the homes behind that default, `g` of them in the share given of the position, with the share `rate` of its arrears;
-         * returns what went, its sums alone (its loans are not a cell's any more), and leaves this one restated. Every figure is what
-         * scaled(), addScaled(-1), floor() and the two restate()s come to, in one pass over the loans (AP11).
+         * returns what went, its sums alone (its loans are not a cell's any more). The share is of every loan alike, so the sums over the
+         * loans go in it too, and no pass over the contracts strikes them again (AP11: every cell has a few homes behind, every month).
          */
-        HomePosition takeDefault(double g, double share, double rate, boolean lostKind, HomeContracts contracts, boolean insured) {
-            HomePosition gone = new HomePosition().addSums(this, share);
+        HomePosition takeDefault(double g, double share, double rate, boolean lostKind) {
+            HomePosition gone = new HomePosition();
             if (lostKind) gone.lost = g; else gone.homes = g;
             gone.behind = g;
-            for (int k = 0; k < FIELDS; k++) if (arrears(k)) gone.field(k, field(k) * rate);
-            addSums(gone, -1);
-            for (int k = 0; k < FIELDS; k++) if (field(k) < 0) field(k, 0);
-            double b = 0, w = 0, p = 0, gb = 0, gw = 0, gp = 0;
-            int lo = -1, hi = -1;
-            if (lent != null) {
-                double[] owes = contracts.owes(insured), rates = contracts.rates(insured), pays = contracts.pays(insured);
-                for (int i = 0, at = from - contracts.first(insured); i < lent.length; i++, at++) {
-                    if (at < 0 || at >= owes.length || !(owes[at] > 0)) { lent[i] = 0; continue; }
-                    double went = lent[i] * share, v = lent[i] - went, owed = owes[at], rateNow = rates[at], pay = pays[at];
-                    if (went > 0) {
-                        double o = went * owed;
-                        gb += o; gw += o * rateNow; gp += went * pay;
-                    }
-                    if (!(v > 0)) { lent[i] = 0; continue; }
-                    lent[i] = v;
-                    double o = v * owed;
-                    b += o; w += o * rateNow; p += v * pay;
-                    if (lo < 0) lo = i;
-                    hi = i + 1;
-                }
-            }
-            trim(lo, hi);
-            gone.balance = gb + gone.latePrincipal; gone.rateWeight = gw + gone.lateRate; gone.payment = gp;
-            balance = b + latePrincipal; rateWeight = w + lateRate; payment = p;
+            gone.basis = basis * share;
+            gone.owedLoan = owedLoan * rate; gone.owedFee = owedFee * rate; gone.owedTax = owedTax * rate; gone.owedCost = owedCost * rate;
+            gone.latePrincipal = latePrincipal * rate; gone.lateRate = lateRate * rate;
+            double stay = 1 - share, owes = balance - latePrincipal, bears = rateWeight - lateRate;
+            gone.balance = owes * share + gone.latePrincipal; gone.rateWeight = bears * share + gone.lateRate; gone.payment = payment * share;
+            homes = Math.max(0, homes - gone.homes); basis = Math.max(0, basis - gone.basis); behind = Math.max(0, behind - gone.behind); lost = Math.max(0, lost - gone.lost);
+            owedLoan = Math.max(0, owedLoan - gone.owedLoan); owedFee = Math.max(0, owedFee - gone.owedFee);
+            owedTax = Math.max(0, owedTax - gone.owedTax); owedCost = Math.max(0, owedCost - gone.owedCost);
+            latePrincipal = Math.max(0, latePrincipal - gone.latePrincipal); lateRate = Math.max(0, lateRate - gone.lateRate);
+            balance = Math.max(0, owes * stay) + latePrincipal; rateWeight = Math.max(0, bears * stay) + lateRate; payment = Math.max(0, payment - gone.payment);
+            if (lent != null) { if (stay > 0) unit *= stay; else none(); }
             return gone;
         }
 
-        /** This position times f and another times g, in place: what addScaled() of the two into a new one comes to (g 0 or no other: this one alone). */
+        /** This position times f (a share: not less than none) and another times g, in place: what addScaled() of the two into a new one comes to (g 0 or no other: this one alone). */
         HomePosition blend(double f, HomePosition o, double g) {
-            for (int k = 0; k < FIELDS; k++) field(k, field(k) * f);
-            if (lent != null) {
-                if (f != 0) for (int i = 0; i < lent.length; i++) lent[i] *= f;
-                else lent = null;
-            }
-            if (lent == null) from = 0;
+            homes *= f; basis *= f; balance *= f; rateWeight *= f; payment *= f; behind *= f;
+            owedLoan *= f; owedFee *= f; owedTax *= f; owedCost *= f; latePrincipal *= f; lateRate *= f; lost *= f;
+            if (lent != null) { if (f > 0) unit *= f; else none(); }
             return o == null ? this : addScaled(o, g);
         }
 
         /** Rate x principal of the month's payment, over its loans: what the principal it leaves unpaid bears. */
         double principalRate(HomeContracts contracts, boolean insured) {
             double r = 0;
-            if (lent != null) for (int i = 0; i < lent.length; i++) if (lent[i] > 0) {
-                HomeContracts.Contract c = contracts.get(insured, from + i);
-                if (c != null) r += lent[i] * c.principal() * c.rate;
+            if (lent != null) {
+                double[] repays = contracts.repays(insured);
+                int at = from - contracts.first(insured);
+                for (int i = Math.max(0, -at), hi = Math.min(lent.length, repays.length - at); i < hi; i++) r += lent[i] * repays[at + i];
             }
-            return r;
+            return r * unit;
         }
 
         public HomePosition copy() { return scaled(1); }
 
-        /** Its sums without its loans' list: what a quote of the census carries, which moves it as the people move and bills nothing. */
-        HomePosition sums() { return new HomePosition().addSums(this, 1); }
-
         /** True when every field is zero: a position nobody holds is not kept. */
         public boolean isEmpty() {
-            for (int k = 0; k < FIELDS; k++) if (field(k) != 0) return false;
+            if (homes != 0 || basis != 0 || balance != 0 || rateWeight != 0 || payment != 0 || behind != 0 || owedLoan != 0 || owedFee != 0 || owedTax != 0
+                    || owedCost != 0 || latePrincipal != 0 || lateRate != 0 || lost != 0) return false;
             if (lent != null) for (double v : lent) if (v != 0) return false;
             return true;
         }
@@ -615,14 +633,20 @@ public abstract class Household {
             addSums(o, f);
             if (o.lent != null && f != 0) {
                 reach(o.from, o.from + o.lent.length);
-                for (int i = 0, at = o.from - from; i < o.lent.length; i++) lent[at + i] += o.lent[i] * f;
+                double[] to = lent, of = o.lent;
+                int at = o.from - from;
+                double by = f * o.unit / unit;
+                if (at == 0) for (int i = 0; i < of.length; i++) to[i] += of[i] * by;
+                else for (int i = 0; i < of.length; i++) to[at + i] += of[i] * by;
             }
             return this;
         }
 
         /** ...field by field alone. */
         HomePosition addSums(HomePosition o, double f) {
-            for (int k = 0; k < FIELDS; k++) field(k, field(k) + o.field(k) * f);
+            homes += o.homes * f; basis += o.basis * f; balance += o.balance * f; rateWeight += o.rateWeight * f; payment += o.payment * f; behind += o.behind * f;
+            owedLoan += o.owedLoan * f; owedFee += o.owedFee * f; owedTax += o.owedTax * f; owedCost += o.owedCost * f;
+            latePrincipal += o.latePrincipal * f; lateRate += o.lateRate * f; lost += o.lost * f;
             return this;
         }
 

@@ -637,6 +637,60 @@ public class ParkingCheck {
         var all = new HouseholdBalance.HousingRoute(Map.of("A", 10.0), Map.of("A", Map.of("B", 10.0)));
         List<Parking.Lease> everyone = Parking.carry(List.of(a), all);
         check("a cell that sends all its households leaves none behind", everyone.size() == 1 && everyone.get(0).cell().equals("B") && near(everyone.get(0).bays(), 20));
+
+        // HO1 (AP11): the figures are kept by place, and a cell's destinations are worked out once for all its rows. Against the rule itself,
+        // lease by lease through a sorted map, over owners' rows and tenants', in any order, some with no bay at all: the same to the bit.
+        java.util.Random random = new java.util.Random(11);
+        String[] cells = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M"}, dwellings = {"F", "H120", "C2", "Aa", "BB"};
+        boolean same = true, inOrder = true;
+        int rows = 0, owners = 0, left = 0;
+        for (int t = 0; t < 60; t++) {
+            List<Parking.Lease> in = new ArrayList<>();
+            for (int n = random.nextInt(120); n > 0; n--) {
+                double bays = random.nextInt(9) == 0 ? 0 : 1 + 9 * random.nextDouble(), extra = bays * random.nextInt(2) * random.nextDouble();
+                in.add(new Parking.Lease(cells[random.nextInt(cells.length)] + (random.nextBoolean() ? Parking.OWNED : ""),
+                        new HousingInventory.Key(5 + random.nextInt(12), dwellings[random.nextInt(dwellings.length)]), bays - extra, extra, bays * 3));
+            }
+            if (t % 2 == 0) in.sort(java.util.Comparator.comparing(Parking.Lease::cell));      // a cell's rows together, as a month has them, and not
+            Map<String, Double> before = new java.util.HashMap<>();
+            Map<String, Map<String, Double>> moves = new java.util.HashMap<>();
+            for (String c : cells) {
+                if (random.nextInt(8) != 0) before.put(c, 10 * random.nextDouble());
+                if (random.nextInt(3) == 0) continue;
+                Map<String, Double> to = new java.util.LinkedHashMap<>();
+                for (int n = random.nextInt(4); n > 0; n--) to.put(cells[random.nextInt(cells.length)], random.nextInt(5) == 0 ? 0 : 4 * random.nextDouble());
+                moves.put(c, to);
+            }
+            java.util.TreeMap<String, Parking.Lease> slow = new java.util.TreeMap<>();
+            for (Parking.Lease l : in) {
+                String base = Parking.owner(l.cell()), suffix = l.cell().substring(base.length());
+                double of = before.getOrDefault(base, 0.0), sent = 0;
+                if (of > 0 && moves.containsKey(base)) for (var e : moves.get(base).entrySet()) {
+                    double part = Math.min(1 - sent, e.getValue() / of);
+                    if (!(part > 0)) continue;
+                    sent += part;
+                    slow.merge(slot(e.getKey() + suffix, l.home()), new Parking.Lease(e.getKey() + suffix, l.home(), l.optional() * part, l.extra() * part, l.bill() * part), ParkingCheck::both);
+                }
+                if (sent < 1) slow.merge(slot(l.cell(), l.home()), sent > 0 ? new Parking.Lease(l.cell(), l.home(), l.optional() * (1 - sent), l.extra() * (1 - sent), l.bill() * (1 - sent)) : l, ParkingCheck::both);
+                else left++;
+            }
+            List<Parking.Lease> rule = new ArrayList<>();
+            for (Parking.Lease l : slow.values()) if (l.bays() > 0) rule.add(l);
+            List<Parking.Lease> carried = Parking.carry(in, new HouseholdBalance.HousingRoute(before, moves));
+            same &= new java.util.HashSet<>(carried).equals(new java.util.HashSet<>(rule)) && carried.size() == rule.size();
+            for (int n = 0; n < carried.size(); n++) {
+                inOrder &= n < rule.size() && carried.get(n).equals(rule.get(n));
+                rows++;
+                if (carried.get(n).cell().endsWith(Parking.OWNED)) owners++;
+            }
+        }
+        check("the leases carried are the rule's, lease by lease (" + rows + " rows, " + owners + " of owners, " + left + " of cells that all left)", same && rows > 1000 && owners > 300 && left > 50);
+        check("...in (cell, home) order, whatever order they came in", inOrder);
+        Parking whole = new Parking(), parts = new Parking();
+        List<Parking.Need> wants = List.of(need("B", "C08", "F", 20, 20, 1, RICH), need("A", "C08", "F", 20, 20, 1, RICH));
+        alloc(whole, st, wants, List.of(new Parking.Lease("A", f, 20, 0, 100)), 1);
+        alloc(parts, st, wants, List.of(new Parking.Lease("A", f, 12, 0, 60), new Parking.Lease("A", f, 8, 0, 40)), 1);
+        check("an incumbent's bays in two leases are its bays (" + bays(parts, "A") + ")", near(bays(parts, "A"), 20) && parts.leases().equals(whole.leases()));
     }
 
     /** Whether an incumbent on a home that is not in the stock leaves no lease behind. */
@@ -1067,6 +1121,13 @@ public class ParkingCheck {
     /** Households brought up to this many cars each: the premise a section states, held before each month it strikes the bays on. */
     static void motorise(Game g, double perHousehold) {
         for (Household h : g.getHouseholdBalance().cells()) if (h.cars < perHousehold) h.cars = perHousehold;
+    }
+
+    /** A cohort's place in (cell, home) order. */
+    static String slot(String cell, HousingInventory.Key home) { return String.format("%-12s %6d %s", cell, home.recipe(), home.dwelling()); }
+
+    static Parking.Lease both(Parking.Lease a, Parking.Lease b) {
+        return new Parking.Lease(a.cell(), a.home(), a.optional() + b.optional(), a.extra() + b.extra(), a.bill() + b.bill());
     }
 
     /** One month, the game's own reports out of the log, the households motorised first when a section says how many cars. */

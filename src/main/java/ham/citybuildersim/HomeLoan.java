@@ -337,30 +337,59 @@ public final class HomeLoan {
         return out;
     }
 
+    /** Numbers of a few longs each, told apart: each number's place among those met, in the order they were met. */
+    static final class Places {
+        private final int wide;
+        private long[] keys;
+        private int count;
+        private int[] slots = new int[64];                                    // open addressing: a number's place and one
+
+        Places(int wide) { this.wide = wide; keys = new long[16 * wide]; }
+
+        int size() { return count; }
+        long part(int place, int i) { return keys[place * wide + i]; }
+
+        /** The place of a number, its first when it is met (then it is the last of size()). */
+        int of(long[] key) {
+            int mask = slots.length - 1, h = slot(key, 0, mask);
+            if (wide == 1) { for (; slots[h] != 0; h = h + 1 & mask) if (keys[slots[h] - 1] == key[0]) return slots[h] - 1; }
+            for (; slots[h] != 0; h = h + 1 & mask) if (Arrays.equals(keys, (slots[h] - 1) * wide, slots[h] * wide, key, 0, wide)) return slots[h] - 1;
+            if ((count + 1) * wide > keys.length) keys = Arrays.copyOf(keys, keys.length * 2);
+            System.arraycopy(key, 0, keys, count * wide, wide);
+            slots[h] = ++count;
+            if (count * 2 > slots.length) {
+                slots = new int[slots.length * 2];
+                mask = slots.length - 1;
+                for (int i = 0; i < count; i++) {
+                    for (h = slot(keys, i * wide, mask); slots[h] != 0; ) h = h + 1 & mask;
+                    slots[h] = i + 1;
+                }
+            }
+            return count - 1;
+        }
+
+        private int slot(long[] from, int at, int mask) {
+            long h = 0;
+            for (int i = 0; i < wide; i++) h = (h ^ from[at + i]) * 0x9E3779B97F4A7C15L;
+            return (int) (h >>> 32) & mask;
+        }
+    }
+
     /**
-     * The partition itself: a band of savings at a time, and in a band the offers in the order of the income they need, so a region
-     * is the one before it with an offer more. A region's tiers are three bits an offer of one long (the tier and one; 0 when it
-     * cannot), so a region met again in another band is one number (AP11: it was an array of every offer, for every cut of every
+     * The regions of a cell, a band of savings at a time, and in a band the offers in the order of the income they need, so a region is
+     * the one before it with an offer more: it is told by the offer it adds (AP11: it was an array of every offer, for every cut of every
      * income in every band, in a map of arrays).
      */
-    static final class Partition {
-        /** The most offers one long holds. */
-        static final int MOST = Long.SIZE / 3;
+    private static abstract class Walk {
+        /** A new band of savings: its regions start from no offer at all. */
+        abstract void band();
+        /** The region has an offer more, bought at a DOWN_TIERS index. */
+        abstract void reach(int offer, int tier);
+        /** The region as it now stands is a share m of the cell's households. */
+        abstract void region(double m);
 
-        private double[] mass = new double[16];
-        private long[] tiers = new long[16];
-        private int count;
-        private int[] slots = new int[64];                                    // open addressing over tiers: a region's place and one
-
-        /** The regions, in the order they were met. */
-        int size() { return count; }
-        double mass(int region) { return mass[region]; }
-        /** The DOWN_TIERS index a region buys the offer at, or -1. */
-        int tier(int region, int offer) { return (int) (tiers[region] >>> 3 * offer & 7) - 1; }
-
-        Partition(Buyer b, Needs[] needs) {
+        final void over(Buyer b, Needs[] needs) {
             int n = needs.length, steps = DOWN_TIERS.length, cuts = 0;
-            if (n > MOST) throw new IllegalArgumentException("A cell weighs at most " + MOST + " offers at once, not " + n);
             if (n == 0 || !(b.savingsMean() > 0)) return;
             // the savings' cuts: what every offer needs at every tier, in order, with whose it is
             double[] at = new double[n * steps];
@@ -396,11 +425,11 @@ public final class HomeLoan {
                     for (; y > 0 && income[byIncome[y - 1]] > income[k]; y--) byIncome[y] = byIncome[y - 1];
                     byIncome[y] = k;
                 }
-                long now = 0;
+                band();
                 for (int x = 0, then; x < held && income[byIncome[x]] < Double.POSITIVE_INFINITY; x = then) {
                     int lo = byIncome[x];
                     double u = Math.max(0, income[lo]);
-                    for (then = x; then < held && Math.max(0, income[byIncome[then]]) == u; then++) now |= (long) band[byIncome[then]] << 3 * byIncome[then];
+                    for (then = x; then < held && Math.max(0, income[byIncome[then]]) == u; then++) reach(byIncome[then], band[byIncome[then]] - 1);
                     double slice = u > 0 ? needs[lo].share(2, band[lo] - 1) : 1;
                     if (then < held && income[byIncome[then]] < Double.POSITIVE_INFINITY) {
                         int hi = byIncome[then];
@@ -408,34 +437,106 @@ public final class HomeLoan {
                                 : needs[hi].share(3, band[hi] - 1) - (u > 0 ? needs[lo].share(3, band[lo] - 1) : 0));
                     }
                     double m = share * slice;
-                    if (m > 0) add(now, m);
+                    if (m > 0) region(m);
                 }
             }
         }
+    }
 
-        private void add(long key, double m) {
-            int mask = slots.length - 1, h = slot(key, mask);
-            for (; slots[h] != 0; h = h + 1 & mask) if (tiers[slots[h] - 1] == key) { mass[slots[h] - 1] += m; return; }
-            if (count == mass.length) { mass = Arrays.copyOf(mass, count * 2); tiers = Arrays.copyOf(tiers, count * 2); }
-            mass[count] = m;
-            tiers[count] = key;
-            slots[h] = ++count;
-            if (count * 2 <= slots.length) return;
-            slots = new int[slots.length * 2];
-            mask = slots.length - 1;
-            for (int i = 0; i < count; i++) {
-                for (h = slot(tiers[i], mask); slots[h] != 0; ) h = h + 1 & mask;
-                slots[h] = i + 1;
-            }
+    /** The regions told apart by every offer's tier: three bits an offer (the tier and one; 0 when it cannot), so a region met again in another band is one number. */
+    private static final class Partition extends Walk {
+        private static final int A_LONG = Long.SIZE / 3;
+
+        private final Places places;
+        private final long[] now;
+        private double[] mass = new double[16];
+
+        Partition(Buyer b, Needs[] needs) {
+            places = new Places(Math.max(1, (needs.length + A_LONG - 1) / A_LONG));
+            now = new long[places.wide];
+            over(b, needs);
         }
 
-        private static int slot(long key, int mask) { return (int) (key * 0x9E3779B97F4A7C15L >>> 32) & mask; }
+        /** The regions, in the order they were met. */
+        int size() { return places.size(); }
+        double mass(int region) { return mass[region]; }
+        /** The DOWN_TIERS index a region buys the offer at, or -1. */
+        int tier(int region, int offer) { return (int) (places.part(region, offer / A_LONG) >>> 3 * (offer % A_LONG) & 7) - 1; }
+
+        @Override void band() { Arrays.fill(now, 0); }
+        @Override void reach(int offer, int tier) { now[offer / A_LONG] |= (long) (tier + 1) << 3 * (offer % A_LONG); }
+        @Override void region(double m) {
+            int r = places.of(now);
+            if (r >= mass.length) mass = Arrays.copyOf(mass, mass.length * 2);
+            mass[r] += m;
+        }
+    }
+
+    /**
+     * The regions told apart by the offers alone, whatever is put down on each: the sets of offers some of the cell can afford, the share of
+     * its households that can afford just those, and of those the part that puts down each tier of each (AP11: what a cell asks for).
+     */
+    static final class Reached extends Walk {
+        private static final int STEPS = DOWN_TIERS.length;
+
+        private final int offers;
+        private final Places sets;
+        private final long[] now;
+        private final int[] at;                                               // where the region's offers are in a set's tiers
+        private int held;
+        private double[] mass, tiers;
+
+        Reached(Buyer b, Needs[] needs) {
+            offers = needs.length;
+            sets = new Places(Math.max(1, (offers + Long.SIZE - 1) / Long.SIZE));
+            now = new long[sets.wide];
+            at = new int[offers];
+            mass = new double[8];
+            tiers = new double[8 * offers * STEPS];
+            over(b, needs);
+        }
+
+        /** The sets, in the order they were met. */
+        int size() { return sets.size(); }
+        double mass(int set) { return mass[set]; }
+        boolean holds(int set, int offer) { return (sets.part(set, offer / Long.SIZE) >>> offer % Long.SIZE & 1) != 0; }
+        /** The share of the cell's households that can afford just this set and put down a tier of the offer. */
+        double down(int set, int offer, int tier) { return tiers[(set * offers + offer) * STEPS + tier]; }
+
+        @Override void band() { Arrays.fill(now, 0); held = 0; }
+        @Override void reach(int offer, int tier) {
+            now[offer / Long.SIZE] |= 1L << offer % Long.SIZE;
+            at[held++] = offer * STEPS + tier;
+        }
+        @Override void region(double m) {
+            int r = sets.of(now);
+            if (r >= mass.length) { mass = Arrays.copyOf(mass, mass.length * 2); tiers = Arrays.copyOf(tiers, tiers.length * 2); }
+            mass[r] += m;
+            for (int x = 0, from = r * offers * STEPS; x < held; x++) tiers[from + at[x]] += m;
+        }
     }
 
     /* ===================== sharing the homes ===================== */
 
-    /** A group of buyers: how many, and the listing indices they would take, in order of preference. */
-    public record Request(double quantity, int[] choices) { }
+    /**
+     * A group of buyers: how many, and the listing indices they would take, in order of preference. A choice may be for some of them
+     * alone (a home for sale to its own tenants): `own` is then the share of the buyers it is for, 0 for a choice anyone may take, and
+     * null when all are anyone's. The buyers of each such choice are others (a household rents one home).
+     */
+    public record Request(double quantity, int[] choices, double[] own) {
+        public Request(double quantity, int[] choices) { this(quantity, choices, null); }
+    }
+
+    /** What share() gave: what each request took of each of its choices, and who was left wanting. */
+    static final class Shared {
+        /** Per request, aligned with its choices. */
+        final double[][] got;
+        /** The askers: every request first, then those who asked on their own for a choice that is theirs alone (its place among the request's choices; -1 for a request), and what each has not got. */
+        int askers;
+        int[] of, own;
+        double[] need;
+        Shared(double[][] got) { this.got = got; }
+    }
 
     /**
      * Shares the supply of each listing among the requests, in rounds. Each
@@ -450,58 +551,76 @@ public final class HomeLoan {
      * CHOICES (entry j is the quantity taken from listing choices[j]), so the
      * memory is the choices asked for and not requests x listings; never more
      * than a listing's supply or a request's quantity.
+     *
+     * A choice for some of the buyers alone: those of them not yet filled ask for it on their own when the request comes to it, and go on
+     * from there by themselves (their own home, and what anyone may take); the rest of the request goes past it in the same round. That is
+     * what one request a tenancy comes to, with one for the buyers no listing sets apart (AP11: a cell of twenty-five tenancies asked
+     * twenty-five times for the same homes).
      */
-    public static double[][] allocate(List<Request> requests, double[] supply) {
-        int r = requests.size();
-        int m = supply.length;
-        double[][] got = new double[r][];
-        int[][] choices = new int[r][];
+    static Shared share(List<Request> requests, double[] supply) {
+        int r = requests.size(), m = supply.length;
         double[] left = new double[m];
         for (int l = 0; l < m; l++) left[l] = supply[l] > 0 ? supply[l] : 0;
-        double[] need = new double[r];
+        Shared s = new Shared(new double[r][]);
+        int[] of = new int[r], own = new int[r], at = new int[r], active = new int[r];   // at: an asker's first choice that may still have supply: a listing gone is gone for good
+        double[] need = new double[r], rest = new double[r];                             // rest: the share of a request's buyers who have not asked on their own
+        int n = 0, askers = r;
         for (int i = 0; i < r; i++) {
             Request q = requests.get(i);
-            choices[i] = q.choices();
-            got[i] = new double[choices[i].length];
+            s.got[i] = new double[q.choices().length];
+            of[i] = i; own[i] = -1; rest[i] = 1;
             need[i] = q.quantity() > 0 ? q.quantity() : 0;
+            if (need[i] > 0) active[n++] = i;
         }
-        int[] pick = new int[r];
-        int[] at = new int[r];   // a request's first choice that may still have supply: a listing gone is gone for good
-        double[] ask = new double[m];
-        double[] share = new double[m];
-        for (int round = 0; round <= m + 1; round++) {
+        double[] ask = new double[m], share = new double[m];
+        for (int round = 0; round <= m + 1 && n > 0; round++) {
             Arrays.fill(ask, 0);
-            boolean any = false;
-            for (int i = 0; i < r; i++) {
-                pick[i] = -1;
-                if (!(need[i] > 0)) continue;
-                int[] ch = choices[i];
-                int j = at[i];
-                while (j < ch.length && !(ch[j] >= 0 && ch[j] < m && left[ch[j]] > 0)) j++;
-                at[i] = j;
-                if (j < ch.length) {
-                    pick[i] = j;
-                    ask[ch[j]] += need[i];
-                    any = true;
+            int kept = 0;
+            for (int x = 0; x < n; x++) {                                                // n grows as tenants ask on their own: they are asked in the same round
+                int a = active[x];
+                Request q = requests.get(of[a]);
+                int[] choices = q.choices();
+                double[] theirs = q.own();
+                int j = at[a];
+                for (; j < choices.length && need[a] > 0; j++) {
+                    int l = choices[j];
+                    if (l < 0 || l >= m || !(left[l] > 0)) continue;
+                    if (theirs == null || !(theirs[j] > 0) || own[a] == j) break;
+                    if (own[a] >= 0) continue;                                           // another tenancy's
+                    if (askers == of.length) {
+                        int more = Math.max(16, askers * 2);
+                        of = Arrays.copyOf(of, more); own = Arrays.copyOf(own, more); at = Arrays.copyOf(at, more);
+                        need = Arrays.copyOf(need, more); rest = Arrays.copyOf(rest, more);
+                    }
+                    if (n == active.length) active = Arrays.copyOf(active, Math.max(16, n * 2));
+                    of[askers] = of[a]; own[askers] = at[askers] = j;
+                    need[askers] = rest[a] > theirs[j] ? need[a] * (theirs[j] / rest[a]) : need[a];
+                    need[a] = Math.max(0, need[a] - need[askers]);
+                    rest[a] = Math.max(0, rest[a] - theirs[j]);
+                    active[n++] = askers++;
                 }
+                at[a] = j;
+                if (j >= choices.length || !(need[a] > 0)) continue;
+                ask[choices[j]] += need[a];
+                active[kept++] = a;
             }
-            if (!any) break;
+            n = kept;
             for (int l = 0; l < m; l++) share[l] = ask[l] > 0 ? (ask[l] <= left[l] ? 1 : left[l] / ask[l]) : 0;
-            for (int i = 0; i < r; i++) {
-                int j = pick[i];
-                if (j < 0) continue;
-                int l = choices[i][j];
-                double take = Math.min(share[l] == 1 ? need[i] : need[i] * share[l], left[l]);
-                got[i][j] += take;
-                need[i] = share[l] == 1 ? 0 : need[i] - take;
+            for (int x = 0; x < n; x++) {
+                int a = active[x], l = requests.get(of[a]).choices()[at[a]];
+                double take = Math.min(share[l] == 1 ? need[a] : need[a] * share[l], left[l]);
+                s.got[of[a]][at[a]] += take;
+                need[a] = share[l] == 1 ? 0 : need[a] - take;
                 left[l] -= take;
             }
-            for (int l = 0; l < m; l++) {
-                if (ask[l] > 0 && share[l] < 1) left[l] = 0;
-            }
+            for (int l = 0; l < m; l++) if (ask[l] > 0 && share[l] < 1) left[l] = 0;
         }
-        return got;
+        s.askers = askers; s.of = of; s.own = own; s.need = need;
+        return s;
     }
+
+    /** share()'s rows: per request, what it took of each of its choices. */
+    public static double[][] allocate(List<Request> requests, double[] supply) { return share(requests, supply).got; }
 
     /**
      * allocate() as one row per request and one column per listing (a listing a request names twice is summed): the whole

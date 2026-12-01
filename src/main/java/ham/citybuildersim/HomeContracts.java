@@ -51,24 +51,26 @@ public final class HomeContracts {
     @SuppressWarnings("unchecked")
     private final List<Contract>[] live = new List[] {new ArrayList<Contract>(), new ArrayList<Contract>()};
     private final int[] first = new int[2];
-    /** What a dollar first lent on each of a kind's contracts owes, bears and pays, in their order: struck by whatever changes a contract (strike()), so a pass over every cell's loans reads three arrays (AP11). */
-    private final double[][] owes = {new double[0], new double[0]}, rates = {new double[0], new double[0]}, pays = {new double[0], new double[0]};
+    /** What a dollar first lent on each of a kind's contracts owes, what that owes times its rate, what it pays, and the principal in it times its rate, in their order: struck by whatever changes a contract (strike()), so a pass over every cell's loans reads arrays (AP11). */
+    private final double[][] owes = {new double[0], new double[0]}, weighs = {new double[0], new double[0]}, pays = {new double[0], new double[0]}, repays = {new double[0], new double[0]};
 
     private void strike(int k) {
         int n = live[k].size();
-        if (owes[k].length != n) { owes[k] = new double[n]; rates[k] = new double[n]; pays[k] = new double[n]; }
+        if (owes[k].length != n) { owes[k] = new double[n]; weighs[k] = new double[n]; pays[k] = new double[n]; repays[k] = new double[n]; }
         for (int i = 0; i < n; i++) {
             Contract c = live[k].get(i);
-            owes[k][i] = c.owes; rates[k][i] = c.rate; pays[k][i] = c.pays;
+            owes[k][i] = c.owes; weighs[k][i] = c.owes * c.rate; pays[k][i] = c.pays; repays[k][i] = c.principal() * c.rate;
         }
     }
 
     /** What a dollar first lent on the kind's contracts owes, from the first(): read only. */
     double[] owes(boolean insured) { return owes[kind(insured)]; }
-    /** ...the rate it bears. */
-    double[] rates(boolean insured) { return rates[kind(insured)]; }
-    /** ...and the payment on it. */
+    /** ...that times the rate it bears. */
+    double[] weighs(boolean insured) { return weighs[kind(insured)]; }
+    /** ...the payment on it. */
     double[] pays(boolean insured) { return pays[kind(insured)]; }
+    /** ...and the principal in that, times the rate. */
+    double[] repays(boolean insured) { return repays[kind(insured)]; }
 
     private static int kind(boolean insured) { return insured ? 1 : 0; }
 
