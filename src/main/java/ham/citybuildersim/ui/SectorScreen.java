@@ -4866,7 +4866,7 @@ final class SectorScreen {
         VBox lines = Kept.column(Palette.GAP_LOOSE);
         // Kept (KP4): a scope a line, by its good and way, so one that comes or goes shifts no other line's nodes.
         for (Haulage.Move move : t.lines()) lines.getChildren().add(Kept.scope(move.good() + "/" + move.way(), () -> moveRow(move)));
-        VBox card = card(head("HOW ITS TONNES MOVE", TONNES_INFO, hint("each good, its legs and their modes · the month billed")),
+        VBox card = card(head("HOW ITS TONNES MOVE", TONNES_INFO, StatementView.narrow() ? null : hint("each good, its legs and their modes · the month billed")),
                 lines);
         if (t.lines().isEmpty()) {
             card.getChildren().add(Kept.scope("none", () -> caption("No tonnes are on record for it this month: its freight shows after the first haul "
@@ -4882,7 +4882,56 @@ final class SectorScreen {
     }
 
     /** One good's way: its name and tonnes, then its legs in the order the tonnes travel. */
-    HBox moveRow(Haulage.Move move) {
+    Region moveRow(Haulage.Move move) {
+        return StatementView.narrow() ? Kept.scope("under", () -> moveRows(move)) : moveRowWide(move);
+    }
+
+    /** ...and in the panel (UX10): its name and tonnes on a line, its legs under it, each half the width; a good in vans says so on a line of its own. */
+    private VBox moveRows(Haulage.Move move) {
+        boolean landed = move.way() == Haulage.Way.LANDED;
+        Label good = Kept.label(move.good().label());
+        good.setWrapText(true);
+        good.setMinWidth(0);
+        good.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        Label much = figure(RefineryView.tonnes(move.tonnes()) + " " + move.way().direction() + " · " + move.way().label(), Palette.SIZE_CAPTION, Palette.TEXT_LABEL);
+        much.setMinWidth(Region.USE_PREF_SIZE);
+        HBox top = Kept.row(Palette.GAP_TIGHT, good, spring(), much);
+        top.setAlignment(Pos.CENTER_LEFT);
+        VBox row = Kept.column(3, top);
+        boolean carried = move.truck() + move.siding() + move.yard() > 0;
+        Node longHaul = move.way().crossed() ? longHaulCell(move, landed) : null;
+        Node city = carried ? cityCell(move, landed) : null;
+        if (longHaul != null && city != null) {
+            row.getChildren().add(Kept.scope("legs", () -> {
+                GridPane legs = equalColumns(2, Palette.GAP);
+                legs.add(landed ? longHaul : city, 0, 0);
+                legs.add(landed ? city : longHaul, 1, 0);
+                return legs;
+            }));
+        } else if (longHaul != null) row.getChildren().add(longHaul);
+        else if (city != null) row.getChildren().add(city);
+        if (!carried) row.getChildren().add(Kept.scope("vans", () -> caption(VANS_WORDS, Palette.TEXT_MUTED)));
+        return row;
+    }
+
+    /** What a good with no city leg in the model says, in the panel. */
+    static final String VANS_WORDS = "city leg: in the business's own vans, not a month's flow, so not counted";
+
+    private Node longHaulCell(Haulage.Move move, boolean landed) {
+        return Kept.scope("long haul", () -> legCell(landed ? "LONG HAUL, IN" : "LONG HAUL, OUT", List.of(
+                tonnesRow(FreightView.Leg.LONG_HAUL, FreightView.Mode.RAIL, move.rail()),
+                tonnesRow(FreightView.Leg.LONG_HAUL, FreightView.Mode.SEA, move.sea()),
+                tonnesRow(FreightView.Leg.LONG_HAUL, FreightView.Mode.WORLD_LORRY, move.lorry())), move.tonnes()));
+    }
+
+    private Node cityCell(Haulage.Move move, boolean landed) {
+        return Kept.scope("city leg", () -> legCell(move.way().crossed() ? (landed ? "CITY LEG, TO THE DOOR" : "CITY LEG, FROM THE DOOR")
+                : "CITY LEG, FROM THE WORKS", List.of(
+                tonnesRow(FreightView.Leg.CITY_LEG, FreightView.Mode.TRUCK, move.truck()),
+                tonnesRow(FreightView.Leg.CITY_LEG, FreightView.Mode.SIDING, move.siding() + move.yard())), move.tonnes()));
+    }
+
+    private HBox moveRowWide(Haulage.Move move) {
         Label good = Kept.label(move.good().label());
         good.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
         VBox name = Kept.column(2, good,
@@ -4891,22 +4940,12 @@ final class SectorScreen {
         name.setMinWidth(MOVE_NAME);
         name.setPrefWidth(MOVE_NAME);
         name.setMaxWidth(MOVE_NAME);
-        double scale = move.tonnes();
         boolean landed = move.way() == Haulage.Way.LANDED;
-        Node longHaul = null;
         // Kept (KP4): each leg is a scope of its own, since a good's legs are not the same two nodes whatever its way.
-        if (move.way().crossed()) {
-            longHaul = Kept.scope("long haul", () -> legCell(landed ? "LONG HAUL, IN" : "LONG HAUL, OUT", List.of(
-                    tonnesRow(FreightView.Leg.LONG_HAUL, FreightView.Mode.RAIL, move.rail()),
-                    tonnesRow(FreightView.Leg.LONG_HAUL, FreightView.Mode.SEA, move.sea()),
-                    tonnesRow(FreightView.Leg.LONG_HAUL, FreightView.Mode.WORLD_LORRY, move.lorry())), scale));
-        }
+        Node longHaul = move.way().crossed() ? longHaulCell(move, landed) : null;
         Node city;
         if (move.truck() + move.siding() + move.yard() > 0) {
-            city = Kept.scope("city leg", () -> legCell(move.way().crossed() ? (landed ? "CITY LEG, TO THE DOOR" : "CITY LEG, FROM THE DOOR")
-                            : "CITY LEG, FROM THE WORKS", List.of(
-                    tonnesRow(FreightView.Leg.CITY_LEG, FreightView.Mode.TRUCK, move.truck()),
-                    tonnesRow(FreightView.Leg.CITY_LEG, FreightView.Mode.SIDING, move.siding() + move.yard())), scale));
+            city = cityCell(move, landed);
         } else {
             // A good in vans has no city leg in the model: said, not drawn.
             city = Kept.scope("vans", () -> {
@@ -5023,6 +5062,7 @@ final class SectorScreen {
             door.setMinWidth(70);
             Label what = caption(bill > 0 ? why : "", Palette.TEXT_MUTED);
             what.setMinWidth(0);
+            what.setWrapText(true);
             HBox.setHgrow(what, Priority.ALWAYS);
             Label money = figure(bill > 0 ? m(bill) : "—", Palette.SIZE_LABEL + 1, bill > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED);
             money.setMinWidth(70);
@@ -5074,7 +5114,7 @@ final class SectorScreen {
         pair.add(Kept.scope("with a siding", () -> planHalf("WITH A SIDING · " + BuildScreen.pct(plant.relief()) + " OFF THE TRUCKS",
                 plant.withSiding(), plant.tonnes())), 1, 0);
         VBox card = card(head(plant.building().toUpperCase() + "'S CITY LEGS", PELLET_INFO,
-                hint("at nameplate · before and after a siding")),
+                StatementView.narrow() ? null : hint("at nameplate · before and after a siding")),
                 caption(String.join(" · ", goods), Palette.TEXT_MUTED), pair);
         card.getChildren().add(caption("A siding saves about " + m(plant.saves()) + " a month of haulage here, at Haulage's quote of "
                 + unitPrice(plant.quote()) + " a tonne.", Palette.TEXT_HEAD));
@@ -7034,7 +7074,7 @@ final class SectorScreen {
             VBox box = Kept.column(Palette.GAP, head("THE BASKETS", "The month's sale, in baskets: what the households "
                             + "needed, a basket a head; what they asked for at the shelf price; what the shops could hand over "
                             + "- their reach at the operating rate, or the shelf if it ran out first; and what they sold.", null),
-                    scaleRows(rows, Math.max(1, most), List.of(), 150, 80, 10),
+                    scaleRows(rows, Math.max(1, most), List.of(), StatementView.narrow() ? 170 : 150, 80, 10),
                     caption(w.limit(), Palette.TEXT_LABEL));
             if (w.limitDoor() != null) {
                 String where = w.limitDoor();
@@ -7047,10 +7087,13 @@ final class SectorScreen {
         });
         left.setMinWidth(0);
         right.setMinWidth(0);
-        left.setPrefWidth(560);
-        right.setPrefWidth(560);
-        HBox.setHgrow(left, Priority.ALWAYS);
-        HBox.setHgrow(right, Priority.ALWAYS);
+        boolean narrow = StatementView.narrow();
+        left.setPrefWidth(narrow ? Region.USE_COMPUTED_SIZE : 560);
+        right.setPrefWidth(narrow ? Region.USE_COMPUTED_SIZE : 560);
+        HBox.setHgrow(left, narrow ? null : Priority.ALWAYS);
+        HBox.setHgrow(right, narrow ? null : Priority.ALWAYS);
+        // ...one under the other in the panel (UX10).
+        if (narrow) return card(head("THE SHELF", null, null), Kept.scope("under", () -> Kept.column(Palette.GAP_LOOSE, left, right)));
         HBox both = Kept.row(24, left, right);
         return card(head("THE SHELF", null, null), both);
     }
@@ -7132,18 +7175,24 @@ final class SectorScreen {
         VBox ins = Kept.scope("in", () -> inputsColumn(sector, flow));
         VBox plant = Kept.scope("plant", () -> plantCard(sector, flow, animate));
         VBox outs = Kept.scope("out", () -> outputsColumn(flow));
-        ins.setPrefWidth(380);
-        ins.setMinWidth(240);
-        HBox.setHgrow(ins, Priority.ALWAYS);
-        outs.setPrefWidth(470);
-        outs.setMinWidth(320);
-        HBox.setHgrow(outs, Priority.ALWAYS);
+        boolean narrow = StatementView.narrow();
+        ins.setPrefWidth(narrow ? Region.USE_COMPUTED_SIZE : 380);
+        ins.setMinWidth(narrow ? 0 : 240);
+        HBox.setHgrow(ins, narrow ? null : Priority.ALWAYS);
+        outs.setPrefWidth(narrow ? Region.USE_COMPUTED_SIZE : 470);
+        outs.setMinWidth(narrow ? 0 : 320);
+        HBox.setHgrow(outs, narrow ? null : Priority.ALWAYS);
+        Node uncounted = flow.counted() ? null : Kept.scope("uncounted",
+                () -> caption("units not counted yet: a month has to run after a load", Palette.TEXT_MUTED));
+        // ...in the panel one under the other (UX10), what goes in over the plant over what comes out: beside each other they are 900 px wide.
+        if (narrow) {
+            VBox c = card(head("WHAT GOES IN, WHAT COMES OUT", FLOW_INFO, null), Kept.scope("down", () -> Kept.column(Palette.GAP_LOOSE, ins, plant, outs)));
+            if (uncounted != null) c.getChildren().add(1, uncounted);
+            return c;
+        }
         HBox row = Kept.row(0, ins, chevron(), plant, chevron(), outs);
         row.setAlignment(Pos.TOP_LEFT);
-        VBox c = card(head("WHAT GOES IN, WHAT THE PLANT MAKES OF IT, WHAT COMES OUT", FLOW_INFO,
-                flow.counted() ? null : Kept.scope("uncounted",
-                        () -> caption("units not counted yet: a month has to run after a load", Palette.TEXT_MUTED))), row);
-        return c;
+        return card(head("WHAT GOES IN, WHAT THE PLANT MAKES OF IT, WHAT COMES OUT", FLOW_INFO, uncounted), row);
     }
 
     /** A chevron between the flow's columns. */
@@ -7288,6 +7337,9 @@ final class SectorScreen {
      * and its posts filled. The landlords' ring is their homes let, with no
      * cascade; with nothing standing the ring is empty and says so.
      */
+    /** The plant's ring and its words, beside the cascade in the panel (UX10). */
+    static final double PLANT_RING = 170;
+
     VBox plantCard(Sector sector, SectorFlow.Flow flow, boolean animate) {
         SectorFlow.Plant p = flow.plant();
         Label count = Kept.label(p.none() ? "nothing standing"
@@ -7328,7 +7380,19 @@ final class SectorScreen {
             card.getChildren().addAll(Kept.scope("rate", () -> {
                 List<Node> out = new ArrayList<>();
                 Region r = ring(p.rate(), Palette.BUSINESS, 96, 10, BuildScreen.pct(p.rate()), 20);
-                out.add(centred(animate ? sweep(r) : r));
+                Node turned = animate ? sweep(r) : r;
+                if (StatementView.narrow()) {
+                    out.add(Kept.scope("beside", () -> {
+                        VBox round = Kept.column(4, centred(turned), centred(caption("of what its plants could make", Palette.TEXT_LABEL)));
+                        round.setMinWidth(PLANT_RING);
+                        round.setAlignment(Pos.CENTER);
+                        HBox both = Kept.row(Palette.GAP_LOOSE, round, cascade(p));
+                        both.setAlignment(Pos.CENTER_LEFT);
+                        return both;
+                    }));
+                    return out;
+                }
+                out.add(centred(turned));
                 out.add(centred(caption("of what its plants could make", Palette.TEXT_LABEL)));
                 out.add(cascade(p));
                 return out;
@@ -7338,9 +7402,10 @@ final class SectorScreen {
                         caption(String.format("posts %,.0f of %,d filled", p.workers(), p.posts()), Palette.TEXT_MUTED)));
             }
         }
-        card.setMinWidth(260);
-        card.setPrefWidth(300);
-        card.setMaxWidth(300);
+        boolean narrow = StatementView.narrow();
+        card.setMinWidth(narrow ? 0 : 260);
+        card.setPrefWidth(narrow ? PanelPieces.CARD_WIDE : 300);
+        card.setMaxWidth(narrow ? PanelPieces.CARD_WIDE : 300);
         card.setStyle("-fx-padding: 12; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 8;"
                 + " -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
         return card;
