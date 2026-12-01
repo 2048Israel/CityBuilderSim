@@ -372,6 +372,22 @@ in `target/SFP1-evidence/merged-0247/component-progress/`; this is the
 completed native component log, while the full picked call remains active.
 The first 1,200-month trace side was writing m926 at that observation.
 
+At 19:39 the latest-main trace equality is complete: all eight current CSV
+pairs at 1,200 months match in whole bytes and filename sets, without any
+excluded columns or files. Together with the zero-month pair, all 16 pairs
+are exact for main `3f045f47b` versus model `484cebcb3`. Both 1,200-month
+native LongPlaytests end `All checks passed.` Main's complete batch exited
+0 (native 1,053 seconds); the final side's batch is still waiting for a
+post-suite JVM while committed memory is 90-91%, so its wrapper exit is
+explicitly pending. The helper compared and archived the already closed
+native CSVs with shell tools, starting no JVM and bypassing no guard. A
+read-only snapshot of the full current matrix directory and concrete
+closed comparison is preserved at
+`target/SFP1-evidence/trace-0247/closed-1940/`; refresh the final evidence
+after the post-suite steps end. ★ This complete latest-main model trace
+is equal, so no ensemble is owed under the resume. The root 58-name native
+call and helper's post-suite job still have to finish before mends.
+
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
