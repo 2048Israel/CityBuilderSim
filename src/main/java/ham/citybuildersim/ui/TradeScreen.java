@@ -1922,6 +1922,7 @@ final class TradeScreen {
         Label name = Kept.label(f.name());
         name.setWrapText(true);
         name.setMaxWidth(width);
+        name.setAlignment(rightAlign ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);   // over its figure, beside its bar
         name.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_BODY)
                 + (rightAlign ? " -fx-text-alignment: right;" : ""));
         Label figure = Kept.label(d(f.amount()));

@@ -82,14 +82,15 @@ alert's two reasons, and Trade's gauge's red: REV-UX12A 6), and the line says wh
   of the five figures' doors swapped (8, 8); the exchange's target dropped (8, 4); "Buy reserves" not buying (8, 2); a partner's row with no door
   (8, 16); "Open wide" not opening its fold (8, 12); the vault's rows without their own scope (8, 1); what is owed with none held (8, 1) and its
   door (8, 1) dropped; the map's door dropped (8, 1); the two shapes of a nation's card under one key (7, 4); the river's labels not held over
-  its foot (2, 1); its label 120 px wide (2, 1); the homes' line (9, 2).
+  its foot (2, 1); its label 100 px wide (2, 1; 112 px hold every name in this PC's font, 128 is the margin for another's); the homes' line (9, 2).
 - **KeptCheck walks the panel** (`moneyInThePanel`, REV-UX12B 2): Trade's six pages and a nation's month after month (72), its picks, folds,
   toggles, table and vault, each page wide and back (74); the Bank's seven and its Overview (55, 57) and the central bank's (104, 106) the same.
   The lists of choices are the wide walk's own, taken out of `kp6Trade` as methods. Red with a force's bar shown by a plain `setVisible`: 2.
   It adds about 5 minutes on this PC. **KeptTimingCheck** costs the panel's Trade Overview and its heaviest page (81, KEPT_TRADE_MS), and the
   Bank's heaviest in the panel (68, KEPT_BANK_MS).
 - **What section 2 found beyond the brief:** in a month of one big band and hairs the river's last labels stood past its foot, over the line
-  under it (wide too, on main): they are pushed back up from the foot (`labelTops`).
+  under it (wide too, on main): they are pushed back up from the foot (`labelTops`). A name at the
+  left side stood at its line's left and its figure at the right: both stand beside the bar.
 - **KeptCheck** 104-106, restated, not weakened: `CENTRAL_LONG` was two of the nine old pages typed in; the pages longer than the bench's
   window are measured now and two at least are asked for. BKH1's held offer was driven on the central bank's income statement, which
   carries no card of the commercial bank's since this batch: it is driven on Capital & owners, the page that measures it, same assertions.
