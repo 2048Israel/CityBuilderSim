@@ -371,6 +371,30 @@ the concrete +85/-6 fixture-only patch without alteration and adopted its
 exact source blob. The running picked call still uses the earlier compiled
 fixture; the repaired branch's native green check is pending after that run.
 
+The repaired fixture's green proof is complete on the identical integrated
+model in the isolated tree: SectorFlowCheck native 0 (33.6 seconds), batch
+0, one of one passing. The automatic box attempt yielded to a newly arriving
+UX9 gate and fell back to the laptop at 82% committed memory. The final
+source is `f5970584f03d37094c95a6def257862d990e6088`; parent review adopted
+only the additional two diagnostic print lines recording the actual tariff.
+Full `src/` comparison then showed no difference between the parent and the
+tested helper tree. SectorFlow's source is
+`d98451d79c3bb79fbc755f4cd1802f14e5e837df` in both. No production source
+has changed since the exact trace comparison.
+
+A second red-on-main call with that final diagnostic source reproduces the
+same fourteen assertions and no premise failure (native 1, batch 4; six
+seconds on gatebox). The direct paid tariff is
+`0.00050828854015431040`, unpaid exactly zero. Both red runs and the green
+run, commands, hashes and native logs are copied to
+`target/SFP1-evidence/pl1-fixture-0245/{baseline,green}/`. The parent accepts
+the exact tested source; it does not replay the same green fixture alone.
+The current picked call retains its earlier compiled fixture and is still
+in the extra CentralBankCheck selected by BankCheck's native substring
+filter (parent AllChecks 42528, child 24976, verified owned at 15:40).
+SaveFileCheck/FRW1 and KeptCheck/Partners have not yet run on this main in
+that call. Their verdicts and final `--fast` remain required.
+
 ### Predecessor checkpoint (historical)
 
 Successor recovery of the completed jobs: the predecessor's other-picks

@@ -444,9 +444,9 @@ public class SectorFlowCheck {
         for (String key : catalogue.keySet()) {
             Sector s = g.getSectors().byKey(key);
             billed.put(key, s.getPowerSurplus());
-            out.printf("      %s invoice snapshot %s m%d: made=%.9f drawn=%.9f surplus=%.9f power=%.9f run=%.9f%n",
+            out.printf("      %s invoice snapshot %s m%d: made=%.9f drawn=%.9f surplus=%.9f tariff=%.17g power=%.9f run=%.9f%n",
                     phase, s.label(), g.getMonth(), s.getPowerMade(), s.getPowerDrawn(), s.getPowerSurplus(),
-                    s.getPowerRatio(), s.getOperatingRate());
+                    g.getEconomyManager().getWorksPricePerWatt(), s.getPowerRatio(), s.getOperatingRate());
             assertTrue("fixture: " + phase + ": " + s.label() + " actually generated a positive surplus before its invoice",
                     s.getPowerMade() > 0 && s.getPowerSurplus() > 0);
         }
