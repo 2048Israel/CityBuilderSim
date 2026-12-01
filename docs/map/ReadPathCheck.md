@@ -1,6 +1,6 @@
 # ReadPathCheck.java - 2,577 lines · 19 methods · 0 constants · harnesses
 
-`ham/citybuildersim/ReadPathCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ReadPathCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Reading the city must not change the city.
 > 

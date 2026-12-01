@@ -370,7 +370,8 @@ public class Forms1900Check {
                         && plant.buildingsStanding() > 0 && plant.getPowerMade() == 0,
                 String.format("grid draw %.1f, coal %.1f, ovens %d", plant.getGridDraw(), plant.getInputAtCapacity(Good.THERMAL_COAL), plant.buildingsStanding()));
         quietly(() -> c.getServicesManager().updateServices());
-        double kw = plant.getGridDraw();
+        // ...what it draws, at the activity the month settled, and its whole draw, which its engines' coal at nameplate is for (PL1).
+        double kw = plant.getGridDraw(), whole = c.getBuildingManager().totalBySector(plant.key(), t -> BuildingsTemplate.isBilledForUtilities(t) ? t.powerBought() : 0);
         double demand0 = grid.getConsumption(), billed0 = grid.getBilledElectricityDraw(), bill0 = plant.getElectricityCost();
         check("fixture: the sector is billed for the power (the bill is a price on the draw)", bill0 > 0 || c.getEconomyManager().getPricePerWatt() == 0);
 
@@ -381,8 +382,8 @@ public class Forms1900Check {
         near("...the city's own power demand falls by the half of the draw", demand0 - grid.getConsumption(), kw / 2, 1e-9);
         near("...so does the billed draw the grid is invoiced on", billed0 - grid.getBilledElectricityDraw(), kw / 2, 1e-9);
         double coalHalf = plant.getSteamCoalAtCapacity();
-        near("...and the coal it burns a month at nameplate is half the draw's kWh at STEAM_COAL_KG_A_KWH, in tonnes", coalHalf,
-                0.5 * kw * HydroSites.KWH_PER_UNIT * Sector.STEAM_COAL_KG_A_KWH / 1000, 1e-9);
+        near("...and the coal it burns a month at nameplate is half the whole draw's kWh at STEAM_COAL_KG_A_KWH, in tonnes", coalHalf,
+                0.5 * whole * HydroSites.KWH_PER_UNIT * Sector.STEAM_COAL_KG_A_KWH / 1000, 1e-9);
         check("...which is its whole coal need, there being no other", plant.isUser(Good.THERMAL_COAL));
         near("...as the market reads it", plant.getInputAtCapacity(Good.THERMAL_COAL), coalHalf, 1e-9);
 
@@ -393,8 +394,8 @@ public class Forms1900Check {
         near("...the city's own power demand falls by exactly the kW it drew", demand0 - grid.getConsumption(), kw, 1e-9);
         near("...and the billed draw by the same", billed0 - grid.getBilledElectricityDraw(), kw, 1e-9);
         double coal = plant.getSteamCoalAtCapacity();
-        near("...the coal need at capacity is the draw in kWh at STEAM_COAL_KG_A_KWH, in tonnes", coal,
-                kw * HydroSites.KWH_PER_UNIT * Sector.STEAM_COAL_KG_A_KWH / 1000, 1e-9);
+        near("...the coal need at capacity is the whole draw in kWh at STEAM_COAL_KG_A_KWH, in tonnes", coal,
+                whole * HydroSites.KWH_PER_UNIT * Sector.STEAM_COAL_KG_A_KWH / 1000, 1e-9);
         near("...and twice share one half's", coal, 2 * coalHalf, 1e-9);
 
         play(c, 1);
