@@ -26,7 +26,7 @@
 
 **Uses:** [BusinessLoan](BusinessLoan.md) (1)
 
-**Used by (5):** [BankFailureCheck](BankFailureCheck.md), [BusinessDebtManager](BusinessDebtManager.md), [CreditCheck](CreditCheck.md), [Game](Game.md), [LongPlaytest](LongPlaytest.md)
+**Used by (6):** [BankFailureCheck](BankFailureCheck.md), [BusinessDebtManager](BusinessDebtManager.md), [CreditCheck](CreditCheck.md), [Game](Game.md), [HomeMarketCheck](HomeMarketCheck.md), [LongPlaytest](LongPlaytest.md)
 
 ## Constants
 

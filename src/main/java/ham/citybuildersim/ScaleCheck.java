@@ -1868,7 +1868,7 @@ public class ScaleCheck {
             JsonObject parking = d.getAsJsonObject("parking");
             named(parking.get("pools"), k, "structures", "supply", "included", "privateBays", "privateUsed", "includedUsed", "lettable",
                     "carry", "demand", "unserved", "receipts", "commonCash", "callDue", "commonReceived", "recovered", "addedNeed",
-                    "commonInterest");
+                    "commonInterest", "commonCarry", "service", "callService");
             named(parking.get("leases"), k, "optional", "extra", "bill");
             whole(parking, "unservedByCell", k);
             for (String key : new String[] { "noSupply", "fullPool", "pricedOut", "noHome", "outside", "newCarWeight" }) scalar(parking, key, k);
@@ -1883,6 +1883,15 @@ public class ScaleCheck {
                 JsonObject pool = q.getAsJsonObject();
                 pool.add("receipts", new JsonPrimitive(billed.getOrDefault(pool.get("recipe").getAsInt(), 0.0)));
             }
+        }
+        // HO1: the sellers who must (their homes and what is owed on them), the common accounts, the month's trades and flows grow with
+        // the city; a price, a charge per home and a share stay, and the households' positions are per household and stay (cells, below).
+        if (d.has("homeMarket") && !d.get("homeMarket").isJsonNull()) {
+            JsonObject homes = d.getAsJsonObject("homeMarket");
+            named(homes.get("classes"), k, "tradeQuantity", "tradeValue", "listedVacant", "listedOccupied");
+            named(homes.get("cohorts"), k, "homes", "basis", "balance", "rateWeight", "owedLoan", "owedFee", "owedTax", "owedCost");
+            named(homes.get("accounts"), k, "cash", "callDue", "callService", "due", "received", "paid", "facility", "drawn");
+            whole(homes, "flows", k);
         }
         // ...and what the households were billed for parking the month before (HouseholdBalance.getLastParkingBilled()): money, K times.
         scalar(d, "householdParkingBilled", k);

@@ -2080,9 +2080,15 @@ final class GovernmentScreen {
             who.add(new Payer(sector.label(), em.getPropertyTaxFor(sector),
                     String.format("%.2f%%", policy.effectivePropertyRate(sector) * 100)));
         }
-        return payers("by the sector it is assessed on, at its rate",
+        NationalAccounts na = em.getNationalAccounts();
+        who.add(new Payer("Owners of homes", na.getHomePropertyTax(),
+                String.format("%.2f%%", policy.effectivePropertyRate(ui.game.getSectors().realEstate()) * 100)));
+        who.add(new Payer("Buyers of homes, at the closing", na.getHomeClosingTax(), String.format("%.2f%%", HomeLoan.CLOSING_TAX * 100)));
+        return payers("by the sector it is assessed on, at its rate, and by the owners and buyers of homes",
                 "Assessed on land plus buildings at what that sector's own balance sheet "
-                + "claims they are worth - a business is taxed on the value it books. The "
+                + "claims they are worth - a business is taxed on the value it books. The owners of "
+                + "homes are taxed on theirs at Real Estate's rate, as they pay it, and their buyers on "
+                + "the price, once. The "
                 + "city's own buildings are exempt: taxing them would move money from one "
                 + "pocket to the other and make the utilities look worse for nothing.", who, total, colour);
     }
@@ -2150,9 +2156,10 @@ final class GovernmentScreen {
     /** P21: the mortgage insurance. */
     static String insuranceInfo() {
         return String.format("The landlords pay the city %.2f%% of every mortgage it insures - CMHC's premium on "
-                + "rental housing, added to the loan - and when a landlord's debt is written down the city "
-                + "pays the bank what came off its mortgages, whatever the treasury holds: a guarantee is "
-                + "a promise. A premium is booked the month it is paid, where CMHC would earn it over "
+                + "rental housing, added to the loan - and the buyers of homes who put less than a fifth down "
+                + "CMHC's premium on theirs. When a landlord's debt is written down, or an insured home sells for less "
+                + "than its defaulted loan, the city pays the bank what came off the mortgages, whatever the treasury "
+                + "holds: a guarantee is a promise. A premium is booked the month it is paid, where CMHC would earn it over "
                 + "the life of the loan.", Mortgage.premiumRate() * 100);
     }
 
@@ -2169,14 +2176,16 @@ final class GovernmentScreen {
         NationalAccounts na = ui.game.getEconomyManager().getNationalAccounts();
         double net = credit.getPremiumsTotal() - credit.getInsuredWrittenOffTotal();
         return column(noteLine("this month and since founding", insuranceInfo(), STATEMENT - 22),
-                statementLine("Mortgages written this month", String.valueOf(credit.getMortgagesWrittenThisMonth())),
+                statementLine("Landlords' mortgages written this month", String.valueOf(credit.getMortgagesWrittenThisMonth())),
                 statementLine("Premiums taken", moneyFull(na.getMortgagePremiums())),
+                statementLine("...of them the home buyers'", moneyFull(na.getHomePremiums())),
                 statementLine("Claims paid the bank", moneyFull(na.getMortgageClaims())),
-                statementLine("Premiums since founding", moneyFull(credit.getPremiumsTotal())),
-                statementLine("Claims since founding", moneyFull(credit.getInsuredWrittenOffTotal())),
-                statementLine(net >= 0 ? "The insurance is ahead by" : "The insurance is behind by",
+                statementLine("...of them on owners' loans", moneyFull(na.getHomeClaims())),
+                statementLine("Landlords' premiums since founding", moneyFull(credit.getPremiumsTotal())),
+                statementLine("Landlords' claims since founding", moneyFull(credit.getInsuredWrittenOffTotal())),
+                statementLine(net >= 0 ? "On the landlords the insurance is ahead by" : "On the landlords the insurance is behind by",
                         moneyFull(Math.abs(net)), net >= 0 ? Palette.GOOD : Palette.BAD),
-                statementLine("Insured mortgages outstanding", moneyFull(credit.getInsuredPrincipal())));
+                statementLine("Landlords' insured mortgages outstanding", moneyFull(credit.getInsuredPrincipal())));
     }
 
     /* ------------------------------ what it spends ------------------------------ */

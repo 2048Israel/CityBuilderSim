@@ -385,7 +385,8 @@ public class SectorStatementCheck {
             t("3 the sheet's debt is what it owes at the month's close").near(now.bondsPayable(),
                     em.getBusinessDebtManager().getPrincipal(s.key()), at);
             t("3 ...its buildings and land what it holds at the close").near(now.buildings() + now.land(),
-                    g.getBuildingManager().getBuildingsValueBySector(s.key()) + em.landValueOf(s), at);
+                    g.getBuildingManager().getBuildingsValueBySector(s.key()) + em.landValueOf(s)
+                            - (s == g.getSectors().realEstate() ? em.homesHeldElsewhereValue() : 0), at);   // HO1: less the homes it sold
             t("3 liabilities and equity are the total assets").near(sheet.now(SectorStatements.TOTAL_CLAIMS),
                     sheet.now(SectorStatements.TOTAL_ASSETS), at);
             if (!then.isEmpty()) {

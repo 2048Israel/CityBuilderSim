@@ -105,6 +105,43 @@ public final class HousingChoiceCheck {
         p=HousingChoice.completePaidExcess(ds,List.of(a,recurring),old,7);
         check("new recurring costs count against the original source",p.moved()==0&&p.leases().equals(old));
     }
+    /**
+     * What is crowded still once the paid excess has doors of its own (HO1, 2026-12-01: KeptCheck's city stopped its month here on the gate box). The crowded total is the
+     * leases' households past their doors, summed as they were placed, and the moved total is summed by cell: where every paid half finds a door the two are one
+     * quantity added in two orders, and the moved can stand a rounding over the crowded.
+     */
+    static void crowdedTotals(){
+        System.out.println("--- what is crowded still: the two totals are one quantity summed in two orders, and the guests are never counted out ---");
+        int over=0,books=0;boolean all=true,none=true,kept=true;double widest=0;
+        for(int n=3;n<60;n++){
+            List<HousingChoice.Demand> ds=new ArrayList<>();List<HousingChoice.Lease> book=new ArrayList<>();double doors=0,crowded=0,halves=0;
+            double[] a=new double[n];for(int i=0;i<n;i++){a[i]=.1*(i+1)/(1+.37*n);doors+=a[i];}
+            var home=o("A-sum",doors*(1+1e-9),6,120,1,0,false,20);var spare=o("B-sum",3*doors,6,120,1,0,false,20);
+            for(int i=0;i<n;i++){String key="half-"+i;ds.add(d(key,2*a[i],2,0,0,30));
+                book.add(new HousingChoice.Lease(key,home.key(),a[i],20*a[i],2*a[i],new HousingChoice.Funding(0,2*a[i],0)));}
+            for(var l:book){crowded+=l.households()-l.count();halves+=l.funding().half()/2;}
+            var p=HousingChoice.completePaidExcess(ds,List.of(home,spare),book,7);books++;
+            all&=Math.abs(p.moved()-halves)<=FamilyModel.packingRounding(halves);
+            if(p.moved()>crowded){over++;widest=Math.max(widest,(p.moved()-crowded)/crowded);}
+            none&=HousingMarket.stillCrowded(crowded,p.moved(),0,"check")<=FamilyModel.packingRounding(crowded);
+            // ...and with guests in the city, counted crowded and hosted beside them
+            for(double hosted:new double[]{.02,3}){
+                double left=HousingMarket.stillCrowded(hosted+crowded,p.moved(),hosted,"check");
+                kept&=left>=hosted-FamilyModel.packingRounding(hosted)&&left-hosted<=FamilyModel.packingRounding(hosted+crowded);
+            }
+        }
+        check("fixture: every paid half of the "+books+" books moves to a door of its own",all);
+        check("fixture: in some of them the moved total is a rounding over the crowded one ("+over+", at most "+widest+" of it)",over>0&&widest<=1e-12);
+        check("...and nobody is crowded still, to a rounding, in any: no month stops on the last digit of a sum",none);
+        check("...with guests beside them, the crowded still are the guests, to the same rounding",kept);
+        near("somebody crowded still is the difference exactly, as it was",HousingMarket.stillCrowded(5,2,1.5,"check"),5-2.0);
+        check("...the guests whole at a rounding under them",HousingMarket.stillCrowded(500.02,500.02-.02+1e-12,.02,"check")==.02);
+        for(double[] erased:new double[][]{{1,1+1e-9,0},{5,4,1+1e-9},{500.02,500.01,.02}}){
+            boolean stopped=false;
+            try{HousingMarket.stillCrowded(erased[0],erased[1],erased[2],"check");}catch(IllegalStateException e){stopped=e.getMessage().contains("erases emergency provenance");}
+            check("the fault: "+erased[1]+" moved of "+erased[0]+" crowded with "+erased[2]+" hosted takes somebody who paid no half, and stops",stopped);
+        }
+    }
     static void fractionalExcessBook(){
         System.out.println("--- fractional new books keep old claims exact under running and coalesced stock caps ---");
         boolean stock=true,sources=true,claims=true,resources=true;int frames=0;
@@ -159,6 +196,7 @@ public final class HousingChoiceCheck {
         tenureFollowsThePeople();
         mixedContracts();
         paidExcessContracts();
+        crowdedTotals();
         fractionalExcessBook();
         retainedHalfLeases();
         System.out.println("--- suitable placements before preferences; studios cannot take children ---");

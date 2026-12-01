@@ -121,6 +121,11 @@ import java.util.List;
  *   runPrivateInvestment()'s claims (0.7.11)
  *                             not         budget line (mortgage insurance claims),
  *                                         paid through treasuryPays()
+ *   receiveHomeMarketCash(), payHomeClaims() (HO1)
+ *                             JOURNALLED and budget lines, as HT1's taxes are: the owners' property
+ *                                         tax, the closing tax, the premiums and the claims on their
+ *                                         insured loans; the budget's lines are struck from these
+ *                                         entries at the bottom of the month (HOME_LINES)
  *   processBuildOrder()       not         budget line (capital spending)
  *   demolish(), demolishShell(), restartShell(), buyOutAndDemolish() (0.7.22)
  *                             not         budget lines (capital spending; a buy-out's
@@ -211,17 +216,29 @@ public final class TreasuryJournal {
     /** Last month's lines, in the order they happened. Empty until a month has closed. */
     public List<Entry> lastMonth() { return closed; }
 
-    /** HT1 receipts are in the budget already; kept in the journal, outside the cash bridge's adjustments. */
-    private static boolean budgetRevenue(Entry e) {
-        return "Capital gains tax".equals(e.label()) || "Dividend tax".equals(e.label()) || "Unclaimed estates and receipts".equals(e.label());
+    /** What the owners of homes and their market pay the treasury, and what its insurance of their loans pays the bank (HO1): the entries the budget's lines are struck from. */
+    static final String HOME_PROPERTY_TAX = "Property tax on owned homes", FORCED_SALE_TAX = "Property tax on forced sales",
+            HOME_CLOSING_TAX = "Home closing tax", HOME_PREMIUMS = "Home mortgage insurance premiums", HOME_CLAIMS = "Home mortgage insurance claims";
+    private static final java.util.Set<String> HOME_LINES = java.util.Set.of(HOME_PROPERTY_TAX, FORCED_SALE_TAX, HOME_CLOSING_TAX, HOME_PREMIUMS, HOME_CLAIMS);
+
+    /** HT1's receipts and HO1's home lines are in the budget already; kept in the journal, outside the cash bridge's adjustments. */
+    private static boolean budgetLine(Entry e) {
+        return "Capital gains tax".equals(e.label()) || "Dividend tax".equals(e.label()) || "Unclaimed estates and receipts".equals(e.label())
+                || HOME_LINES.contains(e.label());
     }
 
-    public List<Entry> bridgeLines() { return closed.stream().filter(e -> !budgetRevenue(e)).toList(); }
+    /** What the month in progress has recorded under a label: the figure a budget line is struck from (HO1). */
+    double pending(String label) {
+        for (Entry e : pending) if (e.label().equals(label)) return e.amount();
+        return 0;
+    }
+
+    public List<Entry> bridgeLines() { return closed.stream().filter(e -> !budgetLine(e)).toList(); }
 
     /** The sum of last month's lines - what the journal explains of the bridge's last row. */
     public double lastMonthTotal() {
         double total = 0;
-        for (Entry e : closed) if (!budgetRevenue(e)) total += e.amount();
+        for (Entry e : closed) if (!budgetLine(e)) total += e.amount();
         return total;
     }
 

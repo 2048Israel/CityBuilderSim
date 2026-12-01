@@ -3208,7 +3208,7 @@ final class BankScreen {
                             credit.allMortgagesInsured() ? null : Palette.BAD))));
         }
         c.getChildren().addAll(
-                cardLine("Claims the city paid it this month", mFull(na.getMortgageClaims()), null),
+                cardLine("Claims the city paid it this month", mFull(na.getMortgageClaims() - na.getHomeClaims()), null),
                 cardLine("...and over the city's life", mFull(credit.getInsuredWrittenOffTotal()), Palette.TEXT_MUTED));
         return c;
     }

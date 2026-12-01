@@ -445,6 +445,9 @@ public final class TownGridCheck {
         Game g = settledTown("pace-hand", PACE_WARM_MONTHS, 0);
         BuildingManager bm = g.getBuildingManager();
         BuildingsTemplate school = named(g, "Middle School");
+        // HO1 (2026-12-01): ...until the whole order is within the threshold, not its first point: the town's queue was 15.10 months of 20.91 and the school's own
+        // points went past it (282 of them on his book). Nothing is ordered in the meantime, so the queue falls by what the crews build.
+        quietly(() -> { for (int k = 0; k < PACE_WARM_MONTHS && g.quoteBuild(school, 1).abroadPoints > 0; k++) g.simulateMonths(1); });
         String key = ConstructionControl.keyOf(school);
         double queued = bm.monthsQueued(), threshold = bm.thresholdMonths();
         Game.BuildResult[] built = new Game.BuildResult[2];
