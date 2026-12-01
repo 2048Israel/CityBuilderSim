@@ -415,6 +415,11 @@ public final class GlobePicture {
         }
     }
 
+    /** Whether the data's pictures are being made (prepare()). */
+    public static boolean making(EarthData d) {
+        synchronized (KEPT) { return MAKING.containsKey(d.identity()); }
+    }
+
     /** As at the game's start - no picture kept, no city's map opened: a check's, to see one made again. */
     static void forgetForTest() {
         synchronized (KEPT) { KEPT.clear(); }

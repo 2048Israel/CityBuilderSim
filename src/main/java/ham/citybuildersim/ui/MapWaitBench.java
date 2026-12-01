@@ -146,6 +146,9 @@ public final class MapWaitBench {
         pictureAgain();
     }
 
+    /** Whether a move's load would leave the view as it stands: it lacks nothing. */
+    public boolean lacksNothing() throws Exception { return fx(() -> map().viewSettled()); }
+
     /** The picture to be asked for again by the next frame. */
     public void pictureAgain() throws Exception {
         fx(() -> {

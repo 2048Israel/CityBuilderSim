@@ -2434,16 +2434,21 @@ final class MapView {
         gc.setFont(Palette.Fonts.monoFont(Palette.SIZE_BODY));
     }
 
+    /** The dots' deposits found, if they are not in hand, or asked for (DepositMarks.Near): whether those in hand are this city's as it stands. */
+    private boolean dotsFound(CityLand land, LandMarket market) {
+        long key = landKey(land, market);
+        if (nearFields.holds(land, key)) return true;
+        double r = LandMap.offersReach(land, market) + 1;
+        double ox = land.siteX() + 0.5, oy = land.siteY() + 0.5;
+        double cells = Math.pow(Math.ceil(2 * r / World.CELL) + 1, 2);
+        if (cells > FIELD_CELLS_MOST) nearFields.none(land, key);
+        else nearFields.find(land, key, ox - r, oy - r, ox + r, oy + r, FIELDS_MOST, this::readAway);
+        return nearFields.holds(land, key);
+    }
+
     /** The fields in and about the city's land and offers, each a dot in its resource's colour, sized by its sites - the far views' deposits (spec-land 2.6). */
     private void deposits(GraphicsContext gc, MapFrame f, CityLand land, LandMarket market) {
-        long key = landKey(land, market);
-        if (!nearFields.holds(land, key)) {
-            double r = LandMap.offersReach(land, market) + 1;
-            double ox = land.siteX() + 0.5, oy = land.siteY() + 0.5;
-            double cells = Math.pow(Math.ceil(2 * r / World.CELL) + 1, 2);
-            if (cells > FIELD_CELLS_MOST) nearFields.none(land, key);
-            else nearFields.find(land, key, ox - r, oy - r, ox + r, oy + r, FIELDS_MOST, this::readAway);
-        }
+        dotsFound(land, market);
         for (Deposit d : nearFields.found()) {
             double x = f.screenX(d.x() + 0.5), y = f.screenY(d.y() + 0.5);
             if (x < -10 || y < -10 || x > f.width() + 10 || y > f.height() + 10) continue;
@@ -6071,6 +6076,8 @@ final class MapView {
         final Set<Long> stuckNodes = new HashSet<>(), stuckCharts = new HashSet<>();
         final Set<Long> stuckTiles = new HashSet<>();
         final Set<CityMap.District> stuckPictures = new HashSet<>();
+        /** Whether a view was passed whose deposits never came back: no view waits for them after (MWT1). */
+        boolean stuckDeposits;
         /** Month, then (cache index and tile key) to the tile's picture; and (cache index and tile key) to the copies by stamp. */
         final HashMap<Integer, HashMap<Long, TileCopy>> tilesAt = new HashMap<>();
         final HashMap<Long, List<TileCopy>> tileCopies = new HashMap<>();
@@ -6130,6 +6137,8 @@ final class MapView {
             p.pinned = on;
             if (!on) p.trim();
         }
+        farFields.pin(on);
+        nearFields.pin(on);
     }
 
     /**
@@ -6195,7 +6204,7 @@ final class MapView {
                 if (System.nanoTime() > until) break;
                 continue;
             }
-            if (WORKER.getActiveCount() == 0 && WORKER.getQueue().isEmpty()) {
+            if (WORKER.getActiveCount() == 0 && WORKER.getQueue().isEmpty() && !pictureComing()) {
                 long now = System.nanoTime();
                 if (m.idleSince == 0) {
                     m.idleSince = now;
@@ -6218,6 +6227,7 @@ final class MapView {
         m.stuckNodes.addAll(nodesAsked);
         m.stuckCharts.addAll(chartsAsked);
         m.stuckPictures.addAll(picturesAsked);
+        if (!depositsLoaded()) m.stuckDeposits = true;
         m.passing = true;
         try { scanView(m, false, 0); } finally { m.passing = false; }
         m.next++;
@@ -6293,7 +6303,7 @@ final class MapView {
      * those a passed view left stuck), and everything the draw would read is in and current - on the plane at a tile level every tile
      * in view has a picture, at FAR every node has its colours and is not a partial one still waiting for pictures it would be given;
      * on the globe in the GROUND tier the same for the plane's nodes near the city and every chart node in range. The PICTURE tier
-     * lacks nothing.
+     * lacks nothing but the planet's first picture while it is being made; and the deposits a view on the plane draws are in hand (MWT1).
      */
     private boolean loadSettled(MoveLoad m) {
         if (tiles == null) return false;
@@ -6303,13 +6313,31 @@ final class MapView {
             if (!m.stuckPictures.contains(d)) return false;
             m.deficient = true;
         }
-        return scanView(m, false, 0);
+        if (m.stuckDeposits) m.deficient = true;
+        else if (!depositsLoaded()) return false;
+        return !pictureComing() && scanView(m, false, 0);
+    }
+
+    /** Whether the deposits the view as it stands draws are in hand, or the world's cells they are found in; else they are asked of WORKER (MWT1). */
+    private boolean depositsLoaded() {
+        if (onGlobe() || !ui.prefs.isResourcesOnMap()) return true;
+        CityLand land = ui.game.getCityLand();
+        LandMarket market = ui.game.getLandManager().getMarket();
+        int level = frame().level();
+        if (level == MapFrame.L1 || level == MapFrame.L2) return dotsFound(land, market);
+        return level != MapFrame.FAR || farFields.loaded(land, landKey(land, market), frame(), this::readAway);
+    }
+
+    /** Whether the view as it stands is the planet's and the planet's first picture is being made: what a move's load waits for since it is no longer made as the city opens (MWT1). */
+    private boolean pictureComing() {
+        if (!onGlobe()) return false;
+        pictureUp();
+        return globeData != null && GlobePicture.best(globeData) == null && GlobePicture.making(globeData);
     }
 
     /** The cells of the view being loaded, as loadSettled() reads them; with {@code record} (the view settled, a move across months) each is copied into the month's store. */
     private boolean scanView(MoveLoad m, boolean record, int month) {
         if (onGlobe()) {
-            pictureUp();
             if (globe.tier() != GlobeFrame.GROUND) return true;
             long[] r = globeNodes(globe);
             if (r != null) {

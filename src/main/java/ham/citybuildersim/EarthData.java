@@ -672,21 +672,36 @@ public final class EarthData implements AutoCloseable {
        there is no ring to wait in.
 
        THE CEILING. A thread at the least priority that another waits for holds
-       it up for as long as the machine leaves it unrun. So a thread that looks a
-       tile up or reads one, or that holds a lock of the Earth's over work - a
-       world's build, the geology, the ranking - runs at NORM_PRIORITY while it
-       does (EarthMemory.ceiling(), backTo()), whoever it is; the land quotes'
-       threads are at the least priority the rest of the time, as WN5d measured
-       they must be.
+       it up for as long as the machine leaves it unrun. So a thread that holds a
+       lock of the Earth's - the cache's, for a look-up; a world's build, the
+       geology, the ranking, over work - runs at NORM_PRIORITY while it does
+       (EarthMemory.ceiling(), backTo()), whoever it is; and one that reads a tile
+       at the least priority is lifted to it by the first that waits for that tile
+       and is not at the least itself (Reading.await()). A land quote's threads are
+       at the least priority the rest of the time, a tile nobody else wants
+       included, as WN5d measured they must be.
        ===================================================================== */
 
     /** One blob being read by one thread; the threads that want it wait here for its bytes, or for the mark given up. */
     private static final class Reading {
+        private final Thread by = Thread.currentThread();
         private byte[] bytes;
         private boolean over;
+        /** Whether one that is not at the least priority waits. */
+        private volatile boolean waited;
 
-        /** The bytes once they are in, null when the read failed. An interrupt is kept for after. */
-        synchronized byte[] await() {
+        /** The reader, at its own priority for the read - but where one waits already: that one's lift may have come before this. */
+        void begin(int own) {
+            EarthMemory.backTo(own);
+            if (waited) EarthMemory.ceiling();
+        }
+
+        /** The bytes once they are in, null when the read failed; the reader is lifted for a waiter whose own priority is normal or over. An interrupt is kept for after. */
+        synchronized byte[] await(int own) {
+            if (!over && own >= Thread.NORM_PRIORITY) {
+                waited = true;
+                if (by.getPriority() < Thread.NORM_PRIORITY) by.setPriority(Thread.NORM_PRIORITY);
+            }
             boolean interrupted = false;
             while (!over) {
                 try {
@@ -723,7 +738,7 @@ public final class EarthData implements AutoCloseable {
                         reading.put(key, r = new Reading());
                     }
                 }
-                byte[] got = mine ? readBlob(l, i, pos, len, expect, key, r) : r.await();
+                byte[] got = mine ? readBlob(l, i, pos, len, expect, key, r, was) : r.await(was);
                 if (got != null) return got;
             }
         } finally {
@@ -731,13 +746,25 @@ public final class EarthData implements AutoCloseable {
         }
     }
 
-    /** A blob read and inflated on this thread with no lock held, kept, and handed to the threads that waited; its mark is given up whatever happens. */
-    private byte[] readBlob(Layer l, int i, long pos, int len, int expect, long key, Reading r) {
+    /** A list read out of the data published under the cache's lock, the first made kept. */
+    private void publish(Runnable list) {
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (cache) { list.run(); }
+        } finally {
+            EarthMemory.backTo(was);
+        }
+    }
+
+    /** A blob read and inflated on this thread with no lock held, at its own priority until one waits (Reading), kept, and handed to the threads that waited; its mark is given up whatever happens. */
+    private byte[] readBlob(Layer l, int i, long pos, int len, int expect, long key, Reading r, int own) {
         byte[] out = null;
         try {
+            r.begin(own);
             out = inflated(l, i, pos, len, expect);
             return out;
         } finally {
+            EarthMemory.ceiling();        // for the cache's lock; blob() puts it back
             try {
                 synchronized (cache) {
                     reading.remove(key);
@@ -1003,7 +1030,7 @@ public final class EarthData implements AutoCloseable {
                 String[] f = line.split("\t", -1);
                 list.add(new Province(Integer.parseInt(f[0]), f[1], f[2], f[3], Double.parseDouble(f[4])));
             }
-            synchronized (cache) { if (provinces == null) provinces = Collections.unmodifiableList(list); }
+            publish(() -> { if (provinces == null) provinces = Collections.unmodifiableList(list); });
         }
         return provinces;
     }
@@ -1025,7 +1052,7 @@ public final class EarthData implements AutoCloseable {
                 String[] f = line.split("\t", -1);
                 list.add(new Place(f[0], f[1].isEmpty() ? f[0] : f[1], f[2], Double.parseDouble(f[3]), Double.parseDouble(f[4]), Long.parseLong(f[5])));
             }
-            synchronized (cache) { if (places == null) places = Collections.unmodifiableList(list); }
+            publish(() -> { if (places == null) places = Collections.unmodifiableList(list); });
         }
         return places;
     }
@@ -1325,7 +1352,7 @@ public final class EarthData implements AutoCloseable {
                 if (f.length < 3) throw new IllegalStateException("earth data: landmass line " + (list.size() + 1) + " has " + f.length + " fields: " + line);
                 list.add(new Landmass(list.size() + 1, Double.parseDouble(f[0]), Long.parseLong(f[1]), f[2]));
             }
-            synchronized (cache) { if (landmasses == null) landmasses = Collections.unmodifiableList(list); }
+            publish(() -> { if (landmasses == null) landmasses = Collections.unmodifiableList(list); });
         }
         return landmasses;
     }

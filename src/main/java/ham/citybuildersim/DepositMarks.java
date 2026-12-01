@@ -136,6 +136,9 @@ public final class DepositMarks {
        Until the cells come back the deposits found last are drawn; then the
        view is drawn again, whatever the player does. A month or a purchase that
        moves the land's key asks the world for nothing: the cells are in hand.
+       A replay's move is loaded before it runs and asks for nothing while it
+       does (CM1), so its load asks for each view's cells (loaded()) and every
+       one that comes back is held until the move ends (pin()).
        ===================================================================== */
 
     /** What reads the world away from the screen's thread: runs `world` there, then `back` on the screen's - whether it failed or not - and has the view drawn again. */
@@ -147,10 +150,17 @@ public final class DepositMarks {
         private final boolean old;
         private final long key;
         private final int x0, y0, across, down;
+        /** Those in hand when these were asked for, until these are read: what they hold is not read again. */
+        private List<Cells> hand;
         private CityLand.CellFields[][] of;
+        /** Whether they are still wanted: a read begun after they are not is not made. */
+        private volatile boolean wanted = true;
+        /** Whether they came back unread. */
+        private boolean failed;
 
         /** For the cells `under` a box (CityLand.cellsUnder(): a rectangle, row by row), of the city's world, the old world's too where the city holds ground under it; asked while the land's key was `key`. */
-        Cells(CityLand land, long key, int[] under) {
+        Cells(CityLand land, long key, int[] under, List<Cells> hand) {
+            this.hand = hand;
             world = land.key();
             old = land.oldWorldHoldings() > 0;
             this.key = key;
@@ -169,61 +179,113 @@ public final class DepositMarks {
             for (Resource r : kinds) {
                 if (!r.inFields()) continue;
                 CityLand.CellFields[] cells = all[r.ordinal()] = new CityLand.CellFields[across * down];
-                for (int i = 0; i < cells.length; i++) cells[i] = CityLand.worldFields(w, (y0 + i / across) * World.CELLS + x0 + i % across, r, old);
+                for (int i = 0; i < cells.length; i++) {
+                    int cell = (y0 + i / across) * World.CELLS + x0 + i % across;
+                    cells[i] = inHand(r, cell);
+                    if (cells[i] == null) cells[i] = CityLand.worldFields(w, cell, r, old);
+                }
             }
             of = all;
+            hand = List.of();
         }
 
         /** Whether read() ran to its end. */
         boolean isRead() { return of != null; }
 
-        /** Whether the cells `under` a box are among them, for this city. */
-        boolean hold(CityLand land, int[] under) {
-            if (!world.equals(land.key()) || (!old && land.oldWorldHoldings() > 0)) return false;
-            if (under.length == 0) return true;
-            int a = under[0], b = under[under.length - 1];
-            return a % World.CELLS >= x0 && a / World.CELLS >= y0 && b % World.CELLS < x0 + across && b / World.CELLS < y0 + down;
+        private CityLand.CellFields inHand(Resource r, int cell) {
+            for (Cells c : hand) if (c.world.equals(world) && c.old == old && c.holds(cell)) return c.fields(r, cell);
+            return null;
         }
 
-        /** The fields of a resource in a box as this city sees them: LandMap.fieldsIn(), from the cells in hand. */
-        List<Deposit> find(CityLand land, Resource r, double bx0, double by0, double bx1, double by1, int most) {
-            return LandMap.fieldsIn(land, r, bx0, by0, bx1, by1, most,
-                    cell -> land.fieldsIn(of[r.ordinal()][(cell / World.CELLS - y0) * across + cell % World.CELLS - x0], r));
+        /** Whether they are this city's world's, the old world's with it where the city holds ground under it. */
+        boolean of(CityLand land) { return world.equals(land.key()) && (old || land.oldWorldHoldings() <= 0); }
+
+        /** Whether a cell is among them. */
+        boolean holds(int cell) {
+            int x = cell % World.CELLS - x0, y = cell / World.CELLS - y0;
+            return x >= 0 && y >= 0 && x < across && y < down;
         }
+
+        /** Whether the cells `under` a box are among them, for this city. */
+        boolean hold(CityLand land, int[] under) { return of(land) && (under.length == 0 || holds(under[0]) && holds(under[under.length - 1])); }
+
+        /** A cell's fields, of those read. */
+        CityLand.CellFields fields(Resource r, int cell) { return of[r.ordinal()][(cell / World.CELLS - y0) * across + cell % World.CELLS - x0]; }
     }
 
-    /** The cells last read for a search, and those asked for: the screen's thread's. */
+    /** The cells read for a search, and those asked for: the screen's thread's. */
     private static final class Reads {
-        private Cells have;
-        /** Those being read (or that failed: they stand until the land's key or the box moves, so a file that will not read is not asked for every frame). Read by the reading thread, which leaves a read no longer wanted. */
-        private volatile Cells asked;
-        /** Whether `asked` came back unread. */
-        private boolean failed;
+        /** Those in hand: those last read; while a replay's move is held (pin()), every one read since. */
+        private List<Cells> hand = List.of();
+        /** Those being read, and those that failed (they stand until the land's key or the box moves, so a file that will not read is not asked for every frame): the last asked for alone, but while a move is held. */
+        private final List<Cells> asked = new ArrayList<>();
+        private boolean pinned;
 
-        /** The cells under a box, if they are in hand; else null, and they are asked of `away`, once. With no `away` they are read here. */
-        Cells under(CityLand land, long key, double x0, double y0, double x1, double y1, Away away) {
+        /** Whether the cells under a box are in hand; else they are asked of `away`, once. With no `away` they are read here. */
+        boolean under(CityLand land, long key, double x0, double y0, double x1, double y1, Away away) {
             int[] under = CityLand.cellsUnder(x0, y0, x1, y1);
-            if (have != null && have.hold(land, under)) return have;
-            Cells a = asked;
-            if (a != null && a.hold(land, under) && away != null && (!failed || a.key == key)) return null;
-            Cells want = new Cells(land, key, under);
+            if (held(land, under)) return true;
+            if (away != null) for (Cells a : asked) if (a.hold(land, under) && (!a.failed || a.key == key)) return false;
+            if (!pinned) letGo();
+            Cells want = new Cells(land, key, under, hand);
             if (away == null) {
                 want.read();
-                asked = null;
-                return have = want;
+                take(want);
+                return true;
             }
-            asked = want;
-            failed = false;
+            asked.add(want);
             away.read(() -> {
-                if (asked == want) want.read();
+                if (want.wanted) want.read();
             }, () -> {
-                if (asked != want) return;
-                failed = !want.isRead();
-                if (failed) return;
-                have = want;
-                asked = null;
+                if (!want.wanted) return;
+                want.failed = !want.isRead();
+                if (want.failed) return;
+                asked.remove(want);
+                take(want);
             });
+            return false;
+        }
+
+        private boolean held(CityLand land, int[] under) {
+            for (Cells c : hand) if (c.hold(land, under)) return true;
+            if (hand.size() < 2) return false;
+            for (int cell : under) if (in(land, cell) == null) return false;
+            return true;
+        }
+
+        private Cells in(CityLand land, int cell) {
+            for (int k = hand.size() - 1; k >= 0; k--) if (hand.get(k).of(land) && hand.get(k).holds(cell)) return hand.get(k);
             return null;
+        }
+
+        private void take(Cells got) {
+            if (!pinned) {
+                hand = List.of(got);
+                return;
+            }
+            List<Cells> all = new ArrayList<>(hand);
+            all.add(got);
+            hand = List.copyOf(all);
+        }
+
+        /** None of those asked for is wanted. */
+        private void letGo() {
+            for (Cells a : asked) a.wanted = false;
+            asked.clear();
+        }
+
+        /** While on, everything read is held, and everything asked for is wanted; off, the last read alone, and a view asks again for what it wants. */
+        void pin(boolean on) {
+            if (on == pinned) return;
+            pinned = on;
+            if (on) return;
+            letGo();
+            if (hand.size() > 1) hand = List.of(hand.get(hand.size() - 1));
+        }
+
+        /** The fields of a resource in a box as this city sees them: LandMap.fieldsIn(), from the cells in hand (under() said they are). */
+        List<Deposit> find(CityLand land, Resource r, double bx0, double by0, double bx1, double by1, int most) {
+            return LandMap.fieldsIn(land, r, bx0, by0, bx1, by1, most, cell -> land.fieldsIn(in(land, cell).fields(r, cell), r));
         }
     }
 
@@ -258,25 +320,41 @@ public final class DepositMarks {
                     && f.scale() <= scale * RESCALE_MOST && f.scale() >= scale / RESCALE_MOST;
             if (inBox && have && key == this.key) return found;
             if (!inBox) {
-                double w = (vx1 - vx0) * SEARCH_TIMES, h = (vy1 - vy0) * SEARCH_TIMES, cx = (vx0 + vx1) / 2, cy = (vy0 + vy1) / 2;
-                x0 = cx - w / 2;
-                y0 = cy - h / 2;
-                x1 = cx + w / 2;
-                y1 = cy + h / 2;
+                double[] b = box(f);
+                x0 = b[0];
+                y0 = b[1];
+                x1 = b[2];
+                y1 = b[3];
                 scale = f.scale();
                 boxed = true;
                 have = false;
             }
-            Cells cells = reads.under(land, key, x0, y0, x1, y1, away);
-            if (cells == null) return found;
+            if (!reads.under(land, key, x0, y0, x1, y1, away)) return found;
             List<Deposit> all = new ArrayList<>();
-            for (Resource r : Resource.values()) if (r.inFields()) all.addAll(cells.find(land, r, x0, y0, x1, y1, DEPOSITS_MOST));
+            for (Resource r : Resource.values()) if (r.inFields()) all.addAll(reads.find(land, r, x0, y0, x1, y1, DEPOSITS_MOST));
             this.key = key;
             found = all;
             have = true;
             searches++;
             return found;
         }
+
+        /** The box a search at a view is made for: SEARCH_TIMES the view's, about its middle. */
+        private static double[] box(MapFrame f) {
+            double vx0 = f.plotX(0), vy0 = f.plotY(0), vx1 = f.plotX(f.width()), vy1 = f.plotY(f.height());
+            double w = (vx1 - vx0) * SEARCH_TIMES, h = (vy1 - vy0) * SEARCH_TIMES, cx = (vx0 + vx1) / 2, cy = (vy0 + vy1) / 2;
+            return new double[] { cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2 };
+        }
+
+        /** Whether the cells a search made at this view would ask of the world are in hand; else they are asked for: a replay's move as it loads. */
+        public boolean loaded(CityLand land, long key, MapFrame f, Away away) {
+            if (tooWide(f)) return true;
+            double[] b = box(f);
+            return reads.under(land, key, b[0], b[1], b[2], b[3], away);
+        }
+
+        /** While on (a replay's move held), every cell read stays in hand. */
+        public void pin(boolean on) { reads.pin(on); }
 
         /** The deposits in hand: what forView() last answered. */
         public List<Deposit> found() { return found; }
@@ -311,12 +389,14 @@ public final class DepositMarks {
                 found = List.of();
                 have = false;
             }
-            Cells cells = reads.under(land, key, x0, y0, x1, y1, away);
-            if (cells == null) return found;
+            if (!reads.under(land, key, x0, y0, x1, y1, away)) return found;
             List<Deposit> all = new ArrayList<>();
-            for (Resource r : Resource.values()) if (r.inFields() && all.size() < most) all.addAll(cells.find(land, r, x0, y0, x1, y1, most - all.size()));
+            for (Resource r : Resource.values()) if (r.inFields() && all.size() < most) all.addAll(reads.find(land, r, x0, y0, x1, y1, most - all.size()));
             return keep(land, key, all);
         }
+
+        /** While on (a replay's move held), every cell read stays in hand. */
+        public void pin(boolean on) { reads.pin(on); }
 
         /** The deposits in hand. */
         public List<Deposit> found() { return found; }

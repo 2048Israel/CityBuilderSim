@@ -20,6 +20,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiPredicate;
@@ -542,7 +543,24 @@ public final class MapWaitCheck {
        4. NOTHING HELD AT THE LEAST PRIORITY
        ===================================================================== */
 
-    /** A key that says what priority it is looked up at: a map asks it under the map's lock. */
+    /** A key that stands still as it is kept, until told. */
+    record Slow(int n, CountDownLatch in, CountDownLatch go) {
+        @Override public int hashCode() { return n; }
+
+        @Override public boolean equals(Object o) {
+            if (Thread.currentThread().getName().equals("keeps")) {
+                in.countDown();
+                try {
+                    go.await();
+                } catch (InterruptedException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+            return o instanceof Slow s && s.n == n;
+        }
+    }
+
+    /** A key that says what priority it is asked at. */
     record Probe(int n, List<Integer> seen) {
         @Override public int hashCode() {
             seen.add(Thread.currentThread().getPriority());
@@ -560,29 +578,57 @@ public final class MapWaitCheck {
         gate.clear();
         Run<Object> least = Run.start("least", Thread.MIN_PRIORITY, () -> {
             for (int i : sea) d.raw("sea", i);
-            d.identity();
-            d.provinces();
-            d.raw("geology");
             return null;
         });
-        check("a thread of least priority reads the data", least.ends() && least.threw == null && gate.reads().size() > sea.size());
-        check("...every read of it at normal priority (" + gate.reads().size() + " reads)", gate.reads().stream().allMatch(r -> r.priority >= Thread.NORM_PRIORITY));
+        check("a thread of least priority that reads tiles nobody else wants reads them at its own (" + sea.size() + "): a land quote stays out of the frame's way (WN5d)",
+                least.ends() && least.threw == null && gate.reads().size() == sea.size() && gate.reads().stream().allMatch(r -> r.priority == Thread.MIN_PRIORITY));
         check("...and is of least priority after", least.priorityAfter == Thread.MIN_PRIORITY);
+        gate.clear();
+        Run<Object> locks = Run.start("locks", Thread.MIN_PRIORITY, () -> {
+            d.identity();
+            return null;
+        });
+        check("what it reads under a lock of the Earth's it reads at normal priority", locks.ends() && locks.threw == null && !gate.reads().isEmpty()
+                && gate.reads().stream().allMatch(r -> r.priority >= Thread.NORM_PRIORITY) && locks.priorityAfter == Thread.MIN_PRIORITY);
 
-        List<Integer> seen = Collections.synchronizedList(new ArrayList<>());
-        EarthMemory<Probe, String> memory = new EarthMemory<>(16, 4);
+        // the tile it is in wanted by others
+        EarthData e = EarthData.of(fixture, 1 << 20, gate);
+        int tile = sea.get(0);
+        gate.hold((pos, t) -> t.getName().equals("quote"));
+        Run<byte[]> quote = Run.start("quote", Thread.MIN_PRIORITY, () -> e.raw("sea", tile));
+        check("fixture: a thread of least priority is in a tile's read, held", gate.stuck(1) && quote.getPriority() == Thread.MIN_PRIORITY);
+        Run<byte[]> quote2 = Run.start("quote 2", Thread.MIN_PRIORITY, () -> e.raw("sea", tile));
+        check("another of least priority that waits for it leaves it where it is", until(() -> quote2.getState() == Thread.State.WAITING) && quote.getPriority() == Thread.MIN_PRIORITY);
+        Run<byte[]> screen = Run.start("screen", () -> e.raw("sea", tile));
+        check("one of normal priority that waits for it lifts it to its own", until(() -> quote.getPriority() == Thread.NORM_PRIORITY));
+        gate.letGo();
+        check("...until the tile is read, and no longer", quote.ends() && quote2.ends() && screen.ends() && quote.threw == null && screen.threw == null && Arrays.equals(screen.got, quote.got)
+                && quote.priorityAfter == Thread.MIN_PRIORITY && quote2.priorityAfter == Thread.MIN_PRIORITY);
+
+        List<Integer> kept = Collections.synchronizedList(new ArrayList<>()), asked = Collections.synchronizedList(new ArrayList<>());
+        EarthMemory<Object, String> memory = new EarthMemory<>(16, 4);
         Run<Object> asks = Run.start("asks", Thread.MIN_PRIORITY, () -> {
             for (int i = 0; i < 8; i++) {
-                Probe p = new Probe(i, seen);
-                memory.put(p, "thing " + i);
-                memory.get(p);
+                memory.put(new Probe(i, kept), "thing " + i);
+                memory.get(new Probe(i, asked));
             }
             return null;
         });
-        boolean ended = asks.ends();
-        check("the Earth's memories are looked up, and kept in, at normal priority, whoever asks (" + seen.size() + " looks)",
-                ended && asks.threw == null && seen.size() >= 16 && seen.stream().allMatch(p -> p >= Thread.NORM_PRIORITY) && asks.priorityAfter == Thread.MIN_PRIORITY);
-        check("...and keep the last four asked for", memory.get(new Probe(7, seen)) != null && memory.get(new Probe(4, seen)) != null && memory.get(new Probe(3, seen)) == null);
+        check("the Earth's memories are kept in at normal priority, whoever asks (" + kept.size() + " keeps)", asks.ends() && asks.threw == null && kept.size() >= 8
+                && kept.stream().allMatch(p -> p >= Thread.NORM_PRIORITY) && asks.priorityAfter == Thread.MIN_PRIORITY);
+        check("...and looked up at the asker's own, for it takes no lock (" + asked.size() + " looks)", asked.size() >= 8 && asked.stream().allMatch(p -> p == Thread.MIN_PRIORITY));
+        check("...and keep the last four asked for", memory.get(new Probe(7, asked)) != null && memory.get(new Probe(4, asked)) != null && memory.get(new Probe(3, asked)) == null);
+        memory.get(new Probe(4, asked));
+        memory.put(new Probe(8, kept), "thing 8");
+        check("...an asking being an asking", memory.get(new Probe(4, asked)) != null && memory.get(new Probe(5, asked)) == null);
+        CountDownLatch part = new CountDownLatch(1), go = new CountDownLatch(1);
+        Run<Object> keeps = Run.start("keeps", Thread.MIN_PRIORITY, () -> { memory.put(new Slow(8, part, go), "thing 8 again"); return null; });
+        check("fixture: a thread is part-way through keeping a thing, held", part.await(LIMIT_S, TimeUnit.SECONDS));
+        Run<String> looks8 = Run.start("looks", () -> memory.get(new Probe(8, asked)));
+        check("...and a look-up in the same place comes back", looks8.ends() && "thing 8".equals(looks8.got) && keeps.isAlive());
+        go.countDown();
+        check("...and then it has kept it", keeps.ends() && keeps.threw == null);
+
         Run<Object> high = Run.start("high", Thread.MAX_PRIORITY, () -> { EarthMemory.backTo(EarthMemory.ceiling()); return null; });
         check("a thread over normal priority keeps its own", high.ends() && high.priorityAfter == Thread.MAX_PRIORITY);
 
@@ -756,6 +802,22 @@ public final class MapWaitCheck {
         away.one();
         check("the read it no longer wants changes nothing when it comes", s.forView(land, 2, h, away).equals(want) && away.asked == 3);
         check("...and the one it does is what it draws", away.one() && s.forView(land, 2, h, away).equals(new DepositMarks.Search().forView(land, 2, h)) && away.asked == 3);
+
+        // a move that loads before it runs (CM1): every view's cells in hand before it, and none asked for while it runs
+        DepositMarks.Search m = new DepositMarks.Search();
+        Later a6 = new Later();
+        MapFrame k2 = new MapFrame(MapTiles.DESIGN_W, MapTiles.DESIGN_H), between = new MapFrame(MapTiles.DESIGN_W, MapTiles.DESIGN_H);
+        k2.set(f.centreX() + 6.0 * World.CELL, f.centreY(), f.scale());
+        between.set(f.centreX() + 3.0 * World.CELL, f.centreY(), f.scale());
+        m.pin(true);
+        boolean away1 = m.loaded(land, 1, f, a6), away2 = m.loaded(land, 1, k2, a6), away3 = m.loaded(land, 1, f, a6);
+        check("a move's load asks for each view's cells once, the second's over the first's", !away1 && !away2 && !away3 && a6.asked == 2);
+        check("...and both come", a6.one() && a6.one() && m.loaded(land, 1, f, a6) && m.loaded(land, 1, k2, a6));
+        boolean same = m.loaded(land, 1, between, a6);
+        for (MapFrame v : List.of(f, k2, between, f)) same &= m.forView(land, 2, v, a6).equals(new DepositMarks.Search().forView(land, 2, v));
+        check("...and the move draws every view's deposits, one between the two with them, and asks for nothing", same && a6.asked == 2);
+        m.pin(false);
+        check("the move over, the cells last read alone are held", m.loaded(land, 1, k2, a6) && a6.asked == 2 && !m.loaded(land, 1, f, a6) && a6.asked == 3);
 
         // two cities, a load
         DepositMarks.Search t = new DepositMarks.Search();
@@ -960,11 +1022,13 @@ public final class MapWaitCheck {
             gate.hold((pos, t) -> t.getName().equals("globe-picture"));
             b.pictureAgain();
             check("fixture: the picture is being made again, its reads held, and the map draws no more", gate.stuck(1) && b.idle() && GlobePicture.best(d) == null);
+            check("a move's load waits for it at a view of the planet", !b.lacksNothing());
             drawn = b.drawn();
             gate.letGo();
             until(() -> GlobePicture.best(d) != null && GlobePicture.best(d).arcmin() == GlobePicture.ARCMIN && named("globe-picture").isEmpty());
             b.settle(false);
             check("a picture that is made is drawn for that alone", b.drawn() > drawn);
+            check("...and the load waits no more", b.lacksNothing());
         } finally {
             gate.letGo();
             b.close();

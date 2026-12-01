@@ -1107,7 +1107,10 @@ public final class CityLand {
         if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException();
     }
 
-    private record TileKey(World.Key world, long tx, long ty) { }
+    private record TileKey(World.Key world, long tx, long ty) {
+        /** Every tile of a block on a hash of its own (a record's, 31 times one and the other, gives eight of a block's the same). */
+        @Override public int hashCode() { return world.hashCode() ^ (int) World.mix(tx << 32 ^ ty); }
+    }
 
     private static final EarthMemory<TileKey, long[]> TILE_COUNTS = new EarthMemory<>(1024, TILE_COUNTS_KEPT);
 
