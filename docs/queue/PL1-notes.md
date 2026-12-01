@@ -292,6 +292,11 @@ Every red but two harnesses' was known.
   while one is on site; 180,000 of treatment for 20,000 in main's law too) draw their full power whatever they make. A water works
   is the city's own building, which the brief keeps at its draw (item 2); no player town was looked at.
 
+- **The second dry run** (the gate box, b2ebedc69 with main 883902655, run /home/jerus/cbs/runs/cbs-gate-PL1-74ZvZqWI, pick ALL, 279
+  harnesses): gate exit 0, suite exit 3 in 1,988 s on known reds alone (BondCheck, CarCheck, CopperRefiningCheck, DeathRecordCheck,
+  DenominationCheck, FoodProcessingCheck, FundCheck, GroundSkipCheck, HoldersCheck, HousingDoorCheck, InvestCheck, OrderDoorCheck,
+  PlanCheck, PriceLevelCheck, RailDrawCheck, RoadCheck, SectorFlowCheck, UiSteadyCheck), unnamed.txt empty.
+
 ## 7. For the manual
 
 (Not this batch's edition.) Power: "A works draws power for what it makes. Idle, it draws its standing share - lighting,

@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-PL1-74ZvZqWI -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — PL1, a building's power draw follows what it does — 2026-11-30, ready, see docs/queue/PL1-notes.md
