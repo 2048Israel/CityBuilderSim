@@ -95,7 +95,7 @@ public final class MoneyBench {
     }
 
     /** The page on show laid wide, and back in the panel. */
-    public void wide() throws Exception { act(() -> frame.ui.frame.openWide()); }
+    public void wide() throws Exception { act(() -> frame.ui.frame.widen(true)); }
     public void panel() throws Exception { act(() -> { if (!frame.ui.narrowNow()) frame.ui.frame.escape(); }); }
     public boolean inPanel() throws Exception { return FollowBench.fx(() -> frame.ui.narrowNow()); }
 

@@ -64,8 +64,10 @@ final class Frame {
     /** A zoom button's side: the gutter less 6 px either side. */
     static final double ZOOM_BUTTON = 32;
 
-    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), the Bank and Trade (UX12); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
-    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN, "showBankMenu", "showForeignMenu");
+    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), Sectors and Government (UX10), People, Services, Infrastructure and the Land office (UX9), the Bank and Trade (UX12); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
+    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN, "showSectorMenu", "showGovernmentMenu",
+            "showPopulationInfoMenu", "showHouseholdMenu", "showServicesStatsMenu", "showInfrastructureMenu", "showLandMenu", "showLandFunding",
+            "showLandFellShort", "showBankMenu", "showForeignMenu");
 
     private final UserInterface ui;
 
@@ -111,7 +113,7 @@ final class Frame {
         return "showFinanceMenu".equals(ui.currentScreen) && ui.financesScreen != null && "Borrow".equals(ui.financesScreen.financeArea);
     }
 
-    /** Whether the page is in the panel now, for a page that has both forms. */
+    /** Whether the page on show is drawn in the panel, so in its narrow form: the sheet is laid before the page is drawn. A page with both forms asks through UserInterface.narrowNow() (UX10). */
     boolean inPanel() { return mode == PANEL; }
 
     /** A page with a narrow form shown wide (its Wide pressed); a page with none is always wide. */
@@ -326,12 +328,6 @@ final class Frame {
         };
     }
 
-    /** Whether the page on show is drawn in the panel, so in its narrow form (UX10): the sheet is laid before the page is drawn. A screen asks through UserInterface.narrowNow(). */
-    boolean narrowNow() { return mode == PANEL; }
-
-    /** The page on show in the panel opened wide (the path line's Wide, and a page's own "Open wide"). */
-    void openWide() { widen(true); }
-
     /** Whether a replay is filming the map's picture alone. */
     boolean filming() { return cinematic; }
 
@@ -405,7 +401,7 @@ final class Frame {
         return true;
     }
 
-    /** A page with a narrow form shown wide, or in the panel again. */
+    /** A page with a narrow form shown wide (the path line's Wide, and a page's own "Open wide"), or in the panel again. */
     void widen(boolean on) {
         wide = on;
         ui.redraw();

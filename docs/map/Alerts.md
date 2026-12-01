@@ -25,7 +25,7 @@
 
 **Uses:** [CityNeeds](CityNeeds.md) (82), [GovernmentView](GovernmentView.md) (15), [Inbox](Inbox.md) (15), [Game](Game.md) (8), [Notice](Notice.md) (7), [Formats](Formats.md) (7), [BuildAdvice](BuildAdvice.md) (5), [CareType](CareType.md) (5), [ForeignAccounts](ForeignAccounts.md) (4), [YearBook](YearBook.md) (3), [Bank](Bank.md) (3), [CapitalFlows](CapitalFlows.md) (3), [LandmassView](LandmassView.md) (2), [HistorySave](HistorySave.md) (2), [LandManager](LandManager.md) (1), [Health](Health.md) (1), [PopulationManager](PopulationManager.md) (1), [Migration](Migration.md) (1), [PriceIndex](PriceIndex.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1)
 
-**Used by (12):** [AlertRow](AlertRow.md), [AlertsCheck](AlertsCheck.md), [AlertsScreen](AlertsScreen.md), [DataSave](DataSave.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [FrameCheck](FrameCheck.md), [Game](Game.md), [Inbox](Inbox.md), [MoneyBench](MoneyBench.md), [SaveSlotCheck](SaveSlotCheck.md), [UserInterface](UserInterface.md)
+**Used by (12):** [AlertRow](AlertRow.md), [AlertsCheck](AlertsCheck.md), [AlertsScreen](AlertsScreen.md), [DataSave](DataSave.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [FrameCheck](FrameCheck.md), [Game](Game.md), [Inbox](Inbox.md), [PanelPagesCheck](PanelPagesCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

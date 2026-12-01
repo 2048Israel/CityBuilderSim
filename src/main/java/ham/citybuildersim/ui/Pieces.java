@@ -297,20 +297,30 @@ public final class Pieces {
      * its lines had to be counted by whoever wrote it.
      */
     public static VBox alert(String heading, String body) {
+        return alert(heading, body, Palette.BAD, Palette.BAD_TEXT, Palette.ALERT_GROUND, Palette.ALERT_EDGE);
+    }
+
+    /** ...in the colour of what it says: a warning's is not an emergency's (UX9). */
+    public static VBox alert(String heading, String body, String tone) {
+        return Palette.BAD.equals(tone) ? alert(heading, body)
+                : alert(heading, body, tone, Palette.TEXT, tint(tone, .12), tint(tone, .55));
+    }
+
+    private static VBox alert(String heading, String body, String tone, String text, String ground, String edge) {
         Label head = Kept.label(heading.toUpperCase());
-        head.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.BAD)
+        head.setStyle(Palette.words(Palette.SIZE_LABEL, tone)
                 + " -fx-font-weight: bold;");
 
         Label says = Kept.label(body);
         says.setWrapText(true);
         says.setMaxWidth(STATEMENT - 30);
-        says.setStyle(Palette.words(Palette.SIZE_BODY, Palette.BAD_TEXT));
+        says.setStyle(Palette.words(Palette.SIZE_BODY, text));
 
         VBox box = Kept.column(4, head, says);
         box.setMaxWidth(STATEMENT);
         box.setPrefWidth(STATEMENT);
         box.setStyle("-fx-padding: 10 12 10 12;"
-                + Palette.block(Palette.ALERT_GROUND, Palette.ALERT_EDGE));
+                + Palette.block(ground, edge));
         return box;
     }
 

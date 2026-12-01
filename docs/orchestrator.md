@@ -28,6 +28,12 @@ own result (ASH3 resent it). Since that night the bus keeps a copy of every
 mail sent in the sender's `bus\<from>\sent\` (MemWatch fa48059), so a mail
 lost on the far side can be found and sent again.
 
+**A bundle's ids are each set shipped** (desk chat, 2026-12-01: Jerus's phone
+showed batches shipped in a bundle as open). At each publication run
+`cbs-bus state <ID> shipped version=<x.y.z>` for every id the merge carried, the
+bundler's and the bundled, and take the bundled ids' QUEUE rows out in a records
+push (`ship.sh` deletes only the bundler's).
+
 **The nightly**, `sh tools/nightly.sh` on main's tip (4,000 months, the nightly
 tier, hard timing; GT1, GR1), starts by itself: the laptop's task "CBS nightly"
 at 02:30 (its line in GB2's notes) runs it on `nightly due`, once a night and
