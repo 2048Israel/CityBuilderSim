@@ -461,9 +461,10 @@ public class ConstructionControlCheck {
         // Restart: today's quote for the remainder.
         Game.BuildQuote q = g.quoteRestart(shell);
         double pointsLeft = shell.buildings * (double) t.getConstructionPoints() - shell.progress;
-        // ...at the builders' multiple, as every order's work is since FC1 (BuildingManager.orderPriceMultiplier()).
+        // ...at the builders' multiple, as every order's work is since FC1, home's share of it (REV-FC2, Game.quoteRestart(): a shell is built at
+        // home, whatever the foreign crews take of an order; the two multiples part once the queue at home is past their threshold).
         close("a restart's work is the remainder's non-material cost at today's wages, at the builders' multiple",
-                q.sticker, bm.nonMaterialCost(t) * pointsLeft / t.getConstructionPoints() * bm.orderPriceMultiplier(), 1e-9);
+                q.sticker, bm.nonMaterialCost(t) * pointsLeft / t.getConstructionPoints() * bm.homePriceMultiplier(), 1e-9);
         close("...its material what the shell has still to draw", q.materialsNeeded, shell.materialsOwed, 0);
         close("...priced by the builders' rule, the tax in it", q.total,
                 q.sticker / (1 - rB) + q.allowance, 1e-9);

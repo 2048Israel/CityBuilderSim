@@ -367,6 +367,9 @@ public final class PanelBench {
 
     public static String noSchoolBooks() { return ServicesScreen.EDUCATION_BOOKS_NOTHING; }
 
+    /** ...and where the founding schools (EDU2) are all the city has. */
+    public static String foundingBooks() { return ServicesScreen.EDUCATION_BOOKS_FOUNDING; }
+
     public String noLadder() throws Exception { return frame.read(() -> frame.ui.servicesScreen.noLadderWords()); }
 
     /** What the gauges are, said once on the Professions page. */

@@ -1,4 +1,4 @@
-# PopulationManager.java - 1,400 lines · 75 methods · 1 constants · model
+# PopulationManager.java - 1,401 lines · 75 methods · 1 constants · model
 
 `ham/citybuildersim/PopulationManager.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -16,16 +16,16 @@
 | 26 | WHO THE WORKFORCE ACTUALLY IS |
 | 495 | WORKERS TAKE THE BEST-PAID JOB THEY QUALIFY FOR (0.7.18) |
 | 1138 | · THE APPRENTICES (R1g, 2026-11-19; docs/queue/R1g-notes.md, the cause and the fix) |
-| 1287 | · · POPULATION OVERVIEW |
-| 1295 | · · LABOR MARKET SUMMARY |
-| 1316 | · · JOB DISTRIBUTION TABLE |
-| 1344 | · · LABOR MARKET STATUS |
+| 1288 | · · POPULATION OVERVIEW |
+| 1296 | · · LABOR MARKET SUMMARY |
+| 1317 | · · JOB DISTRIBUTION TABLE |
+| 1345 | · · LABOR MARKET STATUS |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1371 | `PopulationManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 1372 | `PopulationManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ## Fields (state)
 
@@ -51,14 +51,14 @@
 | 899 | `private double imprisoned` | Adults serving a sentence, set from Crime each month. |
 | 904 | `private double owners` | Adults of the owner families (two a company, BO1), who take no job; set from the line each month. |
 | 909 | `private double[] studying` | Adults studying full time, by band, set from Education each month. |
-| 1151 | `public static boolean APPRENTICES_1900` | R1g's switch for the apprentices, on unless -Dr1g.apprentices=off: the controls' lever while the fix is Jerus's call, and Village1900Check's. |
-| 1154 | `private double lastApprentices` | The young who learnt a trade at work last month (R1g): for the harnesses and the trace; not saved, the heads being. |
+| 1152 | `public static boolean APPRENTICES_1900` | R1g's switch for the apprentices, on unless -Dr1g.apprentices=off: the controls' lever while the fix is Jerus's call, and Village1900Check's. |
+| 1155 | `private double lastApprentices` | The young who learnt a trade at work last month (R1g): for the harnesses and the trace; not saved, the heads being. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 13 | 1388 | **type** `public class PopulationManager` | The working population: the workforce by skill band, the city's posts and their wages by job type, and who fills which post (fillByBand()). |
+| 13 | 1389 | **type** `public class PopulationManager` | The working population: the workforce by skill band, the city's posts and their wages by job type, and who fills which post (fillByBand()). |
 
 ### WHO THE WORKFORCE ACTUALLY IS (lines 26-494)
 
@@ -132,23 +132,23 @@
 | 1115 | 5 | `public void restoreSkilledHeads(double[] saved)` |  |
 | 1131 | 6 | `public void applyBandFlow(double[] flow)` | This month's schooling, as a net movement between bands. |
 
-### THE APPRENTICES (R1g, 2026-11-19; docs/queue/R1g-notes.md, the cause and the fix) (lines 1138-1400)
+### THE APPRENTICES (R1g, 2026-11-19; docs/queue/R1g-notes.md, the cause and the fix) (lines 1138-1401)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1164 | 9 | `public double apprentice(double comingOfAge, double tradeShare, double schooled)` | The month's apprentices: of the young who came of age, the year's trade share, less the schools' diploma-holders of the month, into the diploma band. |
-| 1175 | 1 | `public double getLastApprentices()` | The young who learnt a trade at work last month (apprentice()). |
-| 1185 | 7 | `public void applySkilledFlows(double[] arrivals, double[] departures)` | Who moved in and who moved out, by skill. |
-| 1202 | 12 | `public void inferBandShareFromJobs()` | Reads a plausible skill mix off the jobs the city is currently staffing. |
-| 1215 | 13 | `public double[] getJobFillRate()` |  |
-| 1229 | 3 | `public long getWorkforce()` |  |
-| 1248 | 3 | `public long getUnemployed()` | Adults who want work and have none. |
-| 1263 | 5 | `public double getLabourForce()` | Adults who could take a post this month: the workforce less the full-time students. |
-| 1270 | 4 | `public double getUnemploymentRate()` | Unemployed as a share of everyone who could work, 0-1. |
-| 1275 | 3 | `public long[] getJobs()` |  |
-| 1279 | 3 | `public double getAdultPercent()` |  |
-| 1283 | 79 | `public void printPopulationInfo()` |  |
-| 1363 | 7 | `public void resetPopulationManager()` |  |
-| 1373 | 4 | `static { ... }` |  |
-| 1395 | 4 | `public void redenominate(double scale)` | The wage table, in the new unit. |
+| 1165 | 9 | `public double apprentice(double comingOfAge, double tradeShare, double schooled)` | The month's apprentices: of the young who came of age, the year's trade share, less the schools' diploma-holders of the month, into the diploma band. |
+| 1176 | 1 | `public double getLastApprentices()` | The young who learnt a trade at work last month (apprentice()). |
+| 1186 | 7 | `public void applySkilledFlows(double[] arrivals, double[] departures)` | Who moved in and who moved out, by skill. |
+| 1203 | 12 | `public void inferBandShareFromJobs()` | Reads a plausible skill mix off the jobs the city is currently staffing. |
+| 1216 | 13 | `public double[] getJobFillRate()` |  |
+| 1230 | 3 | `public long getWorkforce()` |  |
+| 1249 | 3 | `public long getUnemployed()` | Adults who want work and have none. |
+| 1264 | 5 | `public double getLabourForce()` | Adults who could take a post this month: the workforce less the full-time students. |
+| 1271 | 4 | `public double getUnemploymentRate()` | Unemployed as a share of everyone who could work, 0-1. |
+| 1276 | 3 | `public long[] getJobs()` |  |
+| 1280 | 3 | `public double getAdultPercent()` |  |
+| 1284 | 79 | `public void printPopulationInfo()` |  |
+| 1364 | 7 | `public void resetPopulationManager()` |  |
+| 1374 | 4 | `static { ... }` |  |
+| 1396 | 4 | `public void redenominate(double scale)` | The wage table, in the new unit. |
 

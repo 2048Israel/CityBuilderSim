@@ -1438,7 +1438,7 @@ public final class CityNeeds {
      * SEATS AGAINST WHO WOULD COME, for the schools above the basic ladder:
      * what the schools hold, and the student body this city would sustain -
      * so a bigger second number means another building fills. One row per
-     * school, and none below a class's worth (SEATS_FLOOR) or, with no seats
+     * school, and none below a class's worth (SEATS_FLOOR) or, with no school
      * of its kind yet, half the smallest school (below).
      *
      * ...AND BE HIRED (0.7.51). Jerus: "universities and education other
@@ -1476,10 +1476,14 @@ public final class CityNeeds {
     /** A first school above the ladder is listed once the students it would get and hire fill this share of the smallest that teaches it - the firms' first-plant share (Materials.FIRST_PLANT_UTILISATION, Agriculture.FIRST_FARM_UTILISATION). */
     public static final double FIRST_SCHOOL_SHARE = BuildAdvice.FIRST_WORK_SHARE;
 
-    /** Whether a school above the ladder is a row: a class's worth wanted (SEATS_FLOOR), and with no seats of its kind yet, FIRST_SCHOOL_SHARE of the smallest school's. */
+    /**
+     * Whether a school above the ladder is a row: a class's worth wanted (SEATS_FLOOR), and with no school of its kind yet, FIRST_SCHOOL_SHARE
+     * of the smallest school's. The founding schools' places (EDU2) are no school of its kind: a town with fifty of them does not need a
+     * university of two thousand for its fifty-first student.
+     */
     public static boolean listsSchool(Game game, EducationType type, double want, double seats) {
         if (!(want >= SEATS_FLOOR)) return false;
-        return seats > 0 || want >= FIRST_SCHOOL_SHARE * smallestSchool(game, type);
+        return seats > game.getBuildingManager().foundingPlaces(type) || want >= FIRST_SCHOOL_SHARE * smallestSchool(game, type);
     }
 
     /** The seats of the smallest building that teaches this; 0 when none does. */

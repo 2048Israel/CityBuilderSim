@@ -18,6 +18,30 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.245 — EDU2, the founding schools (with BKH1) — 2026-12-01, ready, see docs/queue/EDU2-notes.md
+A founded city starts with school places and a few research posts (Jerus, 2026-11-22: "city with nothing starts with some
+space, aka say 50 seats at each step, including college or something"): today's town with 61 elementary, 46 middle, 73
+high, 6 college and 28 university places (the last two its full-time students), and 1900's with 44 and 33, and no high
+school, college or university: `cover()` would give the diploma to every teen of the age where one in ten went (EDU3).
+They are an endowment, as the founding care is: no plot, payroll, upkeep or staffing discount, one set per founding
+endowment, and a school built adds to them. The faculty are two science and two policy staff today and two science in
+1900, with room for two posts a field. Without them today's city had no elementary school for 12 years, no college for
+35 to 40 and no university for 87 and more; with them skilled workers are 94% against 84% at month 120 and the
+university band 25 against 4 (twelve villages). Early the village is a median 9% smaller (students do not work) and by
+month 300 the larger in 8 of 12; the 1900 village's growth is unchanged. A save from before has none.
+FoundingSchoolsCheck (seven sections) is new.
+With it, BKH1, the bank's stance holds across its minimum: a bank that closes a month under its minimum capital is on a
+capital plan until it has closed twelve months in a row at or over it (12 USC 1831o: a restoration plan stands until four
+consecutive quarters of adequate capital). On the plan its stance stays, it pays no dividend, buys back no share or
+warrant and repays the city nothing (the preferred's dividend accrues), and its offer to the city stands on one card,
+asking for nothing in a month it is at its target; declined, it asks again after the quarter. A fall, a failure and a
+resolution are read at once. Its lending never reads the plan, the offer's size is main's rule and dividends are paid
+where they were. The save carries the plan; an old save starts from its own books. New: BankStanceCheck (notes:
+docs/queue/BKH1-notes.md).
+The bundle's ensemble of 80 on 0.9.243 passes its hard criteria 10 of 10: 40,000 people at month 564 in the median (624),
+1.04 times the people at month 2,400 under AUTO2 and 1.69 and 2.48 times under SHOCK and HIGH, 120 bank failures in 63 runs
+(114 in 58), and SHOCK's K2 fails (info) at the twin's own inflation.
+
 ### 0.9.244 — UX15, a new borrow screen — 2026-12-01, ready, see docs/queue/UX15-notes.md
 **Jerus, 2026-11-27: "not the old borrow, a new much better borrow screen, that shows the info, but is also very intuitive and easy to
 borrow fast, yet all availbe options iwth icons and stuff"**, and of the mockups, "i love ticket.png image for its wuick borrow". Finances'

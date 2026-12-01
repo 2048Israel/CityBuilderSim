@@ -2192,6 +2192,16 @@ final class ServicesScreen {
     /** Whether no school of any kind stands: not one seat built for any course. */
     boolean noSchoolStands() { return sum(ui.game.getBuildingManager().getBuiltEducationPlaces()) <= 0; }
 
+    /** The places of the founding schools (EDU2), every course of them: they were there before the city and cost it nothing. */
+    double foundingSeats() {
+        double seats = 0;
+        for (EducationType t : EducationType.values()) seats += ui.game.getBuildingManager().foundingPlaces(t);
+        return seats;
+    }
+
+    /** Whether the founding schools' are all the places there are: the city has built no school of its own. */
+    boolean onlyFoundingSchools() { return !noSchoolStands() && sum(ui.game.getBuildingManager().getBuiltEducationPlaces()) <= foundingSeats(); }
+
     /** Whether no stage of the basic ladder has a seat built. */
     boolean noBasicStands() {
         double[] built = ui.game.getBuildingManager().getBuiltEducationPlaces();
@@ -2589,7 +2599,8 @@ final class ServicesScreen {
                 Palette.TEXT_HEAD, "Education's Overview: the pipeline", () -> open("Education", OVERVIEW),
                 "licences", Pieces::flowText));
         out.add(new Kpi("THE BILL", tightMoney(toDollars(-schools.getNetCost())) + "/mo",
-                String.format("%.0f%% back in tuition", schools.getCostRecovery() * 100),
+                schools.getGrossCost() > 0 ? String.format("%.0f%% back in tuition", schools.getCostRecovery() * 100)
+                        : schools.getFees() > 0 ? "in tuition: they cost nothing" : "nothing spent",
                 Palette.TEXT_HEAD, "Education's books", () -> open("Education", BOOKS),
                 "schoolBill", Money::money));
         return out;
@@ -2611,7 +2622,8 @@ final class ServicesScreen {
     boolean educationNotRunYet() {
         double[] places = ui.game.getBuildingManager()
                 .getStaffedEducationPlaces(ui.game.getPopulationManager().getJobFillRate());
-        return sum(places) > 0 && ui.game.getEducation().getGrossCost() <= 0;
+        // ...a school the city built: the founding schools' places (EDU2) cost it nothing in any month.
+        return sum(places) > foundingSeats() && ui.game.getEducation().getGrossCost() <= 0;
     }
 
     void educationPage(VBox page, List<CityNeeds.Need> all, List<Event> events) {
@@ -2841,7 +2853,9 @@ final class ServicesScreen {
             "The ladder serves the minimum of its three stages, not the average — the narrowest is the one "
             + "holding the rest up, and spare places anywhere else cannot make up for it.%n%n"
             + "Elementary and middle both teach the child band, so it is split %.0f/%.0f between them — the "
-            + "real four years then three.",
+            + "real four years then three.%n%n"
+            + "The first places are the founding schools': they were there before the city, cost it nothing and never "
+            + "close. The schools built add to them.",
             Education.ELEMENTARY_SHARE * 100, (1 - Education.ELEMENTARY_SHARE) * 100);
 
     /** The professions page's sentence. */
@@ -4332,7 +4346,8 @@ final class ServicesScreen {
     void educationBooksPage(VBox page) {
         Education schools = ui.game.getEducation();
         if (educationBooksEmpty()) {
-            page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(noSchoolStands() ? EDUCATION_BOOKS_NOTHING : EDUCATION_BOOKS_NOT_RUN)));
+            page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(noSchoolStands() ? EDUCATION_BOOKS_NOTHING
+                    : onlyFoundingSchools() ? EDUCATION_BOOKS_FOUNDING : EDUCATION_BOOKS_NOT_RUN)));
             return;
         }
         String dial = "the subsidy dial is at " + pct(schools.getTuitionSubsidy());
@@ -4346,7 +4361,8 @@ final class ServicesScreen {
                 List.of(new Slice("households paid", schools.getFees(), Palette.PEOPLE),
                         new Slice("the city forgave", schools.getSubsidy(), Palette.RAMP_REST)),
                 bottomLine(tightMoney(toDollars(-schools.getNetCost())), "net cost to the city a month",
-                        pct(schools.getCostRecovery()) + " comes back in tuition", Palette.TEXT_HEAD))));
+                        schools.getGrossCost() > 0 ? pct(schools.getCostRecovery()) + " comes back in tuition" : "the founding schools cost it nothing",
+                        Palette.TEXT_HEAD))));
         page.getChildren().add(Kept.scope("forgave", () -> infoLine("What the city forgave is tuition it did not charge, not a cost: "
                         + money(schools.getSubsidy()) + " this month",
                 "The schools ARE the city, so the subsidy is the city declining to bill itself - forgone revenue, "
@@ -4363,8 +4379,9 @@ final class ServicesScreen {
         return schools.getGrossCost() <= 0 && schools.getFees() <= 0 && schools.getSubsidy() <= 0;
     }
 
-    /** ...and the one line it is, with no school standing: and with one standing, the loaded city that has not run a month. */
+    /** ...and the one line it is: no school standing, the founding schools alone, or a school standing in a loaded city that has not run a month. */
     static final String EDUCATION_BOOKS_NOTHING = "No school stands; nothing is spent.",
+            EDUCATION_BOOKS_FOUNDING = "Only the founding schools stand: they cost the city nothing.",
             EDUCATION_BOOKS_NOT_RUN = "Nothing is spent on the schools yet: advance a month and the books fill in.";
 
     /**

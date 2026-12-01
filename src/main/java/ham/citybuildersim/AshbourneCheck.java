@@ -78,6 +78,8 @@ public class AshbourneCheck {
         Game city = new Game(GameFiles.scratch(scratch));
         quietly(() -> {
             city.run();
+            // A TOWN WITHOUT THE FOUNDING SCHOOLS (EDU2): the bidders' spare and the bank's room IssueCapCheck's sales are sized by are those it saved without them.
+            city.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
             city.setCashForTest(Founding.WEALTHY_CASH);
             city.getLandManager().setOwnedSqFt(city.getLandManager().getOwnedSqFt() + 50_000_000L);
             city.getForeignAccounts().pinRate(1.0);

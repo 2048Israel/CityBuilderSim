@@ -39,7 +39,8 @@ import java.util.List;
  *      not belong brings it in); the books page shows its statement's lines with no click, the chart above them; and a
  *      system with nothing spent shows one line and no picture.
  *
- *   6. SERVICES > EDUCATION (slice A2): a city whose schools are all gone says "no school stands" in its first figure, in the
+ *   6. SERVICES > EDUCATION (slice A2): a city with only its founding schools (EDU2) never says no school stands, nor that a share of no
+ *      cost came back; a city with no school at all says "no school stands" in its first figure, in the
  *      bad tone, and in one line on the ladder and the books page, with no chart; "held up by" is said only while a stage is
  *      short and names it; the served ring of a school reads the model's served share; a course where nobody would come has
  *      no build button; the seat's price stands once on Professions; the books' lines are on the page with no click.
@@ -620,10 +621,34 @@ public class PanelPagesCheck {
         EducationType[] stages = {EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH};
         EducationType[] pros = {EducationType.MEDICAL, EducationType.LAW, EducationType.BUSINESS, EducationType.ENGINEERING};
 
-        // No school standing: every school the city has demolished by the model's own means, and a month for it to measure what is left.
+        // The founding schools alone (EDU2): every school the city built demolished by the model's own means, and a month for it to measure what is left.
         retire(null);
-        check("fixture: no seat is built for any course, and the Alerts raise the schools",
-                java.util.Arrays.stream(bm.getBuiltEducationPlaces()).sum() <= 0 && alertHolds(Alerts.Kind.SCHOOLS), "built " + java.util.Arrays.toString(bm.getBuiltEducationPlaces()));
+        double founded = 0;
+        for (EducationType t : EducationType.values()) founded += bm.foundingPlaces(t);
+        check("fixture: the founding schools' places are all there are, and they cost the city nothing",
+                founded > 0 && java.util.Arrays.stream(bm.getBuiltEducationPlaces()).sum() == founded && ed.getGrossCost() <= 0, founded + ", cost " + ed.getGrossCost());
+        b.open(E_OVERVIEW);
+        check("founding schools: no word says that no school stands, and each stage is a row with who it teaches",
+                !b.figureWords().contains(PanelBench.noSchool()) && !b.says("no school stands") && saying("taught ") == stages.length, b.words().toString());
+        check("...and the bill's figure, tuition on schools that cost nothing, is never a share come back", ed.getFees() > 0 && !b.says("back in tuition"), b.figureWords().toString());
+        b.open(E_BOOKS);
+        check("founding schools: the books never say that no school stands, nor that a share of no cost came back, and say what those schools cost the city",
+                !b.says("school stands;") && !b.says("comes back in tuition") && b.says("the founding schools cost it nothing"), b.words().toString());
+        b.wide();
+        check("...nor wide", !b.says("school stands;") && !b.says("comes back in tuition") && b.says("the founding schools cost it nothing"), b.words().toString());
+        b.frame.key(KeyCode.ESCAPE);
+
+        // No school standing: a city with no founding school and nobody in class (the save from before both: Education.restore()'s short shape).
+        FollowBench.fx(() -> {
+            bm.setFoundingSchools(FoundingSchools.NONE);
+            ed.restore(java.util.Arrays.copyOf(ed.getState(), ed.getEverGraduated().length + 1));
+            return null;
+        });
+        month();
+        b.frame.redraw();
+        check("fixture: no seat is built for any course, nobody is in class, and the Alerts raise the schools",
+                java.util.Arrays.stream(bm.getBuiltEducationPlaces()).sum() <= 0 && java.util.Arrays.stream(ed.getStudying()).sum() <= 0
+                && alertHolds(Alerts.Kind.SCHOOLS), "built " + java.util.Arrays.toString(bm.getBuiltEducationPlaces()));
         b.open(E_OVERVIEW);
         String served = CityNeeds.servedPct(ed.basicCoverage());
         check("no school: the first figure's note says \"" + PanelBench.noSchool() + "\", the ladder in the bad tone",
@@ -641,6 +666,12 @@ public class PanelPagesCheck {
         b.wide();
         check("books wide: the same one line, and no chart of costs", saying(PanelBench.noSchoolBooks()) == 1 && !b.says("they cost") && !b.says("Gross cost"));
         b.frame.key(KeyCode.ESCAPE);
+        // ...and the founding schools before a month has billed anybody at them: nothing spent and nothing billed is one line, and it is true of them.
+        bm.setFoundingSchools(FoundingSchools.TODAY);
+        b.frame.redraw();
+        check("books: the founding schools with nothing billed yet are ONE line that says what they cost, not that no school stands",
+                saying(PanelBench.foundingBooks()) == 1 && saying(PanelBench.noSchoolBooks()) == 0 && b.pictures() == 0, b.words().toString());
+        bm.setFoundingSchools(FoundingSchools.NONE);
 
         // The three stages built, so every stage is served; no school above them, and a college would be full where a university would not.
         for (EducationType t : stages) raise(t, 1);

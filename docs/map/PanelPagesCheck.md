@@ -1,4 +1,4 @@
-# PanelPagesCheck.java - 2,205 lines · 56 methods · 17 constants · harnesses
+# PanelPagesCheck.java - 2,236 lines · 56 methods · 17 constants · harnesses
 
 `ham/citybuildersim/PanelPagesCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -28,7 +28,8 @@
 >      not belong brings it in); the books page shows its statement's lines with no click, the chart above them; and a
 >      system with nothing spent shows one line and no picture.
 > 
->   6. SERVICES > EDUCATION (slice A2): a city whose schools are all gone says "no school stands" in its first figure, in the
+>   6. SERVICES > EDUCATION (slice A2): a city with only its founding schools (EDU2) never says no school stands, nor that a share of no
+>      cost came back; a city with no school at all says "no school stands" in its first figure, in the
 >      bad tone, and in one line on the ladder and the books page, with no chart; "held up by" is said only while a stage is
 >      short and names it; the served ring of a school reads the model's served share; a course where nobody would come has
 >      no build button; the seat's price stands once on Professions; the books' lines are on the page with no click.
@@ -61,172 +62,171 @@
 >  11. PEOPLE (slice C1a): the figures are seven, with going short, orphans and no home beside the five, each the model's figure and its verdict
 >      (living here never red; going short's note short and its split in its tooltip; orphans' note the words of Household money's own row, its
 >      tooltip the voucher and the two constants the unhoused's sickness and mortality are; no home the unhoused sum), in both forms; no
->      "Nobody feeds" anywhere; WHY PEOPLE COME says every figure of the model's bridge, the formula's chips 10 px or more wide; the four care rings are
-> ... (40 more lines in the source)
+> ... (41 more lines in the source)
 
-**Uses:** [PanelBench](PanelBench.md) (133), [Money](Money.md) (48), [CityNeeds](CityNeeds.md) (45), [Palette](Palette.md) (37), [EducationType](EducationType.md) (31), [CareType](CareType.md) (26), [FollowBench](FollowBench.md) (20), [BuildingsTemplate](BuildingsTemplate.md) (18), [BuildAdvice](BuildAdvice.md) (17), [CausesOfDeath](CausesOfDeath.md) (16), [FreightView](FreightView.md) (16), [SafetyType](SafetyType.md) (11), [LandParcel](LandParcel.md) (11), [Healthcare](Healthcare.md) (10), [BuildingManager](BuildingManager.md) (6), [AgeBand](AgeBand.md) (6), [Crime](Crime.md) (6), [LandManager](LandManager.md) (6), [CityLand](CityLand.md) (6), [Alerts](Alerts.md) (5), [TaxPolicy](TaxPolicy.md) (5), [FrameBench](FrameBench.md) (4), [PopulationCohorts](PopulationCohorts.md) (4), [Ports](Ports.md) (4), [Good](Good.md) (4), [HouseholdAccounts](HouseholdAccounts.md) (4), [PayTier](PayTier.md) (4), [GameFiles](GameFiles.md) (3), [BuildingType](BuildingType.md) (3), [Traffic](Traffic.md) (3)... and 19 more
+**Uses:** [PanelBench](PanelBench.md) (136), [Money](Money.md) (48), [CityNeeds](CityNeeds.md) (45), [Palette](Palette.md) (37), [EducationType](EducationType.md) (33), [CareType](CareType.md) (26), [FollowBench](FollowBench.md) (21), [BuildingsTemplate](BuildingsTemplate.md) (18), [BuildAdvice](BuildAdvice.md) (17), [CausesOfDeath](CausesOfDeath.md) (16), [FreightView](FreightView.md) (16), [SafetyType](SafetyType.md) (11), [LandParcel](LandParcel.md) (11), [Healthcare](Healthcare.md) (10), [BuildingManager](BuildingManager.md) (6), [AgeBand](AgeBand.md) (6), [Crime](Crime.md) (6), [LandManager](LandManager.md) (6), [CityLand](CityLand.md) (6), [Alerts](Alerts.md) (5), [TaxPolicy](TaxPolicy.md) (5), [FrameBench](FrameBench.md) (4), [PopulationCohorts](PopulationCohorts.md) (4), [Ports](Ports.md) (4), [Good](Good.md) (4), [HouseholdAccounts](HouseholdAccounts.md) (4), [PayTier](PayTier.md) (4), [GameFiles](GameFiles.md) (3), [BuildingType](BuildingType.md) (3), [FoundingSchools](FoundingSchools.md) (3)... and 20 more
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 242 | 1 to 3: every page, in both windows and both forms |
-| 290 | 14. the same pages in other cities |
-| 357 | 5. Services > Health |
-| 556 | 6. Services > Education |
-| 731 | 7. Services > Utilities |
-| 825 | 8. Services > Safety |
-| 943 | 9. Infrastructure > Roads, Transit, Books |
-| 1135 | 10. Infrastructure > Freight, Ports (slice B2) |
-| 1292 | 11. People |
-| 1441 | 12. People > Household money |
-| 1972 | 13. The Land office |
+| 243 | 1 to 3: every page, in both windows and both forms |
+| 291 | 14. the same pages in other cities |
+| 358 | 5. Services > Health |
+| 557 | 6. Services > Education |
+| 762 | 7. Services > Utilities |
+| 856 | 8. Services > Safety |
+| 974 | 9. Infrastructure > Roads, Transit, Books |
+| 1166 | 10. Infrastructure > Freight, Ports (slice B2) |
+| 1323 | 11. People |
+| 1472 | 12. People > Household money |
+| 2003 | 13. The Land office |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 130 | `PanelPagesCheck.TABS` | `List.of("people", "services", "infrastructure", "land")` | The four tabs, by the walk's names. |
-| 133 | `PanelPagesCheck.PX` | `1.5` | Two layout positions or sizes are the same to this (px): a layout's rounding. |
-| 136 | `PanelPagesCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
-| 231 | `PanelPagesCheck.NOT_YET` | `java.util.Set.of()` | The pages whose slice is not done, which open wide and have no panel form yet (Frame.NARROW): the walk leaves them out until it is. |
-| 293 | `PanelPagesCheck.MILLIONS` | `1e6` | The people a city of millions has at the least. |
-| 296 | `PanelPagesCheck.TIMES` | `10_000` | The multiple of the young town the big one is: its people in the millions and its money with them. |
-| 299 | `PanelPagesCheck.EACH` | `400` | How many of each of the city's own buildings it has besides. |
-| 359 | `PanelPagesCheck.OVERVIEW` | `"services-health-overview", GENERAL = "services-health-general-care", CHILDCA...` |  |
-| 389 | `PanelPagesCheck.DEAD` | `9` | The dead of the fixtures' months under a full ground. |
-| 558 | `PanelPagesCheck.E_OVERVIEW` | `"services-education-overview", E_LADDER = "services-education-basic-ladder", ...` |  |
-| 733 | `PanelPagesCheck.U_OVERVIEW` | `"services-utilities-overview", U_BOOKS = "services-utilities-books"` |  |
-| 827 | `PanelPagesCheck.S_OVERVIEW` | `"services-safety-overview", S_POLICE = "services-safety-police", S_PRISONS = ...` |  |
-| 945 | `PanelPagesCheck.I_ROADS` | `"infrastructure-roads", I_TRANSIT = "infrastructure-transit", I_BOOKS = "infr...` |  |
-| 1137 | `PanelPagesCheck.I_FREIGHT` | `"infrastructure-freight", I_PORTS = "infrastructure-ports"` |  |
-| 1306 | `PanelPagesCheck.TEENS_AN_ADULT` | `2` | Teens to each adult of the town the orphan fixture puts in it: more than its families' shapes hold. |
-| 1319 | `PanelPagesCheck.GROUND_ALERT` | `"Every burial plot is taken: the ground is full"` | The head of People's alert on a full ground. |
-| 1982 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
+| 131 | `PanelPagesCheck.TABS` | `List.of("people", "services", "infrastructure", "land")` | The four tabs, by the walk's names. |
+| 134 | `PanelPagesCheck.PX` | `1.5` | Two layout positions or sizes are the same to this (px): a layout's rounding. |
+| 137 | `PanelPagesCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
+| 232 | `PanelPagesCheck.NOT_YET` | `java.util.Set.of()` | The pages whose slice is not done, which open wide and have no panel form yet (Frame.NARROW): the walk leaves them out until it is. |
+| 294 | `PanelPagesCheck.MILLIONS` | `1e6` | The people a city of millions has at the least. |
+| 297 | `PanelPagesCheck.TIMES` | `10_000` | The multiple of the young town the big one is: its people in the millions and its money with them. |
+| 300 | `PanelPagesCheck.EACH` | `400` | How many of each of the city's own buildings it has besides. |
+| 360 | `PanelPagesCheck.OVERVIEW` | `"services-health-overview", GENERAL = "services-health-general-care", CHILDCA...` |  |
+| 390 | `PanelPagesCheck.DEAD` | `9` | The dead of the fixtures' months under a full ground. |
+| 559 | `PanelPagesCheck.E_OVERVIEW` | `"services-education-overview", E_LADDER = "services-education-basic-ladder", ...` |  |
+| 764 | `PanelPagesCheck.U_OVERVIEW` | `"services-utilities-overview", U_BOOKS = "services-utilities-books"` |  |
+| 858 | `PanelPagesCheck.S_OVERVIEW` | `"services-safety-overview", S_POLICE = "services-safety-police", S_PRISONS = ...` |  |
+| 976 | `PanelPagesCheck.I_ROADS` | `"infrastructure-roads", I_TRANSIT = "infrastructure-transit", I_BOOKS = "infr...` |  |
+| 1168 | `PanelPagesCheck.I_FREIGHT` | `"infrastructure-freight", I_PORTS = "infrastructure-ports"` |  |
+| 1337 | `PanelPagesCheck.TEENS_AN_ADULT` | `2` | Teens to each adult of the town the orphan fixture puts in it: more than its families' shapes hold. |
+| 1350 | `PanelPagesCheck.GROUND_ALERT` | `"Every burial plot is taken: the ground is full"` | The head of People's alert on a full ground. |
+| 2013 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 119 | `static int fails` |  |
-| 120 | `static PrintStream out` |  |
-| 154 | `static Game g` |  |
-| 155 | `static PanelBench b` |  |
+| 120 | `static int fails` |  |
+| 121 | `static PrintStream out` |  |
+| 155 | `static Game g` |  |
+| 156 | `static PanelBench b` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 117 | 2089 | **type** `public class PanelPagesCheck` | People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at the panel's width, keeps every word inside it and readable, and says the same of the city as the m... |
-| 122 | 1 | `static void check(String label, boolean ok)` |  |
-| 124 | 4 | `static void check(String label, boolean ok, String detail)` |  |
-| 138 | 15 | `public static void main(String[] args) throws Exception` |  |
-| 158 | 4 | `static List<String> tabs()` | The tabs this run holds: all four, or -Dpanel.tabs's. |
-| 163 | 1 | `static boolean holds(String tab)` |  |
-| 166 | 9 | `static void month() throws Exception` | A month played, its report to the console kept out of the check's. |
-| 176 | 32 | `static void run() throws Exception` |  |
-| 210 | 1 | `static void fresh() throws Exception` | The playtest's young town in a window of its own: each part of the check has its fixtures on a city no other part has moved. |
-| 213 | 16 | `static void fresh(java.util.function.Function<GameFiles, Game> founded) throws Exception` | ...or another city, founded on the scratch folder it is given. |
-| 234 | 7 | `static boolean wanted(String page)` | A page this run walks: all of a tab's, or those whose name starts with a -Dpanel.pages prefix (a slice's own run). |
+| 118 | 2119 | **type** `public class PanelPagesCheck` | People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at the panel's width, keeps every word inside it and readable, and says the same of the city as the m... |
+| 123 | 1 | `static void check(String label, boolean ok)` |  |
+| 125 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 139 | 15 | `public static void main(String[] args) throws Exception` |  |
+| 159 | 4 | `static List<String> tabs()` | The tabs this run holds: all four, or -Dpanel.tabs's. |
+| 164 | 1 | `static boolean holds(String tab)` |  |
+| 167 | 9 | `static void month() throws Exception` | A month played, its report to the console kept out of the check's. |
+| 177 | 32 | `static void run() throws Exception` |  |
+| 211 | 1 | `static void fresh() throws Exception` | The playtest's young town in a window of its own: each part of the check has its fixtures on a city no other part has moved. |
+| 214 | 16 | `static void fresh(java.util.function.Function<GameFiles, Game> founded) throws Exception` | ...or another city, founded on the scratch folder it is given. |
+| 235 | 7 | `static boolean wanted(String page)` | A page this run walks: all of a tab's, or those whose name starts with a -Dpanel.pages prefix (a slice's own run). |
 
-### 1 to 3: every page, in both windows and both forms (lines 242-289)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 244 | 25 | `static void walk() throws Exception` |  |
-| 270 | 19 | `static void page(String page, double[] w) throws Exception` |  |
-
-### 14. the same pages in other cities (lines 290-356)
+### 1 to 3: every page, in both windows and both forms (lines 243-290)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 302 | 16 | `static void fits(String city) throws Exception` | Every page of the tabs, in the panel and wide: its words whole, inside it and readable, its build buttons one wording. |
-| 320 | 23 | `static void otherCities() throws Exception` | The 1900 city, with its era's causes and goods; and a city of millions, the young town's buildings and people TIMES over and EACH of every building of care, school, safety, road, line and port, with the long figures o... |
-| 345 | 4 | `static void held(String what) throws Exception` | Section 2 on the page on show. |
-| 351 | 5 | `static void build(String what) throws Exception` | Section 3 on the page on show. |
+| 245 | 25 | `static void walk() throws Exception` |  |
+| 271 | 19 | `static void page(String page, double[] w) throws Exception` |  |
 
-### 5. Services > Health (lines 357-555)
+### 14. the same pages in other cities (lines 291-357)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 362 | 3 | `static List<CityNeeds.Need> needs() throws Exception` |  |
-| 367 | 8 | `static void careMonth(Healthcare hc, double payroll, double upkeep, double[] offered, double[] affordable, double dead) throws ...` | One of the model's months of care: payroll and upkeep as they stand, the dead and the plots as given, nobody turned away. |
-| 377 | 4 | `static boolean standing(java.util.function.Predicate<BuildingsTemplate> which)` | A building of these stands in the town. |
-| 383 | 4 | `static boolean saysAny(String part) throws Exception` | The page on show says this in some words, whatever their case (an alert's head is in capitals). |
-| 392 | 8 | `static void ovens(Healthcare hc, double share) throws Exception` | A month's dead under a ground with no plot free, with ovens this share of whose room they are (2: half of them have none). |
-| 402 | 4 | `static void quietGround(Healthcare hc) throws Exception` | The unburied taken by ovens enough for all of them, then a month with nobody dead: the ground full and quiet. |
-| 407 | 148 | `static void health() throws Exception` |  |
+| 303 | 16 | `static void fits(String city) throws Exception` | Every page of the tabs, in the panel and wide: its words whole, inside it and readable, its build buttons one wording. |
+| 321 | 23 | `static void otherCities() throws Exception` | The 1900 city, with its era's causes and goods; and a city of millions, the young town's buildings and people TIMES over and EACH of every building of care, school, safety, road, line and port, with the long figures o... |
+| 346 | 4 | `static void held(String what) throws Exception` | Section 2 on the page on show. |
+| 352 | 5 | `static void build(String what) throws Exception` | Section 3 on the page on show. |
 
-### 6. Services > Education (lines 556-730)
+### 5. Services > Health (lines 358-556)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 563 | 8 | `static List<BuildingsTemplate> schools(EducationType only)` | Every school of this kind (any, with null) the city can build, from the model's own list of buildings. |
-| 573 | 18 | `static void retire(EducationType only) throws Exception` | Every school of this kind (any, with null) demolished by the model's own means (BuildingManager.retire), then a month, so the model measures what is left. |
-| 593 | 3 | `static long saying(String part) throws Exception` | How many words on the page on show hold this part. |
-| 598 | 3 | `static String served(EducationType t) throws Exception` | The served share the model reads of a school, written as the page writes it. |
-| 603 | 10 | `static void raise(EducationType kind, long quantity) throws Exception` | A school of this kind built on the spot (no construction), the treasury filled for it, quietly. |
-| 614 | 116 | `static void education() throws Exception` |  |
+| 363 | 3 | `static List<CityNeeds.Need> needs() throws Exception` |  |
+| 368 | 8 | `static void careMonth(Healthcare hc, double payroll, double upkeep, double[] offered, double[] affordable, double dead) throws ...` | One of the model's months of care: payroll and upkeep as they stand, the dead and the plots as given, nobody turned away. |
+| 378 | 4 | `static boolean standing(java.util.function.Predicate<BuildingsTemplate> which)` | A building of these stands in the town. |
+| 384 | 4 | `static boolean saysAny(String part) throws Exception` | The page on show says this in some words, whatever their case (an alert's head is in capitals). |
+| 393 | 8 | `static void ovens(Healthcare hc, double share) throws Exception` | A month's dead under a ground with no plot free, with ovens this share of whose room they are (2: half of them have none). |
+| 403 | 4 | `static void quietGround(Healthcare hc) throws Exception` | The unburied taken by ovens enough for all of them, then a month with nobody dead: the ground full and quiet. |
+| 408 | 148 | `static void health() throws Exception` |  |
 
-### 7. Services > Utilities (lines 731-824)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 736 | 4 | `static void stand(BuildingsTemplate t, long quantity) throws Exception` | A building of the catalogue stood on the spot by the model's own means (BuildingManager.addStack, no construction), finished, and the page redrawn. |
-| 745 | 8 | `static void crimeMonth(double population, double cover) throws Exception` | A month of the model's own crime (Crime.advanceMonth), struck for a town of this many people with this share more of its adults out of work past their EI than Canada's, no cells, the officers the buildings give: the c... |
-| 755 | 4 | `static boolean noRoad() throws Exception` | The page on show says nothing of the road: no word of it, in the panel and wide. |
-| 760 | 64 | `static void utilities() throws Exception` |  |
-
-### 8. Services > Safety (lines 825-942)
+### 6. Services > Education (lines 557-761)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 831 | 4 | `static boolean fractions() throws Exception` | A page's words with a fraction of a person in them ("15.7 caught"). |
-| 836 | 106 | `static void safety() throws Exception` |  |
+| 564 | 8 | `static List<BuildingsTemplate> schools(EducationType only)` | Every school of this kind (any, with null) the city can build, from the model's own list of buildings. |
+| 574 | 18 | `static void retire(EducationType only) throws Exception` | Every school of this kind (any, with null) demolished by the model's own means (BuildingManager.retire), then a month, so the model measures what is left. |
+| 594 | 3 | `static long saying(String part) throws Exception` | How many words on the page on show hold this part. |
+| 599 | 3 | `static String served(EducationType t) throws Exception` | The served share the model reads of a school, written as the page writes it. |
+| 604 | 10 | `static void raise(EducationType kind, long quantity) throws Exception` | A school of this kind built on the spot (no construction), the treasury filled for it, quietly. |
+| 615 | 146 | `static void education() throws Exception` |  |
 
-### 9. Infrastructure > Roads, Transit, Books (lines 943-1134)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 948 | 1 | `static String percent(double share)` | A share as the pages write it: a whole per cent. |
-| 951 | 5 | `static boolean rawMultiplier() throws Exception` | A multiplier drawn before its figure over a sane size ("x30698.129", "×30.7k"): the price level's drift written as a factor. |
-| 958 | 10 | `static void order(BuildingsTemplate t, long quantity) throws Exception` | A building ordered by the model's own means (Game.buildStack): it is on site until the months finish it. |
-| 970 | 1 | `static boolean once(String part) throws Exception` | The page on show says this line exactly once (the words of a line that wraps are one label). |
-| 972 | 162 | `static void infrastructure() throws Exception` |  |
-
-### 10. Infrastructure > Freight, Ports (slice B2) (lines 1135-1291)
+### 7. Services > Utilities (lines 762-855)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1140 | 11 | `static void berthTonnes(Ports.Cargo kind, double tonnes) throws Exception` | The month's tonnes of a kind of berth set through the division's own save and restore, the way a load puts them back: the condition at a berth's room, not a figure drawn. |
-| 1152 | 139 | `static void freightAndPorts() throws Exception` |  |
+| 767 | 4 | `static void stand(BuildingsTemplate t, long quantity) throws Exception` | A building of the catalogue stood on the spot by the model's own means (BuildingManager.addStack, no construction), finished, and the page redrawn. |
+| 776 | 8 | `static void crimeMonth(double population, double cover) throws Exception` | A month of the model's own crime (Crime.advanceMonth), struck for a town of this many people with this share more of its adults out of work past their EI than Canada's, no cells, the officers the buildings give: the c... |
+| 786 | 4 | `static boolean noRoad() throws Exception` | The page on show says nothing of the road: no word of it, in the panel and wide. |
+| 791 | 64 | `static void utilities() throws Exception` |  |
 
-### 11. People (lines 1292-1440)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1295 | 4 | `static PanelBench.Vital vital(List<PanelBench.Vital> all, String label)` | The cells of People's figures row, by label: the page's seven. |
-| 1301 | 3 | `static boolean deathRingFull(PanelBench.Card card) throws Exception` | Death care's card as Services works it out says full, in the ground's own colour, its ring the dead dealt with. |
-| 1309 | 8 | `static void orphan() throws Exception` | Puts more teens in the town than its families hold, and lets a sale measure them: the children no family takes are the orphans. |
-| 1321 | 119 | `static void people() throws Exception` |  |
-
-### 12. People > Household money (lines 1441-1971)
+### 8. Services > Safety (lines 856-973)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1444 | 13 | `static int[] workingKinds()` | What the model says of the kinds of working household: how many have households, and how many end the month short of nothing. |
-| 1458 | 212 | `static void household() throws Exception` |  |
-| 1675 | 193 | `static void householdLower(boolean wide) throws Exception` | Section 12, slice C2b: Household money's lower half in one form (the page is opened here): who goes short and why, the city's month, what they have put by, and the household debt with its filters. |
-| 1870 | 5 | `static List<String[]> concat(List<String[]> a, List<String[]> c)` |  |
-| 1877 | 94 | `static void peopleBelow(boolean wide) throws Exception` | Section 11, slice C1b: People's households, outside, pool and work in one form, on the page on show. |
+| 862 | 4 | `static boolean fractions() throws Exception` | A page's words with a fraction of a person in them ("15.7 caught"). |
+| 867 | 106 | `static void safety() throws Exception` |  |
 
-### 13. The Land office (lines 1972-2205)
+### 9. Infrastructure > Roads, Transit, Books (lines 974-1165)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1975 | 5 | `static List<LandParcel> offers()` | The offers of every side, as the market lists them. |
-| 1984 | 199 | `static void land() throws Exception` |  |
-| 2185 | 8 | `static int heads(String page) throws Exception` | How many build buttons a page shows wide, in the head and in its cards; the page is left folded back to the panel. |
-| 2195 | 6 | `static boolean alertHolds(Alerts.Kind kind) throws Exception` | Whether the Alerts model holds this kind of alert now. |
-| 2202 | 3 | `static String first(List<String> lines, int n)` |  |
+| 979 | 1 | `static String percent(double share)` | A share as the pages write it: a whole per cent. |
+| 982 | 5 | `static boolean rawMultiplier() throws Exception` | A multiplier drawn before its figure over a sane size ("x30698.129", "×30.7k"): the price level's drift written as a factor. |
+| 989 | 10 | `static void order(BuildingsTemplate t, long quantity) throws Exception` | A building ordered by the model's own means (Game.buildStack): it is on site until the months finish it. |
+| 1001 | 1 | `static boolean once(String part) throws Exception` | The page on show says this line exactly once (the words of a line that wraps are one label). |
+| 1003 | 162 | `static void infrastructure() throws Exception` |  |
+
+### 10. Infrastructure > Freight, Ports (slice B2) (lines 1166-1322)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1171 | 11 | `static void berthTonnes(Ports.Cargo kind, double tonnes) throws Exception` | The month's tonnes of a kind of berth set through the division's own save and restore, the way a load puts them back: the condition at a berth's room, not a figure drawn. |
+| 1183 | 139 | `static void freightAndPorts() throws Exception` |  |
+
+### 11. People (lines 1323-1471)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1326 | 4 | `static PanelBench.Vital vital(List<PanelBench.Vital> all, String label)` | The cells of People's figures row, by label: the page's seven. |
+| 1332 | 3 | `static boolean deathRingFull(PanelBench.Card card) throws Exception` | Death care's card as Services works it out says full, in the ground's own colour, its ring the dead dealt with. |
+| 1340 | 8 | `static void orphan() throws Exception` | Puts more teens in the town than its families hold, and lets a sale measure them: the children no family takes are the orphans. |
+| 1352 | 119 | `static void people() throws Exception` |  |
+
+### 12. People > Household money (lines 1472-2002)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1475 | 13 | `static int[] workingKinds()` | What the model says of the kinds of working household: how many have households, and how many end the month short of nothing. |
+| 1489 | 212 | `static void household() throws Exception` |  |
+| 1706 | 193 | `static void householdLower(boolean wide) throws Exception` | Section 12, slice C2b: Household money's lower half in one form (the page is opened here): who goes short and why, the city's month, what they have put by, and the household debt with its filters. |
+| 1901 | 5 | `static List<String[]> concat(List<String[]> a, List<String[]> c)` |  |
+| 1908 | 94 | `static void peopleBelow(boolean wide) throws Exception` | Section 11, slice C1b: People's households, outside, pool and work in one form, on the page on show. |
+
+### 13. The Land office (lines 2003-2236)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2006 | 5 | `static List<LandParcel> offers()` | The offers of every side, as the market lists them. |
+| 2015 | 199 | `static void land() throws Exception` |  |
+| 2216 | 8 | `static int heads(String page) throws Exception` | How many build buttons a page shows wide, in the head and in its cards; the page is left folded back to the panel. |
+| 2226 | 6 | `static boolean alertHolds(Alerts.Kind kind) throws Exception` | Whether the Alerts model holds this kind of alert now. |
+| 2233 | 3 | `static String first(List<String> lines, int n)` |  |
 
