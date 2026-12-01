@@ -48,6 +48,9 @@ public final class ToastRoom {
     private final BooleanSupplier rebuilding;
     private final Insets base;
 
+    /** Whether the page is drawn beside the toasts, not under them (UX9: the panel's, whose corner is the map's): it gives nothing then. */
+    private BooleanSupplier beside = () -> false;
+
     /** What the page's foot gives now, in pixels. */
     private double room;
 
@@ -81,8 +84,20 @@ public final class ToastRoom {
         return room;
     }
 
-    /** What it should give: the stack's height (asked, not measured) and the margin under it, or nothing. */
+    /** Where the page may stand beside the toasts (UX9): asked at every fit; moved() is called as the answer changes. */
+    void beside(BooleanSupplier beside) {
+        this.beside = beside;
+        ask();
+    }
+
+    /** The page went from the panel to the wide sheet or back: fitted once what is in flight has finished. */
+    void moved() {
+        ask();
+    }
+
+    /** What it should give: the stack's height (asked, not measured) and the margin under it, or nothing - nothing too while the page stands beside them. */
     double wanted() {
+        if (beside.getAsBoolean()) return 0;
         if (stack.getParent() == null || !stack.isVisible() || stack.getChildren().isEmpty()) return 0;
         Insets corner = StackPane.getMargin(stack);
         // A toast just added has not been styled yet (the pulse does it), and unstyled it has neither its padding nor its font.

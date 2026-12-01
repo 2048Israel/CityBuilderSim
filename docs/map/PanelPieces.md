@@ -17,7 +17,7 @@
 
 **Uses:** [Palette](Palette.md) (58), [Kept](Kept.md) (51), [Pieces](Pieces.md) (8), [UserInterface](UserInterface.md) (3), [ServicesScreen](ServicesScreen.md) (2), [Icons](Icons.md) (2), [Frame](Frame.md) (1)
 
-**Used by (4):** [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md)
+**Used by (16):** [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [LandScreen](LandScreen.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [StatementView](StatementView.md)
 
 ## Sections
 

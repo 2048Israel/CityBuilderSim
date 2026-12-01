@@ -70,7 +70,7 @@ public final class FinancesBench {
     }
 
     /** The page on show laid wide (Wide pressed). */
-    public void wide() throws Exception { frame.act(() -> frame.ui.frame.openWide()); }
+    public void wide() throws Exception { frame.act(() -> frame.ui.frame.widen(true)); }
 
     /** The screen's page: its area, and its page's name. */
     public String at() throws Exception { return frame.read(() -> frame.ui.financesScreen.financeArea + " › " + frame.ui.financesScreen.financePage); }

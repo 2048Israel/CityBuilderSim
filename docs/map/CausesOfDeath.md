@@ -1,4 +1,4 @@
-# CausesOfDeath.java - 728 lines · 32 methods · 42 constants · model
+# CausesOfDeath.java - 761 lines · 36 methods · 43 constants · model
 
 `ham/citybuildersim/CausesOfDeath.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -35,7 +35,7 @@
 
 **Uses:** [AgeBand](AgeBand.md) (13), [Health](Health.md) (7), [CityCalendar](CityCalendar.md) (6), [MedicalRows](MedicalRows.md) (2), [CareType](CareType.md) (1), [Healthcare](Healthcare.md) (1), [Sickness](Sickness.md) (1)
 
-**Used by (10):** [CausesOfDeathCheck](CausesOfDeathCheck.md), [Game](Game.md), [Health](Health.md), [Inbox](Inbox.md), [LongPlaytest](LongPlaytest.md), [MedicineCheck](MedicineCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [ServicesScreen](ServicesScreen.md), [SicknessCheck](SicknessCheck.md)
+**Used by (11):** [CausesOfDeathCheck](CausesOfDeathCheck.md), [Game](Game.md), [Health](Health.md), [Inbox](Inbox.md), [LongPlaytest](LongPlaytest.md), [MedicineCheck](MedicineCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [ServicesScreen](ServicesScreen.md), [SicknessCheck](SicknessCheck.md)
 
 ## Sections
 
@@ -51,7 +51,8 @@
 | 502 | · state |
 | 535 | · the month |
 | 658 | · reading it |
-| 684 | · saving |
+| 681 | · what belongs to the era (UX9, 2026-12-01) |
+| 717 | · saving |
 
 ## Enum constants
 
@@ -111,6 +112,7 @@
 | 373 | `CausesOfDeath.STEPS` | `List.of(new Step("PM1", Cause.TB, MILK_TB, MILK_FROM, MILK_YEARS), new Step("...` | Every step, in the catalogue's order. |
 | 429 | `CausesOfDeath.SPLIT` | `new double [ CAUSES.length ] [ BANDS.length ]` |  |
 | 504 | `CausesOfDeath.MONTHS` | `12` |  |
+| 684 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
 
 ## Fields (state)
 
@@ -127,7 +129,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 692 | **type** `public class CausesOfDeath` | The causes of death of 1900, and how history and the city take them away. |
+| 37 | 725 | **type** `public class CausesOfDeath` | The causes of death of 1900, and how history and the city take them away. |
 | 40 | 15 | **type** `public enum Cause` | The seven causes, in the order every array here is indexed. |
 | 51 | 1 | `Cause(String label)` _(in CausesOfDeath.Cause)_ |  |
 | 53 | 1 | `public String label()` _(in CausesOfDeath.Cause)_ |  |
@@ -193,7 +195,7 @@
 | 570 | 57 | `public double[][] rates(int month, double[] people, double[] mortalityFactor, double pipedWater, double hungry, double generalC...` | The same, with the medical rows the city found ahead of the world (R2f): each cause's history times ahead(), which is 1 exactly, and not applied, where the city found none of its rows ahead. |
 | 635 | 22 | `public void book(int month, double[][] rates, double[] causeDeathsByBand)` | Books the month's dead by cause. |
 
-### reading it (lines 658-683)
+### reading it (lines 658-680)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -201,15 +203,24 @@
 | 664 | 5 | `public double getLastDeaths()` | The dead of every cause booked last month. |
 | 671 | 6 | `public double getYearDeaths(Cause cause)` | The dead of one cause in the last twelve months. |
 | 679 | 1 | `public double getTotalDeaths(Cause cause)` | The dead of one cause since the city began. |
-| 682 | 1 | `public double getTbSick()` | The people sick of TB for a year or more, as of the last rates() call. |
 
-### saving (lines 684-728)
+### what belongs to the era (UX9, 2026-12-01) (lines 681-716)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 687 | 10 | `public double[] getState()` | The state, in order: last month's dead, the totals, the ring (cause by cause), the TB sick. |
-| 703 | 10 | `public boolean restore(double[] saved)` | Puts a saved state back. |
-| 714 | 6 | `public void reset()` |  |
-| 721 | 3 | `private static double clean(double v)` |  |
-| 725 | 3 | `private static double clamp01(double v)` |  |
+| 687 | 4 | `public static boolean canKill(Cause cause, int month)` | Whether a cause can kill in this game month: its history's factor is above nought, the influenza only in its months. |
+| 693 | 1 | `public boolean hasKilled(Cause cause)` | Whether a cause has killed in the last twelve months. |
+| 700 | 5 | `public List<Cause> belonging(int month)` | The causes that belong to this game month's era, in the enum's order: those that have killed in the last twelve months, and those that can kill now. |
+| 707 | 6 | `public List<Cause> killers()` | The causes that killed in the last twelve months, the one that killed most first. |
+| 715 | 1 | `public double getTbSick()` | The people sick of TB for a year or more, as of the last rates() call. |
+
+### saving (lines 717-761)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 720 | 10 | `public double[] getState()` | The state, in order: last month's dead, the totals, the ring (cause by cause), the TB sick. |
+| 736 | 10 | `public boolean restore(double[] saved)` | Puts a saved state back. |
+| 747 | 6 | `public void reset()` |  |
+| 754 | 3 | `private static double clean(double v)` |  |
+| 758 | 3 | `private static double clamp01(double v)` |  |
 
