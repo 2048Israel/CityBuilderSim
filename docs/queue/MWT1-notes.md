@@ -62,11 +62,12 @@ deposits, 7 the window (Monocle, off the screen: no window on the laptop's scree
 **Two existing harnesses went red on the first building, and both were right** (their findings mended, no assertion loosened but as said):
 
 - `ReplayCheck` 5d, a loaded glide asked the worker 5 times: the deposits' reads had moved to the worker and the move's load, which is
-  what makes a glide ask for nothing, did not know of them. It loads them now; 5d asks 0 again and is the red of m47/m51's kind.
+  what makes a glide ask for nothing, did not know of them. It loads them now; 5d asks 0 again, and its red before the mend is the mutation.
 - `LandNationsCheck`, *every row of a low-priority quote runs at low priority*: a reader of tiles was lifted for its whole read and
   inflate. It is now lifted only for a look-up's lock, or when one waits (above). The check looked twice and one look could find a thread in a
   look-up's lift, so it is restated as what is real: of forty looks at the rows, at most a quarter are at normal priority (a row
-  run at normal priority is found so at every one). The first wording stays true of the rows' own work.
+  run at normal priority is found so at every one). Three runs of it alone on the box: 0 of 40 looks at normal priority each time; with the
+  quote's threads made at normal priority, 40 of 40, red each time.
 
 Mutations, each red, run on the box over the branch's classes (the limits cut to 12 s for the hangs):
 
@@ -77,7 +78,7 @@ Mutations, each red, run on the box over the branch's classes (the limits cut to
 | m03 a failed read keeps its key; m04 a failed read leaves the waiters; m05 a waiter's interrupt lost | 6; 5; 1 |
 | m06 one channel (main's); m07 a file changed under the game read on | 4; 1 |
 | m08 the bound twice; m09 the inflations not all counted | 5; 2 |
-| m11 a waiter lifts nobody; m44 any waiter lifts; m42 every read lifted (what `LandNationsCheck` caught); m45 not put back after a lift | 1; 1; 3; 3 |
+| m11 a waiter lifts nobody; m44 any waiter lifts; m42 every read lifted (the first building's, which the first `LandNationsCheck` line caught); m45 not put back after a lift | 1; 1; 3; 3 |
 | m12 a memory kept in at the least; m13 a world's build at the least; m14 not back to the least; m43 a memory looked up under a lock; m46 an asking that does not count | 1; 1; 8; 1; 1 |
 | m15 every core in play; m16 no easing; m17 the picture's threads at the least; m18 every core whatever; m39 the map does not say it is open; m40 the asking thread at the least | 3; 1; 3; 2; 1; 2 |
 | m38 asking for the picture waits for it | 2 |
@@ -116,21 +117,32 @@ No mutation is green (48 of 48; m10 was dropped, it made a lock the harness alre
 
 ## 5. The traces, and the probe
 
-**Traces**: `LongPlaytest -Dplaytest.trace`, 1,200 months, main's classes (0.9.238 with the branch's test hooks) against the branch's, on the gate box, twice (before and after the last changes; main's reading path is 0.9.239's, unchanged since 0.9.238, under 0.9.239's model): the eight
-CSVs byte for byte the same on Rotterdam (1,205 months) and on the default world (1,205), and the printed report the same but for its
-seconds. The text report's other line that differs is the layout watch's timing. Nothing in the model was touched; the reads of the ground are the same bytes in the
-same order.
+**Traces**: `LongPlaytest -Dplaytest.trace`, 1,200 months, main's reading path (0.9.239's, unchanged since 0.9.238, with the check's hooks)
+under 0.9.239's model against the branch's, on the gate box, at the branch's last change: the eight CSVs byte for byte the same on
+Rotterdam (`-Dplaytest.earth=rotterdam`, 1,205 months) and on the default world (1,205), and the printed report the same but for its two
+lines of seconds. (The same at 0.9.238, before the last changes.) Nothing in the model was touched; the reads of the ground are the same
+bytes in the same order.
 
-**The probe** (MapCost on a copy of Ersia, slot 3, month 1234, scratch; never his saves; the save copied to the box's scratch) on the gate
-box (Ryzen 9850X3D, 16 threads, Monocle 1920 x 1200 in software, load 7 to 16 from PL1's gate and other sessions' checks, niced 5, main's
-classes and the branch's one after the other, 2 cycles, rungs 1, 10, 50, views ground and page): the waits of the screen's thread under
-`EarthData` are none on either (`jdk.JavaMonitorEnter`, `Wait`); **the map's worker waits 61 times, 1.5 s, longest 59 ms on main and none on
-the branch**. On Linux thread priorities are not honoured, the disk is fast and the cores free, so the inversion of 110 s does not show
-there; and the page-in-front against the ground is level on both (months a second: 0.25/0.25, 1.75/1.62, 4.12/4.37 on main's first cycle;
-0.25/0.25, 1.75/1.37, 3.62/3.87 on the branch's): **the second cause does not stand there**, so none is queued. Cycle 2: main 0.25/0.25,
-2.00/1.87, 6.00/6.25; branch 0.25/0.25, 2.00/1.87, 6.87/6.37. The laptop's D3D run was left to a quiet hour: it was at 81% to 88% committed
-all evening (the probe wants under 70%) and Jerus may be playing; see pending. The laptop's evidence of the brief (FX's 110.3 s of 616)
-stands as the before; the checks say its cause is gone.
+**The probe** (the night's `MapCost` on a copy of Ersia, slot 3, month 1234, on scratch; his saves never opened) on the gate box
+(Ryzen 7 9850X3D, 16 threads, Ubuntu, Monocle 1920 x 1200 in software, niced 5, load 5 to 30 from other sessions' checks and gates: not
+quiet), 2 cycles, rungs 1x, 10x, 50x, views ground and page, main and the branch one after the other:
+
+| | main | branch |
+|---|---|---|
+| "globe-picture" threads started in the run | 98 | **0** (never zoomed out) |
+| lock waits under `EarthData`/`EarthTerrain`, all threads (stack lines of `jdk.JavaMonitorEnter`) | 10,178 | **0** |
+| the map worker's lock waits | 61, 1.5 s, longest 59 ms (a first run) | **0** |
+| the screen thread's waits under the Earth's classes | 0 | 0 |
+| months/s at 1x, 10x (second cycle, ground and page) | 0.25, 1.87 to 2.00 | 0.25, 1.75 to 2.00 |
+| months/s at 50x, ground and page, two interleaved pairs | 5.12 and 6.50; 4.37 and 5.75 | 4.50 and 4.87; 6.00 and 7.25 |
+
+Linux does not honour thread priorities and the box's cores and disk are free, so the 110 s inversion itself does not show there, on either:
+the night's laptop recording stands as the *before*, and the check's section 7 reproduces its stack on main's classes. The months a
+second are level within the run-to-run noise of the load. **The page-in-front against the ground** is 1.0 to 1.3 there on both (at 50x
+the page is the second of each pair and the screen thread 83 to 93% busy in software), not the laptop's 2x: nothing is queued on that
+evidence. **The laptop's D3D run is left to a quiet hour**: it stood at 79 to 88% committed all evening (the probe wants under 70%) and its
+window would have come up on the screen Jerus plays on. The orchestrator can run it (`night/map-freeze-1130`, `-Dmc.views=ground,page`, 2
+cycles); if the 2x stands there, the second cause is the first thing to look at: `PaintCollector.waitForRenderingToComplete`.
 
 **A city that opens close to the globe** (found by the probe on the box, whose window opened Ersia at 0.09 pixels a plot, 1.6 notches from the
 hand-over): the picture was asked as the map opened. The rule in star 3 is for it.

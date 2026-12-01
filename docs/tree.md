@@ -859,8 +859,8 @@ adds its line here, not in `CLAUDE.md`.
                                    none past ICON_CELLS_MOST cells across; pure - ui/MapView draws the
                                    icons, MapCheck LM1 holds it; since MWT1 (2026-11-30) the world's part
                                    is read by the map's worker and drawn when it is there (Away, Near)
-        EarthMemory.java           what the Earth's data and worlds keep in memory, looked up under a
-                                   lock that is never held over a read, nor at the least priority (MWT1)
+        EarthMemory.java           what the Earth's data and worlds keep in memory, looked up with no lock,
+                                   and the ceiling that none of their locks is held under (MWT1)
         MapWaitCheck.java, ui/MapWaitBench.java
                                    the map never waits for the Earth's picture (MWT1): reads held as
                                    long as the check needs, the order of events judged and no time
