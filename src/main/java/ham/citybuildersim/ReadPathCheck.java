@@ -773,6 +773,7 @@ public class ReadPathCheck {
         }
         bk.getShortfallThisMonth(); bk.getShortfallLifetime(); bk.isInResolution(); bk.resolutionExitEquity();
         bk.preferredOutstanding(); bk.getPreferred(); bk.getPreferredArrears(); bk.inConsentPeriod();
+        bk.onCapitalPlan(); bk.isUnderMinimum(); bk.adequateCapitalMonths();
         bk.wantsPreferred(); bk.preferredOfferSize(); bk.preferredOfferCapped(); bk.preferredOfferShortOfTarget();
         bk.warrantSharesOut(); bk.warrantValue(1, .3, .02); bk.getPreferredIn(); bk.getPreferredRedeemedThisMonth();
         bk.getPreferredDividendsThisMonth(); bk.getPreferredAccruedThisMonth(); bk.getOwnersWipedThisMonth();

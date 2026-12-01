@@ -30,12 +30,14 @@ package ham.citybuildersim;
  *   4. IT SURVIVES A SAVE. The reconciliation is on the first screen a
  *      returning player opens, so it has to be there before a month is played.
  *
- *   5. AND ON A CITY NOBODY TOUCHED, THE RESIDUAL ROW IS EMPTY. This one is
- *      new, and it is the assertion this harness was built to earn the right
- *      to make. The "everything else" row is real money in a played city -
- *      reserves bought, bonds retired early, capital put into the bank - but
- *      none of those happen on their own, so a hands-off run has nothing to put
- *      in it and every dollar must be described by the budget or its borrowing.
+ *   5. AND ON A CITY NOBODY TOUCHED, THE RESIDUAL ROW IS ITS STUDENTS' LOANS.
+ *      This one is new, and it is the assertion this harness was built to earn
+ *      the right to make. The "everything else" row is real money in a played
+ *      city - reserves bought, bonds retired early, capital put into the bank -
+ *      but none of those happen on their own, so a hands-off run has nothing to
+ *      put in it and every dollar must be described by the budget or its
+ *      borrowing. One thing does since EDU2: the founding college's students
+ *      are lent to, principal and no budget line, which the journal names.
  *
  *      It did not used to be. Three things were wrong, all found by asking why
  *      this row was not zero:
@@ -202,6 +204,11 @@ public class TreasuryCheck {
         return e == null ? 0 : e.amount();
     }
 
+    static final String STUDENTS = "Lent to students, net of repayments";
+
+    /** The month's principal repaid by the city's students less what they were lent: a hands-off city's one movement that is no budget line (EDU2). */
+    static double studentsNet(Game g) { return g.getStudentLoansRepaid() - g.getStudentLoansLent(); }
+
     static BuildingsTemplate template(Game game, String name) {
         for (BuildingsTemplate t : game.getBuildingManager().getTemplates()) {
             if (t.getName().equals(name)) return t;
@@ -235,6 +242,7 @@ public class TreasuryCheck {
         double biggestRest = 0;
         int monthsWithRest = 0;
         int monthsWithSteps = 0;
+        int monthsLending = 0;
 
         for (int i = 0; i < 120; i++) {
 
@@ -259,9 +267,11 @@ public class TreasuryCheck {
                             + game.getTreasuryUnexplained(),
                     game.getTreasuryChange());
 
-            /* -------- 5. and on a hands-off city there is nothing in it -------- */
-            double rest = game.getTreasuryUnexplained();
+            /* -------- 5. and on a hands-off city there is nothing in it but the students' loans -------- */
+            double rest = game.getTreasuryUnexplained() - studentsNet(game);
             near("nothing the budget cannot explain", month, rest, 0, treasurySize(game));
+            near("...the students' loans named", month, amount(game.getTreasuryJournal(), STUDENTS), studentsNet(game));
+            if (game.getStudentLoansLent() > 0) monthsLending++;
             if (Math.abs(rest) > .5) {
                 monthsWithRest++;
                 if (Math.abs(rest) > Math.abs(biggestRest)) biggestRest = rest;
@@ -276,6 +286,7 @@ public class TreasuryCheck {
 
             previousClosing = game.getTreasuryClosing();
         }
+        check("fixture: the founding college's students were lent to (EDU2), in " + monthsLending + " of the 120 months", monthsLending > 60);
 
         /* ===================================================================
            AND AGAIN WITH THE SUBSIDY DIAL ON.
@@ -315,7 +326,7 @@ public class TreasuryCheck {
                             + funded.getTreasuryUnexplained(),
                     funded.getTreasuryChange());
             near("subsidised: nothing the budget cannot explain", month,
-                    funded.getTreasuryUnexplained(), 0, treasurySize(funded));
+                    funded.getTreasuryUnexplained() - studentsNet(funded), 0, treasurySize(funded));
             double[] walk = earnedWalk(funded);
             nearOf("subsidised: EARNED, its steps and the dials come to the budget", month,
                     walk[0] + walk[1] + walk[2], walk[3], walk[4]);
@@ -474,8 +485,7 @@ public class TreasuryCheck {
                 amount(journal, "Sold reserves"), reservesSold);
         near("...and the bond bought back, for what it cost", m,
                 amount(journal, "Bought back a bond"), -boughtBack);
-        check("...and nothing the treasury did not do",
-                line(journal, "Lent to students, net of repayments") == null);
+        near("...and of the students' loans what they were lent and repaid", m, amount(journal, STUDENTS), studentsNet(opened));
 
         /* ---- the raised row carries the issues, which until this batch it did not ---- */
         near("the paper raised is on the bridge's own row, not in the journal", m,
@@ -579,7 +589,7 @@ public class TreasuryCheck {
            describe, and how often it is big is a fact about the model that is
            worth printing every time this runs.
            =================================================================== */
-        System.out.printf("%n%d of 120 months moved the balance by something other than "
+        System.out.printf("%n%d of 120 months moved the balance by something other than the students' loans, "
                 + "the budget and its borrowing.%n", monthsWithRest);
         System.out.printf("The largest was %,.2f thousand.%n", biggestRest);
         System.out.printf("%d of 120 months had a step between EARNED and the budget.%n", monthsWithSteps);

@@ -1283,7 +1283,7 @@ public class BuildAdviceCheck {
         assertTrue("...and no university card", !suggests(f, f9, uni));
     }
 
-    /** Every school row above the ladder: no more wanted than would come or be hired, to the bit; with no seats, a first school's. rows[0] counts those with seats, rows[1] those without. */
+    /** Every school row above the ladder: no more wanted than would come or be hired, to the bit; with no school of its kind (no seats but the founding schools', EDU2), a first school's. rows[0] counts those with one, rows[1] those without. */
     static void higherRows(Game g, List<CityNeeds.Need> all, String where, int[] rows) {
         for (CityNeeds.Need n : all) {
             if (n.kind() != CityNeeds.Kind.HIGHER_SCHOOL) continue;
@@ -1293,8 +1293,8 @@ public class BuildAdviceCheck {
             assertTrue(what + ": wanted is no more than would come (" + String.format("%,.0f", come) + ")", want <= come);
             assertTrue(what + ": ...and no more than would be hired (" + String.format("%,.0f", hires) + ")", want <= hires);
             bits(what + ": ...it is the smaller", want, Math.min(come, hires));
-            if (n.a() <= 0) {
-                assertTrue(what + ": with no seats, at least a class and half the smallest school",
+            if (n.a() <= g.getBuildingManager().foundingPlaces(t)) {
+                assertTrue(what + ": with no seats but the founding schools', at least a class and half the smallest school",
                         want >= Math.max(CityNeeds.SEATS_FLOOR, CityNeeds.FIRST_SCHOOL_SHARE * CityNeeds.smallestSchool(g, t)));
                 rows[1]++;
             } else {
