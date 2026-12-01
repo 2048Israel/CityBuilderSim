@@ -64,9 +64,9 @@ final class Frame {
     /** A zoom button's side: the gutter less 6 px either side. */
     static final double ZOOM_BUTTON = 32;
 
-    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), Sectors and Government (UX10), People, Services and Infrastructure (UX9); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
+    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), Sectors and Government (UX10), People, Services, Infrastructure and the Land office (UX9); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
     static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN, "showSectorMenu", "showGovernmentMenu",
-            "showPopulationInfoMenu", "showHouseholdMenu", "showServicesStatsMenu", "showInfrastructureMenu");
+            "showPopulationInfoMenu", "showHouseholdMenu", "showServicesStatsMenu", "showInfrastructureMenu", "showLandMenu");
 
     private final UserInterface ui;
 

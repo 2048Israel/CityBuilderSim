@@ -1102,4 +1102,81 @@ public final class PanelBench {
 
     /** Whether a yearly survey stands on file (the "Latest yearly survey" chip then shows it, and otherwise the month). */
     public boolean hasSurvey() throws Exception { return frame.read(() -> !g.getHistorySave().getDebtSurveys().isEmpty()); }
+
+    /* =====================================================================
+       THE LAND OFFICE (slice D1)
+       ===================================================================== */
+
+    /** A size in km² as the office writes the city's: "107.8 km²" (LandScreen.km2Figure()). */
+    public static String km2(double km2) { return LandScreen.km2Figure(km2) + " km²"; }
+
+    /** An offer's price as the office writes it in the money the toggle pays in: today's local price converting, its dollar price from the vault. */
+    public String priceWords(ham.citybuildersim.LandParcel p) {
+        return g.isLandPaidFromVault() ? Money.usdPrice(p.getPriceUsd()) : Money.unitPrice(p.localPrice(g.getForeignAccounts().getRate()));
+    }
+
+    /** The money a short offer is short of, in the money the toggle pays in, as the funding page words it: the model's gap. */
+    public String gapWords(ham.citybuildersim.LandParcel p) {
+        java.util.List<Integer> one = java.util.List.of(p.getId());
+        return g.isLandPaidFromVault() ? Money.usd(g.landVaultGapUsd(one)) : Money.money(g.landCashGap(one));
+    }
+
+    /** The side chips' words, by side, and the sectors that wait for ground by name: what the office says of them. */
+    public List<String> sideLabels() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            for (LandScreen.SideChip c : frame.ui.landScreen.sideChips()) out.add(c.label());
+            return out;
+        });
+    }
+
+    public List<String> waiting() throws Exception { return frame.read(() -> frame.ui.landScreen.waitingNames()); }
+
+    /** The side and the place the office has picked (-1 for none). */
+    public int[] picked() throws Exception { return frame.read(() -> new int[] { frame.ui.landScreen.side, frame.ui.landScreen.place }); }
+
+    /** The words the Pick on the map button, the map door, says. */
+    public static String mapDoor() { return LandScreen.PICK_ON_MAP; }
+
+    /** The words of the one pill when the money is short. */
+    public static String fundIt() { return LandScreen.FUND_IT; }
+
+    /**
+     * A click on the free ground of an offer, on the map beside the panel (MapView.clickOnPlot()): of the plots in its box the first whose
+     * owner is that offer (LandMap.pick()). True when the map took it as the pick of that offer.
+     */
+    public boolean clickOffer(int side, int place) throws Exception {
+        boolean[] took = {false};
+        frame.act(() -> {
+            ham.citybuildersim.LandMarket market = g.getLandManager().getMarket();
+            ham.citybuildersim.LandParcel p = market.offerIn(side, place);
+            if (p == null) return;
+            long stepX = Math.max(1, (p.getX1() - p.getX0()) / 12), stepY = Math.max(1, (p.getY1() - p.getY0()) / 12);
+            for (long y = p.getY0(); y < p.getY1() && !took[0]; y += stepY) {
+                for (long x = p.getX0(); x < p.getX1() && !took[0]; x += stepX) {
+                    ham.citybuildersim.LandMap.Pick hit = ham.citybuildersim.LandMap.pick(g.getCityLand(), market, x, y);
+                    if (hit.owner() == ham.citybuildersim.LandMap.OFFER && hit.offer() != null && hit.offer().getId() == p.getId()) {
+                        took[0] = frame.ui.landScreen.mapView().clickOnPlot(x, y);
+                    }
+                }
+            }
+        });
+        return took[0];
+    }
+
+    /** A click on a plot of the city's own ground, on the map beside the panel: true when the map took it as an offer's (it must not). */
+    public boolean clickCity() throws Exception {
+        boolean[] took = {false};
+        frame.act(() -> {
+            double[] c = ham.citybuildersim.LandMap.centre(g.getCityLand());
+            long stepX = Math.max(1, (long) ((c[2] - c[0]) / 16)), stepY = Math.max(1, (long) ((c[3] - c[1]) / 16));
+            long[] own = null;
+            for (long y = (long) c[1]; y < c[3] && own == null; y += stepY) {
+                for (long x = (long) c[0]; x < c[2] && own == null; x += stepX) if (g.getCityLand().ownsPlot(x, y)) own = new long[] { x, y };
+            }
+            if (own == null) throw new IllegalStateException("no plot of the centre's box is the city's");
+            took[0] = frame.ui.landScreen.mapView().clickOnPlot(own[0], own[1]);
+        });
+        return took[0];
+    }
 }
