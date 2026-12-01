@@ -1,9 +1,7 @@
 package ham.citybuildersim;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * What the land office and the sector statements say about the CLASSES of ground (ET3, spec-earth2-terrain 5.3), in
@@ -20,8 +18,8 @@ import java.util.Locale;
  * flat, every method here answers nothing - the screens draw exactly what they drew before ET3.
  *
  * THE MONEY WORDS are the screens' (ui.Money): a ground price is a square metre's, to the cent from a dollar up and
- * to the ten-thousandth under one (unitPrice()), a sum compact (money()), the city's mark ahead of the figure and
- * the world's "US$". They are copied here, since the model never imports the interface, and LandClassCheck 7 holds
+ * three figures under one (unitPrice()), a sum compact (money()), the city's mark ahead of the figure and the
+ * world's "US$". They are copied here, since the model never imports the interface, and LandClassCheck 7 holds
  * the copy against ui.Money on a spread of figures so the two cannot drift.
  */
 public final class LandClassView {
@@ -48,7 +46,7 @@ public final class LandClassView {
         }
         List<String> lines = new ArrayList<>();
         if (!foothill && !steep) return lines;
-        String mark = g.getCurrency().qualifiedSymbol();
+        String mark = g.getCurrency().symbol();
         double going = lm.getPricePerSqFt(), prep = lm.getPreparationPerSqFt(), base = m.getBasePricePerSqFt();
         lines.add("Flat: " + local(mark, going) + " a m² to a business · the office asks " + usd(m.getFlatUsdPerSqFt()) + " a m²");
         if (foothill) {
@@ -104,7 +102,7 @@ public final class LandClassView {
 
     /**
      * Note 11's rows as words, one for each class that holds any of the sector's land (SectorStatements.landNote()):
-     * "Flat 1.24 km² at D$41.20 a m² · D$51.1M". `mark` is the city's money's ("D$"). Empty where the month did not
+     * "Flat 1.24 km² at $41.20 a m² · $51.1M". `mark` is the city's money's ("$"). Empty where the month did not
      * read its land by class.
      */
     public static List<String> landNoteLines(SectorBooks.SectorMonth now, String mark) {
@@ -115,28 +113,28 @@ public final class LandClassView {
 
     /** ...for a game's city (its money's mark). */
     public static List<String> landNoteLines(Game g, SectorBooks.SectorMonth now) {
-        return landNoteLines(now, g.getCurrency().qualifiedSymbol());
+        return landNoteLines(now, g.getCurrency().symbol());
     }
 
-    /** One of note 11's rows without its value, which the statement's own column writes: "Flat 1.24 km² at D$41.20 a m²". */
+    /** One of note 11's rows without its value, which the statement's own column writes: "Flat 1.24 km² at $41.20 a m²". */
     public static String landNoteLabel(SectorStatements.Row r, String mark) {
         return r.label() + " " + LandManager.areaWords(LandManager.sqFt(r.part(SectorStatements.LAND_AREA))) + " at "
-                + marked(mark, unitPrice(r.part(SectorStatements.LAND_PRICE))) + " a m²";
+                + marked(mark, Formats.INSTANCE.amount(r.part(SectorStatements.LAND_PRICE))) + " a m²";
     }
 
-    /* ===== THE MONEY WORDS (ui.Money's, copied; LandClassCheck 7 holds them to it) ===== */
+    /* ===== THE MONEY WORDS (Formats', as ui.Money's are: UX8; LandClassCheck 7 holds them to it) ===== */
 
-    /** A ground price a square metre in the city's money from the thousands a square foot the model keeps: "D$41.20" (Money.groundPrice() marked). */
+    /** A ground price a square metre in the city's money from the thousands a square foot the model keeps: "$41.20" (Money.groundPrice() marked). */
     public static String local(String mark, double thousandsPerSqFt) { return marked(mark, groundPrice(thousandsPerSqFt)); }
 
     /** ...in the world's: "US$3.10". */
     public static String usd(double thousandsPerSqFt) { return marked(Currency.FOREIGN_SYMBOL, groundPrice(thousandsPerSqFt)); }
 
-    /** A sum in thousands of US dollars: "US$1.2M" (Money.usd()). */
-    public static String usd0(double thousands) { return marked(Currency.FOREIGN_SYMBOL, money(thousands)); }
+    /** An offer's price in thousands of US dollars: "US$1.2M", "US$948,454" (Money.usdPrice()). */
+    public static String usd0(double thousands) { return marked(Currency.FOREIGN_SYMBOL, Formats.INSTANCE.amount(thousands)); }
 
-    /** Money.groundPrice(): a square metre of what the model keeps a square foot, as unitPrice() writes it, no mark. */
-    static String groundPrice(double thousandsPerSqFt) { return unitPrice(LandManager.perM2(thousandsPerSqFt)); }
+    /** Money.groundPrice(): a square metre of what the model keeps a square foot, as Formats.amount() writes it, no mark. */
+    static String groundPrice(double thousandsPerSqFt) { return Formats.INSTANCE.amount(LandManager.perM2(thousandsPerSqFt)); }
 
     /** Money.marked(): the mark replaces the "$" of the amount. */
     public static String marked(String prefix, String amount) {
@@ -144,45 +142,5 @@ public final class LandClassView {
     }
 
     /** Money.money(): thousands as the screens abbreviate city money. */
-    public static String money(double thousands) { return tight(thousands * 1000, true); }
-
-    /** Money.unitPrice(): a price small enough that the cents matter - "$20,882", "$41.20", "$0.7500". */
-    static String unitPrice(double thousands) {
-        double d = thousands * 1000;
-        double a = Math.abs(d);
-        if (a >= 1_000) return tight(d, false);
-        Currency w = Currency.writing();
-        if (a >= 1) return w.write(String.format("%,.2f", d));
-        if (a >= .001) return w.write(String.format("%.4f", unsigned0(d, 4)));
-        if (a > 0) return w.write(String.format("%.6f", unsigned0(d, 6)));   // Money.unitPrice() (EP1)
-        return w.write("0");
-    }
-
-    private static final NumberFormat GROUPED = NumberFormat.getNumberInstance(Locale.CANADA);
-    static {
-        GROUPED.setMaximumFractionDigits(2);
-        GROUPED.setMinimumFractionDigits(0);
-    }
-
-    /** Money.tightMoney(): `compact` abbreviates from ten thousand dollars (k), else only from a million (M). */
-    private static String tight(double value, boolean compact) {
-        double a = Math.abs(value);
-        String sign = value < 0 ? "-" : "";
-        Currency w = Currency.writing();
-        if (a >= 1e15 || tenths(a / 1e12) >= 1000) return sign + w.write(String.format("%,.1fQ", a / 1e15));
-        if (a >= 1e12 || tenths(a / 1e9) >= 1000) return sign + w.write(String.format("%.1fT", a / 1e12));
-        if (a >= 1_000_000_000 || tenths(a / 1e6) >= 1000) return sign + w.write(String.format("%.1fB", a / 1_000_000_000));
-        if (a >= 1_000_000 || (compact && Math.round(a / 1e3) >= 1000)) return sign + w.write(String.format("%.1fM", a / 1_000_000));
-        if (compact && a >= 10_000) return sign + w.write(String.format("%.0fk", a / 1_000));
-        long whole = Math.round(a);
-        return (whole == 0 ? "" : sign) + w.write(GROUPED.format(whole));
-    }
-
-    private static double tenths(double v) { return Math.round(v * 10) / 10.0; }
-
-    private static double unsigned0(double value, int decimals) {
-        if (value == 0) return 0.0;
-        if (value < 0 && -value * Math.pow(10, decimals) < .5) return 0.0;
-        return value;
-    }
+    public static String money(double thousands) { return Formats.INSTANCE.sum(thousands); }
 }

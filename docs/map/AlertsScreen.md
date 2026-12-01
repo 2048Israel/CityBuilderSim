@@ -11,7 +11,7 @@
 > <p>It opens in the panel beside the map (Frame.NARROW), and draws nothing of its own making: the figure, the steps, the
 > words, the months and the pages that mend it are {@link Alerts}', the history the inbox's.
 
-**Uses:** [Palette](Palette.md) (91), [Kept](Kept.md) (80), [Alerts](Alerts.md) (43), [Icons](Icons.md) (21), [BuildAdvice](BuildAdvice.md) (13), [TimeChart](TimeChart.md) (7), [CityCalendar](CityCalendar.md) (5), [Inbox](Inbox.md) (5), [PolicyScreen](PolicyScreen.md) (5), [AlertRow](AlertRow.md) (4), [TradeScreen](TradeScreen.md) (4), [Pieces](Pieces.md) (3), [UserInterface](UserInterface.md) (2), [Money](Money.md) (2), [Frame](Frame.md) (1), [ChartModel](ChartModel.md) (1), [FinancesScreen](FinancesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [Notice](Notice.md) (1), [LandmassView](LandmassView.md) (1)
+**Uses:** [Palette](Palette.md) (91), [Kept](Kept.md) (80), [Alerts](Alerts.md) (44), [Icons](Icons.md) (21), [BuildAdvice](BuildAdvice.md) (13), [TimeChart](TimeChart.md) (7), [CityCalendar](CityCalendar.md) (5), [Inbox](Inbox.md) (5), [PolicyScreen](PolicyScreen.md) (5), [AlertRow](AlertRow.md) (4), [TradeScreen](TradeScreen.md) (4), [Pieces](Pieces.md) (3), [UserInterface](UserInterface.md) (2), [Money](Money.md) (2), [Frame](Frame.md) (1), [ChartModel](ChartModel.md) (1), [HistoryScreen](HistoryScreen.md) (1), [FinancesScreen](FinancesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [Notice](Notice.md) (1), [LandmassView](LandmassView.md) (1)
 
 **Used by (2):** [Frame](Frame.md), [UserInterface](UserInterface.md)
 
