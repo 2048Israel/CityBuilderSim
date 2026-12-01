@@ -140,6 +140,8 @@ public class FinancesPanelCheck {
             FollowBench.fx(() -> { bonds(); return null; });
             FollowBench.fx(() -> { fund(); return null; });
             LongPlaytest.probePlay(g, PLAYED + AFTER);
+            // The rule buys with every idle dollar it finds a seller for, so a fund left alone may hold no cash: a little more is paid in.
+            FollowBench.fx(() -> { g.fundPayIn(Math.max(0, g.getCash()) * .02); return null; });
             b = new FinancesBench(g);
             return null;
         });

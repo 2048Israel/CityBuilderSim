@@ -1063,13 +1063,6 @@ final class FinancesScreen {
         return new Gain(signedD(gain), pct, gain > 0 ? Palette.GOOD : Palette.BAD);
     }
 
-    /** A gain or a loss as a bold figure in its colour, right-aligned in the room it is given. */
-    Label gainFigure(Gain gain, double size) {
-        Label l = figure(gain.both(), size, gain.tone());
-        l.setAlignment(Pos.CENTER_RIGHT);
-        return l;
-    }
-
     /** A line of a card whose figure is a gain or a loss: the words at the left, the figure bold and in its colour at the right, an (i) after the words when `info` is not null. */
     HBox gainLine(String label, Gain gain, String info) {
         HBox row = cardLine(label, gain.both(), gain.tone(), Palette.SIZE_BODY + 2.0);

@@ -12856,105 +12856,105 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L200 the fixture**
-  - L201 the city owes paper on three lines or more
-  - L202 two businesses have bonds out, one of them several
-  - L204 the fund holds a bond
-  - L205 the fund holds shares
-  - L206 the fund has cash
-  - L207 the fund has a year of months
-- **L215 1: every page opens in the panel and laid wide, and fits**
-  - L218 the walk has the hub and every area's pages
-  - L236 a month lands on
-  - L244 fits:
-  - L246 every figure of its head is drawn:
-- **L376 3: each table adds up to its totals row**
-  - L380 the book
-  - L381 the book
+- **L202 the fixture**
+  - L203 the city owes paper on three lines or more
+  - L204 two businesses have bonds out, one of them several
+  - L206 the fund holds a bond
+  - L207 the fund holds shares
+  - L208 the fund has cash
+  - L209 the fund has a year of months
+- **L217 1: every page opens in the panel and laid wide, and fits**
+  - L220 the walk has the hub and every area's pages
+  - L238 a month lands on
+  - L246 fits:
+  - L248 every figure of its head is drawn:
+- **L378 3: each table adds up to its totals row**
   - L382 the book
-  - L383 the book has a row for every line
-  - L387 every issue, by business
-  - L390 a business with several bonds has a row that opens
-  - L398 ...its bonds are rows inside it, and come to what it owes
-  - L399 every issue, a business open
-  - L402 every issue, by due date
-  - L410 by due date the rows stand in the order they fall due
-  - L415 the fund's holdings
-  - L421 the fund's holdings
-  - L422 the fund's holdings
-  - L423 what it holds and its shares of the fund come to one
-  - L427 what the fund did is a table with lines
-  - L428 what the fund did: its lines' realized come to the total
-- **L448 4: a headline equals the row it stands over**
-  - L451 the book's
-  - L456 a line's face and worth are one of the book's rows
-  - L458 ...its carried too
-  - L459 ...and its yield
-  - L462 the bond market's OUTSTANDING is its totals row's
-  - L463 the bond market's ISSUERS is its rows
-  - L468 the largest bond has a row of the issues
-  - L470 a bond's OWED is its row's
-  - L471 a bond's COUPON is its row's
-  - L472 a bond's WORTH is its row's
-  - L473 a bond's YIELD is its row's
-  - L474 a bond's LAST TRADED is its row's
-  - L478 the fund's WORTH is its totals row's
-  - L479 the fund's CASH is its row's
-  - L482 a holding's row opens its page
-  - L484 a security's YOU HOLD is its holding's worth
-  - L485 a security's PRICE is its holding's
-  - L486 a security's UNREALIZED is its holding's
-- **L494 5: what the fund made is what its chart shows**
-  - L504 over
-  - L505 ...and the made is the return's
-  - L506 ...and the end is the chart's last point
-  - L508 a walk was read over three ranges or more
-  - L513 the page has its range's walk,
-  - L515 ...and writes its start,
-  - L516 ...its end,
-  - L517 fixture: something was put in, and something paid out,
-  - L518 ...what was put in,
-  - L519 ...what was paid out,
-  - L520 ...and what was made,
-  - L521 the chart opens on the worth alone,
-- **L530 6: debt service is one measure in every city**
-  - L533 the first figure is the next twelve months of the take
-  - L535 ...coupons and principal due in them over twelve months of the take
-  - L536 the card under it writes the same share
-  - L551 fixture: a city just founded, where nothing has come in
-  - L552 it has the same first figure
-  - L553 debt service of a city just founded
-  - L556 ...and two months on
-  - L564 a town with little paper has the same first figure
-- **L581 7: two rates are two names**
-  - L582 the console's rate is the policy rate, by its name
-- **L610 8: settings are settings, the doors are first**
-  - L615 Pay in and Draw out are in the first screenful,
-  - L617 what Search looks through is a setting,
-  - L619 what Activity shows is a setting,
-  - L622 how the issues are laid is a setting
-  - L625 the hub has seven doors
-  - L627 ...over the ladder and every card under it
-  - L631 \"
-- **L640 9: found, not scrolled for**
-  - L646 a bond's number finds its row
-  - L649 ...and only the rows that have it
-  - L650 ...with no totals row, whose totals are the whole market's
-  - L652 a word no bond has says so
-  - L654 no words is the whole table again
-  - L659 a bond typed in the picker has a row, and its row opens its book
-  - L660 ...the figures over it that bond's
-  - L662 in the panel the picker lists nothing until a word is typed
-  - L664 ...and the bond asked for then
-  - L665 ...whose row opens its book there too
-  - L666 a bond's book in the panel, one picked
-  - L671 a holding's name finds its row
-  - L672 ...and the table is shorter for it
-- **L681 10: a line and a column not written for**
-  - L683 a table takes a group and a column not written for
-  - L684 ...a row with fewer figures than columns, and one with more
-  - L685 ...and its column still adds up to its rows
-  - L687 ...and it fits
+  - L383 the book
+  - L384 the book
+  - L385 the book has a row for every line
+  - L389 every issue, by business
+  - L392 a business with several bonds has a row that opens
+  - L400 ...its bonds are rows inside it, and come to what it owes
+  - L401 every issue, a business open
+  - L404 every issue, by due date
+  - L412 by due date the rows stand in the order they fall due
+  - L417 the fund's holdings
+  - L423 the fund's holdings
+  - L424 the fund's holdings
+  - L425 what it holds and its shares of the fund come to one
+  - L429 what the fund did is a table with lines
+  - L430 what the fund did: its lines' realized come to the total
+- **L450 4: a headline equals the row it stands over**
+  - L453 the book's
+  - L458 a line's face and worth are one of the book's rows
+  - L460 ...its carried too
+  - L461 ...and its yield
+  - L464 the bond market's OUTSTANDING is its totals row's
+  - L465 the bond market's ISSUERS is its rows
+  - L470 the largest bond has a row of the issues
+  - L472 a bond's OWED is its row's
+  - L473 a bond's COUPON is its row's
+  - L474 a bond's WORTH is its row's
+  - L475 a bond's YIELD is its row's
+  - L476 a bond's LAST TRADED is its row's
+  - L480 the fund's WORTH is its totals row's
+  - L481 the fund's CASH is its row's
+  - L484 a holding's row opens its page
+  - L486 a security's YOU HOLD is its holding's worth
+  - L487 a security's PRICE is its holding's
+  - L488 a security's UNREALIZED is its holding's
+- **L496 5: what the fund made is what its chart shows**
+  - L506 over
+  - L507 ...and the made is the return's
+  - L508 ...and the end is the chart's last point
+  - L510 a walk was read over three ranges or more
+  - L515 the page has its range's walk,
+  - L517 ...and writes its start,
+  - L518 ...its end,
+  - L519 fixture: something was put in, and something paid out,
+  - L520 ...what was put in,
+  - L521 ...what was paid out,
+  - L522 ...and what was made,
+  - L523 the chart opens on the worth alone,
+- **L532 6: debt service is one measure in every city**
+  - L535 the first figure is the next twelve months of the take
+  - L537 ...coupons and principal due in them over twelve months of the take
+  - L538 the card under it writes the same share
+  - L553 fixture: a city just founded, where nothing has come in
+  - L554 it has the same first figure
+  - L555 debt service of a city just founded
+  - L558 ...and two months on
+  - L566 a town with little paper has the same first figure
+- **L583 7: two rates are two names**
+  - L584 the console's rate is the policy rate, by its name
+- **L612 8: settings are settings, the doors are first**
+  - L617 Pay in and Draw out are in the first screenful,
+  - L619 what Search looks through is a setting,
+  - L621 what Activity shows is a setting,
+  - L624 how the issues are laid is a setting
+  - L627 the hub has seven doors
+  - L629 ...over the ladder and every card under it
+  - L633 \"
+- **L642 9: found, not scrolled for**
+  - L648 a bond's number finds its row
+  - L651 ...and only the rows that have it
+  - L652 ...with no totals row, whose totals are the whole market's
+  - L654 a word no bond has says so
+  - L656 no words is the whole table again
+  - L661 a bond typed in the picker has a row, and its row opens its book
+  - L662 ...the figures over it that bond's
+  - L664 in the panel the picker lists nothing until a word is typed
+  - L666 ...and the bond asked for then
+  - L667 ...whose row opens its book there too
+  - L668 a bond's book in the panel, one picked
+  - L673 a holding's name finds its row
+  - L674 ...and the table is shorter for it
+- **L683 10: a line and a column not written for**
+  - L685 a table takes a group and a column not written for
+  - L686 ...a row with fewer figures than columns, and one with more
+  - L687 ...and its column still adds up to its rows
+  - L689 ...and it fits
 
 ## FitoutCheck.java - 75 labelled assertions
 

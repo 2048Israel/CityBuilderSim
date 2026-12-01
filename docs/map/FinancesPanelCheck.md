@@ -1,4 +1,4 @@
-# FinancesPanelCheck.java - 689 lines · 33 methods · 5 constants · harnesses
+# FinancesPanelCheck.java - 691 lines · 33 methods · 5 constants · harnesses
 
 `ham/citybuildersim/FinancesPanelCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -45,23 +45,23 @@
 >  10. A LINE AND A COLUMN NOT WRITTEN FOR: a table takes a row with more figures than it has columns, one with fewer, a
 >      name longer than its column and a group of columns of its own, and fits.
 
-**Uses:** [FundView](FundView.md) (18), [BondMarket](BondMarket.md) (11), [CorporateBond](CorporateBond.md) (11), [Money](Money.md) (10), [FinancesBench](FinancesBench.md) (7), [FollowBench](FollowBench.md) (6), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [FrameBench](FrameBench.md) (3), [LongTermBond](LongTermBond.md) (3), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [BookDesk](BookDesk.md) (2), [CityCalendar](CityCalendar.md) (2), [DebtManager](DebtManager.md) (1), [HistorySave](HistorySave.md) (1)
+**Uses:** [FundView](FundView.md) (18), [BondMarket](BondMarket.md) (11), [CorporateBond](CorporateBond.md) (11), [Money](Money.md) (10), [FinancesBench](FinancesBench.md) (7), [FollowBench](FollowBench.md) (7), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [FrameBench](FrameBench.md) (3), [LongTermBond](LongTermBond.md) (3), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [BookDesk](BookDesk.md) (2), [CityCalendar](CityCalendar.md) (2), [DebtManager](DebtManager.md) (1), [HistorySave](HistorySave.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 124 | THE CITY |
-| 210 | 1: EVERY PAGE, IN BOTH FORMS |
-| 249 | 2: EACH HEADLINE IS ITS GETTER |
-| 351 | 3: EACH TABLE ADDS UP |
-| 443 | 4: A HEADLINE EQUALS ITS ROW |
-| 489 | 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS |
-| 525 | 6: DEBT SERVICE, ONE MEASURE |
-| 576 | 7: TWO RATES, TWO NAMES |
-| 602 | 8: SETTINGS AND DOORS |
-| 635 | 9: FOUND |
-| 676 | 10: A LINE AND A COLUMN NOT WRITTEN FOR |
+| 212 | 1: EVERY PAGE, IN BOTH FORMS |
+| 251 | 2: EACH HEADLINE IS ITS GETTER |
+| 353 | 3: EACH TABLE ADDS UP |
+| 445 | 4: A HEADLINE EQUALS ITS ROW |
+| 491 | 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS |
+| 527 | 6: DEBT SERVICE, ONE MEASURE |
+| 578 | 7: TWO RATES, TWO NAMES |
+| 604 | 8: SETTINGS AND DOORS |
+| 637 | 9: FOUND |
+| 678 | 10: A LINE AND A COLUMN NOT WRITTEN FOR |
 
 ## Constants
 
@@ -71,7 +71,7 @@
 | 80 | `FinancesPanelCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
 | 83 | `FinancesPanelCheck.PLAYED` | `72` | The month the town is played to before its fixtures. |
 | 86 | `FinancesPanelCheck.AFTER` | `15` | How many months it plays with them, so the fund has months of its own. |
-| 607 | `FinancesPanelCheck.FIRST` | `900` | How far down a 1080 window the first screenful of a page runs (px from the sheet's top). |
+| 609 | `FinancesPanelCheck.FIRST` | `900` | How far down a 1080 window the first screenful of a page runs (px from the sheet's top). |
 
 ## Fields (state)
 
@@ -86,7 +86,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 630 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
+| 60 | 632 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
 | 65 | 1 | `static void check(String label, boolean ok)` |  |
 | 67 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 75 | 1 | `static boolean same(double a, double b)` |  |
@@ -94,85 +94,85 @@
 | 88 | 15 | `public static void main(String[] args) throws Exception` |  |
 | 107 | 16 | `static void run() throws Exception` |  |
 
-### THE CITY (lines 124-209)
+### THE CITY (lines 124-211)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 129 | 18 | `static void fresh() throws Exception` | A town of today played PLAYED months, its paper, its businesses' bonds and its fund put there, and AFTER months played with them. |
-| 148 | 9 | `static void quietly(java.util.concurrent.Callable<Void> what) throws Exception` |  |
-| 159 | 7 | `static void paper()` | The city's paper: a line falling due inside the year, two far off, a linker, a floater and one owed abroad. |
-| 168 | 16 | `static void bonds()` | Two businesses' bonds: one with one, one with three, held by the world. |
-| 186 | 12 | `static void fund()` | The fund: money in, a part of two bonds bought by hand off the world, shares asked for at the market. |
-| 199 | 10 | `static void fixture()` |  |
+| 129 | 20 | `static void fresh() throws Exception` | A town of today played PLAYED months, its paper, its businesses' bonds and its fund put there, and AFTER months played with them. |
+| 150 | 9 | `static void quietly(java.util.concurrent.Callable<Void> what) throws Exception` |  |
+| 161 | 7 | `static void paper()` | The city's paper: a line falling due inside the year, two far off, a linker, a floater and one owed abroad. |
+| 170 | 16 | `static void bonds()` | Two businesses' bonds: one with one, one with three, held by the world. |
+| 188 | 12 | `static void fund()` | The fund: money in, a part of two bonds bought by hand off the world, shares asked for at the market. |
+| 201 | 10 | `static void fixture()` |  |
 
-### 1: EVERY PAGE, IN BOTH FORMS (lines 210-248)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 214 | 27 | `static void walk() throws Exception` |  |
-| 242 | 6 | `static void fits(String what) throws Exception` |  |
-
-### 2: EACH HEADLINE IS ITS GETTER (lines 249-350)
+### 1: EVERY PAGE, IN BOTH FORMS (lines 212-250)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 254 | 5 | `static void is(String page, String id, double model, String words) throws Exception` | A headline is its getter's figure, and the words it is drawn in are that figure's. |
-| 260 | 1 | `static void money(String page, String id, double model) throws Exception` |  |
-| 262 | 1 | `static void rate(String page, String id, double model) throws Exception` |  |
-| 264 | 64 | `static void getters() throws Exception` |  |
-| 329 | 5 | `static CorporateBond largest()` |  |
-| 336 | 8 | `static void on(String start, boolean wide) throws Exception` | A page of the walk by the start of its name, opened in the form asked. |
-| 345 | 5 | `static List<String> fundPages()` |  |
+| 216 | 27 | `static void walk() throws Exception` |  |
+| 244 | 6 | `static void fits(String what) throws Exception` |  |
 
-### 3: EACH TABLE ADDS UP (lines 351-442)
+### 2: EACH HEADLINE IS ITS GETTER (lines 251-352)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 356 | 5 | `static Table table() throws Exception` | The widest table on the page on show. |
-| 362 | 4 | `static Line row(Table t, String id)` |  |
-| 368 | 6 | `static void adds(String what, Table t, String column, double model)` | A column's rows sum to its totals row, and the totals row is the model's. |
-| 375 | 55 | `static void tables() throws Exception` |  |
-| 431 | 11 | `static void issues(String what, int rows) throws Exception` |  |
+| 256 | 5 | `static void is(String page, String id, double model, String words) throws Exception` | A headline is its getter's figure, and the words it is drawn in are that figure's. |
+| 262 | 1 | `static void money(String page, String id, double model) throws Exception` |  |
+| 264 | 1 | `static void rate(String page, String id, double model) throws Exception` |  |
+| 266 | 64 | `static void getters() throws Exception` |  |
+| 331 | 5 | `static CorporateBond largest()` |  |
+| 338 | 8 | `static void on(String start, boolean wide) throws Exception` | A page of the walk by the start of its name, opened in the form asked. |
+| 347 | 5 | `static List<String> fundPages()` |  |
 
-### 4: A HEADLINE EQUALS ITS ROW (lines 443-488)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 447 | 41 | `static void rows() throws Exception` |  |
-
-### 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS (lines 489-524)
+### 3: EACH TABLE ADDS UP (lines 353-444)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 493 | 31 | `static void made() throws Exception` |  |
+| 358 | 5 | `static Table table() throws Exception` | The widest table on the page on show. |
+| 364 | 4 | `static Line row(Table t, String id)` |  |
+| 370 | 6 | `static void adds(String what, Table t, String column, double model)` | A column's rows sum to its totals row, and the totals row is the model's. |
+| 377 | 55 | `static void tables() throws Exception` |  |
+| 433 | 11 | `static void issues(String what, int rows) throws Exception` |  |
 
-### 6: DEBT SERVICE, ONE MEASURE (lines 525-575)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 529 | 46 | `static void service() throws Exception` |  |
-
-### 7: TWO RATES, TWO NAMES (lines 576-601)
+### 4: A HEADLINE EQUALS ITS ROW (lines 445-490)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 580 | 21 | `static void rates() throws Exception` |  |
+| 449 | 41 | `static void rows() throws Exception` |  |
 
-### 8: SETTINGS AND DOORS (lines 602-634)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 609 | 25 | `static void settings() throws Exception` |  |
-
-### 9: FOUND (lines 635-675)
+### 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS (lines 491-526)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 639 | 36 | `static void found() throws Exception` |  |
+| 495 | 31 | `static void made() throws Exception` |  |
 
-### 10: A LINE AND A COLUMN NOT WRITTEN FOR (lines 676-689)
+### 6: DEBT SERVICE, ONE MEASURE (lines 527-577)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 680 | 9 | `static void strange() throws Exception` |  |
+| 531 | 46 | `static void service() throws Exception` |  |
+
+### 7: TWO RATES, TWO NAMES (lines 578-603)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 582 | 21 | `static void rates() throws Exception` |  |
+
+### 8: SETTINGS AND DOORS (lines 604-636)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 611 | 25 | `static void settings() throws Exception` |  |
+
+### 9: FOUND (lines 637-677)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 641 | 36 | `static void found() throws Exception` |  |
+
+### 10: A LINE AND A COLUMN NOT WRITTEN FOR (lines 678-691)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 682 | 9 | `static void strange() throws Exception` |  |
 

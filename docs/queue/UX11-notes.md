@@ -102,6 +102,7 @@ Asserted by `FinancesPanelCheck` 2 (the getter, in the panel and wide, and its w
   line in NewGameCheck 19 likewise.
 - ★ THE WITHDRAWAL, THE YEARLY SHARE and PAY IN keep their own controls: a rate on a slider, a share in steps, an
   amount in a box. The audit's "three controls on one page" is three kinds of number.
+- ★ A gain of ten times the cost or more is written as a multiple ("×14"), not as four figures of per cent.
 - ★ A note too long for a fifth of the panel is shortened there, with the whole in its tip ("dividends, coupons").
 
 ## 5. The check: `FinancesPanelCheck` (new, ten sections)
@@ -121,10 +122,20 @@ every row (9); a long name that does not wrap (1, 10).
 KeptBench: "financeCard" is found by the door's own mark, `sheetRow` replaces the old holding row, and a press on a
 table's words is the row's (the words have no handler of their own). KeptCheck 59, 65 and 67 read the new rows; what
 they assert is unchanged. BorrowScreenCheck: Finances' OWED note reads "at face, ...", and THE RATE is YOUR RATE.
+NewGameCheck 19 names `UserInterface.benchNarrow` (UX9's same line). FrameCheck's wide page is Finances laid wide: it
+presses Wide on the path first, since Finances opens in the panel now; what it asserts of a wide page is unchanged.
 
 ## 6. Checks
 
-(filled at the mends)
+- Before the merge of 0.9.245, on the laptop: NewGameCheck, BorrowScreenCheck and FinancesPanelCheck all OK; KeptCheck
+  ALL OK (the kept drawing against a new one, every page in both forms).
+- On the merged tree, on the gate box (ten named harnesses): BorrowScreenCheck, ChartFitCheck, FrameCheck, KeptCheck,
+  MapHooksCheck, MoneyWordsCheck, NewGameCheck and StaleCheck OK; UiSteadyCheck its known red alone
+  (055-government-revenue's "Capital gains: assessed", UX9's row), so none of 057 to 071 is new. FinancesPanelCheck: one
+  red, its own fixture ("the fund has cash"): with the founded schools the town's fund had bought with all it
+  had. The fixture now causes it (a little more paid in at the end), and the check is all OK.
+- `./batch-check.sh --fast` on the merged tree: compile OK, 0 firm findings.
+- The pick is ALL (AllChecks.java is the suite), so the suite itself is the dry run's.
 
 ## 7. Slices
 
