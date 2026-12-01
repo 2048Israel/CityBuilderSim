@@ -79,10 +79,17 @@ final class VaultTable {
         return others;
     }
 
+    /** Whether the vault holds anything at all, in any of the eight or in gold (UX12: the panel draws the wide door only for a table with rows). */
+    boolean holdsAny() {
+        for (VaultView.Row r : VaultView.of(game()).rows()) if (r.held() > 0) return true;
+        return false;
+    }
+
     /** IN THE VAULT, IN EIGHT MONEYS AND GOLD; null where only the dollar can be held. */
     VBox eightCard() {
         if (!applies()) return null;
         VaultView v = VaultView.of(game());
+        if (ui.narrowNow()) return panelCard(v);
         VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "IN THE VAULT, IN EIGHT MONEYS AND GOLD", EIGHT_INFO,
                 quiet("worth " + usd(v.worthUsd()) + " · " + trade.d(v.worthD()))));
         boolean owed = false;
@@ -91,6 +98,49 @@ final class VaultTable {
         String moved = revaluation(v);
         if (moved != null) c.getChildren().add(line(moved, null));
         c.getChildren().add(trade.fold("reserves:eight", "the eight over the years", this::years));
+        return c;
+    }
+
+    /** The card in the panel (UX12): the moneys held with their units, worth and share; the month's move, the rates and what is owed are the wide page's. */
+    private VBox panelCard(VaultView v) {
+        VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "IN THE VAULT, IN EIGHT MONEYS AND GOLD", EIGHT_INFO, null));
+        List<VaultView.Row> held = new ArrayList<>();
+        for (VaultView.Row r : v.rows()) if (r.held() > 0) held.add(r);
+        if (held.isEmpty()) {
+            c.getChildren().add(Kept.scope("nothing held", () -> muted("The vault holds nothing yet.")));
+            return c;
+        }
+        double[] widths = {160, 100, 100, 60};
+        GridPane t = Pieces.grid(widths, rightAfterFirst(widths.length));
+        t.setHgap(10);
+        t.setVgap(5);
+        gridHead(t, "money", "held", "worth, US$", "share");
+        int at = 1;
+        for (VaultView.Row r : held) {
+            int row = at++;
+            Kept.scope("row:" + r.index(), () -> {
+                String named = capital(r.name()) + (r.index() == ForeignAccounts.GOLD ? " · " + TradeScreen.goldPrice(r.usdPerUnit(), "oz") : "");
+                t.add(gridCell(named, Palette.TEXT_BODY, Palette.SIZE_LABEL + 1, false), 0, row);
+                t.add(gridCell(TradeScreen.ownMoney(r.index(), r.held()), Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 1, row);
+                t.add(gridCell(usd(r.worthUsd()), Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 2, row);
+                t.add(gridCell(Money.share1(r.share()), Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 3, row);
+            });
+        }
+        int last = at;
+        if (held.size() > 1) {
+            Kept.scope("in all", () -> {
+                t.add(gridCell("In all", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, false), 0, last);
+                t.add(gridCell("", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 1, last);
+                t.add(gridCell(usd(v.worthUsd()), Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 2, last);
+                t.add(gridCell("100%", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 3, last);
+            });
+        }
+        c.getChildren().add(t);
+        String moved = revaluation(v);
+        if (moved != null) {
+            int cut = moved.indexOf(". Nothing was spent");
+            c.getChildren().add(Kept.scope("moved", () -> TradeScreen.noteLine(cut < 0 ? moved : moved.substring(0, cut) + ".", moved, PanelPieces.CARD_WIDE)));
+        }
         return c;
     }
 

@@ -668,6 +668,7 @@ final class PartnersPage {
     Node strip() {
         PartnersView.Table table = PartnersView.table(game(), PartnersView.Span.MONTH);
         if (table == null || table.rows().isEmpty()) return null;
+        if (ui.narrowNow()) return stripRows(table);
         List<Node> cards = new ArrayList<>();
         for (PartnersView.Row r : table.rows().subList(0, Math.min(5, table.rows().size()))) {
             // Kept (KP6): a card a nation, a scope keyed by it, which the nations that come into the five and leave it leave alone.
@@ -684,6 +685,59 @@ final class PartnersPage {
         VBox box = Kept.column(Palette.GAP, sectionHead("OUR PARTNERS THIS MONTH", STRIP_INFO,
                 door("All the partners", Palette.ACCENT, () -> trade.open(TradeScreen.PARTNERS))), row(cards.toArray(new Node[0])));
         return box;
+    }
+
+    /** The width of the sold and the bought columns of the panel's partner rows. */
+    private static final double FIGURE_COLUMN = 84;
+
+    /** OUR PARTNERS THIS MONTH in the panel (UX12): one card of five rows, the nation's name a door, what was sold it and bought from it; its money is the nation's page's. */
+    private Node stripRows(PartnersView.Table table) {
+        VBox rows = Kept.column(2, Kept.scope("heads", () -> partnerLine(null, "sold", "bought", null, null)));
+        for (PartnersView.Row r : table.rows().subList(0, Math.min(5, table.rows().size()))) {
+            // Kept (KP6): a row a nation, a scope keyed by it, which the nations that come into the five and leave it leave alone.
+            rows.getChildren().add(Kept.scope("partner:" + r.nation(), () -> partnerLine(r.name(), r.sold() > 0 ? trade.d(r.sold()) : "–",
+                    r.bought() > 0 ? trade.d(r.bought()) : "–", () -> open(r.nation()),
+                    "its money " + (r.mark().isEmpty() ? "–" : r.mark())
+                            + (Double.isFinite(r.dollarsPerUnit()) ? " · 1 = " + Money.write(fxRate(r.dollarsPerUnit())) : ""))));
+        }
+        return Kept.column(Palette.GAP, sectionHead("OUR PARTNERS THIS MONTH", STRIP_INFO,
+                door("All the partners", Palette.ACCENT, () -> trade.open(TradeScreen.PARTNERS))), card(rows));
+    }
+
+    /** A partner's row: its name (a door when `go` is not null), then the two figures in columns of their own; the head row has the words and no door. */
+    private static HBox partnerLine(String name, String sold, String bought, Runnable go, String tip) {
+        Label n = Kept.label(name == null ? "" : name);
+        n.setStyle(name == null ? Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED) : Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        n.setMinWidth(0);
+        n.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(n, Priority.ALWAYS);
+        HBox row = Kept.row(Palette.GAP, n, column(sold, name == null), column(bought, name == null));
+        row.setAlignment(Pos.CENTER_LEFT);
+        String rest = "-fx-padding: 4 6 4 6; -fx-background-radius: 4;";
+        if (go == null) {
+            row.setStyle(rest);
+            Kept.give(row.cursorProperty(), null);
+            Kept.give(row.onMouseClickedProperty(), null);
+            return row;
+        }
+        String over = rest + " -fx-background-color: " + Palette.CONTROL + ";";
+        row.setStyle(row.isHover() ? over : rest);
+        Kept.give(row.cursorProperty(), javafx.scene.Cursor.HAND);
+        Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(over));
+        Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(rest));
+        Kept.give(row.onMouseClickedProperty(), e -> go.run());
+        Kept.tip(row, tip, 300);
+        return row;
+    }
+
+    private static Label column(String words, boolean head) {
+        Label l = Kept.label(words);
+        l.setStyle(head ? Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED) : Palette.figure(Palette.SIZE_BODY, Palette.TEXT_BODY));
+        l.setMinWidth(FIGURE_COLUMN);
+        l.setPrefWidth(FIGURE_COLUMN);
+        l.setMaxWidth(FIGURE_COLUMN);
+        l.setAlignment(Pos.CENTER_RIGHT);
+        return l;
     }
 
     /** "to 38 nations" / "from 24 nations" for the five figures' notes, or null where the month's table has none. */

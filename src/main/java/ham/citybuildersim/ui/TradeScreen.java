@@ -725,6 +725,12 @@ final class TradeScreen {
         return infoLine(text, whole, true, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL, 1100);
     }
 
+    /** A line of a card with its whole behind an (i): wrapping at the card's width where the page is the panel's (UX12), else as line() does. */
+    private Node said(String text, String whole) {
+        if (whole == null || !ui.narrowNow()) return line(text, whole);
+        return infoLine(text, whole, true, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL, PanelPieces.CARD_WIDE);
+    }
+
     /** ...muted. */
     static Label muted(String text) { return words(text, Palette.SIZE_LABEL, Palette.TEXT_MUTED); }
 
@@ -828,23 +834,30 @@ final class TradeScreen {
        ===================================================================== */
 
     void overviewPage(VBox page, boolean fresh) {
+        boolean narrow = ui.narrowNow();
         // Kept (KP6): each section a scope of its own, so what one draws only sometimes shifts no node of another.
         VBox trade = Kept.scope("trade", () -> tradeCard(OVERVIEW_GOODS, fresh, false));
         VBox money = Kept.scope("currency", this::currencyCard);
-        money.setMinWidth(400);
-        money.setPrefWidth(458);
-        money.setMaxWidth(458);
-        HBox.setHgrow(trade, Priority.ALWAYS);
-        HBox hero = Kept.row(TILE_GAP, trade, money);
-        hero.setAlignment(Pos.TOP_LEFT);
-        page.getChildren().add(hero);
+        if (narrow) {
+            page.getChildren().add(PanelPieces.cards(true, 1, List.of(trade, money)));
+        } else {
+            money.setMinWidth(400);
+            money.setPrefWidth(458);
+            money.setMaxWidth(458);
+            HBox.setHgrow(trade, Priority.ALWAYS);
+            HBox hero = Kept.row(TILE_GAP, trade, money);
+            hero.setAlignment(Pos.TOP_LEFT);
+            page.getChildren().add(hero);
+        }
         // ...and under it who the month's trade was with, the top five nations as doors to their pages (WN6); nothing where there is no partner.
         Node strip = Kept.scope("partners", partners::strip);
         if (strip != null) page.getChildren().add(strip);
+        // UX12: in the panel the sentence "the same three every month" is the head's (i), and the three are rows, a line each.
         page.getChildren().add(Kept.scope("gauges head", () -> sectionHead("WHAT DECIDES WHETHER A SHOCK IS SURVIVABLE",
-                GAUGES_INFO, quiet("the same three every month"))));
-        page.getChildren().add(row(Kept.scope("cover", this::coverGauge), Kept.scope("backing", this::backingGauge),
-                Kept.scope("parity", this::parityGauge)));
+                narrow ? GAUGES_INFO + " The same three every month." : GAUGES_INFO, narrow ? null : quiet("the same three every month"))));
+        VBox cover = Kept.scope("cover", this::coverGauge), backing = Kept.scope("backing", this::backingGauge),
+                parity = Kept.scope("parity", this::parityGauge);
+        page.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(cover, backing, parity)) : row(cover, backing, parity));
     }
 
     /** The section's (i): the banner's reason (the spec's L8). */
@@ -978,8 +991,10 @@ final class TradeScreen {
                     r.bought() > 0 ? d(r.bought()) : null, r.sold() > 0 ? d(r.sold()) : null,
                     nets && Double.isFinite(r.net()) ? signedD(r.net()) : null, r.tip(), go));
         }
+        // UX12: in the panel the names have 140 px and the net column, where there is one, 70: the bars and their figures keep the rest of the 498.
+        boolean narrow = ui.narrowNow();
         return mirrorRows(m, 0, Palette.BUSINESS_DARK, Palette.BUSINESS, leftHead, rightHead,
-                toPage ? 168 : 220, nets ? 110 : 0);
+                narrow ? PANEL_NAMES : toPage ? 168 : 220, nets ? (narrow ? PANEL_NET : 110) : 0);
     }
 
     /**
@@ -988,14 +1003,18 @@ final class TradeScreen {
      * we trade (a row there opens What we trade with its popover).
      */
     VBox tradeCard(int shown, boolean fresh, boolean page) {
+        boolean narrow = ui.narrowNow();
         ForeignAccounts fx = ui.game.getForeignAccounts();
         Sectors.TradeByGood t = ui.game.getTradeByGood();
         List<GoodRow> all = goodRows(t);
         String hint = fx.isMonthCounted() ? "this month · bought left, sold right"
                 : "the month the city was saved in · bought left, sold right";
         // Made as a door (KP2b) unless it is the page's own and has nothing to show.
-        Node head = cardHead(Icons.LORRY, Palette.BUSINESS, "WHAT WE TRADE", TRADE_INFO, quiet(hint));
+        // UX12: in the panel the title is alone on its line with its (i); the side heads over the bars say which side is which.
+        Node head = narrow ? cardHead(Icons.LORRY, Palette.BUSINESS, "WHAT WE TRADE", TRADE_INFO, null)
+                : cardHead(Icons.LORRY, Palette.BUSINESS, "WHAT WE TRADE", TRADE_INFO, quiet(hint));
         VBox c = page && all.isEmpty() ? card(head) : doorCard(() -> open(GOODS), head);
+        if (narrow && !fx.isMonthCounted()) c.getChildren().add(Kept.scope("hint", () -> muted(hint)));
         if (all.isEmpty()) {
             c.getChildren().add(Kept.scope("nothing", () -> line("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
             return c;
@@ -1019,6 +1038,9 @@ final class TradeScreen {
         }
         return c;
     }
+
+    /** The names' and the net column's widths in the panel's mirrored bars (UX12). */
+    static final double PANEL_NAMES = 140, PANEL_NET = 70;
 
     /** WHAT WE TRADE's (i). */
     static final String TRADE_INFO = "Every good the city's businesses sold abroad and bought abroad this month, from "
@@ -1118,6 +1140,7 @@ final class TradeScreen {
      * door to The currency.
      */
     VBox currencyCard() {
+        if (ui.narrowNow()) return currencyRows();
         ForeignAccounts fx = ui.game.getForeignAccounts();
         HistorySave h = ui.game.getHistorySave();
         Label rate = figure(Money.write(fxRate(fx.getRate())), 28, Palette.TEXT_HEAD);
@@ -1131,6 +1154,41 @@ final class TradeScreen {
         c.getChildren().add(chips(chip(parityWords(fx), level == 0 ? Palette.TEXT_MUTED : parityTone(level))));
         if (h.months() >= 2) {
             c.getChildren().add(Kept.scope("chart", () -> rateChart(h, null, false, 426, 140)));
+        }
+        double year = h.changeOver("fxRate", 12);
+        c.getChildren().add(Kept.scope("year", () -> muted(Double.isFinite(year)
+                ? (Math.abs(year) < .0005 ? "no move in a year" : share1(Math.abs(year)) + (year > 0 ? " weaker" : " stronger") + " than a year ago")
+                : "not a year recorded yet")));
+        return c;
+    }
+
+    /** THE CURRENCY in the panel (UX12): the rate and its distance from parity on a line, the one note with its door to Policy, the chart at the card's width. */
+    private VBox currencyRows() {
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        HistorySave h = ui.game.getHistorySave();
+        Label rate = figure(Money.write(fxRate(fx.getRate())), 22, Palette.TEXT_HEAD);
+        Label per = words("per " + Currency.FOREIGN_SYMBOL, 12, Palette.TEXT_LABEL);
+        int level = fx.isPinned() ? 0 : ForeignAccounts.parityLevel(fx.deviationFromParity());
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox big = Kept.row(6, rate, per, gap, chip(parityWords(fx), level == 0 ? Palette.TEXT_MUTED : parityTone(level)));
+        big.setAlignment(Pos.CENTER_LEFT);
+        String regime = regimeLine();
+        String said = oneOfOurs() + " · parity " + Money.write(fxRate(fx.getParity())) + (regime == null ? "" : " · " + regime);
+        // The one note, and where there is a regime its door to Policy at the right of it.
+        Node note = Kept.<Node>scope(regime == null ? "note" : "note + door", () -> {
+            Label l = muted(said);
+            if (regime == null) return l;
+            l.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(l, Priority.ALWAYS);
+            HBox both = Kept.row(Palette.GAP, l, doorPill("Policy › The currency", Icons.POLICY, Palette.MONEY,
+                    () -> ui.policyScreen.open(PolicyScreen.MONEY, PolicyScreen.CURRENCY_PAGE)));
+            both.setAlignment(Pos.CENTER_LEFT);
+            return both;
+        });
+        VBox c = doorCard(() -> open(CURRENCY), cardHead(Icons.EXCHANGE, Palette.MONEY, "THE CURRENCY", RATE_INFO, null), big, note);
+        if (h.months() >= 2) {
+            c.getChildren().add(Kept.scope("chart", () -> rateChart(h, null, false, PanelPieces.CARD_WIDE, 130)));
         }
         double year = h.changeOver("fxRate", 12);
         c.getChildren().add(Kept.scope("year", () -> muted(Double.isFinite(year)
@@ -1307,6 +1365,34 @@ final class TradeScreen {
     /** The parity gauge's scale either side: half as far again as PARITY_FAR, so the red band shows. */
     static final double PARITY_SCALE = ForeignAccounts.PARITY_FAR * 1.5;
 
+    /** UX12: a gauge in the panel is a card of two lines - its name, its figure and its verdict, then its band - and its sentence is behind the (i). */
+    private VBox gaugeCard(String svg, String colour, String title, String info, String reading, String readingTone, String chip,
+                           String chipTone, double at, double[] edges, String[] tones, List<Tick> ticks, String foot, boolean muted, Runnable go) {
+        if (!ui.narrowNow()) {
+            return Pieces.gaugeCard(svg, colour, title, info, reading, readingTone, chip, chipTone, at, edges, tones, ticks, foot, muted, go);
+        }
+        Label t = Kept.label(title);
+        t.setWrapText(true);
+        t.setMinWidth(0);
+        t.setMaxWidth(Double.MAX_VALUE);
+        t.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+        HBox.setHgrow(t, Priority.ALWAYS);
+        Label big = figure(reading, Palette.SIZE_LEAD, readingTone == null ? Palette.TEXT_HEAD : readingTone);
+        HBox line = Kept.row(Palette.GAP, iconSquare(svg, colour, 28, 15), t, big);
+        if (chip != null) line.getChildren().add(Kept.scope("chip", () -> chip(chip, chipTone == null ? Palette.TEXT_MUTED : chipTone)));
+        line.getChildren().add(infoButton(foot == null ? info : foot + "\n\n" + info, true));
+        line.setAlignment(Pos.CENTER_LEFT);
+        VBox card = card(line, bandTrack(at, edges, tones, ticks, 0, 12, muted));
+        if (go != null) {
+            Kept.give(card.cursorProperty(), javafx.scene.Cursor.HAND);
+            Kept.give(card.onMouseClickedProperty(), e -> go.run());
+        } else {
+            Kept.give(card.cursorProperty(), null);
+            Kept.give(card.onMouseClickedProperty(), null);
+        }
+        return card;
+    }
+
     VBox coverGauge() {
         Gauge g = cover();
         return gaugeCard(Icons.SAFE, Palette.MONEY, "IMPORT COVER", COVER_INFO, g.reading(), g.muted() ? Palette.TEXT_SPENT : null,
@@ -1375,7 +1461,9 @@ final class TradeScreen {
         VBox holdings = Kept.scope("holdings", this::holdingsCard);
         targets.put(HOLDINGS, holdings);
         page.getChildren().add(holdings);
-        page.getChildren().add(fold("month:ledger", "the balance of payments, as the statement it was",
+        // UX12: the statement is the wide page's; the panel has the line and the door.
+        if (ui.narrowNow()) page.getChildren().add(Kept.scope("ledger", () -> PanelPieces.openWide(ui, "The balance of payments, as the statement it was.", null)));
+        else page.getChildren().add(fold("month:ledger", "the balance of payments, as the statement it was",
                 () -> ledger()));
     }
 
@@ -1485,23 +1573,36 @@ final class TradeScreen {
      */
     VBox monthHero() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
+        boolean narrow = ui.narrowNow();
         FlowPane toggle = Kept.scope("toggle", () -> chipStrip(new String[] {"steps", "river"}, showRiver ? "river" : "steps",
                 Palette.SIZE_LABEL, pick -> {
                     showRiver = "river".equals(pick);
                     showForeignMenu();
                 }));
-        toggle.setAlignment(Pos.CENTER_RIGHT);
+        toggle.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
         HBox right = Kept.row(Palette.GAP);
         right.setAlignment(Pos.CENTER_RIGHT);
-        if (fx.isMonthCounted()) {
-            right.getChildren().addAll(
-                    chipInfo("current account " + signedD(fx.currentAccount()), Palette.TEXT_LABEL, CURRENT_INFO),
-                    chipInfo("financial account " + signedD(fx.financialAccount()), Palette.TEXT_LABEL, FINANCIAL_INFO));
+        VBox c;
+        if (narrow) {
+            // UX12: the title is alone on its line; under it the two chips, then the toggle.
+            c = card(cardHead(Icons.COIN, Palette.MONEY, "THE MONTH ACROSS THE EDGE", MONTH_INFO, null));
+            if (fx.isMonthCounted()) {
+                c.getChildren().add(Kept.scope("accounts", () -> chips(
+                        chipInfo("current account " + signedD(fx.currentAccount()), Palette.TEXT_LABEL, CURRENT_INFO),
+                        chipInfo("financial account " + signedD(fx.financialAccount()), Palette.TEXT_LABEL, FINANCIAL_INFO))));
+                c.getChildren().add(toggle);
+            }
+        } else {
+            if (fx.isMonthCounted()) {
+                right.getChildren().addAll(
+                        chipInfo("current account " + signedD(fx.currentAccount()), Palette.TEXT_LABEL, CURRENT_INFO),
+                        chipInfo("financial account " + signedD(fx.financialAccount()), Palette.TEXT_LABEL, FINANCIAL_INFO));
+            }
+            right.getChildren().add(toggle);
+            c = card(cardHead(Icons.COIN, Palette.MONEY, "THE MONTH ACROSS THE EDGE", MONTH_INFO, right));
         }
-        right.getChildren().add(toggle);
-        VBox c = card(cardHead(Icons.COIN, Palette.MONEY, "THE MONTH ACROSS THE EDGE", MONTH_INFO, right));
         if (!fx.isMonthCounted()) {
-            c.getChildren().add(Kept.scope("not counted", () -> line("Not counted yet: the balance of payments is struck when a month ends, and none "
+            c.getChildren().add(Kept.scope("not counted", () -> said("Not counted yet: the balance of payments is struck when a month ends, and none "
                     + "has ended since the city was founded or loaded from a save before 0.7.46.", NOT_SAVED_INFO)));
             return c;
         }
@@ -1509,10 +1610,11 @@ final class TradeScreen {
         if (showRiver) {
             River r = river();
             if (r.in().isEmpty() && r.out().isEmpty()) {
-                c.getChildren().add(Kept.scope("nothing crossed", () -> line("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
+                c.getChildren().add(Kept.scope("nothing crossed", () -> said("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
                 return c;
             }
-            c.getChildren().add(Kept.scope("river", () -> bopRiver(r.in(), r.out(), 1180, 260, 160)));
+            c.getChildren().add(Kept.scope("river", () -> narrow ? bopRiver(r.in(), r.out(), PanelPieces.CARD_WIDE, 260, RIVER_LABEL)
+                    : bopRiver(r.in(), r.out(), 1180, 260, 160)));
         } else {
             Walk w = monthWalk();
             c.getChildren().add(Kept.scope("steps", () -> waterfall(w.steps(), this::signedD, 0, 250)));
@@ -1521,7 +1623,7 @@ final class TradeScreen {
             }
         }
         double balance = fx.balance();
-        c.getChildren().add(Kept.scope("balance", () -> line(balance >= 0
+        c.getChildren().add(Kept.scope("balance", () -> said(balance >= 0
                         ? String.format("The city took in %s more than it paid out.", d(balance))
                         : String.format("The city paid out %s more than it took in.", d(-balance)),
                 balance >= 0 ? SURPLUS_INFO : DEFICIT_INFO)));
@@ -1538,6 +1640,9 @@ final class TradeScreen {
         if (!hand.isEmpty()) c.getChildren().add(Kept.scope("hand", () -> chips(hand.toArray(new Node[0]))));
         return c;
     }
+
+    /** The width of each side's words on the river in the panel (UX12): the ribbons keep what is left of the card's 494. */
+    static final double RIVER_LABEL = 120;
 
     /** The hero's (i). */
     static final String MONTH_INFO = "Every dollar that crossed the city's edge this month, and which way. Steps: each "
@@ -1839,8 +1944,23 @@ final class TradeScreen {
             c.getChildren().add(Kept.scope("nothing held", () -> line("Nothing is held abroad and the world holds nothing here.", null)));
             return c;
         }
+        boolean narrow = ui.narrowNow();
+        // UX12: in the panel the words by the bars have 150 px and the key is a line each, those at nothing left out.
         c.getChildren().add(Kept.scope("bars", () -> balanceBars("Held abroad " + d(abroad), top, null,
-                "Held here by the world " + d(here), under, null, scale, 200, 18)));
+                "Held here by the world " + d(here), under, null, scale, narrow ? 150 : 200, narrow ? 14 : 18)));
+        if (narrow) {
+            VBox lines = Kept.column(4);
+            keyIf(lines, firms.totalLocalValue(), Palette.BUSINESS, "the businesses' paper", d(firms.totalLocalValue()) + " · " + usd(firms.totalUsd()));
+            keyIf(lines, savers.totalAbroadValue(), Palette.PEOPLE, "the households' paper", d(savers.totalAbroadValue()) + " · " + usd(savers.totalAbroadUsd()));
+            keyIf(lines, fx.getReserves(), Palette.MONEY, "the vault", d(fx.getReserves()) + " · " + usd(fx.getReservesUsd()));
+            keyIf(lines, shares, Palette.BUSINESS_LIGHT, "the city's shares", d(shares));
+            keyIf(lines, bonds, Palette.BUSINESS_DARK, "the businesses' bonds", d(bonds));
+            keyIf(lines, wholesale, Palette.RAMP_REST, "bank wholesale debt", d(wholesale));
+            keyIf(lines, parked, sand, "money parked in the bank", d(parked));
+            keyIf(lines, owed, Palette.MONEY_DARK, "the city's dollar paper", d(owed) + " · " + usd(fx.getForeignDebtUsd()));
+            c.getChildren().add(lines);
+            return c;
+        }
         GridPane key = equalColumns(2, TILE_GAP);
         VBox left = Kept.column(4,
                 keyLine(Palette.BUSINESS, "the businesses' paper", d(firms.totalLocalValue()) + " · " + usd(firms.totalUsd())),
@@ -1856,6 +1976,11 @@ final class TradeScreen {
         key.add(right, 1, 0);
         c.getChildren().add(key);
         return c;
+    }
+
+    /** A key line in the panel (UX12), where there is anything to say: a scope keyed by its name, so a part that comes or goes shifts no other. */
+    private static void keyIf(VBox into, double amount, String colour, String name, String figures) {
+        if (amount > 0) into.getChildren().add(Kept.scope("key:" + name, () -> keyLine(colour, name, figures)));
     }
 
     /** A key's row: its swatch, its name, and its figures at the right. */
@@ -2004,13 +2129,16 @@ final class TradeScreen {
         VBox hero = Kept.scope("hero", () -> goodsHero(fresh));
         targets.put(GOODS_CARD, hero);
         page.getChildren().add(hero);
-        page.getChildren().add(row(Kept.scope("ten years", this::tenYearsCard), Kept.scope("since founding", this::sinceFoundingCard)));
+        VBox ten = Kept.scope("ten years", this::tenYearsCard), since = Kept.scope("since founding", this::sinceFoundingCard);
+        // UX12: the two cards are one under the other in the panel.
+        page.getChildren().add(ui.narrowNow() ? PanelPieces.cards(true, 1, List.of(ten, since)) : row(ten, since));
         page.getChildren().add(Kept.scope("band", this::bandInLegsCard));
         page.getChildren().add(Kept.scope("prices", this::worldPrices));
     }
 
     /** The hero: the head with the toggle and its three figures, the bars, and the rest folded. */
     VBox goodsHero(boolean fresh) {
+        boolean narrow = ui.narrowNow();
         ForeignAccounts fx = ui.game.getForeignAccounts();
         Sectors.TradeByGood t = ui.game.getTradeByGood();
         FlowPane toggle = Kept.scope("toggle", () -> chipStrip(new String[] {"by good", "by business"},
@@ -2018,19 +2146,26 @@ final class TradeScreen {
                     byBusiness = "by business".equals(pick);
                     showForeignMenu();
                 }));
-        toggle.setAlignment(Pos.CENTER_RIGHT);
-        VBox c = card(cardHead(Icons.LORRY, Palette.BUSINESS, fx.isMonthCounted() ? "WHAT WE TRADE THIS MONTH"
-                : "WHAT WE TRADE, THE MONTH THE CITY WAS SAVED IN", TRADE_INFO, toggle));
-        c.getChildren().add(Kept.scope("sold and bought", () -> figure("sold " + d(t.sold()) + " · bought " + d(t.bought())
-                + " · balance " + signedD(t.balance()), Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD)));
+        toggle.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
+        String title = fx.isMonthCounted() ? "WHAT WE TRADE THIS MONTH" : "WHAT WE TRADE, THE MONTH THE CITY WAS SAVED IN";
+        VBox c;
+        if (narrow) {
+            // UX12: the title is alone on its line, the toggle under it; sold and bought are the tab's figures, so the card says the balance only, and the hint is in the (i).
+            c = card(cardHead(Icons.LORRY, Palette.BUSINESS, title, TRADE_INFO + "\n\n" + goodsHint(), null), toggle);
+            c.getChildren().add(Kept.scope("balance", () -> muted("trade balance " + signedD(t.balance()))));
+        } else {
+            c = card(cardHead(Icons.LORRY, Palette.BUSINESS, title, TRADE_INFO, toggle));
+            c.getChildren().add(Kept.scope("sold and bought", () -> figure("sold " + d(t.sold()) + " · bought " + d(t.bought())
+                    + " · balance " + signedD(t.balance()), Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD)));
+        }
         if (!fx.isMonthCounted()) {
             c.getChildren().add(Kept.scope("saved books", () -> noteLine("From the businesses' saved books: the balance of payments "
                     + "counts again a month on.", NOT_SAVED_INFO + " The households' own imports - their cars, and from 0.7.49 to "
-                    + "0.7.82 their petrol - are counted from the next month.", 1100)));
+                    + "0.7.82 their petrol - are counted from the next month.", narrow ? PanelPieces.CARD_WIDE : 1100)));
         }
         List<GoodRow> rows = byBusiness ? businessRows(t) : goodRows(t);
         if (rows.isEmpty()) {
-            c.getChildren().add(Kept.scope("nothing crossed", () -> line("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
+            c.getChildren().add(Kept.scope("nothing crossed", () -> said("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
             return c;
         }
         boolean all = openLines.contains("goods:all");
@@ -2056,9 +2191,13 @@ final class TradeScreen {
                 showForeignMenu();
             })));
         }
-        c.getChildren().add(Kept.scope("hint", () -> muted(byBusiness ? "a row a business: tap one for its books"
-                : "a row a good, largest side first: tap one for who sold it, who bought it and what the world pays")));
+        if (!narrow) c.getChildren().add(Kept.scope("hint", () -> muted(goodsHint())));
         return c;
+    }
+
+    private String goodsHint() {
+        return byBusiness ? "a row a business: tap one for its books"
+                : "a row a good, largest side first: tap one for who sold it, who bought it and what the world pays";
     }
 
     /** THE LAST TEN YEARS: History's exports and imports abroad on one small chart, and the last twelve months in figures. */
@@ -2080,7 +2219,7 @@ final class TradeScreen {
                                 v -> HistoryScreen.plotScale("money", v), this::d, "")),
                 HistoryScreen.axisFor("money"), null, false, false, null, List.of(), List.of(), List.of(),
                 "no months recorded yet");
-        chart.setSize(560, 150);
+        chart.setSize(ui.narrowNow() ? PanelPieces.CARD_WIDE : 560, 150);
         int n = Math.min(12, h.months());
         c.getChildren().addAll(chart, keyRow(swatch(Palette.BUSINESS, "sold abroad"), swatch(Palette.BUSINESS_DARK, "bought abroad")),
                 line((n == 12 ? "the last 12 months: " : "the last " + n + " months: ")
@@ -2122,7 +2261,7 @@ final class TradeScreen {
         c.getChildren().add(Kept.scope("steps", () -> waterfall(w.steps(), this::signedD, 0, 170)));
         double trade = fx.getLifetimeTradeBalance();
         c.getChildren().add(chips(chip("on trade alone " + signedD(trade), Palette.TEXT_LABEL)));
-        c.getChildren().add(line(trade >= 0
+        c.getChildren().add(said(trade >= 0
                         ? "Over its whole life this city has sold the world more than it has bought from it."
                         : "Over its whole life this city has bought more from the world than it has sold to it.",
                 trade >= 0
@@ -2163,12 +2302,14 @@ final class TradeScreen {
         VBox c = card();
         if (world != null) {
             // Where the city has the nations' moneys the dollar's prices are the US's own, on its path (WN4, D29).
-            c.getChildren().add(Kept.scope("world", () -> line(String.format("%s %s their founding level, %s %.2f%% a year.",
+            c.getChildren().add(Kept.scope("world", () -> said(String.format("%s %s their founding level, %s %.2f%% a year.",
                     world.isOnUsPath() ? "US prices are" : "The world's prices are",
                     Formats.times(world.getPriceLevel()), world.getInflation() >= 0 ? "rising" : "falling",
                     Math.abs(world.getInflation()) * 100), WORLD_INFO)));
         }
-        c.getChildren().add(fold("goods:prices", "what the world pays and charges, good by good", this::priceGrid));
+        // UX12: the table of every good's prices is the wide page's.
+        if (ui.narrowNow()) c.getChildren().add(Kept.scope("prices wide", () -> PanelPieces.openWide(ui, "What the world pays and charges for each good.", null)));
+        else c.getChildren().add(fold("goods:prices", "what the world pays and charges, good by good", this::priceGrid));
         return c;
     }
 
@@ -2280,13 +2421,16 @@ final class TradeScreen {
             for (TradeBand.Piece p : whole.pieces()) tips.add(wholeTip(whole, p));
             c.getChildren().add(Kept.scope("bar", () -> bandBar(whole.pieces(), tips, 0, true)));
             c.getChildren().add(Kept.scope("key", () -> bandKey(whole)));
-            c.getChildren().add(Kept.scope("what", () -> muted("What the world's margin, the long haul and the city leg came to on the month's trade, at "
+            if (!ui.narrowNow()) {
+                c.getChildren().add(Kept.scope("what", () -> muted("What the world's margin, the long haul and the city leg came to on the month's trade, at "
                     + "today's prices. Hatched: paid abroad, with the cargo.")));
+            }
         } else {
             c.getChildren().add(Kept.scope("no trade", () -> muted(NO_BAND_TRADE)));
         }
         if (!ui.game.getForeignAccounts().isMonthCounted()) c.getChildren().add(Kept.scope("after load", () -> muted(FREIGHT_AFTER_LOAD)));
-        c.getChildren().add(fold("goods:band", "each good's gap in legs", () -> bandGoods(band)));
+        if (ui.narrowNow()) c.getChildren().add(Kept.scope("band wide", () -> PanelPieces.openWide(ui, "Each good's gap, in legs.", null)));
+        else c.getChildren().add(fold("goods:band", "each good's gap in legs", () -> bandGoods(band)));
         return c;
     }
 
@@ -3349,6 +3493,10 @@ final class TradeScreen {
        ===================================================================== */
 
     void reservesPage(VBox page) {
+        if (ui.narrowNow()) {
+            reservesRows(page);
+            return;
+        }
         // Kept (KP6): each card a scope of its own.
         // The vault in eight (WN6, board 3): first, where it holds or can hold more than the dollar.
         VBox eight = Kept.scope("eight", vault::eightCard);
@@ -3366,6 +3514,28 @@ final class TradeScreen {
         targets.put(EXCHANGE_CARD, exchange);
         page.getChildren().add(exchange);
         page.getChildren().add(fold("reserves:claims", "the two claims on the vault, side by side", this::claimsGrid));
+    }
+
+    /** THE RESERVES in the panel (UX12): one column, the two claims side by side being the wide page's; every door's target is kept. */
+    private void reservesRows(VBox page) {
+        VBox cover = Kept.scope("cover", this::coverCard);
+        targets.put(COVER, cover);
+        page.getChildren().add(cover);
+        page.getChildren().add(Kept.scope("whose", this::whoseCard));
+        VBox eight = Kept.scope("eight", vault::eightCard);
+        if (eight != null) {
+            targets.put(EIGHT_CARD, eight);
+            page.getChildren().add(eight);
+            if (vault.holdsAny()) page.getChildren().add(Kept.scope("eight wide", () -> PanelPieces.openWide(ui, "The move this month, the policy rates, what is owed in each money and the eight over the years.", null)));
+        }
+        VBox leave = Kept.scope("leave", this::leaveCard);
+        targets.put(LEAVE, leave);
+        page.getChildren().add(leave);
+        page.getChildren().add(Kept.scope("moved", this::movedCard));
+        VBox exchange = Kept.scope("exchange", this::exchangeCard);
+        targets.put(EXCHANGE_CARD, exchange);
+        page.getChildren().add(exchange);
+        page.getChildren().add(Kept.scope("claims", () -> PanelPieces.openWide(ui, "The two claims on the vault, side by side.", null)));
     }
 
     /**
@@ -3390,13 +3560,15 @@ final class TradeScreen {
             return c;
         }
         c.getChildren().add(Kept.scope("claims", () -> claimBar(gross, debt, parked, wholesale, own)));
-        c.getChildren().add(cardLine("in the vault", usd(fx.getReservesUsd()) + " · " + d(gross), null));
-        c.getChildren().add(cardLine("owed abroad on paper", d(debt) + (debt > 0 ? " · " + usd(fx.getForeignDebtUsd()) : ""), null));
-        c.getChildren().add(cardLine("parked in the bank, free to leave", d(parked), null));
-        c.getChildren().add(cardLine("bank wholesale debt, in local money", d(wholesale), null));
-        c.getChildren().add(cardLine("the city's own", d(own) + (own > 0 ? " · " + usd(fx.toUsd(own)) : ""),
+        // UX12: in the panel a line that is nothing is left out.
+        boolean narrow = ui.narrowNow();
+        if (!narrow || gross > 0) c.getChildren().add(cardLine("in the vault", usd(fx.getReservesUsd()) + " · " + d(gross), null));
+        if (!narrow || debt > 0) c.getChildren().add(cardLine("owed abroad on paper", d(debt) + (debt > 0 ? " · " + usd(fx.getForeignDebtUsd()) : ""), null));
+        if (!narrow || parked > 0) c.getChildren().add(cardLine("parked in the bank, free to leave", d(parked), null));
+        if (!narrow || wholesale > 0) c.getChildren().add(cardLine("bank wholesale debt, in local money", d(wholesale), null));
+        if (!narrow || own != 0) c.getChildren().add(cardLine("the city's own", d(own) + (own > 0 ? " · " + usd(fx.toUsd(own)) : ""),
                 own < 0 ? Palette.BAD : null));
-        c.getChildren().add(cardLine("the treasury's position", signedD(fx.netForeignPosition()), null,
+        if (!narrow || Math.abs(fx.netForeignPosition()) >= NOTHING) c.getChildren().add(cardLine("the treasury's position", signedD(fx.netForeignPosition()), null,
                 "The vault less the dollar paper - the figure a country is judged on. A city with "
                         + "deep reserves and deeper dollar debt is not rich, and the reserve line on its own says it is. "
                         + "The parked money is not in it; the city's own, above, takes it off too."));
@@ -3836,9 +4008,12 @@ final class TradeScreen {
                     tradeBuying = nowBuying;
                     showForeignMenu();
                 }));
-        toggle.setAlignment(Pos.CENTER_RIGHT);
-        VBox c = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "BUY OR SELL FOREIGN MONEY", null, toggle));
-        c.getChildren().add(Kept.scope("lead", () -> line(tradeBuying
+        boolean narrow = ui.narrowNow();
+        toggle.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
+        // UX12: in the panel the title is alone on its line and the toggle is under it.
+        VBox c = narrow ? card(cardHead(Icons.EXCHANGE, Palette.MONEY, "BUY OR SELL FOREIGN MONEY", null, null), toggle)
+                : card(cardHead(Icons.EXCHANGE, Palette.MONEY, "BUY OR SELL FOREIGN MONEY", null, toggle));
+        c.getChildren().add(Kept.scope("lead", () -> said(tradeBuying
                         ? "Local money out of the treasury, foreign money into the vault."
                         : "Foreign money out of the vault, local money into the treasury.",
                 tradeBuying
@@ -3957,13 +4132,17 @@ final class TradeScreen {
                         String.format("the cover after it, against the %.0f-month line", ForeignAccounts.THIN_COVER))));
             }
             box.getChildren().add(noteLine("The cost of a defence is not the cash.", "The cost of a defence is not the cash. "
-                    + "It is the cover you no longer have — which is why the two figures are shown before and after.", 560));
+                    + "It is the cover you no longer have — which is why the two figures are shown before and after.", narrow ? PanelPieces.CARD_WIDE : 560));
             return box;
         });
-        GridPane two = equalColumns(2, 24);
-        two.add(askBox, 0, 0);
-        two.add(after, 1, 0);
-        c.getChildren().add(two);
+        if (narrow) {
+            c.getChildren().addAll(askBox, after);
+        } else {
+            GridPane two = equalColumns(2, 24);
+            two.add(askBox, 0, 0);
+            two.add(after, 1, 0);
+            c.getChildren().add(two);
+        }
         if (!tradeBuying && imports && coverAfter < ForeignAccounts.THIN_COVER && coverNow >= ForeignAccounts.THIN_COVER) {
             c.getChildren().add(Kept.scope("under the line", () -> actionCard(Icons.ALERT, Palette.BAD,
                     String.format("This would take the city under %.0f months of cover", ForeignAccounts.THIN_COVER),
