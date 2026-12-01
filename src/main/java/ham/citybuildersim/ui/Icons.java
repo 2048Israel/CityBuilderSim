@@ -1049,6 +1049,38 @@ public final class Icons {
     /** A cup of coffee (Lucide "coffee"). */
     public static final String CUP = "M10 2v2 M14 2v2 M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1 -4 4H7a4 4 0 0 1 -4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1 M6 2v2";
 
+    /* ----- the paper the city sells, and the borrow screen's own (UX15): Lucide's (ISC), each one path ----- */
+
+    /** A bill: a note of money (Lucide "receipt"). */
+    public static final String BILL = "M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8 M12 17.5v-11";
+
+    /** A bond: a certificate, rolled at its foot (Lucide "scroll-text"). */
+    public static final String BOND = "M15 12h-5 M15 8h-5 M19 17V5a2 2 0 0 0-2-2H4 M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3";
+
+    /** An amortizing bond: what is owed, falling away (Lucide "chart-column-decreasing"). */
+    public static final String AMORTIZING = "M3 3v16a2 2 0 0 0 2 2h16 M8 17V5 M13 17V9 M18 17v-3";
+
+    /** A floating-rate note: the waves the dial makes (Lucide "waves"). */
+    public static final String FLOATING = "M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1";
+
+    /** An inflation-linked bond: two links (Lucide "link"). */
+    public static final String LINKED = "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71";
+
+    /** Callable: an arrow turning back (Lucide "undo-2"). */
+    public static final String CALLABLE = "M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11";
+
+    /** An amount one press sets (Lucide "zap"). */
+    public static final String QUICK = "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z";
+
+    /** The rarer settings (Lucide "sliders-horizontal"). */
+    public static final String SLIDERS = "M21 4h-7 M10 4H3 M21 12h-9 M8 12H3 M21 20h-5 M12 20H3 M14 2v4 M8 10v4 M16 18v4";
+
+    /** A fold shut (Lucide "chevron-down"). */
+    public static final String DOWN = "m6 9 6 6 6-6";
+
+    /** A fold open (Lucide "chevron-up"). */
+    public static final String UP = "m18 15-6-6-6 6";
+
     /**
      * An outline made smaller and moved on its grid, as path data: every coordinate times `scale`, then moved by (dx, dy) - the
      * stroke, which the drawing sets and not the path, stays the grid's two units. What BuildingLook stands a size's bar under.

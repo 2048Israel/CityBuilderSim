@@ -15,6 +15,9 @@ adds its line here, not in `CLAUDE.md`.
         BooksPanelCheck.java       Sectors and Government in the panel (UX10): the list's order, red and fold, every Government headline the sum of the rows under it, a deficit never green, the strip's GDP to Output, one banner and one way to Investors, and nothing past its card, cut or over another on any page of either, folds open, in the real window (ui.BooksBench)
         PanelPagesCheck.java       People, Household money, Services, Infrastructure and the land office in the panel (UX9): every page of the four tabs in the real window, nothing past its side, cut or under its size, then each page's figures against the model's, the books whole, a page with nothing built one line, one build action, the alarms in the first row, and a click on an offer on the map (ui.PanelBench)
         FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
+        Borrowing.java             the model behind the borrow screen (UX15): the ask, what is on offer and why not, the presets, the terms and moneys with their rates, the one quote (Game's), what it does to the city (its debt, debt to GDP, rate, rating and cash the moment after), and the one door that books the quote shown and nothing else
+        BorrowCheck.java           that model: every option's quote Game's own, what it says the quote does what the books say after, every option issued to the cent, a stale quote booking nothing, each preset its getter's, what is not on offer saying why, the months after closing in the money audit
+        BorrowScreenCheck.java     the borrow screen in the real window: every tile, term and money pressed on the page (panel and wide) and the ticket and quoted line for line as Game quotes it, the button booking what is shown, the doors between the two, a quote that moved refused, where each stands at three window sizes
         MapBuildings.java          what the map says of a building and which buildings a page lights (UX5): whose a kind is, a card's figures, the sets - a sector's works, a system's kinds, a need's, one kind's - off the model's getters, read-only
         MapHooksCheck.java         the map's hooks (UX5): whose each kind is, the card's figures against the getters, what stands where against the painter plot for plot, a click on every kind the window's map draws (ui.MapBench), the card's closing, a set lit and nothing else, the pages' and the needs' sets, the key's fold
         OpeningPoliciesCheck.java  the opening policies (FO2): the popup on a founding by Found and by Enter, its cards the PROMISES pages' word for word, promises set and started against the same set on the pages, a skip against newGame() save for save, nothing of the last city, a save before the first press, still at 1,536 and 1,920, in the real window (ui.OpeningBench)
@@ -1052,6 +1055,13 @@ adds its line here, not in `CLAUDE.md`.
                                    and GovernmentScreen's own at the panel's width, StatementView.narrow() and narrowNow()
                                    saying which) with BooksBench.java (the two tabs in the real window for BooksPanelCheck:
                                    their words, doors, and what runs out, is cut or is written over), and
+                                   BorrowScreen.java (UX15: Finances > Borrow, one amount, one term, one click - the
+                                   presets, the terms as bars, every kind by its icon, home or abroad and the money,
+                                   the rarer settings under More; its quote docked over the map beside the panel, or the
+                                   wide page's second column) with BorrowTicket.java (the same ask and quote as one strip
+                                   over the map: what the console's Borrow opens, UserInterface.openBorrowTicket()) and
+                                   BorrowBench.java (both in the real window, read and pressed, for BorrowScreenCheck),
+                                   and
                                    CapChips.java (0.8.17, batch CD2: the highest yield a
                                    sale takes as three chips and a yield box - fair plus a point, a yield
                                    named, or Fill it - one for each cap: Borrow's, the rollover's,

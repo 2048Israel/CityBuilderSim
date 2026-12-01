@@ -82,7 +82,7 @@ public final class PanelBench {
     }
 
     /** The page on show laid wide (Wide pressed). */
-    public void wide() throws Exception { frame.act(() -> frame.ui.frame.openWide()); }
+    public void wide() throws Exception { frame.act(() -> frame.ui.frame.widen(true)); }
 
     /* =====================================================================
        WHAT A PAGE MUST NOT DO

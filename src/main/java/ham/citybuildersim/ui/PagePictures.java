@@ -141,7 +141,16 @@ public final class PagePictures {
                         () -> { ui.pressRail("finances"); ui.financesScreen.open(a, p, null); }));
             }
         }
-        out.add(new Page("bank", () -> ui.pressRail("bank")));
+        // (UX15) the borrow screen on an ask - a month's spending, its preset pressed - in the panel with its quote docked, with More open, wide, and the ticket over the map.
+        out.add(new Page("finances-borrow-asked", () -> { borrowAsked(ui, false); ui.financesScreen.open("Borrow", "At home", null); }));
+        out.add(new Page("finances-borrow-more", () -> { borrowAsked(ui, true); ui.financesScreen.open("Borrow", "At home", null); }));
+        out.add(new Page("finances-borrow-wide", () -> { borrowAsked(ui, true); ui.financesScreen.open("Borrow", "At home", null); ui.frame.widen(true); }));
+        out.add(new Page("finances-borrow-abroad-asked", () -> {
+            borrowAsked(ui, false);
+            ui.financesScreen.open("Borrow", "Abroad", null);
+        }));
+        out.add(new Page("finances-borrow-ticket", () -> { borrowAsked(ui, false); ui.openBorrowTicket(); }));
+        out.add(new Page("bank", () -> { borrowNothing(ui.financesScreen); ui.pressRail("bank"); }));
         out.add(new Page("bank-commercial", () -> { ui.pressRail("bank"); ui.bankScreen.openOverview(); }));
         for (String p : KeptBench.bankPages()) {
             out.add(new Page("bank-commercial-" + slug(p), () -> { ui.pressRail("bank"); ui.bankScreen.openPage(p); }));
@@ -163,7 +172,7 @@ public final class PagePictures {
         // (UX10) The pages drawn in the panel, again with Wide pressed: both forms are the window's. They stand here so no other page's number moves.
         for (Page p : List.copyOf(out)) {
             if (PANEL_PAGES.stream().anyMatch(t -> p.name().equals(t) || p.name().startsWith(t + "-"))) {
-                out.add(new Page(p.name() + "-wide", () -> { p.open().run(); ui.frame.openWide(); }));
+                out.add(new Page(p.name() + "-wide", () -> { p.open().run(); ui.frame.widen(true); }));
             }
         }
         // The map alone, the whole window, as Follow's cinematic mode draws it (no header, rail or legend): the ground the mockups are drawn on.
@@ -195,6 +204,23 @@ public final class PagePictures {
 
     /** The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. */
     static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government");
+
+    /** The borrow screen at its opening choices, nothing asked and More folded. */
+    private static void borrowNothing(FinancesScreen fin) {
+        fin.borrowScreen.leaveCity();
+        fin.borrowMore = false;
+    }
+
+    /** The borrow screen at its opening choices but for a month's spending asked, More open or folded. */
+    private static void borrowAsked(UserInterface ui, boolean more) {
+        ui.pressRail("finances");
+        FinancesScreen fin = ui.financesScreen;
+        borrowNothing(fin);
+        fin.borrowMore = more;
+        for (ham.citybuildersim.Borrowing.Preset p : ham.citybuildersim.Borrowing.presets(ui.game, fin.borrowScreen.ask())) {
+            if ("month".equals(p.key())) fin.borrowScreen.press(p);
+        }
+    }
 
     /** A Policy area's pages, in its chip strip's order. */
     static String[] policyPages(String area) {

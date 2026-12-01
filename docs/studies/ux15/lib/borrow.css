@@ -1,0 +1,81 @@
+/* UX15's mockups: the borrow screen's own pieces, over UX1's frame.css (copied beside this). */
+.tiles { display: flex; gap: 8px; }
+.tile { flex: 1; min-width: 0; background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 9px 8px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.tile .tn { font-size: 12.5px; font-weight: 600; }
+.tile .tl { font-size: 10.5px; color: var(--soft); line-height: 1.25; }
+.tile.on { background: #13263d; border: 1.5px solid var(--money); box-shadow: 0 0 0 3px rgba(90,169,255,.12); }
+.tile.on .tn { color: var(--money-light); }
+.tile.spent { opacity: .45; }
+.pchip { height: 28px; padding: 0 10px; border-radius: 14px; background: var(--control); border: 1px solid var(--control-edge);
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); white-space: nowrap; }
+.pchip small { font-family: PlexMono; font-size: 11px; color: var(--soft); margin-left: 2px; }
+.pchip.on { background: #13263d; border-color: var(--money); color: var(--money-light); }
+.pchip.on small { color: var(--money-light); }
+.pchip.spent { color: var(--spent); border-style: dashed; background: transparent; }
+.pchip.spent small { color: var(--spent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.amount { display: flex; align-items: center; gap: 8px; }
+.amount .box { flex: 1; height: 54px; border-radius: 10px; background: #0d1520; border: 1.5px solid var(--money); display: flex; align-items: center;
+  padding: 0 14px; gap: 10px; box-shadow: 0 0 0 3px rgba(90,169,255,.10); }
+.amount .box .cur { font-family: PlexMono; font-size: 18px; color: var(--soft); }
+.amount .box .v { font-family: PlexMono; font-size: 28px; font-weight: 500; }
+.amount .box .hint { margin-left: auto; font-size: 11px; color: var(--spent); text-align: right; line-height: 1.3; }
+.step { width: 40px; height: 54px; border-radius: 10px; background: var(--control); border: 1px solid var(--control-edge); display: grid; place-items: center; }
+.terms { display: flex; gap: 6px; align-items: flex-end; }
+.term { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 6px; border-radius: 8px; border: 1px solid transparent; }
+.term .tr { font-size: 11px; color: var(--soft); }
+.term .tb { width: 70%; background: #33475f; border-radius: 3px 3px 0 0; }
+.term .ty { font-size: 12px; color: var(--soft); }
+.term.on { background: #13263d; border-color: var(--money); }
+.term.on .tb { background: var(--money); }
+.term.on .tr, .term.on .ty { color: var(--money-light); font-weight: 600; }
+.seg { display: flex; background: var(--control); border: 1px solid var(--control-edge); border-radius: 9px; padding: 3px; gap: 3px; }
+.seg > div { flex: 1; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12.5px; color: var(--soft); }
+.seg > div.on { background: #13263d; color: var(--money-light); box-shadow: inset 0 0 0 1.5px var(--money); font-weight: 600; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.sw { width: 34px; height: 19px; border-radius: 10px; background: #2a3a50; position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 13px; height: 13px; border-radius: 50%; background: #9fb0c3; }
+.sw.on { background: var(--money); }
+.sw.on::after { left: 18px; background: #fff; }
+.fold { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 9px; border: 1px dashed var(--control-edge); color: var(--soft); font-size: 12px; }
+.fold b { color: var(--text); font-weight: 600; }
+
+/* ----- the quote ----- */
+.quote { background: rgba(21, 33, 48, .975); border: 1px solid var(--control-edge); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.55);
+  display: flex; flex-direction: column; overflow: hidden; }
+.quote .qh { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-bottom: 1px solid var(--edge); }
+.quote .qh .live { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px rgba(63,185,80,.2); }
+.quote .big { padding: 12px 14px 8px; }
+.quote .big .r { font-family: PlexMono; font-size: 34px; font-weight: 500; line-height: 1.05; }
+.quote .big .r small { font-family: Plex; font-size: 14px; color: var(--soft); font-weight: 400; margin-left: 6px; }
+.quote .big .s { font-size: 11.5px; color: var(--soft); margin-top: 4px; line-height: 1.35; }
+.qrow { display: grid; grid-template-columns: 1fr auto; padding: 6px 14px; border-top: 1px solid rgba(36,53,74,.6); align-items: baseline; }
+.qrow .qk { font-size: 12px; color: var(--soft); }
+.qrow .qv { font-size: 15px; font-weight: 500; text-align: right; }
+.qrow .qs { grid-column: 1 / 3; font-size: 10.5px; color: var(--spent); line-height: 1.3; margin-top: 1px; }
+.qrow .was { color: var(--soft); font-size: 13px; }
+.qsec { font-size: 10px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: var(--soft); padding: 10px 14px 4px; }
+.who { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin: 2px 14px 4px; gap: 2px; }
+.who i { display: block; height: 100%; }
+.whokey { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 0 14px 8px; font-size: 10.5px; color: var(--soft); }
+.whokey span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c); margin-right: 5px; }
+.go { margin: 10px 14px 12px; height: 46px; border-radius: 10px; background: #1f6fd1; color: #fff; font-weight: 600; font-size: 15px;
+  display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 4px 14px rgba(31,111,209,.35); }
+.go small { font-weight: 400; font-size: 12px; opacity: .85; }
+.fine { font-size: 10.5px; color: var(--spent); text-align: center; margin: -4px 14px 10px; }
+
+/* ----- the bottom console (UX14's shell, drawn only as far as its right wing's way in) ----- */
+.console { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; width: 1150px; height: 100px; z-index: 13;
+  background: rgba(16, 25, 36, .96); border: 1px solid var(--edge); border-bottom: 0; border-radius: 60px 60px 0 0;
+  box-shadow: 0 -6px 24px rgba(0,0,0,.4); display: flex; align-items: center; padding: 0 44px; gap: 14px; }
+.console .wing { flex: 1; display: flex; align-items: center; gap: 10px; }
+.console .handle { width: 46px; height: 22px; border-radius: 11px; background: var(--control); border: 1px solid var(--control-edge); display: grid; place-items: center; align-self: flex-start; margin-top: 8px; }
+.console .cfig { display: flex; flex-direction: column; padding: 0 10px; border-left: 1px solid var(--edge); }
+.console .cfig .k { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--money); }
+.console .cfig .v { font-family: PlexMono; font-size: 15px; font-weight: 500; }
+.console .cfig .s { font-size: 10px; color: var(--soft); }
+.console .qt { width: 46px; height: 46px; border-radius: 10px; background: var(--raised); border: 1px solid var(--edge); display: grid; place-items: center; opacity: .55; }
+.cbtn { height: 34px; padding: 0 12px; border-radius: 8px; background: var(--control); border: 1px solid var(--control-edge); display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.cbtn.lit { background: #13263d; border: 1.5px solid var(--money); color: var(--money-light); font-weight: 600; box-shadow: 0 0 0 3px rgba(90,169,255,.15); }
+.note { max-width: 340px; }

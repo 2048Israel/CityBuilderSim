@@ -329,7 +329,7 @@ final class PanelPieces {
         button.setStyle(rest + (button.isHover() ? Palette.TEXT_LABEL : Palette.EDGE) + ";");
         Kept.give(button.onMouseEnteredProperty(), e -> button.setStyle(rest + Palette.TEXT_LABEL + ";"));
         Kept.give(button.onMouseExitedProperty(), e -> button.setStyle(rest + Palette.EDGE + ";"));
-        Kept.give(button.onMouseClickedProperty(), e -> { if (ui.frame != null) ui.frame.openWide(); });
+        Kept.give(button.onMouseClickedProperty(), e -> { if (ui.frame != null) ui.frame.widen(true); });
         HBox row = Kept.row(10, said, button);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMaxWidth(Double.MAX_VALUE);

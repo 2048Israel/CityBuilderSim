@@ -42,7 +42,7 @@ public class AllChecks {
         "EarthCheck", "WorldDataCheck", "NationsCheck", "WorldMeasuresCheck", "RankingsCheck", "WorldMarketCheck", "WorldMoneysCheck", "RealDollarCheck", "PartnersCheck", "VaultMoneysCheck", "PegAnchorCheck", "InterestAbroadCheck", "GoldPriceCheck", "GoldStandardCheck", "EarthTerrainCheck", "EarthFoundingCheck", "EarthDepositsCheck", "GlobeCheck",
         "PolicyCheck", "PolicyOpenCheck", "MoneyDatesCheck", "LandCheck", "SlopeCheck", "LandClassCheck", "LandmassCheck", "LandNationsCheck", "BridgeCheck", "RunWorksCheck", "ZoningCheck", "ZoningViewCheck", "FarmlandReserveCheck", "MiningCheck", "InvestCheck", "CreditCheck", "MortgageCheck", "HousingDoorCheck", "CreditCrunchCheck", "OrderDoorCheck",
         "ConstructionControlCheck", "DeathCareFirstCheck", "WaterFirstCheck", "BuildersFirstCheck", "GapOrderCheck", "ConstructionTrapCheck", "ForeignCrewsCheck", "FoundingYardCheck", "BuildAdviceCheck", "BuildCardCheck", "RoadCheck", "ChildcareCheck", "AutoBuildCheck", "EssentialWorksCheck", "WorksFinanceCheck", "IslandLinkCheck", "SectorFlowCheck", "PolicyPreviewCheck", "AskProceedsCheck", "WaterStaffCheck",
-        "RestructureCheck", "BuybackCheck", "CallCheck", "FloatLinkCheck", "DeskCheck", "GdpCheck", "HistoryCheck",
+        "BorrowCheck", "BorrowScreenCheck", "RestructureCheck", "BuybackCheck", "CallCheck", "FloatLinkCheck", "DeskCheck", "GdpCheck", "HistoryCheck",
         "BankCheck", "BankRulesCheck", "ForeignCheck", "CurrencyCheck", "ExchangeRateCheck", "InterventionCheck", "CurrencyRegimeCheck", "PassThroughCheck", "ForeignDebtCheck", "DebtExchangeCheck", "DebtMoneysCheck", "CapitalFlowCheck", "CarryTradeCheck", "EquityCheck", "ExchangeCheck", "ShortSellingCheck", "MarketCheck", "MonetaryCheck", "ExpectationsCheck", "CurveCheck", "GroceryCheck", "SupplierCreditCheck", "CentralBankCheck", "FundCheck", "FundLedgerCheck", "FormatsCheck", "HoldersCheck", "BondPremiumCheck", "BondCheck", "OrderBookCheck",
         "DenominationCheck", "PriceLevelCheck", "DeterminismCheck", "StepsCheck",
             "HouseholdCheck", "CardCheck", "DebtStatisticsCheck", "HouseholdFlowCheck", "CapitalGainsCheck", "HouseholdStageCheck", "PopulationCheck", "LabourCheck", "MonthPostsCheck", "EducationCheck", "HealthCheck",
@@ -100,7 +100,7 @@ public class AllChecks {
     static final int CPU_SAMPLES = 3;
 
     /** GB5: the harnesses that start the JavaFX toolkit (ui.FollowBench.startJavaFx; TimingCheck 10 keeps the list whole). */
-    static final List<String> DISPLAY = List.of("BooksPanelCheck", "ChartFitCheck", "FrameCheck", "KeptCheck", "KeptTimingCheck", "MapCheck", "MapHooksCheck", "MapWaitCheck", "MoneyWordsCheck", "NeedsBarCheck", "NewUnitCheck", "OpeningPoliciesCheck", "PanelPagesCheck", "ReplayCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
+    static final List<String> DISPLAY = List.of("BooksPanelCheck", "BorrowScreenCheck", "ChartFitCheck", "FrameCheck", "KeptCheck", "KeptTimingCheck", "MapCheck", "MapHooksCheck", "MapWaitCheck", "MoneyWordsCheck", "NeedsBarCheck", "NewUnitCheck", "OpeningPoliciesCheck", "PanelPagesCheck", "ReplayCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
 
     /** Longest first when no previous run's seconds can be read (HA1, 2026-11-12 medians). */
     static final List<String> LONGEST_FIRST = List.of("KeptCheck", "KeptTimingCheck", "CentralBankCheck", "MapCheck", "GlobeCheck", "ShortSellingCheck", "LandmassCheck", "LongPlaytest", "CopperRefiningCheck", "EarthTerrainCheck");

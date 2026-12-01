@@ -34,7 +34,7 @@
 
 **Uses:** [YieldCurve](YieldCurve.md) (6), [LongTermBond](LongTermBond.md) (1), [Auction](Auction.md) (1)
 
-**Used by (7):** [BankRulesCheck](BankRulesCheck.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [DebtManager](DebtManager.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [HeldQuotesCheck](HeldQuotesCheck.md)
+**Used by (11):** [BankRulesCheck](BankRulesCheck.md), [BorrowCheck](BorrowCheck.md), [BorrowScreen](BorrowScreen.md), [BorrowScreenCheck](BorrowScreenCheck.md), [Borrowing](Borrowing.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [DebtManager](DebtManager.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [HeldQuotesCheck](HeldQuotesCheck.md)
 
 ## Sections
 

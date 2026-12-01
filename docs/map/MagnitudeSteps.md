@@ -7,7 +7,7 @@
 > WHY: fixed +10/+100 counts and million-dollar transfers took hundreds of
 > presses in a large city (SZ1). One pure rule serves every magnitude control.
 
-**Used by (6):** [BondMarket](BondMarket.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [Pieces](Pieces.md), [StepsCheck](StepsCheck.md), [TradeScreen](TradeScreen.md)
+**Used by (6):** [BondMarket](BondMarket.md), [BorrowScreen](BorrowScreen.md), [FundScreen](FundScreen.md), [Pieces](Pieces.md), [StepsCheck](StepsCheck.md), [TradeScreen](TradeScreen.md)
 
 ## Methods, in file order
 

@@ -101,7 +101,7 @@ public final class BooksBench {
     }
 
     /** The page on show opened wide: the path line's Wide. */
-    public void wide() throws Exception { act(() -> ui.frame.openWide()); }
+    public void wide() throws Exception { act(() -> ui.frame.widen(true)); }
 
     /** ...and back beside the map, as Esc folds it. */
     public void panel() throws Exception { act(() -> { if (!ui.narrowNow()) ui.frame.escape(); }); }

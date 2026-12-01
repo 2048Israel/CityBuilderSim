@@ -1,6 +1,7 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Auction;
+import ham.citybuildersim.Borrowing;
 import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.BuildingType;
 import ham.citybuildersim.BuildingsTemplate;
@@ -1245,7 +1246,7 @@ public final class KeptBench {
      * ...the same for any root and any draw (UP7): the listeners go on `root` and everything under it (a label, a box and its children), `draw`
      * runs - a screen's refresh, the header's, the speed's repaint - and they come off. redrawSets(Page, ...) is this over the page's column.
      */
-    public Sets redrawSets(Node root, Runnable draw, java.util.Set<String> unmended) {
+    public static Sets redrawSets(Node root, Runnable draw, java.util.Set<String> unmended) {
         int[] count = {0, 0};
         java.util.Map<String, Object[]> sources = new java.util.LinkedHashMap<>();
         List<Runnable> off = new ArrayList<>();
@@ -3442,6 +3443,13 @@ public final class KeptBench {
         s.borrowHold = hold;
         s.askTyped = null;
         s.askRefused = null;
+        // The rarer settings open (UX15), so the highest yield, the finer steps, the bids and the ladder are on the page that is checked.
+        s.borrowMore = true;
+    }
+
+    /** Borrow's rarer settings (More) open or folded, as a press on their row would. */
+    public void financesMore(boolean open) {
+        ui.financesScreen.borrowMore = open;
     }
 
     /** What is typed in Borrow's ask box and not yet set, over the ask as it stands (null: nothing typed), and what the box said of an entry it could not read. */
@@ -3677,14 +3685,10 @@ public final class KeptBench {
      * said. `foreign` sells in `money` abroad, else at home at the default highest yield.
      */
     public String financesBook(String kind, int term, double ask, boolean foreign, String money) {
-        FinancesScreen s = ui.financesScreen;
         Game g = ui.game;
-        FinancesScreen.Instrument kit = FinancesScreen.instrument(kind);
-        Auction.Cap cap = Auction.Cap.DEFAULT;
-        bookedQuote = foreign ? g.quoteForeign(kit.key(), money, ask, term, ham.citybuildersim.BondMarket.issueLot(g, kit.key(), foreign ? money : null))
-                : g.quoteDebt(kit.key(), ask, term, ham.citybuildersim.BondMarket.issueLot(g, kit.key(), foreign ? money : null), cap);
-        bookedSummary = foreign ? g.handleForeignLogic(kit.key(), money, ask, term, ham.citybuildersim.BondMarket.issueLot(g, kit.key(), foreign ? money : null), false)
-                : s.executeDebtLogic(kit.key(), ask, term, ham.citybuildersim.BondMarket.issueLot(g, kit.key(), foreign ? money : null), cap);
+        Borrowing.Ask asked = new Borrowing.Ask(kind, foreign ? money : null, term, ask, Auction.Cap.DEFAULT, false, false);
+        bookedQuote = Borrowing.quote(g, asked);
+        bookedSummary = Borrowing.issue(g, asked, bookedQuote).words();
         bookedForeign = foreign;
         bookedMoney = money;
         return bookedSummary;
@@ -3702,7 +3706,7 @@ public final class KeptBench {
     public Page debtResult() {
         FinancesScreen s = ui.financesScreen;
         return new Page("the debt result menu", "showDebtResultMenu", () -> s.pool,
-                pool -> timed(pool, () -> s.drawDebtResult(bookedQuote, bookedForeign, bookedMoney, bookedSummary)), s::forget);
+                pool -> timed(pool, () -> s.drawDebtResult(bookedQuote, bookedForeign, bookedMoney, bookedSummary, null)), s::forget);
     }
 
     /* =====================================================================
@@ -3733,12 +3737,12 @@ public final class KeptBench {
     }
 
     /**
-     * Paper sold at home as the Borrow page's own button sells it (the same executeDebtLogic call, at the default highest yield):
+     * Paper sold at home as the Borrow page's own button sells it (Borrowing.issue() of the quote it struck, at the default highest yield):
      * what the booking said. A callable bond is `callable` on a Term. Nothing is kept for the debt result menu (financesBook does that).
      */
     public String financesSell(String kind, int term, double ask, boolean callable) {
-        FinancesScreen.Instrument kit = FinancesScreen.instrument(kind);
-        return ui.financesScreen.executeDebtLogic(kit.key(), ask, term, ui.game.issueLot(kit.key()), Auction.Cap.DEFAULT, callable);
+        Borrowing.Ask asked = new Borrowing.Ask(kind, null, term, ask, Auction.Cap.DEFAULT, callable, false);
+        return Borrowing.issue(ui.game, asked, Borrowing.quote(ui.game, asked)).words();
     }
 
     /* ----- the boxes, given the focus and pressed under ----- */

@@ -66,7 +66,7 @@
 
 **Uses:** [Debt](Debt.md) (72), [FloatingRateNote](FloatingRateNote.md) (64), [InflationLinkedBond](InflationLinkedBond.md) (63), [PriceLevel](PriceLevel.md) (53), [Game](Game.md) (39), [DebtManager](DebtManager.md) (29), [YieldCurve](YieldCurve.md) (16), [Rollover](Rollover.md) (13), [MoneyAudit](MoneyAudit.md) (12), [NationalAccounts](NationalAccounts.md) (9), [Buyback](Buyback.md) (8), [Auction](Auction.md) (7), [DebtQuote](DebtQuote.md) (6), [CallCheck](CallCheck.md) (5), [Founding](Founding.md) (4), [Household](Household.md) (4), [Bank](Bank.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [HouseholdBalance](HouseholdBalance.md) (3), [TreasuryJournal](TreasuryJournal.md) (2), [GameFiles](GameFiles.md) (2), [Sectors](Sectors.md) (2), [CapitalFlows](CapitalFlows.md) (2), [LongTermBond](LongTermBond.md) (2), [ShortTermTBill](ShortTermTBill.md) (2), [CentralBank](CentralBank.md) (1), [Sector](Sector.md) (1), [Landmasses](Landmasses.md) (1)
 
-**Used by (4):** [CallCheck](CallCheck.md), [DeskCheck](DeskCheck.md), [DeterminismCheck](DeterminismCheck.md), [RestructureCheck](RestructureCheck.md)
+**Used by (5):** [BorrowCheck](BorrowCheck.md), [CallCheck](CallCheck.md), [DeskCheck](DeskCheck.md), [DeterminismCheck](DeterminismCheck.md), [RestructureCheck](RestructureCheck.md)
 
 ## Sections
 
