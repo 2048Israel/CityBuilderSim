@@ -239,7 +239,7 @@ served first in 22 (m537 to m998), 181,182 points over their crews' share.
    36.0, its one building 36.0, the first of two 18 at the least. Not moved:
    `siteUnitMonthsAfter()`'s rule branch, which has no floor on main either and is
    read in every month of every city (the trace would move where water is not
-   short); a row's if it is wanted.
+   short): SW4, queued by this ship file.
 2. P3: an order's preparation is served first with its buildings (`waterFirst(...)`,
    and less of a restarted shell's), so a works on a foothill is quoted as placed;
    WaterFirstCheck 3 (`prepared()`), the first and beside one that covers the shortage.
