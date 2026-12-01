@@ -313,6 +313,31 @@ not a pass. No ensemble or dry run is owed if the model trace is equal.
 
 ### Predecessor checkpoint (historical)
 
+Successor recovery of the completed jobs: the predecessor's other-picks
+call finished exit 3, 46 harnesses run, 44 passing and only the already
+recorded FundCheck and UiSteadyCheck reds. These are the native counts,
+distinct from the 42 requested names. The chart's full phase-2 call finished
+exit 0: KeptCheck passed in 482 seconds. In that final integrated run the
+controlled Partners case had identical dimensions and exactly `0 0 0 0 0`
+differing pixels, so the old PJC1 finding did not persist. Its phase-1
+finding above remains historical; a current queued/known-red row is owed
+only if the fresh 0.9.245 check reproduces it. The phase-2 focus/fast/frozen
+directories are empty; their existing launcher logs, not nonexistent copied
+directory contents, are the retained evidence. The comparison helper
+preserves the prior full chart log, suite verdict and other-pick verdict.
+
+The integrated source review confirms PL1 changed the catalogue fixture's
+nameplate expectation: `Sector.powerSold(t)` reads the settled activity and
+actual run. The statement books cached surplus times its tariff before the
+next month settles. The required correction is to snapshot the preceding
+settled kW and tariff, require actual positive sales for every catalogue
+sector, and preserve all row/reload/revenue laws. This changes a superseded
+fixture expectation, not the model or its cent tolerance (PL1 notes 1-2).
+The exact-family extras and rent restore path are unchanged; both readers
+continue to restore total, studio and saved family separately. Whether the
+two-press fixture still causes dust remains a native check, not an inference
+from that unchanged reader.
+
 At the orchestrator's 2026-11-30 20:18 warning of the weekly Codex limit,
 all three source mends are committed, AU1's focused controls and the merged
 five-model checks pass, and the source/generated indexes are pushed for
