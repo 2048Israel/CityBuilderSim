@@ -27117,118 +27117,118 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1222 ...no sale and no purchase booked for what it handed itself: no pig iron sold or bought, no coke bought
   - L1239 its vans move its GOODS tonnes less what the works hands itself (Sector.tonnesMoved(), FR2): the route's coke, pig iron, ore,
 - **L1249 14. the works' own power: the ovens and the furnace sell what they make past their draws, the shop buys the rest**
-  - L1274 fixture: a town with the Coke Ovens, the Blast Furnace and the Oxygen Steel Shop standing, four months on: whole they sell 5,800 and 8,600 kW and buy 26,600,
-  - L1281 its statement's powerSold is the ovens' and the furnace's surplus the month before at the works' price, in its revenue past its sales;
-  - L1286 the utility pays the works what their statement booked, and the grid counts their surplus as generation
-  - L1289 the month's money audit closes
-- **L1324 15. Iron Mining's rows of batch I5 at parity: by type and size, the study's four cases and its years abroad, to its rounding**
-  - L1332 the Iron Mine (14) stands on one site of a hematite field, ore as dug (ANY until batch I5)
-  - L1340 the
-  - L1351 ...its ground the iron sites it takes, an iron site's ground each (Resource.IRON.siteKm2())
-  - L1358 its consumables are the study's running cost less its wages, power, water and diesel (at the study's D$0.60 a litre)
-  - L1369 ...its four cases (SpreadPlanner.caseEarns(), at parity) are the study's to its rounding:
-  - L1372 ...and its cost over a year of what it would sell abroad is the study's
-  - L1385 the open pit burns the Iron Mine's diesel a tonne; the magnetite works burn none
-- **L1393 16. a mine fits its field: twenty sites of one field of its type for a large mine, never magnetite works on hematite**
-  - L1403 fixture: a town's iron by fiat, one field of 19 hematite sites (ground by fiat is the first type), none magnetite
-  - L1409 a works of twenty sites is refused on a field of nineteen: no deposit for it, before the money
-  - L1411 ...where one-site Iron Mines fit, nineteen and not twenty
-  - L1413 a magnetite works is refused on hematite, nineteen sites free: the small one and the large
-  - L1418 ...and the plan orders the mine that fits, the Iron Mine - never the pit or a magnetite works
-  - L1422 on a field of twenty the works of twenty fits, one and not two
-  - L1428 ...and the plan orders the one of the two that earns more on its whole cost, its freight in it
-  - L1437 a run counts the sites its orders take, not the orders: an Iron Mine ahead leaves the pit nineteen, the pit ahead
-  - L1441 with the pit standing its twenty sites are taken: not one Iron Mine more fits, and the sites committed are twenty
-  - L1445 ...a twenty-first site takes one more Iron Mine, and still no magnetite works
-- **L1474 17. on real fields of both types: what fits, the plan's choice, the dig by type with W exact, and retirement by type**
-  - L1499 fixture: a city on world
-  - L1506 as many twenty-site works fit as the fields of their type hold twenty sites, each on one field: the open pits on
-  - L1512 ...one-site works on every site of their type and not one more; magnetite works never on the hematite's
-  - L1534 the plan's order is the best earnings on the whole cost, freight in, of the mines that fit, staff and pay
-  - L1538 ...its freight in what it earns and costs: the open pit's vans carry its goods alone, the diesel it burns and not its ore
-  - L1559 fixture: two Iron Mines and two magnetite works standing, a month's ore asked of them at the sector's rate
-  - L1561 each type's share of the ask comes out of its own ground: the hematite as dug, the magnetite three tonnes of rock a tonne
-  - L1566 ...E rising by the ground taken out, the land office's month the same tonnes, and W by type to the tonne
-  - L1569 ...and from the first dig by type the save carries E by type
-  - L1573 while both types have ore no mine is spare, and any may be sold
-  - L1578 once the hematite is out the Iron Mines are spare - nothing used against their nameplate - while the magnetite has ore
-  - L1581 ...and only they may be sold, by the spare-capacity rule and the distress rule alike
-  - L1583 ...no hematite works is ordered on hematite sites with no ore under them, a magnetite one still may be
-  - L1588 ...and the next month's dig gives the hematite mines nothing and the magnetite works their share
-- **L1599 18. a kind's year (CY1): a month noted once, a year kept, the lesser of the two, the count idle over its year, and a save's round trip**
-  - L1606 a second note in the same month replaces the first: one month kept, its mean the second's
-  - L1609 ...and a note in the next month is a second month: the mean of both
-  - L1612 a figure that is not finite is not noted
-  - L1613 a kind never noted reads no months and no mean
-  - L1628 TRAILING_MONTHS (
-  - L1632 ...the months kept rise by one a month to TRAILING_MONTHS and no further
-  - L1633 lesser() is the month's where the year is not a number, and else the lower of the two
-  - L1655 premise: on FC2's figures (+54k, -83k, -33k) the count that a working month starts again (noteMonth(kind, standing, idle)) never reaches
-  - L1659 CY1: the same figures count every month idle from the second - the working months too, the year's mean below nothing - and the kind may be shed from the first
-  - L1671 one losing month in a year of paying ones counts one idle month, and the next paying month starts the count again
-  - L1682 a kind idle IDLE_MONTHS (
-  - L1688 ...and the month after that, losing again with the year below nothing, it may be shed again
-  - L1692 a kind idle IDLE_MONTHS running whose last month loses but whose year pays (the mean above nothing) may not be shed
-  - L1714 a holding smaller than at the kind's last note starts its year again (the new figure alone), its count going on; an equal, a larger and an unknown (NaN) hold...
-  - L1720 ...a smaller holding and a paying month: the year is that month alone and the count starts again, as it would not on the year that lagged
-  - L1731 the holding survives saveMargins/restoreMargins (HOLDING_KEY): a smaller holding noted after the restore starts the year again, an equal one does not
-  - L1737 none standing clears the kind's count and its year
-  - L1740 ...and the next one standing starts a year of its own: its first month alone, not idle
-  - L1747 a figure that is not a number counts as a working month (it did) and is not kept in the year
-  - L1771 a save carries each kind's year and what its last one earned, and the planner read back has the same means to the bit
-  - L1775 ...and what it held before the restore is gone
-  - L1788 a reform divides a kind's year of margins, and what its last one earned, to the bit
-  - L1790 ...and moves no month of them, no count and no holding
-  - L1793 fixture: the month is over the year's mean, so the year decides
-  - L1795 ...and the same year decides in the new unit, not the month
-  - L1799 a month noted after it takes its place among them in the new unit
-  - L1803 ...and a holding as it was before it starts no year again
-  - L1818 a key with an age that is no number, none or past the year, one with no kind or no age, a figure that is not finite and a key of
-  - L1825 a map without the keys (a save from before CY1), or none, reads no months and no mean
-- **L1890 19. a one-month spike orders no works (CY1): the month alone passes, its year does not, and the order waits for the year**
-  - L1914 fixture: rod's export price at half the literal for TRAILING_MONTHS - 1 (
-  - L1936 premise: in the spike month the month alone passes every gate - the planner's best is a Rod Mill - and the town on main's rule orders one
-  - L1939 CY1: its year's mean is under the hurdle, so the plan orders no Rod Mill
-  - L1947 ...and the Rod Mill's own refusal gives the year, not the month: asked on the lesser of the two it would lose its year's mean a month, though the month alone...
-  - L1952 ...and the city orders none that month, as it had none before
-  - L1984 fixture: Copper Refining is not barred from borrowing in the spike month or any paying month after it, in the city, its twin or the held town,
-  - L1987 the order waits for the year: with rod paying on, the city orders its first Rod Mill after the spike month and within TRAILING_MONTHS (
-  - L1990 ...and the plan's words for that order give the year: the Rod Mill earns its mean over its last
-  - L1995 ...and the held planner agrees: until the month it plans one, every paying month passes alone and its year's mean sits under the hurdle
-- **L2003 20. a three-month cycle whose year does not pay builds nothing at its peaks, so its troughs strand no works (CY1)**
-  - L2048 premise: at a peak the month alone passes every gate and clears the hurdle (the peaks do not all: the town's tallies move as the cycle runs), and at every pe...
-  - L2052 premise: on main's rule the town orders Rod Mills at the peaks, and they stand losing in a trough
-  - L2054 CY1: the plan builds nothing at any month of the cycle, at the peaks the month alone passes least of all
-  - L2056 ...so the city orders no Rod Mill over
-- **L2064 21. a feed-short works orders no mill (CY1): its works that would run under FEED_GATE of nameplate on last month's make are refused one more**
-  - L2080 fixture: three Rod Mills and a wire works, rod unpaid: the mills make some rod and idle most of their nameplate, under FEED_GATE (
-  - L2083 the run the sector reads is the Output row's own, made over made and idled times last month's capacity over today's, and it is under FEED_GATE
-  - L2087 ...so a Rod Mill's first gate is its feed, and its refusal says the works would run at that share of nameplate on last month's make
-  - L2092 a kind none of whose goods' works stand is not refused on it: a smelter's run reads nothing and its feed gate is open
-  - L2105 premise: the loaded town has read no month yet: its save loaded, no Output row for rod, and the Rod Mills as many as were saved
-  - L2108 CY1 (REV-CY1): the feed gate's run survives a save: before any month runs the loaded town reads the saved town's run, under FEED_GATE, and refuses a Rod Mill...
-  - L2123 rod paying, the same mills run at or above FEED_GATE of nameplate and their feed gate is open
-  - L2135 Rod Mills standing in a town with no month run since: no Output row, a run of nothing (NaN) and no refusal on the feed
-- **L2155 22. an idle works is shed over its year (CY1): a kind whose last one loses two months in three counts them all, and may be sold**
-  - L2188 premise: the last Rod Mill earns something in a peak month (a working month that starts main's count again) and loses in the two between; the count that a wo...
-  - L2191 CY1: the count rises every month of the cycle, the working months with it, and reaches IDLE_MONTHS (
-  - L2195 ...so the Rod Mill may be sold and the spare-capacity rule has a measure: nothing used against the idle kind's buildings
-  - L2218 premise: the sector's own losing streak is under RETIREMENT_LOSS_MONTHS (
-  - L2221 CY1: the rule sells the idle kind on its own year, and the city's month sells a Rod Mill
-  - L2224 CY1: the sale's reason names the idle kind and its months over its year, not the sector's own \"0 months of losses\"
-  - L2230 CY1: the sale started the last Rod Mill's year again: the month after it has that month's figure alone for its year, not the year's mean before it
-  - L2275 premise: a month in which the last Rod Mill earns something while its idle count is at IDLE_MONTHS (
-  - L2280 CY1 (REV-CY1): ...the kind may not be sold on that note, though its count is at IDLE_MONTHS: the last one paid, so the sector counts no idle works and offers
-  - L2290 CY1 (REV-CY1): the next month's retirement, run on that note, sells none: the Rod Mill count is unchanged across it
-  - L2301 ...and nothing else was braking it: the month after, the last one losing again in its month and over its year, the rule may shed it and the retirement sells ...
-- **L2309 23. the planner weighs a works' own power as it is paid (PW1-R): what replaces its draw at its class's price, the surplus at the works' p...**
-  - L2327 fixture: section 14's town, four months on: the Coke Ovens make more power than they draw, and the struck book pays
-  - L2336 ...at the rate it makes more than it draws
-  - L2338 its own costs are its consumables at the rate and the exchange factor, less its draw, which it makes itself, at the industry price and its surplus
-  - L2355 the last one standing earns what its surplus gains at a works' price a tenth higher, and no more: lastEarns() rises by the surplus
-  - L2370 the industry price a tenth higher moves its own-power credit by its draw replaced times the rise alone (to 1e-12): the surplus is not paid the industry price
-  - L2387 a recipe of the ovens is weighed at the industry price for its draw and the works' for its surplus, and a shop's at the commerce price
-  - L2391 the month's money audit closes
+  - L1275 fixture: a town with the Coke Ovens, the Blast Furnace and the Oxygen Steel Shop standing, five months on: whole they sell 5,800 and 8,600 kW and buy 26,600,
+  - L1282 its statement's powerSold is the ovens' and the furnace's surplus the month before at the works' price, in its revenue past its sales;
+  - L1287 the utility pays the works what their statement booked, and the grid counts their surplus as generation
+  - L1290 the month's money audit closes
+- **L1325 15. Iron Mining's rows of batch I5 at parity: by type and size, the study's four cases and its years abroad, to its rounding**
+  - L1333 the Iron Mine (14) stands on one site of a hematite field, ore as dug (ANY until batch I5)
+  - L1341 the
+  - L1352 ...its ground the iron sites it takes, an iron site's ground each (Resource.IRON.siteKm2())
+  - L1359 its consumables are the study's running cost less its wages, power, water and diesel (at the study's D$0.60 a litre)
+  - L1370 ...its four cases (SpreadPlanner.caseEarns(), at parity) are the study's to its rounding:
+  - L1373 ...and its cost over a year of what it would sell abroad is the study's
+  - L1386 the open pit burns the Iron Mine's diesel a tonne; the magnetite works burn none
+- **L1394 16. a mine fits its field: twenty sites of one field of its type for a large mine, never magnetite works on hematite**
+  - L1404 fixture: a town's iron by fiat, one field of 19 hematite sites (ground by fiat is the first type), none magnetite
+  - L1410 a works of twenty sites is refused on a field of nineteen: no deposit for it, before the money
+  - L1412 ...where one-site Iron Mines fit, nineteen and not twenty
+  - L1414 a magnetite works is refused on hematite, nineteen sites free: the small one and the large
+  - L1419 ...and the plan orders the mine that fits, the Iron Mine - never the pit or a magnetite works
+  - L1423 on a field of twenty the works of twenty fits, one and not two
+  - L1429 ...and the plan orders the one of the two that earns more on its whole cost, its freight in it
+  - L1438 a run counts the sites its orders take, not the orders: an Iron Mine ahead leaves the pit nineteen, the pit ahead
+  - L1442 with the pit standing its twenty sites are taken: not one Iron Mine more fits, and the sites committed are twenty
+  - L1446 ...a twenty-first site takes one more Iron Mine, and still no magnetite works
+- **L1475 17. on real fields of both types: what fits, the plan's choice, the dig by type with W exact, and retirement by type**
+  - L1500 fixture: a city on world
+  - L1507 as many twenty-site works fit as the fields of their type hold twenty sites, each on one field: the open pits on
+  - L1513 ...one-site works on every site of their type and not one more; magnetite works never on the hematite's
+  - L1535 the plan's order is the best earnings on the whole cost, freight in, of the mines that fit, staff and pay
+  - L1539 ...its freight in what it earns and costs: the open pit's vans carry its goods alone, the diesel it burns and not its ore
+  - L1560 fixture: two Iron Mines and two magnetite works standing, a month's ore asked of them at the sector's rate
+  - L1562 each type's share of the ask comes out of its own ground: the hematite as dug, the magnetite three tonnes of rock a tonne
+  - L1567 ...E rising by the ground taken out, the land office's month the same tonnes, and W by type to the tonne
+  - L1570 ...and from the first dig by type the save carries E by type
+  - L1574 while both types have ore no mine is spare, and any may be sold
+  - L1579 once the hematite is out the Iron Mines are spare - nothing used against their nameplate - while the magnetite has ore
+  - L1582 ...and only they may be sold, by the spare-capacity rule and the distress rule alike
+  - L1584 ...no hematite works is ordered on hematite sites with no ore under them, a magnetite one still may be
+  - L1589 ...and the next month's dig gives the hematite mines nothing and the magnetite works their share
+- **L1600 18. a kind's year (CY1): a month noted once, a year kept, the lesser of the two, the count idle over its year, and a save's round trip**
+  - L1607 a second note in the same month replaces the first: one month kept, its mean the second's
+  - L1610 ...and a note in the next month is a second month: the mean of both
+  - L1613 a figure that is not finite is not noted
+  - L1614 a kind never noted reads no months and no mean
+  - L1629 TRAILING_MONTHS (
+  - L1633 ...the months kept rise by one a month to TRAILING_MONTHS and no further
+  - L1634 lesser() is the month's where the year is not a number, and else the lower of the two
+  - L1656 premise: on FC2's figures (+54k, -83k, -33k) the count that a working month starts again (noteMonth(kind, standing, idle)) never reaches
+  - L1660 CY1: the same figures count every month idle from the second - the working months too, the year's mean below nothing - and the kind may be shed from the first
+  - L1672 one losing month in a year of paying ones counts one idle month, and the next paying month starts the count again
+  - L1683 a kind idle IDLE_MONTHS (
+  - L1689 ...and the month after that, losing again with the year below nothing, it may be shed again
+  - L1693 a kind idle IDLE_MONTHS running whose last month loses but whose year pays (the mean above nothing) may not be shed
+  - L1715 a holding smaller than at the kind's last note starts its year again (the new figure alone), its count going on; an equal, a larger and an unknown (NaN) hold...
+  - L1721 ...a smaller holding and a paying month: the year is that month alone and the count starts again, as it would not on the year that lagged
+  - L1732 the holding survives saveMargins/restoreMargins (HOLDING_KEY): a smaller holding noted after the restore starts the year again, an equal one does not
+  - L1738 none standing clears the kind's count and its year
+  - L1741 ...and the next one standing starts a year of its own: its first month alone, not idle
+  - L1748 a figure that is not a number counts as a working month (it did) and is not kept in the year
+  - L1772 a save carries each kind's year and what its last one earned, and the planner read back has the same means to the bit
+  - L1776 ...and what it held before the restore is gone
+  - L1789 a reform divides a kind's year of margins, and what its last one earned, to the bit
+  - L1791 ...and moves no month of them, no count and no holding
+  - L1794 fixture: the month is over the year's mean, so the year decides
+  - L1796 ...and the same year decides in the new unit, not the month
+  - L1800 a month noted after it takes its place among them in the new unit
+  - L1804 ...and a holding as it was before it starts no year again
+  - L1819 a key with an age that is no number, none or past the year, one with no kind or no age, a figure that is not finite and a key of
+  - L1826 a map without the keys (a save from before CY1), or none, reads no months and no mean
+- **L1891 19. a one-month spike orders no works (CY1): the month alone passes, its year does not, and the order waits for the year**
+  - L1915 fixture: rod's export price at half the literal for TRAILING_MONTHS - 1 (
+  - L1937 premise: in the spike month the month alone passes every gate - the planner's best is a Rod Mill - and the town on main's rule orders one
+  - L1940 CY1: its year's mean is under the hurdle, so the plan orders no Rod Mill
+  - L1948 ...and the Rod Mill's own refusal gives the year, not the month: asked on the lesser of the two it would lose its year's mean a month, though the month alone...
+  - L1953 ...and the city orders none that month, as it had none before
+  - L1985 fixture: Copper Refining is not barred from borrowing in the spike month or any paying month after it, in the city, its twin or the held town,
+  - L1988 the order waits for the year: with rod paying on, the city orders its first Rod Mill after the spike month and within TRAILING_MONTHS (
+  - L1991 ...and the plan's words for that order give the year: the Rod Mill earns its mean over its last
+  - L1996 ...and the held planner agrees: until the month it plans one, every paying month passes alone and its year's mean sits under the hurdle
+- **L2004 20. a three-month cycle whose year does not pay builds nothing at its peaks, so its troughs strand no works (CY1)**
+  - L2049 premise: at a peak the month alone passes every gate and clears the hurdle (the peaks do not all: the town's tallies move as the cycle runs), and at every pe...
+  - L2053 premise: on main's rule the town orders Rod Mills at the peaks, and they stand losing in a trough
+  - L2055 CY1: the plan builds nothing at any month of the cycle, at the peaks the month alone passes least of all
+  - L2057 ...so the city orders no Rod Mill over
+- **L2065 21. a feed-short works orders no mill (CY1): its works that would run under FEED_GATE of nameplate on last month's make are refused one more**
+  - L2081 fixture: three Rod Mills and a wire works, rod unpaid: the mills make some rod and idle most of their nameplate, under FEED_GATE (
+  - L2084 the run the sector reads is the Output row's own, made over made and idled times last month's capacity over today's, and it is under FEED_GATE
+  - L2088 ...so a Rod Mill's first gate is its feed, and its refusal says the works would run at that share of nameplate on last month's make
+  - L2093 a kind none of whose goods' works stand is not refused on it: a smelter's run reads nothing and its feed gate is open
+  - L2106 premise: the loaded town has read no month yet: its save loaded, no Output row for rod, and the Rod Mills as many as were saved
+  - L2109 CY1 (REV-CY1): the feed gate's run survives a save: before any month runs the loaded town reads the saved town's run, under FEED_GATE, and refuses a Rod Mill...
+  - L2124 rod paying, the same mills run at or above FEED_GATE of nameplate and their feed gate is open
+  - L2136 Rod Mills standing in a town with no month run since: no Output row, a run of nothing (NaN) and no refusal on the feed
+- **L2156 22. an idle works is shed over its year (CY1): a kind whose last one loses two months in three counts them all, and may be sold**
+  - L2189 premise: the last Rod Mill earns something in a peak month (a working month that starts main's count again) and loses in the two between; the count that a wo...
+  - L2192 CY1: the count rises every month of the cycle, the working months with it, and reaches IDLE_MONTHS (
+  - L2196 ...so the Rod Mill may be sold and the spare-capacity rule has a measure: nothing used against the idle kind's buildings
+  - L2219 premise: the sector's own losing streak is under RETIREMENT_LOSS_MONTHS (
+  - L2222 CY1: the rule sells the idle kind on its own year, and the city's month sells a Rod Mill
+  - L2225 CY1: the sale's reason names the idle kind and its months over its year, not the sector's own \"0 months of losses\"
+  - L2231 CY1: the sale started the last Rod Mill's year again: the month after it has that month's figure alone for its year, not the year's mean before it
+  - L2276 premise: a month in which the last Rod Mill earns something while its idle count is at IDLE_MONTHS (
+  - L2281 CY1 (REV-CY1): ...the kind may not be sold on that note, though its count is at IDLE_MONTHS: the last one paid, so the sector counts no idle works and offers
+  - L2291 CY1 (REV-CY1): the next month's retirement, run on that note, sells none: the Rod Mill count is unchanged across it
+  - L2302 ...and nothing else was braking it: the month after, the last one losing again in its month and over its year, the rule may shed it and the retirement sells ...
+- **L2310 23. the planner weighs a works' own power as it is paid (PW1-R): what replaces its draw at its class's price, the surplus at the works' p...**
+  - L2328 fixture: section 14's town, four months on: the Coke Ovens make more power than they draw, and the struck book pays
+  - L2337 ...at the rate it makes more than it draws
+  - L2339 its own costs are its consumables at the rate and the exchange factor, less its draw, which it makes itself, at the industry price and its surplus
+  - L2356 the last one standing earns what its surplus gains at a works' price a tenth higher, and no more: lastEarns() rises by the surplus
+  - L2371 the industry price a tenth higher moves its own-power credit by its draw replaced times the rise alone (to 1e-12): the surplus is not paid the industry price
+  - L2388 a recipe of the ovens is weighed at the industry price for its draw and the works' for its surplus, and a shop's at the commerce price
+  - L2392 the month's money audit closes
 
 ## MedicineCheck.java - 67 labelled assertions
 
@@ -40055,73 +40055,73 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      nothing, so the paid burden is not what a mover reads), and today's twin's ask under DEAR_RENT times the target, the line the
 > ...
 
-- **L128 1. the two cities: the playtest's founding, the 1900 way and today's, played the playtest's way**
-  - L129 the 1900 village is founded the 1900 way
-  - L130 today's twin is founded today's way
-  - L131 both are played to month
-- **L157 2. the rent: 1901's wages pay for today's homes**
-  - L179 the 1900 village's homes ask a household alone over
-  - L185 a twin of today's without the founding schools: its homes ask a household alone under
-  - L188 ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's
-  - L191 today's twin's homes ask under
-  - L193 so the 1900 village doubles up: a larger share of its households pay half shares, two households to a door, than today's twin's
-  - L196 ...and a mover there weighs a half share's ask, under what a household alone is asked
-  - L198 so the affordability pull cuts the 1900 village's draw, as Migration.affordabilityPull() strikes it
-  - L209 the rent is what binds: the pull strikes more off the city the 1900 village's jobs and homes would support than the room it leaves the village to grow
-  - L211 ...so the room it leaves the village to grow (the target over its people, less one) is under today's twin's
-  - L213 while today's twin's supports more than its people
-- **L227 3. the skills: posts drawn for today's diploma-holders, and 1901's workers**
-  - L233 the 1900 village's diploma posts outnumber its diploma workers over
-  - L235 today's twin's diploma workers cover its diploma posts
-  - L240 the 1900
-  - L243 the 1900 village could staff under MIN_STAFFABLE_TO_ORDER of a
-  - L247 today's twin's diploma workers at month
-  - L249 while the 1900 village's do not cover its own
-- **L256 4. the draw: smaller than the rent pull, no exporter built, and the money not what holds it**
-  - L266 the 1900 village draws a smaller share of today's twin's arrivals in the last
-  - L268 while people still arrive in today's twin
-  - L269 no
-  - L270 and its
-  - L275 the 1900 village's treasury holds cash and owes nothing, so the dated money is not what holds it
-  - L279 and it holds more cash a head than today's twin, which grows on less
-- **L286 5. the 1900 home (Recipes.HOMES_1900): built to 1900's standard, and the rent a 1901 household pays**
-  - L292 the 1900 home is built at about three tenths of today's: Recipes.homeScale() between a fifth and two fifths
-  - L294 the village's
-  - L297 its materials and its points are today's times the scale, rounded
-  - L301 and its plot is today's
-  - L302 the city knows the home is dated
-  - L309 the 1900 home's homes ask at most
-  - L311 and it draws more arrivals at the end of the five years than the stalled village
-- **L318 6. the apprentices (PopulationManager.APPRENTICES_1900): the young learn the year's trade at work**
-  - L323 the young learn trades in the 1900 village
-  - L324 as many as came of age times the year's trade share, there being no high school
-  - L327 so the village holds more diploma workers than the stalled one
-  - L329 and the stalled village, the switch off, made none
-- **L335 7. today's city does not move: both switches on and both off, the same city to the bit**
-  - L337 the same people
-  - L339 the same cash and the same month's GDP
-  - L342 the same rent burden and the same workers by band
-  - L344 the same
-  - L347 and no apprentice
-- **L354 8. the walk (Recipes.HOME_WALK): the home's cost moves with the households' pay, on its last twelve months' mean**
-  - L365 each month takes the households' pay once: the window grows by a month a month to PAY_MONTHS and holds there
-  - L369 the pay each month takes is Recipes.homeScaleOfPay() as the month before ended (the households' pay, founding money, over today's)
-  - L374 the
-  - L376 ...which the village's pay has moved off homeScale(), 1901's household, by more than a hundredth
-  - L385 the village saved and loaded into a fresh Game holds the same months, to the bit, and its
-  - L391 ...and a month on, both have taken the same month's pay and stand at the same scale, to the bit
-- **L532 9. the last horse: fitting every farm clears the captive crop**
-  - L542 fixture: unfitted farms feed their horses from the crop
-  - L550 fixture: every farm now has its tractor, so no crop is captive
-  - L553 the next crop keeps none of the last horse's feed
-- **L559 10. school diplomas cover the apprentice quota before degree outflow**
-  - L590 fixture: both school towns are founded the 1900 way with the same skilled heads
-  - L592 fixture: college and university students are due to finish next month
-  - L605 fixture: gross school diplomas already cover a positive apprentice quota
-  - L606 fixture: college and university completions leave the diploma band and put net movement below the quota
-  - L609 fixture: both controls have the same gross diplomas and net school/degree flows
-  - L611 Game adds no extra trade qualification after the schools cover the quota
-  - L613 the actual Game month keeps the school-only control's skilled heads, including degree outflow
+- **L131 1. the two cities: the playtest's founding, the 1900 way and today's, played the playtest's way**
+  - L132 the 1900 village is founded the 1900 way
+  - L133 today's twin is founded today's way
+  - L134 both are played to month
+- **L160 2. the rent: 1901's wages pay for today's homes**
+  - L182 the 1900 village's homes ask a household alone over
+  - L188 a twin of today's without the founding schools: its homes ask a household alone under
+  - L191 ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's
+  - L194 today's twin's homes ask under
+  - L196 so the 1900 village doubles up: a larger share of its households pay half shares, two households to a door, than today's twin's
+  - L199 ...and a mover there weighs a half share's ask, under what a household alone is asked
+  - L201 so the affordability pull cuts the 1900 village's draw, as Migration.affordabilityPull() strikes it
+  - L212 the rent is what binds: the pull strikes more off the city the 1900 village's jobs and homes would support than the room it leaves the village to grow
+  - L214 ...so the room it leaves the village to grow (the target over its people, less one) is under today's twin's
+  - L216 while today's twin's supports more than its people
+- **L230 3. the skills: posts drawn for today's diploma-holders, and 1901's workers**
+  - L236 the 1900 village's diploma posts outnumber its diploma workers over
+  - L238 today's twin's diploma workers cover its diploma posts
+  - L243 the 1900
+  - L246 the 1900 village could staff under MIN_STAFFABLE_TO_ORDER of a
+  - L250 today's twin's diploma workers at month
+  - L252 while the 1900 village's do not cover its own
+- **L259 4. the draw: smaller than the rent pull, no exporter built, and the money not what holds it**
+  - L269 the 1900 village draws a smaller share of today's twin's arrivals in the last
+  - L271 while people still arrive in today's twin
+  - L272 no
+  - L273 and its
+  - L278 the 1900 village's treasury holds cash and owes nothing, so the dated money is not what holds it
+  - L282 and it holds more cash a head than today's twin, which grows on less
+- **L289 5. the 1900 home (Recipes.HOMES_1900): built to 1900's standard, and the rent a 1901 household pays**
+  - L295 the 1900 home is built at about three tenths of today's: Recipes.homeScale() between a fifth and two fifths
+  - L297 the village's
+  - L300 its materials and its points are today's times the scale, rounded
+  - L304 and its plot is today's
+  - L305 the city knows the home is dated
+  - L313 the 1900 home's homes ask at most
+  - L318 and it draws more arrivals over the last two of the five years than the stalled village
+- **L325 6. the apprentices (PopulationManager.APPRENTICES_1900): the young learn the year's trade at work**
+  - L330 the young learn trades in the 1900 village
+  - L331 as many as came of age times the year's trade share, there being no high school
+  - L334 so the village holds more diploma workers than the stalled one
+  - L336 and the stalled village, the switch off, made none
+- **L342 7. today's city does not move: both switches on and both off, the same city to the bit**
+  - L344 the same people
+  - L346 the same cash and the same month's GDP
+  - L349 the same rent burden and the same workers by band
+  - L351 the same
+  - L354 and no apprentice
+- **L361 8. the walk (Recipes.HOME_WALK): the home's cost moves with the households' pay, on its last twelve months' mean**
+  - L372 each month takes the households' pay once: the window grows by a month a month to PAY_MONTHS and holds there
+  - L376 the pay each month takes is Recipes.homeScaleOfPay() as the month before ended (the households' pay, founding money, over today's)
+  - L381 the
+  - L383 ...which the village's pay has moved off homeScale(), 1901's household, by more than a hundredth
+  - L392 the village saved and loaded into a fresh Game holds the same months, to the bit, and its
+  - L398 ...and a month on, both have taken the same month's pay and stand at the same scale, to the bit
+- **L540 9. the last horse: fitting every farm clears the captive crop**
+  - L550 fixture: unfitted farms feed their horses from the crop
+  - L558 fixture: every farm now has its tractor, so no crop is captive
+  - L561 the next crop keeps none of the last horse's feed
+- **L567 10. school diplomas cover the apprentice quota before degree outflow**
+  - L598 fixture: both school towns are founded the 1900 way with the same skilled heads
+  - L600 fixture: college and university students are due to finish next month
+  - L613 fixture: gross school diplomas already cover a positive apprentice quota
+  - L614 fixture: college and university completions leave the diploma band and put net movement below the quota
+  - L617 fixture: both controls have the same gross diplomas and net school/degree flows
+  - L619 Game adds no extra trade qualification after the schools cover the quota
+  - L621 the actual Game month keeps the school-only control's skilled heads, including degree outflow
 
 ## WageLadderCheck.java - 63 labelled assertions
 

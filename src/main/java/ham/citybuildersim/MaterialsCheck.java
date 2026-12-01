@@ -1257,8 +1257,9 @@ public class MaterialsCheck {
             b.addStack(b.getTemplate(HeavyIndustry.BLAST_FURNACE), 1, true);
             b.addStack(b.getTemplate(HeavyIndustry.OXYGEN_STEEL_SHOP), 1, true);
             g.buildStack(b.getTemplateByName("Coal Power Plant"), 1, true);
-            // ...four months: the first two clear before the plants are staffed (at nothing, then short), and a statement is struck at the month before's book.
-            g.simulateMonths(3);
+            // ...five months: the first two clear before the plants are staffed (at nothing, then short), and a statement is struck at the month before's book.
+            // Four until EDU2, whose month before's surplus was .5 kW of 14,400, and on the founding schools' path none (15.7 a month on).
+            g.simulateMonths(4);
             struckAt[0] = g.getEconomyManager().getWorksPricePerWatt();
             struckAt[1] = g.getSectors().heavyIndustry().getPowerSurplus();
             g.simulateMonths(1);
@@ -1271,7 +1272,7 @@ public class MaterialsCheck {
         // ...at the activity each settled (PL1): the whole of it, 5,800 and 8,600 sold and 26,600 bought, is the study's.
         double sold = heavy.powerSold(ovens) + heavy.powerSold(furnace) + heavy.powerSold(shop),
                 bought = heavy.powerBought(ovens) + heavy.powerBought(furnace) + heavy.powerBought(shop);
-        report("fixture: a town with the Coke Ovens, the Blast Furnace and the Oxygen Steel Shop standing, four months on: whole they sell 5,800 and 8,600 kW and buy 26,600,"
+        report("fixture: a town with the Coke Ovens, the Blast Furnace and the Oxygen Steel Shop standing, five months on: whole they sell 5,800 and 8,600 kW and buy 26,600,"
                         + " and what Iron & Steel sells and buys is theirs at the activity the month settled",
                 b.getQuantity(HeavyIndustry.BLAST_FURNACE) == 1 && ovens.powerSold() == 5_800 && furnace.powerSold() == 8_600
                         && ovens.powerBought() + furnace.powerBought() + shop.powerBought() == 26_600
@@ -2315,7 +2316,7 @@ public class MaterialsCheck {
             b.addStack(b.getTemplate(HeavyIndustry.BLAST_FURNACE), 1, true);
             b.addStack(b.getTemplate(HeavyIndustry.OXYGEN_STEEL_SHOP), 1, true);
             g.buildStack(b.getTemplateByName("Coal Power Plant"), 1, true);
-            // ...four months, as section 14 plays them: the furnace and the shop load the grid past what the ovens make, so a book is struck at a price above nothing.
+            // ...four months, section 14's town a month younger: the furnace and the shop load the grid past what the ovens make, so a book is struck at a price above nothing.
             g.simulateMonths(4);
         });
         HeavyIndustry heavy = g.getSectors().heavyIndustry();

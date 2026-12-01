@@ -305,6 +305,23 @@ box (those of the town, its people, its money and its saves), green but for main
 DeathRecordCheck, CarCheck, GroundSkipCheck, UiSteadyCheck), and the reds
 above, each mended and rerun green. The whole suite is the dry run's.
 
+- On 0.9.243 (SW2+ARL1 over MKR2's bundle) two more were red on the bundle:
+  - `Village1900Check` 5, the 1900 home's village draws more arrivals than the
+    stalled one "at the end of the five years" (the last five months): 7.8
+    against 20.1, 71.6 against 1.3 on main. The village grows by rounds of homes
+    and posts (2, 2, 2, 2 and 0 arrivals in months 54 to 58, then 28), so five
+    months read where in a round month 60 falls. Twelve pairs on this tree (first
+    houses 36 to 46, with the schools and founded NONE): ahead in ten over the
+    last five months (the two behind are one with and one NONE) and in twelve
+    over the last 24, 1.34 times or more. The law is read over 24 months
+    (`GROWTH_MONTHS`): 330 against 241 here, about 455 against 207 NONE. At month
+    120 the home's village is the larger in all twelve.
+  - `MaterialsCheck` 14: the statement's month before had .52 kW of surplus of
+    14,400 on main and none here (15.7 a month on), so the town is played five
+    months and not four. Every other figure of the section is as it was.
+  `AshbourneMendsCheck`'s roads are main's (MKR2 counts them to their quote): the
+  cash EDU2 set for them is gone.
+
 ## For the ensemble (REV-EDU2's reader's list)
 
 - 34 students at month 60, so a median 9% fewer people and 12 to 14% fewer
