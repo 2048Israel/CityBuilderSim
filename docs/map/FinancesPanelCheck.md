@@ -1,4 +1,4 @@
-# FinancesPanelCheck.java - 872 lines · 37 methods · 7 constants · harnesses
+# FinancesPanelCheck.java - 918 lines · 37 methods · 8 constants · harnesses
 
 `ham/citybuildersim/FinancesPanelCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -54,7 +54,7 @@
 >  12. BY THE KEYBOARD: every option of the hub's two long settings is one Tab stops at and Enter picks, in both forms; a
 >      table's row opens on Enter; Enter in a box opens the first row it has found.
 
-**Uses:** [FundView](FundView.md) (20), [CorporateBond](CorporateBond.md) (16), [Money](Money.md) (16), [FinancesBench](FinancesBench.md) (11), [BondMarket](BondMarket.md) (11), [FollowBench](FollowBench.md) (10), [CityCalendar](CityCalendar.md) (7), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [LongTermBond](LongTermBond.md) (4), [Sectors](Sectors.md) (4), [BookDesk](BookDesk.md) (4), [Rollover](Rollover.md) (4), [TreasuryFund](TreasuryFund.md) (4), [FrameBench](FrameBench.md) (3), [OrderBook](OrderBook.md) (2), [DebtManager](DebtManager.md) (2), [NationalAccounts](NationalAccounts.md) (2), [Debt](Debt.md) (2), [HistorySave](HistorySave.md) (1), [Ladder](Ladder.md) (1)
+**Uses:** [FundView](FundView.md) (20), [CorporateBond](CorporateBond.md) (16), [Money](Money.md) (16), [FinancesBench](FinancesBench.md) (15), [CityCalendar](CityCalendar.md) (12), [FollowBench](FollowBench.md) (11), [BondMarket](BondMarket.md) (11), [LongTermBond](LongTermBond.md) (6), [BookDesk](BookDesk.md) (5), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [Rollover](Rollover.md) (4), [TreasuryFund](TreasuryFund.md) (4), [FrameBench](FrameBench.md) (3), [Debt](Debt.md) (3), [OrderBook](OrderBook.md) (2), [DebtManager](DebtManager.md) (2), [NationalAccounts](NationalAccounts.md) (2), [HistorySave](HistorySave.md) (1), [Ladder](Ladder.md) (1)
 
 ## Sections
 
@@ -72,7 +72,7 @@
 | 695 | 9: FOUND |
 | 757 | 10: A LINE AND A COLUMN NOT WRITTEN FOR |
 | 771 | 11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED |
-| 828 | 12: BY THE KEYBOARD |
+| 874 | 12: BY THE KEYBOARD |
 
 ## Constants
 
@@ -85,6 +85,7 @@
 | 606 | `FinancesPanelCheck.AFTER_EMPTIED` | `14, SHOWN = 12` | How long after the fund is emptied its chart is read, and over how many months: the window starts after the emptying. |
 | 667 | `FinancesPanelCheck.FIRST` | `900` | How far down a 1080 window the first screenful of a page runs (px from the sheet's top). |
 | 776 | `FinancesPanelCheck.YEARLY` | `{ 42, 54, 66, 78, 90, 102, 114 }` | The terms in months of the lines section 11 adds, a year apart: more than the six nearest, inside the ladder's twelve years. |
+| 872 | `FinancesPanelCheck.AROUND` | `30` | The lines section 11 puts before the year it has the wide table scroll to, and after it: each more than the window holds. |
 
 ## Fields (state)
 
@@ -99,7 +100,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 69 | 804 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
+| 69 | 850 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
 | 74 | 1 | `static void check(String label, boolean ok)` |  |
 | 76 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 84 | 1 | `static boolean same(double a, double b)` |  |
@@ -191,15 +192,15 @@
 |---:|---:|---|---|
 | 761 | 9 | `static void strange() throws Exception` |  |
 
-### 11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED (lines 771-827)
+### 11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED (lines 771-873)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 778 | 49 | `static void doors() throws Exception` |  |
+| 778 | 92 | `static void doors() throws Exception` |  |
 
-### 12: BY THE KEYBOARD (lines 828-872)
+### 12: BY THE KEYBOARD (lines 874-918)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 832 | 40 | `static void keyboard() throws Exception` |  |
+| 878 | 40 | `static void keyboard() throws Exception` |  |
 
