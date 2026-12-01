@@ -166,6 +166,12 @@ public final class PagePictures {
         }
         out.add(new Page("history", () -> ui.pressRail("reports")));
         out.add(new Page("rankings", () -> ui.pressRail("rankings")));
+        // (UX10) The pages drawn in the panel, again with Wide pressed: both forms are the window's. They stand here so no other page's number moves.
+        for (Page p : List.copyOf(out)) {
+            if (PANEL_PAGES.stream().anyMatch(t -> p.name().equals(t) || p.name().startsWith(t + "-"))) {
+                out.add(new Page(p.name() + "-wide", () -> { p.open().run(); ui.frame.openWide(); }));
+            }
+        }
         // The map alone, the whole window, as Follow's cinematic mode draws it (no header, rail or legend): the ground the mockups are drawn on.
         out.add(new Page("map-ground", () -> { ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); ui.replayCinematic(true); }));
         // (UX5) The map's hooks: a building's card open on the ground, a business's works lit from its books, and lit beside them in the panel.
@@ -209,6 +215,9 @@ public final class PagePictures {
             if ("month".equals(p.key())) fin.borrowScreen.press(p);
         }
     }
+
+    /** The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. */
+    static final List<String> PANEL_PAGES = List.of("bank", "trade");
 
     /** A Policy area's pages, in its chip strip's order. */
     static String[] policyPages(String area) {

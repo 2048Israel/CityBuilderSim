@@ -350,6 +350,9 @@ public final class KeptBench {
         ui.pausedBecause = pausedBecause;
     }
 
+    /** Whether the pages are drawn in their panel form (UX10): the bench has no frame to lay the panel, so it is told (UserInterface.narrowNow()). */
+    public void narrow(boolean panel) { ui.benchNarrow = panel; }
+
     /** The speed's rung (an index into the ladder, 0 to 8). */
     public void speed(int rung) {
         ui.speedIndex = rung;

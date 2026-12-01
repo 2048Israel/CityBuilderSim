@@ -64,8 +64,8 @@ final class Frame {
     /** A zoom button's side: the gutter less 6 px either side. */
     static final double ZOOM_BUTTON = 32;
 
-    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
-    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN);
+    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), the Bank and Trade (UX12); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
+    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN, "showBankMenu", "showForeignMenu");
 
     private final UserInterface ui;
 
@@ -246,9 +246,9 @@ final class Frame {
         // The land office's map with its own head (what Expand opened over the window until UX2) holds only on its office's pages.
         if (map != null && map.landTools() && !"land".equals(tab)) map.plainGround();
         boolean tools = map != null && map.landTools();
-        // The office's page draws the map in its hero; every other screen leaves it on the ground, where it was left.
+        // The office's page drawn wide has the map in its hero; every other screen, and the office in the panel (UX9), leaves it on the ground.
         if (map != null && !tools) {
-            if ("showLandMenu".equals(screen)) {
+            if ("showLandMenu".equals(screen) && !(narrow.contains(screen) && !wide)) {
                 if (map.grounded()) map.collapse(false);
             } else if (!map.grounded()) {
                 map.ground();
@@ -257,7 +257,10 @@ final class Frame {
         boolean onGround = GROUND.equals(screen) || tools;
         int now = menu ? MENU : onGround ? ON_GROUND : narrowPage() && !wide ? PANEL : WIDE;
         if (!narrowPage()) wide = false;
-        if (now != mode) lay(now);
+        if (now != mode) {
+            lay(now);
+            if (ui.toastRoom != null) ui.toastRoom.moved();
+        }
 
         boolean grounded = map != null && map.grounded();
         if (map != null) seen = map;
@@ -322,6 +325,12 @@ final class Frame {
             default -> "";
         };
     }
+
+    /** Whether the page on show is drawn in the panel, so in its narrow form (UX10): the sheet is laid before the page is drawn. A screen asks through UserInterface.narrowNow(). */
+    boolean narrowNow() { return mode == PANEL; }
+
+    /** The page on show in the panel opened wide (the path line's Wide, and a page's own "Open wide"). */
+    void openWide() { widen(true); }
 
     /** Whether a replay is filming the map's picture alone. */
     boolean filming() { return cinematic; }
