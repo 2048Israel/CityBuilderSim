@@ -96,6 +96,47 @@ public final class WaterStaffCheck {
         return g;
     }
 
+    /** One mill instead of two: short on the wells, below the first-works share today, with room for demand to grow (SW3). */
+    static Game openingTown(Path root, String name) {
+        Game g = town(root, name);
+        BuildingManager bm = g.getBuildingManager();
+        bm.getStack(bm.getTemplateByName("Pulp Mill")).removeQuantity(MILLS - 1);
+        EssentialWorksCheck.capGrowth(g, 2);
+        strike(g);
+        long p = g.getPopulationManager().getPopulation();
+        g.getBusinessInvestment().restorePopulationHistory(List.of(p / 2, p));
+        return g;
+    }
+
+    /** A short town orders before today's demand reaches the first-works share; advice and the alert say the same thing (SW3). */
+    static void firstAtOpening(Path root) {
+        out.println("--- 9. the first water works is ordered for the demand at its quoted opening (SW3) ---");
+        Game g = openingTown(root, "sw3-opening");
+        double demand = water(g)[1], threshold = BuildAdvice.FIRST_WORK_SHARE * BuildAdvice.built(g, WATER, plant(g));
+        double lead = g.quoteBuild(plant(g), 1).months;
+        double atOpening = BuildAdvice.supplyDemand(g, WATER, Map.of(),
+                new BuildAdvice.Ahead(lead, g.getBusinessInvestment().growthFactor(lead), 0))[1];
+        out.printf("   today %.1f, threshold %.1f, opening %.2f months, demand then %.1f%n", demand, threshold, lead, atOpening);
+        check("fixture: short on the founding wells, no works, below the share today and above it at opening",
+                served(g) < 1 && standing(g) == 0 && onSite(g) == 0 && demand < threshold && atOpening > threshold
+                        && Double.isFinite(lead) && lead > 0);
+        check("the first works is warranted at its opening", BuildAdvice.warranted(g, WATER));
+        check("the advice reads today's shortage and the alert agrees",
+                BuildAdvice.lacksNow(g, WATER) && g.getAlerts().view(g).of(Alerts.Kind.WATER) != null);
+        BuildAdvice.Suggestion card = BuildAdvice.suggestFor(g, null, WATER, g.getCash(), g.getLandManager().getAvailableSqFt());
+        pass(g);
+        AutoBuilder.Step first = step(g);
+        check("the card and the automatic player both order the works before today's share is reached",
+                card != null && first != null && first.ordered() > 0 && onSite(g) > 0);
+        int played = 0;
+        while (standing(g) == 0 && played < MONTHS) {
+            EssentialWorksCheck.quietly(g::toggleNextMonth);
+            played++;
+        }
+        out.printf("   works opened after %d played month(s)%n", played);
+        check("the order is observed opening in the played town", standing(g) > 0 && played > 0);
+    }
+
     static BuildingsTemplate plant(Game g) {
         return g.getBuildingManager().getTemplateByName(PLANT);
     }
@@ -457,6 +498,7 @@ public final class WaterStaffCheck {
         notLabour(root);
         gridOnce();
         mixedSite(root);
+        firstAtOpening(root);
         out.println(fails == 0 ? "All checks passed." : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

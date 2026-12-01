@@ -1491,11 +1491,41 @@ public final class EssentialWorksCheck {
         };
     }
 
+    /** The first-work share at the quote, with no invented growth for a young, shrinking or housing-bound town (SW3). */
+    static void firstWorkOpening(Path root) {
+        out.println("--- the first-work share at opening: the trend, young towns and its housing bound (SW3) ---");
+        Game g = WaterStaffCheck.openingTown(root, "sw3-warrant");
+        BuildingsTemplate plant = WaterStaffCheck.plant(g);
+        BuildAdvice.Measure water = WaterStaffCheck.WATER;
+        double today = BuildAdvice.supplyDemand(g, water, Map.of())[1];
+        double threshold = BuildAdvice.FIRST_WORK_SHARE * BuildAdvice.built(g, water, plant);
+        double lead = g.quoteBuild(plant, 1).months;
+        BusinessInvestment trend = g.getBusinessInvestment();
+        long p = g.getPopulationManager().getPopulation();
+        check("fixture: demand below the share now and above it by the finite quote",
+                today < threshold && today * trend.growthFactor(lead) > threshold && Double.isFinite(lead) && lead > 0);
+        check("one observed interval is enough for an opening warrant", BuildAdvice.warranted(g, water));
+        java.util.List<java.util.List<Long>> histories = java.util.List.of(java.util.List.of(), java.util.List.of(p),
+                java.util.List.of(p, p), java.util.List.of(p * 2, p), java.util.List.of(0L, 0L));
+        for (java.util.List<Long> history : histories) {
+            trend.restorePopulationHistory(history);
+            check("no invented growth from history " + history, trend.growthFactor(lead) == 1 && !BuildAdvice.warranted(g, water));
+        }
+        long full = Math.round(trend.reachablePopulation());
+        trend.restorePopulationHistory(java.util.List.of(full / 2, full));
+        check("a rising trend cannot warrant demand beyond its housing", trend.growthFactor(lead) == 1 && !BuildAdvice.warranted(g, water));
+        trend.restorePopulationHistory(java.util.List.of(p / 2, p));
+        double bound = Math.max(1, trend.reachablePopulation() / p);
+        check("even a very long quote has finite growth, bounded by housing",
+                Double.isFinite(trend.growthFactor(Double.MAX_VALUE)) && trend.growthFactor(Double.MAX_VALUE) == bound);
+    }
+
     public static void main(String[] args) throws Exception {
         Path root = TempDirs.create("essential-works");
         highways(root, true);
         highways(root, false);
         anticipateHighway(root);
+        firstWorkOpening(root);
         schoolsAndPolice(root);
         lostOutput(root);
         scarceCash(root);

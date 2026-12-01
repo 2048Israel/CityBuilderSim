@@ -1,4 +1,4 @@
-# EssentialWorksCheck.java - 1,533 lines · 40 methods · 10 constants · harnesses
+# EssentialWorksCheck.java - 1,563 lines · 41 methods · 10 constants · harnesses
 
 `ham/citybuildersim/EssentialWorksCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -15,7 +15,7 @@
 > the staff-short plant by the workforce set to half the posts, and (RES3) the school's
 > demand and the growth cap by the people scaled to them (capGrowth()).
 
-**Uses:** [BuildAdvice](BuildAdvice.md) (301), [AutoBuilder](AutoBuilder.md) (63), [BuildingsTemplate](BuildingsTemplate.md) (63), [Game](Game.md) (45), [WorksValue](WorksValue.md) (36), [LandManager](LandManager.md) (17), [UtilitiesHandler](UtilitiesHandler.md) (15), [CityNeeds](CityNeeds.md) (15), [BuildingManager](BuildingManager.md) (14), [Traffic](Traffic.md) (11), [ConstructionControl](ConstructionControl.md) (10), [CityCalendar](CityCalendar.md) (9), [PowerDispatch](PowerDispatch.md) (8), [CareType](CareType.md) (8), [Health](Health.md) (8), [InfrastructureManager](InfrastructureManager.md) (7), [Sector](Sector.md) (5), [BuildingsStacks](BuildingsStacks.md) (5), [EducationType](EducationType.md) (4), [ChildcareCheck](ChildcareCheck.md) (3), [PopulationManager](PopulationManager.md) (3), [JobType](JobType.md) (3), [BuildCard](BuildCard.md) (2), [WageBand](WageBand.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [PowerPlanCheck](PowerPlanCheck.md) (2), [GameFiles](GameFiles.md) (2), [SubstationCheck](SubstationCheck.md) (1), [SafetyType](SafetyType.md) (1), [Crime](Crime.md) (1)... and 7 more
+**Uses:** [BuildAdvice](BuildAdvice.md) (308), [BuildingsTemplate](BuildingsTemplate.md) (64), [AutoBuilder](AutoBuilder.md) (63), [Game](Game.md) (46), [WorksValue](WorksValue.md) (36), [LandManager](LandManager.md) (17), [UtilitiesHandler](UtilitiesHandler.md) (15), [CityNeeds](CityNeeds.md) (15), [BuildingManager](BuildingManager.md) (14), [Traffic](Traffic.md) (11), [ConstructionControl](ConstructionControl.md) (10), [CityCalendar](CityCalendar.md) (9), [PowerDispatch](PowerDispatch.md) (8), [CareType](CareType.md) (8), [Health](Health.md) (8), [InfrastructureManager](InfrastructureManager.md) (7), [Sector](Sector.md) (5), [BuildingsStacks](BuildingsStacks.md) (5), [EducationType](EducationType.md) (4), [ChildcareCheck](ChildcareCheck.md) (3), [PopulationManager](PopulationManager.md) (3), [JobType](JobType.md) (3), [WaterStaffCheck](WaterStaffCheck.md) (3), [BuildCard](BuildCard.md) (2), [WageBand](WageBand.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [PowerPlanCheck](PowerPlanCheck.md) (2), [GameFiles](GameFiles.md) (2), [SubstationCheck](SubstationCheck.md) (1), [SafetyType](SafetyType.md) (1)... and 9 more
 
 **Used by (11):** [AskProceedsCheck](AskProceedsCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [DeathCareFirstCheck](DeathCareFirstCheck.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [GapOrderCheck](GapOrderCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [WaterStaffCheck](WaterStaffCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 
@@ -44,7 +44,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 1511 | **type** `public final class EssentialWorksCheck` | Essential works ordered for their unmet service, including their ground (HW1). |
+| 23 | 1541 | **type** `public final class EssentialWorksCheck` | Essential works ordered for their unmet service, including their ground (HW1). |
 | 29 | 4 | `static void check(String label, boolean ok)` |  |
 | 34 | 5 | `static void quietly(Runnable run)` |  |
 | 40 | 12 | `static Game town(Path root, String name)` |  |
@@ -84,5 +84,6 @@
 | 1241 | 40 | `static void pavingLead(Path root)` |  |
 | 1289 | 143 | `static void overduePending(Path root) throws Exception` |  |
 | 1433 | 60 | `static void installPendingProbe(Game g, BuildAdvice.Measure power, int began, double first, int oldCheckpoint, boolean postNeed...` |  |
-| 1494 | 39 | `public static void main(String[] args) throws Exception` |  |
+| 1495 | 27 | `static void firstWorkOpening(Path root)` | The first-work share at the quote, with no invented growth for a young, shrinking or housing-bound town (SW3). |
+| 1523 | 40 | `public static void main(String[] args) throws Exception` |  |
 

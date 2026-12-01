@@ -38,6 +38,13 @@ catalogue; its explicit fixture assertion failed. `initializeTemplates()`
 now makes that premise real. The isolated main helper runs the corrected
 fixtures before their results are counted as model findings.
 
+`ConstructionControlCheck` on SW4's model passed whole (compile 245 s;
+laptop admitted at 83% committed while HO1 held the box), including the
+catalogue-wide section 11. Kept detail:
+`target/sw3/ConstructionControlCheck-sw4.log`. `tools/pick.sh origin/main
+HEAD` is ALL (BuildingManager, 137 readers); its review line says no money,
+saves or threading in the diff. The requested stranger review is still owed.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
