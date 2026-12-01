@@ -97,6 +97,17 @@ to remain placeable. Source keys, not a fixed enum position, cause the condition
   guests' shares, real paid vacancy, exact resident household/rent retention,
   physical doors, household accounting and rental bills.
 
+Fresh current-source trace (the later local compile, after host/free-subset
+guards): all twelve world rows still green; three decade rows (rent, treasury,
+bank) now green. Four remain: output 1.80e-9; annual output 1.81e-9; price level
+1.74e-9; currency 4.55e-9. This supersedes the first intermediate seven-red
+run. The old month-137 split is gone. `HCT1-red` reads a maximum housing-count
+gap 2.27e-12 at month 170 (+49), 1.49e-9 at 171, and 5.61e-8 at 175. An end-month
+gap alone does not establish the cause; the helper prepares a per-phase
+comparison around 169–171 before any further model mend. Parent's named
+`--here DenominationCheck` began at 80.86% committed, PID 1053180 (Bash), with
+`-Ddenom.trace=true`; no standalone probe ran beside UX11's gate-box dry run.
+
 Monthly clearing timing before (read-only `HCT1-perf`, main `3f045f47b`):
 24 exact post-month inputs from DenominationCheck's city, months 121–144
 (its 120-month warmup begins at month 1), including original leases and sitting
