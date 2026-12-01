@@ -511,8 +511,9 @@ public final class MoneyBench {
 
     /** The map card of a nation opened as a click on the globe opens it, and its door to the nation's trade pressed; false with no door. */
     public boolean mapDoor(int nation) throws Exception {
-        act(() -> frame.ui.landScreen.mapView().showNationCard(nation, 300, 300));
-        return pressIn(() -> frame.ui.frame.sheet.getScene().getRoot(), "Its trade with us");
+        Node[] door = new Node[1];
+        act(() -> door[0] = frame.ui.landScreen.mapView().tradeDoor(nation));
+        return pressIn(() -> door[0], "Its trade with us");
     }
 
     /** Whether the exchange is on buying. */

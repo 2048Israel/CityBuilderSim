@@ -1035,10 +1035,10 @@ public class MoneyPagesCheck {
         b.open(MoneyBench.RESERVES);
         check("fixture: the vault holds something and money is parked against it", fx.getReserves() > 0 && hot.getStock() > 0);
         check("the parked money has its line", b.words().contains("parked in the bank, free to leave"));
-        List<javafx.scene.Node> own = b.nodesOf("the city's own");
+        List<javafx.scene.Node> own = b.nodesOf("the treasury's position");
         change(() -> hot.setStockForTest(0));
         check("...and none when there is none", !b.words().contains("parked in the bank, free to leave"));
-        check("...and the lines that stay are the nodes they were", own.size() == 1 && b.nodesOf("the city's own").equals(own));
+        check("...and the lines that stay are the nodes they were", own.size() == 1 && b.nodesOf("the treasury's position").equals(own));
         change(() -> hot.restore(flows));
         String said = owe("CHF");
         double owes = g.getDebtManager().getForeignPrincipalIn("CHF");
@@ -1059,11 +1059,12 @@ public class MoneyPagesCheck {
         fx.buyReserves(local);
     }
 
-    /** The city owing in a money, by the desk abroad (DebtMoneysCheck's): what it said. */
+    /** The city owing in a money, by the desk abroad, and the proceeds not kept: what it said. */
     static String owe(String code) throws Exception {
         String[] said = new String[1];
         quietly(() -> FollowBench.fx(() -> {
-            said[0] = DebtMoneysCheck.sell(g, "Term", code, DebtMoneysCheck.askIn(g, code), 10, true);
+            DebtMoneysCheck.open(g);
+            said[0] = g.handleForeignLogic("Term", code, DebtMoneysCheck.askIn(g, code), 10, 100, false);
             return null;
         }));
         return said[0];

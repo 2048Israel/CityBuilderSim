@@ -6998,74 +6998,54 @@ public class KeptCheck {
                 fx.getRegime() == was && fx.getDealtSinceReprice() == dealtWas && fx.getReservesUsd() == vaultWas);
     }
 
-    /** Sections 72 to 74: Trade & the World kept. */
-    static void kp6Trade(Game g, KeptBench bench) throws Exception {
-        System.out.println("\n=== The Trade tab (KP6) ===");
-        // The clock paused: a month stepped by hand counts up at any speed, so the pages are drawn with the strip's figures counting and the bars
-        // growing (and finished where a signature is read), the harder case for a page kept.
-        fx(() -> {
-            bench.clock(false, null);
-            bench.speed(0);
-            return null;
-        });
-        List<String> names = KeptBench.tradePages();
-        check("the tab has its six pages (" + names.size() + ")", names.size() == 6);
-        final String overviewName = names.get(0), monthName = names.get(1), goodsName = names.get(2), partnersName = names.get(3),
-                currencyName = names.get(4), reservesName = names.get(5);
-        List<Integer> partners = fx(() -> bench.tradePartners(3));
-        List<Good> goods = fx(bench::tradeGoods);
-        ForeignAccounts.Mix mix = g.getForeignAccounts().getReserveMix();
-        System.out.println("  the city trades with nations " + partners + " and " + goods.size() + " goods are on the Partners board");
-        check("the city trades with three nations, whose pages can be opened (" + partners.size() + ")", partners.size() >= 3);
-
-        KeptBench.Page overview = fx(bench::trade);
-        List<KeptBench.Page> pages = new ArrayList<>(List.of(overview));
-        for (String p : names) if (!p.equals(overviewName)) pages.add(fx(() -> bench.trade("the Trade tab's " + p + " page", p)));
-        KeptBench.Page nationPage = partners.isEmpty() ? null : fx(() -> bench.tradeNation("a nation's page behind Partners", partners.get(0)));
-        if (nationPage != null) pages.add(nationPage);
-        for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 72);
-        for (KeptBench.Page p : pages) {
-            arrive(bench, p);
-            pageShows(g, bench, p, 73);
-        }
-
-        // 74: what reshapes the tab.
-        KeptBench.Page tab = fx(bench::trade);
+    /** Trade's pages picked in turn, and the first again. */
+    static List<Choice> tradePicks(List<String> names) {
         List<Choice> pick = new ArrayList<>();
         for (String p : names) pick.add(choice(p, tradeOn(p)));
-        pick.add(choice(overviewName + " again", tradeOn(overviewName)));
-        pageReshapedCaused(g, bench, tab, 74, pick);
+        pick.add(choice(names.get(0) + " again", tradeOn(names.get(0))));
+        return pick;
+    }
 
-        // Every page's folds and lines, opened outermost first and closed innermost first; the ones that must add to their page say so.
+    /** The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). */
+    static final java.util.Set<String> TRADE_FOLDS_IN_PANEL = java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods");
+
+    /** Every page's folds and lines, opened outermost first and closed innermost first; on the wide pages the ones that must add to their page say so. */
+    static List<Choice> tradeFoldWalk(List<String> names, boolean panel) {
         List<Choice> folds = new ArrayList<>();
         for (String p : names) {
             // (The Partners table ranks the nations by what they traded: a month that moves one into or out of it makes its row, and with a few
             // partners left that is much of the page; its share is printed, and not asserted.)
-            boolean ranked = p.equals(partnersName);
+            boolean ranked = p.equals(names.get(3));
+            List<String> keys = new ArrayList<>(KeptBench.tradeFolds(p));
+            if (panel) keys.retainAll(TRADE_FOLDS_IN_PANEL);
+            if (panel && keys.isEmpty()) continue;
             folds.add(new Choice(p + " page", tradeOn(p), false, ranked));
-            List<String> keys = KeptBench.tradeFolds(p);
-            for (String key : keys) folds.add(new Choice(p + ": the fold " + key + " opened", tradeFold(key, true), TRADE_FOLDS_THAT_ADD.contains(key), ranked));
+            for (String key : keys) folds.add(new Choice(p + ": the fold " + key + " opened", tradeFold(key, true), !panel && TRADE_FOLDS_THAT_ADD.contains(key), ranked));
             List<String> back = new ArrayList<>(keys);
             Collections.reverse(back);
             for (String key : back) folds.add(new Choice(p + ": the fold " + key + " closed", tradeFold(key, false), false, ranked));
         }
-        pageReshapedCaused(g, bench, tab, 74, folds);
+        return folds;
+    }
 
-        // The Month page on the river and on the steps; What we trade by business and by good.
+    /** The Month page on the river and on the steps (and its ledger, wide); What we trade by business and by good. */
+    static List<Choice> tradeToggles(String monthName, String goodsName, boolean panel) {
         List<Choice> toggles = new ArrayList<>();
         toggles.add(choice(monthName + " page", tradeOn(monthName)));
         toggles.add(choice("the river", b -> { b.tradeRiver(true); return null; }));
-        toggles.add(new Choice("the river, the ledger opened", b -> { b.tradeLine("month:ledger", true); return null; }, true));
+        if (!panel) toggles.add(new Choice("the river, the ledger opened", b -> { b.tradeLine("month:ledger", true); return null; }, true));
         toggles.add(choice("the steps again", b -> { b.tradeRiver(false); return null; }));
-        toggles.add(choice("the ledger closed", tradeFold("month:ledger", false)));
+        if (!panel) toggles.add(choice("the ledger closed", tradeFold("month:ledger", false)));
         toggles.add(choice(goodsName + " page", tradeOn(goodsName)));
         toggles.add(choice("by business", b -> { b.tradeByBusiness(true); return null; }));
         toggles.add(choice("by business, every line", tradeFold("goods:all", true)));
         toggles.add(choice("by good, every line", b -> { b.tradeByBusiness(false); return null; }));
         toggles.add(choice("by good, the first lines", tradeFold("goods:all", false)));
-        pageReshapedCaused(g, bench, tab, 74, toggles);
+        return toggles;
+    }
 
-        // Partners: the span, the goods, the nations' pages and back to the table.
+    /** Partners: the span, the goods, the nations' pages and back to the table. */
+    static List<Choice> tradeTable(String partnersName, List<Integer> partners, List<Good> goods, boolean panel) {
         List<Choice> table = new ArrayList<>();
         table.add(choice(partnersName + " page", tradeOn(partnersName)));
         table.add(choice("the table of the year", b -> { b.tradeSpan(true); return null; }));
@@ -7082,8 +7062,10 @@ public class KeptCheck {
         table.add(choice("the board, every good closed", tradeFold("partners:goods", false)));
         for (int nation : partners) {
             table.add(choice("nation " + nation + "'s page", tradeNationOn(nation)));
-            table.add(choice("nation " + nation + ", the rest of its goods", tradeFold(KeptBench.tradeNationFold(nation), true)));
-            table.add(choice("nation " + nation + ", that fold closed", tradeFold(KeptBench.tradeNationFold(nation), false)));
+            if (!panel) {
+                table.add(choice("nation " + nation + ", the rest of its goods", tradeFold(KeptBench.tradeNationFold(nation), true)));
+                table.add(choice("nation " + nation + ", that fold closed", tradeFold(KeptBench.tradeNationFold(nation), false)));
+            }
             table.add(choice("back to the table", tradeNationOn(0)));
         }
         if (partners.size() >= 2) {
@@ -7091,10 +7073,12 @@ public class KeptCheck {
             table.add(choice("nation " + partners.get(1) + "'s page straight after", tradeNationOn(partners.get(1))));
             table.add(choice("back to the table", tradeNationOn(0)));
         }
-        // (The Partners table ranks the nations by what they traded: a month that moves one into or out of it makes its row, and with a few partners left that is much of the page.)
-        pageReshapedCaused(g, bench, tab, 74, asActing(table));
+        return table;
+    }
 
-        // The reserves: the exchange's ask, buying and selling, the eight moneys and the mix of the vault.
+    /** The reserves: the exchange's ask, buying and selling, the eight moneys and the mix of the vault, put back at the end. */
+    static List<Choice> tradeVault(Game g, String reservesName) {
+        ForeignAccounts.Mix mix = g.getForeignAccounts().getReserveMix();
         List<Choice> vault = new ArrayList<>();
         vault.add(choice(reservesName + " page", tradeOn(reservesName)));
         vault.add(choice("an ask of 1,000", b -> { b.tradeAsk(1000); return null; }));
@@ -7115,6 +7099,126 @@ public class KeptCheck {
             g.getForeignAccounts().setReserveMix(mix);
             return null;
         }));
+        return vault;
+    }
+
+    /**
+     * Sections 55, 57, 72, 74 and 104 to 106 in the panel (UX12): Trade's six pages and a nation's, the Bank and the central bank drawn in their panel
+     * form month after month, reshaped, and drawn wide and back: each redraw equal to a page built new.
+     */
+    static void moneyInThePanel(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== Trade, the Bank and the central bank in the panel (UX12) ===");
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            bench.narrow(true);
+            return null;
+        });
+        try {
+            List<String> names = KeptBench.tradePages();
+            List<Integer> partners = fx(() -> bench.tradePartners(3));
+            List<Good> goods = fx(bench::tradeGoods);
+            check("fixture: there is a nation's page to draw in the panel (" + partners.size() + ")", !partners.isEmpty());
+            List<KeptBench.Page> pages = new ArrayList<>();
+            for (String p : names) pages.add(fx(() -> bench.trade("Trade's " + p + " page in the panel", p)));
+            if (!partners.isEmpty()) pages.add(fx(() -> bench.tradeNation("a nation's page in the panel", partners.get(0))));
+            for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 72);
+
+            KeptBench.Page tab = fx(bench::trade);
+            List<Choice> pick = tradePicks(names);
+            for (String p : names) {
+                pick.add(choice(p + ", wide", b -> { b.tradeOpen(p); b.narrow(false); return null; }));
+                pick.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            }
+            pageReshapedCaused(g, bench, tab, 74, pick);
+            pageReshapedCaused(g, bench, tab, 74, tradeFoldWalk(names, true));
+            pageReshapedCaused(g, bench, tab, 74, tradeToggles(names.get(1), names.get(2), true));
+            List<Choice> table = tradeTable(names.get(3), partners, goods, true);
+            if (!partners.isEmpty()) {
+                table.add(choice("nation " + partners.get(0) + "'s page again", tradeNationOn(partners.get(0))));
+                table.add(choice("...wide", b -> { b.narrow(false); return null; }));
+                table.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+                table.add(choice("back to the table", tradeNationOn(0)));
+            }
+            pageReshapedCaused(g, bench, tab, 74, asActing(table));
+            pageReshapedCaused(g, bench, tab, 74, tradeVault(g, names.get(5)));
+
+            List<KeptBench.Page> bank = new ArrayList<>(List.of(fx(() -> bench.bank("the Bank's Overview in the panel", null, null, false))));
+            for (String p : KeptBench.bankPages()) bank.add(fx(() -> bench.bank("the Bank's " + p + " page in the panel", "pages", p, false)));
+            for (KeptBench.Page p : bank) pageKeptCaused(g, bench, p, 55);
+            List<Choice> books = new ArrayList<>();
+            books.add(choice("the Overview", bankOn(null, false)));
+            for (String p : KeptBench.bankPages()) {
+                books.add(choice(p, bankOn(p, false)));
+                books.add(choice(p + ", wide", b -> { b.narrow(false); return null; }));
+                books.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            }
+            books.add(choice("Profit page", bankOn("Profit", false)));
+            books.add(choice("the waterfall on the last twelve months", b -> { b.bankYear(true); return null; }));
+            books.add(choice("the waterfall on this month again", b -> { b.bankYear(false); return null; }));
+            books.add(choice("the Overview again", bankOn(null, false)));
+            pageReshapedCaused(g, bench, fx(bench::bank), 57, books);
+
+            List<String> chips = KeptBench.centralPages();
+            for (String chip : chips) pageKeptCaused(g, bench, fx(() -> bench.central(centralName(chip) + " in the panel", chip)), 104);
+            List<Choice> sides = new ArrayList<>();
+            sides.add(choice("the choice", bankChoiceOn()));
+            for (String chip : chips) {
+                sides.add(choice(centralName(chip), centralOn(chip)));
+                sides.add(choice(centralName(chip) + ", wide", b -> { b.narrow(false); return null; }));
+                sides.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            }
+            sides.add(choice("the choice again", bankChoiceOn()));
+            pageReshapedCaused(g, bench, fx(() -> bench.central("the Bank tab's two sides in the panel", null)), 106, sides);
+        } finally {
+            fx(() -> { bench.narrow(false); return null; });
+        }
+    }
+
+    /** Sections 72 to 74: Trade & the World kept. */
+    static void kp6Trade(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== The Trade tab (KP6) ===");
+        // The clock paused: a month stepped by hand counts up at any speed, so the pages are drawn with the strip's figures counting and the bars
+        // growing (and finished where a signature is read), the harder case for a page kept.
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            return null;
+        });
+        List<String> names = KeptBench.tradePages();
+        check("the tab has its six pages (" + names.size() + ")", names.size() == 6);
+        final String overviewName = names.get(0), monthName = names.get(1), goodsName = names.get(2), partnersName = names.get(3),
+                currencyName = names.get(4), reservesName = names.get(5);
+        List<Integer> partners = fx(() -> bench.tradePartners(3));
+        List<Good> goods = fx(bench::tradeGoods);
+        System.out.println("  the city trades with nations " + partners + " and " + goods.size() + " goods are on the Partners board");
+        check("the city trades with three nations, whose pages can be opened (" + partners.size() + ")", partners.size() >= 3);
+
+        KeptBench.Page overview = fx(bench::trade);
+        List<KeptBench.Page> pages = new ArrayList<>(List.of(overview));
+        for (String p : names) if (!p.equals(overviewName)) pages.add(fx(() -> bench.trade("the Trade tab's " + p + " page", p)));
+        KeptBench.Page nationPage = partners.isEmpty() ? null : fx(() -> bench.tradeNation("a nation's page behind Partners", partners.get(0)));
+        if (nationPage != null) pages.add(nationPage);
+        for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 72);
+        for (KeptBench.Page p : pages) {
+            arrive(bench, p);
+            pageShows(g, bench, p, 73);
+        }
+
+        // 74: what reshapes the tab.
+        KeptBench.Page tab = fx(bench::trade);
+        pageReshapedCaused(g, bench, tab, 74, tradePicks(names));
+        pageReshapedCaused(g, bench, tab, 74, tradeFoldWalk(names, false));
+
+        // The Month page on the river and on the steps; What we trade by business and by good.
+        pageReshapedCaused(g, bench, tab, 74, tradeToggles(monthName, goodsName, false));
+
+        // Partners: the span, the goods, the nations' pages and back to the table.
+        // (The Partners table ranks the nations by what they traded: a month that moves one into or out of it makes its row, and with a few partners left that is much of the page.)
+        pageReshapedCaused(g, bench, tab, 74, asActing(tradeTable(partnersName, partners, goods, false)));
+
+        // The reserves: the exchange's ask, buying and selling, the eight moneys and the mix of the vault.
+        List<Choice> vault = tradeVault(g, reservesName);
         vault.add(new Choice("the eight over the years opened", tradeFold("reserves:eight", true), true));
         vault.add(choice("the eight over the years closed", tradeFold("reserves:eight", false)));
         pageReshapedCaused(g, bench, tab, 74, vault);
@@ -10879,6 +10983,7 @@ public class KeptCheck {
         screensKP6(g, bench);
         booksInThePanel(g, bench);
         cityInThePanel(g, bench);
+        moneyInThePanel(g, bench);
         screensKP7(g, bench);
         researchFound(g, bench);
         researchFunding(g, bench);
