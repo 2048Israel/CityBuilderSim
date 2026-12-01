@@ -1,6 +1,6 @@
 # FrameCheck.java - 804 lines · 18 methods · 16 constants · harnesses
 
-`ham/citybuildersim/FrameCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FrameCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).

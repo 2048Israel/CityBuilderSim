@@ -211,6 +211,11 @@ public final class Markets {
             // A maker's inputs come out of it first: they are bought whole. And
             // the orders its suppliers' credit covers apart (0.7.44; SupplierCredit).
             s.openPurchases(budget - orderValue(s, false), orderValue(s, true), coveredOrderValue(s));
+            // ...and what they would be with its power whole (PL1; Sector.withWholePower()): read, with its suppliers' credit left as the line above opened it.
+            if (s.powerShort()) {
+                s.openWholePurchases(s.withWholePower(() -> (game == null ? Double.POSITIVE_INFINITY : game.readPurchaseBudget(s)) - orderValue(s, false)),
+                        s.withWholePower(() -> orderValue(s, true)));
+            }
         }
 
         // 3. the traded goods, in turn
@@ -232,6 +237,10 @@ public final class Markets {
         // The producers already captured their bills. Only book those frozen
         // numbers here, before the next mix/run is chosen.
         if (licences != null) licences.finish();
+
+        // ...and what each building did with the month, which its power draw follows (PL1; Sector.settleActivity()): every good is made, and the month's
+        // orders and its ground still stand.
+        for (Sector s : sectors.all()) s.settleActivity();
 
         // 5. the month's loose ends
         for (Sector s : sectors.all()) s.endOfMonth(game);
