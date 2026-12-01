@@ -1,4 +1,4 @@
-# GovernmentScreen.java - 3,036 lines · 138 methods · 43 constants · interface
+# GovernmentScreen.java - 3,037 lines · 138 methods · 43 constants · interface
 
 `ham/citybuildersim/ui/GovernmentScreen.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -97,11 +97,11 @@
 | 2703 | `GovernmentScreen.BOTH_DEFICIT_INFO` | `"Both run at a deficit on purpose.What the deficit buys is on the " + "Servic...` | P32, as it is true: both cost the city more than they charge. |
 | 2707 | `GovernmentScreen.NOT_BOTH_INFO` | `"Care and the schools are meant to run at a deficit: what it buys is on the "...` | ...and when one does not (B16: fees with no bill). |
 | 2750 | `GovernmentScreen.PENSIONS_INFO` | `"It is pay-as-you-go: this month's workers pay this month's pensioners, so " ...` | P33: pay-as-you-go. |
-| 2854 | `GovernmentScreen.LAYERS_INFO` | `"What GDP is made of over the years, as City History draws it in layers: " + ...` | The layers' caption's (i). |
-| 2938 | `GovernmentScreen.STOCK_INFO` | `"Stock built up is output that has been made and not yet sold, so it counts "...` | P34: stock built up. |
-| 2952 | `GovernmentScreen.GOVERNMENT_INFO` | `"Services with no market price, valued at cost: the utilities' staff, " + "ca...` | P35, rewritten (B5): what G is, as the model counts it. |
-| 2991 | `GovernmentScreen.MOM_INFO` | `"Month-on-month annualised is one month multiplied up - compounded, so a city...` | P37, on the strip's month on month. |
-| 2996 | `GovernmentScreen.YOY_INFO` | `"This month's output against the same month a year ago, in today's money - " ...` | P36's point, on the strip's year on year: nominal, where the header's tile is real. |
+| 2855 | `GovernmentScreen.LAYERS_INFO` | `"What GDP is made of over the years, as City History draws it in layers: " + ...` | The layers' caption's (i). |
+| 2939 | `GovernmentScreen.STOCK_INFO` | `"Stock built up is output that has been made and not yet sold, so it counts "...` | P34: stock built up. |
+| 2953 | `GovernmentScreen.GOVERNMENT_INFO` | `"Services with no market price, valued at cost: the utilities' staff, " + "ca...` | P35, rewritten (B5): what G is, as the model counts it. |
+| 2992 | `GovernmentScreen.MOM_INFO` | `"Month-on-month annualised is one month multiplied up - compounded, so a city...` | P37, on the strip's month on month. |
+| 2997 | `GovernmentScreen.YOY_INFO` | `"This month's output against the same month a year ago, in today's money - " ...` | P36's point, on the strip's year on year: nominal, where the header's tile is real. |
 
 ## Fields (state)
 
@@ -120,7 +120,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 45 | 2992 | **type** `final class GovernmentScreen` | The government tab: where the city's money came from and went, the road from what it EARNED through the budget's SURPLUS to what the cash BANKED, who pays every line and where each is decided, what the city owes and h... |
+| 45 | 2993 | **type** `final class GovernmentScreen` | The government tab: where the city's money came from and went, the road from what it EARNED through the budget's SURPLUS to what the cash BANKED, who pays every line and where each is decided, what the city owes and h... |
 | 50 | 1 | `GovernmentScreen(UserInterface ui)` |  |
 | 56 | 3 | `void forget()` | Every node is made new at the next draw: another city opened (UserInterface.anotherCity()). |
 
@@ -350,20 +350,20 @@
 | 2741 | 7 | `static VBox serviceLine(String name, double bill, double fees, double net)` | One service: its fees against its bill as a bar, and its words. |
 | 2762 | 18 | `VBox pensionsCard(EconomyManager em, List<CityNeeds.Need> all)` | PENSIONS: contributions against what the pensions cost as a bar, the seniors and what each is paid, and what came out of general revenue - with a chip in NEEDS YOU's PENSIONS colour only while NEEDS YOU lists it (B11:... |
 
-### THE OUTPUT (0.7.31) (lines 2781-3036)
+### THE OUTPUT (0.7.31) (lines 2781-3037)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2792 | 49 | `void outputPage(VBox page, NationalAccounts na)` |  |
-| 2843 | 9 | **type** `record OutputBar(String[] names, double[] values, String[] colours, double adds, double less, double gdp)` | The month's output as one bar: its four parts, what the parts that add come to, what the ones below nothing take off, and GDP, which is the one less the other. |
-| 2844 | 7 | `static OutputBar of(NationalAccounts na)` _(in GovernmentScreen.OutputBar)_ |  |
-| 2860 | 47 | `Region outputHero(NationalAccounts na)` | WHAT THE CITY MAKES: History's layers chart at the left, this month's GDP, the year, a head and the real growth at the right. |
-| 2909 | 6 | `static String realGrowthWords(int recorded, double grew)` | The header GDP tile's real growth, in its words (UserInterface's tile), without its verdict colour - that is the tile's. |
-| 2917 | 13 | `static VBox partCard(String name, String colour, String amount, String info, Node...lines)` | One of the four parts' cards: its name, its figure, and its lines. |
-| 2931 | 5 | `VBox consumptionCard(NationalAccounts na)` |  |
-| 2941 | 9 | `VBox investmentCard(NationalAccounts na)` |  |
-| 2956 | 4 | `VBox governmentCard(NationalAccounts na)` |  |
-| 2969 | 20 | `VBox tradeCard(NationalAccounts na)` | NET EXPORTS: what was sold abroad against what was bought, as two bars on one scale - exports in the business violet, imports in its darker step in three parts - with the parts named for what they are (B5: "Steel expo... |
-| 3001 | 26 | `HBox growthStrip(NationalAccounts na)` | The growth strip: five readings, no verdict tone (B4: MoM and YoY were coloured on thresholds of the screen's own). |
-| 3029 | 7 | `static void withInfo(VBox cell, String info)` | A limit cell's note with an (i) after it. |
+| 2792 | 50 | `void outputPage(VBox page, NationalAccounts na)` |  |
+| 2844 | 9 | **type** `record OutputBar(String[] names, double[] values, String[] colours, double adds, double less, double gdp)` | The month's output as one bar: its four parts, what the parts that add come to, what the ones below nothing take off, and GDP, which is the one less the other. |
+| 2845 | 7 | `static OutputBar of(NationalAccounts na)` _(in GovernmentScreen.OutputBar)_ |  |
+| 2861 | 47 | `Region outputHero(NationalAccounts na)` | WHAT THE CITY MAKES: History's layers chart at the left, this month's GDP, the year, a head and the real growth at the right. |
+| 2910 | 6 | `static String realGrowthWords(int recorded, double grew)` | The header GDP tile's real growth, in its words (UserInterface's tile), without its verdict colour - that is the tile's. |
+| 2918 | 13 | `static VBox partCard(String name, String colour, String amount, String info, Node...lines)` | One of the four parts' cards: its name, its figure, and its lines. |
+| 2932 | 5 | `VBox consumptionCard(NationalAccounts na)` |  |
+| 2942 | 9 | `VBox investmentCard(NationalAccounts na)` |  |
+| 2957 | 4 | `VBox governmentCard(NationalAccounts na)` |  |
+| 2970 | 20 | `VBox tradeCard(NationalAccounts na)` | NET EXPORTS: what was sold abroad against what was bought, as two bars on one scale - exports in the business violet, imports in its darker step in three parts - with the parts named for what they are (B5: "Steel expo... |
+| 3002 | 26 | `HBox growthStrip(NationalAccounts na)` | The growth strip: five readings, no verdict tone (B4: MoM and YoY were coloured on thresholds of the screen's own). |
+| 3030 | 7 | `static void withInfo(VBox cell, String info)` | A limit cell's note with an (i) after it. |
 

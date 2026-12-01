@@ -1,4 +1,4 @@
-# BooksPanelCheck.java - 600 lines · 29 methods · 11 constants · harnesses
+# BooksPanelCheck.java - 611 lines · 29 methods · 11 constants · harnesses
 
 `ham/citybuildersim/BooksPanelCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -34,7 +34,7 @@
 > 
 > {@code -Dpanel.only=1,4} runs the named sections alone.
 
-**Uses:** [BooksBench](BooksBench.md) (34), [FollowBench](FollowBench.md) (8), [Sector](Sector.md) (7), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [NationalAccounts](NationalAccounts.md) (2), [FreightView](FreightView.md) (2), [Game](Game.md) (1), [LongPlaytest](LongPlaytest.md) (1), [Auction](Auction.md) (1), [TaxPolicy](TaxPolicy.md) (1), [SectorBooks](SectorBooks.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [Equipment](Equipment.md) (1)
+**Uses:** [BooksBench](BooksBench.md) (37), [FollowBench](FollowBench.md) (8), [Sector](Sector.md) (7), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [NationalAccounts](NationalAccounts.md) (2), [FreightView](FreightView.md) (2), [Game](Game.md) (1), [LongPlaytest](LongPlaytest.md) (1), [Auction](Auction.md) (1), [TaxPolicy](TaxPolicy.md) (1), [SectorBooks](SectorBooks.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [Equipment](Equipment.md) (1)
 
 ## Sections
 
@@ -42,12 +42,12 @@
 |---:|---|
 | 167 | 1. the list |
 | 256 | 2. the government's headlines |
-| 384 | 3. the tone |
-| 424 | 4. GDP |
-| 440 | 5. one business |
-| 469 | 6. it fits |
-| 526 | 7. wide |
-| 574 | 8. a draw |
+| 395 | 3. the tone |
+| 435 | 4. GDP |
+| 451 | 5. one business |
+| 480 | 6. it fits |
+| 537 | 7. wide |
+| 585 | 8. a draw |
 
 ## Constants
 
@@ -78,7 +78,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 47 | 554 | **type** `public class BooksPanelCheck` | Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every headline is the sum of the rows under it, and nothing runs out, is cut or is written over. |
+| 47 | 565 | **type** `public class BooksPanelCheck` | Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every headline is the sum of the rows under it, and nothing runs out, is cut or is written over. |
 | 82 | 24 | `public static void main(String[] args) throws Exception` |  |
 | 107 | 1 | `static void check(String label, boolean ok)` |  |
 | 109 | 4 | `static void check(String label, boolean ok, String detail)` |  |
@@ -97,55 +97,55 @@
 | 227 | 21 | `static void redOf(String when) throws Exception` | Red where it lost and only there; the reason at the size a player reads. |
 | 250 | 5 | `static String after(String caption) throws Exception` | The figure under a caption on the page: the next words after it. |
 
-### 2. the government's headlines (lines 256-383)
+### 2. the government's headlines (lines 256-394)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 260 | 4 | `static double shareIn(String words)` |  |
-| 265 | 68 | `static void theHeadlines() throws Exception` |  |
-| 335 | 32 | `static void listed(String page, double total, String verb) throws Exception` | One of the two lists: its headline, its rows, its total, the Overview's ring and bar. |
-| 369 | 8 | `static boolean nextTo(String words, String figure) throws Exception` | Whether words stand on the page with a figure within the next two after them. |
-| 379 | 4 | `static String said(String start) throws Exception` | The first line on the page that starts so. |
+| 265 | 79 | `static void theHeadlines() throws Exception` |  |
+| 346 | 32 | `static void listed(String page, double total, String verb) throws Exception` | One of the two lists: its headline, its rows, its total, the Overview's ring and bar. |
+| 380 | 8 | `static boolean nextTo(String words, String figure) throws Exception` | Whether words stand on the page with a figure within the next two after them. |
+| 390 | 4 | `static String said(String start) throws Exception` | The first line on the page that starts so. |
 
-### 3. the tone (lines 384-423)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 386 | 37 | `static void theTone() throws Exception` |  |
-
-### 4. GDP (lines 424-439)
+### 3. the tone (lines 395-434)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 426 | 13 | `static void gdp() throws Exception` |  |
+| 397 | 37 | `static void theTone() throws Exception` |  |
 
-### 5. one business (lines 440-468)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 442 | 26 | `static void oneBusiness() throws Exception` |  |
-
-### 6. it fits (lines 469-525)
+### 4. GDP (lines 435-450)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 471 | 39 | `static void itFits() throws Exception` |  |
-| 511 | 3 | `static void fits(String what) throws Exception` |  |
-| 515 | 5 | `static String faultsOf(String page) throws Exception` |  |
-| 521 | 4 | `static String faults() throws Exception` |  |
+| 437 | 13 | `static void gdp() throws Exception` |  |
 
-### 7. wide (lines 526-573)
+### 5. one business (lines 451-479)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 528 | 39 | `static void wide() throws Exception` |  |
-| 568 | 5 | `static String over(String page) throws Exception` |  |
+| 453 | 26 | `static void oneBusiness() throws Exception` |  |
 
-### 8. a draw (lines 574-600)
+### 6. it fits (lines 480-536)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 576 | 11 | `static void aDraw() throws Exception` |  |
-| 588 | 7 | `static void claims(String when, boolean fold) throws Exception` |  |
-| 596 | 4 | `static String foldSaying(String word) throws Exception` |  |
+| 482 | 39 | `static void itFits() throws Exception` |  |
+| 522 | 3 | `static void fits(String what) throws Exception` |  |
+| 526 | 5 | `static String faultsOf(String page) throws Exception` |  |
+| 532 | 4 | `static String faults() throws Exception` |  |
+
+### 7. wide (lines 537-584)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 539 | 39 | `static void wide() throws Exception` |  |
+| 579 | 5 | `static String over(String page) throws Exception` |  |
+
+### 8. a draw (lines 585-611)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 587 | 11 | `static void aDraw() throws Exception` |  |
+| 599 | 7 | `static void claims(String when, boolean fold) throws Exception` |  |
+| 607 | 4 | `static String foldSaying(String word) throws Exception` |  |
 

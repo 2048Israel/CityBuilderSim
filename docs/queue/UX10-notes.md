@@ -85,7 +85,27 @@ Each ★ is a design choice of mine, the brief silent on it.
 
 ## 5. Checks
 
-(figures at the end of the batch; see section 7)
+On the PC, `./batch-check.sh --here` with the fourteen harnesses that read the changed screens: UiSteadyCheck (its
+`-government-revenue` green, no known red left in it), FrameCheck, BooksPanelCheck (8 sections, 2 min), BuildCardCheck,
+FB13Check, GdpCheck, HistoryCheck, MoneyWordsCheck, FormatsCheck, StepsCheck, BondPremiumCheck, NewUnitCheck, CurrencyCheck
+all green; KeptCheck one red of mine and no other (HT1-H's rows green on that tree), section 54's "a door was found on a
+Sectors page": the wide Operations page's only door was the one to Investors. The pointer goes on the panel form's Build door
+now; the section green run alone, the harness whole on the final code in the line below. `--fast` clean, Stale 0 firm (CLAUDE.md's
+count of interface files 67 to 71). The pick is ALL (AllChecks.java); the review line names UserInterface.java.
+
+KeptCheck draws both tabs in the panel (`booksInThePanel`): the list with its fold closed and opened, a business's five pages
+in both views, Freight's divisions, Government's four pages with its folds, months stepped, wide and back, each redraw equal
+to a page built new.
+
+**Mutations**, each in a copy of one class, BooksPanelCheck's section run on it, all red: a row with last month's figure (1);
+the losing not first (1); what it runs at in caption's size (1); the bare rows drawn (1); a headline's share the year's (2);
+kept the balance (2, with the exchange gain the fixture sets); the bar's mark with nothing taken off (2); green by NEEDS YOU
+alone (3); the strip's GDP to History (4); the investors' banner twice (5); a line left out of what it owns (5); the share
+chart at the wide width (6, 25 pages); the Fit button over the value (7: main's own 50x10 overprint, found); the developer's
+line back (8).
+
+**The panel's width**: every page of both tabs, folds closed and open, on the stock city, the young town (slot 1's copy),
+month 600 and month 2,405: no words past a card or the panel, none cut short, none over another.
 
 ## 6. Files
 
@@ -93,3 +113,26 @@ Each ★ is a design choice of mine, the brief silent on it.
 strip's GDP, `narrowNow()`), Frame, KeptBench, PagePictures (a panel page's wide form); new SectorPanel, GovernmentPanel,
 PanelPieces (UX9's), BooksBench. BooksPanelCheck (new), KeptCheck, FrameCheck, AllChecks. No field of a screen holds
 anything of a city that `leaveCity()` does not already put back (the list's fold is a key in `detailsOpen`).
+
+## 7. Pictures
+
+`docs/studies/ux10/`, six pairs; the full sets (048 to 057 of three cities, and the branch's wide forms) on scratch.
+
+## 8. Left
+
+- **The map lights a business's works by UX5's hook**, which reads the page the panel shows: nothing of it is here. Whichever
+  of the two merges second looks at one business's page on the map.
+- **UX9's `PanelPagesCheck.TABS`** takes `sectors` and `government` when the two meet.
+- A figure strip's cells size each figure by its own length (PanelPieces, UX9's), so "+$14.1k" stands smaller than "$6.57M"
+  in one strip. Left to UX9's piece.
+
+## 9. For the manual
+
+- Sectors and Government open in the panel; Wide lays a page over the map, Esc folds it back.
+- The list: the losing first, then Build's market order; "N sectors with nothing built" opens to a line each.
+- A headline's "% of annual GDP" is this month's at a year's rate, the sum of the rows'; the line under it is the last
+  twelve months'.
+- The balance is green only for a surplus in a year of surplus. The bars' difference is "kept" or "short"; exchange gains and
+  paper the city came by stand on lines under it and are in the balance.
+- The strip's GDP opens Government's Output, and "Over the years" the History line.
+- Revenue's "details: gains tax and unclaimed property" is what is assessed, owed and held, and is no revenue.
