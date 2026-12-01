@@ -166,8 +166,9 @@ after callbacks run after GovernmentPlayer, later than the study's observation.
 LongPlaytest copy, requiring exactly one current insertion anchor. The wrapper
 tracks the primary city and last advanced month across reloads; its later
 callback covers an advancing fallback without double sampling. Auxiliary
-cities, founding snapshots and refused steps are excluded. LuxuryProbe and
-report.py are unchanged. The launcher now propagates Java's exit status.
+cities, founding snapshots and refused steps are excluded. The probe's economic
+series and report.py's calculations are unchanged; its gate API repair is
+recorded below. The launcher now propagates Java's exit status.
 `bash -n` passes. Supporting script count: 29 added / 20 removed lines.
 
 An untouched main save was copied from this run's own TempDirs directory,
@@ -248,6 +249,27 @@ The fractional ceiling remains `%.1f` in SectorScreen. The merged `--fast`
 passes, native 0 (`target/LQ2-main246-fast.txt`), with zero firm Stale findings.
 The orchestrator identifies this main update as interface-only with no trace
 move. The study's three cases use one fresh, labelled compiled snapshot.
+
+### The study's retired gate reader
+
+The first seed-0 attempt stops at compilation, before any simulation JVM:
+LuxuryProbe still reads the removed `Household.lockout` field. The kept error
+is `target/LQ2-probe-api-red/LQ2-study-seed0.err`, native exit 1. The helper
+traces HC1 `f25e5823e` (2026-11-22): the integer countdown became fractional
+`shutOut`, and public `isLockedOut()` retains the positive-shut-out predicate.
+
+★ Use `isLockedOut()` in the probe; retain `canInvest()` and `isGoingShort()`
+separately. This preserves the legacy Boolean cell classification, CSV header
+and aggregation. It is not today's actual fraction eligible to invest:
+partly excluded cells are still wholly tagged by this legacy indicator.
+Also, report.py's `gated/want` is the share of wanted luxury that *passes*
+these tests, not the blocked share or actual funded spending. Comparisons
+below use that meaning; the sector/GDP and employment series are unaffected.
+
+The copied harness, wrapper and adapted probe compile together, native exit
+0 (`target/LQ2-probe-compile-fixed.*`). No production file changes. A fresh
+OUT is used after the failed partial compilation. Supporting measurement
+files total 30 added / 21 removed lines: run.sh 29/20, LuxuryProbe.java 1/1.
 
 ## For the manual
 
