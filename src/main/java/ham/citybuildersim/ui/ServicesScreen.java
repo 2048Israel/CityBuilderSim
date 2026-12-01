@@ -4501,7 +4501,7 @@ final class ServicesScreen {
     String powerSalesWords(UtilitiesHandler uh) {
         if (uh.getElectricityRevenue() != 0 || !(uh.getBilledElectricityDraw() > 0)) return null;
         return uh.getPricePerWatt() <= 0
-                ? "Power sells at the month's clearing price, and it cleared at $0: the founding grid runs free. "
+                ? "Power sells at the month's clearing price, and it cleared at " + tightMoney(0) + ": the founding grid runs free. "
                         + power(uh.getBilledElectricityDraw()) + " is billed, and nothing is charged for it."
                 : "Nothing was sold: none of the " + power(uh.getBilledElectricityDraw()) + " billed was served this month.";
     }

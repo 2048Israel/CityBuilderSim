@@ -180,6 +180,7 @@ final class PeopleScreen {
     /** Another city opened (UserInterface.leaveTheLastCity()): no household of the last one's is open. */
     void leaveCity() {
         openCell = "";
+        shownCell = "";
         revealOpened = false;
     }
 
