@@ -406,4 +406,28 @@ public final class PanelBench {
     public static String infraBooksNothing() { return InfrastructureScreen.BOOKS_NOTHING; }
     public static String noTransit() { return InfrastructureScreen.NO_TRANSIT; }
     public static String netLabel() { return InfrastructureScreen.NET_TO_THE_CITY; }
+
+    /** The style of the first label on the page on show that reads exactly this (its colour is in it), or null (UX9: a berth's name and the word "full"). */
+    public String styleOf(String text) throws Exception {
+        return frame.read(() -> {
+            String[] style = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (style[0] == null && PagePictures.shown(n) && n instanceof Labeled l && text.equals(l.getText())) style[0] = l.getStyle();
+            });
+            return style[0];
+        });
+    }
+
+    /** Infrastructure's Freight page opened on one of its divisions, as the strip's chip opens it (UX9). */
+    public void openDivision(String division) throws Exception {
+        frame.act(() -> { frame.ui.frame.showGround(); frame.ui.pressRail("infrastructure"); frame.ui.infrastructureScreen.openDivision(division); });
+    }
+
+    /** The division strip's chips, in order, and the lines the Freight and Ports pages say with nothing built (UX9). */
+    public static List<String> divisions() { return List.of(InfrastructureScreen.DIVISIONS); }
+    public static String noDepot() { return InfrastructureScreen.NO_DEPOT_CARD; }
+    public static String noTrack() { return InfrastructureScreen.NO_TRACK; }
+    public static String noTerminal() { return InfrastructureScreen.NO_TERMINAL; }
+    public static String fullWord() { return InfrastructureScreen.FULL; }
+    public static String bandHead() { return InfrastructureScreen.BAND_HEAD; }
 }

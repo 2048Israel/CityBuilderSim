@@ -61,6 +61,13 @@ import java.util.List;
  *      Books page says the roads' upkeep (the model's), transit's costs and fares, the ports' dues and upkeep and their sum, every line on
  *      the page, and Services' books do not say the roads' upkeep.
  *
+ *  10. INFRASTRUCTURE > FREIGHT, PORTS (slice B2): Freight's table lists the goods the city can move in its era (FreightView.inPlay: the
+ *      town's jet fuel is not there), its heading clear above the first row, in both forms, with no word over word; the division strip is
+ *      All, Haulage, Rail and the Ports page has none; no depot and no track are one line and the one build button, no chart of zeros; no sea
+ *      terminal is one line, no bars, no berth rows, no table; a terminal standing is calm with room, and at its room its kind's name and the
+ *      word "full" are the warning's tone in both forms; a kind with no berth and no tonne is not listed; handling billed and dues are two
+ *      figures with a label each.
+ *
  * {@code -Dpanel.tabs=services,land} runs the named tabs alone (a slice's own run; the suite runs all four).
  */
 public class PanelPagesCheck {
@@ -139,6 +146,8 @@ public class PanelPagesCheck {
         if (holds("infrastructure")) {
             fresh();
             infrastructure();
+            fresh();
+            freightAndPorts();
         }
     }
 
@@ -891,6 +900,131 @@ public class PanelPagesCheck {
             b.wide();
             check(page + " wide: nor on the wide page", !b.says("Roads' upkeep") && !b.words().contains(Money.signedTight(roadUp, true)));
             b.frame.key(KeyCode.ESCAPE);
+        }
+    }
+
+    /* ===== 10. Infrastructure > Freight, Ports (slice B2) ===== */
+
+    static final String I_FREIGHT = "infrastructure-freight", I_PORTS = "infrastructure-ports";
+
+    /** The month's tonnes of a kind of berth set through the division's own save and restore, the way a load puts them back: the condition at a berth's room, not a figure drawn. */
+    static void berthTonnes(Ports.Cargo kind, double tonnes) throws Exception {
+        FollowBench.fx(() -> {
+            ham.citybuildersim.sectors.PortDivision pd = g.getSectors().freight().portDivision();
+            java.util.Map<String, Double> extras = new java.util.HashMap<>();
+            pd.save(extras);
+            extras.put("port." + kind.name() + ".tonnes", tonnes);
+            pd.restore(extras);
+            return null;
+        });
+        b.frame.redraw();
+    }
+
+    static void freightAndPorts() throws Exception {
+        out.println("--- 10. Infrastructure > Freight, Ports ---");
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        BuildingManager bm = g.getBuildingManager();
+
+        // FREIGHT, All: a table of the goods the city can move in its era, its heading clear above the first row.
+        java.util.Set<Good> inPlay = FreightView.inPlay(g);
+        List<Good> listed = new ArrayList<>(), left = new ArrayList<>();
+        for (Good good : Good.values()) {
+            if (!good.traded() || !good.exportable() || !good.importable()) continue;
+            (inPlay.contains(good) ? listed : left).add(good);
+        }
+        check("fixture: the town has goods it can move (" + listed.size() + ") and goods the model leaves out of its era (" + left.size() + ")", !listed.isEmpty() && !left.isEmpty(),
+                left.toString());
+        long bulk = listed.stream().filter(x -> x.traffic() == Traffic.BULK).count(), goods = listed.size() - bulk;
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? "freight wide" : "freight";
+            b.open(I_FREIGHT);
+            if (wide) b.wide();
+            List<String> words = b.words();
+            long shownBulk = listed.stream().filter(x -> x.traffic() == Traffic.BULK && words.contains(x.label())).count();
+            long shownGoods = listed.stream().filter(x -> x.traffic() != Traffic.BULK && words.contains(x.label())).count();
+            check(form + ": the table lists " + (wide ? "every good the city can move (" + listed.size() + ")" : "the first rows of each group, " + Math.min(4, bulk) + " + " + Math.min(4, goods)),
+                    wide ? shownBulk == bulk && shownGoods == goods : shownBulk == Math.min(4, bulk) && shownGoods == Math.min(4, goods), shownBulk + " bulk, " + shownGoods + " goods of " + bulk + " + " + goods);
+            check(form + ": no good the model leaves out of the era is listed", left.stream().noneMatch(x -> words.contains(x.label())), words.toString());
+            double head = b.downPage(PanelBench.bandHead()), first = b.downPage("Bulk goods"), last = b.downPage("Goods ·");
+            check(form + ": the heading stands above the first row (" + Math.round(head) + " px over the group line at " + Math.round(first) + ")", head >= 0 && first > head && last > first);
+            check(form + ": the division strip is " + PanelBench.divisions() + " with the Ports said once, as the tab", PanelBench.divisions().equals(List.of("All", "Haulage", "Rail"))
+                    && b.says("DIVISION") && java.util.Collections.frequency(words, "Ports") == 1, words.toString());
+            held(form);
+            build(form);
+            if (wide) b.frame.key(KeyCode.ESCAPE);
+        }
+
+        // ...and the Ports page has no division strip.
+        b.open(I_PORTS);
+        check("ports: no division strip", !b.says("DIVISION"), b.words().toString());
+
+        // HAULAGE and RAIL with nothing built: one line and the one build button, no chart of zeros.
+        FreightView.HaulagePage haul = FreightView.of(g).haulage();
+        check("fixture: no depot stands (" + haul.depots() + "; " + Math.round(haul.legTonnes()) + " t of city leg is why Haulage is a page and not one line)", haul.depots() <= 0);
+        ham.citybuildersim.sectors.Freight rail = g.getSectors().freight();
+        check("fixture: no track laid (" + rail.trackTonnes() + ")", rail.trackTonnes() <= 0);
+        for (String division : List.of("Haulage", "Rail")) {
+            boolean haulage = "Haulage".equals(division);
+            String line = haulage ? PanelBench.noDepot() : PanelBench.noTrack();
+            for (boolean wide : new boolean[] {false, true}) {
+                String form = division + (wide ? " wide" : "");
+                b.openDivision(division);
+                if (wide) b.wide();
+                check(form + ": no " + (haulage ? "depot" : "track") + " is exactly ONE line and the one build button, no bar of zeros",
+                        once(line) && (haulage ? !b.says("room for 0 trucks") : b.pictures() == 0 || rail.getTruckBill() > 0)
+                                && !b.buildButtons().isEmpty() && b.buildButtons().stream().allMatch(PanelBench.buildFor()::equals) && (wide || b.buildButtons().size() == 1),
+                        b.words().toString() + b.buildButtons());
+                held(form);
+                if (wide) b.frame.key(KeyCode.ESCAPE);
+            }
+        }
+
+        // PORTS with no terminal: one line, no berth rows, no table, the build button.
+        check("fixture: no sea terminal stands", FreightView.of(g).ports().berths() <= 0);
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? "ports wide" : "ports";
+            b.open(I_PORTS);
+            if (wide) b.wide();
+            check(form + ": no terminal is exactly ONE line and the one build button, no bars, no berth rows, no table", once(PanelBench.noTerminal()) && b.pictures() == 0
+                    && !b.says("no berth") && !b.says("Handling and dues") && !b.says("BERTHS") && !b.buildButtons().isEmpty()
+                    && b.buildButtons().stream().allMatch(PanelBench.buildFor()::equals) && (wide || b.buildButtons().size() == 1), b.words().toString() + b.buildButtons());
+            if (wide) b.frame.key(KeyCode.ESCAPE);
+        }
+
+        // PORTS with a terminal: with room the kind in use is calm; at its room it is the warning's tone and says full.
+        stand(bm.getTemplateByName("Bulk Terminal"), 1);
+        FreightView.PortsPage p0 = FreightView.of(g).ports();
+        Ports.Cargo kind = null;
+        for (FreightView.Berth berth : p0.kinds()) if (kind == null && berth.capacity() > 0) kind = berth.kind();
+        check("fixture: a Bulk Terminal stands with room for a month's tonnes (" + kind + ")", kind != null && p0.berths() > 0);
+        final Ports.Cargo served = kind;
+        double room = p0.of(served).capacity();
+        for (boolean full : new boolean[] {false, true}) {
+            berthTonnes(served, room * (full ? 1.004 : 0.4));
+            FreightView.PortsPage p = FreightView.of(g).ports();
+            FreightView.Berth berth = p.of(served);
+            check("fixture: the " + served.label() + " berths are " + (full ? "over their room (" + Math.round(berth.tonnes()) + " t of " + Math.round(berth.capacity()) + ")" : "at 40% of it"), berth.full() == full);
+            for (boolean wide : new boolean[] {false, true}) {
+                String form = (full ? "ports full" : "ports with room") + (wide ? " wide" : "");
+                b.open(I_PORTS);
+                if (wide) b.wide();
+                List<String> words = b.words();
+                String name = b.styleOf(served.label()), word = b.styleOf(PanelBench.fullWord());
+                check(form + ": the kind's name is " + (full ? "in the warning's tone and says \"" + PanelBench.fullWord() + "\"" : "calm and no berth says full"),
+                        full ? name != null && name.contains(Palette.WARN) && word != null && word.contains(Palette.WARN) && b.says("berths full")
+                                : name != null && !name.contains(Palette.WARN) && !words.contains(PanelBench.fullWord()) && !b.says("berths full"), name + " / " + word);
+                String tonnes = String.format("%,.0f t", berth.tonnes());
+                check(form + ": the tonnes, " + tonnes + ", are said in the bar's words and the table", words.stream().filter(w -> w.contains(tonnes)).count() >= 2, words.toString());
+                boolean others = false;
+                for (FreightView.Berth other : p.kinds()) if (!other.inUse() && words.contains(other.kind().label())) others = true;
+                check(form + ": a kind with no berth and no tonne is not listed", !others && !b.says("no berth"), words.toString());
+                check(form + ": handling billed and dues to the city are two figures with a label each", words.contains(wide ? "handling billed" : "HANDLING BILLED")
+                        && words.contains(wide ? "dues to the city" : "DUES TO THE CITY")
+                        && words.stream().noneMatch(w -> w.toLowerCase().contains("handling billed") && w.toLowerCase().contains("dues to the city")), words.toString());
+                held(form);
+                build(form);
+                if (wide) b.frame.key(KeyCode.ESCAPE);
+            }
         }
     }
 
