@@ -325,6 +325,19 @@ both main calls. The fresh matrix is now running after guarded lookups.
 The full native pick is 54 of 291 and runs on gatebox (local compile 169
 seconds, box compile 15); do not carry the old 52-name count forward.
 
+At 18:33 UX11's dry run took priority on the box and stopped that check
+attempt. The same native client stayed active, waited while laptop commit
+was 88%, then admitted its standard laptop fallback at 84% around 18:34,
+one harness at a time. This is the runner's handoff, not a completed gate
+verdict or a manual duplicate. Guard 43840 and its original 14,400-second
+timeout remain in force. At 18:43 the native call is still active; a bounded
+read-only helper is identifying current native PIDs and attributable fresh
+progress. The separate local trace matrix compiled main in 225 seconds,
+admitted its first native harness at 83.0507%, and preserves the complete
+trace directory. It discovers all CSV names and columns, rather than
+silently limiting equality to the old eight-file expectation. All latest
+verdicts remain pending; stale previous logs are not evidence for this run.
+
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
