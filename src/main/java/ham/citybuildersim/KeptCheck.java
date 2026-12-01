@@ -3907,8 +3907,15 @@ public class KeptCheck {
         hoverLine(found, "the Sectors list", "sectorCard", fx(() -> bench.hoverKept("sectorCard", bench::showSectors)));
         KeptBench.Page business = fx(() -> bench.sectors(possessive(called(g, plain)) + " Operations page", plain, ops, false));
         arrive(bench, business);
-        hoverLine(found, possessive(called(g, plain)) + " page", "door", fx(() -> bench.hoverKept("door", bench::showSectors)));
         hoverLine(found, possessive(called(g, plain)) + " page", "crumb", fx(() -> bench.hoverCrumb(bench::showSectors)));
+        // The door in the panel's form (UX10): the wide page's was the one to Investors, which its tab alone opens now.
+        fx(() -> { bench.narrow(true); bench.showSectors(); return null; });
+        try {
+            arrive(bench, business);
+            hoverLine(found, possessive(called(g, plain)) + " page in the panel", "door", fx(() -> bench.hoverKept("door", bench::showSectors)));
+        } finally {
+            fx(() -> { bench.narrow(false); bench.showSectors(); return null; });
+        }
         for (String kind : List.of("sectorCard", "door", "crumb")) {
             check("a " + kind + " was found on a Sectors page of this city, to put the pointer on",
                     found.getOrDefault(kind, false));
