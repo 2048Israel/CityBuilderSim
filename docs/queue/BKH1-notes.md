@@ -286,6 +286,28 @@ instead of changing equity after a decision had already been struck. The cash
 for its preferred purchase covers the model's actual quote; the purchase and
 all saved funds, shares, arrears and flow assertions remain.
 
+## Immediate provisional handoff, 2026-11-30
+
+The orchestrator's urgent bus instruction `20261130-201827-341-orchestrator-918c`
+says that an ALL pick is checked by the box dry run, orders the waiting pick
+stopped, and requests `BKH1 mends at` now before the Codex week ends. This
+supersedes the earlier instruction to finish `--pick` before mends. The guarded
+ALL-279 run compiled successfully (257 seconds), then waited for either a box
+slot or laptop memory. It had just selected the laptop at 82% when the stop
+arrived. Its own captured PID 42288 and descendants 10100, 34424 and 31868 were
+ended by `/PID 42288 /T`; no other process tree was ended. This run is incomplete,
+not a passing full suite. Log: `target/BKH1-final-pick.txt`.
+
+The two guarded fast checks and the final five-check baseline above are the
+completed verification. **The independent mutation suite, paired default/1900
+stance-month traces, and current full KeptCheck/LongPlaytest remain unfinished.**
+The original synthetic main fixture is red and the earlier full section 106 is
+green; neither is claimed as the missing mutation evidence. The fresh helper
+never started before this handoff; stop requests were sent for the queued
+`BKH1-mutations2` and any residual diagnostic-helper resume. No owned JVM job
+remains. Review, the 80-run ensemble and the dry run have not run or received
+their go. The provisional ship marker remains until that process is complete.
+
 ## For the manual
 
 The bank's capital restoration status is a monthly decision. A temporary rise
