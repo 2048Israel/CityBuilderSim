@@ -606,13 +606,27 @@ public class EconomyManager {
      * (Game.consider(), 0.7.11) - one piece of arithmetic for both.
      */
     public double housingCarry(BuildingsTemplate t) {
-        if (t == null || buildingManager == null) return 0;
+        return housingCarryParts(t).total();
+    }
+
+    /**
+     * housingCarry()'s five parts (HO1), so that what an owner reimburses Real Estate at cost - the repairs, the staff, the power and the
+     * water - and what it pays the treasury itself, the property tax, can be told apart. total() adds them in the order housingCarry() always
+     * did, so the sum is the same to the bit.
+     */
+    public record CarryParts(double repairs, double tax, double payroll, double power, double water) {
+        public double total() { return repairs + tax + payroll + power + water; }
+    }
+
+    /** housingCarry()'s parts for one template: all nothing for a null one, a bare economy, or a template with no value. */
+    public CarryParts housingCarryParts(BuildingsTemplate t) {
+        if (t == null || buildingManager == null) return new CarryParts(0, 0, 0, 0, 0);
         double materials = t.getConstructionMaterials() * Math.max(0, buildingManager.getConstructionMaterialPrice());
         double structure = housingStructureValue(t);
         // ...its plot at its zone's price while the landlords' zone holds it (0.7.107, groundPriceFor()).
         double land = housingLandValue(t);
         double full = structure + land;
-        if (full <= 0) return 0;
+        if (full <= 0) return new CarryParts(0, 0, 0, 0, 0);
         double monthlyPropertyRate = taxPolicy.effectiveMonthlyPropertyRate(sectors.realEstate());
         // The repairs as the builders bill them (0.7.19): the labour at
         // today's wages and the tax a landlord cannot claim back - see
@@ -622,10 +636,10 @@ public class EconomyManager {
                 buildingManager.nonMaterialCost(t) + materials);
         double payroll=0;
         for(JobType job:JobType.values())if(job.ordinal()<wageRates.length)payroll+=t.getJobs(job)*wageRates[job.ordinal()];
-        return repairBase * ham.citybuildersim.sectors.RealEstate.MAINTENANCE_PER_YEAR / 12
-                + full * monthlyPropertyRate + payroll
-                + t.getElectricityConsumption()*getPowerPriceFor(t)
-                + t.getWaterConsumption()*getPricePerWaterUnit();
+        return new CarryParts(repairBase * ham.citybuildersim.sectors.RealEstate.MAINTENANCE_PER_YEAR / 12,
+                full * monthlyPropertyRate, payroll,
+                t.getElectricityConsumption()*getPowerPriceFor(t),
+                t.getWaterConsumption()*getPricePerWaterUnit());
     }
 
     /**
@@ -673,6 +687,11 @@ public class EconomyManager {
         re.setHousingCosts(bestStructure, bestLand);
         re.setSegmentHousingCosts(bestStudio, bestFamily);
         re.setOwnedHousingCapacity(buildingManager.getHousingInventory().ownedCapacity(HousingInventory.Owner.REAL_ESTATE, true));
+        // HO1: ...and the places the others hold of what it operates, for its rent floor (RealEstate.rentBreakEven()).
+        double heldElsewhere = 0;
+        for (HousingInventory.Owner o : HousingInventory.Owner.values())
+            if (o != HousingInventory.Owner.REAL_ESTATE) heldElsewhere += buildingManager.getHousingInventory().ownedCapacity(o, true);
+        re.setHeldElsewhereCapacity(heldElsewhere);
     }
 
     /* ===================================================================
@@ -766,18 +785,27 @@ public class EconomyManager {
     /** Book values and outstanding debt, refreshed onto each set of books. Buildings finished AND on site. */
     public void pushBalanceSheetInputs() {
         for (Sector s : sectors.all()) {
-            s.setBalanceSheetInputs(landValueOf(s),
-                    buildingManager.getBuildingsValueBySector(s.key()),
-                    businessDebtManager.getPrincipal(s.key()));
+            // ...Real Estate's less the homes it has sold (HO1; homesHeldElsewhere()): none, for every other sector and while no home is.
+            Held held = heldOf(s);
+            double land = landValueOf(s);
+            double buildings = buildingManager.getBuildingsValueBySector(s.key());
+            if (held != null) {
+                land -= heldLandValue(s, held.sqFt(), false);
+                buildings -= held.book();
+            }
+            s.setBalanceSheetInputs(land, buildings, businessDebtManager.getPrincipal(s.key()));
             // ...and the same debt by kind and by when it falls due, for the statements (0.7.74, R2).
             debtByKind.put(s.key(), businessDebtManager.debtByKind(s.key(), creditMonth));
             // ...what had moved it so far, and what its land and buildings were priced at (0.7.75, R7 and R6).
             debtMovedAtSheet.put(s.key(), businessDebtManager.debtMovedByKind(s.key()));
-            valuedAt.put(s.key(), new double[] { buildingManager.getLandSqFtBySector(s.key()), landPricePerSqFt,
-                    buildingManager.getBuildingMaterialsBySector(s.key()), buildingManager.getConstructionMaterialPrice() });
+            valuedAt.put(s.key(), new double[] { buildingManager.getLandSqFtBySector(s.key()) - (held == null ? 0 : held.sqFt()), landPricePerSqFt,
+                    buildingManager.getBuildingMaterialsBySector(s.key()) - (held == null ? 0 : held.materials()), buildingManager.getConstructionMaterialPrice() });
             // ...and, in a city with foothill or steep ground, the same land by class and the three prices it was valued at (ET3).
             if (valuesByRelief()) {
                 double[] a = landByReliefOf(s);
+                // ...the homes sold taken off the classes pro rata, as heldLandValue() takes them off the value.
+                double all = held == null ? 0 : buildingManager.getLandSqFtBySector(s.key());
+                if (all > 0) for (int c = 0; c < a.length; c++) a[c] *= Math.max(0, 1 - held.sqFt() / all);
                 valuedByClass.put(s.key(), new double[] { a[0], a[1], a[2], landPricePerSqFt, foothillPricePerSqFt, steepPricePerSqFt });
             } else {
                 valuedByClass.remove(s.key());
@@ -853,8 +881,9 @@ public class EconomyManager {
      */
     public double getAssessedValue(Sector s) {
         // ...and its zone's ground at the zone's price since 0.7.107 (Z4; assessedLandValueOf()).
+        // ...less the homes Real Estate has sold, which their owners are taxed on (HO1; homesHeldElsewhere()).
         return assessedLandValueOf(s) * taxPolicy.assessedLandShare(s.key())
-                + buildingManager.getBookValueBySector(s.key());
+                + buildingManager.getBookValueBySector(s.key()) - heldRoll(s, taxPolicy);
     }
 
     /** The same for a city-owned category, which the city does not tax but a screen may want to show. */
@@ -886,6 +915,104 @@ public class EconomyManager {
     public double getTotalPropertyTax()            { return totalPropertyTax; }
     public void setTotalPropertyTax(double value)  { this.totalPropertyTax = value; }
     public double getPropertyTaxCharged(String key){ return propertyTaxBySector.getOrDefault(key, 0.0); }
+
+    /* ------------------- THE HOMES REAL ESTATE NO LONGER OWNS (HO1) -------------------
+
+       Real Estate is the OPERATOR of every residential building - it places the repairs, pays the staff and the utilities, and
+       an owner reimburses it at cost (housingCarryParts()) - but it stops OWNING what it sells to households. Its books and
+       its property tax roll are the OWNED homes' only: setHomesHeldElsewhere() says, template by template, what share of the
+       finished homes' whole capital, structure and land, is somebody else's, and the three readers of what Real Estate owns
+       take that share off through the one pair of helpers below - heldOf() and heldLandValue().
+
+       READ THROUGH THEM: getAssessedValue(Sector) and so getPropertyTaxFor() and chargePropertyTax(), propertyTaxUnder() (the
+       policy preview's roll), and pushBalanceSheetInputs() - the sheet's land and buildings, the equity statement's valuedAt()
+       and valuedByClass(), and so the assets the lender and the bank read of the sector (updateBusinessCredit() pushes
+       sheet.getTotalAssets()). LEFT ALONE: housingCarry() and what a new home must earn (a building's own cost to hold, whoever
+       holds it); the physical readers BuildingManager.getBookValueBySector()/getBuildingsValueBySector()/getLandSqFtBySector()
+       (the stock as it stands, for the zone's built ground, the builders' counts and a buy-out's share); and Game.retire()'s
+       empty-borrower test. With no provider, or one that answers nothing, every figure is the old expression to the bit. */
+
+    private java.util.function.ToDoubleFunction<BuildingsTemplate> homesHeldElsewhere;
+
+    /**
+     * Wires the share of each residential template's finished homes that Real Estate no longer owns, 0 to 1 of their whole
+     * capital (null: none). Game wires it once when it builds the world, a live read of the housing inventory. Nothing is pushed here:
+     * the sheets read it at their next push, the roll at the next bill. (It is no longer the switch that stops Real Estate retiring a home
+     * for money: that is the law of the city now, mayRetireForMoney() and RealEstate.mayRetire().)
+     */
+    public void setHomesHeldElsewhere(java.util.function.ToDoubleFunction<BuildingsTemplate> share) {
+        this.homesHeldElsewhere = share;
+    }
+
+    /** Whether a building of this template may be retired for money: never a home, held with its carrying bills (HO1; the one test Game.retire() and Real Estate's rules ask). */
+    public boolean mayRetireForMoney(BuildingsTemplate t) {
+        return t == null || t.getHousingRecipe() == null;
+    }
+
+    /** What Real Estate no longer owns, summed over its residential templates: their book value (finished, at today's materials), the materials in it and its ground. */
+    private record Held(double book, double materials, double sqFt) { }
+
+    /** The share x finished homes of every residential template Real Estate has sold, or null when it has sold none (or this is not Real Estate). */
+    private Held heldOf(Sector s) {
+        if (homesHeldElsewhere == null || buildingManager == null || !sectors.realEstate().key().equals(s.key())) return null;
+        double price = buildingManager.getConstructionMaterialPrice();
+        double book = 0, materials = 0, sqFt = 0;
+        for (BuildingsStacks stack : buildingManager.getSectorStacks(s.key())) {
+            BuildingsTemplate t = stack.getBuilding();
+            if (t.getHousingRecipe() == null) continue;
+            double x = homesHeldElsewhere.applyAsDouble(t);
+            if (!(x > 0)) continue;
+            x = Math.min(1, x);
+            book += x * stack.getQuantity() * (t.getCashCost() + t.getConstructionMaterials() * price);
+            materials += x * stack.getQuantity() * (double) t.getConstructionMaterials();
+            sqFt += x * stack.getQuantity() * t.getLandSqFt();
+        }
+        return book > 0 || sqFt > 0 ? new Held(book, materials, sqFt) : null;
+    }
+
+    /** What that ground is worth of the sector's land: at the books' price, or as the roll values it (assessedLandValueOf(), before the share the roll carries) - pro rata over all of its ground. */
+    private double heldLandValue(Sector s, double heldSqFt, boolean asTheRollValuesIt) {
+        double all = buildingManager.getLandSqFtBySector(s.key());
+        if (!(heldSqFt > 0) || !(all > 0)) return 0;
+        if (!asTheRollValuesIt && !valuesByRelief()) return heldSqFt * landPricePerSqFt;
+        return (asTheRollValuesIt ? assessedLandValueOf(s) : landValueOf(s)) * Math.min(1, heldSqFt / all);
+    }
+
+    /** What the roll loses of one sector under a policy: the homes' book value and their ground at the roll's value, on that policy's share of the land. Nothing for any sector but Real Estate. */
+    private double heldRoll(Sector s, TaxPolicy p) {
+        Held held = heldOf(s);
+        return held == null ? 0 : held.book() + heldLandValue(s, held.sqFt(), true) * p.assessedLandShare(s.key());
+    }
+
+    /** The structure and land of the homes Real Estate has sold, as its books value them: what has left its balance sheet. Nothing while none are. */
+    public double homesHeldElsewhereValue() {
+        Sector re = sectors.realEstate();
+        Held held = heldOf(re);
+        return held == null ? 0 : held.book() + heldLandValue(re, held.sqFt(), false);
+    }
+
+    /** One month's property tax on those homes at Real Estate's own rate: what it no longer pays, and the owners will pay the treasury themselves. */
+    public double propertyTaxOnHomesHeldElsewhere() { return propertyTaxOnHomesHeldElsewhere(taxPolicy); }
+
+    /** What their owners are assessed on for it: the roll that is not Real Estate's. */
+    public double assessedHomesHeldElsewhere() { return heldRoll(sectors.realEstate(), taxPolicy); }
+
+    /** ...and under a policy: the owners' line of the preview (PolicyPreview.taxTake()), as propertyTaxUnder() is each sector's. */
+    public double propertyTaxOnHomesHeldElsewhere(TaxPolicy p) {
+        Sector re = sectors.realEstate();
+        return p.propertyTaxOn(heldRoll(re, p), re.key());
+    }
+
+    /**
+     * Pays principal off a sector's mortgages from its own till (HO1): what BusinessDebtManager.prepayMortgages() pays, taken out of
+     * the sector's cash as a scheduled principal is, and handed to the bank at the month's settle with the rest of what was repaid
+     * (getRepaidThisMonth()). The caller holds the cash: a till is not capped here. Returns what was paid.
+     */
+    public double prepayMortgagesFromCash(String sector, double amount) {
+        double paid = businessDebtManager.prepayMortgages(sector, amount);
+        if (paid > 0) setSectorCash(sector, getSectorCash(sector) - paid);
+        return paid;
+    }
 
     /* ------------------------------ maintenance ------------------------------ */
 
@@ -1022,6 +1149,14 @@ public class EconomyManager {
      */
     public double withBuildersTax(double beforeTax) {
         return beforeTax / (1 - buildersSalesRate());
+    }
+
+    /**
+     * What Real Estate bills owners for its own people's work on their homes (HO1): a taxable service at cost, so the bill is the pay with the
+     * sector's sales tax passed on, as withBuildersTax() passes the builders', and what it keeps after remitting the tax is the pay.
+     */
+    public double managementBill(double payroll) {
+        return payroll / (1 - Math.max(0, Math.min(TaxPolicy.MAX_INCOME_TAX, taxPolicy.effectiveSalesRate(sectors.realEstate()))));
     }
 
     /**
@@ -1361,7 +1496,8 @@ public class EconomyManager {
         for (Sector s : sectors.all()) {
             Sector.Statement st = s.statement();
             double taxable = st.localSales - exemptSales(s);
-            salesTaxLedger.recordSales(s.key(), taxable + st.otherRevenue);
+            salesTaxLedger.recordSales(s.key(), taxable + st.otherRevenue
+                    - st.upkeepAsAgent);                       // what it paid on as an agent is another's sale, taxed where that one sold it (HO1)
             salesTaxLedger.recordExport(s.key(), st.exports);
             for (Map.Entry<String, Double> e : st.purchasesBySupplier.entrySet()) {
                 Sector supplier = sectors.byKey(e.getKey());
@@ -1434,7 +1570,7 @@ public class EconomyManager {
      * credit.
      */
     private double salesTaxSoFar(Sector s, Sector.Ledger p) {
-        double taxable = p.localSales - exemptOf(s, p.localSales) + p.otherRevenue;
+        double taxable = p.localSales - exemptOf(s, p.localSales) + p.otherRevenue - p.upkeepAsAgent;
         double due = Math.max(0, taxable) * taxPolicy.effectiveSalesRate(s);
         for (Map.Entry<String, Double> e : p.purchasesBySupplier.entrySet()) {
             Sector supplier = sectors.byKey(e.getKey());
@@ -1963,7 +2099,7 @@ public class EconomyManager {
     /** One sector's property tax under a policy (M2): its land at today's price on that policy's roll share - its zone's ground at the zone's since 0.7.107 - and its finished buildings, at that policy's monthly rate - getPropertyTaxFor()'s rule. */
     public double propertyTaxUnder(Sector s, TaxPolicy p) {
         double roll = assessedLandValueOf(s) * p.assessedLandShare(s.key())
-                + buildingManager.getBookValueBySector(s.key());
+                + buildingManager.getBookValueBySector(s.key()) - heldRoll(s, p);
         return p.propertyTaxOn(roll, s.key());
     }
 

@@ -376,6 +376,11 @@ public class Game {
         servicesManager = new ServicesManager(buildingManager);
         // ...a Gravel Road's repairs rise with the traffic on the streets (FR7 2.2): read live off the road network, never kept.
         economyManager.setStreetUtilisation(() -> getInfrastructureManager().getUtilisation());
+        // ...and the homes Real Estate no longer owns (HO1): the share of each residential template that households, estates and leavers hold,
+        // read live off the housing inventory every time it is asked (nothing is kept, so a new city, a load and a rebuilt world all read the inventory they hold).
+        economyManager.setHomesHeldElsewhere(t -> getSectors().realEstate().homeMarket().heldElsewhere(this, t));
+        // ...and told when a template's structures change, for the titles' share of what is common to them.
+        buildingManager.getHousingInventory().onPhysicalChange(recipe -> getSectors().realEstate().homeMarket().physicalChanged(this, recipe));
         dataSave = new DataSave();
         historySave = new HistorySave();
         // Rebuilt here rather than reset, for the reason buildWorld exists: a
@@ -4653,6 +4658,10 @@ public class Game {
                 careFull[r] = households.getRowCareFull(r);
             }
             householdBalance.setCareBills(careBilled, careFull);
+            // HO1: the owners' bills: the unit charges the home market struck at the end of last month, and the rate a renewing loan reprices to today.
+            var homeCharges = getSectors().realEstate().homeMarket();
+            householdBalance.setHomeTerms(k -> homeCharges.charge(new HousingInventory.Key(k.recipe(), k.dwelling())),
+                    insured -> bank.homeMortgageRate(debtManager.getPolicyRate(), insured));
             householdBalance.advanceMonth(families, disposable,
                     households.rentPerHousehold(), fees, actualShopping,
                     // The bank's household rate, which each household's own
@@ -4669,7 +4678,15 @@ public class Game {
             // RES4: the common parking accounts take their share of the bays' receipts and pay the facility's carry to
             // its manager at cost (spec section 9); the live settlement only, a load restrike settles nothing.
             var parkingSettled = getSectors().realEstate().parking().settleCommon();
-            getSectors().realEstate().parkingRecovered(parkingSettled.recovered());
+            getSectors().realEstate().parkingRecovered(parkingSettled.recovered(), parkingSettled.service());
+            // HO1: ...and the owners' bills they paid, to who is owed them: the bank its principal and interest, the treasury the property tax,
+            // the common accounts the fees (the accounts pay Real Estate its cost, right after the parking's) and Real Estate the private costs,
+            // booked as upkeep sold as the parking's recovery is. What an owner cell could not fund was never paid to anybody (HouseholdBalance).
+            var homes = getSectors().realEstate();
+            bank.takeHomeMortgage(householdBalance.homeBillsPrincipal(), householdBalance.homeBillsInterest());
+            receiveHomeMarketCash(TreasuryJournal.HOME_PROPERTY_TAX, householdBalance.homeBillsTax());
+            homes.homeMarket().settleCommon(this, householdBalance.homeBillsFees());
+            homes.homeCostsRecovered(householdBalance.homeBillsCosts(), homes.homeMarket().serviceOf(householdBalance.homeBillsCostsByRecipe()));
         } else {
             /*
              * The plan only. The savings and the debt came out of the save;
@@ -5272,6 +5289,9 @@ public class Game {
          * the one base - the sectors in credit plus the trust - and the bank's
          * book, M2 and the interest split below all read it.
          */
+        // ...and the loans on homes an estate, a leaver or a lender has for sale (HO1): owed until the home sells, so the bank's still.
+        double homeInsured = householdBalance.homeMortgageBalance(true) + getSectors().realEstate().homeMarket().cohortLoans(true);
+        double homeUninsured = householdBalance.homeMortgageBalance(false) + getSectors().realEstate().homeMarket().cohortLoans(false);
         bank.refresh(
                 buildingManager.countByName("Commercial Bank"),
                 householdBalance.totalSavings(),
@@ -5286,7 +5306,8 @@ public class Game {
                 // (Debt, WHO HOLDS IT), and paper sold between the presses is
                 // on nobody's book until the settle (DebtManager.bankBook()).
                 debtManager.bankBook(),
-                householdBalance.bookOwed());
+                // ...the families' cards and the home mortgages, the owners' and those on homes waiting for a buyer (HO1), all owed it.
+                householdBalance.bookOwed() + homeInsured + homeUninsured);
         // ...less the discount on it the bank has not yet earned (0.7.1),
         // re-derived with the book from the paper's own remainders.
         bank.setUnearnedDiscount(debtManager.bankUnearnedDiscount());
@@ -5337,9 +5358,14 @@ public class Game {
             // settle (Debt.bankPrincipalPaid(), bankBook()).
             cityWeighted += Bank.cityPaperWeight(paper.bankPrincipalPaid(), paper.getRemainingMonths());
         }
+        // ...the families' cards at RISK_HOUSEHOLD, with what they owe on homes that are gone (no property secures it), and their home mortgages at their own weights (HO1).
+        double homeLost = householdBalance.lostHomeBalance();
         bank.setWeightedBook(businessWeighted, cityWeighted,
-                householdBalance.bookOwed() * Bank.RISK_HOUSEHOLD);
+                (householdBalance.bookOwed() + homeLost) * Bank.RISK_HOUSEHOLD
+                        + (homeUninsured - homeLost) * Bank.RISK_UNINSURED_MORTGAGE
+                        + homeInsured * Bank.RISK_INSURED_MORTGAGE);
         bank.setMortgageBook(mortgageFace, mortgageWeighted);
+        bank.setHomeMortgageBook(homeInsured, homeUninsured);
         bank.setSectorLoans(loansBySector, interimBySector);
         // ...and the businesses' bonds it holds, and the book's concentration (0.7.12).
         strikeBankBonds();
@@ -6915,6 +6941,8 @@ public class Game {
         if (decision == null || !decision.build) {
             return 0;   // planRetirement's reasons are noise on the sector screens
         }
+        // ...a home is held, not sold for money, whichever rule decided (HO1; RealEstate.mayRetire() says so for the landlords - this is the funnel every rule goes through).
+        if (!economyManager.mayRetireForMoney(decision.template)) return 0;
 
         long scrapped = buildingManager.retire(decision.template, decision.quantity);
         if (scrapped <= 0) {
@@ -6992,6 +7020,35 @@ public class Game {
             constructionShedPoints += decision.template.makes(Good.BUILDING_WORK) * scrapped;
         }
         return scrapped;
+    }
+
+    /**
+     * HOMES DESTROYED (HO1, REV-HO1 8): `wanted` structures of a housing template are lost where they stand, the people in them put out and the
+     * ground released, whoever owned the homes - a fire spares no house for its title. The city buys the plots at the price it pays for any ground
+     * handed back (retire()), as far as its cash goes, and the money is the owners' in their shares: a household's or a seller's home is settled by
+     * HomeMarket.destroyed(), and Real Estate's part pays down the loans on what it has lost, as a plot it sells back does. Nothing is built, sold or
+     * salvaged. No order of the player's or the landlords' takes this path (demolishable(), mayRetireForMoney()); it is a disaster's. Returns how many went.
+     */
+    public long homesDestroyed(BuildingsTemplate t, long wanted) {
+        if (t == null || t.getHousingRecipe() == null) return 0;
+        long exposed = buildingManager.getQuantity(t.getId()) - buildingManager.getControl().closingOf(t.getId()), n = Math.min(wanted, exposed);
+        if (n <= 0) return 0;
+        double area = n * t.getLandSqFt(), price = landManager.buybackPriceFor(area, t.getSector(), groundUse(t));
+        double paid = treasuryPays(TreasuryLine.LAND, Math.min(Math.max(0, price), Math.max(0, cash)));
+        double owners = getSectors().realEstate().homeMarket().destroyed(this, t, n, exposed, paid), rest = Math.max(0, paid - owners);
+        buildingManager.retire(t, n);
+        landManager.release(area, t.getSector(), groundUse(t));
+        if (paid > 0) landManager.recordBuyback(area, paid);
+        Investor holder = sectorInvestor(t.getSector());
+        if (rest > 0) holder.receive(rest);
+        BusinessDebtManager credit = economyManager.getBusinessDebtManager();
+        boolean empty = !(buildingManager.getBuildingsValueBySector(t.getSector()) > 0);
+        double available = Math.max(0, holder.getCash());
+        Sector closing = getSectors().byKey(t.getSector());
+        double repaid = credit.settleRetirement(t.getSector(), empty ? available : Math.min(available, rest), empty, closing == null ? 0 : closing.retirementRecovery());
+        if (repaid > 0) economyManager.setSectorCash(t.getSector(), holder.getCash() - repaid);
+        GameLog.note(String.format("%,d %s were lost with the homes in them.", n, t.getName()));
+        return n;
     }
 
     /* =================== THE CONSTRUCTION WARNING ===================
@@ -10643,6 +10700,8 @@ public class Game {
 
     /** Why a demolition or a buy-out was not made, or null when it was. */
     private String lastHandRefusal;
+    /** Why homes that stand are not the landlords' to sell to the city (HO1). */
+    static final String HOMES_FAMILIES_OWN = "families own homes in them";
     public String getLastHandRefusal() { return lastHandRefusal; }
 
     /** D. Demolishes n of the city's own standing buildings of this kind: pays the quote and puts the demolition on site; they close as the next month starts (closeDemolished()). */
@@ -10669,7 +10728,12 @@ public class Game {
     public boolean buyOutAndDemolish(BuildingsTemplate t, long n) {
         lastHandRefusal = null;
         if (!isBuyOutable(t)) { lastHandRefusal = "not a business's or a landlord's"; return false; }
-        if (n < 1 || demolishable(t) < n) { lastHandRefusal = "not that many standing"; return false; }
+        if (n < 1 || demolishable(t) < n) {
+            boolean stand = n >= 1 && t.getHousingRecipe() != null
+                    && buildingManager.getQuantity(t.getId()) - buildingManager.getControl().closingOf(t.getId()) >= n;
+            lastHandRefusal = stand ? HOMES_FAMILIES_OWN : "not that many standing";
+            return false;
+        }
         BuyOutQuote q = quoteBuyOut(t, n);
         if (q == null) { lastHandRefusal = "the builders have no output to time a replacement by"; return false; }
         if (q.total() > cash) { lastHandRefusal = "the treasury is short of it"; return false; }
@@ -10711,6 +10775,8 @@ public class Game {
         long paving = ConstructionControl.paves(t) ? buildingManager.getControl().paving() : 0;
         long n = Math.max(0, buildingManager.getQuantity(t.getId()) - buildingManager.getControl().closingOf(t.getId())
                 - paving);
+        // A HOME A FAMILY OWNS IS NOT THE LANDLORDS' TO SELL (HO1): what may go is what Real Estate's own titles still make whole.
+        if (t.getHousingRecipe() != null) n = Math.max(0, Math.min(n, buildingManager.removable(t) - buildingManager.getControl().closingOf(t.getId())));
         /*
          * THE BUILDERS' LAST DEPOT CANNOT BE BOUGHT OUT AND DEMOLISHED (PT1-M4):
          * the depot is what builds, the demolition itself included, and a city
@@ -15076,12 +15142,14 @@ public class Game {
          * the last one's figure.
          */
         Parking trust = getSectors().realEstate().parking();
-        double totalSectorCash = 0, trustCash = trust.commonCash();
+        // HO1: ...and the homes' common accounts, the same kind of depositor (HomeMarket.creditInterest()).
+        double totalSectorCash = 0, trustCash = trust.commonCash(), homeAccountCash = getSectors().realEstate().homeMarket().accountCash();
         for (String s : Sectors.KEYS) {
             totalSectorCash += Math.max(0, economyManager.getSectorCash(s));
         }
-        double depositBase = totalSectorCash + trustCash;
+        double depositBase = totalSectorCash + trustCash + homeAccountCash;
         trust.creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * trustCash / depositBase : 0);
+        getSectors().realEstate().homeMarket().creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * homeAccountCash / depositBase : 0);
         if (sectorInterest > 0 && totalSectorCash > 0) {
             for (String s : Sectors.KEYS) {
                 double held = Math.max(0, economyManager.getSectorCash(s));
@@ -15415,6 +15483,7 @@ public class Game {
         if (rateHistoryFilled < 12) rateHistoryFilled++;
 
         economyManager.getNationalAccounts().setInvestmentTaxes(householdBalance.getCapitalGainsTax(), householdBalance.getDividendTax());
+        strikeHomeLines();
         economyManager.getNationalAccounts().setCapitalTaxClaims(householdBalance.getCapitalTaxAssessed(),
                 householdBalance.getCapitalTaxOutstanding(), householdBalance.getCapitalTaxWrittenOff(), householdBalance.getCapitalTaxConsolidated());
         economyManager.getNationalAccounts().setEstateCustody(estateCustody);
@@ -15825,6 +15894,13 @@ public class Game {
          * should be able to see. See Motoring.month().
          */
         motoring.month(this);
+
+        /*
+         * ...AND THE HOMES CHANGE HANDS (HO1): what the month's estates, leavers and defaulters must sell, what Real Estate lists, who buys
+         * with what savings and a loan, and the charges struck for the next settlement. After the cars, which take the savings first, and
+         * before the luxuries the buyers' savings would otherwise be spent on. See HomeMarket.month().
+         */
+        getSectors().realEstate().homeMarket().month(this);
 
         /*
          * ...AND THEY SPEND THE REST OF IT ON SOMETHING THEY DO NOT NEED.
@@ -17453,7 +17529,10 @@ public class Game {
         getSectors().realEstate().setRentWeight(families.studioRentWeight(),families.familyRentWeight());
         getSectors().realEstate().setOccupiedHomes(market.occupied());
         // RES4: the bays follow the homes, struck once on this clearing's leases and the cars the month's buyers left.
-        getSectors().realEstate().parking().month(this,householdBalance.housingRoute());
+        // HO1: ...and the owners' rows, which need the budget of a cell that brought no renting demand (all its households own).
+        java.util.Map<String,Double> housingBudgets=new java.util.HashMap<>();
+        for(var e:resources.entrySet())housingBudgets.put(e.getKey(),e.getValue().budget());
+        getSectors().realEstate().parking().month(this,householdBalance.housingRoute(),housingBudgets);
     }
 
     /**
@@ -18047,7 +18126,7 @@ public class Game {
     public double getSectorDeposits() {
         double held = 0;
         for (String s : Sectors.KEYS) held += Math.max(0, economyManager.getSectorCash(s));
-        return held + getSectors().realEstate().parking().commonCash();
+        return held + getSectors().realEstate().parking().commonCash() + getSectors().realEstate().homeMarket().accountCash();
     }
 
     /** For tests and for the graph screen. */
@@ -18598,6 +18677,10 @@ public class Game {
         dataSave.setHousingMarket(getSectors().realEstate().housingMarket().forSave());
         // RES4: the parking pools, their leases and the common accounts, beside the housing market they follow.
         dataSave.setParking(getSectors().realEstate().parking().forSave());
+        // HO1: the home market and the homes the households own (the titles are in the housing inventory above); a save from before has neither.
+        dataSave.setHomeMarket(getSectors().realEstate().homeMarket().snapshot());
+        dataSave.setHomePositions(householdBalance.homePositionsForSave());
+        dataSave.setHomeContracts(householdBalance.homeContracts().forSave());
         dataSave.setUsedCarTrade(motoring.usedTradeForSave());
         dataSave.setNewCarTrade(motoring.newTradeForSave());
         dataSave.setPetrolPrices(motoring.petrolPricesForSave());
@@ -20838,6 +20921,32 @@ public class Game {
         treasuryJournal.record(line, amount);
     }
 
+    /**
+     * HO1: cash the owners and their market pay the treasury (the property tax, at a closing the land transfer tax and the insurer's
+     * premium, a forced sale's property tax), named in the journal (TreasuryJournal's home lines), which the budget's lines are struck
+     * from at the bottom of the month (strikeHomeLines()). Nothing for an amount that is not above 0.
+     */
+    void receiveHomeMarketCash(String line, double amount) {
+        if (!(amount > 0) || !Double.isFinite(amount)) return;
+        cash += amount;
+        treasuryJournal.record(line, amount);
+    }
+
+    /** ...and what its insurance pays the bank on the owners' insured loans: a promise, as the landlords' claims are, journalled for the budget's line. Returns what was paid. */
+    double payHomeClaims(double amount) {
+        double paid = treasuryPays(TreasuryLine.MORTGAGE_INSURANCE_CLAIMS, amount);
+        treasuryJournal.record(TreasuryJournal.HOME_CLAIMS, -paid);
+        return paid;
+    }
+
+    /** The budget's home lines, from what the journal recorded since the last strike, press to press: the cash the bridge measures and no other (HO1). */
+    private void strikeHomeLines() {
+        economyManager.getNationalAccounts().setHomeLines(
+                treasuryJournal.pending(TreasuryJournal.HOME_PROPERTY_TAX) + treasuryJournal.pending(TreasuryJournal.FORCED_SALE_TAX),
+                treasuryJournal.pending(TreasuryJournal.HOME_CLOSING_TAX), treasuryJournal.pending(TreasuryJournal.HOME_PREMIUMS),
+                -treasuryJournal.pending(TreasuryJournal.HOME_CLAIMS));
+    }
+
 
     private void takeTreasuryMonth() {
         treasuryClosing = cash;
@@ -20997,6 +21106,9 @@ public class Game {
         return java.util.List.of(
                 new TreasuryJournal.Entry("Capital gains tax", na.getCapitalGainsTax()),
                 new TreasuryJournal.Entry("Dividend tax", na.getDividendTax()),
+                // ...and what the owners of homes paid (HO1): cash at their bills and their closings, outside the tax take EARNED reads.
+                new TreasuryJournal.Entry("Property tax on owned homes", na.getHomePropertyTax()),
+                new TreasuryJournal.Entry("Home closing tax", na.getHomeClosingTax()),
                 new TreasuryJournal.Entry("Unclaimed estates and receipts", na.getUnclaimedReceipts()),
                 new TreasuryJournal.Entry("Own estate paper consolidation, noncash", na.getCustodyDebtGain()),
                 new TreasuryJournal.Entry("Land sold", na.getLandSales()),
@@ -22676,6 +22788,9 @@ public class Game {
             householdBalance.restore(loaded.getHouseholdBalance());
             householdBalance.restoreCells(loaded.getHouseholdCellKeys(),
                     loaded.getHouseholdCells(), loaded.getEquityKeys());
+            // HO1: the homes the households own, per household of each cell (their titles come back with the housing inventory below); a save
+            // from before has none. Nothing trades on a load: the positions and the market stand as the save left them.
+            householdBalance.restoreHomePositions(loaded.getHomePositions(), loaded.getHomeContracts());
             householdBalance.restoreHungerMeasured(loaded.getHungerMeasured());
             // The owner line (BO1): which companies have a family, and their months at the floor; null on an older save.
             householdBalance.restoreOwnerLine(loaded.getOwnerFamilies());
@@ -23117,6 +23232,8 @@ public class Game {
             getSectors().realEstate().housingMarket().restore(loaded.getHousingMarket(),buildingManager);
             // RES4: the bays beside the homes; a save without the key has no leases and no bills.
             getSectors().realEstate().parking().restore(loaded.getParking());
+            // HO1: the home market beside them, as it stood (a save without the key: a market that has sold no home).
+            getSectors().realEstate().homeMarket().restore(loaded.getHomeMarket());
             // ...and the fittings on site, with them (R1b): a save with none has none.
             fittings.restore(loaded.getFittings());
             // ...and the city's research (R3): its grants, the posts the month struck, the work piled and the finds, with the bill that month paid.
@@ -23627,6 +23744,7 @@ public class Game {
             getSectors().realEstate().housingMarket().restore(restoredFlows.getHousingMarket(),buildingManager);
             // RES4: restored from the same save the housing market is.
             getSectors().realEstate().parking().restore(restoredFlows.getParking());
+            getSectors().realEstate().homeMarket().restore(restoredFlows.getHomeMarket());
             motoring.restoreUsedTrade(restoredFlows.getUsedCarTrade());
             motoring.restoreNewTrade(restoredFlows.getNewCarTrade());
             motoring.restorePetrolPrices(restoredFlows.getPetrolPrices());
@@ -23954,6 +24072,8 @@ public class Game {
             householdBalance.restore(restoredFlows.getHouseholdBalance(), families);
             householdBalance.restoreCells(restoredFlows.getHouseholdCellKeys(),
                     restoredFlows.getHouseholdCells(), restoredFlows.getEquityKeys());
+            // HO1: the homes the households own, put back over the rebuild's census (which folds and moves cells and their positions with them).
+            householdBalance.restoreHomePositions(restoredFlows.getHomePositions(), restoredFlows.getHomeContracts());
             householdBalance.restoreHungerMeasured(restoredFlows.getHungerMeasured());
             householdBalance.restoreOwnerLine(restoredFlows.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(restoredFlows.getHouseholdInvestmentTaxes());

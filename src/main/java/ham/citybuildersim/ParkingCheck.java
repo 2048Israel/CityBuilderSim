@@ -637,6 +637,60 @@ public class ParkingCheck {
         var all = new HouseholdBalance.HousingRoute(Map.of("A", 10.0), Map.of("A", Map.of("B", 10.0)));
         List<Parking.Lease> everyone = Parking.carry(List.of(a), all);
         check("a cell that sends all its households leaves none behind", everyone.size() == 1 && everyone.get(0).cell().equals("B") && near(everyone.get(0).bays(), 20));
+
+        // HO1 (AP11): the figures are kept by place, and a cell's destinations are worked out once for all its rows. Against the rule itself,
+        // lease by lease through a sorted map, over owners' rows and tenants', in any order, some with no bay at all: the same to the bit.
+        java.util.Random random = new java.util.Random(11);
+        String[] cells = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M"}, dwellings = {"F", "H120", "C2", "Aa", "BB"};
+        boolean same = true, inOrder = true;
+        int rows = 0, owners = 0, left = 0;
+        for (int t = 0; t < 60; t++) {
+            List<Parking.Lease> in = new ArrayList<>();
+            for (int n = random.nextInt(120); n > 0; n--) {
+                double bays = random.nextInt(9) == 0 ? 0 : 1 + 9 * random.nextDouble(), extra = bays * random.nextInt(2) * random.nextDouble();
+                in.add(new Parking.Lease(cells[random.nextInt(cells.length)] + (random.nextBoolean() ? Parking.OWNED : ""),
+                        new HousingInventory.Key(5 + random.nextInt(12), dwellings[random.nextInt(dwellings.length)]), bays - extra, extra, bays * 3));
+            }
+            if (t % 2 == 0) in.sort(java.util.Comparator.comparing(Parking.Lease::cell));      // a cell's rows together, as a month has them, and not
+            Map<String, Double> before = new java.util.HashMap<>();
+            Map<String, Map<String, Double>> moves = new java.util.HashMap<>();
+            for (String c : cells) {
+                if (random.nextInt(8) != 0) before.put(c, 10 * random.nextDouble());
+                if (random.nextInt(3) == 0) continue;
+                Map<String, Double> to = new java.util.LinkedHashMap<>();
+                for (int n = random.nextInt(4); n > 0; n--) to.put(cells[random.nextInt(cells.length)], random.nextInt(5) == 0 ? 0 : 4 * random.nextDouble());
+                moves.put(c, to);
+            }
+            java.util.TreeMap<String, Parking.Lease> slow = new java.util.TreeMap<>();
+            for (Parking.Lease l : in) {
+                String base = Parking.owner(l.cell()), suffix = l.cell().substring(base.length());
+                double of = before.getOrDefault(base, 0.0), sent = 0;
+                if (of > 0 && moves.containsKey(base)) for (var e : moves.get(base).entrySet()) {
+                    double part = Math.min(1 - sent, e.getValue() / of);
+                    if (!(part > 0)) continue;
+                    sent += part;
+                    slow.merge(slot(e.getKey() + suffix, l.home()), new Parking.Lease(e.getKey() + suffix, l.home(), l.optional() * part, l.extra() * part, l.bill() * part), ParkingCheck::both);
+                }
+                if (sent < 1) slow.merge(slot(l.cell(), l.home()), sent > 0 ? new Parking.Lease(l.cell(), l.home(), l.optional() * (1 - sent), l.extra() * (1 - sent), l.bill() * (1 - sent)) : l, ParkingCheck::both);
+                else left++;
+            }
+            List<Parking.Lease> rule = new ArrayList<>();
+            for (Parking.Lease l : slow.values()) if (l.bays() > 0) rule.add(l);
+            List<Parking.Lease> carried = Parking.carry(in, new HouseholdBalance.HousingRoute(before, moves));
+            same &= new java.util.HashSet<>(carried).equals(new java.util.HashSet<>(rule)) && carried.size() == rule.size();
+            for (int n = 0; n < carried.size(); n++) {
+                inOrder &= n < rule.size() && carried.get(n).equals(rule.get(n));
+                rows++;
+                if (carried.get(n).cell().endsWith(Parking.OWNED)) owners++;
+            }
+        }
+        check("the leases carried are the rule's, lease by lease (" + rows + " rows, " + owners + " of owners, " + left + " of cells that all left)", same && rows > 1000 && owners > 300 && left > 50);
+        check("...in (cell, home) order, whatever order they came in", inOrder);
+        Parking whole = new Parking(), parts = new Parking();
+        List<Parking.Need> wants = List.of(need("B", "C08", "F", 20, 20, 1, RICH), need("A", "C08", "F", 20, 20, 1, RICH));
+        alloc(whole, st, wants, List.of(new Parking.Lease("A", f, 20, 0, 100)), 1);
+        alloc(parts, st, wants, List.of(new Parking.Lease("A", f, 12, 0, 60), new Parking.Lease("A", f, 8, 0, 40)), 1);
+        check("an incumbent's bays in two leases are its bays (" + bays(parts, "A") + ")", near(bays(parts, "A"), 20) && parts.leases().equals(whole.leases()));
     }
 
     /** Whether an incumbent on a home that is not in the stock leaves no lease behind. */
@@ -879,7 +933,8 @@ public class ParkingCheck {
             Parking.PoolState a = was.pools.get(i), b = now.pools.get(i);
             moneyMoved &= near(b.ask, a.ask * 10) && near(b.anchor, a.anchor * 10) && near(b.carry, a.carry * 10) && near(b.receipts, a.receipts * 10)
                     && near(b.commonCash, a.commonCash * 10) && near(b.callDue, a.callDue * 10) && near(b.commonReceived, a.commonReceived * 10)
-                    && near(b.recovered, a.recovered * 10) && near(b.commonInterest, a.commonInterest * 10);
+                    && near(b.recovered, a.recovered * 10) && near(b.commonInterest, a.commonInterest * 10)
+                    && near(b.commonCarry, a.commonCarry * 10) && near(b.service, a.service * 10) && near(b.callService, a.callService * 10);
             quantitiesStayed &= b.supply == a.supply && b.included == a.included && b.lettable == a.lettable && b.demand == a.demand
                     && b.unserved == a.unserved && b.commonShare == a.commonShare && b.privateUsed == a.privateUsed;
         }
@@ -1006,6 +1061,25 @@ public class ParkingCheck {
         g.getAutoBuilder().setOn(false, null);
     }
 
+    /**
+     * The probe village as RES4 asserts it: no household buys a home from its first month (HomeMarket.startsBuying off while the
+     * village is built, HomeMarket.setHouseholdBuying(false) after). With owners the market sets a recipe's common share from the
+     * titles, so a fixture that strikes a share by the facility's own transfer would see it reset, and a form with a household title
+     * cannot be retired. The market still strikes its charges and runs its cohorts. A section about homes (HomeMarketCheck,
+     * SaveFileCheck) uses city(), where they buy.
+     */
+    static Game ownerFreeCity(String label) {
+        HomeMarket.startsBuying = false;
+        try { return ownerFree(city(label)); }
+        finally { HomeMarket.startsBuying = true; }
+    }
+
+    /** A loaded or rebuilt city's market, which starts buying again (nothing of it is saved): off, for a fixture that plays months as RES4's. */
+    static Game ownerFree(Game g) {
+        g.getSectors().realEstate().homeMarket().setHouseholdBuying(false);
+        return g;
+    }
+
     /** Today's city: the probe village with its depot and market, held, with the cash, the ground and Real Estate's equity a fixture builds on. */
     static Game city(String label) {
         Game g = LongPlaytest.probeTodayCity(GameFiles.scratch(label), null);
@@ -1049,6 +1123,13 @@ public class ParkingCheck {
         for (Household h : g.getHouseholdBalance().cells()) if (h.cars < perHousehold) h.cars = perHousehold;
     }
 
+    /** A cohort's place in (cell, home) order. */
+    static String slot(String cell, HousingInventory.Key home) { return String.format("%-12s %6d %s", cell, home.recipe(), home.dwelling()); }
+
+    static Parking.Lease both(Parking.Lease a, Parking.Lease b) {
+        return new Parking.Lease(a.cell(), a.home(), a.optional() + b.optional(), a.extra() + b.extra(), a.bill() + b.bill());
+    }
+
     /** One month, the game's own reports out of the log, the households motorised first when a section says how many cars. */
     static void play(Game g, double cars) {
         if (cars > 0) motorise(g, cars);
@@ -1081,7 +1162,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 10
 
     static void played() {
-        Game g = city("res4-played");
+        Game g = ownerFreeCity("res4-played");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         var bm = g.getBuildingManager();
         var re = g.getSectors().realEstate();
         Parking par = re.parking();
@@ -1137,7 +1218,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 11
 
     static void commonPool() {
-        Game g = city("res4-common");
+        Game g = ownerFreeCity("res4-common");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         var re = g.getSectors().realEstate();
         Parking par = re.parking();
         check("fixture: 6 C08 and 3 C07 stand", build(g, "C08", 6, true) && build(g, "C07", 3, true));
@@ -1155,7 +1236,8 @@ public class ParkingCheck {
             if (month == 3) par.transferToCommon(id, .2);
             Parking.Pool a = par.pool(id);
             double struckShare = par.realEstateReceipts();
-            double in = a.billedShare() * a.receipts(), due = a.billedShare() * a.carry();
+            // what the facility's owners owe is its carry as they are billed it (HO1): no property tax, which their titles pay, and the manager's own service with its sales tax
+            double in = a.billedShare() * a.receipts(), due = a.billedShare() * a.commonCarry();
             double cash = a.commonCash() + in, paid = Math.min(cash, due);
             if (month == 1) {
                 check("the transfer's own month bills at the share struck before it: billedShare " + a.billedShare() + " against share " + a.commonShare()
@@ -1174,6 +1256,7 @@ public class ParkingCheck {
             // The households' settlement runs before the bank's step in the month, so the bank's interest on the account's cash
             // (REV-RES4 4) lands on what settleCommon left.
             close(m + ": its cash is what settleCommon leaves, and the bank's interest on it (" + b.commonInterest() + ") after", b.commonCash(), cash - paid + b.commonInterest(), 1e-9);
+            check(m + ": the owners' carry leaves the property tax to their titles (" + a.commonCarry() + " of " + a.carry() + ", service " + a.service() + ")", a.commonCarry() > 0 && a.service() > 0 && a.service() < a.commonCarry());
             close(m + ": its call due is what it could not pay", b.callDue(), a.callDue() + due - paid, 1e-9);
             close(m + ": Real Estate booked only its own share of the bills as parkingLet", parkingLet(g), struckShare, 1e-9);
             // The recovered carry is booked at the households' settlement, after Real Estate's strike: upkeep sold waits in the pending
@@ -1195,7 +1278,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 12
 
     static void construction() {
-        Game g = city("res4-construction");
+        Game g = ownerFreeCity("res4-construction");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         var bm = g.getBuildingManager();
         Parking par = g.getSectors().realEstate().parking();
         keepOnly(g, "C08");
@@ -1252,7 +1335,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 13
 
     static void shortage() {
-        Game g = city("res4-shortage");
+        Game g = ownerFreeCity("res4-shortage");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         Parking par = g.getSectors().realEstate().parking();
         keepOnly(g, "C08");
         check("fixture: 4 C08 stand and no other housing does", build(g, "C08", 4, true));
@@ -1288,7 +1371,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 14
 
     static void titles() {
-        Game g = city("res4-titles");
+        Game g = ownerFreeCity("res4-titles");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         var inv = g.getBuildingManager().getHousingInventory();
         Parking par = g.getSectors().realEstate().parking();
         check("fixture: 8 C07 stand", build(g, "C07", 8, true));
@@ -1378,7 +1461,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 16
 
     static void reload() throws Exception {
-        Game g = city("res4-reload");
+        Game g = ownerFreeCity("res4-reload");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         Parking par = g.getSectors().realEstate().parking();
         check("fixture: 5 C08 and 4 C07 stand", build(g, "C08", 5, true) && build(g, "C07", 4, true));
         g.getCohorts().migrate(450);
@@ -1400,6 +1483,7 @@ public class ParkingCheck {
         Game back = new Game(g.getGameFiles());
         back.loadGameSave(10);
         hold(back);
+        ownerFree(back);   // RES4's facility alone: a loaded city's market buys for households again, and no title may move a recipe's common share
         Parking loaded = back.getSectors().realEstate().parking();
         check("the loaded city's parking is the saved city's, every figure", gson.toJson(par.forSave()).equals(gson.toJson(loaded.forSave())) && sameBits(par.forSave(), loaded.forSave()));
         check("...and its lease cohorts, bills and common account read the same", loaded.leases().equals(par.leases()) && loaded.receipts() == par.receipts()
@@ -1422,6 +1506,7 @@ public class ParkingCheck {
         Game old = new Game(g.getGameFiles());
         old.loadGameSave(11);
         hold(old);
+        ownerFree(old);   // RES4's facility alone, as for `back`
         Parking none = old.getSectors().realEstate().parking();
         boolean noBills = true;
         for (Household h : old.getHouseholdBalance().cells()) noBills &= none.billFor(h.key(), 1) == 0 && none.billFor(h.key(), h.households) == 0;
@@ -1459,26 +1544,26 @@ public class ParkingCheck {
      * audit is out by exactly that rent (the settlement's zero branch had added the per-household rent times none, which is none).
      */
     static void emptyCell() throws Exception {
-        Game g = city("res4-empty-cell");
+        Game g = ownerFreeCity("res4-empty-cell");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         HouseholdBalance hb = g.getHouseholdBalance();
         Parking par = g.getSectors().realEstate().parking();
         check("fixture: 3 C08 and 4 C07 stand at once", build(g, "C08", 3, true) && build(g, "C07", 4, true));
         g.getCohorts().migrate(450);
         for (int i = 0; i < 3; i++) play(g, CARS);
+        // A half of each pool's facility is its common account's, so the month's receipts reach the audit twice: Real Estate's and the account's.
+        // Struck before the cell is chosen, so the month the share is billed at is the month the cell's bill stands in: a cell this poor can be
+        // outbid for its bays the month between (EDU2's town, where the out of work lost theirs).
+        java.util.Set<Integer> pooled = new java.util.TreeSet<>();
+        for (HousingInventory.Stock st : g.getBuildingManager().getHousingInventory().stock()) if (par.pool(st.key().recipe()) != null) pooled.add(st.key().recipe());
+        for (int r : pooled) par.transferToCommon(r, .5);
+        play(g, CARS);
         // The cell: one the family matrix does not hold (the out of work, the students), with the largest bill, so its count is Game's outside census.
         Household target = emptyCellTarget(hb, par, -1);
         check("fixture: a cell the family matrix does not hold leases bays and is billed (" + (target == null ? "none"
                 : target.key() + ", bill " + par.billFor(target.key(), 1) + " on " + target.households + " households") + ")", target != null);
         if (target == null) return;
-        int recipe = leasedRecipe(par, target.key());
-        // A half of the pool's facility is its common account's, so the month's receipts reach the audit twice: Real Estate's and the account's.
-        par.transferToCommon(recipe, .5);
-        play(g, CARS);
-        // Picked again in the month it is read: a cell outside the matrix is a handful of households, and one month's homes leave a lease of none (EDU2, 0.9.243).
-        target = emptyCellTarget(hb, par, recipe);
-        check("fixture: a cell the family matrix does not hold still leases in that pool the month after (" + (target == null ? "none" : target.key()) + ")", target != null);
-        if (target == null) return;
         String key = target.key();
+        int recipe = leasedRecipe(par, key);
         check("fixture: the pool bills at its half share, the share its transfer struck (" + par.pool(recipe).billedShare() + ")", near(par.pool(recipe).billedShare(), .5));
         check("fixture: the cell's bill stands in the month before (" + par.billFor(key, 1) + ") and no rent is unsettled (" + hb.getUnsettledRent() + ")",
                 par.billFor(key, 1) > 0 && near(hb.getUnsettledRent(), 0));
@@ -1600,7 +1685,7 @@ public class ParkingCheck {
      * pro rata to their cash, and Real Estate's till is credited its own share and no more.
      */
     static void trustDeposits() {
-        Game g = city("res4-trust");
+        Game g = ownerFreeCity("res4-trust");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         var re = g.getSectors().realEstate();
         Parking par = re.parking();
         var bank = g.getBank();
@@ -1660,7 +1745,7 @@ public class ParkingCheck {
     /** The pool figures that grow with the city (bays, bills, cash, cars): ScaleCheck.scale() multiplies them by K. */
     static final java.util.Set<String> POOL_EXTENSIVE = java.util.Set.of("structures", "supply", "included", "privateBays", "privateUsed",
             "includedUsed", "lettable", "carry", "demand", "unserved", "receipts", "commonCash", "callDue", "commonReceived", "recovered",
-            "addedNeed", "commonInterest");
+            "addedNeed", "commonInterest", "commonCarry", "service", "callService");
     /** ...and the ones that are a price, a share or a name, which it leaves. */
     static final java.util.Set<String> POOL_INTENSIVE = java.util.Set.of("recipe", "ask", "anchor", "commonShare", "billedShare");
 
@@ -1677,7 +1762,7 @@ public class ParkingCheck {
      * so the scaling of those figures is exercised, and a pool figure the scaler has not classed fails here.
      */
     static void scaled() throws Exception {
-        Game g = city("res4-scaled");
+        Game g = ownerFreeCity("res4-scaled");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         Parking par = g.getSectors().realEstate().parking();
         check("fixture: 5 C08 and 4 C07 stand", build(g, "C08", 5, true) && build(g, "C07", 4, true));
         g.getCohorts().migrate(450);
@@ -1703,6 +1788,7 @@ public class ParkingCheck {
         System.setOut(QUIET);
         try { big.loadGameSave(10); }
         finally { System.setOut(was); }
+        ownerFree(big);   // RES4's facility alone, as for `back`: the scaled copy plays a month against the original's
         Parking bigPar = big.getSectors().realEstate().parking();
         check("the copy at K = " + k + " loads with its parking accepted (load failure " + big.getLoadFailure() + ", " + bigPar.pools().size() + " pools)",
                 big.getLoadFailure() == null && bigPar.pools().size() == par.pools().size() && !bigPar.pools().isEmpty());
@@ -1759,7 +1845,11 @@ public class ParkingCheck {
      * a growing city has: 4 C08 and 6 C07 standing at the start, and the households 450 more.
      */
     static Game grow(String label, double cars, int[] marks, StringBuilder md, String title) {
-        Game g = LongPlaytest.probeTodayCity(GameFiles.scratch(label), null);
+        HomeMarket.startsBuying = false;   // RES4's facility alone: the measurement is of the bays' own demand, and a household that buys a home leaves the renters' leases (HO1)
+        Game g;
+        try { g = LongPlaytest.probeTodayCity(GameFiles.scratch(label), null); }
+        finally { HomeMarket.startsBuying = true; }
+        ownerFree(g);
         g.setCashForTest(2 * ENDOWMENT);
         g.getSectors().realEstate().setCash(ENDOWMENT);
         g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 20_000_000);

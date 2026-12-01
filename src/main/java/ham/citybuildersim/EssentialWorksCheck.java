@@ -446,7 +446,7 @@ public final class EssentialWorksCheck {
 
     static void interimCare(Path root) {
         out.println("--- a slow hospital cannot hold faster care ---");
-        Game g = town(root, "interim-care");
+        Game g = ChildcareCheck.withBuilders(town(root, "interim-care"));
         g.setCashForTest(1e14);
         g.getLandManager().setOwnedSqFt(g.getLandManager().getAllocatedSqFt()
                 + 1_000 * LandManager.SQ_FT_PER_KM2);
@@ -486,7 +486,7 @@ public final class EssentialWorksCheck {
 
     static void stagedCosts(Path root) {
         out.println("--- maintained service prices later works and their borrowing ---");
-        Game g = town(root, "staged-costs");
+        Game g = ChildcareCheck.withBuilders(town(root, "staged-costs"));
         g.getLandManager().setOwnedSqFt(g.getLandManager().getAllocatedSqFt()
                 + 1_000 * LandManager.SQ_FT_PER_KM2);
         var history = g.getHistorySave();

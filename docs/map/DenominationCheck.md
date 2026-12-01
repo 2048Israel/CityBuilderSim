@@ -1,4 +1,4 @@
-# DenominationCheck.java - 1,429 lines · 42 methods · 5 constants · harnesses
+# DenominationCheck.java - 1,430 lines · 42 methods · 5 constants · harnesses
 
 `ham/citybuildersim/DenominationCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -74,7 +74,7 @@
 | 754 | · section 7: the trade by partner |
 | 900 | · section 7, third part: the lanes' floor (TP1, 2026-11-08) |
 | 939 | · section 7, second part: the Game's two lines, in a city |
-| 1271 | · helpers |
+| 1272 | · helpers |
 
 ## Constants
 
@@ -96,18 +96,18 @@
 | 68 | `static java.util.function.Consumer<Game> emptyScanObserver` | Optional readers used only by the bounded held-stock finding. |
 | 69 | `static java.util.function.BiConsumer<Game, Game> tp1WaitObserver` |  |
 | 1165 | `static int givenMonth` | The month givePartner() last gave the partner its trade in; a reform in that month has already divided it in the reformed city. |
-| 1274 | `static int emptyHolding` | Genuinely absent/nonpositive household counts holding raw stocks, over every scan. |
-| 1276 | `static int emptyHeldAfterReform` | ...and the same, as it stood right after the reform. |
-| 1277 | `static int looks` |  |
-| 1290 | `static boolean housingParted, housingAsksParted, exchangeParted, exchangeBookParted, exchangeQuoteParted` |  |
-| 1291 | `static boolean offeringParted` |  |
-| 1292 | `static String[] previousPlainInputs` |  |
+| 1275 | `static int emptyHolding` | Genuinely absent/nonpositive household counts holding raw stocks, over every scan. |
+| 1277 | `static int emptyHeldAfterReform` | ...and the same, as it stood right after the reform. |
+| 1278 | `static int looks` |  |
+| 1291 | `static boolean housingParted, housingAsksParted, exchangeParted, exchangeBookParted, exchangeQuoteParted` |  |
+| 1292 | `static boolean offeringParted` |  |
+| 1293 | `static String[] previousPlainInputs` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 1368 | **type** `public class DenominationCheck` | A currency reform is a change of units, and this is how we know. |
+| 62 | 1369 | **type** `public class DenominationCheck` | A currency reform is a change of units, and this is how we know. |
 | 72 | 21 | `static Motoring.UsedTrade usedTradeFixture()` | A closed trade caused by an insolvent seller and a liquid buyer, as in CarCheck. |
 | 94 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 114 | 23 | `static void sameCity(String when, Game plain, Game lopped, double factor, double band)` | Everything real to the person, everything nominal to the factor. |
@@ -147,7 +147,7 @@
 |---:|---:|---|---|
 | 906 | 32 | `static void lanesFloor()` | The floor under which a partner has no lane, on bare TradeLanes: the board's D$0.3M at the founding's prices (times PriceLevel.FACTOR), moved by the price index and the currency's unit alone, and the lanes and arrows ... |
 
-### section 7, second part: the Game's two lines, in a city (lines 939-1270)
+### section 7, second part: the Game's two lines, in a city (lines 939-1271)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -165,19 +165,19 @@
 | 1053 | 6 | `static double historyUnitsGap(java.util.List<PartnerTrade.Table> actual, java.util.List<PartnerTrade.Table> expected)` | ...and the units of them. |
 | 1065 | 92 | `static void reformedInMidYear(Path root)` | Two cities on the fixture world, identical until the reform, side by side: the reform is put in July of their second year, with the January behind it (a year turned, so the history holds a year in the old money) and t... |
 | 1174 | 25 | `static void givePartner(Game plain, Game lopped, double scale)` | The lanes' fixture caused, not found (FS2): in the month the card and the lanes read, the partner with the most trade this year that stands apart from Halifax (else the first that does) is given exports of GIVEN_FLOOR... |
-| 1208 | 62 | `static void cardAndLanes(String when, Game plain, Game lopped, double scale, boolean reformed)` | What the screens read of two cities' trade by partner, the second the first reformed by 1 / scale (scale 1: the same city, before the reform): the nation card's year to date, the month's figures the lanes are made of,... |
+| 1209 | 62 | `static void cardAndLanes(String when, Game plain, Game lopped, double scale, boolean reformed)` | What the screens read of two cities' trade by partner, the second the first reformed by 1 / scale (scale 1: the same city, before the reform): the nation card's year to date, the month's figures the lanes are made of,... |
 
-### helpers (lines 1271-1429)
+### helpers (lines 1272-1430)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1280 | 9 | `static void stepBoth(Game a, Game b, int months)` | Both cities a month at a time, each scanned after every month. |
-| 1293 | 8 | `static String offeringInputs(Game city, int company, double factor)` |  |
-| 1302 | 84 | `static void housingTrace(Game a, Game b)` | First differing cell/class allocation, beside the existing money trace. |
-| 1388 | 12 | `static void scanEmpty(Game g)` | Financial absence differs from the optional-action threshold; keep its contrasting positive census. |
-| 1402 | 5 | `static boolean force(Game g, double factor)` | Reforms regardless of the price-level gate, which is tested separately. |
-| 1409 | 7 | `static boolean same(Game a, Game b)` | The real city: who lives there and how much of everything there is. |
-| 1417 | 3 | `static double shelf(Game g)` |  |
-| 1421 | 3 | `static double rent(Game g)` |  |
-| 1425 | 4 | `static double cost(Game g, String name)` |  |
+| 1281 | 9 | `static void stepBoth(Game a, Game b, int months)` | Both cities a month at a time, each scanned after every month. |
+| 1294 | 8 | `static String offeringInputs(Game city, int company, double factor)` |  |
+| 1303 | 84 | `static void housingTrace(Game a, Game b)` | First differing cell/class allocation, beside the existing money trace. |
+| 1389 | 12 | `static void scanEmpty(Game g)` | Financial absence differs from the optional-action threshold; keep its contrasting positive census. |
+| 1403 | 5 | `static boolean force(Game g, double factor)` | Reforms regardless of the price-level gate, which is tested separately. |
+| 1410 | 7 | `static boolean same(Game a, Game b)` | The real city: who lives there and how much of everything there is. |
+| 1418 | 3 | `static double shelf(Game g)` |  |
+| 1422 | 3 | `static double rent(Game g)` |  |
+| 1426 | 4 | `static double cost(Game g, String name)` |  |
 
