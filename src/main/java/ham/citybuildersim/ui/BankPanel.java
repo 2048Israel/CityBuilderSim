@@ -47,7 +47,7 @@ final class BankPanel {
                     Kept.scope("strip", bank.central::strip), bank.central.bookTabs());
         }
         return PanelPieces.head(Kept.scope("figures", () -> PanelPieces.figures(figures())),
-                Kept.scope("strip", () -> Pieces.chipStrip(BankScreen.CHIPS, BankScreen.CHIP_ICONS,
+                Kept.scope("strip", () -> Pieces.chipStrip(BankScreen.CHIPS, null,
                         bank.bankArea == null ? BankScreen.OVERVIEW : bank.bankPage, Palette.SIZE_LABEL, bank::pick)),
                 bank.switched() ? Kept.scope("views", () -> PanelPieces.tabs(new String[] {StatementView.SUMMARY, StatementView.STATEMENT},
                         bank.ui.sectorScreen.statementView ? StatementView.STATEMENT : StatementView.SUMMARY,
