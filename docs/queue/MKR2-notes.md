@@ -341,8 +341,8 @@ The mend is HousingChoice's, not built here: the queue row HCT1.
 
 ## C. Owed
 
-- The ensemble is run (E5). Owed: the ALL dry run (`tools/pick.sh` says ALL:
-  HouseholdBalance has 55 readers), on the orchestrator's go. The money review asked for
+- The ensemble is run (E5) and the dry run of 27aa4a08a stopped on seven fixtures, mended (E6): a dry
+  run again, on the orchestrator's go (ALL: HouseholdBalance has 55 readers). The money review asked for
   by intent is REV-MKR2; the orchestrator read E2's and E4's code itself (11-30).
 
 ### What HO1 must keep when it merges (REV-MKR2 6)
@@ -447,6 +447,47 @@ before: the baseline that 0.9.239 was itself scored against read [0 to 12], a FA
 moved them is not traced.** Nor is the lower median population (AUTO2 down 3.8%, ZERO_SLACK
 11.6%, ZERO_HOT 11.6%, SHOCK 6.9%; HIGH up 9.4%): every one is inside T2's 75% and inside the
 baseline's own spread, and 16 seeds do not tell a model effect from a moved path.
+
+### E6. The dry run's seven reds (27aa4a08a, run cbs-gate-MKR2-vQfJuTfC, 33 lines; PL1's gate log has all seven green)
+
+No trace moves: the mends are in seven harnesses, none in the game (`git diff 27aa4a08a -- src/main` is the harness
+files alone), so the 80 runs stand. Every mended harness was run on this branch and on main's classes
+(db8e5f5d5, scratch): green on both. All were red by mutation, below.
+
+**What moved, for all seven:** OX2. The m61 town of `AshbourneCheck` was played month by month on main,
+this branch, the branch without OX2 and the branch without MKR2's own files (four class trees, scratch).
+The four are the same to month 3 and part in month 4, where OX2 is in; the trees without OX2
+follow main to about 0.1% (population 4,877 and 4,878 at m61, bank room 920k and 1,315k).
+
+- **IssueCapCheck (11).** The room is right. `Game.auctionBidders()` strikes it as equity / 8%, less the weighted book, over a
+  fifth: 62.5 of it a dollar of equity. Read from the bank's own getters in both trees it is
+  the auction's figure (920.4k; 28,084.8k). Main's bank made 980k in m52, then lost 628k and 295k and paid
+  456k of dividends, so at m61 it stood at its minimum (equity 567k on a weighted 6,899k); this
+  town's has 900k on 5,634k. A different state, all of it in the equity bridge (residual 0). The
+  fixture took "the bank's room is a fraction of the sale" from that accident: `shortAsk()` finds the sale the
+  town's own bids cannot cover (four times the spare, doubled until it is short on both rules), in
+  sections 2 and 6. Red with the cap off and with the cap read in face.
+- **EssentialWorksCheck (1).** The order was refused and cut by nothing: 43 stations, `cut=NONE`. Read before the
+  pass, 43 close the gap on both towns (margin 62 kW here, 244 on main, the station 267.2 kW against 277.9);
+  read after it, the need is 73.4 kW higher in both. The check read it after. It now finds the fewest
+  stations that close, before the pass. Red with the pass ordering one station less.
+- **PowerPlanCheck (2).** The crossing at `slow - .5` (347.43 here, 348.83 on main) fell after month 347 for a
+  quote whose part of a month is over a half. It is put half a month before the last on-time whole month,
+  `slowMonth - 1.5`. Red when BuildAdvice marks nothing late.
+- **AshbourneMendsCheck (3).** The roads were refused for money (`NEEDS_FUNDING`): three at 3,485k against 3,274k of
+  cash; the town's surplus is 455k at 901k a road, so `ceil(2 x 455 / 901) + 1` is three, where main's was two
+  (519k, 1,173k a road). It builds the fewest that cost over twice the surplus at their own quote (two at 2,176k). The label
+  prints the count, the price, the cash and the result. Red with the rollover reading the budget's year.
+- **BuybackCheck (1).** Not price rounding: BK2 takes each seller's OWN discount with the face it sells
+  (`Debt.retirePart()`), and the holders' discounts a unit of face differ: -0.0058 to 0.0093 here (the bank's is a
+  premium, carried signed since BPM1), 0.0092 to 0.0102 on main, so a pool scaled by k was off by .0131 and within .01
+  only there. The check strikes each holder's own, at 1e-6 (was .01). Red when the world's discount
+  stays on the piece.
+- **BondPremiumCheck (1).** The band was 0 on (face - discount) - price, which is the rounding of the
+  lines' sum: it booked -1.78e-15k (one ulp of the 9.203k) on one line. The band is (lines + 2) ulps of the money: 5.3e-15k here, where a cent is 1e-5k.
+  Red with a booked loss of the premium and with 1e-12.
+- **ForeignChoiceCheck (1).** Its figures were 1,629 owed and 1,630 on site, `> 1` of which is 1: at least one point less
+  half a point of rounding (`A_POINT`, `HALF_TICK`). Red with the terms read off the site.
 
 ## For the manual
 
