@@ -1,7 +1,7 @@
 # UX5 - the map's hooks: notes
 
 Batch UX5, built by a headless Opus session from the orchestrator's brief (`docs/queue/UX5.md`), on
-`batch/UX5`, cut from main at 0.9.229 (UX2) and merged with it through 0.9.238 (UX4's bundle). Every call this batch took
+`batch/UX5`, cut from main at 0.9.229 (UX2) and merged with it through 0.9.239 (UX4's bundle and PL1). Every call this batch took
 without Jerus is marked ★.
 
 ## 1. What was built
@@ -37,7 +37,7 @@ figure by district, which is a model batch.
 | `MapBuildings` (new, 232) | the pure model the screens draw: whose, the card, the lit sets |
 | `CityMap` (+369), `LandMap` (+8), `BuildCard` (+15, BMD1's lines in it) | read-only: what stands where, the building of a painted plot, one that stands' figure |
 | `ui/MapCards` (new, 523), `ui/MapLit` (new, 406) | the card, the legend, the lit set |
-| `ui/MapView` (+144), `ui/Frame` (+32) | the hooks: a click reported, a set lit, what follows a frame drawn, Esc |
+| `ui/MapView` (+147), `ui/Frame` (+32) | the hooks: a click reported, a set lit, what follows a frame drawn, Esc |
 | `InputLog`, `InputTimeline`, `ui/InputRecorder`, `ui/ReplayMode`, `ui/ReplayCamera`, `CameraPath`, `ui/FollowRules`, `ui/UserInterface` | REV-UX5 1: the plain ground's view and its card in a recording |
 | `GamePrefs` (-6) | the key's saved fold |
 | `MapHooksCheck` (new, 1,391), `ui/MapBench` (new, 646), `ReplayCheck`, `UiSteadyCheck`, `ui/SteadyBench`, `ui/PagePictures` | the checks and the pictures |
@@ -279,7 +279,10 @@ all that moved** (727 pixels of each), but for the panel's OWES tile, which the 
 ## 10. REV-UX5's second look
 
 The second look (at 1285163ba) cleared 3 and the index and plain-view format, and left two P1s. Both stand, and both are mended
-with a check each. Main's 0.9.238 is merged (UX4's bundle), with the merge's one step of finding 8.
+with a check each. Main's 0.9.238 (UX4's bundle) and 0.9.239 (PL1) are merged, with the merge's one step of finding 8: `MapCards.follow()`'s right
+boundary is `map.cardsWidth()`, the cards are placed after the sidebar (`Frame.place()`), `Frame.forget(boolean)` is kept, and
+`NeedsBench.over()` asks `MapView.overCanvas()` for the key, the buying card, a nation's and the hover's by name: it took the last four of
+the stack the card and the legend were added to, and read none.
 
 1. **A replayed plain-map gesture could leave the recorded view (P1).** What the smooth hand had still to ease (a wheel's notches,
    a drag's glide) carried the copy's view past the one the log says. Now:
@@ -332,4 +335,9 @@ has neither. Rome (slot 7's copy) read again against 1285163ba: Real Estate at 1
 Manufacturing 0.44, 0.15 (0.65, 0.28); the pointer's median 3.5 us (3.3): within the run's noise, and Rome has 109 oil works and no
 mine, so the mining set is the check's.
 
-@@RUNS@@
+Run merged with 0.9.239 (the gate box, the tree uncommitted or at 69306dc81): `MapHooksCheck NeedsBarCheck FrameCheck UiSteadyCheck
+ReplayCheck`, exit 3, the one red UiSteadyCheck's government-revenue (main's); before the bench's mend, on the box with
+`BuildCardCheck MapCheck ToastCheck AlertsCheck BridgeMapCheck` too, only NeedsBarCheck's three lines that read none (mended). `KeptCheck`
+ran whole on the 0.9.238 merge on the laptop: two reds, both known (a policyRow on Policy's Profit page, and "nonrepeating content
+blocks", HT1-H). Section 12's own flake, found by running it alone on the laptop and mended in `find()` (a kind the city has): it clicked a Rail Depot the city had let go, found
+by the points' order (the line "found on the way").
