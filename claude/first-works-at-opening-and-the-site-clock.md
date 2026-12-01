@@ -31,7 +31,7 @@ progress and unit prefixes; the allocation, contracts and payments keep
 their existing rules. The works' schedule reads each capped unit's date
 through its existing search, since those dates do not form a straight
 line. The construction checks hold the catalogue's first and final
-actual openings to their clocks.
+actual openings to their clocks in isolated, cap-limited fixtures.
 
 The shared site display also keeps the site's own floor, and a restarted
 shell uses the points of its actual equipment. The queue quote gives a
@@ -39,6 +39,12 @@ capped site ahead its cap and passes the remainder to the next site;
 restart and builders-first quotes count capped other sites too. A first
 works already on site keeps its warrant through a reversed population
 trend, protecting its promise without asking for another plant's lead.
+
+Later orders in a pass can lengthen an earlier first works' opening and
+make it warranted. The automatic builder now gives that unresolved AHEAD
+decision a fresh look at the current queue, through its existing order
+and funding rules. Each measure gets at most one such further attempt;
+orders already placed keep their positions.
 
 Three wider defects remain queued: SW5 combines the crews and cap through
 the queue phases (two Coal quote 90 months but take 105 at limited output);

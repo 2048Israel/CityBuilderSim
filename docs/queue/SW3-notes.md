@@ -348,6 +348,36 @@ in `target/sw3/ho1-AutoBuild-new-red/`. A helper runs the unchanged owning
 before any mend or check-law decision. Telemetry work pauses for that
 diagnosis; no coverage assertion or premise is weakened.
 
+The unchanged owning fixture reproduces that red on `bfc11d374` (one
+unexplained service in 604 passes) and is green on main `3f045f47b` (601
+passes). At m463 Police was AHEAD with no order or hold. Four later orders
+in the same pass lengthen its quoted opening: two distribution substations,
+three gravel roads, one walk-in clinic and one small childcare building.
+At the end Police is warranted, with supply 4.32 against demand
+29.9233126564, no police site, and cash 11973.0487564. The station's
+120 capacity gives a threshold of 36; its new lead is 23.3764800829 months.
+On main that pass remains below the threshold, demand 22.2032181616.
+The finding is a stale decision after an actual queue change, not a
+permitted unexplained shortage. Diagnostic logs and the test-only output
+patches are under `SW3-verify/target/sw3-verify/auto-coverage-*`.
+
+★ Reconsider unresolved AHEAD decisions after the pass's own commitments
+move their quotes. Close the held planning scope and measure the current
+queue afresh; each affected measure gets at most one further attempt,
+through the original order and funding code. Existing orders and explained
+holds keep their places. The ground link still gets at most its original
+one attempt. This adds no saved state and changes no payment or allocation
+formula. Commit `c9adb52bd` passes fast (147 s compile, Stale zero firm / 219
+soft) and the complete AutoBuildCheck, including the formerly red coverage
+law. The kept logs are `target/sw3/coverage-fast.log` and
+`target/sw3/coverage-AutoBuildCheck.log`.
+
+A source-only helper review then identifies a second edge: the fresh round
+must also use the original funding preparation which releases a lower
+priority ask's held cash for a current unfunded shortage. A focused owning
+red is being built before that funding mend. The original m463 case has
+cash available and does not prove this separate law.
+
 ★ Keep the actual advance and the player's order unchanged. The three
 broader defects are explicit Queued rows in the ship file, each with a
 brief and measured figures: SW5 combines the crew and site clock (two Coal
@@ -374,7 +404,7 @@ month's jump is extended linearly to the existing housing bound. That
 early window is part of the later evidence, not inferred from the two
 ZERO_HOT examples.
 
-## Final named checks and mutation proof
+## Earlier named checks and mutation proof (before the review mends)
 
 The serial final checks pass whole: `ConstructionControlCheck`,
 `WaterFirstCheck`, `EssentialWorksCheck`, `WaterStaffCheck`,
