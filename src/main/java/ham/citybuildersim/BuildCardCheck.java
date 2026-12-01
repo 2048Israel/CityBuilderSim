@@ -2719,8 +2719,11 @@ public class BuildCardCheck {
     static double shortBy(BuildTiles.Cluster k) {
         if (k.measure() != null) return Math.max(0, k.level());
         BuildCard.Supply s = k.supply();
-        return s == null || !(s.used() > 0) ? 0 : 1 - Math.max(0, Math.min(1, s.made() / s.used()));
+        return s == null || !s.isShort() ? 0 : 1 - Math.max(0, Math.min(1, s.made() / s.used()));
     }
+
+    /** Whether its owner buys a kind for what the investors' estimate does not see: a research lab, a tank farm. */
+    static boolean unjudged(BuildingsTemplate t) { return ResearchView.isLab(t) || ham.citybuildersim.sectors.Refining.isTankFarm(t); }
 
     static boolean ordered(List<Double> values) {
         for (int i = 1; i < values.size(); i++) if (values.get(i) < values.get(i - 1)) return false;
@@ -2825,20 +2828,26 @@ public class BuildCardCheck {
         }
 
         // 3. The marks: a loser by the investors' estimate, and the most per dollar among those that pay.
-        int losers = 0, stars = 0, wore = 0, starred = 0;
-        boolean marks = true, least = true, never = true;
+        int losers = 0, stars = 0, wore = 0, starred = 0, elsewhere = 0, asIfLosing = 0;
+        boolean marks = true, least = true, never = true, unjudged = true;
         for (BuildAdvice.Category c : BuildAdvice.categories()) for (BuildTiles.Fold f : tilesOf(g, c).folds()) for (BuildTiles.Cluster k : f.clusters()) {
             int cheapest = -1;
             double low = Double.NaN, lowPays = Double.NaN;
             for (int i = 0; i < k.tiles().size(); i++) {
                 BuildTiles.Tile t = k.tiles().get(i);
-                boolean loss = t.figures().market() && !(BuildCard.investors(g, t.template()).estimate() > 0);
+                // A lab is bought for a prize and a tank farm for the crude held back at a port: neither by this estimate (REV-UX7A).
+                boolean other = unjudged(t.template()), loss = t.figures().market() && !other && !(BuildCard.investors(g, t.template()).estimate() > 0);
                 marks &= t.loses() == loss && (t.investors() == null) == !t.figures().market();
                 if (loss) losers++;
+                if (other) {
+                    elsewhere++;
+                    if (!(BuildCard.investors(g, t.template()).estimate() > 0)) asIfLosing++;
+                    unjudged &= !t.loses() && !t.best();
+                }
                 double v = t.figures().bar1();
                 if (!Double.isFinite(v)) continue;
                 if (Double.isNaN(low) || v < low) { low = v; cheapest = i; }
-                if (!loss && (Double.isNaN(lowPays) || v < lowPays)) lowPays = v;
+                if (!loss && !other && (Double.isNaN(lowPays) || v < lowPays)) lowPays = v;
             }
             if (cheapest >= 0 && k.tiles().size() > 1 && k.tiles().get(cheapest).loses()) wore++;
             int here = 0;
@@ -2853,6 +2862,8 @@ public class BuildCardCheck {
         }
         out.println("      " + losers + " kinds would lose, " + wore + " of them the cheapest of their groups; " + stars + " stars, " + starred + " on a group's cheapest");
         assertTrue("a tile's warning is its investors' estimate at nothing or less (" + losers + " kinds), and the city's kinds have none", marks && losers > 0);
+        assertTrue("A KIND ITS OWNER BUYS FOR ANOTHER REASON HAS NEITHER MARK: the " + elsewhere + " labs and tank farms, " + asIfLosing + " of them at nothing or less by the estimate",
+                unjudged && elsewhere > 1 && asIfLosing > 0);
         assertTrue("fixture: in " + wore + " groups the cheapest of what it adds is one its owner would lose on, the chip's before this", wore > 0);
         assertTrue("NO LOSER IS STARRED, and each of the " + stars + " stars is the cheapest of those that pay", never && least && stars > 0);
         BuildCard.Group three = null;
@@ -2892,6 +2903,12 @@ public class BuildCardCheck {
             }
             if (s != null && s.isShort()) shortLines++;
         }
+        boolean level = !new BuildCard.Supply(100, 99.9999, null).isShort() && !new BuildCard.Supply(.3, 0, null).isShort() && !new BuildCard.Supply(0, 0, null).isShort()
+                && !new BuildCard.Supply(5, 5, null).isShort() && new BuildCard.Supply(100, 99.9999, null).lack() == 0 && new BuildCard.Supply(.3, 0, null).lack() == 0;
+        assertTrue("A DIFFERENCE NO FIGURE ON THE PAGE SHOWS IS NO SHORTFALL: 99.9999 made of 100 used, and none of three tenths of one", level);
+        boolean under = new BuildCard.Supply(100, 99, null).isShort() && new BuildCard.Supply(1, 0, null).isShort() && new BuildCard.Supply(1e9, .999e9, null).isShort()
+                && Math.abs(new BuildCard.Supply(100, 99, null).lack() - .01) < 1e-9;
+        assertTrue("...99 of 100 is, none of one, and 999 million of a billion", under);
         assertTrue("a group's supply line is its note's two figures (" + lines + " groups) and a mine's its ore's own (" + mines + "), " + shortLines + " of them short",
                 supplied && lines > 0 && mines > 0 && shortLines > 0);
 
@@ -2908,7 +2925,7 @@ public class BuildCardCheck {
                 if (f.kind() == BuildCard.Kind.CITY) filters &= t.needed() == (p.clusterOf(t).level() >= 1);
                 if (f.kind() == BuildCard.Kind.MAKER && BuildCard.supplyOf(g, f) != null) {
                     BuildCard.Supply s = BuildCard.supplyOf(g, f);
-                    filters &= t.needed() == s.made() < s.used();
+                    filters &= t.needed() == s.isShort();
                 }
                 if (f.kind() == BuildCard.Kind.HOMES) {
                     BuildCard.Note n = p.clusterOf(t).group().note();
@@ -2946,7 +2963,7 @@ public class BuildCardCheck {
                             if (by == BuildTiles.Sort.STANDING) in.add(-(double) t.figures().owned());
                             if (by == BuildTiles.Sort.COST) in.add(-t.figures().price());
                             if (by == BuildTiles.Sort.POSTS) in.add(-(double) t.posts());
-                            if (by == BuildTiles.Sort.OWNER) in.add(t.investors() == null ? Double.POSITIVE_INFINITY : -t.investors().estimate());
+                            if (by == BuildTiles.Sort.OWNER) in.add(t.investors() == null || unjudged(t.template()) ? Double.POSITIVE_INFINITY : -t.investors().estimate());
                             stand += t.figures().owned();
                         }
                         sorts &= ordered(in);

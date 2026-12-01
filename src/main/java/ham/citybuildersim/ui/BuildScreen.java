@@ -399,6 +399,7 @@ public final class BuildScreen {
         leaves(c);
         BuildAdvice.Measure on = m.kind() == BuildAdvice.Kind.PLOTS ? BuildAdvice.Measure.of(BuildAdvice.Kind.DEATH) : m;
         measurePicked.put(c.name(), on);
+        panel.unfilter();       // ...the ring's group on show whatever another page was narrowed to
         landRing = on;
         land(() -> showCategory(c));
     }
@@ -1947,15 +1948,16 @@ public final class BuildScreen {
      * They act on the page the player is LOOKING AT and on nothing else:
      * orderQty is kept by name across every category, so a hundred flats
      * dialled up on Homes and left there are not built by an Enter
-     * pressed on Healthcare. Each card files itself in pageCards as it is
-     * drawn, so the page's order is the order it is laid out in - under its
-     * group headings, not the catalogue's.
+     * pressed on Healthcare. Each tile files itself in pageCards as it is
+     * drawn, and the page then has every kind of it there, in the game's order
+     * under its group headings (filed()) - one whose tile a fold or a filter
+     * hides too: its count is an order of the page as main's card's was.
      */
 
     /** One card on the page showing now: what it builds, and how it reprices itself in place. */
     record PageCard(BuildingsTemplate template, Runnable reprice) { }
 
-    /** The cards on the category page showing now, in the order they are laid out; each draw starts it again. */
+    /** The kinds of the category page showing now, in its whole order (filed()); each draw starts it again. */
     final List<PageCard> pageCards = new ArrayList<>();
 
     /** Which page those are on, so an order placed from the keyboard comes back to it. */
@@ -3391,7 +3393,14 @@ public final class BuildScreen {
         }
     }
 
-    /** ...its words, worked out without the label (0.7.28: the Services care heading says them too). */
+    /** What its kinds' posts are short of, for a ring's group. */
+    String scarceOf(BuildTiles.Cluster k) {
+        List<BuildingsTemplate> kinds = new ArrayList<>();
+        for (BuildCard.Figures f : k.group().cards()) kinds.add(f.template());
+        return scarceWords(kinds, ui.game.getPopulationManager().getJobFillRate());
+    }
+
+    /** The scarcest post of some kinds, in words (0.7.28: the Services care heading says them too). */
     String scarceWords(List<BuildingsTemplate> shown, double[] fill) {
         JobType worst = null;
         double at = 2;
@@ -3681,7 +3690,7 @@ public final class BuildScreen {
         for (BuildingsTemplate t : order.keySet()) if (BuildCard.kindOf(t) == BuildCard.Kind.CITY) inARing = true;
         if (!inARing) m = null;
 
-        int units = 0;
+        long units = 0;
         StringBuilder names = new StringBuilder();
         for (java.util.Map.Entry<BuildingsTemplate, Long> e : order.entrySet()) {
             units += e.getValue();
@@ -3738,7 +3747,7 @@ public final class BuildScreen {
             left.setMaxWidth(Region.USE_COMPUTED_SIZE);
         }
         final BuildAdvice.Measure ring = m;
-        final int ordered = units;
+        final long ordered = units;
         if (narrow) {
             orderBar.getChildren().add(Kept.scope("panel bar", () -> {
                 HBox top = Kept.row(10, left, go);
@@ -3772,7 +3781,7 @@ public final class BuildScreen {
     }
 
     /** The order bar's middle: the measure now, when what is on site opens and with the order, in figures and as a stacked bar. */
-    private VBox orderMeasured(BuildAdvice.Measure ring, java.util.Map<BuildingsTemplate, Long> order, int ordered, boolean narrow) {
+    private VBox orderMeasured(BuildAdvice.Measure ring, java.util.Map<BuildingsTemplate, Long> order, long ordered, boolean narrow) {
         Game game = ui.game;
         java.util.Map<BuildingsTemplate, Long> site = BuildAdvice.onSite(game, ring);
         java.util.Map<BuildingsTemplate, Long> withOrder = BuildAdvice.plus(site, order);
@@ -3820,7 +3829,7 @@ public final class BuildScreen {
     }
 
     /** The order bar's Build (0.7.34): "Build 5 · $X" with the order's total, or "Build 5 on credit · $X" past the cash. */
-    Pieces.Press orderBarPress(int units, double total, double cash) {
+    Pieces.Press orderBarPress(long units, double total, double cash) {
         String words = "Build " + formatter.format(units) + (total > cash ? " on credit · " : " · ") + paid(total, units);
         return new Pieces.Press(total > cash ? Pieces.Look.CREDIT : Pieces.Look.GO, words, null);
     }
@@ -3865,9 +3874,12 @@ public final class BuildScreen {
     /** A city category's page. */
     void showCityCategory(BuildAdvice.Category c) { showCategory(c); }
 
-    /** The kind picked on the category on show, or null: none, or the Overview. */
+    /** The kind picked on the category on show, or null: none, one of another's, or the Overview. */
     String pickedOnPage() {
-        return panel.picked != null && BuildAdvice.category(buildCategory) != null && SCREEN.equals(ui.currentScreen) ? panel.picked : null;
+        if (panel.picked == null || !SCREEN.equals(ui.currentScreen)) return null;
+        BuildingsTemplate t = ui.game.getBuildingManager().getTemplateByName(panel.picked);
+        BuildAdvice.Category c = t == null ? null : BuildAdvice.categoryOf(t);
+        return c != null && c.name().equals(buildCategory) ? panel.picked : null;
     }
 
     /** The page on show drawn again: a filter, a tile or a family pressed. */
@@ -3876,7 +3888,8 @@ public final class BuildScreen {
     /**
      * A category's page itself, put in the window through BuildPanel.lay(): what keepMenu runs as a kept draw from the pool, and what
      * KeptBench runs kept and built new for KeptCheck. Every tile is a scope keyed by its building, every group one keyed by its title;
-     * the page remakes what the keyboard reads (pageCards, pendingHint) and refills the order bar once, after the last tile.
+     * the page remakes what the keyboard reads (pageCards, pendingHint) and refills the order bar once, after the last tile. What is new on
+     * it is said over the tiles in the panel (BuildPanel.tiles()) and over the sheet, which the catalogue's two tables fill, wide.
      */
     void drawCategory(BuildAdvice.Category c) {
         Kept.scope("category:" + c.name(), () -> {
@@ -3892,14 +3905,15 @@ public final class BuildScreen {
             orderMeasure = on;
             orderMarket = on == null;
             BuildTiles.Page whole = BuildTiles.of(ui.game, c, all);
-            BuildTiles.Page shown = whole.shown(panel.show, panel.mine && !c.cityBuilds(), panel.sort, narrow ? "" : panel.find);
+            BuildTiles.Page shown = whole.shown(panel.show, panel.mine && !c.cityBuilds(), panel.sort.on(narrow, !c.cityBuilds()), narrow ? "" : panel.find);
 
             // The order bar first: each tile reprices into it as it is drawn (between draws; in one the page refills it once, below).
             orderBar = Kept.scope("order bar", () -> Kept.column(0));
             VBox head = Kept.scope(narrow ? "head" : "wide head", () -> panel.head(c.name(), c, whole, all, narrow));
             Region body = narrow ? Kept.scope("tiles", () -> panel.tiles(c, whole, shown, all, on))
                     : Kept.scope("sheet", () -> catalogue.sheet(c, whole, shown, all));
-            Region fresh = Kept.scope("new strip", () -> newStrip(c));
+            filed(whole);
+            Region fresh = narrow ? null : Kept.scope("new strip", () -> newStrip(c));
             BuildTiles.Tile tile = panel.picked == null ? null : whole.tile(panel.picked);
             VBox foot = Kept.scope("foot", () -> foot(c, whole, tile, narrow));
             showPendingHint();
@@ -3927,6 +3941,18 @@ public final class BuildScreen {
         reprice.run();
     }
 
+    /** Every kind of the page filed in its whole order, whatever is drawn: one no tile is drawn of has none to say its count in. */
+    private void filed(BuildTiles.Page whole) {
+        java.util.Map<String, PageCard> drawn = new java.util.HashMap<>();
+        for (PageCard card : pageCards) drawn.put(card.template().getName(), card);
+        pageCards.clear();
+        for (BuildTiles.Tile t : whole.tiles()) {
+            PageCard card = drawn.get(t.name());
+            if (card != null) pageCards.add(card);
+            else file(t.template(), () -> { });
+        }
+    }
+
     /** What is ordered changed: the keys' caption and the order bar said again. */
     private void ordered() {
         showPendingHint();
@@ -3942,8 +3968,6 @@ public final class BuildScreen {
             card.reprice().run();
             return;
         }
-        // Its tile is folded or filtered away: the card alone.
-        if (chosenReprice != null) chosenReprice.run();
     }
 
     /** A building or a ring the page was opened on (openOnBuilding(), openOn()) is brought to the top once it is laid. */
@@ -4025,6 +4049,12 @@ public final class BuildScreen {
             }));
         }
         return Kept.column(4, say, limits);
+    }
+
+    /** The yard, the import price and the builders in words: the idle foot's limits, for the card's price. */
+    private String limitsWords() {
+        return "Materials: " + formatter.format(ui.game.getConstructionMaterials()) + " in the yard, " + unitPrice(ui.game.getBuildingManager().getConstructionMaterialPrice())
+                + " to import.\nBuilders: " + formatter.format(ui.game.getConstructionOutput()) + " pts a month.";
     }
 
     private static HBox limit(String what, String figure, String tone) {
@@ -4268,8 +4298,13 @@ public final class BuildScreen {
         final String unit = gives;
         grid.add(Kept.scope("gives", () -> figure(f.verb().trim(), kw ? power(f.figure()) : shortOrWhole(f.figure()), Palette.TEXT_HEAD, unit, Palette.TEXT_MUTED, null)), 0, 0);
         boolean afford = f.price() <= ui.game.getCash();
-        grid.add(Kept.scope("price", () -> figure("all in", unitPrice(f.price()), afford ? Palette.GOOD : Palette.BAD,
-                "sticker " + unitPrice(f.sticker()), Palette.TEXT_MUTED, null)), 1, 0);
+        double ground = tile.template().getLandSqFt();
+        grid.add(Kept.scope("price", () -> {
+            VBox box = figure("all in", unitPrice(f.price()), afford ? Palette.GOOD : Palette.BAD,
+                    "sticker " + unitPrice(f.sticker()) + (ground > 0 ? " · " + LandManager.areaWords(ground) : ""), Palette.TEXT_MUTED, null);
+            Kept.tip(box, (ground > 0 ? "It stands on " + LandManager.areaWords(ground) + " of the " + LandManager.areaWords(ui.game.getLandManager().getAvailableSqFt()) + " free.\n" : "") + limitsWords(), 300);
+            return box;
+        }), 1, 0);
         String[] bars = barWords(f, k.measure());
         String of = f.kind() == BuildCard.Kind.OFFICE ? "of its exports" : "of what it adds";
         grid.add(Kept.scope("months", () -> {
@@ -4494,7 +4529,7 @@ public final class BuildScreen {
         });
         // The shortcut, said on the button it stands in for.
         Kept.tip(build, "Where the map itself would put it. Enter builds every count typed on this page; Backspace clears them", 300);
-        Kept.tip(place, "The map comes forward with every " + template.getName() + " lit; one a click, where it fits", 300);
+        Kept.tip(place, "The map comes forward with every " + template.getName() + " lit, and says under the pointer whether one fits there", 300);
         return new Order(row, place, build, count, quoted, reprice);
     }
 
@@ -4504,7 +4539,7 @@ public final class BuildScreen {
     /** The map's button: what a press starts, or that it is started. A pure read. */
     Pieces.Press placePress(BuildingsTemplate t) {
         return placing.on(t) ? new Pieces.Press(Pieces.Look.CREDIT, "Placing on the map", "a click where it fits · Esc stops")
-                : new Pieces.Press(Pieces.Look.GO, PLACE, "its ghost follows the cursor");
+                : new Pieces.Press(Pieces.Look.GO, PLACE, "one a click, where it fits");
     }
 
     /** How many: empty is one. Typed as a number, in short too ("2k"); the arrows step it by its leading digit's unit (MagnitudeSteps). */
@@ -4541,7 +4576,7 @@ public final class BuildScreen {
         Kept.give(field.onKeyPressedProperty(), e -> {
             int way = e.getCode() == javafx.scene.input.KeyCode.UP ? 1 : e.getCode() == javafx.scene.input.KeyCode.DOWN ? -1 : 0;
             if (way == 0) return;
-            long at = Math.max(0, countTyped(field.getText())), next = ham.citybuildersim.MagnitudeSteps.count(at, way * ham.citybuildersim.MagnitudeSteps.of(at, 1)[0]);
+            long at = Math.max(0, countTyped(field.getText())), next = Math.min(COUNT_MOST, ham.citybuildersim.MagnitudeSteps.count(at, way * ham.citybuildersim.MagnitudeSteps.of(at, 1)[0]));
             field.setText(next > 0 ? Long.toString(next) : "");
             field.positionCaret(field.getText().length());
             e.consume();
@@ -4549,12 +4584,15 @@ public final class BuildScreen {
         return field;
     }
 
-    /** What is typed in the count: a whole number, with a thousand's comma or "k" and "m" for thousands and millions; 0 for nothing and for anything else. */
+    /** The most a count may be: a billion of a kind, past anything a city has ground for, so a page's counts add up. */
+    static final long COUNT_MOST = 1_000_000_000L;
+
+    /** What is typed in the count: a whole number, with a thousand's comma or "k" and "m" for thousands and millions, COUNT_MOST at most; 0 for nothing and for anything else. */
     static long countTyped(String typed) {
         String s = typed == null ? "" : typed.replace(",", "").replace(" ", "").toLowerCase();
         if (!s.matches("[0-9]{1,15}(\\.[0-9]{1,6})?[km]?")) return 0;
         double by = s.endsWith("k") ? 1e3 : s.endsWith("m") ? 1e6 : 1;
-        return (long) Math.min(1e15, Math.floor(Double.parseDouble(by > 1 ? s.substring(0, s.length() - 1) : s) * by + 1e-6));
+        return (long) Math.min(COUNT_MOST, Math.floor(Double.parseDouble(by > 1 ? s.substring(0, s.length() - 1) : s) * by + 1e-6));
     }
 
     /** Whether the order bar is a market page's, which has no measure to draw. */
@@ -6156,6 +6194,11 @@ public final class BuildScreen {
      * drawn again.
      */
     boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
+        return placeRun(run, from, () -> handleAllBuildingMenus(from.title(), from.categories()));
+    }
+
+    /** ...drawing what is given once it is placed, in the place of the page it was ordered from (PlaceGhost's order from the bare ground): a refusal and a gap in the money have their own pages either way. */
+    boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, Runnable then) {
         if (run.isEmpty()) return false;
         Game g = ui.game;
         int ahead = g.buildRunAhead(run);
@@ -6165,7 +6208,7 @@ public final class BuildScreen {
             showBuildFunding(run, from);
             return false;
         }
-        return goAhead(run, from, null);
+        return goAhead(run, from, null, then);
     }
 
     /**
@@ -6186,9 +6229,13 @@ public final class BuildScreen {
      * @param paper the loan just issued for the run, in words ("20-year bond"), or null for none
      */
     private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper) {
+        return goAhead(run, from, paper, () -> handleAllBuildingMenus(from.title(), from.categories()));
+    }
+
+    private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper, Runnable then) {
         Placed p = placeInTurn(run, from);
         if (p.stop() == Game.BuildResult.SUCCESS) {
-            handleAllBuildingMenus(from.title(), from.categories());
+            then.run();
             return true;
         }
         BuildingsTemplate t = p.left().keySet().iterator().next();

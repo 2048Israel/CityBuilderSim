@@ -6,11 +6,11 @@ import ham.citybuildersim.BuildingType;
 import ham.citybuildersim.BuildingVisual;
 import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.CityLand;
-import ham.citybuildersim.CityMap;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.Landmasses;
+import ham.citybuildersim.LandManager;
 import ham.citybuildersim.MapBuildings;
 import ham.citybuildersim.MapFrame;
-import ham.citybuildersim.World;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -31,8 +31,8 @@ import java.util.EnumSet;
  * WHAT IT DOES NOT DO
  *
  * THE MODEL HAS NO PLACE FOR A BUILDING. The map gives one its plot when it opens (CityMap), so a click orders one exactly as the card's
- * "on the best plot" does, and the tag says so. What the ghost reads is what the map shows: the city's own ground, dry, with nothing
- * drawn on it. A kind the map places by its own rule - a mine on its field's sites, a work on the shore or at sea, a road, a track, a
+ * "on the best plot" does, and the tag says so. What the ghost reads is what the map shows (MapView.under()): the city's own ground, dry
+ * and no steeper than a building stands on, with nothing drawn on it. A kind the map places by its own rule - a mine on its field's sites, a work on the shore or at sea, a road, a track, a
  * bridge - has no ghost of a plot, and its tag says that instead.
  *
  * STARTED by start() - from Build's card or from anywhere on the ground - and stopped by Esc, the card's button pressed again, another
@@ -43,11 +43,14 @@ final class PlaceGhost implements MapView.Ghost {
     /** The scale the map comes to, where its buildings are not drawn one by one: pixels a plot. */
     static final double SCALE = 2 * MapFrame.L0_FROM;
 
-    /** Points of a footprint's side that are read, at most. */
+    /** Points of a footprint's side whose owner is asked of the land, at most. */
     static final int POINTS = 5;
 
-    /** What its tag says where it goes. */
-    static final String FITS = "fits";
+    /** What its tag says where it goes, and why it does not: too far out, or the ground's reason. */
+    static final String FITS = "fits", CLOSER = "closer in to place it", NOT_OURS = "not the city's ground", WATER = "water", STEEP = "steep ground";
+
+    /** Between its tag and the edge of the map's room, and from the pointer to the tag: across and down (px). */
+    private static final double EDGE = 6, ACROSS = 16, DOWN = 18;
 
     private final UserInterface ui;
     private final BuildScreen build;
@@ -57,13 +60,13 @@ final class PlaceGhost implements MapView.Ghost {
         this.build = build;
     }
 
-    /** The kind being placed, or null. */
+    /** The kind being placed, or null (kind() is the one of the city on show). */
     private BuildingsTemplate what;
 
-    /** What one order of it meets, as last read, and of which month and means. */
+    /** What one order of it meets, as last read, and of which month, means and landmass (a port's, where its card picks one). */
     private Read read;
 
-    private record Read(int month, int onSite, double cash, double land, BuildCard.Verdict verdict) { }
+    private record Read(int month, int onSite, double cash, double land, int landmass, BuildCard.Verdict verdict) { }
 
     /** The plot under the cursor for it: whether it goes there, and in words. */
     record Fit(boolean fits, String words) { }
@@ -71,8 +74,16 @@ final class PlaceGhost implements MapView.Ghost {
     boolean on() { return what != null; }
     boolean on(BuildingsTemplate t) { return what != null && t != null && what.getId() == t.getId(); }
 
-    /** The kind being placed, or null. */
-    BuildingsTemplate kind() { return what; }
+    /** The kind being placed, the city on show's own - a replay's month is loaded over the last one, or is another Game (REV-UX7B) - or null. */
+    BuildingsTemplate kind() {
+        if (what == null) return null;
+        BuildingsTemplate now = ui.game == null ? null : ui.game.getBuildingManager().getTemplate(what.getId());
+        if (now != what) {
+            what = now;
+            read = null;
+        }
+        return what;
+    }
 
     /** Starts placing a kind, or goes on with another: the page folds to its panel if it is wide, and the map comes to where its buildings are drawn one by one. */
     void start(BuildingsTemplate t) {
@@ -83,6 +94,7 @@ final class PlaceGhost implements MapView.Ghost {
         MapView map = map();
         if (map == null || what == null) return;
         map.ghost(this);
+        map.takeKeys();     // Esc is the map's, not the count's field its card may have been typed in
         closer(map);
         // ...and every one of its kind lit (MapCards.place()).
         ui.frame.cards.place(ui.frame.modeName());
@@ -101,6 +113,10 @@ final class PlaceGhost implements MapView.Ghost {
     /** With the frame at every draw: it goes on over the bare ground and beside Build's pages, and stops anywhere else. */
     void place(String mode) {
         if (what == null) return;
+        if (kind() == null) {
+            stop();
+            return;
+        }
         boolean stays = "ground".equals(mode) && !ui.landScreen.mapView().landTools()
                 || "panel".equals(mode) && BuildScreen.SCREEN.equals(ui.currentScreen);
         if (!stays) stop();
@@ -109,7 +125,7 @@ final class PlaceGhost implements MapView.Ghost {
 
     /** What is lit while it is placed: every one of its kind. */
     MapBuildings.Lit set() {
-        BuildingsTemplate t = what;
+        BuildingsTemplate t = kind();
         return t == null ? null : MapBuildings.of(ui.game, "placing|" + t.getId(), t.getName(), k -> k.getId() == t.getId());
     }
 
@@ -146,30 +162,28 @@ final class PlaceGhost implements MapView.Ghost {
     /** What one order of it meets now (BuildCard.verdict()), read once for the same month and means. */
     private BuildCard.Verdict verdict() {
         Game g = ui.game;
-        Read now = new Read(g.getMonth(), g.getBuildingManager().getUnderConstruction(), g.getCash(), g.getLandManager().getAvailableSqFt(), null);
-        if (read == null || read.month != now.month || read.onSite != now.onSite || read.cash != now.cash || read.land != now.land) {
-            read = new Read(now.month, now.onSite, now.cash, now.land, BuildCard.verdict(g, what, 1));
+        LandManager land = g.getLandManager();
+        Read now = new Read(g.getMonth(), g.getBuildingManager().getUnderConstruction(), g.getCash(), land.getAvailableSqFt(),
+                land.getLandmasses().portLandmass(what.getId(), Landmasses.CHOSEN), null);
+        if (read == null || read.month != now.month || read.onSite != now.onSite || read.cash != now.cash || read.land != now.land || read.landmass != now.landmass) {
+            read = new Read(now.month, now.onSite, now.cash, now.land, now.landmass, BuildCard.verdict(g, what, 1));
         }
         return read.verdict;
     }
 
-    /** Whether it goes where the cursor is, and why not: what holds the order first, then the plots. */
+    /** Whether it goes where the cursor is, and why not: nowhere the plane is not drawn (REV-UX7B), then what holds the order, then the plots. */
     Fit fit(double sx, double sy) {
+        MapView map = map();
+        MapFrame f = map == null || kind() == null ? null : map.planeFrame();
+        if (f == null) return new Fit(false, CLOSER);
         Pieces.Press press = build.orderPress(verdict(), 1, what);
         if (press.look() == Pieces.Look.HELD) return new Fit(false, press.main());
-        String how = press.look() == Pieces.Look.CREDIT ? " on credit" : "";
-        if (mapPicks(what)) return new Fit(true, "the map picks where it stands" + (how.isEmpty() ? "" : "," + how));
-        MapView map = map();
-        MapFrame f = map == null ? null : map.planeFrame();
-        if (f == null || f.level() != MapFrame.L0) return new Fit(false, "closer in to place it");
+        String how = press.look() == Pieces.Look.CREDIT ? ", on credit" : "";
+        if (mapPicks(what)) return new Fit(true, "the map picks where it stands" + how);
+        if (f.level() != MapFrame.L0) return new Fit(false, CLOSER);
         long[] box = box(f, sx, sy);
-        String no = blocked(box);
-        if (no != null) return new Fit(false, no);
-        // What is at the pointer itself first, then what else its footprint would stand on.
-        CityMap.Standing at = map.buildingAt(sx, sy);
-        BuildingsTemplate stands = at == null ? null : ui.game.getBuildingManager().getTemplate(at.type());
-        String there = stands != null ? stands.getName() : map.standsUnder(box[0], box[1], box[2], box[3]);
-        return there == null ? new Fit(true, FITS + (how.isEmpty() ? "" : "," + how)) : new Fit(false, there + " is there");
+        String no = others(box) ? NOT_OURS : map.under(box[0], box[1], box[2], box[3], (long) Math.floor(f.plotX(sx)), (long) Math.floor(f.plotY(sy)));
+        return no == null ? new Fit(true, FITS + how) : new Fit(false, no);
     }
 
     /** Its footprint about the cursor: the plots x0 to x1 and y0 to y1, the last not in it. */
@@ -179,16 +193,11 @@ final class PlaceGhost implements MapView.Ghost {
         return new long[] { x, y, x + side[0], y + side[1] };
     }
 
-    /** Why the ground under it is no place for it: not the city's, or wet; null for none. */
-    private String blocked(long[] box) {
+    /** Whether any of the points of its footprint is not the city's: asked of the land before the map's tiles are, which far ground may have none of. */
+    private boolean others(long[] box) {
         CityLand land = ui.game.getCityLand();
-        World world = World.of(land.key());
-        boolean wet = false;
-        for (long y : points(box[1], box[3])) for (long x : points(box[0], box[2])) {
-            if (!land.ownsPlot(x, y)) return "not the city's ground";
-            wet |= !World.dry(world.terrainAt(x, y));
-        }
-        return wet ? "water" : null;
+        for (long y : points(box[1], box[3])) for (long x : points(box[0], box[2])) if (!land.ownsPlot(x, y)) return true;
+        return false;
     }
 
     /** The points read along a side, both ends among them. */
@@ -206,7 +215,7 @@ final class PlaceGhost implements MapView.Ghost {
     private final Font nameFont = Palette.Fonts.sansStrongFont(Palette.SIZE_LABEL), wordsFont = Palette.Fonts.sansFont(Palette.SIZE_CAPTION);
 
     @Override public void draw(GraphicsContext gc, MapFrame f, double sx, double sy) {
-        if (what == null) return;
+        if (kind() == null) return;
         Fit fit = fit(sx, sy);
         BuildingLook.Look look = BuildingLook.of(what);
         Color edge = Color.web(fit.fits() ? Palette.GOOD : Palette.BAD);
@@ -230,9 +239,9 @@ final class PlaceGhost implements MapView.Ghost {
         String[] lines = { name, words, "a click orders one; its plot is the map's when it opens · Esc stops" };
         for (int i = 0; i < lines.length; i++) w = Math.max(w, TimeChart.textWidth(lines[i], i == 0 ? nameFont : wordsFont));
         w += 16;
-        double h = 50, x = sx + 16, y = sy + 18;
-        if (x + w > f.width() - 6) x = sx - 16 - w;
-        if (y + h > f.height() - 6) y = sy - 18 - h;
+        double h = 50;
+        double[] at = tagAt(sx, sy, w, h, "panel".equals(ui.frame.modeName()) ? Frame.PANEL_WIDTH : 0, map().cardsWidth(), f.height() - ui.frame.ticket.covers());
+        double x = at[0], y = at[1];
         gc.setFill(Color.web(Palette.RAISED, 0.94));
         gc.fillRoundRect(x, y, w, h, 8, 8);
         gc.setStroke(tone);
@@ -251,15 +260,22 @@ final class PlaceGhost implements MapView.Ghost {
         gc.setTextBaseline(VPos.BASELINE);
     }
 
+    /** Where the tag stands, {left, top}: right of and under the pointer, or the other side of it where what stands over the map would cover it - the page at the left, the needs at the right, the ticket at the foot. */
+    static double[] tagAt(double sx, double sy, double w, double h, double left, double right, double foot) {
+        double x = sx + ACROSS + w > right - EDGE ? sx - ACROSS - w : sx + ACROSS;
+        double y = sy + DOWN + h > foot - EDGE ? sy - DOWN - h : sy + DOWN;
+        return new double[] { Math.max(left + EDGE, Math.min(x, right - EDGE - w)), Math.max(EDGE, Math.min(y, foot - EDGE - h)) };
+    }
+
     /** A click on the ground: one ordered where it fits, through the path every order takes; where it does not, nothing - the tag has said why. */
     @Override public void click(double sx, double sy) {
-        if (what == null || !fit(sx, sy).fits()) return;
+        if (!fit(sx, sy).fits()) return;
         BuildingsTemplate t = what;
-        boolean ground = "ground".equals(ui.frame.modeName());
         BuildAdvice.Category on = BuildAdvice.categoryOf(t);
-        boolean placed = build.placeRun(BuildScreen.runOf(t, 1), on == null
-                ? new BuildScreen.RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false) : new BuildScreen.RunFrom(on.name(), on.types(), false));
-        // From the bare ground the order leaves the player on it, with the next to place.
-        if (placed && ground) ui.frame.showGround();
+        BuildScreen.RunFrom from = on == null
+                ? new BuildScreen.RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false) : new BuildScreen.RunFrom(on.name(), on.types(), false);
+        // From the bare ground the order leaves the player on it, and what stands over it as it was, with the next to place.
+        if ("ground".equals(ui.frame.modeName())) build.placeRun(BuildScreen.runOf(t, 1), from, ui::redraw);
+        else build.placeRun(BuildScreen.runOf(t, 1), from);
     }
 }

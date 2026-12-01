@@ -125,6 +125,9 @@ public final class BorrowTicket {
         if (!m.equals(StackPane.getMargin(box))) StackPane.setMargin(box, m);
     }
 
+    /** What it covers of the map's foot (px): the tag of a kind being placed stands clear of it (UX7). */
+    double covers() { return showing() ? box.getHeight() + FOOT + over : 0; }
+
     /** The toasts stand over it while it is out. */
     private void toasts() { ui.toastsOver(showing() ? box.getHeight() + FOOT + over - SIDE : 0); }
 

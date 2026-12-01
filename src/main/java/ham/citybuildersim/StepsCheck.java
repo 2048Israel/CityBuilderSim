@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.BuildTiles;
 import ham.citybuildersim.ui.KeptBench;
 import javafx.application.Platform;
 import java.io.OutputStream;
@@ -20,6 +21,11 @@ import java.util.concurrent.TimeUnit;
  * 3. The city's live lot API reads its price index, currency unit and minimum.
  * 4. Real presses on a large building card and a large fund transfer move
  *    large figures, and the card's next labels follow the new magnitude.
+ * 5. (UX7) On Build's page a count typed on a tile that is folded or filtered
+ *    away is an order of the page: the bar, its keys' caption, Enter and
+ *    Backspace have it; what empties a page is said; a ring opened from
+ *    another screen is on show whatever was filtered; a billion of three
+ *    kinds is three billion.
  * Restoring the old fixed lots or fixed UI steps must fail this harness.
  */
 public final class StepsCheck {
@@ -61,6 +67,154 @@ public final class StepsCheck {
         Arrays.fill(spends, 1);
         Arrays.fill(feeSpends, 1);
         game.getPriceIndex().takeMonth(prices, spends, fees, feeSpends, month);
+    }
+
+    static long site(Game g, String name) { return g.getBuildingManager().underConstructionByName(name); }
+
+    /** Whether a run of five of a kind is placed at once: its ground, its licences and the cash are there. */
+    static boolean goes(Game g, BuildTiles.Tile t) {
+        BuildCard.VerdictKind v = BuildCard.verdict(g, t.template(), 5).kind();
+        return v == BuildCard.VerdictKind.MONTHS && !t.template().isBridge() && !t.template().standsAtSea();
+    }
+
+    /** Section 5: Build's page in the panel, its families folded and its filters pressed as a player presses them. */
+    static void hiddenOrders(Game game) throws Exception {
+        out.println("--- 5. Build's page: a count on a tile not drawn is an order, what empties it is said, a ring opened is on show ---");
+        fx(() -> {
+            game.setCashForTest(Founding.WEALTHY_CASH * 100);
+            game.getLandManager().setOwnedSqFt(game.getLandManager().getOwnedSqFt() + 1e9);
+            KeptBench bench = new KeptBench(game);
+            bench.narrow(true);
+            BuildAdvice.Category industry = BuildAdvice.category(BuildAdvice.INDUSTRY);
+            BuildTiles.Page tiles = BuildTiles.of(game, industry, CityNeeds.measure(game, CityNeeds.PLAIN));
+            // Three kinds that go ahead, the first of one family and the others of two more.
+            java.util.List<BuildTiles.Tile> pick = new java.util.ArrayList<>();
+            java.util.List<String> families = new java.util.ArrayList<>();
+            for (BuildTiles.Fold f : tiles.folds()) for (BuildTiles.Tile t : f.tiles()) {
+                if (pick.size() == 3 || families.contains(f.family().label()) || t.onSite().all() > 0 || !goes(game, t)) continue;
+                pick.add(t);
+                families.add(f.family().label());
+            }
+            check("fixture: three of Industry's kinds go ahead, of three families " + families, pick.size() == 3);
+            if (pick.size() < 3) return null;
+            String x = pick.get(0).name(), y = pick.get(1).name(), z = pick.get(2).name();
+            KeptBench.Page page = bench.build("UX7 hidden orders", BuildAdvice.INDUSTRY, Map.of());
+            bench.home(page);
+            bench.drawKept(page);
+            check("fixture: " + y + "'s tile clicked is the foot's card", bench.buildClick(y) && y.equals(bench.buildPicked()));
+            bench.drawKept(page);
+            bench.buildType("2");
+            bench.buildClick(x);
+            bench.drawKept(page);
+            check("fixture: " + families.get(0) + "'s header pressed folds it, " + x + "'s card still at the foot", bench.buildPressFamily(families.get(0)));
+            bench.drawKept(page);
+            check("...its tile not drawn", !bench.buildTileNames().contains(x) && bench.buildTileNames().contains(y) && x.equals(bench.buildPicked()) && bench.buildField() != null);
+            bench.buildType("5");
+            check("A COUNT TYPED ON A FOLDED TILE IS IN THE BAR with the other's", bench.buildBarSays("5 × " + x) && bench.buildBarSays("2 × " + y));
+            bench.buildClick(y);
+            bench.drawKept(page);
+            bench.buildType("");
+            check("...and alone, the keys' caption on the page", bench.buildBarSays("5 × " + x) && bench.buildHint());
+            check("BACKSPACE CLEARS IT", bench.buildBackspace() && bench.buildOrdered(x) == 0 && !bench.buildHint());
+            bench.buildType("2");
+            bench.buildPick(x);
+            bench.drawKept(page);
+            bench.buildType("5");
+            long wasX = site(game, x), wasY = site(game, y);
+            boolean built = quiet(bench::buildEnter);
+            check("ENTER PLACES IT, as the tip on Build says: 5 " + x + " and 2 " + y + " (" + (site(game, x) - wasX) + ", " + (site(game, y) - wasY) + ")",
+                    built && site(game, x) == wasX + 5 && site(game, y) == wasY + 2 && bench.buildOrdered(x) == 0);
+            bench.drawKept(page);
+
+            bench.buildPressFamily(families.get(0));
+            bench.drawKept(page);
+            bench.buildClick(z);
+            bench.drawKept(page);
+            check("fixture: the city's own pressed, with none of " + z + " on its order", bench.buildPress("The city's own"));
+            bench.drawKept(page);
+            check("...its tile is not drawn, the one the city ordered is, and its card is at the foot", !bench.buildTileNames().contains(z) && bench.buildTileNames().contains(x)
+                    && z.equals(bench.buildPicked()) && bench.buildField() != null);
+            bench.buildType("4");
+            long wasZ = site(game, z);
+            bench.buildPick(x);
+            bench.drawKept(page);
+            check("...and one filtered away is too", bench.buildBarSays("4 × " + z) && bench.buildHint());
+            boolean four = quiet(bench::buildEnter);
+            check("...and Enter places it (" + (site(game, z) - wasZ) + ")", four && site(game, z) == wasZ + 4);
+
+            // What empties a page: a category with kinds needed now and none of the city's.
+            String empty = null;
+            for (BuildAdvice.Category c : BuildAdvice.categories()) {
+                if (c.cityBuilds() || empty != null) continue;
+                BuildTiles.Page p = BuildTiles.of(game, c, CityNeeds.measure(game, CityNeeds.PLAIN));
+                if (p.count(BuildTiles.Show.NEEDED, false) > 0 && p.count(BuildTiles.Show.ALL, true) == 0) empty = c.name();
+            }
+            check("fixture: a market page with kinds needed now and none of the city's (" + empty + ")", empty != null);
+            bench.buildOpen(empty == null ? BuildAdvice.INDUSTRY : empty);
+            bench.drawKept(page);
+            check("fixture: Needed now pressed, with the city's own on", bench.buildPress("Needed now"));
+            bench.drawKept(page);
+            check("...the page is empty", bench.buildTileNames().isEmpty());
+            check("AN EMPTY PAGE DOES NOT SAY THE CITY IS SHORT OF NOTHING where it is the city's own that empties it", !bench.buildBarSays("short of nothing"));
+            check("...it names what hides the rest", bench.buildBarSays("No building here passes") && bench.buildBarSays("Needed now, The city's own"));
+
+            // A ring opened from another screen, the filters of another page still on.
+            String city = null;
+            int at = -1;
+            String kind = null;
+            for (BuildAdvice.Category c : BuildAdvice.categories()) {
+                if (!c.cityBuilds() || at >= 0) continue;
+                for (BuildTiles.Fold f : BuildTiles.of(game, c, CityNeeds.measure(game, CityNeeds.PLAIN)).folds()) for (BuildTiles.Cluster k : f.clusters()) {
+                    if (at >= 0 || k.measure() == null || k.tiles().stream().anyMatch(BuildTiles.Tile::needed)) continue;
+                    city = c.name();
+                    at = BuildAdvice.measuresOf(city).indexOf(k.measure());
+                    kind = k.tiles().get(0).name();
+                }
+            }
+            check("fixture: a ring none of whose kinds is needed now (" + city + ", " + kind + ")", at >= 0);
+            if (at < 0) return null;
+            bench.buildOpen(city);
+            bench.drawKept(page);
+            check("...the filter still on hides its group whole", !bench.buildTileNames().contains(kind));
+            bench.buildOpenOn(city, at);
+            bench.drawKept(page);
+            check("A RING OPENED FROM ANOTHER SCREEN IS ON SHOW, whatever was filtered", bench.buildTileNames().contains(kind));
+
+            // The catalogue's own columns, pressed, and what the panel makes of them.
+            bench.home(page);
+            bench.drawKept(page);
+            java.util.List<String> order = bench.buildTileNames();
+            bench.narrow(false);
+            bench.drawKept(page);
+            check("fixture: wide, the column of names pressed", bench.buildPress("BUILDING"));
+            bench.drawKept(page);
+            java.util.List<String> byName = bench.buildTileNames();
+            bench.narrow(true);
+            bench.drawKept(page);
+            check("a sort of the catalogue's own columns orders the catalogue", !byName.equals(order) && new java.util.HashSet<>(byName).equals(new java.util.HashSet<>(order)));
+            check("...and leaves the panel, whose menu has none such, in the game's order", bench.buildTileNames().equals(order) && bench.buildBarShows("Sort ▾"));
+
+            // A count as long as a field takes, of three kinds.
+            bench.home(page);
+            bench.drawKept(page);
+            for (String n : new String[] { x, y, z }) {
+                bench.buildPick(n);
+                bench.drawKept(page);
+                bench.buildType("1000000000");
+            }
+            check("fixture: a billion of each of three kinds is typed", bench.buildOrdered(x) == 1_000_000_000L && bench.buildOrdered(y) == 1_000_000_000L && bench.buildOrdered(z) == 1_000_000_000L);
+            check("THEIR UNITS ARE THREE BILLION on the bar's button " + bench.buildPresses(), bench.buildPresses().stream().anyMatch(p -> p.startsWith("Build 3,000,000,000 ")));
+            bench.buildType("999999999999999");
+            check("...and no count is typed past a billion", bench.buildOrdered(z) == 1_000_000_000L);
+            return null;
+        });
+    }
+
+    static <T> T quiet(java.util.concurrent.Callable<T> call) throws Exception {
+        try (PrintStream quiet = new PrintStream(OutputStream.nullOutputStream())) {
+            System.setOut(quiet);
+            try { return call.call(); } finally { System.setOut(out); }
+        }
     }
 
     public static void main(String[] args) throws Exception {
@@ -214,6 +368,7 @@ public final class StepsCheck {
                     check("the actual fund has exactly two positive magnitude steps", presses == by.length);
                     return null;
                 });
+                hiddenOrders(game);
             } finally { Platform.exit(); }
         }
         out.println("StepsCheck: " + fails + " failures");

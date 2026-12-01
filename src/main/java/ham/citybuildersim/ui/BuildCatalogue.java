@@ -57,7 +57,7 @@ final class BuildCatalogue {
         flow.setRowValignment(VPos.TOP);
         build.wrapToScroller(flow);
         if (shown.folds().isEmpty()) {
-            flow.getChildren().add(Kept.scope("empty", () -> build.panel.noneShown()));
+            flow.getChildren().add(Kept.scope("empty", () -> build.panel.noneShown(c, false)));
             return flow;
         }
         List<Part> parts = new ArrayList<>();
@@ -161,6 +161,13 @@ final class BuildCatalogue {
         of.setMinHeight(Region.USE_PREF_SIZE);
         of.setStyle(BuildScreen.wordsAt(8.5, k.supply() != null && k.supply().isShort() ? BuildPanel.supplyTone(k.supply()) : Palette.TEXT_MUTED));
         VBox side = Kept.column(0, name, of);
+        if (k.measure() != null) {
+            side.getChildren().add(Kept.scope("why", () -> {
+                HBox row = Kept.row(0, build.panel.whyDoor(k.measure()));
+                row.setMinHeight(Region.USE_PREF_SIZE);
+                return row;
+            }));
+        }
         side.setMinWidth(GROUP);
         side.setPrefWidth(GROUP);
         side.setMaxWidth(GROUP);
@@ -218,7 +225,7 @@ final class BuildCatalogue {
         Kept.tip(priced, bars[0], 400);
 
         HBox owner = Kept.row(4);
-        if (t.investors() != null) {
+        if (t.weighed()) {
             double makes = t.investors().estimate();
             if (t.loses()) owner.getChildren().add(Kept.scope("loses", () -> BuildPanel.mark(BuildPanel.TRIANGLE, Palette.WARN, 10, 9)));
             owner.getChildren().add(Kept.scope("makes", () -> {

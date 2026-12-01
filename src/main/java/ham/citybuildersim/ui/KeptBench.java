@@ -2370,6 +2370,15 @@ public final class KeptBench {
         return l == null ? null : l.getText();
     }
 
+    /** How many of those strips the page has (UX7). */
+    public int buildNewStrips() {
+        int[] n = {0};
+        each(column, node -> {
+            if (node instanceof Label l && l.getText() != null && l.getText().startsWith("New: ")) n[0]++;
+        });
+        return n[0];
+    }
+
     /** The category buttons at the Build page's head that carry the discovery's dot (R5), ringed so that it is told from a need's, by their names. */
     public List<String> buildNewDots() {
         List<String> out = new ArrayList<>();
@@ -2475,6 +2484,48 @@ public final class KeptBench {
     public static List<String> buildSorts() {
         return java.util.Arrays.stream(BuildTiles.Sort.values()).map(Enum::name).toList();
     }
+
+    /* ----- pressed, as the player's pointer and keys do (UX7) ----- */
+
+    /** A family's header clicked, by its name: folds or unfolds it. False when the page has none such. */
+    public boolean buildPressFamily(String name) {
+        return clicked(find(column, Region.class, r -> r.getProperties().get(BuildPanel.FAMILY) instanceof BuildingLook.Family f && f.label().equals(name)));
+    }
+
+    /** A filter clicked - "All", "Needed now", "Can staff", "The city's own" - or a column's head of the catalogue, by the words it starts with. */
+    public boolean buildPress(String words) {
+        return clicked(find(column, Label.class, l -> l.getText() != null && l.getText().startsWith(words) && l.getOnMouseClicked() != null));
+    }
+
+    private static boolean clicked(Node n) {
+        if (n == null) return false;
+        click(n);
+        return true;
+    }
+
+    /** Enter on the page (UserInterface's key filter): whether there was anything to build. */
+    public boolean buildEnter() { return ui.buildScreen.buildPending(); }
+
+    /** ...and Backspace: whether anything was cleared. */
+    public boolean buildBackspace() { return ui.buildScreen.clearPending(); }
+
+    /** Whether the keys' caption is on the page. */
+    public boolean buildHint() {
+        Label l = find(column, Label.class, x -> x.getText() != null && x.getText().startsWith("↵ builds"));
+        return l != null && l.isVisible() && l.isManaged();
+    }
+
+    /** What the page's buttons say, each Build among them: the card's and the order bar's. */
+    public List<String> buildPresses() {
+        List<String> out = new ArrayList<>();
+        each(column, n -> {
+            if (n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null && b.press().main().startsWith("Build")) out.add(b.press().main());
+        });
+        return out;
+    }
+
+    /** A ring opened from another screen's door (BuildScreen.openOn()), by its place on a city category. */
+    public void buildOpenOn(String category, int i) { ui.buildScreen.openOn(BuildAdvice.measuresOf(category).get(i)); }
 
     /** The count a building has dialled up on its card. */
     public long buildOrdered(String building) {

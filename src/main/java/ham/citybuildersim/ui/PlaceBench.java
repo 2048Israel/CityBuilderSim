@@ -26,6 +26,9 @@ public final class PlaceBench {
     /** How long the map's worker is given to paint what is in view (ms). */
     private static final long PAINT_MS = 180_000;
 
+    /** What the map's pulses are given to draw what was asked of them (ms). */
+    private static final int FRAME_MS = 150;
+
     /** What a point of the view is looked for by: the tag's words, and whether it fits there. */
     public interface Want { boolean of(String words, boolean fits); }
 
@@ -103,15 +106,25 @@ public final class PlaceBench {
         return null;
     }
 
-    /** Started from anywhere, as the console will (UX14). */
+    /** Started from anywhere, as the console will (UX14); by its name, the city on show's. */
+    public void start(String building) throws Exception {
+        start(fx(() -> ui.game.getBuildingManager().getTemplateByName(building)));
+    }
     public void start(BuildingsTemplate t) throws Exception {
         fx(() -> { ui.buildScreen.placing.start(t); return null; });
         map.frame.redraw();
     }
 
-    /** The view once its tiles are painted. */
+    /** The view once a frame of it as the city now stands is drawn and its tiles are painted. */
     public void painted() throws Exception {
-        if (!map.frame.mapIdle(PAINT_MS)) throw new IllegalStateException("the map's tiles are not painted after " + PAINT_MS + " ms");
+        frames(1);
+        long until = System.currentTimeMillis() + PAINT_MS;
+        // Not mapIdle(): boats and trains in view keep its frames going for ever.
+        while (!fx(() -> ui.landScreen.mapView().viewSettled())) {
+            if (System.currentTimeMillis() > until) throw new IllegalStateException("the map's tiles are not painted after " + PAINT_MS + " ms");
+            Thread.sleep(40);
+        }
+        frame();
     }
 
     /** What the tag says with the pointer at a point of the map. */
@@ -151,11 +164,206 @@ public final class PlaceBench {
                     true, false, true, null));
             return null;
         });
-        map.frame.redraw();
+        frame();
     }
 
     /** Whether the pointer is the one a kind is placed by. */
     public boolean crosshair() throws Exception { return fx(() -> canvas(ui.frame.ground).getCursor() == javafx.scene.Cursor.CROSSHAIR); }
+
+    /** The pointer taken off the map, as the mouse does. */
+    public void leave() throws Exception {
+        fx(() -> {
+            Event.fireEvent(canvas(ui.frame.ground), new MouseEvent(MouseEvent.MOUSE_EXITED, 0, 0, 0, 0, MouseButton.NONE, 0, false, false, false, false, false, false, false,
+                    true, false, true, null));
+            return null;
+        });
+        frame();
+    }
+
+    /** A frame of the map's own, and nothing drawn for it: the pulses a press is given. */
+    private void frame() throws Exception {
+        Thread.sleep(FRAME_MS);
+        fx(() -> null);
+    }
+
+    /** A point pressed and let go as many times over as a quick hand does it: the window counts them, 1, 2 and on. */
+    public void clicks(double sx, double sy, int times) throws Exception {
+        fx(() -> {
+            Canvas c = canvas(ui.frame.ground);
+            javafx.geometry.Point2D at = c.localToScene(sx, sy);
+            for (int i = 1; i <= times; i++) for (javafx.event.EventType<MouseEvent> e : java.util.List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED)) {
+                Event.fireEvent(c, new MouseEvent(e, at.getX(), at.getY(), 0, 0, MouseButton.PRIMARY, i, false, false, false, false, e == MouseEvent.MOUSE_PRESSED, false, false,
+                        true, false, true, null));
+            }
+            return null;
+        });
+        map.frame.redraw();
+    }
+
+    /** The colours its edge is drawn in: where it goes, and where it does not. */
+    public static int edge(boolean fits) {
+        javafx.scene.paint.Color c = javafx.scene.paint.Color.web(fits ? Palette.GOOD : Palette.BAD);
+        return 0xff000000 | (int) Math.round(c.getRed() * 255) << 16 | (int) Math.round(c.getGreen() * 255) << 8 | (int) Math.round(c.getBlue() * 255);
+    }
+
+    /** Its footprint's box on the canvas with the pointer at a point, {left, top, right, bottom}. */
+    public double[] boxAt(double sx, double sy) throws Exception {
+        return fx(() -> {
+            MapFrame f = ui.landScreen.mapView().planeFrame();
+            int[] side = ham.citybuildersim.BuildingVisual.footprint(ham.citybuildersim.BuildingVisual.of(ui.buildScreen.placing.kind()));
+            long x = Math.round(f.plotX(sx) - side[0] / 2.0), y = Math.round(f.plotY(sy) - side[1] / 2.0);
+            return new double[] { f.screenX(x), f.screenY(y), f.screenX(x + side[0]), f.screenY(y + side[1]) };
+        });
+    }
+
+    /** The map's room clear of what stands over it: {left, foot, right}. */
+    public double[] room() throws Exception {
+        return fx(() -> {
+            MapView m = ui.landScreen.mapView();
+            Canvas c = canvas(ui.frame.ground);
+            double foot = c.getHeight();
+            if (ui.frame.ticket.showing()) foot = c.sceneToLocal(ui.frame.ticket.box.localToScene(0, 0)).getY();
+            return new double[] { "panel".equals(ui.frame.modeName()) ? Frame.PANEL_WIDTH : 0, foot, m.cardsWidth() };
+        });
+    }
+
+    /** The borrow ticket opened over the bare ground, and whether it is out. */
+    public void ticket() throws Exception {
+        fx(() -> { ui.frame.ticket.open(); return null; });
+        map.frame.redraw();
+    }
+    public boolean ticketOut() throws Exception { return fx(() -> ui.frame.ticket.showing()); }
+
+    /** The category Build is on, which its rail button opens. */
+    public String category() throws Exception { return fx(() -> ui.buildScreen.buildCategory); }
+
+    /** The card's count on the page's foot typed into, the focus left in it; whether the window says a field is being typed in. */
+    public boolean type(String words) throws Exception {
+        boolean typed = fx(() -> {
+            Node n = field(ui.frame.sheet);
+            if (!(n instanceof javafx.scene.control.TextField f)) return false;
+            f.requestFocus();
+            f.setText(words);
+            return ui.typingNow();
+        });
+        map.frame.redraw();
+        return typed;
+    }
+
+    /** Whether the focus is in a field. */
+    public boolean typing() throws Exception { return fx(() -> ui.typingNow()); }
+
+    /** The last field of the page: the card's count at its foot. */
+    private static Node field(Node n) {
+        Node last = null;
+        if (n instanceof javafx.scene.control.TextField f && f.isVisible()) last = n;
+        if (n instanceof javafx.scene.control.ScrollPane s && s.getContent() != null) last = field(s.getContent());
+        else if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) {
+            Node found = field(k);
+            if (found != null) last = found;
+        }
+        return last;
+    }
+
+    /** A replay's other month put on (UserInterface.replayAnotherMonth()), and drawn. */
+    public void replayMonth() throws Exception {
+        fx(() -> {
+            ui.replayAnotherMonth();
+            ui.redraw();
+            return null;
+        });
+        map.frame.redraw();
+    }
+
+    /** Another city opened by the player, as a founding and a load that went through begin it (UserInterface.leaveTheLastCity(), anotherCity()). */
+    public void anotherCity() throws Exception {
+        fx(() -> {
+            PagePictures.call(ui, "leaveTheLastCity");
+            PagePictures.call(ui, "anotherCity");
+            return null;
+        });
+        map.frame.redraw();
+    }
+
+    /** Whether the kind being placed is the city on show's own. */
+    public boolean ofThisCity() throws Exception {
+        return fx(() -> {
+            BuildingsTemplate t = ui.buildScreen.placing.kind();
+            return t != null && ui.game.getBuildingManager().getTemplate(t.getId()) == t;
+        });
+    }
+
+    /** A recording entered from the window, and one of its months shown, loaded whole: false when it did not come. */
+    public void enter(java.nio.file.Path folder) throws Exception {
+        fx(() -> { ui.replayMode().enterFolder(folder); return null; });
+        map.frame.redraw();
+    }
+    public boolean showMonth(int month) throws Exception {
+        if (fx(() -> ui.replayOn() && ui.game.getMonth() == month)) return true;
+        fx(() -> { ui.replayMode().showMonth(month); return null; });
+        // Its map is swapped in first and the month loaded whole once it has stood still, into the same Game or another.
+        long until = System.currentTimeMillis() + PAINT_MS;
+        while (System.currentTimeMillis() < until && !fx(() -> ui.game.getMonth() == month)) Thread.sleep(40);
+        map.frame.redraw();
+        return fx(() -> ui.game.getMonth() == month);
+    }
+
+    /** What the map last read under the ghost, the thing itself: the same one from frame to frame while nothing it is read off has moved. */
+    public Object underRead() throws Exception {
+        return fx(() -> {
+            java.lang.reflect.Field f = MapView.class.getDeclaredField("under");
+            f.setAccessible(true);
+            return f.get(ui.landScreen.mapView());
+        });
+    }
+
+    /** ...and let go, so the next look reads the plots themselves. */
+    public void forgetUnder() throws Exception {
+        fx(() -> {
+            java.lang.reflect.Field f = MapView.class.getDeclaredField("under");
+            f.setAccessible(true);
+            f.set(ui.landScreen.mapView(), null);
+            return null;
+        });
+    }
+
+    /** Frames drawn with nothing moved. */
+    public void frames(int n) throws Exception {
+        for (int i = 0; i < n; i++) {
+            fx(() -> {
+                java.lang.reflect.Method m = MapView.class.getDeclaredMethod("requestDraw");
+                m.setAccessible(true);
+                return m.invoke(ui.landScreen.mapView());
+            });
+            frame();
+        }
+    }
+
+    /** The plot of the plane under a point of the canvas. */
+    public long[] plotAt(double sx, double sy) throws Exception {
+        return fx(() -> {
+            MapFrame f = ui.landScreen.mapView().planeFrame();
+            return new long[] { (long) Math.floor(f.plotX(sx)), (long) Math.floor(f.plotY(sy)) };
+        });
+    }
+
+    /** Every tile's ground let go, and the pointer at a point: whether it says that the map is being drawn, does not fit, and has the ground still not in hand (MWT1). */
+    public boolean groundGone(double sx, double sy) throws Exception {
+        long[] plot = plotAt(sx, sy);
+        return fx(() -> {
+            java.lang.reflect.Field tf = MapView.class.getDeclaredField("tiles"), gf = ham.citybuildersim.MapTiles.class.getDeclaredField("terrain");
+            tf.setAccessible(true);
+            gf.setAccessible(true);
+            ham.citybuildersim.MapTiles t = (ham.citybuildersim.MapTiles) tf.get(ui.landScreen.mapView());
+            ((java.util.Map<?, ?>) gf.get(t)).clear();
+            PlaceGhost.Fit fit = ui.buildScreen.placing.fit(sx, sy);
+            return !fit.fits() && "the map is being drawn".equals(fit.words())
+                    && t.groundAway(Math.floorDiv(plot[0], ham.citybuildersim.World.TILE), Math.floorDiv(plot[1], ham.citybuildersim.World.TILE));
+        });
+    }
+
+    /** What the card's count has typed in it. */
+    public String typed() throws Exception { return fx(() -> field(ui.frame.sheet) instanceof javafx.scene.control.TextField f ? f.getText() : null); }
 
     private static Canvas canvas(Node n) {
         if (n instanceof Canvas c) return c;

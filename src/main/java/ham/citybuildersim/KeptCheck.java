@@ -3155,6 +3155,17 @@ public class KeptCheck {
         String place = "the " + furnace.getName() + " (" + (origin.source() == ResearchView.Source.HERE ? "found here, " : "from abroad, ")
                 + CityCalendar.format(origin.month()) + ")";
         check("...the strip under the head says what is new (" + place + ")", strip != null && strip.startsWith("New: ") && strip.contains(place));
+        int[] strips = fx(() -> {
+            int[] n = { bench.buildNewStrips(), 0 };
+            bench.narrow(false);
+            bench.drawKept(page);
+            n[1] = bench.buildNewStrips();
+            bench.narrow(true);
+            bench.drawKept(page);
+            bench.passes();
+            return n;
+        });
+        check("...ONCE, in the panel and wide (" + strips[0] + ", " + strips[1] + ")", strips[0] == 1 && strips[1] == 1);
         check("...the button of " + cat + " carries the dot", fx(bench::buildNewDots).contains(cat));
         // Its card is the foot's once its tile is picked (UX7).
         fx(() -> {

@@ -73,6 +73,14 @@ public final class BuildTiles {
         /** Those the panel's menu offers; the rest are the catalogue's columns. */
         public static final List<Sort> PANEL = List.of(ORDER, PRICE, SHORTFALL, STANDING);
 
+        /**
+         * The order this one puts a page in: the catalogue's own columns order the catalogue alone, since the panel's menu has none of them
+         * to show or undo, and its owner's month a market page, a city one having no such column; else the game's.
+         */
+        public Sort on(boolean narrow, boolean market) {
+            return narrow && !PANEL.contains(this) || !market && this == OWNER ? ORDER : this;
+        }
+
         /** A group's tiles in its order; null where it leaves them as they are. */
         Comparator<Tile> tiles() {
             switch (this) {
@@ -80,7 +88,7 @@ public final class BuildTiles {
                 case STANDING: return Comparator.comparingLong(t -> -t.figures().owned());
                 case NAME:     return Comparator.comparing(Tile::name);
                 case COST:     return Comparator.comparingDouble(t -> -t.figures().price());
-                case OWNER:    return Comparator.comparingDouble(t -> t.investors() == null ? Double.POSITIVE_INFINITY : -t.investors().estimate());
+                case OWNER:    return Comparator.comparingDouble(t -> t.weighed() ? -t.investors().estimate() : Double.POSITIVE_INFINITY);
                 case POSTS:    return Comparator.comparingLong(t -> -t.posts());
                 default:       return null;
             }
@@ -109,8 +117,11 @@ public final class BuildTiles {
         public long citysStanding() { return citys ? figures.owned() : 0; }
         public long marketsStanding() { return citys ? 0 : figures.owned(); }
 
-        /** Neither stands nor is being built: drawn dashed. */
+        /** None stands, whatever is on site: drawn dashed. */
         public boolean none() { return figures.owned() == 0; }
+
+        /** Whether the investors' estimate is what its owner buys it by (BuildCard.weighed()). */
+        public boolean weighed() { return BuildCard.weighed(figures.template(), investors); }
 
         /** The posts one opens with. */
         public long posts() {
@@ -218,6 +229,26 @@ public final class BuildTiles {
         }
     }
 
+    /** What a page with every tile hidden says: what hides them, the one filter in its own words, and more than one by their names. */
+    public static String noneShown(Show show, boolean mine, String find) {
+        String words = find == null ? "" : find.trim();
+        List<String> by = new ArrayList<>();
+        if (show != Show.ALL) by.add(show.label());
+        if (mine) by.add(OWN);
+        if (!words.isEmpty()) by.add("\u201c" + words + "\u201d");
+        if (by.size() > 1) return "No building here passes: " + String.join(", ", by) + ".";
+        if (mine) return "The city has none of these on order.";
+        if (!words.isEmpty()) return "No building here has " + by.get(0) + " in its name.";
+        switch (show) {
+            case NEEDED: return "The city is short of nothing these make.";
+            case STAFF:  return "The city can staff none of these now.";
+            default:     return "No building here yet.";
+        }
+    }
+
+    /** "The city's own", the toggle's name. */
+    public static final String OWN = "The city's own";
+
     /** A tile's first bar, for the sort: nothing that cannot be priced comes before what can. */
     private static double price(Tile t) {
         double v = t.figures().bar1();
@@ -254,14 +285,15 @@ public final class BuildTiles {
                                    List<CityNeeds.Need> all) {
         int n = group.cards().size();
         BuildCard.Investors[] inv = new BuildCard.Investors[n];
-        boolean[] losing = new boolean[n];
+        boolean[] losing = new boolean[n], notPaying = new boolean[n];
         for (int i = 0; i < n; i++) {
             BuildCard.Figures f = group.cards().get(i);
             // ...weighed once (KT3), for its mark and its figures here and for the line and the estimate on its card.
             inv[i] = f.market() ? BuildCard.investors(game, f.template(), homes) : null;
-            losing[i] = BuildCard.loses(inv[i]);
+            losing[i] = BuildCard.loses(f.template(), inv[i]);
+            notPaying[i] = losing[i] || f.market() && !BuildCard.weighed(f.template(), inv[i]);
         }
-        int best = BuildCard.bestThatPays(group, losing);
+        int best = BuildCard.bestThatPays(group, notPaying);
         BuildCard.Supply supply = m != null ? null : BuildCard.supply(game, group);
         List<Tile> tiles = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {

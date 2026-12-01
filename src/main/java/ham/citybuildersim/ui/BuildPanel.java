@@ -105,22 +105,25 @@ final class BuildPanel {
     /** The families folded. */
     final Set<BuildingLook.Family> folded = EnumSet.noneOf(BuildingLook.Family.class);
 
-    /** A building picked that must be on show: its family unfolded, and the filters put away if they hide it. */
+    /** A building picked that must be on show: its family unfolded, and the filters put away. */
     void reveal(BuildingsTemplate t) {
         picked = t.getName();
+        unfilter();
+        folded.remove(BuildingLook.family(t));
+    }
+
+    /** The filters put away, for what another screen's door opens the page on. */
+    void unfilter() {
         show = BuildTiles.Show.ALL;
         mine = false;
         find = "";
-        folded.remove(BuildingLook.family(t));
     }
 
     /** Another city: nothing picked, nothing folded or filtered, the game's order. */
     void leaveCity() {
         picked = null;
-        show = BuildTiles.Show.ALL;
-        mine = false;
+        unfilter();
         sort = BuildTiles.Sort.ORDER;
-        find = "";
         folded.clear();
     }
 
@@ -301,9 +304,6 @@ final class BuildPanel {
        THE FILTERS, THE SORT AND THE KEY
        ===================================================================== */
 
-    /** "The city's own", the toggle. */
-    static final String OWN = "The city's own";
-
     private Region filters(BuildAdvice.Category c, BuildTiles.Page whole, boolean narrow) {
         boolean own = mine && !c.cityBuilds();
         HBox seg = Kept.row(0);
@@ -319,7 +319,7 @@ final class BuildPanel {
         row.setAlignment(Pos.CENTER_LEFT);
         if (!c.cityBuilds()) {
             row.getChildren().add(Kept.scope("mine", () -> {
-                Label l = segment(OWN, whole.count(show, true), mine, () -> {
+                Label l = segment(BuildTiles.OWN, whole.count(show, true), mine, () -> {
                     mine = !mine;
                     build.again();
                 });
@@ -337,13 +337,14 @@ final class BuildPanel {
         }
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
+        BuildTiles.Sort by = sort.on(true, !c.cityBuilds());
         row.getChildren().addAll(gap, Kept.scope("sort", () -> {
-            Label l = Kept.label((sort == BuildTiles.Sort.ORDER ? "Sort" : "By " + sort.label()) + " ▾");
+            Label l = Kept.label((by == BuildTiles.Sort.ORDER ? "Sort" : "By " + by.label()) + " ▾");
             l.setMinWidth(Region.USE_PREF_SIZE);
-            l.setStyle(Palette.words(Palette.SIZE_LABEL, sort == BuildTiles.Sort.ORDER ? Palette.TEXT_LABEL : Palette.TEXT_HEAD)
+            l.setStyle(Palette.words(Palette.SIZE_LABEL, by == BuildTiles.Sort.ORDER ? Palette.TEXT_LABEL : Palette.TEXT_HEAD)
                     + " -fx-padding: 4 8 4 8; -fx-cursor: hand; -fx-background-radius: 5; -fx-background-color: " + Palette.CONTROL + ";");
             Kept.tip(l, "Order the tiles by the game's order, their price in months of what they add, what the city is shortest of, or how many stand", 400);
-            Kept.give(l.onMouseClickedProperty(), e -> Pieces.openPopover(l, sorts()));
+            Kept.give(l.onMouseClickedProperty(), e -> Pieces.openPopover(l, sorts(by)));
             return l;
         }));
         return row;
@@ -359,13 +360,13 @@ final class BuildPanel {
     }
 
     /** The sorts, for the popover under the chip. */
-    private VBox sorts() {
+    private VBox sorts(BuildTiles.Sort now) {
         VBox menu = new VBox(2);
         for (BuildTiles.Sort s : BuildTiles.Sort.PANEL) {
             Label l = new Label("By " + s.label());
             l.setMinWidth(170);
-            l.setStyle(Palette.words(Palette.SIZE_BODY, s == sort ? Palette.TEXT_HEAD : Palette.TEXT_LABEL) + " -fx-padding: 5 10 5 10; -fx-cursor: hand;"
-                    + " -fx-background-radius: 5; -fx-background-color: " + (s == sort ? Palette.HOVER : "transparent") + ";");
+            l.setStyle(Palette.words(Palette.SIZE_BODY, s == now ? Palette.TEXT_HEAD : Palette.TEXT_LABEL) + " -fx-padding: 5 10 5 10; -fx-cursor: hand;"
+                    + " -fx-background-radius: 5; -fx-background-color: " + (s == now ? Palette.HOVER : "transparent") + ";");
             l.setOnMouseClicked(e -> {
                 Pieces.closePopover();
                 sort = s;
@@ -376,15 +377,15 @@ final class BuildPanel {
         return menu;
     }
 
-    /** What the counts' colours, the marks and the dashed edge mean. */
+    /** What the counts' colours, the marks and the dashed edge mean: each in the look a tile has it in. */
     private FlowPane legend(BuildAdvice.Category c) {
         FlowPane key = Kept.flow(10, 3);
         key.setAlignment(Pos.CENTER_LEFT);
         key.setPrefWrapLength(INNER);
         boolean market = !c.cityBuilds();
-        key.getChildren().add(Kept.scope("ours", () -> keyed(count(2, Palette.BUILDING), market ? "ordered by the city" : "the city's")));
+        key.getChildren().add(Kept.scope("ours", () -> market ? keyed(plus("n", Palette.BUILDING), "ordered by the city") : keyed(pill("n", Palette.BUILDING, true), "the city's")));
         if (market) {
-            key.getChildren().addAll(Kept.scope("theirs", () -> keyed(count(9, Palette.BUSINESS), "the market's")),
+            key.getChildren().addAll(Kept.scope("theirs", () -> keyed(pill("n", Palette.BUSINESS, true), "the market's")),
                     Kept.scope("loses", () -> keyed(mark(TRIANGLE, Palette.WARN, 10, 9), "its owner would lose")));
         }
         key.getChildren().addAll(Kept.scope("best", () -> keyed(mark(STAR, Palette.GOOD, 11, 11), "most per " + Money.sign() + (market ? " of those that pay" : ""))),
@@ -416,7 +417,7 @@ final class BuildPanel {
         column.setMaxWidth(INNER);
         HBox fresh = Kept.scope("new strip", () -> build.newStrip(c));
         if (fresh != null) column.getChildren().add(fresh);
-        if (shown.folds().isEmpty()) column.getChildren().add(Kept.scope("empty", this::noneShown));
+        if (shown.folds().isEmpty()) column.getChildren().add(Kept.scope("empty", () -> noneShown(c, true)));
         for (BuildTiles.Fold f : shown.folds()) {
             if (!whole.inFolds()) {
                 column.getChildren().add(Kept.scope("groups", () -> groups(c, f, needs, on)));
@@ -429,9 +430,11 @@ final class BuildPanel {
         return column;
     }
 
-    /** What a page says with every tile filtered out. */
-    Label noneShown() {
-        Label none = Kept.label(show == BuildTiles.Show.NEEDED ? "The city is short of nothing these make." : "No building here passes.");
+    /** What a page says with every tile filtered out (BuildTiles.noneShown()): the city's own is a market page's filter, the search the catalogue's. */
+    Label noneShown(BuildAdvice.Category c, boolean narrow) {
+        Label none = Kept.label(BuildTiles.noneShown(show, mine && !c.cityBuilds(), narrow ? "" : find));
+        none.setWrapText(true);
+        none.setMinHeight(Region.USE_PREF_SIZE);
         none.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_MUTED) + " -fx-padding: 20 0 20 0;");
         return none;
     }
@@ -497,17 +500,21 @@ final class BuildPanel {
     }
 
     /** A count in its owner's colour. */
-    static Label count(long n, String colour) {
-        Label l = Kept.label(shortCount(n));
+    static Label count(long n, String colour) { return pill(shortCount(n), colour, n > 0); }
+
+    private static Label pill(String words, String colour, boolean any) {
+        Label l = Kept.label(words);
         l.setMinWidth(Region.USE_PREF_SIZE);
-        l.setStyle(Palette.Fonts.monoSemiBold() + " -fx-font-size: 10px; -fx-text-fill: " + (n > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED)
-                + "; -fx-padding: 0 4 0 4; -fx-background-radius: 4; -fx-background-color: " + tint(colour, n > 0 ? .45 : .16) + ";");
+        l.setStyle(Palette.Fonts.monoSemiBold() + " -fx-font-size: 10px; -fx-text-fill: " + (any ? Palette.TEXT_HEAD : Palette.TEXT_MUTED)
+                + "; -fx-padding: 0 4 0 4; -fx-background-radius: 4; -fx-background-color: " + tint(colour, any ? .45 : .16) + ";");
         return l;
     }
 
     /** What is on site of it, in the colour of whoever ordered it: "+2". */
-    static Label coming(long n, String colour) {
-        Label l = Kept.label("+" + shortCount(n));
+    static Label coming(long n, String colour) { return plus(shortCount(n), colour); }
+
+    private static Label plus(String words, String colour) {
+        Label l = Kept.label("+" + words);
         l.setMinWidth(Region.USE_PREF_SIZE);
         l.setStyle(Palette.Fonts.monoSemiBold() + " -fx-font-size: 9.5px; -fx-text-fill: " + colour + ";");
         return l;
@@ -610,9 +617,7 @@ final class BuildPanel {
         figure.setMinWidth(Region.USE_PREF_SIZE);
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        Label why = Pieces.door("why", Palette.PEOPLE, () -> build.why(m));
-        Kept.tip(why, BuildAdvice.roadKind(m) ? "What is on the road: Infrastructure" : m.kind() == BuildAdvice.Kind.TRANSIT ? "Who rides: Infrastructure"
-                : "The Services page behind this reading", 300);
+        Label why = whyDoor(m);
         HBox top = Kept.row(6, title(m.label(), on ? Palette.TEXT_HEAD : Palette.TEXT_LABEL), figure, gap, why);
         top.setAlignment(Pos.CENTER_LEFT);
         Label said = Kept.label(w.shortLine() + (w.units() > 0 ? " · " + w.onSite() : ""));
@@ -623,13 +628,22 @@ final class BuildPanel {
         line.setAlignment(Pos.CENTER_LEFT);
         VBox head = Kept.column(2, top, line);
         head.setStyle("-fx-cursor: hand;");
-        Kept.tip(head, m.label() + (w.need() != null ? "\nNEEDS YOU: " + w.need().label().toLowerCase() + " · " + w.need().reading() : ""), 400);
+        Kept.tip(head, m.label() + ": " + build.measureSubtitle(m) + (w.need() != null ? "\nNEEDS YOU: " + w.need().label().toLowerCase() + " · " + w.need().reading() : "")
+                + "\n" + build.scarceOf(k), 400);
         Kept.give(head.onMouseClickedProperty(), e -> {
             build.measurePicked.put(c.name(), m);
             build.again();
         });
         head.getProperties().put(MEASURE, m);
         return head;
+    }
+
+    /** The way to the why of a ring's reading. */
+    Label whyDoor(BuildAdvice.Measure m) {
+        Label why = Pieces.door("why", Palette.PEOPLE, () -> build.why(m));
+        Kept.tip(why, BuildAdvice.roadKind(m) ? "What is on the road: Infrastructure" : m.kind() == BuildAdvice.Kind.TRANSIT ? "Who rides: Infrastructure"
+                : "The Services page behind this reading", 300);
+        return why;
     }
 
     /** The mark for a kind its owner would lose on, and for the most per dollar of those that pay. */

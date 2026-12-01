@@ -80,6 +80,11 @@ import java.util.Set;
  *      on water, past the city's ground and too far out, in the Build button's words where the order is held, and that the map picks
  *      where a road stands; a click where it fits orders one, and none where it does not, nor opens a card; another kind's tile goes
  *      on with that kind; Esc, another category, another page and another city stop it, and from the bare ground it goes on there.
+ *      Its ghost is on the map's picture, its edge by whether it fits, gone with the pointer and with Esc, its tag clear of what stands
+ *      over the map; a second click of a double orders none; Esc stops it from the count's field; an order from the bare ground leaves
+ *      the ticket, a set lit by hand and the page Build was left on; what it read of the plots is kept only while they are as it read
+ *      them; a replay's months go on with it, and another city opened stops it; on Earth steep ground is no place for it, ground that
+ *      is not in hand is not one yet, and on the globe no click orders (REV-UX7B).
  */
 public class MapHooksCheck {
 
@@ -131,7 +136,16 @@ public class MapHooksCheck {
     static final int WATER_OUT = 4_000;
 
     /** The place on Earth section 13's city is founded at. */
-    static final String EARTH_SPOT = "Rotterdam";
+    static final String EARTH_SPOT = "Medellin";
+
+    /** How far from its centre the Earth city's steep ground is looked for (plots). */
+    static final int STEEP_OUT = 1_000;
+
+    /** Frames drawn with nothing moved, and the most months waited for a map whose plots have moved. */
+    static final int STILL_FRAMES = 5, MONTHS_MOVED = 3;
+
+    /** The share of the tag's middle that is another colour than the map's under it: its ground is all but opaque. */
+    static final double TAG_SHARE = 0.9;
 
     /** The least kinds the coast's map has to paint for section 3, and the young town's ground has to hold for section 4. */
     static final int PAINTED_LEAST = 150, CLICKED_LEAST = 100;
@@ -226,8 +240,9 @@ public class MapHooksCheck {
         check("...and every figure, flag and word of the frame, the alerts' row, the needs, the card, the lit set and the map (" + names.size() + "), or it is named as the window's", still.isEmpty() && names.size() > 100, still.toString());
         check("...and every one so named is there to be", names.containsAll(NewGameCheck.SHOWN.keySet()), NewGameCheck.SHOWN.keySet().stream().filter(n -> !names.contains(n)).toList().toString());
         grown();
-        followed(g, b);
+        Path folder = followed(g, b);
         placing(g, b);
+        inAReplay(g, b, folder);
         b.frame.shut();
         onTheGlobe();
     }
@@ -934,9 +949,16 @@ public class MapHooksCheck {
         check("an order the city cannot place says so everywhere, in the Build button's words, and orders none", held.kind() == BuildCard.VerdictKind.NO_LAND && refused
                 && (words.startsWith("No land free") || words.startsWith("Short ")) && onSite(g, school) == was, held.kind() + " \"" + words + "\"");
         FollowBench.fx(() -> { land.setOwnedSqFt(owned); g.setCashForTest(0); return null; });
+        b.painted();
         check("short of the cash it fits on credit, as its button says", BuildCard.verdict(g, school, 1).kind() == BuildCard.VerdictKind.BILL
                 && b.words(bare[0], bare[1]).equals(PlaceBench.fitsWords() + ", on credit"), b.words(bare[0], bare[1]) + " " + BuildCard.verdict(g, school, 1).kind());
         FollowBench.fx(() -> { g.setCashForTest(cash); return null; });
+        b.painted();
+
+        b.clicks(bare[0], bare[1], 2);
+        check("A DOUBLE CLICK ORDERS ONE: its second is no press", onSite(g, school) == was + 1, was + " on site, now " + onSite(g, school));
+        ghost(b, school, on, bare);
+        kept(g, b);
 
         // 14.4: what stops it, and what does not.
         check("another kind's tile goes on with that kind, its own lit", b.tile("Middle School") && "Middle School".equals(b.placing()) && b.onMap()
@@ -966,11 +988,194 @@ public class MapHooksCheck {
         b.map.frame.open("finances", "The position", "Debt service");
         check("another page stops it", b.placing() == null && !b.onMap());
         b.map.frame.open("ground", null, null);
+        overTheGround(g, b, shop, cx, cy);
+        b.pick(school);
+        String page = b.category();
+        check("fixture: its count is typed into, the focus in the field", b.type("5"));
+        check("fixture: ...and its button starts it", b.place() && "Elementary School".equals(b.placing()) && "5".equals(b.typed()), b.placing() + " " + b.typed());
+        check("the map has the keys, not the field", !b.typing());
+        b.map.frame.key(KeyCode.ESCAPE);
+        check("ESC FROM THE FIELD STOPS IT AS ITS TAG SAYS, the page still up", b.placing() == null && !b.onMap() && "panel".equals(b.map.frame.mode()) && page.equals(b.category()),
+                b.placing() + " " + b.map.frame.mode() + " " + b.category());
+        b.pick(school);
+        b.type("");
+        b.map.frame.open("ground", null, null);
         b.start(shop);
         check("fixture: it is being placed on the ground", b.onMap());
-        b.map.frame.anotherCity();
-        check("another city stops it", b.placing() == null && !b.onMap());
+        b.anotherCity();
+        check("another city opened stops it", b.placing() == null && !b.onMap());
         b.map.frame.open("ground", null, null);
+    }
+
+    /** What an order given on the bare ground leaves as it was: the ticket, a set lit by hand, the page Build was left on; and the tag clear of the ticket. */
+    static void overTheGround(Game g, PlaceBench b, BuildingsTemplate t, long cx, long cy) throws Exception {
+        String category = b.category();
+        check("fixture: Build was left on another category's page", !category.equals(BuildAdvice.categoryOf(t).name()), category);
+        b.ticket();
+        MapBuildings.Lit byHand = quiet(() -> MapBuildings.works(g, g.getSectors().byKey(Sectors.MANUFACTURING)));
+        b.map.light(byHand);
+        check("fixture: the ticket is out and a set is lit by hand", b.ticketOut() && b.map.lit() != null && b.map.lit().key().equals(byHand.key()));
+        b.start(t);
+        check("while it is placed its own kind is lit, over a set lit by hand", b.map.lit() != null && b.map.lit().kinds().size() == 1 && b.map.lit().has(t.getId()),
+                b.map.lit() == null ? "none" : b.map.lit().title());
+        look(b, cx, cy, PLACE_NEAR);
+        double[] room = b.room(), win = b.map.frame.window();
+        check("fixture: the ticket stands over the map's foot", room[1] < win[1] - 60, room[1] + " of " + win[1]);
+        tagStands(b, "over the ticket", room, new double[] { win[0] / 2, room[1] - 12 });
+        double[] bare = b.find((w, f) -> f);
+        long was = onSite(g, t);
+        if (bare != null) b.map.click(bare[0], bare[1]);
+        check("fixture: a click orders one", bare != null && onSite(g, t) == was + 1 && t.getName().equals(b.placing()));
+        check("AN ORDER FROM THE BARE GROUND LEAVES THE TICKET OUT", b.ticketOut());
+        check("...and the page Build was left on", category.equals(b.category()), b.category() + ", was " + category);
+        b.map.frame.key(KeyCode.ESCAPE);
+        check("...and the set lit by hand, there again when it stops", b.placing() == null && b.map.lit() != null && b.map.lit().key().equals(byHand.key()),
+                b.map.lit() == null ? "none" : b.map.lit().title());
+        b.map.frame.open("finances", "The position", "Debt service");
+        b.map.frame.open("ground", null, null);
+    }
+
+    /** 14.5: the ghost on the map's own picture. */
+    static void ghost(PlaceBench b, BuildingsTemplate t, double[] on, double[] bare) throws Exception {
+        bare = b.find((w, f) -> f);
+        on = b.find((w, f) -> w.endsWith(" is there"));
+        check("fixture: a point it fits at, and a building's", bare != null && on != null);
+        if (bare == null || on == null) return;
+        b.leave();
+        int[][] none = b.map.picture();
+        double[] box = b.boxAt(bare[0], bare[1]), tag = { bare[0] + 120, bare[1] + 22, bare[0] + 220, bare[1] + 62 };
+        check("with the pointer off the map no ghost is on it", edge(none, box, true) == 0 && edge(none, box, false) == 0);
+        b.hover(bare[0], bare[1]);
+        int[][] there = b.map.picture();
+        check("ITS FOOTPRINT IS DRAWN AT THE POINTER, its edge in the colour of what fits", edge(there, box, true) >= (box[3] - box[1]) / 4 && edge(there, box, false) == 0,
+                edge(there, box, true) + " of " + (box[3] - box[1]));
+        check("...with its tag", changed(none, there, tag) >= TAG_SHARE, changed(none, there, tag) + "");
+        double[] other = b.boxAt(on[0], on[1]);
+        b.hover(on[0], on[1]);
+        int[][] over = b.map.picture();
+        check("...on a building in the colour of what does not", edge(over, other, false) >= (other[3] - other[1]) / 4, edge(over, other, false) + " of " + (other[3] - other[1]));
+        b.hover(bare[0], bare[1]);
+        b.leave();
+        int[][] gone = b.map.picture();
+        check("THE POINTER LEAVING THE MAP TAKES IT AWAY", edge(gone, box, true) == 0 && changed(none, gone, tag) == 0, edge(gone, box, true) + " " + changed(none, gone, tag));
+        b.hover(bare[0], bare[1]);
+        double[] room = b.room();
+        double mid = b.map.frame.window()[1] / 2;
+        double[][] across = new double[18][];
+        for (int i = 0; i < across.length; i++) across[i] = new double[] { room[2] - 60 - 20 * i, mid };
+        tagStands(b, "clear of the needs at the right, wherever the pointer is by them", room, across);
+        b.hover(bare[0], bare[1]);
+        b.map.frame.key(KeyCode.ESCAPE);
+        int[][] stopped = b.map.picture();
+        check("...and so does Esc", b.placing() == null && edge(stopped, box, true) == 0 && changed(there, stopped, tag) >= TAG_SHARE, edge(stopped, box, true) + " " + changed(there, stopped, tag));
+        b.start(t);
+    }
+
+    /** The tag with the pointer at each point: nothing of it outside the map's room. */
+    static void tagStands(PlaceBench b, String label, double[] room, double[]... points) throws Exception {
+        b.leave();
+        int[][] none = b.map.picture();
+        int w = none[0][0], h = none[1].length / w, least = Integer.MAX_VALUE;
+        StringBuilder odd = new StringBuilder();
+        for (double[] at : points) {
+            double[] box = b.boxAt(at[0], at[1]);
+            b.hover(at[0], at[1]);
+            int[][] there = b.map.picture();
+            int out = 0, in = 0;
+            for (int y = Math.max(0, (int) at[1] - 140); y < Math.min(h, at[1] + 140); y++) for (int x = 0; x < w; x++) {
+                // Its footprint is the plots' under the pointer, wherever they are.
+                if (x >= box[0] - 3 && x <= box[2] + 3 && y >= box[1] - 3 && y <= box[3] + 3) continue;
+                if (none[1][y * w + x] == there[1][y * w + x]) continue;
+                if (x < room[0] || x >= room[2] || y >= room[1]) out++;
+                else in++;
+            }
+            least = Math.min(least, in);
+            if (out > 0) odd.append(String.format(" %d at %.0f,%.0f", out, at[0], at[1]));
+        }
+        check("its tag stands " + label + " (" + points.length + " points)", least > 0 && odd.length() == 0, odd + " outside, least inside " + least);
+    }
+
+    /** Pixels of the edge's colour along a box's left side, its outermost kept clear of the tag, which stands right of the pointer. */
+    static int edge(int[][] picture, double[] box, boolean fits) {
+        int w = picture[0][0], h = picture[1].length / w, n = 0, colour = PlaceBench.edge(fits);
+        for (int y = Math.max(0, (int) box[1] - 1); y <= Math.min(h - 1, (int) box[3] + 1); y++) {
+            for (int x = Math.max(0, (int) box[0] - 2); x <= Math.min(w - 1, (int) box[0] + 2); x++) if (picture[1][y * w + x] == colour) n++;
+        }
+        return n;
+    }
+
+    /** The share of a box's pixels that two pictures differ in. */
+    static double changed(int[][] a, int[][] b, double[] box) {
+        int w = a[0][0], h = a[1].length / w, n = 0, all = 0;
+        for (int y = Math.max(0, (int) box[1]); y < Math.min(h, (int) box[3]); y++) for (int x = Math.max(0, (int) box[0]); x < Math.min(w, (int) box[2]); x++) {
+            all++;
+            if (a[1][y * w + x] != b[1][y * w + x]) n++;
+        }
+        return all == 0 ? 0 : (double) n / all;
+    }
+
+    /** 14.6: what it read of the plots under it is kept while they are as it read them, and read again when they are not. */
+    static void kept(Game g, PlaceBench b) throws Exception {
+        CityMap.Standing s = null;
+        double[] at = null;
+        BuildingsTemplate t = null;
+        MapBench.Found found = b.map.find(new HashSet<>());
+        Set<CityMap.Standing> had = new HashSet<>();
+        while (found != null && s == null) {
+            BuildingsTemplate k = g.getBuildingManager().getTemplate(found.building().type());
+            if (BuildCard.citys(k) && g.demolishable(k) > 0 && b.words(found.at()[0], found.at()[1]).equals(k.getName() + " is there")) {
+                s = found.building();
+                at = found.at();
+                t = k;
+            } else {
+                had.add(found.building());
+                found = b.map.find(had);
+            }
+        }
+        check("fixture: a building of the city's is under the pointer", s != null);
+        if (s == null) return;
+        double[] bare = b.find((w, f) -> f);
+        b.hover(bare[0], bare[1]);
+        b.frames(STILL_FRAMES);
+        Object one = b.underRead();
+        b.frames(STILL_FRAMES);
+        check("WITH NOTHING MOVED THE PLOTS ARE READ ONCE, whatever frames are drawn", one != null && one == b.underRead());
+        b.hover(at[0], at[1]);
+        b.frames(1);
+        Object two = b.underRead();
+        check("the pointer on other plots reads those", two != null && two != one);
+        BuildingsTemplate kind = t;
+        boolean down = quiet(() -> FollowBench.fx(() -> {
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            return g.demolish(kind, g.demolishable(kind));
+        }));
+        check("fixture: every " + kind.getName() + " is being taken down", down, g.getLastHandRefusal());
+        for (int i = 0; i < MONTHS_MOVED; i++) quiet(() -> { b.map.frame.month(); return null; });
+        b.painted();
+        String words = b.words(at[0], at[1]);
+        b.forgetUnder();
+        check("A BUILDING TAKEN DOWN UNDER THE POINTER IS NO LONGER THERE, with the pointer not moved", !words.equals(kind.getName() + " is there") && words.equals(b.words(at[0], at[1])),
+                words + " / " + b.words(at[0], at[1]));
+    }
+
+    /* ----- 14 in a replay ----- */
+
+    static void inAReplay(Game g, MapBench m, Path folder) throws Exception {
+        out.println("--- 14. ...in a replay: its months go on with it, as its sitting did, and leaving it stops it ---");
+        check("fixture: a recording", folder != null);
+        if (folder == null) return;
+        PlaceBench b = new PlaceBench(m);
+        int[] months = Recording.at(folder).months();
+        m.frame.open("ground", null, null);
+        quiet(() -> { b.enter(folder); return null; });
+        boolean first = quiet(() -> b.showMonth(months[0]));
+        m.frame.open("ground", null, null);
+        b.start("Elementary School");
+        check("fixture: it is being placed in a replay's month", first && "Elementary School".equals(b.placing()) && b.onMap() && b.ofThisCity(), b.placing() + " " + first);
+        boolean next = quiet(() -> b.showMonth(months[1]));
+        check("THE REPLAY'S NEXT MONTH GOES ON WITH IT, the kind the new month's own", next && "Elementary School".equals(b.placing()) && b.onMap() && b.ofThisCity(), b.placing() + " " + next);
+        quiet(() -> { m.leaveReplay(); return null; });
+        check("the replay left stops it", b.placing() == null && !b.onMap(), b.placing());
     }
 
     /* ----- 8 and 9 ----- */
@@ -1390,7 +1595,8 @@ public class MapHooksCheck {
 
     /* ----- 12: a sitting recorded and followed ----- */
 
-    static void followed(Game g, MapBench b) throws Exception {
+    /** Its recording's folder, or null. */
+    static Path followed(Game g, MapBench b) throws Exception {
         out.println("--- 12. a sitting on the plain ground replays to the buildings that were clicked ---");
         b.frame.open("ground", null, null);
         // Two buildings of two kinds, far enough apart that neither is in the other's view; each point found in its own view, for the second's click comes in the pulse its view does.
@@ -1410,7 +1616,7 @@ public class MapHooksCheck {
             }
         }
         check("fixture: two buildings of two kinds to click, neither in the other's view", one != null && two != null);
-        if (one == null || two == null) return;
+        if (one == null || two == null) return null;
         b.show(one, MapBench.NEAR);
         quiet(() -> { b.recording(true); return null; });
         Path folder = g.recordingFolder();
@@ -1543,6 +1749,7 @@ public class MapHooksCheck {
         for (MapBench.Followed f : blind) blindly.add(f.card());
         check("...which a log without the views and the cards does not (what they are kept for)", !blindly.equals(opened), blindly.toString());
         quiet(() -> { b.leaveReplay(); return null; });
+        return folder;
     }
 
     static List<Double> asList(double[] v) { return List.of(v[0], v[1], v[2]); }
@@ -1594,6 +1801,75 @@ public class MapHooksCheck {
         if (view != null) b.lookAt(view[0], view[1], view[2]);
         b.frame.mapIdle(IDLE_MS);
         check("...and back on the plane it is, with its building", b.cardBox() != null && at != null && b.boxOf(at) != null && inside(b.cardBox(), b.frame.groundBox()));
+        placedOnEarth(g, b);
         b.frame.shut();
+    }
+
+    /** 14's on Earth: steep ground is no place for a building, and on the globe, where no ghost is drawn, no click orders. */
+    static void placedOnEarth(Game g, MapBench m) throws Exception {
+        out.println("--- 14. ...on Earth: steep ground is no place for it, and on the globe no click orders ---");
+        PlaceBench b = new PlaceBench(m);
+        BuildingsTemplate school = kind(g, "Elementary School"), road = kind(g, "Paved Road");
+        CityLand land = g.getCityLand();
+        World world = World.of(land.key());
+        long[] steep = quiet(() -> FollowBench.fx(() -> {
+            long[] p = steep(land);
+            if (p != null) g.getLandManager().buyRectForTest(p[0] - 16, p[1] - 16, p[0] + 32, p[1] + 32, g.getMonth());
+            g.getLandManager().buyRectForTest(land.siteX() - World.DISTRICT, land.siteY() - World.DISTRICT, land.siteX() + World.DISTRICT, land.siteY() + World.DISTRICT, g.getMonth());
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            return p;
+        }));
+        check("fixture: a plot of steep dry ground within " + STEEP_OUT + " plots of the centre", steep != null);
+        m.frame.open("ground", null, null);
+        b.start(school);
+        if (steep != null) {
+            look(b, steep[0], steep[1], PLACE_NEAR);
+            double[] no = b.find((w, f) -> "steep ground".equals(w));
+            check("ON STEEP GROUND OF THE CITY'S IT SAYS SO, and does not fit", no != null && !b.fits(no[0], no[1]), b.tags().toString());
+            double[] yes = b.find((w, f) -> f);
+            if (yes != null) {
+                long[] plot = b.plotAt(yes[0], yes[1]);
+                check("...and where it fits the ground is what the model builds on", World.buildable(world.terrainAt(plot[0], plot[1]), world.reliefAt(plot[0], plot[1])));
+            }
+        }
+        // Every tile's ground let go, as the map lets it go: the pointer asks for it, and waits for none of it.
+        look(b, land.siteX(), land.siteY(), PLACE_NEAR);
+        double[] bare = b.find((w, f) -> f);
+        check("fixture: ground it fits on", bare != null, b.tags().toString());
+        if (bare != null) {
+            boolean away = b.groundGone(bare[0], bare[1]);
+            check("OVER GROUND THAT IS NOT IN HAND IT DOES NOT FIT, says that the map is being drawn, and reads none of it", away);
+            b.painted();
+            check("...and fits when it is", b.fits(bare[0], bare[1]), b.words(bare[0], bare[1]));
+        }
+        b.start(road);
+        double[] win = m.frame.window();
+        check("fixture: a road fits wherever the pointer is on the plane", b.fits(win[0] / 2, win[1] / 2) && b.onMap());
+        m.toGlobe();
+        m.frame.mapIdle(IDLE_MS);
+        long before = onSite(g, road);
+        b.hover(win[0] / 2, win[1] / 2);
+        check("ON THE GLOBE NO GHOST IS DRAWN AND NOTHING FITS", !b.onMap() && !b.fits(win[0] / 2, win[1] / 2) && !b.crosshair(), b.words(win[0] / 2, win[1] / 2));
+        m.click(win[0] / 2, win[1] / 2);
+        check("...and a click orders none (" + before + " on site, now " + onSite(g, road) + ")", onSite(g, road) == before && m.level() < 0);
+        check("...and it is still being placed", "Paved Road".equals(b.placing()));
+        look(b, land.siteX(), land.siteY(), PLACE_NEAR);
+        check("...and goes on on the plane", b.onMap());
+        m.frame.key(KeyCode.ESCAPE);
+    }
+
+    /** A plot of steep dry ground, with another beside it, near a city's centre; null for none. */
+    static long[] steep(CityLand land) {
+        World world = World.of(land.key());
+        for (int r = 16; r < STEEP_OUT; r += 8) for (int at = -r; at <= r; at += 8) {
+            for (long[] p : new long[][] { { land.siteX() + at, land.siteY() - r }, { land.siteX() + at, land.siteY() + r }, { land.siteX() - r, land.siteY() + at }, { land.siteX() + r, land.siteY() + at } }) {
+                boolean all = true;
+                for (int i = 0; all && i < 16; i += 5) for (int j = 0; all && j < 16; j += 5) {
+                    all = World.dry(world.terrainAt(p[0] + i, p[1] + j)) && !World.buildable(world.terrainAt(p[0] + i, p[1] + j), world.reliefAt(p[0] + i, p[1] + j));
+                }
+                if (all) return p;
+            }
+        }
+        return null;
     }
 }
