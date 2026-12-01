@@ -28100,7 +28100,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L691 ...and the line is the door to the page with the card
 - **L710 7. a page in the panel is kept, and equal to one built new**
   - L731 every page of the two tabs is here (
-  - L746 ...and it is equal to the page built new
+  - L749 ...and it is equal to the page built new
 
 ## MoneySignCheck.java - 70 labelled assertions
 
@@ -28893,14 +28893,14 @@ _(no printed sections or labelled assertions found)_
   - L1674 no field of the city's is final, for a founding could not put it back
   - L1675 every field the game keeps says why
   - L1692 the fixture: all
-- **L1775 19. what the window keeps of a city (NGR1)**
-  - L1801 the fixture: the window, its tabs and their parts are found (
-  - L1829 every figure, flag and word of the last city's is put back, or is named as the window's
-  - L1830 ...and every one so named is there to be
-  - L1831 nothing is dialled up, staged or read of the new city
-  - L1832 the caps are the defaults
-  - L1833 the business open is the new city's, of the same trade
-  - L1835 the clock is paused, on the city's first day
+- **L1776 19. what the window keeps of a city (NGR1)**
+  - L1802 the fixture: the window, its tabs and their parts are found (
+  - L1830 every figure, flag and word of the last city's is put back, or is named as the window's
+  - L1831 ...and every one so named is there to be
+  - L1832 nothing is dialled up, staged or read of the new city
+  - L1833 the caps are the defaults
+  - L1834 the business open is the new city's, of the same trade
+  - L1836 the clock is paused, on the city's first day
 
 ## NewUnitCheck.java - 95 labelled assertions
 

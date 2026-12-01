@@ -507,7 +507,7 @@ public class MoneyPagesCheck {
         }
         // The figures at the top of every page of the central bank are doors: the rate's is the dial's.
         b.open("central/Balance sheet");
-        b.frame.pageButton("Policy rate");
+        b.frame.pageButton("POLICY RATE");
         check("the rate's figure opens its dial", MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(MoneyBench.RATE), b.bankAt());
     }
 

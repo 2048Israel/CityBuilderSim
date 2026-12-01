@@ -1,4 +1,4 @@
-# MoneyPagesCheck.java - 765 lines · 36 methods · 8 constants · harnesses
+# MoneyPagesCheck.java - 768 lines · 36 methods · 8 constants · harnesses
 
 `ham/citybuildersim/MoneyPagesCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -80,7 +80,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 54 | 712 | **type** `public class MoneyPagesCheck` | The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other, and what is in danger is coloured by the model's own lines (ui/BankPanel, ui/CentralDial... |
+| 54 | 715 | **type** `public class MoneyPagesCheck` | The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other, and what is in danger is coloured by the model's own lines (ui/BankPanel, ui/CentralDial... |
 | 59 | 1 | `static void check(String label, boolean ok)` |  |
 | 61 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 81 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -150,9 +150,9 @@
 | 667 | 33 | `static void onceOnly() throws Exception` |  |
 | 705 | 1 | `static int count(List<String> words, String said)` |  |
 
-### 7. kept (lines 707-765)
+### 7. kept (lines 707-768)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 709 | 56 | `static void kept() throws Exception` |  |
+| 709 | 59 | `static void kept() throws Exception` |  |
 

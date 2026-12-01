@@ -9,7 +9,7 @@
 > <p>WHY. The tab was one of the wide pages over the map (Frame), and Jerus asked for the window's other pages in the panel, with
 > the map beside them (UX1's mockup 5). Nothing here reads the model: a figure is the cell the wide page's strip shows.
 
-**Uses:** [Kept](Kept.md) (14), [PanelPieces](PanelPieces.md) (13), [BankScreen](BankScreen.md) (9), [StatementView](StatementView.md) (7), [Pieces](Pieces.md) (2), [Palette](Palette.md) (2), [Bank](Bank.md) (1)
+**Uses:** [Kept](Kept.md) (14), [PanelPieces](PanelPieces.md) (13), [BankScreen](BankScreen.md) (9), [StatementView](StatementView.md) (7), [Pieces](Pieces.md) (2), [Palette](Palette.md) (2), [CentralBankScreen](CentralBankScreen.md) (1), [Bank](Bank.md) (1)
 
 **Used by (1):** [BankScreen](BankScreen.md)
 
