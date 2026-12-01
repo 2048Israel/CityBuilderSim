@@ -1,4 +1,4 @@
-# BondPremiumCheck.java - 1,323 lines · 53 methods · 16 constants · harnesses
+# BondPremiumCheck.java - 1,382 lines · 53 methods · 16 constants · harnesses
 
 `ham/citybuildersim/BondPremiumCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -49,7 +49,7 @@
 > Every section causes its condition on a fixture of its own, in GameFiles.scratch (never a player's slots); `BondPremiumCheck 7`
 > runs section 7 alone.
 
-**Uses:** [HoldersCheck](HoldersCheck.md) (50), [Game](Game.md) (48), [Debt](Debt.md) (31), [Bank](Bank.md) (30), [LongPlaytest](LongPlaytest.md) (29), [Pieces](Pieces.md) (14), [LongTermBond](LongTermBond.md) (12), [DebtManager](DebtManager.md) (10), [MoneyAudit](MoneyAudit.md) (9), [PriceLevel](PriceLevel.md) (8), [HouseholdBalance](HouseholdBalance.md) (6), [BuildingManager](BuildingManager.md) (3), [GameFiles](GameFiles.md) (3), [UserInterface](UserInterface.md) (3), [DebtQuote](DebtQuote.md) (2), [Auction](Auction.md) (2), [Buyback](Buyback.md) (2), [ShortSellingCheck](ShortSellingCheck.md) (2), [Sectors](Sectors.md) (2), [Founding](Founding.md) (2), [CentralBank](CentralBank.md) (2), [TreasuryFund](TreasuryFund.md) (2), [MediumTermBond](MediumTermBond.md) (1), [OutwardInvestment](OutwardInvestment.md) (1), [CapitalFlows](CapitalFlows.md) (1), [CallCheck](CallCheck.md) (1), [LandParcel](LandParcel.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1)
+**Uses:** [HoldersCheck](HoldersCheck.md) (50), [Game](Game.md) (49), [Debt](Debt.md) (31), [Bank](Bank.md) (30), [LongPlaytest](LongPlaytest.md) (29), [Pieces](Pieces.md) (14), [LongTermBond](LongTermBond.md) (12), [DebtManager](DebtManager.md) (10), [MoneyAudit](MoneyAudit.md) (9), [PriceLevel](PriceLevel.md) (8), [HouseholdBalance](HouseholdBalance.md) (7), [BuildingManager](BuildingManager.md) (3), [OutwardInvestment](OutwardInvestment.md) (3), [GameFiles](GameFiles.md) (3), [UserInterface](UserInterface.md) (3), [DebtQuote](DebtQuote.md) (2), [Auction](Auction.md) (2), [Buyback](Buyback.md) (2), [ShortSellingCheck](ShortSellingCheck.md) (2), [Sectors](Sectors.md) (2), [Founding](Founding.md) (2), [CentralBank](CentralBank.md) (2), [TreasuryFund](TreasuryFund.md) (2), [MediumTermBond](MediumTermBond.md) (1), [CapitalFlows](CapitalFlows.md) (1), [CallCheck](CallCheck.md) (1), [LandParcel](LandParcel.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
 ## Sections
 
@@ -58,15 +58,15 @@
 | 283 | 1. THE AUCTION'S PATH |
 | 318 | 2. NO PURCHASE-PREMIUM CAPITAL LOSS |
 | 343 | 3. THE LATER EFFECTIVE YIELD |
-| 418 | 4. MATURITY |
-| 470 | 5. THE CALL |
-| 683 | 6. DISPOSAL |
-| 806 | 7. THE DESK'S PATH |
-| 966 | 8. THE EQUITY BRIDGE AND THE MONEY AUDIT, TO THE CENT |
-| 1004 | 9. THROUGH A SAVE |
-| 1043 | 10. THE HELD PAIR |
-| 1079 | 12. THE BANK TAB'S BALANCE SHEET |
-| 1175 | 11. THE PLAYED FINDING: THE ENSEMBLE'S ZERO_HOT SEED 4 |
+| 473 | 4. MATURITY |
+| 525 | 5. THE CALL |
+| 738 | 6. DISPOSAL |
+| 861 | 7. THE DESK'S PATH |
+| 1021 | 8. THE EQUITY BRIDGE AND THE MONEY AUDIT, TO THE CENT |
+| 1059 | 9. THROUGH A SAVE |
+| 1102 | 10. THE HELD PAIR |
+| 1138 | 12. THE BANK TAB'S BALANCE SHEET |
+| 1234 | 11. THE PLAYED FINDING: THE ENSEMBLE'S ZERO_HOT SEED 4 |
 
 ## Constants
 
@@ -75,19 +75,19 @@
 | 116 | `BondPremiumCheck.BANK` | `Debt.Holder.BANK` |  |
 | 348 | `BondPremiumCheck.YIELD_MONTHS` | `12` | Months watched after the settle in section 3. |
 | 351 | `BondPremiumCheck.YIELD_LEVEL` | `1e-10` | How far, as a rate, a re-solved yield may stand from the one it should equal: the solver's own reach (Debt.effectiveRateOf()). |
-| 475 | `BondPremiumCheck.CALL_IN` | `6` | How many months ahead section 5 moves a callable line's first call (LongTermBond.moveFirstCallForTest()). |
-| 481 | `BondPremiumCheck.CALL_DESK_RATIO` | `1.07` | The households' book a fixture stands over its face before they sell a tenth of it to the desk (section 5), as section 7's businesses' (theFirmsDesk()): the desk pays the one ratio for every line it takes, a callable'... |
-| 484 | `BondPremiumCheck.CALL_SALE_SHARE` | `.1, CALL_HOUSEHOLDS_TAKE = 1.5` | The share of the households' purse section 5's callable sale asks for, and how many times the whole sale their appetite is set to take. |
-| 596 | `BondPremiumCheck.CALL_DESK_RATIO_STEEP` | `1.25` | The desk's ratio section 5's steep fixture pays the households: a premium the bank carries two months from the first call at a yield under the treasury's floor (EFFECTIVE_RATE_FLOOR, -50% a year: about 110 a hundred o... |
-| 599 | `BondPremiumCheck.CALL_IN_STEEP` | `2` | How many months ahead the steep fixture moves the first call. |
-| 602 | `BondPremiumCheck.REVIEW_FACE` | `100, REVIEW_COUPON =.04, REVIEW_CARRIED = 107` | The review's own case (REV-BPM1, 2026-11-29): a hundred of face on a 4% coupon carried at 107, called at 100 next month. |
-| 688 | `BondPremiumCheck.MIXED_YEARS` | `10` | The ten-year section 6's mixed book sells with the rates up, beside the twenty-year carried over its face. |
-| 691 | `BondPremiumCheck.MIXED_DISCOUNT_OVER` | `2` | How many times the premium on the twenty-year the bank's discount on the ten-year is made: over it, so the book's net is over nothing. |
-| 1084 | `BondPremiumCheck.SHEET_YEAR` | `13` | How many months section 12 plays past the premium's settle, so the sheet a year ago carries the premium too. |
-| 1180 | `BondPremiumCheck.REPLAY_SEED` | `4, REPLAY_CROSSING = 176` | The finding's seed, and the month CBK3's replay crossed (docs/queue/BPM1.md: m176, a re-strike of -1,730.02 on equity of 1,684.62). |
-| 1182 | `BondPremiumCheck.REPLAY_END` | `REPLAY_CROSSING + 24` | Played to here: past the crossing by two years. |
-| 1184 | `BondPremiumCheck.TARGET` | `.02` | The ensemble's ZERO_HOT (the runner in tools/ensemble/): the autopilot at TARGET, held at 0% from HOT_START for HOT_ZERO_MONTHS. |
-| 1185 | `BondPremiumCheck.HOT_START` | `42, HOT_ZERO_MONTHS = 240` |  |
+| 530 | `BondPremiumCheck.CALL_IN` | `6` | How many months ahead section 5 moves a callable line's first call (LongTermBond.moveFirstCallForTest()). |
+| 536 | `BondPremiumCheck.CALL_DESK_RATIO` | `1.07` | The households' book a fixture stands over its face before they sell a tenth of it to the desk (section 5), as section 7's businesses' (theFirmsDesk()): the desk pays the one ratio for every line it takes, a callable'... |
+| 539 | `BondPremiumCheck.CALL_SALE_SHARE` | `.1, CALL_HOUSEHOLDS_TAKE = 1.5` | The share of the households' purse section 5's callable sale asks for, and how many times the whole sale their appetite is set to take. |
+| 651 | `BondPremiumCheck.CALL_DESK_RATIO_STEEP` | `1.25` | The desk's ratio section 5's steep fixture pays the households: a premium the bank carries two months from the first call at a yield under the treasury's floor (EFFECTIVE_RATE_FLOOR, -50% a year: about 110 a hundred o... |
+| 654 | `BondPremiumCheck.CALL_IN_STEEP` | `2` | How many months ahead the steep fixture moves the first call. |
+| 657 | `BondPremiumCheck.REVIEW_FACE` | `100, REVIEW_COUPON =.04, REVIEW_CARRIED = 107` | The review's own case (REV-BPM1, 2026-11-29): a hundred of face on a 4% coupon carried at 107, called at 100 next month. |
+| 743 | `BondPremiumCheck.MIXED_YEARS` | `10` | The ten-year section 6's mixed book sells with the rates up, beside the twenty-year carried over its face. |
+| 746 | `BondPremiumCheck.MIXED_DISCOUNT_OVER` | `2` | How many times the premium on the twenty-year the bank's discount on the ten-year is made: over it, so the book's net is over nothing. |
+| 1143 | `BondPremiumCheck.SHEET_YEAR` | `13` | How many months section 12 plays past the premium's settle, so the sheet a year ago carries the premium too. |
+| 1239 | `BondPremiumCheck.REPLAY_SEED` | `4, REPLAY_CROSSING = 176` | The finding's seed, and the month CBK3's replay crossed (docs/queue/BPM1.md: m176, a re-strike of -1,730.02 on equity of 1,684.62). |
+| 1241 | `BondPremiumCheck.REPLAY_END` | `REPLAY_CROSSING + 24` | Played to here: past the crossing by two years. |
+| 1243 | `BondPremiumCheck.TARGET` | `.02` | The ensemble's ZERO_HOT (the runner in tools/ensemble/): the autopilot at TARGET, held at 0% from HOT_START for HOT_ZERO_MONTHS. |
+| 1244 | `BondPremiumCheck.HOT_START` | `42, HOT_ZERO_MONTHS = 240` |  |
 
 ## Fields (state)
 
@@ -98,15 +98,15 @@
 | 62 | `static PrintStream quiet` |  |
 | 119 | `static int monthsPlayed, auditBroken, bridgeBroken, restruckMonths` | The months this harness played, and how many of them broke the audit, the bank's equity bridge or re-struck anything (section 8). |
 | 163 | `static double restruckRounding` | The largest re-strike any month booked, rounding included: reported, so the rounding the count leaves out is seen. |
-| 1187 | `static boolean stuck` |  |
-| 1188 | `static int premiumMonths` |  |
-| 1189 | `static double mostCarried` |  |
+| 1246 | `static boolean stuck` |  |
+| 1247 | `static int premiumMonths` |  |
+| 1248 | `static double mostCarried` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 58 | 1266 | **type** `public class BondPremiumCheck` | The bank's purchased bond premiums carried (BPM1): what the bank pays over face for the city's paper is its cost, carried and amortised over the paper's life by the interest method, and not a loss to its equity the mo... |
+| 58 | 1325 | **type** `public class BondPremiumCheck` | The bank's purchased bond premiums carried (BPM1): what the bank pays over face for the city's paper is its cost, carried and amortised over the paper's life by the interest method, and not a loss to its equity the mo... |
 | 64 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 69 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 75 | 4 | `static boolean fixture(String label, boolean ok)` | A fixture's assertion that says whether it held, so a section stops where what follows would read nonsense (counted). |
@@ -145,82 +145,82 @@
 |---:|---:|---|---|
 | 322 | 20 | `static void noCapitalLoss() throws Exception` |  |
 
-### 3. THE LATER EFFECTIVE YIELD (lines 343-417)
+### 3. THE LATER EFFECTIVE YIELD (lines 343-472)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 353 | 64 | `static void theLaterYield() throws Exception` |  |
+| 353 | 119 | `static void theLaterYield() throws Exception` |  |
 
-### 4. MATURITY (lines 418-469)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 422 | 47 | `static void toMaturity() throws Exception` |  |
-
-### 5. THE CALL (lines 470-682)
+### 4. MATURITY (lines 473-524)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 495 | 3 | `static LongTermBond callablePremium(Game[] cityOut, String label) throws Exception` | Section 5's fixture. |
-| 500 | 24 | `static LongTermBond callablePremium(Game[] cityOut, String label, double deskRatio) throws Exception` | ...the desk paying this ratio for the households' book. |
-| 525 | 65 | `static void toTheCall() throws Exception` |  |
-| 605 | 5 | `static double presentValue(double[] flows, double rate)` | These monthly flows' present value at this annual rate, compounded monthly, the first a month out: Debt's convention, struck here. |
-| 616 | 66 | `static void nearTheCall(Game[] made) throws Exception` | REV-BPM1's second finding: the yield solver's bounds were the treasury's, [-50%, 500%] a year, and a premium a month or two from the first call can need a yield under the floor; the floor's step left part of the premi... |
+| 477 | 47 | `static void toMaturity() throws Exception` |  |
 
-### 6. DISPOSAL (lines 683-805)
+### 5. THE CALL (lines 525-737)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 700 | 52 | `static void theMixedBook() throws Exception` | REV-BPM1's first finding: with a premium on one line and a discount on another, the book's unearned discount is their net, and the disposal of the discount line took off no more than that net (Bank.unearnedLeaving(), ... |
-| 753 | 52 | `static void theDisposal() throws Exception` |  |
+| 550 | 3 | `static LongTermBond callablePremium(Game[] cityOut, String label) throws Exception` | Section 5's fixture. |
+| 555 | 24 | `static LongTermBond callablePremium(Game[] cityOut, String label, double deskRatio) throws Exception` | ...the desk paying this ratio for the households' book. |
+| 580 | 65 | `static void toTheCall() throws Exception` |  |
+| 660 | 5 | `static double presentValue(double[] flows, double rate)` | These monthly flows' present value at this annual rate, compounded monthly, the first a month out: Debt's convention, struck here. |
+| 671 | 66 | `static void nearTheCall(Game[] made) throws Exception` | REV-BPM1's second finding: the yield solver's bounds were the treasury's, [-50%, 500%] a year, and a premium a month or two from the first call can need a yield under the floor; the floor's step left part of the premi... |
 
-### 7. THE DESK'S PATH (lines 806-965)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 810 | 8 | `static void theDesk() throws Exception` |  |
-| 820 | 10 | `static Game overFace(String label) throws Exception` | A city whose paper stands over its face: 13a's town, its line sold with the rates up, the rates then taken down and a month played. |
-| 831 | 24 | `static void theHouseholdsDesk() throws Exception` |  |
-| 857 | 33 | `static void theFirmsDesk()` | HoldersCheck's loose desk (its theFirmDeskSplit()): two pieces held by every holder, the businesses' bought back over face by the real desk. |
-| 891 | 37 | `static void theWorldsDesk() throws Exception` |  |
-| 929 | 36 | `static void theCentralBanksSale() throws Exception` |  |
-
-### 8. THE EQUITY BRIDGE AND THE MONEY AUDIT, TO THE CENT (lines 966-1003)
+### 6. DISPOSAL (lines 738-860)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 970 | 22 | `static void theBridge() throws Exception` |  |
-| 994 | 9 | `static void everyMonth()` | ...and every month every section played (section 8's second half, after section 11). |
+| 755 | 52 | `static void theMixedBook() throws Exception` | REV-BPM1's first finding: with a premium on one line and a discount on another, the book's unearned discount is their net, and the disposal of the discount line took off no more than that net (Bank.unearnedLeaving(), ... |
+| 808 | 52 | `static void theDisposal() throws Exception` |  |
 
-### 9. THROUGH A SAVE (lines 1004-1042)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1008 | 34 | `static void throughASave() throws Exception` |  |
-
-### 10. THE HELD PAIR (lines 1043-1078)
+### 7. THE DESK'S PATH (lines 861-1020)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1047 | 25 | `static void theHeldPair() throws Exception` |  |
-| 1073 | 5 | `static void pair(String when, Game g)` |  |
+| 865 | 8 | `static void theDesk() throws Exception` |  |
+| 875 | 10 | `static Game overFace(String label) throws Exception` | A city whose paper stands over its face: 13a's town, its line sold with the rates up, the rates then taken down and a month played. |
+| 886 | 24 | `static void theHouseholdsDesk() throws Exception` |  |
+| 912 | 33 | `static void theFirmsDesk()` | HoldersCheck's loose desk (its theFirmDeskSplit()): two pieces held by every holder, the businesses' bought back over face by the real desk. |
+| 946 | 37 | `static void theWorldsDesk() throws Exception` |  |
+| 984 | 36 | `static void theCentralBanksSale() throws Exception` |  |
 
-### 12. THE BANK TAB'S BALANCE SHEET (lines 1079-1174)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1091 | 34 | **type** `record SheetBars(double owns, double owes, List<Pieces.Tick> ownsTicks, List<Pieces.Tick> owesTicks, String...` | The Bank tab's two bars as its own BankScreen.sheetSegments() works them out for a city, undrawn: a window bound to the city and never shown (UserInterface(Game), as BuildMenuCheck binds one), the screen's members rea... |
-| 1094 | 18 | `static SheetBars of(Game g) throws Exception` _(in BondPremiumCheck.SheetBars)_ |  |
-| 1113 | 5 | `static Object part(Object record, String name) throws Exception` _(in BondPremiumCheck.SheetBars)_ |  |
-| 1120 | 4 | `static Pieces.Tick named(List<Pieces.Tick> ticks, String start)` _(in BondPremiumCheck.SheetBars)_ | The first tick whose name starts so (null: the year ago's, which has none), or null. |
-| 1131 | 43 | `static void theSheetOnTheTab() throws Exception` | REV-BPM1's P2 (its second look, 2026-11-29): the premium drawn on the owns bar alone left both bars the premium past the totals their words and the key say. |
-
-### 11. THE PLAYED FINDING: THE ENSEMBLE'S ZERO_HOT SEED 4 (lines 1175-1323)
+### 8. THE EQUITY BRIDGE AND THE MONEY AUDIT, TO THE CENT (lines 1021-1058)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1191 | 30 | `static void thePlayedFinding() throws Exception` |  |
-| 1223 | 10 | `static void zeroHot(Game g)` | Ensemble.applyPolicy()'s ZERO_HOT: the Policy screen's own setters, for the month about to run. |
-| 1234 | 19 | `static void run(Game g, int months)` |  |
-| 1255 | 68 | `static void foundAndPlay(Game g)` | Ensemble.foundAndPlay(), line for line, with run() above in place of the driver's: keep it in step with the driver when that changes. |
+| 1025 | 22 | `static void theBridge() throws Exception` |  |
+| 1049 | 9 | `static void everyMonth()` | ...and every month every section played (section 8's second half, after section 11). |
+
+### 9. THROUGH A SAVE (lines 1059-1101)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1063 | 38 | `static void throughASave() throws Exception` |  |
+
+### 10. THE HELD PAIR (lines 1102-1137)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1106 | 25 | `static void theHeldPair() throws Exception` |  |
+| 1132 | 5 | `static void pair(String when, Game g)` |  |
+
+### 12. THE BANK TAB'S BALANCE SHEET (lines 1138-1233)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1150 | 34 | **type** `record SheetBars(double owns, double owes, List<Pieces.Tick> ownsTicks, List<Pieces.Tick> owesTicks, String...` | The Bank tab's two bars as its own BankScreen.sheetSegments() works them out for a city, undrawn: a window bound to the city and never shown (UserInterface(Game), as BuildMenuCheck binds one), the screen's members rea... |
+| 1153 | 18 | `static SheetBars of(Game g) throws Exception` _(in BondPremiumCheck.SheetBars)_ |  |
+| 1172 | 5 | `static Object part(Object record, String name) throws Exception` _(in BondPremiumCheck.SheetBars)_ |  |
+| 1179 | 4 | `static Pieces.Tick named(List<Pieces.Tick> ticks, String start)` _(in BondPremiumCheck.SheetBars)_ | The first tick whose name starts so (null: the year ago's, which has none), or null. |
+| 1190 | 43 | `static void theSheetOnTheTab() throws Exception` | REV-BPM1's P2 (its second look, 2026-11-29): the premium drawn on the owns bar alone left both bars the premium past the totals their words and the key say. |
+
+### 11. THE PLAYED FINDING: THE ENSEMBLE'S ZERO_HOT SEED 4 (lines 1234-1382)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1250 | 30 | `static void thePlayedFinding() throws Exception` |  |
+| 1282 | 10 | `static void zeroHot(Game g)` | Ensemble.applyPolicy()'s ZERO_HOT: the Policy screen's own setters, for the month about to run. |
+| 1293 | 19 | `static void run(Game g, int months)` |  |
+| 1314 | 68 | `static void foundAndPlay(Game g)` | Ensemble.foundAndPlay(), line for line, with run() above in place of the driver's: keep it in step with the driver when that changes. |
 

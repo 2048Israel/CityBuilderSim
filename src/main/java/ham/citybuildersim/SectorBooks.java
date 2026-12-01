@@ -310,7 +310,18 @@ public final class SectorBooks {
              * month did not read it: a city with only flat ground, or an older save's month (Gson leaves a missing
              * key null), which fall back to the one price. At the end of the record.
              */
-            double[] landByRelief) {
+            double[] landByRelief,
+
+            /* -------------- and the homes it sold and bought (HO1) -------------- */
+            /**
+             * What households paid Real Estate for the homes it sold them this month (HomeMarket.homesSoldCash()): cash in, an investing
+             * line. The homes leave its sheet at their book (EconomyManager.pushBalanceSheetInputs()); the difference between that and the
+             * price is a gain the model keeps out of its profit, so it is in the equity and in no income line. The mortgages the sale
+             * prepaid are in repaid, once. At the end of the record: an older save reads zero here.
+             */
+            double homesSold,
+            /** ...and what it paid the sellers (an estate, a leaver, a defaulter) for the homes it bought from them (HomeMarket.homesBoughtCash()): cash out, an investing line. At the end of the record: an older save reads zero here. */
+            double homesBought) {
 
         /** What the sheet says the owners have. */
         public double equity() {
@@ -357,7 +368,9 @@ public final class SectorBooks {
                     // ...and what the city owed it and paid (0.7.55).
                     + arrearsPaid
                     // ...and its borrowing's costs, expensed now and paid when it borrowed (0.7.102).
-                    + borrowingCosts);
+                    + borrowingCosts
+                    // ...and the homes it sold the households and bought from the sellers who must (HO1).
+                    + homesSold - homesBought);
         }
 
         /** The size of the figures unexplained() is made of, every one of them as a magnitude: what MoneyAudit.tolerance() reads it against (0.7.54). */
@@ -365,7 +378,7 @@ public final class SectorBooks {
             double[] terms = { cash, openingCash, netIncome, paidEarlier, borrowed, repaid, fromTheCity, forgiven,
                     depositInterest, investedAbroad, equityRaised, dividendsPaid, sharesBoughtBack, spentOnBuildings,
                     stolen, bondsIssued, bondsRepaid, bondsBought, bondCoupons, tradeCredit, arrearsPaid, borrowingCosts,
-                    foreignInterest };
+                    foreignInterest, homesSold, homesBought };
             double size = 0;
             for (double t : terms) size += Math.abs(t);
             return size;
@@ -411,7 +424,8 @@ public final class SectorBooks {
                     0, 0, 0, 0,
                     0, 0, 0, 0, 0, false,
                     0, 0, true,
-                    null);
+                    null,
+                    0, 0);
         }
 
         /** Its equity less its share capital: what it kept and what the model revalued (R3). */
@@ -457,7 +471,8 @@ public final class SectorBooks {
                     bondsRepaid, bondsBought, bondCoupons, tradeReceivables, tradePayables, tradeCredit, arrearsPaid,
                     capital, founded, derived, loanFees, premiums, bondCosts, bondsWrittenOff,
                     landSqFt, landPrice, buildingMaterials, materialsPrice, stockRevalued, stockCounted,
-                    borrowingCosts, borrowingCostsToExpense, borrowingCostsDeferred, landByRelief);
+                    borrowingCosts, borrowingCostsToExpense, borrowingCostsDeferred, landByRelief,
+                    homesSold, homesBought);
         }
 
         public boolean isEmpty() {
@@ -757,7 +772,10 @@ public final class SectorBooks {
                 stockRevalued, stockBefore != null,
                 // ...and what its borrowing cost it up front: the month's share, and what is still to expense (0.7.102).
                 st.borrowingCosts, sector.getBorrowingCostsToExpense(), true,
-                byClass == null ? null : byClass.clone());
+                byClass == null ? null : byClass.clone(),
+                // ...the homes it sold the households and bought from the sellers who must, the month's cash (HO1): Real Estate's alone.
+                key.equals(Sectors.REAL_ESTATE) ? game.getSectors().realEstate().homeMarket().homesSoldCash() : 0,
+                key.equals(Sectors.REAL_ESTATE) ? game.getSectors().realEstate().homeMarket().homesBoughtCash() : 0);
     }
 
     /**
@@ -1017,7 +1035,8 @@ public final class SectorBooks {
                 m.landSqFt(), m.landPrice() * s, m.buildingMaterials(), m.materialsPrice() * s,
                 m.stockRevalued() * s, m.stockCounted(),
                 m.borrowingCosts() * s, m.borrowingCostsToExpense() * s, m.borrowingCostsDeferred(),
-                scaledByRelief(m.landByRelief(), s));
+                scaledByRelief(m.landByRelief(), s),
+                m.homesSold() * s, m.homesBought() * s);
     }
 
     /** The land by class with its three prices rescaled and its three areas left (ET3); null stays null. */

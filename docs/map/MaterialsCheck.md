@@ -1,4 +1,4 @@
-# MaterialsCheck.java - 2,394 lines · 47 methods · 31 constants · harnesses
+# MaterialsCheck.java - 2,404 lines · 48 methods · 32 constants · harnesses
 
 `ham/citybuildersim/MaterialsCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      estimate.
 > ... (88 more lines in the source)
 
-**Uses:** [Good](Good.md) (227), [SpreadPlanner](SpreadPlanner.md) (193), [Game](Game.md) (60), [BuildingsTemplate](BuildingsTemplate.md) (56), [OldMetal](OldMetal.md) (45), [Sectors](Sectors.md) (43), [HeavyIndustry](HeavyIndustry.md) (38), [Sector](Sector.md) (35), [BuildingManager](BuildingManager.md) (34), [ProcessingSector](ProcessingSector.md) (31), [BusinessInvestment](BusinessInvestment.md) (25), [Mining](Mining.md) (22), [GameFiles](GameFiles.md) (21), [Resource](Resource.md) (20), [CopperRefining](CopperRefining.md) (18), [Deposit](Deposit.md) (12), [Trade](Trade.md) (11), [GameVersion](GameVersion.md) (11), [MoneyAudit](MoneyAudit.md) (8), [BuildingType](BuildingType.md) (8), [Markets](Markets.md) (8), [GoodsMarket](GoodsMarket.md) (8), [UtilitiesHandler](UtilitiesHandler.md) (8), [PriceLevel](PriceLevel.md) (8), [JobType](JobType.md) (8), [CopperRefiningCheck](CopperRefiningCheck.md) (8), [PriceLevelCheck](PriceLevelCheck.md) (7), [LandManager](LandManager.md) (5), [Statement](Statement.md) (4), [PayTier](PayTier.md) (4)... and 17 more
+**Uses:** [Good](Good.md) (227), [SpreadPlanner](SpreadPlanner.md) (193), [Game](Game.md) (63), [BuildingsTemplate](BuildingsTemplate.md) (56), [OldMetal](OldMetal.md) (45), [Sectors](Sectors.md) (43), [HeavyIndustry](HeavyIndustry.md) (38), [Sector](Sector.md) (35), [BuildingManager](BuildingManager.md) (34), [ProcessingSector](ProcessingSector.md) (31), [BusinessInvestment](BusinessInvestment.md) (25), [Mining](Mining.md) (22), [GameFiles](GameFiles.md) (21), [Resource](Resource.md) (20), [CopperRefining](CopperRefining.md) (18), [Deposit](Deposit.md) (12), [Trade](Trade.md) (11), [GameVersion](GameVersion.md) (11), [MoneyAudit](MoneyAudit.md) (8), [BuildingType](BuildingType.md) (8), [Markets](Markets.md) (8), [GoodsMarket](GoodsMarket.md) (8), [UtilitiesHandler](UtilitiesHandler.md) (8), [PriceLevel](PriceLevel.md) (8), [JobType](JobType.md) (8), [CopperRefiningCheck](CopperRefiningCheck.md) (8), [PriceLevelCheck](PriceLevelCheck.md) (7), [LandManager](LandManager.md) (5), [Statement](Statement.md) (4), [PayTier](PayTier.md) (4)... and 17 more
 
 **Used by (32):** [BuildCardCheck](BuildCardCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [EquipmentCheck](EquipmentCheck.md), [FittingCheck](FittingCheck.md), [ForestryCheck](ForestryCheck.md), [Forms1900Check](Forms1900Check.md), [GoldMiningCheck](GoldMiningCheck.md), [GroundInputCheck](GroundInputCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [KeptCheck](KeptCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [MedicineCheck](MedicineCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [NewUnitCheck](NewUnitCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PrizeCheck](PrizeCheck.md), [QuarryingCheck](QuarryingCheck.md), [ResearchCheck](ResearchCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [SectorFlowCheck](SectorFlowCheck.md), [StaffingDrawCheck](StaffingDrawCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md), [WoodProductsCheck](WoodProductsCheck.md), [ZoningCheck](ZoningCheck.md)
 
@@ -91,11 +91,11 @@
 | 1472 | 17. the dig and the retirement by type |
 | 1594 | 18. a kind's year (CY1) |
 | 1830 | the copper town the next sections play |
-| 1888 | 19. a one-month spike orders no works (CY1) |
-| 2001 | 20. a three-month cycle whose year does not pay builds nothing at its peaks (CY1) |
-| 2062 | 21. a feed-short works orders no mill (CY1) |
-| 2141 | 22. an idle works is shed over its year (CY1) |
-| 2307 | 23. the planner weighs a works' own power as it is paid |
+| 1895 | 19. a one-month spike orders no works (CY1) |
+| 2008 | 20. a three-month cycle whose year does not pay builds nothing at its peaks (CY1) |
+| 2072 | 21. a feed-short works orders no mill (CY1) |
+| 2151 | 22. an idle works is shed over its year (CY1) |
+| 2317 | 23. the planner weighs a works' own power as it is paid |
 
 ## Constants
 
@@ -129,9 +129,10 @@
 | 1320 | `MaterialsCheck.MINE_TYPES` | `{ Deposit.FieldType.HEMATITE, Deposit.FieldType.MAGNETITE, Deposit.FieldType....` | ...the type of field each stands on, and the sites it takes (the study's 1.3, 2.4: twenty sites for a large mine, one for a small). |
 | 1322 | `MaterialsCheck.MINE_SITES` | `{ 20, 1, 20 }` | ...and the sites each takes. |
 | 1597 | `MaterialsCheck.FC2_CYCLE` | `{ 54, - 83, - 33 }` | What FC2's seed 1 appraised one more Rod Mill at, a month at a time (D$k): +54k, -83k and -33k, over and over, against a hurdle of 45k. |
-| 1849 | `MaterialsCheck.CYCLE_PEAK` | `1.6` | What a paying month of section 20's cycle sells rod at, of its literals (rodPays() sells at 2). |
-| 2150 | `MaterialsCheck.TROUGH_SCALE` | `.5` | Rod's prices in the trough of the cycle of section 22: half the literal, so the last Rod Mill loses money on every tonne of its feed. |
-| 2153 | `MaterialsCheck.PEAK_SCALE` | `1.3` | ...and in its peak: 1.3 times the literal, which pays the last Rod Mill a little. |
+| 1850 | `MaterialsCheck.CYCLE_PEAK` | `1.5` | What a paying month of section 20's cycle sells rod at, of its literals (rodPays() sells at 2). |
+| 1877 | `MaterialsCheck.BANK_CAPITAL` | `3_000` | What roomyBank() adds to the bank's capital, thousands: two Rod Mills' whole price. |
+| 2160 | `MaterialsCheck.TROUGH_SCALE` | `.5` | Rod's prices in the trough of the cycle of section 22: half the literal, so the last Rod Mill loses money on every tonne of its feed. |
+| 2163 | `MaterialsCheck.PEAK_SCALE` | `1.3` | ...and in its peak: 1.3 times the literal, which pays the last Rod Mill a little. |
 
 ## Fields (state)
 
@@ -145,7 +146,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 170 | 2225 | **type** `public class MaterialsCheck` | The materials chains, checked: the shared machinery every chain stands on (0.7.112, batch I2; docs/studies/spec-materials.md 2.1, 2.5-2.8 and 4), and iron's sections as its batches came (I3 to I5) - coal, stone and co... |
+| 170 | 2235 | **type** `public class MaterialsCheck` | The materials chains, checked: the shared machinery every chain stands on (0.7.112, batch I2; docs/studies/spec-materials.md 2.1, 2.5-2.8 and 4), and iron's sections as its batches came (I3 to I5) - coal, stone and co... |
 | 178 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 183 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 188 | 5 | `static void quietly(Runnable r)` |  |
@@ -270,48 +271,49 @@
 |---:|---:|---|---|
 | 1599 | 230 | `static void trailingYear()` |  |
 
-### the copper town the next sections play (lines 1830-1887)
+### the copper town the next sections play (lines 1830-1894)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1833 | 3 | `static Game rodTown(String label, int mills)` | A copper town on the literals with one Electrolytic Refinery standing (the cathode a Rod Mill runs on) and `mills` Rod Mills, the hands hired, two months settled. |
 | 1838 | 6 | `static void rodMonth(Game g, boolean pays)` | One real month with rod's world prices paying a mill or not (CopperRefiningCheck.rodPays(), rodUnpaid()), the hands hired first so the staffing gate refuses no one. |
-| 1852 | 6 | `static void cycleMonth(Game g, boolean peak)` | One real month of section 20's cycle. |
-| 1860 | 4 | `static void monthAlone(Game g, boolean pays)` | ...with the planner's year emptied first, so that month's plan weighs the month alone: the town on main's rule (to CY1). |
-| 1866 | 5 | `static long rodMills(Game g)` | Rod Mills standing and under construction. |
-| 1873 | 3 | `static boolean barred(Game g)` | Whether Copper Refining is barred from borrowing (a default's ban, BusinessDebtManager.restructure()). |
-| 1878 | 3 | `static double refiningDebt(Game g)` | What Copper Refining owes, loans and bonds. |
-| 1883 | 4 | `static SpreadPlanner.Candidate candidate(List<SpreadPlanner.Candidate> all, BuildingsTemplate t)` | The candidate for one template in an appraisal; null for none. |
+| 1853 | 6 | `static void cycleMonth(Game g, boolean peak)` | One real month of section 20's cycle. |
+| 1861 | 4 | `static void monthAlone(Game g, boolean pays)` | ...with the planner's year emptied first, so that month's plan weighs the month alone: the town on main's rule (to CY1). |
+| 1867 | 5 | `static long rodMills(Game g)` | Rod Mills standing and under construction. |
+| 1874 | 1 | `static void roomyBank(Game g)` | The bank's capital raised past what a works' loans ask of it. |
+| 1880 | 3 | `static boolean barred(Game g)` | Whether Copper Refining is barred from borrowing (a default's ban, BusinessDebtManager.restructure()). |
+| 1885 | 3 | `static double refiningDebt(Game g)` | What Copper Refining owes, loans and bonds. |
+| 1890 | 4 | `static SpreadPlanner.Candidate candidate(List<SpreadPlanner.Candidate> all, BuildingsTemplate t)` | The candidate for one template in an appraisal; null for none. |
 
-### 19. a one-month spike orders no works (CY1) (lines 1888-2000)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1890 | 110 | `static void spikeMonth()` |  |
-
-### 20. a three-month cycle whose year does not pay builds nothing at its peaks (CY1) (lines 2001-2061)
+### 19. a one-month spike orders no works (CY1) (lines 1895-2007)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2003 | 58 | `static void threeMonthCycle()` |  |
+| 1897 | 110 | `static void spikeMonth()` |  |
 
-### 21. a feed-short works orders no mill (CY1) (lines 2062-2140)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2064 | 76 | `static void feedShortWorks()` |  |
-
-### 22. an idle works is shed over its year (CY1) (lines 2141-2306)
+### 20. a three-month cycle whose year does not pay builds nothing at its peaks (CY1) (lines 2008-2071)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2144 | 4 | `static void rodAt(Game g, double scale)` | Rod's world prices, import and export, at `scale` times the literal: a month that pays the last Rod Mill something or loses it more. |
-| 2155 | 82 | `static void idleOverYear()` |  |
-| 2244 | 62 | `static void idleLagsItsYear(int idleMonths)` | REV-CY1: the month a kind's last works PAID while its year's mean still lagged below nothing. |
+| 2010 | 61 | `static void threeMonthCycle()` |  |
 
-### 23. the planner weighs a works' own power as it is paid (lines 2307-2394)
+### 21. a feed-short works orders no mill (CY1) (lines 2072-2150)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2309 | 85 | `static void ownPowerPlanned()` |  |
+| 2074 | 76 | `static void feedShortWorks()` |  |
+
+### 22. an idle works is shed over its year (CY1) (lines 2151-2316)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2154 | 4 | `static void rodAt(Game g, double scale)` | Rod's world prices, import and export, at `scale` times the literal: a month that pays the last Rod Mill something or loses it more. |
+| 2165 | 82 | `static void idleOverYear()` |  |
+| 2254 | 62 | `static void idleLagsItsYear(int idleMonths)` | REV-CY1: the month a kind's last works PAID while its year's mean still lagged below nothing. |
+
+### 23. the planner weighs a works' own power as it is paid (lines 2317-2404)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2319 | 85 | `static void ownPowerPlanned()` |  |
 
