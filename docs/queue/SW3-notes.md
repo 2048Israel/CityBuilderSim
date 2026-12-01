@@ -230,17 +230,17 @@ stronger rule-cap fixture, and has 11 expected regressions: Construction
 characterizations pass. Files and exact source patches are under
 `.claude/worktrees/SW3-verify/target/sw3-verify/review-*`.
 
-| finding | observation on 9b614cad0 |
-|---|---|
-| 1, capped Wind ahead of Water | quote 18.555280270152 (ceil 19), actual Water 18, private mine still on site; output 20,636, Wind cap 77.833333333 |
-| 2, visible Coal twins | site 90, visible 60, actual 90 |
-| 3, real equipment-free Coal shell | own 62,983 of template 86,983 points, progress zero; prequote 43.445040985020, resumed and actual 60 |
-| 4, rule restart | prequote 7.495610619744, resumed 3.852033017426, actual 4 |
-| 4, builders first | depot first with capped Wind beside School: quote 8.137665194383, actual School 5 |
-| 5, combined crews/site clock (SW5) | two Coal, output 1,933: quote 90, actual 105 |
-| 6, pending first works | supply 6,269.954548360, demand 14,479.1, shrinking history: warrant and lacksNow false; on-site first 16.572504708098 versus extra order 40.574202377833 |
-| 7, remaining-site cap (SW6) | two Wind quote/actual 53, five 81, individual lead 36 |
-| 8, paid foreign choice (SW7) | city share 1, home 90 versus abroad 60, sold 30 months |
+| finding | observation on 9b614cad0 | on b67ea84eb / production 058022c56 |
+|---|---|---|
+| 1, capped Wind ahead of Water | quote 18.555280270152 (ceil 19), actual Water 18, private mine still on site; output 20,636, Wind cap 77.833333333 | quote 17.999829787641, actual 18 |
+| 2, visible Coal twins | site 90, visible 60, actual 90 | both twins visible/site/actual 90 |
+| 3, real equipment-free Coal shell | own 62,983 of template 86,983 points, progress zero; prequote 43.445040985020, resumed and actual 60 | same fitted shell prequote/resumed/actual 60 |
+| 4, rule restart | prequote 7.495610619744, resumed 3.852033017426, actual 4 | prequote and resumed 3.852033017426, actual 4 |
+| 4, builders first | depot first with capped Wind beside School: quote 8.137665194383, actual School 5 | quote 4.494087592065, actual 5 |
+| 5, combined crews/site clock (SW5) | two Coal, output 1,933: quote 90, actual 105 | unchanged; explicit SW5 characterization |
+| 6, pending first works | supply 6,269.954548360, demand 14,479.1, shrinking history: warrant and lacksNow false; on-site first 16.572504708098 versus extra order 40.574202377833 | warrant and lacksNow true, same first/extra leads; promise 17 retained |
+| 7, remaining-site cap (SW6) | two Wind quote/actual 53, five 81, individual lead 36 | unchanged; explicit SW6 characterization |
+| 8, paid foreign choice (SW7) | city share 1, home 90 versus abroad 60, sold 30 months | unchanged; explicit SW7 characterization |
 
 The existing saved promise is still 17 in case 6, so its getter alone
 does not prove crew protection; the warrant and lacksNow assertions are
@@ -258,9 +258,58 @@ change.
 Finding 9 has a separate rule-only case: ten Wind's cap is 778.333333333333
 against a raw 3,519.894091216104 share. Prospective and placed waits are
 9.035431654860 versus an uncapped 18.185862295611, a 50.3% reduction. No
-player order or water-first rule is on. Its dedicated mutation is recorded
-after the final model check; the old 0.07% hand-only mutation is not its
-proof.
+player order or water-first rule is on. Its dedicated rule-branch-only
+mutation restores 18.185862295611 against the placed 9.035431654860 and
+fails that assertion, with all premises true; the old 0.07% hand-only
+mutation is not its proof.
+
+Mend checkpoint `058022c56` passes fast: compile 95 s, maps regenerated,
+Stale zero firm findings (219 soft). Full ConstructionControl passes.
+Standalone WaterFirst then exposed a new test-plumbing error: the shared
+physical advance utility used `quiet` and `out` initialized only by the
+other harness's main; it installed a null System.out during the advance.
+The helper traced the full stack. `b67ea84eb` makes that utility independent
+with a local muted stream and finally restores its caller. The same output,
+1,000-month bound and opened-condition hard failure remain. No fixture,
+model, conservation or save law changed. The failed run is retained in
+`target/sw3/review-WaterFirst-output-exception/`; it is not counted green.
+The serial complete named checks restart on the corrected checkpoint.
+
+On `b67ea84eb` (production model `058022c56`) full ConstructionControl and
+standalone full WaterFirst pass. The fresh owner-section baseline also
+passes with all four counters zero (compile 101 s). The capped-ahead Water
+quote is now 17.999829787641 and its actual opening is 18; the first-group
+School quote is 4.494087592065 and actual opening 5. The strong rule-only
+prospective and placed waits both remain 9.035431654860, against uncapped
+18.185862295611. Kept fresh owner evidence:
+`.claude/worktrees/SW3-verify/target/sw3-verify/guard-green-owner-*`.
+
+The on-site-warrant mend changes the played trace. The `877ae509f` pairs
+above are the earlier candidate's evidence, not a final trace claim. The
+post-SHIP ensemble must supply final paired words for seeds 9 and 15 as
+well as the early-month window.
+
+Seven new independent mutations of the mended model all compile and exit
+4 on their intended owner assertions, with all fixture premises green.
+Each restores production before the next; no test or fixture is mutated.
+
+| removed model guard | owner assertions red |
+|---|---|
+| capped prefix ahead (`prefix`) | WaterFirst 1 |
+| shared visible floor (`visible`) | Construction 4 |
+| actual fitted-shell call (`shell`) | Construction 2 |
+| capped other sites in rule restart (`rule-restart`) | WaterFirst 1 |
+| capped other sites in first group (`first-group`) | WaterFirst 1 |
+| on-site warrant held (`on-site`) | WaterStaff 2 |
+| prospective rule capped rates alone (`rule-after`) | WaterFirst 1 |
+
+The seven diffs, assertion labels and batch/compile/suite outputs are
+`.claude/worktrees/SW3-verify/target/sw3-verify/guard-<case>-*`.
+`guard-green-owner-*` is the prior zero-failure baseline. The helper
+restored clean `b67ea84eb`, removed the temporary registry/wrapper and
+ended every mutation job. Its last classes are a mutant and need a
+recompile before reuse; the builder's named checks use a different
+worktree and class tree.
 
 ★ Keep the actual advance and the player's order unchanged. The three
 broader defects are explicit Queued rows in the ship file, each with a

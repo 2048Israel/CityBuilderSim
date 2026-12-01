@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**290 harness files, 34,087 labelled assertions.** AllChecks runs 290 of them.
+**290 harness files, 34,086 labelled assertions.** AllChecks runs 290 of them.
 
 ## Which harnesses read which class
 
@@ -7138,7 +7138,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L670 a wash plant is not a worked-out mine (washed=
   - L671 the thermal type still has coal and its mines may not be sold
 
-## ConstructionControlCheck.java - 177 labelled assertions
+## ConstructionControlCheck.java - 176 labelled assertions
 
 > The player's hand on the construction queue (0.7.22): each of
 > ConstructionControl's five rules held to its own arithmetic, in a played
@@ -7330,19 +7330,18 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L910 ...and its first unit actually opens in the quoted month
   - L911 ...and the isolated site actually opens in the quoted month
   - L914 fixture: the catalogue has kinds with a build time
-  - L939 fixture: physical construction opened within the bounded observation
-- **L945 REV-SW3 physical clock regressions 2,3,5,7,8**
-  - L954 fixture: two Coal plants are bound by their cap at the game's full-post output
-  - L957 REV-SW3 2: the visible site pace reads the same whole-site clock
-  - L958 REV-SW3 2: the visible site pace names its actual opening
-  - L971 fixture: both Coal equipment items are off, no work was done, and restart retained their real points
-  - L977 REV-SW3 3: an untouched equipment shell has its resumed site's full build time
-  - L978 REV-SW3 3: the shell's pre-resume quote names its physical opening
-  - L988 fixture: crews bind before the first Coal opens and the cap binds after it
-  - L991 SW5 queued characterization: two Coal quote 1.5 leads but open in 1.75 leads
-  - L1002 SW6 queued characterization: the inherited remaining-site cap outlasts one plant's lead
-  - L1011 fixture: only the city owns this Coal site's entire foreign offer
-  - L1015 SW7 queued characterization: the city is offered 1 lead abroad against 1.5 at home
+- **L954 REV-SW3 physical clock regressions 2,3,5,7,8**
+  - L963 fixture: two Coal plants are bound by their cap at the game's full-post output
+  - L966 REV-SW3 2: the visible site pace reads the same whole-site clock
+  - L967 REV-SW3 2: the visible site pace names its actual opening
+  - L980 fixture: both Coal equipment items are off, no work was done, and restart retained their real points
+  - L986 REV-SW3 3: an untouched equipment shell has its resumed site's full build time
+  - L987 REV-SW3 3: the shell's pre-resume quote names its physical opening
+  - L997 fixture: crews bind before the first Coal opens and the cap binds after it
+  - L1000 SW5 queued characterization: two Coal quote 1.5 leads but open in 1.75 leads
+  - L1011 SW6 queued characterization: the inherited remaining-site cap outlasts one plant's lead
+  - L1020 fixture: only the city owns this Coal site's entire foreign offer
+  - L1024 SW7 queued characterization: the city is offered 1 lead abroad against 1.5 at home
 
 ## ConstructionTrapCheck.java - 288 labelled assertions
 

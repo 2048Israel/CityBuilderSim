@@ -1,4 +1,4 @@
-# ConstructionControlCheck.java - 1,021 lines · 25 methods · 1 constants · harnesses
+# ConstructionControlCheck.java - 1,030 lines · 25 methods · 1 constants · harnesses
 
 `ham/citybuildersim/ConstructionControlCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -100,7 +100,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 75 | 947 | **type** `public class ConstructionControlCheck` | The player's hand on the construction queue (0.7.22): each of ConstructionControl's five rules held to its own arithmetic, in a played city. |
+| 75 | 956 | **type** `public class ConstructionControlCheck` | The player's hand on the construction queue (0.7.22): each of ConstructionControl's five rules held to its own arithmetic, in a played city. |
 | 81 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 86 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 92 | 5 | `static void bits(String label, double actual, double expected)` |  |
@@ -166,7 +166,7 @@
 |---:|---:|---|---|
 | 659 | 89 | `static void saveAndLoad(Path root) throws Exception` |  |
 
-### 10. ONE WAIT, AND THE ORDER'S LIFE (lines 749-1021)
+### 10. ONE WAIT, AND THE ORDER'S LIFE (lines 749-1030)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -174,6 +174,6 @@
 | 872 | 44 | `static void siteClockFloor() throws Exception` | Every catalogue kind with a build time keeps it in a restart and after another order (SW4). |
 | 917 | 3 | `static String fmt(double thousands)` |  |
 | 922 | 9 | `static Game reviewClockTown(Path root, String name)` | A scratch city for clock readings, with no monthly simulation or competing orders. |
-| 933 | 9 | `static int reviewOpen(BuildingManager bm, BuildingsTemplate t, int output)` | Advance the real construction model, without changing the month's output or the physical fixture. |
-| 944 | 76 | `static void reviewClocks(Path root)` | REV-SW3: the visible pace, a real equipment shell, and the three separately queued physical findings. |
+| 933 | 18 | `static int reviewOpen(BuildingManager bm, BuildingsTemplate t, int output)` | Advance the real construction model, without changing the month's output or the physical fixture. |
+| 953 | 76 | `static void reviewClocks(Path root)` | REV-SW3: the visible pace, a real equipment shell, and the three separately queued physical findings. |
 
