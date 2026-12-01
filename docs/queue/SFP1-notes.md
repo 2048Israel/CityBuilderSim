@@ -291,9 +291,11 @@ continuation. Next collect SFP1-chart's full KeptCheck result (owned launcher
 43808, frozen sources adopted at `e34a1572c`), determine whether PJC1's
 controlled Partners failure remains after UX8, and collect the queued
 SFP1-trace helper's same-host eight-CSV comparison against main `883902655`
-at zero and 1,200 months. Run the other 42 final picked names from
-`target/SFP1-other-picks.sh` (the saved pick is 48, bounded, review not needed),
-then final `--fast`, finish these notes and the provisional ship file with
+at zero and 1,200 months (the helper started at 20:20). The other 42 final
+picked names are running from `target/SFP1-other-picks.sh`, owned launcher
+22384, started 20:21 at 83.37% committed memory with a 7,200-second timeout
+(the saved pick is 48, bounded, review not needed); collect that verdict,
+then run final `--fast`, finish these notes and the provisional ship file with
 FRW1/AU1's carried rows and any required PJC1 queued/known-red rows before
 `### UI`. Validate, push that ship file last and mail mends only after those
 checks are complete. No ship file or readiness claim is made yet; no ensemble
