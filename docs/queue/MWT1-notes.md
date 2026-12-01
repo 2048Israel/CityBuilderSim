@@ -184,7 +184,10 @@ GatewayCheck, StaleCheck) exit 0; `--fast` exit 0.
 
 ## 7. The dry run
 
-(filled before ready: where its log is.)
+On the gate box over a059ae2d4 and main 91f214b12, the whole suite (ALL, 280 harnesses, 1,774 s): gate exit 0, known reds only (17 harnesses,
+each on its recorded line; `unnamed.txt` empty, none this batch's), `MapWaitCheck` among the 13 display harnesses, none skipped; timing 3 SOFT
+(SaveSlotCheck 1, MapCheck 2), stale 0 firm. Its log: `/home/jerus/cbs/runs/cbs-gate-MWT1-fD8NI0u3/ship.log` on the box, copied to the laptop's
+`%TEMP%/cbs-gate-MWT1-fD8NI0u3`.
 
 ## For the manual
 
