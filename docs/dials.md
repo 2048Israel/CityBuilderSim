@@ -55,7 +55,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 94 | `Auction.Cap.DEFAULT` | `tail(MAX_TAIL)` | The default: fair plus MAX_TAIL. |
 | 97 | `Auction.Cap.FILL` | `new Cap(Mode.FILL, Double.NaN)` | No highest yield: the stop rises until the bids cover the issue, or no rule bids more. |
 | 401 | `Auction.Dearest.LEAST_BOUND` | `1e-4` | The least rate a price bound is drawn from, a year (dearestBound()): under it, or under nothing, the price is read. |
-| 404 | `Auction.Dearest.UNREAD` | `new java.util.concurrent.atomic.LongAdder()` | Sales whose dearest price was never read, the cap in money over the whole issue at any of them: AuctionCheck's count, never a time. |
+| 404 | `Auction.Dearest.UNREAD` | `new java.util.concurrent.atomic.LongAdder()` | Sales whose dearest price was never read, the cap in money over the whole issue at any of them: HeldQuotesCheck's count, never a time. |
 | 407 | `Auction.Dearest.IN_FACE` | `new Dearest(null, null, null)` | Paper read in face, a unit of it costing 1 at any yield: main's rule (runInFace()). |
 
 ### AuctionTally.java ([map](map/AuctionTally.md))

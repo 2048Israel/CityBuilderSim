@@ -400,7 +400,7 @@ public final class Auction {
         /** The least rate a price bound is drawn from, a year (dearestBound()): under it, or under nothing, the price is read. */
         private static final double LEAST_BOUND = 1e-4;
 
-        /** Sales whose dearest price was never read, the cap in money over the whole issue at any of them: AuctionCheck's count, never a time. */
+        /** Sales whose dearest price was never read, the cap in money over the whole issue at any of them: HeldQuotesCheck's count, never a time. */
         static final java.util.concurrent.atomic.LongAdder UNREAD = new java.util.concurrent.atomic.LongAdder();
 
         /** Paper read in face, a unit of it costing 1 at any yield: main's rule (runInFace()). */

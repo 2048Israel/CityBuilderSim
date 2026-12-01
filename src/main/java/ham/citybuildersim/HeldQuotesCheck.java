@@ -85,8 +85,8 @@ public final class HeldQuotesCheck {
     /* ------------------------------------------------------------------ 1 */
 
     /** A city whose power falls short and whose cash is spent, on automatic building: the plan is all borrowed. */
-    static Game shortOfPower(String name) {
-        Game g = new Game(GameFiles.scratch(name), LongPlaytest.founding());
+    static Game shortOfPower(String name, boolean unfitted) {
+        Game g = new Game(GameFiles.scratch(name), LongPlaytest.founding().withUnfitted(unfitted));
         quietly(() -> { g.run(); g.simulateMonths(24); });
         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
         u.setWattsConsumption(10 * u.getBaseProduction());
@@ -97,7 +97,7 @@ public final class HeldQuotesCheck {
 
     static void oneReading(Path root) {
         out.println("--- 1. one reading quotes each thing once ---");
-        Game g = shortOfPower("heldquotes-reading");
+        Game g = shortOfPower("heldquotes-reading", false);
         BuildAdvice.Measure power = BuildAdvice.Measure.of(BuildAdvice.Kind.POWER);
         List<Auction.Ask> asks = new ArrayList<>();
         List<Auction.Bidders> bidders = new ArrayList<>();
@@ -371,7 +371,7 @@ public final class HeldQuotesCheck {
 
     static void passes(Path root) {
         out.println("\n--- 5. a pass's own orders and sales ---");
-        Game[] cities = { shortOfWorks(root), shortOfPower("heldquotes-passes") };
+        Game[] cities = { shortOfWorks(root), shortOfPower("heldquotes-passes", false), shortOfPower("heldquotes-1900", true) };
         int orders = 0, bonds = 0, mixed = 0;
         WorksValue.QUOTES_READ.set(0);
         WorksValue.QUOTES_COMPARED.set(0);
@@ -381,7 +381,7 @@ public final class HeldQuotesCheck {
             for (Game g : cities) {
                 AutoBuilder ab = g.getAutoBuilder();
                 for (int m = 0; m < PASS_MONTHS; m++) {
-                    if (g == cities[1]) {
+                    if (g != cities[0]) {
                         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
                         u.setWattsConsumption(1.5 * u.getBaseProduction());
                     }
@@ -403,7 +403,7 @@ public final class HeldQuotesCheck {
             WorksValue.sameForTest = null;
         }
         long read = WorksValue.QUOTES_READ.get(), compared = WorksValue.QUOTES_COMPARED.get(), differed = WorksValue.QUOTES_DIFFERED.get();
-        out.printf("   two cities of %d months: %d orders, %d of them borrowed for, %d passes with two or more of each; %d quotes read in readings, %d handed back held and compared with the bare one, %d differed%n",
+        out.printf("   three cities, one unfitted, of %d months: %d orders, %d of them borrowed for, %d passes with two or more of each; %d quotes read in readings, %d handed back held and compared with the bare one, %d differed%n",
                 PASS_MONTHS, orders, bonds, mixed, read, compared, differed);
         check("the passes ordered and borrowed, some of them more than once", orders > 0 && bonds > 0 && mixed > 0);
         check("quotes were handed back held, more of them than were read", compared > read && read > 0);

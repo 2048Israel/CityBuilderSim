@@ -78,7 +78,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 88 | 9 | `static Game shortOfPower(String name)` | A city whose power falls short and whose cash is spent, on automatic building: the plan is all borrowed. |
+| 88 | 9 | `static Game shortOfPower(String name, boolean unfitted)` | A city whose power falls short and whose cash is spent, on automatic building: the plan is all borrowed. |
 | 98 | 26 | `static void oneReading(Path root)` |  |
 
 ### 2 (lines 125-192)
