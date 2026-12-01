@@ -11,14 +11,14 @@ import ham.citybuildersim.PriceIndex;
 
 /**
  * What colour a figure of the two banks is drawn in when it is a danger (UX12): every line here asks the model where
- * its own minimum, floor or target stands, and none holds a number of its own.
+ * its own minimum, floor or target stands (this year's inflation, the header), and none holds a number of its own.
  *
  * <p>WHY. UX1's audit 4, worst problem 5, on the big city: the central bank's equity of minus 214% of its assets was a
  * grey ratio at the foot of a list, inflation three points under its target was white, a leverage ratio under its
  * minimum was white beside its gauge, a profit was green beside a return of minus 405%, trust a point over its floor was
  * white, and money from abroad of 1% of the bank's funding was an amber card. A colour here means what the model means
  * by it: red is past a line the model itself acts on, amber is over the line and short of it, and the head's white is
- * neither.
+ * neither. One figure is the header's too, this year's inflation, and has the header's colour.
  */
 public final class Danger {
 
@@ -34,15 +34,18 @@ public final class Danger {
     public static String centralProfit(double profit) { return profit < 0 ? Palette.BAD : NONE; }
 
     /**
-     * Inflation over the year off its target, by the lines trust is judged by: amber past Expectations.TOLERANCE, where it stops
-     * counting as on target, and red past MISS_SCALE more, where a miss costs trust at its full speed. Neither before a year of
-     * prices (PriceIndex.hasRate()).
+     * Inflation over the year against its target, in the header's own colour (UserInterface.inflationColour(): Jerus's 3 and 5 points and the
+     * alarm on falling prices), since the header shows the same figure on every page. Plain before a year of prices (PriceIndex.hasRate()).
      */
     public static String inflation(PriceIndex prices, double target) {
-        return prices.hasRate() ? off(Math.abs(prices.inflation() - target)) : NONE;
+        return prices.hasRate() ? UserInterface.inflationColour(prices.inflation(), target) : NONE;
     }
 
-    /** ...the inflation smoothed over a year that trust itself is judged on (Expectations.missFrom()), by the same two lines. */
+    /**
+     * The inflation smoothed over a year that trust is judged on (Expectations.missFrom()), by the lines it is judged by: amber past
+     * Expectations.TOLERANCE, where it stops counting as on target, and red past MISS_SCALE more, where a miss costs trust at its full
+     * speed. Plain before the basket is fixed (PriceIndex.isBased()).
+     */
     public static String smoothed(Expectations e, PriceIndex prices, double target) {
         return prices.isBased() ? off(Math.abs(e.missFrom(target))) : NONE;
     }

@@ -63,6 +63,9 @@ final class CentralDials {
     /** Who can hold the policy rate: the player, or the rule. */
     static final String YOU = "You set it", RULE = "The rule sets it";
 
+    /** ...where the currency ties the rate and neither sets it: whose hand it is in (handWords() says whose the spread is). */
+    static final String YOURS = "In your hand", RULES = "In the rule's hand";
+
     private final UserInterface ui;
     private final BankScreen bank;
 
@@ -105,21 +108,50 @@ final class CentralDials {
        THE POLICY RATE
        ===================================================================== */
 
-    /** What the rule wants, where the dial stops, who holds what and the inflation it answers: the key fact, in figures. */
+    /**
+     * What the rule in force wants of the rate: the inflation rule's, or in a band whose rule aims at the currency or at both, that one's
+     * (DebtManager.currencyRate(), mixRate()). NaN where none is in force - a rate tied to another's - or before a year of prices.
+     */
+    private double wanted(DebtManager market, boolean known) {
+        if (market.isTied()) return Double.NaN;
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        double core = ui.game.getPriceIndex().ruleInflation();
+        if (bandAim(market) == DebtManager.Aim.CURRENCY) return market.currencyRate(fx.currencyGap());
+        if (!known) return Double.NaN;
+        return bandAim(market) == DebtManager.Aim.MIX ? market.mixRate(core, fx.currencyGap()) : market.ruleRate(core);
+    }
+
+    /** What the rule aims at where that is not prices alone: the currency or both, in a band, in the rule's hand; null elsewhere. */
+    private DebtManager.Aim bandAim(DebtManager market) {
+        boolean band = market.isAutopilot() && ui.game.getForeignAccounts().getRegime() == ForeignAccounts.Regime.BAND;
+        return band && (market.getAim() == DebtManager.Aim.CURRENCY || market.getAim() == DebtManager.Aim.MIX) ? market.getAim() : null;
+    }
+
+    /**
+     * What the rule in force wants, where the dial stops, who holds what and the inflation it answers: the key fact, in figures. A rate tied
+     * to another's has no rule and no dial: who holds it, and the inflation.
+     */
     List<PanelPieces.Figure> rateFigures() {
         DebtManager market = ui.game.getDebtManager();
         PriceIndex px = ui.game.getPriceIndex();
         double target = market.getInflationTarget(), rate = market.getPolicyRate();
-        boolean known = px.hasRate();
-        double core = px.ruleInflation(), rule = known ? market.ruleRate(core) : 0, advised = known ? market.advisedPolicyRate(core) : 0;
-        boolean past = known && Danger.pastTheDial(rule);
+        boolean known = px.hasRate(), tied = market.isTied();
+        double core = px.ruleInflation(), rule = wanted(market, known);
+        DebtManager.Aim aim = bandAim(market);
+        boolean answers = !Double.isNaN(rule), past = answers && Danger.pastTheDial(rule);
+        double stops = !answers ? Double.NaN : Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, rule));
         List<PanelPieces.Figure> out = new ArrayList<>();
-        out.add(PanelPieces.Figure.of("The rule wants", known ? ratePct(rule) : "—", past ? Palette.WARN : Danger.NONE,
-                known ? "it reads " + ratePct(core) : "a year of prices first").to(known ? market.adviceReason(core)
-                : "The rule reads a year of inflation, and there is not yet a year of prices to read.", null));
-        if (past) out.add(PanelPieces.Figure.of("The dial stops at", pct2(advised), Danger.NONE, rule < advised ? "its least" : "its most"));
+        if (!tied) {
+            out.add(PanelPieces.Figure.of("The rule wants", answers ? ratePct(rule) : "—", past ? Palette.WARN : Danger.NONE,
+                    !answers ? "a year of prices first" : aim == DebtManager.Aim.CURRENCY ? "for the currency"
+                            : aim == DebtManager.Aim.MIX ? "prices and the currency" : "it reads " + ratePct(core))
+                    .to(!answers ? "The rule reads a year of inflation, and there is not yet a year of prices to read."
+                            : aim == null ? market.adviceReason(core) : "The rule aims at " + aimed(aim) + " in this band.", null));
+            if (past) out.add(PanelPieces.Figure.of("The dial stops at", pct2(stops), Danger.NONE, rule < stops ? "its least" : "its most"));
+        }
         out.add(PanelPieces.Figure.of(holder(market), pct2(rate), Danger.NONE,
-                !known || Math.abs(rate - advised) < RATE_STEP / 2 ? known ? "as the rule says" : "a year" : points(rate - advised) + (past ? " from there" : " from it")));
+                tied ? "no dial" : !answers ? "a year" : Math.abs(rate - stops) < RATE_STEP / 2 ? "as the rule says"
+                        : points(rate - stops) + (past ? " from there" : " from it")));
         out.add(PanelPieces.Figure.of(known && px.inflation() < 0 ? "Deflation" : "Inflation", known ? ratePct(px.inflation()) : "—",
                 Danger.inflation(px, target), "aims at " + DebtManager.targetWords(target)));
         return CentralBankScreen.capitals(out);
@@ -131,25 +163,60 @@ final class CentralDials {
         return market.isAutopilot() ? "The rule holds" : "You hold";
     }
 
-    /** The rate: what the rule wants in figures, who holds it, the slider. Tied to another's rate (a peg, gold) there is no slider: the currency sets it. */
+    /**
+     * A rate with no slider: whose hand it is in, and whose the spread over the money it is tied to is - as the model strikes it
+     * (DebtManager.tiedRate() under a peg, where an aim at prices or gold leaves the player's spread; goldRate() under gold, untied while
+     * the rule aims at prices).
+     */
+    static String handWords(DebtManager market, boolean gold) {
+        if (!market.isAutopilot()) return "In your hand: the spread is yours.";
+        DebtManager.Aim aim = market.getAim();
+        String rules = "In the rule's hand, aiming at " + aimed(aim);
+        if (!spreadIsTheRules(market, gold)) return gold ? rules + ": it sets the rate. In your hand gold ties it, and the spread is yours."
+                : rules + ", which sets no spread under a peg: the spread is yours.";
+        return rules + ": it sets the spread, from " + (aim == DebtManager.Aim.GOLD ? "the gold cover." : "the currency's distance from its target.");
+    }
+
+    /** What the rule aims at, inside a sentence. */
+    private static String aimed(DebtManager.Aim aim) {
+        return switch (aim) {
+            case INFLATION -> "prices";
+            case CURRENCY -> "the currency";
+            case MIX -> "both prices and the currency";
+            case GOLD -> "the gold";
+        };
+    }
+
+    /** Whether the rule sets the spread of a tied rate: an aim at the currency or both, or at gold while the city is on it. */
+    private static boolean spreadIsTheRules(DebtManager market, boolean gold) {
+        DebtManager.Aim aim = market.getAim();
+        return market.isAutopilot() && aim != DebtManager.Aim.INFLATION && (gold || aim != DebtManager.Aim.GOLD);
+    }
+
+    /**
+     * The rate: what the rule wants in figures, who holds it, the slider. Tied to another's rate (a peg, gold) there is no slider: the
+     * currency sets it. Nor on gold while the rule aims at prices, the one case gold leaves it untied: a rate picked there would take it
+     * from the rule, and gold would tie it at the next month's top.
+     */
     VBox rateCard() {
         DebtManager market = ui.game.getDebtManager();
         PriceIndex px = ui.game.getPriceIndex();
         PolicyScreen policy = ui.policyScreen;
         double rate = market.getPolicyRate();
         Node figures = Kept.scope("figures", () -> PanelPieces.figures(rateFigures()));
-        Node hand = Kept.scope("hand", () -> choice(new String[] {YOU, RULE}, market.isAutopilot() ? 1 : 0, i -> {
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        boolean gold = fx.getRegime() == ForeignAccounts.Regime.GOLD, shut = market.isTied() || gold;
+        Node hand = Kept.scope("hand", () -> choice(shut ? new String[] {YOURS, RULES} : new String[] {YOU, RULE}, market.isAutopilot() ? 1 : 0, i -> {
             market.setAutopilot(i == 1);
             again();
         }, PolicyScreen.HAND_INFO));
-        if (market.isTied()) {
-            ForeignAccounts fx = ui.game.getForeignAccounts();
+        if (shut) {
             double tied = policy.tiedNow(market, fx);
-            boolean ruleSetsSpread = market.isAutopilot() && market.getAim() != DebtManager.Aim.INFLATION;
-            double spread = ruleSetsSpread ? tied - market.tieRate() : market.getPegSpread();
+            double spread = spreadIsTheRules(market, gold) ? tied - market.tieRate() : market.getPegSpread();
             return Kept.scope("tied", () -> card(cardHead(Icons.BANK, Palette.MONEY, "THE POLICY RATE", policy.rateInfo(), null), figures,
-                    line("No dial: it is tied to " + PolicyScreen.tieOwner(fx) + " rate, " + policy.tiedWords(tied, spread, " plus ", " less ") + "."),
-                    hand, Kept.scope("door", () -> doorPill("The spread, on Policy", Icons.EXCHANGE, Palette.MONEY,
+                    line(market.isTied() ? "No dial: it is tied to " + PolicyScreen.tieOwner(fx) + " rate, " + policy.tiedWords(tied, spread, " plus ", " less ") + "."
+                            : "No dial: the city is on gold, and the rule sets its rate while it aims at prices."),
+                    hand, line(handWords(market, gold)), Kept.scope("door", () -> doorPill("The spread, on Policy", Icons.EXCHANGE, Palette.MONEY,
                             () -> bank.openPolicy("Money", "The currency")))));
         }
         double want = policy.staged("policy", rate);

@@ -4171,7 +4171,9 @@ final class BankScreen {
                 fundingRow(narrow ? "What funds its book" : f.fundsWords(), segmentBar(f.funds(), 0, List.of(), 0, 20), wordsWide)));
         double savers = bank.sheet(Bank.Sheet.DEPOSIT_FUNDING);
         c.getChildren().add(keyRow(
-                swatch(Palette.MONEY, narrow ? "its own capital " + m(Math.max(0, bank.equity())) : "its own capital", false),
+                // (A capital under nothing is the figure, in red: the bar can only show none of it.)
+                narrow && bank.equity() < 0 ? Kept.scope("own under", () -> ownUnder(bank))
+                        : swatch(Palette.MONEY, narrow ? "its own capital " + m(bank.equity()) : "its own capital", false),
                 savers > 0 || !narrow ? Kept.scope("savers", () ->
                         swatch(Palette.LADDER[1], narrow ? "savers' deposits " + m(savers) : "savers' deposits", false)) : null,
                 bank.getForeignDeposits() > 0 ? Kept.scope("abroad 2", () ->
@@ -4184,6 +4186,11 @@ final class BankScreen {
                                 : "wholesale borrowing abroad", false)) : null));
         if (bank.getForeignDeposits() > 0) c.getChildren().add(Kept.scope("foreign", () -> foreignLine(bank)));
         return c;
+    }
+
+    /** The legend's line of a capital under nothing, in red. */
+    private HBox ownUnder(Bank bank) {
+        return Kept.row(4, swatch(Palette.MONEY, "its own capital", false), words(m(bank.equity()), Palette.SIZE_CAPTION, Palette.BAD));
     }
 
     /** The money from abroad in its funding, in the model's own tone (Danger.foreignFunding) with a door to Trade's reserves: the line that replaces the amber card (UX12). */
