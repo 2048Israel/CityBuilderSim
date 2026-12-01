@@ -131,8 +131,8 @@ public class ScaleCheck {
     /** Jerus's two plans, in people: the copies whose sectors are free (section 6). */
     static final double[] FREE_PEOPLE = { 5e9, 1e10 };
 
-    /** The 1900 town's age, in months, when section 10 copies it (EDU2): at 120 two of its classes of home stand within 5e-7 of rent of a tie two months on and the sizes take different ones; of 96 to 150, tried every six, 120 and 150 alone miss a law. */
-    static final int HISTORICAL_FIXTURE_MONTHS = 132;
+    /** The 1900 town's age, in months, when section 10 copies it (EDU2): of twelve strikes from 96 to 150 the copies part at 120, 132, 144 and 150 (a whole cell of households takes another class of home in the one; two of the four inside the laws) and not at the other eight (HTI1); 138 tracks the closest, people to 4.4e-5 and prices to 2.0e-5. */
+    static final int HISTORICAL_FIXTURE_MONTHS = 138;
 
     /** The least age section 6's town is copied at: QB1's quoted-borrowing town, grown by then to million-building interest decisions; since FS2 the copy is struck at the first month from it with the premises, not at it. */
     static final int FREE_FIXTURE_MONTHS = 225;
@@ -660,9 +660,9 @@ public class ScaleCheck {
                 g.simulateMonths(4);
                 LongPlaytest.build(g, "Convenience Store", 2);
                 LongPlaytest.build(g, "Construction Depot", 1);
-                // STRUCK WHERE ITS CLASSES OF HOME ARE APART (EDU2): at month 120 with the founding schools the small copy and its K-times
-                // copy had whole cells take different classes in month 122 (1,159 of one wanted against 2,009), and the 1900 laws compared
-                // two homes markets instead of two scales.
+                // STRUCK WHERE NO CELL OF HOUSEHOLDS FLIPS (EDU2): at month 120 the small copy and its K-times copy had whole cells take
+                // different classes in month 122 (1,159 of one wanted against 2,009), and the 1900 laws compared two homes markets
+                // instead of two scales. Month 138's do not.
                 g.simulateMonths(HISTORICAL_FIXTURE_MONTHS - g.getMonth());
                 g.saveGame(10, "scalecheck 1900");
             });

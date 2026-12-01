@@ -551,7 +551,8 @@ public class OutsideCheck {
             FamilyModel f = g.getFamilies();
             PopulationManager people = g.getPopulationManager();
             double enrolled = people.getStudyingTotal() - f.getSeekers(FamilyModel.Seeker.STUDENT);
-            assertTrue("fixture: the town has students, and the month's classes moved them", people.getStudyingTotal() > 0 && enrolled != 0);
+            assertTrue("fixture: the town has students, and the month's classes moved the pool by whole people", people.getStudyingTotal() > 0
+                    && Math.round(people.getLabourForce() + enrolled - people.getJobsFilled()) != Math.round(people.getLabourForce() - people.getJobsFilled()));
             check("the pool is the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike",
                     u.getPool(), Math.round(people.getLabourForce() + enrolled - people.getJobsFilled()), 1e-6);
 

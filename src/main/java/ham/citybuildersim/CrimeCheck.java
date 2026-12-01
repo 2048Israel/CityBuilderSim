@@ -342,7 +342,8 @@ public class CrimeCheck {
         // students as the strike had them (setSeekers()).
         FamilyModel f = policed.getFamilies();
         double enrolled = pm.getStudyingTotal() - f.getSeekers(FamilyModel.Seeker.STUDENT);
-        assertTrue("fixture: the town has students, and the month's classes moved them", pm.getStudyingTotal() > 0 && enrolled != 0);
+        assertTrue("fixture: the town has students, and the month's classes moved the pool by whole people", pm.getStudyingTotal() > 0
+                && Math.round(pm.getLabourForce() + enrolled - pm.getJobsFilled()) != Math.round(pm.getLabourForce() - pm.getJobsFilled()));
         check("the pool is still the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike",
                 policed.getUnemployment().getPool(), Math.round(pm.getLabourForce() + enrolled - pm.getJobsFilled()), 1e-6);
         double inFamilies = 0;

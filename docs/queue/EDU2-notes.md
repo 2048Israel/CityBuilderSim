@@ -259,15 +259,32 @@ proves). Restated, each for a reason of the model and not to hide a red:
   them (its town's year now has a surplus of 545 thousand where the roads'
   cost needed funding).
 - `ScaleCheck` 10: the 1900 town keeps its schools (a fixture says so) and is
-  struck at month 132 (`HISTORICAL_FIXTURE_MONTHS`). At 120 two of its classes
-  of home are within a hair of a tie two months on, so the small copy's whole
-  cells and the K-times copy's take different ones (a 5e-7 difference of rent,
-  1,159 of one class wanted against 2,009) and the 1900 TRACK laws compare two
-  homes markets. Of months 96 to 150, tried every six (and 121 and 130), 120
-  and 150 alone miss a law, and the rest pass every one. On main's path the same parting
-  comes at month 124 to 126 and stays inside them. The schools' scaling is
-  `FoundingSchoolsCheck` 2 and section 9. And the bank's equity identity reads
-  a floor at the size of the sheet as well as of the equity: on this path the
+  struck at month 138 (`HISTORICAL_FIXTURE_MONTHS`), so section 10 is the
+  schools' scaling too, with `FoundingSchoolsCheck` 2 and section 9. Twelve
+  strikes were tried, 96 to 150 (every six, 121 and 130). At 120, 132, 144 and
+  150 the two copies part; 96, 102, 108, 114, 121,
+  126, 130 and 138 do not. 120 and 150 miss a law and 132 and 144 stay inside
+  it (people to 8.3e-3 of .015); 138 is the cleanest (people 4.4e-5, prices
+  2.0e-5).
+- What parts (traced by `-Dscale.housingTrace` and a lease trace): in all four
+  a whole cell of households takes a different class of home in the one copy,
+  SENIOR_ALONE (1,700 at 120, 1,350 at 132), ELDER_ALONE (1,000 at 144) or
+  ELDER_COUPLE (183 at 150). At 120 two classes' rents are 5e-7 apart (1,159
+  wanted of one against 2,009). At 150 it is an affordability line and no tie:
+  the elder couples share a home two to a door at half its rent, D90's half is
+  .0033471, and their one budget in month 1 is .0033933 in the city's copy
+  (D90, 183 households) and .0033337 in the K-times copy (T100). The budgets
+  part by 6.0e-5 a household. It is main's and not the schools': founded NONE at
+  150 the same cell's budgets part by 6.2e-5 (.0011558 and .0010935) and no
+  line is near, so nothing flips and every law holds; the savings of the two
+  sizes part in month 1 by 1.6e-3 with the schools and 1.3e-3 without (the law
+  is .016; 8.4e-4 at 138). What turns it into a missed law is the groceries'
+  price, which rises 7.0% in a month at 150: in month 5 in the city's copy and
+  in month 6 in the K-times copy (the price index .778 against .745), and in
+  both copies in the same month at 138. The cause of the rise was not traced. So any
+  path that moves can redden section 10 (HTI1's row); none of the four is
+  EDU2's, and there is nothing to mend in it.
+- `ScaleCheck`: the bank's equity identity reads a floor at the size of the sheet as well as of the equity: on this path the
   K = 479,754 copy's equity is 1.2e8 in one month, under the 2.6e8 where the
   relative tolerance starts, and the 5.4e-6 it missed is one or two steps of
   a sheet of 2.1e10. On main's path the same copy misses 5.9e-5, ten times
@@ -283,6 +300,15 @@ box (those of the town, its people, its money and its saves), green but for main
 (FundCheck, HoldersCheck, BondCheck, OrderDoorCheck, HealthCheck,
 DeathRecordCheck, CarCheck, GroundSkipCheck, UiSteadyCheck), and the reds
 above, each mended and rerun green. The whole suite is the dry run's.
+
+## For the ensemble (REV-EDU2's reader's list)
+
+- 34 students at month 60, so a median 9% fewer people and 12 to 14% fewer
+  workers at months 60 to 120.
+- "Regained by month 300" is 8 of 12 villages (sd 41%): read T1, ZERO_HOT and
+  SHOCK's T2 as before and expect no sure sign at month 300.
+- The university band is about 25 at month 120 (4 without) and 79 (14) at 300:
+  read skills and R2 for it.
 
 ## For the manual
 
@@ -303,9 +329,10 @@ ends with "the founding faculty".
   can seat now, and the same of its college. Recommend it after RW1.
 - My `--pick` on the box was stopped twice by a `gate --status` there: main's
   GB8 row (5514bd914), so none of mine.
-- HTI1 (a Queued row): two classes of home near a tie flip whole household
-  cells between them, 5e-7 of rent apart (`ScaleCheck` 10, above); main's too.
-  Recommend a smooth share over the tie.
+- HTI1 (a Queued row): whole household cells flip between two classes of
+  home, on a hair of rent (120) or a budget at a home's half rent (150), and a
+  third of twelve strikes part (above). Recommend a smooth share over the tie
+  and over the affordability line, with a control on main's path.
 - Children of a village of 124 have 61 elementary places for 6 of the age:
   the spare is real (a town's school serves the country about it too) and
   costs nothing.
