@@ -108,7 +108,7 @@ public class Inbox {
                 "The bank failed, and the city took it over",
                 resolvedBody(game, resolved));
 
-        // ...and a standing bank under its minimum asks for preferred: the
+        // ...and a standing bank on its capital plan asks for preferred: the
         // popup Jerus asked for, answered on the Bank tab.
         take(game, month, "preferred",
                 game.isPreferredOfferPending(),
@@ -903,7 +903,13 @@ public class Inbox {
         List<String> lines = new ArrayList<>();
         if (!game.isPreferredOfferPending()) return lines;
         Bank bank = game.getBank();
-        lines.add("The bank is under its minimum capital and asks the city to");
+        if (!(game.preferredOfferSize() > 0)) {
+            lines.add("The bank's capital is back at its target, and it asks the city");
+            lines.add("for nothing this month. Its offer stands with its capital plan:");
+            lines.add(String.format("%d of %d months in a row over its minimum, so far.", bank.adequateCapitalMonths(), Bank.RESTORATION_MONTHS));
+            return lines;
+        }
+        lines.add("The bank fell under its minimum capital and asks the city to");
         lines.add(String.format("buy %s of preferred shares: %.0f%% a year for five", money(game.preferredOfferSize()),
                 Bank.PREFERRED_RATE * 100));
         lines.add(String.format("years, then %.0f%%, repayable at par after three years;",
@@ -918,7 +924,7 @@ public class Inbox {
         }
         lines.add("");
         lines.add("Accept or decline it on the Bank tab. Declined, it asks again");
-        lines.add("in three months if it is still under its minimum.");
+        lines.add("in three months while its capital plan holds.");
         return lines;
     }
 

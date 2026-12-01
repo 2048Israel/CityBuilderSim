@@ -36,6 +36,11 @@ public class BuildingManager {
      */
     private long foundingEndowments = 1;
     /**
+     * The schools and the faculty the city was founded with (EDU2; FoundingSchools): one set for each founding endowment, as the care and
+     * the police are. NONE until a founding or a load says otherwise. Saved (DataSave.foundingSchools).
+     */
+    private FoundingSchools foundingSchools = FoundingSchools.NONE;
+    /**
      * The yard's stock, in units: a long since SQ1b, as every figure a draw reads or reduces is (takeFromYard()), so that a
      * month's draw past 2^31 units takes its share of it without a narrowing on the way.
      */
@@ -8811,6 +8816,18 @@ public class BuildingManager {
     /** The load's (and ScaleCheck's) way to hold K endowments: the city's hundred places and its founding care and police, K times over. */
     public void setFoundingEndowments(long endowments) { this.foundingEndowments = Math.max(1, endowments); }
 
+    /** The schools and the faculty the city was founded with (EDU2; FoundingSchools). */
+    public FoundingSchools getFoundingSchools() { return foundingSchools; }
+
+    /** The founding's (Game.buildWorld()) and the load's way to say which founding schools the city holds. */
+    public void setFoundingSchools(FoundingSchools schools) { this.foundingSchools = schools == null ? FoundingSchools.NONE : schools; }
+
+    /** The founding schools' places at a level, every endowment's (EDU2): the part of getStaffedEducationPlaces() and getBuiltEducationPlaces() no building gives. */
+    public double foundingPlaces(EducationType type) { return foundingSchools.places(type) * foundingEndowments; }
+
+    /** The founding faculty of a university-band kind, every endowment's (EDU2). */
+    public double foundingStaff(JobType type) { return foundingSchools.staff(type) * foundingEndowments; }
+
     /** The household places: the founding hundred (per endowment, FW9) and every residential building's. */
     public long getTotalHouseCapacity() {
         return housing.capacity();
@@ -9351,10 +9368,14 @@ public class BuildingManager {
      * no doctors cannot run one whatever its unskilled fill rate says.
      *
      * FINISHED ONLY, like care capacity. A half-built school teaches nobody.
+     *
+     * AND THE FOUNDING SCHOOLS' (EDU2), undiscounted and one set for each
+     * founding endowment, as the founding care is in getStaffedCareCapacity():
+     * a school the city builds adds to them.
      */
     public double[] getStaffedEducationPlaces(double[] jobFillRate) {
 
-        double[] places = new double[EducationType.values().length];
+        double[] places = foundingPlaces();
 
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
@@ -9445,9 +9466,16 @@ public class BuildingManager {
         return upkeep;
     }
 
-    /** Places without the staffing discount - what the buildings would seat. */
-    public double[] getBuiltEducationPlaces() {
+    /** The founding schools' places by level, every endowment's (EDU2). */
+    private double[] foundingPlaces() {
         double[] places = new double[EducationType.values().length];
+        for (EducationType t : EducationType.values()) places[t.ordinal()] = foundingPlaces(t);
+        return places;
+    }
+
+    /** Places without the staffing discount - what the buildings would seat, and the founding schools' (EDU2). */
+    public double[] getBuiltEducationPlaces() {
+        double[] places = foundingPlaces();
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             if (t.getTeaches() == EducationType.NONE) continue;

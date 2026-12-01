@@ -994,7 +994,7 @@ public final class BuildAdvice {
      * ...and CityNeeds' one verdict on it (0.7.41): the lines of the NEEDS
      * YOU row that watches the measure. Transit has no line, and a school
      * above the ladder NEEDS YOU would not list has no row - fewer than a
-     * class it would get and hire, or with no seats yet fewer than a first
+     * class it would get and hire, or with no school of its kind yet fewer than a first
      * school needs (CityNeeds.listsSchool(), 0.7.51): no verdict. Null for a
      * measure not served.
      */

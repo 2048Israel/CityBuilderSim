@@ -340,6 +340,9 @@ public final class TownGridCheck {
     /** The share of its points a small site has built when the big one is ordered: it owes the least of its month, however large its weight on the crews (BuildingManager.siteShares()). */
     static final double NEARLY_DONE = .99;
 
+    /** The months section 4's site may wait for the foreign contractor's first month of work after it is ordered. */
+    static final int CONTRACTOR_MONTHS = 6;
+
     /** The months the town lives before section 4's site is ordered, and the output its crews are raised to at founding: a town whose labour, builders and population hold the figures a month keeps. */
     static final int PACE_WARM_MONTHS = 36, PACE_CREWS = 30_000, SMALL_SITES = 36;
 
@@ -508,11 +511,13 @@ public final class TownGridCheck {
         Game g = settledTown("pace-abroad", PACE_WARM_MONTHS, 0);
         BuildingManager bm = g.getBuildingManager();
         BuildingsTemplate big = bm.getTemplate(Substations.ID);
-        // The Substation is ordered and a month run, his crews' month settled on it; then the roads' repairs take the builders' whole month.
+        // The Substation is ordered and months run until a month of his is settled: his month is his book's, and the book is what the other payers' orders hand him past the threshold
+        // (Construction.handAbroad()). On the schools' path none had handed him any by the order's month (0 settled; schools off 400 were, 154 left) and the next month's did (160, EDU2).
+        // Then the roads' repairs take the builders' whole month.
         quietly(() -> {
             bm.addStack(big, 1, false);
             g.getServicesManager().updateServices();
-            g.simulateMonths(1);
+            for (int k = 0; k < CONTRACTOR_MONTHS && (k == 0 || g.getSectors().construction().getForeignPointsThisMonth() <= 0); k++) g.simulateMonths(1);
         });
         trap(g);
         String key = ConstructionControl.keyOf(big);

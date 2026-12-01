@@ -1,4 +1,4 @@
-# DeathCareFirstCheck.java - 556 lines · 19 methods · 6 constants · harnesses
+# DeathCareFirstCheck.java - 559 lines · 19 methods · 6 constants · harnesses
 
 `ham/citybuildersim/DeathCareFirstCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -53,7 +53,7 @@
 > whole month (BuildingManager, THE BUILDERS' OWN DEPOTS FIRST); that is
 > BuildersFirstCheck's 7, and no depot goes first here.
 
-**Uses:** [BuildingManager](BuildingManager.md) (21), [Game](Game.md) (20), [ConstructionControl](ConstructionControl.md) (10), [Healthcare](Healthcare.md) (6), [Health](Health.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [Founding](Founding.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [GameFiles](GameFiles.md) (2), [Sectors](Sectors.md) (1), [MoneyAudit](MoneyAudit.md) (1), [TempDirs](TempDirs.md) (1), [Sector](Sector.md) (1), [EssentialWorksCheck](EssentialWorksCheck.md) (1)
+**Uses:** [BuildingManager](BuildingManager.md) (21), [Game](Game.md) (20), [ConstructionControl](ConstructionControl.md) (10), [Healthcare](Healthcare.md) (6), [Health](Health.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [Founding](Founding.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [GameFiles](GameFiles.md) (2), [Sectors](Sectors.md) (1), [MoneyAudit](MoneyAudit.md) (1), [TempDirs](TempDirs.md) (1), [FoundingSchools](FoundingSchools.md) (1), [Sector](Sector.md) (1), [EssentialWorksCheck](EssentialWorksCheck.md) (1)
 
 **Used by (8):** [BuildersFirstCheck](BuildersFirstCheck.md), [ConstructionTrapCheck](ConstructionTrapCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [GapOrderCheck](GapOrderCheck.md), [SectorStatementCheck](SectorStatementCheck.md), [TownGridCheck](TownGridCheck.md), [WaterFirstCheck](WaterFirstCheck.md)
 
@@ -63,11 +63,11 @@
 |---:|---|
 | 151 | 1. THE RULE'S ARITHMETIC |
 | 199 | 2. THE TRAP, CAUSED |
-| 345 | 3. BEFORE AND WITH |
-| 406 | 4. THE LOOP BREAKS |
-| 474 | 5. THE PLAYER'S ORDER |
-| 514 | 6. ONCE NOBODY LIES UNBURIED |
-| 546 | 7. CONSERVED |
+| 348 | 3. BEFORE AND WITH |
+| 409 | 4. THE LOOP BREAKS |
+| 477 | 5. THE PLAYER'S ORDER |
+| 517 | 6. ONCE NOBODY LIES UNBURIED |
+| 549 | 7. CONSERVED |
 
 ## Constants
 
@@ -94,7 +94,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 495 | **type** `public class DeathCareFirstCheck` | Death care first while the dead wait (0.7.129, batch T1-B): the rule that serves the city's own cemeteries and crematoria first out of its share of the crews while anybody lies unburied, held on a city that is caught ... |
+| 62 | 498 | **type** `public class DeathCareFirstCheck` | Death care first while the dead wait (0.7.129, batch T1-B): the rule that serves the city's own cemeteries and crematoria first out of its share of the crews while anybody lies unburied, held on a city that is caught ... |
 | 68 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 73 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 79 | 5 | `static void bits(String label, double actual, double expected)` |  |
@@ -110,43 +110,43 @@
 | 154 | 3 | `static double crew(double points, int buildings)` | A site's crew by the rule (BuildingManager.weightOf()): its buildings times one's points to CREW_SCALE_EXPONENT. |
 | 158 | 40 | `static void arithmetic()` |  |
 
-### 2. THE TRAP, CAUSED (lines 199-344)
+### 2. THE TRAP, CAUSED (lines 199-347)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 213 | 32 | `static Game city(Path root, String name)` | A city caught in the trap: works, homes, a clinic for everybody, one depot, every sector held so no planner builds or scraps anything but by this fixture's hand - the founding churchyard full and no crematorium, so th... |
-| 253 | 10 | `static void toTheCap(Game without, Game with)` | ...and on until the backlog is at its cap (R0b), both twins month for month: on 1900's causes of death the month's dead rise through the three years (2.7 a month at the end, a cap of 64, against a backlog of 56), so t... |
-| 265 | 1 | `static void sites(Game g)` | ...and the roads and the sites: the half of the fixture that follows the trap. |
-| 274 | 18 | `static void sites(Game g, double repairsAtLeast)` | ...with the repairs over `repairsAtLeast` of the builders' sick month (0: none asked), the roads leaving it no more than the rest less a road's repairs, so the roads' whole number cannot bring them under it. |
-| 293 | 51 | `static Game[] trap(Path root)` |  |
+| 213 | 35 | `static Game city(Path root, String name)` | A city caught in the trap: works, homes, a clinic for everybody, one depot, every sector held so no planner builds or scraps anything but by this fixture's hand - the founding churchyard full and no crematorium, so th... |
+| 256 | 10 | `static void toTheCap(Game without, Game with)` | ...and on until the backlog is at its cap (R0b), both twins month for month: on 1900's causes of death the month's dead rise through the three years (2.7 a month at the end, a cap of 64, against a backlog of 56), so t... |
+| 268 | 1 | `static void sites(Game g)` | ...and the roads and the sites: the half of the fixture that follows the trap. |
+| 277 | 18 | `static void sites(Game g, double repairsAtLeast)` | ...with the repairs over `repairsAtLeast` of the builders' sick month (0: none asked), the roads leaving it no more than the rest less a road's repairs, so the roads' whole number cannot bring them under it. |
+| 296 | 51 | `static Game[] trap(Path root)` |  |
 
-### 3. BEFORE AND WITH (lines 345-405)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 347 | 58 | `static void beforeAndWith(Game without, Game with)` |  |
-
-### 4. THE LOOP BREAKS (lines 406-473)
+### 3. BEFORE AND WITH (lines 348-408)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 408 | 65 | `static void loopBreaks(Game without, Game with)` |  |
+| 350 | 58 | `static void beforeAndWith(Game without, Game with)` |  |
 
-### 5. THE PLAYER'S ORDER (lines 474-513)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 476 | 37 | `static void playersOrder(Path root)` |  |
-
-### 6. ONCE NOBODY LIES UNBURIED (lines 514-545)
+### 4. THE LOOP BREAKS (lines 409-476)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 516 | 29 | `static void onceBuried(Game g)` |  |
+| 411 | 65 | `static void loopBreaks(Game without, Game with)` |  |
 
-### 7. CONSERVED (lines 546-556)
+### 5. THE PLAYER'S ORDER (lines 477-516)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 548 | 8 | `static void conserved()` |  |
+| 479 | 37 | `static void playersOrder(Path root)` |  |
+
+### 6. ONCE NOBODY LIES UNBURIED (lines 517-548)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 519 | 29 | `static void onceBuried(Game g)` |  |
+
+### 7. CONSERVED (lines 549-559)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 551 | 8 | `static void conserved()` |  |
 
