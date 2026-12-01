@@ -12,7 +12,7 @@
 
 **Uses:** [Palette](Palette.md) (9), [PolicyScreen](PolicyScreen.md) (7), [HoldingsRules](HoldingsRules.md) (4), [Kept](Kept.md) (3), [Game](Game.md) (2), [Ladder](Ladder.md) (2), [Expectations](Expectations.md) (2), [Money](Money.md) (2)
 
-**Used by (2):** [CentralBankScreen](CentralBankScreen.md), [PolicyScreen](PolicyScreen.md)
+**Used by (2):** [CentralDials](CentralDials.md), [PolicyScreen](PolicyScreen.md)
 
 ## Methods, in file order
 
