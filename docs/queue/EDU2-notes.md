@@ -243,8 +243,12 @@ proves). Restated, each for a reason of the model and not to hide a red:
   one built, shows the same line).
 - `CrimeCheck` and `OutsideCheck` (REV-EDU2 P1-3): the pool is the unemployed
   at the strike, which is the month's end's less the month's change in the
-  students, and the change is asserted there (a caused one in CrimeCheck:
-  tuition at its dearest in the last month). They keep the schools.
+  students, and the fixture asks for a change that moves the rounded figure:
+  2.9 students in OutsideCheck's town (pool 61, 59 out of work at the month's
+  end), 34 caused in CrimeCheck's (pool 1,140 and 1,106: the places empty at
+  the dearest tuition until the last month, and newcomers looking for work in
+  it, since that town has more posts than people and an empty pool reads the
+  same either way). They keep the schools.
 - `HousingCheck`'s unstaffed town and `AshbourneCheck.town()` (IssueCapCheck's
   and SaveFileCheck's ASH4 town) are founded NONE: their rents, spare and the
   bank's room are their own town's.

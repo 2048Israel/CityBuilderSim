@@ -1,6 +1,6 @@
 # The dials
 
-Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-01 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **7,516 constants in 694 files.**
 
@@ -9739,7 +9739,7 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 126 | `ScaleCheck.MONTHS_AT_SIZE` | `3` | Months the copy plays before it is saved. |
 | 129 | `ScaleCheck.FIXTURE_MONTHS` | `120` | The founded city's age, in months, when it is saved and copied. |
 | 132 | `ScaleCheck.FREE_PEOPLE` | `{ 5e9, 1e10 }` | Jerus's two plans, in people: the copies whose sectors are free (section 6). |
-| 135 | `ScaleCheck.HISTORICAL_FIXTURE_MONTHS` | `132` | The 1900 town's age, in months, when section 10 copies it (EDU2): at 120 two of its classes of home stand within 5e-7 of rent of a tie two months on and the sizes take different ones; of 96 to 150,... |
+| 135 | `ScaleCheck.HISTORICAL_FIXTURE_MONTHS` | `138` | The 1900 town's age, in months, when section 10 copies it (EDU2): of twelve strikes from 96 to 150 the copies part at 120, 132, 144 and 150 (a whole cell of households takes another class of home i... |
 | 138 | `ScaleCheck.FREE_FIXTURE_MONTHS` | `225` | The least age section 6's town is copied at: QB1's quoted-borrowing town, grown by then to million-building interest decisions; since FS2 the copy is struck at the first month from it with the prem... |
 | 141 | `ScaleCheck.FREE_FIXTURE_SEARCH` | `60` | The most months past FREE_FIXTURE_MONTHS section 6's town plays on for a month that has its premises (FS2; HL1-R's scan found them in 7 of 36). |
 | 144 | `ScaleCheck.FREE_MONTHS` | `6` | Months each free copy plays, every one timed. |

@@ -252,13 +252,18 @@ public class CrimeCheck {
                     b.addStack(b.getTemplateByName("Police Station"), 1, true);
                     b.addStack(b.getTemplateByName("Jail"), 1, true);
                 }
+                // The last month's classes are caused to move the pool by whole people (EDU2; REV-EDU2): at the dearest price nobody is in the
+                // founding schools' places, and in the last month they are offered at the dials the city came with and 34 enrol. Those 34 come
+                // out of the pool only where there is one, and this town has more posts than people, so newcomers come looking in that month too.
+                double subsidy = g.getEducation().getTuitionSubsidy(), scale = g.getEconomyManager().getTaxPolicy().getTuitionScale();
+                g.getEducation().setTuitionSubsidy(0);
+                g.getEconomyManager().getTaxPolicy().setTuitionScale(TaxPolicy.MAX_TUITION_SCALE);
                 for (int m = 0; m < 72; m++) {
                     if (g == policed) prisonersBefore[0] = g.getCrime().prisoners();
-                    // The last month's classes are caused to move (EDU2): its founding schools' places are full month after month, and at the
-                    // dearest price nobody enrols as the month's graduates leave.
-                    if (g == policed && m == 71) {
-                        g.getEducation().setTuitionSubsidy(0);
-                        g.getEconomyManager().getTaxPolicy().setTuitionScale(TaxPolicy.MAX_TUITION_SCALE);
+                    if (m == 71) {
+                        if (g == policed) g.getCohorts().migrate(2500);
+                        g.getEducation().setTuitionSubsidy(subsidy);
+                        g.getEconomyManager().getTaxPolicy().setTuitionScale(scale);
                     }
                     g.simulateMonths(1);
                     worstAudit[0] = Math.max(worstAudit[0], g.getLastMoneyAudit().relative());
@@ -342,7 +347,7 @@ public class CrimeCheck {
         // students as the strike had them (setSeekers()).
         FamilyModel f = policed.getFamilies();
         double enrolled = pm.getStudyingTotal() - f.getSeekers(FamilyModel.Seeker.STUDENT);
-        assertTrue("fixture: the town has students, and the month's classes moved the pool by whole people", pm.getStudyingTotal() > 0
+        assertTrue("fixture: the town has the out of work, and the month's classes moved the pool by whole people", pm.getUnemployed() > 0
                 && Math.round(pm.getLabourForce() + enrolled - pm.getJobsFilled()) != Math.round(pm.getLabourForce() - pm.getJobsFilled()));
         check("the pool is still the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike",
                 policed.getUnemployment().getPool(), Math.round(pm.getLabourForce() + enrolled - pm.getJobsFilled()), 1e-6);

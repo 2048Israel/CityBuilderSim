@@ -1,4 +1,4 @@
-# OutsideCheck.java - 812 lines · 5 methods · 6 constants · harnesses
+# OutsideCheck.java - 813 lines · 5 methods · 6 constants · harnesses
 
 `ham/citybuildersim/OutsideCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -32,7 +32,7 @@
 | 347 | · 5. the books |
 | 476 | · 6. health |
 | 501 | · 7. a real city: the treasury and the books agree |
-| 659 | · 8. a city with a college: the students' money, and a save |
+| 660 | · 8. a city with a college: the students' money, and a save |
 
 ## Constants
 
@@ -55,10 +55,10 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 791 | **type** `public class OutsideCheck` | The people outside the families: the out of work, the students, the unhoused and the orphans (2026-09-11). |
+| 22 | 792 | **type** `public class OutsideCheck` | The people outside the families: the out of work, the students, the unhoused and the orphans (2026-09-11). |
 | 26 | 5 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 32 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 37 | 5 | `static void quietly(Runnable work)` |  |
 | 43 | 6 | `static BuildingsTemplate t(Game g, String name)` |  |
-| 68 | 744 | `public static void main(String[] args)` |  |
+| 68 | 745 | `public static void main(String[] args)` |  |
 

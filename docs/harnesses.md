@@ -1,6 +1,6 @@
 # The harnesses
 
-Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **280 harness files, 32,862 labelled assertions.** AllChecks runs 280 of them.
 
@@ -8128,46 +8128,46 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L211 a police station with half its staff patrols with half its officers
   - L214 ...and the buildings hold what they hold
 - **L217 6. a played city**
-  - L277 with only the founding constabulary, coverage is 4.32 officers over the city
-  - L279 ...and crime is above Canada's
-  - L280 a police station brings it well under
-  - L281 ...but not to nothing
-  - L282 every month passed the money audit, the thefts from the tills declared
-  - L283 every business's cash flow explained its till, the thefts a line of their own
-  - L284 fixture: something was stolen from the businesses
-  - L287 ...and the tills' lines add up to it
-  - L288 violence killed somebody
-  - L289 the graph holds this month's killed
-  - L292 injuries are on the sick rate
-  - L293 the crime notice is up exactly when crime is at 1.5x Canada's or worse
-  - L296 migration read last month's crime
-  - L302 a theft takes from the households' savings what it says it took
-  - L308 ...and handing it to the offenders puts every dollar back
-  - L319 fixture: a cell with nobody in it
-  - L320 fixture: the month wants a theft
-  - L323 an offender's weight on an empty cell is none of it creditable
-  - L329 ...so a theft with no offender's household to take it home takes nothing from the homes
-  - L330 ...nor from the tills
-  - L331 ...and records nothing stolen
-  - L335 fixture: somebody is in prison
-  - L337 the prisoners are out of the labour force
-  - L339 ...the whole of them
-  - L345 fixture: the town has students, and the month's classes moved them
-  - L346 the pool is still the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike
-  - L350 the families hold the adults outside nothing: not the pool, the students or the prisoners
-  - L354 the prisoners' ledger holds the prisoners, as the month opened
-  - L356 ...pays no rent
-  - L357 ...buys no food
-  - L358 ...and pays no interest
-  - L359 ...and none of them is caught but not held with cells to spare
-  - L362 the treasury pays the police and the prisons
-  - L363 ...on the government's books
-  - L364 ...and it costs something
-- **L367 a save**
-  - L371 the crime comes back, the prisoners in their months
-  - L373 ...and out of the labour force on the load path
-  - L375 ...and the bill
-  - L376 ...and the ledger
+  - L282 with only the founding constabulary, coverage is 4.32 officers over the city
+  - L284 ...and crime is above Canada's
+  - L285 a police station brings it well under
+  - L286 ...but not to nothing
+  - L287 every month passed the money audit, the thefts from the tills declared
+  - L288 every business's cash flow explained its till, the thefts a line of their own
+  - L289 fixture: something was stolen from the businesses
+  - L292 ...and the tills' lines add up to it
+  - L293 violence killed somebody
+  - L294 the graph holds this month's killed
+  - L297 injuries are on the sick rate
+  - L298 the crime notice is up exactly when crime is at 1.5x Canada's or worse
+  - L301 migration read last month's crime
+  - L307 a theft takes from the households' savings what it says it took
+  - L313 ...and handing it to the offenders puts every dollar back
+  - L324 fixture: a cell with nobody in it
+  - L325 fixture: the month wants a theft
+  - L328 an offender's weight on an empty cell is none of it creditable
+  - L334 ...so a theft with no offender's household to take it home takes nothing from the homes
+  - L335 ...nor from the tills
+  - L336 ...and records nothing stolen
+  - L340 fixture: somebody is in prison
+  - L342 the prisoners are out of the labour force
+  - L344 ...the whole of them
+  - L350 fixture: the town has the out of work, and the month's classes moved the pool by whole people
+  - L352 the pool is still the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike
+  - L356 the families hold the adults outside nothing: not the pool, the students or the prisoners
+  - L360 the prisoners' ledger holds the prisoners, as the month opened
+  - L362 ...pays no rent
+  - L363 ...buys no food
+  - L364 ...and pays no interest
+  - L365 ...and none of them is caught but not held with cells to spare
+  - L368 the treasury pays the police and the prisons
+  - L369 ...on the government's books
+  - L370 ...and it costs something
+- **L373 a save**
+  - L377 the crime comes back, the prisoners in their months
+  - L379 ...and out of the labour force on the load path
+  - L381 ...and the bill
+  - L382 ...and the ledger
 
 ## CrossingCheck.java - 54 labelled assertions
 
@@ -28759,42 +28759,42 @@ _(no printed sections or labelled assertions found)_
 - **L501 7. a real city: the treasury and the books agree**
   - L544 the treasury pays the EI the ring struck on the pool the month opened with
   - L546 the premium is the dial times the staffed wage bill
-  - L554 fixture: the town has students, and the month's classes moved them
-  - L555 the pool is the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike
-  - L560 the families hold the adults who are not outside them
-  - L598 fixture: the city has more workers than posts
-  - L625 fixture: the closing cost filled posts
-  - L627 ...and put people on EI
-  - L640 the closing month pays the EI of the pool it opened with
-  - L642 ...and the out of work are credited that figure, the same month
-  - L645 fixture: the closing moved the bill, so a month's lag would show
-  - L647 fixture: there is EI to pay
-  - L650 the month after pays the bill the closing struck
-  - L652 ...and the out of work are credited it in the month it is paid
-  - L655 and both months pass the money audit
-- **L659 8. a city with a college: the students' money, and a save**
-  - L725 fixture: the stayers, the first finishers and the last finishers went into the university's courses
-  - L763 fixture: the college has students
-  - L771 fixture: the grant is on its default basis, a fixed amount at today's prices
-  - L774 the grant is the fixed amount at the month's expected price level, for every student
-  - L777 the students pay the tuition (Jerus: \"students pay it\")
-  - L779 ...and no family does
-  - L780 the treasury lent student loans
-  - L781 every month, the students the census saw finish left with their loans
-  - L783 fixture: people graduated
-  - L784 ...so the working families carry student loans
-  - L785 ...and graduates have repaid some of them
-  - L786 a student is never cut off
-  - L787 every month passed the money audit
-  - L793 the city saved
-  - L796 the student loans came back
-  - L797 ...and the pool
-  - L798 ...and who was on EI
-  - L799 ...and the EI dial
-  - L800 ...and the orphans
-  - L801 ...and who finished a course, which the families read next
-  - L803 fixture: somebody finished that month
-  - L805 a temporary directory for the save:
+  - L554 fixture: the town has students, and the month's classes moved the pool by whole people
+  - L556 the pool is the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike
+  - L561 the families hold the adults who are not outside them
+  - L599 fixture: the city has more workers than posts
+  - L626 fixture: the closing cost filled posts
+  - L628 ...and put people on EI
+  - L641 the closing month pays the EI of the pool it opened with
+  - L643 ...and the out of work are credited that figure, the same month
+  - L646 fixture: the closing moved the bill, so a month's lag would show
+  - L648 fixture: there is EI to pay
+  - L651 the month after pays the bill the closing struck
+  - L653 ...and the out of work are credited it in the month it is paid
+  - L656 and both months pass the money audit
+- **L660 8. a city with a college: the students' money, and a save**
+  - L726 fixture: the stayers, the first finishers and the last finishers went into the university's courses
+  - L764 fixture: the college has students
+  - L772 fixture: the grant is on its default basis, a fixed amount at today's prices
+  - L775 the grant is the fixed amount at the month's expected price level, for every student
+  - L778 the students pay the tuition (Jerus: \"students pay it\")
+  - L780 ...and no family does
+  - L781 the treasury lent student loans
+  - L782 every month, the students the census saw finish left with their loans
+  - L784 fixture: people graduated
+  - L785 ...so the working families carry student loans
+  - L786 ...and graduates have repaid some of them
+  - L787 a student is never cut off
+  - L788 every month passed the money audit
+  - L794 the city saved
+  - L797 the student loans came back
+  - L798 ...and the pool
+  - L799 ...and who was on EI
+  - L800 ...and the EI dial
+  - L801 ...and the orphans
+  - L802 ...and who finished a course, which the families read next
+  - L804 fixture: somebody finished that month
+  - L806 a temporary directory for the save:
 
 ## OwnerCheck.java - 147 labelled assertions
 
