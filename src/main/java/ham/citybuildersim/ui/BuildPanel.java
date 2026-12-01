@@ -4,7 +4,6 @@ import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.BuildCard;
 import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.CityNeeds;
-import ham.citybuildersim.ResearchView;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.VPos;
@@ -28,7 +27,6 @@ import java.util.Set;
 
 import static ham.citybuildersim.ui.Money.formatter;
 import static ham.citybuildersim.ui.Pieces.icon;
-import static ham.citybuildersim.ui.Pieces.stepChip;
 import static ham.citybuildersim.ui.Pieces.tint;
 
 /**

@@ -14,7 +14,6 @@ import javafx.util.Duration;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import static ham.citybuildersim.ui.Money.*;
 import static ham.citybuildersim.ui.Statement.*;
@@ -437,8 +436,8 @@ public final class BuildScreen {
         flow.getProperties().put(WRAPPED_TO_SCROLLER, scroller);
     }
 
-    /** The colour of "only the city builds these": the money blue - the city's own account. */
-    static final String CITY_DOT = Palette.MONEY;
+    /** The colour of "only the city builds these": the building pink, as a tile's count of the city's own (UX7; the money blue until then). */
+    static final String CITY_DOT = Palette.BUILDING;
 
     /** The colour of "investors build these too": the business violet. */
     static final String INVESTOR_DOT = Palette.BUSINESS;

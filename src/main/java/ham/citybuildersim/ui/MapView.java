@@ -1347,7 +1347,7 @@ final class MapView {
     }
 
     /** Whether a kind is being placed: on the plain ground alone. */
-    private boolean ghosting() { return ghost != null && expanded && !landTools; }
+    boolean ghosting() { return ghost != null && expanded && !landTools; }
 
     /**
      * What the map draws on the plots of a box - a building by its name, a street or a track - read at PlaceGhost.POINTS a side, or null where
