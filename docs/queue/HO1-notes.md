@@ -635,7 +635,7 @@ owner's row, an empty lease kept), BondMarket 4 (a sale's seller not folded, no 
 
 ## Where I am (2026-12-01)
 
-0.9.240 merged; AP11 in, read by REV-HO1-C (third look: SHIP, no P1; its four P2s mended: the fourth contracts' array asked, the placeholders filled, the
+0.9.241 merged; AP11 in, read by REV-HO1-C (third look: SHIP, no P1; its four P2s mended: the fourth contracts' array asked, the placeholders filled, the
 sentence on a saved sum, a whole row's title gone whole). HomeMarketCheck 1-42 (1,322 checks). Left: the named harnesses on the box as it frees, MKR2, SW2,
 EDU2 and BKH1 ahead of this batch's 80, then the 80, the dry run.
 
