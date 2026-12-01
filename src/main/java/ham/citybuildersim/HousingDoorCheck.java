@@ -250,9 +250,8 @@ public final class HousingDoorCheck {
             coda[0] = g.getMonth();
             for (BuildingsTemplate t : bm.getTemplates()) {
                 if (t.getHousingRecipe() == null || bm.getQuantity(t.getId()) < FIRE) continue;
-                long gone = bm.retire(t, bm.getQuantity(t.getId()) * (FIRE - 1) / FIRE);
-                g.getLandManager().release(gone * t.getLandSqFt(), t.getSector(), Game.groundUse(t));
-                coda[1] += gone;
+                // ...a family's home as a landlord's (HO1): owning a home prevents no fire, and the loss has its path (Game.homesDestroyed()).
+                coda[1] += g.homesDestroyed(t, bm.getQuantity(t.getId()) * (FIRE - 1) / FIRE);
             }
             for (int i = 0; i < CODA && !stuck; i++) {
                 int before = g.getMonth();
@@ -617,7 +616,7 @@ public final class HousingDoorCheck {
             if (stop % 19 == 0) {
                 BuildingsTemplate house = LongPlaytest.template(g, "House");
                 if (house != null && g.getBuildingManager().getQuantity(house.getId()) > 60) {
-                    g.getBuildingManager().retire(house, 10);
+                    g.homesDestroyed(house, 10);   // as LongPlaytest's (HO1)
                 }
             }
         }

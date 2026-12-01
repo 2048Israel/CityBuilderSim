@@ -66,7 +66,7 @@
 
 **Uses:** [FamilyStructure](FamilyStructure.md) (103), [PayTier](PayTier.md) (85), [Household](Household.md) (76), [HouseholdBalance](HouseholdBalance.md) (36), [UnemployedHousehold](UnemployedHousehold.md) (17), [CityNeeds](CityNeeds.md) (8), [LongPlaytest](LongPlaytest.md) (6), [Pieces](Pieces.md) (5), [AgeBand](AgeBand.md) (4), [AdultStage](AdultStage.md) (3), [GameFiles](GameFiles.md) (2), [Game](Game.md) (2), [Equity](Equity.md) (1), [TempDirs](TempDirs.md) (1), [PriceLevel](PriceLevel.md) (1)
 
-**Used by (3):** [CapitalGainsCheck](CapitalGainsCheck.md), [CardCheck](CardCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md)
+**Used by (4):** [CapitalGainsCheck](CapitalGainsCheck.md), [CardCheck](CardCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md)
 
 ## Sections
 

@@ -1203,7 +1203,8 @@ public class DenominationCheck {
      * arrows built on them as the map builds them, from the snapshot's own floor. The reformed city's card and figures are the plain one's times
      * `scale`, its floor too, and it draws the same partners. `reformed` says the second city is not the first's twin but its reform, where the
      * floor the reform left alone would have hidden every lane (the fault: TradeLanes.MIN_LANE was money as the city counted it, and a reform
-     * divides every trade but not it).
+     * divides every trade but not it). The four gaps say `when` in their own lines (HO1): a known red is known by its line, and one named after the
+     * year has turned must not excuse the same gap right after the reform, where it is the redenomination's own law.
      */
     static void cardAndLanes(String when, Game plain, Game lopped, double scale, boolean reformed) {
         out.println("--- the card and the lanes, " + when + " (TP1) ---");
@@ -1221,9 +1222,9 @@ public class DenominationCheck {
             cardTonnes = Math.max(cardTonnes, Math.max(gapOf(a.tonnesOut(), e.tonnesOut()), gapOf(a.tonnesIn(), e.tonnesIn())));
         }
         assertTrue("fixture: the plain city has sold and bought this year (D$" + String.format("%.1f", yearTrade) + " thousand)", yearTrade > 0);
-        gapWithin("the nation card's year to date is the plain city's, " + (scale == 1 ? "as it was" : "divided"), cardMoney, band);
-        gapWithin("...and its tonnes are the plain city's", cardTonnes, band);
-        gapWithin("the month's figures the lanes are made of are the plain city's, " + (scale == 1 ? "as they were" : "divided"),
+        gapWithin(when + ": the nation card's year to date is the plain city's, " + (scale == 1 ? "as it was" : "divided"), cardMoney, band);
+        gapWithin(when + ": ...and its tonnes are the plain city's", cardTonnes, band);
+        gapWithin(when + ": the month's figures the lanes are made of are the plain city's, " + (scale == 1 ? "as they were" : "divided"),
                 Math.max(arrayGap(l.exportsByNation(), p.exportsByNation(), scale), arrayGap(l.importsByNation(), p.importsByNation(), scale)), band);
 
         // The floor: the board's, in each city's own price index and money.
@@ -1231,7 +1232,7 @@ public class DenominationCheck {
         double unit = lopped.getDenomination().getUnit();
         close("the plain city's floor is the board's in its prices (index " + String.format("%.4f", index) + ")", p.minLane(), TradeLanes.minLane(index, 1), 1e-12);
         close("the reformed city's is the same, in its money (unit " + unit + ")", l.minLane(), TradeLanes.minLane(lopped.getPriceIndex().getIndex(), unit), 1e-12);
-        gapWithin("...and, the cities being the same, the plain city's times " + (scale == 1 ? "1" : "the reform's scale"), gapOf(l.minLane(), p.minLane() * scale), band);
+        gapWithin(when + ": ...and, the cities being the same, the plain city's times " + (scale == 1 ? "1" : "the reform's scale"), gapOf(l.minLane(), p.minLane() * scale), band);
 
         // The lanes and the arrows, as the map builds them: on the nodes of the nations, from the place the city stands.
         int n = p.nations();

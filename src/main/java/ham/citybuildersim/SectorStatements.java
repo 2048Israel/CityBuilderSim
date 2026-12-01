@@ -565,7 +565,7 @@ public final class SectorStatements {
             CASH_COUPONS = "cash.coupons", CASH_SUBSIDY = "cash.subsidy", CASH_ARREARS = "cash.arrears",
             CASH_STOLEN = "cash.stolen", FROM_OPERATING = "fromOperating", INVESTING_HEAD = "investingHead",
             PREMISES = "premises", SALVAGE = "salvage", BONDS_BOUGHT = "bondsBought",
-            SENT_ABROAD = "sentAbroad", FROM_INVESTING = "fromInvesting", FINANCING_HEAD = "financingHead",
+            SENT_ABROAD = "sentAbroad", HOMES_SOLD = "homesSold", HOMES_BOUGHT = "homesBought", FROM_INVESTING = "fromInvesting", FINANCING_HEAD = "financingHead",
             BORROWED = "borrowed", REPAID = "repaid", BONDS_ISSUED = "bondsIssued", BONDS_REPAID = "bondsRepaid",
             SHARES_ISSUED = "sharesIssued", DIVIDENDS = "dividends", BOUGHT_BACK = "boughtBack",
             CASH_FORGIVEN = "cash.forgiven", FROM_FINANCING = "fromFinancing", NET_CHANGE = "netChange",
@@ -607,6 +607,9 @@ public final class SectorStatements {
                 -now.bondsBought(), -then.bondsBought(), 0);
         b.line(SENT_ABROAD, now.investedAbroad() >= 0 ? "Sent abroad" : "Brought home from abroad",
                 -now.investedAbroad(), -then.investedAbroad(), 0);
+        // ...and Real Estate's homes (HO1): what the households paid it for the ones it sold them (the mortgages that paid off are in "Loans repaid"), and what it paid the sellers who must sell for the ones it bought. The homes leave and join its sheet at their book; the gain is in its equity and in no income line.
+        b.line(HOMES_SOLD, "Homes sold", now.homesSold(), then.homesSold(), 0);
+        b.line(HOMES_BOUGHT, "Homes bought", -now.homesBought(), -then.homesBought(), 0);
         b.groupTotal(FROM_INVESTING, "NET CASH FROM INVESTING");
 
         b.head(FINANCING_HEAD, "Cash flows from financing").group();

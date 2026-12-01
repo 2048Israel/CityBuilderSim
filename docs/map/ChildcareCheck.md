@@ -1,4 +1,4 @@
-# ChildcareCheck.java - 660 lines · 23 methods · 8 constants · harnesses
+# ChildcareCheck.java - 684 lines · 24 methods · 9 constants · harnesses
 
 `ham/citybuildersim/ChildcareCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > no month played, its lack placed by hand (the people's pyramid, their workforce and a year's history), for sections 2
 > ... (3 more lines in the source)
 
-**Uses:** [BuildAdvice](BuildAdvice.md) (36), [CareType](CareType.md) (29), [Game](Game.md) (27), [BuildingsTemplate](BuildingsTemplate.md) (23), [AgeBand](AgeBand.md) (17), [CityNeeds](CityNeeds.md) (15), [GameFiles](GameFiles.md) (9), [PopulationCohorts](PopulationCohorts.md) (9), [JobType](JobType.md) (6), [Founding](Founding.md) (6), [BuildingManager](BuildingManager.md) (6), [BuildingVisual](BuildingVisual.md) (6), [LongPlaytest](LongPlaytest.md) (5), [Healthcare](Healthcare.md) (4), [BuildingType](BuildingType.md) (4), [Health](Health.md) (4), [BuildCard](BuildCard.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [WorksValue](WorksValue.md) (2), [FoundingSchools](FoundingSchools.md) (1), [Sector](Sector.md) (1), [PopulationManager](PopulationManager.md) (1), [HistorySave](HistorySave.md) (1), [TempDirs](TempDirs.md) (1)
+**Uses:** [BuildAdvice](BuildAdvice.md) (36), [Game](Game.md) (30), [CareType](CareType.md) (29), [BuildingsTemplate](BuildingsTemplate.md) (24), [AgeBand](AgeBand.md) (17), [CityNeeds](CityNeeds.md) (15), [GameFiles](GameFiles.md) (9), [PopulationCohorts](PopulationCohorts.md) (9), [Founding](Founding.md) (7), [JobType](JobType.md) (6), [BuildingManager](BuildingManager.md) (6), [BuildingVisual](BuildingVisual.md) (6), [LongPlaytest](LongPlaytest.md) (5), [Healthcare](Healthcare.md) (4), [BuildingType](BuildingType.md) (4), [Health](Health.md) (4), [BuildCard](BuildCard.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [WorksValue](WorksValue.md) (2), [LandManager](LandManager.md) (1), [FoundingSchools](FoundingSchools.md) (1), [Sector](Sector.md) (1), [PopulationManager](PopulationManager.md) (1), [HistorySave](HistorySave.md) (1), [TempDirs](TempDirs.md) (1)
 
 **Used by (7):** [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [HydroCheck](HydroCheck.md), [IslandLinkCheck](IslandLinkCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -72,12 +72,12 @@
 
 | line | section |
 |---:|---|
-| 332 | · 1 |
-| 381 | · 2 |
-| 481 | · 3 |
-| 532 | · 4 |
-| 574 | · 5 |
-| 591 | · 6 |
+| 356 | · 1 |
+| 405 | · 2 |
+| 505 | · 3 |
+| 556 | · 4 |
+| 598 | · 5 |
+| 615 | · 6 |
 
 ## Constants
 
@@ -91,6 +91,7 @@
 | 104 | `ChildcareCheck.GROWING` | `1.3` | ...whose population grew by this much over the year before (founding()'s history), so its projection grows. |
 | 107 | `ChildcareCheck.CHILDCARE` | `BuildAdvice.Measure.care(CareType.CHILDCARE)` | The advice's measure for childcare, which the sections here read the need, the site and the card through. |
 | 172 | `ChildcareCheck.TOWN_HOUSES` | `900` | The Houses a copy of the town stands with (a door holds one household since RES3, so a town of more posts than people has more of them: see the overload below). |
+| 175 | `ChildcareCheck.SPARE_POINTS` | `100` | The site points a month withBuilders() leaves the town's builders past its repairs, at the least: an order's, whatever the next months' repairs take. |
 
 ## Fields (state)
 
@@ -104,7 +105,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 82 | 579 | **type** `public class ChildcareCheck` | Childcare resized (0.7.71, batch N2): the three childcare centres, the build advice's size that fits the need (BuildAdvice, THE SIZE THAT FITS THE NEED), a city's old daycares kept as their ids' new centres, and the t... |
+| 82 | 603 | **type** `public class ChildcareCheck` | Childcare resized (0.7.71, batch N2): the three childcare centres, the build advice's size that fits the need (BuildAdvice, THE SIZE THAT FITS THE NEED), a city's old daycares kept as their ids' new centres, and the t... |
 | 109 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 114 | 5 | `static void bits(String label, double actual, double expected)` |  |
 | 120 | 5 | `static void quietly(Runnable r)` |  |
@@ -113,50 +114,51 @@
 | 137 | 5 | `static int staff(BuildingsTemplate t)` |  |
 | 152 | 3 | `static Game town(Path root, String name)` | The fixture: BuildAdviceCheck's short city with no daycare of its own - nine hundred houses, its schools, college, university and four medical schools for the posts that bring the people, every sector held - played th... |
 | 167 | 3 | `static Game town(Path root, String name, int k)` | ...with every building `k` times over: at k 4 a city of thousands of children (calibrated: scratch-n2/h/cc-3.txt). |
-| 178 | 46 | `static Game town(Path root, String name, int k, int houses)` | ...with `houses` Houses in each copy: the town's other buildings are the same, so a caller whose staffed site output needs more people for the same posts (EssentialWorksCheck.professionalDemand, at four copies) asks f... |
-| 235 | 34 | `static Game founding(Path root, String name, double larges, double growth)` | FS15: sections 2's and 4's city, its lack caused. |
-| 271 | 5 | `static long peopleWanting(double places)` | The people of a settled pyramid (equilibriumShare()) who want `places` of childcare at CareType's weights. |
-| 277 | 3 | `static CityNeeds.Need need(Game g)` |  |
-| 281 | 5 | `static BuildAdvice.Suggestion advice(Game g)` |  |
-| 288 | 4 | `static double lacks(Game g, BuildAdvice.Ahead p)` | The places the need lacks at a suggestion's own projection: its demand less what is on site. |
-| 304 | 1 | **type** `record Weighed(BuildingsTemplate t, long count, boolean closes, double per, double net)` | One centre weighed as suggestFor() weighs it: the advice's own card with the other two centres left out (its skip), so its count at the demand its own order opens to, whether it closes the need, and its plan's figure. |
-| 306 | 8 | `static Weighed weigh(Game g, BuildingsTemplate t)` |  |
-| 315 | 16 | `public static void main(String[] args) throws Exception` |  |
+| 181 | 16 | `static Game withBuilders(Game g)` | HO1 (2026-12-01): a town whose builders have points for an order past the repairs, for a section that orders in the months after. |
+| 202 | 46 | `static Game town(Path root, String name, int k, int houses)` | ...with `houses` Houses in each copy: the town's other buildings are the same, so a caller whose staffed site output needs more people for the same posts (EssentialWorksCheck.professionalDemand, at four copies) asks f... |
+| 259 | 34 | `static Game founding(Path root, String name, double larges, double growth)` | FS15: sections 2's and 4's city, its lack caused. |
+| 295 | 5 | `static long peopleWanting(double places)` | The people of a settled pyramid (equilibriumShare()) who want `places` of childcare at CareType's weights. |
+| 301 | 3 | `static CityNeeds.Need need(Game g)` |  |
+| 305 | 5 | `static BuildAdvice.Suggestion advice(Game g)` |  |
+| 312 | 4 | `static double lacks(Game g, BuildAdvice.Ahead p)` | The places the need lacks at a suggestion's own projection: its demand less what is on site. |
+| 328 | 1 | **type** `record Weighed(BuildingsTemplate t, long count, boolean closes, double per, double net)` | One centre weighed as suggestFor() weighs it: the advice's own card with the other two centres left out (its skip), so its count at the demand its own order opens to, whether it closes the need, and its plan's figure. |
+| 330 | 8 | `static Weighed weigh(Game g, BuildingsTemplate t)` |  |
+| 339 | 16 | `public static void main(String[] args) throws Exception` |  |
 
-### 1 (lines 332-380)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 334 | 46 | `static void threeCentres(Path root)` |  |
-
-### 2 (lines 381-480)
+### 1 (lines 356-404)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 383 | 70 | `static void sizeThatFits(Path root)` |  |
-| 459 | 21 | `static void theLeast(Game g, BuildAdvice.Suggestion s, String when)` | The suggestion is the centre whose order over its life over the places it will fill is the least (0.7.101; its order over the places lacking until then), one that closes the need before one that cannot (the advice's t... |
+| 358 | 46 | `static void threeCentres(Path root)` |  |
 
-### 3 (lines 481-531)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 483 | 48 | `static void keepTheirType(Path root) throws Exception` |  |
-
-### 4 (lines 532-573)
+### 2 (lines 405-504)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 534 | 39 | `static void thePlayer(Path root)` |  |
+| 407 | 70 | `static void sizeThatFits(Path root)` |  |
+| 483 | 21 | `static void theLeast(Game g, BuildAdvice.Suggestion s, String when)` | The suggestion is the centre whose order over its life over the places it will fill is the least (0.7.101; its order over the places lacking until then), one that closes the need before one that cannot (the advice's t... |
 
-### 5 (lines 574-590)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 576 | 14 | `static void theMap(Path root)` |  |
-
-### 6 (lines 591-660)
+### 3 (lines 505-555)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 593 | 67 | `static void realDemand(Path root)` |  |
+| 507 | 48 | `static void keepTheirType(Path root) throws Exception` |  |
+
+### 4 (lines 556-597)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 558 | 39 | `static void thePlayer(Path root)` |  |
+
+### 5 (lines 598-614)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 600 | 14 | `static void theMap(Path root)` |  |
+
+### 6 (lines 615-684)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 617 | 67 | `static void realDemand(Path root)` |  |
 

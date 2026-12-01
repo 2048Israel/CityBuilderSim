@@ -824,6 +824,12 @@ public class ForeignDebtCheck {
              * as it does in play (Game.resolveBank(): the hole and the capital to reopen), and the bank bids for the face the households leave.
              */
             if (city.getBank().isInResolution()) city.resolveBank();
+            // HO1 (2026-12-01): ...and the capital to bid on. On HO1's path it stands open under its minimum (the city is asked for its preferred shares), so its room
+            // (Game.biddersNow(): its equity over the minimum, less its weighted book) is nothing, and the note alone, which the households cannot take whole, is not
+            // issued. The owners abroad put in what carries the ladder's three home pieces past what it stands under.
+            Bank bidder = city.getBank();
+            double shortOf = (bidder.getWeightedBook() + Bank.RISK_CITY * 12_000 * PriceLevel.FACTOR) * bidder.capitalMinimum() - bidder.equity();
+            if (shortOf > 0) bidder.injectCapital(shortOf);
             city.handleTBillLogic(3_000 * PriceLevel.FACTOR, 6, 100 * PriceLevel.FACTOR);
             city.handleMediumBondLogic(4_000 * PriceLevel.FACTOR, 5, 100 * PriceLevel.FACTOR);
             city.handleLongBondLogic(5_000 * PriceLevel.FACTOR, 20, 100 * PriceLevel.FACTOR);
