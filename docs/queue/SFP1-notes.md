@@ -388,6 +388,18 @@ after the post-suite steps end. ★ This complete latest-main model trace
 is equal, so no ensemble is owed under the resume. The root 58-name native
 call and helper's post-suite job still have to finish before mends.
 
+The canonical closed model archive is now copied to
+`target/SFP1-evidence/trace-0247/closed-matrix/`: all 32 actual CSVs,
+discovery/headers/comparison, commands, commits, native logs and unchanged
+input hashes. `hashes.tsv` SHA256 is
+`B47E95CE65F5E00EF12FB42BC40A7DE6B555FFCE36CE497E03ADD78798DEDF0A`.
+Final's 1,200-month native suite passed in 982 seconds; main's was 1,053.
+Same JERUSALEM Oracle JDK 21.0.4+8 and Earth2/World1 for every case.
+The helper retained insufficient-256MB source lookup attempts and their
+successful reruns in execution notes; no harness or assertion changed.
+Its full final batch still waits at the exact post-suite guard and is not
+called exit 0 or finished. All model CSV figures are already exact.
+
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
