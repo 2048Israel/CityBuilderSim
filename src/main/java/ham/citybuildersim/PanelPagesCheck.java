@@ -249,6 +249,9 @@ public class PanelPagesCheck {
                 out.println("--- 1. " + tab + " in the panel at " + at + " ---");
                 List<String> pages = b.pages(tab);
                 check(tab + " has its pages in the walk (" + pages.size() + ")", !pages.isEmpty());
+                // What the fit is worth: words held to the width of a letter are a fault to the bench, so a page with no fault is one whose words are whole.
+                b.open(pages.get(0));
+                check(pages.get(0) + ": words held to a letter's width are seen as cut", b.faultsNarrowed().stream().anyMatch(x -> x.startsWith("cut")), b.faultsNarrowed().toString());
                 for (String page : pages) if (wanted(page)) page(page, w);
             }
         }

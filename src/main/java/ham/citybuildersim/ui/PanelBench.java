@@ -101,7 +101,7 @@ public final class PanelBench {
                     Text t = inner(l);
                     if (t == null) return;
                     words.add(t);
-                    if (!t.getText().equals(l.getText()) && t.getText().endsWith("…")) out.add("cut: \"" + t.getText() + "\" for \"" + l.getText() + "\"");
+                    if (cut(l, t)) out.add("cut: \"" + t.getText() + "\" for \"" + l.getText() + "\"");
                 } else if (n instanceof Text t && !t.getText().isEmpty() && !(t.getParent() instanceof Labeled)) {
                     words.add(t);
                 }
@@ -119,6 +119,36 @@ public final class PanelBench {
             return out;
         });
     }
+
+    /** Whether a control draws less than its words: its own ellipsis ("..." where none is set, not "…"), or nothing at all where not even that fits. */
+    private static boolean cut(Labeled l, Text drawn) {
+        String t = drawn.getText();
+        return !t.equals(l.getText()) && (t.isEmpty() || t.endsWith(l.getEllipsisString()) || t.endsWith("…"));
+    }
+
+    /** The faults with the first words of the page held to NARROWED pixels: what faults() must see. The words are put back. */
+    public List<String> faultsNarrowed() throws Exception {
+        Labeled[] held = new Labeled[1];
+        double[] was = new double[2];
+        frame.act(() -> {
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (held[0] == null && PagePictures.shown(n) && n instanceof Label l && !l.isWrapText() && l.getText() != null && l.getText().length() > 6 && inner(l) != null) held[0] = l;
+            });
+            was[0] = held[0].getMinWidth();
+            was[1] = held[0].getMaxWidth();
+            held[0].setMinWidth(0);
+            held[0].setMaxWidth(NARROWED);
+        });
+        List<String> out = faults();
+        frame.act(() -> {
+            held[0].setMinWidth(was[0]);
+            held[0].setMaxWidth(was[1]);
+        });
+        return out;
+    }
+
+    /** The width faultsNarrowed() holds words to: the ellipsis and a letter. */
+    static final double NARROWED = 30;
 
     /** A control's drawn text (its skin's), or null before its skin. */
     private static Text inner(Labeled l) {
