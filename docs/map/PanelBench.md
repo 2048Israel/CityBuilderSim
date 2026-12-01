@@ -20,7 +20,7 @@
 |---:|---|
 | 87 | WHAT A PAGE MUST NOT DO |
 | 184 | WHAT A PAGE SAYS |
-| 308 | Services > Utilities and Safety (UX9, slice A3) |
+| 307 | Services > Utilities and Safety (UX9, slice A3) |
 | 367 | Infrastructure (UX9, slice B1) |
 | 434 | PEOPLE (batch UX9, slice C1a) |
 | 544 | PEOPLE'S SECOND HALF (slice C1b): the households, the outside, the pool, the work |
@@ -73,7 +73,7 @@
 | 173 | 4 | `private static String brief(Text t)` |  |
 | 178 | 5 | `private static String name(Node n)` |  |
 
-### WHAT A PAGE SAYS (lines 184-307)
+### WHAT A PAGE SAYS (lines 184-306)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -97,23 +97,23 @@
 | 302 | 1 | `public String noLadder() throws Exception` |  |
 | 305 | 1 | `public static String gaugesWords()` | What the gauges are, said once on the Professions page. |
 
-### Services > Utilities and Safety (UX9, slice A3) (lines 308-366)
+### Services > Utilities and Safety (UX9, slice A3) (lines 307-366)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 311 | 1 | **type** `public record Fig(String label, String value, String note, String tone)` | A figure of a system's row as the screen works it: its label, value, note and tone. |
-| 314 | 9 | `public List<Fig> kpis(String area) throws Exception` | The four figures of a system (Services' own Kpis), from the same NEEDS YOU rows the screen reads. |
-| 325 | 3 | `public int areaLevel(String area) throws Exception` | The level of a system's dot (0 green, 1 amber, 2 red), as the chip draws it. |
-| 330 | 1 | **type** `public record Power(String figure, String tone, String words, String note, boolean left)` | The power as the page tells it (ServicesScreen.powerStory()): the ring's figure and tone, its words, the figure's note, and whether the dispatch left load unserved. |
-| 332 | 6 | `public Power power() throws Exception` |  |
-| 340 | 1 | `public String foundingWords() throws Exception` | The screen's own words: the founding constabulary (null while a station is paid or none is on shift), the one forecast, the prison line. |
-| 342 | 1 | `public String foundingShort() throws Exception` |  |
-| 344 | 1 | `public String forecastWords() throws Exception` |  |
-| 346 | 1 | `public String noPrisonWords() throws Exception` |  |
-| 348 | 1 | `public boolean noPrison() throws Exception` |  |
-| 350 | 1 | `public static String utilityBooksNothing()` |  |
-| 352 | 1 | `public static String safetyBooksNothing()` |  |
-| 354 | 3 | `public double outerTravel() throws Exception` |  |
+| 310 | 1 | **type** `public record Fig(String label, String value, String note, String tone)` | A figure of a system's row as the screen works it: its label, value, note and tone. |
+| 313 | 9 | `public List<Fig> kpis(String area) throws Exception` | The four figures of a system (Services' own Kpis), from the same NEEDS YOU rows the screen reads. |
+| 324 | 3 | `public int areaLevel(String area) throws Exception` | The level of a system's dot (0 green, 1 amber, 2 red), as the chip draws it. |
+| 329 | 1 | **type** `public record Power(String figure, String tone, String words, String note, boolean left)` | The power as the page tells it (ServicesScreen.powerStory()): the ring's figure and tone, its words, the figure's note, and whether the dispatch left load unserved. |
+| 331 | 6 | `public Power power() throws Exception` |  |
+| 339 | 1 | `public String foundingWords() throws Exception` | The screen's own words: the founding constabulary (null while a station is paid or none is on shift), the one forecast, the prison line. |
+| 341 | 1 | `public String foundingShort() throws Exception` |  |
+| 343 | 1 | `public String forecastWords() throws Exception` |  |
+| 345 | 1 | `public String noPrisonWords() throws Exception` |  |
+| 347 | 1 | `public boolean noPrison() throws Exception` |  |
+| 349 | 1 | `public static String utilityBooksNothing()` |  |
+| 351 | 1 | `public static String safetyBooksNothing()` |  |
+| 354 | 3 | `public double outerTravel() throws Exception` | How far the page's outer scroller can travel (px): 0 while the body scrolls under a head that stays. |
 | 359 | 7 | `public List<Double> travels() throws Exception` | Every scroller of the page on show that can travel up or down: its travel (px). |
 
 ### Infrastructure (UX9, slice B1) (lines 367-433)
