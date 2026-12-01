@@ -233,7 +233,10 @@ final class Frame {
         boolean onGround = GROUND.equals(screen) || tools;
         int now = menu ? MENU : onGround ? ON_GROUND : narrow.contains(screen) && !wide ? PANEL : WIDE;
         if (!narrow.contains(screen)) wide = false;
-        if (now != mode) lay(now);
+        if (now != mode) {
+            lay(now);
+            if (ui.toastRoom != null) ui.toastRoom.moved();
+        }
 
         boolean grounded = map != null && map.grounded();
         if (map != null) seen = map;

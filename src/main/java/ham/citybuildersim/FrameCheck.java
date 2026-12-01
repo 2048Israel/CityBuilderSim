@@ -74,6 +74,8 @@ import java.util.List;
  *      That hold is never armed over a place that is the player's: a thumb held with any button before the timer ends or
  *      taken hold of after, or a place a redraw's hold already left to them (REV-UX2 on 0df7c2f56). A press whose release
  *      is lost, the window's focus taken mid-press, is let go of: a month by the keyboard keeps the place (on 7e3b14d81).
+ *      All of it on the wide sheet, whose one scroller the toasts stand over; the panel's page stands beside them, gives
+ *      its foot up for none and does not move (UX9).
  *
  *  14. THE ALERT ROW (UX3). Its marks stand under the strip, the red before the amber; an unchanged redraw, and a month
  *      that changes no alert, leaves every mark the node it was, as it looked and where it stood. The pointer brings a
@@ -251,6 +253,9 @@ public class FrameCheck {
         b.open("ground", null, null);
 
         out.println("--- 3. a rail button opens its page wide, at today's width ---");
+        // People has a narrow form since UX9: taken from it here, and given back.
+        String population = "showPopulationInfoMenu";
+        b.narrow(population, false);
         b.rail("population");
         double[] sheet = b.sheetBox(), path = b.pathBox();
         check("People opens in the wide sheet (" + b.screen() + ", " + b.mode() + ")",
@@ -268,6 +273,7 @@ public class FrameCheck {
         b.rail("population");
         check("the same rail button again puts the page away (" + b.screen() + ")",
                 FrameBench.ground().equals(b.screen()) && b.sheetBox() == null && !b.dimmed());
+        b.narrow(population, true);
 
         out.println("--- 4. the map keeps its place and zoom ---");
         double[] v0 = b.view();
@@ -391,12 +397,11 @@ public class FrameCheck {
         b.key(KeyCode.SPACE);
         check("Space runs and pauses the clock", toggled && b.clockRunning() == ran);
 
-        out.println("--- 8. the panel, on a fixture page with a narrow form ---");
+        out.println("--- 8. the panel, on a page with a narrow form ---");
         String services = "showServicesStatsMenu";
-        b.narrow(services, true);
         b.rail("services");
         sheet = b.sheetBox();
-        check("Services, given a narrow form, opens in the panel (" + b.mode() + ")", "panel".equals(b.mode()));
+        check("Services, which has a narrow form since UX9, opens in the panel (" + b.mode() + ")", "panel".equals(b.mode()));
         check("the panel is " + (int) FrameBench.panelWidth() + " px beside the rail, under the strip, to the window's foot (" + box(sheet) + ")",
                 sheet != null && near(sheet[0], railRight, PX) && near(sheet[1], stripFoot, PX) && near(sheet[2], FrameBench.panelWidth(), PX)
                         && near(sheet[1] + sheet[3], win[1], PX));
@@ -413,7 +418,6 @@ public class FrameCheck {
         check("Esc in the panel steps up a level " + b.crumbs(), b.crumbs().equals(List.of("Services", "Health")) && "panel".equals(b.mode()));
         b.key(KeyCode.ESCAPE);
         check("...and at the top closes onto the map (" + b.screen() + ")", FrameBench.ground().equals(b.screen()));
-        b.narrow(services, false);
 
         out.println("--- 9. the zoom and the map's key ---");
         double[] zoom = b.zoomBox();
@@ -540,7 +544,9 @@ public class FrameCheck {
                 + (people == null ? "none" : (int) people[0] + " px") + ")", people != null && people[0] < SCROLL_PX);
 
         out.println("--- 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame late (F3) ---");
+        // The wide sheet's People, whose one scroller is the window's (its narrow form taken away, UX9); the panel's own follows at the end.
         b.open("ground", null, null);
+        b.narrow(population, false);
         b.rail("population");
         b.scrollTo(SCROLLED);
         double[] at0 = b.scroll();
@@ -656,6 +662,19 @@ public class FrameCheck {
         double[] top1 = b.scroll();
         check("...and a page at its top stays at its top (" + px(top1) + ")", top1 != null && top1[0] < STILL_PX);
         quietly(() -> b.monthGrowing(0));
+        b.open("ground", null, null);
+        b.narrow(population, true);
+
+        // The panel's page stands beside the toasts, not under them (UX9): its foot gives nothing up, and its place does not move.
+        b.rail("population");
+        b.scrollTo(SCROLLED);
+        double[][][] aside = new double[1][][];
+        quietly(() -> aside[0] = b.toastComesAndGoes(SCROLLED));
+        double[][] by = aside[0];
+        check("fixture: People in the panel (" + b.mode() + "), " + (by == null ? "no toast" : px(by[0]) + " down of " + run(by[0])), "panel".equals(b.mode())
+                && by != null && by[0] != null && near(by[0][0], SCROLLED, SCROLL_PX));
+        check("a toast beside the panel leaves its page as it was: its place, its length and its window (" + (by == null ? "none" : px(by[1]) + " of " + run(by[1]) + " in " + view(by[1])) + ")",
+                by != null && by[1] != null && by[2] != null && by[1][0] == by[0][0] && by[1][1] == by[0][1] && by[1][2] == by[0][2] && by[2][0] == by[0][0]);
         b.open("ground", null, null);
 
         alertRow(g, b, win, railRight, stripFoot);

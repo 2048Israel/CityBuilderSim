@@ -1795,8 +1795,14 @@ final class LandScreen {
         return buy;
     }
 
+    /** What the best offers say with none listed on any side. */
+    static final String NONE_LISTED = "No ground is listed today";
+
     /** THE BEST OFFERS in the panel: its heading, the stepper beside the total in the toggle's money and the other money, the gap in words when short, and the button across the width. */
     VBox panelBest(Next next) {
+        javafx.scene.Node heading = PanelPieces.heading("THE BEST OFFERS", offerInfo(), "cheapest dry ground first, from every side");
+        // Nothing listed on any side: one line, and no stepper of nothing.
+        if (next.ids().isEmpty()) return Kept.column(8, heading, Kept.scope("none", () -> PanelPieces.nothing(NONE_LISTED)));
         Label total = Kept.label(next.total());
         total.setStyle(Palette.figure(Palette.SIZE_SECTION, next.totalTone()));
         total.setMinWidth(Region.USE_PREF_SIZE);
@@ -1806,7 +1812,7 @@ final class LandScreen {
         VBox money = Kept.column(1, total, other);
         money.setAlignment(Pos.CENTER_RIGHT);
         // Short, the gap as the rows say it: amber while a way pays without debt, red where none does (the total's own colour).
-        if (next.funding() && !next.ids().isEmpty()) {
+        if (next.funding()) {
             money.getChildren().add(Kept.scope("short", () -> {
                 Label gap = Kept.label("short " + funding(next.ids()).gapMoney());
                 gap.setStyle(Palette.figureRegular(Palette.SIZE_LABEL, Palette.BAD.equals(next.totalTone()) ? Palette.BAD : Palette.WARN));
@@ -1818,7 +1824,7 @@ final class LandScreen {
         HBox.setHgrow(push, Priority.ALWAYS);
         HBox line = Kept.row(10, Kept.scope("stepper", () -> bestStepper(next)), push, money);
         line.setAlignment(Pos.CENTER_LEFT);
-        VBox box = Kept.column(8, PanelPieces.heading("THE BEST OFFERS", offerInfo(), "cheapest dry ground first, from every side"), line);
+        VBox box = Kept.column(8, heading, line);
         box.getChildren().add(Kept.scope("buy", () -> bestBuy(next)));
         return box;
     }
