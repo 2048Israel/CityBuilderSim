@@ -305,6 +305,52 @@ public final class PanelBench {
     public static String gaugesWords() { return ServicesScreen.GAUGES_WORDS; }
 
     /** How far the page's outer scroller can travel (px): 0 while the body scrolls under a head that stays. */
+    /* ===== Services > Utilities and Safety (UX9, slice A3) ===== */
+
+    /** A figure of a system's row as the screen works it: its label, value, note and tone. */
+    public record Fig(String label, String value, String note, String tone) { }
+
+    /** The four figures of a system (Services' own Kpis), from the same NEEDS YOU rows the screen reads. */
+    public List<Fig> kpis(String area) throws Exception {
+        return frame.read(() -> {
+            List<Fig> out = new ArrayList<>();
+            for (ServicesScreen.Kpi k : frame.ui.servicesScreen.kpis(area, ham.citybuildersim.CityNeeds.measure(g, ham.citybuildersim.CityNeeds.PLAIN))) {
+                out.add(new Fig(k.label(), k.value(), k.note(), k.tone()));
+            }
+            return out;
+        });
+    }
+
+    /** The level of a system's dot (0 green, 1 amber, 2 red), as the chip draws it. */
+    public int areaLevel(String area) throws Exception {
+        return frame.read(() -> frame.ui.servicesScreen.areaLevel(area, ham.citybuildersim.CityNeeds.measure(g, ham.citybuildersim.CityNeeds.PLAIN)));
+    }
+
+    /** The power as the page tells it (ServicesScreen.powerStory()): the ring's figure and tone, its words, the figure's note, and whether the dispatch left load unserved. */
+    public record Power(String figure, String tone, String words, String note, boolean left) { }
+
+    public Power power() throws Exception {
+        return frame.read(() -> {
+            ServicesScreen.PowerStory s = frame.ui.servicesScreen.powerStory(ham.citybuildersim.CityNeeds.measure(g, ham.citybuildersim.CityNeeds.PLAIN));
+            return new Power(s.served().figure(), BuildScreen.servedTone(s.served()), s.words(), s.note(), s.left());
+        });
+    }
+
+    /** The screen's own words: the founding constabulary (null while a station is paid or none is on shift), the one forecast, the prison line. */
+    public String foundingWords() throws Exception { return frame.read(() -> frame.ui.servicesScreen.foundingWords()); }
+
+    public String foundingShort() throws Exception { return frame.read(() -> frame.ui.servicesScreen.foundingShort()); }
+
+    public String forecastWords() throws Exception { return frame.read(() -> frame.ui.servicesScreen.forecastWords()); }
+
+    public String noPrisonWords() throws Exception { return frame.read(() -> frame.ui.servicesScreen.noPrisonWords()); }
+
+    public boolean noPrison() throws Exception { return frame.read(() -> frame.ui.servicesScreen.noPrison()); }
+
+    public static String utilityBooksNothing() { return ServicesScreen.UTILITY_BOOKS_NOTHING; }
+
+    public static String safetyBooksNothing() { return ServicesScreen.SAFETY_BOOKS_NOTHING; }
+
     public double outerTravel() throws Exception {
         return frame.read(() -> Kept.Places.run(frame.ui.menuScroller));
     }

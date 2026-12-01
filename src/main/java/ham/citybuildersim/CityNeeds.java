@@ -1282,6 +1282,36 @@ public final class CityNeeds {
                            : (value <= red ? 2 : value <= yellow ? 1 : 0);
     }
 
+    /** Canada's rate, which Crime.getRateVsCanada() counts in: a city above it is not doing well, whether or not NEEDS YOU lists it yet (CRIME_YELLOW). */
+    public static final double CRIME_BENCHMARK = 1;
+
+    /**
+     * The crime's standing on the Services page (UX9): 0 at or under Canada's rate, 1 above it, 2 from the step the Alerts
+     * raise it red at (CRIME_RED) - the page coloured a city at 1.15 times Canada's green, since NEEDS YOU lists crime from CRIME_YELLOW.
+     */
+    public static int crimeLevel(double vsCanada) {
+        return vsCanada >= CRIME_RED ? 2 : vsCanada > CRIME_BENCHMARK ? 1 : 0;
+    }
+
+    /**
+     * The standing of the caught who were not held, as the page writes them in whole people (UX9): 0 for nobody, 1 from one person
+     * (a half rounds to one, which NEEDS YOU waits a whole person for, CELLS_YELLOW), 2 from CELLS_RED.
+     */
+    public static int notHeldLevel(double notHeld) {
+        return notHeld >= CELLS_RED ? 2 : Math.round(notHeld) >= 1 ? 1 : 0;
+    }
+
+    /**
+     * The POWER row read with what the month's dispatch delivered (UX9): the peak hour's served share, or the share of the load
+     * asked at the grid that was delivered (UtilitiesHandler.getEnergyRatio()), whichever is the smaller, in the verdict on a power
+     * share. While nothing was left unserved (a ratio of 1) it is the peak's, as it stood: a green "362%" over load left in
+     * the dark is the page contradicting itself.
+     */
+    public static Served powerDelivered(Served peak, double delivered) {
+        if (!(delivered < 1)) return peak;
+        return verdict(Kind.POWER, CareType.NONE, Math.min(peak.share(), delivered));
+    }
+
     /** Higher is worse. */
     static void over(List<Need> out, String label, String reading, double value, double yellow, double red,
                      Kind kind, Go go, CareType care, EducationType school, double a, double b) {
