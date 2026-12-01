@@ -1,5 +1,6 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.CityMap;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.InputLog;
 import javafx.animation.AnimationTimer;
@@ -45,6 +46,7 @@ final class InputRecorder {
     private double markedW = Double.NaN, markedH = Double.NaN;
     private String markedScreen;
     private double[] markedView;
+    private CityMap.Standing markedCard;
     private int markedSpeed = -1;
     private int markedRunning = -1;
     private int markedMonth = Integer.MIN_VALUE;
@@ -63,10 +65,12 @@ final class InputRecorder {
         scene.addEventFilter(MouseEvent.MOUSE_DRAGGED, e -> move(e, true));
         scene.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
             if (writer == null) return;
+            markGround();
             writer.add(InputLog.Event.press(ms(), e.getSceneX(), e.getSceneY(), button(e.getButton()), e.getClickCount(), mods(e.isShiftDown(), e.isControlDown(), e.isAltDown(), e.isMetaDown())));
         });
         scene.addEventFilter(MouseEvent.MOUSE_RELEASED, e -> {
             if (writer == null) return;
+            markGround();
             writer.add(InputLog.Event.release(ms(), e.getSceneX(), e.getSceneY(), button(e.getButton()), mods(e.isShiftDown(), e.isControlDown(), e.isAltDown(), e.isMetaDown())));
         });
         scene.addEventFilter(ScrollEvent.SCROLL, e -> {
@@ -154,14 +158,19 @@ final class InputRecorder {
             markedScreen = screen;
             writer.add(InputLog.Event.screen(ms(), screen));
         }
-        double[] view = ui.expandedMapView();
+        double[] view = ui.loggedMapView();
         if (view != null && viewMoved(view, markedView)) {
-            markedView = view;
-            writer.add(InputLog.Event.mapView(ms(), view[0] != 0, view[1], view[2], view[3], view[4]));
+            markView(view);
         } else if (view == null) {
             // The map closing is logged once, as a view of scale 0 (InputTimeline reads that as closed).
             if (markedView != null) writer.add(InputLog.Event.mapView(ms(), false, 0, 0, 0, 0));
             markedView = null;
+        }
+        // After the click that opened it, which the filters logged as it came.
+        CityMap.Standing card = ui.frame == null ? null : ui.frame.cards.opened();
+        if (!java.util.Objects.equals(card, markedCard)) {
+            markedCard = card;
+            writer.add(InputLog.Event.card(ms(), card));
         }
         int running = ui.clockRunning ? 1 : 0;
         if (ui.speedIndex != markedSpeed || running != markedRunning) {
@@ -176,6 +185,20 @@ final class InputRecorder {
         }
     }
 
+    private void markView(double[] view) {
+        markedView = view;
+        writer.add(InputLog.Event.mapView(ms(), view[0] != 0, view[5] != 0, view[1], view[2], view[3], view[4]));
+    }
+
+    /**
+     * The plain ground's view as it stands, logged before a press or a release when it is not the one logged last, to the last digit
+     * (REV-UX5 1): what a click opens is under its point in the view the click was made in, and the poll's is a frame old.
+     */
+    private void markGround() {
+        double[] view = ui.loggedMapView();
+        if (view != null && view[5] != 0 && !java.util.Arrays.equals(view, markedView)) markView(view);
+    }
+
     /** Opens a log for the city's recording: the markers forgotten, so the new log starts with the window, the screen, the view, the clock and the month. */
     private void open(Game g) {
         long now = System.currentTimeMillis();
@@ -187,6 +210,7 @@ final class InputRecorder {
         markedW = markedH = Double.NaN;
         markedScreen = null;
         markedView = null;
+        markedCard = null;
         markedSpeed = markedRunning = -1;
         markedMonth = Integer.MIN_VALUE;
         System.out.println("Recording: the input log is written to " + writer.path());
@@ -196,7 +220,7 @@ final class InputRecorder {
         return Double.isNaN(b) || Math.abs(a - b) > 0.5;
     }
 
-    /** Whether the map's view {globe, a, b, scale, roll} is another than the last one logged. */
+    /** Whether the map's view {globe, a, b, scale, roll, plain} is another than the last one logged. */
     private static boolean viewMoved(double[] now, double[] was) {
         if (was == null) return true;
         for (int i = 0; i < now.length; i++) {

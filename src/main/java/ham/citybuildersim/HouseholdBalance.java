@@ -6857,65 +6857,6 @@ public class HouseholdBalance {
     /** The row array alone, with no census: the cells wait for the plan to count them. */
     public void restore(double[] saved) { restore(saved, null); }
 
-    public void reset() {
-        for (Household c : cells) c.clearAll();
-        homesToEstate.clear();
-        estateHomeCash.clear();
-        homesOutbound.clear();
-        // ...and no lender's terms struck yet (HO1): the last city's would stand in a founding month, which strikes none (HBS1).
-        homeCharges = k -> null;
-        homeRate = null;
-        homeContracts.restore(null);
-        // A new city has no owner families yet (BO1); the line stays on or off as Game set it.
-        java.util.Arrays.fill(ownerFloorMonths, -1);
-        java.util.Arrays.fill(lastSharesTakenAway, 0);
-        lastWrittenOff = 0;
-        lastSeized = 0;
-        lastLeaving = 0;
-        lastEvicted = 0;
-        lastStudentDebtTakenAway = 0;
-        lastTakenAway = 0;
-        lastArrivedWith = 0;
-        lastUnfunded = 0;
-        lastUnsettledIncome = 0;
-        lastUnsettledFees = 0;
-        lastUnsettledShopping = 0;
-        lastUnsettledRent = 0;
-        lastParkingBilled = 0;
-        lastCensusStranded = 0;
-        lastCensusCreated = 0;
-        clearOwnerMonth();
-        // ...and the month's flows waiting, and their record (HS1).
-        java.util.Arrays.fill(flows, 0);
-        java.util.Arrays.fill(lastFlowHouseholds, 0);
-        java.util.Arrays.fill(lastFlowSavings, 0);
-        lastEstateRepaid = 0;
-        lastEstateWrittenOff = 0;
-        lastEstatePassed = 0;
-        resetTaxBook();
-        lastPoolSavings = 0;
-        graduating = 0;
-        lastGraduated = 0;
-        lastAbroadTakenAway = 0;
-        lastDepositInterest = 0;
-        paperRatio = 1;
-        bondRatio = 1;
-        lastBondsTakenAway = 0;
-        spendFactor = 1;
-        lastDelivered = 1;
-        lastCareSkipped = 0;
-        careBillByRow = null;
-        careBillFullByRow = null;
-        plannedSpend = 0;
-        hungryPeople = 0;
-        totalPeople = 0;
-        hungryAtFullShelves = 0;
-        satiationPrice = 0;
-        foodAssistance = 0;
-        lastFoodAssistancePaid = 0;
-        lastFedByAssistance = 0;
-    }
-
     /**
      * The households' stocks and this month's working, in the new unit.
      *

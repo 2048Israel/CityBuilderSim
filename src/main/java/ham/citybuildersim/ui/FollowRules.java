@@ -78,7 +78,7 @@ public final class FollowRules {
     public static Verdict judge(InputLog.Event e, String loggedScreen, String copyScreen, boolean dialogUp, boolean typing,
                                 boolean escapeOpensMenu, boolean onDropNode) {
         switch (e.kind()) {
-            case WINDOW: case SCREEN: case MAP_VIEW: case CLOCK: case MONTH:
+            case WINDOW: case SCREEN: case MAP_VIEW: case CLOCK: case MONTH: case CARD:
                 return Verdict.KEEP;
             default:
                 break;

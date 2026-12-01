@@ -1,4 +1,4 @@
-# OutwardInvestment.java - 776 lines · 51 methods · 5 constants · model
+# OutwardInvestment.java - 760 lines · 50 methods · 5 constants · model
 
 `ham/citybuildersim/OutwardInvestment.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -56,7 +56,7 @@
 > when the spread has gone, when it borrows, or when it needs the money - by
 > the rule that sends the dollars home. See THE CITY'S PAPER.
 
-**Uses:** [EconomyManager](EconomyManager.md) (14), [Sectors](Sectors.md) (13), [ForeignAccounts](ForeignAccounts.md) (3), [BusinessDebtManager](BusinessDebtManager.md) (3), [PriceLevel](PriceLevel.md) (1), [Sector](Sector.md) (1), [Debt](Debt.md) (1)
+**Uses:** [EconomyManager](EconomyManager.md) (14), [Sectors](Sectors.md) (12), [BusinessDebtManager](BusinessDebtManager.md) (3), [ForeignAccounts](ForeignAccounts.md) (2), [PriceLevel](PriceLevel.md) (1), [Sector](Sector.md) (1), [Debt](Debt.md) (1)
 
 **Used by (17):** [Auction](Auction.md), [AuctionCheck](AuctionCheck.md), [BondCheck](BondCheck.md), [BondMarket](BondMarket.md), [BondPremiumCheck](BondPremiumCheck.md), [Buyback](Buyback.md), [BuybackCheck](BuybackCheck.md), [CapitalFlowCheck](CapitalFlowCheck.md), [EconomyManager](EconomyManager.md), [Exchange](Exchange.md), [ExchangeCheck](ExchangeCheck.md), [Game](Game.md), [HoldersCheck](HoldersCheck.md), [HouseholdBalance](HouseholdBalance.md), [LongPlaytest](LongPlaytest.md), [MarketCheck](MarketCheck.md), [TradeScreen](TradeScreen.md)
 
@@ -111,7 +111,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 63 | 714 | **type** `public class OutwardInvestment` | Outward investment: what the city's businesses do with money the bank will not pay for. |
+| 63 | 698 | **type** `public class OutwardInvestment` | Outward investment: what the city's businesses do with money the bank will not pay for. |
 
 ### HOW MUCH WANTS TO GO (lines 65-96)
 
@@ -190,12 +190,11 @@
 | 643 | 13 | `private double sellPaper(String sector, double face, EconomyManager economy)` | A sector sells up to this much face of the city's paper to the desk, at the month's market value, into its till. |
 | 666 | 11 | `private void sellExcessPaper(String sector, double depositRate, double worldRate, double rate, boolean borrower, EconomyManager...` | THE SPREAD GONE, and the borrower: a sector's target for the city's paper is its rule at the paper's book yield - a share of its idle money for each unit the paper pays over the better of the deposit rate and the worl... |
 
-### save and restore (lines 678-776)
+### save and restore (lines 678-760)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 689 | 23 | `public double[] toSaveArray()` | Seven headline figures, then three per sector in SECTORS order - and since CD2 (slice 4) the city's paper: one per sector, then the ratio and the yield it was struck at and what the businesses have bought and sold ove... |
 | 713 | 24 | `public void restore(double[] saved)` |  |
-| 738 | 15 | `public void reset()` |  |
-| 759 | 17 | `public void redenominate(double scale)` | A reform divides the local money and leaves the dollars alone. |
+| 743 | 17 | `public void redenominate(double scale)` | A reform divides the local money and leaves the dollars alone. |
 

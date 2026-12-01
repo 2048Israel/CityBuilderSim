@@ -540,7 +540,10 @@ public class BuildCardCheck {
                     // ...a crude unit's the crude it refines (0.7.76): its products are the slate of it; a conversion
                     // unit's the feed it upgrades (0.7.80), a stream of the crude units' run.
                     // ...and a coal preparation plant's the raw coal it washes (0.7.126), a stream of the coking mines'.
-                    case MAKER: case OFFICE: expectFigure = ham.citybuildersim.sectors.Refining.isCrudeUnit(t)
+                    // ...a Research Lab's its posts and a planted stand's its growth (BMD1): neither makes a good.
+                    case MAKER: case OFFICE: expectFigure = t.getResearches() != null ? Research.LAB_POSTS
+                            : ham.citybuildersim.sectors.Forestry.isStand(t) ? ham.citybuildersim.sectors.Forestry.growthOf(t)
+                            : ham.citybuildersim.sectors.Refining.isCrudeUnit(t)
                             ? t.uses(Good.CRUDE) : ham.citybuildersim.sectors.Refining.isConversionUnit(t)
                             ? t.feedPerMonth() : t.getWash() > 0 ? t.getWash() : t.makes(f.good()); break;
                     default: {

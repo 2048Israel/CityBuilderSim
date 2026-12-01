@@ -735,22 +735,6 @@ public class OutwardInvestment {
         lifetimePaperSold = carriesPaper ? saved[at + sectors.length + 3] : 0;
     }
 
-    public void reset() {
-        for (String s : Sectors.KEYS) {
-            usd.put(s, 0.0);
-            moved.put(s, 0.0);
-            interest.put(s, 0.0);
-            paper.put(s, 0.0);
-        }
-        lastRate = ForeignAccounts.OPENING_RATE;
-        spread = targetShare = 0;
-        lifetimeOut = lifetimeHome = lifetimeInterest = peakUsd = 0;
-        paperRatio = 1;
-        paperYield = 0;
-        lifetimePaperBought = lifetimePaperSold = 0;
-        startMonth();
-    }
-
     /**
      * A reform divides the local money and leaves the dollars alone. The rate
      * the dollars were last valued at is local money per dollar, so it moves;
