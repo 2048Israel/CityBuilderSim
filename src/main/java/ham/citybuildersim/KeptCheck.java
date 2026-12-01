@@ -9165,6 +9165,11 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         reshape.add(choice("...closed again", b -> { b.householdCell(""); return null; }));
         pageReshapedCaused(g, bench, page, 84, reshape);
 
+        // ...and the panel's rows of who goes short, which the month the kinds' shares part draws in another shape (UX9): the city here need not part them.
+        List<String> shortRows = fx(bench::shortRowsReshaped);
+        check("who goes short in the panel, every kind at one share and the kinds parted: each drawn over the other is the rows built new", shortRows.isEmpty(),
+                String.join(" | ", shortRows));
+
         // The premise of the stacked choices: the books sit beside the grid at the full width and under it when the page is 1000 wide.
         Boolean[] sides = fx(() -> {
             bench.home(page);

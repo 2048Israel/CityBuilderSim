@@ -3912,7 +3912,7 @@ final class PeopleScreen {
         // what is a chart or a table of many columns is a line and Open wide.
         column.getChildren().add(Kept.scope("short head", () -> PanelPieces.heading("WHO GOES SHORT, AND WHY", null, "the two hungers, and every kind of household's baskets")));
         column.getChildren().add(Pieces.whoGoesWithout(ui.game, () -> ui.sectorScreen.openSectorBooks(ui.game.getSectors().retail(), "Operations")));
-        column.getChildren().add(Kept.scope("short rows", this::panelShortRows));
+        column.getChildren().add(Kept.scope("short rows", () -> panelShortRows(shortRows())));
         column.getChildren().add(Kept.scope("month head", () -> PanelPieces.heading("THE CITY'S MONTH", null, "every household together, from the wages to what was saved")));
         column.getChildren().addAll(Kept.scope("month", () -> panelMonth(hh)));
         column.getChildren().add(Kept.scope("put by head", () -> PanelPieces.heading("WHAT THEY HAVE PUT BY", null, "every household together")));
@@ -3945,8 +3945,7 @@ final class PeopleScreen {
      * with the words for them at its end; every row, as Wide has them. When every kind got the same share the bars would all be one
      * length: the rows are one line each, and say so.
      */
-    private VBox panelShortRows() {
-        List<ShortRow> rows = shortRows();
+    VBox panelShortRows(List<ShortRow> rows) {
         VBox c = card(2);
         if (rows.isEmpty()) {
             c.getChildren().add(Kept.scope("nobody", () -> PanelPieces.note("Nobody needed a basket at the last sale.", Palette.TEXT_MUTED)));
@@ -3963,7 +3962,8 @@ final class PeopleScreen {
         }
         final double scale = most;
         final boolean oneLine = same;
-        for (ShortRow r : rows) c.getChildren().add(Kept.scope("short:" + r.row(), () -> oneLine ? shortLine(r) : shortBar(r, scale)));
+        // The two shapes a scope each: a kept row would carry the other's alignment over the month the shares part (KeptCheck 84).
+        for (ShortRow r : rows) c.getChildren().add(Kept.scope((oneLine ? "line:" : "bar:") + r.row(), () -> oneLine ? shortLine(r) : shortBar(r, scale)));
         return c;
     }
 
