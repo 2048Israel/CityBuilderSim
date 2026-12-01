@@ -1083,11 +1083,25 @@ public class PanelPagesCheck {
         return card.ring().equals("full") && card.arc() == 0 && card.tone().equals(PanelBench.groundFullTone()) && card.warns();
     }
 
+    /** Teens to each adult of the town the orphan fixture puts in it: more than its families' shapes hold. */
+    static final double TEENS_AN_ADULT = 2;
+
+    /** Puts more teens in the town than its families hold, and lets a sale measure them: the children no family takes are the orphans. */
+    static void orphan() throws Exception {
+        PopulationCohorts people = g.getCohorts();
+        double[] saved = people.toSaveArray();
+        saved[AgeBand.TEEN.ordinal()] += TEENS_AN_ADULT * people.get(AgeBand.ADULT);
+        people.restore(PopulationCohorts.saveBands(), saved);
+        month();
+        month();
+    }
+
     static void people() throws Exception {
         out.println("--- 11. People ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         String bad = Palette.BAD;
         HouseholdBalance bal = g.getHouseholdBalance();
+        orphan();
         double orphans = g.getFamilies().getOrphansTotal();
         check("fixture: the town has an orphan, and Household money has their row", orphans >= .5 && b.orphansRow() != null, String.valueOf(orphans));
         String[] fed = b.orphansRow();
