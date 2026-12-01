@@ -84,7 +84,12 @@ city builds on the ground it has.
   out than the homes" at m4000, which main's run has too (CL7's known red). The nightly over the merged main must show that line
   with its 0, the new line "...moved off a mine's ground (DM5, counted apart): N box(es) ...; 0 of them were built ...", and no
   "FAIL a building on the map moved" nor "FAIL a building a mine moved is in its way again".
-- COST
+- **The map's month, before and after, on big cities:** every district's plan made under main's rule and the new in turn, in one JVM
+  on the laptop, the order swapped each round, the thread's CPU time. The 147 districts of main's m3011 (315,496 boxes), four rounds:
+  130.9 s old, 131.2 s new (+0.2%; by round -1.3, +0.5, +0.4, +1.3%). The 127 of 12-01's m3989 (398,094 boxes), two rounds: 95.3 and
+  96.8 s (+4.6 and -1.5%, the sign with the order). No cost found: `onMined()` reads the plots of a displaced box only, and a moved
+  box passes over one pass. In m3011's history 2,478 boxes are built again in the district against 2,848, and 8,028 sent on
+  against 7,788.
 - **The trace cannot move, and did not:** the two runs' eight trace CSVs (month, borrow, house, pop, bank, bonds, build, labour) are
   byte-identical over all 4,000 months (the two were cut from the same main; only the plan, the watch and the harnesses differ).
 - PICK
