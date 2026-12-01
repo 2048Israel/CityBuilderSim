@@ -476,7 +476,7 @@ public class BorrowScreenCheck {
         b.press(On.TICKET, "the whole page ›");
         check("asked abroad on the ticket, the page opens abroad", away.abroad() && b.ask().equals(away) && missing(On.PANEL, away, BorrowCheck.games(g, away)).isEmpty(), b.ask().toString());
         b.hub();
-        check("Finances' own OWED says it is the paper alone, where Borrow's is all that is owed", b.says(On.WIDE).stream().anyMatch(w -> w.startsWith("the paper at face, ")), b.says(On.WIDE).toString());
+        check("Finances' own OWED says it is the paper alone, where Borrow's is all that is owed", b.says(On.WIDE).stream().anyMatch(w -> w.startsWith("at face, ")), b.says(On.WIDE).toString());
         b.press(On.PANEL, "Quick borrow ›");
         check("Finances' own page has the ticket's door", b.ticketOut() && b.ask().equals(away));
         check("...where the ticket keeps its money chips", b.pressable(On.TICKET, BorrowBench.moneyChip("CHF")));

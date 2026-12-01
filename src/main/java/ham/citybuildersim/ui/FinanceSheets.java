@@ -275,7 +275,7 @@ final class FinanceSheets {
      * name as one that opens to them, its cash, and under them the fund's worth (Game.fundValue()): the worth column's sum. Asked for some of
      * them (`asked`), every lot is a row and the totals are left out.
      */
-    static Sheet holdings(Game g, String asked, java.util.Set<String> open, Consumer<String> fold, Consumer<String> security) {
+    static Sheet holdings(Game g, String asked, boolean landed, java.util.Set<String> open, Consumer<String> fold, Consumer<String> security) {
         boolean all = asked == null || asked.isBlank();
         java.util.Map<String, FundView.Position> lots = new java.util.LinkedHashMap<>();
         java.util.stream.DoubleStream.Builder figures = java.util.stream.DoubleStream.builder().add(g.fundValue());
@@ -307,7 +307,7 @@ final class FinanceSheets {
             for (FundScreen.Holding h : held) {
                 boolean small = !FundScreen.BONDS.equals(group) && h.worth() < FundView.FOLD_UNDER;
                 String key = FundScreen.BONDS.equals(group) ? "fund:issuer:" + h.issuer() : small ? "fund:small:" + group : null;
-                if (key == null || !all) rows.add(holding(h, lots.get(h.key()), unit, security));
+                if (key == null || !all) rows.add(holding(h, lots.get(h.key()), unit, landed, security));
                 else folds.computeIfAbsent(key, k -> new ArrayList<>()).add(h);
             }
             for (java.util.Map.Entry<String, List<FundScreen.Holding>> f : folds.entrySet()) {
@@ -327,7 +327,7 @@ final class FinanceSheets {
                 List<Cell> cells = List.of(Cell.words(""), Cell.words(""), Cell.of(Formats.cell(worth, unit), worth), shareOf(share), Cell.words(""),
                         Cell.of(Formats.cell(paid, unit), paid), gain(gained, unit).over(paid > 0 ? ofCarried(gained / paid) : "", null), Cell.of(Formats.cell(earned, unit), earned));
                 rows.add(Row.of(f.getKey(), (shown ? "▾ " : "▸ ") + name, bonds ? n + (n == 1 ? " bond" : " bonds") : null, cells, () -> fold.accept(f.getKey())));
-                if (shown) for (FundScreen.Holding h : f.getValue()) rows.add(holding(h, lots.get(h.key()), unit, security).within());
+                if (shown) for (FundScreen.Holding h : f.getValue()) rows.add(holding(h, lots.get(h.key()), unit, landed, security).within());
             }
         }
         double cash = g.getFund().getCash();
@@ -344,15 +344,14 @@ final class FinanceSheets {
 
     private static final double HOLDING_WIDE = 320;
 
-    private static Row holding(FundScreen.Holding h, FundView.Position p, Formats.Unit unit, Consumer<String> security) {
+    private static Row holding(FundScreen.Holding h, FundView.Position p, Formats.Unit unit, boolean landed, Consumer<String> security) {
         String sub = FundView.RESCUE.equals(p.kind()) ? FundScreen.pct1(p.stake()) + " of the bank" : h.sub();
-        if (h.paidNow() != null) sub += " · " + h.paidNow();
         List<Cell> cells = List.of(
                 Cell.of(h.units().replaceFirst("( shares?| of face)$", ""), p.units()), Cell.of(h.price(), p.price()).over(h.priceNote() == null ? "" : "its last", h.priceNote()),
                 Cell.of(Formats.cell(p.value(), unit), p.value()), shareOf(h.share()),
                 Cell.of(h.average(), p.average()).over(p.seeded() ? "counted" : "", h.averageTag()), Cell.of(Formats.cell(cost(p), unit), cost(p)),
                 gain(gained(p), unit).over(cost(p) > 0 ? ofCarried(gained(p) / cost(p)) : "", null), Cell.of(Formats.cell(earned(p), unit), earned(p)));
-        return Row.of(p.key(), h.name(), sub, cells, () -> security.accept(p.key())).tipped(h.name() + ": a click opens its page.");
+        return Row.of(p.key(), h.name(), sub, cells, () -> security.accept(p.key())).tipped(h.name() + ": a click opens its page.").said(h.paidNow(), landed);
     }
 
     private static Cell shareOf(double share) { return Cell.of(FundScreen.pct1(share), share); }

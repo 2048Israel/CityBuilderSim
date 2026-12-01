@@ -18,7 +18,7 @@ import java.util.List;
  * the model's and the row's it stands over, every table adds up to its totals row, and what the fund made is what its
  * chart shows.
  *
- * WHY (UX11, 2026-12-01). Study UX1's audit of Finances (docs/studies/ux1/audit-3-government-finances.md): pages drawn for
+ * WHY (UX11, 2026-12-01). Study UX1's audit of Finances (docs/studies/ux1/audit-3-sectors-government-finances.md): pages drawn for
  * 1,480 px, the six doors at the hub's foot, twelve chips for 173 bonds, settings drawn as tabs, "+5.9% over 10Y" beside a
  * line that fell, a debt service whose headline was one measure in one city and another in the next, and two rates called
  * THE RATE. A headline that contradicts its table throws nothing; it has to be read off the page and held to its row.

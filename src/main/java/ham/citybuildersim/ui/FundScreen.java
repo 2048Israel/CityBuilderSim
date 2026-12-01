@@ -1349,7 +1349,7 @@ final class FundScreen {
             holdingAsked = typed;
             redraw();
         }, () -> { if (ui.rootMenu != null) ui.rootMenu.requestFocus(); })));
-        SheetTable.Sheet sheet = FinanceSheets.holdings(g, holdingAsked, open, this::fold, this::openSecurity);
+        SheetTable.Sheet sheet = FinanceSheets.holdings(g, holdingAsked, landed, open, this::fold, this::openSecurity);
         // Kept (KP5): a row is a scope keyed by the lot it shows; a table of other rows is the same table.
         card.getChildren().add(Kept.scope("table", () -> SheetTable.of(sheet, open.contains("fund:everyHolding"), () -> fold("fund:everyHolding"))));
         if (sheet.lines() == 0) card.getChildren().add(Kept.scope("nothing", () -> line("Nothing it holds has \"" + holdingAsked.trim() + "\" in its name.")));

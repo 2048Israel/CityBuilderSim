@@ -102,6 +102,7 @@ final class Settings {
     }
 
     private static void square(Region r, double side) {
+        if (r.getPrefWidth() == side) return;
         r.setMinSize(side, side);
         r.setPrefSize(side, side);
         r.setMaxSize(side, side);

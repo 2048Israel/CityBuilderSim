@@ -3058,8 +3058,7 @@ public final class KeptBench {
                         && style.contains("-fx-padding: 12; -fx-background-color: " + Palette.RAISED) && style.contains("-fx-cursor: hand");
                 case "rungName" -> n instanceof Label l && l.getText() != null && l.getText().endsWith(" ›") && style.contains("-fx-cursor: hand")
                         && l.getParent() instanceof HBox named && named.getParent() instanceof HBox row && row.getMinHeight() == Pieces.RUNG_ROW;
-                case "financeCard" -> n instanceof VBox && n.getOnMouseClicked() != null
-                        && style.contains("-fx-padding: 10 12 12 12; -fx-background-color: " + Palette.RAISED) && style.contains("-fx-cursor: hand");
+                case "financeCard" -> n instanceof VBox && n.getOnMouseClicked() != null && n.getProperties().containsKey(FinancesScreen.DOOR);
                 case "bookRow" -> n instanceof HBox && n.getOnMouseClicked() != null
                         && style.contains("-fx-padding: 2 4 2 4; -fx-background-radius: 4; -fx-cursor: hand");
                 case "sheetRow" -> n instanceof HBox && n.getOnMouseClicked() != null && n.getProperties().containsKey(SheetTable.DOOR);
@@ -3775,18 +3774,24 @@ public final class KeptBench {
      * pressed (a chip strip's Button is fired, a step chip's Label is clicked). False when the page has none.
      */
     public boolean pressChip(String words) {
-        Labeled chip = find(column, Labeled.class, l -> words.equals(l.getText()) && (l instanceof ButtonBase || l.getOnMouseClicked() != null));
+        Labeled chip = find(column, Labeled.class, l -> words.equals(l.getText()) && (l instanceof ButtonBase || l.getOnMouseClicked() != null || tableRow(l) != null));
         if (chip == null) return false;
         if (chip instanceof ButtonBase b) b.fire();
-        else fireMouse(chip, javafx.scene.input.MouseEvent.MOUSE_CLICKED, 5, 5, javafx.scene.input.MouseButton.PRIMARY, 1);
+        else fireMouse(chip.getOnMouseClicked() != null ? chip : tableRow(chip), javafx.scene.input.MouseEvent.MOUSE_CLICKED, 5, 5, javafx.scene.input.MouseButton.PRIMARY, 1);
         return true;
     }
 
     /** The words of the first chip or step on the page that pass a test (its label), or null. */
     public String chipWith(java.util.function.Predicate<String> test) {
         Labeled chip = find(column, Labeled.class, l -> l.getText() != null && test.test(l.getText())
-                && (l instanceof ButtonBase || l.getOnMouseClicked() != null));
+                && (l instanceof ButtonBase || l.getOnMouseClicked() != null || tableRow(l) != null));
         return chip == null ? null : chip.getText();
+    }
+
+    /** The row of a table that opens something and holds this, whose press is the row's (UX11); null for none. */
+    private static javafx.scene.Node tableRow(javafx.scene.Node n) {
+        for (javafx.scene.Node at = n; at != null; at = at.getParent()) if (at.getProperties().containsKey(SheetTable.DOOR)) return at;
+        return null;
     }
 
     /**

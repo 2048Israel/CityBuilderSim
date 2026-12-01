@@ -79,22 +79,25 @@ final class SheetTable {
 
     /**
      * One row: what it is kept under, its name, the line under the name, its tag and the tag's colour, its cells in the columns' order, what hovering
-     * its name says, and where a click goes; a null is none. A row `inside` another is one of those its figures are the sum of: it is drawn in from
+     * its name says, and where a click goes; `news`, in the money's blue beside its sub, is what happened in the month just landed, and `lands` whether
+     * it grows and settles as the month does; a null is none. A row `inside` another is one of those its figures are the sum of: it is drawn in from
      * the edge, and a column's sum leaves it out.
      */
-    record Row(Object id, String name, String sub, String tag, String tagTone, List<Cell> cells, String tip, Runnable open, boolean section, boolean inside) {
+    record Row(Object id, String name, String sub, String tag, String tagTone, List<Cell> cells, String tip, Runnable open, boolean section, boolean inside, String news, boolean lands) {
         static Row of(Object id, String name, String sub, List<Cell> cells, Runnable open) {
-            return new Row(id, name, sub, null, null, cells, null, open, false, false);
+            return new Row(id, name, sub, null, null, cells, null, open, false, false, null, false);
         }
 
         /** A heading between rows: its words, and no cells. */
-        static Row section(String name) { return new Row("section:" + name, name, null, null, null, List.of(), null, null, true, false); }
+        static Row section(String name) { return new Row("section:" + name, name, null, null, null, List.of(), null, null, true, false, null, false); }
 
-        Row tagged(String tag, String tone) { return new Row(id, name, sub, tag, tone, cells, tip, open, section, inside); }
+        Row tagged(String tag, String tone) { return new Row(id, name, sub, tag, tone, cells, tip, open, section, inside, news, lands); }
 
-        Row tipped(String tip) { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, inside); }
+        Row tipped(String tip) { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, inside, news, lands); }
 
-        Row within() { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, true); }
+        Row within() { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, true, news, lands); }
+
+        Row said(String news, boolean lands) { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, inside, news, lands); }
 
         double high() { return section ? SECTION : two() ? ROW_OF_TWO : ROW; }
 
@@ -432,12 +435,20 @@ final class SheetTable {
         top.setAlignment(Pos.CENTER_LEFT);
         VBox said = Kept.column(1, top);
         if (r.sub() != null) {
-            said.getChildren().add(Kept.scope("sub", () -> {
-                Label sub = Kept.label(r.sub());
-                sub.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-                sub.setMinWidth(Region.USE_PREF_SIZE);
-                return sub;
+            Label sub = Kept.label(r.sub());
+            sub.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            sub.setMinWidth(Region.USE_PREF_SIZE);
+            HBox under = Kept.row(6, sub);
+            if (r.news() != null) under.getChildren().add(Kept.scope("news", () -> {
+                Label news = Kept.label(r.news());
+                news.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.MONEY));
+                news.setMinWidth(Region.USE_PREF_SIZE);
+                // The pop only on the month's first draw at a speed a figure can follow; at any other the last draw's is stopped and it is at rest.
+                if (r.lands()) FundScreen.pop(news);
+                else BankScreen.restPip(news);
+                return news;
             }));
+            said.getChildren().add(under);
         }
         said.setAlignment(Pos.CENTER_LEFT);
         said.setMinWidth(0);

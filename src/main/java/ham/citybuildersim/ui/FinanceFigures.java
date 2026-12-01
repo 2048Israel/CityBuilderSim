@@ -93,7 +93,7 @@ final class FinanceFigures {
         int left = soonest == null ? 0 : soonest.getMaturityMonth() - g.getMonth();
         return List.of(
                 money("treasury", "TREASURY", g.getCash(), g.hasTreasuryMonth() ? "banked " + Money.signed(g.getTreasuryChange(), false) : "no month closed yet").in(treasuryTone),
-                money("owed", "OWED", principal, principal < Money.NOTHING ? "no paper owed" : annual > 0 ? FinancesScreen.pc(principal / annual) + " of GDP" : "the paper at face").in(owedTone),
+                money("owed", "OWED", principal, principal < Money.NOTHING ? "no paper owed" : annual > 0 ? "at face, " + FinancesScreen.pc(principal / annual) + " of GDP" : "the paper at face").in(owedTone),
                 yourRate(g),
                 money("coupon", "COUPON", coupon, revenue > 0 ? String.format("%.1f%% of a month's take", coupon / revenue * 100) : "nothing came in")
                         .in(band >= 2 ? Palette.BAD : band == 1 ? Palette.WARN : Palette.TEXT_HEAD),
