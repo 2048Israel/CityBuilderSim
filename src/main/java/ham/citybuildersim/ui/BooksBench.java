@@ -103,6 +103,9 @@ public final class BooksBench {
     /** The page on show opened wide: the path line's Wide. */
     public void wide() throws Exception { act(() -> ui.frame.openWide()); }
 
+    /** ...and back beside the map, as Esc folds it. */
+    public void panel() throws Exception { act(() -> { if (!ui.narrowNow()) ui.frame.escape(); }); }
+
     /** A month played and the page drawn again, as the clock does. */
     public void month() throws Exception { act(() -> { g.toggleNextMonth(); ui.redraw(); }); }
 
@@ -267,6 +270,122 @@ public final class BooksBench {
                 }
             }
             return out;
+        });
+    }
+
+    /* ----- what the screens draw from, for a check to add up ----- */
+
+    /** A colour the pages write a verdict in, as it stands in a style. */
+    public static final String BAD = Palette.BAD, GOOD = Palette.GOOD;
+
+    /** The smallest size words a player reads are drawn in. */
+    public static final double READING = Palette.SIZE_BODY;
+
+    /** The least an amount with a line of its own is. */
+    public static final double NOTHING = Money.NOTHING;
+
+    /** An amount too small for a line of its own. */
+    public static boolean nothing(double v) { return Money.nothing(v); }
+
+    /** Money as the Government page writes it, and with its sign. */
+    public static String money(double v) { return GovernmentScreen.m(v); }
+    public static String signed(double v) { return GovernmentScreen.s(v); }
+
+    /** ...and as the Sectors page writes it. */
+    public static String sectorMoney(double v) { return SectorScreen.m(v); }
+
+    /** Revenue's lines or Spending's as the page lists them, whole: a name and what it came to. */
+    public java.util.Map<String, Double> lines(String page) {
+        var na = g.getEconomyManager().getNationalAccounts();
+        boolean in = "Revenue".equals(page);
+        List<String> names = in ? GovernmentScreen.revenueNames() : GovernmentScreen.spendingNames();
+        List<Double> amounts = in ? ui.governmentScreen.revenueAmounts(na) : ui.governmentScreen.spendingAmounts(na);
+        java.util.Map<String, Double> out = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < names.size(); i++) out.put(names.get(i), amounts.get(i));
+        return out;
+    }
+
+    /** What the walk's steps come to: from EARNED to the balance, and from the balance to BANKED. */
+    public double[] steps() {
+        double earned = 0, cash = 0;
+        for (Pieces.BridgeStep s : ui.governmentScreen.earnedSteps()) earned += s.amount();
+        for (Pieces.BridgeStep s : ui.governmentScreen.cashSteps()) cash += s.amount();
+        return new double[] {earned, cash};
+    }
+
+    /** A year's output as the pages compare with it, and the last twelve months' revenue over it (0 to 1), or the month's at a year's rate before there are twelve. */
+    public double[] year() {
+        var na = g.getEconomyManager().getNationalAccounts();
+        double annual = Pieces.annualGdp(na);
+        return new double[] {annual, ui.governmentScreen.yearOf(na.getTotalRevenue(), GovernmentScreen.REVENUE_KEYS) / annual};
+    }
+
+    /** Whether the balance is written in green: a month's, the last twelve months' (not a number where there are not twelve), and NEEDS YOU's level for the budget. */
+    public static boolean balanceGreen(double month, double year, int level) {
+        boolean known = Double.isFinite(year);
+        GovernmentScreen.Budget b = new GovernmentScreen.Budget(Math.max(month, 0), Math.max(-month, 0), month, 0, 0, 1e9, false, known, 0, 0, year);
+        return GovernmentScreen.balanceTone(b, List.of(new ham.citybuildersim.CityNeeds.Need("THE BUDGET", "", level, 0,
+                ham.citybuildersim.CityNeeds.Kind.BUDGET, null, null, null, 0, 0, 0, false, 0, 0, 0, 0))).equals(Palette.GOOD);
+    }
+
+    /** What a business owns as its balance sheet lists it, summed. */
+    public double owned(ham.citybuildersim.Sector s) {
+        double sum = 0;
+        for (SectorPanel.Line l : SectorPanel.owns(g.getSectorBooks().get(s))) sum += l.amount();
+        return sum;
+    }
+
+    /** The order Build lays its market out in, which the list keeps its businesses in. */
+    public List<String> marketOrder() {
+        List<String> out = new ArrayList<>();
+        for (ham.citybuildersim.Sector s : ui.sectorScreen.marketOrder()) out.add(s.key());
+        return out;
+    }
+
+    /** The businesses with a row of their own (losing first), and those folded: their keys. */
+    public List<List<String>> ranked() {
+        SectorPanel.Ranked r = SectorPanel.Ranked.of(g.getSectorBooks(), ui.sectorScreen.marketOrder());
+        List<List<String>> out = new ArrayList<>();
+        for (List<ham.citybuildersim.Sector> l : List.of(r.losing(), r.rest(), r.nothing())) {
+            List<String> keys = new ArrayList<>();
+            for (ham.citybuildersim.Sector s : l) keys.add(s.key());
+            out.add(keys);
+        }
+        return out;
+    }
+
+    /** What the list's fold line says of so many. */
+    public static String nothingWords(int count) { return SectorPanel.nothingWords(count); }
+
+    /** How many pills on the page hold a dash and nothing else. */
+    public int emptyPills() throws Exception {
+        return FollowBench.fx(() -> {
+            int[] many = new int[1];
+            every(sheet(), n -> {
+                if (n instanceof Label l && l.getText() != null && l.getText().strip().matches("[–—-]") && l.getStyle().contains("-fx-background-radius")) many[0]++;
+            });
+            return many[0];
+        });
+    }
+
+    /** Every node on the page that takes a click and whose words say so, outside the row of pages at its top. */
+    public List<String> doorsSaying(String word) throws Exception {
+        return FollowBench.fx(() -> {
+            ScrollPane sp = PagePictures.pageScroller(stage.getScene().getRoot());
+            List<String> out = new ArrayList<>();
+            if (sp != null) every(sp.getContent(), n -> {
+                if (n.getOnMouseClicked() != null && n.lookup(".scroll-pane") == null && said(n).contains(word)) out.add(said(n));
+            });
+            return out;
+        });
+    }
+
+    /** The largest type the words reading so on the page are in, or 0 when none read so (a line may be one run of several). */
+    public double sizeOf(String words) throws Exception {
+        return FollowBench.fx(() -> {
+            double most = 0;
+            for (Text t : texts(sheet())) if (t.getText().contains(words)) most = Math.max(most, t.getFont().getSize());
+            return most;
         });
     }
 

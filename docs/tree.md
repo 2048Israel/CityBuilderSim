@@ -12,6 +12,7 @@ adds its line here, not in `CLAUDE.md`.
         Alerts.java                every open condition the game warns of, one entry a kind (38), its state, figure and steps, the page that mends it, and what the player has put away: measure() reads the city, takeMonth() moves the standings, view() is the row (UX3)
         AlertsCheck.java           one mark a kind, bad before warnings, eight then +N, a dismissed alert out while its figure holds and back a step worse or twelve months on, gone when its condition clears, the dismissed set through a save, and each kind caused on a founded city (UX3)
         NeedsBarCheck.java         the needs sidebar (UX4): every kind's verdict from nothing met to three times over (its ring, colour and word agreeing, never "served" under a short ring nor red from 100%), the eleven circles on a town and on caused needs, and in the real window at 1,920 and 1,536 the bar's rows, hovers, clicks and lit circle, clear of the zoom, the map's key and its cards, the same need on Build and Services, and still through a month
+        BooksPanelCheck.java       Sectors and Government in the panel (UX10): the list's order, red and fold, every Government headline the sum of the rows under it, a deficit never green, the strip's GDP to Output, one banner and one way to Investors, and nothing past its card, cut or over another on any page of either, folds open, in the real window (ui.BooksBench)
         FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
@@ -1021,7 +1022,13 @@ adds its line here, not in `CLAUDE.md`.
                                    card under the pointer; beside the panel, or in the wide sheet's path line) with
                                    AlertsScreen.java (the panel a mark opens: one alert with its figure, its two years
                                    against its steps, what to do and "Dismiss until it worsens"; the open, the dismissed
-                                   and the history lists), and
+                                   and the history lists), and PanelPieces.java (UX9: a panel page's tabs, figures, rows and
+                                   "open wide" line, one drawing of each), and SectorPanel.java and GovernmentPanel.java
+                                   (UX10, 2026-12-01: the Sectors tab's list and a business's head and balance sheet, and the
+                                   Government tab's figures, walk and lists, in the panel; every card else is SectorScreen's
+                                   and GovernmentScreen's own at the panel's width, StatementView.narrow() and narrowNow()
+                                   saying which) with BooksBench.java (the two tabs in the real window for BooksPanelCheck:
+                                   their words, doors, and what runs out, is cut or is written over), and
                                    CapChips.java (0.8.17, batch CD2: the highest yield a
                                    sale takes as three chips and a yield box - fair plus a point, a yield
                                    named, or Fill it - one for each cap: Borrow's, the rollover's,

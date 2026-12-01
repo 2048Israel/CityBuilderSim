@@ -1013,6 +1013,7 @@ final class GovernmentScreen {
         }
         block.setMinWidth(narrow ? 0 : 380);
         block.setPrefWidth(narrow ? Region.USE_COMPUTED_SIZE : 460);
+        block.setId("gov.ring." + page);
         return block;
     }
 
@@ -1063,6 +1064,7 @@ final class GovernmentScreen {
 
         Label verdict = Kept.label(balance >= 0 ? "SURPLUS" : "DEFICIT");
         verdict.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, tone));
+        verdict.setId("gov.verdict");
         VBox block = Kept.column(4, caption("THE BALANCE, THIS MONTH", null), verdict, figure(s(balance), narrow ? Palette.SIZE_TITLE + 2 : 28, Palette.TEXT_HEAD),
                 infoLine(revenue > 0
                                 ? String.format("%.0f%% of what it took in", Math.abs(balance) / revenue * 100)
@@ -1600,6 +1602,7 @@ final class GovernmentScreen {
         double annual = annualGdp(na);
         VBox card = card(cardHead(Icons.REPORTS, Palette.MONEY, "AGAINST THE ECONOMY", ECONOMY_INFO,
                 door("Output", Palette.ACCENT, () -> open("Output", null))));
+        card.setId("gov.economy");
         if (annual <= 0) {
             card.getChildren().add(Kept.scope("no year", () -> words(NO_YEAR, Palette.SIZE_LABEL + 1, Palette.TEXT_MUTED)));
             return card;
@@ -2548,6 +2551,7 @@ final class GovernmentScreen {
     VBox debtCard(NationalAccounts na, double spending) {
         VBox card = card(cardHead(Icons.FINANCES, Palette.MONEY, "THE DEBT", null,
                 door("Finances", Palette.ACCENT, () -> openFinances("The book", "Every piece"))));
+        card.setId("gov.debt");
         PaperKind notes = paperKind("Notes"), serial = paperKind("Serial bonds"), term = paperKind("Term loans"),
                 floating = paperKind("Floating-rate notes"), linked = paperKind("Inflation-linked bonds");
         if (notes.count() + serial.count() + term.count() + floating.count() + linked.count() == 0) {
@@ -2874,6 +2878,7 @@ final class GovernmentScreen {
                         Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
                 words(realGrowthWords(na.getMonthsRecorded(), grew), Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
                 door("Over the years", Palette.ACCENT, () -> ui.historyScreen.openOn(HistoryScreen.LAYERED)));
+        right.setId("gov.gdp");
         // In the panel (UX10) the figures stand over the picture, the tab's answer first.
         if (narrow) return Kept.scope("stacked", () -> card(right, left));
         right.setMinWidth(240);
@@ -2906,6 +2911,7 @@ final class GovernmentScreen {
         HBox head = Kept.row(6, swatch, caption(name, info));
         head.setAlignment(Pos.CENTER_LEFT);
         VBox card = card(head, figure(amount, 22, Palette.TEXT_HEAD));
+        card.setId("gov.part." + name);
         for (Node n : lines) if (n != null) card.getChildren().add(n);
         return card;
     }

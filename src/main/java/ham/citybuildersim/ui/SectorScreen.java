@@ -867,6 +867,7 @@ final class SectorScreen {
                 }));
             }
         }
+        lines.setId("sectors.investors");
         lines.setMinHeight(iconBox + 14);
         lines.setMaxWidth(Double.MAX_VALUE);
         lines.setAlignment(Pos.CENTER_LEFT);

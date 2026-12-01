@@ -349,6 +349,9 @@ public final class KeptBench {
         ui.pausedBecause = pausedBecause;
     }
 
+    /** Whether the pages are drawn in their panel form (UX10): the bench has no frame to lay the panel, so it is told (UserInterface.narrowNow()). */
+    public void narrow(boolean panel) { ui.benchNarrow = panel; }
+
     /** The speed's rung (an index into the ladder, 0 to 8). */
     public void speed(int rung) {
         ui.speedIndex = rung;
@@ -4076,6 +4079,12 @@ public final class KeptBench {
         ui.sectorScreen.sectorsExpanded = more;
     }
 
+    /** The panel's list with its line for the businesses with nothing built open or folded (UX10). */
+    public void sectorsNothing(boolean open) {
+        if (open) ui.sectorScreen.detailsOpen.add(SectorPanel.NOTHING);
+        else ui.sectorScreen.detailsOpen.remove(SectorPanel.NOTHING);
+    }
+
     /** Freight's Operations page on one of its divisions, by the words on its chip. */
     public void sectorsDivision(String label) {
         for (ham.citybuildersim.FreightView.Division d : ham.citybuildersim.FreightView.Division.values()) {
@@ -4642,9 +4651,9 @@ public final class KeptBench {
         return List.of(GovernmentScreen.GOV_PAGES);
     }
 
-    /** The keys of the folds the pages hold: the treasury's month, the paper, the output's months recorded, and the bridge's two columns' "N more". */
+    /** The keys of the folds the pages hold: the treasury's month, the paper, the output's months recorded, the bridge's two columns' "N more", and (UX10) the claims and the three ways of giving back. */
     public static List<String> governmentFolds() {
-        return List.of("treasury", "debt", "output", "bridge:0", "bridge:1");
+        return List.of("treasury", "debt", "output", "bridge:0", "bridge:1", "claims", "ways back");
     }
 
     /** The lines of Revenue or Spending that open into who pays (the other pages have none). */

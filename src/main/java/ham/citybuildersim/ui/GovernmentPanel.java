@@ -126,6 +126,7 @@ final class GovernmentPanel {
                 GovernmentScreen.figure(a.figure(), Palette.SIZE_LEAD, Palette.TEXT_HEAD));
         top.setAlignment(Pos.CENTER_LEFT);
         VBox tile = Kept.column(2, top);
+        tile.setId("gov.anchor." + a.caption());
         if (a.line() != null) tile.getChildren().add(Kept.scope("line", () -> GovernmentScreen.words(a.line(), Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         if (a.chips() != null) for (Node c : a.chips()) if (c != null) tile.getChildren().add(c);
         String rest = "-fx-padding: 8 12 8 12; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 8;"
