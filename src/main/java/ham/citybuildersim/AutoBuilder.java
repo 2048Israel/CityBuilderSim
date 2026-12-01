@@ -1323,8 +1323,11 @@ public final class AutoBuilder {
         remember(game);
         // The player's setting at work, not a decision (the rollover's rule).
         game.getDecisions().hold();
-        // The site's completion schedule and draws held for the pass (AP1, WorksValue.hold()): read afresh once what is on site moves.
-        try (WorksValue.Scope works = WorksValue.hold(game)) {
+        int ordersBefore = getOrders();
+        FundingHold protection = null;
+        try {
+          // The site's completion schedule and draws held for a planning round (AP1): refresh after its orders move the queue.
+          try (WorksValue.Scope works = WorksValue.hold(game)) {
             List<CityNeeds.Need> all = CityNeeds.measure(game, CityNeeds.PLAIN);
             List<BuildAdvice.Measure> kept = remit(game, all);
             for (BuildAdvice.Measure m : kept) rememberPending(game, m, false);
@@ -1369,36 +1372,87 @@ public final class AutoBuilder {
                     withdrawAsk(a, "Cash is needed for " + unfunded.label() + ", which currently lacks service.",
                             game.getDecisions());
             }
-            BuildAdvice.Measure protectedWork = null;
-            Cut protectedCut = Cut.CASH;
             for (BuildAdvice.Measure m : kept) {
-                Priority need = priority(game, m);
-                if (protectedWork != null) {
-                    BuildAdvice.Suggestion expansion = BuildAdvice.suggestFor(game, rowFor(all, m), m, game.getCash(),
-                            game.getLandManager().getAvailableSqFt());
-                    if (expansion != null || askFor(m) != null) {
-                        steps.add(new Step(m, Outcome.HELD, null, 0, 0, protectedCut, 0, 0));
-                        fundingHolds.put(m.label(), protectedWork.label());
-                        held.add(m.label() + ": cash and borrowing room are kept for " + protectedWork.label()
-                                + ", which currently lacks service.");
-                        continue;
-                    }
-                }
-                OpenAsk a = askFor(m);
-                if (a != null) reoffer(game, all, kept, a);
-                if (askFor(m) == null) step(game, all, kept, m);
-                Step result = steps.isEmpty() ? null : steps.get(steps.size() - 1);
-                if (protectedWork == null && need.order() == 0 && result != null && result.measure().equals(m)
-                        && (result.outcome() == Outcome.HELD || result.ordered() < result.wanted())
-                        && (result.cut() == Cut.CASH || result.cut() == Cut.DEBT)) {
-                    protectedWork = m;
-                    protectedCut = result.cut();
-                }
+                protection = orderKeptMeasure(game, all, kept, m, protection);
             }
-            // The ground running short while ground the city owns lies on a landmass nothing links (AL1): every order above is placed already.
-            if (groundShort) link(game);
+          }
+          finishPass(game, protection, getOrders() != ordersBefore);
         } finally {
             game.getDecisions().release();
+        }
+    }
+
+    /** Cash reserved for an unfunded current shortage during this pass; no new saved state. */
+    private record FundingHold(BuildAdvice.Measure work, Cut cut) { }
+
+    /** The pass's existing order/ask and funding protection, shared by its first round and a changed first-work warrant. */
+    private FundingHold orderKeptMeasure(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept,
+            BuildAdvice.Measure m, FundingHold protection) {
+        Priority need = priority(game, m);
+        if (protection != null) {
+            BuildAdvice.Suggestion expansion = BuildAdvice.suggestFor(game, rowFor(all, m), m, game.getCash(),
+                    game.getLandManager().getAvailableSqFt());
+            if (expansion != null || askFor(m) != null) {
+                steps.add(new Step(m, Outcome.HELD, null, 0, 0, protection.cut(), 0, 0));
+                fundingHolds.put(m.label(), protection.work().label());
+                held.add(m.label() + ": cash and borrowing room are kept for " + protection.work().label()
+                        + ", which currently lacks service.");
+                return protection;
+            }
+        }
+        OpenAsk a = askFor(m);
+        if (a != null) reoffer(game, all, kept, a);
+        if (askFor(m) == null) step(game, all, kept, m);
+        Step result = steps.isEmpty() ? null : steps.get(steps.size() - 1);
+        if (protection == null && need.order() == 0 && result != null && result.measure().equals(m)
+                && (result.outcome() == Outcome.HELD || result.ordered() < result.wanted())
+                && (result.cut() == Cut.CASH || result.cut() == Cut.DEBT))
+            return new FundingHold(m, result.cut());
+        return protection;
+    }
+
+    /** Only an unhandled AHEAD decision may be reweighed; an order or an explained hold keeps its place. */
+    private boolean unhandledAhead(BuildAdvice.Measure m) {
+        boolean found = false;
+        for (Step s : steps) if (s.measure().equals(m)) {
+            if (s.outcome() != Outcome.AHEAD) return false;
+            found = true;
+        }
+        return found;
+    }
+
+    /**
+     * A later order can lengthen an earlier work's quoted opening and warrant it (SW3, Police m463).
+     * Reweigh each unresolved AHEAD at most once, using the current queue and the same funding/order rules.
+     */
+    private void finishPass(Game game, FundingHold protection, boolean changed) {
+        java.util.Set<BuildAdvice.Measure> reconsidered = new java.util.HashSet<>();
+        boolean linkTried = false;
+        while (true) {
+            // The owned ground's unlinked landmass (AL1): at most the same one link attempt as the original pass.
+            if (groundShort && !linkTried) {
+                try (WorksValue.Scope reads = WorksValue.hold(game)) { link(game); }
+                linkTried = true;
+                changed |= !linkSteps.isEmpty();
+            }
+            if (!changed) return;
+            // The original round's scope is closed: decisions below read the sites it actually committed.
+            try (WorksValue.Scope reads = WorksValue.hold(game)) {
+                List<CityNeeds.Need> all = CityNeeds.measure(game, CityNeeds.PLAIN);
+                List<BuildAdvice.Measure> kept = remit(game, all);
+                BuildAdvice.Measure next = null;
+                for (BuildAdvice.Measure m : kept) {
+                    if (reconsidered.contains(m) || !unhandledAhead(m)
+                            || BuildAdvice.units(BuildAdvice.onSite(game, m)) > 0 || atTarget(game, m)) continue;
+                    next = m;
+                    break;
+                }
+                if (next == null) return;
+                BuildAdvice.Measure m = next;
+                reconsidered.add(m);
+                steps.removeIf(s -> s.measure().equals(m) && s.outcome() == Outcome.AHEAD);
+                protection = orderKeptMeasure(game, all, kept, m, protection);
+            }
         }
     }
 
