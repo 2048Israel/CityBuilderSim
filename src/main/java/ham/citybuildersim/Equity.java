@@ -1343,11 +1343,6 @@ public class Equity {
         return true;
     }
 
-    public void reset() {
-        java.util.Arrays.fill(foreignTaxShares, 0); java.util.Arrays.fill(foreignTaxClaim, 0);
-        for (int i = 0; i < listings.length; i++) listings[i] = new Listing(COMPANIES[i]);
-    }
-
     /**
      * Everything in money, in the new unit. Share counts do not move; the
      * price of one, the incomes on the record and the lifetime flows do.

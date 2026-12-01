@@ -1,11 +1,14 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Founding;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.GameFiles;
 import ham.citybuildersim.GamePrefs;
 import ham.citybuildersim.LongPlaytest;
 import ham.citybuildersim.MiniMapFrame;
 import ham.citybuildersim.Sector;
+import ham.citybuildersim.SocialSecurity;
+import ham.citybuildersim.Unemployment;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -44,7 +47,8 @@ import java.util.concurrent.Callable;
  *        -Dcbs.earth=C:/.../data/earth-2.bin -Dcbs.world=C:/.../data/world-1.bin \
  *        ham.citybuildersim.ui.PagePictures FOLDER SLOT MONTHS OUT [PREFIX...]
  * </pre>
- * FOLDER "playtest" grows the playtest's city to month SLOT instead (openPlaytest), then plays MONTHS more.
+ * FOLDER "playtest" grows the playtest's city to month SLOT instead (openPlaytest), then plays MONTHS more;
+ * "founding" (FO2) founds a city through the window and leaves its opening policies up (with SLOT and MONTHS 0).
  * Otherwise FOLDER holds a copy of slot-NN.json, slot-NN-history.json and slot-NN-map.bin (copied there by hand, never
  * the saves folder itself); the tool copies them again into a {@link GameFiles#scratch} folder and loads that,
  * so neither the player's slots nor FOLDER is written. It plays MONTHS months (0 for the city as saved),
@@ -161,6 +165,24 @@ public final class PagePictures {
         }
         // The map alone, the whole window, as Follow's cinematic mode draws it (no header, rail or legend): the ground the mockups are drawn on.
         out.add(new Page("map-ground", () -> { ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); ui.replayCinematic(true); }));
+        // (UX5) The map's hooks: a building's card open on the ground, a business's works lit from its books, and lit beside them in the panel.
+        out.add(new Page("map-card", () -> MapBench.pictureCard(ui, g)));
+        out.add(new Page("map-lit", () -> MapBench.pictureLit(ui, g)));
+        out.add(new Page("map-panel", () -> MapBench.picturePanel(ui, g)));
+        // The opening policies (FO2), a founding's popup: last, so that no other page's number moves with them.
+        for (String p : OpeningPolicies.PAGES) {
+            out.add(new Page("opening-" + slug(p), () -> { ui.replayCinematic(false); ui.openingPolicies.show(); ui.openingPolicies.open(p); }));
+        }
+        out.add(new Page("opening-staged", () -> {
+            ui.openingPolicies.show();
+            ui.policyScreen.stage("contrib", SocialSecurity.DEFAULT_CONTRIBUTION_RATE);
+            ui.policyScreen.stage("pension", SocialSecurity.DEFAULT_PENSION_REPLACEMENT);
+            ui.policyScreen.stage("eiPremium", Unemployment.DEFAULT_PREMIUM_RATE);
+            ui.policyScreen.stage("eiBenefit", Unemployment.DEFAULT_BENEFIT_RATE);
+            ui.policyScreen.stage("foodAssistance", .5);
+            ui.policyScreen.stage(PolicyScreen.subsidyKey(g.getSectors().all().get(0)), 1);
+            ui.redraw();
+        }));
         for (int i = 0; i < out.size(); i++) {
             Page p = out.get(i);
             out.set(i, new Page(String.format("%03d-%s", i, p.name()), p.open()));
@@ -267,6 +289,15 @@ public final class PagePictures {
         openWindow();
     }
 
+    /** ...or, with FOLDER "founding" (FO2), no city: the window founds one on the defaults, as Found does, and its opening policies come up. */
+    static void openFounding() throws Exception {
+        GameFiles files = GameFiles.scratch("pictures");
+        prefsFor(files);
+        fx(() -> { g = new Game(files); return null; });
+        openWindow(false);
+        fx(() -> { ui.foundCity(Founding.defaults()); return null; });
+    }
+
     /** The window reads its preferences from the city's folder: not full-screen. */
     private static void prefsFor(GameFiles files) {
         GamePrefs prefs = GamePrefs.load(files);
@@ -277,6 +308,11 @@ public final class PagePictures {
 
     /** The game's own window on the city {@link #g}, at 1920x1080. */
     private static void openWindow() throws Exception {
+        openWindow(true);
+    }
+
+    /** ...or at its main menu, with no city open. */
+    private static void openWindow(boolean city) throws Exception {
         fx(() -> {
             ui = new UserInterface(g);
             stage = new Stage();
@@ -286,8 +322,10 @@ public final class PagePictures {
             stage.setMaximized(false);
             stage.setWidth(WIDTH);
             stage.setHeight(HEIGHT);
-            call(ui, "anotherCity");
-            call(ui, "openCity");
+            if (city) {
+                call(ui, "anotherCity");
+                call(ui, "openCity");
+            }
             return null;
         });
     }
@@ -372,14 +410,16 @@ public final class PagePictures {
             System.exit(1);
         }
         boolean playtest = args[0].equals("playtest");
-        Path folder = playtest ? null : Path.of(args[0]);
-        int slot = playtest ? 0 : Integer.parseInt(args[1]);
+        boolean founding = args[0].equals("founding");
+        Path folder = playtest || founding ? null : Path.of(args[0]);
+        int slot = playtest || founding ? 0 : Integer.parseInt(args[1]);
         int months = Integer.parseInt(args[2]);
         File dir = new File(args[3]);
         dir.mkdirs();
         List<String> only = List.of(args).subList(4, args.length);
         try {
             if (playtest) openPlaytest(Integer.parseInt(args[1]));
+            else if (founding) openFounding();
             else openCopy(folder, slot);
             System.out.println("loaded month " + fx(() -> g.getMonth()));
             for (int i = 0; i < months; i++) fx(() -> { g.toggleNextMonth(); return null; });

@@ -99,6 +99,15 @@ final class ConstructionScreen {
         pickerList = null;
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): nothing of it is picked to come down, and no site is open. */
+    void leaveCity() {
+        pick = null;
+        pickShell = false;
+        count = 1;
+        filter = "";
+        focus = null;
+    }
+
     private void draw() {
         // Kept (KP3): the page is drawn over last time's nodes on a redraw (a month landing, a button on a row, a pick); the
         // rail's own tab pressed, or another screen before, is an arrival, which forgets the pool and goes to the top.

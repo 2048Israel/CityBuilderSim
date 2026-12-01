@@ -66,6 +66,8 @@
 
 **Uses:** [FrameBench](FrameBench.md) (55), [Alerts](Alerts.md) (20), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (2), [AlertsCheck](AlertsCheck.md) (2), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1)
 
+**Used by (1):** [MapHooksCheck](MapHooksCheck.md)
+
 ## Constants
 
 | line | constant | value | says |

@@ -145,6 +145,11 @@ final class ServicesScreen {
         pool.forget();
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): none of its news has been read. */
+    void leaveCity() {
+        seen.clear();
+    }
+
     void showServicesStatsMenu() {
         ServiceArea area = currentArea();
 

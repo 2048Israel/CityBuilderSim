@@ -3115,6 +3115,18 @@ public class ForeignAccounts {
         landUsdOpen = landVaultUsdOpen = landLocalOpen = landVaultLocalOpen = 0;
     }
 
+    /** The month in progress, for the save (LPM1): a plot bought by hand before a press is struck after a load as it would have been. */
+    double[] landMonthForSave() { return new double[] { landUsdOpen, landVaultUsdOpen, landLocalOpen, landVaultLocalOpen }; }
+
+    /** ...and back; a save from before it has no month in progress. */
+    void restoreLandMonth(double[] saved) {
+        if (saved == null || saved.length < 4) return;
+        landUsdOpen = Math.max(0, saved[0]);
+        landVaultUsdOpen = Math.max(0, saved[1]);
+        landLocalOpen = Math.max(0, saved[2]);
+        landVaultLocalOpen = Math.max(0, saved[3]);
+    }
+
     /** Dollars paid for land in the month last struck, both ways. */
     public double getLandUsdThisMonth()          { return landUsd; }
     /** ...of which out of the vault. */
@@ -3427,10 +3439,9 @@ public class ForeignAccounts {
                  * struck - both ways, and out of the vault - and the same
                  * since founding. The month is the one the Exchange page and
                  * the Government tab show between two presses. The month in
-                 * progress is NOT carried: the budget's own land line
-                 * (LandManager's month) is cleared on load, and the dollars
-                 * follow it so the two cannot disagree. An older save reads
-                 * as land never bought in dollars.
+                 * progress is the save's landMonth (LPM1), with the budget's own
+                 * land line (LandManager's month), so the two cannot disagree.
+                 * An older save reads as land never bought in dollars.
                  */
                 landUsd, landVaultUsd, landUsdLifetime, landVaultUsdLifetime,
                 // ...and the vault's part at its local price, slot 35, and

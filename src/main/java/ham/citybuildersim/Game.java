@@ -131,6 +131,7 @@ public class Game {
     }
 
     /** A harness's look at the city either side of automatic building's pass (AutoBuildCheck): false before, true after. Null in play. */
+    @OutlivesTheCity("a harness's look, hung on the game before a city is founded in it")
     java.util.function.Consumer<Boolean> autoBuildProbeForTest;
 
     /**
@@ -139,6 +140,7 @@ public class Game {
      * and twice more down in the load methods, which is four places to get it
      * wrong and no way to notice when one of them drifts.
      */
+    @OutlivesTheCity("where this game saves: the window's, whichever city it holds")
     private final GameFiles gameFiles;
     private HistoryGrapher historyGrapher;
     private DebtManager debtManager;
@@ -254,6 +256,60 @@ public class Game {
         return World.mix(worldSeed ^ MARKET_SEED_SALT);
     }
 
+    /* ===== A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30) ================
+     *
+     * A new city in a game that has played another is the city founded in a fresh
+     * one, and so is what a save is loaded into: every field of the game is the
+     * city's, and is put back as a new Game has it before anything is founded,
+     * unless the field says it is the game's (OutlivesTheCity). The new Game's
+     * own initialisers are the list; nobody keeps one.
+     *
+     * What went before was a list in buildWorld(), with each owner's reset()
+     * behind it, and a founding after a year's play kept 104 fields: the bank's
+     * customers and equity, so its founders' issue was not made and the treasury
+     * was 829.30 off its cash at the second month, 9 people at the third. FX4
+     * (2026-10-19) was the same class: a reformed city's unit, kept by the next.
+     *
+     * An object a field holds is made anew with it. So whatever reads Bank,
+     * HouseholdBalance or any other across a founding or a load asks the game for
+     * it again, as it always had to for the managers.
+     * ====================================================================== */
+
+    /** Every field a founding puts back: each one that does not say it outlives the city. A final one cannot be put back, so it must say so. */
+    private static final List<java.lang.reflect.Field> THE_CITYS = theCitysFields();
+
+    private static List<java.lang.reflect.Field> theCitysFields() {
+        List<java.lang.reflect.Field> citys = new ArrayList<>();
+        for (java.lang.reflect.Field f : Game.class.getDeclaredFields()) {
+            int is = f.getModifiers();
+            if (java.lang.reflect.Modifier.isStatic(is) || f.isSynthetic() || f.isAnnotationPresent(OutlivesTheCity.class)) continue;
+            if (java.lang.reflect.Modifier.isFinal(is))
+                throw new IllegalStateException("Game." + f.getName() + " is final, so every city in this game shares it: drop final, or say why with @OutlivesTheCity");
+            citys.add(f);
+        }
+        return List.copyOf(citys);
+    }
+
+    /** The fields' initialisers and nothing else: what forgetTheCity() puts this game's fields back to. Never a game to play. */
+    private Game(List<java.lang.reflect.Field> citys) {
+        this.gameFiles = null;
+    }
+
+    /** Puts every field that is the city's back as a new Game has it. Called by buildWorld() alone, first. */
+    private void forgetTheCity() {
+        // Two holds a fixture says of the game stand on objects of the city's: the deaths' (holdCausesOfDeathOff()) and the owner line switched off.
+        boolean deathsHeldOff = causesOfDeath.isHeldOff(), ownerLineOff = isRunning && !householdBalance.isOwnerLine();
+        Game blank = new Game(THE_CITYS);
+        try {
+            for (java.lang.reflect.Field f : THE_CITYS) f.set(this, f.get(blank));
+        } catch (IllegalAccessException no) {
+            throw new IllegalStateException(no);
+        }
+        wireTheHouseholds();
+        if (deathsHeldOff) causesOfDeath.holdOff();
+        if (ownerLineOff) householdBalance.setOwnerLine(false);
+    }
+
     /**
      * Builds the entire simulation from nothing.
      *
@@ -271,6 +327,12 @@ public class Game {
      * Rebuilding the object graph means a new game is identical to a freshly
      * started one BY CONSTRUCTION, and no field added in future can leak.
      *
+     * ...AND THE LIST HAD GROWN BACK (NGR1, 2026-11-30): what was final here, and
+     * what is Game's own, this rebuilt nothing of and cleared by hand, and 104
+     * fields of a game that had played a year stood in the next city. So every
+     * field of the game goes back first, by forgetTheCity(), and what follows
+     * founds a city in a game that holds none. Nothing below clears anything.
+     *
      * Safe because the UI holds a reference to Game and nothing below it - every
      * screen reads through getters when it draws.
      *
@@ -282,29 +344,12 @@ public class Game {
      */
     private void buildWorld(Founding founding) {
 
+        forgetTheCity();
+
         // A new city's decisions start empty, and nothing is one until the
         // door into the city is through (0.7.23; see the field).
         decisions = new DecisionLog(() -> month, this::getCurrency);
         decisions.hold();
-
-        /*
-         * THE CITY'S MONEY BACK AT THE FOUNDING UNIT FIRST (FX4, 2026-10-19).
-         * The denomination is a final field this method never rebuilt, and a
-         * load re-seeds the money constants only when its unit is not 1. So a
-         * city founded (or an unreformed save loaded) in a window that had
-         * loaded a reformed city kept that city's unit and its constants -
-         * ForeignAccounts' parityBase among them. Jerus loaded his thrice-
-         * reformed city (unit 10,000,000) and founded a new one on 0.8.8:
-         * parity read 0.0000 from its first month, the rate fell from 1.00 to
-         * 0.04 in 200 months pulled toward it, and the save carried the old
-         * city's unit. First, so whatever the founding sets below is set over
-         * it; the load path restores the saved unit after, and re-seeds. At a
-         * unit of 1 nothing was seeded away from it, and nothing runs.
-         */
-        if (denomination.getUnit() != 1) {
-            denomination.reset();
-            seedMoneyConstants(1);
-        }
 
         buildingManager = new BuildingManager();
         // ...a city founded the default way knows every building but the near future's (R6b's call 1: ResearchCatalog.NEAR_FUTURE), and since
@@ -325,18 +370,6 @@ public class Game {
         oldMetal = new OldMetal();
         // ...and its ports, nothing at sea (0.7.86).
         ports = new Ports();
-        // ...and no world market yet (WN3): the first month, or a load, builds it where a world file is there.
-        worldMarket = null;
-        worldMarketTried = false;
-        // ...nor sellers of its land yet, nor anything bought from any (WN5): the founding, or the load, hands them.
-        landSellers = null;
-        landSellersTried = false;
-        landNations = -1;
-        landBoughtKm2 = null;
-        landBoughtUsd = null;
-        partnerTrade = null;
-        worldMoneys = null;
-        policyRates = null;
         populationManager = new PopulationManager();
         servicesManager = new ServicesManager(buildingManager);
         // ...a Gravel Road's repairs rise with the traffic on the streets (FR7 2.2): read live off the road network, never kept.
@@ -451,17 +484,12 @@ public class Game {
         // ...and the businesses' bonds (0.7.12): the market reads the city
         // through bondReadings, and the lender, the households and the
         // economy each read the market. See BondMarket.
-        bondMarket.reset();
         bondMarket.attach(bondReadings, householdBalance, bank, economyManager, outward);
         // ...and the city's fund, a holder on both books (0.7.14).
-        fund.reset();
         exchange.attachFund(fund);
         bondMarket.attachFund(fund);
-        estateCustody.reset();
         estateCustody.attach(equity, debtManager, bondMarket, this::receiveUnclaimedCash, this::getMonth);
         householdBalance.attachCustody(estateCustody, bondMarket);
-        ownersWipedAbroadThisMonth = 0;
-        bankedClearedAtLoad = 0;
         economyManager.setBondMarket(bondMarket);
         economyManager.getBusinessDebtManager().setBondMarket(bondMarket, bondMarket);
         householdBalance.setBondMarket(bondMarket);
@@ -495,7 +523,6 @@ public class Game {
         // ...and the fresh water limit is the land's and the rights' (0.7.59,
         // batch J2): read each time the services update, on every path. A new
         // city has no rights; a load sets its own (readTheSave()).
-        freshRights = 0;
         servicesManager.setFreshCapSource(this::getFreshCap);
         // ...and the merit order buys its fuel at the city's price, pays its upkeep abroad at the exchange rate, and has a season by the calendar month (PW1; UtilitiesHandler, THE MERIT ORDER).
         // ...at the margin: cityValue() is the refiners' first unit's worth (the export netback for a good the city trades none of, D$1.82 a tonne of coal
@@ -525,8 +552,6 @@ public class Game {
         // ...and each building's draw is at the activity its sector settled (PL1; ServicesManager.setOwnerSource()).
         servicesManager.setOwnerSource(key -> economyManager.getSectors().byKey(key));
         // ...and the city map waits to be asked for (0.7.60): THE CITY MAP.
-        cityMap = null;
-        mapFailures = 0;
         mapGeneration++;
         demolitionLog = new DemolitionLog();
         buildLog = new BuildLog();
@@ -540,40 +565,11 @@ public class Game {
         education.setStudyFinance(economyManager.getTaxPolicy(), debtManager::getPolicyRate, cohorts);
         skipReport = new TimeSkipReport();
         households = new HouseholdAccounts();
-        householdBalance.reset();
-        unemployment.reset();
-        sickness.reset();
-        causesOfDeath.reset();
-        crime.reset();
-        lastOrphanDeaths = 0; lastUnhousedDeaths = 0;
-        studentLoansLent = 0; studentLoansRepaid = 0; studentLoansWrittenOff = 0;
-        studentLoanInterest = 0;
-        treasuryJournal.reset(); treasuryRaisedSoFar = 0; retiredGainSoFar = 0; treasuryNotCash = 0;
-        // ...and paper the last city sold and its bank has not paid for, which
-        // the next settle would otherwise charge to THIS city's bank. Harmless
-        // while the settle read zero; not since it pays (2026-09-21).
-        cityDebtRaisedThisMonth = cityDiscountThisMonth = 0;
-        cityDebtRaisedForBank = cityDiscountForBank = cityPaperSettled = 0;
-        // The holders' carried figures (0.7.1): a new city owes nobody anything.
-        legacyDiscountDue = 0;
-        buybackToHouseholdsUnsettled = buybackAbroadUnsettled = 0;
-        buybackToHouseholds = buybackAbroad = 0;
-        couponsToHouseholds = principalToHouseholds = householdsBoughtPaper = 0;
-        couponsToFirms = principalToFirms = firmsBoughtPaper = 0;
-        couponsToWorld = principalToWorld = worldBoughtPaper = paperBoughtFromWorld = 0;
-        bankPrincipalRepaidThisMonth = 0;
         bank.reset();
         economyManager.getBusinessDebtManager().setRules(bank.rules());
-        foreign.reset();
         // The D$'s market swing is a path of the city's own: one world seed, one path
         // (XR1; the nations study's D9). A load puts the save's seed back over this.
         foreign.setMarketSeed(marketSeedFor(founding.getWorldSeed()));
-        // The land office converts cash until the player says otherwise (0.7.6).
-        landPaidFromVault = false;
-        lastLandReceipt = "";
-        // ...and the treasury rolls nothing and has netted nothing (0.7.13):
-        // newGame() turns it on, the load path puts the save's back.
-        rollover.reset();
         // ...and the central bank, founded fresh rather than reset, reading
         // the vault where ForeignAccounts keeps it. See getCentralBank().
         centralBank = new CentralBank(foreign::getReserves);
@@ -593,20 +589,6 @@ public class Game {
         debtManager.recordTo(decisions);
         centralBank.recordTo(decisions);
         bank.rules().recordTo(decisions);
-        arrears.clear();
-        arrearsPaidTo.clear();
-        arrearsRefusedThisMonth = arrearsPaidThisMonth = 0;
-        arrearsRefusedLifetime = arrearsPaidLifetime = 0;
-        hotMoney.reset();
-        outward.reset();
-        equity.reset();
-        exchange.reset();
-        bondMarket.reset();
-        priceIndex.reset();
-        motoring.restoreNewTrade(null);
-        motoring.restorePetrolPrices(null);
-        // ...and the anchor, seeded at the city's target by its first month (0.7.42).
-        expectations.reset();
         /*
          * THE WORLD IS CHOSEN AT FOUNDING (0.7.10), and set BEFORE the reset
          * rather than after it: reset() back-casts a year of the world's
@@ -619,10 +601,6 @@ public class Game {
         // ...and the dollar it meets is the path seed's (WN3, 2026-10-28; WorldEconomy.setSeed()): two cities on one seed meet one world.
         world.setSeed(founding.getPathSeed());
         world.reset();
-        lastInvestment = new java.util.LinkedHashMap<>();
-        labQuotes.clear();
-        monthRun = false;
-
         this.isRunning = true;
         this.month = FOUNDING_MONTH;
         /*
@@ -708,8 +686,8 @@ public class Game {
          * THE FOUNDERS' DOLLARS, bought on day one at the opening rate and
          * booked as the purchase they are - buyReserves() carries them in
          * lifetimeIntervention, so the vault stays "what the treasury chose to
-         * buy and has not yet sold". HERE, beside the cash and after
-         * foreign.reset(), so every door into a city founds both halves of the
+         * buy and has not yet sold". HERE, beside the cash, so every door
+         * into a city founds both halves of the
          * endowment together: the constructor, newGame(), and newGame() after
          * a load. The load path comes through here too, and restore() starts
          * from an empty vault rather than from this one - a save carries its
@@ -727,84 +705,9 @@ public class Game {
         Currency.use(founding.getCurrency());   // FM1: the static formatters write this city's sign (Currency.writing())
         // ...and an Insane city's ground, owed abroad (0.7.14).
         if (founding.getPreset() == Founding.Preset.INSANE) foundTheLandBond();
-        this.population = 0;
-        this.jobs = new long[JobType.values().length];
-
-        this.materialsConsumed = 0;
-        this.receiptMaterials = 0;
-        this.totalBuildingCost = 0;
-        this.hasNewReceipt = false;
-        this.lastBuildingName = null;
-        this.lastBuildQuantity = 0;
-        this.receiptSerial = 0;
-        this.cityInterestPaid = 0;
-        this.monthsSinceAutosave = 0;
-
-        this.lastSaveResult = null;
-        this.loadFailure = null;
-        this.skipFailure = null;
-        this.ranThrough = true;
-
-        /*
-         * The warning about construction shedding.
-         *
-         * buildWorld() rebuilds every MANAGER, which is what made the
-         * twenty-three-field reset bug go away - but fields that live on Game
-         * itself are nothing's to clear. A new game once inherited the
-         * previous city's construction retainer and its shedding warning; the
-         * warning is cleared below with the rest. THE RETAINER IS GONE
-         * (0.7.1): it had not been paid since the standing policy replaced it
-         * - set, saved, reset and reformed, and read by no line of the month -
-         * so the field and its save key were removed rather than cleared, and
-         * an old save's key is simply not read. See THE CONSTRUCTION SUBSIDY.
-         *
-         * NewGameCheck did not catch it because its snapshot did not reach
-         * these fields. It does now, which is the actual fix - the list being
-         * short is the bug that keeps recurring here, not any one field on it.
-         */
-
-        // Policy is the player's, so a new city starts with none of it: no
-        // sector protected, no offsets, both rates at their defaults. Leaving
-        // any of these behind is the leak New Game has produced twice already.
-        autoSubsidy.clear();
-        subsidyPaid.clear();
-        economyManager.getTaxPolicy().reset();
-        // ...and the forms the last city's counts drove are forgotten (R1b), before the policy says the month: this Game's EquipmentForms outlives
-        // buildWorld() (the field is final), and a city founded or loaded into a Game that played another city with counts must start as one in a
-        // fresh process does, setting no share to 0 that it never drove.
-        equipmentForms.clear();
-        // ...and the recipes chosen (R1c): the last city's choices, for templates this city does not have.
-        recipes.clear();
-        licenceFees = java.util.Map.of();
-        // ...and the public works' licence bill (R2c-P): the last city's, accrued and paid.
-        publicIpPending = 0;
-        publicIpPaid = 0;
-        // ...and the fittings on site (R1b): jobs for the last city's buildings.
-        fittings.clear();
-        // ...and the city's research (R3): the last city's grants, posts, work piled and discoveries. This Game's Research outlives buildWorld() (the field is final), as the forms do.
-        research.reset();
-        economyManager.setResearch(0, 0);
-        prizePaid = 0;
-        // ...and the homes' lamp oil and coal (R0e): the last city's shares and held sale. This Game's HomeFuel outlives buildWorld() (the field is final), a city
-        // founded the default way never sets a share, and a stale one would burn lamp oil in it; basketHearsTheYear() sets them again for a city founded the 1900 way.
-        homeFuel.reset();
         // ...and every lever opens (OP1): the income taxes at the founding rate, every promise at zero. A load puts back what the city saved over it.
         economyManager.getTaxPolicy().openAtFounding();
         policyHearsTheMonth();
-        economyManager.getSalesTaxLedger().reset();
-        this.constructionShedMonth = -1;
-        this.constructionShedPoints = 0;
-
-        this.reports = false;
-        this.graphs = false;
-
-        // A new city records nothing; a load takes its switch from its save (readTheSave()). replayCopy is the game's, never reset (TR1).
-        this.recordingId = null;
-        this.recording = false;
-        this.recordedSinceLoad = false;
-        this.recordingStartedAt = 0;
-        this.monthsNotRecorded = 0;
-        this.inUnrecordedRun = false;
     }
 
     public void run() {
@@ -885,9 +788,6 @@ public class Game {
      * (Founding.problem()), which the screen never lets through.
      */
     public void newGame(Founding choices){
-        // A new city offers every grid post until its first month strikes the share of the wires it uses (ASH1; UtilitiesHandler.getWiresShare()).
-        servicesManager.getUtilitiesHandler().foundWiresShare();
-
         // Rebuild rather than reset. See buildWorld() for the twenty-three
         // fields the old reset was missing and why the list itself was the bug.
         buildWorld(foundable(choices));
@@ -1291,7 +1191,7 @@ public class Game {
     }
 
     /** The recipes each template's buildings run, chosen in a city founded the 1900 way and saved there (R1c): nothing in any other. */
-    private final Recipes recipes = new Recipes();
+    private Recipes recipes = new Recipes();
 
     /** The last dispatched royalty per building, immutable and saved because production rows do not survive a load (R2c). */
     private volatile java.util.Map<Integer, Double> licenceFees = java.util.Map.of();
@@ -1328,7 +1228,7 @@ public class Game {
     public Recipes getRecipes() { return recipes; }
 
     /** The shares of the 1900 forms (steam, the farms' horses, the carts') set from the buildings still without the equipment that ends them (R1). Not saved: the counts are, and drive the shares again after a load. */
-    private final EquipmentForms equipmentForms = new EquipmentForms();
+    private EquipmentForms equipmentForms = new EquipmentForms();
 
     /** The 1900 forms' driver, for the harnesses that read which shares the counts hold (R1). */
     public EquipmentForms getEquipmentForms() { return equipmentForms; }
@@ -1483,7 +1383,7 @@ public class Game {
      * and nothing here is read by the month. */
 
     /** The fittings on site: ordered and paid, not yet worked (R1b). Saved (DataSave.fittings), only where there is a job. */
-    private final Fittings fittings = new Fittings();
+    private Fittings fittings = new Fittings();
 
     /** The fittings on site, for the order's rule, the screens and the harnesses (R1b). */
     public Fittings getFittings() { return fittings; }
@@ -1493,7 +1393,7 @@ public class Game {
      * has funded, where every reading of "known" is history's. Reset with the other per-city state (buildWorld()). Saved only while it holds
      * something (DataSave.setResearch()); restored before rebuildSimulationState() counts the jobs, which include the month's posts.
      */
-    private final Research research = new Research();
+    private Research research = new Research();
 
     /** The city's research, for the planners' and the screens' reading of what is known, and for the harnesses (R3). */
     public Research getResearch() { return research; }
@@ -1971,6 +1871,7 @@ public class Game {
     private transient boolean worldMarketTried;
 
     /** Whether this city plays on the goods' literals whatever world file is there (playOnLiterals()). */
+    @OutlivesTheCity("a harness's flag, said of the game before its first month (playOnLiterals())")
     private transient boolean onLiterals;
 
     /**
@@ -2236,6 +2137,7 @@ public class Game {
     public PolicyRates getPolicyRates() { return policyRates; }
 
     /** Whether the world's moneys are kept from the D$ in this city (quietTheWorldForTheD()). */
+    @OutlivesTheCity("a harness's flag, said of the game before its first month (quietTheWorldForTheD())")
     private transient boolean worldQuietForTheD;
 
     /**
@@ -2894,6 +2796,7 @@ public class Game {
      * ------------------------------------------------------------------- */
 
     /** Bumped whenever the city's map is thrown away (a new city, a load): a draft from before it is another city's. */
+    @OutlivesTheCity("counts the maps thrown away, so a draft of the last city's is known for one")
     private int mapGeneration;
 
     /** A map to be drawn away from the screen's thread: the city's land, remains and counts as they stood, copied. */
@@ -3116,8 +3019,8 @@ public class Game {
        ==================================================================== */
 
     /** Keyed by the sector's name since the sector template - a seventh sector is a seventh key. */
-    private final java.util.Map<String, Boolean> autoSubsidy = new java.util.LinkedHashMap<>();
-    private final java.util.Map<String, Double> subsidyPaid = new java.util.LinkedHashMap<>();
+    private java.util.Map<String, Boolean> autoSubsidy = new java.util.LinkedHashMap<>();
+    private java.util.Map<String, Double> subsidyPaid = new java.util.LinkedHashMap<>();
 
     public boolean isAutoSubsidised(Sector sector){ return isAutoSubsidised(sector.key()); }
     public boolean isAutoSubsidised(String key)   { return autoSubsidy.getOrDefault(key, false); }
@@ -3943,6 +3846,7 @@ public class Game {
     }
 
     /** Harnesses only (0.7.54): what every order search decides is told here as well - see BusinessInvestment.OrderWatch. */
+    @OutlivesTheCity("a harness's watch, hung on the game: it outlives a load (0.7.54)")
     private BusinessInvestment.OrderWatch orderWatch;
 
     /** Harnesses only: tell this watch every order the three searches decide; null to stop. Nothing in the game sets one. */
@@ -4252,7 +4156,7 @@ public class Game {
      */
     public record LabQuote(int month, double cost, double stake) { }
 
-    private final java.util.Map<ResearchCatalog.Field, LabQuote> labQuotes = new java.util.EnumMap<>(ResearchCatalog.Field.class);
+    private java.util.Map<ResearchCatalog.Field, LabQuote> labQuotes = new java.util.EnumMap<>(ResearchCatalog.Field.class);
 
     /** The quote of the lab field f's investors ordered or asked their owners for this month, or null in a month that reckoned none. */
     public LabQuote getLabQuote(ResearchCatalog.Field f) {
@@ -4908,13 +4812,13 @@ public class Game {
     private double[] carriedHomeFuelSale;
 
     /** The households' car market; runs once a month, after the ledger. See Motoring. */
-    private final Motoring motoring = new Motoring();
+    private Motoring motoring = new Motoring();
 
     /** The car market, for the screens and the harnesses that read past the getters below. */
     public Motoring getMotoring() { return motoring; }
 
     /** The homes' lamp oil and coal (R0c, the home form); both shares the year's in a city founded the 1900 way (R0e, basketHearsTheYear()), 0 in every other, and then nothing in it runs. Struck beside the drivers' fuel. See HomeFuel. */
-    private final HomeFuel homeFuel = new HomeFuel();
+    private HomeFuel homeFuel = new HomeFuel();
 
     /** The homes' lamp oil and coal, for the harnesses that set its shares and the screens that will read its sale. */
     public HomeFuel getHomeFuel() { return homeFuel; }
@@ -4940,7 +4844,7 @@ public class Game {
     public double getHouseholdFuelImports() { return households.getFuelImports(); }
 
     /** Each row's fees as the last month's waterfall was handed them: the clinic's, the schools', the fares and the fuel (0.7.49). Zero until a month is settled; never saved. */
-    private final double[] rowFeesSettled = new double[Household.ROWS];
+    private double[] rowFeesSettled = new double[Household.ROWS];
 
     /** ...one row's. */
     public double getRowFeesSettled(int row) { return row >= 0 && row < rowFeesSettled.length ? rowFeesSettled[row] : 0; }
@@ -4968,7 +4872,7 @@ public class Game {
        ===================================================================== */
 
     /** The boutiques and the kitchens; each runs once a month, after the cars. See LuxuryCounter. */
-    private final LuxuryCounter luxuryCounter = new LuxuryCounter();
+    private LuxuryCounter luxuryCounter = new LuxuryCounter();
 
     /** The luxury counter, for the screens and the harnesses that read past the getters below. */
     public LuxuryCounter getLuxuryCounter() { return luxuryCounter; }
@@ -5254,6 +5158,7 @@ public class Game {
      * the load path (Exchange.attach()), because a company's buyback bid rests
      * on the book past the step it was posted at.
      */
+    @OutlivesTheCity("reads this game as it is asked, and holds nothing")
     private final Exchange.Companies exchangeCompanies = new Exchange.Companies() {
             @Override public double averageMonthlyWage() {
                 return populationManager.getAverageWage();
@@ -7121,7 +7026,7 @@ public class Game {
      * exactly why this has to be visible. A constraint the player is meant to
      * clear, and cannot see, is not a decision; it is a trap.
      */
-    private final java.util.Set<String> landBlockedSectors = new java.util.LinkedHashSet<>();
+    private java.util.Set<String> landBlockedSectors = new java.util.LinkedHashSet<>();
 
     public java.util.Set<String> getLandBlockedSectors(){
         return java.util.Collections.unmodifiableSet(landBlockedSectors);
@@ -7133,7 +7038,7 @@ public class Game {
      * kept beside landBlockedSectors and cleared with it, so the inbox's yearly
      * notice can say what each one needs and not only who waits.
      */
-    private final java.util.Map<String, String> landBlockedNeeds = new java.util.LinkedHashMap<>();
+    private java.util.Map<String, String> landBlockedNeeds = new java.util.LinkedHashMap<>();
 
     /** Sector key to the ground it asked for this month, for every sector in getLandBlockedSectors(). */
     public java.util.Map<String, String> getLandBlockedNeeds(){
@@ -7154,7 +7059,7 @@ public class Game {
      * refused it was its own expected loss (BusinessDebtManager, PRICING FROM
      * THE CURVE). Cleared with the land's; the month's, read in the month.
      */
-    private final java.util.Set<String> refusedOnPrice = new java.util.LinkedHashSet<>();
+    private java.util.Set<String> refusedOnPrice = new java.util.LinkedHashSet<>();
 
     public java.util.Set<String> getRefusedOnPrice(){
         return java.util.Collections.unmodifiableSet(refusedOnPrice);
@@ -7977,6 +7882,7 @@ public class Game {
      * till; 0.7.112 counted an overdraft on top). Not saved: nothing in the
      * game sets it.
      */
+    @OutlivesTheCity("a check's or a probe's rule, set on the game")
     private ham.citybuildersim.sectors.SpreadPlanner.MoneyGate orderGate = ham.citybuildersim.sectors.SpreadPlanner.ON_ITS_WHOLE_COST;
 
     /** The rule consider() tests orders by: ON_ITS_WHOLE_COST unless a check or a probe set another. */
@@ -8408,8 +8314,8 @@ public class Game {
      * those that held for the down payment (0.7.11) - the month's, cleared
      * with the land's, for the playtest's count by reason.
      */
-    private final java.util.Set<String> refusedByLender = new java.util.LinkedHashSet<>();
-    private final java.util.Set<String> heldForDownPayment = new java.util.LinkedHashSet<>();
+    private java.util.Set<String> refusedByLender = new java.util.LinkedHashSet<>();
+    private java.util.Set<String> heldForDownPayment = new java.util.LinkedHashSet<>();
 
     public java.util.Set<String> getRefusedByLender() {
         return java.util.Collections.unmodifiableSet(refusedByLender);
@@ -8492,12 +8398,13 @@ public class Game {
 
     /** Actual retirement receipts before debt repayment, including plant with no saleable material (QR1); observed as paid, not reconstructed from closing cash. */
     public record Retirement(String sector, long buildings, boolean distress, double plotPaid, double materialPaid, double runningIncome) { }
+    @OutlivesTheCity("a harness's watch, hung on the game")
     private transient java.util.function.Consumer<Retirement> retirementWatch;
     /** A run's observer, not saved state: receives each completed retirement once, including zero receipts (QR1). */
     public void watchRetirements(java.util.function.Consumer<Retirement> watch) { retirementWatch = watch; }
 
-    private final java.util.List<Salvage> salvageThisMonth = new java.util.ArrayList<>();
-    private final java.util.Map<String, Double> salvageBySector = new java.util.LinkedHashMap<>();
+    private java.util.List<Salvage> salvageThisMonth = new java.util.ArrayList<>();
+    private java.util.Map<String, Double> salvageBySector = new java.util.LinkedHashMap<>();
     private double salvageUsedThisMonth;
 
     /** Every sale of scrapped plant's material this month. */
@@ -8556,7 +8463,7 @@ public class Game {
     }
 
     /** The plan each sector's last building was financed on this month, for the advisor's line. */
-    private final java.util.Map<String, BusinessDebtManager.Plan> projectFinancing = new java.util.LinkedHashMap<>();
+    private java.util.Map<String, BusinessDebtManager.Plan> projectFinancing = new java.util.LinkedHashMap<>();
 
     /**
      * THE ADVISOR'S WORDS FOR HOW A BUILDING WAS FINANCED (0.7.12): the bond
@@ -9810,6 +9717,7 @@ public class Game {
     }
 
     /** What the builders' crews cost a point, today and at founding. See THE BUILDERS' PRICE. */
+    @OutlivesTheCity("reads this game as it is asked, and holds nothing")
     private final BuildingManager.BuildersWages buildersWages = new BuildingManager.BuildersWages() {
         @Override public double perPointToday()      { return depotWageBillPerPoint(true); }
         @Override public double perPointAtFounding() { return depotWageBillPerPoint(false); }
@@ -11911,6 +11819,7 @@ public class Game {
      */
     public record BridgeSpan(double lengthM, double usd, double points, double cost) { }
 
+    @OutlivesTheCity("a harness's ground, hung on the game")
     private BridgeSurvey.Ground bridgeGroundForTest;
     private BridgeSurvey.Result bridgeKept;
     private int bridgeKeptFar, bridgeKeptVersion;
@@ -12312,6 +12221,7 @@ public class Game {
     }
 
     /** The city itself, as a payer. Keeps its existing behaviour exactly. */
+    @OutlivesTheCity("reads this game as it is asked, and holds nothing")
     private final Investor government = new Investor() {
         @Override public String getName()  { return "City"; }
         @Override public double getCash()  { return cash; }
@@ -12830,6 +12740,7 @@ public class Game {
     }
 
     /** A harness's look at every auction the city runs, a sale or only a quote, with the bidders it ran on (IssueCapCheck, ASH4-A). Null in play. */
+    @OutlivesTheCity("a harness's look, hung on the game")
     java.util.function.BiConsumer<Auction.Bidders, Auction.Result> auctionProbeForTest;
 
     /**
@@ -14041,16 +13952,16 @@ public class Game {
        the source for the month the proceeds wait.
        ======================================================================= */
 
-    private final Rollover rollover = new Rollover();
+    private Rollover rollover = new Rollover();
 
     /** What the month's rollover sold short and did not raise (CD2), in words, for the inbox; the record of a month that has finished, not saved. */
-    private final java.util.List<String> rolloverShortNotes = new java.util.ArrayList<>();
+    private java.util.List<String> rolloverShortNotes = new java.util.ArrayList<>();
 
     /** The rollover's sales that came up short this month, one sentence each; empty when none did. */
     public java.util.List<String> getRolloverShortNotes() { return java.util.List.copyOf(rolloverShortNotes); }
 
     /** What the month's rollover paid a tail past the default cap for (D29, Filled or capped higher), in words, for the inbox; not saved. */
-    private final java.util.List<String> rolloverTailNotes = new java.util.ArrayList<>();
+    private java.util.List<String> rolloverTailNotes = new java.util.ArrayList<>();
 
     /** The rollover's sales that cleared past the default cap this month, one sentence each; empty when none did. */
     public java.util.List<String> getRolloverTailNotes() { return java.util.List.copyOf(rolloverTailNotes); }
@@ -14060,7 +13971,7 @@ public class Game {
      * building's bonds - for the time skip's report (CD2, slice 6): a record of
      * a month that has finished, cleared at the top of the next, not saved.
      */
-    private final java.util.List<TimeSkipReport.AutoSale> autoSalesThisMonth = new java.util.ArrayList<>();
+    private java.util.List<TimeSkipReport.AutoSale> autoSalesThisMonth = new java.util.ArrayList<>();
 
     /** The month's automatic sales, in the order they were made. */
     public java.util.List<TimeSkipReport.AutoSale> getAutoSalesThisMonth() { return java.util.List.copyOf(autoSalesThisMonth); }
@@ -16434,7 +16345,7 @@ public class Game {
      * The posts the staffing gate refused for want of workers that the wage is priced on as if they were offered
      * (LD1): see WantedPosts, and noteStaffingHold(), settleWantedPosts() and repriceLabour() below.
      */
-    private final WantedPosts wantedPosts = new WantedPosts();
+    private WantedPosts wantedPosts = new WantedPosts();
 
     /**
      * The schools. See Education - the other half of the labour market, and the
@@ -17099,7 +17010,7 @@ public class Game {
        ===================================================================== */
 
     /** Who is at risk of offending, and the thefts; runs in the crime step of the month. See Offending. */
-    private final Offending offending = new Offending();
+    private Offending offending = new Offending();
 
     /** The offenders' sort, for the harnesses that read past the getter below. */
     public Offending getOffending() { return offending; }
@@ -17261,7 +17172,7 @@ public class Game {
      * can be rebuilt from the month; this is a balance sheet and cannot, so it
      * is saved. See HouseholdBalance.
      */
-    private final HouseholdBalance householdBalance = new HouseholdBalance();
+    private HouseholdBalance householdBalance = new HouseholdBalance();
 
     /*
      * THE PEOPLE OUTSIDE THE FAMILIES (2026-09-11). Jerus: "a new household
@@ -17271,15 +17182,15 @@ public class Game {
      * how many are in each, and what share of a door's rent each pays. See
      * claude/the-people-the-books-left-out.md.
      */
-    private final Unemployment unemployment = new Unemployment();
+    private Unemployment unemployment = new Unemployment();
     public Unemployment getUnemployment() { return unemployment; }
 
     /** Who has been sick how long, and who it kills. See Sickness. */
-    private final Sickness sickness = new Sickness();
+    private Sickness sickness = new Sickness();
     public Sickness getSickness() { return sickness; }
 
     /** What people die of: the causes of 1900 and how history takes them away (R0b). See CausesOfDeath. */
-    private final CausesOfDeath causesOfDeath = new CausesOfDeath();
+    private CausesOfDeath causesOfDeath = new CausesOfDeath();
     public CausesOfDeath getCausesOfDeath() { return causesOfDeath; }
 
     /**
@@ -17301,7 +17212,7 @@ public class Game {
      * function of unemployment, and tight or under households, we need police,
      * and also prison." See Crime, and claude/crime-has-reasons.md.
      */
-    private final Crime crime = new Crime();
+    private Crime crime = new Crime();
     public Crime getCrime() { return crime; }
 
     /** Last month's dead who were orphans, and who had no home. See Unemployment.attributeDeaths(). */
@@ -17309,11 +17220,11 @@ public class Game {
     public double getLastOrphanDeaths()   { return lastOrphanDeaths; }
     public double getLastUnhousedDeaths() { return lastUnhousedDeaths; }
 
-    {
+    /** What the households' books read of the city, live: said of the new books, after forgetTheCity(). */
+    private void wireTheHouseholds() {
         householdBalance.setOutsideCensus(this::outsideHouseholds);
         householdBalance.setMoneyUnitSource(()->getDenomination().getUnit());
         householdBalance.setRentShares(this::rentShareOf);
-        families.setTypedRoom(legacy->getSectors().realEstate().housingMarket().roomLeft(this,legacy));
         householdBalance.setRentBills(c -> getSectors().realEstate().housingMarket().active()
                 ? getSectors().realEstate().housingMarket().rentFor(c.key(),housingCellCount(c)) : Double.NaN);
         // RES4: the bays a cell's households lease, billed beside the rent on the same count.
@@ -17549,7 +17460,7 @@ public class Game {
      * The city's account with the rest of the world. Phase one: measured, not
      * yet acted on. See ForeignAccounts.
      */
-    private final ForeignAccounts foreign = new ForeignAccounts();
+    private ForeignAccounts foreign = new ForeignAccounts();
 
     /**
      * Hot money, and the run on it. See CapitalFlows.
@@ -17559,24 +17470,24 @@ public class Game {
      * city's edge, and this decides what happens next. One is a ledger, the
      * other is a crowd.
      */
-    private final CapitalFlows hotMoney = new CapitalFlows();
+    private CapitalFlows hotMoney = new CapitalFlows();
 
     /**
      * The city's own savings abroad, the mirror of the crowd above. See
      * OutwardInvestment for why a surplus economy needs one.
      */
-    private final OutwardInvestment outward = new OutwardInvestment();
+    private OutwardInvestment outward = new OutwardInvestment();
 
     /**
      * Who owns the city's companies. See Equity: the households hold their
      * shares per cell, the world the rest; offerings run inside consider()
      * and capitaliseBank(), dividends in payDividends().
      */
-    private final Equity equity = new Equity();
+    private Equity equity = new Equity();
     public Equity getEquity() { return equity; }
 
     /** Where the shares change hands, with the bank as the dealer. See Exchange. */
-    private final Exchange exchange = new Exchange();
+    private Exchange exchange = new Exchange();
     public Exchange getExchange() { return exchange; }
 
     /**
@@ -17584,8 +17495,8 @@ public class Game {
      * issued what, who holds it, and the rule each participant trades by.
      * See BondMarket, and CorporateBond for the instrument.
      */
-    private final BondMarket bondMarket = new BondMarket();
-    private final EstateCustody estateCustody = new EstateCustody();
+    private BondMarket bondMarket = new BondMarket();
+    private EstateCustody estateCustody = new EstateCustody();
     public EstateCustody getEstateCustody() { return estateCustody; }
     public BondMarket getBondMarket() { return bondMarket; }
 
@@ -17596,13 +17507,14 @@ public class Game {
      * CorporateBond, its preferred and warrants on the Bank. See TreasuryFund,
      * and THE CITY'S FUND AND THE BANK'S RESCUE below.
      */
-    private final TreasuryFund fund = new TreasuryFund();
+    private TreasuryFund fund = new TreasuryFund();
     public TreasuryFund getFund() { return fund; }
 
     /** The readings the bond market is attached to, for a harness (CurveCheck, CD1). */
     BondMarket.Readings bondReadings() { return bondReadings; }
 
     /** What the bond market reads of the city, read live. */
+    @OutlivesTheCity("reads this game as it is asked, and holds nothing")
     private final BondMarket.Readings bondReadings = new BondMarket.Readings() {
         @Override public int month()                { return month; }
         @Override public double curve(int months)   { return debtManager.curveRate(months); }
@@ -17625,7 +17537,7 @@ public class Game {
      * charged, and READ at the top of the next one - which is why wages chase
      * it with a lag rather than reacting to a number struck the same instant.
      */
-    private final PriceIndex priceIndex = new PriceIndex();
+    private PriceIndex priceIndex = new PriceIndex();
 
     /* =====================================================================
        THE ANCHOR (0.7.42): what the city expects prices to do, and the
@@ -17643,7 +17555,7 @@ public class Game {
        (restrikeMoneyConstants()). The project's spec-inflation.md, sections
        2.1-2.5 and 3, is the design and its measurements.
        ===================================================================== */
-    private final Expectations expectations = new Expectations();
+    private Expectations expectations = new Expectations();
 
     /** Expected inflation, credibility and the expected price level. See Expectations. */
     public Expectations getExpectations() { return expectations; }
@@ -17806,7 +17718,7 @@ public class Game {
        is Game's: loaded once, on first ask, and a missing consumption.json
        gets an empty model rather than stopping the game.
        ===================================================================== */
-    private final Consumption consumption = new Consumption();
+    private Consumption consumption = new Consumption();
     private boolean consumptionLoaded;
 
     /** Loaded on first ask, so a caller never gets an empty model by arriving early. */
@@ -17837,7 +17749,7 @@ public class Game {
     }
 
     /** The basket per head, struck from the household statements each time the shops ask. See CityBasket. */
-    private final CityBasket cityBasket = new CityBasket();
+    private CityBasket cityBasket = new CityBasket();
 
     /** The basket's maker, for the harnesses that read past the getter below. */
     public CityBasket getCityBasket() { return cityBasket; }
@@ -17855,7 +17767,7 @@ public class Game {
        ===================================================================== */
 
     /** The rest of the world, which has its own inflation. See WorldEconomy. */
-    private final WorldEconomy world = new WorldEconomy();
+    private WorldEconomy world = new WorldEconomy();
 
     public WorldEconomy getWorldEconomy() { return world; }
 
@@ -17864,7 +17776,7 @@ public class Game {
     public CapitalFlows getCapitalFlows() { return hotMoney; }
 
     /** The rate a year ago, for spotting a run. Twelve months, kept as a ring; saved since XR1 (see rateHistoryToSave()). */
-    private final double[] rateHistory = new double[12];
+    private double[] rateHistory = new double[12];
     private int rateHistoryFilled;
 
     /** A shortfall smaller than this share of an order's cost is rounding, not a want of cash: buildFor() borrows nothing for it. */
@@ -17975,7 +17887,7 @@ public class Game {
      * Owned here rather than by EconomyManager because it lends to all three of
      * them: the sectors, the treasury and the households. See Bank.
      */
-    private final Bank bank = new Bank();
+    private Bank bank = new Bank();
     public Bank getBank() { return bank; }
 
     /** Commercial Banks standing now, counted from the buildings: a founded city has one before its first month opens it (bank.getBranches() is 0 until the month runs). */
@@ -18100,7 +18012,7 @@ public class Game {
     private java.util.Map<String, String> lastInvestment = new java.util.LinkedHashMap<>();
 
     /** What each sector spent on buildings this month, less what it sold back. */
-    private final java.util.Map<String, Double> sectorInvested =
+    private java.util.Map<String, Double> sectorInvested =
             new java.util.LinkedHashMap<>();
 
     public double getInvestedThisMonth(String sector) {
@@ -18335,10 +18247,11 @@ public class Game {
         reportSaves();
 
         SaveWriter.Job job = prepareSave(GameFiles.AUTOSAVE_SLOT, "Autosave - " + reason, true);
+        java.util.Queue<Written> written = savesWritten;   // this city's: one that lands after the next is founded is not the next one's news (NGR1)
         SaveWriter.shared().submit(job,
                 result -> {
                     System.out.println(GameFiles.slotLabel(GameFiles.AUTOSAVE_SLOT) + ": " + result.message());
-                    savesWritten.add(new Written(GameFiles.AUTOSAVE_SLOT, job.data().getMonth(), result));
+                    written.add(new Written(GameFiles.AUTOSAVE_SLOT, job.data().getMonth(), result));
                 });
         // A recorded city's history goes at the autosave's pace, from the snapshot the save already made (TR1; THE RECORDING).
         recordHistoryFrom(job);
@@ -18386,15 +18299,18 @@ public class Game {
     private record Written(int slot, int month, GameFiles.Result result) { }
 
     /** Results the writer's thread has finished, waiting for the FX thread to take them: see reportSaves(). */
-    private final java.util.concurrent.ConcurrentLinkedQueue<Written> savesWritten =
+    private java.util.concurrent.ConcurrentLinkedQueue<Written> savesWritten =
             new java.util.concurrent.ConcurrentLinkedQueue<>();
 
     /** The clock the floor is measured on (nanoseconds); checks give a city their own. */
+    @OutlivesTheCity("the clock the autosave's floor is read on: the window's, or a check's")
     private java.util.function.LongSupplier saveClock = System::nanoTime;
 
     /** When the last autosave was asked for, on saveClock; meaningless until autosavedYet. */
+    @OutlivesTheCity("the floor paces real time, and lives as long as the window does")
     private long lastAutosaveAt;
 
+    @OutlivesTheCity("the floor paces real time, and lives as long as the window does")
     private boolean autosavedYet;
 
     void useSaveClockForChecks(java.util.function.LongSupplier nanos) {
@@ -18463,6 +18379,7 @@ public class Game {
      * ====================================================================== */
 
     /** The player's Saves handed to the writer and not yet reported back by it. */
+    @OutlivesTheCity("counts the Saves in the writer's hands, whichever city they are of")
     private final java.util.concurrent.atomic.AtomicInteger playerSavesInWriter =
             new java.util.concurrent.atomic.AtomicInteger();
 
@@ -18483,10 +18400,11 @@ public class Game {
         if (playerSavesInWriter.get() > 0) awaitSaves();
 
         SaveWriter.Job job = prepareSave(slot, slotName, true);
+        java.util.Queue<Written> written = savesWritten;   // this city's, as an autosave's
         playerSavesInWriter.incrementAndGet();
         SaveWriter.shared().submit(job, result -> {
             System.out.println(GameFiles.slotLabel(slot) + ": " + result.message());
-            savesWritten.add(new Written(slot, job.data().getMonth(), result));
+            written.add(new Written(slot, job.data().getMonth(), result));
             playerSavesInWriter.decrementAndGet();
             done.accept(result);
         });
@@ -18739,6 +18657,8 @@ public class Game {
         dataSave.setRolloverCap(rollover.getCap());
         // ...and how the land office pays (0.7.6), the player's toggle.
         dataSave.setLandPaidFromVault(landPaidFromVault);
+        // ...and what it has paid for land since the last press (LPM1): the month to come books it.
+        dataSave.setLandMonth(landManager.getLandPurchasesThisMonth(), foreign.landMonthForSave());
         // ...and how the city was founded (0.7.10): its name, its money, the
         // treasury and the vault. The world's mean rides in its own array.
         dataSave.setFounding(founding);
@@ -18980,19 +18900,24 @@ public class Game {
     /** False from a load or from switching on until the first month is written: that write drops the months past it (the rewind) and takes the history with it. */
     private boolean recordedSinceLoad;
     /** True for the throwaway copy a replay shows (markReplayCopy): it never records and never writes the player's folder. */
+    @OutlivesTheCity("a replay's throwaway game stays one, whatever is loaded into it (TR1)")
     private boolean replayCopy;
     /** True while simulateMonths() runs its months: the recorder then waits for the writer rather than skipping a month. */
+    @OutlivesTheCity("set and cleared by the skip that is running")
     private boolean skipping;
     /** When the recording was started, in epoch milliseconds (its meta); 0 in a city loaded from a save, whose meta is on disk already. */
     private long recordingStartedAt;
     /** The files the recorder has handed the writer that are not yet written, by target: a task replaced while it waited is counted once, and its replacement removes it. */
+    @OutlivesTheCity("the files in the writer's hands, whichever city they are of")
     private final java.util.Set<Path> recordingsWaiting = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    @OutlivesTheCity("a lock")
     private final Object recordingRoom = new Object();
     /** Months the clock did not record because the writer was behind, since the city was built or loaded. */
     private int monthsNotRecorded;
     /** True while the clock is in a run of unrecorded months: the first of a run prints one line. */
     private boolean inUnrecordedRun;
     /** What the last recorded month cost the FX thread: the fill, the snapshot and the hand-over, in nanoseconds. */
+    @OutlivesTheCity("what the last recorded month cost the window")
     private volatile long lastRecordNanos;
 
     public boolean isRecording() { return recording; }
@@ -19005,9 +18930,11 @@ public class Game {
     }
 
     /** The recording's timeline: a load or switching on starts the next (TR2's review: a task of the one before cannot end this one). FX thread only. */
+    @OutlivesTheCity("counts the timelines, so a task of one before cannot end this one (TR2)")
     private int recordingTimeline;
 
     /** The timelines whose first write could not clear the old months: added on the writer's thread (Recording.monthTask), read by every recording task as it writes (submitRecording) and by recordForReplay(), which then ends the recording. */
+    @OutlivesTheCity("the timelines already broken, by the count above")
     private final java.util.Set<Integer> brokenTimelines = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Months the clock left out of the recording because the writer was behind (RECORD_BACKLOG). */
@@ -19801,8 +19728,10 @@ public class Game {
        maturity. The allotment is cleared with the settle.
        --------------------------------------------------------------------------- */
     /** A harness's look at the households either side of their share of the settle (HoldersCheck): false before, true after. Null in play. */
+    @OutlivesTheCity("a harness's look, hung on the game")
     java.util.function.Consumer<Boolean> settleProbeForTest;
     /** HoldersCheck's twin (BK1): true books no re-strike, as main did, so the harness can hold the two cities' figures side by side. False in play. */
+    @OutlivesTheCity("a harness's flag, set on the game")
     boolean restrikeOffForTest;
 
     private double householdsTakeTheirShare() {
@@ -20436,7 +20365,7 @@ public class Game {
     private double centralBankRanOff;
 
     /** ...and, with none of the city's term paper sold to add it on to, its par alone, quoted at the press: one issue per paper. */
-    private final java.util.List<ParAlone> centralBankAlone = new java.util.ArrayList<>();
+    private java.util.List<ParAlone> centralBankAlone = new java.util.ArrayList<>();
 
     /** Its par alone in one paper, on the terms of the rollover's quote for it. */
     private record ParAlone(RollsInto into, double par, DebtQuote quote) { }
@@ -20777,7 +20706,7 @@ public class Game {
     private double treasuryNotCash;
 
     /** The named non-budget movements, this month and last. See TreasuryJournal. */
-    private final TreasuryJournal treasuryJournal = new TreasuryJournal();
+    private TreasuryJournal treasuryJournal = new TreasuryJournal();
 
     /** Actual unclaimed property or issuer cash; no receivable/mark credits this sink (HT1). */
     private void receiveUnclaimedCash(double amount) {
@@ -21098,7 +21027,7 @@ public class Game {
      * What the treasury owes and has not paid, by line and by whom it is owed
      * - "LINE" or "LINE:sector" - in thousands. Saved; an old save has none.
      */
-    private final java.util.Map<String, Double> arrears = new java.util.LinkedHashMap<>();
+    private java.util.Map<String, Double> arrears = new java.util.LinkedHashMap<>();
 
     /** This month's arrears: refused and booked, and paid down. For the screens and the playtest. */
     private double arrearsRefusedThisMonth, arrearsPaidThisMonth;
@@ -21112,7 +21041,7 @@ public class Game {
      * arrearsPaid), struck at the settle and read when the month is recorded,
      * both inside the month - so not saved, like the month's total beside it.
      */
-    private final java.util.Map<String, Double> arrearsPaidTo = new java.util.LinkedHashMap<>();
+    private java.util.Map<String, Double> arrearsPaidTo = new java.util.LinkedHashMap<>();
 
     /**
      * The treasury's month with its central bank, first thing - inside the
@@ -21925,7 +21854,7 @@ public class Game {
        if (denomination.getUnit() != 1) populationManager.redenominate(1.0 / denomination.getUnit());
        families.adoptCarriedUnplaced();
        families.adoptCarriedDoubling();
-       // ...a game's Motoring outlives buildWorld(): the save's month of fuel, which at a founding is none, over another city's.
+       // ...the save's month of fuel, which at a founding is none.
        double[] fuel = carriedFuelMonth != null && carriedFuelMonth.length >= 3 ? carriedFuelMonth : new double[3];
        motoring.restoreFuel(fuel[0], fuel[1], fuel[2]);
        homeFuel.restoreSale(carriedHomeFuelSale);
@@ -22687,6 +22616,7 @@ public class Game {
             }
             economyManager.setBankTax(loaded.getBankTaxCharged());
             foreign.restore(loaded.getForeignAccounts());
+            foreign.restoreLandMonth(loaded.getLandAbroadSinceThePress());   // ...and the plots bought by hand since the last press (LPM1)
             restoreRateHistory(loaded.getRateHistory());
             /*
              * AN OLDER QUOTE WAS PRICED IN LOCAL MONEY (0.7.6), and it is
@@ -23285,6 +23215,7 @@ public class Game {
             landManager.restoreBridges(loaded.getBridges());
             landManager.restoreLandmasses(loaded.getLandmasses());
             landManager.clearMonth();
+            landManager.restoreLandPurchases(loaded.getLandPaidSinceThePress());   // ...but the plots bought by hand since the last press (LPM1)
 
             // The water rights (0.7.59), after the buildings and the land they
             // are reckoned from: a save from before them carries none, and is
@@ -24142,12 +24073,11 @@ public class Game {
        THE CURRENCY REFORM
        ===================================================================== */
 
-    private final Denomination denomination = new Denomination();
+    private Denomination denomination = new Denomination();
 
     /**
      * Seeds every money constant struck in founding dollars at a unit: the
-     * load path's list since the reform, and since FX4 also buildWorld()'s at
-     * 1, so a new city does not keep the last loaded city's unit.
+     * load path's list since the reform.
      */
     private void seedMoneyConstants(double unit) {
         buildingManager.seedConstants(unit);
