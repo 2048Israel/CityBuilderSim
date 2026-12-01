@@ -62,20 +62,28 @@ public final class MapWaitCheck {
         out.printf("%-112s %s%n", label, ok ? "OK" : "FAIL");
     }
 
-    public static void main(String[] args) throws Exception {
-        byte[] fixture = EarthCheck.resource(EarthCheck.FIXTURE);
-        check("fixture: the Earth's data is beside the classes", fixture != null);
-        if (fixture != null) {
-            reads(fixture);
-            bytesAndCounts(fixture);
-            failures(fixture);
-            priorities(fixture);
-            picture(fixture);
-            deposits(fixture);
-            window(fixture);
+    public static void main(String[] args) {
+        try {
+            sections();
+        } catch (Throwable t) {
+            t.printStackTrace(out);
+            check("the check runs to its end (" + t + ")", false);
         }
         out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
-        System.exit(fails == 0 ? 0 : 1);
+        System.exit(fails == 0 ? 0 : 1);             // the window's thread would keep the JVM
+    }
+
+    private static void sections() throws Exception {
+        byte[] fixture = EarthCheck.resource(EarthCheck.FIXTURE);
+        check("fixture: the Earth's data is beside the classes", fixture != null);
+        if (fixture == null) return;
+        reads(fixture);
+        bytesAndCounts(fixture);
+        failures(fixture);
+        priorities(fixture);
+        picture(fixture);
+        deposits(fixture);
+        window(fixture);
     }
 
     /* ----- the apparatus ----- */
@@ -676,8 +684,9 @@ public final class MapWaitCheck {
         w.tileTerrain(tx, ty, ground);
         AtomicInteger told = new AtomicInteger();
         gate.hold((pos, t) -> t.getName().equals("globe-picture"));
-        GlobePicture.prepare(d, told::incrementAndGet);
+        Run<Object> asks = Run.start("asks", () -> { GlobePicture.prepare(d, told::incrementAndGet); return null; });
         check("fixture: the picture's threads are in their reads", gate.stuck(1));
+        check("...and who asked for it waits for none of it", asks.ends() && asks.threw == null && gate.stuckNow() > 0);
         until(() -> gate.stuckNow() >= share);
         List<Thread> threads = named("globe-picture");
         check("no more than a share of the cores are at it, and one that waits for them (" + threads.size() + ")", threads.size() <= share + 1 && gate.stuckNow() <= share);
