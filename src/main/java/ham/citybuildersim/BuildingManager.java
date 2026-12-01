@@ -1800,22 +1800,24 @@ public class BuildingManager {
            See Good.LUXURY_TRADE and LuxuryRetail.
 
            COVERAGE PER DOLLAR IS DELIBERATELY WORSE THAN A GROCER'S. A
-           Convenience Store covers 480 people for $442k; a Boutique covers 7
+           Convenience Store covers 480 people for $442k; a Boutique covers 13
            pieces for $1,180k. Selling somebody a watch takes more floor, more
            staff and more of both per customer than selling them bread, and a
            city that wants to spend its money has to build for it rather than
            have it happen.
 
-           ...AND A POST SELLS ABOUT ONE PIECE A MONTH (LX1, 2026-11-17). Until
+           ...AND A POST SELLS ABOUT 1.6 PIECES A MONTH (LQ2). Until
            LX1 a Boutique covered 320 pieces with seven posts, so its payroll
            was 1-2% of its margin where BEA's other retail pays 41.7%; the
-           coverage is what eight staff sell and the building is held
+           coverage was struck to eight staff. LQ2's lower margin a piece is
+           0.537 of LX1's, so coverage rises by 1.86, from 7 to 13, to keep
+           payroll over margin at BEA's 41.7%; the building and posts are held
            (LuxuryRetail, WHAT A POST SELLS).
            =================================================================== */
         BuildingsTemplate boutique = new BuildingsTemplate("Boutique", BuildingType.LUXURY)
                 .setSector("Luxury Retail")
-                .makes(Good.LUXURY_TRADE, 7)            // customers served a month
-                .uses(Good.LUXURIES, 7)                 // one piece each, bought in
+                .makes(Good.LUXURY_TRADE, 13)           // customers served a month
+                .uses(Good.LUXURIES, 13)                // one piece each, bought in
                 .setCashCost(1180)
                 .setConstructionPoints(190)
                 .setConstructionMaterials(26)
@@ -1823,29 +1825,31 @@ public class BuildingManager {
                 .setWaterConsumption(1)
                 .setLandSqFt(6000)
                 .setRoadLoad(8)
-                .setStock(21)                           // three months on the shelf
+                .setStock(39)                           // three months on the shelf
                 .setJobs(JobType.NO_DIPLOMA, 2)
                 .setJobs(JobType.DIPLOMA, 5)
                 .setJobs(JobType.COLLEGE_BUSINESS, 1)
                 .setId(69);
-        boutique.setCoverage(7);
+        boutique.setCoverage(13);
         templates.add(boutique);
 
         /*
          * ...AND THE BIG ONE. Eleven times the customers on eighteen times
          * the money, so it is the worse buy per dollar at every size: the
          * planner scores coverage x margin over cost (LuxuryRetail.plan()),
-         * 80 over $21,600 against the Boutique's 7 over $1,180 (0.0037 a
-         * dollar against 0.0059; 0.19 against 0.27 before LX1), and reads no
+         * 149 over $21,600 against the Boutique's 13 over $1,180 (0.0069 a
+         * dollar against 0.0110), and reads no
          * city size, so it never chooses one while a Boutique can be staffed;
          * one stands only where something else places it (LX1's notes, a call).
-         * Its 91 posts cover 80 pieces a month since LX1, the Boutique's 0.88
-         * a post, where they covered 4,200.
+         * Its 91 posts cover 149 pieces a month since LQ2, about 1.6 a post
+         * like the Boutique. Both coverages rise by 1.86 as the margin a
+         * piece falls to 0.537, retaining BEA's 41.7% payroll share. LX1 had
+         * cut it from 4,200 to 80 pieces.
          */
         BuildingsTemplate departmentStore = new BuildingsTemplate("Department Store", BuildingType.LUXURY)
                 .setSector("Luxury Retail")
-                .makes(Good.LUXURY_TRADE, 80)
-                .uses(Good.LUXURIES, 80)
+                .makes(Good.LUXURY_TRADE, 149)
+                .uses(Good.LUXURIES, 149)
                 .setCashCost(21600)
                 .setConstructionPoints(2900)
                 .setConstructionMaterials(560)
@@ -1853,13 +1857,13 @@ public class BuildingManager {
                 .setWaterConsumption(18)
                 .setLandSqFt(90000)
                 .setRoadLoad(70)
-                .setStock(240)
+                .setStock(447)
                 .setJobs(JobType.NO_DIPLOMA, 34)
                 .setJobs(JobType.DIPLOMA, 46)
                 .setJobs(JobType.COLLEGE_BUSINESS, 9)
                 .setJobs(JobType.UNIV_FINANCE, 2)
                 .setId(70);
-        departmentStore.setCoverage(80);
+        departmentStore.setCoverage(149);
         templates.add(departmentStore);
 
 

@@ -52,7 +52,11 @@ The 40-step oracle is 115.450075165; the old due is 118.416813510, an excess
 of 2.966738345, exactly the dial's 10% share of the carried amount to the
 printed precision. All 9f fixture assertions passed. Nine new assertions
 failed. The tenth FundCheck failure is the untouched section 10 limit-posting
-fixture; diagnosis is delegated, not attributed to RB2.
+fixture. The helper confirmed theHand is byte-for-byte main's: Retail can
+already be at the 10% ownership cap, so the actual limit ticket lawfully
+lapses with no cap room. This exact assertion is already recorded under
+**HT1-H**, the current queued owner (not the historical FS13 sweep). Its
+archived suite line is [known]. No fixture or order-price rule is changed here.
 
 ## OP2 checkpoint
 
@@ -71,9 +75,56 @@ the intended 2.658537 Census-margin red; the first-decade wage, startup,
 money-audit and net-profit assertions pass. Its native exit is 4, as expected
 for that control (`target/LQ2-luxury-corrected-control.txt`).
 
-The full default trace comparison against the preserved main control is
-the next check, before either economic model change is compiled. OP2 is a
-local checkpoint, not a readiness declaration.
+The full default trace comparison is complete: **all eight raw CSV files
+are byte-for-byte identical**, verified by streaming comparison, size and
+SHA-256 by the helper. No columns, rows or precision were ignored. Both
+runs have seven monthly series of 2,404 consecutive rows, months 2–2,405;
+the borrow file has the same 34 events, months 106–2,348. The month file's
+SHA-256 is `dd0826cded52ba85d174c699efa76c8d20d40ce92093a91bb94d140a3c2254f7`.
+The control is main `0b0ed123e`; OP2's production code is `1c36c49a7`.
+OP2's LongPlaytest passed, native exit 0, in 2,719 seconds (primary run
+2,578 seconds), versus the control's 3,345 (primary 3,200). Only runtime moved.
+
+The OP2 archive is `target/LQ2-OP2-kept/op2-after-*`, completed at 16:10:48.
+Its compiled resource remained main's blob
+`ef7aef3b8d6aa0c560e6a46fbfbb92a6feaa93a7` during play; there was no working-directory
+catalogue override. LQ2/RB2 source edits were prepared while that compiled
+snapshot ran, with no compilation until it ended. The first combined build
+copied the new catalogue at 16:13:02 and compiled Game at 16:13:33, after
+the archived trace completed. This isolates OP2 from both economic changes.
+
+`./batch-check.sh --fast` on the combined economic changes passed, native
+exit 0, compile 131 seconds. The named final-model checks now follow.
+
+## LQ2 model proof
+
+LuxuryRetailCheck and BuildingDataCheck both pass, native exit 0. The settled
+planner multiple is 1.890244 against Census's 1.92, replacing the control's
+2.658537. Both shops retain the existing BEA band, 20.8–83.4% (0.417, factor 2):
+
+| Reading | Boutique | Department Store |
+|---|---:|---:|
+| Monthly capacity | 13 | 149 |
+| Posts | 8 | 91 |
+| Catalogue payroll / full margin | 33.5% | 32.9% |
+| Full margin / own wage per post | 2.98 | 3.04 |
+
+The town's unchanged two-Boutique fixture books 60.1% annual payroll over
+value added: 18.934 payroll on 32.695 gross margin less 1.179 power/water/upkeep.
+It sells and staffs all twelve measured months. The investor's additional
+Boutique estimate is a positive 2.4904 per month after 0.7758 running costs.
+
+The separate, naturally played first decade sells 1,449 pieces. All 87
+opening-staffed months pay their bill, total 62.445116, maximum opening-bill
+gap 0.000000000, with no missing snapshots. One newly staffed startup month
+has a zero opening bill and is included. All 119 monthly money audits close;
+net income after wages and tax is positive 108.048565. No household wealth,
+queue or retail hold is imposed on this early-city fixture.
+
+FundCheck passes its new value/preview/settlement sections, including the
+cashless carried-promise case: native exit 3 is only the existing HT1-H
+section-10 cap-room red. FundLedgerCheck passes, exit 0. Remaining related
+checks and explicit rollback mutations are recorded below as they complete.
 
 The helper confirms RB2's cause: `payTransfer` clears `toRaise` before striking
 the due on the raw value. Both Game's due and PolicyPreview use that same raw
@@ -95,7 +146,7 @@ StudentHousehold's allowance is 1e15; comparing totals at that scale would
 allow 64 ulps, or 8, and hide the fixture's recurring fee of 4. The contraction,
 expansion, stale-receipt and forbearance cases keep their original expected
 20, 10, 0, 96 and 100 amounts; the expansion also requires the paid component
-to exhaust exactly the original paid pool. No conservation/save check changed.
+to exhaust exactly the original paid pool. OP2 changes no conservation or save check.
 
 ★ The first draft of the new early-city check compared banked payroll with
 closing staffing and failed on main (87 paid of 88 closing-staffed months,
@@ -109,17 +160,81 @@ all first-decade money audits and the after-tax profit assertion remain.
 This fixes the new assertion's time of observation, without moving its city.
 
 The study's launcher had an obsolete injected-source anchor (`g.simulateMonths(1)`
-became `int completed = g.simulateMonths(1)`). ★ Use the existing primaryCreated
-and monthObserved hooks, retaining the last advanced month across reloads and
-excluding auxiliary cities/refused steps. LuxuryProbe and report.py are unchanged.
-`bash -n` passes. Supporting script count: 25 added / 20 removed lines.
+became `int completed = g.simulateMonths(1)`). The helper found that the existing
+after callbacks run after GovernmentPlayer, later than the study's observation.
+★ Preserve the original immediate-post-simulation point with an OUT-only
+LongPlaytest copy, requiring exactly one current insertion anchor. The wrapper
+tracks the primary city and last advanced month across reloads; its later
+callback covers an advancing fallback without double sampling. Auxiliary
+cities, founding snapshots and refused steps are excluded. LuxuryProbe and
+report.py are unchanged. The launcher now propagates Java's exit status.
+`bash -n` passes. Supporting script count: 29 added / 20 removed lines.
 
 An untouched main save was copied from this run's own TempDirs directory,
 never the player's saves: month 384, format 67, with history and map. The data
 JSON's SHA-256 is
 `7262b17b8f4935201568ff4dc2d8a1897ada89e9bbcf2d97336ac530a72ab728`.
-The kept scratch fixture is `target/LQ2-oldsave/`; it will be loaded into
-another GameFiles.scratch directory at slot 0 and played twelve months.
+The kept scratch fixture is `target/LQ2-oldsave/`; it was loaded into
+another GameFiles.scratch directory at slot 0 and played twelve months. The
+probe passes: format 67, month 384 to 396, all twelve money audits close
+(`target/LQ2-oldsave-proof.txt`, native exit 0).
+
+### RB2's save assertion follows the reserved value
+
+SaveFileCheck initially fails only its requirement for a positive *new*
+`toRaise` after the real sale. The helper traces the native fixture: the old
+withdrawal exceeds the whole lot's current earned value; proceeds pay part
+of that old withdrawal, while value less the old withdrawal is nonpositive.
+RB2 therefore correctly owes no new due. The final old assertion contradicts
+the rule this batch is required to implement.
+
+★ Keep the earned record, lot, buyer, cash and every conservation assertion.
+Add an independent `dueAt` oracle on gross value less positive old `toRaise`,
+prove that it is zero, and compare the actual due, payment and new carry.
+Save and load *before* settlement too, proving that a positive carried amount,
+dial, cash and monthly working survive exactly. Keep the existing second
+round trip with positive `transferPaidLate` and zero new carry, and keep the
+seven-slot old-save fallback. These two genuine phases preserve coverage of
+both positive saved fields. No conservation or save comparison is relaxed.
+
+The full repaired SaveFileCheck passes, native exit 0, 277 seconds; its kept
+log and suite are `target/LQ2-save-repaired-kept/`. The earlier archived
+`target/LQ2-model-checks/SaveFileCheck.log` deliberately remains the initial
+red, not this green rerun. PolicyPreviewCheck, ReadPathCheck and FundLedgerCheck
+also pass, native exit 0.
+
+### Rollback mutations
+
+All six named mutation runs return NEW-red exit 4; kept logs are
+`target/LQ2-mutants-20261201164647/`. The helper checks the owning sections:
+
+- OP2: reintroducing the inert true flag fails PolicyOpenCheck section 8.
+- LQ2: setting the ceiling to its floor fails LuxuryRetailCheck section 4
+  (1.250000 versus Census 1.92) and section 5 (net income -164.279278).
+  The mutant still pays all 68 opening wage bills and closes all 119 audits;
+  the actual after-tax profit law, rather than a missing fixture, rejects it.
+- RB2: returning gross value from the shared helper fails twelve section-9f
+  assertions, including both preview dials, settlement, and the cashless
+  carried promise. Due 118.416814 differs from the oracle's 115.450075.
+- The same gross-value mutation fails SaveFileCheck's new due oracle:
+  3.074956 versus zero, plus zero-new-carry and the settlement premise.
+- Clearing restored `toRaise` causes exactly the new positive-carry round
+  trip to fail. Clearing restored `transferPaidLate` causes exactly the
+  existing postsettlement round trip to fail. Each has one failure.
+
+The controller restores production source bytes in `finally`. The helper
+confirms all three files are byte-identical to their pre-mutation backups,
+and the active marker is absent. A fresh restored compile and owning harness
+rerun complete before any probe snapshot is made: `--fast`, PolicyOpenCheck,
+LuxuryRetailCheck and SaveFileCheck return native 0; FundCheck returns native
+3, only its recorded HT1-H section-10 red. The kept final logs and individual
+suites are `target/LQ2-final-checks-20261201171010/`. The restored compile
+takes 136 seconds; maps regenerate and Stale has zero firm findings.
+
+LQ2's source checkpoint includes the calibrated catalogue/built-ins, decimal
+ceiling display, two new luxury-check sections and the study launcher repair.
+Its three study runs follow on the pinned, merged model; the ensemble and
+dry run remain subject to the requested review/orchestrator sequence.
 
 ## For the manual
 

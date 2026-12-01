@@ -6861,7 +6861,7 @@ final class SectorScreen {
                         Formats.times(l.getMargin()), Formats.times(l.getTargetMargin()), wayWords(LuxuryRetail.MARGIN_SPEED)),
                 served(l.getServed(), l.getCoverage(), l.getWanted()),
                 "What a piece costs over what it lands at. The counters aim higher the more is wanted against what they "
-                + String.format("can serve, between %.2f× and %.0f×", LuxuryRetail.MARGIN_FLOOR, LuxuryRetail.MARGIN_CEILING)
+                + String.format("can serve, between %.2f× and %.1f×", LuxuryRetail.MARGIN_FLOOR, LuxuryRetail.MARGIN_CEILING)
                 + ", and the price moves a sixth of the way there a month.");
     }
 
