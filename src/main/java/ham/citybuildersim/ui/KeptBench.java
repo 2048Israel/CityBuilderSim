@@ -1119,6 +1119,28 @@ public final class KeptBench {
         return (System.nanoTime() - t) / 1e6;
     }
 
+    /** People, under a name of the harness's own (the tab KeptCheck's first sections draw by drawKept(); a Page of it for the panel, UX9). */
+    public Page people(String name) {
+        PeopleScreen s = ui.peopleScreen;
+        return new Page(name, "showPopulationInfoMenu", () -> s.pool, pool -> timed(pool, () -> s.drawPage(false)), () -> {
+            s.forget();
+            for (String fold : PEOPLE_FOLDS) s.detailsOpen.remove(fold);
+        });
+    }
+
+    /** People's folds, in the page's order. */
+    public static final List<String> PEOPLE_FOLDS = List.of("matrix", "outside", "ladder", "professions", "posts");
+
+    /** One of People's folds opened or closed, as a click on its toggle would. */
+    public void peopleFold(String name, boolean open) {
+        fold(ui.peopleScreen.detailsOpen, name, open);
+    }
+
+    /** Infrastructure's pages, in the strip's order. */
+    public static List<String> infraPages() {
+        return List.of(InfrastructureScreen.INFRA_PAGES);
+    }
+
     /** Infrastructure's tab: the page `infraPage` (and on Freight `freightDivision`) names, over its fold state. */
     public Page infrastructure() {
         InfrastructureScreen s = ui.infrastructureScreen;
@@ -2019,7 +2041,16 @@ public final class KeptBench {
         ui.servicesScreen.servicePage = page;
     }
 
-    /** One of Services' folds ("health:sick", "books:safety"...) opened or closed. */
+    /** Whether the page has what this fold lays out: the ladder's table where a stage has a seat, the prisons' statement where one stands (UX9: else the page is one line); the rest always. */
+    public boolean servicesFoldStands(String key) {
+        return switch (key) {
+            case "education:ladder" -> !ui.servicesScreen.noBasicStands();
+            case "safety:prisons" -> !ui.servicesScreen.noPrison();
+            default -> true;
+        };
+    }
+
+    /** One of Services' folds ("health:sick", "safety:police"...) opened or closed. */
     public void servicesFold(String key, boolean open) {
         fold(ui.servicesScreen.detailsOpen, key, open);
     }

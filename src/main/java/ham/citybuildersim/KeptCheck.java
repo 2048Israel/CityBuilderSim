@@ -1726,17 +1726,15 @@ public class KeptCheck {
         pageReshapedCaused(g, bench, page, 23, choices);
     }
 
-    /** The folds each sub-page of Services has, by "system/page" (a page not named has none). */
+    /** The folds each sub-page of Services has, by "system/page" (a page not named has none; the books pages are drawn whole since UX9). */
     static final String[][] SERVICES_FOLDS = {
             {"Health/Overview", "health:sick"}, {"Health/General care", "health:general"},
             {"Health/Childcare", "health:CHILDCARE"}, {"Health/Senior care", "health:SENIOR"},
-            {"Health/Death care", "health:death"}, {"Health/Books", "books:health"},
+            {"Health/Death care", "health:death"},
             {"Education/Basic ladder", "education:ladder"}, {"Education/College", "education:COLLEGE"},
             {"Education/University", "education:UNIVERSITY"}, {"Education/Professions", "education:professions"},
-            {"Education/Books", "books:education"},
-            {"Utilities/Overview", "utilities:power", "utilities:water"}, {"Utilities/Books", "books:utilities"},
-            {"Safety/Overview", "safety:causes"}, {"Safety/Police", "safety:police"}, {"Safety/Prisons", "safety:prisons"},
-            {"Safety/Books", "books:safety"}};
+            {"Utilities/Overview", "utilities:power", "utilities:water"},
+            {"Safety/Overview", "safety:causes"}, {"Safety/Police", "safety:police"}, {"Safety/Prisons", "safety:prisons"}};
 
     /** Sections 25 to 28: Services kept, every system's every sub-page and every fold on it. */
     static void services(Game g, KeptBench bench) throws Exception {
@@ -1752,12 +1750,94 @@ public class KeptCheck {
                 if (!row[0].equals(area + "/" + sub)) continue;
                 for (int k = 1; k < row.length; k++) {
                     String key = row[k];
-                    choices.add(new Choice(area + ", " + sub + ": the fold " + key + " opened", b -> { b.servicesFold(key, true); return null; }, true));
+                    // A page with nothing built is one line since UX9, with no fold to open: the fold opens where the model has what it lays out.
+                    boolean stands = fx(() -> bench.servicesFoldStands(key));
+                    if (!stands) System.out.println("  " + area + ", " + sub + " has nothing built: its page is one line, with no fold " + key);
+                    choices.add(new Choice(area + ", " + sub + ": the fold " + key + " opened", b -> { b.servicesFold(key, true); return null; }, stands));
                     choices.add(new Choice(area + ", " + sub + ": the fold " + key + " closed", b -> { b.servicesFold(key, false); return null; }));
                 }
             }
         }
         pageReshapedCaused(g, bench, page, 27, choices);
+    }
+
+    /**
+     * Sections 21, 25, 29, 33 and 82 in the panel (UX9): People, Household money, Services, Infrastructure and the land office drawn in their
+     * panel form month after month, reshaped, and drawn wide and back: each redraw equal to a page built new.
+     */
+    static void cityInThePanel(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== People, Services, Infrastructure and the land office in the panel (UX9) ===");
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            bench.narrow(true);
+            return null;
+        });
+        try {
+            KeptBench.Page people = fx(() -> bench.people("People in the panel")), money = fx(() -> bench.householdMoney("Household money in the panel"));
+            KeptBench.Page infra = fx(bench::infrastructure), services = fx(bench::services), land = fx(bench::land);
+            for (KeptBench.Page p : List.of(people, money, infra, services, land)) pageKeptCaused(g, bench, p, p == people || p == money ? 82 : p == infra ? 21 : p == services ? 25 : 29);
+
+            List<Choice> who = new ArrayList<>();
+            for (String fold : KeptBench.PEOPLE_FOLDS) {
+                who.add(choice("People's fold " + fold + " opened", b -> { b.peopleFold(fold, true); return null; }));
+                who.add(choice("...and " + fold + " closed", b -> { b.peopleFold(fold, false); return null; }));
+            }
+            who.add(choice("People wide", b -> { b.narrow(false); return null; }));
+            who.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            pageReshapedCaused(g, bench, people, 82, who);
+
+            List<String> cells = fx(bench::householdCells);
+            check("fixture: there are households to open the books of (" + cells.size() + ")", !cells.isEmpty());
+            List<Choice> purse = new ArrayList<>();
+            for (String v : KeptBench.householdViews()) purse.add(choice("the view " + v, b -> { b.householdView(v); return null; }));
+            if (!cells.isEmpty()) {
+                purse.add(choice("the first cell opened", b -> { b.householdCell(cells.get(0)); return null; }));
+                purse.add(choice("the last cell opened", b -> { b.householdCell(cells.get(cells.size() - 1)); return null; }));
+            }
+            purse.add(choice("no cell open", b -> { b.householdCell(""); return null; }));
+            purse.add(choice("Household money wide", b -> { b.narrow(false); return null; }));
+            purse.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            pageReshapedCaused(g, bench, money, 84, purse);
+
+            List<Choice> ways = new ArrayList<>();
+            for (String p : KeptBench.infraPages()) ways.add(choice("Infrastructure's " + p + " page", b -> { b.infraOpen(p, "All"); return null; }));
+            ways.add(choice("Freight on its Haulage division", b -> { b.infraOpen("Freight", "Haulage"); return null; }));
+            ways.add(choice("Freight on its Rail division", b -> { b.infraOpen("Freight", "Rail"); return null; }));
+            ways.add(choice("Freight wide", b -> { b.infraOpen("Freight", "All"); b.narrow(false); return null; }));
+            ways.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            pageReshapedCaused(g, bench, infra, 23, ways);
+
+            List<Choice> care = new ArrayList<>();
+            for (String[] pageOf : KeptBench.servicesPages()) care.add(choice(pageOf[0] + ", " + pageOf[1], b -> { b.servicesOpen(pageOf[0], pageOf[1]); return null; }));
+            care.add(choice("Services wide", b -> { b.narrow(false); return null; }));
+            care.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            pageReshapedCaused(g, bench, services, 27, care);
+
+            List<Choice> office = new ArrayList<>();
+            for (int side = 0; side < 4; side++) {
+                final int s = side;
+                office.add(choice("side " + side + " picked", b -> { b.landSide(s); return null; }));
+            }
+            office.add(choice("the offer at place 0 picked", b -> { b.landPlace(0); return null; }));
+            office.add(choice("no offer picked", b -> { b.landPlace(-1); return null; }));
+            office.add(choice("the best 1 to buy", b -> { b.landCount(1); return null; }));
+            office.add(choice("the best 12 to buy", b -> { b.landCount(12); return null; }));
+            office.add(new Choice("the details fold opened", b -> { b.landDetails(true); return null; }, true));
+            office.add(choice("the details fold closed", b -> { b.landDetails(false); return null; }));
+            office.add(choice("the office wide", b -> { b.narrow(false); return null; }));
+            office.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            pageReshapedCaused(g, bench, land, 31, office);
+            List<Integer> ids = fx(bench::landFundingIds);
+            if (ids != null) {
+                KeptBench.Page funding = fx(() -> bench.landFunding(ids));
+                pageReshapedCaused(g, bench, funding, 33, List.of(choice(funding.name() + " opened in the panel", b -> null)));
+            } else System.out.println("  the city can pay for the whole shelf: there is no funding page to draw in the panel");
+            KeptBench.Page fell = fx(() -> bench.landFellShort("bond", 1, 3));
+            pageReshapedCaused(g, bench, fell, 33, List.of(choice(fell.name() + " opened in the panel", b -> null)));
+        } finally {
+            fx(() -> { bench.narrow(false); return null; });
+        }
     }
 
     /* ============ FB12: the landmass table reached and kept (KP2b-N) ============ */
@@ -10662,6 +10742,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         money(g, bench);
         screensKP6(g, bench);
         booksInThePanel(g, bench);
+        cityInThePanel(g, bench);
         screensKP7(g, bench);
         researchFound(g, bench);
         researchFunding(g, bench);
