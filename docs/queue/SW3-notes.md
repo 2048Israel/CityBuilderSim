@@ -218,6 +218,35 @@ new-order/debt-room premise, and identical replay orders with zero drift.
 Its false-hold and borrowing checks remain zero. The helper traced that
 existing class without changing its fixture or any conservation law.
 
+`LongPlaytest` exits 3, known-red-only, after 2,028.5 seconds. It reached
+2,404 completed months and 2,404 collateral/funding audits; electricity and
+water revenue matched sector bills every month. Its only finding is DM5's
+recorded `a building on the map moved` class, three occurrences in
+m2390–2397: the worst draws 688 → 684 boxes with the count unchanged at
+688. All money fixtures pass, maximum post-strike drift is $0.00, and the
+save/reload upkeep audit passes. The households' identity passes all 240
+sampled months; the fund identity's worst relative error is 7.3e-12. A quiet
+late stretch prompted a read-only helper diagnosis; the run completed
+before any diagnostic JVM was needed. No process was killed or restarted.
+
+Main `47a920150` (0.9.246, UX9 with UX10) was fetched and merged in
+`ebcea240f`. A helper compared the incoming non-UI production changes:
+they are read-only display helpers with no simulation callers. The shared
+BuildingManager addition is `getFoundingOfficers`, away from SW3's quote
+methods; there is no production conflict. The generated indexes conflicted
+and are regenerated from the combined source. The named evidence above
+is from the same production model, with the pre-merge UI; the merged tree
+gets its own final fast check and the later full dry run. No allocation,
+booking or saved-state path changed in the merge.
+
+The merged tree's final `./batch-check.sh --fast` exits 0: compile 90 s,
+maps regenerated, Stale zero firm findings (219 soft). Its kept batch log
+is `target/sw3/final-fast.log`. The indexes are generated verbatim; their
+Markdown blockquote blanks and hard-break spaces are generator output.
+The ensemble and full ALL dry run are deliberately still owed at this
+provisional handoff. The stranger's SHIP releases the ensemble; the
+orchestrator places the later dry run.
+
 Independent mutations restore the production source between runs. The
 owner wrapper calls the new sections of their existing harnesses; it does
 not duplicate their laws in a separate check. Final green owner run:
