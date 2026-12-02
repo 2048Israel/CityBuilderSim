@@ -1495,6 +1495,11 @@ source/head records are `target/sw3/wm2-final-fast*`. All parent and
 helper jobs have ended. Own code remains the reviewed SHIP source,
 with Main inheritance and validation records following it. The
 provisional marker remains, and the explicit 80 box go is still pending.
+Main advances during final validation to `77376cddf`, changing only
+`docs/queue/UX21.md`. This records-only update is merged as well; the
+source, fixture, resource, tool and build diff from the validated model
+is empty. ★ Retain the completed checks and byte proof without another
+JVM for an unrelated inherited brief. No new runtime verdict is claimed.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
