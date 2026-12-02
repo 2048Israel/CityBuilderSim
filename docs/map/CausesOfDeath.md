@@ -1,6 +1,6 @@
 # CausesOfDeath.java - 761 lines · 36 methods · 43 constants · model
 
-`ham/citybuildersim/CausesOfDeath.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CausesOfDeath.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The causes of death of 1900, and how history and the city take them away.
 > 

@@ -1,6 +1,6 @@
 # PlaceBench.java - 407 lines · 47 methods · 3 constants · interface
 
-`ham/citybuildersim/ui/PlaceBench.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PlaceBench.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Placing on the map in the real window, for MapHooksCheck 14: a tile picked on Build's page and its card's button pressed, the pointer
 > put on the map, and what the ghost says there (UX7).

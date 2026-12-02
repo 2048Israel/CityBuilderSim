@@ -1,6 +1,6 @@
-# OpeningPoliciesCheck.java - 547 lines · 33 methods · 4 constants · harnesses
+# OpeningPoliciesCheck.java - 550 lines · 33 methods · 4 constants · harnesses
 
-`ham/citybuildersim/OpeningPoliciesCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OpeningPoliciesCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The opening policies hold: a founding offers its promises before the first month, a promise set there is the policy
 > screen's and stands from the first month, and a skip is the founding as it was (ui/OpeningPolicies).
@@ -40,7 +40,7 @@
 >      Subsidies scrolling in its place, an unchanged redraw moving and making nothing, the kept draw as one made new,
 >      and the panel and its buttons where they were whatever is staged.
 
-**Uses:** [OpeningBench](OpeningBench.md) (36), [Game](Game.md) (28), [Founding](Founding.md) (14), [TaxPolicy](TaxPolicy.md) (7), [Unemployment](Unemployment.md) (7), [SaveFileCheck](SaveFileCheck.md) (6), [SteadyBench](SteadyBench.md) (6), [Sectors](Sectors.md) (2), [Sector](Sector.md) (2), [EconomyManager](EconomyManager.md) (2), [Money](Money.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [TempDirs](TempDirs.md) (1)
+**Uses:** [OpeningBench](OpeningBench.md) (36), [Game](Game.md) (28), [Founding](Founding.md) (14), [TaxPolicy](TaxPolicy.md) (7), [Unemployment](Unemployment.md) (7), [SaveFileCheck](SaveFileCheck.md) (6), [SteadyBench](SteadyBench.md) (6), [Sectors](Sectors.md) (2), [Sector](Sector.md) (2), [EconomyManager](EconomyManager.md) (2), [Money](Money.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [PolicyPreview](PolicyPreview.md) (1), [TempDirs](TempDirs.md) (1)
 
 ## Sections
 
@@ -52,9 +52,9 @@
 | 252 | · 4 |
 | 290 | · 5 |
 | 317 | · 8 |
-| 399 | · 6 |
-| 421 | · 7 |
-| 466 | · the fixtures |
+| 402 | · 6 |
+| 424 | · 7 |
+| 469 | · the fixtures |
 
 ## Constants
 
@@ -75,7 +75,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 56 | 492 | **type** `public final class OpeningPoliciesCheck` | The opening policies hold: a founding offers its promises before the first month, a promise set there is the policy screen's and stands from the first month, and a skip is the founding as it was (ui/OpeningPolicies). |
+| 56 | 495 | **type** `public final class OpeningPoliciesCheck` | The opening policies hold: a founding offers its promises before the first month, a promise set there is the policy screen's and stands from the first month, and a skip is the founding as it was (ui/OpeningPolicies). |
 | 62 | 3 | **type** `record Dial(String card, String page, double step, int presses, String set, java.util.function.ToDoubleFunc...` | The five dials: their card, their PROMISES page, their step, how many times this presses +, how the card's own button starts. |
 | 63 | 1 | `double want()` _(in OpeningPoliciesCheck.Dial)_ |  |
 | 79 | 1 | `private OpeningPoliciesCheck()` |  |
@@ -114,45 +114,45 @@
 |---:|---:|---|---|
 | 292 | 24 | `static void lastCity() throws Exception` |  |
 
-### 8 (lines 317-398)
+### 8 (lines 317-401)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 320 | 1 | `static boolean says(List<String> card, String starts)` | Whether a card's words hold one that starts with this. |
-| 323 | 25 | `static void standsOn(String where, OpeningBench b, Game g, String card) throws Exception` | The words of a founded city's card that stand on a figure no month may have struck, on the popup or on the Policy tab. |
-| 349 | 49 | `static void beforeTheFirstMonth() throws Exception` |  |
+| 323 | 28 | `static void standsOn(String where, OpeningBench b, Game g, String card) throws Exception` | The words of a founded city's card that stand on a figure no month may have struck, on the popup or on the Policy tab. |
+| 352 | 49 | `static void beforeTheFirstMonth() throws Exception` |  |
 
-### 6 (lines 399-420)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 401 | 19 | `static void saved() throws Exception` |  |
-
-### 7 (lines 421-465)
+### 6 (lines 402-423)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 423 | 42 | `static void stillAndFits() throws Exception` |  |
+| 404 | 19 | `static void saved() throws Exception` |  |
 
-### the fixtures (lines 466-547)
+### 7 (lines 424-468)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 468 | 1 | `static Game game(String label)` |  |
-| 470 | 6 | `static OpeningBench bench(Game g, double w, double h) throws Exception` |  |
-| 477 | 3 | `static void found(OpeningBench b, Founding f) throws Exception` |  |
-| 481 | 1 | `static TaxPolicy policy(Game g)` |  |
-| 483 | 1 | `static Sector sector(Game g, String key)` |  |
-| 485 | 4 | `static boolean nothingPromised(Game g)` |  |
-| 490 | 3 | `static boolean onlyProtected(Game g)` |  |
-| 494 | 7 | `static List<String> quietWords(OpeningBench b, String card)` |  |
-| 502 | 3 | `static boolean inside(double[] box, int[] size)` |  |
-| 506 | 3 | `static boolean in(double[] box, double[] of)` |  |
-| 510 | 4 | `static boolean same(double[] a, double[] b)` |  |
-| 515 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
-| 521 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written. |
-| 527 | 9 | `static<T> T quietly(Callable<T> c) throws Exception` |  |
-| 537 | 3 | `static void close(String label, double actual, double expected)` |  |
-| 541 | 1 | `static void check(String label, boolean ok)` |  |
-| 543 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 426 | 42 | `static void stillAndFits() throws Exception` |  |
+
+### the fixtures (lines 469-550)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 471 | 1 | `static Game game(String label)` |  |
+| 473 | 6 | `static OpeningBench bench(Game g, double w, double h) throws Exception` |  |
+| 480 | 3 | `static void found(OpeningBench b, Founding f) throws Exception` |  |
+| 484 | 1 | `static TaxPolicy policy(Game g)` |  |
+| 486 | 1 | `static Sector sector(Game g, String key)` |  |
+| 488 | 4 | `static boolean nothingPromised(Game g)` |  |
+| 493 | 3 | `static boolean onlyProtected(Game g)` |  |
+| 497 | 7 | `static List<String> quietWords(OpeningBench b, String card)` |  |
+| 505 | 3 | `static boolean inside(double[] box, int[] size)` |  |
+| 509 | 3 | `static boolean in(double[] box, double[] of)` |  |
+| 513 | 4 | `static boolean same(double[] a, double[] b)` |  |
+| 518 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
+| 524 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written. |
+| 530 | 9 | `static<T> T quietly(Callable<T> c) throws Exception` |  |
+| 540 | 3 | `static void close(String label, double actual, double expected)` |  |
+| 544 | 1 | `static void check(String label, boolean ok)` |  |
+| 546 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 

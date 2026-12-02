@@ -1,6 +1,6 @@
 # FinancesPanelCheck.java - 918 lines · 37 methods · 8 constants · harnesses
 
-`ham/citybuildersim/FinancesPanelCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FinancesPanelCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is
 > the model's and the row's it stands over, every table adds up to its totals row, and what the fund made is what its
