@@ -1559,6 +1559,43 @@ pending. Ship validation, pick and scratch publication pass; pick is
 ALL 293, BuildingManager 141 readers, review line unchanged. SW5-SW7
 remain before UI, no own known-red row is added, and the provisional
 marker remains. The helper and all parent jobs have ended.
+## Shutdown checkpoint: 2026-12-02 16:18 Atlantic
+
+The orchestrator's urgent 16:16 instruction holds all new harnesses,
+merges and JVMs while Jerus uses the laptop; it will be offline until
+21:30. This checkpoint is committed and pushed on batch/SW3 before
+ending the turn. No harness, merge or JVM is started for this checkpoint.
+
+Standing source before this note is `8a19b6f22`, already pushed with a
+clean tree: CRL2 Main `2323f9252` merged, format/oldest-loadable 68,
+no SW3 saved field or additional format bump. Own code remains the
+reviewed SHIP source at `62bcd6ecc`, with subsequent Main inheritance.
+The latest fast and six named integration checks pass as recorded
+above. The fresh WM2 passive proof remains recorded with the bounded
+scope and CRL2 source-path qualification above. The ship file retains
+its provisional marker; pick remains ALL 293. No ensemble, 80, dry run
+or gate has started. The newest published baseline is still
+`docs/ensemble/0.9.255.md`.
+
+All SW3 parent runs and helper SW3-prep turn 8 have already ended.
+There is no active own job to stop, so no termination is issued against
+an old PID that another process could now own. The latest completed
+calls are crl2-merge-fast and crl2-integration; their logs, source/head,
+raw compile, suite and PID records remain under `target/sw3/`.
+No temporary source, registry change or uncommitted model work remains.
+
+Next step on MemWatch's resume after 21:30: read the bus and this
+checkpoint, then follow the orchestrator's current instruction. Box
+runs still require its explicit go after 21:30; the time alone is not
+a go. Before the authorized 80, merge any subsequently shipped Main
+when allowed, assess actual changed boundaries and validate as needed,
+then push the final source. Run the 80 on the box only, comparing to
+the newest published baseline, capturing literal months 1-24 and the
+same run's ZERO_HOT seeds 9/15. Commit its baseline and notes, then ask
+for the separate ALL dry-run go. Keep the marker until those stages
+are complete; after the dry run only notes/ship may change, gate-run
+on the first line, marker removal last in its own commit. Do not call
+this batch ready at this shutdown checkpoint.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
