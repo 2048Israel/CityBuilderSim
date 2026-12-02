@@ -4401,14 +4401,7 @@ final class MapView {
             hideBuyCard();
             return;
         }
-        CityLand land = ui.game.getCityLand();
-        LandReads.Offers fields = !land.key().earth() ? landReads(land).offers(land, listed(ids))
-                : offerRead.get(readKey(new OfferRead(ui.game.getLandManager().getMarket().getNextOfferId(), List.copyOf(ids))), () -> {
-            CityLand copy = land.copy();
-            List<LandParcel> parcels = List.copyOf(listed(ids));
-            LandReads reader = landReads(land);
-            return () -> reader.offers(copy, parcels);
-        });
+        LandReads.Offers fields = offerFields(ids);
         if (fields == null) {
             receiptShown = false;
             cardFor = cardKey(ids);
@@ -4432,6 +4425,18 @@ final class MapView {
         buyBox.getChildren().setAll(ui.landScreen.mapCardNode(m, this));
         Kept.give(buyBox.visibleProperty(), true);
         layoutBuyCard();
+    }
+
+    /** Drawing and Enter must use the same complete answer for the current selection (MWT2). */
+    private LandReads.Offers offerFields(List<Integer> ids) {
+        CityLand land = ui.game.getCityLand();
+        return !land.key().earth() ? landReads(land).offers(land, listed(ids))
+                : offerRead.get(readKey(new OfferRead(ui.game.getLandManager().getMarket().getNextOfferId(), List.copyOf(ids))), () -> {
+            CityLand copy = land.copy();
+            List<LandParcel> parcels = List.copyOf(listed(ids));
+            LandReads reader = landReads(land);
+            return () -> reader.offers(copy, parcels);
+        });
     }
 
     /** The card put away. */
@@ -4740,7 +4745,10 @@ final class MapView {
         if (k == KeyCode.ENTER && !receiptShown) {
             List<Integer> ids = picks.live(ui.game);
             if (picks.pricing()) return true;
-            LandScreen.MapCard m = ids.isEmpty() ? null : ui.landScreen.mapCard(ids);
+            if (ids.isEmpty()) return false;
+            LandReads.Offers fields = offerFields(ids);
+            if (fields == null) return true;
+            LandScreen.MapCard m = ui.landScreen.mapCard(ids, fields.types());
             if (m == null) return false;
             ui.landScreen.mapCardPress(m, this);
             return true;

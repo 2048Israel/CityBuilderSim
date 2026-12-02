@@ -67,6 +67,16 @@ Seven valid assertion-red mutations are kept (exit 4, not a compile failure or t
 
 The helper ended all jobs and restored its temporary production edits. Its `target/mutate.ps1 -Resume -StopAt 23:59` and `target/mutations/` journal/case logs are copied here as `target/MWT2-mutate-resume.ps1` and `target/MWT2-mutations/`; the original helper worktree is `../mwt2-trace`. **Before resuming, sync the final production files and tests, refresh the mutation base, and validate each replacement still matches exactly once** (MapRead's worker guard changed with bounded Request storage). Obtain the post-boot slot, finish the required proofs and meaningful optional guards, and run the 49-harness pick. The starter's 04:49:18 mail directs merging new main `e7c11341a` (UX17, 0.9.251) after boot; the current branch is merged through `222cb4ea1`. Refresh the pick after that merge; never run `--pick` if it becomes ALL. Review, the selected checks and the go are still owed before dropping the marker. No ensemble is owed; no dry run is owed for the current non-ALL pick.
 
+## Stranger review mends, 2026-12-02
+
+The review returned MENDS for three real gaps: a single positive listed offer still took `row()` through `sitesOnByType`, Enter rebuilt the card synchronously and could act while its fields were pending, and replacing the latest copied input did not bound the number of queued jobs. The original negative-id draft fixture skipped the single-offer row. Main `76d154f91` was merged before these mends (`58a342bf2`); only generated map records conflicted, and main's copies were kept for regeneration.
+
+- ★ Pass the same complete worker field counts into the single-offer row as into the aggregate deposits. The ordinary Land list's existing row overload keeps its own caller contract.
+- ★ Drawing and Enter share `offerFields(ids)`, keyed by the current game, land, owned-ground stamp, month, listing and selection. Enter consumes the key without an action while that answer is absent; once complete it composes current prices and funding with those supplied field counts. A failed read also permits no purchase.
+- ★ Coalesce each `MapRead` into an atomic latest request and one queued successor behind an active read. The worker releases the queue slot before claiming the latest request, so a replacement either reaches that job or schedules a successor; no lock is added. Publishing still checks the originating ticket, and forgetting does not remove or wait for a worker job. The earlier snapshot bound was real but insufficient to bound the executor backlog.
+
+The helper owns the positive listed-offer fixture, held/cold Enter checks, queue-pressure check and strict assertion-red mutations. The final pick waits for the orchestrator's box order (SFP1, UX12, AP12, then MWT2); no pick or dry run is started ahead of that go.
+
 ## For the manual
 
 Pointer words appear when the ground has been read; moving elsewhere or leaving the map cannot bring back an old place's words. An offer card says “Reading the ground…” until its fields are ready, then fills itself without another click. The island hatch appears when its ground is ready. The build ghost continues to say “the map is being drawn” for ground that is not yet available. No manual files are changed here.

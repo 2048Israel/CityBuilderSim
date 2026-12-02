@@ -824,12 +824,18 @@ final class LandScreen {
     }
 
     Row row(LandParcel p, LandParcel office, LandParcel richest) {
+        return row(p, office, richest, null);
+    }
+
+    /** The map's one-offer row uses its complete worker answer, as its aggregate deposit line does (MWT2). */
+    private Row row(LandParcel p, LandParcel office, LandParcel richest, java.util.Map<Resource, long[]> fieldTypes) {
         Game g = ui.game;
         boolean vault = g.isLandPaidFromVault();
         double rate = g.getForeignAccounts().getRate();
         double km2 = p.getKm2();
         CityLand land = g.getCityLand();
-        List<DepositWords> deposits = depositWords(p::getSites, p::getAmount, r -> land.sitesOnByType(p, r));
+        List<DepositWords> deposits = depositWords(p::getSites, p::getAmount,
+                r -> fieldTypes == null ? land.sitesOnByType(p, r) : fieldTypes.get(r));
         int shown = Math.min(deposits.size(), ROW_DEPOSITS);
         if (shown == 2 && deposits.get(0).words().length() + deposits.get(1).words().length() > ROW_DEPOSIT_CHARS) shown = 1;
         String more = deposits.size() > shown ? "+" + (deposits.size() - shown) : "";
@@ -3029,7 +3035,7 @@ final class LandScreen {
         for (LandParcel p : parcels) (p.getId() < 0 ? draftPicks : offerPicks).add(p);
         LandParcel first = offerPicks.isEmpty() ? parcels.get(0) : offerPicks.get(0);
         boolean one = parcels.size() == 1 && draftPicks.isEmpty(), vault = c.vault();
-        Row row = one ? row(first, officeBest(), market.richest(Resource.IRON)) : null;
+        Row row = one ? row(first, officeBest(), market.richest(Resource.IRON), fieldTypes) : null;
         String title = LandMap.pickTitle(parcels, market.getLevel());
         int blocks = 0;
         double dKm2 = 0, dDry = 0, dFresh = 0, dSea = 0, dUsd = 0;

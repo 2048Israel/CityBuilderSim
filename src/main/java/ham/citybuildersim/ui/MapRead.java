@@ -2,6 +2,8 @@ package ham.citybuildersim.ui;
 
 import java.util.Objects;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -9,8 +11,9 @@ import java.util.function.Supplier;
  * One current map input's complete answer, handed from a worker to the screen (MWT2).
  *
  * WHY THIS EXISTS. A late hover must never replace a newer one, and a cold or failed read must never be retried every frame.
- * Only the screen touches the key and answer; the worker sees a volatile ticket, skips superseded jobs, and publishes through
- * the screen's queue. Forgetting interrupts nobody and waits for nothing. A different key, or forgetting, permits a retry.
+ * Only the screen touches the key and answer; the worker takes the latest request and publishes through the screen's queue.
+ * At most one job waits behind an active reader. Forgetting interrupts nobody and waits for nothing. A different key, or
+ * forgetting, permits a retry.
  */
 final class MapRead<T> {
     private final Executor away;
@@ -18,9 +21,10 @@ final class MapRead<T> {
     private final Runnable ready;
     private Object key;
     private volatile Object ticket;
-    /** Queued jobs keep a ticket alone; only the latest preparation and an active reader can retain copied land. */
+    /** Only the latest preparation and an active reader can retain copied land. */
     private record Request<T>(Object ticket, Object key, Supplier<T> read) { }
-    private volatile Request<T> request;
+    private final AtomicReference<Request<T>> request = new AtomicReference<>();
+    private final AtomicBoolean queued = new AtomicBoolean();
     private T answer;
     private boolean pending;
     private java.util.Map<Object, T> pinned;
@@ -37,40 +41,43 @@ final class MapRead<T> {
         Object now = new Object();
         ticket = now;
         key = wanted;
-        request = null;
+        request.set(null);
         answer = pinned == null ? null : pinned.get(wanted);
         if (answer != null) {
             pending = false;
             return answer;
         }
         pending = true;
-        request = new Request<>(now, wanted, prepare.get());
-        away.execute(() -> {
-            Request<T> work = request;
-            if (work == null || work.ticket() != now || ticket != now) return;
-            T result = null;
-            try {
-                result = work.read().get();
-            } catch (RuntimeException | Error e) {
-                System.out.println("The map's ground could not be read aside: " + e);
-            }
-            T got = result;
-            Object readKey = work.key();
-            back.accept(() -> {
-                if (ticket != now) return;
-                request = null;
-                answer = got;
-                if (pinned != null && got != null) pinned.put(readKey, got);
-                pending = false;
-                ready.run();
-            });
-        });
+        request.set(new Request<>(now, wanted, prepare.get()));
+        if (queued.compareAndSet(false, true)) away.execute(this::read);
         return null;
+    }
+
+    private void read() {
+        // Release the queue slot before claiming the latest input: a concurrent replacement either reaches this job or
+        // schedules one successor. Releasing it afterwards could strand an input whose producer saw the occupied slot.
+        queued.set(false);
+        Request<T> work = request.getAndSet(null);
+        if (work == null || ticket != work.ticket()) return;
+        T result = null;
+        try {
+            result = work.read().get();
+        } catch (RuntimeException | Error e) {
+            System.out.println("The map's ground could not be read aside: " + e);
+        }
+        T got = result;
+        back.accept(() -> {
+            if (ticket != work.ticket()) return;
+            answer = got;
+            if (pinned != null && got != null) pinned.put(work.key(), got);
+            pending = false;
+            ready.run();
+        });
     }
 
     void forget() {
         ticket = null;
-        request = null;
+        request.set(null);
         key = null;
         answer = null;
         pending = false;
