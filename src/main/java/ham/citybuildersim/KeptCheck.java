@@ -7111,6 +7111,67 @@ public class KeptCheck {
     }
 
     /**
+     * KPZ1: the Bank's Profit waterfall (WalkRows) draws a one-pixel axis at the walk's zero line. An axis kept from a walk below zero (it
+     * stands right of the bar's edge) and handed a walk that never goes below zero, or a zero range, must be the axis a page built new
+     * has - the same signature, the same bits on every double, the same bounds and pixels, and nothing made by an unchanged redraw - and
+     * a kept axis at another zero line must part from it, so that every comparison is shown to see an axis that is somewhere else.
+     * Its checks count; none throws.
+     */
+    static void walkAxisProof(Game g) throws Exception {
+        System.out.println("\n--- KPZ1: a waterfall's axis kept from a walk below zero, against the walk built new ---");
+        KeptBench isolated = fx(() -> new KeptBench(g));
+        try {
+            KeptBench.WalkAxisProbe probe = fx(isolated::walkAxisProbe);
+            walkAxisDetail("to a walk that never goes below zero", probe.neverBelow());
+            walkAxisDetail("to a zero range", probe.zeroRange());
+            walkAxisDetail("control: to a walk below zero by another low, against the walk that never goes below zero built new", probe.control());
+            walkAxisDetail("control: to the walk that never goes below zero, its axis alone then moved a pixel", probe.moved());
+            check("KPZ1 fixture: a walk below zero stands its axis right of the bar's edge (translateX " + probe.neverBelow().fromAxis() + ")",
+                    probe.neverBelow().fromAxis() > 0 && probe.zeroRange().fromAxis() > 0 && probe.control().fromAxis() > 0);
+            check("KPZ1 fixture: a walk that never goes below zero, and a zero range, built new stand the axis at the bar's edge (translateX "
+                    + probe.neverBelow().freshAxis() + ", " + probe.zeroRange().freshAxis() + ")",
+                    probe.neverBelow().freshAxis() == 0 && probe.zeroRange().freshAxis() == 0);
+            check("KPZ1 fixture: a walk below zero by another low stands its axis at another place right of the edge (translateX "
+                    + probe.control().keptAxis() + ")", probe.control().keptAxis() > 0 && probe.control().keptAxis() != probe.control().fromAxis());
+            walkAxisChecks("walked to one that never is", probe.neverBelow());
+            walkAxisChecks("walked to a zero range", probe.zeroRange());
+            KeptBench.WalkAxisMove c = probe.control();
+            String found = "kept axis " + c.keptAxis() + ", built new " + c.freshAxis();
+            check("KPZ1 control: an axis kept at another zero line parts from the walk built new: its signature", c.signatureDifference() != null, found);
+            check("KPZ1 control: an axis kept at another zero line parts from the walk built new: its bits", c.bitsDifference() != null, found);
+            check("KPZ1 control: an axis kept at another zero line parts from the walk built new: its pixels", !c.samePixels(), found);
+            KeptBench.WalkAxisMove m = probe.moved();
+            String movedFound = "kept axis " + m.keptAxis() + ", built new " + m.freshAxis();
+            check("KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its signature",
+                    m.signatureDifference() != null, movedFound);
+            check("KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its bits",
+                    m.bitsDifference() != null, movedFound);
+            check("KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its pixels",
+                    !m.samePixels(), movedFound);
+        } finally { fx(() -> { isolated.release(); return null; }); }
+    }
+
+    /** One move's axis and first differences, as indented detail lines. */
+    private static void walkAxisDetail(String move, KeptBench.WalkAxisMove m) {
+        System.out.println("  " + move + ": the axis stood at translateX " + m.fromAxis() + ", is now " + m.keptAxis() + " kept and "
+                + m.freshAxis() + " built new");
+        System.out.println("    first signature difference: " + m.signatureDifference());
+        System.out.println("    first bit difference: " + m.bitsDifference());
+        System.out.println("    first bounds difference: " + m.boundsDifference() + "; same pixels " + m.samePixels()
+                + "; an unchanged redraw made " + m.madeAgain());
+    }
+
+    private static void walkAxisChecks(String move, KeptBench.WalkAxisMove m) {
+        String of = "KPZ1: an axis kept from a walk below zero, " + move + ", equals the walk built new: ";
+        String found = "kept axis " + m.keptAxis() + ", built new " + m.freshAxis();
+        check(of + "its signature", m.signatureDifference() == null, m.signatureDifference());
+        check(of + "to the bit on every double property", m.bitsDifference() == null, m.bitsDifference());
+        check(of + "its bounds, to the bit", m.boundsDifference() == null, m.boundsDifference());
+        check(of + "its pixels", m.samePixels(), found);
+        check(of + "and an unchanged redraw of it makes no node", m.madeAgain() == 0, m.madeAgain() + " made");
+    }
+
+    /**
      * Sections 49 and 71 in the panel (UX10): the Sectors tab's list and businesses, and the Government tab's pages, drawn in their panel form
      * month after month, shown, reshaped, and drawn wide and back: each redraw equal to a page built new.
      */
@@ -11267,6 +11328,7 @@ public class KeptCheck {
         KeptBench bench = fx(() -> new KeptBench(g));
         try {
             governmentGutterProof(g);
+            walkAxisProof(g);
             System.out.printf("a city played to month %d: %,d people%n", g.getMonth(), g.getPopulationManager().getPopulation());
             mainSections(g, bench);
         } catch (Throwable failure) {
