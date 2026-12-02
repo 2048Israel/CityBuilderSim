@@ -4,13 +4,15 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current validation and readiness handoff (main 0.9.254)
+## Current validation (main 0.9.254, provisional after review P1)
 
-The model is fixed: both matching passes use physical attributes and eligible
+Both matching passes use physical attributes and eligible
 preference profiles; emergency passes and outcome reporting ignore only
 source-bounded residues. Actual affordability, leases, bills and existing
 positive claims remain exact. New sections fail with the old keys and old
-positive-residue conditions; the corrected owning harnesses pass.
+positive-residue conditions; the corrected owning harnesses pass. REV-HCT1
+has since found an untested sharing-transaction boundary, described below;
+readiness is withdrawn until it is caused and mended.
 
 Fast, HousingChoiceCheck, LongPlaytest, HomeMarketCheck and ParkingCheck pass,
 with zero firm Stale findings. Main253 SaveFileCheck passes after the same
@@ -49,6 +51,37 @@ and the picked receipts remain valid. The committed pick stays53, not ALL.
 No dry run was performed; the original stranger SHIP and 80-game ensemble
 have NOT run and are explicitly left for the starter's review/box scheduling.
 No ensemble score, baseline comparison or dry-run acceptance is claimed.
+
+At10:54:49 REV-HCT1's stranger review returns NOT YET with one P1 on
+`7f6f596b3`: emergencySharing debits host doors and increments hosted before
+the new global packing cutoff rejects allocated pool fragments. Its static
+counterexample has source1024, packing(source/5)=2.048e-10, one real host room
+of2^-32 and two equivalent pools allocated2^-33 each. Both are then rejected,
+leaving the host debit and hosted count without guests. This is a real
+conservation/save defect, not covered by any known-red entry.
+
+The provisional marker is restored first and pushed in `6ae4f2474`; no model
+change precedes it. The helper designs a caused owning-harness regression
+against unchanged7f6 model source, including physical/funded/hosted claims
+and save loading. A named check must show that regression red before the
+transaction mend. All conservation, funding, rent and save guards remain
+hard. The next handoff is mends for the same stranger's delta review, with
+the marker kept; the original SHIP/80-game acceptance still has not run.
+
+The new `HousingChoiceCheck.emergencySharingCommit` is now actually red
+against the unchanged7f6 model (only the harness and records differ): root28576,
+admitted46.85%, compile67s; HCC runs here as one short named check. Both
+demand orders give six intended failures each: funded physical stock, hosted
+versus sponsorship, retained allocated claims, real seeker movement, exact
+stock/bill, and production save validation/JSON round-trip. The initial book
+passes restore; after the phase both orders are refused with `Saved housing
+contracts do not reconcile to occupancy`. No previous HCC assertion fails.
+The general HCC near1e-8 floor is not used: the actual tiny book's existing
+packing bound is2.328e-22; stock, bills, positive claims and census controls
+are exact. Frozen evidence: `target/HCT1-P1-red-7f6-kept/HousingChoiceCheck.log`
+and `caller.txt`. The caller reports NEW14 lines (HCC exit1/12 assertions/
+FAILED metadata), maps regenerate, Stale remains0firm/223soft, admission edits
+restore and root is reaped. No model change precedes this red receipt.
 
 ## Build record
 

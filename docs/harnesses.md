@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**293 harness files, 35,923 labelled assertions.** AllChecks runs 293 of them.
+**293 harness files, 35,931 labelled assertions.** AllChecks runs 293 of them.
 
 ## Which harnesses read which class
 
@@ -407,7 +407,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SteadyBench](map/SteadyBench.md) | OpeningPoliciesCheck, UiSteadyCheck |
 | [StrategicReserve](map/StrategicReserve.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, OilCheck, OilViewCheck, ReadPathCheck, SaveFileCheck |
 | [StreetCurves](map/StreetCurves.md) | MapCheck, PlanCheck |
-| [StudentHousehold](map/StudentHousehold.md) | EducationCheck, HouseholdCheck, HousingMarketCheck, OutsideCheck |
+| [StudentHousehold](map/StudentHousehold.md) | EducationCheck, HouseholdCheck, HousingChoiceCheck, HousingMarketCheck, OutsideCheck |
 | [Substations](map/Substations.md) | AlertsCheck, BuildAdviceCheck, BuildingDataCheck, ElectrolyserCheck, HistoricalLicenceCheck, LongPlaytest, MaterialsCheck, NewUnitCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, ScaleCheck, SubstationCheck, TownGridCheck |
 | [SummaryScreen](map/SummaryScreen.md) | **none** |
 | [SupplierCredit](map/SupplierCredit.md) | BondCheck, PowerDrawCheck, SupplierCreditCheck |
@@ -434,7 +434,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [TruckSchedule](map/TruckSchedule.md) | MapCheck, TruckRouteCheck |
 | [TruckShapes](map/TruckShapes.md) | **none** |
 | [UiProbe](map/UiProbe.md) | **none** |
-| [UnemployedHousehold](map/UnemployedHousehold.md) | DeathRecordCheck, HomeMarketCheck, HouseholdCheck, HouseholdFlowCheck, HousingMarketCheck, LongPlaytest, OutsideCheck |
+| [UnemployedHousehold](map/UnemployedHousehold.md) | DeathRecordCheck, HomeMarketCheck, HouseholdCheck, HouseholdFlowCheck, HousingChoiceCheck, HousingMarketCheck, LongPlaytest, OutsideCheck |
 | [Unemployment](map/Unemployment.md) | DeathRecordCheck, GovernmentViewCheck, HomeMarketCheck, LongPlaytest, OpeningPoliciesCheck, OutsideCheck, PanelPagesCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck |
 | [UserInterface](map/UserInterface.md) | BondPremiumCheck, BuildMenuCheck, ClockCheck, LandCheck, MapCheck, MapHooksCheck, NewGameCheck, ZoningViewCheck |
 | [UtilitiesHandler](map/UtilitiesHandler.md) | AlertsCheck, AshbourneCheck, AskProceedsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ElectrolyserCheck, EssentialWorksCheck, ForestryCheck, Forms1900Check, HeldQuotesCheck, HistoricalLicenceCheck, HydroCheck, HydrogenSteelCheck, LongPlaytest, MaterialsCheck, ModernRowsCheck, NewUnitCheck, OrderDoorCheck, PanelPagesCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PublicLicenceCheck, QuarryingCheck, ReadPathCheck, ResearchCheck, SectorFlowCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WoodProductsCheck, WorksFinanceCheck |
@@ -21208,7 +21208,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L1124 an exact packing leaves nobody doubled up**
   - L1140 ...and the match places them all: nobody doubled up (
 
-## HousingChoiceCheck.java - 130 labelled assertions
+## HousingChoiceCheck.java - 138 labelled assertions
 
 > Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing.
 > WHY (RES3): neither a pooled price nor a catalogue table proves who obtains an actual home.
@@ -21285,80 +21285,89 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L249 a census residue is no new guest in any later doubling
   - L250 a residual guest's key cannot reorder the real waiting cells
   - L251 a guest beyond the original census's packing bound is retained
-- **L271 grouping money never crosses a hard budget boundary (HCT1)**
-  - L276 an adjacent affordable ask keeps its full eligible demand
-  - L277 an adjacent unaffordable ask is never funded
-  - L279 an adjacent budget below the ask gets no lease
-  - L280 the adjacent budget that can pay keeps the home
-  - L305 bridge endpoints differ beyond the arithmetic bound while each adjacent gap is inside
-  - L306 a negligible bridge cannot erase the endpoints' strict preference
-  - L307 the accepted tiny area actually causes a nonfinite penalty
-  - L308 an infinite area penalty never ties a finite alternative
-  - L309 both budgets can pay but actually prefer different homes
-  - L310 different budget sensitivities retain their different preferred homes
-- **L326 host-room dust and incompatible alternatives confer no priority (HCT1)**
-  - L339 host-room completion stays within the three actual doors
-  - L340 all four households remain in the host-room book
-  - L342 a census-sized host residue shelters no new guest
-  - L343 the small host keeps its existing household and rent to the bit
-  - L344 host dust cannot reorder the real alternatives
-  - L345 an incompatible host cannot rename the real alternatives
-- **L350 a vacant-door residue changes no unplaced household's reason (HCT1)**
-  - L354 fixture:
-- **L368 a normal residual is nobody in the clearing graph (HCT1)**
-  - L372 fixture: the extra is positive and below the full normal census packing bound
-  - L394 a normal residual key cannot change either real group's served household bits
-  - L395 an existing positive tiny claim keeps its household and rent bits
-  - L396 the normal clearing still accounts for the original census
-  - L403 fixture: the funded buyer shares equivalent paid offers before the ghost
-  - L414 a below-census budget ghost cannot partition the real buyer's equivalent paid offers
-  - L415 the paid-offer census still accounts for its positive ghost input
-- **L431 suitable placements before preferences; studios cannot take children**
-  - L435 all compatible households placed
-  - L435 child family receives family door
-  - L437 compact surplus does not erase family shortage
-  - L437 children never assigned a studio
-- **L439 full recurring budgets and premium vacancy**
-  - L444 ordinary home reserved for affordable household
-  - L445 wealthy family chooses space, finish and garden
-  - L446 unoccupied premium homes generate no bill
-  - L447 unaffordable vacancy has a reason
-  - L449 all recurring obligations count before a preference
-- **L451 retired accessibility and retained incumbents**
-  - L454 known accessibility wins for retired household
-  - L456 valid affordable incumbent remains
-  - L456 soft preference does not force a move
-  - L459 unaffordable incumbent can move
-- **L461 rationed fractional demand and genuinely equivalent ties**
-  - L464 equivalent demand split pro rata
-  - L464 larger equivalent demand gets its share
-  - L465 equivalent offers split pro rata
-  - L467 reversing input order changes no lease
-  - L469 budgets give no priority on a genuinely free offer
-  - L470 otherwise equivalent free guests split pro rata
-  - L472 partial placement is conserved
-  - L472 remaining demand counted once
-  - L474 count scaling creates no additional assignment rows
-  - L475 scaled equivalent allocation is still pro rata
-  - L479 decimal pro-rata quantities never exceed four physical homes
-  - L481 decimal allocations and residual demand conserve the source
-  - L487 incomparable ties rotate across months without enum entitlement
-- **L489 emergency crowding is explicit, suitable placements happen first**
-  - L490 smaller family home is emergency crowding
-  - L490 crowding still occupies one real door
-  - L491 emergency never bypasses adults-only rule
-  - L494 fixture adult softly prefers the family space
-  - L496 residual emergency reassignment preserves one normal placement
-  - L497 residual emergency reassignment places the large family
-  - L498 soft adult preference cannot strand a compatible family
-  - L499 adult moves to the compact normal door
-  - L500 large family uses the undersized family door explicitly
-  - L502 emergency reassignment is independent of input order
-  - L505 emergency does not evict a valid incumbent
-  - L506 incumbent's family door stays occupied by that incumbent
-  - L507 blocked family is counted when an incumbent cannot move
-  - L512 an incumbent's one-ULP remainder creates no extra normal mover
-  - L513 rounding residual eligibility never invents an incumbent or a door
+- **L257 accepted sharing flow keeps its host funding and saved provenance (HCT1 P1)**
+  - L270 fixture: real host room is above the source bound but each equal allocated share is below it
+  - L291 accepted sharing never debits a funded host without its guest lease
+  - L292 hosted records exactly the sponsored households actually committed
+  - L293 both equivalent pools keep their positive allocated household shares
+  - L295 only the two accepted five-person groups move the real seeker census
+  - L298 the actual occupied host stock and original bill stay exact
+  - L300 no temporary pool remains in the final contract book
+  - L305 the actual emergency phase output passes unchanged save guards and round-trips exactly
+- **L326 grouping money never crosses a hard budget boundary (HCT1)**
+  - L331 an adjacent affordable ask keeps its full eligible demand
+  - L332 an adjacent unaffordable ask is never funded
+  - L334 an adjacent budget below the ask gets no lease
+  - L335 the adjacent budget that can pay keeps the home
+  - L360 bridge endpoints differ beyond the arithmetic bound while each adjacent gap is inside
+  - L361 a negligible bridge cannot erase the endpoints' strict preference
+  - L362 the accepted tiny area actually causes a nonfinite penalty
+  - L363 an infinite area penalty never ties a finite alternative
+  - L364 both budgets can pay but actually prefer different homes
+  - L365 different budget sensitivities retain their different preferred homes
+- **L381 host-room dust and incompatible alternatives confer no priority (HCT1)**
+  - L394 host-room completion stays within the three actual doors
+  - L395 all four households remain in the host-room book
+  - L397 a census-sized host residue shelters no new guest
+  - L398 the small host keeps its existing household and rent to the bit
+  - L399 host dust cannot reorder the real alternatives
+  - L400 an incompatible host cannot rename the real alternatives
+- **L405 a vacant-door residue changes no unplaced household's reason (HCT1)**
+  - L409 fixture:
+- **L423 a normal residual is nobody in the clearing graph (HCT1)**
+  - L427 fixture: the extra is positive and below the full normal census packing bound
+  - L449 a normal residual key cannot change either real group's served household bits
+  - L450 an existing positive tiny claim keeps its household and rent bits
+  - L451 the normal clearing still accounts for the original census
+  - L458 fixture: the funded buyer shares equivalent paid offers before the ghost
+  - L469 a below-census budget ghost cannot partition the real buyer's equivalent paid offers
+  - L470 the paid-offer census still accounts for its positive ghost input
+- **L487 suitable placements before preferences; studios cannot take children**
+  - L491 all compatible households placed
+  - L491 child family receives family door
+  - L493 compact surplus does not erase family shortage
+  - L493 children never assigned a studio
+- **L495 full recurring budgets and premium vacancy**
+  - L500 ordinary home reserved for affordable household
+  - L501 wealthy family chooses space, finish and garden
+  - L502 unoccupied premium homes generate no bill
+  - L503 unaffordable vacancy has a reason
+  - L505 all recurring obligations count before a preference
+- **L507 retired accessibility and retained incumbents**
+  - L510 known accessibility wins for retired household
+  - L512 valid affordable incumbent remains
+  - L512 soft preference does not force a move
+  - L515 unaffordable incumbent can move
+- **L517 rationed fractional demand and genuinely equivalent ties**
+  - L520 equivalent demand split pro rata
+  - L520 larger equivalent demand gets its share
+  - L521 equivalent offers split pro rata
+  - L523 reversing input order changes no lease
+  - L525 budgets give no priority on a genuinely free offer
+  - L526 otherwise equivalent free guests split pro rata
+  - L528 partial placement is conserved
+  - L528 remaining demand counted once
+  - L530 count scaling creates no additional assignment rows
+  - L531 scaled equivalent allocation is still pro rata
+  - L535 decimal pro-rata quantities never exceed four physical homes
+  - L537 decimal allocations and residual demand conserve the source
+  - L543 incomparable ties rotate across months without enum entitlement
+- **L545 emergency crowding is explicit, suitable placements happen first**
+  - L546 smaller family home is emergency crowding
+  - L546 crowding still occupies one real door
+  - L547 emergency never bypasses adults-only rule
+  - L550 fixture adult softly prefers the family space
+  - L552 residual emergency reassignment preserves one normal placement
+  - L553 residual emergency reassignment places the large family
+  - L554 soft adult preference cannot strand a compatible family
+  - L555 adult moves to the compact normal door
+  - L556 large family uses the undersized family door explicitly
+  - L558 emergency reassignment is independent of input order
+  - L561 emergency does not evict a valid incumbent
+  - L562 incumbent's family door stays occupied by that incumbent
+  - L563 blocked family is counted when an incumbent cannot move
+  - L568 an incumbent's one-ULP remainder creates no extra normal mover
+  - L569 rounding residual eligibility never invents an incumbent or a door
 
 ## HousingDoorCheck.java - 20 labelled assertions
 
