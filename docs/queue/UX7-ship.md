@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UX7, the build screen: groups, an icon per building, the city's own told from the market's — 2026-12-01, ready, see docs/queue/UX7-notes.md
 Build opens beside the map (UX1's P4 A, mockups 9 and 10): two labelled sets of category buttons, the city's job with each need's dot and the market's; Industry's 18 groups in
