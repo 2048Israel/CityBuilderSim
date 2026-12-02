@@ -130,6 +130,7 @@ stuff".
 | KBQ1 | An unchanged book-panel draw creates a node (HCT1's full `KeptCheck`, section 58, month 5510; found 2026-12-02): cause it before mending it, the unchanged-draw law held as it stands | [KBQ1](docs/queue/KBQ1.md) |
 | FPA1 | The Finances panel's empty book reads its alerts after the market-dependent head figures; cause the empty-book rate/pin transition and keep hard panel/wide/return equality (SFP1, 0.9.253) | docs/queue/FPA1.md |
 | MTI1 | Check reality first: on the young town Materials' investors count 12 units a month of building materials while Construction imports 57 (UX19B's Investors mockup, 12-02). Does the investors' market read leave out what the city buys abroad, and would a real investor count it? Cause it, then mend the read or restate the page | [UX19B](docs/studies/ux19/b/README.md) |
+| KPZ1 | The Profit page's redraw differs from a page built new only by an axis's translateX, -0.0 against 0.0, after a zero-range walk (HCT1's KeptCheck "Profit: the redraw and the next equal a page built new", 12-02; six printed pairs, eleven signature differences, no pixel checked): cause it (a retained nonzero axis walked to a zero range against the fresh walk, every property bit, bounds and pixels, with a nonzero control), then mend the walk so a redraw equals a fresh page, the assertion kept hard | [HCT1-notes](docs/queue/HCT1-notes.md) |
 
 ### UI
 
