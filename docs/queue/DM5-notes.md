@@ -42,6 +42,11 @@ coalfield, once. Garzweiler and Hambach (Immerath to Immerath-neu, Morschenich t
   plot is counted "moved off a mine's ground", apart, on its own line; any other move is flagged as before. ★ And one law more,
   so the watch did not only go quieter: `layoutBackOnField()` flags "a building a mine moved is in its way again" where the kind
   has more new boxes on a field than the month's arrivals (the log's and the carry's) and the runs explain.
+- A box a mine moved that the plan sent on is both gone and in its type's fall in count (`fell`); the watch took it away twice
+  (REV-DM5's finding 1), so each such box hid a box of its type in the district that moved. Now only the part of the mine's boxes
+  that the fall cannot hold is taken away again: the fall's share is at most the district's own pairs sent on that month of the
+  type (`layoutSentOn()`, from `CityMap.carriedOnLog()`). That is tighter than "the mine's boxes beyond the fall", which would
+  credit a demolition of the type to the mine. A run's (MF1's `offRun`) overlaps the same way and is main's, left as it was.
 - The oldest works (`layoutFinish()`) read the mines born since beside the runs laid since.
 
 ★ The brief says the mend is in the plan, not in the watch. It is: with the plan alone, under the watch as it was, the captured
@@ -50,7 +55,16 @@ once off the field). 11-26's five are that too, untouched by the plan's mend. Th
 go on doing, a box a mine takes the ground of with room off the field in its own district (21 in the 12-01 city's history): sending
 those on to the next district too would hide them from the watch and put a building farther off than it need be, against MF1's
 "nearby". Over that city's history the mended plan has 1,205 buildings moved by a mine (21 built again in the district, the rest
-sent on) and **0 more than once**; 398,073 boxes drawn against 398,094, 717 on a field against 737.
+sent on) and **0 more than once in its district**; 398,073 boxes drawn against 398,094, 717 on a field against 737.
+
+★ Within its district (REV-DM5's finding 3). A box sent on keeps only its type: the next district in the chain places it as any
+arrival, on a field last, and a ring there can move it again; the watch counts it there as a carry's arrival. The replay cannot
+follow it (each district keeps main's carry in), so the claim is the district's, and the changelog says so. Where the 21 fewer
+boxes and the 239 more sent on land (finding 4): in the next district of the chain, and what a band's last district cannot hold
+goes to the band's packing at the city's edge (R7, `CityMap.packAfter()`): on the city's ground there, whole or smaller, else past
+it beside a street (`beyond`, FB5), else counted and not drawn (`none`), as the legend's words count them. How many of the 21
+reach the edge is not measured (the 4,000-month runs do not print the packing). On a city short of land the rule trades a field
+plot for a place farther along the chain or at the edge.
 
 ★ Not done: keeping the arrivals off a field a mine will take. Which field plots a mine takes next is the model's to say later; a
 city builds on the ground it has.
@@ -62,8 +76,10 @@ city builds on the ground it has.
   off the field, 114 sent on, none moved twice, none on the field, the carry only appended to at the ring's month. The same
   district by main's rule (in the section): 60, 40, 56 and 40 crossed, 156 built again **on** the field, 42 moved again.
 - **MapCheck 2h-c** (the real mine of DM2's section): the watch counts its 25 boxes moved off the mine's ground, none other; none
-  back on the field; and one house put on a field plot by hand is found, one put on other ground is not.
-- **Red by mutation** (each compiled alone, PlanCheck 18f):
+  back on the field; and one house put on a field plot by hand is found, one put on other ground is not. Since the review: in a
+  district the mine sent 25 houses on from, one standing house moved by hand to a free plot is found (1); with dcc1be488's
+  subtraction it is hidden (0, "...and that house moved is found, not hidden by a house the mine sent on" FAIL, run on the box).
+- **Red by mutation** (each compiled alone, PlanCheck 18f; the last row MapCheck 2h-c):
 
 | mutation | red |
 |---|---|
@@ -72,6 +88,7 @@ city builds on the ground it has.
 | the rule for every moved box, a run's too | "houses that come afterwards are still built on the field last, and a run's moved boxes too" |
 | `moveOffField` never cleared | 4 of 6 |
 | a mined plot no longer marked (DM2's rule out) | 4 of 6 |
+| the watch's `- offPit` whole, dcc1be488's (MapCheck) | 1: "...and that house moved is found, not hidden by a house the mine sent on" (0) |
 
 - **On main, red: 4,000 months of f8cbfa658 (0.9.244) on the box.** "a building on the map moved" 7 times, m2010 to 3012, 76 of
   13,224,554 boxes compared; the worst m3012, (3,-4), 27 of 22,636. Replayed from its inputs: (-6,4) at m2010, 2012 and 2013 (4, 12
@@ -86,6 +103,16 @@ city builds on the ground it has.
   out than the homes" at m4000, which main's run has too (CL7's known red). The nightly over the merged main must show that line
   with its 0, the new line "...moved off a mine's ground (DM5, counted apart): N box(es) ...; 0 of them were built ...", and no
   "FAIL a building on the map moved" nor "FAIL a building a mine moved is in its way again".
+- **Main's plan under the new watch is red in the real cities** (REV-DM5's finding 2): each night's own commit with only DM5's
+  LongPlaytest diff applied (the watch as mended above; the plan main's), 4,000 months on the box. 12-01's city (f29334077): 0
+  moved, 168 boxes off a mine's ground, **21 of them built on a resource's field again**, "FAIL a building a mine moved is in its
+  way again 5 time(s), months 3989-3991", worst "m3989: district (-7,-2), m3989: 13 x Home Care Service of the 13 a mine's ground
+  moved stand on a resource's field again": the nightly's thirteen. 11-29's (7b41beaba): 79 off a mine's ground, 20 of them on a
+  field again, 11 times in m3002-3998, worst m3994 (-11,-7), 4 Home Care Services of the 10 moved. The 21 and the 20 are the
+  replays' counts of boxes built again on the field (13 + 6 + 2 and 20 of 22). So the arrivals of a common type do not cover the
+  fault: the second move, now counted apart, is caught as the first box back on the field.
+- **The merged tree, 4,000 months on the box (0.9.248, bf72b0855 with the watch of dcc1be488):** 9,358,746 boxes compared, 0
+  moved, 60 off a run, 1 off a mine's ground, 0 of them on a field again; exit 3, the only red CL7's "industry stands farther out".
 - **The map's month, before and after, on big cities:** every district's plan made under main's rule and the new in turn, in one JVM
   on the laptop, the order swapped each round, the thread's CPU time. The 147 districts of main's m3011 (315,496 boxes), four rounds:
   130.9 s old, 131.2 s new (+0.2%; by round -1.3, +0.5, +0.4, +1.3%). The 127 of 12-01's m3989 (398,094 boxes), two rounds: 95.3 and
@@ -101,10 +128,24 @@ city builds on the ground it has.
   0.9.246) passed there too (exit 0). Before the merges, over 0.9.244, the pick's 118 of 286 ran whole: "known red only, 14 harnesses". The
   pick's review line: "not needed - no money, saves or threading in the diff".
 
+## The review (REV-DM5 on dcc1be488: SHIP, no P1)
+
+1. The watch took a box a mine sent on away twice: mended above, with MapCheck 2h-c's moved house, red on dcc1be488.
+2. Main's plan under the new watch: run in the 12-01 and 11-29 cities, red in both (Checks).
+3. "None is moved twice" is the district's: said so here and in the changelog.
+4. Where the boxes sent on land: said above (the chain, then the band's packing at the edge; not measured).
+5. m3012 stays open, as said under Checks; the next nightly decides. The 2,400 months' new lines: FIN2400.
+
+## For the gate (the orchestrator's)
+
+`docs/notes/gate.txt:74`, the exact line "LongPlaytest | FAIL a building on the map moved 2 time(s), months 1802-1804", goes stale
+with DM5: the orchestrator's to retire at this ship. ship.sh retires DM5's own known-reds rows 70-71 (m2396, two Assembly Plants
+in (3,-5), the suite's 2,400 months), so any "a building on the map moved" in the gate's 2,400 months is NEW there.
+
 ## For the manual
 
 A building a mine or a well takes the ground of is built again off the resource's field, in its own district where there is room
-and otherwise in the next; it is not moved a second time. Nothing else a player sees changes.
+and otherwise in the next; it is not moved a second time in that district. Nothing else a player sees changes.
 
 ## Left for Jerus
 

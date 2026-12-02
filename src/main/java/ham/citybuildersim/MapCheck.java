@@ -2507,6 +2507,47 @@ public class MapCheck {
         return out;
     }
 
+    /** The snapshot `now` with one standing box of type t moved to a free plot off the fields and the mine's ground, in a district that sent boxes of t on at the month and saw its count of them fall; the number it sent on in sent[0]; null for none. */
+    static java.util.Map<Long, LongPlaytest.LayoutSnap> boxMoved(CityMap m, int month, java.util.Map<Long, LongPlaytest.LayoutSnap> before, java.util.Map<Long, LongPlaytest.LayoutSnap> now, int t, int[] sent) {
+        for (java.util.Map.Entry<Long, LongPlaytest.LayoutSnap> e : now.entrySet()) {
+            LongPlaytest.LayoutSnap a = before.get(e.getKey()), b = e.getValue();
+            if (a == null || a.byType[t] <= b.byType[t]) continue;
+            CityMap.District d = m.district((int) (e.getKey() >> 32), (int) (long) e.getKey());
+            int over = LongPlaytest.layoutSentOn(m, d, month, b.byType.length)[t];
+            if (over == 0) continue;
+            int stay = -1;
+            for (int i = 0; i < b.boxes.length && stay < 0; i++) if (b.boxes[i] >>> 40 == t && Arrays.binarySearch(a.boxes, b.boxes[i]) >= 0) stay = i;
+            if (stay < 0) continue;
+            DistrictPlan.Input in = m.planInputHere(d);
+            for (int p = 0; p < DistrictPlan.AREA; p++) {
+                long key = (long) t << 40 | (long) (p % DistrictPlan.FRAME) << 20 | p / DistrictPlan.FRAME;
+                if (in.site[p] != 0 || Arrays.binarySearch(a.boxes, key) >= 0 || Arrays.binarySearch(b.boxes, key) >= 0) continue;
+                long[] keys = b.boxes.clone();
+                int[] dims = b.dims.clone();
+                keys[stay] = key;
+                long[] pair = new long[keys.length];
+                for (int i = 0; i < keys.length; i++) pair[i] = keys[i] << 10 | dims[i];
+                Arrays.sort(pair);
+                LongPlaytest.LayoutSnap s = new LongPlaytest.LayoutSnap();
+                s.boxes = new long[keys.length];
+                s.dims = new int[keys.length];
+                for (int i = 0; i < keys.length; i++) {
+                    s.boxes[i] = pair[i] >> 10;
+                    s.dims[i] = (int) (pair[i] & 1023);
+                }
+                s.byType = b.byType;
+                s.carryIn = b.carryIn;
+                s.carryLog = b.carryLog;
+                s.counted = b.counted;
+                java.util.Map<Long, LongPlaytest.LayoutSnap> out = new java.util.HashMap<>(now);
+                out.put(e.getKey(), s);
+                sent[0] = over;
+                return out;
+            }
+        }
+        return null;
+    }
+
     /** Actual mines, yards and shore works record their source flows during reconcile, before the first plan or view (DM2, MF2-S). */
     static void shoreUnitsDated(Game g) {
         g = fixtureTown("site-events", true);
@@ -2590,6 +2631,14 @@ public class MapCheck {
                             found[f] = (int) (LongPlaytest.layoutBackOnField - back0);
                         }
                         check("...where it would: one house put back on the field by hand is found (" + found[0] + "), one put on other ground is not (" + found[1] + ")", found[0] == 1 && found[1] == 0);
+                        // A house the mine sent on is gone and its type's count fell: it may not hide a house of the same district that moved (REV-DM5).
+                        int[] sent = new int[1];
+                        java.util.Map<Long, LongPlaytest.LayoutSnap> shifted = boxMoved(watched, month, watch99, watch100, house, sent);
+                        long movedBefore = LongPlaytest.layoutMoved + LongPlaytest.layoutMovedInSpill;
+                        if (shifted != null) LongPlaytest.layoutCompare(g, watched, month, watch99, shifted);
+                        long shiftedFound = LongPlaytest.layoutMoved + LongPlaytest.layoutMovedInSpill - movedBefore;
+                        check("fixture: a district the mine sent houses on from (" + sent[0] + ") has a house standing to move by hand", shifted != null && sent[0] > 0);
+                        check("...and that house moved is found, not hidden by a house the mine sent on (" + shiftedFound + ")", shiftedFound == 1);
                     }
                 }
                 for (CityMap.District d : watched.districts()) watched.plan(d);

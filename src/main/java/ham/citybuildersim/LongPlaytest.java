@@ -5559,6 +5559,9 @@ public class LongPlaytest {
      * Two months' snapshots compared district by district (the districts in both): the moves, as the section above counts them. A box that
      * left because a run laid in the month lies across it or beside it (a highway's verge) moved off it (MF1): counted apart, not a move. A
      * box a mine's ground born in the month crosses too (DM5), and none of them may be built on a field again (layoutBackOnField()).
+     * A box a mine moved that the plan sent on is in both, the boxes gone and the type's fall in count: only the part of the mine's
+     * the fall cannot hold is taken away a second time, the fall's share no more than the district's own pairs sent on that month
+     * of the type (CityMap.carriedOnLog()), else each box sent on hid a box of its type that moved (REV-DM5).
      */
     static void layoutCompare(Game g, CityMap m, int month, Map<Long, LayoutSnap> before, Map<Long, LayoutSnap> now) {
         layoutPairs++;
@@ -5585,7 +5588,7 @@ public class LongPlaytest {
                 }
             }
             // ...those among them a run laid this month lies across or beside moved off it, by type.
-            int[] off = null, offMine = null;
+            int[] off = null, offMine = null, sentOn = null;
             if (ng > 0) {
                 CityMap.District d = m.district((int) (key >> 32), (int) key);
                 boolean[] marks = layoutRunMarks(m, d, month, month), mine = layoutMineMarks(m, d, month, month);
@@ -5600,6 +5603,7 @@ public class LongPlaytest {
                     }
                 }
                 if (offMine != null && layoutSameCarry(a.carryLog, b.carryLog)) layoutBackOnField(g, m, d, month, a, b, off, offMine);
+                if (offMine != null) sentOn = layoutSentOn(m, d, month, gone.length);
             }
             int moved = 0;
             StringBuilder which = new StringBuilder();
@@ -5609,7 +5613,8 @@ public class LongPlaytest {
                 int offRun = off == null ? 0 : off[t], offPit = offMine == null ? 0 : offMine[t];
                 layoutMovedOffRun += offRun;
                 layoutMovedOffMine += offPit;
-                int mv = Math.max(0, gone[t] - fell - offRun - offPit);
+                int pitSent = Math.min(offPit, Math.min(fell, sentOn == null ? 0 : sentOn[t]));
+                int mv = Math.max(0, gone[t] - fell - offRun - (offPit - pitSent));
                 if (mv == 0) continue;
                 moved += mv;
                 if (which.length() < 200) which.append(which.length() > 0 ? ", " : "").append(mv).append(" x ").append(layoutName(g, t))
@@ -5626,6 +5631,13 @@ public class LongPlaytest {
                 layoutSpillByMonth.merge(month, (long) moved, Long::sum);
             }
         }
+    }
+
+    /** The buildings district d sent on to the next in the month, by type: its carry out's arrival pairs of that month (a departure's code is ~pair). */
+    static int[] layoutSentOn(CityMap m, CityMap.District d, int month, int nt) {
+        int[] o = m.carriedOnLog(d), by = new int[nt];
+        for (int q = 0; o != null && q + 1 < o.length; q += 2) if (o[q] == month && o[q + 1] >= 0 && o[q + 1] < nt) by[o[q + 1]]++;
+        return by;
     }
 
     /**
