@@ -561,6 +561,15 @@ public final class TownGridCheck {
                 && Double.isNaN(stalled.months()) && sameOnEveryScreen(g, big, stalled, powerRow(g)));
     }
 
+    /** Orders and standing buildings by template: finishing a building changes neither their sum nor its key. */
+    static java.util.Map<Integer, Long> siteBook(BuildingManager bm) {
+        java.util.Map<Integer, Long> book = new java.util.LinkedHashMap<>();
+        for (BuildingsStacks stack : bm.getStacksView()) {
+            long total = stack.getQuantity() + stack.getUnderConstruction();
+            if (total > 0) book.put(stack.getBuilding().getId(), total);
+        }
+        return book;
+    }
     /** The schools the city pays for in section 4's town with the contractor on, so some of their points are past the threshold and his. */
     static final int HIS_SCHOOLS = 40;
 
@@ -598,50 +607,66 @@ public final class TownGridCheck {
         OUT.printf("   his month as last settled: %.0f points%n", settled);
         check("fixture: his month as last settled is " + (contractorOn ? "some points (" + Math.round(settled) + ")" : "none") + ", the contractor " + (contractorOn ? "on" : "off"),
                 contractorOn ? settled > 0 : settled == 0);
-        String key = ConstructionControl.keyOf(big);
-        BuildingsStacks site = bm.getStack(big);
-        BuildingManager.Plan plan = g.sitesPlan();
-        double owed = site.owedPoints(), work = plan.workOf(key), rule = g.onSiteMonths(big);
-        double alone = bm.plan(g.getBuildingOutput()).workOf(key);
-        double pace = owed / work;
-        long sites = bm.getStacksUnderConstruction().size() - 1;
-        OUT.printf("   %d small sites beside one %s (%.0f points): the plan gives it %.0f (the city's crews alone %.0f) of %.0f points owed a month, %.2f months; the rule's wait reads %.2f%n",
-                sites, big.getName(), owed, work, alone, owed, pace, rule);
-        check("fixture: the site's pace is under the rule's wait by a month or more (" + String.format("%.2f", pace) + " months against " + String.format("%.2f", rule) + "), among " + sites + " small sites",
-                sites >= 24 && work > 0 && rule - pace >= 1);
-        CityNeeds.Need row = powerRow(g);
-        check("the POWER row reads the wires and has the Substation on the way: " + (row == null ? null : row.reading()), row != null && row.wires() && row.onSite() == 1);
-        check("...its months equal the site's owed points over the points the month's plan gives it (" + String.format("%.2f", pace) + ")",
-                row != null && near(row.onSiteMonths(), pace, 1e-9) && near(g.onSitePaceMonths(big, plan), pace, 1e-9));
-        // REV-ASH1 2: one months-left on every screen. The build card's figure (BuildCard.Figures.siteMonths()), the construction page's site row and
-        // chart (Game.sitePaceMonths(key, the page's struck plan)) and the right panel's line (Game.siteLeft(key, its struck plan)) read the one getter.
-        BuildCard.Figures card = BuildCard.of(g, big, GRID);
-        Game.SiteLeft left = g.siteLeft(key, g.sitesPlan());
-        double page = g.sitePaceMonths(key, g.sitesPlan()), panel = left.months();
-        OUT.printf("   the months left: the overview %.6f, the build card %.6f, the construction page %.6f, the right panel %.6f; the rule's wait %.6f%n",
-                row == null ? Double.NaN : row.onSiteMonths(), card.siteMonths(), page, panel, rule);
-        check("...and every screen reads that one figure, to the bit: the build card's \"1 on site\", the construction page's and the right panel's, the overview's, none of them the rule's wait",
-                row != null && card.onSite() == 1 && Double.doubleToRawLongBits(card.siteMonths()) == Double.doubleToRawLongBits(row.onSiteMonths())
-                && Double.doubleToRawLongBits(page) == Double.doubleToRawLongBits(row.onSiteMonths()) && Double.doubleToRawLongBits(panel) == Double.doubleToRawLongBits(page)
-                && left.progress() == Game.SiteProgress.BUILDING && Math.abs(page - rule) >= 1);
-        if (contractorOn) {
-            check("the pace reading includes his points: the plan gives the site more with them (" + String.format("%.0f", work) + ") than the city's crews' alone (" + String.format("%.0f", alone)
-                    + "), and the months on the way are fewer (" + String.format("%.2f", pace) + " against " + String.format("%.2f", owed / alone) + ")", work > alone && pace < owed / alone);
-        } else {
-            check("with him off the plan is the city's crews' alone, to the bit (" + String.format("%.6f", work) + ")", work == alone);
+        // HT1-H: the plan and the advance must see the same site book. Hold new private orders only for this interval;
+        // the sectors still trade and pay their crews. Completions conserve each template's standing plus on-site count.
+        BusinessInvestment investment = g.getBusinessInvestment();
+        java.util.List<String> heldForPace = new ArrayList<>();
+        for (String sector : Sectors.KEYS) if (!investment.isHeld(sector)) {
+            investment.holdSector(sector);
+            heldForPace.add(sector);
         }
-        double progress = site.getConstructionProgress();
-        quietly(() -> g.simulateMonths(1));
-        double advanced = bm.getStack(big).getConstructionProgress() - progress;
-        double settledNow = builders.getForeignPointsThisMonth();
-        OUT.printf("   the month advanced the site by %.6f points; the plan read before it gave %.6f; his month went from %.0f settled to %.0f%n", advanced, work, settled, settledNow);
-        if (contractorOn) {
-            check("the month's advance is the reading's pace within the change of his month, " + String.format("%.0f", settled) + " last settled to " + String.format("%.0f", settledNow) + " now ("
-                    + String.format("%.0f", Math.abs(advanced - work)) + " off)", Math.abs(advanced - work) <= Math.abs(settledNow - settled) + 1e-9);
-            check("...and nearer the reading with his points (" + String.format("%.0f", Math.abs(advanced - work)) + " off) than the city's crews' alone (" + String.format("%.0f", Math.abs(advanced - alone)) + " off)",
-                    Math.abs(advanced - work) < Math.abs(advanced - alone));
-        } else {
-            check("the month then advances the site by exactly the points the plan gave it, so the reading is the site's real pace", near(advanced, work, 1e-9));
+        try {
+            String key = ConstructionControl.keyOf(big);
+            BuildingsStacks site = bm.getStack(big);
+            check("fixture: the pace month has no cancelled sites or demolitions", bm.getControl().demolitions().isEmpty()
+                    && bm.getStacksView().stream().noneMatch(s -> bm.getControl().isCancelling(ConstructionControl.keyOf(s.getBuilding()))));
+            java.util.Map<Integer, Long> book = siteBook(bm);
+            BuildingManager.Plan plan = g.sitesPlan();
+            double owed = site.owedPoints(), work = plan.workOf(key), rule = g.onSiteMonths(big);
+            double alone = bm.plan(g.getBuildingOutput()).workOf(key);
+            double pace = owed / work;
+            long sites = bm.getStacksUnderConstruction().size() - 1;
+            OUT.printf("   %d small sites beside one %s (%.0f points): the plan gives it %.0f (the city's crews alone %.0f) of %.0f points owed a month, %.2f months; the rule's wait reads %.2f%n",
+                    sites, big.getName(), owed, work, alone, owed, pace, rule);
+            check("fixture: the site's pace is under the rule's wait by a month or more (" + String.format("%.2f", pace) + " months against " + String.format("%.2f", rule) + "), among " + sites + " small sites",
+                    sites >= 24 && work > 0 && rule - pace >= 1);
+            CityNeeds.Need row = powerRow(g);
+            check("the POWER row reads the wires and has the Substation on the way: " + (row == null ? null : row.reading()), row != null && row.wires() && row.onSite() == 1);
+            check("...its months equal the site's owed points over the points the month's plan gives it (" + String.format("%.2f", pace) + ")",
+                    row != null && near(row.onSiteMonths(), pace, 1e-9) && near(g.onSitePaceMonths(big, plan), pace, 1e-9));
+            // REV-ASH1 2: one months-left on every screen. The build card's figure (BuildCard.Figures.siteMonths()), the construction page's site row and
+            // chart (Game.sitePaceMonths(key, the page's struck plan)) and the right panel's line (Game.siteLeft(key, its struck plan)) read the one getter.
+            BuildCard.Figures card = BuildCard.of(g, big, GRID);
+            Game.SiteLeft left = g.siteLeft(key, g.sitesPlan());
+            double page = g.sitePaceMonths(key, g.sitesPlan()), panel = left.months();
+            OUT.printf("   the months left: the overview %.6f, the build card %.6f, the construction page %.6f, the right panel %.6f; the rule's wait %.6f%n",
+                    row == null ? Double.NaN : row.onSiteMonths(), card.siteMonths(), page, panel, rule);
+            check("...and every screen reads that one figure, to the bit: the build card's \"1 on site\", the construction page's and the right panel's, the overview's, none of them the rule's wait",
+                    row != null && card.onSite() == 1 && Double.doubleToRawLongBits(card.siteMonths()) == Double.doubleToRawLongBits(row.onSiteMonths())
+                    && Double.doubleToRawLongBits(page) == Double.doubleToRawLongBits(row.onSiteMonths()) && Double.doubleToRawLongBits(panel) == Double.doubleToRawLongBits(page)
+                    && left.progress() == Game.SiteProgress.BUILDING && Math.abs(page - rule) >= 1);
+            if (contractorOn) {
+                check("the pace reading includes his points: the plan gives the site more with them (" + String.format("%.0f", work) + ") than the city's crews' alone (" + String.format("%.0f", alone)
+                        + "), and the months on the way are fewer (" + String.format("%.2f", pace) + " against " + String.format("%.2f", owed / alone) + ")", work > alone && pace < owed / alone);
+            } else {
+                check("with him off the plan is the city's crews' alone, to the bit (" + String.format("%.6f", work) + ")", work == alone);
+            }
+            double progress = site.getConstructionProgress();
+            quietly(() -> g.simulateMonths(1));
+            double advanced = bm.getStack(big).getConstructionProgress() - progress;
+            check("fixture: the pace month preserves every template's standing plus on-site count through completions", book.equals(siteBook(bm)));
+            double settledNow = builders.getForeignPointsThisMonth();
+            OUT.printf("   the month advanced the site by %.6f points; the plan read before it gave %.6f; his month went from %.0f settled to %.0f%n", advanced, work, settled, settledNow);
+            if (contractorOn) {
+                check("the month's advance is the reading's pace within the change of his month, " + String.format("%.0f", settled) + " last settled to " + String.format("%.0f", settledNow) + " now ("
+                        + String.format("%.0f", Math.abs(advanced - work)) + " off)", Math.abs(advanced - work) <= Math.abs(settledNow - settled) + 1e-9);
+                check("...and nearer the reading with his points (" + String.format("%.0f", Math.abs(advanced - work)) + " off) than the city's crews' alone (" + String.format("%.0f", Math.abs(advanced - alone)) + " off)",
+                        Math.abs(advanced - work) < Math.abs(advanced - alone));
+            } else {
+                check("the month then advances the site by exactly the points the plan gave it, so the reading is the site's real pace", near(advanced, work, 1e-9));
+            }
+        } finally {
+            for (String sector : heldForPace) investment.releaseSector(sector);
         }
     }
 
