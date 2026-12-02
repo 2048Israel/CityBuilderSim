@@ -1535,6 +1535,39 @@ public class InvestCheck {
         } finally {
             System.setOut(out);
         }
+        // HT1-H / RT2-L: the months since the quote above have handed the market's wages back in. Pin this save's own wage state,
+        // not that earlier quote: restore the market, then hand its wages to the population and the payers, as the load rebuild does.
+        double[] legacyLadder19 = new double[JobType.values().length];
+        double[] legacyWages19 = new double[legacyLadder19.length];
+        double[] legacyLabour19 = priced19.getLabourMarket().state();
+        assertTrue("fixture: every job has a native wage slot and a slot in the saved labour state",
+                pe.getWageRates().length == legacyLadder19.length && legacyLabour19.length >= 1 + legacyLadder19.length);
+        for (JobType post19 : JobType.values()) {
+            int job19 = post19.ordinal();
+            legacyLadder19[job19] = WageLadder.of(priced19.getFounding()).monthlyWage(PayTier.of(post19))
+                    / priced19.getDenomination().getUnit();
+            legacyWages19[job19] = legacyLadder19[job19] * wageRise19;
+            legacyLabour19[1 + job19] = legacyWages19[job19];
+        }
+        priced19.getLabourMarket().restore(legacyLabour19);
+        priced19.getPopulationManager().takeWagesFrom(priced19.getLabourMarket());
+        // Both labour costs come from the model. Put the saved land quote between their rebate thresholds; no played price is searched.
+        double legacyMaterial19 = house19.getConstructionMaterials() * Math.max(0, pb.getConstructionMaterialPrice());
+        pe.updateWages(legacyLadder19, pb.getJobArrayByName("Commercial Bank"));
+        double legacyFoundingCost19 = pb.nonMaterialCost(house19) + legacyMaterial19;
+        pe.updateWages(legacyWages19, pb.getJobArrayByName("Commercial Bank"));
+        double legacyCurrentCost19 = pb.nonMaterialCost(house19) + legacyMaterial19;
+        double legacyCutoff19 = EconomyManager.NRRP_NONE_FROM * priced19.getPriceIndex().getIndex()
+                / priced19.getDenomination().getUnit() * house19.getDwellings();
+        double legacyLand19 = (legacyCutoff19 - (legacyFoundingCost19 + legacyCurrentCost19) / 2) / house19.getLandSqFt();
+        assertTrue("fixture: a positive native land quote puts the rebate cutoff strictly between the two labour costs",
+                legacyLand19 > 0 && Double.isFinite(legacyLand19) && legacyCurrentCost19 > legacyFoundingCost19
+                        && legacyFoundingCost19 + house19.getLandSqFt() * legacyLand19 < legacyCutoff19
+                        && legacyCurrentCost19 + house19.getLandSqFt() * legacyLand19 > legacyCutoff19);
+        priced19.getLandManager().setPricePerSqFt(legacyLand19);
+        pe.setLandPricePerSqFt(legacyLand19);
+        System.out.printf("   legacy save m%d: wage index %.16f; land %.16g a square foot; founding/current structure %.16g / %.16g; cutoff %.16g%n",
+                priced19.getMonth(), pb.buildersWageIndex(), legacyLand19, legacyFoundingCost19, legacyCurrentCost19, legacyCutoff19);
         java.util.List<BuildingManager.ContractRecord> held19 = pb.getContractRecords();
         BuildingManager.ContractRecord cityHouses19 = null;
         for (BuildingManager.ContractRecord rec19 : held19) if (rec19.templateId == house19.getId() && "City".equals(rec19.payer)) cityHouses19 = rec19;
@@ -1587,8 +1620,8 @@ public class InvestCheck {
                 inferred19.getAllowance(), Math.max(0, site19.getContractValue()
                         - template(older19, "House").getCashCost() * owed19 / house19.getConstructionPoints()), 1e-9);
         // FB3 (RT2-L): THE REBATE'S LINE BETWEEN THE TWO LABOURS. A load read this contract before its rebuild struck the builders'
-        // wages, so at the founding ladder's labour (the index 1), and the loaded city's rule reads it at today's: this town's House
-        // stands either side of the line at the two, so the two parted (main 0.9.134: .0000625068 read, nothing by the rule). The
+        // wages, so at the founding ladder's labour (the index 1), and the loaded city's rule reads it at today's. The native saved
+        // wages and land quote above cause the contrast (main 0.9.134 happened to read .0000625068 against nothing by the rule). The
         // founding ladder put on the reloaded city last, through the model's own rule (nothing below reads older19).
         BuildingManager ob19 = older19.getBuildingManager();
         BuildingsTemplate houseOlder19 = template(older19, "House");
@@ -1602,6 +1635,9 @@ public class InvestCheck {
         double ladderShare19 = older19.getEconomyManager().taxRecoveredShare(landlords19, houseOlder19,
                 older19.getEconomyManager().withBuildersTax(ladderBefore19) - ladderBefore19);
         System.out.printf("   ...at the founding ladder's labour (index %.6f today): %.16f%n", olderIndex19, ladderShare19);
+        check("...the legacy save keeps the wage rise that was set", olderIndex19, wageRise19, 1e-12);
+        assertTrue("fixture: the saved land quote gives a rebate at founding labour and exactly zero at today's labour",
+                ladderShare19 > 0 && olderShare19 == 0);
         assertTrue("fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older"
                         + " save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them",
                 olderIndex19 != 1 && ob19.buildersWageIndex() == 1 && ladderShare19 != olderShare19);

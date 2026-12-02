@@ -1,4 +1,4 @@
-# CurrencyCheck.java - 1,312 lines · 33 methods · 10 constants · harnesses
+# CurrencyCheck.java - 1,304 lines · 33 methods · 10 constants · harnesses
 
 `ham/citybuildersim/CurrencyCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      the sale and the equity line. And every month Game hands the currency
 > ... (29 more lines in the source)
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (60), [Currency](Currency.md) (30), [Game](Game.md) (21), [DebtManager](DebtManager.md) (13), [ForeignCheck](ForeignCheck.md) (12), [KeptBench](KeptBench.md) (8), [DecisionLog](DecisionLog.md) (8), [CapitalFlows](CapitalFlows.md) (7), [PriceIndex](PriceIndex.md) (7), [CentralBank](CentralBank.md) (6), [Formats](Formats.md) (6), [GameFiles](GameFiles.md) (5), [MoneyAudit](MoneyAudit.md) (4), [Founding](Founding.md) (4), [TempDirs](TempDirs.md) (3), [Debt](Debt.md) (2), [PriceLevel](PriceLevel.md) (2), [PegAnchorCheck](PegAnchorCheck.md) (1), [TreasuryJournal](TreasuryJournal.md) (1)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (61), [Currency](Currency.md) (30), [Game](Game.md) (21), [DebtManager](DebtManager.md) (16), [ForeignCheck](ForeignCheck.md) (10), [KeptBench](KeptBench.md) (8), [DecisionLog](DecisionLog.md) (8), [CapitalFlows](CapitalFlows.md) (7), [CentralBank](CentralBank.md) (6), [Formats](Formats.md) (6), [GameFiles](GameFiles.md) (5), [PriceIndex](PriceIndex.md) (5), [MoneyAudit](MoneyAudit.md) (4), [Founding](Founding.md) (4), [TempDirs](TempDirs.md) (3), [Debt](Debt.md) (2), [PriceLevel](PriceLevel.md) (2), [PegAnchorCheck](PegAnchorCheck.md) (1), [TreasuryJournal](TreasuryJournal.md) (1)
 
 **Used by (6):** [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [ForeignCheck](ForeignCheck.md), [InterventionCheck](InterventionCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md)
 
@@ -77,9 +77,9 @@
 | 293 | 3. the defence spends |
 | 514 | 4. the dollars it sells are capital, not money destroyed |
 | 818 | 5. the stops are gone |
-| 905 | 6. the currency's guards are a billion either way |
-| 1118 | 7. the city's one sign, and a foreign mark that is never it |
-| 1175 | 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) |
+| 897 | 6. the currency's guards are a billion either way |
+| 1110 | 7. the city's one sign, and a foreign mark that is never it |
+| 1167 | 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) |
 
 ## Constants
 
@@ -94,7 +94,7 @@
 | 520 | `CurrencyCheck.FALL_PLACED` | `8 * ForeignAccounts.MARKET_SIGMA` | ...and how far under the rate the last reprice's shadow is put (logs): eight of the market's monthly swings, more than the float's news in one month can take back, so the fall the lean reads does not hang on the seede... |
 | 523 | `CurrencyCheck.SHADOW_SLOT` | `78, HELD_SLOT = 79` | ForeignAccounts.toSaveArray()'s slots for the log of the last reprice's shadow rate and whether that reprice held the rate away from it (restore() reads them so; ExchangeRateCheck's SHADOW_SLOT and HELD_SLOT). |
 | 778 | `CurrencyCheck.Before.broken` | `new int [ 5 ]` |  |
-| 961 | `CurrencyCheck.HISTORY_CENT` | `.006` | The history keeps a month's figure to the cent, so a sum of its months is read to within half a cent of each. |
+| 953 | `CurrencyCheck.HISTORY_CENT` | `.006` | The history keeps a month's figure to the cent, so a sum of its months is read to within half a cent of each. |
 
 ## Fields (state)
 
@@ -109,7 +109,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 100 | 1213 | **type** `public class CurrencyCheck` | Proves the currency under a central bank (0.7.2): the rate answers to the real rate, the vault is spent defending it, and the dial and the carry appetite have lost their stops. |
+| 100 | 1205 | **type** `public class CurrencyCheck` | Proves the currency under a central bank (0.7.2): the rate answers to the real rate, the vault is spent defending it, and the dial and the carry appetite have lost their stops. |
 | 106 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 111 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 134 | 8 | `static MoneyAudit.Result month(double exports, double imports, double capitalIn, double capitalOut)` | A synthetic month: the trade and the financial account are all takeMonth() reads. |
@@ -151,38 +151,38 @@
 | 781 | 7 | `Before(CentralBank cb)` _(in CurrencyCheck.Before)_ |  |
 | 789 | 27 | `void monthHeld(Game city, String named)` _(in CurrencyCheck.Before)_ |  |
 
-### 5. the stops are gone (lines 818-904)
+### 5. the stops are gone (lines 818-896)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 819 | 85 | `static void uncapped() throws Exception` |  |
+| 819 | 77 | `static void uncapped() throws Exception` |  |
 
-### 6. the currency's guards are a billion either way (lines 905-1117)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 908 | 7 | `static ForeignAccounts at(double rate)` | A settled currency, trade in balance and the vault empty, put at this rate the way a save would put it. |
-| 917 | 3 | `static void month(ForeignAccounts fx, double parityLevel, double realGap)` | One month of it: the same balanced trade, the city's price level at this (so parity at it, in founding money), and this real gap, repriced. |
-| 922 | 6 | `static void month(ForeignAccounts fx, double parityLevel, double realGap, double unit)` | ...in a unit this many of the founding's: the trade and the output are money, and a reform divides them. |
-| 930 | 5 | `static int foreignPieces(DebtManager books)` | How many pieces the ledger carries in a foreign money. |
-| 937 | 19 | `static Game dollarCity() throws Exception` | A real city (as section 4 builds one) that owes one US$ bond, sold through Game.handleForeignLogic() as the player's Borrow abroad sells it: its books opened on what the sale raised, the piece valued at the rate of th... |
-| 958 | 1 | **type** `record Month(double start, double end, double booked, double expected, double unlearned)` | One real month of a city's: the rate it began on, the rate it ended on, the line it booked, and the line the pieces say it should be. |
-| 969 | 19 | `static Month extremeMonth(Game city, double start)` | The city's currency put at {@code start} the way a save puts it (its debt told the same rate, as the load path does: the pieces were last valued where the currency stood), one whole month played, and then read: the bo... |
-| 989 | 128 | `static void unguarded() throws Exception` |  |
-
-### 7. the city's one sign, and a foreign mark that is never it (lines 1118-1174)
+### 6. the currency's guards are a billion either way (lines 897-1109)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1119 | 55 | `static void theSign()` |  |
+| 900 | 7 | `static ForeignAccounts at(double rate)` | A settled currency, trade in balance and the vault empty, put at this rate the way a save would put it. |
+| 909 | 3 | `static void month(ForeignAccounts fx, double parityLevel, double realGap)` | One month of it: the same balanced trade, the city's price level at this (so parity at it, in founding money), and this real gap, repriced. |
+| 914 | 6 | `static void month(ForeignAccounts fx, double parityLevel, double realGap, double unit)` | ...in a unit this many of the founding's: the trade and the output are money, and a reform divides them. |
+| 922 | 5 | `static int foreignPieces(DebtManager books)` | How many pieces the ledger carries in a foreign money. |
+| 929 | 19 | `static Game dollarCity() throws Exception` | A real city (as section 4 builds one) that owes one US$ bond, sold through Game.handleForeignLogic() as the player's Borrow abroad sells it: its books opened on what the sale raised, the piece valued at the rate of th... |
+| 950 | 1 | **type** `record Month(double start, double end, double booked, double expected, double unlearned)` | One real month of a city's: the rate it began on, the rate it ended on, the line it booked, and the line the pieces say it should be. |
+| 961 | 19 | `static Month extremeMonth(Game city, double start)` | The city's currency put at {@code start} the way a save puts it (its debt told the same rate, as the load path does: the pieces were last valued where the currency stood), one whole month played, and then read: the bo... |
+| 981 | 128 | `static void unguarded() throws Exception` |  |
 
-### 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) (lines 1175-1312)
+### 7. the city's one sign, and a foreign mark that is never it (lines 1110-1166)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1178 | 10 | `static Game cityOf(String label, Currency money)` | A founded city of this money with the euro's rate this month, homes and shops, and cash for a plot. |
-| 1190 | 7 | `static java.util.List<String> keptBy(Game g)` | Every line the city keeps in words but a plot's receipt, whose sellers are paid in theirs: its decisions, its treasury's lines, its investors' words. |
-| 1199 | 5 | `static String lastOf(Game g, String kind, String words)` | The last decision of this kind in the city that holds these words; nothing when none does. |
-| 1206 | 15 | `static void decide(Game g, Currency shown)` | The player's decisions in one city with the other on the window, and a month of it. |
-| 1222 | 90 | `static void twoCities()` |  |
+| 1111 | 55 | `static void theSign()` |  |
+
+### 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) (lines 1167-1304)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1170 | 10 | `static Game cityOf(String label, Currency money)` | A founded city of this money with the euro's rate this month, homes and shops, and cash for a plot. |
+| 1182 | 7 | `static java.util.List<String> keptBy(Game g)` | Every line the city keeps in words but a plot's receipt, whose sellers are paid in theirs: its decisions, its treasury's lines, its investors' words. |
+| 1191 | 5 | `static String lastOf(Game g, String kind, String words)` | The last decision of this kind in the city that holds these words; nothing when none does. |
+| 1198 | 15 | `static void decide(Game g, Currency shown)` | The player's decisions in one city with the other on the window, and a month of it. |
+| 1214 | 90 | `static void twoCities()` |  |
 
