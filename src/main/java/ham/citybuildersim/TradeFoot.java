@@ -22,10 +22,11 @@ package ham.citybuildersim;
  * the utility's coal and its plants' upkeep, the city's own licences, the households' cars and petrol
  * (MoneyAudit's TRADE lines). Nothing in either city of the finding.</li>
  * </ul>
- * A real balance of payments shows the same two: partner merchandise statistics leave services out, and they record
- * goods when they cross while the accounts record them when they change hands (the IMF's BPM6, 10.13-10.20 and
- * 10.29-10.31, on merchandise against general merchandise); the valuation gap a real one has (CIF imports against
- * FOB) is not here, since both sides value a unit at the price it was struck at.
+ * A real balance of payments shows the same two: merchandise trade statistics, which partner figures are, leave the
+ * services out and record goods as they cross the border, where the accounts record them as they change hands, and
+ * compilers bridge the two with adjustments (the IMF's BPM6, 10.27; Eurostat, "Differences between balance of payments
+ * and foreign trade statistics"). The valuation gap a real one also has, imports at CIF against FOB, is not here: both
+ * sides value a unit at the price it was struck at.
  *
  * <p>THE BRIDGE, per side: {@code partners - afterTheStrike + lastMonthsLate + services + cityOwn = accounts}.
  * afterTheStrike is this month's trade booked since this month's statements were struck (Sector.pending(), the goods
