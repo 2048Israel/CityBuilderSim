@@ -3729,7 +3729,7 @@ final class MapView {
         if (globe.planeHolds(sx, sy) && globe.plotAt(sx, sy, xy)) {
             long x = (long) Math.floor(xy[0]), y = (long) Math.floor(xy[1]);
             LandReads.Point point = point(land, x, y);
-            words = point == null ? null : point.words(land, market, g.getLandManager().getLandmasses(), x, y, CARD_FIELDS);
+            words = point == null ? null : point.words(land, market, null, x, y, CARD_FIELDS);
         } else {
             double[] ll = globe.latLonAt(sx, sy);
             if (ll == null) {
