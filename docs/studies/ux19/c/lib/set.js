@@ -2,7 +2,7 @@
 // Nothing here is the game's code, only its look. The icons below are new (the game has none for them yet), drawn in
 // ui/Icons.java's outline style (Lucide, ISC: 24x24, a 2px stroke); the README lists them.
 Object.assign(ICON, {
-  RIGHT: 'm9 18 6-6-6-6', UP: 'm18 15-6-6-6 6',
+  RIGHT: 'm9 18 6-6-6-6',
   BACKC: 'm15 18-6-6 6-6',
   CALENDAR: 'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
   ROLL: 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16 M8 16H3v5',

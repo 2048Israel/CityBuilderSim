@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 8: the Bank, lending, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.ground { filter: grayscale(.9) brightness(.5); }
+.lot { position: absolute; border-radius: 2px; background: repeating-linear-gradient(135deg, rgba(227,179,65,.95) 0 4px, rgba(227,179,65,.55) 4px 8px); box-shadow: 0 0 0 1.5px #e3b341, 0 0 14px rgba(227,179,65,.55); }
+.br { display: grid; grid-template-columns: 30px 1fr 86px 92px 74px; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid rgba(36,53,74,.7); }
+.br.first { border-top: 0; }
+.br .nm { font-size: 12.5px; font-weight: 600; } .br .nm small { display: block; font-size: 10.5px; font-weight: 400; color: var(--soft); }
+.br .mono { font-size: 13px; text-align: right; } .br .mono small { display: block; font-family: Plex; font-size: 9.5px; color: var(--spent); }
+.lev { position: relative; height: 6px; border-radius: 3px; background: #1b2a3c; }
+.lev i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.lev s { position: absolute; top: -3px; width: 1px; height: 12px; background: #5f7189; }
+.lev + small { display: block; font-family: PlexMono; font-size: 10px; color: var(--soft); margin-top: 3px; text-align: center; }
+.br.on { background: #2c2614; margin: 0 -12px; padding: 7px 12px; box-shadow: inset 3px 0 0 #e3b341; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'bank', showNeeds: true, needsList: NEEDS_CITY, alerts: MARKS_CITY, groundX: 600 });
+
+// Who owes it, 188-bank-commercial-lending-wide.png: [icon, name, its line, rate, pts on prime, owes, leverage, stage chip, tone, on].
+const BR = [
+  ['LORRY', 'Freight', '61.1% of its firms default a year · went under 7 times', '21.41%', '+17.20', '$8.80B', 1.61, 'stage 2 · 99%', 'warn', 'on'],
+  ['BRIEFCASE', 'Business Services', 'shut 181 months · went under 20 times', '31.76%', '+27.54', '$0', 0, 'shut', 'bad'],
+  ['SHOPS', 'Retail', 'its bonds $45.4B, the bank holds none', '4.34%', '+0.13', '$13.6B', .42, 'stage 1', ''],
+  ['HOMES', 'Real Estate', 'the landlords: 31 insured mortgages at 4.44%', '4.16%', '-0.06', '$47.4B', .0642, 'stage 1', ''],
+  ['LUXURY', 'Luxury Retail', 'its bonds $19.4B', '4.25%', '+0.04', '$7.74B', .38, 'stage 1', ''],
+  ['CUBE', 'Materials', 'its bonds $6.16B', '4.20%', '-0.01', '$2.90B', .14, 'stage 1', ''],
+  ['FOOD', 'Restaurants', 'its bonds $12.7B', '4.18%', '-0.03', '$1.85B', null, 'stage 1', '']];
+const LMAX = 2;
+const br = ([ic, n, l, r, p, o, lev, st, tone, on], i) => {
+  const col = tone === 'bad' ? BAD : tone === 'warn' ? WARN : B;
+  const lc = lev === null ? '' : lev > 1.5 ? BAD : lev > .9 ? WARN : GOOD;
+  return `<div class="br ${i ? '' : 'first'} ${on || ''}"><div class="ib" style="width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:${col}22">${icon(ic, 16, col)}</div>
+  <div class="nm ${tone === 'bad' ? 'bad' : ''}">${n}<small>${l}</small></div>
+  <div class="mono">${r}<small>${p} pts on prime</small></div>
+  <div>${lev === null ? '<div class="mini" style="text-align:center">cut off today</div>' : `<div class="lev"><i style="width:${Math.min(1, lev / LMAX) * 100}%;background:${lc}"></i><s style="left:45%"></s><s style="left:75%"></s></div><small>${lev.toFixed(2)}x</small>`}</div>
+  <div style="text-align:right"><div class="mono" style="font-size:13px">${o}</div><span class="tag ${tone === 'bad' ? 'bad' : tone === 'warn' ? 'warn' : 'grey'}" style="margin-top:2px">${st}</span></div></div>`;
+};
+
+document.body.insertAdjacentHTML('beforeend', panel(['Bank', 'The commercial bank', 'Lending'], `
+  <div id="s1">${head([
+    ['On the book', '$159B', 'loans at face, bonds at cost', '', 'SCROLL'],
+    ['Set aside', '$2.15B', 'for loans expected to go bad', '', 'SAFE'],
+    ['Credit losses', '0.050%', 'of its loans a year', '', 'DOWN'],
+    ['It lends', 'freely', 'capital binds · 45% full', 'good', 'BRIEFCASE']])}</div>
+
+  <div id="s2" class="card">
+    <div class="sec">The book <span>$159B, by who owes it</span></div>
+    <div class="wbar" style="height:12px"><i style="flex:48.1;background:#2ec4b6"></i><i style="flex:29.9;background:#e3a86b"></i><i style="flex:16.4;background:#a78bfa"></i><i style="flex:5.5;background:#8b6fe0"></i></div>
+    <div class="key" style="margin-top:7px"><span style="--c:#2ec4b6">the families $76.3B · 48%</span><span style="--c:#e3a86b">the landlords $47.4B · 30%</span><span style="--c:#a78bfa">the businesses $26.1B · 16%</span><span style="--c:#8b6fe0">interim $8.80B · 6%</span></div>
+  </div>
+
+  <div id="s3" class="group">
+    <div class="sec">Who owes it <span>the worst first · leverage against 0.90x and 1.50x</span>
+      <span class="r"><span class="seg s" style="width:200px;display:inline-flex"><div class="on">Stage</div><div>Owes</div><div>Rate</div></span></span></div>
+    <div class="card" style="padding:2px 12px">${BR.map(br).join('')}</div>
+  </div>
+
+  <div id="s4" class="card" style="padding:9px 12px">
+    <div class="sec">The families <span>$76.3B on their homes and credit lines</span><span class="r">the landlords pay $265M a month</span></div>
+    ${lrow(['HOMES', '#2ec4b6', 'On their homes', 'mortgages to the city\'s families', '$76.3B'], true)}
+    ${lrow(['BANKNOTE', '#2ec4b6', 'On their credit lines', '', '$72.2M'])}
+  </div>
+`));
+
+// The new map light, and Freight's card docked.
+document.body.insertAdjacentHTML('beforeend', `
+<div class="lot" style="left:1402px;top:742px;width:62px;height:34px"></div><div class="lot" style="left:1478px;top:812px;width:40px;height:28px"></div>
+<div class="lot" style="left:1606px;top:650px;width:30px;height:44px"></div><div class="lot" style="left:1528px;top:470px;width:34px;height:22px"></div>
+<div class="lot" style="left:1660px;top:792px;width:44px;height:22px"></div>
+
+<div id="s5" class="dock" style="left:652px;top:118px;width:384px">
+  <div class="dh">${icon('LORRY', 16, WARN)} FREIGHT, WHAT IT OWES THE BANK <span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="dbody">
+    ${head([['Owes', '$8.80B', 'to the bank'], ['Pays', '21.41%', '+17.20 pts on prime', 'warn'], ['Leverage', '1.61x', 'past 1.50x', 'bad'], ['Defaults', '61.1%', 'of its firms a year', 'bad']], 4)}
+    <div><div class="sec" style="margin-bottom:6px">Its stage <span>how far its loans have gone</span></div>
+      <div class="seg s"><div>1 · sound</div><div class="on" style="background:#33290f;color:#f0c860;box-shadow:inset 0 0 0 1.5px #e3b341">2 · 99% of its firms</div><div>3 · in default</div></div></div>
+    <div>
+      ${lrow([null, WARN, 'Set aside for it', '25.2% of what the bank stands to lose', '$2.04B'], true)}
+      ${lrow([null, BAD, 'Shut, and gone under', 'shut 16 months · went under 7 times', '<span class="bad">16 mo</span>'])}
+      ${lrow([null, M, 'Written off this month', '', 'nothing'])}</div>
+    <div class="row" style="gap:6px">${pchip('Its sector', 'k', 'SECTOR')}${pchip('Its buildings lit', 'on k', 'MAPTINT')}</div>
+  </div></div>
+
+<div id="s6" class="dock" style="left:1080px;top:880px;width:290px">
+  <div class="dh">${icon('MAPTINT', 16, M)} THE MAP, BY CREDIT STAGE <span class="tag biz" style="margin-left:6px">new</span><span style="flex:1"></span><span class="sw on"></span></div>
+  <div class="dbody" style="gap:6px">
+    <div class="key" style="flex-direction:column;align-items:flex-start;gap:4px;font-size:11px"><span style="--c:#e3b341">stage 2: Freight's buildings</span><span style="--c:#f85149">stage 3, in default: none</span><span style="--c:#5f7189">stage 1: the rest, unlit</span></div></div></div>
+
+${note(1052, 120, '<b>1 · Four figures</b> for the book: its size, what is set aside, the losses, and whether it lends.')}
+${note(1052, 200, '<b>2 · The book in one bar</b>: half of it is the families’ homes.')}
+${note(1052, 272, '<b>3 · Who owes it, worst first:</b> each borrower a row with its sector’s icon, its rate over prime, its leverage on a small bar with the 0.90x and 1.50x lines, what it owes and its stage. Today’s eleven cards become seven rows.')}
+${note(1052, 392, '<b>4 · The families</b> in two lines.')}
+${note(1052, 452, '<b>5 · A borrower’s card, docked:</b> Freight past both lines, its stage on a three-step scale, what is set aside, and its sector.')}
+${note(1052, 548, '<b>6 · New choice: the map by credit stage.</b> A switch on Lending lights each borrower’s buildings by its stage, amber or red, the sound ones unlit, as Build lights a kind. Its legend docks at the map’s foot. The lots lit here are drawn for the mockup: the ground is UX1’s city, not this one.')}
+${note(1400, 990, '<b>UX19C mockup 8 · Bank › Lending (★).</b> The big city, month 2,406, on 0.9.253: 188 (wide). Drawn on the city: its Freight is in stage 2; every young borrower is in stage 1.', 'pick')}
+`);
+rings([['#s1', 1, 5], ['#s2', 2], ['#s3', 3], ['#s4', 4], ['#s5', 5, 4], ['#s6', 6, 4]]);
+</script></body></html>
