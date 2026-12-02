@@ -145,6 +145,9 @@ Read `kept-mend-a/handoff.md` before fresh A2: first complete current unmodified
 Kept reproduction, then same-month-note/search-growth implementation and one
 normal proof. Separate fresh stages carry the isolated guarded faults
 and remaining confirmation; then `bank-current-baselines-brief.md`.
+The fresh `kept_baseline80` now owns one immutable unmodified baseline in
+the reviewed private resource tree atc3fa1615f; no fixture apply or second
+controller. Its stronger80 guard is explained under Checks and integration.
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
 after two earlier greens, and retire none until all three actually pass.
@@ -1300,6 +1303,10 @@ Resource-only runner proof does not replace final branch/publisher proof.
 No model/harness/law change, candidate apply, normal class mutation or
 product-runner commit; all preparatory helper jobs terminal before dispatch.
 The fresh `kept_baseline80` helper now owns only that immutable baseline.
+One wrapper is launched: controller Bash1206519/Windows42048, timeout14400s
+child1206561/Windows31604, session68350. Immutable source/hash/runner/PID
+receipts are under `resume-baselines/KeptCheck/current80-baseline/`; actual
+route/native admission and verdict remain pending. No second call/retry.
 
 ### UX7 interface main integration — 0.9.249
 
