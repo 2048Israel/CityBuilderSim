@@ -293,27 +293,73 @@ current result, not an invented mechanism or a Partners code mend.
 
 ## What is next
 
-Current successor state, 2026-12-02 04:37: final N3 validation is held for
-after the reboot, exactly as the orchestrator allows if UX17's gate runs
-late. UX17 still owns the box at the 04:35 safe-start cutoff. Zero final
-Kept callers, uploads, JVMs or saved-suite rejudges have started. All own
-wait/observer jobs have ended and their inputs and cleanup proofs are kept.
-The unique panel label, narrow FPA1 part and retirement instructions are
-preserved as a completed implementation step; validation remains pending.
-The provisional marker stays and no SFP1 ready claim is made.
+Current successor state, 2026-12-02 05:50: the one genuine renamed-label
+KeptCheck and its saved-suite native rejudge are complete, both exit 3 with
+zero NEW. All own jobs have ended. Main 0.9.251 plus records / `76d154f91`
+is merged in the tested working tree; its fast check passes (96-second
+compile, Stale zero firm / 223 soft). The merge and validation records are
+committed/pushed as this whole step, and the orchestrator is mailed
+`SFP1 check done` with its commit.
 
-Main remains 0.9.250 / `222cb4ea11e8eca51bc987a68ae624df3938c23e`, merged as
-`5aff820ad134452319759d7caef7d828bc96a739`. Its fast check passed (112-second
-compile, Stale zero firm / 223 soft). Kept source is
-`aed4a38b5ce975d727a77ba6be51cc3420ccbc7a`, only the approved diagnostic-name
-expression beyond the reviewed source. REV-SFP1's SHIP and the one-Kept /
-saved-rejudge exception remain the go; no ensemble or dry run is needed.
-After boot, fetch/review/merge main if it advanced, establish fresh source
-identity and a fresh post-boot start guard, then run KeptCheck once on the
-box and rejudge its genuine new suite (exit 3, zero NEW). Only then commit
-the validation records, drop the marker last, push, verify it gone on origin
-and mail ready. The earlier 58 native outcomes remain historical; they do
-not substitute for the renamed label's still-pending run.
+Readiness now waits on the orchestrator's revised order, mail
+`20261202-053956-640-orchestrator-684a`: UX12's ALL dry run and gate go first.
+When UX12 ships (estimated 07:15), merge main and run fast, then mail ready.
+If that merge touches none of SFP1's files, no new check is owed. Keep the
+provisional marker until that final integration, then drop it last in its
+own commit and verify it gone on origin. No ensemble or SFP1 dry run.
+Older live states below are historical; the required N3 run is now real
+native evidence, not a relabeling of the earlier saved results.
+
+### Post-boot main 0.9.251 and completed N3 validation
+
+The 05:08 go reserves the box and requires main `76d154f91843bf49575740a212cd4f9fb32f4033`
+(0.9.251 plus KBQ1 queue records), one KeptCheck and its saved-suite rejudge.
+None of our six Java files moved upstream. The read-only main review finds
+unchanged numeric rules: insuredCapAt extracts the same arithmetic;
+CityNeeds/Alerts/Inbox and UI changes read the existing need/delivery verdicts
+and constants, and Policy's first-month preview remains a pure reader.
+Probe setup, month sequence and numeric CSV writers do not change. The
+closed 32-CSV proof extends by source review, not a newly executed trace.
+
+Only four generated indexes conflict in the merge: dials, harnesses, map
+index and UtilitiesHandler. Regenerate them from the actual merged source.
+The merged-source fast check passes 0 with compile 96 seconds and Stale zero
+firm / 223 soft; trim only the five generated empty descriptions flagged
+for trailing spaces. Logs and owned PIDs are under
+`target/SFP1-evidence/merged-0251/fast/`. The first reservation expires during
+the handoff; the box is still free when source-ready is issued, then other
+callers take capacity before launch. No Kept attempt starts in those failed
+preflights. The orchestrator protects a new 15-minute slot from 05:39.
+
+The sole actual Kept call starts 05:40:20, run `check-SFP1.vA0vJC`; remote
+compile passes in ten seconds. Actual snapshot commit
+`4b37a65d85c6ae110bd953cb6d74fce8ebeead70`, tree
+`988c4e56b765acd86f8c61b9c57e0e1ab3cbad25`, contains the uncommitted merge
+of HEAD `34eeb6cd9` and MERGE_HEAD `76d154f91`, not bare HEAD alone. All 801
+remote source hashes match; the exact Kept blob is `aed4a38b`. The current
+251 registry and normal fork-222 gate entries are retained separately and
+combined through the normal runner. No source, index, refs or records change
+while the run and saved judge are active.
+
+Kept completes in 394.8 seconds, native exit 2 for exactly two assertions:
+the HT1-H zero-paper premise and the uniquely named FPA1 panel comparison.
+The wrapper returns 3, known-only. AU1 is 122/122, SFP1 is 4/4 and Partners'
+controlled pixel differences are `0 0 0 0 0`. KBQ1 does not occur. The exact
+new FPA1 part matches one raw failure and one suite failure; it matches
+neither section 60 nor the wide-form comparison, both of which actually
+pass. Thus N3's exclusion is demonstrated on the genuine renamed-label run.
+
+The unchanged native KnownReds tool rejudges that saved new suite on the
+box, exit 3 with zero NEW. All three judge inputs retain their hashes;
+remote source parity, all 801 local after-source hashes and all three record
+hashes pass. No result is relabeled and no other harness is rerun. All native
+caller, judge and local launcher processes end and are reaped; freeze is
+released. Full original/rejudged suites, source tree/801 manifests, control
+counts, exclusion proof, inputs, commands and PID cleanup are in
+`target/SFP1-evidence/merged-0251/final-kept-label/`. The previous 57 unaffected
+outcomes remain the earlier bounded-pick evidence; this fresh Kept result
+replaces the affected historical Kept result, not a claim of another full
+58-harness execution.
 
 ### Safe-start cutoff and resumption after boot
 
