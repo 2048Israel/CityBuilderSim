@@ -1326,6 +1326,29 @@ if source proves no quantities/cash/ACB/closures/counters change. Do not use
 a stale cached list to avoid a harmless index read. No native model hook,
 altered budget/holding, silent guard revision or phase change is authorized.
 
+Observer source SHA256db366795fc0e878c5024a11aa8bb0cde15f3edf5f857218e633ffd43fa7692a1
+adds107/deletes1 lines relative61; the sole replaced line expands the same
+118-month for-loop to before/native-call/after observations. Static extraction
+verifies all725 check calls byte-identical and quiet native-month body
+unchanged. Root reads the complete diagnostic diff before approving it.
+It records originalq/cost, every survival conjunct, current/cached objects,
+all matching contracts/closed lots and native sales/principal/loss/transfer
+flows. Native FundLedger.index only maintains derived lists/hash index;
+the extra getter calls change no economic state. No originalq-change
+attribution is made before this run. Proof/static review artifacts are under
+`target/ht1-h/kept-search-observer/`.
+
+Root copies exactdb into reviewed privatec3, restores ONLY742 archived
+generated docs and touches source timestamp for real Maven rebuild; all
+source/argv/route predicates remain. Private env SHA256
+db69426790a162ae2dca912d1f5cc94c86e339a195aad05f2be2f7afc2b08f7a
+now fences exactdb source plus unchanged runner7c94. Authorize ONE normal
+named observer proof, timeout14400s, no override/rerun/guard adjustment;
+result and controller receipts pending. Its optional blocked Where wrapper
+1251473/Windows36716 was ended by that captured own PID only; session55729
+terminal, ZERO of four pending JVMs started above80. All other lookups ended
+before proof dispatch. No mended/retired count or whole harness-code commit.
+
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
 Named BankCheck also selects CentralBankCheck and YoungBankCheck by
