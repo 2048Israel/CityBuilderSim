@@ -386,9 +386,64 @@ Post-HO1 verification so far: merged HousingMarketCheck passes native 0;
 FundCheck still has only the HT1-H known red, exit 3; the original main
 format-67 save again loads at month 384 and advances twelve months, native
 0 (`target/LQ2-oldsave247-proof.*`; the prior proof is archived separately).
-SaveFileCheck's merged rerun remains in progress. Supporting measurement
+SaveFileCheck's merged rerun passes, native 0, on the gate box in
+`/home/jerus/cbs/runs/check-LQ2.O3xqJ8`. All post-HO1 owning checks are now
+complete: `--fast`, PolicyOpenCheck, LuxuryRetailCheck, HousingMarketCheck
+and SaveFileCheck exit 0; FundCheck exits 3 for the unchanged HT1-H finding.
+Kept logs: `target/LQ2-final-checks-20261201192116/`.
+Supporting measurement
 files now total 33 added / 23 removed lines versus main (run.sh 32/22,
 LuxuryProbe.java 1/1).
+
+The completed **1900 diagnostic** set, all on the same immutable 0.9.246
+snapshot, gives these common-window medians (181 yearly ratios, months
+240 through 2,400). These are retained separately from the restored study:
+
+| Statistic | Seed 0 | Seed 1 | Rotterdam seed 0 |
+|---|---:|---:|---:|
+| Luxury value added / GDP | 2.5814% | 2.7164% | 2.2086% |
+| Luxury workers / staffed posts | 2.4296% | 3.3686% | 2.2294% |
+| Luxury payroll / value added | 12.1382% | 12.8065% | 12.2765% |
+| Luxury spend / GDP | 6.0250% | 6.5754% | 4.9976% |
+| Household net worth / GDP | 1.8608 years | 1.9831 years | 1.5671 years |
+| Annual mean charged multiple | 1.871117 | 1.867875 | 1.871850 |
+
+Seed 0's longer m240–m3996 window (314 yearly ratios) gives value added
+3.8645%, workers 3.9813%, payroll/value added 13.6585%, spend 9.2924%,
+net worth/GDP 2.5070 years, and charged multiple 1.846992. None of the
+common-window value-added/worker pairs meets the historical forecast bands.
+Medians of ratios are not ratios of totals, and the earlier main trace
+does not contain the columns needed for an equivalent value-added, spending
+or net-worth control. No causal conclusion is drawn from that mismatch.
+
+Rotterdam finishes month 2,405 with 2,474,560 people in 1,481 seconds.
+Its native exit is 1 solely for the registered DM5 map-movement finding,
+seven occurrences in months 1,807–2,396: 84 unexplained moves in 3,133,716
+compared boxes. The worst observed pair is district (0,1), months
+2,391–2,392, 40 of 9,969 boxes; counts are unchanged and there is no spill.
+Detailed packing causality is not asserted. All money audits, reloads and
+final money fixtures pass. The common judge returns 3, known-only, with no
+new reds. Full raw output and unaltered native status are kept in
+`target/lq2-luxury-154e8c846/rotterdam-judge/`; raw SHA-256 is
+`bf4937c26e28a3dfeb89c07e823e51b854e025f881ecde5b5269690574565504`.
+Its 200 annual city rows and 20,164 cell rows are complete; all seven
+monthly series close at 2,404 consecutive rows. These CL7/DM5 findings have
+current queued owners in the shared registry; neither is a money/save red.
+
+Ignored analysis utilities reject unfinished output, missing or changed
+rows, timeouts, unexpected native status, modified evidence, new findings
+and mixed snapshots. The 1900 known-finding acceptance is narrowly bound
+to its complete raw records and actual common-judge exit 3; it is not used
+for the restored fully fitted study, whose analysis requires native 0.
+The checked-in report formulas and harness assertions are unchanged.
+
+At 20:19 the orchestrator tightens laptop admission to **under 80% committed
+memory**, replacing 85% until further notice. All owned java/javac/Maven
+admission wrappers are changed to 80%. The already running fully fitted
+seed-1 probe may finish; no further laptop JVM is started above the new
+limit. Its snapshot is `052f72ed5` on merged 0.9.247. Long pauses are checked
+against its captured process's advancing CPU time, without disabling
+layout windows, money audits or save/reload checks.
 
 ## For the manual
 
