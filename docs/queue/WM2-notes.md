@@ -35,6 +35,19 @@ preview or ordering change is introduced or claimed by this batch.
 
 ★ Retain `ownersWipedAbroadThisMonth` until both strikes have read it. Clearing
 it after the first would lose a resolution's foreign valuation in the second.
+The rescue fixture issues and finances real foreign shares if needed, takes a
+real bank loss between presses, then resolves the bank while its old shares
+still have a positive quote. Both audits must retain the valuation and its
+no-cash counterpart; the following month must not repeat it.
+
+★ Keep every WM1 unlawful-lending, missed-call and principal-write-off law.
+The new settle pays the peg's excess, so the four missed-call/write-off fixtures
+use WM1's existing later callable-history fall to cause an actual remaining
+claim. Their assertions are unchanged. The real-month bad lender now corrupts
+settle index 2, the third and final one, preserving its original last-settle
+premise. Call counters sum all three observed settles. The first branch run
+showed nine obsolete fixture failures, all from the now-paid peg claim; the
+mended BankRulesCheck passed before the additional rescue coverage.
 
 The mechanism trace was delegated to a foreground helper after the MemWatch
 request stayed queued; the request later started, and that helper was narrowed
@@ -55,6 +68,9 @@ logs `target/WM2-main-red.txt`, `target/checks/BankRulesCheck.log`.
 
 No conservation, money, save, or Kept assertion is weakened. Data paths point to main's
 earth-2.bin and world-1.bin; fixtures use scratch folders.
+No saved field, format, key, restore path or enum order changes. Existing
+BankRulesCheck's native/missing-key save checks remain intact; the named
+save/load/continuation checks and gate supply the old-save regression coverage.
 
 ## For the manual
 
