@@ -2,6 +2,7 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Alerts;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.Notice;
 import javafx.event.Event;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
@@ -900,6 +901,14 @@ public final class FrameBench {
 
     /** The page's words, in order. */
     public List<String> pageWords() throws Exception { return read(() -> words(ui.frame.sheet)); }
+
+    /** A real toast posted without navigating or advancing this fresh window's city. */
+    public void raiseToast(Notice notice) throws Exception {
+        FollowBench.fx(() -> {
+            ui.toastStack.getChildren().add(ui.toast(notice));
+            return null;
+        });
+    }
 
     /** The toasts up, each its words in order. */
     public List<List<String>> toasts() throws Exception {

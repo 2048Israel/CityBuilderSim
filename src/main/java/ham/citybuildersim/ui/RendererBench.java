@@ -21,8 +21,9 @@ import javafx.scene.Scene;
  */
 public final class RendererBench implements AutoCloseable {
     private record Closed(String screen, WeakReference<FrameBench> bench,
-            WeakReference<UserInterface> ui, WeakReference<Scene> scene, WeakReference<Node> root) { }
+            WeakReference<UserInterface> ui, WeakReference<Scene> scene, WeakReference<Node> root, int toastLives) { }
     private static final List<Closed> CLOSED = new ArrayList<>();
+    private static int lastClosedToastLives;
     private static volatile boolean watching;
     private final PrintStream original, tapped;
     private final AtomicInteger faults = new AtomicInteger();
@@ -64,6 +65,7 @@ public final class RendererBench implements AutoCloseable {
     public static RendererBench watch() {
         if (watching) throw new IllegalStateException("renderer observation already active");
         synchronized (CLOSED) { CLOSED.clear(); }
+        lastClosedToastLives = 0;
         watching = true;
         return new RendererBench();
     }
@@ -73,7 +75,7 @@ public final class RendererBench implements AutoCloseable {
         synchronized (CLOSED) {
             if (CLOSED.stream().anyMatch(c -> c.bench().get() == bench)) return;
             CLOSED.add(new Closed(ui.currentScreen, new WeakReference<>(bench), new WeakReference<>(ui),
-                    new WeakReference<>(scene), new WeakReference<>(scene == null ? null : scene.getRoot())));
+                    new WeakReference<>(scene), new WeakReference<>(scene == null ? null : scene.getRoot()), ui.toastLifeCount()));
         }
     }
 
@@ -85,6 +87,7 @@ public final class RendererBench implements AutoCloseable {
         }
         List<Closed> retired;
         synchronized (CLOSED) { retired = List.copyOf(CLOSED); CLOSED.clear(); }
+        lastClosedToastLives = retired.isEmpty() ? 0 : retired.getLast().toastLives();
         System.gc();
         System.gc();
         out.println("  retired fixture windows " + retired.size());
@@ -92,6 +95,7 @@ public final class RendererBench implements AutoCloseable {
         for (Closed c : retired) {
             boolean bench = c.bench().get() != null, ui = c.ui().get() != null, scene = c.scene().get() != null, root = c.root().get() != null;
             out.println("  retired window " + c.screen() + ": bench alive " + bench + ", UI alive " + ui + ", Scene alive " + scene + ", drawing root alive " + root);
+            out.println("    owned toast lifetimes at disposal " + c.toastLives());
             if (ui) out.println("    receipt pulse " + FollowBench.fx(() -> {
                 UserInterface owner = c.ui().get();
                 return owner == null ? "released" : owner.receiptPulse == null ? "none" : owner.receiptPulse.getStatus().name();
@@ -100,6 +104,8 @@ public final class RendererBench implements AutoCloseable {
         }
         return released;
     }
+
+    public static int lastClosedToastLives() { return lastClosedToastLives; }
 
     public int faults() { return faults.get(); }
     public void report(PrintStream out) { out.println("  Prism renderer faults " + faults() + "; first " + first.get()); }

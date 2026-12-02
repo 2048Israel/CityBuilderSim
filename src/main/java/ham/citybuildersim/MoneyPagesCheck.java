@@ -129,13 +129,18 @@ public class MoneyPagesCheck {
         if (runs(8)) {
             trade();
             found(MONTHS);
+            b.frame.raiseToast(new Notice("renderer-close-witness", "A live toast at window disposal",
+                    List.of("The actual toast lifetime must release with its fresh window."), g.getMonth()));
         }
+        int expectedPages = b.pages().size();
         b.frame.shut();
         // This static fixture is finished: keeping it here pins its closed UI throughout the kept-page pixel comparisons.
         b = null;
-        check("closed money-page fixture windows release after their callers return",
-                ham.citybuildersim.ui.RendererBench.closedFixtures(out));
-        if (runs(7)) kept();
+        boolean windowsReleased = ham.citybuildersim.ui.RendererBench.closedFixtures(out);
+        check("closed money-page fixture windows release after their callers return", windowsReleased);
+        if (runs(8)) check("the fresh final window owned real toast lifetimes at disposal",
+                ham.citybuildersim.ui.RendererBench.lastClosedToastLives() > 0);
+        if (runs(7)) kept(expectedPages);
     }
 
     /** The playtest's young town, this many months on, in a window of its own. */
@@ -810,7 +815,7 @@ public class MoneyPagesCheck {
 
     /* ===== 7. kept ===== */
 
-    static void kept() throws Exception {
+    static void kept(int expectedPages) throws Exception {
         out.println("--- 7. a page in the panel is kept, and equal to one built new ---");
         KeptBench bench = FollowBench.fx(() -> new KeptBench(g));
         FollowBench.fx(() -> {
@@ -832,7 +837,7 @@ public class MoneyPagesCheck {
             if (!partners.isEmpty()) all.add(bench.tradeNation("a partner's page", partners.get(0)));
             return all;
         });
-        check("every page of the two tabs is here (" + pages.size() + ")", pages.size() >= b.pages().size());
+        check("every page of the two tabs is here (" + pages.size() + ")", pages.size() >= expectedPages);
         for (KeptBench.Page p : pages) {
             KeptCheck.arrive(bench, p);
             Object[] r = FollowBench.fx(() -> {
