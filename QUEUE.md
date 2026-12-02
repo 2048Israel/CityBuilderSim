@@ -136,8 +136,8 @@ The UI rework's own order (Jerus, 2026-11-27: "there are no queue for UI"): besi
 
 | batch | what | brief |
 |---|---|---|
-| UX13 | After UX2, UX3, UX8 and HO4: Policy, History and Rankings in the panel, the alarms where the player looks, drawings that hold, one way to each area, tables an eye can follow | docs/queue/UX13.md |
 | UX14 | After UX2, UX5 and UX7: the bottom console (Jerus, 11-27: "something semi round occupying 60% of the bottom", "perhaps the build, for quick access, or the debt?"): its shell and two wings meeting at a fold handle, quick build on the left, money and debt on the right (Borrow, Buy back and the rollover straight over the map; a debt card), the map's lenses by the zoom; no clock ("clock stays at the top"); a mockup with two alternatives to the desk chat first | docs/queue/UX14.md |
+| UX18 | After UX14 and MWT2, before UX16: placing on the map goes (Jerus, 12-02: "get rid of it and remove the option to place it on the map"): the card's Place on the map, PlaceGhost and the ghost's machinery retire; the Build button orders where the map puts it, "Build n · $X"; no model change, traces byte-identical | [UX18](docs/queue/UX18.md) |
 | UX16 | After UX15 and UX7: buying on credit (Jerus, 11-27: "should also be updated and show a few more options", "a quick (change duration) dropdown"): at each on-credit button, the overdraft, a bill, a bond, only what the cash covers, or more... into UX15's screen, with a duration dropdown; the default stays today's overdraft to the cent | docs/queue/UX16.md |
 
 ## Pending
@@ -146,7 +146,7 @@ Not done, and waiting on Jerus.
 
 | item | what is left | why it waits | brief |
 |---|---|---|---|
-| UX7-X | the plot a click on the map picks is not kept: the order is counted and the map places it (0.9.249) | the model keeps no place a building (UX5); a building is put where the map's own packing puts it | docs/queue/UX7-notes.md |
+| UX13 | Policy, History and Rankings in the panel (its brief as written) | Jerus, 12-02 08:45: "build and the borrow got ui revamped, but the others just got the ui panelled"; whether the other screens are redone the way Build was, and which first, is his answer, asked by desk chat | docs/queue/UX13.md |
 | PW3-T | the tandem module, research E31 (0.9.202) | it raises a module's watts a square metre, not a farm's yield a kWp: its gain is the farm's ground, FE9's question, with PW7 | docs/queue/PW3-notes.md |
 | R6e-rest-E24 | E24 resolved against PW3's place and season dispatch (0.9.201) | PW3 in flight | docs/queue/R6e-rest-notes.md |
 | PW7 | Natural gas, imported (after PW2; Jerus: "Imported gas"): a natural gas good at the Pink Sheet's gas price, the combined-cycle plant and the gas turbine; its speculative rows are in research-speculative §7 (R6-T-P, 2026-11-16); for R6-G-P (2026-11-20): E25 the single-axis tracker, E31 the tandem module (before FE9) and E28 the 60% combined cycle enter `research.json` here. PW2 shipped without it (0.9.194) | Waits for the one world-1.bin re-bake with WD1's and EP1b's (the orchestrator's call, 2026-11-23, scheduling being its: one re-bake and one release asset for Jerus rather than two); then Good.NATURAL_GAS, the cooling gate's two gas rows (the combined cycle cooled, the gas turbine not) and E28. E25 and E31 wait with it: they did not fit PW2's fixed-tilt solar farm (PW2 notes ★2), and PW3's row also takes them | [spec-electricity §5](docs/studies/spec-electricity.md#5-the-batches), [PW2 notes §2](docs/queue/PW2-notes.md) |
