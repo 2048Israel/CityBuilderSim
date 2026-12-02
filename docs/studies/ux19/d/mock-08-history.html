@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 8 - History, the city's story at full width</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.sb { flex: 1; display: grid; align-items: start; grid-template-columns: 238px 1fr 360px; gap: 14px; padding: 12px 16px 14px; overflow: hidden; }
+.topics { display: flex; flex-direction: column; gap: 10px; }
+.tg .tt { display: flex; align-items: center; gap: 7px; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: var(--soft); margin-bottom: 3px; }
+.tg .it { font-size: 12.5px; padding: 5px 8px 5px 27px; border-radius: 7px; color: var(--text); display: flex; }
+.tg .it.on { background: #14263b; box-shadow: inset 2px 0 0 var(--accent); font-weight: 600; }
+.tg .it span { margin-left: auto; font-family: PlexMono; font-size: 11px; color: var(--spent); }
+.big4 { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 0; background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; margin: 10px 16px 0; align-items: center; }
+.big4 > div { padding: 8px 14px; border-left: 1px solid var(--edge); }
+.big4 > div:first-child { border-left: 0; }
+.big4 .k { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--soft); }
+.big4 .v { font-family: PlexMono; font-size: 18px; margin: 2px 0; }
+.big4 .s { font-size: 10.5px; color: var(--spent); }
+.chips { display: flex; gap: 6px; align-items: center; }
+.chip { height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid; display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; }
+.chip i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chip small { color: var(--spent); font-size: 10.5px; }
+.chart svg text { font-size: 10.5px; }
+.ep { position: relative; height: 22px; margin: 4px 36px 0 40px; }
+.ep > div { position: absolute; top: 0; height: 18px; border-radius: 4px; font-size: 10.5px; display: flex; align-items: center; padding: 0 6px; white-space: nowrap; overflow: hidden; }
+.side { display: flex; flex-direction: column; gap: 10px; }
+.tile { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 9px 12px; }
+.tile .k { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--soft); display: flex; justify-content: space-between; }
+.tile .k span { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--spent); }
+.tile .v { font-family: PlexMono; font-size: 18px; margin: 3px 0 4px; }
+.tile .v small { font-family: Plex; font-size: 11px; margin-left: 6px; }
+.cursor { position: absolute; background: #0d1520; border: 1px solid var(--control-edge); border-radius: 8px; padding: 7px 10px; font-size: 11.5px; line-height: 1.5; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.cursor b { font-family: PlexMono; font-weight: 500; }
+</style>
+</head><body>
+<script>
+frame({ ground: 'city', figures: CITY, on: 'history', showNeeds: false });
+
+// The window, 2091 to 2100, read off today's chart (picture 128): a point every few months, joined smoothly.
+const T0 = 2090.5, SPAN = 9.9, at = y => (y - T0) / SPAN;
+const ser = pts => through(pts.map(([y, v]) => [at(y), v]), 240);
+const rate = ser([[2090.5, 6.3], [2093.0, 6.3], [2093.25, 2.7], [2099.8, 2.7], [2100.0, 1.1], [2100.4, 1.1]]);
+const infl = ser([[2090.5, 2.8], [2091.0, 3.4], [2091.8, 2.8], [2092.0, 2.2], [2092.3, 1.0], [2092.8, 1.3], [2093.1, 2.5], [2093.5, 3.5], [2093.75, 5.5], [2094.0, 10], [2094.1, 17],
+  [2094.3, 20], [2094.5, 20.5], [2094.8, 15], [2095.1, 11], [2095.4, 9], [2096.0, 4], [2096.2, 0], [2097.0, -4.5], [2097.2, -3.3], [2098.0, -3.3], [2098.9, -3.4], [2099.5, -2.4], [2099.9, -1.8], [2100.0, -0.1], [2100.4, -1.0]]);
+const price = ser([[2090.5, 24.5], [2090.8, 26.3], [2091.2, 26.0], [2091.6, 26.0], [2091.9, 27.0], [2092.1, 26.6], [2092.6, 26.7], [2092.9, 27.6], [2093.1, 27.4], [2093.7, 27.8], [2094.0, 30],
+  [2094.2, 31.5], [2094.5, 32.2], [2094.8, 33.7], [2095.0, 35.0], [2095.6, 36.0], [2096.0, 36.4], [2096.4, 35.6], [2097.0, 35.0], [2097.8, 34.2], [2098.2, 33.6], [2099.0, 32.6], [2099.5, 32.3], [2100.0, 32.2], [2100.4, 32.0]]);
+const gdp = ser([[2090.5, 64], [2092.0, 58], [2093.3, 45], [2093.8, 38], [2094.0, 35], [2094.8, 45], [2096.0, 47], [2098.0, 46], [2099.0, 44], [2100.4, 39]]);
+const pop = ser([[2090.5, 40.0], [2093.0, 40.0], [2093.5, 45], [2094.5, 46.3], [2096.2, 46.5], [2096.8, 44.5], [2099.9, 44.6], [2100.4, 48.4]]);
+const CW = 1172, CH = 650;
+const chart = lines({ w: CW, h: CH, pad: [40, 36, 10, 20],
+  series: [{ vals: rate, col: '#5aa9ff', wd: 2.2 }, { vals: infl, col: '#f17cb0', wd: 2.2 }, { vals: price, col: '#2ec4b6', axis: 'r', wd: 2.2 }],
+  rng: { l: [-10, 25], r: [24, 38] },
+  yl: { l: [25, 20, 15, 10, 5, 0, -5, -10].map(v => [v, (v < 0 ? '−' : '') + Math.abs(v) + '%']), r: [38, 36, 34, 32, 30, 28, 26, 24].map(v => [v, v + 'k']) },
+  xl: [2091, 2092, 2093, 2094, 2095, 2096, 2097, 2098, 2099, 2100].map(y => [at(y), String(y)]),
+  bands: [[0, at(2094.5), '#f85149', 'Depression of 2086 (from 2086)'], [at(2097.75), 1, '#f85149', 'Depression of 2097, running']],
+  flags: [[at(2092.0), '#9fb0c3'], [at(2094.5), '#e6edf3']] });
+const ix = a => 40 + a * (CW - 76);
+
+const grp = (ic, t, items) => `<div class="tg"><div class="tt">${icon(ic, 14, C.soft)}${t}</div>${items.map(([n, on, c]) => `<div class="it ${on ? 'on' : ''}">${n}${c ? `<span>${c}</span>` : ''}</div>`).join('')}</div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="sheet">
+  <div class="path"><div class="back">${icon('BACK', 14, C.soft)}</div><span class="crumb here">History</span><div class="grow"></div>
+    <div class="act solid" style="height:30px;margin-right:6px">${icon('REPORTS', 13, '#fff')} Write the year book</div>
+    <div class="btn">${icon('EXPAND', 13, C.soft)} Panel</div><div class="btn" style="padding:0 7px">${icon('CLOSE', 13, C.soft)}</div></div>
+  <div class="big4" id="h1">
+    <div><div class="k">The city</div><div class="v">200 years</div><div class="s">2,405 months recorded since Feb 1900</div></div>
+    <div><div class="k">Hard times</div><div class="v">94</div><div class="s">named since the founding · 3 in view</div></div>
+    <div><div class="k">Running now</div><div class="v" style="color:#ff8a80">Depression of 2097</div><div class="s">since Oct 2097 · 33 months</div></div>
+    <div><div class="k">Your decisions</div><div class="v">151</div><div class="s">since the founding · 7 in view · last Jan 2096</div></div>
+    <div style="padding:8px 12px">${seg(['1Y', '5Y', '10Y', '50Y', 'All'], '10Y', 'width:250px')}</div>
+  </div>
+  <div class="sb">
+    <div class="topics" id="h2">
+      ${grp('FINANCES', 'The economy', [['How it is going'], ['The market'], ['The budget'], ['Money and credit'], ['What money costs', 1], ['What people expect']])}
+      ${grp('BASKET', 'Prices', [['The basket'], ['Groceries']])}
+      ${grp('POPULATION', 'The people', [['The people'], ['The households'], ['Outside the families'], ['Can people live here'], ['Who has died']])}
+      ${grp('SAFETY', 'Safety', [['Crime'], ['Why there is crime']])}
+      ${grp('TRADE', 'The world', [['The world']])}
+      ${grp('REPORTS', 'What happened', [['Hard times', 0, '94'], ['Your decisions', 0, '151']])}
+    </div>
+    <div class="chart" id="h3" style="position:relative;padding:10px 12px">
+      <div class="row" style="margin-bottom:6px"><div style="font-size:14px;font-weight:600">What money costs</div>
+        <div class="chips" style="margin-left:14px">
+          <div class="chip" style="border-color:#2b4f78"><i style="background:#5aa9ff"></i>Borrowing rate <small>left, %</small></div>
+          <div class="chip" style="border-color:#6a3150"><i style="background:#f17cb0"></i>Inflation, a year <small>left, %</small></div>
+          <div class="chip" style="border-color:#1f5a55"><i style="background:#2ec4b6"></i>Price level <small>right, × the founding’s</small></div></div>
+        <span class="link right">${icon('PLUS', 12, C.money)} a series</span></div>
+      ${chart}
+      <div class="ep">
+        <div style="left:0;width:${at(2094.5) * 100}%;background:#3a1d1d;color:#ff8a80">Depression of 2086</div>
+        <div style="left:${at(2090.6) * 100}%;width:${(at(2091.4) - at(2090.6)) * 100}%;top:20px;background:#3a3014;color:#f0c75e">Epidemic</div>
+        <div style="left:${at(2097.75) * 100}%;right:0;background:#3a1d1d;color:#ff8a80">Depression of 2097 · running, 33 months</div>
+      </div>
+      <div class="ep" style="margin-top:18px"><div style="left:-40px;color:var(--spent)">you</div>
+        <div style="left:calc(${at(2096.0) * 100}% - 7px);background:#14263b;color:#8fc5ff;padding:0 4px">${icon('FLAG', 11, '#8fc5ff')}</div>
+        <div style="left:calc(${at(2096.0) * 100}% + 18px);color:var(--spent)">Jan 2096, the last of 7 in view · a flag opens what was decided</div></div>
+      <div class="cursor" style="left:${ix(at(2094.5)) + 24}px;top:60px"><div style="color:var(--soft);font-size:10.5px">mid-2094 · read off the line</div>
+        <div><i style="display:inline-block;width:9px;height:3px;background:#f17cb0;margin-right:6px;vertical-align:middle"></i>inflation <b>20.5%</b></div>
+        <div><i style="display:inline-block;width:9px;height:3px;background:#2ec4b6;margin-right:6px;vertical-align:middle"></i>price level <b>32.2k</b></div>
+        <div><i style="display:inline-block;width:9px;height:3px;background:#5aa9ff;margin-right:6px;vertical-align:middle"></i>borrowing <b>2.7%</b></div></div>
+    </div>
+    <div class="side" id="h4">
+      <div class="tile" style="border-color:#6b2b2a"><div class="k">Running now <span>hard time 94</span></div>
+        <div class="v" style="color:#ff8a80">Depression of 2097</div>
+        <div class="small">33 months since Oct 2097: GDP down 38.3% across the window, prices falling 1.1% a year, 9.2% out of work.</div>
+        <div class="link" style="margin-top:5px">What the year book says ›</div></div>
+      <div class="tile"><div class="k">GDP, at founding prices <span>this window</span></div>
+        <div class="v">$38.7M<small style="color:#ff8a80">▼ 38.3%</small></div>${spark(gdp, 334, 44, '#a78bfa')}
+        <div class="sub" style="margin-top:4px">$1.24T a year in today’s dollars: the price level is ×32,000 the founding’s</div></div>
+      <div class="tile"><div class="k">Population <span>this window</span></div>
+        <div class="v">48,409<small style="color:#6fdd8b">▲ 21.3%</small></div>${spark(pop, 334, 44, '#2ec4b6')}</div>
+      <div class="tile"><div class="k">In view <span>2091 to 2100</span></div>
+        <div style="display:grid;gap:5px;margin-top:5px;font-size:12px">
+          <div class="row" style="gap:8px"><span class="pill bad">hard time</span>Depression of 2086, to 2094</div>
+          <div class="row" style="gap:8px"><span class="pill warn">epidemic</span>early 2091</div>
+          <div class="row" style="gap:8px"><span class="pill bad">hard time</span>Depression of 2097, running</div>
+          <div class="row" style="gap:8px"><span class="pill on">7 decisions</span>the last in Jan 2096</div></div></div>
+    </div>
+  </div>
+</div>`);
+
+ringAround('h1', 1); ringAround('h2', 2, 4, 'tl'); ringAround('h3', 3, 4, 'tl'); ringAround('h4', 4, 4, 'tl');
+document.body.insertAdjacentHTML('beforeend',
+  `<div class="note" style="left:1560px;top:722px;width:344px"><b>1 · The run and the window on top.</b> Hard times and decisions count the whole run, “in view” the window; the range sits with them, not under a tab row.</div>` +
+  `<div class="note" style="left:1560px;top:812px;width:344px"><b>4 · The story beside the chart:</b> what is running now, GDP and people over the window (today’s two top charts, as tiles), and what is in view.</div>` +
+  `<div class="note" style="left:92px;top:832px;width:236px"><b>2 · Sixteen tabs, grouped</b> under five subjects; “What happened” lists the hard times and your decisions, today only tiles and flags.</div>` +
+  `<div class="note" style="left:345px;top:990px;width:960px"><b>3 · The chart takes the width,</b> its hard times shaded with their names on, a cursor that reads every line at once, and the “you” row’s flags opening the decision.</div>` +
+  `<div class="changed" style="left:auto;right:20px;bottom:14px;width:560px"><b>UX19D mockup 8 · History.</b> What changed: the sixteen look-alike tabs become topics grouped down the side, the chart takes the middle with its hard times named on it, and the story so far sits beside it; the two top charts become tiles, and GDP says it is at founding prices. The big city, month 2,406, window 2091-2100: a 200-year run is where the width pays.</div>`);
+</script>
+</body></html>
