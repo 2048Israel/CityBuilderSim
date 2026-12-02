@@ -18,11 +18,11 @@ The shell is a separate Frame overlay, with an added lens door and a quick-build
 
 ★ Cards stand above the crown and its knob, beside the panel and clear of zoom. The headers share a baseline; narrower wings shed the last figures and tiles. Inflation's semicircle is centred on the player's actual target. Each clock draw rereads the quick-build advice, including policy changes in the same month.
 
-Baseline, before any console integration: the new UiSteadyCheck section on main's young-town fixture is red: `the map has its own bottom console FAIL`. The fixture is month 19, debt/GDP 0, owed 0, monthly GDP 54.066081643366836. Full evidence is `target/UX14-baseline-suite.txt` and `target/checks/UiSteadyCheck.log`. The box held gate DM5, so batch-check selected the laptop at 79% committed. The focused `cbs.consoleOnly` path runs the same console assertions as the full walk. No existing assertion was removed.
+Baseline, before any console integration: the new UiSteadyCheck section on main's young-town fixture is red: `the map has its own bottom console FAIL`. The fixture is month 19, debt/GDP 0, owed 0, monthly GDP 54.066081643366836. Full evidence is `target/UX14-baseline-suite.txt` and `target/UX14-baseline.log`. The box held gate DM5, so batch-check selected the laptop at 79% committed. The focused `cbs.consoleOnly` path runs the same console assertions as the full walk. No existing assertion was removed.
 
 The first baseline compile found a private-field access in the new picture helper; it was corrected to use Frame's ground scene. The rerun reproduced console absence. Baseline's sole Stale firm finding is the interface-file count after adding ConsoleBench; the final count will be updated with the implementation.
 
-Preference checks added to FrameCheck cover A, independent wings, restart, invalid settings, replay isolation and scratch-slot-10 city saves with every wing choice. All model JSON fields are compared, excluding only savedAt and mapStamp write metadata. Results pending implementation checks.
+Preference checks added to FrameCheck cover A, independent wings, restart, invalid settings, replay isolation and scratch-slot-10 city saves with every wing choice. All model JSON fields are compared, excluding only savedAt and mapStamp write metadata.
 
 The first FrameCheck run passed all of those preference and save assertions. Its three zoom reds were an earlier compiled snapshot that inserted the new controls ahead of the bench's original zoom hands. New controls now append after those hands; no assertion changed.
 
@@ -49,13 +49,13 @@ The four source mutations were run separately through named batch-check calls, t
 | Borrow opens the page instead of the ticket | Section 8: the ticket-destination assertion fails; dependent missing-ticket/booking failures follow, as expected. |
 | Left preference defaults to debt | FrameCheck's UX14 section: default A and settings-without-console-keys fail (two failures). |
 
-The final instrument wording, populated card, typed controls, compact palettes and wide-page shortcut passed the focused run after the last mends. Full Kept, timing and picked checks follow on the restored tree. No timing budget, conservation check or save check was raised or weakened.
+The final instrument wording, populated card, typed controls, compact palettes and wide-page shortcut passed the focused run after the last mends. No timing budget, conservation check or save check was raised or weakened.
 
 ## Main's issuer-search fixture
 
 The full KeptCheck found `fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (1152 to 1152)`. The helper traced `searchShowMoreBounded`: Retail's longest search has 1,152 matching outstanding bonds and closed fund lots, unchanged at months 2,535–2,537. Nothing forces a matching issue or closed lot during those three months. Its displayed 120 rows, retained nodes and fresh-page comparison passed; the missing condition is net search growth, not retention.
 
-KeptCheck, KeptBench, FundScreen, FundView, FundLedger, TreasuryFund and BondMarket are identical to origin/main. UX14's finance edits are in rollover and close-it-now forms, outside that search, and KeptBench constructs no Frame/console. This is the played-fixture class assigned to queued HT1-H (already owner of Kept's fund fixture reds), not shipped FS4/FS5. No model, fixture or assertion was changed. No executable main rerun was made: the source comparison establishes the unchanged path; a narrow reproduction would need a temporary probe because KeptCheck has no section selector.
+At the completed 0.9.251 run, KeptCheck, KeptBench, FundScreen, FundView, FundLedger, TreasuryFund and BondMarket were identical to main 76d154f91. UX14's finance edits are in rollover and close-it-now forms, outside that search, and KeptBench constructs no Frame/console. This is the played-fixture class assigned to queued HT1-H (already owner of Kept's fund fixture reds), not shipped FS4/FS5. No model, fixture or assertion was changed. No executable main rerun was made: the source comparison establishes the unchanged path; a narrow reproduction would need a temporary probe because KeptCheck has no section selector.
 
 ## Before the December 2 restart
 
@@ -67,13 +67,23 @@ The captured PowerShell launcher tree (36700) did not include the surviving Git 
 
 The final `--fast` call then started at 71.6% committed and completed at 04:46 with exit 0: compile OK (76 seconds), maps regenerated, zero firm Stale findings. Generated documents are committed with this checkpoint. No helper or job remains running.
 
-After boot: fetch/merge main if it moved; rerun **KeptCheck** to completion, then **KeptTimingCheck**, **--fast**, and **--pick** (first confirm it is still not ALL). The current pick is 22 and requires the stranger's UI-wide review. The issuer-search assertion belongs to HT1-H; its proposed exact known-red row is in `target/UX14-ship.draft` and passes `known-reds.sh`. No ship file has been published. Only after completed checks: commit generated documents, finish notes/ship records, push the provisional marker, mail `UX14 mends at …`, and end for review. No ensemble is owed: only UI and GamePrefs changed, not a class in the month's model.
+## After the restart
+
+The laptop booted at 05:01. Main e7c11341a (0.9.251, UX17 with EIF1 and EDL1) was merged after boot in 1e792e546. Conflicts were limited to generated documents; main's conflicted versions were selected before regeneration from the merged source. No source conflict occurred. Main's later records-only KBQ1 commit 76d154f91 was merged in ffd433a92. Committed memory was 31.5% on return. KeptCheck and KeptTimingCheck were submitted together with `cbs.parallel=1` (one harness at a time), the laptop admission reading 36.6%.
+
+The completed Kept run took 2,252 seconds, with KeptCheck taking 2,250.3 seconds. It reported 5,608 OK lines and only the unchanged issuer-search fixture red above: exit 3, known red only. Its timing companion was explicitly skipped under builder soft timing, so that is not a measured timing pass. Logs are `target/UX14-KeptCheck-final.log`, `target/UX14-KeptTimingCheck-final.log` and `target/UX14-kept-final-suite.txt`. The final post-merge `--fast` passed (exit 0, compile 4 seconds, regenerated maps, zero firm Stale findings), recorded in `target/UX14-fast-final.txt`.
+
+The full post-merge UiSteadyCheck completed at 06:28:34, all OK: 197 pages, zero moved, rebuilt, grew or lost their place. Console sections 6–8 passed beside that full walk, including all three widths, crown/fold geometry, public-getter figures, retained nodes, fresh draws, settings, actual form handlers and both monetary surfaces. The populated debt card kept 78.43200000000002 px of scroll. Settlement audit residuals were 0.0; the month after buyback was −2.9103830456733704E−11, within the unchanged cent tolerance. Discount bills and their issue yields passed separately.
+
+The full post-merge FrameCheck completed at 06:33:14, all OK. The new preference section passed A, independent choices, restart persistence, replay isolation, invalid-field fallback and unchanged saved model fields under all four wing choices. The existing zoom and map-key assertions passed as well. NeedsBarCheck also passed.
+
+The 0.9.251 `--pick` finished at 07:02 with exit 0: 24 harnesses passed, maps regenerated, zero firm Stale findings. The picker named 22; AllChecks' substring matching also runs BridgeMapCheck for MapCheck and KeptTimingCheck for TimingCheck (the latter soft-timing skip is not a hard timing pass). Eleven MapCheck clock assertions were explicitly soft. Evidence is `target/UX14-pick-251.txt` and `target/UX14-pick-251-suite.txt`; the final Frame, UiSteady, MapHooks and PanelPages logs have matching `target/UX14-NAME-251.log` copies. Main moved to 0.9.252 during this run; the tree was held unchanged until it completed.
 
 At 02:47 Halifax on December 2, checks waited for capacity: committed memory had remained above 80% (83.7% on the last reading), the stricter limit in this batch's “What must hold”; no hand-started JVM or check call was launched above it. The gate box reported gate DM5, the nightly, and SFP1's reservation. The last focused run's money refusal was fixed in source but awaited rerun. No ship file existed at that checkpoint.
 
 Resumed at 03:12 on the orchestrator's main-update mail. Merged origin/main 222cb4ea1 (0.9.250, DM5) cleanly in 7b1a62ffa; only generated documents were dirty, and their prior diff was kept in `target/UX14-pre-DM5-maps.patch` before restoring them for the merge. Committed memory fell to 75.7%; the next focused run started at 77.9%. The map placement correction is on the branch before the remaining checks.
 
-Resume with `cbs.consoleOnly=true` and `cbs.consolePicture=target/UX14-console.png` on named UiSteadyCheck, then the four source mutations in `target/UX14-mutations.ps1` (each restores its bytes in finally), KeptCheck, KeptTimingCheck, `--fast`, and `--pick` only after checking that the pick is still not ALL. Current pick is 22 harnesses and asks for review of UI-wide UserInterface. Generated documents are dirty from the earlier run and must be regenerated on the final restored tree. Keep the chosen pictures under the study only after the final green run. No helper or check is running at this checkpoint.
+The resumed focused run and mutations are the completed results above. The final pick is 22 harnesses and asks for review of UI-wide UserInterface. No ensemble is owed: only UI and GamePrefs changed, not a class in the month's model. With a non-ALL pick there is no dry run; the gate runs the pick freshly on the main it merges onto.
 
 ## Helpers and review
 
