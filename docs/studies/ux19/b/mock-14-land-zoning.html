@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 14: the Land office, Zoning, moved in from Policy (the young town, A ★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.ground { image-rendering: pixelated; }
+.lane { display: grid; grid-template-columns: 92px 1fr; gap: 5px 10px; align-items: center; font-size: 11px; color: var(--soft); }
+.lane .t { height: 16px; border-radius: 4px; display: flex; overflow: hidden; background: #ffffff0a; }
+.lane .t i { display: flex; align-items: center; padding-left: 6px; font-size: 10.5px; color: #0b1118; font-style: normal; white-space: nowrap; }
+.law { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.law > div { border: 1px solid var(--edge); border-radius: 8px; padding: 7px 9px; }
+.law .k { font-size: 11.5px; font-weight: 600; } .law .s { font-size: 10.5px; color: var(--soft); margin: 1px 0 6px; line-height: 1.3; }
+.law .v { font-family: PlexMono; font-size: 15px; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ figures: TOWN19, on: 'land', showNeeds: true, needsList: NEEDS_TOWN19, needsOn: 'Land', alerts: MARKS_TOWN19 });
+toneStrip();
+const G = document.querySelector('.ground');
+G.style.backgroundImage = 'url(pictures/023-land--town.png)'; G.style.backgroundSize = '4800px 2700px'; G.style.backgroundPosition = '-1275px -840px'; G.style.clipPath = 'inset(0 0 0 636px)';
+const LD = '#f17cb0', FO = '#5fa05a';
+// The city's dry ground, 0.755 km² (UX19D's figures, Policy > Zoning, month 115): built 0.643, free for anyone 0.111, open forest 0.00113.
+const W = v => (v / 0.755 * 100).toFixed(2) + '%';
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Land office', 'Zoning'])}
+  <div class="body" style="gap:10px">
+    <div class="ptabs"><div>${icon('LAND', 14)} Buy ground</div><div class="on">${icon('ZONING', 14)} Zoning <span class="small" style="margin-left:6px">from Policy</span></div></div>
+
+    <div id="s1">${figs([
+      ['Zoned', 'none', 'every square metre free<br>for anyone', LD],
+      ['Held for a sector', '0 km²', 'at $0 of price given up<br>and $0 a month relief', LD],
+      ['Forest', '0.0108 km²', '0.00113 open<br>0.00967 cleared', FO],
+      ['Kept by law', 'none', 'every tree may be cut<br>or built on', FO, 'warn']])}</div>
+
+    <div id="s2" class="card" style="padding:9px 12px">
+      <div class="h" style="margin-bottom:7px">The city's ground <span>0.755 km² dry</span></div>
+      <div class="lane"><span>built</span><div class="t"><i style="width:${W(0.643)};background:#9fb0c3">0.643 km²</i><i style="width:${W(0.111)};background:#6fd08c">0.111 free</i><i style="width:${W(0.00113)};background:${FO}"></i></div>
+        <span>held for a sector</span><div class="t" style="border:1px dashed var(--control-edge);background:none"><span style="padding-left:6px;font-size:10.5px">no zone</span></div></div>
+      <div class="small" style="margin-top:6px"><span style="color:#6fd08c">■</span> free for anyone, at the going price · <span style="color:${FO}">■</span> open forest 0.00113 km², which a building may take</div></div>
+
+    <div id="s3">${choice('ZONING', LD, 'Zone ground for an industry', 'hold free ground for one sector: no one else builds on it, at a price given up and a tax relief to it', go('Zone ground', 'ZONING', BD))}</div>
+
+    <div id="s4" class="card" style="padding:9px 12px">
+      <div class="row" style="margin-bottom:7px"><div class="h" style="flex:1">The forest law <span>0.0108 km² of forest, none of it kept</span></div>${icon('TREES', 16, FO)}</div>
+      <div class="law">
+        <div><div class="k">Protected</div><div class="s">never cut, never built on</div>
+          <div class="row" style="gap:8px"><span class="v">0%</span><div class="dial" style="flex:1"><span class="pm">−</span><div class="tr"><i style="left:-2px"></i></div><span class="pm">+</span></div></div></div>
+        <div><div class="k">Kept from building</div><div class="s">the protected, and the working forest: cut, never built on</div>
+          <div class="row" style="gap:8px"><span class="v">0%</span><div class="dial" style="flex:1"><span class="pm">−</span><div class="tr"><i style="left:-2px"></i></div><span class="pm">+</span></div></div></div></div>
+      <div class="small" style="margin-top:5px">the kept share is never under the protected · each from 0% to 100%, a step of 1%</div>
+      <div class="h" style="margin:9px 0 4px">What it would do <span>in the long run, on the forest as it stands</span></div>
+      <div class="wd"><span>forest standing for ever</span><span>0 m²</span><span>the most that may be cut</span><span>15 m²</span>
+        <span>forest a building may take</span><span>0.00113 km²</span><span>ground free for anyone</span><span>0.112 km²</span></div></div>
+
+    <div id="s5" class="row" style="gap:9px;font-size:11.5px;padding:0 24px 0 2px">${icon('AXE', 15, '#9fb0c3')}<span style="flex:1">The crew rule: room for 0 more Logging Camps. The 15 m² the law lets be cut carries none: a crew is added only while it would last 120 months.</span></div>
+
+    <div id="s6" class="row" style="gap:10px;padding:7px 12px;border-radius:9px;background:var(--raised);border:1px solid var(--edge)">
+      ${icon('POLICY', 15, '#9fb0c3')}<div style="flex:1;font-size:11.5px"><b>Farmland's tax relief</b> stays with the taxes: 100% relieved</div><span class="link">Policy › Taxes › Property ›</span></div>
+
+    <div class="row" style="gap:8px"><span class="toggle on"><span class="sw"></span>${icon('MAP', 14, '#9fb0c3')} Zones and forest on the map</span></div>
+  </div></div>
+`);
+pins([['s1', 1], ['s2', 2], ['s3', 3], ['s4', 4], ['s5', 5], ['s6', 6]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1490, 470, '<b>1 · Moved in: Policy › Zoning is the Land office\'s second tab</b> (UX19D\'s pictures 123 The ground and 124 The forest law). Zoning holds ground and the law keeps forest: both are the city\'s ground, so one office has them. Its strip of four stays.') +
+  note(1490, 590, '<b>2 · The ground as one bar,</b> and a lane for what is held; today\'s bar with its legend, the zones under it.') +
+  note(1490, 658, '<b>3 · The zone as a choice</b>, saying what it does; the "No zone yet" line is the strip\'s first tile.') +
+  note(1490, 726, '<b>4 · The forest law on the same page</b>: its own tab today, two dials and what they would do, here one card.') +
+  note(1490, 810, '<b>5 · 6 · The crew rule in a line;</b> farmland\'s relief stays in Policy, with the taxes (UX19D), and is a link here.') +
+  note(660, 1000, '<b>UX19B mockup 14 · The Land office, Zoning (A ★).</b> The young town, month 115, with UX19D\'s figures; the big city has no zone and keeps no forest either (21.7 of 23.1 km² built, 1.4 free).', 'pick'));
+</script></body></html>
