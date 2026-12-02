@@ -131,32 +131,31 @@ registry still 69 keys. The Price helper and ALL wrappers/capture watchers
 are TERMINAL. Three native/wrapper runs are 0/0, source unchanged; seven
 unchanged keys and four main-repaired kind findings retire below. Source
 head is b11e24a42 with notes-only movement to 956adbdbc, main73ec4f53b.
-The Kept helper and ALL jobs are TERMINAL. Run1 native1/wrapper4 has one
-NEW search-growth fixture failure; nine targeted laws are G1, the global
-zero-exit criterion R1, intended same-month note law U1 despite its green
-native label. All11 Kept keys remain OPEN, no run2 started. Actual baseline
-source is main73ec/0.9.248; main has since advanced to UX7 `62a04e49b`.
-Its note/search methods are unchanged but other Kept Build fixtures changed;
-it is now merged with regenerated indexes and fast exit0. Do not call the
-old run proof of UX7. Bounded Stage A's current attempt was preempted by DM5:
-wrapper1/incomplete, no returned native verdict, zero LOCAL native executions;
-all11 current keys U. Its final target-only candidate is unapplied/uncompiled.
-Read `kept-mend-a/handoff.md` before fresh A2: first complete current unmodified
-Kept reproduction, then same-month-note/search-growth implementation and one
-normal proof. Separate fresh stages carry the isolated guarded faults
-and remaining confirmation; then `bank-current-baselines-brief.md`.
-The fresh `kept_baseline80` is TERMINAL: actual unmodified UX7 native1,
-5608OK/1FAIL, nine targetG/oneR/one semanticU. It reproduces the same Search
-red, no fixture applied. Read its `current80-baseline/report.md` before A2.
-The stronger80 private resource guard is explained under Checks/integration.
-A2's uncommitted61 candidate is TERMINAL native4: note passes intended
-phase, Search has three new guard failures plus old growth failure. Its db
-observer compiles but is CANCELLED_RESOURCE_CALL/ZERO_NATIVE. Exactdb WIP
-is backed up in `normal-kept-observer-premerge250.java`, and Root Kept is
-temporarily restored to its committed f04 for clean DM5 integration. Next
-fresh slice preserves the note phase fix and all OLD search/closed-lot laws,
-replaces the uncommitted maturity prototype with funded early issuance,
-then root review/normal/fault proofs. No mended/retired count changes.
+Kept's complete unmodified UX7/model62 sourcef04 baseline is TERMINAL:
+native1,5608OK/1FAIL, same Search1152→1152; nine targetG/oneglobalR/one
+semanticNoteU. Do not repeat it or use the old UX11 run as UX7 proof.
+Candidate61 is TERMINAL native4: intended same-month Note passes362→382,
+but three extra maturity-prototype guards and OLDgrowth132→132 fail.
+Observerdb compiles then is CANCELLED_RESOURCE_CALL/ZERO_NATIVE; no new
+cause figures/counts. All helpers and those runs are terminal, all11 keys
+remain OPEN. Historical failed prototype/db backups are not current code.
+
+Current uncommitted Kept source is EARLY-ISSUANCE WIP, SHA256
+d29bb7646e1813bf8ff2b8d57f9a88626ae572db83fd00c4add8e728ff19460b.
+It retains exact tested Note phase and attempts >120 results by121 native
+minimum issues in the fresh early city, then one caused issue in the unchanged
+3-month window. All717 old checks preserved except the verified Note
+comparison; 7oldSearch checks and closed-lot methods remain. Native cash
+guards/source review pass STATICALLY; the source also passes --fast0.
+Funding121/native/mutants remain unproved. Partial native face changes are logged while live IDs/
+query membership remain guarded. No old conservation/save bound changes.
+
+Read `target/ht1-h/AFTER-BOOT.md`, `kept-early-issue/root-review.md` and
+latest sections before resuming. First full new-source Kept proof is queued
+after boot, then its actual UI/model faults and confirmations; then Bank.
+One SHORT --fast attempt is TERMINAL0 (session39354, own timeoutWin3636);
+no full native before boot. All own jobs/helpers ended. No code
+commit/mended/retired count is earned by static work or cancelled calls.
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
 after two earlier greens, and retire none until all three actually pass.
@@ -1388,6 +1387,62 @@ no three-run retirement/mend count is earned. Source backup before DM5 merge
 is `target/ht1-h/normal-kept-observer-premerge250.java`, exactdb366795.
 Only our Kept WIP is backed up/restored from HEAD for the clean integration;
 no shared stash entry or other builder's changes are touched.
+
+### Kept early-issuance WIP — reviewed and compiled, native proof after boot
+
+On integrated250/main222cb4ea1, fresh slice builds only Kept (+226/-63),
+initial253c7351. Static reconstruction proves everything outside exact Note/
+Search/callsite regions unchanged from committedf04, all717 old checks with
+716 verbatim and sole verified Note-phase comparison changed. All7 old
+Search laws stay, and complete fund/fundWriteDowns closed-lot methods match
+original hashes. Native minimum issue quote/actual face/proceeds/fees and
+HH/bank/company/world cash counterparts are guarded; fundPayIn uses actual
+available treasury. Fixed early probe (historicallym19),121 real issues and
+one watched issue, actual Retail/Luxury hits and live contract inventories,
+unchanged3-month window and played FX3-month phase. No favorable-month
+search, invented cash, erased holding, native hook or old law removal.
+
+Static cash reviewer finds no monetary grouping mismatch, but flags the
+new face/writtenOff freeze: a native partial write-down can retain positive
+face/ID/query membership and cannot itself supply a new search hit. ★ Root
+removes only that unpublished fixture assumption, preserving full cash/
+contract accounting, future-maturity identity, no disappearing hit, caused
+new-ID visibility and all old UI laws. Print every native face/write-off
+movement. This is source review before any run, not tuning a native failure
+green or hiding a real loss. Current SHA256
+d29bb7646e1813bf8ff2b8d57f9a88626ae572db83fd00c4add8e728ff19460b;
+re-run static audit passes717/716/7,727 total calls, delimiters/diff clean.
+Reports, before-review253c snapshot, current source/patch/static JSON and
+root amendment: `target/ht1-h/kept-early-issue/`, cash review separately.
+
+Root resets ONLY its archived private test tree to detached2b01fb3d1 and
+reapplies the identical resource guard7c94. Its saved patch needed LF
+normalization; resulting runner hash is EXACTLY7c94, no semantic change.
+Private source is exactd29, touched for genuine future Maven recompile;
+new env SHA2564c76f817397e741621151696d1fdd61ad4af998c471bd316860e34511074f457
+binds newHEAD/current source plus all prior exact argv/CWD/admit/override
+fences. Only two private tracked deltas (Kept/runner), no native run made.
+
+One NORMALROOT short --fast call is TERMINAL0, no native harness selected:
+reported compile339s includes admission wait; Maven79.8048%, Maps76.4129%,
+Stale79.8178%. Maps regenerated, Stale0 firm/223soft, expected7changed/
+5generated tree. Source before/after stays exactd29. Controller1280962/
+Windows9980, timeout1280976/Windows3636/session39354, Maven1282438,
+Maps1283139, Stale1283379 all terminal; no cancellation needed. Receipts:
+`kept-early-issue/fast-before-boot/`. Root normal compiled classes contain
+only the actual prepared harness; no model/UI classes were mutated.
+
+Native121 funding/survival/whole Kept0 and both actual UI faults remain
+UNPROVED; no Kept code commit, green/mended/retired increment or ship file.
+Only8 completed harness repairs are committed. Current WIP source and five
+generated files remain deliberately unstaged; exact source-only Git patch
+is `kept-early-issue/worktree-source.patch`. All helpers/jobs are terminal.
+Resume instructions in `target/ht1-h/AFTER-BOOT.md`; if main changes Kept,
+use three-way patch rebasing and preserve imported tests, never copy this
+whole old source over new main. Normal root env is box-only for native;
+reviewed private80 route is Kept-only if actual box busy. At04:03 status
+shows gateUX17/night/SFP1 reservation, so full proof is held for the safe
+post-boot window already mailed; no run risking04:50 is started.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
