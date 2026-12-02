@@ -29,6 +29,21 @@ gate/dry run is active. No market state, offer, lease or private-phase injection
 will be used for the new native proof, and the existing16+35 phase controls
 remain beside it. The marker stays provisional; SHIP/80 remain unrun.
 
+At13:58 the orchestrator grants a20-minute box slot after CRL2's dry run
+and short kept-run gate, to be opened by `HCT1 slot go`. Until that mail no
+check is started. The isolated native diagnostic compiles (`--fast` exit0,
+73seconds, Stale0firm/223soft); it has played **zero search months**. Its
+two towns use native wealthy founding, paid catalogue orders and actual work
+completion. A calendar correction keys player inputs to elapsed months from
+`Game.FOUNDING_MONTH`, so the initial paid orders occur at founding.
+The old observed model's exact reverse manifest reproduces7f6's HousingMarket
+SHA256 `ddac57a2ffc2deb127c30bcd3e783187ffa7021086ba43c1e29ff65b15466436`.
+Only guarded read-only observations accompany it in the helper worktree;
+parent production code and all phase controls are unchanged. No native hit,
+native continuation, old-model red, or measured search runtime is claimed.
+The single named HousingMarketCheck diagnostic will return its native slot10
+scratch bytes and figures under `target/checks/HCT1-native-search`.
+
 The P1 mend accepts normal groups before their leases can supply host rooms,
 then accepts sponsored edges before committing the same host debit, lease and
 hosted count. It preserves one aggregate Sharing transfer per pool. No
