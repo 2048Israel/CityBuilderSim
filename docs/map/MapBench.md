@@ -9,7 +9,7 @@
 
 **Uses:** [CityMap](CityMap.md) (39), [MapBuildings](MapBuildings.md) (12), [Game](Game.md) (10), [UserInterface](UserInterface.md) (8), [Sector](Sector.md) (7), [MapFrame](MapFrame.md) (6), [PagePictures](PagePictures.md) (6), [MapLit](MapLit.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (4), [MapCards](MapCards.md) (3), [Frame](Frame.md) (3), [BuildCard](BuildCard.md) (3), [MapView](MapView.md) (3), [SectorScreen](SectorScreen.md) (3), [FrameBench](FrameBench.md) (2), [Money](Money.md) (2), [FollowBench](FollowBench.md) (2), [TilePainter](TilePainter.md) (2), [World](World.md) (2), [CameraPath](CameraPath.md) (1), [CityNeeds](CityNeeds.md) (1), [InputLog](InputLog.md) (1), [BuildingVisual](BuildingVisual.md) (1), [Sectors](Sectors.md) (1)
 
-**Used by (2):** [MapHooksCheck](MapHooksCheck.md), [PagePictures](PagePictures.md)
+**Used by (3):** [MapHooksCheck](MapHooksCheck.md), [PagePictures](PagePictures.md), [PlaceBench](PlaceBench.md)
 
 ## Sections
 
