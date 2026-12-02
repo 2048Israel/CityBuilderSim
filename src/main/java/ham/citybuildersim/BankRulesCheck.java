@@ -1228,6 +1228,48 @@ public final class BankRulesCheck {
                 a.foreignIn(), a.foreignOut(), a.reserveChange() };
     }
 
+    static boolean sameHouseholds(MoneyAudit.Households a, MoneyAudit.Households b) {
+        return a.month == b.month && a.detail.equals(b.detail) && a.figures.equals(b.figures)
+                && java.util.Arrays.equals(new double[]{a.before, a.after, a.toHouseholds, a.fromHouseholds, a.own, a.residual},
+                        new double[]{b.before, b.after, b.toHouseholds, b.fromHouseholds, b.own, b.residual});
+    }
+
+    /** A genuine rescue with foreign owners makes clearing between strikes observable. */
+    static void resolutionAcrossStrikes() {
+        Game g = windowTown("wm2-resolution-strikes", 3);
+        Bank b = g.getBank();
+        Equity shares = g.getEquity();
+        double quote = g.getExchange().price(Equity.BANK);
+        if (shares.getForeignShares(Equity.BANK) == 0) {
+            double raised = shares.offer(Equity.BANK, Math.max(1, b.equity() * .1), Math.max(0, b.equity()),
+                    null, DebtManager.WORLD_BASE_RATE, quote);
+            b.injectCapital(0, raised);
+            check("WM2 wipe fixture: a founding offer financed actual foreign shares", raised > 0);
+        }
+        double wiped = shares.getForeignShares(Equity.BANK) * quote;
+        check("WM2 wipe fixture: foreign owners hold shares at a positive quote", wiped > 0);
+        b.setCash(b.getCash() - b.equity() - 1);
+        check("WM2 wipe fixture: a real loss makes the bank resolvable", g.canResolveBank());
+        silently(g::resolveBank);
+        check("WM2 wipe fixture: the rescue actually wipes that foreign value",
+                sameBits(g.getOwnersWipedAbroadThisMonth(), wiped) && shares.getForeignShares(Equity.BANK) == 0);
+        SameMonthWatch watch = new SameMonthWatch(g);
+        g.getCentralBank().windowProbeForTest = watch;
+        month(g);
+        var after = g.getLastMoneyAudit();
+        check("WM2: both strikes retain the rescue's gross valuation and no-cash counterpart",
+                watch.beforeCall != null
+                        && sameBits(watch.beforeCall.figure("+ bank OwnersWipedAbroad"), wiped)
+                        && sameBits(after.figure("+ bank OwnersWipedAbroad"), wiped)
+                        && sameBits(after.figure("- bank OwnersWipedAbroad (no cash)"), wiped)
+                        && java.util.Arrays.equals(cityEdge(watch.beforeCall), cityEdge(after)));
+        check("WM2: the rescue month conserves money and clears its wipe only after both strikes",
+                moneyExact(g) && g.getOwnersWipedAbroadThisMonth() == 0);
+        month(g);
+        check("WM2: the following month does not declare the wipe again",
+                g.getLastMoneyAudit().figure("+ bank OwnersWipedAbroad") == 0 && moneyExact(g));
+    }
+
     /** The fall is caused by the same WM1 fixtures; no cap or collateral is mocked. */
     static void sameMonthRepriced(Repricing r, boolean shortReserves) {
         Game g = r.city();
@@ -1279,7 +1321,7 @@ public final class BankRulesCheck {
             check(name + ": households' two sides are unchanged to the bit",
                     sameBits(after.toHouseholds, watch.beforeCall.toHouseholds)
                             && sameBits(after.fromHouseholds, watch.beforeCall.fromHouseholds)
-                            && sameBits(g.getLastHouseholdsAudit().residual, watch.householdsBeforeCall.residual));
+                            && sameHouseholds(g.getLastHouseholdsAudit(), watch.householdsBeforeCall));
             check(name + ": money, bank and central bank conserve to the cent",
                     Math.abs(after.residual) <= MoneyAudit.CENT && Math.abs(b.sheetResidual()) <= MoneyAudit.CENT
                             && Math.abs(cb.totalAssets() - cb.totalLiabilities() - cb.sheet(CentralBank.Sheet.EQUITY)) <= MoneyAudit.CENT);
@@ -1300,6 +1342,7 @@ public final class BankRulesCheck {
         sameMonthRepriced(pegBreak("wm2-same-month"), false);
         sameMonthRepriced(pegBreak("wm2-same-month-owed"), true);
         sameMonthRepriced(dollarsRevalued("wm2-same-month-dollars"), false);
+        resolutionAcrossStrikes();
     }
 
     public static void main(String[] args) throws Exception {
