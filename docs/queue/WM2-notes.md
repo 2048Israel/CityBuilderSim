@@ -94,6 +94,32 @@ an earlier branch sample read 0.177749 s. No timing bound was changed.
 The actual final compile took 108 s, local admission 75% committed; logs
 `target/WM2-BankRulesCheck.txt` and `target/WM2-BankRulesCheck.log`.
 
+`BankCheck` also selects `CentralBankCheck` and `YoungBankCheck` (substring
+selection). **All three passed**, outer suite exit 0; the laptop admission was
+76%, the box busy with gates/reservations. CentralBankCheck took about 79m45s
+(02:27:55–03:47:40). Its monthly central-bank audit/M0 identities and cumulative
+holdings, ceiling, rollover and surplus cases passed; 480/480 policy-twin
+months matched the ruled dial to the bit. The 24 founding-shape comparisons
+completed (very strict prices lower in 22/24, median −0.457 percentage points).
+BankCheck and YoungBankCheck also reported all passed. Logs are retained as
+`target/WM2-BankCheck.log`, `target/WM2-CentralBankCheck.log`,
+`target/WM2-YoungBankCheck.log`; outer verdict `target/WM2-BankCheck.txt`.
+
+At that whole step the helper sequence deliberately paused with exit 75
+**before** starting LongPlaytest, to avoid repeating CentralBankCheck and to
+merge main. This was a launcher pause, not a harness red. Main `222cb4ea1`
+(0.9.250, DM5's map plan and LongPlaytest layout watch) is merged in `fca984321`
+and pushed. The two conflicts were generated index/summary files; main's
+copies were taken for regeneration by the following fast check. LongPlaytest
+and the save/load continuation checks are then run on that merged source.
+
+The orchestrator's 03:05 instruction sets a 04:50 finish boundary before the
+05:00 restart. Remaining named-check admission uses six times each cached box
+duration plus a minute (the observed central-bank multiplier was about 5.4),
+or 20 minutes without a measurement. A check that cannot fit is left unstarted
+and explicitly recorded for after the boot. ForeignCheck can instead remain
+in the required ALL dry run; no incomplete run is reported as passed.
+
 ## For the manual
 
 The central bank calls a shortfall caused by the month's foreign repricing in
