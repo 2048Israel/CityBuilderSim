@@ -12,10 +12,15 @@ build it is `docs/queue/UX21.md`.
 - **The mockups:** `mock-NN-<screen>.png`, 1920x1080, each drawn from
   the `.html` beside it (with `lib/`). Each mockup's yellow caption says
   which city and month it shows, and its numbered notes say what changed.
-- **★** marks the pick, Jerus's default. **B** is the alternative, drawn
-  only where the choice is real.
-- **Decided:** the Sectors list is A (mockups 1 and 2), approved. The
-  treemap (mockup 3) will not be built.
+- **Decided, every pick** (Jerus, 12-02 10:24: "And yes rec"):
+  - The Sectors list is mockups 1 and 2; the treemap (mockup 3) is not
+    built.
+  - Sectors gains The chain (mockups 18 and 6).
+  - The Land office lists its plots (mockup 13), and buying from the map
+    stays as it is; the plots' tags on the map (mockup 15) are not built.
+  - Output moves into Sectors › The economy (UX20 draws it).
+  - The flows are Sankeys (mockups 16 to 18), on UX19C's one drawer, UX24.
+  - No two sectors share a look-alike icon (mockup 19).
 - **Today's pictures:** in `pictures/`, PagePictures' PNGs named
   `NNN-<page>--town.png` or `--city.png`, kept only where a mockup redoes
   that page. UX19D's 123 and 124 (Policy › Zoning) are in its own set.
@@ -39,6 +44,10 @@ loaded the young town and printed them:
   sector.
 - **The Statement (mockup 7):** every row of
   `SectorStatements.income/sheet/cashFlow/equity` for Industry.
+- **The Sankeys (mockups 16 to 18):** the same two printouts. Where the
+  model keeps no figure for a flow, the Sankey draws a node that says so
+  (dashed), and `docs/queue/UX21.md` names the getter it needs.
+- **The icons (mockup 19):** the paths of `ui/Icons.java` at main.
 
 Zoning's figures are UX19D's, from its
 `docs/studies/ux19/d/figures-young-policy.md`.
@@ -51,14 +60,18 @@ figures disagree with every other big-city page would mislead.
 
 | # | file | screen | city | mark |
 |---|---|---|---|---|
-| 1 | `mock-01-sectors-list.png` | the list | young town | A ★, approved |
-| 2 | `mock-02-sectors-list-city.png` | the list | big city | A ★, approved |
-| 3 | `mock-03-sectors-treemap.png` | the list as a treemap | big city | B, not to be built |
-| 6 | `mock-06-sectors-chain.png` | The chain, a new tab | young town | ★ (the alternative: leave it out) |
-| 4 | `mock-04-sector-month.png` | a sector, The month | young town (Industry) | ★ |
-| 7 | `mock-07-sector-statement.png` | a sector, The books: Statement | young town (Industry, July against June) | ★ (kept, Jerus's rule) |
-| 8 | `mock-08-sector-books.png` | a sector, The books: Picture | young town (Industry) | ★ |
-| 9 | `mock-09-sector-investors.png` | a sector, Investors | big city (Manufacturing) | ★ |
+| 1 | `mock-01-sectors-list.png` | the list | young town | built |
+| 2 | `mock-02-sectors-list-city.png` | the list | big city | built |
+| 3 | `mock-03-sectors-treemap.png` | the list as a treemap | big city | not built |
+| 18 | `mock-18-sectors-chain-sankey.png` | The chain, a new tab: the Picture, who sells to whom | young town | built |
+| 6 | `mock-06-sectors-chain.png` | The chain: By stage | young town | built |
+| 17 | `mock-17-sector-goods-sankey.png` | a sector, The month, its goods as a Sankey | young town (Industry) | built |
+| 4 | `mock-04-sector-month.png` | a sector, The month, before the Sankey | young town (Industry) | its flow card is 17's |
+| 7 | `mock-07-sector-statement.png` | a sector, The books: Statement | young town (Industry, July against June) | built (kept, Jerus's rule) |
+| 16 | `mock-16-sector-money-sankey.png` | a sector, The books: Picture, its money as a Sankey | young town (Industry) | built |
+| 8 | `mock-08-sector-books.png` | a sector, The books: Picture, before the Sankey | young town (Industry) | its waterfall is 16's |
+| 9 | `mock-09-sector-investors.png` | a sector, Investors | big city (Manufacturing) | built |
+| 19 | `mock-19-sector-icons.png` | every sector's icon at 14 px, today and as UX21 gives them | not a screen | the check |
 
 Today's pictures:
 
@@ -78,25 +91,37 @@ What changes:
   - The sectors with nothing standing are folded to their reasons.
   - The row under the pointer lights its plants on the map.
 - **Sectors' tabs:** three. The economy (moved in from Government ›
-  Output; UX19A drew it), The list, and The chain (new).
+  Output; UX20 draws it), The list, and The chain (new).
 - **The chain:**
   - Two new figures: what the businesses buy abroad (81% of $98.4k) and
     what they sell there (21% of $331k).
-  - Every sector in its stage of the chain, with what it bought on the left
-    and what it sold on the right, each split between the city and abroad.
+  - **The Picture** (mockup 18): who sells to whom, a Sankey from seller
+    to buyer, imports in at the left edge and exports out at the right,
+    the households the final buyer. The town's industries sell each other
+    $4.2k of the $98.4k they buy. Building work, repairs and Business
+    Services' work have no buyer in the model ($209k): one node says so.
+  - **By stage** (mockup 6): every sector in its stage of the chain, with
+    what it bought on the left and what it sold on the right, each split
+    between the city and abroad.
   - "Where the chain breaks": each good bought abroad that a sector here
     would make, and what stops that sector.
 - **A sector's page:** five tabs become three.
-  - **The month:** one flow from what came in to what it kept, the six
-    gates as tiles with the binding one lit, and its buildings on the map.
+  - **The month** (mockup 17): its goods as a Sankey in place of today's
+    Operations drawing: who sold it each input, the plant, what it made,
+    who bought it, by value with the units on the labels, and what the
+    plant added as a closing band. Then the six gates as tiles with the
+    binding one lit, and its buildings on the map.
   - **The books:** a Picture and a Statement, one click apart.
     - The Statement stays an accounting statement: the profit or loss, the
       financial position, cash flows, and changes in equity. It shows every
       row `SectorStatements` keeps, this month against the last, with costs
       in brackets, rules over the subtotals and double rules under the
       totals, the balance ticked, and the notes.
-    - The Picture draws the same rows: profit as a waterfall, the sheet as
-      two bars with what borrowing would cost, and cash as a bridge.
+    - The Picture (mockup 16) draws the same rows: the month's money as a
+      Sankey, from what it sold through its costs to who got each dollar
+      (abroad, the town's firms, its workers, the city, its owners, what it
+      kept); then the sheet as two bars with what borrowing would cost, and
+      cash as a bridge (mockup 8). Mockup 8's waterfall is not built.
   - **Investors:** what its investors are doing is the page's head. Under
     it come its buildings by the first gate each meets, a fit as a button,
     four figures for its shareholders, and the share as a ladder (bid, ask,
@@ -167,9 +192,9 @@ What changes:
 
 | # | file | screen | city | mark |
 |---|---|---|---|---|
-| 13 | `mock-13-land-office.png` | Buy ground | young town | A ★ |
-| 15 | `mock-15-land-office-map.png` | Buy ground, the offers on the map | young town | B |
-| 14 | `mock-14-land-zoning.png` | Zoning, moved in from Policy | young town | ★ |
+| 13 | `mock-13-land-office.png` | Buy ground | young town | built |
+| 15 | `mock-15-land-office-map.png` | Buy ground, the plots' tags on the map | young town | not built |
+| 14 | `mock-14-land-zoning.png` | Zoning, moved in from Policy | young town | built |
 
 Today's pictures are `023`, `025` and `133`, on the young town. `024`, the
 funding page, pictures the same as `023`, so it is not kept.
@@ -194,10 +219,14 @@ What changes:
     row. The Not bought page becomes that row's own line.
   - What the ground is worth, and the ore, come onto the narrow page from
     the wide one.
-- **B, the offers on the map:** the plots leave the panel and each wears
-  its price and its button where it lies.
-  - For it: where a plot lies is half its worth.
-  - Against it: the tags hide the town, and a long side crowds the map.
+- **Buying from the map stays**, as today (MapView's BUYING FROM THE MAP,
+  M6, and BL1's exact ground; MapCards' offers card; the hint):
+  - A click on an offer opens its card with its Buy.
+  - A click on a free block along the city's edge picks that ground, and a
+    drag along the edge picks the exact ground.
+  - The list and the map share the picks; MapCheck's sections 14 and 14b
+    still pass. UX18 removes placing buildings from the map, not buying.
+  - Mockup 15's tags on every plot are not built: they hid the town.
 - **Zoning,** from Policy (UX19D's call, agreed by mail):
   - The ground as one bar, with a lane for what is held.
   - Zone ground for an industry, as a choice.
@@ -212,17 +241,35 @@ the share's history from Investors) take UX23's chart: an exact window, any
 number of lines, and nothing flattened. They are drawn as today. UX21 may come
 before UX23's chart part, keeping them as they are, or after it.
 
-## The new icons
+## The icons
 
-The mockups draw no new icon: every one is in `ui.Icons` today. What is
-new is where they are used.
+The rule (Jerus, 12-02): wherever a sector, building, good, service,
+household shape, tax or page is named, its icon goes with it. The mockups
+draw one new icon, `GOLD_PAN`; every other one is in `ui.Icons` today.
 
-- **`Icons.ofSector`:** gains the eight sectors that fall to `SECTOR`
-  today. Coal Mining `MINE_CART`, Quarrying `STONE`, Cement & Concrete
-  `ROTARY_KILN`, Copper Mining `HEADFRAME`, Copper Refining `CABLE`,
-  Forestry `AXE`, Wood Products `SAW_BLADE`, Gold Mining `GOLD_BARS`.
-  Freight becomes `LORRY`, the mode's icon, while the city's freight goes by
-  lorry; today it is `RAIL`.
+- **No two sectors read alike** (mockup 19, `Icons.ofSector` over
+  `Sectors.KEYS` at 14 px). Today eight sectors fall to the same `SECTOR`
+  square, Oil wears water's `DROP`, and Materials wears the Build tab's
+  `BUILD`. Their own buildings' icons would make these pairs:
+  - Gold Mining's `GOLD_BARS` and Iron & Steel's `INGOT`: Gold Mining takes
+    `GOLD_PAN`, new.
+  - Copper Mining's `PICKAXE` and Mining's pick (`ORE`): Copper Mining takes
+    `HEADFRAME`.
+  - Forestry's `AXE` and the same pick: Forestry takes `TREES`.
+  - Wood Products' `SAW_BLADE` and Manufacturing's `GEAR`: Wood Products
+    takes `LOGS`.
+  - Materials' `BUILD` and Business Services' `OFFICES`: Materials takes
+    `BRICKS`.
+  - Oil's `DROP` and the water gate's: Oil takes `WELL` (not `DERRICK`, an
+    A-frame like the headframe).
+- **The rest:** Coal Mining `MINE_CART`, Quarrying `STONE`, Cement &
+  Concrete `ROTARY_KILN`, Copper Refining `LADLE` (its smelter's; `CABLE`
+  is Manufacturing's rod and cable works). Freight becomes `LORRY`, its
+  mode; today it is `RAIL`. Refining keeps `INDUSTRY`.
+- **`GOLD_PAN`:** `M2 12h20 M4 12a8 6 0 0 0 16 0 M8 12l1.5-3h3l1 3
+  M13.5 12l1-2h2l1 2`, a pan with two nuggets, on Lucide's 24 grid.
+- **The guard:** BuildingDataCheck asserts that every key of `Sectors.KEYS`
+  gets a path no other key has, none of them `SECTOR`.
 - **Infrastructure's mode chips:** Ports becomes `ANCHOR`; today it is
   `TANKER`, which is now one of the four berth kinds. Transit keeps today's
   `BUS`; the mockups' `TRAM` is not a pick.
@@ -233,7 +280,9 @@ new is where they are used.
 
 ## The queue row
 
-UX21 · set B's screens rebuilt: Sectors (the list, The chain, a sector's
-three pages with the books' Picture and Statement), Infrastructure's four
-modes with the carrier moved in, and the Land office with Zoning moved in;
-after UX14, UX18 and UX23's chart · `docs/queue/UX21.md`
+UX21 · set B's screens rebuilt: Sectors (The economy moved in, the list,
+The chain with its Sankey, a sector's three pages with its goods and money
+Sankeys and the books' Statement), Infrastructure's four modes with the
+carrier moved in, the Land office with Zoning moved in and buying from the
+map kept, every sector its own icon; after UX24, UX14 and UX18 ·
+`docs/queue/UX21.md`

@@ -34,6 +34,19 @@ today's thirteen. Each set's moves are in its moves.md.
   and nothing flattened (a line of a different range gets its own pane, an
   index switch, the cursor reads every line). UX23's first slice builds it
   once for every chart (d/mock-08).
-- The picks still open, each starred as his default: G4 (UX20), S1 and L1
-  (UX21), CY1 (UX23). Placing a building on the map is gone (UX18), so no
-  mockup shows it.
+- 10:2x: "And yes rec": every starred pick is built, with nothing left open
+  (G4 Output into Sectors > The economy, S1 The chain, L1 Buy ground as the
+  list, CY1 the landing page A), and both of set C's model changes (the
+  fund's What it earns, the floor under the vault). Buying land from the map
+  stays (UX21, UX18). The tabs map is a study picture, never a screen.
+- 10:3x: "By pictograms you know i mean diagrams like sankeydiagrams or
+  similar right?": flows drawn as Sankeys, at least a sector's money and
+  goods, Household money and The economy (b/mock-16, 17, 18; a/mock-13, 14;
+  c/mock-18, 19; d/mock-19), on one drawer, UX24 (Sankey, ui/SankeyPane,
+  SankeyCheck), ahead of UX22. A flow the model does not hold is drawn
+  dashed or hatched, and its brief names the read-only getter it needs.
+- Found while drawing, queued: MTI1 (Materials' investors read 12 units of
+  building materials against Construction's 57 imported), TPF1 (the
+  partners' month does not foot to the foreign accounts'); the household
+  statement's unprinted fees are UX20's. Placing a building on the map is
+  gone (UX18), so no mockup shows it.
