@@ -236,6 +236,40 @@ HCT2, not a wider tolerance: the full observation bounds matching response but
 does not identify their nonmatching cause. `tools/batch-id.sh HCT2` passes;
 its brief and publication rows preserve that uncertainty and the strict law.
 
+The orchestrator assigns the exact single-town grocery-floor effect line to
+RTS1 (mail 20261202-060107-296-orchestrator-30f2): the rent-led .568497pp and
+pooled 1.213pp readings are the existing town-versus-pooled question. The 1pp
+bound stays strict. This is a named ownership decision, not a class-wide
+MonetaryCheck exemption or a changed response test. The publisher confirms the
+third-line queue extension follows UX12's ship, about 07:15; the ship file
+carries the named part (20261202-060437-342-orchestrator-f3d4). Branch QUEUE
+and registry files remain publisher-owned, as ship.sh requires.
+
+SaveFileCheck passes on this model and the new physical-population harness,
+zero firm Stale findings, root PID 33172 (51.07%). The pick is now 20 of 292,
+adding SaveFileCheck; the committed review line remains no money/saves/threading.
+
+The actual Parking observation, two sources independently reversible to their
+parent bytes, completes with the same three original failures and zero firm
+Stale findings, root PID 19032 (43.34%). In the fourth play, raw C08 need
+404.74454803761921 partitions into funded 122.04654337742323 and priced-out
+282.698004660196, against 128 bays. ON_EI's actual remaining budget
+.000510566379627625 is below the actual bay fee .0006581198824593431; it accounts
+for 196.31982023881346 excluded cars. No hypothetical affordability is inferred.
+The pure re-strike has the same funded/priced counts and bit-exact actual
+480.6628849086435 cars. The repair proposal leaves the city unchanged and
+separately funds copies to cause physical full-pool scarcity; it is reviewed
+but not applied while LongPlaytest holds the source fixed.
+
+★ Queue PKC1's observed lease/live-census seam, not a claimed car deletion.
+The attempted whole-car partition overcounts .74038025831021 because lease HH
+times live car rates differs from live HH times that rate. STUDENT alone has
+5.16471799216091 leased versus 4.9214805100587204 live HH. The positive
+overclaims exactly explain the attempted partition difference; whether their
+projection/phase meaning is valid remains unproved. No zero-assignment law or
+tolerance is introduced in HCT1. Its exact car-stock conservation remains hard.
+`tools/batch-id.sh PKC1` passes and its queued publication row precedes UI.
+
 ## Finding and calls
 
 Reality first: a currency reform changes the unit on the money axis. It changes
