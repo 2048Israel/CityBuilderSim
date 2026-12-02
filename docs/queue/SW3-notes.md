@@ -1248,6 +1248,13 @@ results in this mend's sequence: three direct owners, five coupled checks
 and two merged-source integration checks, with their provenance above.
 The marker remains provisional; no 80 or dry run has started.
 
+The final SFP1-based queue-only scratch preview places SW5–SW7 at lines
+132–134, before `### UI` at 136, without writing QUEUE.md or invoking the
+publisher. Its artifact is `target/sw3/queued-preview-review11-final253.md`.
+The final ship-file validator exits 0 with no own known-red exemption;
+the ship wording now explicitly retains preparation already owed in the
+power window's commissioning dates.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
