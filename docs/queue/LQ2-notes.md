@@ -1064,6 +1064,14 @@ completed proof turn 44 ends exit 0 at 04:05:42 with its owned watcher
 already closed and no JVM started. The LF refresh turn 45 ends exit 0 at
 04:14:06; captured metadata PIDs 41152, 14972, 32096 and 49520 are checked
 absent. It starts no JVM and leaves no owned proof process.
+An equality comparison of the whole proof object flags its expected
+`proof.B.helper_sha256` change under LF normalization. The delegated
+read-only comparison finds exactly that changed proof field and the
+dependent guard receipt hash; all four metric/delta dictionaries, all 128
+rejection outcomes and every model/source/command/class/resource/data/
+native/CSV binding otherwise match. Turn 46 ends exit 0 at 04:16:47 with
+no artifact edits, retests, JVM or persistent process. All helpers and
+owned jobs are closed for the restart checkpoint.
 
 The identical 181 yearly endpoints m240–m2400 give:
 
