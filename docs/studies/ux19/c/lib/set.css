@@ -137,3 +137,5 @@
 .door.c .flag { right: 9px; top: 9px; }
 .pchip.k { height: 24px; padding: 0 8px; font-size: 11px; gap: 4px; } .pchip.k small { font-size: 10.5px; }
 .door.c .dv { font-size: 15.5px; }
+.gauge .ln.l b, .gauge .ln.l em { left: 0; transform: none; }
+.gauge .ln.r b, .gauge .ln.r em { left: auto; right: 0; transform: none; }

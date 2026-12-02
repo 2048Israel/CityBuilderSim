@@ -66,7 +66,7 @@ function spark(vals, w = 120, h = 28, col = M, fill = true) {
 /** A gauge: fill share 0..1 in a colour, lines [[at 0..1, top label, bottom label]], the marker at `me`. */
 function gauge(fill, col, lines = [], me = null) {
   return `<div class="gauge"><i style="width:${Math.max(0, Math.min(1, fill)) * 100}%;background:${col}"></i>
-    ${lines.map(([at, t, b]) => `<span class="ln" style="left:${at * 100}%">${t ? `<b>${t}</b>` : ''}${b ? `<em>${b}</em>` : ''}</span>`).join('')}
+    ${lines.map(([at, t, b]) => `<span class="ln ${at <= .02 ? "l" : at >= .98 ? "r" : ""}" style="left:${at * 100}%">${t ? `<b>${t}</b>` : ''}${b ? `<em>${b}</em>` : ''}</span>`).join('')}
     ${me !== null ? `<span class="me" style="left:calc(${me * 100}% - 2px)"></span>` : ''}</div>`;
 }
 
