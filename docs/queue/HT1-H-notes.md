@@ -36,9 +36,9 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — successor checkpoint, integrated 0.9.251, 2026-12-02
+### What is next — successor checkpoint, integrated 0.9.252, 2026-12-02
 
-Current integrated main is `e7c11341a` (0.9.251, UX17/EIF1/EDL1).
+Current integrated main is `53211b7ee` (0.9.252, UX12; prior251 e7c11341a).
 Bank/economy cores remain HO1 `3f045f47b` (0.9.247); the earlier
 successor integration `67858c6ca` was `0b0ed123e` (0.9.245).
 The first retirement checkpoint was pushed at `587005e56`; latest notes
@@ -140,19 +140,23 @@ Observerdb compiles then is CANCELLED_RESOURCE_CALL/ZERO_NATIVE; no new
 cause figures/counts. All helpers and those runs are terminal, all11 keys
 remain OPEN. Historical failed prototype/db backups are not current code.
 
-Current uncommitted Kept source is EARLY-ISSUANCE WIP, SHA256
+The preserved pre252 Kept source is EARLY-ISSUANCE WIP, SHA256
 d29bb7646e1813bf8ff2b8d57f9a88626ae572db83fd00c4add8e728ff19460b.
 It retains exact tested Note phase and causes >120 results by121 native
 minimum issues in the fresh early city, then one caused issue in the unchanged
 3-month window. All717 old checks preserved except the verified Note
 comparison; 7oldSearch checks and closed-lot methods remain. Native cash
 guards/source review pass statically; the source also passes preboot --fast0.
-At06:18 the FIRST actual candidate native run is STILL ACTIVE. Note isG at
+The FIRST actual candidate native run is TERMINAL0, wrapper0, all5874
+assertionsG on main251. Note isG at
 m1673,362 closed to382open same-month. Search isG at fixedm19–22:121
 normal minimum issues then one native growth issue;124→125 actual query
-hits including LuxuryRetail, no lost keys, all245 cash/contract checksG.
-The full native/wrapper verdict, later reuse/heap and both mutations remain
-PENDING. No old conservation/save bound changes. All11 Kept registry keys
+hits, no lost keys, all245 cash/contract checksG. ALL actual hits areRetail;
+LuxuryRetail was absent, its positive coverage isU, not claimed. Query and
+inventory semantics include it if present. Heap418.6MiB and reuseG. The
+full15-line report,5874-line audit and11-key labels are in
+`kept-early-issue/normal-private-1/`. Both mutations and second normal/final
+third proof remain PENDING. No old conservation/save bound changes. All11 Kept registry keys
 remain OPEN until their whole proof/three executions; the additional Search
 growth key is outside the69-key ledger.
 
@@ -163,19 +167,37 @@ candidate calls are ZERO_NATIVE resource races, archived normal-1/normal-2;
 all their jobs ended. Current foreground helper `kept_private251_proof` owns
 session60132 in `target/ht1-h/kept-local80-worktree`, detachedb9, EXACTd29
 plus the reviewed strict80 resource-only runner. AllChecksWindows16368,
-nativeKept33420 started09:55:45Z. Its immutable receipts are
+nativeKept33420 started09:55:45Z and TERMINATED normally10:34:55Z,
+native2308.4s/exit0; all its owned PIDs/helper are ended. Its immutable receipts are
 `kept-early-issue/normal-private-1/`; live native log is in that private
-tree's target/checks. Do not edit its source/env or launch a repeat. Root
-Bank watcher session92239/launcherWindows37532/timeout2068 waits every60s
-for ordinary box availability; currently UX12 dry-run. It will run TWO
-named BankCheck calls (alsoCentral/Young), stopping outside0/3, under
-`resume-baselines/bank-current-calls/`. No Bank native started yet.
-Neither helper nor watcher is terminal; never end with either active.
-Next after whole first native result: separately execute the prepared actual
-Note and staleSearch UI faults, normal confirmation, then final picked run.
+tree's target/checks. Do not launch an unchanged baseline. Root Bank watcher
+session92239/launcherWindows37532/timeout2068 is TERMINAL1/reaped: first
+call10:36:49–10:39:30Z was preempted by UX12's real gate after its dry run,
+then safe local decline; ZERO native executions, no second call. Full source/
+receipt archive `resume-baselines/bank-current-calls/`, bounded diagnosis
+`active-calls-0639.txt`. The outer watcher's raw exit text is`1n` (inline
+printf quoting), while tool terminal and call1's literal-script exit are1;
+retain raw metadata rather than using it as a test result.
+The Note fault has ACTUALLY failed its OLD target: note2,m1673,362 closed
+to362 open, immediate kept/newG and no earlier assertionFAIL. Full partial
+snapshot and14-line review are in `kept-early-issue/fault-note/target-review/`
+and target-review.txt. ★ Main252 adds Kept cases; preserve the actual target
+failure and stop this older-context run instead of spending its remaining
+time on obsolete full-context coverage. This is a PARTIAL MUTATION TARGET
+FAIL, never a completed native exit1 or a green harness. Session21974 is
+terminal1 after controlled stop. Controller3576's tree stop left captured
+children alive; validate their recorded start times and stop ONLY the captured
+PIDs16264/16852/1156/12576/31700, then verify all absent. All are ended by
+10:55:21Z, with final copied logs/manifests and controlled-stop receipts.
+Normal source/runner/env and scratch ownership remain isolated.
+Next: reapply the nonintersecting WIP hunks onto merged252, review every
+incoming law, current normal confirmation, separate staleSearch fault, then
+final picked run. No native252 verdict is inferred from the251 control or
+mutation. Bank needs two current actual executions
+before the final pick's third; its resource call earns none.
 Mutation worktree is separately detachedb9, exactd29+one-line StatementView
 fault+strict80 runner; root reviewed exact3path/env/source fences and
-positive/wrong-harness contexts. It has NOT run. The Search mutant is only
+positive/wrong-harness contexts. Its251 run is STOPPED as above. The Search mutant is only
 an artifact. Read `kept-early-issue/root-fault-review.md` and fault-plan.md.
 No code commit/mended/retired count is earned by static/cancelled/resource
 calls or partial native success. ★ Monetary/Kept/Bank/Central are in the mandatory
@@ -1563,6 +1585,34 @@ One wrapper is launched: controller Bash1206519/Windows42048, timeout14400s
 child1206561/Windows31604, session68350. Immutable source/hash/runner/PID
 receipts are under `resume-baselines/KeptCheck/current80-baseline/`. This
 one call is now terminal; its complete native1 result is recorded above.
+
+### UX12 main integration — 0.9.252
+
+Starter mail20261202-063945-881-orchestrator-5607 is read/done: main53211b7ee,
+UX12 fbc481dd7; SFP1 gate next thenAP12, no other order change. RootBank
+call is terminal with no native execution; the live Note fault is separately
+isolated/frozen251. Preserve exactd29 source+proper git patch undermerge252,
+restore ONLY Kept+five generated WIP files, then merge532 into f288. Four
+generated conflicts (dials/harnesses/DebtManager map/mapREADME) take main,
+then regenerate. No source conflict or private tree mutation by the merge.
+
+Static review `target/ht1-h/merge252-review.txt` verifies all8 completed
+harnesses and LongPlaytest/factories byte-identical, all69 registry keys
+exact, no native bank/fund/bond/household cash, save/schema67 or month-order
+change. Main adds Bank/Trade narrow panels, policy staging behavior and
+MoneyPagesCheck; AllChecks registration and KeptTiming are main's. Main
+Kept changes f04→900cfb587c18, adding/altering panel walks and a bounded
+profit-tax premise wait. All incoming hunks are disjoint from our WIP.
+StatementView.tableOf/FundView.search/ui.Kept are unchanged, but changed
+statement callers/new Kept cases require current252 confirmation. No default
+trace equivalence is inferred; no owned model/UI/runner change or ensemble.
+
+Merged committed-source --fast TERMINAL0, controllerWindows37280/timeout
+7716/session2063 ended. Source is main's Kept900cfb, not unproved WIP;
+complete compile/maps/stale/tree logs/commits/PIDs in `target/ht1-h/merge252/`.
+Commit the whole integration/indexes/notes, then reapply/touch the preserved
+WIP patch, audit the actual new source and native252 context. Provisional
+ship, final checks and stranger review remain owed.
 
 ### UX17 after-boot main integration — 0.9.251
 
