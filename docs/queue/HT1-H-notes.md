@@ -145,9 +145,10 @@ Read `kept-mend-a/handoff.md` before fresh A2: first complete current unmodified
 Kept reproduction, then same-month-note/search-growth implementation and one
 normal proof. Separate fresh stages carry the isolated guarded faults
 and remaining confirmation; then `bank-current-baselines-brief.md`.
-The fresh `kept_baseline80` now owns one immutable unmodified baseline in
-the reviewed private resource tree atc3fa1615f; no fixture apply or second
-controller. Its stronger80 guard is explained under Checks and integration.
+The fresh `kept_baseline80` is TERMINAL: actual unmodified UX7 native1,
+5608OK/1FAIL, nine targetG/oneR/one semanticU. It reproduces the same Search
+red, no fixture applied. Read its `current80-baseline/report.md` before A2.
+The stronger80 private resource guard is explained under Checks/integration.
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
 after two earlier greens, and retire none until all three actually pass.
@@ -1220,6 +1221,39 @@ retirement is claimed. Wait for a supported free-box opportunity/current main,
 then a fresh implementation/proof helper. Root's isolated mutation worktree
 is clean at detachedc960d6b20 with current private env; no fault/code applied.
 
+### Kept current UX7 baseline — complete, same cause, no mend yet
+
+One normal named invocation in reviewed private resource tree, detached
+c3fa1615f/main62a04e49b, Kept SHA256f04d06453d98b4ca8b4e016c2d5f321e89e1795c82549f3ff21bae557bcd108a.
+Wrapper03:54:08–04:46:21UTC, fresh native04:09:50–04:45:38UTC: native1,
+5608OK/1FAIL,2149.1s; whole suite2164s. Selector chooses laptop because
+DM5 gate/reserved74min. Maven counter73.2688%, selector76.9703%, guarded
+AllChecks parent79.7558%. Child first refuses80.9545%, then starts only
+through the reviewed validated<80 guard; its successful numeric sample is
+not emitted and is not inferred from a later reading. Judge60.3325%.
+
+Sole native failure is the same Retail issuer search1152→1152, m2535–2537,
+120of1152 each month; Show more40→80→120, identity and kept/fresh laws pass.
+All11 original keys stay OPEN:9G1, broad native0 criterionR1, note semanticU1
+despite printed362→382 green. No false same-month proof or retirement.
+Actual B:3711 lasts113months, frozen176→76lots, all six PAPER sales/settles,
+Portfolio596→2072, Term10/20 funding and Profit policyRow execute green.
+Reuse87.8/89.3/84.8% exceeds unchanged75%. Heap objects418.1of2048MiB
+(warm417.1,D3DPipeline,26canvases/5targets/0onheap) passes unchanged1536
+bound after release/GC and BEFORE section103/later Finances/Fund panel
+proofs; no post-panel measurement is claimed.
+
+All model/source/resource/tool manifest hashes match before/after. The
+private tree gains742 automatic generated docs beside its approved runner
+delta; normal root/source/classes unchanged. Complete suite/wrapper4 and
+three NEW lines are retained for actual-branch rejudge, no custom allowance.
+Receipts/matrix/freshness/platform/source under
+`target/ht1-h/resume-baselines/KeptCheck/current80-baseline/`. Controller
+1206519/Windows42048, timeout1206561/Windows31604/session68350 and all
+children/waiters are TERMINAL. No new code/mutant/proof repeat. ★ Fresh A2
+can now apply the reviewed causing-fixture candidate and run one full proof;
+current unmodified reproduction is complete and must not be repeated.
+
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
 Named BankCheck also selects CentralBankCheck and YoungBankCheck by
@@ -1305,8 +1339,8 @@ product-runner commit; all preparatory helper jobs terminal before dispatch.
 The fresh `kept_baseline80` helper now owns only that immutable baseline.
 One wrapper is launched: controller Bash1206519/Windows42048, timeout14400s
 child1206561/Windows31604, session68350. Immutable source/hash/runner/PID
-receipts are under `resume-baselines/KeptCheck/current80-baseline/`; actual
-route/native admission and verdict remain pending. No second call/retry.
+receipts are under `resume-baselines/KeptCheck/current80-baseline/`. This
+one call is now terminal; its complete native1 result is recorded above.
 
 ### UX7 interface main integration — 0.9.249
 
