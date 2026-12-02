@@ -604,6 +604,22 @@ progress through that interval is inferred from the late receipt. At
 01:16 the builder reads 62.211% and the box has no active runs, with seven
 minutes of DM5's reservation remaining.
 
+The next owner call, `power-owner-v4-red-*`, exits 4 with seven assertions
+still under diagnosis. Its 110 native money audits close (worst residual
+4.96e-8), the enabled rule's native idle remains zero against 8,163.809
+kW-months disabled, exact final-frontier comparisons pass, and the primary
+nonempty promise and save/reload laws pass. The added old-Wind and
+same-cancel cases have no real same-template card yet, so they establish
+no model red. The added later-carry map incorrectly assumes two pending
+grid units before the pass: the pass really pays for two more, leaving
+four. That expected queue must include the paid order. Its later baseline
+also needs the already-delivered carry distinguished from the pending
+second deadline. The original heavy search reaches a nominal 37-unit
+countercard only after an earlier draw has made the promise late; its
+BUILDERS hold is retained while that incomplete placement law is traced.
+No production mend is inferred from these failed setup assumptions; all
+original inputs and monetary/save laws remain fixed.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
