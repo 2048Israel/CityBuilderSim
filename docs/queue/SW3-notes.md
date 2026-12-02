@@ -777,6 +777,19 @@ their generated-doc changes are restored to the committed parent. The
 helper receives the new full findings for post-boot source/native tracing;
 no successor JVM starts. The branch remains a clean provisional checkpoint.
 
+The machine resumes after the 05:01 restart. At 05:06 the parent is
+hash-clean at pushed checkpoint `9505608d1`, with no edit, commit, push,
+gate or JVM left in flight; only the passive clock wait was cut off.
+Committed memory is 44.624%. Per the orchestrator's instruction, main
+`76d154f91` (0.9.251 UX17 with EIF1/EDL1, followed by KBQ1 records) is
+merged after boot. Production merges automatically; the generated
+harness table, map index and month-order document temporarily retain ours
+for final regeneration. A helper checks incoming Alerts, CityNeeds,
+Unemployment, Inbox and the display changes for deciding/quote/observer/
+money/save effects while tracing the seven preserved full-owner findings.
+No new fixture or production mend is assumed from the incomplete pre-boot
+attempt or from the merge itself.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box

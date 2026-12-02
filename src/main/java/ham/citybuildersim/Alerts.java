@@ -29,6 +29,19 @@ import java.util.Set;
  * stood at (its {@link Reading#step()}), when a warning turns bad, or {@link #RETURN_MONTHS} months later if it still
  * holds; it leaves by itself the month its condition clears. Every one of those is a line of its story in the
  * inbox ({@link Inbox.AlertStory}).
+ *
+ * <p>THE COLOUR IS THE ONE VERDICT (UX17, 2026-12-01). A mark is red while its need's verdict is
+ * ({@link CityNeeds.Need#verdictLevel()}), what the sidebar's circle, Build's ring and the need's page are coloured
+ * by, and amber otherwise; it was red by NEEDS YOU's list, so a road at 104 to 111% served was a red mark beside an
+ * amber "tight" circle. Three things are read apart:
+ * <ul><li>WHETHER IT IS OPEN is still the list's line (and the inbox's, for general care), so no alert is lost; with
+ * it, whenever the verdict is red.
+ * <li>ITS STEPS are the figure's: the list's two lines and the shares under them, the whole of it among them. A served
+ * need turns red where its step at 100% is crossed, under 100% and never at it.
+ * <li>ITS RETURN reads those steps and that red, and no margin of its own: the mark has to be the circle's colour at
+ * every redraw, and a figure that sits on its line is held by {@link #SAME_MONTHS} and the step it was put away at. A
+ * building that opens is no worsening: the verdict is not eased while one is on site, so nothing turns red when it is done.
+ * </ul>
  */
 public final class Alerts {
 
@@ -44,7 +57,7 @@ public final class Alerts {
     /** How many marks the row shows; the rest fold into one "+N". */
     public static final int SHOWN = 8;
 
-    /** Out of work past this share of the workforce is high, and an amber mark: CityNeeds' line (UX4), the People page's and the sidebar's. */
+    /** Out of work past this share of the workforce is high, and a mark, red where the Jobs circle is (CityNeeds.joblessLevel()): CityNeeds' line (UX4), the People page's and the sidebar's. */
     public static final double OUT_OF_WORK = CityNeeds.JOBLESS_HIGH;
 
     /** A city that lost this share of its people in twelve months is shrinking: past it an amber mark (the strip's month net flickers; a year of it does not). */
@@ -362,10 +375,20 @@ public final class Alerts {
             out.put(k, new Reading(k, holds, bad, value, steps, higherWorse, 1, unit, title, line, count, List.of(pages), need, said));
         }
 
-        /** A row of NEEDS YOU whose own figure is the alert's: open while the row is listed, red while the row is. */
+        /** Red by the one verdict (UX17): what the need's circle, its ring, its row and its page are coloured by; the list's own level for a row with no share. */
+        private static boolean red(CityNeeds.Need n) {
+            return n.verdictLevel() >= 2;
+        }
+
+        /** Open while NEEDS YOU lists the row, and while its verdict is red: no red circle is without its mark. */
+        private static boolean open(CityNeeds.Need n) {
+            return n.level() > 0 || red(n);
+        }
+
+        /** A row of NEEDS YOU whose own figure is the alert's: open while the row is listed (open()), red while its verdict is (red()). */
         private void row(Kind k, CityNeeds.Need n, double value, double[] steps, boolean higherWorse, Unit unit, String title, Page... pages) {
             if (n == null) return;
-            put(k, n.level() > 0, n.level() >= 2, value, steps, higherWorse, unit, title, n.reading(), 1, n, List.of(), pages);
+            put(k, open(n), red(n), value, steps, higherWorse, unit, title, n.reading(), 1, n, List.of(), pages);
         }
 
         /** A served row: its figure the share of the need still met. */
@@ -407,8 +430,8 @@ public final class Alerts {
             CityNeeds.Need general = care(CareType.GENERAL);
             if (general != null) {
                 double share = general.served() == null ? general.value() : general.served().share();
-                boolean open = general.level() > 0 || general.value() < Inbox.GENERAL_SAID && game.getCohorts().total() > 0;
-                put(Kind.GENERAL_CARE, open, general.level() >= 2, finite(share),
+                boolean open = open(general) || general.value() < Inbox.GENERAL_SAID && game.getCohorts().total() > 0;
+                put(Kind.GENERAL_CARE, open, red(general), finite(share),
                         joined(Inbox.GENERAL_SAID, below(new double[] {CityNeeds.GENERAL_YELLOW, CityNeeds.GENERAL_RED})), false, Unit.SHARE,
                         "General care is short", general.reading(), 1, general, open ? body("healthcare") : List.of(), Page.HEALTHCARE);
             }
@@ -437,7 +460,7 @@ public final class Alerts {
 
             CityNeeds.Need crime = need(CityNeeds.Kind.CRIME);
             if (crime != null) {
-                put(Kind.CRIME, crime.level() > 0, crime.level() >= 2, finite(crime.value()), above(CityNeeds.CRIME_YELLOW, CityNeeds.CRIME_RED),
+                put(Kind.CRIME, open(crime), red(crime), finite(crime.value()), above(CityNeeds.CRIME_YELLOW, CityNeeds.CRIME_RED),
                         true, Unit.TIMES, "Crime is running above Canada's", crime.reading(), 1, crime, body("crime"), Page.SAFETY);
             }
             CityNeeds.Need cells = need(CityNeeds.Kind.CELLS);
@@ -459,9 +482,9 @@ public final class Alerts {
                     least = share;
                     worst = n;
                 }
-                if (n.level() <= 0) continue;
+                if (!open(n)) continue;
                 listed++;
-                bad |= n.level() >= 2;
+                bad |= red(n);
             }
             if (worst == null) return;
             String school = worst.school().getLabel();
@@ -485,7 +508,7 @@ public final class Alerts {
 
             PopulationManager people = game.getPopulationManager();
             double idle = people.getUnemploymentRate();
-            put(Kind.OUT_OF_WORK, idle > OUT_OF_WORK, false, finite(idle), new double[] {OUT_OF_WORK, Migration.ARRIVALS_STOP_OUT_OF_WORK, .20, .30, .50},
+            put(Kind.OUT_OF_WORK, idle > OUT_OF_WORK, CityNeeds.joblessLevel(idle) >= 2, finite(idle), new double[] {OUT_OF_WORK, Migration.ARRIVALS_STOP_OUT_OF_WORK, .20, .30, .50},
                     true, Unit.FINE_SHARE, "Many are out of work", words(Unit.FINE_SHARE, idle) + " of the workforce, "
                             + Formats.INSTANCE.count(people.getUnemployed()) + " people", 1, null, List.of(), Page.WORK);
 
@@ -519,7 +542,7 @@ public final class Alerts {
             if (ground != null) {
                 boolean waits = stands("landlock");
                 double line = CityNeeds.GROUND_YELLOW;
-                put(Kind.LAND, ground.level() > 0 || waits, ground.level() >= 2, finite(Math.max(0, ground.value())), new double[] {line, line / 2, line / 4, 0},
+                put(Kind.LAND, open(ground) || waits, red(ground), finite(Math.max(0, ground.value())), new double[] {line, line / 2, line / 4, 0},
                         false, Unit.AREA,
                         ground.level() >= 2 ? "No ground to build on" : waits ? title("landlock", "Your businesses have nowhere to build") : "Little ground to build on",
                         ground.reading(), ground.level() > 0 && waits ? 2 : 1, ground, body("landlock"), Page.LAND);
@@ -567,14 +590,15 @@ public final class Alerts {
             Bank bank = game.getBank();
             CityNeeds.Need need = need(CityNeeds.Kind.BANK);
             if (need != null) {
-                boolean failed = bank.isInsolvent(), noBank = need.level() >= 2 && !failed;
+                // There is none: the row's own condition, not its level, which a first bank on site eases to amber (it read "lent all it can" then).
+                boolean failed = bank.isInsolvent(), noBank = !failed && need.level() > 0 && bank.getBranches() <= 0;
                 double[] lent = {1, 1.10, 1.25, 1.50, 2};
                 // No room at all has no share to say.
                 boolean noRoom = bank.strain() >= NO_ROOM;
                 double strain = noRoom ? Double.NaN : finite(bank.strain());
                 // Failed, or not there at all, is past any figure, and no room is past every share: a dismissed "has lent all it can" comes back as either.
                 int atLeast = failed || noBank ? lent.length + 1 : noRoom ? lent.length : 1;
-                out.put(Kind.BANK, new Reading(Kind.BANK, need.level() > 0, need.level() >= 2, strain, lent, true, atLeast, Unit.SHARE,
+                out.put(Kind.BANK, new Reading(Kind.BANK, open(need), red(need), strain, lent, true, atLeast, Unit.SHARE,
                         failed ? "The bank has failed" : noBank ? "There is no bank" : "The bank has lent all it can",
                         failed || noBank ? need.reading() : noRoom ? "It has nothing left to lend from" : words(Unit.SHARE, strain) + " of what it can fund is lent",
                         1, List.of(Page.BANK), need, body("bank")));
@@ -689,11 +713,12 @@ public final class Alerts {
             return Double.isFinite(v) ? v : Double.NaN;
         }
 
-        /** A served row's two lines, then the shares under its red one. */
+        /** A served row's two lines, then the shares under its second. The whole of it is crossed only under it, where the verdict turns red (CityNeeds.served(): never from 100%). */
         private static double[] below(double[] lines) {
             List<Double> s = new ArrayList<>();
             for (double l : lines) s.add(l);
             for (double l : SERVED_STEPS) if (l < lines[lines.length - 1]) s.add(l);
+            s.replaceAll(l -> l == 1 ? (Double) Math.nextDown(1d) : l);
             return array(s);
         }
 
