@@ -221,6 +221,41 @@ fallback. This keeps the orchestrator's new 80% laptop limit while the standard
 runner still admits at 85%. The focused purchase diagnostic follows the same
 box-only route; optional scratch mutation replays separately wait below 80%.
 
+Final-section mutation replays are complete, each admitted by a fresh
+`Get-Counter` reading below 80%, with no heavy box job. Original HousingChoice
+bytecode from `3f045f47b` is loaded ahead of the final DenominationCheck section:
+all eight order assertions turn red (normal 1, completion .5, offered costs 1,
+two incompatible boundaries .5 each, three grid boundaries .5 each); the actual
+lease-money row stays green. PID 24984, exit 1, no exception. A scratch copy of
+the final HousingMarket changes exactly one condition back to `n > 0`:
+compile PID 25496 exits 0, then PID 50744 exits 1 on the paid-door assertion
+(.25 against zero), with the other rounding guards green and no exception.
+Logs `target/HCT1-old-{key,n}-final.{out,err}.txt`; scratch sources, classes and
+the admission runner are under `target/`. Production sources/classes are
+unchanged. Parent admission/run PID 12144 is finished.
+
+The focused m180 purchase trace excludes the suspected nominal closing-slack
+guard: its 20 executions per side all allow the same asks. All 56 asks and eight
+grouped positions are accepted in each twin, with no cash, room or ownership
+reject. Before loan rationing, the affordability distribution already receives
+different savings means: 1.1299824827491658 and 1.129982456636768 original
+dollars. Its resulting new purchases differ 4.53558e-9 homes, accounting for
+the later owner gap. This is a valid response to already different cash, not
+proof of a loan or purchase-guard bug. The earlier cash source remains under
+investigation; no known-red transfer is based on the excluded guard.
+
+The additional normal-clearing fixture is red on the current candidate:
+an input below the full census's packing bound can become a real group's first
+rotated key, and a below-bound budget can partition equivalent paid offers
+through OfferSignature's eligibility bits, moving .5 door. The existing tiny
+incumbent's household/rent bits, original census accounting and every earlier
+HousingChoice assertion pass. Kept box log:
+`hct1-trace/target/HCT1-owner-normal-check.txt` (compile 13 seconds, returned
+46 seconds, parent PID 18108/Bash 1147184). This is an own-code membership gap;
+the normal and completion passes need the same original-census participation
+guard before grouping and exact-eligibility signatures. It is not evidence for
+an outside-batch cash exemption.
+
 ## For the manual
 
 A reform changes the money unit only. Households keep the same priority for

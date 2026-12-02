@@ -306,7 +306,60 @@ public final class HousingChoiceCheck {
         } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
     }
 
+    static void normalResiduals(){
+        System.out.println("--- a normal residual is nobody in the clearing graph (HCT1) ---");
+        var a=d("real-a",1,2,0,0,10);var b=d("real-b",1,2,0,1,10);
+        var free=o("one-free-door",1,2,40,1,0,false,0);
+        double tiny=FamilyModel.packingRounding(a.count()+b.count())/64;
+        check("fixture: the extra is positive and below the full normal census packing bound",tiny>0&&tiny<FamilyModel.packingRounding(a.count()+b.count()));
+        var base=HousingChoice.clear(List.of(a,b),List.of(free),List.of(),7,false);
+        var sitter=d("sitter",tiny,2,0,2,10);var occupied=o("occupied-door",tiny,2,40,1,0,false,10);
+        var claim=new HousingChoice.Lease(sitter.key(),occupied.key(),tiny,10*tiny);
+        var keptBase=HousingChoice.clear(List.of(a,b,sitter),List.of(free,occupied),List.of(claim),7,false);
+        boolean same=true,kept=true,books=true;double largest=0;
+        for(int i=0;i<48;i++){
+            var residual=d("00-normal-residual-"+i,tiny,a.size(),a.children(),a.tier(),a.budget());
+            var after=HousingChoice.clear(List.of(residual,a,b),List.of(free),List.of(),7,false);
+            var afterClaim=HousingChoice.clear(List.of(residual,a,b,sitter),List.of(free,occupied),List.of(claim),7,false);
+            for(String cell:List.of(a.key(),b.key())){
+                double before=count(base,cell,null),now=count(after,cell,null);
+                largest=Math.max(largest,Math.abs(before-now));
+                same&=Double.doubleToLongBits(before)==Double.doubleToLongBits(now);
+                same&=Double.doubleToLongBits(count(keptBase,cell,null))==Double.doubleToLongBits(count(afterClaim,cell,null));
+            }
+            kept&=afterClaim.leases().stream().anyMatch(l->l.cell().equals(sitter.key())&&l.households()==tiny&&l.bill()==10*tiny);
+            double source=a.count()+b.count()+tiny;
+            double accounted=after.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+after.unplaced();
+            books&=Math.abs(source-accounted)<=FamilyModel.packingRounding(source);
+        }
+        System.out.println("   48 normal residual names; largest real served change "+largest);
+        check("a normal residual key cannot change either real group's served household bits",same);
+        check("an existing positive tiny claim keeps its household and rent bits",kept);
+        check("the normal clearing still accounts for the original census",books);
+        double boundary=.64363697222816;
+        var cheap=o("paid-a",1,2,40,1,0,false,Math.nextDown(boundary));
+        var dear=o("paid-b",1,2,40,1,0,false,Math.nextUp(boundary));
+        var buyer=d("real-buyer",1,1,0,0,10);
+        double paidTiny=FamilyModel.packingRounding(buyer.count())/64;
+        var paidBase=HousingChoice.clear(List.of(buyer),List.of(cheap,dear),List.of(),7,false);
+        near("fixture: the funded buyer shares equivalent paid offers before the ghost",count(paidBase,buyer.key(),"paid-a"),.5);
+        double paidGap=0;boolean paidBooks=true;
+        for(int i=0;i<48;i++){
+            var ghost=d("00-budget-ghost-"+i,paidTiny,1,0,0,boundary);
+            var paid=HousingChoice.clear(List.of(ghost,buyer),List.of(cheap,dear),List.of(),7,false);
+            for(String home:List.of("paid-a","paid-b"))paidGap=Math.max(paidGap,Math.abs(count(paidBase,buyer.key(),home)-count(paid,buyer.key(),home)));
+            double source=buyer.count()+paidTiny;
+            double accounted=paid.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+paid.unplaced();
+            paidBooks&=Math.abs(source-accounted)<=FamilyModel.packingRounding(source);
+        }
+        System.out.println("   48 below-census budget ghosts; largest real paid-offer change "+paidGap);
+        near("a below-census budget ghost cannot partition the real buyer's equivalent paid offers",paidGap,0);
+        check("the paid-offer census still accounts for its positive ghost input",paidBooks);
+    }
+
+
     public static void main(String[] args){
+        normalResiduals();
         emergencyRounding();
         hostRoomRounding();
         groupingBoundaries();
