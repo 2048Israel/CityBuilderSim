@@ -131,8 +131,13 @@ registry still 69 keys. The Price helper and ALL wrappers/capture watchers
 are TERMINAL. Three native/wrapper runs are 0/0, source unchanged; seven
 unchanged keys and four main-repaired kind findings retire below. Source
 head is b11e24a42 with notes-only movement to 956adbdbc, main73ec4f53b.
-No helper/check is active. Next:
-`kept-current-baselines-brief.md` and `bank-current-baselines-brief.md`
+The `kept_current` helper IS ACTIVE under `kept-current-baselines-brief.md`:
+run1 admitted at 73.5631% local (normal wrapper finds UX7's box gate), launcher
+1162009/timeout1162060, session28500; native parent34532/Kept31132 captured.
+It may finish. Run2 is held for a normal free-box opportunity after the
+inner85 admission gap below was found; no new local named suite is allowed
+by the private guard. All11 Kept keys remain OPEN. Next after that group:
+`bank-current-baselines-brief.md`
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
 after two earlier greens, and retire none until all three actually pass.
@@ -1101,6 +1106,31 @@ Archives: `target/ht1-h/resume-baselines/{BankCheck,CentralBankCheck,YoungBankCh
 All their former PIDs are ended; none is a process to stop.
 
 ## Checks and integration
+
+### New below-80% rule — temporary private box-only enforcement
+
+Starter mail `20261201-201945-991-orchestrator-144a` is read/done. A bounded
+source check later finds `tools/check-box.sh:22` still assigns ROOM=85
+unconditionally; room() tests integer PCT<ROOM. AllChecks:193–194 invokes
+that shell through cbs.admit. There is no supported environment/argument/
+property threshold override. The target-only env.sh's direct80 guard did
+not change this inner policy. Existing Kept run1 began from a 73.5631%
+reading (parent/child starts 22:10:00/01); inner acceptance does not print
+an exact reading, so no inferred per-child below80 claim is made.
+
+★ Allow that already-going run to finish as the starter explicitly permits;
+for NEW calls, privately decline local AllChecks-f before its JVM starts,
+and use normal free-box handoffs. The new target-only java() guard does
+that; Maven/Where/javac/judge/Maps/Stale remain under the direct strict80
+guard. Bash syntax check passes. No tracked runner or model edit, no manual
+box reservation. A declined local fallback is an incomplete resource call,
+ZERO native executions, never a green/red law result or retirement proof.
+Run2 is held while UX7 occupies the box. Captured proof/source hashes remain
+unchanged; helpers source the private env afresh for new calls.
+
+The concrete next-call resource block and safe plan were sent once to starter
+as `20261201-221832-337-HT1-Hc2-8751`; this is not a threshold/law waiver or
+a readiness claim. Current native work continues; no end with its job active.
 
 ### UX11 interface main integration — 0.9.248
 
