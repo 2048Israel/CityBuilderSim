@@ -1255,6 +1255,71 @@ The final ship-file validator exits 0 with no own known-red exemption;
 the ship wording now explicitly retains preparation already owed in the
 power window's commissioning dates.
 
+## AP12 integration before the box slot
+
+Main `75302b9c3` (AP12 source `026584c4f`, 0.9.254) is merged as
+`1bed152c6`. Production merges automatically; ten generated conflicts
+retain ours and are regenerated from the combined tree. The fast check
+passes: compile 106 seconds, Stale zero firm findings (223 soft), fresh
+admission 57.4136%. No 80 or dry run starts; the explicit box go remains
+pending.
+
+The delegated incoming-source account identifies advice-reading caches
+for cloned job fill, base point price, historical life share, standing
+plants/pavings, share-keyed firm supply, template/NewUnit running parts
+and works-on-site loads. Road Flow snapshots are reused only for an
+unchanged road, with mix-dependent wear still recomputed. These inputs
+feed the opening warrant, power frontier, valuation and funding, so the
+older green result is not treated as merged-runtime proof.
+
+The merge preserves SW3's saved BusinessInvestment growth and housing
+bound for the warrant, separately from AP12's historical valuation
+lifeTrend. Root verifies signed preparation in the crew target, zero-only
+floor clamp, both buildMonths nonlinear flags and the binary prefix
+schedule remain. AutoBuilder has no incoming change. Reading closes
+before ordering/funding; the outer works scope refreshes its site stamp
+after orders. No saved schema, format or thread is added by AP12.
+
+★ Run HeldQuotes first, the prior 17 SW3 harnesses and RoadCheck, serially
+through normal GB7 routing. Admission is 48.9433%. The gate box runs the
+call as `check-SW3.E1MsVH`, returns after 527 seconds, and the actual batch
+exit is **3, known red only**. It runs 19 harnesses: 18 pass and RoadCheck
+alone fails two known assertions. InterestAbroadCheck is the extra passing
+one because AllChecks' lowercase substring matching also matches
+RoadCheck inside its name. NewUnitCheck starts under Monocle and cannot
+skip its display. Kept output, exact head/source patch and named logs are
+`target/sw3/ap12-integration*`; the implicit InterestAbroad log is archived
+with them too. All original SW3 core harnesses pass on this merged model.
+
+The Road failure is traced rather than accepted merely from its label.
+Its 36-month five-gravel town has 378 vehicles/day, advice `-`, first move
+`-`, paved 0 and placed 0. The direct first-road comparison passes because
+the player and advice agree on no action; the two failing assertions both
+require a non-null positive card. There is no action or downstream crew,
+money, priority or wire cut in that path. The log exposes no candidate
+quote/valuation for the null card, so none is invented. Positive controls
+still pave four in the different 462-vehicles/day four-gravel town, place
+one matching its card in the paved town, and order none in the 5.8% town.
+
+The independent shipped AP12 gate is kept at
+`C:/Users/Jerus/AppData/Local/Temp/cbs-kept-AP12/cbs-gate-AP12-LeCO4OWx`:
+exit 0, head.before `1ab71eed3`, head.after `026584c4f`. There is no
+production source delta from that AP12 source to current main. Its entire
+Road section 9 is text-identical to this run after newline normalization
+(1,145 characters), including 378/day, null card/no move and both failures;
+the earlier kept `XFa6ZSwh` also reproduces them. This is baseline evidence,
+not an inferred label match. The queued owner is existing FS12 after SZ1,
+the played-town positive-premise class in `docs/studies/flaky-suite.md#611-fs12`.
+Its older 399/457 figures are not substituted for today's 378. No new SW3
+model defect is identified, no fixture/tolerance changes, no rerun is
+warranted, and no own known-red exemption is added. The kept gate folders
+are read only throughout.
+
+The two source-account/diagnostic helper turns use no JVM and make no
+edits. All helper and integration jobs end. Because AP12 changes scoped
+read reuse, repeat the bounded passive OFF/ON byte proof on this merged
+model before the ensemble, with the temporary wrapper removed afterward.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
