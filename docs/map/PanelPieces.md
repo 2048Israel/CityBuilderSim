@@ -1,6 +1,6 @@
 # PanelPieces.java - 405 lines · 25 methods · 17 constants · interface
 
-`ham/citybuildersim/ui/PanelPieces.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PanelPieces.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its
 > cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide.
@@ -17,7 +17,7 @@
 
 **Uses:** [Palette](Palette.md) (58), [Kept](Kept.md) (51), [Pieces](Pieces.md) (8), [UserInterface](UserInterface.md) (3), [ServicesScreen](ServicesScreen.md) (2), [Icons](Icons.md) (2), [Frame](Frame.md) (1)
 
-**Used by (12):** [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [LandScreen](LandScreen.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [StatementView](StatementView.md)
+**Used by (16):** [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [LandScreen](LandScreen.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [StatementView](StatementView.md)
 
 ## Sections
 
