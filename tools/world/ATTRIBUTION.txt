@@ -1,10 +1,11 @@
-world-1: the nations' world of CityBuilderSim (Civic Ledger)
+The nations and the game's statistical calibrations (Civic Ledger)
 
 world-1.bin, and its fixture world-1-fixture.bin in the game's jar, are derived from the data sets below: their
 figures selected, converted and combined by the game, not as published. Their credits follow, each in the form its
 publisher asks for; docs/studies/licences.md has each licence as read on 2026-10-31 (LC1) and, for the sources LC3
 added, 2026-11-02. This file ships beside the exe as data/world-ATTRIBUTION.txt, and the game shows it in full
 on its Credits page, from the title screen.
+The later entries also credit figures in the game's code and consumption.json; those are not layers of world-1.bin.
 
 Natural Earth 1:10m Cultural Vectors (5.1.2): Admin 0 - Countries, Admin 0 - Boundary Lines (land), Populated Places (simple), Ports
   Credit:  Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
@@ -312,3 +313,174 @@ The Implications of Oil and Gas Field Decline Rates (International Energy Agency
   Used for: what an offshore well loses a year past its plateau, 8.5% in shallow water and 10.3% in deep, and the depth
            between the two, 450 m
   Source:  https://www.iea.org/reports/the-implications-of-oil-and-gas-field-decline-rates (read 2026-11-30)
+
+Historical household consumption (Statistics Canada)
+  Credit: Adapted from Statistics Canada, Historical Statistics of Canada (11-516-X), second edition, 1983:
+          M428-445 (food disappearance, 1919-1976), Q97-101 (electricity customers, 1920-1975),
+          A248-253 (households, 1881-1976), T147-194 (motor registrations, 1903-1975);
+          Canada Year Book 1975, section 14.3.5; Canada Year Book 1918 (French edition), p. 485;
+          Bakeries, 1964; Census of Canada 1941, vol. IX, and 1951, vol. III.
+          This does not constitute an endorsement by Statistics Canada of this product.
+  Licence: Statistics Canada Open Licence, https://www.statcan.gc.ca/en/terms-conditions/open-licence
+  Changed: consumption.json fits historical lamp, stove, car and bakery shares to selected observations;
+          missing years, interpolation and the mapping from households or flour to a person's basket are game estimates.
+          These are adapted statistics, not literal measured shares of every household's purchases.
+  Sources: https://www150.statcan.gc.ca/n1/pub/11-516-x/11-516-x1983001-eng.htm
+          https://www65.statcan.gc.ca/acyb02/1975/acyb02_1975-eng.htm
+          https://www65.statcan.gc.ca/acyb02/1918/acyb02_1918-eng.htm (read 2026-12-02).
+
+Historical household fuel evidence (Canadian Department of Labour; US Census and USDA)
+  Credit: Canadian Department of Labour, Cost of Living, 1915, vol. II, pp. 71-76 (a December 1900 budget);
+          U.S. Census Bureau, Historical Statistics of the United States, Colonial Times to 1970, S108-119;
+          U.S. Department of Agriculture, Bureau of Agricultural Economics, 1947 household-fuel evidence.
+  Licence: the Canadian government work published in 1915 is past its Crown copyright term;
+          the US government works are public domain. These are factual evidence for consumption.json's estimates;
+          no report text, image or complete source table is reproduced.
+  Sources: https://publications.gc.ca/collections/collection_2014/bcp-pco/CP32-98-1915-1-eng.pdf
+          https://www2.census.gov/library/publications/1975/compendia/hist_stats_colonial-1970/hist_stats_colonial-1970p2-chS.pdf
+          https://esmis.nal.usda.gov/sites/default/release-files/sq87bt605/1831cp30s/p8418r41z/MTS-05-28-1947.pdf (read 2026-12-02).
+
+Historical arrivals (Statistics Canada)
+  Credit: Adapted from Statistics Canada, Canada Year Book 1913, table 47 (1912-1913);
+          Historical Statistics of Canada (11-516-X), A351-368 (1953); Census of Canada 1951, vol. I, table 27;
+          Census of Canada 1901, Bulletin I, and Census of Canada 1911, vol. VI.
+          This does not constitute an endorsement by Statistics Canada of this product.
+  Licence: Statistics Canada Open Licence, https://www.statcan.gc.ca/en/terms-conditions/open-licence
+  Changed: ArrivalMix groups adult men's intended occupations into the game's skill bands; dependants excluded.
+          Graduate/professional splits, the early-year hold and intermediate-year interpolation are game estimates.
+  Sources: https://publications.gc.ca/collections/collection_2017/statcan/11-202/CS11-202-1913-eng.pdf
+          https://www150.statcan.gc.ca/n1/pub/11-516-x/sectiona/A351_368-eng.csv
+          https://publications.gc.ca/collections/collection_2017/statcan/CS98-1951-2.pdf
+          https://publications.gc.ca/collections/collection_2017/statcan/CS98-1901P-1.pdf
+          https://publications.gc.ca/collections/collection_2016/statcan/CS98-1911-6.pdf (read 2026-12-02).
+
+The 1901 wage ladder (Statistics Canada)
+  Credit: Adapted from Statistics Canada, Census of Canada 1901, Bulletin I (1907), table II;
+          Canada Year Book 1907, earnings and professional occupations.
+          This does not constitute an endorsement by Statistics Canada of this product.
+  Licence: Statistics Canada Open Licence, https://www.statcan.gc.ca/en/terms-conditions/open-licence
+  Changed: WageLadder converts annual occupation earnings into monthly game money: labourers $256.29,
+          electricians $518.12, draughtsmen/designers $723.72, civil engineers $1,316.31, bank managers $1,784.37.
+          The elite rung and mappings from occupations to six skill tiers are game estimates.
+  Sources: https://publications.gc.ca/collections/collection_2017/statcan/CS98-1901P-1.pdf
+          https://www65.statcan.gc.ca/acyb02/1907/acyb02_1907015901-eng.htm
+          https://www65.statcan.gc.ca/acyb02/1907/acyb02_1907015903-eng.htm (read 2026-12-02).
+
+Historical mortality and hospital stays (Statistics Canada)
+  Credit: Adapted from Statistics Canada, Historical Statistics of Canada (11-516-X), section B, 1983:
+          B35-50 (cause-specific deaths, 1921-1974), B51-58 (infant and maternal deaths, 1921-1974),
+          B285-297 (hospital stays, 1939-1975).
+          This does not constitute an endorsement by Statistics Canada of this product.
+  Licence: Statistics Canada Open Licence, https://www.statcan.gc.ca/en/terms-conditions/open-licence
+  Changed: CausesOfDeath and Sickness use selected rates and lengths of stay as anchors. Holding an early
+          observation back to 1900, estimated outbreak rates, interpolation, age grouping and technology ratios
+          are the game's calculations, not Statistics Canada's estimates of those missing observations.
+  Source: https://www150.statcan.gc.ca/n1/pub/11-516-x/sectionb/4147437-eng.htm (read 2026-12-02).
+
+Euro reference rates (European Central Bank)
+  Credit: Source: ECB, euro foreign exchange reference rates, 1999-2026.
+  Terms: https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html
+          https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html
+  Changed: WorldMoneys' volatility, cycle exposures and risk-off movements are the game's calculations
+          informed by the rates; simulated rates are not published ECB statistics. No endorsement is implied.
+  Notice to prospective purchasers and users: the original information was obtained from the European Central
+          Bank website and is available there free of charge: https://www.ecb.europa.eu/
+  Source: https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A (read 2026-12-02).
+
+Credit-card rate (Bank of Canada)
+  Credit: Source: Bank of Canada, Interest rates charged for new and existing lending by chartered banks,
+          series V122667812, credit-card loans, August 2026, 21.35%.
+  Terms: https://www.bankofcanada.ca/terms/ (sections 1.1-1.3).
+  Changed: Bank.CARD_NEUTRAL_RATE uses this annual rate as its neutral anchor; the game's risk, funding
+          and capital adjustments produce its simulated rates. The Bank of Canada does not endorse this game.
+  Notice to prospective purchasers and users: this information was obtained from the Bank of Canada website
+          and is available there free of charge: https://www.bankofcanada.ca/
+  Source: https://www.bankofcanada.ca/rates/banking-and-financial-statistics/interest-rates-for-new-and-existing-lending-by-chartered-banks/
+          (read 2026-12-02).
+
+Crime calibration (Statistics Canada)
+  Credit: Adapted from Statistics Canada, Police personnel and expenditures in Canada, 2025;
+          Police-reported crime statistics in Canada, 2025 (released 2026-07-22).
+          This does not constitute an endorsement by Statistics Canada of this product.
+  Licence: Statistics Canada Open Licence, https://www.statcan.gc.ca/en/terms-conditions/open-licence
+  Changed: Crime uses 180 officers and 5,585 offences per 100,000 people, and 1.61 homicides per 100,000.
+          The violent share, imprisonment anchor and the model's mapping from incidents to people are estimates.
+  Sources: https://www150.statcan.gc.ca/n1/pub/11-627-m/11-627-m2026024-eng.htm
+          https://www150.statcan.gc.ca/n1/daily-quotidien/260722/dq260722a-eng.htm (read 2026-12-02).
+
+CareType calibration (Statistics Canada)
+  Credit: Adapted from Statistics Canada, Child care arrangements, 2025 (2025-10-21);
+          child care arrangements for children aged 6 to 12, released 2026-03-12, table 42-10-0118-01.
+          This does not constitute an endorsement by Statistics Canada of this product.
+  Licence: Statistics Canada Open Licence, https://www.statcan.gc.ca/en/terms-conditions/open-licence
+  Changed: CareType uses centre care for 32% of ages 0-5 and 35% times 52% = 18.2% for school-age care;
+          age bands and the service allocation are game mappings, not a forecast of all children's care.
+  Sources: https://www150.statcan.gc.ca/n1/daily-quotidien/251021/dq251021c-eng.htm
+          https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=4210011801 (read 2026-12-02).
+
+WageBand calibration (Statistics Canada)
+  Credit: Adapted from Statistics Canada, 2021 Census, table 98-10-0309-01 (Ontario, immigrants admitted
+          2016-2021, ages 25-54); reported also by the Financial Accountability Office of Ontario,
+          Labour Market Outcomes of Immigrants in Ontario and its Major Cities.
+          This does not constitute an endorsement by Statistics Canada of this product.
+  Licence: Statistics Canada Open Licence, https://www.statcan.gc.ca/en/terms-conditions/open-licence
+  Changed: WageBand's no-credential arrival estimate starts from 7.5%, converts the share to odds and applies
+          the game's 1.47 participation adjustment. Skill categories and the resulting ceiling are game estimates.
+  Source: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810030901 (read 2026-12-02).
+
+BridgeWorks calibration (Statistics Canada)
+  Credit: Adapted from Statistics Canada, Consumer Price Index, annual average, table 18-10-0005-01, 1997-2025.
+          This does not constitute an endorsement by Statistics Canada of this product.
+  Licence: Statistics Canada Open Licence, https://www.statcan.gc.ca/en/terms-conditions/open-licence
+  Changed: BridgeWorks uses the rounded 1.79 price-level factor for an old cost's conversion into modern money;
+          bridge designs, game costs and construction-time estimates remain the game's.
+  Source: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000501 (read 2026-12-02).
+
+Forest calibration (FAO)
+  Credit: FAO. 2020. Global Forest Resources Assessment 2020: forest area and growing stock.
+          Accessed on 2 December 2026. https://fra-data.fao.org/assessments/fra/2020/ Licence: CC-BY-4.0.
+  Licence: FAO Statistical Database Terms of Use, https://www.fao.org/contact-us/terms/db-terms-of-use/en/
+          The database copy is used; the separately licensed report is not reproduced. FAO data must not be used
+          to promote the game or imply FAO endorsement.
+  Changed: World uses 31% of land as forest; Resource rounds 557 billion m3 divided by 4.06 billion hectares
+          to 13,700 m3/km2 of standing timber. These global anchors are not a local forest inventory.
+  Source: https://www.fao.org/forest-resources-assessment/past-assessments/fra-2020/en/ (read 2026-12-02).
+
+Renewable power costs (IRENA)
+  Credit: IRENA (2022), Renewable Power Generation Costs in 2021, International Renewable Energy Agency, Abu Dhabi.
+          Copyright IRENA 2022.
+  Licence: the publication permits reuse with acknowledgement of IRENA as source and copyright holder;
+          no third-party illustration, table or report text is reproduced.
+  Changed: BuildingManager's hydro estimate is informed by the 2021 world average of $2,135/kW and a 45%
+          capacity factor. The game's $3,000/kW and 10 MW site size are its estimates, not IRENA figures.
+  Source: https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2022/Jul/IRENA_Power_Generation_Costs_2021.pdf
+          (copyright page and hydropower chapter, read 2026-12-02).
+
+Hours worked (OECD)
+  Credit: OECD (2026), Minimum relative to average wages of full-time workers, OECD Data Explorer,
+          https://www.oecd.org/en/data/indicators/minimum-wages-relative-to-median-wages.html (accessed 2026-12-02).
+  Licence: OECD data terms, https://www.oecd.org/en/about/terms-conditions.html (section 3).
+          Further redistribution must retain the same acknowledgement requirement.
+  Changed: LabourMarket's hours-from-wage tie uses the game's 0.45 within the observed minimum/average wage
+          range (about 0.37-0.55 in most covered countries); 0.45 is a model choice, not a published OECD statistic.
+  Source: OECD.ELS.SAE, DSD_EARNINGS@MIN2AVE; the average-wage measure, not the median-wage measure.
+
+Life expectancy (OSFI)
+  Credit: Office of the Chief Actuary, OSFI (2021), Mortality Projections for Social Security Programs in Canada,
+          Actuarial Study No. 22, Canadian 2019 mortality.
+  Licence: no commercial permission to reproduce the report is claimed; OSFI's terms require prior permission
+          for commercial reproduction, https://www.osfi-bsif.gc.ca/en/terms-conditions
+  Used as factual evidence only: AgeBand's two derived annual mortality anchors, 0.0290 (ages 70-84) and
+          0.1277 (85 and over), are the game's grouped estimates. No underlying mortality table, report prose,
+          chart or illustration is shipped. OSFI does not endorse these calculations.
+  Source: https://www.osfi-bsif.gc.ca/en/oca/actuarial-reports/mortality-projections-social-security-programs-canada-actuarial-study-no-22
+          (read 2026-12-02).
+
+Hospital stays (CIHI)
+  Credit: Canadian Institute for Health Information (CIHI), Hospital stays in Canada, 2022-2023.
+  Licence: no commercial or software-reproduction licence for CIHI Materials is claimed; prior written
+          authorization is required by https://www.cihi.ca/en/about-cihi/terms-of-use
+  Used as factual evidence only: Sickness uses the single reported 7.3-day average as the final anchor of its
+          own length-of-stay technology ratio, starting from the historical 10-day anchor. No CIHI report,
+          dataset, table, text, chart or illustration is incorporated or distributed. CIHI does not endorse the game.
+  Source: https://www.cihi.ca/en/hospital-stays-in-canada-2022-2023 (read 2026-12-02).

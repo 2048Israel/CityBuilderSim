@@ -1291,7 +1291,7 @@ public class Bank {
         return loanRate(policyAnnual, 0, RISK_HOUSEHOLD);
     }
 
-    /** Bank of Canada card APR at a neutral policy rate (S2, spec-credit-housing). */
+    /** Bank of Canada card APR at a neutral policy rate (S2, spec-credit-housing); source, transformations and free-at-source notice: tools/world/ATTRIBUTION.txt, Credit-card rate (CRL2). */
     public static final double CARD_NEUTRAL_RATE = .2135;
     /** Spread over a sound bank's neutral household line, before borrower risk. */
     public static final double CARD_SPREAD = CARD_NEUTRAL_RATE - DebtManager.NEUTRAL_RATE

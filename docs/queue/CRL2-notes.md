@@ -11,8 +11,23 @@ CRL1-notes section 4. Decisions taken by the builder are marked ★.
   being checked. The licence study records the publisher's own words and URLs.
 - The IMF's current statistical-data terms still require permission for potential commercial reuse.
   The standalone-data notice does not cancel that condition. No permission has been assumed.
-- ★ The existing source data and the rules of money and saves are held while the licence audit is
-  completed; a credit alone cannot cure a source whose terms do not allow the use.
+- ★ Remove `COFER_SHARES` and the world's-mix preset, rather than invent a reserve vector from a
+  different measure or treat another publisher's copy of IMF figures as an open source. All-US$,
+  match-trade, chosen shares, money ordering, valuation and cash arithmetic are unchanged.
+- ★ Raise `SAVE_FORMAT` and `OLDEST_LOADABLE_FORMAT` together from 67 to 68: the reserve mix is
+  saved by ordinal. Removing ordinal 2 would silently turn old WORLD_MIX into CHOSEN and old CHOSEN
+  into the fallback ALL_USD. Refusal is required by the contract, not conversion.
+- ★ Keep the two derived OSFI mortality anchors and single CIHI stay-length fact under the licence
+  study's standing numerical-facts rule (and section 6's precedent). Their restrictive report/software
+  reproduction terms are stated as restrictive, not guessed into an open licence. No table, image,
+  report text or dataset from either publisher is shipped. The IMF's eight-share copied table differs.
+- ★ Use the FAO corporate database copy, under its published database terms, for the unchanged
+  forest-area and growing-stock anchors. Do not claim that the separately licensed NC report is open.
+- ★ The public README and the Credits entries carry the ECB and Bank of Canada free-at-source
+  notices. The simulated rates and risk coefficients are explicitly the game's calculations.
+- The source audit found more household evidence than CRL1's list: the 1918 Year Book, the 1915
+  Department of Labour budget, Bakeries 1964, 1941/1951 censuses and US household-fuel sources.
+  These are credited too. The Earth attribution was checked and needs no addition for these uses.
 
 ## Checks
 
