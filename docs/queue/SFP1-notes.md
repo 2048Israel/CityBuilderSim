@@ -487,6 +487,22 @@ handoff races or falls back; compile/Maps/Stale/Where remain guarded.
 No global binary, PATH folder, source assertion or model field is changed.
 The operational helper used syntax/resolution validation only, no JVM.
 
+At 20:58 the current SaveFileCheck native log completed with its terminal
+`All checks passed.` markers and no real FAIL assertion. The helper checked
+the FRW1 rows specifically: the native dust premise, both readers, exact
+aggregate weights and continuation through m23 pass, including both money
+audits on month-on 2. Ordinary narration containing the word "failed" is
+not an assertion. The closed fresh log is archived as
+`target/SFP1-evidence/merged-0247/component-progress/SaveFileCheck-fresh-2058.log`.
+Thus FRW1 is also green on the HO1 model; the original full selected call
+continues and is currently held between harnesses by the approved 80% cap.
+The isolated 0.9.248 UI merge has no source conflicts and retains exactly
+all six own-file patch lines. Its proposed 16 queries expand to 17 native
+checks, including 14 display checks. Preparation waits below 80 before its
+first JVM and for a free box slot; no native UI call or local harness has
+been started. Normal batch-check compile/maps/Stale remain owed; an
+inspected internal offload path was not invoked or approved as an exception.
+
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
