@@ -4,7 +4,7 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current validation (4442d2273, not ready)
+## Current validation (de1bd2f23, not ready)
 
 The complete preference-profile, census/stock residue and stable-room model is
 committed and pushed. Fast checks and HousingChoiceCheck pass; the preserved
@@ -17,9 +17,10 @@ and bank 1.21e-7 remain red. No outside-batch exemption is yet claimed.
 The committed pick is 19 of 292 (listed by `sh tools/pick.sh origin/main HEAD`),
 review line `not needed - no money, saves or threading in the diff`; the brief
 still requires the stranger's SHIP. Remaining selected checks and the bounded
-first-divergence diagnostic are pending. The diagnostic's five helper sources
-independently strip exactly to 4442d2273; it has not run yet. Its observed copy
-and manifest remain confined to the helper checkout. No ship file or ensemble
+first-divergence diagnostic are pending. The extended diagnostic's two observed
+sources independently strip exactly to b824fbf37; its box-only call is waiting
+for admission. Its copy and manifest remain confined to the helper checkout.
+No ship file or ensemble
 has been published/run, and there is no dry run for this non-ALL pick.
 
 The unchanged bridge, nonfinite-area and two-budget fixtures now also assert
@@ -48,7 +49,13 @@ Current selected results: HousingChoiceCheck and PriceLevelCheck green;
 MonetaryCheck has one rent-led single-city floor-transmission pin (pooled law,
 sign, physical-shortage and timing laws green); KeptCheck has one unchanged
 book-panel draw creating a node. Neither has an exemption yet. The remaining
-sequence stops at that boundary for the extended diagnosis.
+sequence stopped at that boundary for the extended diagnosis. After merging
+main 222cb4ea1 (DM5, 0.9.250), HousingMarketCheck, HousingCheck, HouseholdCheck
+and CreditCrunchCheck pass; HousingDoorCheck exits 3 with known findings only.
+HomeMarketCheck exits 4: its defaulted-cell conservation fixture reports 175
+households before and zero after. This new red is being diagnosed by the reader;
+no moved-city or outside-batch exemption is assumed. The remaining short named
+checks continue one at a time, with a hard 04:45 deadline before the 05:00 boot.
 
 The first reader's workspace-routing network failure required stopping that
 owned session through MemWatch's PID-checked stop. Its sole replacement is a
@@ -68,9 +75,13 @@ lease. Every other HousingChoice assertion passes. Its full call exits 4 after
 maps and zero firm Stale findings; original admission scripts are restored.
 Kept run: `hct1-ncheck/target/HCT1-final-old-n.txt`, root PID 12420, model code
 b824fbf37 with only the paid-half condition changed to `n > 0` and the stronger
-current harness. The next isolated key mutation adds nominal budget, rent and
+current harness. The isolated key mutation adds nominal budget, rent and
 recurring doubles back to the two signatures, preserving all current guards,
-profiles and graph code. Both calls have a 04:45 deadline before the restart.
+profiles and graph code. Its full DenominationCheck exits 4 with eight intended
+direct key/unit assertion failures (gaps 1, .5, 1, .5, .5, .5, .5, .5), plus the
+seven older decade findings. Actual lease-bill and other conservation guards
+pass. Kept run: `hct1-ncheck/target/HCT1-final-old-key.txt`, root PID 39576.
+Both mutation calls have finished and restored their admission scripts.
 
 ★ KBQ1 records the real unchanged-draw book finding separately. There is no
 evidence for naming its exact node or rate feedback yet; the missing receipt is
