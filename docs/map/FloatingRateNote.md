@@ -1,6 +1,6 @@
 # FloatingRateNote.java - 218 lines · 20 methods · 2 constants · model
 
-`ham/citybuildersim/FloatingRateNote.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FloatingRateNote.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > A floating-rate note: a coupon every month on the whole face, the month's
 > policy rate plus a margin fixed at the sale, and the face at the end - at 2
@@ -33,7 +33,7 @@
 
 **Uses:** [Debt](Debt.md) (1), [Game](Game.md) (1)
 
-**Used by (10):** [BookDesk](BookDesk.md), [Borrowing](Borrowing.md), [CapitalGainsCheck](CapitalGainsCheck.md), [DebtManager](DebtManager.md), [DeskCheck](DeskCheck.md), [ER1Check](ER1Check.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [Game](Game.md), [IssueCapCheck](IssueCapCheck.md)
+**Used by (12):** [BookDesk](BookDesk.md), [Borrowing](Borrowing.md), [CapitalGainsCheck](CapitalGainsCheck.md), [DebtManager](DebtManager.md), [DeskCheck](DeskCheck.md), [ER1Check](ER1Check.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [Game](Game.md), [IssueCapCheck](IssueCapCheck.md)
 
 ## Constants
 

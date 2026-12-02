@@ -450,6 +450,19 @@ final class TimeChart extends VBox {
     /** A big chart on another tab (0.7.35: Trade's rate over time) has no full-screen button: only City History lays a chart out full screen. */
     void withoutFullScreen() { if (toolbar != null) toolbar.getChildren().remove(fullButton); }
 
+    /** What a main chart's frame takes of its width beside the plot: its padding and its border, both sides. */
+    static final double FRAMED = 30;
+
+    /** In the panel (UX11): the words under the plot are what fits there. A wide page's are the whole. */
+    void inPanel() { if (main && !full) hint.setText("Drag to pan · scroll to zoom"); }
+
+    /** The keys of the lines it draws: those it has, less those its legend has hidden. */
+    List<String> shownLines() {
+        List<String> out = new ArrayList<>();
+        for (Line l : lines) if (!hidden.contains(l.key())) out.add(l.key());
+        return out;
+    }
+
     /** True while a drag is in hand on a chart that is on screen: a month's redraw waits for the release. */
     boolean isDragging() { return dragging && getScene() != null; }
 

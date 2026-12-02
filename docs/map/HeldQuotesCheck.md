@@ -1,6 +1,6 @@
 # HeldQuotesCheck.java - 540 lines · 17 methods · 3 constants · harnesses
 
-`ham/citybuildersim/HeldQuotesCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HeldQuotesCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The quotes one reading of the advice holds are the bare ones, to the bit, and are let go at its end (AP10, 2026-12-01;
 > docs/queue/AP10-notes.md).
