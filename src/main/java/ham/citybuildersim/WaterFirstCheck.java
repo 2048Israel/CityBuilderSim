@@ -1119,6 +1119,7 @@ public class WaterFirstCheck {
             bm.addStack(wind, 10, false); bm.addStack(water, 1, false);
             int output = (int) Math.ceil(8 * BuildingManager.siteCap(bm.getStack(wind), 0));
             double quote = bm.siteUnitMonthsAfter(water, 1, output, school, 1, school.getConstructionPoints());
+            double prefix = bm.cityOrderUnitMonths(school, 1, 1, output, school.getConstructionPoints(), school.getConstructionPoints());
             bm.addStack(school, 1, false);
             double weight = BuildingManager.weightOf(wind, 10) + BuildingManager.weightOf(water, 1) + BuildingManager.weightOf(school, 1);
             double uncapped = water.getConstructionPoints() * weight / (output * BuildingManager.weightOf(water, 1));
@@ -1128,6 +1129,10 @@ public class WaterFirstCheck {
                     && output * BuildingManager.weightOf(wind, 10) / weight > 3 * BuildingManager.siteCap(bm.getStack(wind), 0)
                     && bm.waterFirst().isEmpty() && !bm.getControl().isPrioritySet());
             close("REV-SW3 9: prospective rule wait counts the capped other's released crews", quote, placed, 1e-10);
+            double placedPrefix = bm.siteUnitMonths(school, 1, output);
+            out.printf("REV-SW3 9 prefix: prospective School %.12f placed %.12f uncapped %.12f%n", prefix, placedPrefix,
+                    school.getConstructionPoints() * weight / (output * BuildingManager.weightOf(school, 1)));
+            close("REV-SW3 9: the new prospective prefix counts the ordinary capped site's released crews", prefix, placedPrefix, 1e-10);
         }
     }
 

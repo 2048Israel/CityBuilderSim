@@ -890,6 +890,31 @@ hash-exactly, the temporary source/map are deleted, and generated docs are
 archived then restored for final regeneration without that entry. No
 normal ensemble run has been substituted by this bounded passive proof.
 
+The reviewed owner cleanup passes both full named checks, each batch exit
+0: PowerWires compiles in 102 seconds and WaterFirst in nine. The final
+saved-ledger comparison is **eight wire-bound months in each run**, zero
+new bound months and zero months with extra unserved load. The earlier
+seven/eight count was an end-state comparison, not a measured dispatch
+benefit. Actual ending deficits remain 1,371.508 and 2,729.115 kW, and the
+care-progress comparison remains 3,324/3,064 points. All 393 native money
+audits close (worst 5.15e-8), with both save laws green. The old-unit native
+sequence and the asserted model window at its first accelerated old unit
+pass. Water's prospective School prefix is 3.627261703663, identical to
+the placed-site quote against uncapped 7.300689593228. Full frozen output,
+source hashes and diffs are in the helper's
+`target/sw3-verify/owners-final-{PowerWires,WaterFirst}-green-*`.
+
+★ Keep the original towns and their observed effects; restate only laws
+whose missing completion/phase premises the native traces disproved.
+The independent oracle actually places the full prospective batch on a
+separate queue and reads existing-unit clocks, rather than calling the
+new prospective reader it guards. Every final cut is compared with the
+greatest feasible count, since changing crew weights can disconnect the
+feasible set. Every dated carry and the actual paid/save map remain
+asserted. The unchanged two-unit crew-protection branch is not claimed
+caused by the later one-unit contribution fixture. Mutations of the new
+prefix/window/map lines follow this fresh full-owner baseline.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box

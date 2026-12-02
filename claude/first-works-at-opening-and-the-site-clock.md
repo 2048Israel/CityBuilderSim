@@ -46,6 +46,25 @@ decision a fresh look at the current queue, through its existing order
 and funding rules. Each measure gets at most one such further attempt;
 orders already placed keep their positions.
 
+The more descriptive quotes exposed an old wire-window assumption: a
+whole batch's final opening can be much later than its first commissioned
+unit. The automatic builder now reads each prefix of the actual batch,
+with the complete batch sharing the crews. That includes an old unit
+accelerated by the new order before any new unit opens. The independent
+preceding schedule supplies any exemption; accelerated capacity cannot
+exempt itself. Each final count is checked at every month it can change
+capacity, and the promise keeps every dated carry the paid batch uses.
+Counts need not be feasible in one contiguous range when they change the
+crews' shares, so the cut selects the greatest feasible count explicitly.
+
+Finite crews still impose real tradeoffs. In the unchanged 16-month care
+fixture, the guarded run delivers .8730 of demand against .9262 with the
+wire law off, while the protected care centre receives 3,324 construction
+points against 3,064. Six ordered plants are still being built. Those
+service costs remain reported; the check cannot demand their completion
+by a date it never established. Native dispatch is compared to the carry
+saved with that dispatch, separately from grid units opening afterward.
+
 Three wider defects remain queued: SW5 combines the crews and cap through
 the queue phases (two Coal quote 90 months but take 105 at limited output);
 SW6 removes the cap's harmonic delay (five Wind take 81 against a 36-month
