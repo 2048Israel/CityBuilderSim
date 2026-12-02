@@ -138,9 +138,12 @@ native label. All11 Kept keys remain OPEN, no run2 started. Actual baseline
 source is main73ec/0.9.248; main has since advanced to UX7 `62a04e49b`.
 Its note/search methods are unchanged but other Kept Build fixtures changed;
 it is now merged with regenerated indexes and fast exit0. Do not call the
-old run proof of UX7. Next use a fresh bounded Stage A helper for current
-unmodified Kept reproduction, same-month-note/search-growth implementation
-and one normal proof. Separate fresh stages carry the isolated guarded faults
+old run proof of UX7. Bounded Stage A's current attempt was preempted by DM5:
+wrapper1/incomplete, no returned native verdict, zero LOCAL native executions;
+all11 current keys U. Its final target-only candidate is unapplied/uncompiled.
+Read `kept-mend-a/handoff.md` before fresh A2: first complete current unmodified
+Kept reproduction, then same-month-note/search-growth implementation and one
+normal proof. Separate fresh stages carry the isolated guarded faults
 and remaining confirmation; then `bank-current-baselines-brief.md`.
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
@@ -977,6 +980,28 @@ holding, cash or save comparison changes. Evidence:
 `target/ht1-h/resume-baselines/HoldersCheck/run-2/` and
 `housing-current-report.md`; run 1 and both failed candidates use old 0b.
 All owned jobs terminal; no registry edit or mended-line claim.
+
+Later bounded static trace at57e846e20/main62a finds an unmeasured late path:
+`worldPaperLeavesWithTheMoney` runs after OMO and can sell WORLD paper to
+BANK. Printed household desk/departures do not measure that flow. The old
+retiree prototype's exact bank tails7.97088070174e-5/6.70130656650e-6 occur
+with both printed counters zero, but its logs omit exact WORLD face,
+paperLeaving and the separate world desk cash. Rounded opening third-holder
+face about.03 is not exact attribution. Relevant holdings/desk/settle methods
+and custody/CapitalFlows match old0b/currentHO1, while household housing
+changed; the prototype is still historical, not a new current execution.
+
+★ Retain all four open: a real treasury buyback has no holder selector and
+reaches WORLD after exhausting BANK at fair, losing the initial two-step
+bank premise. No proved bounded reopening sequence/all-four mixed fixture
+exists; quiet mixed-household settlement is independently uncaused. This is
+a one-trade boundary, not proof that no native sequence can work or a model
+defect. Smallest next observer copies the original section9 and uses its
+existing settleProbe false/true with before/after-play snapshots of all five
+holder faces, custody/total, three desk flows and world departed/paper stock.
+No new hook or replacement private operation. Report/evidence and source
+equivalence hashes: `target/ht1-h/holders-tail-trace/`. No new JVM, probe,
+test or tracked source change; all helper jobs terminal.
 
 The baseline judge's NEW classification is deliberate: `record_reds` calls
 known-reds.sh with ID HT1-H; put() prefixes remaining own-owner rows `! `.
