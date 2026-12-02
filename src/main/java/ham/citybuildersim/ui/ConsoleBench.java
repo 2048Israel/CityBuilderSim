@@ -185,6 +185,11 @@ public final class ConsoleBench {
                                     && BottomConsole.END == 82 && edge.getContent().contains("," + (BottomConsole.CROWN - BottomConsole.END))
                                     && edge.getBoundsInLocal().getMinY() < (BottomConsole.CROWN - BottomConsole.END) / 2;
                         }));
+                if (width == 1536 && !panel) {
+                    checks.that("1536 on the map: all five default debt figures, including " + FinanceFigures.YOUR_RATE
+                                    + ", are visible, fit inside the right wing and do not overlap",
+                            bench.read(() -> laptopFigures(console(bench))));
+                }
                 if (width == 1536 && panel) picture(bench, "-panel");
             }
         }
@@ -204,6 +209,30 @@ public final class ConsoleBench {
         checks.that("an unchanged clock redraw makes, drops and grows no console node",
                 old.equals(bench.read(() -> nodes(console(bench).box))) && shape.equals(bench.read(() -> snapshot(console(bench).box)))
                         && bench.read(() -> console(bench).pool.lastMade() == 0));
+    }
+
+    private static boolean laptopFigures(BottomConsole console) {
+        Node wing = console.wings.getChildren().get(1);
+        double[] bounds = FrameBench.box(wing);
+        List<Node> cells = new ArrayList<>();
+        for (String text : List.of("DEBT / GDP", "OWED", "RATED", "NEXT DUE", FinanceFigures.YOUR_RATE)) {
+            Labeled label = nodes(wing).stream().filter(Labeled.class::isInstance).map(Labeled.class::cast)
+                    .filter(n -> text.equals(n.getText()) && PagePictures.shown(n)).findFirst().orElse(null);
+            if (label == null) return false;
+            Node cell = label.getParent();
+            double[] box = FrameBench.box(cell);
+            if (!within(box, bounds) || cells.stream().anyMatch(old -> !clear(box, FrameBench.box(old)))) return false;
+            for (Node content : nodes(cell)) if (content instanceof Labeled words && PagePictures.shown(content)) {
+                if (!within(FrameBench.box(content), bounds) || words.getWidth() + .5 < words.prefWidth(-1)) return false;
+            }
+            cells.add(cell);
+        }
+        return true;
+    }
+
+    private static boolean within(double[] inner, double[] outer) {
+        return inner != null && outer != null && inner[0] >= outer[0] - .5 && inner[1] >= outer[1] - .5
+                && inner[0] + inner[2] <= outer[0] + outer[2] + .5 && inner[1] + inner[3] <= outer[1] + outer[3] + .5;
     }
 
     private static void figures(Game game, FrameBench bench, Checks checks) throws Exception {

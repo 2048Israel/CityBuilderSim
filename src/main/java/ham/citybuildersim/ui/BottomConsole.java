@@ -247,7 +247,7 @@ final class BottomConsole {
 
     private HBox figures(boolean left, boolean gauges) {
         HBox row = Kept.row(8);
-        int limit = Math.max(1, (int) (available / (gauges ? 100 : 86)));
+        int limit = Math.max(1, (int) (available / (gauges ? 100 : 72)));
         List<ConsoleFigure> chosen = ui.prefs.getConsoleFigures(left);
         for (ConsoleFigure key : chosen.stream().limit(limit).toList()) row.getChildren().add(Kept.scope(key, () -> {
             Reading r = reading(ui.game, key, ui.financesScreen.soonest());
