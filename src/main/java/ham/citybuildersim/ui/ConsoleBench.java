@@ -51,7 +51,7 @@ public final class ConsoleBench {
             section(checks, "console figures", () -> figures(game, bench, checks));
             section(checks, "console actions", () -> actions(game, bench, checks));
         } finally {
-            Node oldRoot = bench.read(() -> bench.ui().stagePane);
+            Node oldRoot = bench.read(() -> bench.ui().frame.ground);
             checks.that("the console fixture owns a drawing scene before closing", bench.read(() -> oldRoot.getScene() != null));
             bench.shut();
             checks.that("closing the console window detaches its old drawing scene", bench.read(() -> oldRoot.getScene() == null));
