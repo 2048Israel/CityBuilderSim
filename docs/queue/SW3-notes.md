@@ -869,6 +869,27 @@ The new fixture must observe the actual completion events rather than
 use the known optimistic quote as its loop bound. The original native
 ordering and all old/new capacity-window assertions remain its laws.
 
+The passive proof is repeated on the final intended production model
+after merging 0.9.251, at records checkpoint `e8fab9e24` (production is
+unchanged from `927999a86`). Fresh same-platform OFF and ON named calls
+both exit 0; compile takes 100 and 12 seconds. Immediately preceding
+committed-memory readings are 49.3621% and 51.5907%, with the stricter
+child-admission hook active. Each has 23 scored rows for literal months
+2–24 and 23 before/23 after calls to the previous observer, whose identity
+is restored. OFF and ON scored CSV bytes and retirement bytes are exactly
+equal (`Files.mismatch == -1`); their SHA-256 values remain
+`a5ede84eea4aa5773f469227d4ec6815b07e8423670227c5721abb89899138c6` and
+`f0730856909944bf3a0dec4e8622ab59ab5edc83884199b1ed7bdcdc266b04cc`.
+The ON sidecars contain the single unplayed m1 row with unavailable audit
+and exactly 46 correctly shaped water rows, before m1–23 and after m2–24.
+Logs and frozen evidence are `target/sw3/passive-{off,on}-final-e8fab9e24*`;
+the actual CSVs and sidecars are under
+`target/checks/initial-telemetry/final-e8fab9e24-20261202/`.
+Both jobs end normally. The temporary registry entry is restored
+hash-exactly, the temporary source/map are deleted, and generated docs are
+archived then restored for final regeneration without that entry. No
+normal ensemble run has been substituted by this bounded passive proof.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
