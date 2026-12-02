@@ -1,4 +1,4 @@
-# Materials.java - 88 lines · 4 methods · 1 constants · sectors
+# Materials.java - 107 lines · 5 methods · 1 constants · sectors
 
 `ham/citybuildersim/sectors/Materials.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -19,7 +19,7 @@
 
 **Uses:** [Good](Good.md) (3), [Sector](Sector.md) (1), [BuildingType](BuildingType.md) (1), [EconomyManager](EconomyManager.md) (1)
 
-**Used by (1):** [Sectors](Sectors.md)
+**Used by (2):** [InvestCheck](InvestCheck.md), [Sectors](Sectors.md)
 
 ## Constants
 
@@ -31,9 +31,10 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 66 | **type** `public final class Materials extends Sector` | The materials plant. |
+| 23 | 85 | **type** `public final class Materials extends Sector` | The materials plant. |
 | 35 | 7 | `public Materials()` |  |
 | 44 | 1 | `public double firstPlantUtilisation()` |  |
-| 63 | 6 | `public double visibleDemandOver(double months, ham.citybuildersim.EconomyManager economy)` | ITS CUSTOMERS' ORDER BOOK IS PUBLIC. |
-| 82 | 6 | `public double getPlannedOutput(Good g)` | THE SHED IS THE BUSINESS. |
+| 76 | 6 | `public double visibleDemandOver(double months, ham.citybuildersim.EconomyManager economy)` | ITS CUSTOMERS' ORDER BOOK IS PUBLIC. |
+| 85 | 3 | `public String visibleDemandWords(double months)` | The book in the investors' words (MTI1): the sites' owed material over the months asked, and the repairs. |
+| 101 | 6 | `public double getPlannedOutput(Good g)` | THE SHED IS THE BUSINESS. |
 
