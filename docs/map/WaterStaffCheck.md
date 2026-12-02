@@ -1,6 +1,6 @@
 # WaterStaffCheck.java - 463 lines · 26 methods · 12 constants · harnesses
 
-`ham/citybuildersim/WaterStaffCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/WaterStaffCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the
 > works on site and when they open, the posts nobody is there to fill, the fresh water spent, or no order due yet - each once, and

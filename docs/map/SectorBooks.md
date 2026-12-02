@@ -1,6 +1,6 @@
 # SectorBooks.java - 1,049 lines · 60 methods · 3 constants · model
 
-`ham/citybuildersim/SectorBooks.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorBooks.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > A month of books for every business in the city, and last month's too.
 > 
