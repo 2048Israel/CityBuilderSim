@@ -1,8 +1,8 @@
-# gate of Merge batch/UX12: after UX2, UX3, UX8, CBK3 and CBK2: the Bank, the central bank and Trade in the panel, one alert once, empty pages folded, the dials in one place drawn one way, danger drawn as danger, 0.9.252
+# gate of Merge batch/SFP1: the sector flow counts the power a sector sells to the grid: SectorFlow.of() adds an Out row for every otherRevenueParts() and servicesSoldParts() entry (SectorFlow.java ~210-220) but none for Statement.powerSold, so a sector selling power leaves its outputs short of its revenue by exactly that month's powerSold (SectorScreen's captions ~7132 and ~7160 read the same rows). Found by FC2b's dry run on the merge of 0.9.197: its path opened SectorFlowCheck's fixture's Pulp Mill at m58 (handed to the foreign crews about m38), and Wood Products' gap at m61 was $293,460, that month's powerSold; on main the mill is still on site at m61. Add the row (null good, "Power sold to the grid", the revenue in its home column); SectorFlowCheck's two lines are this row's (known-reds), 0.9.253
 # date: 2026-12-02
 # earth-2.bin: named
 # nightly: 2026-12-02 04:07 0.9.250 222cb4ea1 4,000 months: RED, exit 1 in 682 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 1 SLOWER, 2 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-02-222cb4ea1-9Dx1dpfL; SaveSlotCheck | the median due month, 33.6 ms, holds the clock at most CLOCK_MS (25 ms) | previous 27.6, tonight 33.6, budget 25 ms | MKR2 0.9.242 189bfde04ee2fce5b1d78068fba0d3826d1308a6
-# suite: 279 harnesses run in 2750s: 264 passed, 15 failed
+# suite: 280 harnesses run in 2676s: 266 passed, 14 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -16,10 +16,6 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
-SectorFlowCheck | exit 1
-SectorFlowCheck | ...and its outputs, goods and work billed, to its revenue                                            FAIL
-SectorFlowCheck | ...and both are the SectorBooks month the Income page draws                                          FAIL
-SectorFlowCheck | 2 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | that higher-rate supply shortage raises the same class's actual paid rent per door later FAIL
 MonetaryCheck | 1 FAILED
