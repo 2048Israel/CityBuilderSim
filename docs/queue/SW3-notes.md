@@ -637,6 +637,34 @@ The raw deadline stays an observation, while the predicates end the
 cancelled work's protection. The local checkpoint includes both the
 two-line model delta and this addition to WaterStaffCheck.
 
+The focused old/cancel/cash diagnostic (`power-cancel-cash-v4-red-*`)
+still has no real Wind card in its two new 20,000-demand setups and finds
+no cash hazard in six bounded scenarios. All 108 native setup audits close.
+The real foreign API refuses the care-two/four cases as nothing left;
+care-three has a zero-owed/pace record and no usable card. Those outcomes
+do not prove a cash-cut guard. Only the new cancellation fixture changes
+to the firm Small Steam template, after Wind's eligibility fails; original
+fixtures stay fixed. `same-plant-cancel-red-*` then compiles in 121 seconds
+and shows two normative reds with every fixture/invariant green: raw old
+one is cancelled, the actual card is real, the NEW slot/date is finite,
+and independent NEW capacity is exactly one. The model credits OLD one
+and combined two. That is the guarded defect before the filtered-old clamp.
+
+★ Prepare passive final-ensemble evidence in `tools/ensemble/Ensemble.java`
+while the helper owns the power diagnosis; start no overlapping parent JVM.
+`ensemble.initial=true` writes one separate unplayed founding row, keeping
+the scored CSV's first month at two. `ensemble.waterTrace=true` writes
+before/after `.water.tsv` only for ZERO_HOT seeds 9 and 15 through literal
+month 402: current and settled service, warrant, pending/standing works,
+first pending versus additional-unit quote, actual controller outcome/cut/
+wanted/ordered/held words, debt/GDP and its limit. Both are off by default,
+compose the prior passive observer and restore it without clobbering a
+deliberate replacement. No model getter, player, scorer or primary writer
+changes. This source is checkpointed **unverified**: the same-platform
+OFF/ON byte comparison, observer lifecycle and schema proof remain owed
+on the final model before mends. These are sidecars, never unaudited scored
+rows or a substitute for the final reviewed 80-town run.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
