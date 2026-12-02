@@ -301,6 +301,21 @@ from that, and both are decided:
   the two is TPF1's. Mockup 20 stays as the first look.
 - **26:** with Only abroad on, every home ribbon dims, as a good is lit
   on 21, and so do the sectors with no trade abroad.
+- **The camera, for all of 20 to 26.** Jerus, 13:4x, on 24 to 26: "Yes and you
+  can navigate right aka zoom in and out and pan?" Each picture pans and
+  zooms with UX24's camera, which is the drawer's, so the Bank's sheet and
+  Trade move the same way:
+  - it fits on open;
+  - it has − and + with the zoom as a percentage, the wheel at the pointer,
+    a drag to pan, and Fit;
+  - a double-click on a sector zooms to it;
+  - a small overview in a corner shows where the view is.
+
+  Text stays its size: the picture is laid out again at the zoom, so
+  hairlines open into ribbons, and the foot's count is the count at that
+  zoom. The month's redraw never moves the camera, and it is not saved.
+  UX25 and UX26 write none of their own (`docs/queue/UX24.md`, "The
+  camera").
 
 ### Where these figures come from
 
