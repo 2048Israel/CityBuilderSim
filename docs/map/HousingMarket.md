@@ -1,6 +1,6 @@
 # HousingMarket.java - 1,176 lines · 90 methods · 1 constants · model
 
-`ham/citybuildersim/HousingMarket.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingMarket.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > One monthly residential quote and clearing, with saved class prices and actual leases.
 > WHY (RES3): pooled rents attributed a cheap flat's demand to a vacant premium
@@ -8,7 +8,7 @@
 
 **Uses:** [HousingChoice](HousingChoice.md) (197), [HousingInventory](HousingInventory.md) (44), [FamilyModel](FamilyModel.md) (42), [Game](Game.md) (16), [HouseholdBalance](HouseholdBalance.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [Household](Household.md) (7), [RealEstate](RealEstate.md) (7), [WorkingHousehold](WorkingHousehold.md) (6), [HousingForms](HousingForms.md) (6), [PayTier](PayTier.md) (5), [HousingRecipe](HousingRecipe.md) (5), [JobType](JobType.md) (4), [FamilyStructure](FamilyStructure.md) (4), [AgeBand](AgeBand.md) (3), [MoneyAudit](MoneyAudit.md) (3), [Parking](Parking.md) (1), [Sectors](Sectors.md) (1), [StudentHousehold](StudentHousehold.md) (1), [UnemployedHousehold](UnemployedHousehold.md) (1), [WageBand](WageBand.md) (1), [AdultStage](AdultStage.md) (1), [Retail](Retail.md) (1), [BuildingManager](BuildingManager.md) (1)
 
-**Used by (17):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [CreditCrunchCheck](CreditCrunchCheck.md), [DataSave](DataSave.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingMarketCheck](HousingMarketCheck.md), [KeptCheck](KeptCheck.md), [MonetaryCheck](MonetaryCheck.md), [ParkingCheck](ParkingCheck.md), [PopulationCheck](PopulationCheck.md), [RealEstate](RealEstate.md), [Village1900Check](Village1900Check.md)
+**Used by (17):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildTiles](BuildTiles.md), [CreditCrunchCheck](CreditCrunchCheck.md), [DataSave](DataSave.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingMarketCheck](HousingMarketCheck.md), [KeptCheck](KeptCheck.md), [MonetaryCheck](MonetaryCheck.md), [ParkingCheck](ParkingCheck.md), [PopulationCheck](PopulationCheck.md), [RealEstate](RealEstate.md), [Village1900Check](Village1900Check.md)
 
 ## Sections
 

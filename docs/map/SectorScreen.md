@@ -1,6 +1,6 @@
 # SectorScreen.java - 7,743 lines · 317 methods · 81 constants · interface
 
-`ham/citybuildersim/ui/SectorScreen.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SectorScreen.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The sector economy: every business in the city as a card, and each one's
 > five pages - what goes in and what comes out, the income statement with
@@ -23,7 +23,7 @@
 
 **Uses:** [Palette](Palette.md) (998), [Kept](Kept.md) (779), [Sector](Sector.md) (213), [SectorStatements](SectorStatements.md) (144), [FreightView](FreightView.md) (128), [OilView](OilView.md) (122), [StatementView](StatementView.md) (96), [Icons](Icons.md) (90), [BuildCard](BuildCard.md) (79), [RefineryView](RefineryView.md) (79), [SectorBooks](SectorBooks.md) (75), [BuildScreen](BuildScreen.md) (63), [SectorFlow](SectorFlow.md) (44), [Formats](Formats.md) (37), [IndustryPicture](IndustryPicture.md) (29), [BusinessDebtManager](BusinessDebtManager.md) (19), [BusinessInvestment](BusinessInvestment.md) (18), [ResearchView](ResearchView.md) (16), [BuildAdvice](BuildAdvice.md) (14), [CityCalendar](CityCalendar.md) (14), [Equity](Equity.md) (13), [PanelPieces](PanelPieces.md) (12), [Retail](Retail.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (11), [Good](Good.md) (10), [Haulage](Haulage.md) (10), [Pieces](Pieces.md) (9), [OrderBook](OrderBook.md) (7), [Debt](Debt.md) (7), [Restaurants](Restaurants.md) (7)... and 33 more
 
-**Used by (15):** [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [CentralBankScreen](CentralBankScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [PagePictures](PagePictures.md), [SectorPanel](SectorPanel.md), [StatementView](StatementView.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
+**Used by (16):** [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [BuildScreen](BuildScreen.md), [CentralBankScreen](CentralBankScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [PagePictures](PagePictures.md), [SectorPanel](SectorPanel.md), [StatementView](StatementView.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

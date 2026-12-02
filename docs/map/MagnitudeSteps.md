@@ -1,13 +1,13 @@
 # MagnitudeSteps.java - 39 lines · 4 methods · 0 constants · model
 
-`ham/citybuildersim/MagnitudeSteps.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MagnitudeSteps.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The steps of a count, an area or an amount, following its leading digit.
 > 
 > WHY: fixed +10/+100 counts and million-dollar transfers took hundreds of
 > presses in a large city (SZ1). One pure rule serves every magnitude control.
 
-**Used by (6):** [BondMarket](BondMarket.md), [BorrowScreen](BorrowScreen.md), [FundScreen](FundScreen.md), [Pieces](Pieces.md), [StepsCheck](StepsCheck.md), [TradeScreen](TradeScreen.md)
+**Used by (7):** [BondMarket](BondMarket.md), [BorrowScreen](BorrowScreen.md), [BuildScreen](BuildScreen.md), [FundScreen](FundScreen.md), [Pieces](Pieces.md), [StepsCheck](StepsCheck.md), [TradeScreen](TradeScreen.md)
 
 ## Methods, in file order
 
