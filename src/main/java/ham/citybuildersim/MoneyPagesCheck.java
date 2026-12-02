@@ -446,6 +446,8 @@ public class MoneyPagesCheck {
             double wants = a == DebtManager.Aim.CURRENCY ? market.currencyRate(gap) : a == DebtManager.Aim.MIX ? market.mixRate(core, gap) : market.ruleRate(core);
             check("fixture: what each aim wants reads differently", a == DebtManager.Aim.INFLATION || !MoneyBench.rate(wants).equals(MoneyBench.rate(market.ruleRate(core))), MoneyBench.rate(wants));
             check("in a band, aiming at " + a.words.toLowerCase() + ", the rule wants " + MoneyBench.rate(wants), MoneyBench.rate(wants).equals(b.figure("The rule wants")), b.figure("The rule wants"));
+            double stops = Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, wants));
+            check("...and the slider's mark of the rule is there, where the dial stops it", Math.abs(b.ruleMark(MoneyBench.RATE) - stops) < 1e-12, b.ruleMark(MoneyBench.RATE) + " for " + stops);
         }
         change(() -> {
             market.setAim(aim);
@@ -761,7 +763,7 @@ public class MoneyPagesCheck {
         change(() -> bank.setCash(cash + .5 * bank.minimumEquity() - equityAt(bank, cash)));
         check("fixture: the bank is under its minimum", bank.payoutStance() == Bank.Payout.UNDER_MINIMUM, String.valueOf(bank.payoutStance()));
         for (String page : b.pages()) {
-            if (!page.startsWith("central/")) continue;
+            if (!page.startsWith("central/") && !page.startsWith("trade/")) continue;
             b.open(page);
             check(page + " has no card of it", b.words().stream().noneMatch(w -> w.contains("under the minimum") || w.contains("under its minimum")), b.words().toString());
         }
@@ -784,7 +786,7 @@ public class MoneyPagesCheck {
         check("the funding's legend has the capital under nothing, in red, in the panel", bank.equity() < 0 && b.inPanel() && b.tonesOf(MoneyBench.money(bank.equity())).contains(MoneyBench.BAD)
                 && b.words().contains("its own capital"), b.words().toString());
         for (String page : b.pages()) {
-            if (!page.startsWith("central/")) continue;
+            if (!page.startsWith("central/") && !page.startsWith("trade/")) continue;
             b.open(page);
             check(page + " has neither", count(b.words(), RESCUE) + count(b.words(), FAILED) == 0, b.words().toString());
         }
@@ -908,14 +910,39 @@ public class MoneyPagesCheck {
             check("...on homes", MoneyBench.full(bank.getHomeMortgageBook()).equals(after("...on their homes")), after("...on their homes"));
             check("...and what of it is insured", MoneyBench.full(bank.getInsuredHomeMortgageBook()).equals(after("...insured by the city")), after("...insured by the city"));
             check("...and the card is not of credit lines alone", b.words().contains("owed on their credit lines and their homes"));
+            String note = "What the households owe: " + MoneyBench.full(bank.getCardBook()) + " on their credit lines and " + MoneyBench.full(bank.getHomeMortgageBook())
+                    + " on their homes, " + MoneyBench.full(bank.getInsuredHomeMortgageBook()) + " of that insured by the city.";
+            sheetNote(wide, note, "the two parts and what of them is insured", form);
             change(() -> bank.setHomeMortgageBook(0, 0));
             b.open("bank/Lending");
             check("with no home loan it is of credit lines alone, and has no line of them" + form, b.words().contains("owed on their credit lines")
                     && b.words().stream().noneMatch(w -> w.startsWith("...on their") || w.equals("...insured by the city")));
+            if (wide) sheetNote(true, "What the households owe on their credit lines.", "the credit lines alone", form);
             if (wide) b.panel();
         }
         change(() -> bank.setHomeMortgageBook(insured, all - insured));
     }
+
+    /**
+     * The balance sheet's line of the families: on the panel's Statement view, named as the key names it (its note is that view's (i));
+     * wide, its note opened on the sheet line by line: the two parts and what is insured, or the credit lines alone.
+     */
+    static void sheetNote(boolean wide, String note, String what, String form) throws Exception {
+        if (!wide) {
+            b.open("bank/Balance sheet/statement");
+            check("the panel's statement names the families' line as its key does" + form, b.words().contains("Lent to the families")
+                    && !b.words().contains("The families' credit lines"), families());
+            return;
+        }
+        b.panel();
+        b.shutFolds();
+        b.open("bank/Balance sheet");
+        boolean opened = b.openWide("the balance sheet, line by line, this month and a year ago") && !b.inPanel(), pressed = opened && b.pressLine("Lent to the families");
+        check("the wide sheet's line of the families opens on " + what, pressed && b.words().contains(note), opened + " " + pressed + " " + families());
+    }
+
+    /** What the page says of the families and the households, for a check's line. */
+    static String families() throws Exception { return b.words().stream().filter(w -> w.contains("households") || w.contains("families")).toList().toString(); }
 
     /** The word after this one on the page. */
     static String after(String word) throws Exception {
@@ -930,13 +957,14 @@ public class MoneyPagesCheck {
     static final String[][] FIVE = {{"SOLD ABROAD", MoneyBench.GOODS}, {"BOUGHT ABROAD", MoneyBench.GOODS}, {"THE MONTH", MoneyBench.MONTH}, {"THE CURRENCY", MoneyBench.THE_RATE},
             {"IN THE VAULT", MoneyBench.RESERVES}};
 
-    /** What each "Open wide" of the two tabs opens on the wide page: its page, how its line starts, and how the fold's own line starts when it is open ("" where the table is under no fold). */
+    /** What each "Open wide" of the two tabs opens on the wide page: its page, how its line starts, and how the fold's own line starts when it is open ("" where the table is under no fold); # is the count the line starts with. */
     static final String[][] WIDE = {
         {MoneyBench.MONTH, "The balance of payments", "details ▾  the balance of payments"}, {MoneyBench.GOODS, "What the world pays", "details ▾  what the world pays"},
         {MoneyBench.GOODS, "Each good's gap", "details ▾  each good's gap"}, {MoneyBench.PARTNERS, "Each nation's money", ""}, {MoneyBench.THE_RATE, "The rule the rate follows", "details ▾  the rule the rate follows"},
         {MoneyBench.RESERVES, "The move this month", "details ▾  the eight over the years"}, {MoneyBench.RESERVES, "The two claims", "details ▾  the two claims"},
-        {"trade/nation", "", "details ▾  "}, {"bank/Profit", "the income statement", "details ▾  the income statement"}, {"bank/Balance sheet", "the balance sheet", "details ▾  the balance sheet"},
-        {"bank/Lending", "the businesses one by one", "details ▾  the businesses' bonds it holds"}, {"bank/Lending", "", ""}, {"bank/Funding", "what is banked", "details ▾  what is banked"},
+        {"trade/nation", "# more goods, and each good's bars", "details ▾  # more goods"}, {"bank/Profit", "the income statement", "details ▾  the income statement"}, {"bank/Balance sheet", "the balance sheet", "details ▾  the balance sheet"},
+        {"bank/Lending", "the businesses one by one", "details ▾  the businesses' bonds it holds"}, {"bank/Lending", "# more businesses owe nothing, have no bonds and are in no trouble", ""},
+        {"bank/Lending", "# more business owes nothing, has no bonds and is in no trouble", ""}, {"bank/Funding", "what is banked", "details ▾  what is banked"},
         {"bank/Capital & owners", "its capital, against", "details ▾  its capital, against"}, {"bank/Capital & owners", "the order book", ""}};
 
     static void trade() throws Exception {
@@ -1011,7 +1039,8 @@ public class MoneyPagesCheck {
             b.open(page);
             for (String line : b.wideLines()) {
                 String[] w = null;
-                for (String[] k : WIDE) if (w == null && k[0].equals(page) && line.startsWith(k[1])) w = k;
+                String n = line.replaceFirst("^(\\d+) .*", "$1"), said = line.replaceFirst("^\\d+ ", "# ");
+                for (String[] k : WIDE) if (w == null && k[0].equals(page) && said.startsWith(k[1])) w = k;
                 check(page + ": \"" + line + "\" is a line this check knows", w != null);
                 if (w == null) continue;
                 b.shutFolds();
@@ -1019,7 +1048,7 @@ public class MoneyPagesCheck {
                 boolean shut = b.words().stream().noneMatch(x -> x.startsWith("details ▾"));
                 boolean opened = b.openWide(line) && !b.inPanel();
                 List<String> words = b.words();
-                String fold = w[2];
+                String fold = w[2].replace("#", n);
                 check("...it opens the page wide" + (fold.isEmpty() ? "" : ", its table on show"), shut && opened && (fold.isEmpty() || words.stream().anyMatch(x -> x.startsWith(fold))),
                         words.stream().filter(x -> x.startsWith("details")).toList().toString());
                 met.add(w[0] + "/" + w[1]);
@@ -1028,7 +1057,7 @@ public class MoneyPagesCheck {
         }
         check("the lines there are to open: " + met.size() + " of " + WIDE.length + ", those of every page of Trade among them", met.containsAll(List.of(MoneyBench.MONTH + "/The balance of payments",
                 MoneyBench.GOODS + "/What the world pays", MoneyBench.GOODS + "/Each good's gap", MoneyBench.PARTNERS + "/Each nation's money", MoneyBench.THE_RATE + "/The rule the rate follows",
-                MoneyBench.RESERVES + "/The move this month", MoneyBench.RESERVES + "/The two claims")), met.toString());
+                MoneyBench.RESERVES + "/The move this month", MoneyBench.RESERVES + "/The two claims", "trade/nation/# more goods, and each good's bars")), met.toString());
 
         out.println("--- 8. the map's door ---");
         b.open("bank/Overview");
@@ -1090,6 +1119,21 @@ public class MoneyPagesCheck {
         check("fixture: the vault is empty", fx.getReserves() == 0);
         b.open(MoneyBench.RESERVES);
         check("...and has the door to the wide table with the vault empty", b.words().contains("The vault holds nothing yet.") && b.wideLines().stream().anyMatch(l -> l.startsWith("The move this month")), b.wideLines().toString());
+        String usdSaid = owe("USD");
+        check("fixture: the city owes dollars too (it said \"" + usdSaid + "\"), and holds none", g.getDebtManager().getForeignPrincipalIn("USD") > 0 && fx.getHolding(0) == 0);
+        b.open(MoneyBench.RESERVES);
+        String owedLine = b.words().stream().filter(w -> w.startsWith("Owed, with none of it in the vault")).findFirst().orElse("");
+        check("...and the dollars owed are said once, with no bracket of themselves", owedLine.contains("US$") && repeats(owedLine) == 0, owedLine);
+    }
+
+    /** How many of a line's parts "a (b)" have b the same as a: a figure said twice. */
+    static int repeats(String line) {
+        int n = 0;
+        for (String part : line.replaceFirst("^[^:]*: ", "").replaceFirst("\\.$", "").split(" · ")) {
+            int at = part.indexOf(" (");
+            if (at > 0 && part.endsWith(")") && part.substring(0, at).equals(part.substring(at + 2, part.length() - 1))) n++;
+        }
+        return n;
     }
 
     /** The vault put at this much of the city's money. */

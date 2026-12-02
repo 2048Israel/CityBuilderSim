@@ -221,7 +221,9 @@ final class CentralDials {
         }
         double want = policy.staged("policy", rate);
         Ladder ladder = policy.ownLadder("policy", rate, DebtManager.MIN_POLICY_RATE, DebtManager.MAX_POLICY_RATE, RATE_STEP, Money::pct2);
-        if (px.hasRate()) ladder.marks(new double[] {market.advisedPolicyRate(px.ruleInflation())}, new String[] {"rule"});
+        // REV-UX12A: the mark is what the rule in force wants (wanted()), where the dial stops it, as the figures above say it.
+        double wants = wanted(market, px.hasRate());
+        if (!Double.isNaN(wants)) ladder.marks(new double[] {Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, wants))}, new String[] {"rule"});
         return Levers.dialCard(new Levers.DialCard(Icons.BANK, Palette.MONEY, "THE POLICY RATE", policy.rateInfo(), null, null,
                 List.of(figures, hand), ladder, want, policy.dialEffects(rate), "It reprices no bond already sold.", PolicyScreen.REPRICE_INFO,
                 policy.currencyFootThen("Set the policy rate to " + pct2(want), () -> market.takeTheDial(want), this::again, "policy")), LADDER, true);

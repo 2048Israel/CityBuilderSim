@@ -509,11 +509,40 @@ public final class MoneyBench {
         });
     }
 
-    /** The map card of a nation opened as a click on the globe opens it, and its door to the nation's trade pressed; false with no door. */
+    /**
+     * The doors of the map's card of a nation, the row the card puts under its grid (MapView.nationDoors()), and its door to the nation's
+     * trade pressed there; false with no such door. The bench has no globe, and with none the card hides before it is filled.
+     */
     public boolean mapDoor(int nation) throws Exception {
-        Node[] door = new Node[1];
-        act(() -> door[0] = frame.ui.landScreen.mapView().tradeDoor(nation));
-        return pressIn(() -> door[0], "Its trade with us");
+        Node[] doors = new Node[1];
+        act(() -> doors[0] = frame.ui.landScreen.mapView().nationDoors(nation, frame.ui.game.getNations().iso3(nation)));
+        return pressIn(() -> doors[0], "Its trade with us");
+    }
+
+    /** A statement's line pressed by its label: the row that opens (Statement.bookLine()), not a key or a legend that says the same words; false with none. */
+    public boolean pressLine(String label) throws Exception {
+        boolean[] done = {false};
+        act(() -> {
+            Node[] at = {null};
+            every(frame.ui.frame.sheet, n -> {
+                if (at[0] == null && n instanceof Labeled l && label.equals(l.getText()) && l.getParent() != null && l.getParent().getOnMouseClicked() != null) at[0] = l.getParent();
+            });
+            if (at[0] == null) return;
+            Bounds box = at[0].getLayoutBounds();
+            javafx.event.Event.fireEvent(at[0], new MouseEvent(MouseEvent.MOUSE_CLICKED, box.getCenterX(), box.getCenterY(), 0, 0, MouseButton.PRIMARY, 1,
+                    false, false, false, false, false, false, false, true, false, true, null));
+            done[0] = true;
+        });
+        return done[0];
+    }
+
+    /** Where a card's slider marks what the rule wants (its "rule" mark), as a value of the dial; NaN with no such mark. */
+    public double ruleMark(String card) throws Exception {
+        return FollowBench.fx(() -> {
+            double[] at = {Double.NaN};
+            every(frame.ui.bankScreen.targets.get(card), n -> { if (n instanceof Ladder.Marks m && Double.isNaN(at[0])) at[0] = m.markedAt("rule"); });
+            return at[0];
+        });
     }
 
     /** Whether the exchange is on buying. */

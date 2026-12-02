@@ -110,7 +110,8 @@ final class VaultTable {
         boolean owes = false;
         for (VaultView.Row r : v.rows()) {
             owes |= r.owedOwn() > 0;
-            if (r.owedOwn() > 0 && !(r.held() > 0)) owed.add(TradeScreen.ownMoney(r.index(), r.owedOwn()) + " (" + usd(r.owedUsd()) + ")");
+            // The dollars' own figure is the dollars: no bracket repeats it (as PartnersPage's money card).
+            if (r.owedOwn() > 0 && !(r.held() > 0)) owed.add(r.index() == 0 ? usd(r.owedUsd()) : TradeScreen.ownMoney(r.index(), r.owedOwn()) + " (" + usd(r.owedUsd()) + ")");
         }
         if (held.isEmpty()) c.getChildren().add(Kept.scope("nothing held", () -> muted("The vault holds nothing yet.")));
         else c.getChildren().add(Kept.scope("held", () -> heldTable(v, held)));
