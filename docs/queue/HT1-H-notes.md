@@ -1305,6 +1305,27 @@ captured process IDs/session are terminal/absent, no process killed. No
 baseline repeat, mutant, confirmation, whole-code commit or passing Search
 claim. Model/main still62a after root fetch02:16; candidate61 remains WIP.
 
+Bounded source/log diagnosis establishes boundaries, not a quantity-loss
+attribution: originalq was not printed and survival is conjunctive. Native
+months mutate the supplied Game directly; no monthly snapshot/restore was
+found. getPrincipal is lifetime, getMonthPrincipal resets. HoldSector stops
+construction requests, while fund rebalance/toRaise sales, issuer defaults
+and shortfall issues remain native. Retail query also matches Luxury Retail.
+The replacement adds1 then the first watched month removes a net1 matching
+hit, but missing inventories cannot identify which contract or why. Report
+and exact paths: `target/ht1-h/kept-search-cause/`; no new JVM/test/save access,
+all jobs terminal. No smaller-input/fixed-delay cure or model bug is claimed.
+
+★ Root authorizes read-only diagnostics only, keeping EVERY old/new guard,
+input and phase unchanged, to measure originalq/cost, all survival conjuncts,
+matching IDs/issuers/due dates/closed lots and monthly native fund/target
+flows. Fresh `kept_search_observer` owns this instrumented normal proof after
+root diff/hash review; it is new information capture, not a mend/pass claim.
+Economically idempotent cache indexing by an existing getter is acceptable
+if source proves no quantities/cash/ACB/closures/counters change. Do not use
+a stale cached list to avoid a harmless index read. No native model hook,
+altered budget/holding, silent guard revision or phase change is authorized.
+
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
 Named BankCheck also selects CentralBankCheck and YoungBankCheck by
