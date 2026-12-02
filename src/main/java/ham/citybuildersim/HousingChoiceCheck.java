@@ -554,6 +554,135 @@ public final class HousingChoiceCheck {
     }
 
 
+    private static HousingMarket nativeMarket(Game g){return g.getSectors().realEstate().housingMarket();}
+    private static void nativeCount(String label,double actual,double expected){
+        check(label+" ("+actual+", expected "+expected+")",Double.isFinite(actual)&&Double.isFinite(expected)
+                &&Math.abs(actual-expected)<=FamilyModel.packingRounding(Math.max(Math.abs(actual),Math.abs(expected))));
+    }
+    private static void nativeMoney(String label,double actual,double expected){
+        check(label+" ("+actual+", expected "+expected+")",Double.isFinite(actual)&&Double.isFinite(expected)&&Math.abs(actual-expected)<=.01);
+    }
+    private static void nativeBuild(Game g,String name,long quantity){
+        var template=LongPlaytest.template(g,name);var stack=g.getBuildingManager().getStack(template);long before=stack==null?0:stack.getUnderConstruction();
+        check("native paid order succeeds: "+quantity+" "+name,LongPlaytest.build(g,name,quantity));
+        stack=g.getBuildingManager().getStack(template);check("native order enters the work queue: "+name,stack!=null&&stack.getUnderConstruction()-before==quantity);
+    }
+    private static void nativeBook(Game g,String label){
+        var market=nativeMarket(g);var state=market.forSave();var inventory=g.getBuildingManager().getHousingInventory();
+        Set<HousingInventory.Key> standing=new HashSet<>();for(var stock:inventory.stock())standing.add(stock.key());
+        check(label+": native clearing has the complete catalogue",state.month==g.getMonth()&&state.classes.size()==HousingRecipe.MAX_CLASSES);
+        double total=0,placed=0,sponsored=0;
+        Map<String,HousingChoice.Demand> census=new HashMap<>();for(var d:state.demand){census.put(d.key(),d);total+=d.count();}
+        for(var c:state.classes){
+            var key=new HousingInventory.Key(c.recipe,c.dwelling);double physical=0,funded=0,bills=0;
+            for(var l:state.leases)if(l.home().equals(key)){physical+=l.count();funded+=l.funding().doors();bills+=l.bill();}
+            if(standing.contains(key))check(label+": physical RE stock bounds "+key,c.occupied<=c.homes&&c.homes<=inventory.owned(key,HousingInventory.Owner.REAL_ESTATE));
+            else check(label+": an unbuilt class has no occupied, funded or billed stock "+key,c.homes==0&&c.occupied==0&&physical==0&&funded==0&&bills==0);
+            nativeCount(label+": class occupancy equals actual leases "+key,c.occupied,physical);
+            nativeCount(label+": hosts retain exactly funded occupancy "+key,physical,funded);
+            for(var l:state.leases)if(l.home().equals(key))nativeMoney(label+": contract bill follows its funding "+l.cell(),l.bill(),funded>0?l.funding().doors()*bills/funded:0);
+        }
+        for(var l:state.leases){
+            placed+=l.households();sponsored+=l.funding().sponsored();
+            nativeCount(label+": contract households retain their funding "+l.cell(),l.households(),l.funding().households());
+            check(label+": lease has a real census cell "+l.cell(),census.containsKey(l.cell())&&!l.cell().endsWith("#pool"));
+        }
+        for(var d:state.demand){double n=state.leases.stream().filter(l->l.cell().equals(d.key())).mapToDouble(HousingChoice.Lease::households).sum();
+            check(label+": placements stay inside the cell census "+d.key(),n<=d.count()+FamilyModel.packingRounding(d.count()));}
+        nativeCount(label+": placed and unplaced close the actual census",placed+state.unplaced,total);
+        nativeCount(label+": hosted households equal sponsored contracts",state.hosted,sponsored);
+        nativeMoney(label+": the landlord bills only actual lease receipts",market.receipts(),g.getSectors().realEstate().getRentIncome());
+        for(var flow:state.sharing){
+            var source=census.get(flow.source());var target=census.get(flow.target());
+            check(label+": recorded sharing has its source and target census",source!=null&&target!=null);
+            if(source!=null&&target!=null){
+                nativeCount(label+": five singles leave per accepted group",source.count(),flow.sourceCount()-5*flow.groups());
+                nativeCount(label+": each accepted group enters its target",target.count(),flow.targetCount()+flow.groups());
+                nativeCount(label+": sharing conserves actual people",source.count()+5*target.count(),flow.sourceCount()+5*flow.targetCount());
+                var cell=g.getHouseholdBalance().cellByKey(flow.source());
+                check(label+": native sharing source is a real working single",cell instanceof WorkingHousehold w&&w.shape()==FamilyStructure.SINGLE_ADULT);
+                if(cell instanceof WorkingHousehold w){
+                    nativeCount(label+": family singles census commits the transfer",g.getFamilies().get(w.shape(),w.tier(),w.stage()),source.count());
+                    nativeCount(label+": family shared census commits the transfer",g.getFamilies().get(FamilyStructure.SHARED_ADULTS,w.tier(),w.stage()),target.count());
+                }
+            }
+        }
+    }
+    private static void nativeAudits(Game g,String label){
+        var pools=g.getLastMoneyAudit();var households=g.getLastHouseholdsAudit();
+        check(label+": both audits belong to the played month",pools!=null&&households!=null&&pools.month==g.getMonth()&&households.month==g.getMonth());
+        if(pools!=null&&households!=null){
+            check(label+": all money pools conserve",Math.abs(pools.residual)<=MoneyAudit.tolerance(Math.abs(pools.before)+Math.abs(pools.after)+pools.inflows+pools.outflows));
+            check(label+": household money conserves",Math.abs(households.residual)<=MoneyAudit.tolerance(households.moved()+Math.abs(households.before)+Math.abs(households.after)));
+        }
+        nativeMoney(label+": no cash moves after the audit",g.getPostAuditDrift(),0);
+    }
+    private static void nativeArray(String label,double[] a,double[] b){
+        boolean same=a.length==b.length;
+        for(int i=0;same&&i<a.length;i++)same=Double.isFinite(a[i])&&Double.isFinite(b[i])
+                &&Math.abs(a[i]-b[i])<=Math.min(.01,FamilyModel.packingRounding(Math.max(Math.abs(a[i]),Math.abs(b[i]))));
+        check(label,same);
+    }
+    private static void nativePersisted(Game live,Game loaded,String label){
+        var json=new com.google.gson.Gson();var a=live.getHouseholdBalance();var b=loaded.getHouseholdBalance();
+        check(label+": persisted contracts, asks, actual sharing and hosting match exactly",json.toJson(nativeMarket(live).forSave()).equals(json.toJson(nativeMarket(loaded).forSave())));
+        check(label+": native titles match exactly",json.toJson(live.getBuildingManager().getHousingInventory().forSave()).equals(json.toJson(loaded.getBuildingManager().getHousingInventory().forSave())));
+        check(label+": persisted home positions match exactly",json.toJson(a.homePositionsForSave()).equals(json.toJson(b.homePositionsForSave())));
+        nativeArray(label+": persisted family census matches",live.getFamilies().toSaveArray(),loaded.getFamilies().toSaveArray());
+        nativeArray(label+": persisted population census matches",live.getCohorts().toSaveArray(),loaded.getCohorts().toSaveArray());
+        nativeArray(label+": persisted household balances match",a.toSaveArray(),b.toSaveArray());
+        nativeArray(label+": saved per-cell stocks and afterFixed match",a.toCellSaveArray(),b.toCellSaveArray());
+    }
+    /** Native production cause nearest the exact boundary control; the old class may also pass this city. */
+    private static void nativeContinuation(){
+        System.out.println("--- a paid catalogue town commits sponsored sharing, native save and the next month (HCT1) ---");
+        java.io.PrintStream report=System.out;
+        try(var quiet=new java.io.PrintStream(java.io.OutputStream.nullOutputStream())){
+            // Only game narration is quiet; labeled assertions remain on the harness's report stream.
+            Founding founding=Founding.named("HCT1 Native",Founding.Preset.WEALTHY,WorldEconomy.DEFAULT_MEAN_INFLATION).withUnfitted(false);
+            GameFiles files=GameFiles.scratch("hct1-native-continuation");Game live=new Game(files,founding);
+            System.setOut(quiet);live.newGame(founding);live.getAutoBuilder().setCashAnyway(true,live.getDecisions());live.getAutoBuilder().setOn(true,live.getDecisions());System.setOut(report);
+            nativeBuild(live,"House",40);nativeBuild(live,"Convenience Store",3);nativeBuild(live,"Mixed Farm",2);
+            long completed=0;
+            for(int i=0;i<3;i++){
+                System.setOut(quiet);int before=live.getMonth();int ran=live.simulateMonths(1);System.setOut(report);
+                check("native bootstrap advances a full production month",ran==1&&live.getMonth()==before+1);
+                for(var event:live.getBuildLog().all())if(event.month==live.getMonth()&&event.building.equals("House"))completed+=event.quantity;
+                nativeBook(live,"native bootstrap "+(i+1));nativeAudits(live,"native bootstrap "+(i+1));
+            }
+            var house=live.getBuildingManager().getTemplateByName("House");var stack=live.getBuildingManager().getStack(house);
+            check("native month four has twelve actually completed houses and twenty-eight real sites",live.getMonth()-Game.FOUNDING_MONTH==3&&completed==12&&stack.getQuantity()==12&&stack.getUnderConstruction()==28);
+            var state=nativeMarket(live).forSave();check("native city caused current recorded five-person sharing",state.month==live.getMonth()&&!state.sharing.isEmpty());
+            double acceptedSponsored=0;
+            for(var flow:state.sharing){
+                var target=state.leases.stream().filter(l->l.cell().equals(flow.target())).toList();double groups=target.stream().mapToDouble(HousingChoice.Lease::households).sum();
+                check("new native shared target starts empty: "+flow.target(),flow.targetCount()==0&&flow.groups()>0);
+                check("recorded native groups are the exact target contracts: "+flow.target(),groups==flow.groups());
+                for(var lease:target){check("new shared target has its own exact sponsored funding and zero bill: "+lease.cell(),lease.bill()==0&&lease.funding().full()==0&&lease.funding().half()==0
+                            &&lease.funding().sponsored()==lease.households()&&lease.count()==lease.households()/2);acceptedSponsored+=lease.funding().sponsored();}
+            }
+            check("native acceptance is caused in new shared target cells, beyond aggregate sponsorship (groups "+acceptedSponsored+")",acceptedSponsored>0);
+            System.setOut(quiet);var saved=live.saveGame(10,"HCT1 native sponsored sharing");Game loaded=new Game(files);loaded.loadGameSave(10);System.setOut(report);
+            check("whole native scratch slot-ten save succeeds",saved.whole());
+            check("native catalogue-aware load accepts the actual city",loaded.getLoadFailure()==null&&loaded.getMonth()==live.getMonth());
+            nativeBook(loaded,"native loaded month four");nativePersisted(live,loaded,"native immediate load");
+            // The ordinary next player stage is identical on both; no unsaved settled bill is reconstructed on load.
+            nativeBuild(live,"House",20);nativeBuild(loaded,"House",20);
+            System.setOut(quiet);int liveBefore=live.getMonth(),loadedBefore=loaded.getMonth();int liveRan=live.simulateMonths(1),loadedRan=loaded.simulateMonths(1);System.setOut(report);
+            check("live and loaded cities each settle native month five",liveRan==1&&loadedRan==1&&live.getMonth()==liveBefore+1&&loaded.getMonth()==loadedBefore+1&&live.getMonth()-Game.FOUNDING_MONTH==4);
+            nativeBook(live,"native live month five");nativeBook(loaded,"native loaded month five");nativeAudits(live,"native live month five");nativeAudits(loaded,"native loaded month five");
+            nativePersisted(live,loaded,"native next settled month");
+            var a=live.getHouseholdBalance();var b=loaded.getHouseholdBalance();
+            for(var cell:a.cells())nativeMoney("both settled months bill the same owner cell "+cell.key(),a.ownerBillOf(cell.key()),b.ownerBillOf(cell.key()));
+            nativeMoney("both settled months record the same owner bills",a.homeBillsBilled(),b.homeBillsBilled());
+            nativeMoney("both settled months pay the same owner bills",a.homeBillsPaid(),b.homeBillsPaid());
+            nativeMoney("both settled months leave the same unpaid owner bills",a.homeBillsUnpaid(),b.homeBillsUnpaid());
+            nativeMoney("settled live owner bills close",a.homeBillsBilled(),a.homeBillsPaid()+a.homeBillsUnpaid());
+            nativeMoney("settled loaded owner bills close",b.homeBillsBilled(),b.homeBillsPaid()+b.homeBillsUnpaid());
+        }catch(RuntimeException failure){System.setOut(report);check("native production continuation completes: "+failure,false);}
+        finally{System.setOut(report);}
+    }
+
     public static void main(String[] args){
         normalResiduals();
         residualOutcomes();
@@ -651,6 +780,7 @@ public final class HousingChoiceCheck {
                 List.of(new HousingChoice.Lease("staying",occupied.key(),Math.nextDown(100.0),Math.nextDown(100.0)*10)),7);
         check("an incumbent's one-ULP remainder creates no extra normal mover",r.suitable()==1);
         check("rounding residual eligibility never invents an incumbent or a door",count(r,"staying",null)<=100&&count(r,null,null)<=101);
+        nativeContinuation();
         System.out.println(fails==0?"HousingChoiceCheck: ALL PASSED":fails+" FAILED");if(fails>0)System.exit(1);
     }
 }

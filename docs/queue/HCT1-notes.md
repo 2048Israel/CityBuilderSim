@@ -76,8 +76,22 @@ after native load; compare the monthly owner-bill cache and flow only after
 both live and loaded cities have actually settled their next month. Preserve
 all count/cent tolerances and laws. The observer must find its token anywhere
 in a captured line, retain that raw line, and still count all239 source rows.
-The corrected v4 single named box diagnostic is in progress; it does not
-change old7f6's model arithmetic, mutation, ordering or conditions.
+The corrected v4 single named box diagnostic changes none of old7f6's model
+arithmetic, mutation, ordering or conditions. It finishes **green**, caller0,
+diagnostic25.045s, box84s, Stale0firm/223soft. Both towns have239 source rows
+for239 live months,478 total, and all six native continuations pass.
+Old-model positive pool rejections and sub-bound allocations are **zero**.
+C02's nearest q is3.637223951052926e-8 at month31, against bound
+3.6230929106690505e-11 (1003.9002699440202 times); C03's is
+1.8353346212113263e-7 at month35 against3.649507127932733e-11
+(5028.993112971267 times). Accepted groups total10.46982692263479 and
+17.202872089867817 in27/31 sharing months. The earlier three one-ULP clips
+are observed again. All native stock/funding/bill/audit/load laws pass.
+This is an observed old-model green, **not** a native old-red proof.
+Frozen receipt: `target/HCT1-native-old-search-v4-kept/HousingMarketCheck.log`;
+figures and native bytes: the same directory's
+`HCT1-native-search/{c02,c03}/{summary.json,months.jsonl,observer.log,orders.csv}`
+and `first-sponsored-sharing/{pre,month}/slot-10.json` with native sidecars.
 
 The earliest genuine native sponsored-sharing event is C02 absolute month4:
 12paid Houses complete,28remain on-site; groups.0698544393038251 and
@@ -86,6 +100,35 @@ and live/loaded month5 agrees. ★ Use this nearest production cause for the
 new permanent section if the completed bounded search finds no exact rejected
 pool, as the reviewer expressly permits. Keep the exact synthetic rejected-pool
 old-red controls beside it, and never call a native old-model green red.
+
+C02 month4 is the same guest/host accounting transaction at an ordinary
+quantity: the normal placements leave singles unplaced, emergency sharing
+creates five-person target cells, and their actual half-door leases are paid
+entirely by sponsors. Thus the host debit, hosted total, sponsored funding,
+family census transfer and final native saved contracts must all describe
+the same accepted guests after the entire clearing, including its later
+passes. Twenty-eight paid construction sites have not yet become homes;
+the12 actual completed houses and native households cause this emergency
+placement without an injected market, lease, household or stock. The new
+section asserts that the newly created target cells themselves carry the
+sponsored leases; aggregate sponsorship alone is insufficient.
+It does **not** cause a split below the acceptance bound or a rejected group.
+The exact rejected-group old-red proof remains the phase-level control.
+This is the expressly permitted nearest native cause, and REV-HCT1 judges
+the combination; no equivalence to the missing native rejection is claimed.
+
+The permanent HousingChoiceCheck section adds130 lines, retaining every
+pre-existing byte and assertion. It uses paid production orders, three full
+months to the caused sharing event, a whole native scratch slot10 save and
+catalogue-aware load, then identical paid House20 orders and live/loaded
+month5. It asserts physical/funded occupancy, actual five-to-one census
+transfers, target-cell sponsorship, persisted contracts/titles/positions,
+family/cohort/balance/afterFixed arrays and actual next-month bills/audits.
+Parent fast passes at15:01 (compile92s, Stale0firm/223soft, root11112
+reaped0); temporary admission files restore. The new section is compiled,
+**not yet executed**. Orchestrator reserves its old-model HousingChoiceCheck
+then the repaired six named checks in a20-minute slot after CRL2's full gate,
+about15:55, on a new `HCT1 slot go`. No harness runs while that gate runs.
 
 The P1 mend accepts normal groups before their leases can supply host rooms,
 then accepts sponsored edges before committing the same host debit, lease and

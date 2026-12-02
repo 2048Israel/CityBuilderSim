@@ -1,11 +1,11 @@
-# HousingChoiceCheck.java - 656 lines · 25 methods · 0 constants · harnesses
+# HousingChoiceCheck.java - 786 lines · 34 methods · 0 constants · harnesses
 
 `ham/citybuildersim/HousingChoiceCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing.
 > WHY (RES3): neither a pooled price nor a catalogue table proves who obtains an actual home.
 
-**Uses:** [HousingChoice](HousingChoice.md) (180), [FamilyModel](FamilyModel.md) (36), [HousingMarket](HousingMarket.md) (28), [Game](Game.md) (16), [HousingInventory](HousingInventory.md) (6), [GameFiles](GameFiles.md) (5), [UnemployedHousehold](UnemployedHousehold.md) (4), [StudentHousehold](StudentHousehold.md) (3), [HouseholdBalance](HouseholdBalance.md) (2)
+**Uses:** [HousingChoice](HousingChoice.md) (183), [FamilyModel](FamilyModel.md) (39), [HousingMarket](HousingMarket.md) (29), [Game](Game.md) (28), [HousingInventory](HousingInventory.md) (9), [GameFiles](GameFiles.md) (7), [UnemployedHousehold](UnemployedHousehold.md) (4), [StudentHousehold](StudentHousehold.md) (3), [Founding](Founding.md) (3), [HouseholdBalance](HouseholdBalance.md) (2), [LongPlaytest](LongPlaytest.md) (2), [WorkingHousehold](WorkingHousehold.md) (2), [FamilyStructure](FamilyStructure.md) (2), [MoneyAudit](MoneyAudit.md) (2), [HousingRecipe](HousingRecipe.md) (1), [WorldEconomy](WorldEconomy.md) (1)
 
 ## Fields (state)
 
@@ -17,7 +17,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 9 | 648 | **type** `public final class HousingChoiceCheck` | Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing. |
+| 9 | 778 | **type** `public final class HousingChoiceCheck` | Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing. |
 | 11 | 1 | `static void check(String label, boolean yes)` |  |
 | 12 | 1 | `static void near(String label, double a, double b)` |  |
 | 13 | 1 | `static HousingChoice.Demand d(String key, double n, int size, int children, int tier, double budget)` |  |
@@ -42,5 +42,14 @@
 | 463 | 23 | `static void hostRoomRounding()` |  |
 | 487 | 18 | `static void residualOutcomes()` |  |
 | 505 | 50 | `static void normalResiduals()` |  |
-| 557 | 99 | `public static void main(String[] args)` |  |
+| 557 | 1 | `private static HousingMarket nativeMarket(Game g)` |  |
+| 558 | 4 | `private static void nativeCount(String label, double actual, double expected)` |  |
+| 562 | 3 | `private static void nativeMoney(String label, double actual, double expected)` |  |
+| 565 | 5 | `private static void nativeBuild(Game g, String name, long quantity)` |  |
+| 570 | 41 | `private static void nativeBook(Game g, String label)` |  |
+| 611 | 9 | `private static void nativeAudits(Game g, String label)` |  |
+| 620 | 6 | `private static void nativeArray(String label, double[] a, double[] b)` |  |
+| 626 | 10 | `private static void nativePersisted(Game live, Game loaded, String label)` |  |
+| 637 | 48 | `private static void nativeContinuation()` | Native production cause nearest the exact boundary control; the old class may also pass this city. |
+| 686 | 100 | `public static void main(String[] args)` |  |
 
