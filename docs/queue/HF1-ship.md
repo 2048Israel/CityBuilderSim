@@ -12,3 +12,4 @@ households move -0.13% where main's moved -7.96% and the doors sought +4.07%; th
 0.35 where main's rose by 10.7 at an eviction. Settles DRC1 and ORB1. FamilyModel's save gains a tail, no format bump.
 ## queued
 | HF2 | Household formation reads unemployment over years: in a long slump the young form fewer households of their own, at a cited pace (HF1's brief, its second bullet, not built) | docs/queue/HF1-notes.md, "Not built" |
+| CW1 | A small town never buys a car: a cell wants a whole car a month or none (HouseholdBalance's car want, floored), so at CAR_ADOPTION a cell under fifty households never wants one, and the 300-House town of the founding checks bought none in a year on HF1's path (FC2 met it in 1900's town): want by the household, not the whole car, cited against Canada's cars per household | docs/queue/HF1-notes.md, "The played town's cars" |

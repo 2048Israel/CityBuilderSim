@@ -88,6 +88,19 @@ The played town (`DeathRecordCheck.town`, 60 months): main 843.5 families, 266 a
 761 children, 0.46 orphans; HF1 1,144.4 families and 23.7 alone out of work, 34 at home (the students), 131 out of
 work, 892 children, 0 orphans. The doors the at-table out of work no longer seek are taken by newcomers.
 
+## The played town's cars
+- NewGameCheck's "today's city" and SaveFileCheck's used city (300 Houses, 12 and 13 months) need the town's drivers to
+  burn fuel. On HF1's path the town bought no car in its first year: fuel bill 0, captive share 1, at month 13, against
+  main's 5.5e-5 (0.0136 cars). A cell wants a whole car a month or none (`HouseholdBalance`'s car want, floored), and at
+  `CAR_ADOPTION` (.02) a cell under fifty households never wants one: no working cell here passes 28.7. Main's town
+  bought its first car at month 8 only because a layoff pooled 94 households in the one out-of-work cell, whose cushion
+  read nothing; HF1 keeps those at their families' tables.
+- So the town is handed its cars a month before the year is out (`SaveFileCheck.handCars()`, as Forms1900Check hands
+  its town since FC2): half a car a grown-up in each working cell. Then the fuel bill is 0.357 and the bank's carry book
+  374.6 (a probe, the branch). The floor itself is queued as CW1: a real town of 800 people owns cars.
+- EducationCheck's `seeded()` re-told the families the out of work from `getSeekers(UNEMPLOYED)`, which since HF1 is
+  already the alone of them: it now tells them `Unemployment.getHoused()`, as the month does (`Game.java:16969`).
+
 ## Reality
 - Statistics Canada, 2021 Census, The Daily 2022-07-13: 26,675 foster children aged 0 to 14 (of nearly 6 million,
   about 0.45%); 29.3% of households one-person, 4.4 million people living alone, 15% of those 15 and over; 35% of
