@@ -161,3 +161,16 @@ None: a kept page now equals a page built new where it did not (the Profit
 page's axis, the Finances panel's alert bands on an empty book), and the power
 row in a sector's output says what it is. No figure or rule a player reads
 changes.
+
+## Where it stands (12-02 16:17, the laptop going offline)
+
+Code final, pushed at `0991a266e` (merged 0.9.256), the ship file provisional
+(the marker on its first line), "KPZ1 mends" mailed and read. No review owed.
+Nothing running. Next, on the orchestrator's "KPZ1 dry go" (after 21:30):
+merge origin/main if it moved (`--fast`, commit the maps), then
+`sh tools/gate.sh KPZ1 --dry-run > target/KPZ1-dry.txt 2>&1` in the background
+(timeout 7200000) and `sh tools/wait.sh --line target/KPZ1-dry.txt 'gate +exit [0-9]|^exit [0-9]' --for 9`
+until it ends. Green, or red only on main's known lines (the 8 HT1-H2 rows
+included): put `<!-- gate-run: RUN_DIRECTORY -->` on the first line, drop the
+marker last in its own commit, push, check it is gone on origin, mail
+"KPZ1 ready at <commit>".
