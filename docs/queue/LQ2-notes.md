@@ -765,6 +765,64 @@ saved output is classified through the common pipeline: actual judge exit
 3, known-only, with the native result retained. Detailed final-log and CSV
 validation is delegated before economic measurements are accepted.
 
+### Fully fitted seed 0 closes
+
+Seed 0 reaches month 4,005 in 8,325 seconds of primary simulation. Its
+native exit remains **1**, solely for one moved Assembly Plant at month
+3,994, district (-18,-7), one of 1,941 boxes; drawn 108/108 and counted
+64/64 are unchanged. DM5 is the current registered owner. The actual common
+judge returns **3**, with no new reds, on the full unchanged raw/native
+records. Raw SHA-256 is
+`c7350a56cdfe1fc891e707f1af40e7305e6e4a5485604c3df8905028e5f787e7`.
+Evidence is in the fully fitted study's `seed0-judge/` directory, including
+the exact classifier binary used after the 0.9.249 integration.
+
+All 4,004 completed funding months have their money audits; all ten reloads
+match, with no map-count mismatches or dropped boxes. All terminal money
+and save fixtures pass. The retained four layout windows compare 56,649,175
+boxes in 48 pairs and take 6,274.6 seconds, explaining most of the primary
+runtime. The 333 annual city rows and 40,494 unique cell rows are complete;
+all six cell aggregates reconcile. Seven traces have 4,004 consecutive rows,
+months 2–4,005; the borrow stream has 38 ordered events, months 79–3,072.
+
+A separate exact-seed-0 analysis utility retains native 1 and the actual
+known-only judgment. Its 67 negative controls reject changed evidence,
+partial output, timeouts, new findings, removed owners, altered source,
+data/CSV mutations and other-case acceptance before economic output.
+The original native-zero and seed-1 utilities and `report.py` are unchanged.
+Kept diagnosis, provenance, rejection controls and target comparisons are
+the `seed0-closed-diagnosis.json` / `seed0-known-map-*` /
+`seed0-today-known-map-provenance.json` files in the fully fitted folder.
+
+| Seed 0 median statistic | Common m240–m2400 (181 years) | Full m240–m3996 (314 years) |
+|---|---:|---:|
+| Luxury value added / GDP | 2.721931% | 3.710907% |
+| Luxury workers / staffed posts | 2.741090% | 4.694683% |
+| Booked luxury payroll / value added | 27.846939% | 31.930920% |
+| Luxury spend / GDP | 6.117034% | 8.826796% |
+| Financial net worth / annual GDP | 2.166989 years | 2.363619 years |
+| Annual mean charged multiple | 1.876533 | 1.844013 |
+
+Against the instructed real figures, **common-window value added passes**
+the strict 25% comparison, 17.2665% below BEA. **Common-window workers
+miss**, 36.9864% below BLS. The full-window medians pass both (+12.7935%
+and +7.9237%) but do not replace the common window. Both common medians
+also miss the old prototype bands. Keep that outlier explicit while the
+remaining treatment and paired main-equivalent controls complete. A
+closed-data employment-definition/composition audit is delegated; it may
+not rescale the report or infer an explanation without actual evidence.
+
+The HN1 placement trace prints 0.000 in all 4,004 months and has no finding.
+The separate current people stock ends at 537,275, peaks at 719,852 in month
+2,427; cumulative eviction shares are 8,442,011 and departures 2,110,503.
+Their definitions remain the separately traced stock/flow mechanisms above,
+not unique victims or a reconstructed monthly-spell history.
+
+Rotterdam's fully fitted treatment starts on the same frozen model at
+01:25 December 2, admitted at 71.243% committed memory, with exact command
+and Java PID retained. Its horizon is still 2,400 with `--earth rotterdam`;
+the controller bounds the outer run before the protected restart window.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
