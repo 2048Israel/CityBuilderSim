@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**293 harness files, 35,940 labelled assertions.** AllChecks runs 293 of them.
+**293 harness files, 35,950 labelled assertions.** AllChecks runs 293 of them.
 
 ## Which harnesses read which class
 
@@ -130,7 +130,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Equipment](map/Equipment.md) | BooksPanelCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, ScaleCheck |
 | [EquipmentFit](map/EquipmentFit.md) | DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck |
 | [EquipmentForms](map/EquipmentForms.md) | **none** |
-| [Equity](map/Equity.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankStanceCheck, BuildCardCheck, BusinessServicesCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, FundCheck, FundLedgerCheck, GovernmentViewCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HousingDoorCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, ManufacturingCheck, MarketCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WoodProductsCheck, YoungBankCheck |
+| [Equity](map/Equity.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BuildCardCheck, BusinessServicesCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, FundCheck, FundLedgerCheck, GovernmentViewCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HousingDoorCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, ManufacturingCheck, MarketCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WoodProductsCheck, YoungBankCheck |
 | [EstateCustody](map/EstateCustody.md) | CapitalGainsCheck |
 | [Exchange](map/Exchange.md) | BankCheck, BankFailureCheck, BankRulesCheck, CapitalGainsCheck, CreditCrunchCheck, EquityCheck, ExchangeCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OwnerCheck, PrizeCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ShortSellingCheck |
 | [Expectations](map/Expectations.md) | CentralBankCheck, CentralBankPaceCheck, CurrencyRegimeCheck, CurveCheck, ExpectationsCheck, MoneyPagesCheck, RateRuleCheck |
@@ -2267,14 +2267,14 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L718 MoneyAudit closes in every month of every seed at its own tolerance
   - L721 every bank's equity movement is explained by its books, including failures
 
-## BankRulesCheck.java - 115 labelled assertions
+## BankRulesCheck.java - 125 labelled assertions
 
 > The window against collateral and the bank's rules as the player's dials.
 > WHY (CBK3): a capital-only equity desk could be financed without limit at
 > the window. Numbered sections cause collateral, funding and credit limits;
 > the optional evidence run plays a second copy of the supplied autosave.
-> Sections 3f to 3h (WM1): a collateral repriced after the month's last settle
-> is no loan past it, and the next settle proves the call was met or owed.
+> Sections 3f to 3i (WM1/WM2): a collateral reprice is no unlawful loan;
+> foreign repricing is called that month, with each call proved met or owed.
 
 - **L76 3c. interest owed at a full collateral ceiling, collected only once**
   - L84 fixture: native collateral is fully lent, with zero reserves and a real foreign remainder
@@ -2326,86 +2326,97 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L631 preferred: the treasury and bank conserve their cash to the cent
   - L635 resolution: the real button is available on a frozen bank
   - L641 resolution: a real rescue conserves treasury and bank cash to the cent
-- **L914 3f. a collateral repriced after the month's last settle: judged at its settle, called at the next**
-- **L958 3g. a window lent past its own settle's cap is still flagged**
-  - L964 fixture: a sound month's window stands at its cap and the audit says nothing
-  - L968 half a cent past its cap is inside the cent
-  - L970 two cents past it is a finding, said once
-  - L973 fixture: the collateral has since come to cover the window, and until WM1 the audit let it by
-  - L975 a window lent past its own settle's cap is a finding though the month's end covers it
-  - L979 fixture: settled back inside it, nothing is said
-  - L982 lent after the settle is lent past its cap too, said once
-  - L988 a real month whose last settle lends $100k past its cap: the money is exact, so only this audit can see it
-  - L989 ...and it is a finding
-  - L1027 lent and repaid after the settle: fixture: the window stands where the settle left it
-  - L1029 lent and repaid after the settle: it is a finding
-  - L1039 lent before the settle that takes it back: fixture: the month's end is inside the cap, so main's audit let it by
-  - L1041 lent before the settle that takes it back: it is a finding
-  - L1048 lent before the fall: fixture: the advance is lent in full, inside its cap, and says nothing
-  - L1054 lent before the fall: fixture: the next settle opens on it past the fallen cap
-  - L1057 lent before the fall, called by the settle after it: nothing is said
-  - L1062 lent before the fall, after the last settle: fixture: main's audit says so
-  - L1063 lent before the fall, after the last settle: nothing is said
-  - L1067 lent into a cap risen past its settle's: fixture: past that one, inside its own
-  - L1069 lent into a cap risen past its settle's: nothing is said
-  - L1082 the deferred tranche: fixture: the reserves short, the settle left it owed and the audit says nothing
-  - L1086 the deferred tranche: ...and nothing when the cap falls under it
-  - L1091 the deferred tranche: fixture: counted as funded, it stands inside the settle's cap and past the fallen one, and main's audit says so
-  - L1093 the deferred tranche: it is a finding though the settle's own cap covers it
-  - L1119 at scale: fixture: the late loan is over a cent and inside the tolerance of the window it joins
-  - L1140 at scale,
-  - L1144 at scale,
-- **L1151 3h. a shortfall the next settle neither meets nor owes is still flagged**
+- **L914 3f. the history's later callable reprice: judged at its settle, called at the next**
+- **L955 3g. a window lent past its own settle's cap is still flagged**
+  - L961 fixture: a sound month's window stands at its cap and the audit says nothing
+  - L965 half a cent past its cap is inside the cent
+  - L967 two cents past it is a finding, said once
+  - L970 fixture: the collateral has since come to cover the window, and until WM1 the audit let it by
+  - L972 a window lent past its own settle's cap is a finding though the month's end covers it
+  - L976 fixture: settled back inside it, nothing is said
+  - L979 lent after the settle is lent past its cap too, said once
+  - L985 a real month whose last settle lends $100k past its cap: the money is exact, so only this audit can see it
+  - L986 ...and it is a finding
+  - L1024 lent and repaid after the settle: fixture: the window stands where the settle left it
+  - L1026 lent and repaid after the settle: it is a finding
+  - L1036 lent before the settle that takes it back: fixture: the month's end is inside the cap, so main's audit let it by
+  - L1038 lent before the settle that takes it back: it is a finding
+  - L1045 lent before the fall: fixture: the advance is lent in full, inside its cap, and says nothing
+  - L1051 lent before the fall: fixture: the next settle opens on it past the fallen cap
+  - L1054 lent before the fall, called by the settle after it: nothing is said
+  - L1059 lent before the fall, after the last settle: fixture: main's audit says so
+  - L1060 lent before the fall, after the last settle: nothing is said
+  - L1064 lent into a cap risen past its settle's: fixture: past that one, inside its own
+  - L1066 lent into a cap risen past its settle's: nothing is said
+  - L1079 the deferred tranche: fixture: the reserves short, the settle left it owed and the audit says nothing
+  - L1083 the deferred tranche: ...and nothing when the cap falls under it
+  - L1088 the deferred tranche: fixture: counted as funded, it stands inside the settle's cap and past the fallen one, and main's audit says so
+  - L1090 the deferred tranche: it is a finding though the settle's own cap covers it
+  - L1116 at scale: fixture: the late loan is over a cent and inside the tolerance of the window it joins
+  - L1137 at scale,
+  - L1141 at scale,
+- **L1148 3h. a shortfall the next settle neither meets nor owes is still flagged**
   - L1196 written off after the settle: fixture: the collateral fell under the window
   - L1199 written off after the settle: the window's end is inside the cap: until WM1 the audit let it by
   - L1201 written off after the settle: it is a finding
-- **L1206 1. the window lends only against haircutted collateral**
-  - L1214 the published loan and government margins determine lending value
-  - L1217 government collateral follows market value instead of its carried face
-  - L1221 even a direct advance cannot exceed the collateral
-  - L1222 a further advance has no room
-  - L1225 a repaid shortfall destroys the whole advance
-  - L1228 a zero request does not price collateral it cannot borrow against
-  - L1231 a positive request still prices and obeys eligible collateral
-- **L1236 2. the equity desk has a stable cash budget**
-  - L1240 equity adds no eligible collateral
-  - L1245 a settlement reads its collateral capacity once and lends inside it
-  - L1248 the capped advance issues exactly its actual principal
-  - L1252 the desk's whole unsupported inventory is funded abroad
-  - L1254 the window is still inside the collateral after refinancing
-  - L1255 capital without stable cash cannot buy shares
-  - L1258 core deposits cause a positive but finite desk cash budget
-  - L1259 the capital rule also respects that cash budget
-  - L1261 one fill spends the budget for every later name
-  - L1264 hot money cannot replenish the stable desk budget
-- **L1266 3. tighter saved rules constrain their own credit door**
-  - L1273 a higher capital minimum supports less credit
-  - L1274 raising risk capital does not relax the insured-loan leverage target
-  - L1286 a 4% risk minimum preserves the leverage target and top (buffer
-  - L1289 a 4% risk minimum cannot grow an insured bank below the leverage floor (buffer
-  - L1292 insured credit still carries at least the leverage minimum (buffer
-  - L1300 a capital change reprices concentration weight at once, preserving its absolute add-on
-  - L1302 concentration does not let a tighter capital rule reduce required equity
-  - L1307 a higher leverage floor leaves less exposure room
-  - L1311 the countercyclical buffer requires more retained capital
-  - L1315 reserves withhold deposits from lending
-  - L1326 a higher window spread raises the cost of genuinely window-funded credit
-  - L1332 closing the window removes secured credit without changing collateral
-  - L1338 a tighter business loan-to-assets rule leaves less credit and exposure
-  - L1343 a tighter loan-to-cost cap refuses the insufficient down payment
-  - L1347 a tighter debt-to-income rule refuses excess debt against rent
-  - L1351 the typed rent-roll path grants a mortgage under the default rules
-  - L1354 the typed rent-roll path applies the saved down-payment cap
-  - L1358 the typed rent-roll path applies the saved income cap
-  - L1364 foreign local-money term funding cannot use a cheap USD short rate
-  - L1381 one-read collateral curve keeps each paper's price to the bit at
-  - L1392 the exact central-bank resolution case enforces Game's raw collateral ceiling
-- **L1400 4. every default is the pre-dial Part 1 rule**
-  - L1405 the dial list matches the measured Part 1 rules
-  - L1409 the additional mortgage income limit starts off
-- **L1412 5. dials and financing survive the real save paths**
-  - L1413 new fields round-trip and a save with no fields reads the defaults
-  - L1414 unpaid window interest and current/last flows round-trip, reset, scale and default on compatible saves
+  - L1247 WM2 wipe fixture: a founding offer financed actual foreign shares
+  - L1250 WM2 wipe fixture: foreign owners hold shares at a positive quote
+  - L1252 WM2 wipe fixture: a real loss makes the bank resolvable
+  - L1254 WM2 wipe fixture: the rescue actually wipes that foreign value
+  - L1260 WM2: both strikes retain the rescue's gross valuation and no-cash counterpart
+  - L1266 WM2: the rescue month conserves money and clears its wipe only after both strikes
+  - L1269 WM2: the following month does not declare the wipe again
+  - L1294 WM2: the reprice has a third settle in the same month
+  - L1295 WM2: the month's funded window fits its repriced collateral
+  - L1334 WM2: the next month opens on the window this month's call left
+- **L1341 3i. the same-month margin call (WM2)**
+- **L1349 1. the window lends only against haircutted collateral**
+  - L1357 the published loan and government margins determine lending value
+  - L1360 government collateral follows market value instead of its carried face
+  - L1364 even a direct advance cannot exceed the collateral
+  - L1365 a further advance has no room
+  - L1368 a repaid shortfall destroys the whole advance
+  - L1371 a zero request does not price collateral it cannot borrow against
+  - L1374 a positive request still prices and obeys eligible collateral
+- **L1379 2. the equity desk has a stable cash budget**
+  - L1383 equity adds no eligible collateral
+  - L1388 a settlement reads its collateral capacity once and lends inside it
+  - L1391 the capped advance issues exactly its actual principal
+  - L1395 the desk's whole unsupported inventory is funded abroad
+  - L1397 the window is still inside the collateral after refinancing
+  - L1398 capital without stable cash cannot buy shares
+  - L1401 core deposits cause a positive but finite desk cash budget
+  - L1402 the capital rule also respects that cash budget
+  - L1404 one fill spends the budget for every later name
+  - L1407 hot money cannot replenish the stable desk budget
+- **L1409 3. tighter saved rules constrain their own credit door**
+  - L1416 a higher capital minimum supports less credit
+  - L1417 raising risk capital does not relax the insured-loan leverage target
+  - L1429 a 4% risk minimum preserves the leverage target and top (buffer
+  - L1432 a 4% risk minimum cannot grow an insured bank below the leverage floor (buffer
+  - L1435 insured credit still carries at least the leverage minimum (buffer
+  - L1443 a capital change reprices concentration weight at once, preserving its absolute add-on
+  - L1445 concentration does not let a tighter capital rule reduce required equity
+  - L1450 a higher leverage floor leaves less exposure room
+  - L1454 the countercyclical buffer requires more retained capital
+  - L1458 reserves withhold deposits from lending
+  - L1469 a higher window spread raises the cost of genuinely window-funded credit
+  - L1475 closing the window removes secured credit without changing collateral
+  - L1481 a tighter business loan-to-assets rule leaves less credit and exposure
+  - L1486 a tighter loan-to-cost cap refuses the insufficient down payment
+  - L1490 a tighter debt-to-income rule refuses excess debt against rent
+  - L1494 the typed rent-roll path grants a mortgage under the default rules
+  - L1497 the typed rent-roll path applies the saved down-payment cap
+  - L1501 the typed rent-roll path applies the saved income cap
+  - L1507 foreign local-money term funding cannot use a cheap USD short rate
+  - L1524 one-read collateral curve keeps each paper's price to the bit at
+  - L1535 the exact central-bank resolution case enforces Game's raw collateral ceiling
+- **L1544 4. every default is the pre-dial Part 1 rule**
+  - L1549 the dial list matches the measured Part 1 rules
+  - L1553 the additional mortgage income limit starts off
+- **L1556 5. dials and financing survive the real save paths**
+  - L1557 new fields round-trip and a save with no fields reads the defaults
+  - L1558 unpaid window interest and current/last flows round-trip, reset, scale and default on compatible saves
 
 ## BankStanceCheck.java - 79 labelled assertions
 

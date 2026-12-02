@@ -44,8 +44,9 @@ precede economics. Original native 1 map findings retain their historical
 pre-DM5 classifications; DM5 is shipped and is no current queued waiver.
 The old screen's false receipt remains immutable. Notes give exact paired
 statistics, nominal-unit limits, old-save and mutation proofs, and sources.
-Main's HT1-H at 29b348201 is integrated; FundCheck passes unqualified,
-and its retired limit-order known-red entry is removed below.
+Main 0.9.255/WM2 at b7c721154 is integrated after HT1-H; FundCheck and
+BankRulesCheck pass unqualified. HT1-H's retired FundCheck limit-order
+known-red entry is removed below.
 
 ## changelog
 

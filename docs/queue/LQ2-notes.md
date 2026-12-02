@@ -1614,6 +1614,64 @@ hand-edited records pass `git diff --check`. No conservation/save law,
 M1/F1 stop, model or fixture in LQ2's own proof is changed. Both launchers
 and the read-only helper have finished; no ensemble or dry run starts.
 
+### Main 0.9.255 integration, WM2
+
+Mail `20261202-123333-335-orchestrator-7e9b` announces main 0.9.255,
+WM2 at `b7c721154`. Merge it at this whole step. All source merges
+cleanly; regenerate three conflicting generated documents. The delegated
+integration audit and the narrow Game diff confirm that RB2's shared
+adjusted-value callers and TreasuryFund's capture before clearing
+`toRaise` are preserved. WM2 retains the currency's first money audit,
+settles the window again after the expectations handoff, and strikes
+both final audits. It introduces no second foreign funding settlement,
+foreign month or interest bill. Foreign-owner wipes remain available to
+both audit strikes and clear afterward. There is no incoming save/schema
+change.
+
+The global industry-ring known-red entry still belongs to CL7. LQ2's
+sole historical LongPlaytest row keeps its original distances and source;
+the updated main registry supplies its own current reading. The frozen
+paired studies retain their historical provenance: WM2's changed trace
+does not establish the combined LQ2/WM2 outcome. The newest-main baseline
+and the 80 still await the separate box go; no ensemble is started here.
+
+`--fast` passes, exit 0, compile 119 seconds, maps regenerated, Stale
+0 firm / 223 soft (`target/LQ2-main255-merge-fast.*`). Captured Bash
+15584 closes; admission committed memory is 53.729%, and each JVM uses
+the existing below-80% guard. The error log is empty.
+
+FundCheck passes unqualified, exit 0 and all checks passed
+(`target/LQ2-main255-fund.*`), compile 6 seconds, maps regenerated, Stale
+0 firm / 223 soft. HCT1 reserves the box, so the runner uses the laptop at
+56% committed; captured Bash 29644 closes. Section 9f's funded and
+illiquid carry, adjusted due/previews, late-first payment and exact cash
+conservation all pass, including the entire unpaid promise with no cash.
+Section 10's real cap acquisitions and zero-purchase cap rejection pass.
+No unexpected red is found and the error log is empty.
+
+BankRulesCheck passes, exit 0 with zero failures
+(`target/LQ2-main255-bankrules.*`), compile 4 seconds, maps regenerated,
+Stale 0 firm / 223 soft. It runs on the laptop at 58% committed while
+HCT1 reserves the box; captured Bash 14800 closes. All three WM2 reprice
+fixtures observe the same-month third settle and funded collateral limit.
+Calls repay or remain owed to the cent, and next month's opening matches
+the prior close. Both audits preserve every foreign gross/net figure and
+households to the bit; repayment destroys domestic money, with the money,
+bank and central bank conserved to the cent. Rescue valuation survives
+both strikes, clears afterward and does not recur next month. No unexpected
+red is found. Raw named-harness logs are retained as
+`target/LQ2-main255-fund-native.log` and
+`target/LQ2-main255-bankrules-native.log`.
+
+★ Verify this shared financial-phase merge with `--fast`, FundCheck and
+BankRulesCheck, sequentially. Those directly cover RB2's settlement and
+WM2's final audit/late-call interaction; the diff supplies no reason to
+repeat unrelated harnesses or the historical probes. The ship-file
+known-red validator and hand-edited-record diff check pass. No model law,
+fixed luxury value, conservation/save check or M1/F1 stop changes. All
+three launchers and the read-only helper finish; no ensemble or dry run
+starts, and the provisional marker remains pending box go.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
