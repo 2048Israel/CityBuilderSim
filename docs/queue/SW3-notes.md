@@ -764,8 +764,8 @@ At 04:34 committed memory falls to 71.700%, leaving a safe short-check
 window. The builder applies the helper's exact two test-only cleanup
 patches and runs **one full named PowerWiresCheck** on the merged parent;
 production remains unchanged. Compile is 94 seconds, final child admission
-77.3828%, and the run completes before the cutoff with **seven assertions
-red**. Two original native capacity/wire-bound-month laws, the added
+77.3828%, and the run completes before the cutoff with **eight assertions
+red**. Three original native capacity/wire-bound-month laws, the added
 old-unit fixture premise, three heavy-order laws and the added later-map
 premise require diagnosis. The summary reports no monetary/save law red;
 neither a model defect nor an incomplete law is inferred from that alone.
@@ -786,9 +786,30 @@ merged after boot. Production merges automatically; the generated
 harness table, map index and month-order document temporarily retain ours
 for final regeneration. A helper checks incoming Alerts, CityNeeds,
 Unemployment, Inbox and the display changes for deciding/quote/observer/
-money/save effects while tracing the seven preserved full-owner findings.
+money/save effects while tracing the eight preserved full-owner findings.
 No new fixture or production mend is assumed from the incomplete pre-boot
 attempt or from the merge itself.
+
+The post-boot source account corrects the count above from seven to eight:
+the driver footer counts eight assertion failures, and the suite's ninth
+failure is the owner's nonzero exit. The additional assertion compares
+wire-bound months for equality even though the enabled rule reduces them
+from eight to seven. The two final native capacity deficits remain actual
+observations, requiring diagnosis rather than dismissal: 13,628 against
+15,000 kW, and 17,271 against 20,000 kW. All 393 money audits close, with
+worst residual 5.15e-8 against the fixture's 0.000259 tolerance; save checks
+remain green. A single print-only diagnostic preserves every fixture input
+and assertion while recording the remaining plants, commitments and actual
+unit completion sequence.
+
+The incoming 0.9.251 source review finds no change to automatic ordering,
+quote algorithms, economic flow, saved schema or the ensemble observer.
+CityNeeds records the struck/delivered verdict for display; Alerts and
+Inbox use that reading. BuildAdvice's display consumes the verdict for its
+rings, while the deciding actor still reads raw service/level. The extracted
+Unemployment helper preserves its old arithmetic. Visible readings and
+stories can differ; no byte-identical played trace is inferred from this
+source comparison.
 
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
