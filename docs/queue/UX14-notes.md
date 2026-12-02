@@ -30,6 +30,10 @@ The first console run found a real scroll defect: preserving the fraction moved 
 
 The next money fixture correctly refused a quarter of newly issued, unsettled paper. `Game.quoteBuybackAtRest` and BuybackCheck require it to go whole before settlement. The fixture now asserts that refusal, plays the actual settlement month, asserts that settlement clears the pending face and due, then requires an affordable, positive partial repurchase. Cent audit assertions cover both settlement and the month after buyback; no bidder balances or conservation law changed.
 
+At 02:47 Halifax on December 2, checks wait for capacity: committed memory has remained above 80% (83.7% on the last reading), the stricter limit in this batch's “What must hold”; no new JVM was started above it. The gate box reports gate DM5, the nightly, and SFP1's reservation. The last focused run's money refusal is fixed in source but awaits rerun. No ship file exists and this is not a mends/ready candidate.
+
+Resume with `cbs.consoleOnly=true` and `cbs.consolePicture=target/UX14-console.png` on named UiSteadyCheck, then the four source mutations in `target/UX14-mutations.ps1` (each restores its bytes in finally), KeptCheck, KeptTimingCheck, `--fast`, and `--pick` only after checking that the pick is still not ALL. Current pick is 22 harnesses and asks for review of UI-wide UserInterface. Generated documents are dirty from the earlier run and must be regenerated on the final restored tree. Keep the chosen pictures under the study only after the final green run. No helper or check is running at this checkpoint.
+
 ## Helpers and review
 
 One foreground helper compared the brief against main (15-line report), implemented preferences and their checks, traced finance callbacks, then added explicit surface callbacks to the existing finance forms. The builder retained the design, review, tests and commits. The finance overloads preserve the existing page wrappers and do not copy quote or booking logic.

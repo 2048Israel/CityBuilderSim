@@ -41,6 +41,7 @@ public final class ConsoleBench {
             out.println("month " + game.getMonth() + ", debt/GDP " + game.getDebtToGdp()
                     + ", owed " + game.getCityDebt() + ", annual GDP " + game.getEconomyManager().getNationalAccounts().getAnnualisedGdp());
             checks.that("the map has its own bottom console", present);
+            if (System.getProperty("cbs.consolePicture") != null) bench.mapIdle(4000);
             picture(bench, "");
             // The baseline still reports the finding, rather than throwing on a missing field.
             if (!present) return checks.fails;
