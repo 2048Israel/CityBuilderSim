@@ -149,6 +149,24 @@ Only `HousingChoice.clear` is timed, using `-Xms32m -Xmx512m`. Saved input,
 probe, full instructions and original model bytecode are in helper worktree
 `hct1-trace/target/HCT1-perf-*`; final model must replay that exact input.
 
+Latest candidate (adjacent-value bands and stable emergency room identities):
+HousingChoiceCheck is green, including all original conservation and funding
+guards and the paid-door, guest, host-room and unrelated-host counterexamples.
+DenominationCheck's nine bare served-order assertions and all twelve world-city
+rows are green. The changed decade city leaves seven reds: output 1.35e-5;
+annual output 4.96e-5; rent 1.16e-7; price level 2.70e-6; currency 2.10e-5;
+treasury 2.26e-6; bank 2.72e-4. These supersede the intermediate figures above;
+their disposition is still under investigation, not a claim of rounding noise.
+Kept logs: `target/HCT1-choice-final.txt`, `target/HCT1-denom-final.txt`.
+
+The preceding candidate's phase trace isolates an upstream ownership boundary:
+at month 171, EI raw owners part by 1.62994e-9 while raw households part by
+1.14e-13. Undoing HomeMarket's actual one-ninth default removes the owner gap
+to 2.01e-12, before projection attenuates it to 1.49054e-9 renters. Eligible
+housing graph traversal agrees in that default block. This establishes the
+owner/default boundary, but not yet the upstream cash first cause; HCT1-owner
+prepares the final-model boundary trace before any queued disposition.
+
 ## For the manual
 
 A reform changes the money unit only. Households keep the same priority for

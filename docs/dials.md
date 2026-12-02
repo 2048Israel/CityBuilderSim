@@ -2345,7 +2345,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 36 | `HousingChoice.PERSONS_PER_ROOM` | `2` | The census line: the census of England and Wales called a home overcrowded past two persons a room (1891, and so to 1931), its rooms its bedrooms and a kitchen. |
 | 40 | `HousingChoice.QUALITY_PER_TIER` | `.20` | Each tier's extra preference for finish quality. |
 | 42 | `HousingChoice.GARDEN_AREA` | `100` | Outdoor square metres at which the family garden term saturates. |
-| 44 | `HousingChoice.MONEY_GROUP_STEPS` | `1_000_000_000L` | Money grouping resolves a billionth of the clearing's widest nominal amount, independently of its unit. |
+| 44 | `HousingChoice.MONEY_GROUP_STEPS` | `1_000_000_000L` | Adjacent money amounts within a billionth of the clearing's widest share a grouping identity, independently of unit. |
 
 ### HousingForms.java ([map](map/HousingForms.md))
 

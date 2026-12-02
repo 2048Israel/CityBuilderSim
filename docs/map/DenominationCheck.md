@@ -1,4 +1,4 @@
-# DenominationCheck.java - 1,480 lines · 44 methods · 5 constants · harnesses
+# DenominationCheck.java - 1,521 lines · 44 methods · 5 constants · harnesses
 
 `ham/citybuildersim/DenominationCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -52,7 +52,7 @@
 > given its month's trade (FS2, givePartner()): twice the plain city's floor,
 > the reformed city's divided, so a lane is there to draw on any path.
 
-**Uses:** [PartnerTrade](PartnerTrade.md) (52), [Game](Game.md) (45), [TradeLanes](TradeLanes.md) (32), [HousingChoice](HousingChoice.md) (23), [LongPlaytest](LongPlaytest.md) (18), [Equity](Equity.md) (12), [HouseholdBalance](HouseholdBalance.md) (10), [Household](Household.md) (8), [Sector](Sector.md) (8), [CityCalendar](CityCalendar.md) (8), [Good](Good.md) (7), [Motoring](Motoring.md) (6), [Denomination](Denomination.md) (6), [Nations](Nations.md) (6), [WorldData](WorldData.md) (5), [HousingInventory](HousingInventory.md) (5), [GameFiles](GameFiles.md) (4), [WorldMarket](WorldMarket.md) (4), [Founding](Founding.md) (3), [PriceLevel](PriceLevel.md) (3), [FamilyStructure](FamilyStructure.md) (2), [PayTier](PayTier.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [WorkingHousehold](WorkingHousehold.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Currency](Currency.md) (2), [HistorySave](HistorySave.md) (2), [Mining](Mining.md) (1), [HeavyIndustry](HeavyIndustry.md) (1), [MoneyAudit](MoneyAudit.md) (1)... and 5 more
+**Uses:** [PartnerTrade](PartnerTrade.md) (52), [HousingChoice](HousingChoice.md) (47), [Game](Game.md) (45), [TradeLanes](TradeLanes.md) (32), [LongPlaytest](LongPlaytest.md) (18), [Equity](Equity.md) (12), [HousingInventory](HousingInventory.md) (12), [HouseholdBalance](HouseholdBalance.md) (10), [Household](Household.md) (8), [Sector](Sector.md) (8), [CityCalendar](CityCalendar.md) (8), [Good](Good.md) (7), [Motoring](Motoring.md) (6), [Denomination](Denomination.md) (6), [Nations](Nations.md) (6), [WorldData](WorldData.md) (5), [GameFiles](GameFiles.md) (4), [WorldMarket](WorldMarket.md) (4), [Founding](Founding.md) (3), [PriceLevel](PriceLevel.md) (3), [FamilyStructure](FamilyStructure.md) (2), [PayTier](PayTier.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [WorkingHousehold](WorkingHousehold.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Currency](Currency.md) (2), [HistorySave](HistorySave.md) (2), [Mining](Mining.md) (1), [HeavyIndustry](HeavyIndustry.md) (1), [MoneyAudit](MoneyAudit.md) (1)... and 5 more
 
 **Used by (2):** [FinancialOwnerFinding](FinancialOwnerFinding.md), [ScaleCheck](ScaleCheck.md)
 
@@ -98,16 +98,16 @@
 | 1173 | `static int givenMonth` | The month givePartner() last gave the partner its trade in; a reform in that month has already divided it in the reformed city. |
 | 1283 | `static int emptyHolding` | Genuinely absent/nonpositive household counts holding raw stocks, over every scan. |
 | 1285 | `static int emptyHeldAfterReform` | ...and the same, as it stood right after the reform. |
-| 1328 | `static int looks` |  |
-| 1341 | `static boolean housingParted, housingAsksParted, exchangeParted, exchangeBookParted, exchangeQuoteParted` |  |
-| 1342 | `static boolean offeringParted` |  |
-| 1343 | `static String[] previousPlainInputs` |  |
+| 1369 | `static int looks` |  |
+| 1382 | `static boolean housingParted, housingAsksParted, exchangeParted, exchangeBookParted, exchangeQuoteParted` |  |
+| 1383 | `static boolean offeringParted` |  |
+| 1384 | `static String[] previousPlainInputs` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 1419 | **type** `public class DenominationCheck` | A currency reform is a change of units, and this is how we know. |
+| 62 | 1460 | **type** `public class DenominationCheck` | A currency reform is a change of units, and this is how we know. |
 | 72 | 21 | `static Motoring.UsedTrade usedTradeFixture()` | A closed trade caused by an insolvent seller and a liquid buyer, as in CarCheck. |
 | 94 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 114 | 25 | `static void sameCity(String when, Game plain, Game lopped, double factor, double band)` | Everything real to the person, everything nominal to the factor. |
@@ -168,18 +168,18 @@
 | 1182 | 25 | `static void givePartner(Game plain, Game lopped, double scale)` | The lanes' fixture caused, not found (FS2): in the month the card and the lanes read, the partner with the most trade this year that stands apart from Halifax (else the first that does) is given exports of GIVEN_FLOOR... |
 | 1217 | 62 | `static void cardAndLanes(String when, Game plain, Game lopped, double scale, boolean reformed)` | What the screens read of two cities' trade by partner, the second the first reformed by 1 / scale (scale 1: the same city, before the reform): the nation card's year to date, the month's figures the lanes are made of,... |
 
-### helpers (lines 1280-1480)
+### helpers (lines 1280-1521)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1287 | 40 | `static void housingOrderUnits()` | HCT1: a last digit in nominal money cannot give a cell priority over its equivalent neighbours. |
-| 1331 | 9 | `static void stepBoth(Game a, Game b, int months)` | Both cities a month at a time, each scanned after every month. |
-| 1344 | 8 | `static String offeringInputs(Game city, int company, double factor)` |  |
-| 1353 | 84 | `static void housingTrace(Game a, Game b)` | First differing cell/class allocation, beside the existing money trace. |
-| 1439 | 12 | `static void scanEmpty(Game g)` | Financial absence differs from the optional-action threshold; keep its contrasting positive census. |
-| 1453 | 5 | `static boolean force(Game g, double factor)` | Reforms regardless of the price-level gate, which is tested separately. |
-| 1460 | 7 | `static boolean same(Game a, Game b)` | The real city: who lives there and how much of everything there is. |
-| 1468 | 3 | `static double shelf(Game g)` |  |
-| 1472 | 3 | `static double rent(Game g)` |  |
-| 1476 | 4 | `static double cost(Game g, String name)` |  |
+| 1287 | 81 | `static void housingOrderUnits()` | HCT1: a last digit in nominal money cannot give a cell priority over its equivalent neighbours. |
+| 1372 | 9 | `static void stepBoth(Game a, Game b, int months)` | Both cities a month at a time, each scanned after every month. |
+| 1385 | 8 | `static String offeringInputs(Game city, int company, double factor)` |  |
+| 1394 | 84 | `static void housingTrace(Game a, Game b)` | First differing cell/class allocation, beside the existing money trace. |
+| 1480 | 12 | `static void scanEmpty(Game g)` | Financial absence differs from the optional-action threshold; keep its contrasting positive census. |
+| 1494 | 5 | `static boolean force(Game g, double factor)` | Reforms regardless of the price-level gate, which is tested separately. |
+| 1501 | 7 | `static boolean same(Game a, Game b)` | The real city: who lives there and how much of everything there is. |
+| 1509 | 3 | `static double shelf(Game g)` |  |
+| 1513 | 3 | `static double rent(Game g)` |  |
+| 1517 | 4 | `static double cost(Game g, String name)` |  |
 

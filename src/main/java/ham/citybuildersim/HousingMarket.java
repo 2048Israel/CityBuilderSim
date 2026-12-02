@@ -707,6 +707,10 @@ public final class HousingMarket {
 
     /** A doubling node: a home's places beside one host size, or (host null) its vacant doors' paid halves. */
     private record EmergencyRoom(HousingChoice.Offer home,HostKey host) { }
+    /** Stable flow-node identity: an unrelated room must not renumber a real home's monthly tie key. Zero is a paid half. */
+    private static HousingInventory.Key emergencyKey(HousingChoice.Offer home,int host){
+        return new HousingInventory.Key(-1-home.key().recipe(),home.key().dwelling()+"#room:"+host);
+    }
     /** Guests and hosts retain separate household counts while sharing one actual door and rent bill. */
     private void emergencyDoubling(Game game,double source){
         List<HousingChoice.Lease> all=new ArrayList<>(result.leases());double extra=0;
@@ -723,14 +727,15 @@ public final class HousingMarket {
         Map<HousingInventory.Key,EmergencyRoom> nodes=new HashMap<>();
         // Host places are kept by the host's size and a vacant door's halves at half its line, so no pair passes it.
         var sizes=sizes();var homes=homes();var places=hostPlaces(all,sizes);
-        for(var p:places.entrySet()){var o=homes.get(p.getKey().home());if(o==null||o.people()-p.getKey().size()<1)continue;
-            var key=new HousingInventory.Key(-1-rooms.size(),o.key().dwelling());
+        for(var p:places.entrySet()){var o=homes.get(p.getKey().home());
+            if(p.getValue()<=FamilyModel.packingRounding(source)||o==null||o.people()-p.getKey().size()<1)continue;
+            var key=emergencyKey(o,p.getKey().size());
             rooms.add(hostRoom(key,o,p.getKey().size(),p.getValue()));nodes.put(key,new EmergencyRoom(o,p.getKey()));}
         for(var o:offers){
             double occupied=all.stream().filter(l->l.home().equals(o.key())).mapToDouble(HousingChoice.Lease::count).sum();
             // A rounding vacancy is no paid offer: even a dust node would regroup all the free guests by budget.
             double n=2*Math.max(0,o.count()-occupied);if(!(n>FamilyModel.packingRounding(2*o.count())))continue;
-            var key=new HousingInventory.Key(-1-rooms.size(),o.key().dwelling());
+            var key=emergencyKey(o,0);
             rooms.add(new HousingChoice.Offer(key,n,o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent()/2,o.recurring()/2,o.people()/2));
             nodes.put(key,new EmergencyRoom(o,null));
         }
@@ -848,8 +853,9 @@ public final class HousingMarket {
         // Host places by the host's size: a group shelters only beside a host the census line still fits.
         var sizes=sizes();for(var d:proposed)sizes.put(d.key(),d.size());var homes=homes();var places=hostPlaces(all,sizes);
         List<HousingChoice.Offer> hosts=new ArrayList<>();Map<HousingInventory.Key,HostKey> nodes=new HashMap<>();
-        for(var p:places.entrySet()){var o=homes.get(p.getKey().home());if(o==null||o.people()-p.getKey().size()<1)continue;
-            var key=new HousingInventory.Key(-1-hosts.size(),o.key().dwelling());hosts.add(hostRoom(key,o,p.getKey().size(),p.getValue()));nodes.put(key,p.getKey());}
+        for(var p:places.entrySet()){var o=homes.get(p.getKey().home());
+            if(p.getValue()<=FamilyModel.packingRounding(source/5)||o==null||o.people()-p.getKey().size()<1)continue;
+            var key=emergencyKey(o,p.getKey().size());hosts.add(hostRoom(key,o,p.getKey().size(),p.getValue()));nodes.put(key,p.getKey());}
         // Child families cannot use compact host rooms. Keep their actual remaining
         // compatible slots before adult groups' softer preference for family space.
         Set<String> pooled=new HashSet<>();for(var p:pools.values())pooled.add(p.original().key());
