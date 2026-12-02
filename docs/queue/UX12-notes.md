@@ -1,6 +1,6 @@
 # UX12 - the Bank, the central bank and Trade in the panel: notes
 
-Built 2026-12-01 on `batch/UX12`, cut from 0.9.244 (f8cbfa658), main merged at 0.9.245 (EDU2 with BKH1), 0.9.246 (UX9 with UX10), 0.9.247 (HO1), 0.9.248 (UX11), 0.9.249 (UX7) and 0.9.250 (DM5). The brief is
+Built 2026-12-01 on `batch/UX12`, cut from 0.9.244 (f8cbfa658), main merged at 0.9.245 (EDU2 with BKH1), 0.9.246 (UX9 with UX10), 0.9.247 (HO1), 0.9.248 (UX11), 0.9.249 (UX7), 0.9.250 (DM5) and 0.9.251 (UX17 with EIF1 and EDL1). The brief is
 `docs/queue/UX12.md`; the account it answers is `docs/studies/ux1/audit-4-bank-trade.md`. No month moves: nothing in the model is
 changed, the screens read its getters and press its own setters, so no ensemble is owed. `★` is a design choice Jerus may overturn.
 
