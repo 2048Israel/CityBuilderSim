@@ -128,6 +128,16 @@ rooms by actual home and host size/paid-half kind. Their identity must not be
 their position in a list: a new unfit node can renumber every later tie key.
 Existing leases, household quantities, funding and bills are retained as held.
 
+The original fixed grid has a further caused failure: adjacent budget, rent and
+recurring-cost sums on the grid boundary each part by .5 home (the two unfit
+boundary cases are green with actual eligibility). The fixture uses
+`MONEY_GROUP_STEPS` to put equal sums either side of its half step, over the same
+five units/24 rotations. ★ Build one sorted catalog of the clearing's actual
+monetary amounts and join adjacent values within the widest's billionth (at
+least its arithmetic resolution). Signatures use those bands' ordinal identity
+in both passes. A fixed grid's origin must not split one economic amount. This
+is grouping only; every original budget, ask, recurring bill and lease is kept.
+
 Monthly clearing timing before (read-only `HCT1-perf`, main `3f045f47b`):
 24 exact post-month inputs from DenominationCheck's city, months 121–144
 (its 120-month warmup begins at month 1), including original leases and sitting

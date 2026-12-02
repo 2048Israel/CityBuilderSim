@@ -1288,6 +1288,7 @@ public class DenominationCheck {
         out.println("--- housing's served order is independent of its money unit (HCT1) ---");
         double budget = Double.valueOf("0x1.498ac9046ed03p-1");
         double normalGap=0, emergencyGap=0, offerGap=0, billGap=0, unfitDemandGap=0, unfitOfferGap=0;
+        double boundaryBudgetGap=0,boundaryRentGap=0,boundaryRecurringGap=0;
         for (double factor : new double[]{1,10,100,1000,1e6}) for (int month=0;month<24;month++) {
             var demands = new java.util.ArrayList<HousingChoice.Demand>();
             for (int i=0;i<3;i++) demands.add(new HousingChoice.Demand("family-"+i,1,2,0,false,0,false,
@@ -1333,6 +1334,26 @@ public class DenominationCheck {
                     new HousingChoice.Offer(new HousingInventory.Key(900,"studio-b"),1,1,0,20,1,0,false,Math.nextUp(budget)/factor,0)),java.util.List.of(),month,false);
             for(String homeKey:new String[]{"studio-a","studio-b"}) unfitOfferGap=Math.max(unfitOfferGap,Math.abs(
                     studios.leases().stream().filter(l->l.home().dwelling().equals(homeKey)).mapToDouble(HousingChoice.Lease::count).sum()-.5));
+
+            // Equal sums can lie on a grouping grid's boundary too; its origin cannot give either a priority.
+            double boundary=1+1.0/HousingChoice.MONEY_GROUP_STEPS;
+            var atBoundary=HousingChoice.clear(java.util.List.of(
+                    new HousingChoice.Demand("edge-a",1,1,0,false,0,false,Math.nextDown(boundary)/factor),
+                    new HousingChoice.Demand("edge-b",1,1,0,false,0,false,Math.nextUp(boundary)/factor),
+                    new HousingChoice.Demand("widest",1,8,2,false,1,false,2/factor)),java.util.List.of(
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"edge-home"),1,2,0,40,1,0,false,.25/factor,0)),java.util.List.of(),month,false);
+            for(String cell:new String[]{"edge-a","edge-b"})boundaryBudgetGap=Math.max(boundaryBudgetGap,Math.abs(
+                    atBoundary.leases().stream().filter(l->l.cell().equals(cell)).mapToDouble(HousingChoice.Lease::count).sum()-.5));
+            for(boolean recurring:new boolean[]{false,true}) {
+                double low=Math.nextDown(boundary)/factor,high=Math.nextUp(boundary)/factor;
+                var edgeOffers=HousingChoice.clear(java.util.List.of(new HousingChoice.Demand("edge-buyer",1,1,0,false,0,false,2/factor)),java.util.List.of(
+                        new HousingChoice.Offer(new HousingInventory.Key(900,"edge-offer-a"),1,2,0,40,1,0,false,recurring?0:low,recurring?low:0),
+                        new HousingChoice.Offer(new HousingInventory.Key(900,"edge-offer-b"),1,2,0,40,1,0,false,recurring?0:high,recurring?high:0)),java.util.List.of(),month,false);
+                for(String homeKey:new String[]{"edge-offer-a","edge-offer-b"}) {
+                    double gap=Math.abs(edgeOffers.leases().stream().filter(l->l.home().dwelling().equals(homeKey)).mapToDouble(HousingChoice.Lease::count).sum()-.5);
+                    if(recurring)boundaryRecurringGap=Math.max(boundaryRecurringGap,gap);else boundaryRentGap=Math.max(boundaryRentGap,gap);
+                }
+            }
         }
         close("equivalent budget sums share normal homes in every unit and month",normalGap,0,1e-12);
         close("the completion pass shares emergency homes in every unit and month",emergencyGap,0,1e-12);
@@ -1340,6 +1361,9 @@ public class DenominationCheck {
         close("grouping retains every actual lease's rent in its original unit",billGap,0,1e-12);
         close("an incompatible ask cannot split equivalent child families",unfitDemandGap,0,1e-12);
         close("an incompatible family's budget cannot split equivalent studios",unfitOfferGap,0,1e-12);
+        close("equivalent budget sums share homes across the money-key boundary",boundaryBudgetGap,0,1e-12);
+        close("equivalent rent sums share homes across the money-key boundary",boundaryRentGap,0,1e-12);
+        close("equivalent recurring sums share homes across the money-key boundary",boundaryRecurringGap,0,1e-12);
     }
 
     static int looks = 0, looksWithEmpty = 0, cellsFolded = 0;
