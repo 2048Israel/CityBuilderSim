@@ -1361,6 +1361,31 @@ No second controller/call. Once complete section63 diagnostics arrive the
 helper may analyze those observations once while later native sections
 finish, with no full-verdict claim/source/input change until terminal.
 
+At03:05 starter mail20261202-030500-490-orchestrator-f8cc (read/done)
+confirms restart05:00 sharp, no new turns04:30, no check/box run that cannot
+finish04:50; after boot resources are free and checks take mail order.
+★ Root changes design before spending another native run on the uncommitted
+118-month prototype: oldf04 growth/node/bound/fresh laws require growth,
+with no maturity/principal assertion. A maturity replaces one live hit with
+one closed hit; actual issuance supplies a new hit. Preserve ALL old checks
+and existing closed-lot coverage, native issuance/cash counterparts, a fixed
+early window and hard actual-hit no-due/no-disappearance/new-ID guards.
+Funding121 issues at19 is unproved and must fail honestly if unsupported.
+The stale named-query cache fault can expose OLDgrowth without suppressing
+the native contract/cash guards. This abandons extra uncommitted prototype
+assumptions rather than loosening an old law; no cure of its quantity loss
+is claimed. Fresh slice must verify coverage/source and implement to cause.
+
+The observer is retired by its captured OWN timeoutWindows3856 while native
+count is stillZERO; launcher0 from forced termination is explicitly NOT a
+pass. Status CANCELLED_RESOURCE_CALL, compile0, no native verdict/data. All
+controller/session24233 jobs are now terminal. Full diagnostic source/db
+and static/command/termination receipts remain under observer/proof-1;
+no three-run retirement/mend count is earned. Source backup before DM5 merge
+is `target/ht1-h/normal-kept-observer-premerge250.java`, exactdb366795.
+Only our Kept WIP is backed up/restored from HEAD for the clean integration;
+no shared stash entry or other builder's changes are touched.
+
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
 Named BankCheck also selects CentralBankCheck and YoungBankCheck by
