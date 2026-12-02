@@ -2,10 +2,13 @@
 
 Study UX19, set A, 2026-12-02: "every panelled screen redone, mocked up for Jerus's picks". Set A is People and
 Household money, Services' four systems with every sub-page, and Government's four pages. Sets B to D draw the
-other screens in the same frame. The build is `docs/queue/UX20.md`, written to the recommendations (★); each
-pick has a letter, so his other choice swaps in by it. Jerus saw mockups 1 to 7 and 9 to 11 at 09:4x and
-took the recommendations ("yes do the recommended"): People A and Household money A are decided, and their
-alternatives will not be built. G4, where Output lives, is the one choice still open.
+other screens in the same frame. The build is `docs/queue/UX20.md`. Every pick is made: Jerus took the
+recommendations at 09:4x ("yes do the recommended") and the rest at 10:2x ("And yes rec"), so every starred
+mockup is built, Output moves to Sectors, and the two alternatives (mockups 2 and 3) are not built.
+
+At 10:3x he asked for diagrams, "like sankey diagrams", wherever things flow: mockups 13 and 14 draw Household
+money's and Government's month as Sankeys, on the set's own drawer (`lib/a.js`, `sankey()`); the game's is
+UX24's one Sankey drawer (set C).
 
 Since Jerus's word at 09:28 the set is a redesign and a tidy-up both, and things move between tabs where they
 belong: `moves.md` is the table of every move (thing, old tab and page, new tab and page, why).
@@ -18,18 +21,20 @@ interface; a yellow **NEW** tag marks a choice the game does not offer today.
 
 | mockup | screen | city | what it changes | pick |
 |---|---|---|---|---|
-| `mock-01-people` | People | young town | one head, the alarms, six groups; Health's care cards become one line | P1 A ★, decided |
-| `mock-02-people-board` | People as a board | big city | six cards, each opening its page | P1 B, not built |
-| `mock-03-household` | Household money by the tiers | big city | the hunger and its reason on top; money and food on one row a tier | H1 B, not built |
-| `mock-04-health` | Services › Health | big city | the four systems as tabs with their worst figure; the sick rate and its drivers; care as cards; Books goes | HE1 ★ |
-| `mock-05-health-pages` | Health › General, Senior and Death care | big city | each care's page: what it buys from nobody served to everybody, who it reaches, its Build | HE1 ★ |
-| `mock-06-education` | Services › Education, and After school | big city | the ladder as steps; After school is Policy's ladder of qualifications with the colleges on one page | E1 ★ |
-| `mock-07-utilities` | Services › Utilities, and Power | big city | the head says the wires, not the plants; Overview, Power, Water; the money nets the city paying itself | U1 ★ |
-| `mock-08-safety` | Services › Safety | big city | one page for four tabs; crime and what makes it; a station's forecast on its Build | S1 ★ |
-| `mock-09-government` | Government | young town | a panel page; the surplus leads, "broke" an alarm, three counts in a line | G1 ★ |
-| `mock-10-government-budget` | Government › Revenue and Spending | young town | each tax's rate in its row; what is not a tax apart; Infrastructure's cost a Spending line | G2, G3 ★ |
-| `mock-11-household-matrix` | Household money as everyone's month | big city | the matrix: every shape by tier, the retired, those outside the families; a cell opens its books | H1 A ★, decided |
-| `mock-12-output` | Sectors › The economy (today Government › Output) | young town | what the city makes and who buys it, moved to Sectors | G4 A ★ (B: stays in Government) |
+| `mock-01-people` | People | young town | one head, the alarms, six groups; Health's care cards become one line | ★ built |
+| `mock-02-people-board` | People as a board | big city | six cards, each opening its page | not built |
+| `mock-03-household` | Household money by the tiers | big city | the hunger and its reason on top; money and food on one row a tier | not built |
+| `mock-04-health` | Services › Health | big city | the four systems as tabs with their worst figure; the sick rate and its drivers; care as cards; Books goes | ★ built |
+| `mock-05-health-pages` | Health › General, Senior and Death care | big city | each care's page: what it buys from nobody served to everybody, who it reaches, its Build | ★ built |
+| `mock-06-education` | Services › Education, and After school | big city | the ladder as steps; After school is Policy's ladder of qualifications with the colleges on one page | ★ built |
+| `mock-07-utilities` | Services › Utilities, and Power | big city | the head says the wires, not the plants; Overview, Power, Water; the money nets the city paying itself | ★ built |
+| `mock-08-safety` | Services › Safety | big city | one page for four tabs; crime and what makes it; a station's forecast on its Build | ★ built |
+| `mock-09-government` | Government | young town | a panel page; the surplus leads, "broke" an alarm, three counts in a line | ★ built |
+| `mock-10-government-budget` | Government › Revenue and Spending | young town | each tax's rate in its row; what is not a tax apart; Infrastructure's cost a Spending line | ★ built |
+| `mock-11-household-matrix` | Household money as everyone's month | big city | the matrix: every shape by tier, the retired, those outside the families; a cell opens its books | ★ built |
+| `mock-12-output` | Sectors › The economy (today Government › Output) | young town | what the city makes and who buys it, moved to Sectors | ★ built |
+| `mock-13-household-flow` | Household money, a household's month as a flow | big city | the clicked cell's wage to tax, rent, the shops, fuel, fares and fees and left over, a Sankey, its statement a click away; the matrix's pictograms | ★ built |
+| `mock-14-government-flow` | Government, the month as a flow | young town | each tax and income into what was taken in, out to each line of spending and the result, a Sankey | ★ built |
 
 ## The figures: two cities, today's pages
 
@@ -52,33 +57,36 @@ city (`docs/studies/ux19/d/figures-big-policy.md` on study/UX19D).
 Today: `pictures/026-people--town.png`, the whole page `136-people-wide-whole--town.png`, and the big city's
 `026-people--city.png`, `136-people-wide-whole--city.png`.
 
-**P1, People's shape.** ★ A, decided: one page of groups, the alarms first. B, not built: a board of cards.
+People's shape: ★ one page of groups, the alarms first, built. Not built: a board of cards.
 
-| A ★ one page of groups (the young town) | B: a board of cards (the big city) |
+| ★ one page of groups (the young town) | not built: a board of cards (the big city) |
 |---|---|
 | ![](mock-01-people.png) | ![](mock-02-people-board.png) |
 
-- **Mockup 1, A ★.** What changed: the seven tiles become one head and the town's alarms, each with the way to
+- **Mockup 1, ★.** What changed: the seven tiles become one head and the town's alarms, each with the way to
   mend it; then six groups, every one with an icon. The care cards that repeat Health become one line. The
   young town, because every group has figures there (the idle, the doubled-up homes, the orphans, a ladder whose
   posts want diplomas). New: "light the homes on the map", and a link from the EI line to the EI dial.
-- **Mockup 2, B.** What changed: the same head and alarms, then six cards, one per group. Each card has its
+- **Mockup 2, not built.** What changed: the same head and alarms, then six cards, one per group. Each card has its
   figure, its line and a small drawing, and opens its own page (drawn: People › Work). The big city, where the
   board's colours matter: Homes and Work amber, Household money red.
-- Why A: People is read top to bottom. A shows all of it in two screens, every figure in view; B costs a click
-  per group and six pages to keep.
+- Why the page: People is read top to bottom. It shows all of it in two screens, every figure in view; the board
+  costs a click per group and six pages to keep.
 
 ## Household money
 
 Today: `pictures/027-people-household--city.png`, the whole page `137-people-household-wide-whole--city.png`.
 
-**H1, Household money's shape.** ★ A, decided: everyone's month as a matrix. B, not built: the tiers.
+Household money's shape: ★ everyone's month as a matrix, built, with a household's month as a flow. Not built:
+the tiers.
 
-| A ★ everyone's month (the big city) | B: the tiers (the big city) |
+| ★ everyone's month (the big city) | ★ a household's month as a flow (the big city) |
 |---|---|
-| ![](mock-11-household-matrix.png) | ![](mock-03-household.png) |
+| ![](mock-11-household-matrix.png) | ![](mock-13-household-flow.png) |
+| **not built: the tiers** | |
+| ![](mock-03-household.png) | |
 
-- **Mockup 11, A ★.** What changed: Jerus's matrix, "how everyone is doing cashflow wise in one glance, ...
+- **Mockup 11, ★.** What changed: Jerus's matrix, "how everyone is doing cashflow wise in one glance, ...
   while being able to click". Every family shape down the side in two bands (young adults, established), the
   six pay tiers across, each cell the month's money left over, coloured from deep red to green, a cell with no
   such household blank. Under them the retired by their former tier, and those outside the families: out of
@@ -87,7 +95,14 @@ Today: `pictures/027-people-household--city.png`, the whole page `137-people-hou
   `HouseholdAccounts.statementFor`). The orphans' month is the model's but not on today's page, so its cell is
   hatched with "?": never an invented figure. New: a "months of cover" view of the same cells. Today's grid is
   wide-only; the 20 retired list rows and the "3 of 82 kinds" chips become the bands.
-- **Mockup 3, B.** What changed: the head is the hunger and its reason. 59.1% ate less than a basket, and a full
+- **Mockup 13, ★.** What changed: the clicked cell's books open as a flow, a Sankey on one scale. One wage, $621k,
+  splits into the wage tax and the take-home; the take-home into rent, the shopping basket, the fuel, fares and
+  fees, and the $139k left over; the fees into their six lines. "The statement", today's every line, is one click
+  away. A click on a tier's head opens the tier's flow from the accounts' rows. The matrix's shapes and tiers
+  carry their pictograms. The flow found a gap: today's printed lines leave $142.4k and the page prints $139k,
+  because `statementFor` charges the homes' fuel (R0c) and the parking bays (RES4) in its fees and the page
+  prints neither; the band is drawn hatched with no figure, and UX20 gives the statement its fee parts.
+- **Mockup 3, not built.** What changed: the head is the hunger and its reason. 59.1% ate less than a basket, and a full
   basket costs $1.53M against the commonest take-home of $528k. One bar says why they go short (can't afford
   it, the shelves ran short, or fed), with the two ways at it. The tiers carry the money and the food on one row,
   so the page no longer says "all cover their month" above food that says otherwise. The retired's $0 pension
@@ -107,12 +122,12 @@ care, `140` childcare, `141` senior care, `142` death care, `143` books; Educati
 ladder, `146` college, `147` university, `148` professions, `149` books; Utilities `040` overview, `150` wide,
 `151` books; Safety `152` overview, `153` police, `154` prisons.
 
-| ★ Health (HE1) | ★ Health's pages (HE1) |
+| ★ Health | ★ Health's pages |
 |---|---|
 | ![](mock-04-health.png) | ![](mock-05-health-pages.png) |
-| **★ Education (E1)** | **★ Utilities (U1)** |
+| **★ Education** | **★ Utilities** |
 | ![](mock-06-education.png) | ![](mock-07-utilities.png) |
-| **★ Safety (S1)** | |
+| **★ Safety** | |
 | ![](mock-08-safety.png) | |
 
 - **Mockup 4, Health ★.** What changed: the four systems become tabs that carry their worst figure (Health
@@ -145,9 +160,11 @@ Today, the young town: `pictures/057-government-overview--town.png`, opened wide
 `168-government-revenue-wide--town.png`, `169-government-spending-wide--town.png`; the tax rates from
 `104-policy-taxes-everything--town.png`.
 
-| ★ the overview (G1) | ★ Revenue and Spending (G2, G3) |
+| ★ the overview | ★ Revenue and Spending |
 |---|---|
 | ![](mock-09-government.png) | ![](mock-10-government-budget.png) |
+| **★ the month as a flow, on the overview** | |
+| ![](mock-14-government-flow.png) | |
 
 - **Mockup 9, ★.** What changed: Government is a panel page; today it opens wide over the map. One result
   leads, the budget's surplus, with the year's deficit beside it. "Broke" is an alarm, drawn on one scale from
@@ -160,26 +177,39 @@ Today, the young town: `pictures/057-government-overview--town.png`, opened wide
   is not a tax stands apart. Nothing-this-month is folded. Spending carries its own alarm (pensions wholly from
   revenue), Infrastructure's all-together cost, −$24.0k a month, as a line (its Books tab goes, UX19B), and
   every line has its way to change it.
+- **Mockup 14, ★.** What changed: the overview's two bars, where it comes from and where it goes, become one flow,
+  a Sankey: the nine lines taken in ($95.4k) into "Taken in", out to the seven lines of spending ($77.7k) and the
+  $34.2k surplus, which the $16.6k exchange gain, no cash, joins alone. Every line has its icon; Revenue and
+  Spending keep the rows.
 
-**G4, where Output lives.** ★ A: Sectors' first tab, "The economy". B, the alternative: Government's fourth tab,
-drawn the same (mockups 9 and 10 show the tab where it is today). Today: `pictures/170-government-output-wide--town.png`.
+**Where Output lives:** Sectors' first tab, "The economy", built (Jerus, 10:2x). Government's tabs are Overview,
+Revenue and Spending (mockups 9, 10 and 14 still draw the Output tab where it is today). Today:
+`pictures/170-government-output-wide--town.png`.
 
-| ★ A, Sectors › The economy (the young town) |
+| ★ Sectors › The economy (the young town) |
 |---|
 | ![](mock-12-output.png) |
 
-- **Mockup 12, G4 A ★.** What changed: GDP by spending is what the city makes and who buys it, beside Sectors'
+- **Mockup 12, ★.** What changed: GDP by spending is what the city makes and who buys it, beside Sectors'
   who makes it; only the government's $30.4k of it is the government's. One figure on top, the year's $4.32M;
   the alarms say construction is $179k of the month's $237k and the builders' materials make the trade
   deficit. The month is one bar with GDP as a tick, four tiles under it, and the imports by who buys them. The
   chart goes wide and to History. The young town, because it is growing and buying abroad; the big city's
-  page has the same shape. UX19B was mailed for the tab on its Sectors row (09:38).
+  page has the same shape. UX21 (set B) puts the tab on Sectors' row.
 
 ## Statements
 
 Jerus at 09:4x: sectors and banks keep an accounting-statement view, one click from the picture. No screen of
 set A shows a sector's or a bank's books: the central bank line on Government opens Bank (UX19C's Statement
 view), and a household's books (mockup 11) are `HouseholdAccounts.statementFor`'s every line, as today's.
+
+## Flows (Sankeys)
+
+Drawn: Household money's (mockup 13, required) and Government's (mockup 14). Not drawn: Utilities' power made to
+who uses it, because the model splits what is asked by user (business 21.5 MW, the city's own 35.5 MW, at the
+peak) and not the power delivered; a Sankey there needs a read-only getter, the month's delivered MWh by user,
+named in UX20 for later and not built by it. Every width is a figure the page prints; where the model charges a
+flow the page does not print (the household's home fuel and parking), the band is hatched and has no figure.
 
 ## What the figures showed (CHECK)
 
@@ -194,13 +224,24 @@ Found while reading today's pages; each is for UX20's builder to settle, not a f
   `Crime.coverageOf` and `crimesAt`: it wants a model getter that the screen reads.
 - Government's "−$8k without the non-tax lines" has no getter of its own on `GovernmentView`.
 - Infrastructure's −$24.0k all-together cost is not one of Spending's lines today: a getter settles it.
+- A household's opened statement does not foot: its lines leave $142.4k, it prints $139k left over; the fees
+  `statementFor` charges carry the homes' fuel and the parking bays, which the page never prints.
 - The matrix's cell counts (`Household.households`) and the orphans' month are the model's but not on today's
   page; the months-of-cover view needs a getter.
 
-## New icons
+## Pictograms and new icons
 
-One: RIGHT, a chevron to the right (Lucide "chevron-right"), the arrow between the education ladder's steps;
-`ui/Icons.java` has its left twin, the path line's Back. Every other icon is today's.
+The rule (Jerus, 12-02): wherever the redesign names a sector, a building, a good, a service, a household shape, a
+tax or a page, its icon goes with it, in the rows, the chips, the doors, the Sankeys' labels and the matrix's rows
+and columns. Three are new, each an SVG path for `ui/Icons` in the frame's style:
+
+- **RIGHT**, a chevron to the right (Lucide "chevron-right"), the arrow between the education ladder's steps;
+  `ui/Icons` has its left twin, the path line's Back.
+- **PERSON**, one person (Lucide "user"), the single adult's row.
+- **COUPLE**, two people (Lucide "users"), the couple's row.
+
+Every other icon is today's: the shapes CHILD, BIRTH, BACKPACK, POPULATION, HOUSE_TWO, CANE, WHEELCHAIR, COIN,
+ALERT, OFFICES, HOUSE_HEART, BOOKS, CELL; the tiers WRENCH, GEAR, BOOKS, BRIEFCASE, FILES, GEM_TOWER.
 
 ## The queue line
 
