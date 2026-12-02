@@ -240,7 +240,10 @@ public class BuildingManager {
      * nonMaterialPricePerPoint() and the foreign contractor's price are struck on.
      */
     public double basePricePerPoint() {
-        return pricePerPointOf(this::nonMaterialCost);
+        // Found once in a reading of the advice (AP12, WorksValue's THE DEAREST READS): every order it quotes asks for it.
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? pricePerPointOf(this::nonMaterialCost)
+                : held.figure(WorksValue.Figure.BASE_PRICE_PER_POINT, () -> pricePerPointOf(this::nonMaterialCost));
     }
 
     /**
