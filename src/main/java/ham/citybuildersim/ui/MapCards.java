@@ -121,8 +121,13 @@ final class MapCards {
         draw();
     }
 
-    /** Esc on the plain ground: the card closes, else a set lit by hand goes out; false with neither. */
+    /** Esc on the plain ground: what is being placed stops, else the card closes, else a set lit by hand goes out; false with none. */
     private boolean escape() {
+        // (UX7) A kind being placed first: its page's card says so too.
+        if (ui.buildScreen.placing.stop()) {
+            ui.redraw();
+            return true;
+        }
         if (open != null) {
             close();
             return true;
@@ -186,7 +191,7 @@ final class MapCards {
        WHAT A PAGE LIGHTS
        ===================================================================== */
 
-    /** The set of the page on show, or null where it is about no building: a business's works, a system's kinds, the lines' and ports', the kinds on Build's order. */
+    /** The set of the page on show, or null where it is about no building: a business's works, a system's kinds, the lines' and ports', the kind picked on Build and those on its order. */
     MapBuildings.Lit pageSet() {
         Game g = ui.game;
         if (g == null) return null;
@@ -209,7 +214,10 @@ final class MapCards {
             }
             case "build": {
                 List<String> on = new ArrayList<>();
-                ui.buildScreen.orderQty.forEach((name, n) -> { if (n != null && n > 0) on.add(name); });
+                // (UX7) The kind whose card is at the page's foot, with those on the order.
+                String picked = ui.buildScreen.pickedOnPage();
+                if (picked != null) on.add(picked);
+                ui.buildScreen.orderQty.forEach((name, n) -> { if (n != null && n > 0 && !on.contains(name)) on.add(name); });
                 if (on.isEmpty()) return null;
                 return MapBuildings.of(g, "order|" + on, on.size() == 1 ? on.get(0) : "The kinds ordered", t -> on.contains(t.getName()));
             }
@@ -267,7 +275,10 @@ final class MapCards {
         // The card is kept under the wide sheet, where the map comes back with it; the office's tools and the menu put it away.
         if (map == null || map.landTools() || !map.grounded()) open = null;
         left = panel ? Frame.PANEL_WIDTH : 0;
-        lit = !plain ? null : held != null ? held.get() : panel ? pageSet() : null;
+        // (UX7) What is being placed goes on over the ground and beside Build's pages alone, with its kind lit.
+        ui.buildScreen.placing.place(mode);
+        MapBuildings.Lit placing = plain ? ui.buildScreen.placing.set() : null;
+        lit = !plain ? null : placing != null ? placing : held != null ? held.get() : panel ? pageSet() : null;
         if (map != null) map.light(lit);
         draw();
     }

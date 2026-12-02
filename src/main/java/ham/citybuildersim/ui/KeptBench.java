@@ -2287,7 +2287,7 @@ public final class KeptBench {
         return build(name, start, orders, java.util.Set.of());
     }
 
-    /** ...with the stat cards of these buildings pinned open. */
+    /** ...with the details of these buildings opened, the first of them picked. */
     public Page build(String name, String start, java.util.Map<String, Long> orders, java.util.Set<String> pins) {
         BuildScreen s = ui.buildScreen;
         return new Page(name, "handleAllBuildingMenus", () -> s.pool, pool -> {
@@ -2303,6 +2303,9 @@ public final class KeptBench {
             s.orderQty.putAll(orders);
             s.pinnedStats.clear();
             s.pinnedStats.addAll(pins);
+            s.panel.leaveCity();
+            s.placing.stop();
+            if (!pins.isEmpty()) s.panel.picked = pins.iterator().next();
         });
     }
 
@@ -2338,11 +2341,11 @@ public final class KeptBench {
         return out;
     }
 
-    /** The card nodes on the page now, in the order the page laid them out. */
-    private List<javafx.scene.layout.StackPane> cardNodes() {
-        List<javafx.scene.layout.StackPane> out = new ArrayList<>();
+    /** The buildings' tiles on the page now - the catalogue's rows in its wide form - in the order the page laid them out (BuildPanel.TILE). */
+    private List<Region> tileNodes() {
+        List<Region> out = new ArrayList<>();
         each(column, n -> {
-            if (n instanceof javafx.scene.layout.StackPane sp && sp.getPrefWidth() == BuildScreen.NEED_CARD) out.add(sp);
+            if (n instanceof Region r && r.getProperties().get(BuildPanel.TILE) instanceof String) out.add(r);
         });
         return out;
     }
@@ -2356,12 +2359,14 @@ public final class KeptBench {
         return found.isEmpty() ? null : found.get(0);
     }
 
-    /** How many cards the page now shows. */
-    public int buildCards() {
-        return cardNodes().size();
+    /** The buildings with a tile on the page, in the order it lays them out. */
+    public List<String> buildTileNames() {
+        List<String> out = new ArrayList<>();
+        for (Region r : tileNodes()) out.add((String) r.getProperties().get(BuildPanel.TILE));
+        return out;
     }
 
-    /** Whether the Build screen shows NEW on a template's card now (R5): its one rule, which the card, the category's dot and the strip all ask. */
+    /** Whether the Build screen shows NEW on a template's tile now (R5): its one rule, which the tile, the category's dot and the strip all ask. */
     public boolean buildShowsNew(BuildingsTemplate t) {
         return ui.buildScreen.showsNew(t);
     }
@@ -2381,7 +2386,7 @@ public final class KeptBench {
         return ui.buildScreen.shownNew();
     }
 
-    /** How many NEW chips the Build page shows (R5): the cards that say NEW in their heads. */
+    /** How many NEW marks the Build page shows (R5): the tiles that say NEW in their corners, and the card picked. */
     public int buildNewChips() {
         int[] n = {0};
         each(column, node -> {
@@ -2396,61 +2401,172 @@ public final class KeptBench {
         return l == null ? null : l.getText();
     }
 
-    /** The category chips on the Build page's strip that carry the discovery's dot (R5): the buttons whose graphic is the pair of dots, one of them the discovery's violet ringed, by their names. */
+    /** How many of those strips the page has (UX7). */
+    public int buildNewStrips() {
+        int[] n = {0};
+        each(column, node -> {
+            if (node instanceof Label l && l.getText() != null && l.getText().startsWith("New: ")) n[0]++;
+        });
+        return n[0];
+    }
+
+    /** The category buttons at the Build page's head that carry the discovery's dot (R5), ringed so that it is told from a need's, by their names. */
     public List<String> buildNewDots() {
         List<String> out = new ArrayList<>();
         each(column, node -> {
-            if (node instanceof javafx.scene.control.Button b && b.getGraphic() instanceof HBox pair
-                    && pair.getChildren().stream().anyMatch(k -> k.getStyle() != null && k.getStyle().contains("-fx-border-color: " + Palette.TEXT_HEAD))) {
-                out.add(b.getText());
+            if (node instanceof javafx.scene.layout.StackPane b && b.getProperties().get(BuildPanel.CATEGORY) instanceof String name
+                    && b.getChildren().stream().anyMatch(k -> k.getStyle() != null && k.getStyle().contains("-fx-border-color: " + Palette.TEXT_HEAD))) {
+                out.add(name);
             }
         });
         return out;
     }
 
-    /** How many cards on the Build page have the discovery's violet for their edge (R5). */
+    /** How many tiles on the Build page have the discovery's violet for their square's edge (R5). */
     public int buildNewEdges() {
         int[] n = {0};
-        for (javafx.scene.layout.StackPane card : cardNodes()) {
-            if (card.getStyle() != null && card.getStyle().contains("-fx-border-color: " + Palette.DISCOVERY)) n[0]++;
+        for (Region tile : tileNodes()) {
+            Node square = tile instanceof Pane p && !p.getChildren().isEmpty() ? p.getChildren().get(0) : null;
+            if (square != null && square.getStyle() != null && square.getStyle().contains("-fx-border-color: " + Palette.DISCOVERY)) n[0]++;
         }
         return n[0];
     }
 
-    /** The current label of a card's small or large positive step, rather than a fixed +10/+100 assumption. */
-    public String buildStepLabel(int card, boolean large) {
-        List<javafx.scene.layout.StackPane> cards = cardNodes();
-        if (card >= cards.size()) return null;
-        List<javafx.scene.control.Button> steps = new ArrayList<>();
-        each(cards.get(card), n -> {
-            if (n instanceof javafx.scene.control.Button b && b.isVisible() && b.isManaged()
-                    && b.getText().matches("\\+[0-9]+[kMBTPE]?")) steps.add(b);
-        });
-        return steps.isEmpty() ? null : steps.get(large ? steps.size() - 1 : 0).getText();
+    /** A building's tile picked, as its click does (the click then draws the page again). False when the page has no such tile. */
+    public boolean buildPick(int tile) {
+        List<String> names = buildTileNames();
+        return tile < names.size() && buildPick(names.get(tile));
     }
 
-    /** A press by the card's current step label, or ↺, with its actual repricing and order-bar refill. */
-    public boolean buildStep(int card, String glyph) {
-        if (glyph == null) return false;
-        List<javafx.scene.layout.StackPane> cards = cardNodes();
-        if (card >= cards.size()) return false;
-        javafx.scene.control.Button b = find(cards.get(card), javafx.scene.control.Button.class, x -> glyph.equals(x.getText()));
-        if (b == null) return false;
-        b.fire();
+    /** ...or by its name, wherever it is on the screen; none for null. */
+    public boolean buildPick(String building) {
+        ui.buildScreen.panel.picked = building;
         return true;
     }
+
+    /** The building picked, whose card is at the page's foot; null for none. */
+    public String buildPicked() {
+        return ui.buildScreen.panel.picked;
+    }
+
+    /** A click on a tile, as the pointer's, which draws the page again. False when the page has no tile of it. */
+    public boolean buildClick(String building) {
+        for (Region r : tileNodes()) {
+            if (!building.equals(r.getProperties().get(BuildPanel.TILE))) continue;
+            fireMouse(r, javafx.scene.input.MouseEvent.MOUSE_CLICKED, 5, 5, javafx.scene.input.MouseButton.PRIMARY, 1);
+            return true;
+        }
+        return false;
+    }
+
+    /** The count's field on the card at the page's foot; null with no card there. */
+    public javafx.scene.control.TextField buildField() {
+        return find(column, javafx.scene.control.TextField.class, f -> "1".equals(f.getPromptText()));
+    }
+
+    /** A count typed in the foot's field, with its actual repricing and order-bar refill. False when no card is there. */
+    public boolean buildType(String words) {
+        javafx.scene.control.TextField f = buildField();
+        if (f == null) return false;
+        f.setText(words);
+        return true;
+    }
+
+    /** The arrow up or down in the foot's count, as the player's key. */
+    public boolean buildArrow(boolean up) {
+        javafx.scene.control.TextField f = buildField();
+        if (f == null || f.getOnKeyPressed() == null) return false;
+        javafx.scene.input.KeyCode key = up ? javafx.scene.input.KeyCode.UP : javafx.scene.input.KeyCode.DOWN;
+        f.getOnKeyPressed().handle(new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", key, false, false, false, false));
+        return true;
+    }
+
+    /** The "×n" in a tile's corner, as the page shows it now; null with none dialled. */
+    public String buildMark(int tile) {
+        List<Region> tiles = tileNodes();
+        if (tile >= tiles.size()) return null;
+        Label l = find(tiles.get(tile), Label.class, x -> x.getText() != null && x.getText().matches("×[0-9.,]+[kMBTPE]?"));
+        return l == null ? null : l.getText();
+    }
+
+    /** The filters as the player sets them (the press then draws the page again): by the filter's name, and whether the city's own alone. */
+    public void buildShow(String filter, boolean mine) {
+        ui.buildScreen.panel.show = BuildTiles.Show.valueOf(filter);
+        ui.buildScreen.panel.mine = mine;
+    }
+
+    /** The sort, as the player sets it, by its name. */
+    public void buildSort(String by) {
+        ui.buildScreen.panel.sort = BuildTiles.Sort.valueOf(by);
+    }
+
+    /** Every family folded, or none. */
+    public void buildFold(boolean all) {
+        ui.buildScreen.panel.folded.clear();
+        if (all) ui.buildScreen.panel.folded.addAll(java.util.EnumSet.allOf(BuildingLook.Family.class));
+    }
+
+    /** What the filter may be. */
+    public static List<String> buildFilters() {
+        return java.util.Arrays.stream(BuildTiles.Show.values()).map(Enum::name).toList();
+    }
+
+    /** ...and the sort. */
+    public static List<String> buildSorts() {
+        return java.util.Arrays.stream(BuildTiles.Sort.values()).map(Enum::name).toList();
+    }
+
+    /* ----- pressed, as the player's pointer and keys do (UX7) ----- */
+
+    /** A family's header clicked, by its name: folds or unfolds it. False when the page has none such. */
+    public boolean buildPressFamily(String name) {
+        return clicked(find(column, Region.class, r -> r.getProperties().get(BuildPanel.FAMILY) instanceof BuildingLook.Family f && f.label().equals(name)));
+    }
+
+    /** Whether a family's header says words, in a label of its own. */
+    public boolean buildFamilySays(String name, String words) {
+        Region head = find(column, Region.class, r -> r.getProperties().get(BuildPanel.FAMILY) instanceof BuildingLook.Family f && f.label().equals(name));
+        return head != null && find(head, Label.class, l -> words.equals(l.getText())) != null;
+    }
+
+    /** A filter clicked - "All", "Needed now", "Can staff", "The city's own" - or a column's head of the catalogue, by the words it starts with. */
+    public boolean buildPress(String words) {
+        return clicked(find(column, Label.class, l -> l.getText() != null && l.getText().startsWith(words) && l.getOnMouseClicked() != null));
+    }
+
+    private static boolean clicked(Node n) {
+        if (n == null) return false;
+        click(n);
+        return true;
+    }
+
+    /** Enter on the page (UserInterface's key filter): whether there was anything to build. */
+    public boolean buildEnter() { return ui.buildScreen.buildPending(); }
+
+    /** ...and Backspace: whether anything was cleared. */
+    public boolean buildBackspace() { return ui.buildScreen.clearPending(); }
+
+    /** Whether the keys' caption is on the page. */
+    public boolean buildHint() {
+        Label l = find(column, Label.class, x -> x.getText() != null && x.getText().startsWith("↵ builds"));
+        return l != null && l.isVisible() && l.isManaged();
+    }
+
+    /** What the page's buttons say, each Build among them: the card's and the order bar's. */
+    public List<String> buildPresses() {
+        List<String> out = new ArrayList<>();
+        each(column, n -> {
+            if (n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null && b.press().main().startsWith("Build")) out.add(b.press().main());
+        });
+        return out;
+    }
+
+    /** A ring opened from another screen's door (BuildScreen.openOn()), by its place on a city category. */
+    public void buildOpenOn(String category, int i) { ui.buildScreen.openOn(BuildAdvice.measuresOf(category).get(i)); }
 
     /** The count a building has dialled up on its card. */
     public long buildOrdered(String building) {
         return ui.buildScreen.orderQty.getOrDefault(building, 0L);
-    }
-
-    /** The count on the face of a card's stepper, as the page shows it now; null when the page has no such card. */
-    public String buildCount(int card) {
-        List<javafx.scene.layout.StackPane> cards = cardNodes();
-        if (card >= cards.size()) return null;
-        Label l = find(cards.get(card), Label.class, x -> x.getText() != null && x.getText().matches("[0-9]+") && x.getMinWidth() == 30);
-        return l == null ? null : l.getText();
     }
 
     /** Whether the page shows a label with exactly these words (the order bar's line of the order, "3 × Walk-in Clinic"). */
@@ -2458,11 +2574,15 @@ public final class KeptBench {
         return find(column, Label.class, x -> words.equals(x.getText())) != null;
     }
 
-    /** A click on a card's (i), as the pointer's: its stat card pinned open, or let go. False when the page has no such card. */
-    public boolean buildPin(int card) {
-        List<javafx.scene.layout.StackPane> cards = cardNodes();
-        if (card >= cards.size()) return false;
-        Label info = find(cards.get(card), Label.class, x -> "i".equals(x.getText()) && x.getOnMouseClicked() != null);
+    /** A building's details opened under its card, or put away, as the card's (i) does (the click then draws the page again). */
+    public void buildDetails(String building, boolean open) {
+        if (open) ui.buildScreen.pinnedStats.add(building);
+        else ui.buildScreen.pinnedStats.remove(building);
+    }
+
+    /** A click on the card's (i), as the pointer's, which draws the page again. False with no card at the foot. */
+    public boolean buildInfo() {
+        Label info = find(column, Label.class, x -> "i".equals(x.getText()) && x.getOnMouseClicked() != null);
         if (info == null) return false;
         fireMouse(info, javafx.scene.input.MouseEvent.MOUSE_CLICKED, 5, 5, javafx.scene.input.MouseButton.PRIMARY, 1);
         return true;
@@ -2474,37 +2594,23 @@ public final class KeptBench {
     }
 
     /**
-     * A Build card's order as the last draw laid it (QN1, NewUnitCheck 7): the building it orders, its reprice, its Build
-     * button and its small steps down and up (BuildScreen.orderControls(), Pieces.countSteps()). The nodes are kept draw after
-     * draw and carry the last draw's closures, so a caller can hold them through a month and a changed fitting input and press
-     * them there, as a player does; the reprice is the last draw's own, made afresh at each.
+     * The order on the Build page's card as the last draw laid it (QN1, NewUnitCheck 7; UX7: the card of the building picked, at the
+     * page's foot): the building it orders, its reprice, its Build button and its count's field (BuildScreen.orderControls()). The nodes
+     * are kept draw after draw and carry the last draw's closures, so a caller can hold them through a month and a changed fitting input
+     * and press them there, as a player does; the reprice is the last draw's own, made afresh at each.
      */
-    public record BuildOrder(BuildingsTemplate template, Runnable reprice, Node button,
-                             javafx.scene.control.Button less, javafx.scene.control.Button more) { }
+    public record BuildOrder(BuildingsTemplate template, Runnable reprice, Node button, javafx.scene.control.TextField count) { }
 
-    /** The order on the card of this building, as the last draw laid it; null when the page has no card of it. */
+    /** The order on the card of this building, as the last draw laid it; null unless it is the one picked. */
     public BuildOrder buildOrder(String building) {
-        List<BuildScreen.PageCard> cards = ui.buildScreen.pageCards;
-        List<javafx.scene.layout.StackPane> nodes = cardNodes();
-        for (int i = 0; i < cards.size() && i < nodes.size(); i++) {
-            if (!cards.get(i).template().getName().equals(building)) continue;
-            Pieces.ActionButton button = find(nodes.get(i), Pieces.ActionButton.class,
+        if (!building.equals(buildPicked())) return null;
+        for (BuildScreen.PageCard c : ui.buildScreen.pageCards) {
+            if (!c.template().getName().equals(building)) continue;
+            Pieces.ActionButton button = find(column, Pieces.ActionButton.class,
                     b -> b.press() != null && b.press().main() != null && b.press().main().startsWith("Build"));
-            // The count's row: the big and small steps down, the count, the small and big steps up (Pieces.countSteps()), then
-            // the card's spacer and, while there is an order, its reset (BuildScreen.orderControls()).
-            HBox steps = find(nodes.get(i), HBox.class, h -> h.getChildren().size() >= 5 && h.getChildren().get(2) instanceof Label
-                    && h.getChildren().get(0) instanceof javafx.scene.control.Button && h.getChildren().get(1) instanceof javafx.scene.control.Button
-                    && h.getChildren().get(3) instanceof javafx.scene.control.Button && h.getChildren().get(4) instanceof javafx.scene.control.Button);
-            return new BuildOrder(cards.get(i).template(), cards.get(i).reprice(), button,
-                    steps == null ? null : (javafx.scene.control.Button) steps.getChildren().get(1),
-                    steps == null ? null : (javafx.scene.control.Button) steps.getChildren().get(3));
+            return new BuildOrder(c.template(), c.reprice(), button, buildField());
         }
         return null;
-    }
-
-    /** A press of a stepper, as the pointer's click fires it: its action, the one the last draw set (Pieces.stepper()). */
-    public static void press(javafx.scene.control.Button b) {
-        b.fire();
     }
 
     /** A primary click on a node, as the pointer's: a Build button's press runs on the click (Pieces.ActionButton). */
@@ -2517,7 +2623,7 @@ public final class KeptBench {
         return find(column, Label.class, x -> x.getText() != null && x.getText().contains(part)) != null;
     }
 
-    /** What is dialled up on a building's card now (BuildScreen.orderQty). */
+    /** What is dialled up of a building now (BuildScreen.orderQty). */
     public long buildDialled(String building) {
         return ui.buildScreen.orderQty.getOrDefault(building, 0L);
     }
@@ -2532,7 +2638,7 @@ public final class KeptBench {
         return ui.buildScreen.groupSubtitle(group);
     }
 
-    /** A card's sentences, as its stat cover lays them (BuildScreen.whatItDoes(t, unit)): of the card's new unit. */
+    /** A card's sentences, as its details lay them (BuildScreen.whatItDoes(t, unit)): of the card's new unit. */
     public List<String> buildWhatItDoes(ham.citybuildersim.BuildCard.Figures f) {
         return ui.buildScreen.whatItDoes(f.template(), f.newUnit());
     }
@@ -2542,52 +2648,13 @@ public final class KeptBench {
         return ui.buildScreen.pinnedStats.contains(building);
     }
 
-    /**
-     * The pointer over the first card's (i): its stat cover shown by the (i)'s own mouse-entered, the page drawn kept again
-     * (`redraw`) and the cover looked at; then the pointer gone with its mouse-exited run, the page drawn again; then the pointer
-     * gone without one (a pointer that left while the page was being drawn is told nothing) and the page drawn again. Null when
-     * card, (i) and cover were the same nodes each time and the cover was shown while the pointer was over the (i) and hidden
-     * once it was gone; else what differed. ABSENT when the page has no card.
-     */
-    public String hoverCover(Runnable redraw) throws Exception {
-        List<javafx.scene.layout.StackPane> cards = cardNodes();
-        if (cards.isEmpty()) return ABSENT;
-        javafx.scene.layout.StackPane card = cards.get(0);
-        Label info = find(card, Label.class, x -> "i".equals(x.getText()) && x.getOnMouseEntered() != null);
-        Node cover = card.getChildren().size() > 1 ? card.getChildren().get(1) : null;
-        if (info == null || cover == null) return "the first card has no (i) and cover to hover";
-        if (cover.isVisible()) return "the cover was shown before the pointer came (a pinned stat card)";
-        hover(info, true);
-        info.getOnMouseEntered().handle(mouse(javafx.scene.input.MouseEvent.MOUSE_ENTERED, 5, 5, javafx.scene.input.MouseButton.NONE, 0));
-        if (!cover.isVisible()) return "the (i)'s own mouse-entered did not show the cover";
-        redraw.run();
-        passes();
-        if (cardNodes().isEmpty() || cardNodes().get(0) != card) return "the card under the pointer was handed away or made new by the redraw";
-        if (card.getChildren().get(1) != cover || card.getChildren().get(2) != info) return "the cover or the (i) was made new by the redraw";
-        if (!cover.isVisible()) return "the pointer over the (i) and the draw hid the cover";
-        hover(info, false);
-        info.getOnMouseExited().handle(mouse(javafx.scene.input.MouseEvent.MOUSE_EXITED, 5, 5, javafx.scene.input.MouseButton.NONE, 0));
-        redraw.run();
-        passes();
-        if (cover.isVisible()) return "the pointer gone with a mouse-exited, the draw left the cover shown";
-        hover(info, true);
-        info.getOnMouseEntered().handle(mouse(javafx.scene.input.MouseEvent.MOUSE_ENTERED, 5, 5, javafx.scene.input.MouseButton.NONE, 0));
-        hover(info, false);
-        redraw.run();
-        passes();
-        if (card.getChildren().get(1) != cover) return "the cover was made new by the redraw";
-        if (cover.isVisible()) return "the pointer gone with no mouse-exited, the draw left the cover shown";
-        return null;
-    }
-
     /** The Build screen shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). */
     public void showBuild() {
         ensureWindow();
         BuildScreen s = ui.buildScreen;
         BuildAdvice.Category c = BuildAdvice.category(s.buildCategory);
         if (c == null) s.showOverview();
-        else if (c.cityBuilds()) s.showCityCategory(c);
-        else s.showMarketCategory(c);
+        else s.showCityCategory(c);
     }
 
     /** The stopped pages' kinds, by the way the model refuses an order. */
@@ -3061,8 +3128,8 @@ public final class KeptBench {
      * The first node of a kind on the page, or null: "rowGoes" (City History's row that moves the chart), "door"
      * (Pieces.door: words and a "›"), "limitCell" (a vitals cell that is a door), "chartCardHead" (a chart card's name,
      * a click on it opens the chart), "landRow" (an offer's row), "oreCard" (the land office's ore card), "doorCard"
-     * (Services' card made a door), and since KP3 Build's "jobTile" (the Overview's tile for a city category), "marketTile" (its row's tile for a market
-     * category) and "ringCard" (a small ring card that is not the one picked, on a category with many rings: Education's), and since KP4 the
+     * (Services' card made a door), and since KP3 Build's "jobTile" (the wide Overview's tile for a city category) and "marketTile" (its row's tile for a market
+     * category), since UX7 its "buildTile" (a building's tile), "buildRow" (its row in the catalogue), "buildCategory" (a category's button) and "buildFamily" (a family's header), and since KP4 the
      * Sectors list's "sectorCard" (a business's card), since KP5 the money screens' "bankCard", "rungName", "financeCard", "bookRow" and "sheetRow" (UX11: a table's row that opens),
      * and since KP6 "ringKeyRow", "bridgeRow", "rankRow", "mirrorGround" and "policyRow".
      */
@@ -3082,8 +3149,10 @@ public final class KeptBench {
                         && style.contains("-fx-cursor: hand");
                 case "jobTile" -> n instanceof VBox && n.getOnMouseClicked() != null && style.contains("-fx-border-width: 3 1 1 1");
                 case "marketTile" -> n instanceof HBox && n.getOnMouseClicked() != null && style.contains("-fx-padding: 8 8 8 8; -fx-background-color: " + Palette.PANEL);
-                case "ringCard" -> n instanceof HBox && n.getOnMouseClicked() != null && style.contains("-fx-padding: 8 8 8 8; -fx-background-radius: 8")
-                        && style.contains("-fx-background-color: " + Palette.RAISED);
+                case "buildTile" -> n instanceof VBox && n.getProperties().containsKey(BuildPanel.TILE);
+                case "buildRow" -> n instanceof HBox && n.getProperties().containsKey(BuildPanel.TILE);
+                case "buildCategory" -> n.getProperties().containsKey(BuildPanel.CATEGORY);
+                case "buildFamily" -> n.getProperties().containsKey(BuildPanel.FAMILY);
                 case "sectorCard" -> n instanceof VBox && n.getOnMouseClicked() != null
                         && style.contains("-fx-padding: 12; -fx-cursor: hand; -fx-background-color: " + Palette.RAISED);
                 // KP5: the Bank's door cards (BankScreen.doorCard), a rung's name on the rate ladder (a door with " ›", in a row of the ladder),
@@ -3127,18 +3196,23 @@ public final class KeptBench {
         redraw.run();
         passes();
         if (hoverTarget(kind) != n) return "the node under the pointer was handed away or made new by the redraw";
-        String over = n.getStyle();
+        String over = look(n).getStyle();
         n.getOnMouseEntered().handle(mouse(javafx.scene.input.MouseEvent.MOUSE_ENTERED, 5, 5, javafx.scene.input.MouseButton.NONE, 0));
-        if (!java.util.Objects.equals(over, n.getStyle())) return "under the pointer the draw left " + clip(over) + " where its own mouse-entered sets " + clip(n.getStyle());
+        if (!java.util.Objects.equals(over, look(n).getStyle())) return "under the pointer the draw left " + clip(over) + " where its own mouse-entered sets " + clip(look(n).getStyle());
         hover(n, false);
         redraw.run();
         passes();
         if (hoverTarget(kind) != n) return "the node the pointer left was handed away or made new by the redraw";
-        String rest = n.getStyle();
+        String rest = look(n).getStyle();
         n.getOnMouseExited().handle(mouse(javafx.scene.input.MouseEvent.MOUSE_EXITED, 5, 5, javafx.scene.input.MouseButton.NONE, 0));
-        if (!java.util.Objects.equals(rest, n.getStyle())) return "off the pointer the draw left " + clip(rest) + " where its own mouse-exited sets " + clip(n.getStyle());
+        if (!java.util.Objects.equals(rest, look(n).getStyle())) return "off the pointer the draw left " + clip(rest) + " where its own mouse-exited sets " + clip(look(n).getStyle());
         if (java.util.Objects.equals(over, rest)) return "the hover changes nothing in the node's style, so there is no look to keep";
         return null;
+    }
+
+    /** The node whose style a hover sets: the node itself, or the square of a building's tile (UX7). */
+    private static Node look(Node n) {
+        return n instanceof VBox tile && tile.getProperties().containsKey(BuildPanel.TILE) ? tile.getChildren().get(0) : n;
     }
 
     /**
