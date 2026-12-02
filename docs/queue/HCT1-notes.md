@@ -22,7 +22,12 @@ an entire group. The emergency doubling still includes a vacant paid half where
   only as an ordering, so these are the actual equivalent choices. Nominal money
   is no longer an identity. A common monetary scale was tried and rejected:
   the caused 48-rotation fixture below exposes its own unit-dependent boundary.
-  Actual score, budgets, asks, bills and quantities remain unchanged.
+  The score formula, budgets, asks, bills and quantities remain unchanged.
+  Resolve last-bit utility ties with the existing packing bound on the final
+  cost subtraction's operand magnitude, `abs(score) + costPenalty`; this also
+  covers cancellation. Adjacent scores within their summed bounds share a rank.
+  Both graph edge sorts consume these same ranks, then the original rotated key,
+  so a representative cannot reintroduce a last-bit preference after grouping.
 - ★ Emergency graph membership uses `FamilyModel.packingRounding` against the
   original source quantity, including the five-to-one group's source and later
   doubling guests. A subtraction residue represents nobody; retaining it as a
@@ -308,6 +313,45 @@ the incompatible-family studio, rent-sum and recurring-sum cases each move .5
 door. Exact raw score ties are themselves unstable in the last bit after a unit
 change; the profile must resolve utility arithmetic's rounding too. Five older
 decade assertions remain red. This intermediate candidate is not ready.
+
+Read-only source review by HCT1-owner confirms the profile contains every
+physical/suitability field and complete eligible order needed for the graph's
+quotient, including completion's original residual capacities and normal-cost
+classification. It also identifies raw-score tie arithmetic as a remaining
+unit-invariance risk. The utility-rounding mend above addresses that risk;
+hard affordability is still compared exactly before a score is admitted.
+
+The utility-rounded profile passes all nine original key assertions, the new
+48-rotation former-band-edge fixture and all twelve world-city rows. Seven
+older decade gaps remain: output 9.88e-7, annual output 4.35e-7, rent 4.87e-8,
+price level 1.58e-6, currency 4.20e-6, treasury 7.65e-9 and bank 2.38e-7.
+Kept log `target/HCT1-denom-ordinal-rounding.txt`, box round trip 59 seconds.
+These are measured sizes, not yet grounds for an outside-batch exemption.
+
+The same saved 24 inputs give this intermediate profile a median .938483 ms
+per clear (22.523600 ms/24, 223.098300 ms/216), slower than main's .853183 ms.
+★ Omit inactive demand rows from profile storage and offer-column hashing:
+they are uniformly unavailable and cannot distinguish any offer. This removes
+work, not an edge or capacity. No faster timing is claimed until measured.
+
+The helper's bound review identifies two further analytical counterexamples:
+neighbor-to-neighbor overlap can chain into an over-wide tie; a nonfinite
+area penalty can make both the score gap and its error infinite. The new
+actual-clear fixtures are run before their mend. ★ Bound each class against
+its first/highest score and preserve exact ordering for nonfinite scores.
+The dimensionless tie policy applies to all physical classes: a physical-versus-
+cost preference within the final subtraction's arithmetic bound is unresolved,
+while a difference outside it retains its order. Physical attributes still
+remain in both signatures, and a separate two-budget fixture protects different
+cost sensitivities' genuinely different preferred homes.
+
+Both analytical counterexamples reproduce as the only two new assertion
+failures in the full HousingChoiceCheck (box return 21 seconds, compile 13):
+`a negligible bridge cannot erase the endpoints' strict preference` and
+`an infinite area penalty never ties a finite alternative`. The different-
+budget preference guard and every earlier assertion pass. Kept log:
+`target/HCT1-choice-ordinal-counterexamples.txt`. Neither fixture nor premise
+is moved by the following anchor/nonfinite mend.
 
 ## For the manual
 

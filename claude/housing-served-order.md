@@ -2,8 +2,8 @@
 
 A currency reform changes the figures on a bill without changing who gets a
 home. Housing now groups households and homes by their physical attributes,
-eligible choices and complete preference order, including ties, in both matching
-passes. Exact affordability edges still decide whether a household can pay;
+eligible choices and complete preference order, including ties to rounding, in
+both matching passes. Exact affordability edges still decide whether a household can pay;
 budgets, asks and actual rental bills are retained. Monetary grouping bands were
 rejected because changing the unit could move an amount across their boundary.
 

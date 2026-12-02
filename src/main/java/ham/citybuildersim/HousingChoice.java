@@ -358,39 +358,48 @@ public final class HousingChoice {
     }
     private record OfferSignature(int capacity,int bedrooms,double area,double quality,double garden,boolean stepFree,int people,PreferenceKey preferences) { }
     /** Physical attributes and the complete eligible preference order define a group's actual choices. */
-    private record Grouping(List<Demand> ds,List<Offer> os,int[][] preferences,double[] activeDemand,double demandRounding) {
-        boolean demandActive(int i){return activeDemand[i]>demandRounding;}
+    private record Grouping(List<Demand> ds,List<Offer> os,int[][] preferences,int[] activeRows) {
+        boolean demandActive(int i){return preferences[i]!=null;}
+        int preference(int i,int j){return preferences[i][j];}
         DemandSignature demand(int i){
             Demand d=ds.get(i);
             return new DemandSignature(d.size(),d.children(),d.retired(),d.tier(),d.young(),new PreferenceKey(preferences[i]));
         }
         OfferSignature offer(int j){
-            Offer o=os.get(j);int[] column=new int[ds.size()];
-            for(int i=0;i<ds.size();i++)column[i]=preferences[i][j];
+            Offer o=os.get(j);int[] column=new int[activeRows.length];
+            for(int i=0;i<activeRows.length;i++)column[i]=preferences[activeRows[i]][j];
             return new OfferSignature(o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.people(),new PreferenceKey(column));
         }
     }
     /** Ordinal utility, including ties and exact affordability, is independent of a nominal money key. */
     private static Grouping grouping(List<Demand> ds,List<Offer> os,double[] demand,double[] supply,boolean emergency){
         double rounding=FamilyModel.packingRounding(ds.stream().mapToDouble(Demand::count).sum());
-        int[][] preferences=new int[ds.size()][os.size()];
-        double[] scores=new double[os.size()];List<Integer> order=new ArrayList<>();
+        int active=0;for(double n:demand)if(n>rounding)active++;
+        int[][] preferences=new int[ds.size()][];int[] activeRows=new int[active];int next=0;
+        double[] scores=new double[os.size()],roundingErrors=new double[os.size()];List<Integer> order=new ArrayList<>();
         for(int i=0;i<ds.size();i++){
-            Arrays.fill(preferences[i],-1);
             if(demand[i]<=rounding)continue;
+            activeRows[next++]=i;preferences[i]=new int[os.size()];Arrays.fill(preferences[i],-1);
             order.clear();Demand d=ds.get(i);
             for(int j=0;j<os.size();j++)if(supply[j]>0&&suitable(d,os.get(j),emergency)&&affordable(d,os.get(j))){
-                scores[j]=score(d,os.get(j));order.add(j);
+                Offer o=os.get(j);scores[j]=score(d,o);
+                // Currency changes only the final cost/budget subtraction. Bound its operands,
+                // including cancellation, rather than interpreting a last-bit utility residue as a preference.
+                double cost=BUDGET_WEIGHT*(d.budget()>0?(o.rent()+o.recurring())/d.budget():0);
+                roundingErrors[j]=FamilyModel.packingRounding(Math.abs(scores[j])+cost);
+                order.add(j);
             }
             order.sort(Comparator.<Integer>comparingDouble(j->scores[j]).reversed());
             int rank=0;
             for(int k=0;k<order.size();k++){
                 int j=order.get(k);
-                if(k>0&&Double.compare(scores[j],scores[order.get(k-1)])!=0)rank++;
+                if(k>0){int previous=order.get(k-1);
+                    if(scores[previous]-scores[j]>roundingErrors[previous]+roundingErrors[j])rank++;
+                }
                 preferences[i][j]=rank;
             }
         }
-        return new Grouping(ds,os,preferences,demand,rounding);
+        return new Grouping(ds,os,preferences,activeRows);
     }
     /** A subtraction residue is measured against its original source, before it can create a graph node. */
     private static double residual(double left,double source){return left<=FamilyModel.packingRounding(source)?0:Math.max(0,left);}
@@ -407,8 +416,8 @@ public final class HousingChoice {
         for(int a=0;a<hn;a++){for(int i:hs.get(a))nh[a]+=need[i];edge(graph,0,1+a,nh[a]);}
         for(int b=0;b<tn;b++){for(int j:ts.get(b))nt[b]+=free[j];edge(graph,1+hn+b,sink,nt[b]);}
         for(int a=0;a<hn;a++){
-            Demand d=ds.get(hs.get(a).getFirst()); List<Integer> rank=new ArrayList<>();for(int b=0;b<tn;b++)rank.add(b);
-            rank.sort(Comparator.<Integer>comparingDouble(b->score(d,os.get(ts.get(b).getFirst()))).reversed()
+            int representative=hs.get(a).getFirst();Demand d=ds.get(representative); List<Integer> rank=new ArrayList<>();for(int b=0;b<tn;b++)rank.add(b);
+            rank.sort(Comparator.<Integer>comparingInt(b->grouping.preference(representative,ts.get(b).getFirst()))
                     .thenComparingLong(b->rotatedKey(os.get(ts.get(b).getFirst()).key().toString(),month)));
             for(int b:rank){Offer o=os.get(ts.get(b).getFirst());if(suitable(d,o,emergency)&&affordable(d,o))links[a][b]=edge(graph,1+a,1+hn+b,Math.min(nh[a],nt[b]));}
         }
@@ -453,8 +462,8 @@ public final class HousingChoice {
         for(int a=0;a<hn;a++){double left=0;for(int i:hs.get(a)){nh[a]+=originalH[i];left+=need[i];}edge(graph,0,1+a,left);}
         for(int b=0;b<tn;b++){double left=0;for(int j:ts.get(b)){nt[b]+=originalT[j];left+=free[j];}edge(graph,1+hn+b,sink,left);}
         for(int a=0;a<hn;a++){
-            Demand d=ds.get(hs.get(a).getFirst());List<Integer> rank=new ArrayList<>();for(int b=0;b<tn;b++)rank.add(b);
-            rank.sort(Comparator.<Integer>comparingDouble(b->score(d,os.get(ts.get(b).getFirst()))).reversed()
+            int representative=hs.get(a).getFirst();Demand d=ds.get(representative);List<Integer> rank=new ArrayList<>();for(int b=0;b<tn;b++)rank.add(b);
+            rank.sort(Comparator.<Integer>comparingInt(b->grouping.preference(representative,ts.get(b).getFirst()))
                     .thenComparingLong(b->rotatedKey(os.get(ts.get(b).getFirst()).key().toString(),month)));
             for(int b:rank){Offer o=os.get(ts.get(b).getFirst());if(!suitable(d,o,true)||!affordable(d,o))continue;
                 Edge e=costEdge(graph,1+a,1+hn+b,Math.min(nh[a],nt[b]),suitable(d,o,false)?-1:0);links[a][b]=e;
