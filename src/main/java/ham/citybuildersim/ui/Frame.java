@@ -145,6 +145,9 @@ final class Frame {
 
     /** What stands over the map on the ground (UX5): the clicked building's card and the lit set's legend. */
     final MapCards cards;
+    /** UX14's crowned shell, kept beside the panel and clear of the zoom. */
+    final BottomConsole console;
+    private final Label quickDoor;
 
     Frame(UserInterface ui, ScrollPane page) {
         this.ui = ui;
@@ -152,6 +155,7 @@ final class Frame {
         this.cards = new MapCards(ui);
         this.needs = new NeedsBar(ui);
         this.ticket = new BorrowTicket(ui, this);
+        this.console = new BottomConsole(ui, this);
         // Under the alert row, right of the panel; its own height and no more than the stage has.
         borrowDock.setMinSize(0, 0);
         borrowDock.setPrefWidth(BorrowScreen.QUOTE_WIDTH);
@@ -198,6 +202,12 @@ final class Frame {
             if (m != null) keyShown(!m.legendShown());
         });
         zoom.getChildren().addAll(in, out, legendDoor);
+        Label lenses = zoomButton(Icons.LAYERS, "Map lenses: power, water, needs, land, freight and districts");
+        lenses.setOnMouseClicked(e -> console.open("lenses"));
+        zoom.getChildren().add(lenses);
+        quickDoor = zoomButton(Icons.BUILD, "Quick build");
+        quickDoor.setOnMouseClicked(e -> console.open("quick"));
+        zoom.getChildren().add(quickDoor);
         zoom.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         zoom.setPickOnBounds(false);
         StackPane.setAlignment(zoom, Pos.BOTTOM_RIGHT);
@@ -270,6 +280,8 @@ final class Frame {
         if (seen != null) seen.cover(seen.grounded() && (now == WIDE || now == MENU));
         Pieces.showIf(zoom, grounded && !cinematic && now != MENU);
         if (grounded) lightLegendDoor(map.legendShown());
+        Pieces.showIf(quickDoor, ui.prefs.getConsoleLeft() != ham.citybuildersim.GamePrefs.ConsoleWing.QUICK_BUILD
+                && ui.prefs.getConsoleRight() != ham.citybuildersim.GamePrefs.ConsoleWing.QUICK_BUILD);
         // W, A, S and D and the map's card keys while the map is in front of the page or beside the panel; under the wide sheet the keys are the page's.
         ui.panKeysTo(grounded && (now == ON_GROUND || now == PANEL) ? map : null);
         // ...and the map in sight draws what the redraw brought, a month or a building, though its pump had stopped with
@@ -288,6 +300,7 @@ final class Frame {
         Pieces.showIf(borrowDock, now == PANEL && borrowing() && !cinematic);
         ticket.place(now == ON_GROUND && GROUND.equals(screen) && !tools && !cinematic, now == PANEL || now == WIDE);
         cards.place(modeName());
+        console.place(grounded && !cinematic && !tools && (now == ON_GROUND || now == PANEL), now == PANEL);
     }
 
     /** The sheet laid for a mode, when the mode changes. */
@@ -374,7 +387,7 @@ final class Frame {
     boolean escapeTakes() {
         String screen = ui.currentScreen;
         if (UserInterface.isGameMenu(screen)) return false;
-        if (mode == WIDE || mode == PANEL || ticket.showing()) return true;
+        if (mode == WIDE || mode == PANEL || ticket.showing() || console.showingCard()) return true;
         MapView map = ui.game == null ? null : ui.landScreen.mapView();
         return map != null && map.landTools();
     }
@@ -387,7 +400,9 @@ final class Frame {
      */
     boolean escape() {
         if (!escapeTakes()) return false;
-        if (ticket.showing()) {
+        if (console.escape()) {
+            // The page and map keep their place while the console's card closes.
+        } else if (ticket.showing()) {
             ticket.close();
         } else if (mode == WIDE && narrowPage()) {
             widen(false);
@@ -444,6 +459,7 @@ final class Frame {
         alerts.unpoint();
         borrowPool.forget();
         borrowDock.getChildren().clear();
+        console.forget(keepsCards);
         if (keepsCards) {
             ticket.redrawn();
             cards.redrawn();

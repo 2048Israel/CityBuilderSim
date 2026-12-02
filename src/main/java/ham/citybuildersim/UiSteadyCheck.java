@@ -2,6 +2,7 @@ package ham.citybuildersim;
 
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.SteadyBench;
+import ham.citybuildersim.ui.ConsoleBench;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -106,6 +107,12 @@ public class UiSteadyCheck {
         }
         List<String> pages = bench.pages();
         out.println("the window at " + bench.size() + ", the playtest's young town at month " + g.getMonth() + ", " + pages.size() + " pages");
+
+        fails += ConsoleBench.run(g, out);
+        if (Boolean.getBoolean("cbs.consoleOnly")) {
+            bench.close();
+            return;
+        }
 
         int[] movedPages = {0}, madePages = {0}, grewPages = {0}, placePages = {0};
         StringBuilder s1 = new StringBuilder(), s2 = new StringBuilder(), s3 = new StringBuilder(), s4 = new StringBuilder(), s5 = new StringBuilder();

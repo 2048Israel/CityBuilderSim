@@ -748,6 +748,38 @@ final class BuildPanel {
         return tile;
     }
 
+    /** The same tile's compact second door in the console (UX14), without the page's selection/scroll registrations. */
+    VBox consoleTile(BuildTiles.Tile t, String why, Runnable place) {
+        BuildingLook.Look look = BuildingLook.of(t.template());
+        StackPane square = Kept.stack(icon(look.icon(), look.colour(), 22));
+        square.setMinSize(38, 38);
+        Pieces.prefSize(square, 38, 38);
+        square.setMaxSize(38, 38);
+        square.setStyle("-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1.5; -fx-background-color: "
+                + tint(look.colour(), t.none() ? .05 : .16) + "; -fx-border-style: " + (t.none() ? "segments(4, 3)" : "solid")
+                + "; -fx-border-color: " + tint(look.colour(), .7) + ";");
+        HBox counts = Kept.row(3);
+        counts.setAlignment(Pos.BOTTOM_LEFT);
+        if (t.onSite().citys() > 0) counts.getChildren().add(coming(t.onSite().citys(), Palette.BUILDING));
+        if (t.onSite().markets() > 0) counts.getChildren().add(coming(t.onSite().markets(), Palette.BUSINESS));
+        if (!t.none()) counts.getChildren().add(count(t.figures().owned(), t.citys() ? Palette.BUILDING : Palette.BUSINESS));
+        square.getChildren().add(counts);
+        Label name = Kept.label(t.name());
+        name.setWrapText(true);
+        name.setTextAlignment(TextAlignment.CENTER);
+        name.setAlignment(Pos.TOP_CENTER);
+        name.setMaxWidth(CELL);
+        name.setStyle(Palette.words(8, Palette.TEXT_LABEL));
+        VBox tile = Kept.column(2, square, name);
+        tile.setAlignment(Pos.TOP_CENTER);
+        tile.setMinWidth(CELL); tile.setPrefWidth(CELL); tile.setMaxWidth(CELL);
+        tile.setStyle("-fx-cursor: hand;");
+        tile.setAccessibleText(t.name());
+        Kept.tip(tile, why + " · " + tipWords(t) + " · click to place one on the map", 300);
+        Kept.give(tile.onMouseClickedProperty(), e -> { place.run(); e.consume(); });
+        return tile;
+    }
+
     /** How many are dialled, as a tile's corner and a folded family's header say it. */
     private static Label dialled() {
         Label l = Kept.label("");
