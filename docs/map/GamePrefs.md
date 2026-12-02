@@ -1,4 +1,4 @@
-# GamePrefs.java - 261 lines · 27 methods · 3 constants · model
+# GamePrefs.java - 336 lines · 41 methods · 3 constants · model
 
 `ham/citybuildersim/GamePrefs.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -25,74 +25,118 @@
 
 **Uses:** [GameFiles](GameFiles.md) (3), [GameLog](GameLog.md) (2)
 
-**Used by (19):** [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FollowBench](FollowBench.md), [FrameCheck](FrameCheck.md), [HistoryScreen](HistoryScreen.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [TruckRouteCheck](TruckRouteCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md), [UserInterface](UserInterface.md)
+**Used by (21):** [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FollowBench](FollowBench.md), [Frame](Frame.md), [FrameCheck](FrameCheck.md), [HistoryScreen](HistoryScreen.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [TruckRouteCheck](TruckRouteCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 198 | THE FILE |
+| 200 | THE BOTTOM CONSOLE (UX14) |
+| 273 | THE FILE |
+
+## Enum constants
+
+| line | constant | says |
+|---:|---|---|
+| 205 | `GamePrefs.ConsoleWing.QUICK_BUILD` |  |
+| 205 | `GamePrefs.ConsoleWing.DEBT` |  |
+| 205 | `GamePrefs.ConsoleWing.GAUGES` |  |
+| 205 | `GamePrefs.ConsoleWing.LENSES` |  |
+| 208 | `GamePrefs.ConsoleFigure.DEBT_TO_GDP` |  |
+| 208 | `GamePrefs.ConsoleFigure.OWED` |  |
+| 208 | `GamePrefs.ConsoleFigure.RATING` |  |
+| 208 | `GamePrefs.ConsoleFigure.NEXT_DUE` |  |
+| 208 | `GamePrefs.ConsoleFigure.YOUR_RATE` |  |
+| 208 | `GamePrefs.ConsoleFigure.INFLATION` |  |
+| 208 | `GamePrefs.ConsoleFigure.UNEMPLOYMENT` |  |
+| 208 | `GamePrefs.ConsoleFigure.BUDGET` |  |
+| 208 | `GamePrefs.ConsoleFigure.POLICY_RATE` |  |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 32 | `GamePrefs.FILE` | `"settings.json"` |  |
-| 118 | `GamePrefs.DEFAULT_PINNED_LEFT` | `"realGdp"` | The two small charts pinned at the top of the Reports page, by series name - the name HistorySave and the page's own list know a line by. |
-| 121 | `GamePrefs.DEFAULT_PINNED_RIGHT` | `"population"` | ...and the right-hand one, the population. |
+| 34 | `GamePrefs.FILE` | `"settings.json"` |  |
+| 120 | `GamePrefs.DEFAULT_PINNED_LEFT` | `"realGdp"` | The two small charts pinned at the top of the Reports page, by series name - the name HistorySave and the page's own list know a line by. |
+| 123 | `GamePrefs.DEFAULT_PINNED_RIGHT` | `"population"` | ...and the right-hand one, the population. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 42 | `private boolean fullScreen` | Full screen by default. |
-| 59 | `private boolean panelDashboard` | Which of the two the city panel is showing. |
-| 85 | `private boolean pauseOnEvents` | Whether the clock stops itself when something worth seeing happens. |
-| 123 | `private String pinnedLeft` |  |
-| 124 | `private String pinnedRight` |  |
-| 141 | `private boolean constructionOpen` | Whether the construction panel is open over the stage or folded to its tab (0.7.24). |
-| 155 | `private boolean trucksOnMap` | Whether Haulage's trucks are drawn on the map's roads at the near view (0.8.8, batch FR5). |
-| 165 | `private boolean nationsOnMap` | Whether the expanded map on the real Earth writes the nations on it: a dot at each nation's largest place by its output, its name and figures where they fit, and the card a click opens (WN2; Jerus: "a toggle on the ma... |
-| 176 | `private boolean resourcesOnMap` | Whether the map draws the deposits: at its far views (a view holding more tiles than MapFrame.NEAR_TILES_MOST, the scale bar's 2 km under 75 px or so) an icon a deposit in its resource's colour with its mark (DepositM... |
-| 182 | `private boolean bordersOnMap` | Whether the map draws the nations' borders, dashed white - at the far views, and up close where one crosses the city's ground (WN2; Jerus: "a map button to ... |
-| 193 | `private boolean tradeRoutesOnMap` | Whether the map draws the city's trade as routes: on the Earth's globe a lane from the city toward each partner over D$0.3M a month at today's prices (TradeLanes.minLane(): TP1), the lanes that go the same way shared,... |
-| 242 | `private transient boolean detached` |  |
+| 44 | `private boolean fullScreen` | Full screen by default. |
+| 61 | `private boolean panelDashboard` | Which of the two the city panel is showing. |
+| 87 | `private boolean pauseOnEvents` | Whether the clock stops itself when something worth seeing happens. |
+| 125 | `private String pinnedLeft` |  |
+| 126 | `private String pinnedRight` |  |
+| 143 | `private boolean constructionOpen` | Whether the construction panel is open over the stage or folded to its tab (0.7.24). |
+| 157 | `private boolean trucksOnMap` | Whether Haulage's trucks are drawn on the map's roads at the near view (0.8.8, batch FR5). |
+| 167 | `private boolean nationsOnMap` | Whether the expanded map on the real Earth writes the nations on it: a dot at each nation's largest place by its output, its name and figures where they fit, and the card a click opens (WN2; Jerus: "a toggle on the ma... |
+| 178 | `private boolean resourcesOnMap` | Whether the map draws the deposits: at its far views (a view holding more tiles than MapFrame.NEAR_TILES_MOST, the scale bar's 2 km under 75 px or so) an icon a deposit in its resource's colour with its mark (DepositM... |
+| 184 | `private boolean bordersOnMap` | Whether the map draws the nations' borders, dashed white - at the far views, and up close where one crosses the city's ground (WN2; Jerus: "a map button to ... |
+| 195 | `private boolean tradeRoutesOnMap` | Whether the map draws the city's trade as routes: on the Earth's globe a lane from the city toward each partner over D$0.3M a month at today's prices (TradeLanes.minLane(): TP1), the lanes that go the same way shared,... |
+| 210 | `private String consoleLeft` |  |
+| 211 | `private String consoleRight` |  |
+| 212 | `private List<String> consoleLeftFigures` |  |
+| 213 | `private List<String> consoleRightFigures` |  |
+| 317 | `private transient boolean detached` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 30 | 232 | **type** `public final class GamePrefs` | How the player likes the window, kept between runs. |
-| 44 | 1 | `public boolean isFullScreen()` |  |
-| 45 | 1 | `public void setFullScreen(boolean value)` |  |
-| 61 | 1 | `public boolean isPanelDashboard()` |  |
-| 62 | 1 | `public void setPanelDashboard(boolean value)` |  |
-| 87 | 1 | `public boolean isPauseOnEvents()` |  |
-| 88 | 1 | `public void setPauseOnEvents(boolean value)` |  |
-| 126 | 3 | `public String getPinnedLeft()` |  |
-| 129 | 3 | `public String getPinnedRight()` |  |
-| 132 | 1 | `public void setPinnedLeft(String key)` |  |
-| 133 | 1 | `public void setPinnedRight(String key)` |  |
-| 143 | 1 | `public boolean isConstructionOpen()` |  |
-| 144 | 1 | `public void setConstructionOpen(boolean value)` |  |
-| 157 | 1 | `public boolean isTrucksOnMap()` |  |
-| 158 | 1 | `public void setTrucksOnMap(boolean value)` |  |
-| 167 | 1 | `public boolean isNationsOnMap()` |  |
-| 168 | 1 | `public void setNationsOnMap(boolean value)` |  |
-| 178 | 1 | `public boolean isResourcesOnMap()` |  |
-| 179 | 1 | `public void setResourcesOnMap(boolean value)` |  |
-| 184 | 1 | `public boolean isBordersOnMap()` |  |
-| 185 | 1 | `public void setBordersOnMap(boolean value)` |  |
-| 195 | 1 | `public boolean isTradeRoutesOnMap()` |  |
-| 196 | 1 | `public void setTradeRoutesOnMap(boolean value)` |  |
+| 32 | 305 | **type** `public final class GamePrefs` | How the player likes the window, kept between runs. |
+| 46 | 1 | `public boolean isFullScreen()` |  |
+| 47 | 1 | `public void setFullScreen(boolean value)` |  |
+| 63 | 1 | `public boolean isPanelDashboard()` |  |
+| 64 | 1 | `public void setPanelDashboard(boolean value)` |  |
+| 89 | 1 | `public boolean isPauseOnEvents()` |  |
+| 90 | 1 | `public void setPauseOnEvents(boolean value)` |  |
+| 128 | 3 | `public String getPinnedLeft()` |  |
+| 131 | 3 | `public String getPinnedRight()` |  |
+| 134 | 1 | `public void setPinnedLeft(String key)` |  |
+| 135 | 1 | `public void setPinnedRight(String key)` |  |
+| 145 | 1 | `public boolean isConstructionOpen()` |  |
+| 146 | 1 | `public void setConstructionOpen(boolean value)` |  |
+| 159 | 1 | `public boolean isTrucksOnMap()` |  |
+| 160 | 1 | `public void setTrucksOnMap(boolean value)` |  |
+| 169 | 1 | `public boolean isNationsOnMap()` |  |
+| 170 | 1 | `public void setNationsOnMap(boolean value)` |  |
+| 180 | 1 | `public boolean isResourcesOnMap()` |  |
+| 181 | 1 | `public void setResourcesOnMap(boolean value)` |  |
+| 186 | 1 | `public boolean isBordersOnMap()` |  |
+| 187 | 1 | `public void setBordersOnMap(boolean value)` |  |
+| 197 | 1 | `public boolean isTradeRoutesOnMap()` |  |
+| 198 | 1 | `public void setTradeRoutesOnMap(boolean value)` |  |
 
-### THE FILE (lines 198-261)
+### THE BOTTOM CONSOLE (UX14) (lines 200-272)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 202 | 3 | `private static Path fileIn(GameFiles files)` |  |
-| 207 | 16 | `public static GamePrefs load(GameFiles files)` | Whatever is on disk, or the defaults. |
-| 232 | 6 | `public GamePrefs copyForReplay()` | A copy of these for a replay's throwaway city to hold as its own (TR2-G): the same values, and a copy that never writes ({@link #save} on it does nothing and says no). |
-| 240 | 1 | `public boolean isDetached()` | Whether this is a replay's copy ({@link #copyForReplay}), which never writes. |
-| 251 | 10 | `public boolean save(GameFiles files)` | Writes them back, through the same atomic replace the saves use. |
+| 205 | 1 | **type** `public enum ConsoleWing` | The console's two wings, each chosen independently of the city on show. |
+| 208 | 1 | **type** `public enum ConsoleFigure` | The figures a player can keep on either wing. |
+| 216 | 7 | `public static List<ConsoleFigure> defaultConsoleFigures(ConsoleWing wing)` | A wing's initial figures: the debt's five, C's four gauges, and none for building or lenses. |
+| 225 | 5 | `public ConsoleWing getConsoleWing(boolean left)` | Missing or unrecognised choices read as A: quick build left, money and debt right. |
+| 232 | 6 | `public void setConsoleWing(boolean left, ConsoleWing wing)` | A whole wing swapped starts with its own figures; the other wing is untouched. |
+| 240 | 11 | `public List<ConsoleFigure> getConsoleFigures(boolean left)` | A validated, immutable selection; unknown or repeated names in an older settings file are harmless. |
+| 253 | 6 | `public void setConsoleFigures(boolean left, List<ConsoleFigure> figures)` | The selection is copied, so a caller cannot change a preference by keeping its list. |
+| 260 | 3 | `private static List<String> names(List<ConsoleFigure> figures)` |  |
+| 264 | 1 | `public ConsoleWing getConsoleLeft()` |  |
+| 265 | 1 | `public ConsoleWing getConsoleRight()` |  |
+| 266 | 1 | `public void setConsoleLeft(ConsoleWing wing)` |  |
+| 267 | 1 | `public void setConsoleRight(ConsoleWing wing)` |  |
+| 268 | 1 | `public List<ConsoleFigure> getConsoleLeftFigures()` |  |
+| 269 | 1 | `public List<ConsoleFigure> getConsoleRightFigures()` |  |
+| 270 | 1 | `public void setConsoleLeftFigures(List<ConsoleFigure> figures)` |  |
+| 271 | 1 | `public void setConsoleRightFigures(List<ConsoleFigure> figures)` |  |
+
+### THE FILE (lines 273-336)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 277 | 3 | `private static Path fileIn(GameFiles files)` |  |
+| 282 | 16 | `public static GamePrefs load(GameFiles files)` | Whatever is on disk, or the defaults. |
+| 307 | 6 | `public GamePrefs copyForReplay()` | A copy of these for a replay's throwaway city to hold as its own (TR2-G): the same values, and a copy that never writes ({@link #save} on it does nothing and says no). |
+| 315 | 1 | `public boolean isDetached()` | Whether this is a replay's copy ({@link #copyForReplay}), which never writes. |
+| 326 | 10 | `public boolean save(GameFiles files)` | Writes them back, through the same atomic replace the saves use. |
 
