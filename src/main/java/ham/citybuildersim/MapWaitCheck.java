@@ -1357,6 +1357,9 @@ public final class MapWaitCheck {
         for (Thread fx : named(FX)) {
             ThreadInfo info = ManagementFactory.getThreadMXBean().getThreadInfo(fx.threadId());
             if (info != null && gate.stuckThreads().stream().anyMatch(t -> info.getLockOwnerId() == t.threadId())) return true;
+            if (gate.stuckNow() > 0 && (fx.getState() == Thread.State.WAITING || fx.getState() == Thread.State.BLOCKED)) {
+                for (StackTraceElement at : fx.getStackTrace()) if (at.getClassName().startsWith("ham.citybuildersim.EarthData")) return true;
+            }
         }
         return false;
     }
