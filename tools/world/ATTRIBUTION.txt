@@ -400,13 +400,17 @@ Credit-card rate (Bank of Canada)
 
 Crime calibration (Statistics Canada)
   Credit: Adapted from Statistics Canada, Police personnel and expenditures in Canada, 2025;
-          Police-reported crime statistics in Canada, 2025 (released 2026-07-22).
+          Police-reported crime statistics in Canada, 2025 (released 2026-07-22);
+          Adult and youth correctional statistics in Canada, 2018/2019 (released 2020-12-21).
           This does not constitute an endorsement by Statistics Canada of this product.
   Licence: Statistics Canada Open Licence, https://www.statcan.gc.ca/en/terms-conditions/open-licence
   Changed: Crime uses 180 officers and 5,585 offences per 100,000 people, and 1.61 homicides per 100,000.
-          The violent share, imprisonment anchor and the model's mapping from incidents to people are estimates.
+          The published imprisonment comparison is 127 adults per 100,000 adults in 2018/2019; the game's
+          rough per-population comparison and six-month sentence are model mappings, not a 2025 observation.
+          The violent share and the model's mapping from incidents to people are estimates.
   Sources: https://www150.statcan.gc.ca/n1/pub/11-627-m/11-627-m2026024-eng.htm
-          https://www150.statcan.gc.ca/n1/daily-quotidien/260722/dq260722a-eng.htm (read 2026-12-02).
+          https://www150.statcan.gc.ca/n1/daily-quotidien/260722/dq260722a-eng.htm
+          https://www150.statcan.gc.ca/n1/pub/85-002-x/2020001/article/00016-eng.htm (read 2026-12-02).
 
 CareType calibration (Statistics Canada)
   Credit: Adapted from Statistics Canada, Child care arrangements, 2025 (2025-10-21);
@@ -457,13 +461,14 @@ Renewable power costs (IRENA)
           (copyright page and hydropower chapter, read 2026-12-02).
 
 Hours worked (OECD)
-  Credit: OECD (2026), Minimum relative to average wages of full-time workers, OECD Data Explorer,
+  Credit: OECD (2025 data), Minimum relative to average wages of full-time workers, OECD Data Explorer,
           https://www.oecd.org/en/data/indicators/minimum-wages-relative-to-median-wages.html (accessed 2026-12-02).
   Licence: OECD data terms, https://www.oecd.org/en/about/terms-conditions.html (section 3).
           Further redistribution must retain the same acknowledgement requirement.
   Changed: LabourMarket's hours-from-wage tie uses the game's 0.45 within the observed minimum/average wage
           range (about 0.37-0.55 in most covered countries); 0.45 is a model choice, not a published OECD statistic.
   Source: OECD.ELS.SAE, DSD_EARNINGS@MIN2AVE; the average-wage measure, not the median-wage measure.
+          The range is calculated from the 33-country 2025 kaitz measure in world-2025.json (spec-wages S1).
 
 Life expectancy (OSFI)
   Credit: Office of the Chief Actuary, OSFI (2021), Mortality Projections for Social Security Programs in Canada,
