@@ -7369,7 +7369,7 @@ public final class GameVersion {
      *     note 11. A city of flat ground is priced by the old expressions.
      *   - Harness: LandClassCheck (new); LandClassRenders, docs/queue/ET3/.
      */
-    public static final String VERSION = "0.9.255";
+    public static final String VERSION = "0.9.256";
 
     /**
      * The save shape.
@@ -8395,7 +8395,12 @@ public final class GameVersion {
      * after load or reform (the sites' raw claims are R1g's abroadClaimById,
      * at 66). Refuse the old pair; no conversion.
      */
-    public static final int SAVE_FORMAT = 67;
+    /* CRL2: removing the unlicensed world-reserve preset changes Mix's saved
+     * ordinals: old WORLD_MIX would become CHOSEN and old CHOSEN would become
+     * ALL_USD. Refuse format 67 and older rather than reinterpret a city's
+     * reserve policy. No conversion.
+     */
+    public static final int SAVE_FORMAT = 68;
 
     /**
      * The oldest save format this build loads: a batch that bumps SAVE_FORMAT
@@ -8466,7 +8471,7 @@ public final class GameVersion {
      * land, the old world's ground, the derived paid-in) is past the floor
      * now, and stays for the day old saves must load again.
      */
-    public static final int OLDEST_LOADABLE_FORMAT = 67;
+    public static final int OLDEST_LOADABLE_FORMAT = 68;
 
     /**
      * The game's name, on the title screen and in the window's title (BR1, 2026-10-27: Jerus chose
