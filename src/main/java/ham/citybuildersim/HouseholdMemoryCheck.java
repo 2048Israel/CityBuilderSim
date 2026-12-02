@@ -215,7 +215,9 @@ public class HouseholdMemoryCheck {
         }
         System.out.printf("   the established's kept households drew %,.2f children of the young's; the young's builder offered them %,.2f%n",
                 drawn, offered);
-        assertTrue("fixture: the young's builder left children over, offered to the established", offered > 0);
+        // ORB1: the young's builder places its pool's children first while its adults last (FamilyModel.placePool()), and in this month
+        // they last, so it offers the established none (printed above); the offer itself is HouseholdStageCheck's (its section on
+        // FamilyModel.offerChildren()), and the law below builds it whatever it is.
         assertTrue("fixture: and the established's kept households drew on the young's children", drawn > 0);
         double usedSeniors = 0;
         for (FamilyStructure s : FamilyStructure.values()) {
@@ -274,8 +276,13 @@ public class HouseholdMemoryCheck {
             }
             coupleBaby += hadBy[g.ordinal()][FamilyStructure.COUPLE_BABY.ordinal()] * r * fits;
         }
-        check("the households that needed a baby shrink by exactly the babies who are gone, stage by stage",
-                ageing.getLastNoLongerFit(), dissolved, 1e-6);
+        // ORB1: the children the month leaves waiting take an adult from a household of adults alone (FamilyModel.takeInLeftOver()), and
+        // the households let go are no longer fitting too; here the grown babies' (printed), so they are read beside the babies' own.
+        System.out.printf("   %,.2f households no longer fit: %,.2f that needed a baby, %,.2f of adults alone let go to take in %,.2f children's adults%n",
+                ageing.getLastNoLongerFit(), dissolved, ageing.getLastAloneLetGo(), ageing.getLastAloneAdultsTakingIn());
+        check("the households that needed a baby shrink by exactly the babies who are gone, stage by stage (the households of adults alone"
+                        + " let go to take in a child left over aside)",
+                ageing.getLastNoLongerFit() - ageing.getLastAloneLetGo(), dissolved, 1e-6);
         check("...a couple with a baby is last month's, less 1%, times what fits in its stage - no new ones form",
                 ageing.totalOf(FamilyStructure.COUPLE_BABY), coupleBaby, 1e-6);
         assertTrue("...and the grown children found households of their own among the new ones",

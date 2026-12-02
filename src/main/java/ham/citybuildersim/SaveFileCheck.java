@@ -1252,6 +1252,9 @@ public class SaveFileCheck {
         indebted.buildStack(template(indebted, "House"), 80, false);
         indebted.buildStack(template(indebted, "Convenience Store"), 3, false);
         indebted.simulateMonths(5);
+        // The households' purse set by hand before the issue (HF1, 2026-12-02; HoldersCheck's way): on HF1's path the families' cells sat
+        // at their cushions at the settle (0.79 against 0.80 saved, main's 0.79 against 0.78), so their allotment bought nothing.
+        HoldersCheck.setSpare(indebted.getHouseholdBalance());
         indebted.handleLongBondLogic(200000 * PriceLevel.FACTOR, 20, 100 * PriceLevel.FACTOR);
         indebted.simulateMonths(6);
 
@@ -4079,12 +4082,18 @@ public class SaveFileCheck {
 
         // ...and a plot bought between two presses (LPM1), with cash and out of the vault: the month to come books it, in the government's land line and the two of the balance of payments.
         handCity(root, "plot", plain, g -> plot(g, 1), 0);
+        // The one site is the orders' own (HF1, 2026-12-02): it was the landlords' Duplex, still building at month 7 on main's path and
+        // finished by then on HF1's. So nobody but the orders builds for the six months (the holds are not saved: released before the
+        // save, so the live city and its twin agree), and a House is ordered at month 7.
         handCity(root, "plots-later", plain, g -> {
             order(g, "House", 30, true);
+            for (String s : Sectors.KEYS) g.getBusinessInvestment().holdSector(s);
             for (int m = 1; m <= 6; m++) g.toggleNextMonth();
+            for (String s : Sectors.KEYS) g.getBusinessInvestment().releaseSector(s);
             g.setCashForTest(Founding.WEALTHY_CASH);
             plot(g, 2);
-        }, 1);   // the landlords' own duplexes
+            order(g, "House", 1, false);
+        }, 1);
         handCity(root, "plot-vault", plain, g -> { g.setLandPaidFromVault(true); plot(g, 1); }, 0);
         handCity(root, "plot-reformed", plain, g -> { plot(g, 1); reformed(g); }, 0);
         anOldSaveBoughtNone(root);
@@ -4178,6 +4187,16 @@ public class SaveFileCheck {
         for (Household c : g.getHouseholdBalance().cells()) {
             if (!c.isEmpty() && c.row() < Household.RETIRED_ROW) c.cars = 0.5 * Math.min(1, c.grownUps());
         }
+    }
+
+    /** The months FRW1's city plays on at most for a month whose rent weights carry the subtraction's dust (HF1). */
+    static final int FRW1_MONTHS = 12;
+
+    /** True if the native typed match is active and its total less the studios' misses the families' by a bit (FRW1's fixture). */
+    static boolean carriesDust(Game g) {
+        FamilyModel f = g.getFamilies();
+        double total = f.rentWeight(), studio = f.studioRentWeight(), family = f.familyRentWeight();
+        return g.getSectors().realEstate().housingMarket().active() && studio > 0 && family > 0 && Double.compare(total - studio, family) != 0;
     }
 
     static void groundForAPlant(Game g) {
@@ -5412,8 +5431,12 @@ public class SaveFileCheck {
         // in the native family additions before and after the studio billing.
         live.getCohorts().migrate(451.5);
         FamilyModel families = live.getFamilies();
-        // The probe village ends at m19; these two native billings cause the m21 carry.
+        // The probe village ends at m19; these two native billings caused the m21 carry on main's path. Whether total less studio misses
+        // family by a bit is the month's rounding (FamilyModel.bill() adds the three apart, stock by stock), about one month in two: on
+        // HF1's path m21 to m24 do not and m25 does (HF1, 2026-12-02). So the city plays on a month at a time, FRW1_MONTHS at most, until
+        // one carries; the fixture line below still fails if none does.
         quietly(() -> live.simulateMonths(2));
+        for (int i = 0; i < FRW1_MONTHS && !carriesDust(live); i++) quietly(() -> live.simulateMonths(1));
         double total = families.rentWeight(), studio = families.studioRentWeight(), family = families.familyRentWeight();
         System.out.printf("   FRW1 m%d: total %.17g [%016x], studio %.17g [%016x], family %.17g [%016x], total-studio %.17g [%016x]%n",
                 live.getMonth(), total, Double.doubleToRawLongBits(total), studio, Double.doubleToRawLongBits(studio),
