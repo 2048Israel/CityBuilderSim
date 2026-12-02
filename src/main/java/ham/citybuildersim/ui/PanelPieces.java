@@ -314,6 +314,11 @@ final class PanelPieces {
 
     /** A long table as a line: what it says in short, and "Open wide", which opens the same page over the map. */
     static HBox openWide(UserInterface ui, String line, String note) {
+        return openWide(ui, line, note, null);
+    }
+
+    /** ...with what the press does first (UX12): the fold the table is under on the wide page is opened by it. */
+    static HBox openWide(UserInterface ui, String line, String note, Runnable first) {
         VBox said = Kept.column(1, sentence(line, Palette.TEXT_LABEL));
         if (note != null) said.getChildren().add(Kept.scope("note", () -> note(note, Palette.TEXT_MUTED)));
         said.setMinWidth(0);
@@ -329,7 +334,10 @@ final class PanelPieces {
         button.setStyle(rest + (button.isHover() ? Palette.TEXT_LABEL : Palette.EDGE) + ";");
         Kept.give(button.onMouseEnteredProperty(), e -> button.setStyle(rest + Palette.TEXT_LABEL + ";"));
         Kept.give(button.onMouseExitedProperty(), e -> button.setStyle(rest + Palette.EDGE + ";"));
-        Kept.give(button.onMouseClickedProperty(), e -> { if (ui.frame != null) ui.frame.widen(true); });
+        Kept.give(button.onMouseClickedProperty(), e -> {
+            if (first != null) first.run();
+            if (ui.frame != null) ui.frame.widen(true);
+        });
         HBox row = Kept.row(10, said, button);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMaxWidth(Double.MAX_VALUE);

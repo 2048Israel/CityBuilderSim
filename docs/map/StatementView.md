@@ -21,7 +21,7 @@
 
 **Uses:** [Palette](Palette.md) (109), [Kept](Kept.md) (67), [SectorStatements](SectorStatements.md) (36), [Formats](Formats.md) (22), [Statement](Statement.md) (2), [PanelPieces](PanelPieces.md) (1), [SectorScreen](SectorScreen.md) (1)
 
-**Used by (8):** [BankScreen](BankScreen.md), [CentralBankScreen](CentralBankScreen.md), [FinanceSheets](FinanceSheets.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [Pieces](Pieces.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md)
+**Used by (10):** [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [CentralBankScreen](CentralBankScreen.md), [FinanceSheets](FinanceSheets.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [Pieces](Pieces.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [TradePanel](TradePanel.md)
 
 ## Sections
 

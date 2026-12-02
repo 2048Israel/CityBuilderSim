@@ -1168,6 +1168,63 @@ computed while it is live. Only the actual closed third control, with
 native status, full data and source-specific finding guards proved, can
 complete the baseline spread verdict.
 
+### B0 closed: full native-zero control
+
+The final control closes with outer and native exit 0; execution session
+19408 is collected and PIDs 17460, 1808 and 34688 are all gone at 07:17.
+The primary reaches m4005, with all 4,004 monthly audits and ten reload
+comparisons passing. All ten journal checkpoints match. Map discrepancies
+and drops are zero. Four layout windows (m1000, m2000, m3000 and m3987)
+cover 52 planned months and 48 comparisons: 63,936,431 boxes compared,
+none moved inside or outside the spill. Layout takes 4,042.9 seconds of
+the primary run's 5,834 seconds. All 79 terminal money/save assertions
+pass; the full raw has no failure or exception and both clean footers.
+
+Raw SHA-256:
+`b53c20d67e7646e973c6c8b1c49ac68fedfb60baf9afe2f412c36b3abd7a717f`.
+Actual native-result SHA-256:
+`3c04e4e8d4ce0e5c1f64a19ef1d0bcfc0ecc1e520a1b0ff050d717512e54f855`.
+The complete data has 333 annual city rows, m12–m3996, 41,232 unique
+annual cells and all six city/cell aggregates reconciled. Seven monthly
+traces are consecutive m2–m4005, with 55 ordered borrowing events. Exact
+command, source/observer/class/resource/dependency/data and frozen overlay
+checks all pass. Fifty-nine older validators and receipts remain unchanged.
+
+HN1's `stillUnplaced` prints 0.000 in every monthly row, at its greater
+than one-household threshold. The separate current unhoused-people stock
+ends at 38,318 and peaks at 601,859 in m3454. Cumulative eviction shares
+and departures are 8,646,668 / 2,161,667; these count episodes/flows rather
+than unique people or placement spells. No new HN1 treatment finding is
+introduced by this control.
+
+The phase-one diagnostic is
+`target/LQ2-B0-phase1-v2-closed-diagnosis.json`, SHA-256
+`31ba9d01a89b3ec7de1b600beadb5515783b92fd8c216d6d9d287bed7d076d4b`;
+its handoff records reproduction and all ten CSV hashes. The first new
+diagnostic attempt stops on one Windows-encoded square-metre byte in the
+raw display text. Match the original validators' UTF-8 replacement display
+decoding, while hashing and retaining the complete original raw bytes.
+No data, existing validator or check law changes. New scripts are LF.
+Root reviews the complete structural evidence before authorizing the
+independent B0/T0 measurement validator and final three-case comparison;
+no economic result or spread acceptance is claimed in phase one.
+
+### Main 0.9.252 integration
+
+The orchestrator's 06:39 mail announces UX12 (`fbc481dd7`), with publisher
+records `53211b7ee`, and keeps the box order SFP1 gate then AP12. Merge
+that main after B0 closes. Source merges without conflict; regenerate the
+two conflicting generated documents from the combined source. The updated
+CLAUDE.md changes only the interface file count. The non-UI reporting change
+is the families' balance-sheet caption, now including their homes; AllChecks
+adds MoneyPagesCheck and its display tag. No LQ2 model formula changes.
+
+Integrated `--fast` is exit 0 (`target/LQ2-main252-merge-fast.*`): compile
+88 seconds, Maps regenerated, Stale 0 firm / 223 soft. Captured Bash PID
+20500 closes; committed memory immediately before launch is 37.832%, with
+per-JVM under-80% guards. This build runs after the model JVM is gone; no
+parallel model JVM is started. The matched scientific snapshots stay on 052.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

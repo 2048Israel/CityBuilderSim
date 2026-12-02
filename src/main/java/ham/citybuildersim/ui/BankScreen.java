@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -93,7 +94,7 @@ import static ham.citybuildersim.ui.Levers.*;
 final class BankScreen {
 
     /** The window this screen draws into: its game, its root, its clearMenu(). */
-    private final UserInterface ui;
+    final UserInterface ui;
 
     BankScreen(UserInterface ui) {
         this.ui = ui;
@@ -102,6 +103,9 @@ final class BankScreen {
 
     /** The central bank's pages, drawn inside this screen's frame and pool when `side` is CENTRAL (CBK1). */
     final CentralBankScreen central;
+
+    /** The tab in the panel (UX12). */
+    final BankPanel panel = new BankPanel(this);
 
     /** The nodes this screen made at its last draw, handed back to it at the next (KP5; study UP4, docs/studies/spec-screens-in-place.md). */
     final Kept.Pool pool = new Kept.Pool();
@@ -132,10 +136,10 @@ final class BankScreen {
        adding one is a game change rather than a screen change. Since 0.7.14
        the rescue is a resolution for the bank's shares (bankRescue()), and
        a standing bank under its minimum asks the city to buy preferred
-       (preferredOffer()) - both at the top of every page while they wait,
-       as cards, with the other states a player must act on or know of first
-       (no bank, under the minimum, money from abroad on Funding, a sheet
-       that does not foot).
+       (preferredOffer()) - both cards at the top of the choice, the Overview and
+       Capital & owners while they wait, and a line on the other pages (UX12),
+       with the other states a player must act on or know of first (no bank,
+       a sheet that does not foot).
 
        THE TAB OPENS ON A CHOICE (CBK1, 2026-11-26). Jerus: "when you click
        bank you have two options, the commercial bank, and the central bank
@@ -163,15 +167,18 @@ final class BankScreen {
     static final String BANK_HOME  = "Profit";
     String bankPage = BANK_HOME;
 
+    /** The page of its capital and its owners, where the gauge of its minimum is. */
+    static final String CAPITAL = "Capital & owners";
+
     /** The six pages behind the Overview, in the chip strip's order: the balance sheet beside the income statement since 0.7.13. */
     static final String[] BANK_PAGE_NAMES =
-            {"Profit", "Balance sheet", "Lending", "Funding", "Capital & owners", "History"};
+            {"Profit", "Balance sheet", "Lending", "Funding", CAPITAL, "History"};
 
     /** The strip (0.7.33): the Overview first - it was the landing, with a button back to it at the foot of every page - then the six. */
     static final String OVERVIEW = "Overview";
     /** ...the strip's seven chips: the Overview, then BANK_PAGE_NAMES in their order. */
     static final String[] CHIPS =
-            {OVERVIEW, "Profit", "Balance sheet", "Lending", "Funding", "Capital & owners", "History"};
+            {OVERVIEW, "Profit", "Balance sheet", "Lending", "Funding", CAPITAL, "History"};
     /** ...and each chip's icon. */
     static final String[] CHIP_ICONS =
             {Icons.OVERVIEW, Icons.COIN, Icons.FINANCES, Icons.SECTOR, Icons.BANK, Icons.STAFF, Icons.REPORTS};
@@ -186,10 +193,13 @@ final class BankScreen {
     private String scrollTarget;
 
     /** The nodes a door on this tab can scroll to, by key, as the page draws them. */
-    private final java.util.Map<String, Node> targets = new java.util.HashMap<>();
+    final java.util.Map<String, Node> targets = new java.util.HashMap<>();
+
+    /** A node a door can land on, by its key (the central bank's dials name theirs). */
+    void target(String key, Node node) { targets.put(key, node); }
 
     /** The page's scroller. */
-    private javafx.scene.control.ScrollPane body;
+    javafx.scene.control.ScrollPane body;
 
     /** History's window, shared by its charts and kept across the month's redraw, for a chart dragged back to stay where it was put - though no chart here takes a drag (a small TimeChart does not pan; 0.7.38 took "Drag to look back" out of ITS RATES' (i)), so it stays on its range: the last ten years, or the whole history while it is younger. */
     private final ChartModel historyWindow = new ChartModel();
@@ -280,69 +290,62 @@ final class BankScreen {
         boolean fresh = ui.game.getMonth() != drawnMonth && ui.countsUp();
         drawnMonth = ui.game.getMonth();
 
-        // CBK1: the choice of the two banks, built as the page below is - a scope of its own, a page, a head, then the frame.
-        if (side == null) {
-            Kept.scope("choice", () -> {
-                VBox page = Kept.scope("page", () -> {
-                    VBox p = widePage();
-                    p.getChildren().addAll(actionCards());
-                    choicePage(p);
-                    return p;
-                });
-                VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head));
-                frameOver(frame, page);
-            });
+        // The panel and the wide page share no node, nor do two pages, nor the two views of one: each is a scope of its own (KP5, UX12), so
+        // another page opens at its top, and a month's redraw of the same one keeps every node and the scroll.
+        String key = side == null ? "choice" : CENTRAL.equals(side) ? "central/" + central.page
+                : (bankArea == null ? OVERVIEW : bankPage) + (switched() && ui.sectorScreen.statementView ? "/statement" : "/summary");
+        if (ui.narrowNow()) {
+            Kept.scope("panel/" + key, () -> panel.draw(fresh));
             return;
         }
-        // ...and the central bank's page, keyed by the page so another page shares no node with the last.
-        if (CENTRAL.equals(side)) {
-            Kept.scope("central/" + central.page, () -> {
-                VBox page = Kept.scope("page", () -> {
-                    VBox p = widePage();
-                    p.getChildren().addAll(actionCards());
-                    central.page(p);
-                    return p;
-                });
-                HBox strip = Kept.scope("strip", central::strip);
-                VBox frame = Kept.column(Palette.GAP, Kept.scope("head", central::head), strip);
-                frameOver(frame, page);
-            });
-            return;
-        }
-
-        // The pages, and on Profit and Balance sheet the Summary | Statement switch the sector pages share (0.7.74, D9).
-        boolean switched = bankArea != null && ("Profit".equals(bankPage) || "Balance sheet".equals(bankPage));
-        boolean formal = switched && ui.sectorScreen.statementView;
-        // Kept (KP5): the whole page - its frame, its scroller and its page - is a scope keyed by the page and the view, so another
-        // page or the Summary/Statement switch shares no node with the last, and opens at its top; a month's redraw of the same
-        // page keeps every node and the scroll.
-        Kept.scope((bankArea == null ? OVERVIEW : bankPage) + (formal ? "/statement" : "/summary"), () -> {
+        Kept.scope(key, () -> {
             // ...the page itself in a scope of its own, so what its sections make shifts none of the frame's nodes.
             VBox page = Kept.scope("page", () -> {
                 VBox p = widePage();
-                p.getChildren().addAll(actionCards());
-                if (bankArea == null) {
-                    overviewPage(p, fresh);
-                } else {
-                    switch (bankPage) {
-                        case "Balance sheet"    -> { if (formal) sheetStatementView(p); else sheetPage(p); }
-                        case "Lending"          -> lendingPage(p);
-                        case "Funding"          -> fundingPage(p);
-                        case "Capital & owners" -> capitalPage(p);
-                        case "History"          -> historyPage(p);
-                        default                 -> { if (formal) profitStatementView(p); else profitPage(p); }
-                    }
-                }
+                sections(p, fresh);
                 return p;
             });
-
-            HBox strip = Kept.scope("strip", () -> StatementView.stripWithSwitch(
-                    chipStrip(CHIPS, CHIP_ICONS, bankArea == null ? OVERVIEW : bankPage, Palette.SIZE_LABEL, this::pick),
-                    switched ? ui.sectorScreen.statementView : null, this::pickView));
-            VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head), strip);
-            if (bankArea != null) frame.getChildren().add(Kept.scope("status", () -> statusStrip(fresh)));
+            VBox frame = Kept.column(Palette.GAP, Kept.scope("head", CENTRAL.equals(side) ? central::head : this::head));
+            if (CENTRAL.equals(side)) {
+                frame.getChildren().add(Kept.scope("strip", central::strip));
+                Node books = central.bookTabs();
+                if (books != null) frame.getChildren().add(books);
+                frame.getChildren().add(Kept.scope("figures", central::figuresWide));
+            } else if (side != null) {
+                frame.getChildren().add(Kept.scope("strip", () -> StatementView.stripWithSwitch(
+                        chipStrip(CHIPS, CHIP_ICONS, bankArea == null ? OVERVIEW : bankPage, Palette.SIZE_LABEL, this::pick),
+                        switched() ? ui.sectorScreen.statementView : null, this::pickView)));
+                if (bankArea != null) frame.getChildren().add(Kept.scope("status", () -> statusStrip(fresh)));
+            }
             frameOver(frame, page);
         });
+    }
+
+    /** Whether the page open has the Summary | Statement switch the sector pages share (0.7.74, D9): Profit and Balance sheet. */
+    boolean switched() { return COMMERCIAL.equals(side) && bankArea != null && ("Profit".equals(bankPage) || "Balance sheet".equals(bankPage)); }
+
+    /** The page open, in the panel's column or the wide page's: what must be acted on first, then its own. */
+    void sections(VBox p, boolean fresh) {
+        if (CENTRAL.equals(side)) {
+            central.page(p);
+            return;
+        }
+        p.getChildren().addAll(actionCards());
+        if (side == null) {
+            choicePage(p);
+        } else if (bankArea == null) {
+            overviewPage(p, fresh);
+        } else {
+            boolean formal = switched() && ui.sectorScreen.statementView;
+            switch (bankPage) {
+                case "Balance sheet"    -> { if (formal) sheetStatementView(p); else sheetPage(p); }
+                case "Lending"          -> lendingPage(p);
+                case "Funding"          -> fundingPage(p);
+                case CAPITAL -> capitalPage(p);
+                case "History"          -> historyPage(p);
+                default                 -> { if (formal) profitStatementView(p); else profitPage(p); }
+            }
+        }
     }
 
     /** The switch picked (0.7.74): this page in the other view, at its top - one choice with the sector pages' (D1). */
@@ -372,7 +375,9 @@ final class BankScreen {
         ham.citybuildersim.SectorStatements.Table t = ham.citybuildersim.SectorStatements.bankIncome(bank);
         SectorScreen sectors = ui.sectorScreen;
         Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
-        StatementView.Columns c = sectors.columns("of income");
+        // In the panel (UX12, as the central bank's) this month and the last alone, and no toolbar: the change and the share are the wide statement's.
+        boolean narrow = StatementView.narrow();
+        StatementView.Columns c = narrow ? new StatementView.Columns(true, false, false, "of income") : sectors.columns("of income");
         VBox table = StatementView.table(t, "bank:income", "this month", "last month", c,
                 bank.thisMonth(Bank.Line.REVENUE), bank.lastMonth(Bank.Line.REVENUE), openLines, null,
                 id -> ham.citybuildersim.SectorStatements.B_PROVISIONS.equals(id) ? PROVISIONS_INFO
@@ -381,7 +386,7 @@ final class BankScreen {
                         + "it made.", m(bank.getProfitLastMonth())) : null, ui::redraw);
         VBox card = StatementView.card(StatementView.titleBlock("The bank", t.title(), "For the month of "
                         + CityCalendar.format(ui.game.getMonth()), unit),
-                StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
+                narrow ? null : StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
                         () -> { sectors.showShare = !sectors.showShare; ui.redraw(); }, null, null), table);
         page.getChildren().add(StatementView.beside(card, bankRatios(bank, false)));
     }
@@ -392,14 +397,15 @@ final class BankScreen {
         ham.citybuildersim.SectorStatements.Table t = ham.citybuildersim.SectorStatements.bankSheet(bank);
         SectorScreen sectors = ui.sectorScreen;
         Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
-        StatementView.Columns c = sectors.columns("of assets");
+        boolean narrow = StatementView.narrow();
+        StatementView.Columns c = narrow ? new StatementView.Columns(true, false, false, "of assets") : sectors.columns("of assets");
         VBox table = StatementView.table(t, "bank:sheet", "this month", "a year ago", c,
                 bank.sheet(Bank.Sheet.ASSETS), bank.yearAgo(Bank.Sheet.ASSETS), openLines, null,
                 id -> id.startsWith("bs.") && id.length() > 3 && sheetLineOf(id) != null ? sheetSaid(bank, sheetLineOf(id))
                         : null, ui::redraw);
         VBox card = StatementView.card(StatementView.titleBlock("The bank", t.title(), "As "
                         + CityCalendar.format(ui.game.getMonth()) + " closed", unit),
-                StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
+                narrow ? null : StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
                         () -> { sectors.showShare = !sectors.showShare; ui.redraw(); }, null, null), table);
         page.getChildren().add(StatementView.beside(card, bankRatios(bank, true)));
         if (!bank.knowsYearAgo()) {
@@ -441,7 +447,7 @@ final class BankScreen {
                     PROVISIONS_INFO + " A year at this month's, over its loans and advances."));
             double roe = bank.returnOnEquity();
             rows.add(SectorScreen.ratioRow("Return on equity", ratePerYear(roe),
-                    roe < 0 ? Palette.BAD : roe < Bank.requiredReturn() ? Palette.WARN : Palette.GOOD,
+                    roeTone(bank, roe),
                     "This month's profit over the equity it opened with, a year; its owners want "
                     + ratePerYear(Bank.requiredReturn()) + "."));
             double net = bank.thisMonth(Bank.Line.NET);
@@ -451,7 +457,7 @@ final class BankScreen {
         } else {
             double capital = bank.capitalRatio();
             rows.add(SectorScreen.ratioRow("Capital, of its weighted book", capital >= Double.MAX_VALUE ? "nothing lent"
-                    : share1(capital), capital < bank.capitalTarget() ? Palette.WARN : Palette.GOOD,
+                    : share1(capital), Danger.capital(bank),
                     String.format("Its equity over its risk-weighted book; it aims for %s.", share1(bank.capitalTarget()))));
             rows.add(SectorScreen.ratioRow("Equity, of its assets", assets > 0 ? share1(bank.sheet(Bank.Sheet.EQUITY) / assets) : "—",
                     Palette.TEXT_LABEL, null));
@@ -510,11 +516,15 @@ final class BankScreen {
     }
 
     /** One page of the central bank, at its top (CBK1): a chip, a door on the choice or on its Overview. */
-    void openCentral(String page) {
+    void openCentral(String page) { openCentral(page, null); }
+
+    /** ...scrolled to a card on it: a dial's, for a door that names one (UX12). */
+    void openCentral(String page, String target) {
         side = CENTRAL;
-        central.page = page;
+        central.page = CentralBankScreen.pageNamed(page);
+        scrollTarget = target;
         ui.innerScrollAt.remove("showBankMenu:body");
-        toTop();
+        if (target == null) toTop();
         showBankMenu();
     }
 
@@ -609,17 +619,23 @@ final class BankScreen {
      * banks; on the commercial bank (CBK1) "Bank › Commercial bank", the first
      * word a way back to the choice and, on a page behind its Overview, the
      * second a way back to the Overview; at its right the two doors - the
-     * policy rate (Policy › Money › The policy rate) and the treasury's
+     * policy rate (the central bank's dials, UX12) and the treasury's
      * setting for a failed bank (Finances, WHEN THE BANK FAILS).
      */
     HBox head() {
-        Label policy = door("The policy rate", Palette.ACCENT, () -> openPolicy("Money", "The policy rate"));
-        Label fails = door("When it fails", Palette.ACCENT,
-                () -> ui.financesScreen.open(null, null, FinancesScreen.RESCUE));
+        Label policy = central.dialsDoor(), fails = failsDoor();
         if (side == null) return pageHead("Bank", Palette.MONEY, null, null, CHOICE_INFO, policy, fails);
         return pageHeadTo("Bank", Palette.MONEY, this::openChoice, COMMERCIAL,
-                bankArea == null ? null : this::openOverview, bankArea == null ? LEAD_INFO : pageInfo(bankPage),
-                policy, fails);
+                bankArea == null ? null : this::openOverview, pageSaid(), policy, fails);
+    }
+
+    /** The door to the treasury's setting for a failed bank. */
+    Label failsDoor() { return door("When it fails", Palette.ACCENT, () -> ui.financesScreen.open(null, null, FinancesScreen.RESCUE)); }
+
+    /** The open page's (i): the choice's, the central bank's page's, the Overview's lead or the commercial bank's page's. */
+    String pageSaid() {
+        return side == null ? CHOICE_INFO : CENTRAL.equals(side) ? CentralBankScreen.pageInfo(central.page)
+                : bankArea == null ? LEAD_INFO : pageInfo(bankPage);
     }
 
     /** Policy, on one of its areas and pages, at its top (FinancesScreen.openPolicy()'s). */
@@ -643,24 +659,15 @@ final class BankScreen {
        Which bank? The tab opens on the two side by side, a card each, the
        whole card a door and a pill at its foot: the commercial bank in a
        sentence and the four figures its Overview's scorecard leads with;
-       the central bank as what it has made and the six figures that say
-       how it stands - M0, the rate it sets, its month, what it owes the
-       treasury, how much of the city's term paper it holds, and inflation
-       against its target. Every figure is the getter its own pages read.
+       the central bank as the six figures at the top of its own pages, the
+       ones in danger in the danger's colour (UX12). Every figure is the
+       getter its own pages read.
        ===================================================================== */
 
-    /** The choice: the two banks in equal columns, as tall as each other, the pill of each at its card's foot. */
+    /** The choice: the two banks in equal columns, as tall as each other, the pill of each at its card's foot; one under the other in the panel (UX12). */
     void choicePage(VBox page) {
-        GridPane pair = equalColumns(2, TILE_GAP);
-        VBox commercial = Kept.scope("commercial", this::commercialChoice);
-        VBox centralBank = Kept.scope("central", this::centralChoice);
-        GridPane.setFillHeight(commercial, true);
-        GridPane.setFillHeight(centralBank, true);
-        commercial.setMaxHeight(Double.MAX_VALUE);
-        centralBank.setMaxHeight(Double.MAX_VALUE);
-        pair.add(commercial, 0, 0);
-        pair.add(centralBank, 1, 0);
-        page.getChildren().add(pair);
+        List<VBox> two = List.of(Kept.scope("commercial", this::commercialChoice), Kept.scope("central", this::centralChoice));
+        page.getChildren().add(PanelPieces.cards(ui.narrowNow(), 2, two));
     }
 
     /** The commercial bank's card: its state as the Overview's banner says it, and four figures of the scorecard's; a click opens its Overview. */
@@ -672,30 +679,25 @@ final class BankScreen {
         VBox.setVgrow(foot, Priority.ALWAYS);
         return doorCard(this::openOverview, head, line(statusNow(bank)),
                 cardLine("Capital, against its target", capital, stanceTone(bank)),
-                cardLine("Its profit this month", m(bank.getNetIncome()), bank.getNetIncome() < 0 ? Palette.BAD : Palette.GOOD),
+                cardLine("Its profit this month", m(bank.getNetIncome()), Danger.profit(bank, bank.getNetIncome())),
                 cardLine("What it has lent", m(bank.getBook()), null),
                 cardLine("What is banked with it", m(bank.getDeposits()), null),
                 foot, doorPill("Open the commercial bank", Icons.BANK, Palette.MONEY, this::openOverview));
     }
 
-    /** The central bank's card: what it has made, and six figures of how it stands; a click opens its Overview. */
+    /** The central bank's card: its six figures as lines, the ones in danger in the danger's colour; a click opens its Overview. */
     VBox centralChoice() {
-        CentralBank cb = ui.game.getCentralBank();
-        DebtManager ledger = ui.game.getDebtManager();
-        PriceIndex prices = ui.game.getPriceIndex();
         HBox head = cardHead(Icons.BANKNOTE, Palette.MONEY, "THE CENTRAL BANK", null, null);
-        String inflation = (prices.hasRate() ? ratePct(prices.inflation()) : "—") + " against " + ratePct(ledger.getInflationTarget());
         Region foot = Kept.region();
         VBox.setVgrow(foot, Priority.ALWAYS);
-        return doorCard(() -> openCentral(CentralBankScreen.OVERVIEW), head,
-                line("It has made " + m(cb.m0()) + " and not taken it back."),
-                cardLine("M0: its reserves and the currency out", m(cb.m0()), null),
-                cardLine("The policy rate", ratePerYear(ledger.getPolicyRate()), null),
-                cardLine("Its profit this month", m(cb.getStruckProfit()), cb.getStruckProfit() < 0 ? Palette.BAD : null),
-                cardLine("What it owes the treasury", m(cb.getRemittanceDue()), null),
-                cardLine("Its share of the city's term paper", share1(ledger.centralBankShareOfTerm()), null),
-                cardLine("Inflation, against its target", inflation, null),
-                foot, doorPill("Open the central bank", Icons.BANKNOTE, Palette.MONEY, () -> openCentral(CentralBankScreen.OVERVIEW)));
+        List<Node> rows = new ArrayList<>();
+        rows.add(head);
+        for (PanelPieces.Figure f : central.figures()) {
+            rows.add(Kept.scope(f.label(), () -> cardLine(f.label() + ", " + f.note(), f.value(), f.tone())));
+        }
+        rows.add(foot);
+        rows.add(doorPill("Open the central bank", Icons.BANKNOTE, Palette.MONEY, () -> openCentral(CentralBankScreen.OVERVIEW)));
+        return doorCard(() -> openCentral(CentralBankScreen.OVERVIEW), rows.toArray(new Node[0]));
     }
 
     /* ------------------------------ the stance ------------------------------ */
@@ -749,11 +751,7 @@ final class BankScreen {
     HBox statusStrip(boolean fresh) {
         Bank bank = ui.game.getBank();
         List<Cell> four = stripCells();
-        Runnable[] go = {
-                () -> openPage("Profit"),
-                () -> openPage("Capital & owners"),
-                () -> open("Lending", PRICING),
-                () -> openPage("Lending")};
+        Runnable[] go = stripDoors();
         VBox[] cells = new VBox[four.size()];
         for (int i = 0; i < cells.length; i++) {
             Cell c = four.get(i);
@@ -789,8 +787,19 @@ final class BankScreen {
         if (pip.getScaleY() != 1) pip.setScaleY(1);
     }
 
-    /** One figure of a strip or the scorecard, worked out without drawing it: its label, its figure, its note, its colour, and where its click goes. */
-    record Cell(String label, String value, String note, String tone, String where) { }
+    /** Where each of the status strip's four goes. */
+    Runnable[] stripDoors() {
+        return new Runnable[] {
+                () -> openPage("Profit"),
+                () -> openPage(CAPITAL),
+                () -> open("Lending", PRICING),
+                () -> openPage("Lending")};
+    }
+
+    /** One figure of a strip or the scorecard, worked out without drawing it: its label, its figure, its note, its colour, and where its click goes; `brief` is the note in the panel's width (UX12). */
+    record Cell(String label, String value, String note, String tone, String where, String brief) {
+        Cell(String label, String value, String note, String tone, String where) { this(label, value, note, tone, where, note); }
+    }
 
     /** The status strip's four (pure: the probe reads them as the strip shows them). */
     List<Cell> stripCells() {
@@ -799,15 +808,15 @@ final class BankScreen {
         boolean onLeverage = bank.leverageBinds();
         return List.of(
                 new Cell("PROFIT", m(bank.getNetIncome()), "this month",
-                        bank.getNetIncome() < 0 ? Palette.BAD : Palette.GOOD,
+                        Danger.profit(bank, bank.getNetIncome()),
                         "Profit: from what it earned to what it kept"),
                 new Cell(onLeverage ? "LEVERAGE RATIO" : "CAPITAL RATIO", capitalFigure(bank),
                         "its target " + share1(bank.bindingTarget()), stanceTone(bank),
                         "Capital & owners: both ratios on their bands"),
                 new Cell("PRIME", ratePct(bank.prime(dial)), "what a sound business pays a year", Palette.TEXT_HEAD,
-                        "Lending: how the next loan is priced"),
+                        "Lending: how the next loan is priced", "a sound business pays"),
                 new Cell("LENT OUT", m(bank.getBook()), "loans at face, bonds at cost", Palette.TEXT_HEAD,
-                        "Lending: who owes it"));
+                        "Lending: who owes it", "loans and bonds"));
     }
 
     /** The binding ratio as the gauge and the strip write it: "failed", "—" with nothing lent, else "14.1%". */
@@ -835,11 +844,12 @@ final class BankScreen {
     /* ------------------------------ the action cards ------------------------------ */
 
     /**
-     * What the player must act on or know of first, at the top of every page:
-     * no bank, or one that has not opened yet; a failed bank and its rescue (one under its minimum is a mark of the alert row since UX3, and
-     * the gauge on its capital page); the bank asking the city for preferred; money from abroad (on Funding); a
-     * sheet that does not foot. Each a card on the raised ground with a 3 px
-     * edge at its top in its verdict's colour (the spec's section 3).
+     * What the player must act on or know of first, at the top of the pages a notice or an alert opens on (the choice, the Overview,
+     * Capital & owners); on the bank's other pages one line each and the door to its card (UX12: one alert, once). No bank, or one that
+     * has not opened yet; a failed bank and its rescue (one under its minimum is a mark of the alert row since UX3, and the gauge on its
+     * capital page); the bank asking the city for preferred; a sheet that does not foot. The money from abroad is a line of Funding's own
+     * (foreignLine), in the model's tone. Each a card on the raised ground with a 3 px edge at its top in its verdict's colour (the
+     * spec's section 3).
      */
     List<Node> actionCards() {
         Bank bank = ui.game.getBank();
@@ -847,52 +857,64 @@ final class BankScreen {
         // Kept (KP5): each card is a scope of its own, since they come and go with the bank's state.
         if (bank.getBranches() <= 0 && ui.game.getBankBranchesStanding() > 0) {
             // PT1: a founded city's bank stands before its first month opens it; nothing to build.
-            out.add(Kept.scope("not open", () -> actionCard(Icons.BANK, Palette.TEXT_MUTED, "The bank opens with the first month",
+            act(out, "not open", Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN, this::openOverview, () -> actionCard(Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN,
                     "A Commercial Bank is standing; its owners' capital arrives when the month opens it.",
                     "A Commercial Bank is standing. Until the first month runs it has not opened, so every borrower "
                             + "is lent money from the central bank, priced as a bank would price it. Its owners' capital "
                             + "arrives and its savers' deposits start funding the city's loans when the month opens it.",
-                    null)));
+                    null));
         } else if (bank.getBranches() <= 0) {
-            out.add(Kept.scope("no bank", () -> {
+            act(out, "no bank", Icons.BANK, Palette.BAD, NO_BANK, this::openOverview, () -> {
                 HBox build = doorPill("Build a Commercial Bank", Icons.BUILD, Palette.BUILDING,
                         () -> ui.buildScreen.openOnBuilding(BuildAdvice.SHOPS, "Commercial Bank"));
-                return actionCard(Icons.BANK, Palette.BAD, "There is no bank in this city",
+                return actionCard(Icons.BANK, Palette.BAD, NO_BANK,
                         "Every borrower is lent money from the central bank, priced as a bank would price it.",
                         "Every borrower is lent money from the central bank, priced as a bank would price it. Build a "
                                 + "Commercial Bank: one branch is its owners' capital as well as a building, and its savers' "
                                 + "deposits start funding the city's loans.", build);
-            }));
+            });
         }
-        if (bank.isInsolvent()) out.add(Kept.scope("rescue", this::bankRescue));
-        if (ui.game.isPreferredOfferPending()) out.add(Kept.scope("offer", this::preferredOffer));
-        if (bankArea != null && "Funding".equals(bankPage) && bank.getForeignDeposits() > 0) {
-            out.add(Kept.scope("foreign", () -> {
-                double hot = bank.hotFundingShare();
-                String title = hot > .25 ? "A quarter of its funding can leave tomorrow" : "Some of its funding is foreign";
-                return actionCard(Icons.TRADE, Palette.WARN, title,
-                        String.format("%s of what it lends against is money from abroad - %.0f%% of it.",
-                                m(bank.getForeignDeposits()), hot * 100),
-                        String.format("%s of what it lends against is money from abroad - %.0f%% of it - here because the "
-                                + "rate is good. It leaves on no notice, and the bank must find the cash when it does. The "
-                                + "Trade tab is where that is priced.", m(bank.getForeignDeposits()), hot * 100), null);
-            }));
-        }
+        if (bank.isInsolvent()) act(out, "rescue", Icons.ALERT, Palette.BAD, FAILED, () -> openPage(CAPITAL), this::bankRescue);
+        if (ui.game.isPreferredOfferPending()) act(out, "offer", Icons.BANK, Palette.WARN, ASKS, () -> openPage(CAPITAL), this::preferredOffer);
         // BI1: the model's verdict (MoneyAudit.tolerance of the book's size), not an absolute $5 that float dust passes on a big city's books.
         if (!bank.equitySplitAddsUp()) {
-            out.add(Kept.scope("split", () -> actionCard(Icons.ALERT, Palette.BAD, "Its two parts do not add up to its equity",
+            act(out, "split", Icons.ALERT, Palette.BAD, SPLIT, () -> openPage(CAPITAL), () -> actionCard(Icons.ALERT, Palette.BAD, SPLIT,
                     String.format("%s of its equity is neither paid in nor retained.", m(Math.abs(bank.equitySplitResidual()))),
                     String.format("%s of its equity is neither paid in nor retained. That should be impossible - worth "
-                            + "reporting.", m(Math.abs(bank.equitySplitResidual()))), null)));
+                            + "reporting.", m(Math.abs(bank.equitySplitResidual()))), null));
         }
         double off = bank.sheetResidual(), offThen = bank.yearAgoResidual();
         if (!bank.sheetAddsUp() || !bank.yearAgoSheetAddsUp()) {
-            out.add(Kept.scope("residual", () -> actionCard(Icons.ALERT, Palette.BAD, "Its lines do not add up",
+            act(out, "residual", Icons.ALERT, Palette.BAD, RESIDUAL, this::openOverview, () -> actionCard(Icons.ALERT, Palette.BAD, RESIDUAL,
                     String.format("Not accounted for: %s now, %s a year ago.", mFull(off), mFull(offThen)),
                     "Something on its books is not on this page, or is on it twice. That should be impossible - worth "
-                            + "reporting.", null)));
+                            + "reporting.", null));
         }
         return out;
+    }
+
+    /** The action cards' titles: the card's own, and what its one line says on the pages it is not drawn on. */
+    static final String NOT_OPEN = "The bank opens with the first month", NO_BANK = "There is no bank in this city", FAILED = "The bank has failed",
+            ASKS = "The bank asks the city for capital", SPLIT = "Its two parts do not add up to its equity", RESIDUAL = "Its lines do not add up";
+
+    /** Whether the page open draws the action cards whole: the choice and the Overview, where a notice and an alert land, and Capital & owners, which measures them. */
+    boolean actsWhole() { return side == null || bankArea == null || CAPITAL.equals(bankPage); }
+
+    /** One of the action cards: whole where the page open draws them, a line with its door everywhere else (UX12). */
+    private void act(List<Node> out, String key, String svg, String tone, String title, Runnable go, Supplier<VBox> card) {
+        out.add(actsWhole() ? Kept.scope(key, card) : Kept.scope(key + " line", () -> actionLine(svg, tone, title, go)));
+    }
+
+    /** An action card's line: its icon square, its title in its verdict's colour and the chevron; the whole of it the door to the card. */
+    static HBox actionLine(String svg, String tone, String title, Runnable go) {
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox row = Kept.row(Palette.GAP, iconSquare(svg, tone, 22, 12), words(title, Palette.SIZE_BODY, tone, true), gap,
+                figure("›", Palette.SIZE_BODY, Palette.TEXT_LABEL));
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-cursor: hand;");
+        Kept.give(row.onMouseClickedProperty(), e -> go.run());
+        return row;
     }
 
     /** One action card: its icon square, its title, one line with the whole behind an (i), and what to press (null: nothing), on the raised ground with a 3 px top edge in `tone`. */
@@ -959,6 +981,15 @@ final class BankScreen {
         }
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
+    }
+
+    /** A card whose head has `right` at its right on the wide page; in the panel the title has its line to itself and `right` is under it (UX12). */
+    private static VBox headed(boolean narrow, String svg, String colour, String title, String info, Node right, Node... rows) {
+        VBox c = narrow && right != null
+                ? card(cardHead(svg, colour, title, info, null), right instanceof Label ? Kept.row(Palette.GAP, right) : right)
+                : card(cardHead(svg, colour, title, info, right));
+        for (Node n : rows) if (n != null) c.getChildren().add(n);
+        return c;
     }
 
     /** A card on Build's ground: RAISED, radius 8, a 1 px edge, padding 12. */
@@ -1051,6 +1082,11 @@ final class BankScreen {
         return c;
     }
 
+    /** "Open wide" over what the wide page has under its folds (UX12): the press opens them too, so what it named is on show. */
+    HBox openWide(String line, String... keys) {
+        return PanelPieces.openWide(ui, line, null, () -> openLines.addAll(List.of(keys)));
+    }
+
     /** A fold kept on this screen: "details ▸ caption". */
     VBox fold(String key, String caption, java.util.function.Supplier<Node> inside) {
         // Kept (KP5): a fold is a scope keyed by its own key, its insides built only while it is open - they shift no node after it.
@@ -1067,6 +1103,19 @@ final class BankScreen {
                 r.setMaxHeight(Double.MAX_VALUE);
             }
             g.add(cards[i], i, 0);
+        }
+        return g;
+    }
+
+    /** Cards two abreast in the panel (UX12): 257 px each in its 524, each as tall as the tallest. */
+    static GridPane pairs(Node... cards) {
+        GridPane g = equalColumns(2, PanelPieces.GAP);
+        for (int i = 0; i < cards.length; i++) {
+            if (cards[i] instanceof Region r) {
+                GridPane.setFillHeight(r, true);
+                r.setMaxHeight(Double.MAX_VALUE);
+            }
+            g.add(cards[i], i % 2, i / 2);
         }
         return g;
     }
@@ -1148,6 +1197,13 @@ final class BankScreen {
     void overviewPage(VBox page, boolean fresh) {
         Bank bank = ui.game.getBank();
         List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
+        if (ui.narrowNow()) {
+            // UX12: in the panel the banner is the capital card's chip and (i), the scorecard is the panel's figures, and the pages behind it are the chips above.
+            page.getChildren().add(Kept.scope("capital", () -> capitalCard(bank, fresh)));
+            page.getChildren().add(Kept.scope("scorecard", () -> PanelPieces.figures(scorecardFigures(all))));
+            page.getChildren().add(Kept.scope("ladder", this::ladderCard));
+            return;
+        }
         // Kept (KP5): each section of the page is a scope of its own, so what one makes shifts none of the next one's nodes.
         page.getChildren().add(Kept.scope("banner", () ->
                 statusBanner(stanceNow(bank), stanceTone(bank), statusNow(bank), Icons.BANK)));
@@ -1242,7 +1298,8 @@ final class BankScreen {
             }
             if (Double.isFinite(before)) bar.animateFirst(Math.min(before, g.top() * BAND_SCALE), 600);
         }
-        VBox c = doorCard(() -> openPage("Capital & owners"), cap, fig, line(g.line()), bar, muted(g.key()), muted(g.other()));
+        Node head = !ui.narrowNow() ? cap : cardHead(Icons.BANK, Palette.MONEY, g.caption().toUpperCase(), statusNow(bank), chip(stanceNow(bank), stanceTone(bank)));
+        VBox c = doorCard(() -> openPage(CAPITAL), head, fig, line(g.line()), bar, muted(g.key()), muted(g.other()));
         Kept.tip(c, "Capital & owners: both ratios on their bands", 300);
         return c;
     }
@@ -1271,39 +1328,63 @@ final class BankScreen {
         return List.of(
                 new Cell("PROFIT", m(bank.getNetIncome()),
                         m(bank.overYear(Bank.Line.NET)) + " over " + yearWords(bank),
-                        bank.getNetIncome() < 0 ? Palette.BAD : Palette.GOOD,
-                        "Profit: from what it earned to what it kept"),
+                        Danger.profit(bank, bank.getNetIncome()),
+                        "Profit: from what it earned to what it kept", "this month"),
                 new Cell("RETURN ON EQUITY", ratePct(roe),
                         String.format("over %s; its owners want %s", yearWords(bank), ratePct(Bank.requiredReturn())),
-                        roe < 0 ? Palette.BAD : roe < Bank.requiredReturn() ? Palette.WARN : Palette.GOOD,
-                        "Profit: its return, against what its owners want"),
+                        roeTone(bank, roe),
+                        "Profit: its return, against what its owners want",
+                        "owners want " + ratePct(Bank.requiredReturn())),
                 new Cell("CREDIT LOSSES", ratePct(lost), "set aside a year, of its loans, over " + yearWords(bank),
                         lost > Bank.LOSS_WATCH * Bank.BASE_LOSS_RATE ? Palette.WARN : Palette.TEXT_HEAD,
-                        "Lending: what it has set aside"),
+                        "Lending: what it has set aside", "of its loans, a year"),
                 new Cell("HOW FULL", full, "of what its capital and its deposits carry",
                         need >= 2 ? Palette.BAD : need == 1 ? Palette.WARN : Palette.TEXT_HEAD,
-                        "Funding: what it can carry"),
+                        "Funding: what it can carry", "of what it can carry"),
                 new Cell("INTEREST MARGIN", ratePct(nim), "net, on what earns it interest, " + yearWords(bank),
-                        nim < 0 ? Palette.BAD : Palette.TEXT_HEAD, "Profit: the margin and the year"),
+                        nim < 0 ? Palette.BAD : Palette.TEXT_HEAD, "Profit: the margin and the year",
+                        "net, " + (bank.monthsInYear() <= 1 ? "this month" : "last " + bank.monthsInYear() + " months")),
                 new Cell("COSTS", Double.isNaN(costs) ? "—" : share1(costs),
                         Double.isNaN(costs) ? "it earned nothing to set them against"
                                 : "of what it earns, " + yearWords(bank),
                         Double.isNaN(costs) || costs > 1 ? Palette.BAD : Palette.TEXT_HEAD,
-                        "Profit: its staff and branches"),
+                        "Profit: its staff and branches", Double.isNaN(costs) ? "earned nothing yet" : "of what it earns"),
                 new Cell("LENT OUT", m(bank.getBook()), "loans at face, bonds at cost", Palette.TEXT_HEAD,
-                        "Lending: who owes it"),
+                        "Lending: who owes it", "loans and bonds"),
                 new Cell("DEPOSITS", m(bank.getDeposits()), "banked with it", Palette.TEXT_HEAD,
-                        "Funding: what the city has banked"));
+                        "Funding: what the city has banked", "banked with it"));
+    }
+
+    /** A return on equity's colour (UX12): red below nothing, amber under what its owners want, and green only where Danger.profit() lets a profit be. */
+    static String roeTone(Bank bank, double roe) {
+        return roe >= 0 && roe < Bank.requiredReturn() ? Palette.WARN : Danger.profit(bank, roe);
+    }
+
+    /** Where each of the scorecard's eight goes. */
+    private Runnable[] scorecardDoors() {
+        return new Runnable[] {
+                () -> openPage("Profit"), () -> openPage("Profit"),
+                () -> open("Lending", SET_ASIDE), () -> open("Funding", CAN_CARRY),
+                () -> openPage("Profit"), () -> openPage("Profit"),
+                () -> openPage("Lending"), () -> openPage("Funding")};
+    }
+
+    /** The scorecard's cells in the panel (UX12): the six its strip does not already say, each a door, its brief under it and its whole note in its tip. */
+    List<PanelPieces.Figure> scorecardFigures(List<CityNeeds.Need> all) {
+        List<Cell> eight = scorecardCells(all);
+        Runnable[] go = scorecardDoors();
+        List<PanelPieces.Figure> out = new ArrayList<>();
+        for (int i : new int[] {1, 2, 3, 4, 5, 7}) {
+            Cell c = eight.get(i);
+            out.add(PanelPieces.Figure.of(c.label(), c.value(), c.tone(), c.brief()).to(c.note() + "\n" + c.where(), go[i]));
+        }
+        return out;
     }
 
     /** The scorecard: the eight as two rows of four, each a door. PROFIT pops on a new month. */
     VBox scorecard(List<CityNeeds.Need> all, boolean fresh) {
         List<Cell> eight = scorecardCells(all);
-        Runnable[] go = {
-                () -> openPage("Profit"), () -> openPage("Profit"),
-                () -> open("Lending", SET_ASIDE), () -> open("Funding", CAN_CARRY),
-                () -> openPage("Profit"), () -> openPage("Profit"),
-                () -> openPage("Lending"), () -> openPage("Funding")};
+        Runnable[] go = scorecardDoors();
         VBox[] cells = new VBox[8];
         for (int i = 0; i < 8; i++) {
             Cell c = eight.get(i);
@@ -1349,9 +1430,35 @@ final class BankScreen {
                 swatch(Palette.PEOPLE, "families", false),
                 swatch(Palette.BUILDING, "landlords", false),
                 swatch(Palette.RAMP_REST, "a quote, or not the bank's price", true));
+        if (ui.narrowNow()) {
+            // UX12: in the panel the hint is the (i)'s first words, the step pill is in each row's (i), and the bar has what the names and rates leave.
+            List<Rung> rows = new ArrayList<>();
+            for (Rung r : rungs) rows.add(stepInInfo(r));
+            return card(cardHead(Icons.BANK, Palette.MONEY, "THE LADDER OF ITS RATES", LADDER_INFO, null), key,
+                    rateLadder(rows, top * 1.02, LADDER_NAME, LADDER_RATE, 0));
+        }
         HBox head = cardHead(Icons.BANK, Palette.MONEY, "THE LADDER OF ITS RATES", LADDER_INFO,
                 quiet("from the price of money to what each borrower pays"));
         return card(head, key, rateLadder(rungs, top * 1.02, 230, 110, 170));
+    }
+
+    /** What a rung's name and its rate have in the panel's ladder (px): the bar is the card's inside less these and the icon, the (i) and the gaps. */
+    private static final double LADDER_NAME = 140, LADDER_RATE = 48;
+
+    /** The longest tag a rung's name has beside it in the panel (chars): a longer one, as Prime's move on last month, would crush the name. */
+    private static final int LADDER_TAG = 12;
+
+    /** A rung without its step pill or a long tag (UX12): their words lead its (i), unless the (i) already says them. */
+    private static Rung stepInInfo(Rung r) {
+        if (r.caption()) return r;
+        String info = r.info(), tag = r.tag();
+        boolean long_ = tag != null && tag.length() > LADDER_TAG;
+        if (r.step() != null && (info == null || !info.toLowerCase().contains(r.step().split(" ")[0].toLowerCase()))) {
+            info = r.step() + (info == null ? "" : ". " + info);
+        }
+        if (long_) info = tag + (info == null ? "" : ". " + info);
+        return new Rung(r.svg(), r.colour(), r.name(), r.nameTone(), r.parts(), r.ticks(), r.rate(), null, info, r.go(),
+                long_ ? null : tag, long_ ? null : r.tagColour(), r.indent(), r.caption());
     }
 
     /** Why savers get what they get: the share its funding asks for, and whether its margin held them under it. */
@@ -1407,7 +1514,7 @@ final class BankScreen {
                         l.policy(), "set by the central bank")
                 .info("Set by the central bank - and what the bank's reserves earn there. Every rate on this ladder "
                         + "is built on it. A click goes to it.")
-                .go(() -> openPolicy("Money", "The policy rate")));
+                .go(() -> openCentral(CentralBankScreen.DIALS, CentralDials.RATE)));
 
         List<Segment> savers = new ArrayList<>();
         savers.add(seg(Math.max(0, l.savers()), Palette.PEOPLE, "what savers get\n" + ratePerYear(l.savers())));
@@ -1630,7 +1737,7 @@ final class BankScreen {
                 new PageCard("Profit", Icons.COIN, "its income statement, and what it did with the profit",
                         m(bank.getNetIncome()) + " this month",
                         m(bank.overYear(Bank.Line.NET)) + " over " + yearWords(bank),
-                        bank.getNetIncome() < 0 ? Palette.BAD : Palette.GOOD, "bankProfit"),
+                        Danger.profit(bank, bank.getNetIncome()), "bankProfit"),
                 new PageCard("Balance sheet", Icons.FINANCES, "what it owns, what it owes and its equity, against a year ago",
                         m(bank.totalAssets()) + " of assets",
                         bank.knowsYearAgo() ? m(bank.yearAgo(Bank.Sheet.ASSETS)) + " a year ago" : "a year ago not on file yet",
@@ -1645,7 +1752,7 @@ final class BankScreen {
                         bank.wholesaleFunding() > 0 ? m(bank.wholesaleFunding()) + " of wholesale funding (window and abroad)"
                                 : "nothing borrowed from the central bank",
                         bank.wholesaleFunding() > 0 ? Palette.WARN : Palette.TEXT_HEAD, "bankDeposits"),
-                new PageCard("Capital & owners", Icons.STAFF, "its capital against its target, its payout, its shares",
+                new PageCard(CAPITAL, Icons.STAFF, "its capital against its target, its payout, its shares",
                         bank.isInsolvent() ? "failed"
                                 : bank.leverageBinds() ? share1(bank.leverageRatio()) + " leverage"
                                 : bank.getWeightedBook() > 0 ? share1(bank.capitalRatio()) + " capital" : "nothing lent",
@@ -1704,11 +1811,22 @@ final class BankScreen {
 
     void profitPage(VBox page) {
         Bank bank = ui.game.getBank();
+        boolean narrow = ui.narrowNow();
         // Kept (KP5): each card is a scope of its own.
         page.getChildren().add(Kept.scope("waterfall", () -> waterfallCard(bank)));
-        page.getChildren().add(row(Kept.scope("margin", () -> marginCard(bank)), Kept.scope("costs", () -> costsCard(bank)),
-                Kept.scope("roe", () -> roeCard(bank)), Kept.scope("year", () -> yearCard(bank))));
+        Region four = narrow
+                ? pairs(Kept.scope("margin", () -> marginCard(bank)), Kept.scope("costs", () -> costsCard(bank)),
+                        Kept.scope("roe", () -> roeCard(bank)), Kept.scope("year", () -> yearCard(bank)))
+                : row(Kept.scope("margin", () -> marginCard(bank)), Kept.scope("costs", () -> costsCard(bank)),
+                        Kept.scope("roe", () -> roeCard(bank)), Kept.scope("year", () -> yearCard(bank)));
+        page.getChildren().add(four);
         if (deskShows(bank)) page.getChildren().add(Kept.scope("desk", () -> deskCard(bank)));
+        if (narrow) {
+            // UX12: the income statement line by line is the wide page's; the panel's own is the Statement view.
+            page.getChildren().add(Kept.scope("details", () -> openWide(
+                    "the income statement, every line opening, and the last twelve months", "profit:statement")));
+            return;
+        }
         VBox statement = fold("profit:statement",
                 "the income statement, this month and last, every line opening; the last twelve months; the ratios",
                 () -> profitStatement(bank));
@@ -1792,10 +1910,10 @@ final class BankScreen {
         total(steps, "What it kept", v.applyAsDouble(Bank.Line.NET));
         step(steps, nothing, "Dividends", -v.applyAsDouble(Bank.Line.DIVIDENDS), Icons.STAFF, null,
                 "Its owners are paid on last month's profit, by its capital - " + bank.payoutDecision()
-                        + ". A click opens Capital & owners, which has the rule.", () -> openPage("Capital & owners"));
+                        + ". A click opens Capital & owners, which has the rule.", () -> openPage(CAPITAL));
         step(steps, nothing, "Buybacks", -v.applyAsDouble(Bank.Line.BUYBACKS), Icons.STAFF, null,
                 "Its own shares, bought back with what it holds over its target. A click opens Capital & owners.",
-                () -> openPage("Capital & owners"));
+                () -> openPage(CAPITAL));
         total(steps, "Kept in the bank", v.applyAsDouble(Bank.Line.RETAINED));
         return new Walk(steps, nothing);
     }
@@ -1826,6 +1944,10 @@ final class BankScreen {
 
     /** The statement under "details", opened and scrolled to. */
     void openStatement() {
+        if (ui.narrowNow()) {
+            pickView(true);
+            return;
+        }
         openLines.add("profit:statement");
         scrollTarget = DETAILS;
         showBankMenu();
@@ -1842,16 +1964,23 @@ final class BankScreen {
                     profitYear = "last 12 months".equals(pick);
                     showBankMenu();
                 });
-        toggle.setAlignment(Pos.CENTER_RIGHT);
+        boolean narrow = ui.narrowNow();
+        toggle.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
+        String period = profitYear ? "added up over " + yearWords(bank) : "this month, " + CityCalendar.format(ui.game.getMonth());
+        // UX12: in the panel a row is a line, a click opens the Statement view, and the title has its line to itself with the toggle under it.
         HBox head = cardHead(Icons.COIN, Palette.MONEY, "FROM WHAT IT EARNED TO WHAT IT KEPT",
-                "Each column a line of its income statement, "
-                        + (profitYear ? "added up over " + yearWords(bank) : "this month, " + CityCalendar.format(ui.game.getMonth()))
+                narrow ? "Each row a line of its income statement, " + period
+                        + ": a step up is money in, a step down money out, and a bar from the axis a total - the "
+                        + "model's own figure. Hover a row for what it is made of; a click opens the Statement view, and "
+                        + "Dividends and Buybacks open Capital & owners. " + PROVISIONS_INFO
+                : "Each column a line of its income statement, " + period
                         + ": a step up is money in, a step down money out, and a column from the axis a total - the "
                         + "model's own figure. Hover a column for what it is made of; a click opens the statement under "
                         + "\"details\" at the foot of the page - Dividends and Buybacks open Capital & owners. "
                         + PROVISIONS_INFO,
-                toggle);
+                narrow ? null : toggle);
         VBox c = card(head);
+        if (narrow) c.getChildren().add(toggle);
         if (!bank.isMonthKnown() && !profitYear) {
             c.getChildren().add(Kept.scope("unknown", () -> line("Recorded from the next month played: there is no month yet to walk.")));
             return c;
@@ -1859,8 +1988,9 @@ final class BankScreen {
         Walk w = walk(profitYear);
         // Kept (KP5): the waterfall is told its steps (the year and the month are the same picture, its columns rebuilt where
         // their shape differs); what was nothing is a scope of its own.
-        c.getChildren().add(Kept.scope("walk", () ->
-                waterfall(w.steps(), v -> (v < 0 ? "−" : "") + money(Math.abs(v)), 0, 250)));
+        c.getChildren().add(Kept.scope("walk", () -> narrow
+                ? WalkRows.rows(w.steps(), v -> (v < 0 ? "−" : "") + money(Math.abs(v)))
+                : waterfall(w.steps(), v -> (v < 0 ? "−" : "") + money(Math.abs(v)), 0, 250)));
         if (!w.nothing().isEmpty()) {
             c.getChildren().add(Kept.scope("nothing", () ->
                     muted((profitYear ? "nothing over " + yearWords(bank) + ": " : "nothing this month: ")
@@ -1899,7 +2029,7 @@ final class BankScreen {
     VBox roeCard(Bank bank) {
         double roe = bank.returnOnEquityOverYear();
         double want = Bank.requiredReturn();
-        String tone = roe < 0 ? Palette.BAD : roe < want ? Palette.WARN : Palette.GOOD;
+        String tone = roeTone(bank, roe);
         double scale = Math.max(Math.max(roe, want), 1e-9) * 1.25;
         SegmentBar bar = segmentBar(List.of(seg(Math.max(0, roe), tone, "its return\n" + ratePerYear(roe))), scale,
                 List.of(tick(want, Palette.TEXT_HEAD, "its owners want " + ratePct(want), null)), 0, 10);
@@ -1917,7 +2047,7 @@ final class BankScreen {
         return card(cardHead(null, null, "THE YEAR", null, null),
                 big(m(net), net < 0 ? Palette.BAD : Palette.TEXT_HEAD),
                 line("kept over " + yearWords(bank)),
-                spark("bankProfit", 12, Palette.MONEY, 220, 32),
+                spark("bankProfit", 12, Palette.MONEY, ui.narrowNow() ? 200 : 220, 32),
                 muted("lost money in " + losing + " of " + h.monthsRecorded("bankProfit") + " months on record"));
     }
 
@@ -1943,7 +2073,8 @@ final class BankScreen {
         Exchange exchange = ui.game.getExchange();
         Equity register = ui.game.getEquity();
         double reMark = bank.getMarkChange();
-        VBox lines = Kept.column(3,
+        boolean narrow = ui.narrowNow();
+        VBox lines = narrow ? deskLinesNarrow(bank) : Kept.column(3,
                 cardLine("Sold to the households", mFull(exchange.deskSoldToHouseholds()), null),
                 cardLine("Sold abroad", mFull(exchange.deskSoldAbroad()), null),
                 cardLine("Bought from the households", mv(-exchange.deskBoughtFromHouseholds()), null),
@@ -1952,7 +2083,7 @@ final class BankScreen {
                 cardLine("Tendered into buybacks", mFull(exchange.getBuybackToDesk()), null),
                 cardLine("Re-marked what it holds", mv(reMark), reMark < 0 ? Palette.WARN : null),
                 cardLine("What it holds, at the mark", mFull(bank.getSecurities()), null));
-        if (exchange.getEmigrantsPaid() > 0) {
+        if (!narrow && exchange.getEmigrantsPaid() > 0) {
             lines.getChildren().add(4, Kept.scope("emigrants", () -> cardLine("...of which from families leaving the city",
                     mFull(exchange.getEmigrantsPaid()), null)));
         }
@@ -1981,8 +2112,10 @@ final class BankScreen {
                 segmentBar(List.of(seg(largest, largest > Exchange.POSITION_LIMIT ? Palette.WARN : Palette.MONEY,
                                 "its largest holding\n" + share1(largest) + " of the bank's equity")), posScale,
                         List.of(tick(Exchange.POSITION_LIMIT, Palette.TEXT_HEAD, "cap", null)), 0, 10));
-        caps.setMinWidth(300);
-        caps.setPrefWidth(360);
+        if (!narrow) {
+            caps.setMinWidth(300);
+            caps.setPrefWidth(360);
+        }
 
         // Kept (KP5): the chips, a number that changes, in a scope of their own: they shift no label after them.
         javafx.scene.layout.FlowPane held = Kept.scope("held", () -> {
@@ -1996,14 +2129,44 @@ final class BankScreen {
             if (h2.getChildren().isEmpty()) h2.getChildren().add(muted("It holds nothing."));
             return h2;
         });
-        held.setPrefWrapLength(320);
+        held.setPrefWrapLength(narrow ? PanelPieces.CARD_WIDE : 320);
         VBox right = Kept.column(6, line("what it holds"), held);
+        if (narrow) {
+            // UX12: in the panel the lines that are something, then the two gauges one under the other, then what it holds.
+            VBox stack = Kept.column(10);
+            if (!lines.getChildren().isEmpty()) stack.getChildren().add(lines);
+            stack.getChildren().addAll(caps, right);
+            return card(cardHead(Icons.REPORTS, Palette.MONEY, "THE TRADING DESK", deskInfo(bank), null), stack);
+        }
         right.setMinWidth(260);
         right.setPrefWidth(340);
 
         HBox body = Kept.row(24, lines, caps, right);
         body.setAlignment(Pos.TOP_LEFT);
         return card(cardHead(Icons.REPORTS, Palette.MONEY, "THE TRADING DESK", deskInfo(bank), null), body);
+    }
+
+    /** The desk's lines in the panel (UX12): only those that are something, each a scope keyed by its words, as a line that comes shifts none after it. */
+    private VBox deskLinesNarrow(Bank bank) {
+        Exchange exchange = ui.game.getExchange();
+        double reMark = bank.getMarkChange();
+        VBox lines = Kept.column(3);
+        deskLine(lines, "Sold to the households", exchange.deskSoldToHouseholds(), mFull(exchange.deskSoldToHouseholds()), null);
+        deskLine(lines, "Sold abroad", exchange.deskSoldAbroad(), mFull(exchange.deskSoldAbroad()), null);
+        deskLine(lines, "Bought from the households", exchange.deskBoughtFromHouseholds(), mv(-exchange.deskBoughtFromHouseholds()), null);
+        deskLine(lines, "Bought from abroad", exchange.deskBoughtFromAbroad(), mv(-exchange.deskBoughtFromAbroad()), null);
+        deskLine(lines, "...of which from families leaving the city", exchange.getEmigrantsPaid(), mFull(exchange.getEmigrantsPaid()), null);
+        double dividends = ui.game.getEquity().getDividendDeskThisMonth();
+        deskLine(lines, "Dividends on what it holds", dividends, mFull(dividends), null);
+        deskLine(lines, "Tendered into buybacks", exchange.getBuybackToDesk(), mFull(exchange.getBuybackToDesk()), null);
+        deskLine(lines, "Re-marked what it holds", reMark, mv(reMark), reMark < 0 ? Palette.WARN : null);
+        deskLine(lines, "What it holds, at the mark", bank.getSecurities(), mFull(bank.getSecurities()), null);
+        return lines;
+    }
+
+    private static void deskLine(VBox lines, String label, double amount, String figure, String tone) {
+        if (!(Math.abs(amount) >= NOTHING)) return;
+        lines.getChildren().add(Kept.scope(label, () -> cardLine(label, figure, tone)));
     }
 
     /** The desk card's (i): its orders on the book and, when it lost on the re-mark, why (Profit 968-997). */
@@ -2171,7 +2334,7 @@ final class BankScreen {
                 Double.isNaN(costs) || costs > 1 ? Palette.BAD : null));
         double roe = bank.returnOnEquityOverYear();
         column.getChildren().add(statementLine("Return on its equity", ratePerYear(roe),
-                roe < 0 ? Palette.BAD : roe < Bank.requiredReturn() ? Palette.WARN : Palette.GOOD));
+                roeTone(bank, roe)));
         column.getChildren().add(statementLine("...this month alone", ratePerYear(bank.returnOnEquity()),
                 Palette.TEXT_MUTED));
         column.getChildren().add(statementLine("...and what its owners want", ratePerYear(Bank.requiredReturn()),
@@ -2349,8 +2512,7 @@ final class BankScreen {
        0.7.14 - ("—" for both on a save from before the bank kept them); and,
        beside the sheet, the city's own deposits, the memorandum the model
        keeps them as (Bank, THE THREE STATEMENTS). It foots in both columns,
-       and "Not accounted for" is a red card at the top of every page when it
-       does not.
+       and "Not accounted for" is a red card of actionCards() when it does not.
 
        DRAWN SINCE 0.7.33 (the spec's D6): what it owns and what it owes and
        its owners' as TWO BARS ON ONE SCALE, the allowance a tick at the net
@@ -2366,9 +2528,19 @@ final class BankScreen {
     void sheetPage(VBox page) {
         Bank bank = ui.game.getBank();
         // Kept (KP5): each card is a scope of its own.
+        boolean narrow = ui.narrowNow();
         page.getChildren().add(Kept.scope("hero", () -> sheetHero(bank)));
-        page.getChildren().add(row(Kept.scope("beside", () -> besideTheSheet(bank)),
-                Kept.scope("equity parts", () -> equityParts(bank))));
+        Region two = narrow
+                ? PanelPieces.cards(true, 1, List.of(Kept.scope("beside", () -> besideTheSheet(bank)),
+                        Kept.scope("equity parts", () -> equityParts(bank))))
+                : row(Kept.scope("beside", () -> besideTheSheet(bank)), Kept.scope("equity parts", () -> equityParts(bank)));
+        page.getChildren().add(two);
+        if (narrow) {
+            // UX12: the sheet line by line is the wide page's; the panel's own is the Statement view.
+            page.getChildren().add(Kept.scope("details", () -> openWide(
+                    "the balance sheet, line by line, this month and a year ago", "sheet:statement")));
+            return;
+        }
         VBox statement = fold("sheet:statement", "the balance sheet, line by line, this month and a year ago",
                 () -> sheetStatement(bank));
         targets.put(DETAILS, statement);
@@ -2383,7 +2555,7 @@ final class BankScreen {
             new SheetPart(Bank.Sheet.BUSINESS_LOANS, "Loans to the businesses", Palette.BUSINESS, false),
             new SheetPart(Bank.Sheet.INTERIM, "Interim financing", Palette.BUSINESS_DARK, false),
             new SheetPart(Bank.Sheet.MORTGAGES, "The landlords' insured mortgages", Palette.BUILDING, false),
-            new SheetPart(Bank.Sheet.FAMILIES, "The families' credit lines", Palette.PEOPLE, false),
+            new SheetPart(Bank.Sheet.FAMILIES, "Lent to the families", Palette.PEOPLE, false),
             new SheetPart(Bank.Sheet.CARRY, "Lent to the carry trade", Palette.RAMP_REST, false),
             new SheetPart(Bank.Sheet.CITY_PAPER, "The city's paper", Palette.MONEY, false),
             new SheetPart(Bank.Sheet.BONDS, "The businesses' bonds it holds", Palette.BUSINESS_LIGHT, false),
@@ -2491,10 +2663,18 @@ final class BankScreen {
     /** The hero card: the two bars and, under them, every line in two columns. */
     VBox sheetHero(Bank bank) {
         SheetBars b = sheetSegments();
+        boolean narrow = ui.narrowNow();
         VBox bars = balanceBars(b.ownsWords(), b.owns(), b.ownsTicks(), b.owesWords(), b.owes(), b.owesTicks(),
-                b.scale(), 220, 22);
+                b.scale(), narrow ? PANEL_BAR_WORDS : 220, 22);
         boolean known = bank.knowsYearAgo();
         Formats.Unit unit = sheetUnit(bank);
+        if (narrow) {
+            // UX12: the title has its line, the unit under it; the two columns of the key one under the other, with no move on a year ago.
+            return card(cardHead(Icons.FINANCES, Palette.MONEY, "WHAT IT OWNS · WHAT IT OWES, AND WHAT IS ITS OWNERS'",
+                            sheetInfo(bank), null),
+                    PanelPieces.note("as at " + CityCalendar.format(ui.game.getMonth()) + " · " + unit.rounded(), Palette.TEXT_MUTED),
+                    bars, panelKey(bank, unit));
+        }
         // Kept (KP5): a line of the key is a scope keyed by its sheet line, a total by its name: a line that opens takes none of its neighbours'.
         VBox owns = Kept.column(2, muted("WHAT IT OWNS"));
         for (SheetPart p : OWNS) owns.getChildren().add(Kept.scope("legend:" + p.line().name(), () -> legendRow(bank, p, known, unit)));
@@ -2517,6 +2697,55 @@ final class BankScreen {
         return card(cardHead(Icons.FINANCES, Palette.MONEY, "WHAT IT OWNS · WHAT IT OWES, AND WHAT IS ITS OWNERS'",
                         sheetInfo(bank), quiet("as at " + CityCalendar.format(ui.game.getMonth()) + " · " + unit.rounded())),
                 bars, key);
+    }
+
+    /** What the words at the left of each bar have in the panel (px), so the bars have the rest of the card. */
+    private static final double PANEL_BAR_WORDS = 150;
+
+    /** The key in the panel (UX12): what it has, then what it owes and its own, each line its name and its figure, those at nothing left out. */
+    private VBox panelKey(Bank bank, Formats.Unit unit) {
+        VBox owns = Kept.column(3, words("What it has", Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        for (SheetPart p : OWNS) keyLine(owns, bank, p, unit);
+        keyLine(owns, bank, new SheetPart(Bank.Sheet.ALLOWANCE, "Less what it has set aside for loans expected to go bad",
+                Palette.TEXT_MUTED, true), unit);
+        owns.getChildren().add(Kept.scope("total:assets", () -> keyTotal("Total assets", bank.sheet(Bank.Sheet.ASSETS), unit)));
+        VBox owes = Kept.column(3, words("What it owes and its own", Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        for (SheetPart p : OWES) keyLine(owes, bank, p, unit);
+        owes.getChildren().add(Kept.scope("total:liabilities", () -> keyTotal("Total liabilities", bank.sheet(Bank.Sheet.LIABILITIES), unit)));
+        keyLine(owes, bank, new SheetPart(Bank.Sheet.EQUITY, "Its equity", Palette.MONEY, false), unit);
+        owes.getChildren().add(Kept.scope("total:liabilities and equity", () ->
+                keyTotal("Liabilities and equity", bank.liabilitiesAndEquity(), unit)));
+        return Kept.column(14, owns, owes);
+    }
+
+    /** One line of the panel's key, in a scope keyed by its sheet line; nothing at all for a line that shows as nothing. */
+    private void keyLine(VBox into, Bank bank, SheetPart p, Formats.Unit unit) {
+        double now = bank.sheet(p.line());
+        if (Formats.cell(now, unit).equals(Formats.cell(0, unit))) return;
+        into.getChildren().add(Kept.scope("legend:" + p.line().name(), () -> {
+            HBox said = PanelPieces.line(p.name(), Formats.cell(now, unit), p.line() == Bank.Sheet.EQUITY && now < 0 ? Palette.BAD : null, false);
+            String why = sheetSaid(bank, p.line());
+            if (why != null) said.getChildren().add(1, infoButton(why, true));
+            HBox.setHgrow(said, Priority.ALWAYS);
+            HBox row = Kept.row(Palette.GAP, sheetSwatch(p), said);
+            row.setAlignment(Pos.CENTER_LEFT);
+            return row;
+        }));
+    }
+
+    private static HBox keyTotal(String label, double now, Formats.Unit unit) {
+        return PanelPieces.line(label, Formats.cell(now, unit), now < 0 ? Palette.BAD : null, true);
+    }
+
+    /** A key line's swatch: the colour of its part of the bar, outlined where the part is. */
+    private static Region sheetSwatch(SheetPart p) {
+        Region sw = Kept.region();
+        sw.setMinSize(10, 10);
+        Pieces.prefSize(sw, 10, 10);
+        sw.setMaxSize(10, 10);
+        sw.setStyle(p.ghost() ? "-fx-background-color: " + p.colour() + "33; -fx-border-color: " + p.colour() + "; -fx-border-width: 1;"
+                : "-fx-background-color: " + p.colour() + "; -fx-background-radius: 2;");
+        return sw;
     }
 
     /**
@@ -2545,12 +2774,7 @@ final class BankScreen {
     /** One line of the key: its swatch, its name with its sentence behind an (i), its figure now and its move on a year ago; the loans and the interim financing open by sector in place. */
     Node legendRow(Bank bank, SheetPart p, boolean known, Formats.Unit unit) {
         double now = bank.sheet(p.line()), then = bank.yearAgo(p.line());
-        Region sw = Kept.region();
-        sw.setMinSize(10, 10);
-        Pieces.prefSize(sw, 10, 10);
-        sw.setMaxSize(10, 10);
-        sw.setStyle(p.ghost() ? "-fx-background-color: " + p.colour() + "33; -fx-border-color: " + p.colour() + "; -fx-border-width: 1;"
-                : "-fx-background-color: " + p.colour() + "; -fx-background-radius: 2;");
+        Region sw = sheetSwatch(p);
         VBox detail = bySector(bank, p.line(), known, unit);
         String key = "sheet:" + p.line().name();
         boolean opens = detail != null;
@@ -2632,7 +2856,10 @@ final class BankScreen {
                     + "ahead of the rest of its debt.";
             case MORTGAGES -> "Lent to the landlords for new housing, and insured by the city: what a default would cost "
                     + "the bank on them, the insurance pays.";
-            case FAMILIES -> "What the households owe on their credit lines.";
+            // HO1: their homes' mortgages are in the book beside their credit lines.
+            case FAMILIES -> bank.getHomeMortgageBook() > 0 ? String.format("What the households owe: %s on their credit lines and %s on their homes, %s of "
+                    + "that insured by the city.", moneyFull(bank.getCardBook()), moneyFull(bank.getHomeMortgageBook()),
+                    moneyFull(bank.getInsuredHomeMortgageBook())) : "What the households owe on their credit lines.";
             case CARRY -> "Lent to foreigners who took it abroad for the spread; they owe it back.";
             case CITY_PAPER -> "Its share of the city's own paper, at face - the households and the central bank hold the "
                     + "rest. The discount it paid under face and has not yet earned is owed below.";
@@ -2813,7 +3040,7 @@ final class BankScreen {
                 bySector(bank, Bank.Sheet.INTERIM, known, unit), "by sector", unit));
         column.getChildren().add(sheetLine(bank, "The landlords' insured mortgages", Bank.Sheet.MORTGAGES, known,
                 said(sheetSaid(bank, Bank.Sheet.MORTGAGES)), unit));
-        column.getChildren().add(sheetLine(bank, "The families' credit lines", Bank.Sheet.FAMILIES, known,
+        column.getChildren().add(sheetLine(bank, "Lent to the families", Bank.Sheet.FAMILIES, known,
                 said(sheetSaid(bank, Bank.Sheet.FAMILIES)), unit));
         column.getChildren().add(sheetLine(bank, "Lent to the carry trade", Bank.Sheet.CARRY, known,
                 said(sheetSaid(bank, Bank.Sheet.CARRY)), unit));
@@ -2929,16 +3156,25 @@ final class BankScreen {
 
     void lendingPage(VBox page) {
         Bank bank = ui.game.getBank();
+        boolean narrow = ui.narrowNow();
         // Kept (KP5): each card is a scope of its own.
-        page.getChildren().add(Kept.scope("stance", () -> stanceRow(bank)));
+        page.getChildren().add(Kept.scope("stance", () -> narrow ? stancePanel(bank) : stanceRow(bank)));
         page.getChildren().add(Kept.scope("book", () -> bookCard(bank)));
         page.getChildren().add(Kept.scope("borrowers", () -> borrowersSection(bank)));
         VBox setAside = Kept.scope("set aside", () -> setAsideCard(bank));
         targets.put(SET_ASIDE, setAside);
-        page.getChildren().add(row(setAside, Kept.scope("written off", () -> writtenOffCard(bank))));
+        VBox writtenOff = Kept.scope("written off", () -> writtenOffCard(bank));
+        page.getChildren().add(narrow ? pairs(setAside, writtenOff) : row(setAside, writtenOff));
         VBox pricing = Kept.scope("pricing", () -> pricingCard(bank));
         targets.put(PRICING, pricing);
         page.getChildren().add(pricing);
+        if (narrow) {
+            // UX12: the old tables, the shut-out sectors and the bonds it holds are the wide page's.
+            page.getChildren().add(Kept.scope("details", () -> openWide(
+                    "the businesses one by one, who has stopped paying, what it lent this month, what a dollar of the "
+                            + "book weighs, what its concentration costs, and the businesses' bonds it holds", "lending:tables", "lending:bonds")));
+            return;
+        }
         VBox tables = Kept.column(4,
                 fold("lending:tables", "the businesses one by one, who has stopped paying, what it lent this month, "
                         + "what a dollar of the book weighs, and what its concentration costs - the old tables",
@@ -2959,19 +3195,36 @@ final class BankScreen {
 
     /** What its capital lets it lend: Bank.lendingStance() as a chip and its line, and the growth it allows when it is finite. */
     HBox stanceRow(Bank bank) {
-        String stance = bank.lendingStance();
-        int cut = stance.indexOf(" - ");
-        String word = (cut > 0 ? stance.substring(0, cut) : stance).toUpperCase();
-        String rest = cut > 0 ? stance.substring(cut + 3) : "";
-        double limit = bank.lendingLimit();
-        if (!Double.isInfinite(limit) && limit > 0) rest += (rest.isEmpty() ? "" : " · ") + "≈" + m(limit) + " of growth across its book";
-        String said = rest;
+        String[] parts = stanceParts(bank);
+        String word = parts[0];
+        String said = parts[1];
         // Kept (KP5): words or none, in a scope each, as moveFigure() does.
         HBox row = Kept.row(Palette.GAP, chip(word, stanceTone(bank)),
                 Kept.scope(said.isEmpty() ? "no words" : "words", () -> words(said, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)),
                 infoButton(stanceInfo(bank), true));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
+    }
+
+    /** The stance's chip word and its words, as stanceRow() writes them. */
+    private String[] stanceParts(Bank bank) {
+        String stance = bank.lendingStance();
+        int cut = stance.indexOf(" - ");
+        String word = (cut > 0 ? stance.substring(0, cut) : stance).toUpperCase();
+        String rest = cut > 0 ? stance.substring(cut + 3) : "";
+        double limit = bank.lendingLimit();
+        if (!Double.isInfinite(limit) && limit > 0) rest += (rest.isEmpty() ? "" : " · ") + "≈" + m(limit) + " of growth across its book";
+        return new String[] {word, rest};
+    }
+
+    /** The stance in the panel (UX12): the chip and its (i) on one line, its words under them, wrapped to the column. */
+    private VBox stancePanel(Bank bank) {
+        String[] parts = stanceParts(bank);
+        HBox top = Kept.row(Palette.GAP, chip(parts[0], stanceTone(bank)), infoButton(stanceInfo(bank), true));
+        top.setAlignment(Pos.CENTER_LEFT);
+        VBox box = Kept.column(4, top);
+        if (!parts[1].isEmpty()) box.getChildren().add(Kept.scope("words", () -> PanelPieces.note(parts[1], Palette.TEXT_LABEL)));
+        return box;
     }
 
     /* ------------------------------ the book ------------------------------ */
@@ -3001,7 +3254,7 @@ final class BankScreen {
     /** Who-owes-it note (Lending 1225), behind THE BOOK's (i). */
     static final String BOOK_INFO = "Everything it has lent, by who owes it: the businesses' loans and the bonds of theirs "
             + "it holds, at what they cost it; the interim financing lent after a default, ranked ahead of their other "
-            + "debt; the landlords' insured mortgages; the families' credit lines; the carry trade; and the city's paper, "
+            + "debt; the landlords' insured mortgages; the families' credit lines and mortgages; the carry trade; and the city's paper, "
             + "its bonds, which the bank buys. The carry trade is foreigners borrowing here to hold the money abroad while "
             + "the bank lends cheaper than the world pays.";
 
@@ -3021,6 +3274,23 @@ final class BankScreen {
             }
             return keyRow(entries.toArray(new Node[0]));
         });
+        if (ui.narrowNow()) {
+            // UX12: the key a line a borrower, its name at the left and its figure and share at the right.
+            VBox lines = Kept.scope("lines", () -> {
+                VBox v = Kept.column(3);
+                for (BookPart p : bookParts) {
+                    v.getChildren().add(Kept.scope("part:" + p.name(), () -> {
+                        HBox said = PanelPieces.line(p.name(), m(p.amount()) + " · " + share1(p.amount() / book), null, false);
+                        HBox.setHgrow(said, Priority.ALWAYS);
+                        HBox r = Kept.row(Palette.GAP, sheetSwatch(new SheetPart(null, p.name(), p.colour(), false)), said);
+                        r.setAlignment(Pos.CENTER_LEFT);
+                        return r;
+                    }));
+                }
+                return v;
+            });
+            return card(head, segmentBar(parts, book, List.of(), 0, 18), lines);
+        }
         return card(head, segmentBar(parts, book, List.of(), 0, 18), key);
     }
 
@@ -3079,9 +3349,10 @@ final class BankScreen {
     /** THE BORROWERS: a card a business, then the landlords, the families and the carry trade, three to a row. */
     VBox borrowersSection(Bank bank) {
         List<Borrower> owing = borrowers();
+        boolean narrow = ui.narrowNow();
         List<VBox> cards = new ArrayList<>();
         // Kept (KP5): a card is a scope keyed by what it shows - a business by its name, the others by their kind.
-        for (Borrower b : owing) cards.add(Kept.scope("borrower:" + b.key(), () -> borrowerCard(b)));
+        if (!narrow) for (Borrower b : owing) cards.add(Kept.scope("borrower:" + b.key(), () -> borrowerCard(b)));
         VBox landlords = Kept.scope("landlords", () -> landlordsCard(bank));
         targets.put(LANDLORDS, landlords);
         cards.add(landlords);
@@ -3095,6 +3366,7 @@ final class BankScreen {
             targets.put(CARRY, carry);
             cards.add(carry);
         }
+        if (narrow) return borrowersPanel(owing, cards);
         GridPane grid = equalColumns(3, TILE_GAP);
         for (int i = 0; i < cards.size(); i++) {
             VBox c = cards.get(i);
@@ -3109,6 +3381,127 @@ final class BankScreen {
         box.getChildren().add(grid);
         return box;
     }
+
+    /** The most borrowers the panel lists one by one; the rest are folded under them, by what they owe. */
+    static final int BORROWERS_LISTED = 8;
+
+    /** A business that owes the bank nothing, has no bonds and is in no trouble: the wide page lists it, the panel counts it. */
+    private static boolean idle(Borrower b) {
+        return b.owesBank() <= 0 && b.bonds() <= 0 && !b.shut() && !b.news() && b.stageTwo() <= 0 && b.setAside() <= 0 && b.writtenOff() <= 0;
+    }
+
+    /** WHO OWES IT in the panel (UX12): a row-card a business that owes or is in trouble, the others counted with the wide door, then `others` (the landlords, the families, the carry trade) one under another. */
+    private VBox borrowersPanel(List<Borrower> owing, List<VBox> others) {
+        List<Borrower> busy = new ArrayList<>();
+        for (Borrower b : owing) if (!idle(b)) busy.add(b);
+        int left = owing.size() - busy.size();
+        if (busy.size() > BORROWERS_LISTED) busy.sort(java.util.Comparator.comparingDouble((Borrower b) -> -(b.owesBank() + b.bankHolds())));
+        VBox box = Kept.column(PanelPieces.GAP, PanelPieces.heading("WHO OWES IT, ONE BY ONE", borrowersInfo(), null));
+        if (owing.isEmpty()) box.getChildren().add(Kept.scope("none", () -> muted("No business owes it anything.")));
+        for (int i = 0; i < Math.min(busy.size(), BORROWERS_LISTED); i++) {
+            Borrower b = busy.get(i);
+            box.getChildren().add(Kept.scope("borrower:" + b.key(), () -> borrowerRow(b)));
+        }
+        if (busy.size() > BORROWERS_LISTED) {
+            List<Borrower> rest = new ArrayList<>(busy.subList(BORROWERS_LISTED, busy.size()));
+            box.getChildren().add(fold("lending:borrowers", rest.size() + " smaller borrowers", () -> {
+                VBox more = Kept.column(PanelPieces.GAP);
+                for (Borrower b : rest) more.getChildren().add(Kept.scope("borrower:" + b.key(), () -> borrowerRow(b)));
+                return more;
+            }));
+        }
+        if (left > 0) {
+            box.getChildren().add(Kept.scope("idle", () -> PanelPieces.openWide(ui, left == 1
+                    ? "1 more business owes nothing, has no bonds and is in no trouble"
+                    : left + " more businesses owe nothing, have no bonds and are in no trouble", null)));
+        }
+        box.getChildren().addAll(others);
+        return box;
+    }
+
+    /** A business's leverage in its row-card: a figure too small for two decimals is "under 0.01×", as its bar draws it. */
+    static String leverageWords(double leverage) {
+        return leverage > 0 && leverage < .01 ? "under 0.01×" : Formats.times(leverage);
+    }
+
+    /** One business as a row-card in the panel: its name and its rate over prime, the figures in a line, its leverage on its scale with its default rate, its chips; a click opens its Cash & debt page. */
+    VBox borrowerRow(Borrower b) {
+        Label name = Kept.label(b.key());
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        name.setStyle(Palette.strong(Palette.SIZE_HEADING, b.shut() ? Palette.BAD : Palette.TEXT_HEAD));
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        Label rate = figure(ratePct(b.rate()), Palette.SIZE_HEADING, Palette.TEXT_HEAD);
+        Label onPrime = figure(pts(b.spread()) + " on prime", Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        HBox head = Kept.row(Palette.GAP, iconSquare(sectorIcon(b.key()), Palette.BUSINESS, 24, 13), name, gap, rate, onPrime);
+        head.setAlignment(Pos.CENTER_LEFT);
+        Label said = words("owes the bank " + m(b.owesBank()) + (b.bonds() > 0
+                ? " · its bonds " + m(b.bonds()) + ", the bank holds " + m(b.bankHolds()) : ""),
+                Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
+
+        double point = BusinessDebtManager.INSOLVENCY_TRIGGER, watch = Bank.SECTOR_WATCH_LEVERAGE;
+        double scale = 1.25 * point;
+        String levTone = b.leverage() >= point ? Palette.BAD : b.leverage() > watch ? Palette.WARN : Palette.TEXT_HEAD;
+        SegmentBar lev = segmentBar(List.of(), scale, List.of(
+                        tick(watch, Palette.TEXT_MUTED, String.format("%.2f×", watch),
+                                "past this the bank lends it nothing more to cover a loss"),
+                        tick(point, Palette.TEXT_MUTED, String.format("%.2f×", point),
+                                "the default point: half its firms default a year here"),
+                        new Tick(Math.min(b.leverage(), scale), levTone, 3, null,
+                                "its leverage " + Formats.times(b.leverage()))),
+                0, 10);
+        HBox.setHgrow(lev, Priority.ALWAYS);
+        lev.setMinWidth(LEVERAGE_BAR);
+        Label lean = figure("leverage " + leverageWords(b.leverage()), Palette.SIZE_LABEL + 1, levTone);
+        Label defaults = figure((b.owesBank() + b.bonds() > 0 ? defaultShare(b.defaultRate()) : "none") + " default a year",
+                Palette.SIZE_LABEL, Palette.TEXT_LABEL);
+        // The two words at either side of the bar are one width in every card, so the bars start and end level.
+        lean.setMinWidth(LEAN_WIDE);
+        lean.setPrefWidth(LEAN_WIDE);
+        defaults.setMinWidth(DEFAULT_WIDE);
+        defaults.setPrefWidth(DEFAULT_WIDE);
+        defaults.setAlignment(Pos.CENTER_RIGHT);
+        HBox bar = Kept.row(Palette.GAP, lean, lev, defaults);
+        bar.setAlignment(Pos.CENTER_LEFT);
+
+        VBox c = doorCard(() -> openSector(b.key(), "Cash & debt"), head, said, bar);
+        c.setSpacing(5);
+        javafx.scene.layout.FlowPane chips = Kept.scope("chips", () -> {
+            javafx.scene.layout.FlowPane f = Kept.flow(6, 6);
+            if (b.stageTwo() > 0) {
+                f.getChildren().add(Kept.scope("stage", () -> chip((b.stage() == 2 ? "STAGE 2" : "stage 1")
+                        + String.format(" · %.0f%% of its firms", b.stageTwo() * 100),
+                        b.stage() == 2 ? Palette.WARN : Palette.TEXT_MUTED)));
+            }
+            if (b.wentUnder() > 0) {
+                f.getChildren().add(Kept.scope("went under", () -> chip("went under " + b.wentUnder() + "×", Palette.TEXT_MUTED)));
+            }
+            if (b.shut()) {
+                f.getChildren().add(Kept.scope("shut", () -> chip("shut " + b.blockedMonths() + " mo", Palette.BAD)));
+            } else if (b.news()) {
+                f.getChildren().add(Kept.scope("defaulting", () -> chip("its firms are defaulting", Palette.BAD)));
+            }
+            if (b.setAside() >= NOTHING) {
+                f.getChildren().add(Kept.scope("set aside", () -> chip("set aside " + mFull(b.setAside()), Palette.TEXT_MUTED)));
+            }
+            if (b.writtenOff() >= NOTHING) {
+                f.getChildren().add(Kept.scope("written off", () -> chip("written off " + mFull(b.writtenOff()) + " this month",
+                        b.news() ? Palette.BAD : Palette.TEXT_MUTED)));
+            }
+            if (b.concentration() > 0) {
+                f.getChildren().add(Kept.scope("concentration", () -> chipTip(share1(b.concentration()) + " of what it stands to lose",
+                        Palette.TEXT_MUTED, "Its share of the bank's exposure, as the concentration reads it: what the bank stands to lose on "
+                        + "it, loans and bonds.")));
+            }
+            return f;
+        });
+        if (!chips.getChildren().isEmpty()) c.getChildren().add(chips);
+        return c;
+    }
+
+    /** The least a borrower's leverage bar is drawn at in the panel, and the widths of its words at either side of it (px). */
+    private static final double LEVERAGE_BAR = 110, LEAN_WIDE = 136, DEFAULT_WIDE = 150;
 
     /** One business as a card: its rate over prime, what it owes the bank and of its bonds, its leverage on its scale, its default rate, its chips; a click opens its Cash & debt page. */
     VBox borrowerCard(Borrower b) {
@@ -3197,37 +3590,58 @@ final class BankScreen {
                     ratePerYear(credit.getInsuredMortgageRate()), Mortgage.MORTGAGE_TERM_MONTHS / 12))));
         } else {
             int renewing = credit.getMortgagesRenewingWithin(12);
-            c.getChildren().addAll(Kept.scope("some", () -> List.<Node>of(
-                    big(m(credit.getMortgagePrincipal()), Palette.TEXT_HEAD),
-                    line(String.format("%,d insured mortgage%s at %s on average", mortgages, mortgages == 1 ? "" : "s",
-                            ratePct(credit.getMortgageRate()))),
-                    cardLine("Their payments, a month", mFull(credit.getMortgagePayment()), null),
-                    cardLine("Principal repaid this month", mFull(credit.getMortgageRepaidThisMonth()), null),
-                    cardLine("Renewing within a year", renewing == 0 ? "none" : String.format("%,d", renewing), null),
-                    cardLine("Insured by the city", credit.allMortgagesInsured() ? "all of them" : "not all",
-                            credit.allMortgagesInsured() ? null : Palette.BAD))));
+            boolean narrow = ui.narrowNow();
+            c.getChildren().addAll(Kept.scope("some", () -> {
+                List<Node> some = new ArrayList<>(List.<Node>of(
+                        big(m(credit.getMortgagePrincipal()), Palette.TEXT_HEAD),
+                        line(String.format("%,d insured mortgage%s at %s on average", mortgages, mortgages == 1 ? "" : "s",
+                                ratePct(credit.getMortgageRate()))),
+                        cardLine("Their payments, a month", mFull(credit.getMortgagePayment()), null)));
+                // UX12: in the panel what is nothing is left out.
+                if (!narrow || credit.getMortgageRepaidThisMonth() >= NOTHING) {
+                    some.add(Kept.scope("repaid", () -> cardLine("Principal repaid this month", mFull(credit.getMortgageRepaidThisMonth()), null)));
+                }
+                if (!narrow || renewing > 0) {
+                    some.add(Kept.scope("renewing", () -> cardLine("Renewing within a year", renewing == 0 ? "none" : String.format("%,d", renewing), null)));
+                }
+                some.add(cardLine("Insured by the city", credit.allMortgagesInsured() ? "all of them" : "not all",
+                        credit.allMortgagesInsured() ? null : Palette.BAD));
+                return some;
+            }));
         }
-        c.getChildren().addAll(
-                cardLine("Claims the city paid it this month", mFull(na.getMortgageClaims() - na.getHomeClaims()), null),
-                cardLine("...and over the city's life", mFull(credit.getInsuredWrittenOffTotal()), Palette.TEXT_MUTED));
+        moneyLine(ui.narrowNow(), c, "Claims the city paid it this month", na.getMortgageClaims() - na.getHomeClaims(), null);
+        moneyLine(ui.narrowNow(), c, "...and over the city's life", credit.getInsuredWrittenOffTotal(), Palette.TEXT_MUTED);
         return c;
     }
 
-    /** THE FAMILIES: their credit lines (Lending 1347-1369), shown while they owe or something is set aside. */
+    /** A card's line of money: on the wide page always, in the panel only when it is something (UX12). */
+    private static void moneyLine(boolean narrow, VBox c, String label, double amount, String tone) {
+        if (narrow) deskLine(c, label, amount, mFull(amount), tone);
+        else c.getChildren().add(cardLine(label, mFull(amount), tone));
+    }
+
+    /** THE FAMILIES: their credit lines (Lending 1347-1369) and, since HO1, their homes' mortgages, shown while they owe or something is set aside. */
     VBox familiesCard(Bank bank) {
         HouseholdBalance homes = ui.game.getHouseholdBalance();
+        boolean narrow = ui.narrowNow();
         VBox c = card(cardHead(Icons.HOMES, Palette.PEOPLE, "THE FAMILIES",
                         "A family's credit line is revolving: it draws on it when it cannot meet its bills, and one that "
-                        + "never catches up is discharged - the bank loses all of it.", null),
+                        + "never catches up is discharged - the bank loses all of it. A mortgage is on the home it bought, and paid down each month.", null),
                 big(m(bank.getHouseholdBook()), Palette.TEXT_HEAD),
-                line("owed on their credit lines"),
-                cardLine("...by families late on their card minimums",
-                        mFull(bank.getHouseholdWatchedDebt()), bank.getHouseholdWatchedDebt() > 0 ? Palette.WARN : null),
-                cardLine("Stage", bank.getHouseholdStage() == 2 ? "2 - some are in trouble" : "1 - every family sound",
-                        bank.getHouseholdStage() == 2 ? Palette.WARN : null),
-                cardLine("Set aside against it", mFull(bank.getHouseholdAllowance()), null),
-                cardLine("Drawn this month", mFull(bank.getLentToHouseholds()), null),
-                cardLine("Repaid this month", mFull(bank.getRepaidByHouseholds()), null));
+                line(bank.getHomeMortgageBook() > 0 ? "owed on their credit lines and their homes" : "owed on their credit lines"));
+        if (bank.getHomeMortgageBook() > 0) deskLine(c, "...on their credit lines", bank.getCardBook(), mFull(bank.getCardBook()), null);
+        deskLine(c, "...on their homes", bank.getHomeMortgageBook(), mFull(bank.getHomeMortgageBook()), null);
+        deskLine(c, "...insured by the city", bank.getInsuredHomeMortgageBook(), mFull(bank.getInsuredHomeMortgageBook()), null);
+        moneyLine(narrow, c, "...by families late on their card minimums", bank.getHouseholdWatchedDebt(),
+                bank.getHouseholdWatchedDebt() > 0 ? Palette.WARN : null);
+        c.getChildren().add(cardLine("Stage", bank.getHouseholdStage() == 2 ? "2 - some are in trouble" : "1 - every family sound",
+                bank.getHouseholdStage() == 2 ? Palette.WARN : null));
+        moneyLine(narrow, c, "Set aside against it", bank.getHouseholdAllowance(), null);
+        moneyLine(narrow, c, "Drawn this month", bank.getLentToHouseholds(), null);
+        moneyLine(narrow, c, "Repaid this month", bank.getRepaidByHouseholds(), null);
+        deskLine(c, "Lent on homes this month", bank.getHomeLent(), mFull(bank.getHomeLent()), null);
+        deskLine(c, "Repaid on homes this month", bank.getHomeRepaid(), mFull(bank.getHomeRepaid()), null);
+        deskLine(c, "Lost on homes not insured", bank.getHomeWrittenOff(), mFull(bank.getHomeWrittenOff()), Palette.BAD);
         if (homes != null && homes.getWrittenOff() > 0) {
             c.getChildren().add(Kept.scope("discharged", () ->
                     cardLine("Discharged in bankruptcy this month", mFull(homes.getWrittenOff()), Palette.BAD)));
@@ -3238,22 +3652,23 @@ final class BankScreen {
     /** THE CARRY TRADE: what foreigners have borrowed here to hold abroad (the Overview's rung, Balance sheet's line). */
     VBox carryCard(Bank bank) {
         double dial = ui.game.getDebtManager().getPolicyRate();
-        return card(cardHead(Icons.TRADE, Palette.RAMP_REST, "THE CARRY TRADE",
+        VBox c = card(cardHead(Icons.TRADE, Palette.RAMP_REST, "THE CARRY TRADE",
                         "Foreigners borrowing here to hold the money abroad, while the bank lends cheaper than the world "
                         + "pays: lent short and to borrowers who never default here, so no term premium and no expected "
                         + "loss. Lent only the room under what it counts itself full at, and no more than keeps it at its "
                         + "own capital target.", null),
                 big(m(bank.getCarryBook()), Palette.TEXT_HEAD),
-                line("lent at " + ratePerYear(bank.carryRate(dial))),
-                cardLine("Lent this month", mFull(bank.getCarryLent()), null),
-                cardLine("Its interest this month", mFull(bank.getCarryInterest()), null));
+                line("lent at " + ratePerYear(bank.carryRate(dial))));
+        moneyLine(ui.narrowNow(), c, "Lent this month", bank.getCarryLent(), null);
+        moneyLine(ui.narrowNow(), c, "Its interest this month", bank.getCarryInterest(), null);
+        return c;
     }
 
     /* ------------------------------ set aside, written off ------------------------------ */
 
     VBox setAsideCard(Bank bank) {
         double sectors = bank.getSectorAllowance(), families = bank.getHouseholdAllowance(), all = bank.getAllowance();
-        return card(cardHead(Icons.ALERT, Palette.MONEY, "SET ASIDE", String.format(
+        VBox c = card(cardHead(Icons.ALERT, Palette.MONEY, "SET ASIDE", String.format(
                         "The allowance is money set aside for loans expected to go bad - a year's expected defaults on a "
                         + "sound borrower, never under %.1f%%, and a loan's whole term of them on one in trouble. A "
                         + "write-off is drawn from it first, so a loss reaches the profit as the borrower weakens, not "
@@ -3264,9 +3679,15 @@ final class BankScreen {
                         seg(Math.max(0, families), Palette.PEOPLE, partTip("against the families", families, all))),
                         0, List.of(), 0, 12),
                 keyRow(swatch(Palette.BUSINESS, "the businesses " + m(sectors), false),
-                        swatch(Palette.PEOPLE, "the families " + m(families), false)),
-                cardLine("This month's provision", mv(bank.provisions()), null));
+                        swatch(Palette.PEOPLE, "the families " + m(families), false)));
+        // UX12: in the panel a month with nothing set aside has no line for it.
+        if (ui.narrowNow()) deskLine(c, "This month's provision", bank.provisions(), mv(bank.provisions()), null);
+        else c.getChildren().add(cardLine("This month's provision", mv(bank.provisions()), null));
+        return c;
     }
+
+    /** The width of the written-off card's sparkline in the panel, where two cards stand side by side (px). */
+    private static final double SPARK_PAIR = 196;
 
     VBox writtenOffCard(Bank bank) {
         HistorySave h = ui.game.getHistorySave();
@@ -3276,7 +3697,7 @@ final class BankScreen {
                         + "discharged - drawn from what it had set aside first.", null),
                 big(m(bank.getWriteOffs()), bank.getWriteOffs() > 0 ? Palette.BAD : Palette.TEXT_HEAD),
                 line("this month"),
-                spark("bankWriteOffs", 12, Palette.MONEY, 220, 32),
+                spark("bankWriteOffs", 12, Palette.MONEY, ui.narrowNow() ? SPARK_PAIR : 220, 32),
                 muted(String.format("%s over the %d months on record", m(h.total("bankWriteOffs")), recorded)));
     }
 
@@ -3304,6 +3725,17 @@ final class BankScreen {
                 Bank.PRIME_TERM_MONTHS);
     }
 
+    /** A line of a panel card's key: the swatch of a part, its name at the left and its figure at the right (UX12). */
+    private static HBox swatchLine(String colour, String name, String figure) {
+        return Kept.scope("part:" + name, () -> {
+            HBox said = PanelPieces.line(name, figure, null, false);
+            HBox.setHgrow(said, Priority.ALWAYS);
+            HBox r = Kept.row(Palette.GAP, sheetSwatch(new SheetPart(null, name, colour, false)), said);
+            r.setAlignment(Pos.CENTER_LEFT);
+            return r;
+        });
+    }
+
     /** HOW THE NEXT LOAN IS PRICED: prime as its four parts, each named, then a row a borrower. */
     VBox pricingCard(Bank bank) {
         Bank.Ladder l = bank.ladder(ui.game.getDebtManager().getPolicyRate());
@@ -3325,6 +3757,20 @@ final class BankScreen {
         List<Rung> rows = borrowerRungs(l, false);
         double top = l.prime();
         for (Rung r : rows) if (Double.isFinite(r.rate())) top = Math.max(top, r.rate());
+        if (ui.narrowNow()) {
+            // UX12: the title has its line; prime, then its four parts as lines, then the borrowers' ladder as the Overview draws it.
+            List<Rung> panelRows = new ArrayList<>();
+            for (Rung r : rows) panelRows.add(stepInInfo(r));
+            VBox steps = Kept.column(3,
+                    swatchLine(Palette.REVENUE_RAMP[1], "What its money costs", ratePct(l.transfer())),
+                    swatchLine(Palette.REVENUE_RAMP[2], "Running the bank", pts(l.running())),
+                    swatchLine(Palette.REVENUE_RAMP[3], "The loans expected to go bad", pts(l.loss())),
+                    swatchLine(Palette.REVENUE_RAMP[4], "The capital a loan ties up", pts(l.capital())));
+            return card(cardHead(Icons.BANK, Palette.MONEY, "HOW THE NEXT LOAN IS PRICED", pricingInfo(bank), null),
+                    PanelPieces.lead("Prime", ratePerYear(l.prime()), null), primeBar, steps,
+                    muted("...and what each borrower pays over it"),
+                    rateLadder(panelRows, top * 1.02, LADDER_NAME, LADDER_RATE, 0));
+        }
         HBox head = cardHead(Icons.BANK, Palette.MONEY, "HOW THE NEXT LOAN IS PRICED", pricingInfo(bank),
                 figure("prime " + ratePerYear(l.prime()), Palette.SIZE_HEADING, Palette.TEXT_HEAD));
         return card(head, primeBar, key, muted("...and what each borrower pays over it"),
@@ -3443,6 +3889,7 @@ final class BankScreen {
         column.getChildren().add(statementHead("What it lent this month"));
         column.getChildren().add(statementLine("To the businesses", moneyFull(credit.getLentThisMonth())));
         column.getChildren().add(statementLine("Drawn by the families", moneyFull(bank.getLentToHouseholds())));
+        column.getChildren().add(statementLine("...and on their homes", moneyFull(bank.getHomeLent())));
         column.getChildren().add(statementLine("To the carry trade", moneyFull(bank.getCarryLent())));
         String stance = bank.lendingStance();
         column.getChildren().add(subHead("What its capital lets it lend"));
@@ -3650,9 +4097,17 @@ final class BankScreen {
         page.getChildren().add(Kept.scope("hero", () -> fundingHero(bank, l)));
         VBox carry = Kept.scope("can carry", () -> canCarryCard(bank));
         targets.put(CAN_CARRY, carry);
-        page.getChildren().add(row(Kept.scope("savers", () -> saversCard(bank, l)),
-                Kept.scope("central bank", () -> centralBankCard(bank, l)), carry));
+        VBox savers = Kept.scope("savers", () -> saversCard(bank, l));
+        VBox central = Kept.scope("central bank", () -> centralBankCard(bank, l));
+        // UX12: one under another in the panel, three abreast on the wide page.
+        page.getChildren().add(ui.narrowNow() ? PanelPieces.cards(true, 1, List.of(savers, central, carry)) : row(savers, central, carry));
         page.getChildren().add(Kept.scope("branches", () -> branchesCard(bank)));
+        if (ui.narrowNow()) {
+            page.getChildren().add(Kept.scope("details", () -> openWide(
+                    "what is banked, what it can lend against, savers, the central bank, how its lending is funded, what it can carry, "
+                            + "and its branches, line by line", "funding:lines")));
+            return;
+        }
         VBox lines = fold("funding:lines", "what is banked, what it can lend against, savers, the central bank, how "
                 + "its lending is funded, what it can carry, and its branches, line by line", () -> fundingLines(bank, l));
         targets.put(DETAILS, lines);
@@ -3711,6 +4166,8 @@ final class BankScreen {
     /** The hero: the two bars, each with its words at the left and its key under it. */
     VBox fundingHero(Bank bank, Bank.Ladder l) {
         FundingBars f = fundingBars();
+        boolean narrow = ui.narrowNow();
+        double wordsWide = narrow ? PANEL_BAR_WORDS : 220;
         VBox c = card(cardHead(Icons.BANK, Palette.MONEY, "WHAT THE CITY HAS BANKED · WHAT FUNDS ITS BOOK",
                 LEND_AGAINST_INFO + " Each bar is on its own scale: the deposits are the city's money, most of it not "
                         + "lent; the book is what the bank has lent, and the second bar is where that money came from.",
@@ -3718,32 +4175,63 @@ final class BankScreen {
         // Kept (KP5): what is drawn only sometimes, or one way or the other, is a scope of its own.
         if (bank.getDeposits() <= 0) c.getChildren().add(Kept.scope("nobody", () -> line("Nobody has banked anything yet.")));
         else c.getChildren().add(Kept.scope("banked", () ->
-                fundingRow(f.bankedWords(), segmentBar(f.banked(), 0, f.bankedTicks(), 0, 20))));
+                fundingRow(f.bankedWords(), segmentBar(f.banked(), 0, f.bankedTicks(), 0, 20), wordsWide)));
         c.getChildren().add(keyRow(
                 swatch(Palette.PEOPLE, "the families " + m(bank.getHouseholdDeposits()), false),
                 swatch(Palette.BUSINESS, "the businesses " + m(bank.getSectorDeposits()), false),
                 bank.getForeignDeposits() > 0 ? Kept.scope("abroad 1", () ->
                         swatch(Palette.RAMP_REST, "from abroad " + m(bank.getForeignDeposits()), false)) : null));
+        // UX12: in the panel the bar's words are its name and the legend carries the figures.
         if (!f.funds().isEmpty()) c.getChildren().add(Kept.scope("funds", () ->
-                fundingRow(f.fundsWords(), segmentBar(f.funds(), 0, List.of(), 0, 20))));
+                fundingRow(narrow ? "What funds its book" : f.fundsWords(), segmentBar(f.funds(), 0, List.of(), 0, 20), wordsWide)));
+        double savers = bank.sheet(Bank.Sheet.DEPOSIT_FUNDING);
         c.getChildren().add(keyRow(
-                swatch(Palette.MONEY, "its own capital", false),
-                swatch(Palette.LADDER[1], "savers' deposits", false),
+                // (A capital under nothing is the figure, in red: the bar can only show none of it.)
+                narrow && bank.equity() < 0 ? Kept.scope("own under", () -> ownUnder(bank))
+                        : swatch(Palette.MONEY, narrow ? "its own capital " + m(bank.equity()) : "its own capital", false),
+                savers > 0 || !narrow ? Kept.scope("savers", () ->
+                        swatch(Palette.LADDER[1], narrow ? "savers' deposits " + m(savers) : "savers' deposits", false)) : null,
                 bank.getForeignDeposits() > 0 ? Kept.scope("abroad 2", () ->
                         swatch(Palette.RAMP_REST, "money from abroad", false)) : null,
                 bank.getWindowOutstanding() > 0 ? Kept.scope("window", () ->
-                        swatch(Palette.MONEY_DARK, "the central bank, overnight", false)) : null,
+                        swatch(Palette.MONEY_DARK, narrow ? "the central bank, overnight " + m(bank.getWindowOutstanding())
+                                : "the central bank, overnight", false)) : null,
                 bank.sheet(Bank.Sheet.WHOLESALE_ABROAD) > 0 ? Kept.scope("wholesale", () ->
-                        swatch(Palette.RAMP_REST, "wholesale borrowing abroad", false)) : null));
+                        swatch(Palette.RAMP_REST, narrow ? "wholesale borrowing abroad " + m(bank.sheet(Bank.Sheet.WHOLESALE_ABROAD))
+                                : "wholesale borrowing abroad", false)) : null));
+        if (bank.getForeignDeposits() > 0) c.getChildren().add(Kept.scope("foreign", () -> foreignLine(bank)));
         return c;
+    }
+
+    /** The legend's line of a capital under nothing, in red. */
+    private HBox ownUnder(Bank bank) {
+        return Kept.row(4, swatch(Palette.MONEY, "its own capital", false), words(m(bank.equity()), Palette.SIZE_CAPTION, Palette.BAD));
+    }
+
+    /** The money from abroad in its funding, in the model's own tone (Danger.foreignFunding) with a door to Trade's reserves: the line that replaces the amber card (UX12). */
+    private HBox foreignLine(Bank bank) {
+        CapitalFlows hot = ui.game.getCapitalFlows();
+        String tone = Danger.foreignFunding(hot, ui.game.getForeignAccounts());
+        // A colour says why: it is leaving, or the vault holds too little against it.
+        String why = !Palette.BAD.equals(tone) ? "" : hot.isStopped() ? ", leaving" : ", past what the vault can meet";
+        Label said = words("money from abroad " + m(bank.getForeignDeposits()) + ", " + share1(bank.hotFundingShare()) + " of its funding" + why,
+                Palette.SIZE_LABEL + 1, tone);
+        HBox row = Kept.row(Palette.GAP, said, door("Trade's reserves", Palette.ACCENT, () -> ui.tradeScreen.open(TradeScreen.RESERVES)));
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /** One of the hero's rows: its words in a column at the left, the bar taking the rest. */
     static HBox fundingRow(String words, Node bar) {
+        return fundingRow(words, bar, 220);
+    }
+
+    /** ...with the column `wide` px (the panel's is narrower). */
+    static HBox fundingRow(String words, Node bar, double wide) {
         Label l = words(words, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
-        l.setMinWidth(220);
-        l.setPrefWidth(220);
-        l.setMaxWidth(220);
+        l.setMinWidth(wide);
+        l.setPrefWidth(wide);
+        l.setMaxWidth(wide);
         HBox.setHgrow(bar, Priority.ALWAYS);
         HBox row = Kept.row(Palette.GAP_LOOSE, l, bar);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -3762,21 +4250,33 @@ final class BankScreen {
 
     /** SAVERS: the policy rate, the share its funding asks it to pass on, the rate it chose and what it paid - a ladder of four - and what that paid this month. */
     VBox saversCard(Bank bank, Bank.Ladder l) {
-        HBox steps = Kept.row(6,
-                saversStep("policy", ratePct(l.policy()), null),
-                muted("›"),
-                saversStep("its funding asks", String.format("%.0f%%", l.saversShare() * 100), "of it"),
-                muted("›"),
-                saversStep("it chose", ratePct(l.saversChose()), null),
-                muted("›"),
-                saversStep("paid", ratePct(l.savers()), null));
-        steps.setAlignment(Pos.CENTER_LEFT);
-        VBox c = card(cardHead(Icons.POPULATION, Palette.PEOPLE, "SAVERS", saversWhy(l) + " " + saversShareInfo(),
+        boolean narrow = ui.narrowNow();
+        Node steps;
+        if (narrow) {
+            // UX12: the chain of four, a line each: the policy rate, what its funding asks of it, what it chose, what it paid.
+            steps = Kept.column(3,
+                    cardLine("The policy rate", ratePct(l.policy()), null),
+                    cardLine("What its funding asks it to pass on", String.format("%.0f%%", l.saversShare() * 100), null),
+                    cardLine("What it chose", ratePct(l.saversChose()), null),
+                    cardLine("What savers were paid", ratePct(l.savers()), Palette.TEXT_HEAD));
+        } else {
+            HBox chain = Kept.row(6,
+                    saversStep("policy", ratePct(l.policy()), null),
+                    muted("›"),
+                    saversStep("its funding asks", String.format("%.0f%%", l.saversShare() * 100), "of it"),
+                    muted("›"),
+                    saversStep("it chose", ratePct(l.saversChose()), null),
+                    muted("›"),
+                    saversStep("paid", ratePct(l.savers()), null));
+            chain.setAlignment(Pos.CENTER_LEFT);
+            steps = chain;
+        }
+        VBox c = headed(narrow, Icons.POPULATION, Palette.PEOPLE, "SAVERS", saversWhy(l) + " " + saversShareInfo(),
                 l.saversHeld() ? Kept.scope("held", () -> chipTip("held", Palette.WARN,
-                        "Its margin could not pay the rate it chose, so savers got less.")) : null),
-                steps,
-                cardLine("Paid to the families this month", mFull(bank.getDepositInterestToHouseholds()), null),
-                cardLine("...to the businesses", mFull(bank.getDepositInterestToSectors()), null));
+                        "Its margin could not pay the rate it chose, so savers got less.")) : null,
+                steps);
+        moneyLine(narrow, c, "Paid to the families this month", bank.getDepositInterestToHouseholds(), null);
+        moneyLine(narrow, c, "...to the businesses", bank.getDepositInterestToSectors(), null);
         if (bank.getDepositInterestToForeign() > 0) {
             c.getChildren().add(Kept.scope("abroad", () -> cardLine("...and abroad", mFull(bank.getDepositInterestToForeign()), null)));
         }
@@ -3792,12 +4292,13 @@ final class BankScreen {
 
     /** THE CENTRAL BANK: its reserves there and what they earned, and what it borrowed overnight and what that cost - red while it borrows. */
     VBox centralBankCard(Bank bank, Bank.Ladder l) {
+        if (ui.narrowNow()) return centralBankPanel(bank, l);
         return card(cardHead(Icons.BANK, Palette.MONEY, "THE CENTRAL BANK", String.format(
                         "The window lends overnight against eligible loans and government paper after haircuts, "
                         + "at the policy rate plus a %s spread. Equity inventory and the stable-funding gap "
                         + "require term wholesale funding abroad.",
                         points(bank.windowSpread())), null),
-                cardLine("Reserves held there", mFull(bank.cashReserves()), null),
+                cardLine("Cash not lent, held there", mFull(bank.cashReserves()), null),
                 cardLine("...earning the policy rate", ratePerYear(l.policy()), null),
                 cardLine("...which paid it this month", mFull(bank.getPlacementIncome()), null),
                 cardLine("Borrowed overnight", mFull(bank.getWindowOutstanding()),
@@ -3805,6 +4306,31 @@ final class BankScreen {
                 cardLine("...at the window's rate", ratePerYear(l.window()), null),
                 cardLine("...which cost it this month", mFull(bank.getWindowFundingCost()), null),
                 cardLine("Eligible collateral, after haircuts", mFull(bank.windowCollateral()), null));
+    }
+
+    /** THE CENTRAL BANK in the panel (UX12): the two rates always, the lines of what it holds or borrowed there when they are something, and one line when there is nothing at all. */
+    private VBox centralBankPanel(Bank bank, Bank.Ladder l) {
+        VBox c = card(cardHead(Icons.BANK, Palette.MONEY, "THE CENTRAL BANK", String.format(
+                        "The window lends overnight against eligible loans and government paper after haircuts, "
+                        + "at the policy rate plus a %s spread. Equity inventory and the stable-funding gap "
+                        + "require term wholesale funding abroad.",
+                        points(bank.windowSpread())), null));
+        boolean held = Math.abs(bank.cashReserves()) >= NOTHING, borrowed = bank.getWindowOutstanding() >= NOTHING;
+        if (!held && !borrowed) {
+            c.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing("No cash left unlent there, nothing borrowed from it.")));
+        }
+        if (held) {
+            c.getChildren().add(Kept.scope("held", () -> cardLine("Cash not lent, held there", mFull(bank.cashReserves()), null)));
+        }
+        c.getChildren().add(cardLine("Cash held there earns the policy rate", ratePerYear(l.policy()), null));
+        moneyLine(true, c, "...which paid it this month", bank.getPlacementIncome(), null);
+        if (borrowed) {
+            c.getChildren().add(Kept.scope("borrowed", () -> cardLine("Borrowed overnight", mFull(bank.getWindowOutstanding()), Palette.BAD)));
+        }
+        c.getChildren().add(cardLine("The window lends at", ratePerYear(l.window()), null));
+        moneyLine(true, c, "...which cost it this month", bank.getWindowFundingCost(), null);
+        moneyLine(true, c, "Eligible collateral, after haircuts", bank.windowCollateral(), null);
+        return c;
     }
 
     /** WHAT IT CAN CARRY: what its capital carries and what its deposits carry on one scale, the tighter marked BINDS, its weighed book against them, and how full that is. */
@@ -3901,12 +4427,21 @@ final class BankScreen {
         double share = per / Bank.CUSTOMERS_PER_BRANCH;
         Region ring = ring(Math.min(1, share), Palette.MONEY, 72, 8,
                 share > 1 ? Formats.times(share) : String.format("%.0f%%", share * 100), 12);
-        VBox ringSide = Kept.column(4, ring, muted(String.format("%s customers a branch, of the %s one serves",
-                formatter.format(Math.round(per)), formatter.format(Math.round(Bank.CUSTOMERS_PER_BRANCH)))));
-        ringSide.setAlignment(Pos.TOP_CENTER);
-        ringSide.setMinWidth(170);
-        ringSide.setPrefWidth(190);
-        ringSide.setMaxWidth(190);
+        boolean narrow = ui.narrowNow();
+        Label ringWords = muted(String.format("%s customers a branch, of the %s one serves",
+                formatter.format(Math.round(per)), formatter.format(Math.round(Bank.CUSTOMERS_PER_BRANCH))));
+        Region ringSide;
+        if (narrow) {
+            // UX12: the ring with its words beside it, then the bars, then the verdict, one under another.
+            ringSide = PanelPieces.beside(ring, ringWords);
+        } else {
+            VBox side = Kept.column(4, ring, ringWords);
+            side.setAlignment(Pos.TOP_CENTER);
+            side.setMinWidth(170);
+            side.setPrefWidth(190);
+            side.setMaxWidth(190);
+            ringSide = side;
+        }
 
         double fees = bank.feesPerBranch(), cost = bank.laterBranchCost();
         double scale = Math.max(Math.max(fees, cost), 1e-9) * 1.05;
@@ -3919,7 +4454,7 @@ final class BankScreen {
                         List.of(), 0, 10),
                 muted(formatter.format(Math.round(bank.getCustomers())) + " customers pay its fee, at "
                         + standing + (standing == 1 ? " branch" : " branches")));
-        money.setMinWidth(260);
+        if (!narrow) money.setMinWidth(260);
         HBox.setHgrow(money, Priority.ALWAYS);
 
         Verdict v = branchVerdict();
@@ -3937,11 +4472,16 @@ final class BankScreen {
         HBox build = doorPill("Build a Commercial Bank", Icons.BUILD, Palette.BUILDING,
                 () -> ui.buildScreen.openOnBuilding(BuildAdvice.SHOPS, "Commercial Bank"));
         answer.getChildren().add(build);
-        answer.setMinWidth(300);
-        answer.setPrefWidth(420);
-
-        HBox body = Kept.row(24, ringSide, money, answer);
-        body.setAlignment(Pos.TOP_LEFT);
+        Region body;
+        if (narrow) {
+            body = Kept.column(12, ringSide, money, answer);
+        } else {
+            answer.setMinWidth(300);
+            answer.setPrefWidth(420);
+            HBox across = Kept.row(24, ringSide, money, answer);
+            across.setAlignment(Pos.TOP_LEFT);
+            body = across;
+        }
         // Kept (KP5): what happened to the branches, a chip each that comes and goes, in a scope of its own.
         javafx.scene.layout.FlowPane events = Kept.scope("events", () -> {
             javafx.scene.layout.FlowPane ev = Kept.flow(6, 6);
@@ -3959,8 +4499,8 @@ final class BankScreen {
             }
             return ev;
         });
-        return card(cardHead(Icons.CRANE, Palette.MONEY, "ITS BRANCHES · " + standing + " standing", branchesInfo(),
-                events.getChildren().isEmpty() ? null : events), body);
+        return headed(narrow, Icons.CRANE, Palette.MONEY, "ITS BRANCHES · " + standing + " standing", branchesInfo(),
+                events.getChildren().isEmpty() ? null : events, body);
     }
 
     /** One of the branch questions: a tick or a cross, and the words. */
@@ -4016,7 +4556,7 @@ final class BankScreen {
 
         /* ------------------------ its account at the central bank ------------------------ */
         column.getChildren().add(statementHead("Its account at the central bank"));
-        column.getChildren().add(statementLine("Reserves held there", moneyFull(bank.cashReserves())));
+        column.getChildren().add(statementLine("Cash not lent, held there", moneyFull(bank.cashReserves())));
         column.getChildren().add(statementLine("...earning the policy rate", ratePerYear(l.policy())));
         column.getChildren().add(statementLine("...which paid it this month", moneyFull(bank.getPlacementIncome())));
         column.getChildren().add(statementLine("Borrowed overnight from the central bank",
@@ -4119,10 +4659,14 @@ final class BankScreen {
     void capitalPage(VBox page) {
         Bank bank = ui.game.getBank();
         // Kept (KP5): each card is a scope of its own.
-        page.getChildren().add(row(Kept.scope("risk-weighted", () -> gaugeCard(bank, false)),
-                Kept.scope("leverage", () -> gaugeCard(bank, true))));
-        page.getChildren().add(row(Kept.scope("payout", () -> payoutCard(bank)), Kept.scope("equity moved", () -> equityMovedCard(bank))));
-        VBox owners = Kept.scope("owners", () -> ui.sectorScreen.ownersCard(Equity.BANK, bank.equity(), bank.getNetIncome(), true));
+        boolean narrow = ui.narrowNow();
+        // UX12: the cards one under another in the panel, side by side on the wide page.
+        VBox risk = Kept.scope("risk-weighted", () -> gaugeCard(bank, false)), lever = Kept.scope("leverage", () -> gaugeCard(bank, true));
+        page.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(risk, lever)) : row(risk, lever));
+        VBox payout = Kept.scope("payout", () -> payoutCard(bank)), moved = Kept.scope("equity moved", () -> equityMovedCard(bank));
+        page.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(payout, moved)) : row(payout, moved));
+        VBox owners = Kept.scope("owners", () -> narrow ? ownersPanel(bank)
+                : ui.sectorScreen.ownersCard(Equity.BANK, bank.equity(), bank.getNetIncome(), true));
         HBox stake = Kept.scope("stake", () -> {
             HBox st = Kept.row(Palette.GAP, chip("the city's stake " + share1(ui.game.cityStakeInBank()), Palette.MONEY),
                     muted("its fund's shares, in the rescue book"), infoButton(STAKE_INFO, true));
@@ -4141,12 +4685,105 @@ final class BankScreen {
         VBox rescues = Kept.scope("rescues", () -> rescuesCard(bank));
         targets.put(RESCUES, rescues);
         page.getChildren().add(preferredHasHistory(bank)
-                ? Kept.scope("rescues and preferred", () -> row(rescues, Kept.scope("preferred", () -> preferredCard(bank))))
+                ? Kept.scope("rescues and preferred", () -> narrow
+                        ? PanelPieces.cards(true, 1, List.of(rescues, Kept.scope("preferred", () -> preferredCard(bank))))
+                        : row(rescues, Kept.scope("preferred", () -> preferredCard(bank))))
                 : rescues);
+        if (narrow) {
+            page.getChildren().add(Kept.scope("details", () -> openWide(
+                    "its capital, against everything it has lent, what it does with its profit, how its equity moved, its rescues "
+                            + "and the city's preferred, line by line", "capital:lines")));
+            return;
+        }
         VBox lines = fold("capital:lines", "its capital, against everything it has lent, what it does with its profit, "
                 + "how its equity moved, its rescues and the city's preferred, line by line", () -> capitalLines(bank));
         targets.put(DETAILS, lines);
         page.getChildren().add(lines);
+    }
+
+    /** ITS OWNERS in the panel (UX12): who holds the shares, the market as figures in two rows, the price chart at the card's width; the order book is the wide page's. */
+    private VBox ownersPanel(Bank bank) {
+        int company = Equity.BANK;
+        Equity register = ui.game.getEquity();
+        if (register.getShares(company) <= 0) return null;
+        Exchange market = ui.game.getExchange();
+        double abroad = register.foreignShare(company), home = Math.max(0, 1 - abroad - register.deskShare(company));
+        SegmentBar held = segmentBar(List.of(
+                        new Segment(home, Palette.PEOPLE, false, null, null, "the city's households  " + BuildScreen.pct(home), null),
+                        new Segment(abroad, Palette.ORE, false, null, null, "held abroad  " + BuildScreen.pct(abroad), null)), 1, List.of(), 0, 14);
+        VBox key = Kept.column(3, swatchLine(Palette.PEOPLE, "the city's households", BuildScreen.pct(home)));
+        if (abroad >= .0005) key.getChildren().add(swatchLine(Palette.ORE, "held abroad", BuildScreen.pct(abroad)));
+
+        double price = market.price(company), fairValue = market.fair(company);
+        boolean dear = price > fairValue * (1 + Exchange.BUYBACK_TOLERANCE), cheap = price < fairValue * (1 - Exchange.BUYBACK_TOLERANCE);
+        OrderBook shareBook = market.bookOf(company);
+        boolean onRecord = register.valuedOnRecord(company);
+        double spare = market.fairSpare(company);
+        List<PanelPieces.Figure> figures = new ArrayList<>(List.of(
+                PanelPieces.Figure.of("QUOTE", unitPrice(price), dear ? Palette.WARN : cheap ? Palette.GOOD : Palette.TEXT_HEAD,
+                        market.quoteWords(company)).to("The share's price: the middle of the best bid and the best ask while both rest; with one side "
+                        + "empty, the last trade; fair value before the first trade."
+                        + (dear ? " Above fair value by more than the companies' buy-back tolerance." : cheap
+                        ? " Below fair value by more than the tolerance." : ""), null),
+                PanelPieces.Figure.of("FAIR VALUE", unitPrice(fairValue), Palette.TEXT_HEAD, onRecord
+                        ? "money " + unitPrice(spare) + " + business " + unitPrice(fairValue - spare) : "on its prospects").to(
+                        "What the register reckons a share is worth: the money it holds past a cushion of its costs at face, and its net income "
+                        + "over the last year capitalised. Every holder trades on it.", null),
+                PanelPieces.Figure.of("RETURN", String.format("%.1f%%", unsigned0(market.expectedReturn(company, price) * 100, 1)),
+                        Palette.TEXT_HEAD, "a year at the price"),
+                PanelPieces.Figure.of("YIELD", String.format("%.1f%%", unsigned0(market.yieldAt(register, company, price) * 100, 1)),
+                        Palette.TEXT_HEAD, "on the dividend paid over the year"),
+                PanelPieces.Figure.of("MARKET CAP", SectorScreen.m(market.marketCap(register, company)), Palette.TEXT_HEAD, "at the quote"),
+                PanelPieces.Figure.of("BOOK", unitPrice(register.bookPerShare(company, bank.equity())), Palette.TEXT_HEAD, "a share on the books"),
+                PanelPieces.Figure.of("DIVIDEND", tightMoney(toDollars(register.getDividendThisMonth(company))), Palette.TEXT_HEAD, "this month"),
+                PanelPieces.Figure.of("TRADED", market.getVolume(company) > 0 ? String.format("%,.0f", market.getVolume(company)) : "none",
+                        Palette.TEXT_HEAD, "shares this month")));
+        double shortShares = market.shortShares(company);
+        if (shortShares > 0) {
+            figures.add(PanelPieces.Figure.of("SHORT", String.format("%.1f%%", market.shortInterest(company) * 100), Palette.TEXT_HEAD,
+                    "of the shares outstanding"));
+        }
+        double retired = register.getBoughtBackThisMonth(company);
+        if (retired > 0 && register.getShares(company) + retired > 0) {
+            figures.add(PanelPieces.Figure.of("BOUGHT BACK", String.format("%.2f%%", retired / (register.getShares(company) + retired) * 100),
+                    Palette.TEXT_HEAD, "retired this month"));
+        }
+        double bestBid = market.bestBid(company), bestAsk = market.bestAsk(company);
+        String book = "bid " + (Double.isNaN(bestBid) ? "none" : unitPrice(bestBid)) + " · ask " + (Double.isNaN(bestAsk) ? "none" : unitPrice(bestAsk))
+                + " · last " + (market.hasTraded(company) ? unitPrice(shareBook.lastPrice()) + ", traded "
+                + CityCalendar.format(shareBook.lastTradeMonth()) : "none, it has not traded yet");
+
+        VBox c = card(cardHead(Icons.STAFF, Palette.MONEY, "ITS OWNERS", ui.sectorScreen.ownersPolicy(company), null),
+                held, key, Kept.scope("figures", () -> PanelPieces.figures(figures)), PanelPieces.note(book, Palette.TEXT_MUTED));
+        if (!market.isOpen()) {
+            c.getChildren().add(Kept.scope("desk closed", () -> PanelPieces.note("The bank's desk is not posting: it has no capital to trade with. "
+                    + "Everybody else still can, and a seller with no buyer waits.", Palette.TEXT_MUTED)));
+        }
+        double split = market.getSplit(company);
+        if (split > 1) {
+            c.getChildren().add(Kept.scope("split", () -> PanelPieces.note(String.format("Split %,.0f for one this month: every holder's count by %,.0f, "
+                    + "the price by the inverse.", split, split), Palette.TEXT_MUTED)));
+        } else if (split > 0) {
+            c.getChildren().add(Kept.scope("consolidated", () -> PanelPieces.note(String.format("Consolidated one for %,.0f this month: every "
+                    + "holder's count by the inverse, the price by %,.0f.", 1 / split, 1 / split), Palette.TEXT_MUTED)));
+        }
+        HistorySave h = ui.game.getHistorySave();
+        String name = Equity.COMPANIES[company];
+        double[] quoted = h.aligned(HistorySave.priceKey(name)), worth = h.aligned(HistorySave.valueKey(name));
+        boolean any = false;
+        for (double v : quoted) if (!Double.isNaN(v)) { any = true; break; }
+        if (any) {
+            double factor = market.getSplitFactor(company);
+            String note = "Per founding share: a split moves every holder's count and the price together, so the line does not"
+                    + (Math.abs(factor - 1) > 1e-9 ? String.format(" - one founding share is %s shares today.",
+                    factor >= 1 ? String.format("%,.0f", factor) : String.format("%.4f", factor)) : ".")
+                    + " Where the quote sits above what the register reckons, buyers bid more than it is worth; below, sellers would take less to get out.";
+            c.getChildren().add(Kept.scope("chart", () -> Kept.column(4, PanelPieces.heading("WHAT A SHARE HAS BEEN WORTH", note, null),
+                    trendChart(h.getMonth(), new String[] {"The quote", "What the register reckons"}, new double[][] {quoted, worth},
+                            new String[] {Palette.BUSINESS, Palette.RAMP_REST}))));
+        }
+        c.getChildren().add(Kept.scope("book", () -> PanelPieces.openWide(ui, "the order book, bids and asks, best first", null)));
+        return c;
     }
 
     /** The city's stake's note (Capital 2002). */
@@ -4175,10 +4812,13 @@ final class BankScreen {
     Gauge measureGauge(boolean leverage) {
         Bank bank = ui.game.getBank();
         boolean binds = bank.leverageBinds() == leverage;
+        // UX12: under its minimum is red and under its target amber, by the model's own lines; otherwise the colour it had.
+        String danger = leverage ? Danger.leverage(bank) : Danger.capital(bank);
+        String tone = danger.equals(Palette.BAD) || danger.equals(Palette.WARN) ? danger : binds ? stanceTone(bank) : Palette.TEXT_HEAD;
         if (leverage) {
             boolean lent = bank.exposure() > 0;
             return new Gauge("LEVERAGE", bank.isInsolvent() ? "failed" : lent ? share1(bank.leverageRatio()) : "nothing lent",
-                    binds ? stanceTone(bank) : Palette.TEXT_HEAD,
+                    tone,
                     "equity " + m(bank.equity()) + " of " + m(bank.exposure()) + " lent, whatever it weighs",
                     "minimum " + share1(bank.leverageMinimum()) + " · its target " + share1(bank.leverageTarget())
                             + " · top of its band " + share1(bank.leverageTop()),
@@ -4189,7 +4829,7 @@ final class BankScreen {
         String reason = bank.targetReason();
         int cut = reason.indexOf(" - ");
         return new Gauge("RISK-WEIGHTED", bank.isInsolvent() ? "failed" : lent ? share1(bank.capitalRatio()) : "nothing lent",
-                binds ? stanceTone(bank) : Palette.TEXT_HEAD,
+                tone,
                 "equity " + m(bank.equity()) + " of a weighted book of " + m(bank.getWeightedBook()),
                 "minimum " + share1(bank.capitalMinimum()) + " · its target " + share1(bank.capitalTarget())
                         + " · top of its band " + share1(bank.capitalTop()),
@@ -4204,12 +4844,18 @@ final class BankScreen {
         boolean binds = bank.leverageBinds() == leverage;
         String info = leverage ? leverageInfo(bank)
                 : "It chose " + bank.targetReason() + ". " + bandInfo();
-        HBox head = cardHead(leverage ? Icons.SECTOR : Icons.STAFF, Palette.MONEY, g.caption(), info,
-                binds ? Kept.scope("binds", () -> chip("BINDS", Palette.TEXT_HEAD)) : null);
-        VBox c = card(head, figure(g.figure(), 28, g.tone()),
+        // UX12: the one under its minimum says so; BINDS is the one that binds when neither is under.
+        boolean under = (leverage ? Danger.leverage(bank) : Danger.capital(bank)).equals(Palette.BAD);
+        boolean anyUnder = Danger.capital(bank).equals(Palette.BAD) || Danger.leverage(bank).equals(Palette.BAD);
+        Node badge = under ? Kept.scope("under", () -> chip("UNDER ITS MINIMUM", Palette.BAD))
+                : binds && !anyUnder ? Kept.scope("binds", () -> chip("BINDS", Palette.TEXT_HEAD)) : null;
+        boolean narrow = ui.narrowNow();
+        VBox c = headed(narrow, leverage ? Icons.SECTOR : Icons.STAFF, Palette.MONEY, g.caption(), info, badge,
+                figure(g.figure(), 28, g.tone()),
                 bandBar(g.value(), g.min(), g.target(), g.top(), g.tone(), 0, 14, true, capitalTip(bank)),
                 muted(g.key()), line(g.line()));
-        if (g.other() != null) c.getChildren().add(Kept.scope("other", () -> muted(g.other())));
+        // ...what it chose is behind the (i) in the panel.
+        if (g.other() != null && !narrow) c.getChildren().add(Kept.scope("other", () -> muted(g.other())));
         return c;
     }
 
@@ -4282,6 +4928,9 @@ final class BankScreen {
         return steps;
     }
 
+    /** The most steps of how its equity moved the panel draws as columns (the card's 494 px): more are a row each. */
+    private static final int COLUMNS_FIT = 5;
+
     VBox equityMovedCard(Bank bank) {
         VBox c = card(cardHead(Icons.FINANCES, Palette.MONEY, "HOW ITS EQUITY MOVED", MOVED_INFO, null));
         if (!bank.isMonthKnown()) {
@@ -4291,11 +4940,16 @@ final class BankScreen {
         }
         Bank.EquityMovement mv = bank.equityMovement();
         c.getChildren().add(Kept.scope("opened", () -> line("opened the month at " + m(mv.opening()) + " · closed it at " + m(mv.closing()))));
-        c.getChildren().add(Kept.scope("fall", () -> waterfall(equitySteps(), v -> (v < 0 ? "−" : "") + money(Math.abs(v)), 0, 170)));
+        List<Step> steps = equitySteps();
+        // UX12: a few steps keep their columns at the card's width; more are a row each.
+        boolean rows = ui.narrowNow() && steps.size() > COLUMNS_FIT;
+        c.getChildren().add(Kept.<Node>scope(rows ? "rows" : "fall", () -> rows
+                ? WalkRows.rows(steps, v -> (v < 0 ? "−" : "") + money(Math.abs(v)))
+                : waterfall(steps, v -> (v < 0 ? "−" : "") + money(Math.abs(v)), 0, 170)));
         if (!mv.addsUp()) {
             c.getChildren().add(Kept.scope("residual", () -> noteLine("Something moved its equity without telling it",
                     String.format("%s of the month's change in its equity is none of the causes above. That should be "
-                            + "impossible - worth reporting.", m(Math.abs(mv.residual()))), 560)));
+                            + "impossible - worth reporting.", m(Math.abs(mv.residual()))), ui.narrowNow() ? PanelPieces.CARD_WIDE : 560)));
         }
         return c;
     }
@@ -4311,9 +4965,15 @@ final class BankScreen {
     VBox rescuesCard(Bank bank) {
         java.util.List<TreasuryFund.Resolution> all = ui.game.getFund().getResolutions();
         // Kept (KP5): the chip, the creditors' line and the resolutions, a number that changes, each in a scope of its own.
-        VBox c = card(cardHead(Icons.ALERT, Palette.MONEY, "RESCUES", RESCUES_INFO, Kept.scope("decision", this::bankDecisionChip)),
-                cardLine("Times it has failed", String.valueOf(bank.getFailures()), bank.getFailures() > 0 ? Palette.BAD : null),
-                cardLine("What the city has paid to rescue it", mFull(bank.getBailoutsLifetime()), null));
+        boolean narrow = ui.narrowNow();
+        VBox c = headed(narrow, Icons.ALERT, Palette.MONEY, "RESCUES", RESCUES_INFO, Kept.scope("decision", this::bankDecisionChip));
+        if (narrow && bank.getFailures() == 0 && bank.getBailoutsLifetime() < NOTHING) {
+            // UX12: a bank that has never failed has one line, not two rows of nothing.
+            c.getChildren().add(Kept.scope("never", () -> line("It has not failed: the city has paid nothing to rescue it.")));
+        } else {
+            c.getChildren().add(cardLine("Times it has failed", String.valueOf(bank.getFailures()), bank.getFailures() > 0 ? Palette.BAD : null));
+            c.getChildren().add(cardLine("What the city has paid to rescue it", mFull(bank.getBailoutsLifetime()), null));
+        }
         if (bank.getResolutionLoss() > 0) {
             c.getChildren().add(Kept.scope("creditors", () ->
                     cardLine("What its creditors absorbed, before 0.7.14", mFull(bank.getResolutionLoss()), Palette.BAD)));
@@ -4357,6 +5017,24 @@ final class BankScreen {
     }
 
     VBox preferredCard(Bank bank) {
+        if (ui.narrowNow()) {
+            // UX12: what is nothing is left out.
+            VBox c = card(cardHead(Icons.GOVERNMENT, Palette.MONEY, "THE CITY'S PREFERRED", preferredInfo(), null));
+            moneyLine(true, c, "Outstanding, at par", bank.preferredOutstanding(), null);
+            moneyLine(true, c, "...its dividends owed and unpaid", bank.getPreferredArrears(), bank.getPreferredArrears() > 0 ? Palette.WARN : null);
+            moneyLine(true, c, "Dividends paid on it, over its life", bank.getPreferredDividendsLifetime(), null);
+            moneyLine(true, c, "Redeemed, over its life", bank.getPreferredRedeemedLifetime(), null);
+            moneyLine(true, c, "Warrants bought back, over its life", bank.getWarrantsBoughtBackLifetime(), null);
+            moneyLine(true, c, "New shares it sold to repay the city, over its life", bank.getRepaymentRaisedLifetime(), null);
+            if (bank.warrantSharesOut() > 0) {
+                c.getChildren().add(Kept.scope("warrants", () -> cardLine("Warrants still out, on this many shares",
+                        String.format("%,.3f", bank.warrantSharesOut()), null)));
+            }
+            if (bank.inConsentPeriod()) {
+                c.getChildren().add(Kept.scope("consent", () -> cardLine("The consent binds - no buyback, no higher dividend a share", "yes", null)));
+            }
+            return c;
+        }
         return card(cardHead(Icons.GOVERNMENT, Palette.MONEY, "THE CITY'S PREFERRED", preferredInfo(), null),
                 cardLine("Outstanding, at par", mFull(bank.preferredOutstanding()), null),
                 cardLine("...its dividends owed and unpaid", mFull(bank.getPreferredArrears()),
@@ -4519,8 +5197,8 @@ final class BankScreen {
        bank section its on the top, not all the way hidden in the balance
        sheet."
 
-       ONE CARD, at the top of every page of the tab since 0.7.33 (the
-       landing and the Capital page until then), where a failed bank is the
+       ONE CARD, at the top of the choice, the Overview and Capital & owners
+       (every page of the tab from 0.7.33 to UX12, a line on the others since), where a failed bank is the
        only thing worth reading. Since 0.7.14 the button is the whole rescue,
        nothing to choose: the resolution (Game.resolveBank()) the treasury's
        automatic setting runs the month the bank fails. Shown only while the
@@ -4540,12 +5218,14 @@ final class BankScreen {
         Bank bank = ui.game.getBank();
         double needed = ui.game.bankRecapitalisationNeeded();
         boolean can = ui.game.canResolveBank();
-        GridPane four = equalColumns(4, TILE_GAP);
+        // UX12: two by two in the panel, where the card's inside is 494 px.
+        int across = ui.narrowNow() ? 2 : 4;
+        GridPane four = equalColumns(across, ui.narrowNow() ? PanelPieces.GAP : TILE_GAP);
         four.add(rescueFigure("THE HOLE AND THE CAPITAL TO REOPEN", mFull(needed), Palette.BAD), 0, 0);
-        four.add(rescueFigure("OF IT, THE CAPITAL TO REOPEN", mFull(bank.resolutionExitEquity()), Palette.TEXT_HEAD), 1, 0);
-        four.add(rescueFigure("THE TREASURY HOLDS", mFull(ui.game.getCash()), Palette.TEXT_HEAD), 2, 0);
+        four.add(rescueFigure("OF IT, THE CAPITAL TO REOPEN", mFull(bank.resolutionExitEquity()), Palette.TEXT_HEAD), 1 % across, 1 / across);
+        four.add(rescueFigure("THE TREASURY HOLDS", mFull(ui.game.getCash()), Palette.TEXT_HEAD), 2 % across, 2 / across);
         four.add(rescueFigure("THE CENTRAL BANK WOULD ADVANCE", mFull(ui.game.bankResolutionAdvance()),
-                ui.game.bankResolutionAdvance() > 0 ? Palette.WARN : Palette.TEXT_HEAD), 3, 0);
+                ui.game.bankResolutionAdvance() > 0 ? Palette.WARN : Palette.TEXT_HEAD), 3 % across, 3 / across);
         Button rescue = Kept.of(Button.class, Button::new);
         rescue.setText("Resolve the bank for its shares – " + money(needed));
         Kept.give(rescue.disableProperty(), !can);
@@ -4558,7 +5238,7 @@ final class BankScreen {
             ui.innerScrollAt.remove("showBankMenu:body");
             showBankMenu();
         });
-        VBox c = actionCard(Icons.ALERT, Palette.BAD, "The bank has failed",
+        VBox c = actionCard(Icons.ALERT, Palette.BAD, FAILED,
                 "It lost more than it owned, and lends nothing new until the city resolves it.",
                 "It lost more than it owned. Frozen, it lends nothing new and carries its hole until the city resolves "
                         + "it - here, or the month it fails when the treasury's setting is automatic - or until it earns "
@@ -4579,7 +5259,8 @@ final class BankScreen {
        Jerus: "its a popup message saying bank wants to issue you shares or
        something". The game asks its questions through the inbox: the
        notice's button opens the Bank tab, and this card is the answer - at
-       the top of every page while the offer waits. Accept buys it through
+       the top of the choice, the Overview and Capital & owners while the
+       offer waits (a line elsewhere since UX12). Accept buys it through
        the treasury (Game.acceptPreferredOffer()); a treasury short of it is
        offered two loans first, as the land office's cards side by side
        (Pieces.offerCard(), since 0.7.33; Build's statement page's until
@@ -4600,7 +5281,7 @@ final class BankScreen {
                         + "after three years; with warrants on %s of its shares at %s.", money(size),
                 Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
                 money(game.preferredOfferWarrantValue()), unitPrice(game.preferredOfferStrike()));
-        VBox c = actionCard(Icons.BANK, Palette.WARN, "The bank asks the city for capital",
+        VBox c = actionCard(Icons.BANK, Palette.WARN, ASKS,
                 asks ? "It fell under its minimum capital and asks the city to buy " + terms
                         : "Its capital is back at its target and it asks for nothing this month. The offer stands until its capital plan ends: "
                                 + bank.adequateCapitalMonths() + " of " + Bank.RESTORATION_MONTHS + " months in a row over its minimum so far.",
@@ -4653,8 +5334,9 @@ final class BankScreen {
                             game.acceptPreferredOffer();
                             showBankMenu();
                         }, written), note);
-                GridPane two = row(bondCard, noteCard);
-                two.setMaxWidth(820);
+                // UX12: one under the other in the panel, the card's 494 px; side by side on the wide page.
+                Region two = ui.narrowNow() ? PanelPieces.cards(true, 1, List.of(bondCard, noteCard)) : row(bondCard, noteCard);
+                if (!ui.narrowNow()) two.setMaxWidth(820);
                 c.getChildren().add(two);
                 c.getChildren().add(noteLine("Borrowing for it has the bank capitalise itself.",
                         "The city borrows FROM this bank. Paper issued to buy its preferred is paper the bank buys, so the "
@@ -4715,6 +5397,9 @@ final class BankScreen {
        scale on each chart, which the picker chart does not.
        ===================================================================== */
 
+    /** How tall the rates chart is drawn in the panel (px). */
+    private static final double RATES_TALL = 200;
+
     void historyPage(VBox page) {
         Bank bank = ui.game.getBank();
         HistorySave h = ui.game.getHistorySave();
@@ -4733,13 +5418,14 @@ final class BankScreen {
                         percentLine(h, "bankPrime", "Prime", Palette.MONEY)),
                 "percent", bands, ChartModel.onAxis(ChartModel.flagsOf(ui.game.getDecisions(), DecisionLog.CENTRAL_BANK,
                         DecisionLog.BANK), h.getMonth().get(0)),
-                null, 1180, 240));
-        page.getChildren().add(Kept.scope("rates", () -> card(cardHead(Icons.REPORTS, Palette.MONEY, "ITS RATES",
+                null, ui.narrowNow() ? PanelPieces.CARD_WIDE : 1180, ui.narrowNow() ? RATES_TALL : 240));
+        // UX12: in the panel the title has its line and the door to City History is under it.
+        page.getChildren().add(Kept.scope("rates", () -> headed(ui.narrowNow(), Icons.REPORTS, Palette.MONEY, "ITS RATES",
                         "Prime sits over the policy rate by the bank's costs; savers under it by its margin on a deposit. "
                         + "A flag is a decision under them - the central bank's dial, a rescue, the preferred offer; a "
                         + "band is a recession. Hover either for what it was. The charts under it show the same years, "
                         + "the last ten; Over the years opens City History, which goes back to the founding.",
-                        door("Over the years", Palette.ACCENT, () -> ui.historyScreen.openOn("bankPrime", "policyRate"))),
+                        door("Over the years", Palette.ACCENT, () -> ui.historyScreen.openOn("bankPrime", "policyRate")),
                 rates,
                 keyRow(swatch(Palette.TEXT_MUTED, "the policy rate", false), swatch(Palette.PEOPLE, "what savers got", false),
                         swatch(Palette.MONEY, "prime", false)))));
@@ -4817,8 +5503,13 @@ final class BankScreen {
                         + "new borrowing, and underwriting the businesses' bonds.",
                 "money", rates, h, bands, List.of(moneyLine(h, "bankFees", "Fees a month", Palette.MONEY)), List::of);
 
-        GridPane six = equalColumns(2, TILE_GAP);
         VBox[] cards = {capital, roe, losses, full, lent, fees};
+        if (ui.narrowNow()) {
+            // UX12: one chart a row at the card's width.
+            page.getChildren().add(PanelPieces.cards(true, 1, List.of(cards)));
+            return;
+        }
+        GridPane six = equalColumns(2, TILE_GAP);
         for (int i = 0; i < cards.length; i++) {
             GridPane.setFillHeight(cards[i], true);
             cards[i].setMaxHeight(Double.MAX_VALUE);
@@ -4866,7 +5557,7 @@ final class BankScreen {
     VBox smallCard(String title, String info, String unit, TimeChart leader, HistorySave h, List<YearBook.Band> bands,
                    List<TimeChart.Line> lines, java.util.function.Supplier<List<Node>> chips) {
         return Kept.scope("small:" + title, () -> {
-            TimeChart c = chart(h, lines, unit, bands, List.of(), leader, 575, 150);
+            TimeChart c = chart(h, lines, unit, bands, List.of(), leader, ui.narrowNow() ? PanelPieces.CARD_WIDE : 575, 150);
             javafx.scene.layout.FlowPane key = keyRow();
             for (TimeChart.Line l : lines) key.getChildren().add(swatch(l.colour(), l.label(), false));
             VBox card = card(cardHead(null, null, title, info, null), c, key);
