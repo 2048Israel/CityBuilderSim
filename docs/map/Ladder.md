@@ -1,4 +1,4 @@
-# Ladder.java - 449 lines · 31 methods · 6 constants · interface
+# Ladder.java - 455 lines · 32 methods · 6 constants · interface
 
 `ham/citybuildersim/ui/Ladder.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -59,7 +59,7 @@
 
 **Uses:** [Palette](Palette.md) (21), [Kept](Kept.md) (17), [Pieces](Pieces.md) (1)
 
-**Used by (21):** [Bank](Bank.md), [BankCheck](BankCheck.md), [BankRulesPane](BankRulesPane.md), [BankScreen](BankScreen.md), [BorrowScreen](BorrowScreen.md), [BuildScreen](BuildScreen.md), [CentralDials](CentralDials.md), [DebtManager](DebtManager.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundScreen](FundScreen.md), [HoldingsRulesPane](HoldingsRulesPane.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [Levers](Levers.md), [MortgageCheck](MortgageCheck.md), [PolicyScreen](PolicyScreen.md), [ResearchScreen](ResearchScreen.md), [SectorScreen](SectorScreen.md), [ZoningScreen](ZoningScreen.md)
+**Used by (22):** [Bank](Bank.md), [BankCheck](BankCheck.md), [BankRulesPane](BankRulesPane.md), [BankScreen](BankScreen.md), [BorrowScreen](BorrowScreen.md), [BuildScreen](BuildScreen.md), [CentralDials](CentralDials.md), [DebtManager](DebtManager.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundScreen](FundScreen.md), [HoldingsRulesPane](HoldingsRulesPane.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [Levers](Levers.md), [MoneyBench](MoneyBench.md), [MortgageCheck](MortgageCheck.md), [PolicyScreen](PolicyScreen.md), [ResearchScreen](ResearchScreen.md), [SectorScreen](SectorScreen.md), [ZoningScreen](ZoningScreen.md)
 
 ## Constants
 
@@ -101,7 +101,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 70 | 380 | **type** `public final class Ladder` | One dial, drawn the one way: a "−" worth one step, a slider that snaps to the step, a "+" worth one step, the reading, and a line under them saying where the ends are, what one step is and what the city is charging. |
+| 70 | 386 | **type** `public final class Ladder` | One dial, drawn the one way: a "−" worth one step, a slider that snaps to the step, a "+" worth one step, the reading, and a line under them saying where the ends are, what one step is and what the city is charging. |
 | 102 | 8 | `private Ladder(double min, double max, double step, DoubleFunction<String> reads)` |  |
 | 116 | 3 | `public static Ladder of(double min, double max, double step, DoubleFunction<String> reads)` | A dial from min to max in steps of step, read by reads - the same formatter for the reading, the ends and, unless stepReads() says otherwise, the step. |
 | 121 | 1 | `public Ladder current(double value)` | What the city is charging now: the reading is in accent when the thumb is off it. |
@@ -122,17 +122,18 @@
 | 266 | 4 | `private Said said(double v, boolean away)` | What the reading says for a thumb at v: the figure, in accent off the city's value, or the idle words in grey. |
 | 272 | 5 | `private void read(Label reading, double v, boolean away)` | The reading told what it says for a thumb at v (the listener's, between draws; a draw sets the same two once, in build()). |
 | 283 | 8 | `private static void settle(Slider bar, double min, double max, double at)` | A slider's range and value made these, only where they differ, in an order that never clamps the value through a passing range: the range widened to hold both the old and the new first, then the value, then the range ... |
-| 302 | 99 | **type** `static final class Marks extends javafx.scene.layout.Pane` | The marks under the slider (0.7.36): a short tick where each value sits on the track - the thumb's travel, inset by half the thumb at either end - and its name under it, a name that would touch the one before dropped ... |
+| 302 | 105 | **type** `static final class Marks extends javafx.scene.layout.Pane` | The marks under the slider (0.7.36): a short tick where each value sits on the track - the thumb's travel, inset by half the thumb at either end - and its name under it, a name that would touch the one before dropped ... |
 | 311 | 1 | `Marks()` _(in Ladder.Marks)_ |  |
-| 314 | 37 | `void set(double min, double max, double[] at, String[] names, double width)` _(in Ladder.Marks)_ | What the marks show now: the dial's ends, where each mark sits and what it is called, and the width. |
-| 352 | 4 | `private double x(double v, double w)` _(in Ladder.Marks)_ |  |
-| 358 | 15 | `private double[][] placed(double w)` _(in Ladder.Marks)_ | Where each name sits, {left, line}, at a width; a name that would touch the last on its line goes one line down. |
-| 374 | 5 | `private int lines(double w)` _(in Ladder.Marks)_ |  |
-| 380 | 4 | `protected double computePrefHeight(double width)` _(in Ladder.Marks)_ |  |
-| 385 | 1 | `protected double computeMinHeight(double width)` _(in Ladder.Marks)_ |  |
-| 387 | 13 | `protected void layoutChildren()` _(in Ladder.Marks)_ |  |
-| 403 | 3 | `private String tone(boolean off)` | The reading's colour: accent off the city's value, dimmed when greyed. |
-| 408 | 3 | `private double bounded(double value)` | A value inside the ends. |
-| 417 | 6 | `private void hand(double value)` | A move, snapped and held inside the ends, handed to the one callback: every move to a staged dial (back at the city's value it unstages), a move off the current value to an at-once one. |
-| 433 | 16 | `static Button stepButton(String glyph, boolean live, Runnable go)` | One notch, in the units the dial is read in. |
+| 314 | 4 | `double markedAt(String name)` _(in Ladder.Marks)_ | Where the mark of this name stands, as a value of the dial; NaN with none of that name (what a check reads, UX12). |
+| 320 | 37 | `void set(double min, double max, double[] at, String[] names, double width)` _(in Ladder.Marks)_ | What the marks show now: the dial's ends, where each mark sits and what it is called, and the width. |
+| 358 | 4 | `private double x(double v, double w)` _(in Ladder.Marks)_ |  |
+| 364 | 15 | `private double[][] placed(double w)` _(in Ladder.Marks)_ | Where each name sits, {left, line}, at a width; a name that would touch the last on its line goes one line down. |
+| 380 | 5 | `private int lines(double w)` _(in Ladder.Marks)_ |  |
+| 386 | 4 | `protected double computePrefHeight(double width)` _(in Ladder.Marks)_ |  |
+| 391 | 1 | `protected double computeMinHeight(double width)` _(in Ladder.Marks)_ |  |
+| 393 | 13 | `protected void layoutChildren()` _(in Ladder.Marks)_ |  |
+| 409 | 3 | `private String tone(boolean off)` | The reading's colour: accent off the city's value, dimmed when greyed. |
+| 414 | 3 | `private double bounded(double value)` | A value inside the ends. |
+| 423 | 6 | `private void hand(double value)` | A move, snapped and held inside the ends, handed to the one callback: every move to a staged dial (back at the city's value it unstages), a move off the current value to an at-once one. |
+| 439 | 16 | `static Button stepButton(String glyph, boolean live, Runnable go)` | One notch, in the units the dial is read in. |
 

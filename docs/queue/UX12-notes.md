@@ -1,6 +1,6 @@
 # UX12 - the Bank, the central bank and Trade in the panel: notes
 
-Built 2026-12-01 on `batch/UX12`, cut from 0.9.244 (f8cbfa658), main merged at 0.9.245 (EDU2 with BKH1), 0.9.246 (UX9 with UX10), 0.9.247 (HO1) and 0.9.248 (UX11). The brief is
+Built 2026-12-01 on `batch/UX12`, cut from 0.9.244 (f8cbfa658), main merged at 0.9.245 (EDU2 with BKH1), 0.9.246 (UX9 with UX10), 0.9.247 (HO1), 0.9.248 (UX11) and 0.9.249 (UX7). The brief is
 `docs/queue/UX12.md`; the account it answers is `docs/studies/ux1/audit-4-bank-trade.md`. No month moves: nothing in the model is
 changed, the screens read its getters and press its own setters, so no ensemble is owed. `★` is a design choice Jerus may overturn.
 
@@ -88,6 +88,19 @@ alert's two reasons, and Trade's gauge's red: REV-UX12A 6), and the line says wh
   The lists of choices are the wide walk's own, taken out of `kp6Trade` as methods. Red with a force's bar shown by a plain `setVisible`: 2.
   It adds about 5 minutes on this PC. **KeptTimingCheck** costs the panel's Trade Overview and its heaviest page (81, KEPT_TRADE_MS), and the
   Bank's heaviest in the panel (68, KEPT_BANK_MS).
+- **The second round** (REV-UX12A's second look and REV-UX12B's second read on b99b2ba41, both SHIP, five P3s): the slider's "rule" mark
+  stands where the rule in force wants (`wanted()`, clamped to the dial) as the figure above it does, not at the inflation rule's rate; Trade's pages
+  are back in section 6's two danger loops: none of Trade's own words says "under its minimum" or "The bank has failed", so nothing needed
+  narrowing, and 4688accdf had dropped them without a reason (it should not have); a dollar owed with none held reads once, "US$1.2M", not
+  "US$1.2M (US$1.2M)"; the map's door is pressed in the doors row the card puts under its grid (`MapView.nationDoors()`), since the bench has no
+  globe and the card hides before it fills; every "Open wide" line is matched whole, its count read and the fold's own count asked of it (a
+  nation's "N more goods", Lending's "N more businesses owe nothing"), and the nation's line is among those met; the sheet's line of the
+  families opens on its note's three figures on the wide page, and the panel's Statement view names it as its key does.
+- **Its mutations** (the section, how many red): the mark at the inflation rule's rate in a band aiming at the currency (3, 1);
+  Trade's Overview with the bank's failure and its minimum on it (6, 2); the dollars' bracket back (8, 1); the card's door to its trade dropped
+  from its row (8, 1); the nation's line reworded (8, 2) and dropped (8, 1); the note's two parts swapped (9, 1); the Statement view's old name
+  (9, 1). Lending's "N more businesses owe nothing" is in no fixture of this check (nor of the box's whole run), so its rewording stays green:
+  its two rows are exact, and a line of Lending's that matches neither is red.
 - **What section 2 found beyond the brief:** in a month of one big band and hairs the river's last labels stood past its foot, over the line
   under it (wide too, on main): they are pushed back up from the foot (`labelTops`). A name at the
   left side stood at its line's left and its figure at the right: both stand beside the bar.
@@ -111,6 +124,8 @@ alert's two reasons, and Trade's gauge's red: REV-UX12A 6), and the line says wh
   branch adds nothing to them); `MoneyBench` opens wide by `Frame.widen(true)`.
 - **The merges with 0.9.247 and 0.9.248**: HO1's lines have their places (section 6); UX11's Finances joins `Frame.NARROW`, `PANEL_PAGES`
   and `AllChecks.DISPLAY` beside this branch's, and its `KeptBench`, `Pieces`, `SheetTable` and the header's "POLICY RATE" are main's as they are.
+- **The merge with 0.9.249**: UX7's Build joins `Frame.NARROW`; the interface is ninety-seven files (CLAUDE.md), main's ninety-one and this
+  branch's six.
 
 ## 6. Calls
 
@@ -129,6 +144,9 @@ alert's two reasons, and Trade's gauge's red: REV-UX12A 6), and the line says wh
   lost, and "What it lent this month" the homes. The claims line is the landlords' alone, as main's. Every sum is the model's getter's.
 - ★ The panel's "Open wide" opens the fold its table is under on the wide page (REV-UX12B 4), and leaves it open: the player asked for it.
 - A nation's figures: "This year" is the file's "real" and "prices"; a fall is a figure (REV-UX12B 1), no figure is the file's "-" alone.
+- The Statement view's line of the families (`SectorStatements`, the panel's sheet) was still "The families' credit lines" while the key, the
+  wide sheet and the bars said "Lent to the families", and since HO1 it holds their homes too: it is "Lent to the families". It is a label of the
+  statement's model; no harness read it.
 - A borrower's leverage under .01 reads "under 0.01×" in its row (a ratio of 0.00855× was cut).
 - The central pages keep "—" for nothing, the statement view's own glyph.
 - `HoldingsRulesPane` and `BankRulesPane` stay for Policy (UX13's).
@@ -139,8 +157,8 @@ alert's two reasons, and Trade's gauge's red: REV-UX12A 6), and the line says wh
   `ToastRoom`, the pieces in `Pieces`, `KeptBench.narrow()`.
 - **Mine, beside what was there:** `Frame.NARROW` gains the two tabs; `PolicyScreen.dropForOther()`; `VaultTable`'s panel rows;
   `MoneyBench.press`. With the mends: `PanelPieces.openWide()` gains an overload that runs something first (the old one delegates),
-  `UserInterface.inflationColour()` is package-private, `MapView.tradeDoor()` is the map's card's door as a method of its own (the card draws
-  what it drew), `TradeScreen.targets` package-private. No shared method's behaviour is changed for these pages alone.
+  `UserInterface.inflationColour()` is package-private, `MapView.nationDoors()` is the map card's row of doors as a method of its own (the card draws
+  what it drew; `tradeDoor()` private), `Ladder.Marks.markedAt()` reads where a mark stands, `TradeScreen.targets` package-private. No shared method's behaviour is changed for these pages alone.
 
 ## 8. For the manual
 

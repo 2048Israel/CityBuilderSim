@@ -1,6 +1,6 @@
 # FollowBench.java - 930 lines · 34 methods · 14 constants · interface
 
-`ham/citybuildersim/ui/FollowBench.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FollowBench.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The Reenactor on the real window (TR2, 2026-11-09): a city's window made as the game makes it (UserInterface.start on an
 > undecorated stage that is invisible and off every screen, laid out at 1600 x 900), and logged events played into it, with
@@ -15,7 +15,7 @@
 
 **Uses:** [InputLog](InputLog.md) (57), [Frame](Frame.md) (25), [UserInterface](UserInterface.md) (22), [ReplayCheck](ReplayCheck.md) (10), [Reenactor](Reenactor.md) (8), [FollowRules](FollowRules.md) (8), [ReplayMode](ReplayMode.md) (7), [GamePrefs](GamePrefs.md) (7), [Game](Game.md) (6), [Recording](Recording.md) (5), [GameFiles](GameFiles.md) (3), [LongPlaytest](LongPlaytest.md) (1), [TempDirs](TempDirs.md) (1), [InputTimeline](InputTimeline.md) (1)
 
-**Used by (23):** [AllChecks](AllChecks.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowBench](BorrowBench.md), [BorrowScreenCheck](BorrowScreenCheck.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FrameBench](FrameBench.md), [FrameCheck](FrameCheck.md), [KeptCheck](KeptCheck.md), [MapBench](MapBench.md), [MapHooksCheck](MapHooksCheck.md), [MapWaitBench](MapWaitBench.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningBench](OpeningBench.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [PlaceBench](PlaceBench.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SteadyBench](SteadyBench.md), [TimingCheck](TimingCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md)
+**Used by (25):** [AllChecks](AllChecks.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowBench](BorrowBench.md), [BorrowScreenCheck](BorrowScreenCheck.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FrameBench](FrameBench.md), [FrameCheck](FrameCheck.md), [KeptCheck](KeptCheck.md), [MapBench](MapBench.md), [MapHooksCheck](MapHooksCheck.md), [MapWaitBench](MapWaitBench.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningBench](OpeningBench.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [PlaceBench](PlaceBench.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SteadyBench](SteadyBench.md), [TimingCheck](TimingCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md)
 
 ## Sections
 
