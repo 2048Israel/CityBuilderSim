@@ -1,4 +1,4 @@
-# HouseholdMemoryCheck.java - 416 lines · 11 methods · 1 constants · harnesses
+# HouseholdMemoryCheck.java - 472 lines · 12 methods · 1 constants · harnesses
 
 `ham/citybuildersim/HouseholdMemoryCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > save and on the graphs. Every claim sets its own cause. See
 > claude/the-households-remember.md.
 
-**Uses:** [FamilyStructure](FamilyStructure.md) (43), [FamilyModel](FamilyModel.md) (42), [AdultStage](AdultStage.md) (27), [AgeBand](AgeBand.md) (24), [PayTier](PayTier.md) (16), [PopulationCohorts](PopulationCohorts.md) (12), [Game](Game.md) (4), [GameFiles](GameFiles.md) (2), [HistorySave](HistorySave.md) (2), [TempDirs](TempDirs.md) (1), [BuildingManager](BuildingManager.md) (1), [LandManager](LandManager.md) (1)
+**Uses:** [FamilyModel](FamilyModel.md) (45), [FamilyStructure](FamilyStructure.md) (43), [AdultStage](AdultStage.md) (27), [AgeBand](AgeBand.md) (25), [PayTier](PayTier.md) (16), [PopulationCohorts](PopulationCohorts.md) (13), [Game](Game.md) (4), [GameFiles](GameFiles.md) (2), [HistorySave](HistorySave.md) (2), [TempDirs](TempDirs.md) (1), [BuildingManager](BuildingManager.md) (1), [LandManager](LandManager.md) (1), [AshbourneCheck](AshbourneCheck.md) (1)
 
 **Used by (5):** [AshbourneCheck](AshbourneCheck.md), [CardCheck](CardCheck.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md)
 
@@ -26,6 +26,7 @@
 | 282 | · 5. the tiers follow the jobs |
 | 310 | · 6. a save |
 | 353 | · 7. a city |
+| 412 | · 8. a lost job leaves the household standing (HF1, 2026-12-02) |
 
 ## Constants
 
@@ -43,14 +44,14 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 12 | 405 | **type** `public class HouseholdMemoryCheck` | The households remember: the builder keeps what still fits. |
+| 12 | 461 | **type** `public class HouseholdMemoryCheck` | The households remember: the builder keeps what still fits. |
 | 16 | 5 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 22 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 27 | 5 | `static void quietly(Runnable work)` |  |
 | 34 | 7 | `static PopulationCohorts pyramid(double babies, double children, double teens, double adults, double seniors)` | A pyramid from the five bands this fixture cares about. |
 | 46 | 5 | `static double total(FamilyModel f)` |  |
 
-### the two adult stages (HS2) (lines 52-416)
+### the two adult stages (HS2) (lines 52-472)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -59,5 +60,6 @@
 | 74 | 13 | `static PopulationCohorts staged(double babies, double children, double teens, double adults, double young)` | A pyramid with its adults' young named: the cohorts' own save, the two stages after its seven scalars. |
 | 98 | 12 | `static FamilyModel builtFor(AdultStage g, double[] pool, double[] jobs)` | The bare builder's answer for one stage's own pool (babies, children, teens, adults): a pyramid whose adults are all that stage's; the other stage has no adults and forms nothing. |
 | 112 | 5 | `static double youngLeftOf(FamilyModel builtYoung, AgeBand band, double pool)` | Of builtFor(YOUNG, pool)'s children of a band, what the young's builder left: its orphans less the established's share, who had no adults to go to. |
-| 118 | 298 | `public static void main(String[] args) throws Exception` |  |
+| 118 | 301 | `public static void main(String[] args) throws Exception` |  |
+| 431 | 41 | `static void lostJob(PopulationCohorts city, double[] jobs)` | 8. |
 

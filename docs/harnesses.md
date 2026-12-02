@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**293 harness files, 35,906 labelled assertions.** AllChecks runs 293 of them.
+**293 harness files, 35,927 labelled assertions.** AllChecks runs 293 of them.
 
 ## Which harnesses read which class
 
@@ -205,7 +205,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [HomeFuel](map/HomeFuel.md) | BasketYearCheck, Forms1900Check, OilCheck |
 | [HomeLoan](map/HomeLoan.md) | HomeMarketCheck |
 | [HomeMarket](map/HomeMarket.md) | HomeMarketCheck, ParkingCheck, SaveFileCheck |
-| [Household](map/Household.md) | AshbourneCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CreditCrunchCheck, DeathRecordCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, Forms1900Check, FundCheck, FundLedgerCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, ParkingCheck, PrizeCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck |
+| [Household](map/Household.md) | AshbourneCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CreditCrunchCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, Forms1900Check, FundCheck, FundLedgerCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, ParkingCheck, PrizeCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck |
 | [HouseholdAccounts](map/HouseholdAccounts.md) | BankCheck, Forms1900Check, HealthCheck, HomeMarketCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, OilCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PolicyPreviewCheck, ReadPathCheck, SaveFileCheck |
 | [HouseholdBalance](map/HouseholdBalance.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, CopperMiningCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, ForestryCheck, FundCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HungerCheck, IssueCapCheck, LongPlaytest, LuxuryRetailCheck, MarketCheck, MaterialsCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PolicyOpenCheck, PolicyPreviewCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, WoodProductsCheck |
 | [HouseholdDebtPanel](map/HouseholdDebtPanel.md) | **none** |
@@ -731,7 +731,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L393 a city founded the default way holds no mix in any of its 24 months
   - L394 ...and the same village founded the default way draws a smaller share of its arrivals without a diploma
 
-## AshbourneCheck.java - 81 labelled assertions
+## AshbourneCheck.java - 84 labelled assertions
 
 > Four findings from Jerus's Ashbourne (slot 2, months 193-241), each caused on a fixture of this harness's own (ASH4;
 > docs/queue/ASH-findings.md, docs/queue/ASH4-notes.md).
@@ -822,16 +822,19 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L662 the price is the scarcity price: VOLL on the half-blocks the wires leave unserved, 0 on the rest
   - L669 month 193's draw leaves two blocks over the wires and month 205's one
   - L671 ...so the price fell by a good deal more than the load did
-- **L704 4. finding 16: a lost job is a household split, at full pace**
-  - L730 fixture: the same people every month
-  - L731 ...and the jobs fell 16% at month 12
-  - L732 the condition: the households fall at least 5% in the month the jobs go
-  - L736 the whole move came in the one month: months 13-19 move the households under 0.1% a month (no pace)
-  - L737 ...and when the jobs return the households rise at least 5% in the one month
-  - L739 the households looking for a door ROSE in month 12: a lost job is a household split,
-  - L744 nobody is lost in month 12: the families' adults and the outside adults are the cohorts'
-  - L745 ...in every month of the run (the worst, relative)
-  - L746 ...and the adults outside the families rose by the laid-off at month 12: they left the families the month the jobs went
+- **L715 4. finding 16 mended (HF1): a lost job leaves the household standing**
+  - L747 fixture: the same people every month
+  - L748 ...and the jobs fell 16% at month 12
+  - L749 ...and came back at month 20
+  - L752 the households the city counts move under the re-forming pace in the month the jobs go
+  - L754 ...and in the month they come back
+  - L755 the households seeking a door move under it in the month the jobs go: nobody looks for a door because a job went
+  - L757 ...and in the month they come back
+  - L759 most of the laid off stay at a family's table: the out of work at one rose by more than half of them
+  - L761 ...and the adults outside the families rose by the laid off who live alone, no more
+  - L763 ...and they live alone at the rate the out of work did before the jobs went, the city's own (the Census default)
+  - L768 nobody is lost in month 12: the families' adults and the outside adults are the cohorts'
+  - L769 ...in every month of the run (the worst, relative)
 
 ## AshbourneMendsCheck.java - 89 labelled assertions
 
@@ -9480,7 +9483,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L556 the money audit's worst month is within 0.01% of what moved
   - L557 ...and nothing moved a pool after it
 
-## DeathRecordCheck.java - 71 labelled assertions
+## DeathRecordCheck.java - 78 labelled assertions
 
 > The running totals of the dead, by age and for the orphans and the unhoused.
 > 
@@ -9489,88 +9492,97 @@ _(this harness does not label its checks through a helper - it prints its findin
 > graphs only. The months are recorded, the totals derived. Every claim sets
 > its own cause.
 
-- **L70 the layoff beside its twin, each month of two years**
-  - L145 fixture: the paired city's closing put adults out of work: more at home than its twin in the same month
-  - L146 ...and the old rule would have at least doubled its orphans
-  - L147 ...and nobody was evicted in either town (
-  - L148 the children went with the laid-off parents
-  - L149 fixture: the wave is over within the two years: after its widest, a month with no more out of work than its twin has
-  - L150 the layoff adds at most one orphan against its twin in every month of its wave, the one it is over in with them
-  - L151 ...and the builder's residue parts the twins by no more than two after it (
-  - L152 fixture: children came back with their adults, and others arrived with theirs
-  - L153 in every month of the two years, in both towns, each child back is placed with the adults who came back
-  - L154 ...and each child who arrived with the adults who came
-- **L166 a wave of the out of work that ends at once: the children go home with their parents**
-  - L191 fixture: a fifth of the adults went out of work, and their children with them at the city's own rate
-  - L211 fixture: the wave ended at once: the month after, the model has nobody out of work at home and no child out with them
-  - L213 the month it ends, every adult who was out of work is back in the families
-  - L214 ...and every child who went out with them came back with them
-  - L215 ...and is placed in a household with them
-  - L216 the wave adds at most one orphan against its twin in any month of it
-  - L217 the month it ends adds at most one orphan against the twin: the children went home with their parents
-  - L218 ...and so does every month of the year after it
-- **L228 the adults at home fall and nobody comes home: prison, and the jobless leaving**
-  - L257 fixture: the wave went to prison, and the adults at home fell by all of it
-  - L258 ...and the wave that left the city took the adults at home down by all of it
-  - L259 nobody is brought home when the out of work go to prison
-  - L260 ...nor when they leave the city
-- **L313 a wave of arrivals: the children come with their adults**
-  - L346 fixture: the wave brought children: the arriving city has more of them
-  - L347 each month of it, the arrivals are the families' people at the month's share of the city
-  - L348 ...and every child who arrived is placed in a household with the adults who came
-  - L349 the arrivals add at most one orphan against the twin in any month of the wave
-  - L350 ...and in any month of the year after it
-  - L351 every person is in a household, the orphan section or outside the families, each month
-  - L376 fixture: the layoff left the kept households short of adults
-  - L377 ...and children arrived in it
-  - L378 ...and the households of adults alone were among those short
-  - L379 the month a layoff lands, every child who arrived is placed with the adults who came
-  - L381 ...the households of adults alone keep every adult the families left them, up to what they need
-  - L382 ...so no adult is left over in either month while a child waits: each is in a household or outside the families
-  - L383 pinned, unexplained: the children waiting when the adults ran out are more with the arrivals, fewer than the children who came
-  - L385 ...and every person is still somewhere, band by band
-- **L399 a band placed whole leaves nobody in the orphan section (PH1)**
-  - L424 fixture: bands the builder placed whole, and bands it left children of
-  - L425 no band holds an orphan under a billionth of a child
-  - L426 ...and every person is somewhere, each month
-- **L438 a layoff with adults outside the families who have no child: the families with children are kept**
-  - L465 fixture: the owner families stand outside the families at their cap
-  - L466 ...so the layoff took the families' adults faster than their children
-  - L467 the layoff adds at most one orphan against its twin in any month of it
-  - L468 ...and every person is still somewhere
-- **L484 the later starts: the families' laws in every month of them**
-  - L530 fixture: every closing put adults out of work: more at home than the twin in some month
-  - L531 fixture: children arrived, at every start
-  - L532 fixture: the households of adults alone were short of adults in some months of the starts together
-  - L533 from every later start, every month, each child who arrived is placed with the adults who came
-  - L534 ...the households of adults alone keep every adult the families left them, up to what they need
-  - L535 ...and every person is somewhere, band by band
-- **L556 1. who among the dead**
-  - L570 a tenth of the babies orphaned, at forty times the rate: their share of the dead
-  - L572 a tenth of the adults with no home, at 3.7 times: their share
-  - L577 the sick die alike across the band, so an orphan takes a tenth of the babies' illness deaths
-  - L579 ...and the unhoused a tenth of the adults'
-  - L583 a city with no orphans and nobody unhoused attributes none of its dead to them
-- **L586 2. the running total**
-  - L590 months before a series was recorded stay unrecorded
-  - L592 ...then it sums
-  - L593 ...carries across a gap
-  - L594 ...and goes on
-- **L596 3. a city whose employer closes**
-  - L610 the graph holds this month's dead:
-  - L614 ...and the bands add up to the month's dead
-  - L618 the running total is every month's dead since the founding
-  - L619 fixture: the city has buried somebody
-- **L621 CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES.**
-  - L709 fixture: the closing put adults out of work
-  - L724 ...and big enough that the old rule would have at least doubled the orphans
-  - L747 the orphan section does not fill behind it, in any month of the two years
-  - L750 ...because the children went with their parents
-  - L752 fixture: the city still has orphans for the record to count
-  - L754 ...and some of them died
-  - L755 the graph holds this month's orphans who died
-  - L757 ...and this month's dead with no home
-  - L760 ...and its running total grew with them
+- **L64 the layoff beside its twin, each month of two years**
+  - L138 fixture: the paired city's closing put adults out of work: more out of work than its twin in the same month
+  - L139 ...and the old rule would have at least doubled its orphans
+  - L140 the children of the out of work outside the families went with them
+  - L141 fixture: the wave is over within the two years: after its widest, a month with no more out of work than its twin has
+  - L142 the layoff adds at most one orphan against its twin in every month of its wave, the one it is over in with them
+  - L143 ...and after it the pair is held to one orphan in every month, the builder leaving no newcomer's child over (ORB1;
+  - L147 fixture: children arrived with their adults
+  - L148 in every month of the two years, in both towns, each child back is placed with the adults who came back
+  - L149 ...and each child who arrived with the adults who came
+- **L163 3b. the broke leave the city with their children (DRC1)**
+  - L190 fixture: with nothing saved, households past EI lost their homes and left the city (
+  - L192 ...and some of them had children
+  - L193 in every month the children who left are the children of the leavers' households, band by band
+  - L194 ...and the adults who left are the evicted who left
+  - L195 the evictions orphan nobody: no more orphans than the twin by more than the pair's one, in every month (
+- **L211 3c. the newcomers' children are placed while their adults last (ORB1)**
+  - L241 fixture:
+  - L243 in every month every child left over is placed while the adults last
+  - L244 ...and the town families arrive in carries no orphan its twin does not
+- **L256 a wave of the out of work that ends at once: the children go home with their parents**
+  - L281 fixture: a fifth of the adults went out of work, and their children with them at the city's own rate
+  - L301 fixture: the wave ended at once: the month after, the model has nobody out of work at home and no child out with them
+  - L303 the month it ends, every adult who was out of work is back in the families
+  - L304 ...and every child who went out with them came back with them
+  - L305 ...and is placed in a household with them
+  - L306 the wave adds at most one orphan against its twin in any month of it
+  - L307 the month it ends adds at most one orphan against the twin: the children went home with their parents
+  - L308 ...and so does every month of the year after it
+- **L318 the adults at home fall and nobody comes home: prison, and the jobless leaving**
+  - L347 fixture: the wave went to prison, and the adults at home fell by all of it
+  - L348 ...and the wave that left the city took the adults at home down by all of it
+  - L349 nobody is brought home when the out of work go to prison
+  - L350 ...nor when they leave the city
+- **L403 a wave of arrivals: the children come with their adults**
+  - L436 fixture: the wave brought children: the arriving city has more of them
+  - L437 each month of it, the arrivals are the families' people at the month's share of the city
+  - L438 ...and every child who arrived is placed in a household with the adults who came
+  - L439 the arrivals add at most one orphan against the twin in any month of the wave
+  - L440 ...and in any month of the year after it
+  - L441 every person is in a household, the orphan section or outside the families, each month
+  - L466 fixture: the layoff left the kept households short of adults
+  - L467 ...and children arrived in it
+  - L468 ...and the households of adults alone were among those short
+  - L469 the month a layoff lands, every child who arrived is placed with the adults who came
+  - L471 ...the households of adults alone keep every adult the families left them, up to what they need
+  - L472 ...so no adult is left over in either month while a child waits: each is in a household or outside the families
+  - L473 pinned, unexplained: the children waiting when the adults ran out are more with the arrivals, fewer than the children who came
+  - L475 ...and every person is still somewhere, band by band
+- **L489 a band placed whole leaves nobody in the orphan section (PH1)**
+  - L514 fixture: bands the builder placed whole, and bands it left children of
+  - L515 no band holds an orphan under a billionth of a child
+  - L516 ...and every person is somewhere, each month
+- **L528 a layoff with adults outside the families who have no child: the families with children are kept**
+  - L555 fixture: the owner families stand outside the families at their cap
+  - L556 ...so the layoff took the families' adults faster than their children
+  - L557 the layoff adds at most one orphan against its twin in any month of it
+  - L558 ...and every person is still somewhere
+- **L574 the later starts: the families' laws in every month of them**
+  - L620 fixture: every closing put adults out of work: more at home than the twin in some month
+  - L621 fixture: children arrived, at every start
+  - L622 fixture: the households of adults alone were short of adults in some months of the starts together
+  - L623 from every later start, every month, each child who arrived is placed with the adults who came
+  - L624 ...the households of adults alone keep every adult the families left them, up to what they need
+  - L625 ...and every person is somewhere, band by band
+- **L646 1. who among the dead**
+  - L660 a tenth of the babies orphaned, at forty times the rate: their share of the dead
+  - L662 a tenth of the adults with no home, at 3.7 times: their share
+  - L667 the sick die alike across the band, so an orphan takes a tenth of the babies' illness deaths
+  - L669 ...and the unhoused a tenth of the adults'
+  - L673 a city with no orphans and nobody unhoused attributes none of its dead to them
+- **L676 2. the running total**
+  - L680 months before a series was recorded stay unrecorded
+  - L682 ...then it sums
+  - L683 ...carries across a gap
+  - L684 ...and goes on
+- **L686 3. a city whose employer closes**
+  - L700 the graph holds this month's dead:
+  - L704 ...and the bands add up to the month's dead
+  - L708 the running total is every month's dead since the founding
+  - L709 fixture: the city has buried somebody
+- **L711 CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES.**
+  - L799 fixture: the closing put adults out of work
+  - L814 ...and big enough that the old rule would have at least doubled the orphans
+  - L837 the orphan section does not fill behind it, in any month of the two years
+  - L840 ...because the children went with their parents
+  - L842 fixture: the city still has orphans for the record to count
+  - L844 ...and some of them died
+  - L845 the graph holds this month's orphans who died
+  - L847 ...and this month's dead with no home
+  - L850 ...and its running total grew with them
 
 ## DebtExchangeCheck.java - 126 labelled assertions
 
@@ -20940,7 +20952,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L914 ...and neither is made nor lost, and no ceiling is under the debt it is struck on
   - L923 with the rule off no household has a ceiling, before or after
 
-## HouseholdMemoryCheck.java - 29 labelled assertions
+## HouseholdMemoryCheck.java - 40 labelled assertions
 
 > The households remember: the builder keeps what still fits.
 > 
@@ -20986,6 +20998,18 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L395 fixture: the city saved
   - L404 a played city's record survives a save
   - L410 ...and the month after, both cities hold the same households
+- **L412 8. a lost job leaves the household standing (HF1, 2026-12-02)**
+  - L457 fixture: the layoff month put
+  - L459 in the layoff month the record keeps what its twin keeps
+  - L460 ...re-forms the 1% its twin re-forms: the pace is real formation's
+  - L461 ...finds nothing more that no longer fits: a lost job dissolves no household
+  - L462 ...and builds nothing more new
+  - L463 the households the city counts are the twin's: those who live alone keep their own
+  - L464 ...and the doors sought: nobody looks for a door because a job went
+  - L465 ...and the orphans: the children stay where they were
+  - L466 ...while most of the laid off stay at a family's table
+  - L469 the month the jobs come back moves the record, the households, the doors and the orphans as the twin's
+  - L470 nobody is lost: in every month the families' adults and those outside them are the pyramid's
 
 ## HouseholdStageCheck.java - 70 labelled assertions
 

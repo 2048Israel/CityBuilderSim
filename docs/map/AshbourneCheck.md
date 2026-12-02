@@ -1,4 +1,4 @@
-# AshbourneCheck.java - 749 lines · 24 methods · 13 constants · harnesses
+# AshbourneCheck.java - 771 lines · 24 methods · 13 constants · harnesses
 
 `ham/citybuildersim/AshbourneCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -26,16 +26,16 @@
 >      alone is the scarcity price on the half-blocks the wires leave unserved, so 13% less load is 77% less price when it
 >      brings a block under the wires.
 > 
->   4. FINDING 16 - HOUSEHOLDS MERGE 8% WHEN A BOOM ENDS (the cause found; the mend is a queued batch, HF1: the families keep
->      their out-of-work adults). The families are built from the adults who WORK, so a laid-off adult leaves the family the
->      month the job goes and becomes a one-adult household looking for a door: the whole move comes in one month at full pace,
->      and comes back in one when the jobs do.
+>   4. FINDING 16 - HOUSEHOLDS MERGED 8% WHEN A BOOM ENDED, MENDED BY HF1 (2026-12-02): the families keep
+>      their out-of-work adults. On main the families were built from the adults who WORK, so a laid-off adult left the family
+>      the month the job went and became a one-adult household looking for a door, the whole move in one month at full pace and
+>      back in one when the jobs came. Now the households and the doors sought move under the re-forming pace both months.
 > 
 > Every fixture CAUSES its condition; every figure is read off the model's own getters and constants.
 
-**Uses:** [HouseholdBalance](HouseholdBalance.md) (36), [PowerDispatch](PowerDispatch.md) (27), [Game](Game.md) (12), [Household](Household.md) (12), [DebtMoneysCheck](DebtMoneysCheck.md) (10), [Debt](Debt.md) (4), [WorldMoneys](WorldMoneys.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [OwnerHousehold](OwnerHousehold.md) (3), [MoneyAudit](MoneyAudit.md) (3), [PayTier](PayTier.md) (3), [FamilyModel](FamilyModel.md) (3), [AgeBand](AgeBand.md) (3), [DebtManager](DebtManager.md) (2), [Buyback](Buyback.md) (2), [Nations](Nations.md) (2), [PolicyRates](PolicyRates.md) (2), [FamilyStructure](FamilyStructure.md) (2), [GameFiles](GameFiles.md) (1), [FoundingSchools](FoundingSchools.md) (1), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1), [LongTermBond](LongTermBond.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [YieldCurve](YieldCurve.md) (1), [BuildingManager](BuildingManager.md) (1), [ServicesManager](ServicesManager.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [PopulationCohorts](PopulationCohorts.md) (1), [HouseholdMemoryCheck](HouseholdMemoryCheck.md) (1)
+**Uses:** [HouseholdBalance](HouseholdBalance.md) (36), [PowerDispatch](PowerDispatch.md) (27), [Game](Game.md) (12), [Household](Household.md) (12), [DebtMoneysCheck](DebtMoneysCheck.md) (10), [Debt](Debt.md) (4), [WorldMoneys](WorldMoneys.md) (4), [FamilyModel](FamilyModel.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [OwnerHousehold](OwnerHousehold.md) (3), [MoneyAudit](MoneyAudit.md) (3), [PayTier](PayTier.md) (3), [AgeBand](AgeBand.md) (3), [DebtManager](DebtManager.md) (2), [Buyback](Buyback.md) (2), [Nations](Nations.md) (2), [PolicyRates](PolicyRates.md) (2), [FamilyStructure](FamilyStructure.md) (2), [GameFiles](GameFiles.md) (1), [FoundingSchools](FoundingSchools.md) (1), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1), [LongTermBond](LongTermBond.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [YieldCurve](YieldCurve.md) (1), [BuildingManager](BuildingManager.md) (1), [ServicesManager](ServicesManager.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [PopulationCohorts](PopulationCohorts.md) (1), [HouseholdMemoryCheck](HouseholdMemoryCheck.md) (1)
 
-**Used by (2):** [IssueCapCheck](IssueCapCheck.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (3):** [HouseholdMemoryCheck](HouseholdMemoryCheck.md), [IssueCapCheck](IssueCapCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 
@@ -44,7 +44,7 @@
 | 124 | 1. finding 5: the households' deposits into one bond |
 | 420 | 2. finding 12: the yen bond bought back at 27.37 |
 | 575 | 3. finding 11: the load fell while the town grew |
-| 674 | 4. finding 16: households merge when a boom ends |
+| 674 | 4. finding 16: households merged when a boom ended, mended by HF1 |
 
 ## Constants
 
@@ -76,7 +76,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 41 | 709 | **type** `public class AshbourneCheck` | Four findings from Jerus's Ashbourne (slot 2, months 193-241), each caused on a fixture of this harness's own (ASH4; docs/queue/ASH-findings.md, docs/queue/ASH4-notes.md). |
+| 41 | 731 | **type** `public class AshbourneCheck` | Four findings from Jerus's Ashbourne (slot 2, months 193-241), each caused on a fixture of this harness's own (ASH4; docs/queue/ASH-findings.md, docs/queue/ASH4-notes.md). |
 | 48 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 53 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 59 | 5 | `static void quietly(Runnable r)` |  |
@@ -113,12 +113,12 @@
 | 590 | 4 | `static PowerDispatch.Month struck(double draw, double season, double wires)` |  |
 | 595 | 78 | `static void section3(Game g)` |  |
 
-### 4. finding 16: households merge when a boom ends (lines 674-749)
+### 4. finding 16: households merged when a boom ended, mended by HF1 (lines 674-771)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 676 | 7 | `static double[] jobs(double unskilled)` |  |
 | 684 | 5 | `static double sum(double[] a)` |  |
 | 691 | 5 | `static double familyAdults(FamilyModel f)` | The adults the families hold: every shape's households times the adults in one. |
-| 703 | 46 | `static void section4()` |  |
+| 714 | 57 | `static void section4()` | HF1 (2026-12-02) restates this section to the real law. |
 
