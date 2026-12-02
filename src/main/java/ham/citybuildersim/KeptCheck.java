@@ -67,13 +67,13 @@ import java.util.concurrent.TimeUnit;
  *  46-49. Sectors: kept pages, signatures, pictures and reshaping of the businesses and statements.
  *  50-51. Industry pictures retain identity, repaint only changed figures, and count up by speed.
  *  53-54. Sectors' controls and hover; the clock redraws the screen shown.
- *  55-57. Bank: kept pages, signatures, pictures, statements, folds and views; KBP1 traced held still.
+ *  55-57. Bank: kept pages, signatures, pictures, statements, folds and views, wide and in the panel; KBP1 traced held still.
  *  58-60. Finances: kept pages, equality and choices; the fixture books every kind of paper.
  *  61-63. Fund: kept pages, equality, portfolios, lots, tickets, search and activity.
  *         A new lot settles through the book; its page and both reviews are watched past settlement.
  *  64-67. Money pictures, count-up, held boxes, hover and tooltips.
  *  69-71. Government: kept pages, equality, folds, lines and policy doors.
- *  72-74. Trade: kept pages, equality, nations, folds, controls and the currency warning's bound.
+ *  72-74. Trade: kept pages, equality, nations, folds, controls and the currency warning's bound; in the panel too (UX12).
  *  75-77. Policy: kept pages, equality and all choices, with a zone caused when needed.
  *  78-80. Policy's held dials, Trade's count-up, and the three screens' hover and tooltip identity.
  *  82-84. Household money: kept pages, pictures, signatures, cells, folds and views.
@@ -89,7 +89,7 @@ import java.util.concurrent.TimeUnit;
  *      with software canvas render targets measured separately, without moving the heap dial.
  * 103. Caused FB2 regressions: buyback resolution, header geometry, bar labels, Partners and Search,
  *      and Government's recurring lines retained after one-off lines fill a parked scope.
- * 104-106. Bank's choice and the central bank's nine pages: kept pages, equality, pictures and reshaping (CBK1).
+ * 104-106. Bank's choice and the central bank's pages: kept pages, equality, pictures and reshaping (CBK1), wide and in the panel.
  * 107. Build's pages wide and their filters, sorts and folds, after every other page (UX7).
  *
  * WHY (FS5): the old header repeated several hundred lines of these methods' premises and labels;
@@ -739,8 +739,13 @@ public class KeptCheck {
      * `acts` for a choice that makes the model act (KP3: automatic building turned on orders what the Overview advises, so the next month
      * puts other buildings in its advice tiles and its status lines): the page it leaves is another page and not the same one redrawn, so
      * the share of its nodes handed back is printed and not asserted - the redraw after it is equal to a page built new all the same.
+     * An optional baseline closes the tested choice in this same month before its strict adds-to-page comparison.
      */
-    record Choice(String name, Hand hand, boolean opens, boolean acts) {
+    record Choice(String name, Hand hand, boolean opens, boolean acts, Hand baseline) {
+        Choice(String name, Hand hand, boolean opens, boolean acts) {
+            this(name, hand, opens, acts, null);
+        }
+
         Choice(String name, Hand hand, boolean opens) {
             this(name, hand, opens, false);
         }
@@ -1629,9 +1634,19 @@ public class KeptCheck {
             if (captureChoice) captureHealthcare = false;
             String directory = captureChoice ? System.getProperty("keptcheck.capture.healthcare") : null;
             HealthcareCapture capture = directory == null || directory.isBlank() ? null : new HealthcareCapture(directory);
+            final int previousSize = size;
             Object[] r = fx(() -> {
+                int closedSize = previousSize;
+                if (c.baseline() != null) {
+                    String premise = c.baseline().on(bench);
+                    if (premise != null) return new Object[]{"the choice could not be made: " + premise, 0, Double.NaN, 0, 0, false, false, closedSize};
+                    bench.drawKept(page);
+                    bench.passes();
+                    bench.settle();
+                    closedSize = bench.signature().size();
+                }
                 String premise = c.hand().on(bench);
-                if (premise != null) return new Object[]{"the choice could not be made: " + premise, 0, Double.NaN, 0, 0, false, false};
+                if (premise != null) return new Object[]{"the choice could not be made: " + premise, 0, Double.NaN, 0, 0, false, false, closedSize};
                 bench.drawKept(page);
                 int[] chosen = bench.counts(page);
                 String a = observedAgainstNewHeld(g, bench, page, pixels, capture, "primaryA");
@@ -1644,13 +1659,13 @@ public class KeptCheck {
                 double handedBack = counts[1] / (double) drawnAgain;
                 boolean block = !c.acts() && handedBack < HANDED_BACK, again = block && blockHeldStill(bench, page, nodesBefore, counts[0], drawnAgain);
                 String b = observedAgainstNewHeld(g, bench, page, pixels, capture, "primaryB");
-                return new Object[]{a != null ? a : b, grown, handedBack, counts[0], counts[1], again, block && !again};
+                return new Object[]{a != null ? a : b, grown, handedBack, counts[0], counts[1], again, block && !again, closedSize};
             });
             String d = (String) r[0];
             if (d != null) System.out.println("  " + c.name() + ": " + d);
             check(c.name() + ": the redraw and the next equal a page built new", d == null);
             if (c.opens()) {
-                check(c.name() + " adds to the page (" + size + " lines, then " + r[1] + ")", (int) r[1] > size);
+                check(c.name() + " adds to the page (" + r[7] + " lines, then " + r[1] + ")", (int) r[1] > (int) r[7]);
             }
             size = (int) r[1] == 0 ? size : (int) r[1];
             if ((boolean) r[5]) repeated++;
@@ -3347,6 +3362,7 @@ public class KeptCheck {
     /** Sections 47 to 54: the Sectors tab kept. */
     static void sectors(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== Sectors (KP4) ===");
+        sectorOutputRows(bench);
         System.out.println("  " + fx(() -> ensureWorks(g)));
         SectorKinds kinds = fx(() -> sectorKinds(g));
         String plain = kinds.plain(), works = kinds.materials();
@@ -3428,13 +3444,16 @@ public class KeptCheck {
         folds.add(choice("...and closed", b -> { b.sectorsFold("book", Sectors.RETAIL, false); return null; }));
         folds.add(choice(possessive(plainName) + " Income page as a statement", on(plain, "Income", true)));
         folds.add(new Choice("a note with lines this month opened on it", b -> {
-            b.sectorsOpen(plain, "Income", true);
-            note[0] = b.sectorsNoteOf(plain);
-            System.out.println("  the income note that opens on lines now: " + note[0]);
-            if (note[0] == 0) return "the income statement has no expandable note this month";
             b.sectorsNote(plain, "income", note[0], true);
             return null;
-        }, true));
+        }, true, false, b -> {
+            b.sectorsOpen(plain, "Income", true);
+            note[0] = b.sectorsNoteOf(plain);
+            System.out.println("  the income note that opens on lines now: " + note[0] + " at m" + g.getMonth());
+            if (note[0] == 0) return "the income statement has no expandable note this month";
+            b.sectorsNote(plain, "income", note[0], false);
+            return null;
+        }));
         folds.add(choice("...and closed", b -> { b.sectorsNote(plain, "income", note[0], false); return null; }));
         folds.add(new Choice("every note opened", b -> { b.sectorsOpen(plain, "Income", true); b.sectorsNotes(plain, true); return null; }, true));
         folds.add(choice("...and every note closed", b -> { b.sectorsNotes(plain, false); return null; }));
@@ -4279,9 +4298,6 @@ public class KeptCheck {
 
     /* ----- The Bank's choice and the central bank (CBK1) ----- */
 
-    /** The central bank's pages that are longer than the bench's window in this city, so that a player can scroll them (the others fit it). */
-static final List<String> CENTRAL_LONG = List.of("History", "Policy");
-
 /** What the harness calls one of the central bank's pages: its Overview, or "the central bank's Income statement page". */
     static String centralName(String page) {
         return page.equals(KeptBench.centralPages().get(0)) ? "the central bank's " + page : "the central bank's " + page + " page";
@@ -4303,7 +4319,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         };
     }
 
-    /** Sections 104 to 106: the Bank tab's choice of its two banks, and the central bank's nine pages, kept (CBK1). */
+    /** Sections 104 to 106: the Bank tab's choice of its two banks, and the central bank's pages, kept (CBK1). */
     static void central(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== The Bank's choice and the central bank (CBK1) ===");
         // The clock paused, as the Bank's sections have it: a month stepped by hand counts up at any speed, the harder case for a page kept.
@@ -4319,7 +4335,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         pageKeptCaused(g, bench, choicePage, 104);
         pageKeptCaused(g, bench, overview, 104);
 
-        // 105: the choice and each of the nine pages, the kept page against a page built new, and its pixels.
+        // 105: the choice and each of its pages, the kept page against a page built new, and its pixels.
         List<KeptBench.Page> pages = new ArrayList<>();
         pages.add(choicePage);
         for (String chip : chips) pages.add(chip.equals(home) ? overview : fx(() -> bench.central(centralName(chip), chip)));
@@ -4348,6 +4364,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         System.out.println("\n--- 106: a chip of the central bank picked lands at the top of its page ---");
         bankOfferViewportProof();
         List<String> chips = KeptBench.centralPages();
+        // The pages longer than the bench's window in this city, as measured (UX12: a list typed here was of the nine pages as they were laid out).
+        List<String> longer = new ArrayList<>();
         for (String chip : chips) {
             KeptBench.Page page = fx(() -> bench.central(centralName(chip), chip));
             Object[] r = fx(() -> {
@@ -4367,7 +4385,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 bench.passes();
                 // (The scroller keeps the pixel it is at when the content grows or shrinks by a card, so its fraction moves: a reset would be 0.
                 // ASH2: a page that fit its window has no pixel but its top, so when a card lands at its head, as the bank's call for capital
-                // does on every central bank page in the month the bank falls under its minimum, and the page grows past the window, the kept
+                // did on every central bank page until UX12 in the month the bank fell under its minimum, and the page grows past the window, the kept
                 // pixel 0 reads as a fraction of 0. The mirror too: when the cards leave in the month the bank is back over its minimum, a
                 // page that had room comes to fit, and its scroller can stand only at the top (Danzik's bank swings UNDER_MINIMUM <->
                 // REBUILDING m2255-m2260, and the Income statement page goes from 1096 to 469 px; BKH1). Where the page crosses its window's
@@ -4390,9 +4408,10 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             }
             System.out.printf("  %s: %.0f px to scroll; scrolled to %.6f; a month later it stayed: %s (at %.6f, %.0f px to scroll); its own chip: %.2f (the same scroller: %s)%n",
                     page.name(), r[0], r[1], r[2], r[6], r[7], r[4], r[3]);
-            if (CENTRAL_LONG.contains(chip)) {
+            if ((double) r[0] > 0) {
+                longer.add(chip);
                 check(page.name() + " is longer than its window (" + String.format("%.0f", (double) r[0]) + " px to scroll), and its scroller took the player's value (" + r[1] + ")",
-                        (double) r[0] > 0 && (double) r[1] > 0);
+                        (double) r[1] > 0);
             } else {
                 // (The page fits its window: there is no pixel to scroll, but the scroller keeps the value put on it by hand, so the landing is still read on its value.)
                 check(page.name() + " fits its window (" + String.format("%.0f", -(double) r[0]) + " px to spare), and its scroller took the value put on it (" + r[1] + ")", (double) r[1] > 0);
@@ -4404,7 +4423,9 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         }
         // Another page's chip from a scrolled page, the way back to the page left scrolled, the choice and the way in from it: each another scope,
         // on two pages that are longer than their window.
-        final String first = CENTRAL_LONG.get(0), second = CENTRAL_LONG.get(1);
+        check("106 fixture: two of the central bank's pages at least are longer than their window " + longer, longer.size() >= 2);
+        if (longer.size() < 2) return;
+        final String first = longer.get(0), second = longer.get(1);
         KeptBench.Page start = fx(() -> bench.central(centralName(first), first));
         Object[] s = fx(() -> {
             bench.home(start);
@@ -4458,7 +4479,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         try {
             fx(() -> {
                 for (KeptBench b : List.of(on, off)) {
-                    KeptBench.Page page = b.central("held offer income statement", "Income statement");
+                    // UX12: the page that measures the bank's capital, since the central bank's pages carry no card of the commercial bank's.
+                    KeptBench.Page page = b.bank("held offer capital", "page", "Capital & owners", false);
                     b.home(page); b.clock(false, null); b.speed(0); b.showBank(); b.settle();
                 }
                 return null;
@@ -4575,6 +4597,10 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             String said = "";
             for (int attempt = 0; attempt < 2; attempt++) {
                 boolean fill = attempt > 0;
+                Borrowing.Ask nativeAsk = new Borrowing.Ask(paper[0], null, term, face,
+                        fill ? Auction.Cap.FILL : Auction.Cap.DEFAULT, !paper[2].isEmpty(), false);
+                System.out.println("  native paper inputs at month " + g.getMonth() + ": " + nativeAsk
+                        + "; cash=" + g.getCash() + "; minimum=" + g.minimumIssueSize() + "; lot=" + g.issueLot(paper[0]));
                 said = quietly(() -> {
                     if (!fill) return bench.financesSell(paper[0], term, face, !paper[2].isEmpty());
                     double lot = g.issueLot(paper[0]);
@@ -4601,6 +4627,16 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                     System.out.println("  sold " + what + (fill ? " at Fill it" : "") + ": " + pieceWords(d));
                     return funded ? d : null;
                 }
+            }
+            // Only both refused attempts reach this diagnosis; successful native handler sequences stay unchanged.
+            for (Auction.Cap cap : List.of(Auction.Cap.DEFAULT, Auction.Cap.FILL)) {
+                Borrowing.Ask nativeAsk = new Borrowing.Ask(paper[0], null, term, face, cap, !paper[2].isEmpty(), false);
+                DebtQuote nativeQuote = Borrowing.quote(g, nativeAsk);
+                Auction.Result auction = nativeQuote == null ? null : nativeQuote.auction();
+                Auction.Bidders bidders = auction == null ? g.auctionBidders()
+                        : g.auctionBidders(auction.ask().months(), auction.ask().face());
+                System.out.println("  refused native paper quote at month " + g.getMonth() + ": " + nativeAsk
+                        + "; quote=" + nativeQuote + "; bidders(" + (auction == null ? "raw, no auction" : "quoted ask") + ")=" + bidders);
             }
             System.out.println("  no sale of " + what + " at the default cap or Fill it: " + said.split("\n")[0]);
             return null;
@@ -4728,9 +4764,24 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
 
     /** A page of Finances in the panel, then wide, then in the panel again. */
     static void bothForms(List<Choice> out, String name, Hand hand, boolean acts) {
-        out.add(new Choice(name, hand, false, acts));
+        out.add(new Choice("The book, Every piece".equals(name) ? "Finances panel, " + name : name, hand, false, acts));
         out.add(new Choice(name + ", wide", b -> { b.narrow(false); return null; }, false, acts));
         out.add(new Choice("...and back in the panel", b -> { b.narrow(true); return null; }, false, acts));
+    }
+
+    /** The two native panel sales must remain those same paid lines through the actual watched stretch. */
+    static void panelPaperLive(Game g, KeptBench bench, Debt term, Debt linked, String at, int months) throws Exception {
+        fx(() -> {
+            List<Debt> live = bench.financesPieces();
+            int through = g.getMonth() + months;
+            check("fixture: the panel's native Term and longest Linked remain live " + at + " through month " + through
+                            + " (" + (term == null ? "no Term sale" : pieceWords(term)) + ", "
+                            + (linked == null ? "no Linked sale" : pieceWords(linked)) + ")",
+                    term instanceof LongTermBond bond && !bond.isCallable() && linked instanceof InflationLinkedBond
+                            && live.stream().anyMatch(d -> d == term) && live.stream().anyMatch(d -> d == linked)
+                            && term.getMaturityMonth() > through && linked.getMaturityMonth() > through);
+            return null;
+        });
     }
 
     /**
@@ -4747,9 +4798,28 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             return null;
         });
         try {
+            System.out.println("  panel entry: native PAPER and longest noncallable Term/Linked seeds at month " + g.getMonth());
+            sellPaper(g, bench);
+            int termYears = java.util.Arrays.stream(LongTermBond.MATURITIES).max().orElseThrow();
+            int linkedYears = java.util.Arrays.stream(InflationLinkedBond.MATURITIES).max().orElseThrow();
+            Debt panelTerm = sellPiece(g, bench, new String[] {"Term", Integer.toString(termYears), ""},
+                    fx(() -> g.minimumIssueSize() * 3));
+            Debt panelLinked = sellPiece(g, bench, new String[] {"Linked", Integer.toString(linkedYears), ""},
+                    fx(() -> g.minimumIssueSize() * 3));
+            fx(() -> {
+                month(g);
+                double termHeld = panelTerm == null ? 0 : java.util.Arrays.stream(Debt.Holder.values()).mapToDouble(panelTerm::heldBy).sum();
+                double linkedHeld = panelLinked == null ? 0 : java.util.Arrays.stream(Debt.Holder.values()).mapToDouble(panelLinked::heldBy).sum();
+                check("fixture: the panel's longest native noncallable Term and Linked have settled into paid holdings",
+                        panelTerm != null && panelTerm.getSettleDue() == 0 && panelTerm.unsettledFace() == 0 && termHeld > 0
+                                && panelLinked != null && panelLinked.getSettleDue() == 0 && panelLinked.unsettledFace() == 0 && linkedHeld > 0);
+                return null;
+            });
+            panelPaperLive(g, bench, panelTerm, panelLinked, "before the watches", MONTHS * 4);
             KeptBench.Page hub = fx(() -> bench.finances("the Finances hub in the panel", null, null));
             KeptBench.Page book = fx(() -> bench.finances("the book in the panel", "The book", null));
             for (KeptBench.Page p : List.of(hub, book)) {
+                if (p == book) panelPaperLive(g, bench, panelTerm, panelLinked, "before the book watch", MONTHS * 2);
                 pageKeptCaused(g, bench, p, 58);
                 arrive(bench, p);
                 pageShows(g, bench, p, 59);
@@ -4787,7 +4857,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             pageReshapedCaused(g, bench, hub, 60, market);
 
             // The book: a year of the ladder with lines, one with none and all from a year on; a line's page and Close it now.
-            if (fx(bench::financesPieces).isEmpty()) sellPaper(g, bench);
+            System.out.println("  panel line setup: native PAPER seeds at month " + g.getMonth());
+            sellPaper(g, bench);
             List<Debt> lasting = new ArrayList<>(fx(bench::financesPieces));
             lasting.sort(java.util.Comparator.comparingInt(Debt::getMaturityMonth).reversed());
             check("fixture: the city owes a line that lasts to open in the panel (" + lasting.size() + ")", !lasting.isEmpty());
@@ -4810,7 +4881,9 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                     lines.add(choice("...the box emptied, and the book again", b -> { b.financesTyped(1, ""); b.financesLine(null); return null; }));
                 }
             }
+            panelPaperLive(g, bench, panelTerm, panelLinked, "before the line choices", lines.size());
             pageReshapedCaused(g, bench, hub, 60, lines);
+            panelPaperLive(g, bench, panelTerm, panelLinked, "after the line choices", 0);
 
             // The fund, its rule held still as 63's (fundHeld).
             check("fixture: the fund holds something to draw in the panel", !fx(bench::fundHoldings).isEmpty());
@@ -5539,70 +5612,218 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
     /** The Show more presses and then the months section 63 watches the longest issuer's expanded search over (RES3). */
     static final int SHOW_MORE_PRESSES = 2, SHOW_MORE_MONTHS = 3;
 
+    /** A normal minimum-size issue, paid by native bidders and credited once, as Game.sectorInvestor() credits its returned proceeds. */
+    static CorporateBond searchIssue(Game g, String key) {
+        BondMarket market = g.getBondMarket();
+        Sector issuer = g.getSectors().byKey(key);
+        double face = g.minimumIssueSize(), coupon = market.quoteCoupon(key, face, 0);
+        if (!Double.isFinite(coupon)) throw new IllegalStateException("Search fixture has no funded minimum-size quote for " + key + " at m" + g.getMonth());
+        double before = issuer.getCash(), bankCash = g.getBank().getCash(), fundCash = g.getFund().getCash();
+        double savings = g.getHouseholdBalance().totalSavings();
+        double householdBought = market.getHouseholdsBought(), worldBought = market.getWorldBought();
+        double issued = market.getIssuedFace(), costs = market.getIssuedCosts(), raised = market.getProceeds(key);
+        Map<String, Double> companyCash = new LinkedHashMap<>();
+        for (String sector : Sectors.KEYS) companyCash.put(sector, g.getEconomyManager().getSectorCash(sector));
+        int bonds = market.getBonds().size();
+        double proceeds = market.issue(new BusinessDebtManager.Plan(key, face, face, coupon, coupon, 0, coupon, coupon,
+                market.issueCost(face), coupon, 0, face, face), g.getMonth());
+        if (!(proceeds > 0) || market.getBonds().size() != bonds + 1)
+            throw new IllegalStateException("Search fixture's quoted minimum-size issue raised no new contract/proceeds at m" + g.getMonth());
+        issuer.addCash(proceeds);
+        CorporateBond bond = market.getBonds().get(bonds);
+        double cost = market.issueCost(bond.face());
+        check("fixture: Search's native issue funds a new normal-term contract and credits its actual proceeds once",
+                market.bond(bond.id()) == bond && bond.issuer().equals(key) && bond.face() > 0 && bond.issued() == bond.face()
+                && Math.abs(bond.face() - face) <= Math.max(MoneyAudit.tolerance(FundLedger.DUST, face), face * MoneyAudit.RELATIVE_TOLERANCE)
+                && bond.issueMonth() == g.getMonth() && bond.remainingMonths(g.getMonth()) == CorporateBond.TERM_MONTHS
+                && proceeds == bond.face() - cost && issuer.getCash() == before + proceeds
+                && market.getIssuedFace() == issued + bond.face() && market.getIssuedCosts() == costs + cost
+                && market.getProceeds(key) == raised + proceeds);
+        boolean companiesPaid = true;
+        for (var entry : companyCash.entrySet()) {
+            double expected = entry.getValue() - bond.company(entry.getKey());
+            if (entry.getKey().equals(key)) expected += proceeds;
+            companiesPaid &= g.getEconomyManager().getSectorCash(entry.getKey()) == expected;
+        }
+        check("fixture: Search's issued holder face has the households', bank's, companies' and world's actual cash counterparts",
+                bond.held() == bond.face() && bond.city() == 0 && g.getFund().getCash() == fundCash
+                && market.getHouseholdsBought() == householdBought + bond.households()
+                && Math.abs(g.getHouseholdBalance().bondFaceHeld(bond.id()) - bond.households()) <= MoneyAudit.tolerance(FundLedger.DUST, bond.households())
+                && Math.abs(g.getHouseholdBalance().totalSavings() - (savings - bond.households())) <= MoneyAudit.tolerance(FundLedger.DUST, savings)
+                && g.getBank().getCash() == bankCash - bond.bank() + cost && bond.bankCost() == bond.bank()
+                && market.getWorldBought() == worldBought + bond.world() && companiesPaid);
+        System.out.println("  Search native issue B:" + bond.id() + " at m" + g.getMonth() + ": requested " + face + ", sold " + bond.face()
+                + ", proceeds " + proceeds + ", costs " + cost + ", due m" + bond.maturityMonth() + "; holders HH/bank/companies/world "
+                + bond.households() + "/" + bond.bank() + "/" + bond.companiesTotal() + "/" + bond.world());
+        return bond;
+    }
+
+    /** This independent city's native month must not invoke the played city's afterMonth cash maintenance. */
+    static void searchFixtureMonth(Game g) {
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        try { g.toggleNextMonth(); } finally { System.setOut(real); }
+    }
+
+    /** Cause the long named query at the probe's fixed early month; funding every minimum issue remains a hard native premise. */
+    static Game searchFixture(int rows) {
+        Game town = LongPlaytest.probeTodayCity(GameFiles.scratch("kept-search-issue"), null);
+        town.getBusinessInvestment().holdSector(Sectors.RETAIL);
+        TreasuryFund fund = town.getFund();
+        fund.setWithdrawal((TreasuryFund.DEFAULT_WITHDRAWAL_STEPS + 1) * TreasuryFund.WITHDRAWAL_STEP);
+        double treasury = town.getCash(), cash = fund.getCash();
+        double paid = town.fundPayIn(Math.min(Math.max(0, treasury), 2 * town.minimumIssueSize()));
+        check("fixture: Search's fund is founded by the native treasury transfer, with both cash counterparts",
+                paid > 0 && town.getCash() == treasury - paid && fund.getCash() == cash + paid);
+        if (!(paid > 0)) throw new IllegalStateException("Search fixture's real treasury has no cash to found its fund");
+        int opening = town.getMonth(), shown = (SHOW_MORE_PRESSES + 1) * rows;
+        for (int issue = 0; issue <= shown; issue++) searchIssue(town, Sectors.RETAIL);
+        check("fixture: Search's normal minimum-size long-list issues leave the probe in its fixed opening month", town.getMonth() == opening);
+        System.out.println("  Search fixture: " + (shown + 1) + " native minimum-size issues at m" + opening
+                + ", query Retail includes Luxury Retail, watch through m" + (opening + SHOW_MORE_MONTHS));
+        return town;
+    }
+
+    /** Every query-matching live contract is followed by id, including Luxury Retail and any native shortfall issues. */
+    record SearchContract(String issuer, int maturity, double face, double writtenOff) { }
+
+    /** Inventory actual hits and matching live contracts; no maturity or lost hit may supply growth, and native face moves stay visible. */
+    static void searchInventory(Game g, String named, int through, Map<Integer, SearchContract> tracked, java.util.Set<String> previousHits) {
+        BondMarket market = g.getBondMarket();
+        List<FundView.Hit> hits = FundView.search(g, named, "Bonds");
+        java.util.Set<String> keys = new java.util.LinkedHashSet<>();
+        java.util.Set<Integer> actual = new java.util.LinkedHashSet<>(), expected = new java.util.LinkedHashSet<>();
+        boolean valid = true, notDue = true, survive = true;
+        System.out.println("  Search inventory at m" + g.getMonth() + ", query " + named + ", " + hits.size() + " actual hits, watch through m" + through);
+        for (FundView.Hit hit : hits) {
+            CorporateBond bond = market.bond(hit.bondId());
+            valid &= keys.add(hit.key());
+            System.out.println("    " + hit.key() + " " + hit.kind() + " | " + hit.issuer() + " | due m" + hit.maturity()
+                    + " | live face " + (bond == null ? 0 : bond.face()) + " | written off " + (bond == null ? 0 : bond.writtenOff()));
+            if (FundView.BOND.equals(hit.kind())) {
+                actual.add(hit.bondId());
+                valid &= bond != null && bond.face() > 0 && !bond.isMatured(g.getMonth())
+                        && bond.issuer().equals(hit.issuer()) && bond.maturityMonth() == hit.maturity();
+            } else {
+                FundLedger.Lot lot = g.getFund().getLedger().lot(hit.key());
+                valid &= FundView.CLOSED.equals(hit.kind()) && bond == null && lot != null && lot.isClosed();
+            }
+        }
+        // This native market inventory does not obtain its ids from the named-query getter under test.
+        for (FundView.Hit hit : FundView.market(g)) {
+            if (!FundView.BOND.equals(hit.kind()) || !FundView.matches(hit, named.toLowerCase(java.util.Locale.ROOT))) continue;
+            CorporateBond bond = market.bond(hit.bondId());
+            expected.add(bond.id());
+            notDue &= bond.maturityMonth() > through;
+            tracked.putIfAbsent(bond.id(), new SearchContract(bond.issuer(), bond.maturityMonth(), bond.face(), bond.writtenOff()));
+        }
+        for (var entry : tracked.entrySet()) {
+            CorporateBond bond = market.bond(entry.getKey());
+            SearchContract before = entry.getValue();
+            if (bond != null && (bond.face() != before.face() || bond.writtenOff() != before.writtenOff()))
+                System.out.println("    native face movement B:" + bond.id() + " at m" + g.getMonth() + ": face " + before.face() + " -> " + bond.face()
+                        + ", written off " + before.writtenOff() + " -> " + bond.writtenOff());
+            survive &= bond != null && bond.face() > 0
+                    && bond.issuer().equals(before.issuer()) && bond.maturityMonth() == before.maturity() && !bond.isMatured(g.getMonth());
+        }
+        check("fixture: Search inventories every actual query hit and every matching live contract, including Luxury Retail", valid && actual.equals(expected));
+        check("fixture: every query-matching live contract matures strictly after the fixed three-month watch", notDue);
+        check("fixture: no watched query hit disappears and every tracked native contract keeps its issuer and future maturity",
+                survive && keys.containsAll(previousHits));
+        previousHits.addAll(keys);
+    }
+
     /**
      * Section 63 (RES3): Show more on the longest issuer's search hands back every row on show and makes only the next SEARCH_ROWS,
-     * and over SHOW_MORE_MONTHS months the expanded rows stay the same nodes, as many as the presses showed, while the lots the fund
-     * closes on the issuer's matured bonds lengthen its search. WHY: refilled outside a draw, every press made every row on show new,
+     * and over SHOW_MORE_MONTHS months the expanded rows stay the same nodes, as many as the presses showed, while a native issue
+     * lengthens its search in an independent early city. WHY: refilled outside a draw, every press made every row on show new,
      * and pressing through RES3's longest issuer ran KeptCheck out of heap (RES3-notes.md).
      */
-    static void searchShowMoreBounded(Game g, KeptBench bench, KeptBench.Page tab, int rows) throws Exception {
+    static void searchShowMoreBounded(Game played, int rows) throws Exception {
         System.out.println("\n--- 63: Show more keeps the rows on show and makes only its own, month after month (RES3) ---");
         fx(() -> {
-            bench.fundPage("Search");
-            bench.fundSearch("", "Bonds");
-            bench.drawKept(tab);
-            String issuer = null;
-            int matches = 0;
-            for (String name : FundView.search(g, "", "Bonds").stream().map(FundView.Hit::issuer).filter(java.util.Objects::nonNull).distinct().toList()) {
-                int count = FundView.search(g, name, "Bonds").size();
-                if (count > matches) {
-                    issuer = name;
-                    matches = count;
-                }
-            }
-            int shown = (SHOW_MORE_PRESSES + 1) * rows;
-            check("fixture: the longest issuer's search runs past " + shown + " rows, SHOW_MORE_PRESSES + 1 Search pages (" + issuer + ", " + matches + " matches)",
-                    matches > shown);
-            if (matches <= shown) return null;
-            final String named = issuer;
-            bench.fundSearch(named, "Bonds");
-            bench.drawKept(tab);
-            boolean same = true, next = true;
-            StringBuilder said = new StringBuilder();
-            for (int press = 1; press <= SHOW_MORE_PRESSES; press++) {
-                List<javafx.scene.layout.HBox> before = fundResultRows(bench);
-                String more = bench.chipWith(s -> s.startsWith("Show more · "));
-                if (more == null || !bench.pressChip(more)) {
-                    same = next = false;
-                    said.append("press ").append(press).append(": Show more is absent");
-                    break;
-                }
-                List<javafx.scene.layout.HBox> after = fundResultRows(bench);
-                for (int i = 0; i < before.size(); i++) same &= i < after.size() && before.get(i) == after.get(i);
-                next &= before.size() == press * rows && after.size() == Math.min((press + 1) * rows, FundView.search(g, named, "Bonds").size());
-                said.append("press ").append(press).append(": ").append(before.size()).append(" rows, then ").append(after.size()).append("; ");
-            }
-            check("each Show more hands back every row on show, the same nodes (" + said + ")", same);
-            check("...and adds only the next SEARCH_ROWS rows", next);
-            List<javafx.scene.layout.HBox> expanded = fundResultRows(bench);
-            boolean kept = true, bounded = true;
-            StringBuilder months = new StringBuilder();
-            int start = FundView.search(g, named, "Bonds").size(), grown = start;
-            for (int m = 0; m < SHOW_MORE_MONTHS; m++) {
-                month(g);
+            Game g = searchFixture(rows);
+            KeptBench bench = new KeptBench(g);
+            KeptBench.Page tab = bench.finances("Search's caused native issue", "The city's fund", "Search");
+            try {
+                bench.home(tab);
+                bench.fundPage("Search");
+                bench.fundSearch("", "Bonds");
                 bench.drawKept(tab);
-                List<javafx.scene.layout.HBox> now = fundResultRows(bench);
-                int all = FundView.search(g, named, "Bonds").size();
-                grown = all;
-                bounded &= now.size() == Math.min(shown, all);
-                for (int i = 0; i < expanded.size(); i++) kept &= i < now.size() && expanded.get(i) == now.get(i);
-                months.append("m").append(g.getMonth()).append(" ").append(now.size()).append(" of ").append(all).append("; ");
+                // This explicit query also matches Luxury Retail; it is not an exact issuer-key lookup.
+                String issuer = Sectors.RETAIL;
+                int matches = FundView.search(g, issuer, "Bonds").size();
+                int longest = FundView.market(g).stream().map(FundView.Hit::issuer).filter(java.util.Objects::nonNull).distinct()
+                        .mapToInt(name -> FundView.search(g, name, "Bonds").size()).max().orElse(0);
+                check("fixture: the deliberately lengthened Retail query is a longest issuer search", matches >= longest);
+                int shown = (SHOW_MORE_PRESSES + 1) * rows;
+                check("fixture: the longest issuer's search runs past " + shown + " rows, SHOW_MORE_PRESSES + 1 Search pages (" + issuer + ", " + matches + " matches)",
+                        matches > shown);
+                if (matches <= shown) return null;
+                final String named = issuer;
+                bench.fundSearch(named, "Bonds");
+                bench.drawKept(tab);
+                boolean same = true, next = true;
+                StringBuilder said = new StringBuilder();
+                for (int press = 1; press <= SHOW_MORE_PRESSES; press++) {
+                    List<javafx.scene.layout.HBox> before = fundResultRows(bench);
+                    String more = bench.chipWith(s -> s.startsWith("Show more · "));
+                    if (more == null || !bench.pressChip(more)) {
+                        same = next = false;
+                        said.append("press ").append(press).append(": Show more is absent");
+                        break;
+                    }
+                    List<javafx.scene.layout.HBox> after = fundResultRows(bench);
+                    for (int i = 0; i < before.size(); i++) same &= i < after.size() && before.get(i) == after.get(i);
+                    next &= before.size() == press * rows && after.size() == Math.min((press + 1) * rows, FundView.search(g, named, "Bonds").size());
+                    said.append("press ").append(press).append(": ").append(before.size()).append(" rows, then ").append(after.size()).append("; ");
+                }
+                check("each Show more hands back every row on show, the same nodes (" + said + ")", same);
+                check("...and adds only the next SEARCH_ROWS rows", next);
+                List<javafx.scene.layout.HBox> expanded = fundResultRows(bench);
+                boolean kept = true, bounded = true;
+                StringBuilder months = new StringBuilder();
+                int start = FundView.search(g, named, "Bonds").size(), grown = start;
+                int through = g.getMonth() + SHOW_MORE_MONTHS;
+                Map<Integer, SearchContract> tracked = new LinkedHashMap<>();
+                java.util.Set<String> previousHits = new java.util.LinkedHashSet<>();
+                searchInventory(g, named, through, tracked, previousHits);
+                CorporateBond caused = null;
+                for (int m = 0; m < SHOW_MORE_MONTHS; m++) {
+                    if (m == 0) {
+                        caused = searchIssue(g, Sectors.RETAIL);
+                        searchInventory(g, named, through, tracked, previousHits);
+                    }
+                    searchFixtureMonth(g);
+                    searchInventory(g, named, through, tracked, previousHits);
+                    bench.drawKept(tab);
+                    List<javafx.scene.layout.HBox> now = fundResultRows(bench);
+                    int all = FundView.search(g, named, "Bonds").size();
+                    grown = all;
+                    bounded &= now.size() == Math.min(shown, all);
+                    for (int i = 0; i < expanded.size(); i++) kept &= i < now.size() && expanded.get(i) == now.get(i);
+                    months.append("m").append(g.getMonth()).append(" ").append(now.size()).append(" of ").append(all).append("; ");
+                }
+                final CorporateBond issuedInWatch = caused;
+                check("fixture: the caused native issue is still a live contract and visible by its own id in the watched issuer search",
+                        issuedInWatch != null && g.getBondMarket().bond(issuedInWatch.id()) == issuedInWatch
+                        && issuedInWatch.face() > 0 && issuedInWatch.issueMonth() == through - SHOW_MORE_MONTHS
+                        && FundView.search(g, named, "Bonds").stream().anyMatch(h -> FundView.BOND.equals(h.kind()) && h.bondId() == issuedInWatch.id()));
+                check("fixture: Search lands exactly its fixed early three-month watch", g.getMonth() == through);
+                // REV-RES3z: the bound below is only a bound if the list it holds back grew while it held.
+                check("fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (" + start + " to " + grown + ")", grown > start);
+                check("a month's redraw shows the rows the presses showed, however long the issuer's search grows (" + months + ")", bounded);
+                check("...the same row nodes month after month", kept);
+                check("...and the expanded search equals a page built new", againstNew(bench, tab, true) == null);
+                return null;
+            } finally {
+                g.awaitSaves();
+                bench.release();
             }
-            // REV-RES3z: the bound below is only a bound if the list it holds back grew while it held.
-            check("fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (" + start + " to " + grown + ")", grown > start);
-            check("a month's redraw shows the rows the presses showed, however long the issuer's search grows (" + months + ")", bounded);
-            check("...the same row nodes month after month", kept);
-            check("...and the expanded search equals a page built new", againstNew(bench, tab, true) == null);
+        });
+        // Preserve the played city's following sections at their original calendar phase.
+        fx(() -> {
+            for (int m = 0; m < SHOW_MORE_MONTHS; m++) month(played);
             return null;
         });
     }
@@ -5675,7 +5896,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             return null;
         }));
         pageReshapedCaused(g, bench, tab, 63, choices);
-        searchShowMoreBounded(g, bench, tab, rows);
+        searchShowMoreBounded(g, rows);
         fx(() -> {
             int month = g.getMonth();
             bench.fundPage("Search");
@@ -5994,10 +6215,9 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         // bank under its capital floor stops buying and a thin household market cannot fund a ten-year issue, so the fixture causes its
         // premise: no ask could, since in three of those months the households' bids sat under one lot, and Borrow's own city bids a finite
         // bank bid of twice its cash that clears the ask. The ask is a sixth of that city's cash, or four times its minimum issue, and the
-        // quote is struck in every month watched (the month hand below), asserted by moneyPictures after the watches. Only the Columns are
-        // watched here, for the AuctionChart needs no sale and stays on the played city below, where the market moves it every month: on a
-        // city whose bidders stand still its Result's face moved in the last digits with the lot (4,313,910,641 then 4,313,910,650 then
-        // 4,313,910,642 of 4.3bn), a move no pixel shows, and the chart drew itself again with nothing changed in 3 of 6 months (slice H's run).
+        // quote is struck in every month watched (the month hand below), asserted by moneyPictures after the watches. AU1 watches the
+        // AuctionChart here too: with bidders standing still, the lot can move the Result's face in its last digits while no pixel changes.
+        // The played-city watch below remains, so the chart is also watched where the market moves every month.
         Game own = fx(KeptCheck::borrowCity);
         KeptBench ownBench = fx(() -> new KeptBench(own));
         double ownAsk = fx(() -> Math.max(own.minimumIssueSize() * 4, own.getCash() / 6));
@@ -6012,7 +6232,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             // The quote the page strikes (BorrowScreen.look(), at home, a Term bond not asked callable), on the page's own cap.
             DebtQuote quote = own.quoteDebt("Term", ownAsk, 10, BondMarket.issueLot(own, "Term", null), b.borrowCap());
             ownCity.sold().add(!quote.isEmpty());
-        }, ownCity, java.util.Set.of("Columns")));
+        }, ownCity, java.util.Set.of("Columns", "AuctionChart")));
         spots.add(new Spot("Borrow at home, asking for a sixth of the cash", fx(() -> bench.finances("Borrow at home", "Borrow", "At home")), b -> {
             b.financesBorrow("Term", 10, moneys.get(0), ask, false, false);
             // The ladder this would build is drawn only while the quote is not empty, and at the tail's cap a month's bids can all
@@ -6041,6 +6261,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
     /** Section 64: census money pictures on their first two pages retain nodes/nine-in-ten parts, repaint only changed figures, never repaint an unchanged draw, and equal fresh. */
     static void moneyPictures(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 64: the pictures on the money screens are kept ---");
+        auctionChartMutations(bench);
         Debt piece = paperLasting(g, bench, "64's census of the pictures");
         // ASH4 (2026-11-28): a line's page draws its PathChart once the piece has PRICED_CLOSES month-closes of prices
         // (FinancesScreen.linePage(), DebtManager.recordTheBook()), and paper paperLasting() put on the books this month has none: on
@@ -6126,6 +6347,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
     static void pictureKept(Game g, KeptBench bench, Spot spot, String kind) throws Exception {
         final KeptBench.Page page = spot.page();
         final boolean bar = kind.equals("RankBar"), chart = kind.equals("TimeChart");
+        final boolean auctionOwn = kind.equals("AuctionChart") && spot.own() != null;
         String what = "the " + kind + " on " + spot.label();
         int count = fx(() -> {
             bench.home(page);
@@ -6147,7 +6369,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 java.util.Map<Pane, Object[]> before = new java.util.IdentityHashMap<>();
                 java.util.Map<Pane, Boolean> dirtyBefore = new java.util.IdentityHashMap<>();
                 for (Pane p : bench.pictures(kind)) {
-                    before.put(p, new Object[]{bench.repaints(p), bar ? KeptBench.figuresOf(p) : KeptBench.pictureSignature(p)});
+                    before.put(p, new Object[]{bench.repaints(p), bar ? KeptBench.figuresOf(p) : KeptBench.pictureSignature(p),
+                            auctionOwn ? auctionChartPixels(p) : null, auctionOwn ? auctionChartSale(p).ask().face() : null});
                     dirtyBefore.put(p, KeptBench.layoutRequested(p));
                 }
                 month(g);
@@ -6173,7 +6396,17 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                     held++;
                     boolean painted = bar ? asked.get(p) : bench.repaints(p) > (int) was[0];
                     if (painted) drew++;
-                    if (painted && (bar ? KeptBench.figuresOf(p) : KeptBench.pictureSignature(p)).equals(was[1])) waste++;
+                    boolean sameFigures = (bar ? KeptBench.figuresOf(p) : KeptBench.pictureSignature(p)).equals(was[1]);
+                    boolean samePicture = sameFigures;
+                    if (auctionOwn) {
+                        int[] pixels = auctionChartPixels(p);
+                        samePicture = java.util.Arrays.equals((int[]) was[2], pixels);
+                        Auction.Result sale = auctionChartSale(p);
+                        System.out.printf("  AU1 m%d face %.17g -> %.17g, fair %.17g, stop %.17g, sold %.17g; paints %d -> %d; signature same %s, pixels same %s (%dx%d)%n",
+                                g.getMonth(), (double) was[3], sale.ask().face(), sale.ask().fair(), sale.stop(), sale.sold(),
+                                (int) was[0], bench.repaints(p), sameFigures, samePicture, pixels[0], pixels[1]);
+                    }
+                    if (painted && samePicture) waste++;
                 }
                 // The same month drawn again: the figures are the same, so nothing is drawn.
                 bench.drawKept(page);
@@ -6192,7 +6425,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                     still &= quietOne;
                 }
                 bench.passes();
-                String d = againstNew(bench, page);
+                String d = auctionOwn ? auctionChartAgainstNew(g, bench, page) : againstNew(bench, page);
                 return new Object[]{held, before.size(), drew, waste, still, d, why, !java.util.Arrays.equals(figuresWere, deskFigures(g))};
             });
             if ((boolean) r[7]) figuresMoved++;
@@ -6219,11 +6452,250 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                     figuresMoved > 0);
             check("fixture: ...and the same month read twice moves none, so a move is a month's", java.util.Arrays.equals(deskFigures(g), deskFigures(g)));
         }
-        check(what + ": a month whose figures moved draws it again (" + repainted + " of " + PICTURE_MONTHS + " months did)", repainted > 0);
+        // AU1's new own-city watch has six identical pictures; the deliberate mutations below cause its positive coverage.
+        if (!auctionOwn) check(what + ": a month whose figures moved draws it again (" + repainted + " of " + PICTURE_MONTHS + " months did)", repainted > 0);
         check(what + ": no month draws it again with nothing changed in it", wasted == 0);
         check(what + (chart ? ": a redraw in the same month paints no more than the two frames a chart is told (its data, its size) (" : ": a redraw in the same month draws nothing (")
                 + quiet + " of " + PICTURE_MONTHS + ")", quiet == PICTURE_MONTHS);
         check(what + ": the page equals a page built new at every month (" + differ + " differ)", differ == 0);
+    }
+
+    /** AU1: the exact sale the chart was told, for the red-on-main face/paint evidence. */
+    static Auction.Result auctionChartSale(Pane chart) throws ReflectiveOperationException {
+        java.lang.reflect.Field field = chart.getClass().getDeclaredField("r");
+        field.setAccessible(true);
+        return (Auction.Result) field.get(chart);
+    }
+
+    /** AU1: a chart's actual raster, including its dimensions, rather than the signature's rounded coordinates. */
+    static int[] auctionChartPixels(Pane chart) {
+        javafx.scene.image.WritableImage image = chart.snapshot(null, null);
+        int width = (int) image.getWidth(), height = (int) image.getHeight();
+        int[] pixels = new int[2 + width * height];
+        pixels[0] = width;
+        pixels[1] = height;
+        image.getPixelReader().getPixels(0, 0, width, height, javafx.scene.image.PixelFormat.getIntArgbInstance(), pixels, 2, width);
+        return pixels;
+    }
+
+    /** AU1: retain the full-page comparison and also compare the kept/fresh chart pixels, without signature rounding. */
+    static String auctionChartAgainstNew(Game g, KeptBench bench, KeptBench.Page page) throws Exception {
+        bench.passes();
+        bench.finishPageAnimations();
+        bench.settle();
+        List<String> kept = bench.signature();
+        int[] keptPixels = auctionChartPixels(bench.pictures("AuctionChart").get(0));
+        bench.showFresh(page);
+        bench.finishPageAnimations();
+        bench.settle();
+        List<String> fresh = bench.signature();
+        int[] freshPixels = auctionChartPixels(bench.pictures("AuctionChart").get(0));
+        bench.restoreKeptPage();
+        boolean same = java.util.Arrays.equals(keptPixels, freshPixels);
+        System.out.println("  AU1 m" + g.getMonth() + " kept/fresh pixels same " + same + ": " + pixelDifference(keptPixels, freshPixels));
+        String difference = firstDifference(kept, fresh);
+        return difference != null ? difference : same ? null : "the AuctionChart pixels differ: " + pixelDifference(keptPixels, freshPixels);
+    }
+
+    /** AU1: change one record component without reproducing either the auction or the screen's comparison scheme. */
+    @SuppressWarnings("unchecked")
+    static <T> T auctionWith(T record, String name, Object value) throws ReflectiveOperationException {
+        java.lang.reflect.RecordComponent[] fields = record.getClass().getRecordComponents();
+        Class<?>[] types = new Class<?>[fields.length];
+        Object[] values = new Object[fields.length];
+        boolean found = false;
+        for (int i = 0; i < fields.length; i++) {
+            types[i] = fields[i].getType();
+            values[i] = fields[i].getAccessor().invoke(record);
+            if (fields[i].getName().equals(name)) { values[i] = value; found = true; }
+        }
+        if (!found) throw new IllegalArgumentException(name);
+        return (T) record.getClass().getDeclaredConstructor(types).newInstance(values);
+    }
+
+    record AuctionTelling(Auction.Result sale, Auction.Bidders bidders, java.util.function.DoubleFunction<String> money) { }
+
+    /** AU1's standalone chart on the same themed, fixed host and CSS/layout passes as the bench's existing controlled probes. */
+    static final class AuctionProbe {
+        final KeptBench bench;
+        final java.lang.reflect.Constructor<?> constructor;
+        final java.lang.reflect.Method set, host, passes;
+        final Pane kept, root;
+        double width = 720;
+
+        AuctionProbe(KeptBench bench, AuctionTelling initial) throws Exception {
+            this.bench = bench;
+            Class<?> type = Class.forName("ham.citybuildersim.ui.FinancesScreen$AuctionChart");
+            constructor = type.getDeclaredConstructor(); constructor.setAccessible(true);
+            set = type.getDeclaredMethod("set", Auction.Result.class, Auction.Bidders.class, java.util.function.DoubleFunction.class); set.setAccessible(true);
+            host = KeptBench.class.getDeclaredMethod("probeFixed", javafx.scene.layout.Region.class, double.class, double.class); host.setAccessible(true);
+            passes = KeptBench.class.getDeclaredMethod("passes", javafx.scene.Scene.class, javafx.scene.Parent.class); passes.setAccessible(true);
+            kept = (Pane) constructor.newInstance();
+            root = host(kept);
+            tell(initial);
+            bench.repaints(kept);
+        }
+
+        Pane host(Pane chart) throws Exception { return (Pane) host.invoke(bench, chart, 1300.0, 320.0); }
+
+        void layout(Pane chart, Pane parent) throws Exception {
+            chart.resizeRelocate(0, 0, width, 240);
+            passes.invoke(null, parent.getScene(), parent);
+        }
+
+        void tell(AuctionTelling telling) throws Exception {
+            set.invoke(kept, telling.sale(), telling.bidders(), telling.money());
+            layout(kept, root);
+        }
+
+        Pane fresh(AuctionTelling telling) throws Exception {
+            Pane chart = (Pane) constructor.newInstance(), parent = host(chart);
+            set.invoke(chart, telling.sale(), telling.bidders(), telling.money());
+            layout(chart, parent);
+            return chart;
+        }
+    }
+
+    /** Words actually installed on nodes, for the text-only/subpixel controls and the actual SFP1 output rows. */
+    static List<String> auctionWords(javafx.scene.Node node) {
+        List<String> words = new ArrayList<>();
+        if (node instanceof javafx.scene.control.Labeled labeled) words.add(labeled.getText());
+        if (node instanceof javafx.scene.Parent parent) for (javafx.scene.Node child : parent.getChildrenUnmodifiable()) words.addAll(auctionWords(child));
+        return words;
+    }
+
+    static javafx.scene.shape.Circle auctionDot(Pane chart) {
+        return chart.getChildren().stream().filter(n -> n instanceof javafx.scene.shape.Circle)
+                .map(n -> (javafx.scene.shape.Circle) n).findFirst().orElseThrow();
+    }
+
+    /** Each positive premise is a changed fresh raster, and each negative premise is an exactly equal fresh raster. */
+    static void auctionMutation(AuctionProbe probe, AuctionTelling base, String name, AuctionTelling changed, boolean moves, boolean subpixel) throws Exception {
+        probe.tell(base);
+        Pane first = probe.fresh(base);
+        int[] before = auctionChartPixels(first);
+        check("AU1 " + name + ": baseline kept equals fresh exactly", java.util.Arrays.equals(auctionChartPixels(probe.kept), before));
+        int paints = probe.bench.repaints(probe.kept);
+        probe.tell(changed);
+        Pane fresh = probe.fresh(changed);
+        int[] expected = auctionChartPixels(fresh), actual = auctionChartPixels(probe.kept);
+        boolean differs = !java.util.Arrays.equals(before, expected);
+        int drew = probe.bench.repaints(probe.kept) - paints;
+        System.out.println("  AU1 mutation " + name + ": paints " + drew + ", fresh difference " + pixelDifference(before, expected));
+        check("AU1 " + name + (moves ? ": fixture moves fresh pixels" : ": fixture leaves every fresh pixel unchanged"), differs == moves);
+        check("AU1 " + name + (moves ? ": changed drawing repaints" : ": unchanged drawing does not repaint"), moves ? drew > 0 : drew == 0);
+        check("AU1 " + name + ": kept equals fresh pixels exactly", java.util.Arrays.equals(actual, expected));
+        if (subpixel) {
+            double dx = Math.abs(auctionDot(first).getCenterX() - auctionDot(fresh).getCenterX());
+            check("AU1 subpixel fixture moves the actual dot by more than zero and less than one pixel (" + dx + ")", dx > 0 && dx < 1);
+            check("AU1 subpixel fixture keeps all displayed label text identical", auctionWords(first).equals(auctionWords(fresh)));
+        }
+        int quiet = probe.bench.repaints(probe.kept);
+        probe.tell(changed);
+        check("AU1 " + name + ": repeating the same telling is quiet", probe.bench.repaints(probe.kept) == quiet
+                && java.util.Arrays.equals(auctionChartPixels(probe.kept), expected));
+    }
+
+    static AuctionTelling auctionTelling(Auction.Ask ask, Auction.Bidders bidders, Auction.Cap cap,
+                                         java.util.function.DoubleFunction<String> money) {
+        return new AuctionTelling(Auction.run(ask, bidders, cap), bidders, money);
+    }
+
+    /** AU1: exact raster controls for drawn/unused fields, real subpixel geometry, current formatters, tooltip-only changes and resizing. */
+    static void auctionChartMutations(KeptBench bench) throws Exception {
+        System.out.println("\n--- AU1: AuctionChart's consumed figures, tooltip and resize ---");
+        fx(() -> {
+            java.util.function.DoubleFunction<String> money = Money::money;
+            Auction.Ask ask = new Auction.Ask(Auction.Kind.BOND, 120, 1000, .04, Double.NaN, .001);
+            Auction.Bidders bidders = new Auction.Bidders(0, 0, 0, 0, 0, 0, 0, false, 0, 1200, .003031);
+            Auction.Cap cap = Auction.Cap.at(.05);
+            AuctionTelling base = auctionTelling(ask, bidders, cap, money);
+            check("AU1 fixture: the actual auction fully sells the positive face above fair", !base.sale().shortSale()
+                    && base.sale().sold() == ask.face() && base.sale().stop() > ask.fair());
+            AuctionProbe probe = new AuctionProbe(bench, base);
+            auctionMutation(probe, base, "face", auctionTelling(auctionWith(ask, "face", 1400.0), bidders, cap, money), true, false);
+            auctionMutation(probe, base, "fair", auctionTelling(auctionWith(ask, "fair", .042), bidders, cap, money), true, false);
+            auctionMutation(probe, base, "ceiling", auctionTelling(ask, bidders, Auction.Cap.at(.047), money), true, false);
+            auctionMutation(probe, base, "Fill it", auctionTelling(ask, bidders, Auction.Cap.FILL, money), true, false);
+            auctionMutation(probe, base, "short sale/sold", auctionTelling(ask, auctionWith(bidders, "bankRoomFace", 350.0), cap, money), true, false);
+            auctionMutation(probe, base, "bank band", auctionTelling(ask, auctionWith(bidders, "bankRoomFace", 1300.0), cap, money), true, false);
+            auctionMutation(probe, base, "bank step/stop", auctionTelling(ask, auctionWith(bidders, "bankExtra", .0045), cap, money), true, false);
+            auctionMutation(probe, base, "household band", auctionTelling(ask, auctionWith(bidders, "householdSpare", 2500.0), cap, money), true, false);
+            auctionMutation(probe, base, "firm band", auctionTelling(ask, auctionWith(bidders, "firmsIdle", 1000.0), cap, money), true, false);
+            Auction.Bidders foreign = auctionWith(bidders, "monthlyGdp", 1000.0);
+            auctionMutation(probe, base, "world band", auctionTelling(ask, foreign, cap, money), true, false);
+            auctionMutation(probe, base, "subpixel bank step", auctionTelling(ask, auctionWith(bidders, "bankExtra", .003033), cap, money), true, true);
+            auctionMutation(probe, base, "formatter words", new AuctionTelling(base.sale(), bidders, v -> "marked " + money.apply(v)), true, false);
+            auctionMutation(probe, base, "equal formatter/new function", new AuctionTelling(base.sale(), bidders, v -> Money.money(v)), false, false);
+            auctionMutation(probe, base, "fee/proceeds", auctionTelling(auctionWith(ask, "fee", .002), bidders, cap, money), false, false);
+            for (String field : List.of("coupon", "pricePer100", "proceeds")) {
+                double old = (double) base.sale().getClass().getDeclaredMethod(field).invoke(base.sale());
+                auctionMutation(probe, base, "unused Result." + field, new AuctionTelling(auctionWith(base.sale(), field, old + 1), bidders, money), false, false);
+            }
+            Auction.Fill fills = base.sale().fills();
+            auctionMutation(probe, base, "unused allocation", new AuctionTelling(auctionWith(base.sale(), "fills",
+                    new Auction.Fill(fills.households() + 1, fills.firms(), fills.world(), fills.bank() - 1)), bidders, money), false, false);
+            AuctionTelling dust = auctionTelling(auctionWith(ask, "face", Math.nextUp(ask.face())), auctionWith(bidders, "bankRoomFace", Math.nextUp(bidders.bankRoomFace())), cap, money);
+            auctionMutation(probe, base, "face/bidder dust", dust, false, false);
+            check("AU1 latest quiet raw inputs are retained for resize", auctionChartSale(probe.kept) == dust.sale()
+                    && healthcareField(probe.kept, "bidders") == dust.bidders());
+            AuctionTelling cover = new AuctionTelling(auctionWith(base.sale(), "cover", base.sale().cover() + 1), bidders, money);
+            probe.tell(base);
+            javafx.scene.control.Tooltip tip = (javafx.scene.control.Tooltip) healthcareField(probe.kept, "stopTip");
+            String oldTip = tip.getText();
+            javafx.scene.shape.Circle oldDot = auctionDot(probe.kept);
+            auctionMutation(probe, base, "tooltip-only cover", cover, false, false);
+            Pane coverFresh = probe.fresh(cover);
+            check("AU1 tooltip-only cover refreshes the same tooltip on the same dot to fresh displayed text", tip == healthcareField(probe.kept, "stopTip")
+                    && oldDot == auctionDot(probe.kept) && !tip.getText().equals(oldTip)
+                    && tip.getText().equals(((javafx.scene.control.Tooltip) healthcareField(coverFresh, "stopTip")).getText()));
+            auctionMutation(probe, base, "subdisplay tooltip cover", new AuctionTelling(auctionWith(base.sale(), "cover", Math.nextUp(base.sale().cover())), bidders, money), false, false);
+            probe.tell(dust);
+            for (double width : new double[]{720.625, 877.3, 420, 1153.75}) {
+                int paints = bench.repaints(probe.kept);
+                int[] before = auctionChartPixels(probe.kept);
+                probe.width = width;
+                probe.layout(probe.kept, probe.root);
+                int[] fresh = auctionChartPixels(probe.fresh(dust));
+                check("AU1 resize to " + width + " changes fresh pixels and repaints", !java.util.Arrays.equals(before, fresh) && bench.repaints(probe.kept) > paints);
+                check("AU1 resize to " + width + " uses latest quiet inputs and equals fresh exactly", java.util.Arrays.equals(auctionChartPixels(probe.kept), fresh));
+                int quiet = bench.repaints(probe.kept);
+                probe.tell(dust);
+                check("AU1 telling after resize to " + width + " is quiet", bench.repaints(probe.kept) == quiet);
+            }
+            return null;
+        });
+    }
+
+    /** SFP1: invoke the actual row and its caption in a Kept draw; power revenue is work with no Good to dereference. */
+    static void sectorOutputRows(KeptBench bench) throws Exception {
+        System.out.println("\n--- SFP1: the actual power/work output rows and captions ---");
+        fx(() -> {
+            Object ui = healthcareField(bench, "ui"), screen = healthcareField(ui, "sectorScreen");
+            Class<?> type = screen.getClass(), poolType = Class.forName("ham.citybuildersim.ui.Kept$Pool");
+            java.lang.reflect.Method row = type.getDeclaredMethod("outputRow", SectorFlow.Out.class, SectorFlow.Flow.class);
+            java.lang.reflect.Method money = type.getDeclaredMethod("m", double.class);
+            java.lang.reflect.Constructor<?> pool = poolType.getDeclaredConstructor();
+            java.lang.reflect.Method draw = Class.forName("ham.citybuildersim.ui.Kept").getDeclaredMethod("draw", poolType, Runnable.class);
+            row.setAccessible(true); money.setAccessible(true); pool.setAccessible(true); draw.setAccessible(true);
+            SectorFlow.Out power = new SectorFlow.Out(null, "Power sold to the grid", Double.NaN, Double.NaN, 0, 0, 0, 0, 0, Double.NaN, 12345.678, 987.654, Double.NaN, Double.NaN);
+            SectorFlow.Out work = new SectorFlow.Out(null, "Building work billed", Double.NaN, Double.NaN, 0, 0, 0, 0, 0, Double.NaN, 7654.321, 0, Double.NaN, Double.NaN);
+            SectorFlow.Flow flow = new SectorFlow.Flow(null, List.of(), List.of(power, work), null, true, null, Double.NaN, Double.NaN);
+            Pane[] rows = new Pane[flow.outputs().size()];
+            draw.invoke(null, pool.newInstance(), (Runnable) () -> {
+                try { for (int i = 0; i < rows.length; i++) rows[i] = (Pane) row.invoke(screen, flow.outputs().get(i), flow); }
+                catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+            });
+            for (int i = 0; i < rows.length; i++) {
+                SectorFlow.Out output = flow.outputs().get(i);
+                List<String> words = auctionWords(rows[i].getChildren().get(0));
+                String caption = ((javafx.scene.control.Label) rows[i].getChildren().get(rows[i].getChildren().size() - 1)).getText();
+                check("SFP1 " + output.name() + ": actual output row shows that Out's own name and money", output.good() == null && output.money() > 0
+                        && words.contains(output.name()) && words.contains((String) money.invoke(null, output.money())));
+                check("SFP1 " + output.name() + ": actual row keeps its caption", caption.equals(i == 0 ? power.name() : "billed: work, not a good"));
+            }
+            return null;
+        });
     }
 
     /* ----- the count-up (65) ----- */
@@ -7168,6 +7640,184 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 fx.getRegime() == was && fx.getDealtSinceReprice() == dealtWas && fx.getReservesUsd() == vaultWas);
     }
 
+    /** Trade's pages picked in turn, and the first again. */
+    static List<Choice> tradePicks(List<String> names) {
+        List<Choice> pick = new ArrayList<>();
+        for (String p : names) pick.add(choice(p, tradeOn(p)));
+        pick.add(choice(names.get(0) + " again", tradeOn(names.get(0))));
+        return pick;
+    }
+
+    /** The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). */
+    static final java.util.Set<String> TRADE_FOLDS_IN_PANEL = java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods");
+
+    /** Every page's folds and lines, opened outermost first and closed innermost first; on the wide pages the ones that must add to their page say so. */
+    static List<Choice> tradeFoldWalk(List<String> names, boolean panel) {
+        List<Choice> folds = new ArrayList<>();
+        for (String p : names) {
+            // (The Partners table ranks the nations by what they traded: a month that moves one into or out of it makes its row, and with a few
+            // partners left that is much of the page; its share is printed, and not asserted.)
+            boolean ranked = p.equals(names.get(3));
+            List<String> keys = new ArrayList<>(KeptBench.tradeFolds(p));
+            if (panel) keys.retainAll(TRADE_FOLDS_IN_PANEL);
+            if (panel && keys.isEmpty()) continue;
+            folds.add(new Choice(p + " page", tradeOn(p), false, ranked));
+            for (String key : keys) folds.add(new Choice(p + ": the fold " + key + " opened", tradeFold(key, true), !panel && TRADE_FOLDS_THAT_ADD.contains(key), ranked));
+            List<String> back = new ArrayList<>(keys);
+            Collections.reverse(back);
+            for (String key : back) folds.add(new Choice(p + ": the fold " + key + " closed", tradeFold(key, false), false, ranked));
+        }
+        return folds;
+    }
+
+    /** The Month page on the river and on the steps (and its ledger, wide); What we trade by business and by good. */
+    static List<Choice> tradeToggles(String monthName, String goodsName, boolean panel) {
+        List<Choice> toggles = new ArrayList<>();
+        toggles.add(choice(monthName + " page", tradeOn(monthName)));
+        toggles.add(choice("the river", b -> { b.tradeRiver(true); return null; }));
+        if (!panel) toggles.add(new Choice("the river, the ledger opened", b -> { b.tradeLine("month:ledger", true); return null; }, true));
+        toggles.add(choice("the steps again", b -> { b.tradeRiver(false); return null; }));
+        if (!panel) toggles.add(choice("the ledger closed", tradeFold("month:ledger", false)));
+        toggles.add(choice(goodsName + " page", tradeOn(goodsName)));
+        toggles.add(choice("by business", b -> { b.tradeByBusiness(true); return null; }));
+        toggles.add(choice("by business, every line", tradeFold("goods:all", true)));
+        toggles.add(choice("by good, every line", b -> { b.tradeByBusiness(false); return null; }));
+        toggles.add(choice("by good, the first lines", tradeFold("goods:all", false)));
+        return toggles;
+    }
+
+    /** Partners: the span, the goods, the nations' pages and back to the table. */
+    static List<Choice> tradeTable(String partnersName, List<Integer> partners, List<Good> goods, boolean panel) {
+        List<Choice> table = new ArrayList<>();
+        table.add(choice(partnersName + " page", tradeOn(partnersName)));
+        table.add(choice("the table of the year", b -> { b.tradeSpan(true); return null; }));
+        table.add(choice("the table of the month", b -> { b.tradeSpan(false); return null; }));
+        for (int i = 0; i < Math.min(4, goods.size()); i++) {
+            final Good good = goods.get(i);
+            table.add(choice("the board of " + good, b -> { b.tradeGood(good); return null; }));
+        }
+        table.add(choice("the board, every good open", tradeFold("partners:goods", true)));
+        if (goods.size() > 6) {
+            final Good far = goods.get(goods.size() - 1);
+            table.add(choice("the board of " + far, b -> { b.tradeGood(far); return null; }));
+        }
+        table.add(choice("the board, every good closed", tradeFold("partners:goods", false)));
+        for (int nation : partners) {
+            table.add(choice("nation " + nation + "'s page", tradeNationOn(nation)));
+            if (!panel) {
+                table.add(choice("nation " + nation + ", the rest of its goods", tradeFold(KeptBench.tradeNationFold(nation), true)));
+                table.add(choice("nation " + nation + ", that fold closed", tradeFold(KeptBench.tradeNationFold(nation), false)));
+            }
+            table.add(choice("back to the table", tradeNationOn(0)));
+        }
+        if (partners.size() >= 2) {
+            table.add(choice("nation " + partners.get(0) + "'s page", tradeNationOn(partners.get(0))));
+            table.add(choice("nation " + partners.get(1) + "'s page straight after", tradeNationOn(partners.get(1))));
+            table.add(choice("back to the table", tradeNationOn(0)));
+        }
+        return table;
+    }
+
+    /** The reserves: the exchange's ask, buying and selling, the eight moneys and the mix of the vault, put back at the end. */
+    static List<Choice> tradeVault(Game g, String reservesName) {
+        ForeignAccounts.Mix mix = g.getForeignAccounts().getReserveMix();
+        List<Choice> vault = new ArrayList<>();
+        vault.add(choice(reservesName + " page", tradeOn(reservesName)));
+        vault.add(choice("an ask of 1,000", b -> { b.tradeAsk(1000); return null; }));
+        vault.add(choice("an ask of 100,000", b -> { b.tradeAsk(100_000); return null; }));
+        vault.add(choice("selling", b -> { b.tradeBuying(false); return null; }));
+        vault.add(choice("selling, an ask of 1,000", b -> { b.tradeAsk(1000); return null; }));
+        vault.add(choice("buying again, nothing asked", b -> { b.tradeBuying(true); b.tradeAsk(0); return null; }));
+        vault.add(choice("the chosen mix", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.CHOSEN); return null; }));
+        vault.add(choice("the trade mix", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.MATCH_TRADE); return null; }));
+        vault.add(choice("all US$", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.ALL_USD); return null; }));
+        for (String code : WorldMoneys.EIGHT) {
+            vault.add(choice("buying the " + code + ", an ask of 5,000", b -> { b.tradeBuying(true); b.tradeMoney(code); b.tradeAsk(5000); return null; }));
+            vault.add(choice("selling the " + code + ", an ask of 5,000", b -> { b.tradeBuying(false); b.tradeMoney(code); b.tradeAsk(5000); return null; }));
+        }
+        vault.add(choice("the mix put back, buying with nothing asked", b -> {
+            b.tradeBuying(true);
+            b.tradeMoney(null);
+            b.tradeAsk(0);
+            g.getForeignAccounts().setReserveMix(mix);
+            return null;
+        }));
+        return vault;
+    }
+
+    /**
+     * Sections 55, 57, 72, 74 and 104 to 106 in the panel (UX12): Trade's six pages and a nation's, the Bank and the central bank drawn in their panel
+     * form month after month, reshaped, and drawn wide and back: each redraw equal to a page built new.
+     */
+    static void moneyInThePanel(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== Trade, the Bank and the central bank in the panel (UX12) ===");
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            bench.narrow(true);
+            return null;
+        });
+        try {
+            List<String> names = KeptBench.tradePages();
+            List<Integer> partners = fx(() -> bench.tradePartners(3));
+            List<Good> goods = fx(bench::tradeGoods);
+            check("fixture: there is a nation's page to draw in the panel (" + partners.size() + ")", !partners.isEmpty());
+            List<KeptBench.Page> pages = new ArrayList<>();
+            for (String p : names) pages.add(fx(() -> bench.trade("Trade's " + p + " page in the panel", p)));
+            if (!partners.isEmpty()) pages.add(fx(() -> bench.tradeNation("a nation's page in the panel", partners.get(0))));
+            for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 72);
+
+            KeptBench.Page tab = fx(bench::trade);
+            List<Choice> pick = tradePicks(names);
+            for (String p : names) {
+                pick.add(choice(p + ", wide", b -> { b.tradeOpen(p); b.narrow(false); return null; }));
+                pick.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            }
+            pageReshapedCaused(g, bench, tab, 74, pick);
+            pageReshapedCaused(g, bench, tab, 74, tradeFoldWalk(names, true));
+            pageReshapedCaused(g, bench, tab, 74, tradeToggles(names.get(1), names.get(2), true));
+            List<Choice> table = tradeTable(names.get(3), partners, goods, true);
+            if (!partners.isEmpty()) {
+                table.add(choice("nation " + partners.get(0) + "'s page again", tradeNationOn(partners.get(0))));
+                table.add(choice("...wide", b -> { b.narrow(false); return null; }));
+                table.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+                table.add(choice("back to the table", tradeNationOn(0)));
+            }
+            pageReshapedCaused(g, bench, tab, 74, asActing(table));
+            pageReshapedCaused(g, bench, tab, 74, tradeVault(g, names.get(5)));
+
+            List<KeptBench.Page> bank = new ArrayList<>(List.of(fx(() -> bench.bank("the Bank's Overview in the panel", null, null, false))));
+            for (String p : KeptBench.bankPages()) bank.add(fx(() -> bench.bank("the Bank's " + p + " page in the panel", "pages", p, false)));
+            for (KeptBench.Page p : bank) pageKeptCaused(g, bench, p, 55);
+            List<Choice> books = new ArrayList<>();
+            books.add(choice("the Overview", bankOn(null, false)));
+            for (String p : KeptBench.bankPages()) {
+                books.add(choice(p, bankOn(p, false)));
+                books.add(choice(p + ", wide", b -> { b.narrow(false); return null; }));
+                books.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            }
+            books.add(choice("Profit page", bankOn("Profit", false)));
+            books.add(choice("the waterfall on the last twelve months", b -> { b.bankYear(true); return null; }));
+            books.add(choice("the waterfall on this month again", b -> { b.bankYear(false); return null; }));
+            books.add(choice("the Overview again", bankOn(null, false)));
+            pageReshapedCaused(g, bench, fx(bench::bank), 57, books);
+
+            List<String> chips = KeptBench.centralPages();
+            for (String chip : chips) pageKeptCaused(g, bench, fx(() -> bench.central(centralName(chip) + " in the panel", chip)), 104);
+            List<Choice> sides = new ArrayList<>();
+            sides.add(choice("the choice", bankChoiceOn()));
+            for (String chip : chips) {
+                sides.add(choice(centralName(chip), centralOn(chip)));
+                sides.add(choice(centralName(chip) + ", wide", b -> { b.narrow(false); return null; }));
+                sides.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            }
+            sides.add(choice("the choice again", bankChoiceOn()));
+            pageReshapedCaused(g, bench, fx(() -> bench.central("the Bank tab's two sides in the panel", null)), 106, sides);
+        } finally {
+            fx(() -> { bench.narrow(false); return null; });
+        }
+    }
+
     /** Sections 72 to 74: Trade & the World kept. */
     static void kp6Trade(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== The Trade tab (KP6) ===");
@@ -7201,91 +7851,18 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
 
         // 74: what reshapes the tab.
         KeptBench.Page tab = fx(bench::trade);
-        List<Choice> pick = new ArrayList<>();
-        for (String p : names) pick.add(choice(p, tradeOn(p)));
-        pick.add(choice(overviewName + " again", tradeOn(overviewName)));
-        pageReshapedCaused(g, bench, tab, 74, pick);
-
-        // Every page's folds and lines, opened outermost first and closed innermost first; the ones that must add to their page say so.
-        List<Choice> folds = new ArrayList<>();
-        for (String p : names) {
-            // (The Partners table ranks the nations by what they traded: a month that moves one into or out of it makes its row, and with a few
-            // partners left that is much of the page; its share is printed, and not asserted.)
-            boolean ranked = p.equals(partnersName);
-            folds.add(new Choice(p + " page", tradeOn(p), false, ranked));
-            List<String> keys = KeptBench.tradeFolds(p);
-            for (String key : keys) folds.add(new Choice(p + ": the fold " + key + " opened", tradeFold(key, true), TRADE_FOLDS_THAT_ADD.contains(key), ranked));
-            List<String> back = new ArrayList<>(keys);
-            Collections.reverse(back);
-            for (String key : back) folds.add(new Choice(p + ": the fold " + key + " closed", tradeFold(key, false), false, ranked));
-        }
-        pageReshapedCaused(g, bench, tab, 74, folds);
+        pageReshapedCaused(g, bench, tab, 74, tradePicks(names));
+        pageReshapedCaused(g, bench, tab, 74, tradeFoldWalk(names, false));
 
         // The Month page on the river and on the steps; What we trade by business and by good.
-        List<Choice> toggles = new ArrayList<>();
-        toggles.add(choice(monthName + " page", tradeOn(monthName)));
-        toggles.add(choice("the river", b -> { b.tradeRiver(true); return null; }));
-        toggles.add(new Choice("the river, the ledger opened", b -> { b.tradeLine("month:ledger", true); return null; }, true));
-        toggles.add(choice("the steps again", b -> { b.tradeRiver(false); return null; }));
-        toggles.add(choice("the ledger closed", tradeFold("month:ledger", false)));
-        toggles.add(choice(goodsName + " page", tradeOn(goodsName)));
-        toggles.add(choice("by business", b -> { b.tradeByBusiness(true); return null; }));
-        toggles.add(choice("by business, every line", tradeFold("goods:all", true)));
-        toggles.add(choice("by good, every line", b -> { b.tradeByBusiness(false); return null; }));
-        toggles.add(choice("by good, the first lines", tradeFold("goods:all", false)));
-        pageReshapedCaused(g, bench, tab, 74, toggles);
+        pageReshapedCaused(g, bench, tab, 74, tradeToggles(monthName, goodsName, false));
 
         // Partners: the span, the goods, the nations' pages and back to the table.
-        List<Choice> table = new ArrayList<>();
-        table.add(choice(partnersName + " page", tradeOn(partnersName)));
-        table.add(choice("the table of the year", b -> { b.tradeSpan(true); return null; }));
-        table.add(choice("the table of the month", b -> { b.tradeSpan(false); return null; }));
-        for (int i = 0; i < Math.min(4, goods.size()); i++) {
-            final Good good = goods.get(i);
-            table.add(choice("the board of " + good, b -> { b.tradeGood(good); return null; }));
-        }
-        table.add(choice("the board, every good open", tradeFold("partners:goods", true)));
-        if (goods.size() > 6) {
-            final Good far = goods.get(goods.size() - 1);
-            table.add(choice("the board of " + far, b -> { b.tradeGood(far); return null; }));
-        }
-        table.add(choice("the board, every good closed", tradeFold("partners:goods", false)));
-        for (int nation : partners) {
-            table.add(choice("nation " + nation + "'s page", tradeNationOn(nation)));
-            table.add(choice("nation " + nation + ", the rest of its goods", tradeFold(KeptBench.tradeNationFold(nation), true)));
-            table.add(choice("nation " + nation + ", that fold closed", tradeFold(KeptBench.tradeNationFold(nation), false)));
-            table.add(choice("back to the table", tradeNationOn(0)));
-        }
-        if (partners.size() >= 2) {
-            table.add(choice("nation " + partners.get(0) + "'s page", tradeNationOn(partners.get(0))));
-            table.add(choice("nation " + partners.get(1) + "'s page straight after", tradeNationOn(partners.get(1))));
-            table.add(choice("back to the table", tradeNationOn(0)));
-        }
         // (The Partners table ranks the nations by what they traded: a month that moves one into or out of it makes its row, and with a few partners left that is much of the page.)
-        pageReshapedCaused(g, bench, tab, 74, asActing(table));
+        pageReshapedCaused(g, bench, tab, 74, asActing(tradeTable(partnersName, partners, goods, false)));
 
         // The reserves: the exchange's ask, buying and selling, the eight moneys and the mix of the vault.
-        List<Choice> vault = new ArrayList<>();
-        vault.add(choice(reservesName + " page", tradeOn(reservesName)));
-        vault.add(choice("an ask of 1,000", b -> { b.tradeAsk(1000); return null; }));
-        vault.add(choice("an ask of 100,000", b -> { b.tradeAsk(100_000); return null; }));
-        vault.add(choice("selling", b -> { b.tradeBuying(false); return null; }));
-        vault.add(choice("selling, an ask of 1,000", b -> { b.tradeAsk(1000); return null; }));
-        vault.add(choice("buying again, nothing asked", b -> { b.tradeBuying(true); b.tradeAsk(0); return null; }));
-        vault.add(choice("the chosen mix", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.CHOSEN); return null; }));
-        vault.add(choice("the trade mix", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.MATCH_TRADE); return null; }));
-        vault.add(choice("all US$", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.ALL_USD); return null; }));
-        for (String code : WorldMoneys.EIGHT) {
-            vault.add(choice("buying the " + code + ", an ask of 5,000", b -> { b.tradeBuying(true); b.tradeMoney(code); b.tradeAsk(5000); return null; }));
-            vault.add(choice("selling the " + code + ", an ask of 5,000", b -> { b.tradeBuying(false); b.tradeMoney(code); b.tradeAsk(5000); return null; }));
-        }
-        vault.add(choice("the mix put back, buying with nothing asked", b -> {
-            b.tradeBuying(true);
-            b.tradeMoney(null);
-            b.tradeAsk(0);
-            g.getForeignAccounts().setReserveMix(mix);
-            return null;
-        }));
+        List<Choice> vault = tradeVault(g, reservesName);
         vault.add(new Choice("the eight over the years opened", tradeFold("reserves:eight", true), true));
         vault.add(choice("the eight over the years closed", tradeFold("reserves:eight", false)));
         pageReshapedCaused(g, bench, tab, 74, vault);
@@ -7660,6 +8237,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         String none, reading0, dragged, kept, differs, dropped, firstHeard;
         boolean sameReading, sameBar, heldPressed, heldStill, heldAfter, same, tray, trayGone, stagedMid, saysDragged, saysHeld, saysCity;
         int heardText, heardStyle, control, arrowsBefore, arrowsDragged, arrowsMid;
+        /** What the thumb's rate would take over the city's, in dollars, each month the thumb was held through (the profit tax's dial alone). */
+        final List<Double> takes = new ArrayList<>();
         double shown, valueNow, thumb, cityAt, cityMid, cityAfter, cityBack, step, min;
         Double stagedAt;
     }
@@ -7723,9 +8302,18 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             r.dragged = KeptBench.readingOf(bar).getText();
             r.arrowsDragged = bench.policyArrows();
             r.saysDragged = says == null || bench.pageSays(says.apply(r.thumb));
-            month(g);
-            bench.showPolicy();
-            bench.passes();
+            // (UX12: the profit tax's card has nothing to say in a month the whole city pays cents of it ($0.19 in one month of this city: both
+            // rates' takes read the same), and KeptCheck's city lands on such a month or not by how many months the sections before it played: the thumb
+            // is held until a month lands in which the thumb's rate takes a dollar more or less than the city's.)
+            do {
+                month(g);
+                bench.showPolicy();
+                bench.passes();
+                if (!"base:profit".equals(key)) break;
+                TaxPolicy live = g.getEconomyManager().getTaxPolicy(), at = live.copy();
+                at.setProfitTaxRate(r.thumb);
+                r.takes.add((PolicyPreview.taxTake(g, at).profitTotal() - PolicyPreview.taxTake(g, live).profitTotal()) * 1000);
+            } while (Math.abs(r.takes.get(r.takes.size() - 1)) < 1 && r.takes.size() < 12);
             r.sameBar = pick.apply(bench.policySliders()) == bar;
             r.kept = KeptBench.readingOf(bar).getText();
             r.shown = KeptBench.shownBy(bar);
@@ -7772,6 +8360,10 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         check("...its value still the thumb's (" + h.valueNow + ")", Math.abs(h.valueNow - h.thumb) < 1e-9);
         check("...the reading the thumb's words (\"" + h.kept + "\", was \"" + h.dragged + "\")", h.kept.equals(h.dragged));
         check("...Ladder.shown() the thumb's value", Math.abs(h.shown - h.thumb) < 1e-9);
+        if (!h.takes.isEmpty()) {
+            System.out.println("  what the thumb's rate takes over the city's, in dollars, each month the thumb was held: " + h.takes);
+            check("fixture: a month in which the two rates' takes are a dollar apart landed on the held thumb (" + h.takes.size() + ")", Math.abs(h.takes.get(h.takes.size() - 1)) >= 1);
+        }
         if (cardEffects) check("...the card's effects drawn at the thumb (" + h.arrowsMid + " moved rows, " + h.arrowsDragged + " while dragged)", h.arrowsMid > 0);
         if (says != null) {
             check("...the line under the dial followed the thumb while it was dragged (it says the held step's words)", h.saysDragged);
@@ -11086,6 +11678,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         screensKP6(g, bench);
         booksInThePanel(g, bench);
         cityInThePanel(g, bench);
+        moneyInThePanel(g, bench);
         screensKP7(g, bench);
         researchFound(g, bench);
         researchFunding(g, bench);

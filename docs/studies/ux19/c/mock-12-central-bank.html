@@ -1,0 +1,97 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 12: the central bank, the young town</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.sc { position: relative; height: 112px; margin: 4px 6px 0; }
+.sc .ax { position: absolute; left: 0; right: 0; height: 6px; border-radius: 3px; background: #1b2a3c; }
+.sc .tk { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.sc .tk i { display: block; margin: 0 auto; width: 3px; border-radius: 2px; }
+.sc .tk b { display: block; font-family: PlexMono; font-size: 11.5px; font-weight: 500; }
+.sc .tk small { display: block; font-size: 9.5px; color: var(--soft); line-height: 1.15; }
+.sc .rl { position: absolute; left: -2px; font-size: 9.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: var(--spent); }
+.sets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sets div { background: var(--raised); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 9px; font-size: 10.5px; color: var(--soft); }
+.sets b { display: block; font-family: PlexMono; font-size: 13px; font-weight: 500; color: var(--text); margin-top: 1px; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN, on: 'bank', showNeeds: true, needsList: NEEDS_TOWN, alerts: MARKS_TOWN });
+
+// Prices against the price of money on one scale, 0 to 16% a year: 192-194 (wide).
+const X = v => (v / 16 * 100) + '%';
+const tk = (v, col, label, line, top, h = 14) => `<div class="tk" style="left:${X(v)};top:${top}px">${top < 50 ? '' : `<i style="height:${h}px;background:${col}"></i>`}<b style="color:${col}">${label}</b><small>${line}</small>${top < 50 ? `<i style="height:${h}px;background:${col};margin-top:2px"></i>` : ''}</div>`;
+const scale = `<div class="sc">
+  <span class="rl" style="top:0">prices</span><span class="rl" style="top:94px">the rate</span>
+  <div style="position:absolute;left:${X(2)};width:calc(${X(9.79)} - ${X(2)});top:52px;height:6px;background:repeating-linear-gradient(90deg,#7a2c28 0 5px,transparent 5px 8px)"></div>
+  <div class="ax" style="top:52px"></div>
+  <div style="position:absolute;left:${X(2)};width:calc(${X(9.79)} - ${X(2)});top:52px;height:6px;border-radius:3px;background:linear-gradient(90deg,#3fb95055,#f8514988)"></div>
+  ${tk(2, GOOD, '2%', 'the target', 6, 24)}
+  ${tk(3.02, SOFT, '3.02%', 'expected', 6, 24).replace('top:6px', 'top:6px;margin-left:30px')}
+  ${tk(5.68, WARN, '5.68%', 'over a year', 6, 24)}
+  ${tk(9.79, BAD, '9.79%', 'inflation', 6, 24)}
+  ${tk(12.00, M, '12.00%', 'the dial', 60)}
+  ${tk(14.69, WARN, '14.69%', 'the rule wants', 60)}
+  ${tk(3.00, SPENT, '3.00%', 'the rule, on target', 60)}
+  ${[0, 4, 8, 12, 16].map(v => `<span style="position:absolute;left:${X(v)};top:44px;transform:translateX(-50%);font-size:8.5px;font-family:PlexMono;color:#4a5b70">${v}</span>`).join('')}
+</div>`;
+
+document.body.insertAdjacentHTML('beforeend', panel(['Bank', 'The central bank'], `${bankSwitch(1)}
+  <div id="s1" class="verdict bad" style="padding:11px 14px 6px;display:block">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><div class="vt">Prices rise 9.79% a year, against a 2% target</div><span class="tag bad">+7.79 pts</span></div>
+    <div class="vs">The rule wants 14.69% and sets 12.00%, 2.69 points under; people still expect 3.02%.</div>
+    ${scale}
+  </div>
+
+  <div id="s2">${head([
+    ['Inflation', '9.79%', 'the last twelve months', 'bad', 'THERMO'],
+    ['Trust', '72%', 'falling 0.01 pts a month', '', 'HANDSHAKE'],
+    ['The dial', '12.00%', 'the rule sets it', '', 'PERCENT'],
+    ['The real rate', '+8.98', 'points · +10.06 over the world\'s', '', 'SCALES']])}</div>
+
+  <div id="s3" class="card" style="padding:9px 12px 8px">
+    <div class="sec">Its sheet, and its month <span>July 1909</span><span class="r">equity 2.4% of what it holds</span></div>
+    ${lrow(['BANK', M, 'It holds', 'advances to the commercial bank, at its window', '$1.07M'], true)}
+    ${lrow(['BANKNOTE', M, 'It owes: M0', 'the commercial bank\'s reserves here; no notes out', '$1.04M'])}
+    ${lrow(['COIN', GOOD, 'Its month', 'earned on the window, to the treasury at the next press', '<span class="good">+$25.9k</span>'])}
+  </div>
+
+  <div id="s4" class="group">
+    <div class="sec">What it sets <span>a click opens The dials at that dial</span></div>
+    <div class="sets">
+      <div>The policy rate<b>12.00%</b>by the rule</div><div>The target<b>2%</b>a year</div><div>How strictly<b>Standard</b>of five</div>
+      <div>The term paper<b>0%</b>its share</div><div>Lends the city<b>$0 of $832k</b>6 months of revenue</div><div>The currency<b>Float</b>of five ways</div></div>
+  </div>
+
+  <div id="s5">${doors([
+    ['SLIDERS', 'The dials', '12.00%', 'the rule, the target, the currency', M],
+    ['SCALES', 'Its books', '$1.07M', 'its income, its sheet, money', M],
+    ['VAULT', 'Holdings', 'none', 'no paper, no vault', M, 'quiet'],
+    ['CALENDAR', 'History', '1900-09', 'the rate, prices, trust', M]], 4)}</div>
+`));
+
+// Money, moved here from Finances: 177-finances-money-money-wide.png and 197-bank-central-money-wide.png.
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s6" class="dock" style="left:652px;top:118px;width:372px">
+  <div class="dh">${icon('BANKNOTE', 16, M)} MONEY <span class="tag grey" style="margin-left:6px">moved from Finances</span><span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="dbody">
+    ${head([['The public holds', '$3.17M', 'M2'], ['It has made', '$1.04M', 'M0'], ['This month', '-$1.47M', 'M0 moved']], 3)}
+    <div><div class="sec" style="margin-bottom:6px">What the public holds <span>$3.17M</span></div>
+      <div class="wbar" style="height:10px"><i style="flex:2.06;background:#2ec4b6"></i><i style="flex:1.1;background:#a78bfa"></i><i style="flex:.0115;background:#8b6fe0;min-width:3px"></i></div>
+      <div class="key" style="margin-top:6px"><span style="--c:#2ec4b6">households $2.06M</span><span style="--c:#a78bfa">businesses $1.10M</span><span style="--c:#8b6fe0">from abroad $11.5k</span></div></div>
+    <div><div class="sec" style="margin-bottom:4px">M0 this month <span>made and destroyed</span></div>
+      ${lrow([null, GOOD, 'Made', 'its last month\'s profit, remitted to the treasury', '+$25.6k'], true)}
+      ${lrow([null, BAD, 'Destroyed', 'the commercial bank repaid $1.47M at the window; $25.9k of window interest', '-$1.50M'])}
+      <div class="mini" style="margin-top:4px">Since founding: printed for the treasury $18.5k, remitted to it $90.5k.</div></div>
+  </div></div>
+
+${note(1040, 120, '<b>0 · The Bank’s switch</b>, on the central bank.')}
+${note(1040, 178, '<b>1 · The verdict is inflation against the target</b>, on one scale with the rate: the target, what people expect, a year smoothed, this year’s; under it the dial, what the rule wants and what it would set on target. Inflation & trust, a tab today, is this card now.')}
+${note(1040, 312, '<b>2 · Four figures</b>: prices, trust, the dial, and the real rate it makes.')}
+${note(1040, 384, '<b>3 · Its sheet and its month</b> in three lines: it lends the bank at the window, and what it earns goes to the treasury.')}
+${note(1040, 470, '<b>4 · What it sets, six cells:</b> each the dial’s setting and a word, opening The dials at that dial (mockup 13). What the city owes it, against its ceiling, moved here from Government’s overview (UX19A).')}
+${note(1040, 556, '<b>5 · Four doors</b> for its other pages.')}
+${note(1040, 616, '<b>6 · Money, docked, moved from Finances</b>: what the public holds and what the central bank made, the month’s M0 made and destroyed. Finances’ Money page and this one’s Money page were two homes; this is the one.')}
+${note(1040, 990, '<b>UX19C mockup 12 · Bank › The central bank (★).</b> The young town, month 115, on 0.9.253: 177, 192-194 and 197 (wide). Drawn on the town: 9.79% is the alarm; the big city’s is deflation, mockup 13.', 'pick')}
+`);
+rings([['#s0', 0, 4, 'left'], ['#s1', 1], ['#s2', 2], ['#s3', 3], ['#s4', 4], ['#s5', 5], ['#s6', 6, 4]]);
+</script></body></html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 7: a sector's books, the Statement view (the young town's food mills, A ★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.vsw { display: flex; background: var(--control); border: 1px solid var(--control-edge); border-radius: 8px; padding: 2px; }
+.vsw div { padding: 4px 12px; border-radius: 6px; font-size: 12px; color: var(--soft); display: flex; align-items: center; gap: 5px; }
+.vsw div.on { background: #33202b; color: var(--text); box-shadow: inset 0 0 0 1px var(--building); }
+.stabs { display: flex; gap: 4px; }
+.stabs div { font-size: 11px; padding: 3px 8px; border-radius: 5px; color: var(--soft); border: 1px solid transparent; white-space: nowrap; }
+.stabs div.on { color: var(--text); border-color: var(--edge); background: var(--raised); }
+.cols { display: flex; gap: 5px; align-items: center; font-size: 10.5px; color: var(--soft); }
+.cols span { padding: 2px 7px; border-radius: 10px; border: 1px solid var(--edge); }
+.cols span.on { color: var(--text); background: #ffffff10; }
+.st { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.st th { font-weight: 400; color: var(--soft); font-size: 10px; text-align: right; padding: 0 0 3px 8px; text-transform: uppercase; letter-spacing: .05em; }
+.st th:first-child { text-align: left; }
+.st td { padding: 0; line-height: 15.5px; }
+.st td.v { text-align: right; font-family: PlexMono; font-size: 11px; padding-left: 8px; white-space: nowrap; width: 74px; }
+.st td.c { width: 62px; color: var(--soft); }
+.st td.c.up { color: #6fd08c; } .st td.c.dn { color: #ff8a80; }
+.st tr.H td { padding-top: 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #9fb0c3; }
+.st tr.h td:first-child { padding-top: 1px; padding-left: 8px; font-style: italic; color: var(--soft); }
+.st tr.L td:first-child { padding-left: 16px; color: #c9d4e0; }
+.st tr.S td { border-top: 1px solid #5f7189; font-weight: 600; }
+.st tr.S td:first-child { padding-left: 8px; }
+.st tr.T td { border-top: 1px solid #9fb0c3; border-bottom: 3px double #9fb0c3; font-weight: 700; padding: 1px 0 2px; }
+.st tr.M td { color: var(--soft); font-size: 10.5px; }
+.st tr.M td:first-child { padding-left: 16px; }
+.st .nt { display: inline-block; min-width: 15px; height: 13px; line-height: 13px; border-radius: 3px; background: #ffffff14; color: var(--soft); font-size: 9px; text-align: center; margin-left: 5px; font-family: PlexMono; }
+.ok { display: inline-flex; align-items: center; gap: 4px; color: #6fd08c; font-size: 10.5px; }
+.closed { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 7px; background: var(--raised); border: 1px solid var(--edge); font-size: 11.5px; }
+.closed .mono { font-size: 11px; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN19, on: 'sectors', showNeeds: true, needsList: NEEDS_TOWN19, alerts: MARKS_TOWN19, groundX: 400 });
+toneStrip();
+const FC = FAM.food[1];
+
+// SectorStatements.income / sheet for Industry, the young town at month 115 against 114: every row Row.shown() keeps, its label as the model writes it.
+// The profit or loss prints in dollars and the sheet in thousands: SectorStatements.unit(t), the one unit each statement needs (D2).
+const f0 = v => Math.round(Math.abs(v)).toLocaleString('en-US'), f1 = v => Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function rows(list, fmt) {
+  return list.map(([k, label, now, then, nt]) => {
+    if (k === 'H' || k === 'h') return `<tr class="${k}"><td colspan="4">${label}</td></tr>`;
+    const v = x => x === null ? '' : x < 0 ? `(${fmt(x)})` : fmt(x), d = now - then, small = Math.abs(d) < (fmt === f0 ? .5 : .05);
+    const c = then === null ? '' : small ? '–' : (d > 0 ? '+' : '−') + fmt(d);
+    return `<tr class="${k}"><td>${label}${nt ? `<span class="nt">${nt}</span>` : ''}</td><td class="v">${v(now)}</td><td class="v" style="color:var(--soft)">${v(then)}</td>
+      <td class="v c ${k === 'S' || k === 'T' ? (small ? '' : d > 0 ? 'up' : 'dn') : ''}">${c}</td></tr>`;
+  }).join('');
+}
+const PL = [
+  ['L', 'Revenue', 71223, 67867], ['L', 'Sales tax refunded', 99, 96], ['S', 'Revenue after sales tax', 71322, 67963],
+  ['L', 'Cost of sales', -19379, -18509, 1], ['S', 'Gross profit', 51943, 49454],
+  ['L', 'Wages', -5970, -5658], ['L', 'Water', -116, -116], ['L', 'Repairs', -1069, -1064], ['L', 'Property tax', -1405, -1398],
+  ['S', 'Operating profit', 43382, 41218], ['L', 'Interest abroad', 1, 1], ['S', 'Profit before tax', 43383, 41219],
+  ['L', 'Business tax', -6508, -6183], ['T', 'Profit for the month', 36876, 35036],
+  ['h', 'Outside the trading result'], ['L', 'Coupons on the bonds it holds', 367, 367], ['L', 'Stolen from its till', -3, -2],
+  ['T', 'Total result for the month', 37240, 35400]];
+const FP = [
+  ['H', 'Assets'], ['h', 'Current assets'], ['L', 'Cash', 171.774, 168.229], ['L', 'Stock, at today\'s price', 24.096, 24.438],
+  ['S', 'Total current assets', 195.870, 192.667], ['h', 'Long-lived assets'], ['L', 'Land', 34.528, 33.120, 11], ['L', 'Buildings, at cost', 1089.621, 1085.044],
+  ['L', 'Held abroad', 2.086, 2.043], ['L', 'Bonds it holds: other businesses\' and the city\'s', 53.183, 46.897],
+  ['S', 'Total long-lived assets', 1179.418, 1167.105], ['T', 'Total assets', 1375.288, 1359.772],
+  ['H', 'Liabilities'], ['S', 'Total due within a year', 0, 0], ['S', 'Total due later', 0, 0], ['T', 'Total liabilities', 0, 0],
+  ['H', 'Equity'], ['L', 'Share capital, paid in', -45.102, -35.466, 10], ['L', 'Retained earnings and revaluation', 1420.391, 1395.238],
+  ['S', 'Total equity', 1375.288, 1359.772], ['T', 'Total liabilities and equity', 1375.288, 1359.772]];
+const head = (t, unit, extra = '') => `<div class="row" style="margin:2px 0 4px"><div class="h" style="flex:1">${t} <span>${unit}</span></div>${extra}</div>`;
+const thead = `<tr><th></th><th>July</th><th>June</th><th>change</th></tr>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Sectors', 'Industry · food mills', 'The books'])}
+  <div class="body" style="gap:6px">
+    <div class="ptabs"><div>${icon('OVERVIEW', 14)} The month</div><div class="on">${icon('PAPER', 14)} The books</div><div>${icon('POPULATION', 14)} Investors</div></div>
+
+    <div id="s1" class="row" style="gap:8px"><div class="vsw"><div>${icon('OVERVIEW', 13)} Picture</div><div class="on">${icon('PAPER', 13)} Statement</div></div>
+      <span style="flex:1"></span><div class="cols"><span class="on">last month</span><span class="on">change</span><span>of revenue</span></div></div>
+    <div id="s2" class="stabs"><div class="on">Profit or loss</div><div class="on">Financial position</div><div>Cash flows</div><div>Changes in equity</div><div>Notes</div></div>
+
+    <div id="s3" class="card" style="padding:5px 12px 6px">
+      ${head('Statement of profit or loss', 'July 1909 against June · dollars')}
+      <table class="st">${thead}${rows(PL, f0)}</table></div>
+
+    <div id="s4" class="card" style="padding:5px 12px 6px">
+      ${head('Statement of financial position', 'at the close · $ thousands', `<span class="ok">${icon('TICK', 12, '#6fd08c')} assets = liabilities + equity</span>`)}
+      <table class="st">${thead}${rows(FP, f1)}</table></div>
+
+    <div id="s5" class="closed">${icon('DOWN', 14, '#9fb0c3')}<b style="flex:1">Statement of cash flows</b><span class="small">net change in cash</span><span class="mono good">+3.5</span><span class="small">at the end</span><span class="mono">171.8</span></div>
+    <div class="closed">${icon('DOWN', 14, '#9fb0c3')}<b style="flex:1">Statement of changes in equity</b><span class="small">June's close</span><span class="mono">1,359.8</span><span class="small">→</span><span class="mono">1,375.3</span></div>
+  </div></div>
+`);
+pins([['s1', 1], ['s2', 2], ['s3', 3], ['s4', 4], ['s5', 5]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(660, 120, '<b>1 · The statements stay, one click from the picture.</b> The books has two views: the Picture (mockup 8: the waterfall, the sheet\'s bars, the cash bridge) and the Statement. The columns are chips: last month and the change on by default; each line as a share of revenue, or a year of months, at a click.') +
+  note(660, 236, '<b>2 · The four statements in their order, and the notes.</b> Each chip scrolls to its statement; today\'s three tabs (Income, Balance sheet, Cash &amp; debt) each held one.') +
+  note(660, 330, '<b>3 · Read as a statement:</b> every line SectorStatements.income keeps, under its own label, a rule over each subtotal and a double rule under each bottom line. A cost is in brackets, so every column reads one way; the change is coloured on the subtotals alone.') +
+  note(660, 466, '<b>4 · The sheet balances on its face:</b> the tick is the model\'s own check, assets against liabilities and equity. Its unit is said once, at its head: the profit or loss needs dollars, the sheet thousands. A note number opens its note (10, the share capital; 11, the land by its ground).') +
+  note(660, 610, '<b>5 · The other two, folded to their bottom lines</b>, open in place; the Wide view sets all four side by side.') +
+  note(660, 1000, '<b>UX19B mockup 7 · A sector\'s books, the Statement view (A ★).</b> The young town\'s food mills ("Industry"), July 1909, month 115.', 'pick'));
+</script></body></html>

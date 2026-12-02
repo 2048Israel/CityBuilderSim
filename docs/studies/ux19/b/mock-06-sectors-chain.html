@@ -1,0 +1,126 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 6: Sectors, The chain, a new tab beside the list (the young town, ★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.bfh { display: grid; grid-template-columns: minmax(0,1fr) 168px minmax(0,1fr); font-size: 10px; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; padding: 0 2px; }
+.bfh div:first-child { text-align: right; } .bfh div:nth-child(2) { text-align: center; }
+.stage { display: flex; align-items: center; gap: 6px; margin: 7px 0 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: #9fb0c3; }
+.stage::after { content: ""; flex: 1; height: 1px; background: var(--edge); order: 2; }
+.stage .gh { order: 3; display: flex; align-items: center; gap: 3px; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--soft); font-size: 10.5px; }
+.stage .gh .isq { opacity: .55; }
+.bf { display: grid; grid-template-columns: minmax(0,1fr) 168px minmax(0,1fr); align-items: center; height: 31px; padding: 0 2px; border-radius: 6px; }
+.bf.hot { background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff26; }
+.bf .l, .bf .r { display: flex; align-items: center; gap: 4px; height: 100%; }
+.bf .l { flex-direction: row-reverse; }
+.bf .bar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; }
+.bf .l .bar { flex-direction: row-reverse; }
+.bf .bar i { display: block; height: 100%; }
+.bf .fig { font-family: PlexMono; font-size: 10.5px; color: #c9d4e0; white-space: nowrap; }
+.bf .fig.z { color: var(--spent); }
+.bf .mid { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 6px; }
+.bf .mid .nm { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bf .mid .k { font-family: PlexMono; font-size: 10.5px; color: var(--soft); white-space: nowrap; }
+.bf .bar.dim { opacity: .35; }
+.bf .mid .k.bad { color: #ff8a80; }
+.gap { display: flex; gap: 9px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--edge); font-size: 11.5px; line-height: 1.35; }
+.gap:first-of-type { border-top: 0; }
+.gap .gt { font-weight: 600; } .gap .gs { color: var(--soft); font-size: 11px; }
+.keyl { display: flex; gap: 12px; font-size: 10.5px; color: var(--soft); align-items: center; }
+.keyl i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.edge-ar { position: absolute; z-index: 9; font-size: 11.5px; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN19, on: 'sectors', showNeeds: true, needsList: NEEDS_TOWN19, alerts: MARKS_TOWN19, groundX: 400 });
+toneStrip();
+
+// SectorFlow.of(game, s) for each sector, the young town at month 115: In.moneyHome / moneyAbroad summed (bought), Out.moneyHome / moneyAbroad (sold), $k a month.
+// A bar is the split, city against abroad, at one width; its figure is its size (a split under $100 is drawn faint).
+const CIT = '#2ec4b6', ABR = '#7d8ea3', PX = 92;
+const sp = (h, a) => h + a > 0 ? [h / (h + a) * PX, a / (h + a) * PX] : [0, 0];
+const money = v => v === 0 ? '$0' : v >= 100 ? '$' + v.toFixed(0) + 'k' : v >= 1 ? '$' + v.toFixed(1) + 'k' : '$' + Math.round(v * 1000);
+function bf({ n, f, kept, lose, run, bh, ba, sh, sa, note, hot }) {
+  const c = FAM[f][1], b = bh + ba, s = sh + sa;
+  return `<div class="bf ${hot ? 'hot' : ''}">
+    <div class="l"><div class="bar ${b < .1 ? 'dim' : ''}"><i style="width:${sp(bh, ba)[0]}px;background:${CIT}"></i><i style="width:${sp(bh, ba)[1]}px;background:${ABR}"></i></div>
+      <span class="fig ${b ? '' : 'z'}">${note && note[0] ? note[0] : money(b)}</span></div>
+    <div class="mid">${sq(SIC[n], c, 24, 14)}<div style="min-width:0"><div class="nm">${n}</div>
+      <div class="k ${lose ? 'bad' : ''}">kept ${kept}${run ? ' · ' + run : ''}</div></div></div>
+    <div class="r"><div class="bar ${s < .1 ? 'dim' : ''}"><i style="width:${sp(sh, sa)[0]}px;background:${CIT}"></i><i style="width:${sp(sh, sa)[1]}px;background:${ABR}"></i></div>
+      <span class="fig ${s ? '' : 'z'}">${note && note[1] ? note[1] : money(s)}</span></div></div>`;
+}
+const ghosts = (names, fams, words) => `<span class="gh">${names.map((nm, i) => sq(SIC[nm], FAM[fams[i]][1], 18, 11)).join('')}<span style="margin-left:3px">${words}</span></span>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Sectors'])}
+  <div class="body" style="gap:9px">
+    <div id="s1" class="ptabs"><div>${icon('GOVERNMENT', 14)} The economy</div><div>${icon('REPORTS', 14)} The list</div><div class="on">${icon('EXCHANGE', 14)} The chain <b style="color:#e3b341;font-size:9.5px;margin-left:2px">NEW</b></div></div>
+    <div id="s2">${figs([
+      ['Kept', '$126k<small style="font-size:11px;color:var(--soft)">/mo</small>', 'all 25, after tax<br><span class="good">+$3.1k</span> on last month'],
+      ['Losing', '3 <small style="font-size:11px;color:var(--soft)">of 25</small>', 'Cement &amp; Concrete<br>−$12.2k, and 2 more', BZ, 'bad'],
+      ['Bought abroad', '81%', '$80.0k of the $98.4k<br>they buy a month', BZ, 'warn'],
+      ['Sold abroad', '21%', '$70.2k of $331k:<br>the bakeries\' bread']])}</div>
+
+    <div id="s3" class="alarm" style="padding:7px 12px">${sq('ROADS', '#ff8a80', 30, 16, '#4a2123')}
+      <div style="min-width:0"><div class="t" style="font-size:12.5px">The roads hold every plant at 37–42%</div>
+        <div class="s" style="margin-top:0">one gate under 7 of the 8 with a plant: the roads let 43% through</div></div>
+      <span class="go">${go('Roads', 'ROADS')}</span></div>
+
+    <div id="s4" class="card" style="padding:8px 10px 6px">
+      <div class="row" style="margin-bottom:4px"><div class="h" style="flex:1">The chain, from the ground to the shops <span>a month</span></div>
+        <div class="keyl"><span><i style="background:${CIT}"></i>in the city</span><span><i style="background:${ABR}"></i>abroad</span></div></div>
+      <div class="bfh"><div>← what it bought</div><div></div><div>what it sold →</div></div>
+
+      <div class="stage">${icon('FARMS', 13, '#9fb0c3')} From the ground ${ghosts(['Iron Mining', 'Coal Mining', 'Quarrying', 'Copper Mining', 'Gold Mining', 'Oil', 'Forestry'], ['metals', 'energy', 'materials', 'metals', 'metals', 'energy', 'materials'], '7: no ground to dig')}</div>
+      ${bf({ n: 'Agriculture', f: 'market', kept: '$591', run: '42%', bh: 0, ba: .02, sh: 2.93, sa: 0 })}
+
+      <div class="stage">${icon('INDUSTRY', 13, '#9fb0c3')} Works ${ghosts(['Wood Products', 'Iron & Steel', 'Food Processing', 'Copper Refining', 'Materials', 'Refining'], ['materials', 'metals', 'food', 'metals', 'materials', 'energy'], '6: would not pay, too little')}</div>
+      ${bf({ n: 'Industry', f: 'food', kept: '$36.9k', run: '40%', bh: .60, ba: 18.78, sh: 1.02, sa: 70.21 })}
+      ${bf({ n: 'Cement & Concrete', f: 'materials', kept: '−$12.2k', lose: true, run: '37%', bh: 0, ba: 0, sh: 0, sa: 0, note: ['12,134 t in', '6,741 t out'] })}
+
+      <div class="stage">${icon('CRANE', 13, '#9fb0c3')} Makers ${ghosts(['Manufacturing', 'Automotive'], ['making', 'market'], '2: staff, no steel')}</div>
+      ${bf({ n: 'Construction', f: 'materials', kept: '$88.0k', run: '42%', bh: .04, ba: 50.90, sh: 193.79, sa: 0, hot: true })}
+
+      <div class="stage">${icon('SHOPS', 13, '#9fb0c3')} Shops and services</div>
+      ${bf({ n: 'Retail', f: 'market', kept: '$2.3k', bh: 2.95, ba: 5.79, sh: 15.85, sa: 0 })}
+      ${bf({ n: 'Business Services', f: 'market', kept: '−$1.7k', lose: true, bh: 14.24, ba: 0, sh: 14.71, sa: 0 })}
+      ${bf({ n: 'Real Estate', f: 'market', kept: '$5.2k', bh: 0, ba: 0, sh: 13.66, sa: 0 })}
+      ${bf({ n: 'Luxury Retail', f: 'market', kept: '$3.1k', run: '37%', bh: 0, ba: 3.36, sh: 9.36, sa: 0 })}
+      ${bf({ n: 'Restaurants', f: 'market', kept: '$4.2k', run: '42%', bh: .59, ba: 1.08, sh: 8.78, sa: 0 })}
+      ${bf({ n: 'Freight', f: 'market', kept: '−$39', lose: true, bh: 0, ba: .07, sh: .24, sa: 0 })}
+    </div>
+
+    <div id="s5" class="card" style="padding:8px 12px 4px">
+      <div class="h" style="margin-bottom:2px">Where the chain breaks <span>bought abroad, and the sector here that would make it</span></div>
+      <div class="gap">${sq('BRICKS', '#8cba7f', 28, 15)}<div style="flex:1"><div class="gt">Building materials · $50.9k a month, all abroad</div>
+        <div class="gs">Construction buys 57 units; Materials' investors count 12 a month, not enough for a first plant.</div></div><span class="small" style="white-space:nowrap">Materials ›</span></div>
+      <div class="gap">${sq('FARMS', '#bdaa65', 28, 15)}<div style="flex:1"><div class="gt">Crops · $18.6k, 95% abroad</div>
+        <div class="gs">The bakeries buy 762 t; Agriculture sells them 35 t: a Mixed Farm's ground costs $173k.</div></div><span class="small" style="white-space:nowrap">Agriculture ›</span></div>
+      <div class="gap">${sq('BOTTLE', '#bdaa65', 28, 15)}<div style="flex:1"><div class="gt">Drinks, snacks, ready meals · $3.0k, all abroad</div>
+        <div class="gs">The shops' and restaurants' food; a Bottling Plant would run at 45%, the rest sold at the floor.</div></div><span class="small" style="white-space:nowrap">Food Proc. ›</span></div></div>
+  </div></div>
+
+<svg style="position:absolute;left:0;top:0;z-index:9" width="1920" height="1080"><defs>
+  <marker id="ah" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="12" refY="9" orient="auto"><path d="M0 0 L18 9 L0 18 z" fill="#9fb0c3"/></marker>
+  <marker id="ah2" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="12" refY="9" orient="auto"><path d="M0 0 L18 9 L0 18 z" fill="#d8c57a"/></marker></defs>
+  <path d="M905 355 C 950 352, 985 351, 1018 351" stroke="#9fb0c3" stroke-width="5" fill="none" marker-end="url(#ah)"/>
+  <path d="M1255 690 C 1255 760, 1250 800, 1240 850" stroke="#d8c57a" stroke-width="5" fill="none" marker-end="url(#ah2)"/></svg>
+<div id="s6" class="mapcard edge-ar" style="left:652px;top:300px;width:250px">
+  <div class="h2">${icon('LORRY', 14, '#9fb0c3')} In from abroad<span style="flex:1"></span><span class="mono">$80.0k</span></div>
+  <div class="kv" style="margin-top:5px"><span>building materials</span><span>$50.9k</span></div>
+  <div class="kv"><span>crops</span><span>$18.6k</span></div><div class="kv"><span>food for the shops</span><span>$6.9k</span></div></div>
+<div class="mapcard edge-ar" style="left:1110px;top:862px;width:250px">
+  <div class="h2">${icon('LORRY', 14, '#bdaa65')} Out to the world<span style="flex:1"></span><span class="mono">$70.2k</span></div>
+  <div class="kv" style="margin-top:5px"><span>bread, 280,000 loaves</span><span>$35.2k</span></div>
+  <div class="kv"><span>bakery goods</span><span>$35.0k</span></div><div class="kv"><span>lime, 6,741 t</span><span style="color:var(--spent)">$0 booked</span></div></div>
+`);
+pins([['s1', 1], ['s2', 2], ['s4', 3], ['s5', 4], ['s6', 5]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1500, 540, '<b>1 · Sectors has three tabs.</b> The economy, moved in from Government › Output (what the city makes and who buys it; UX19A drew it, its mockup 12); the list, mockup 1\'s rows, approved and the tab it opens on; and the chain, here, new.') +
+  note(1500, 618, '<b>2 · New figures: what the businesses buy abroad, and what they sell there.</b> Four dollars in five they spend leave the town; a fifth of what they sell is shipped.') +
+  note(1500, 712, '<b>3 · Every sector in its place in the chain</b>, from the ground to the shops: to the left what it bought, to the right what it sold, each bar the split, teal in the city and grey abroad, its figure the size. The 15 with nothing standing are icons on their stage\'s line, with the reason.') +
+  note(1500, 846, '<b>4 · New: where the chain breaks.</b> Each good the town buys abroad that a sector here would make, and that sector\'s own reason for not making it, with the way to its page.') +
+  note(660, 940, '<b>5 · The map says the same at the edge:</b> what crosses it in and out, a month.') +
+  note(660, 1012, '<b>UX19B mockup 6 · Sectors, The chain: a new tab beside the approved list (★).</b> The young town, month 115. Its alternative is to leave it out.', 'pick'));
+</script></body></html>

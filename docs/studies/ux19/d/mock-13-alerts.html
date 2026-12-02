@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 13 - Alerts: grouped by the page that answers them</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.body > * { flex-shrink: 0; }
+.grp { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 600; color: var(--soft); margin: 4px 2px 3px; }
+.grp small { font-weight: 400; color: var(--spent); }
+.grp .link { margin-left: auto; font-weight: 400; }
+.al { display: grid; grid-template-columns: 4px 24px 62px 1fr 40px 14px; gap: 0 8px; align-items: center; background: var(--raised); border: 1px solid var(--edge);
+  border-radius: 8px; padding: 4px 8px 4px 0; overflow: hidden; margin-top: 3px; }
+.al .edge { align-self: stretch; margin: -4px 0; }
+.al .f { font-family: PlexMono; font-size: 14px; text-align: right; white-space: nowrap; }
+.al .t { font-size: 12px; line-height: 1.2; min-width: 0; color: var(--text); }
+.al .t small { display: block; font-size: 10.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al .y { font-family: PlexMono; font-size: 11px; color: var(--spent); text-align: right; line-height: 1.1; }
+.al .y small { display: block; font-family: Plex; font-size: 9px; }
+.al.bad .edge { background: #f85149; } .al.bad .f { color: #ff8a80; }
+.al.warn .edge { background: #e3b341; } .al.warn .f { color: var(--warn); }
+.al.sel { border-color: #3f7fc4; background: #13243a; }
+.al .more { grid-column: 4 / 7; display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 11px; color: var(--soft); }
+</style>
+</head><body>
+<script>
+frame({ ground: 'city', figures: CITY, showNeeds: true, needsList: NEEDS_CITY });
+
+/** One alert: severity, its kind's icon, the figure, the title and its line, the year it opened. */
+const al = (sev, ic, f, t, s, y, more = '') => `<div class="al ${sev} ${more ? 'sel' : ''}"><div class="edge"></div>${icon(ic, 17, sev === 'bad' ? '#ff8a80' : '#e3b341')}
+  <div class="f">${f}</div><div class="t">${t}<small>${s}</small></div><div class="y"><small>since</small>${y}</div><span>${icon('CLOSE', 12, C.spent)}</span>${more}</div>`;
+const grp = (ic, c, nm, n, link) => `<div class="grp">${icon(ic, 14, c)} ${nm} <small>${n}</small><span class="link">${link} ›</span></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+${panelOpen(['Alerts'])}
+<div class="body" style="gap:6px">
+  <div class="figs f3" id="a1">
+    <div><div class="k">To act on</div><div class="v bad">10</div><div class="s">red: the city fails someone</div></div>
+    <div><div class="k">To watch</div><div class="v warn">7</div><div class="s">amber: a line is near</div></div>
+    <div><div class="k">The oldest</div><div class="v">200 years</div><div class="s">high school short, since 1900</div></div>
+  </div>
+  <div class="row" id="a2" style="gap:8px">${seg(['Open 17', 'Letters', 'Dismissed', 'History'], 'Open 17')}<span class="sub right">order</span>${seg(['By page', 'By age', 'Worst'], 'By page')}</div>
+
+  <div id="a3">
+  ${grp('SERVICES', AREA.people, 'Services', '4 red · 1 amber', 'Services')}
+  ${al('bad', 'SCHOOLHOUSE', '0%', 'Schools: high school short', 'High school 0% served', 1900,
+    `<div class="more"><span>Open since February 1900 · the city has built no school</span><span class="act go" style="margin-left:auto">${icon('EDUCATION', 13, C.money)} Education ›</span><span class="act">Dismiss</span></div>`)}
+  ${al('bad', 'CHILD', '2%', 'Childcare is short', '2% served', 1904)}
+  ${al('bad', 'CANE', '4%', 'Senior care is short', '4% served', 1906)}
+  ${al('bad', 'FLASK', '0%', 'College: too few seats', '0 seats, 401 would come and be hired', 1942)}
+  ${al('warn', 'CELL', '2', 'Too few cells for the caught', '2 caught, not held', 2073)}
+  ${grp('INFRASTRUCTURE', AREA.building, 'Infrastructure', '2 red · 2 amber', 'Infrastructure')}
+  ${al('bad', 'POWER_POLE', '13%', 'Power is short', '13% served at the peak hour by the wires', 2015)}
+  ${al('bad', 'ROADS', '80%', 'The streets are short', '80% served · 73% flow · 9 on the way, ~31 mo', 2093)}
+  ${al('warn', 'DROP', '115%', 'Water is tight', '115% served', 2047)}
+  ${al('warn', 'FLYOVER', '0.73×', 'Through traffic wants a highway', '58% of through traffic on highways', 2100)}
+  ${grp('POPULATION', AREA.people, 'People', '1 red · 1 amber', 'People')}
+  ${al('bad', 'FOOD', '59%', 'People go hungry', 'they cannot pay for a basket · 547 not measured yet', 1907)}
+  ${al('warn', 'POPULATION', '9.2%', 'Many are out of work', '9.2% of the workforce, 2,724 people', 2093)}
+  ${grp('BANK', AREA.money, 'Bank · Trade · Finances', '2 red · 2 amber', 'Bank')}
+  ${al('bad', 'TRADE', '1.3 mo', 'Under 3 months of import cover', '$57.9B held against $44.6B a month of imports', 2073)}
+  ${al('bad', 'SCALES', '30%', 'Trust in the central bank is falling', '3.8 pts under the target, the dial 1.1 pts over the rule', 2097)}
+  ${al('warn', 'BILL', '95%', 'The city owes the world more than it holds', '$60.7B of dollar paper against $57.9B of reserves', 2073)}
+  ${al('warn', 'SAFE', '14.7 yr', 'Government wealth: hoarding', '14.7 years of its revenue', 2084)}
+  ${grp('SECTOR', AREA.business, 'Sectors', '1 red · 1 amber', 'Sectors')}
+  ${al('bad', 'SECTOR', '1', 'Businesses are going bust', 'Firms in Freight went under this month', 2084)}
+  ${al('warn', 'DOWN', '−8.2%', 'Output is falling', '8.2% less than the year before, prices taken out', 2097)}
+  </div>
+</div></div>`);
+
+ringAround('a1', 1); ringAround('a2', 2); ringAround('a3', 3, 4, 'tl');
+document.body.insertAdjacentHTML('beforeend',
+  note(660, 80, '<b>1 · How many need acting on, how many to watch,</b> and how long the oldest has stood: today the page opens straight on seventeen rows.') +
+  note(660, 210, '<b>2 · The inbox folds in:</b> its letters are a tab here, and its list of alerts with their opened and settled dates is History (mockup 14). The order is a choice: by the page that answers them (the default), by age, or worst first. Today it is red, then amber, newest first.') +
+  note(660, 420, '<b>3 · Grouped by the page that answers them,</b> each group with its link; a row says its figure, its title and its line, and the year it opened. A row opens in place with the page to go to; the cross dismisses. Today each row carries a Dismiss button and no way to the page.') +
+  note(660, 640, '<b>Found:</b> the young town’s “The money is leaving” and “The city owes the world” headline 0%, beside a 29% fall and $129k owed: the figure that heads a row should be the one its sentence is about.') +
+  `<div class="changed"><b>UX19D mockup 13 · Alerts.</b> What changed: the seventeen rows are grouped by the page that answers them, each with its figure, its year and a way to that page; the counts and the oldest head the page; the inbox becomes its Letters and History tabs. The big city, month 2,406: 17 open, ten red; the young town has seven, all opened this month.</div>`);
+</script>
+</body></html>

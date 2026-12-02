@@ -1,11 +1,8 @@
-# gate of Merge batch/UX17: uI section: the alert row's red from the one verdict (UX4, left to UX3's batch): an alert is red by the list's own level, so a road at 104 to 111% served is a red mark beside an amber "tight" circle; what its steps and its return read is decided with it, 0.9.251
+# gate of Merge batch/WM2: the same-month margin call: a third settle after the month's last reprice (`checkForeignSolvency()` in `Game.nextMonth`) and the audit struck again, so the call is made the month the collateral falls; moves the trace, 0.9.255
 # date: 2026-12-02
 # earth-2.bin: named
 # nightly: 2026-12-02 04:07 0.9.250 222cb4ea1 4,000 months: RED, exit 1 in 682 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 1 SLOWER, 2 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-02-222cb4ea1-9Dx1dpfL; SaveSlotCheck | the median due month, 33.6 ms, holds the clock at most CLOCK_MS (25 ms) | previous 27.6, tonight 33.6, budget 25 ms | MKR2 0.9.242 189bfde04ee2fce5b1d78068fba0d3826d1308a6
-# suite: 280 harnesses run in 2390s: 265 passed, 15 failed
-InvestCheck | exit 1
-InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
-InvestCheck | 1 FAILED
+# suite: 278 harnesses run in 2748s: 268 passed, 10 failed
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED
@@ -16,25 +13,15 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
-SectorFlowCheck | exit 1
-SectorFlowCheck | ...and its outputs, goods and work billed, to its revenue                                            FAIL
-SectorFlowCheck | ...and both are the SectorBooks month the Income page draws                                          FAIL
-SectorFlowCheck | 2 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | that higher-rate supply shortage raises the same class's actual paid rent per door later FAIL
 MonetaryCheck | 1 FAILED
-FundCheck | exit 1
-FundCheck | a limit posts at its limit                                                                       FAIL
-FundCheck | 1 FAILED
 HoldersCheck | exit 4
 HoldersCheck | fixture: in those months no household left and none sold the bank's desk any paper FAIL
 HoldersCheck | ...until it has none: the dial past the bank's holding took all of it    FAIL
 HoldersCheck | fixture: ...and the step came from the households                        FAIL
 HoldersCheck | fixture: in the middle - the households still hold some                  FAIL
 HoldersCheck | 4 FAILED
-BondCheck | exit 1
-BondCheck | ...and the plan says what the book would have cleared the whole at                           FAIL  NaN against NaN
-BondCheck | 1 FAILED
 DenominationCheck | exit 1
 DenominationCheck | a decade on, output is the same                                FAIL  7.6790798673 != 7.6790346460  (5.89e-06 apart)
 DenominationCheck | a decade on, and so is its year's                              FAIL  101.3838628098 != 101.3836249689  (2.35e-06 apart)
@@ -61,11 +48,7 @@ RailDrawCheck | ...and where the line runs on through that plot (a T) its plots 
 RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
-PlanCheck | (2) ...built again nearby: of the 74 boxes the runs lie across 74 stand in the cell they stood in (the cell a box left is tried first), against 74 with the first place that fits in any cell, where the larger homes' hole in the first cell takes them FAIL
-PlanCheck | 2 FAILED
-CarCheck | exit 1
-CarCheck | the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at FAIL  4800 trials, no edge found
-CarCheck | 1 FAILED
+PlanCheck | 1 FAILED
 LongPlaytest | exit 1
 LongPlaytest | FAIL industry stands farther out than the homes         1 time(s), months 2400-2400
 GroundSkipCheck | exit 1
