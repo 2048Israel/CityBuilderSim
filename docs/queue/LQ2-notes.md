@@ -957,6 +957,66 @@ holds new turns from 04:30, and forbids runs extending beyond 04:50.
 Owned controllers stop by 04:45. Commit/push every completed step; the
 remaining long control resumes after boot rather than crossing that window.
 
+### Seed-1 paired measurements, with historical status retained
+
+The separate scientific validator accepts the exact completed B1 and T1
+datasets as **PRE-DM5 KNOWN-FIXED measurements**, retaining native 1 for
+both. It verifies the actual as-of-source B1 judge 3 and T1's retained
+pre-fix judge 3, the byte-proven source registry/map row and queue, raw/native/
+frame/class hashes, and shipped fix `222cb4ea1` lineage. It makes no new
+T1 judge-run claim and no current gate/queued-owner exemption. The original
+four current/native-zero validators remain unchanged.
+
+Positive validation covers both complete primary runs, all 4,808 monthly
+audits, twelve matching reload comparisons, all terminal money/save
+fixtures, twenty CSVs, every annual sample/aggregate/trace/event guard,
+and the control's frozen source/overlay/command/dependency/data inputs.
+There are 172 exact-data rejection controls plus eight receipt controls:
+changed money/save/unknown failures, incomplete/timeout data, relabeled
+native zero, wrong source/fix/registry/judge/class/frame/CSV and other-case
+acceptance all fail before metrics. The scientific acceptance receipt is
+`target/LQ2-B1-pre-dm5-measurement-acceptance.json`, SHA-256
+`9f224e22bf20e68b3044f033108be641cfc7f4733455605e51fe7d47a27043e5`.
+Native results and all twenty CSV hashes are rechecked unchanged afterward.
+
+The common window is the same 181 yearly endpoints, m240–m2400:
+
+| Seed-1 statistic | Main-equivalent B1 | Treatment T1 | T1 minus B1, difference of medians |
+|---|---:|---:|---:|
+| Luxury value added / GDP | 3.367148% | 3.013204% | -0.353944 pp |
+| Luxury workers / staffed posts | 3.861218% | 3.988933% | +0.127716 pp |
+| Booked payroll / value added | 27.956862% | 27.304163% | -0.652699 pp |
+| Luxury spend / GDP | 5.790086% | 6.996093% | +1.206007 pp |
+| Financial net worth / annual GDP | 1.470237 years | 1.859572 years | +0.389334 years |
+| Annual mean charged multiple | 2.591842 | 1.865358 | -0.726483 |
+
+The relative changes of those medians are respectively -10.5117%, +3.3077%,
+-2.3347%, +20.8288%, +26.4811% and -28.0296%. A different descriptive
+statistic, the **median of same-endpoint T1-minus-B1 differences**, is
+-0.474921 pp, -0.615862 pp, +0.076955 pp, +0.782723 pp, +0.238618 years
+and -0.733325. In particular the jobs signs differ: the median of paired
+differences is not the difference of marginal medians. Both are retained
+with their names; neither is an isolated-retail causal claim from one draw.
+
+Kept summary, commands, positive validation, negative/receipt controls and
+metric output are `target/LQ2-B1-pre-dm5-*`. **Baseline case count is one;
+the three-case spend/financial-wealth spread is incomplete.** The treatment
+medians remain the previously reported values, not recomputed on a selected
+window. No model, harness law or native status changes.
+
+### Short Earth control admitted
+
+The Earth controller starts while memory is above 85% and correctly admits
+no JVM. An owned watchdog allows admission only before 03:45, leaving the
+reserved hour before the hard 04:45 cutoff; otherwise it stops only the
+captured waiting Bash tree. Admission succeeds at 03:28:53, **78.517%
+committed memory**, actual Java PID and full command captured, and the
+watchdog closes. The unchanged frozen overlay, sources, data and dependencies
+revalidate; its UI's compiled ceiling remains 4.0. Every simulated month and
+check remains. A complete baseline-0/4,000-month run will not fit before
+the restart and must resume afterward. No final Earth-control result is
+claimed here while it is active.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
