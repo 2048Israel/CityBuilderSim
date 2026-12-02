@@ -7,7 +7,8 @@ door; the record is struck before that split, so a layoff moves no household. An
 is no earner at its tier: the tier's EI at the tables goes on its row and to its households by their out of work, the
 rest by their earners. The households the city counts (the history, RealEstate's count, the People line, the HOMES
 need) are the families' and the alone's. The broke who leave the city take their households' children (DRC1), and the
-children left over are placed with their adults while they last (ORB1). On AshbourneCheck 4's 16% layoff the
+children left over are placed with their adults while they last, in a month short of adults taking one from a
+household of adults alone (ORB1). On AshbourneCheck 4's 16% layoff the
 households move -0.13% where main's moved -7.96% and the doors sought +4.07%; the played town's orphans stand at 0 to
 0.35 where main's rose by 10.7 at an eviction. Settles DRC1 and ORB1. FamilyModel's save gains a tail, no format bump.
 ## queued

@@ -56,6 +56,18 @@ finding 16), **DRC1** (docs/queue/HO1-notes.md, "The merge of bundle C", 3) and 
   builder builds the rest. The bare model with no memory still leaves its fresh build's orphans, which its own fixtures
   read ("they're the orphans").
 - `getLastPoolChildren()` and `getLastPoolChildrenHome()` record it each month.
+- **A child left over takes an adult from a household of adults alone** ★5 (`takeInLeftOver()`). In a month short of
+  adults the kept households with children shrink by their bands' shortfall and free children, and the households of
+  adults alone, kept from what the families leave (OX2), took every adult there was: those children stood in the
+  orphan section. On main a twin's steady orphans hid it (DeathRecordCheck 6: the layoff month 2.85 against the twin's
+  4.68); with the pool placed the twin holds none and the layoff month 4.09. Now the established's kept households of
+  adults alone are let go, single adults first, then couples, as far as the children the month leaves waiting need
+  adults, and the children are placed with them. Last month's orphans (a bare fresh build's) are not counted, so a
+  month that changes nobody lets nobody go. `getLastAloneLetGo()` and `getLastAloneAdultsTakingIn()` record it. In
+  `DeathRecordCheck.town`, 60 months from month 12, it fired in 26 months and took 23.3 adults in all, about 0.4 a
+  month in some 400 households.
+- `placePoolFirst()` (package-private, never set by Game) builds a bare model the memory's way, for HouseholdMemoryCheck's
+  replica of "the builder's answer for the people left over".
 
 ### The households the city counts
 - `FamilyModel.countedHouseholds()` = the families' and the alone out of work's. It is the history's "households"
@@ -83,6 +95,8 @@ finding 16), **DRC1** (docs/queue/HO1-notes.md, "The merge of bundle C", 3) and 
 | DeathRecordCheck 3, the pair with no year's pay | month 23 of the window: 11.4 left broke, 34.1 unhoused; orphans 2.94 against the twin's 1.00 (+1.95); 1.6 after the wave with the year's pay | no eviction in the window; orphans 0.00 in both, every month |
 | DeathRecordCheck 3b, month 24's town, savings past EI emptied | month 1: 0.96 adults left broke, their households' 0.47 children (0.489 per outside household) stayed | 16.61 adults left in six months with exactly their households' 0.69 children (to 1e-9); 0.347 orphans over the twin at most |
 | DeathRecordCheck 3c, families arrive in a town of adults | 6.005 orphans in month 1, 11.366 by month 23; the twin none | 0 every month; every child left over placed, to 1e-9 |
+| DeathRecordCheck 6, the owner families' layoff (bare) | 2.85 orphans in the layoff month, the twin a steady 4.68 (pool only: 4.09 against 0) | 0.00 against 0.00, every month |
+| DeathRecordCheck 5, a layoff with arrivals (bare) | +1.14 orphans over the same layoff with none, pinned "unexplained" | 0 in both: no child waits |
 
 The played town (`DeathRecordCheck.town`, 60 months): main 843.5 families, 266 adults at home, 232 out of work,
 761 children, 0.46 orphans; HF1 1,144.4 families and 23.7 alone out of work, 34 at home (the students), 131 out of
@@ -100,6 +114,32 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   374.6 (a probe, the branch). The floor itself is queued as CW1: a real town of 800 people owns cars.
 - EducationCheck's `seeded()` re-told the families the out of work from `getSeekers(UNEMPLOYED)`, which since HF1 is
   already the alone of them: it now tells them `Unemployment.getHoused()`, as the month does (`Game.java:16969`).
+
+## The checks restated, each to what the model now does
+- **DeathRecordCheck.** The record's orphans are caused: nine in ten of the played town's adults leave at once
+  (`ADULTS_GONE`), and the families cannot hold the children. Until HF1 the town kept orphans of its own; now it keeps
+  none. Section 5's pin (+1.14, "unexplained") is a law now: no child waits. The households of adults alone keep
+  every adult the families left them, up to what they need, except those who take in a child left over
+  (`aloneKeptShort()`). PH1 reads a bare model beside each town, whose fresh build still leaves bands with children;
+  the memory's leaves none. The later starts' "households of adults alone short in some month" is printed, not
+  required: since HF1 a lost job leaves the household standing, so the played towns are not short. Section 5 causes
+  the shortage that law is about, in a bare model.
+- **HouseholdMemoryCheck.** Section 3's replica builds the people left over the memory's way (`placePoolFirst()`).
+  Since ORB1 the young place their children while their adults last, so in that month the young offer none; the
+  figure is printed, and the offer itself is HouseholdStageCheck's. Section 4's babies: the households that needed a
+  baby shrink by exactly the babies gone, with the households of adults alone let go to take in the grown babies
+  counted beside them.
+- **PopulationCheck.** A band from the future is three slots since HF1: the alone's children are the save's last
+  block (`aloneSlots()`).
+- **OutsideCheck.** The out of work are credited the month's EI on their own row and at their families' tables
+  (`outOfWorkCredited()`).
+- **EducationCheck.** The revenue total's sum takes the last three of `getTotalRevenue()`'s lines (capital gains tax,
+  dividend tax, unclaimed receipts). On HF1's path the month read has some of them; the sum is the same mend WN3 made.
+- **SaveFileCheck.** FRW1 plays on a month at a time, `FRW1_MONTHS` at most, to a month whose rent weights carry the
+  subtraction's dust: that is about one month in two, m25 on HF1's path, m21 on main's. Section 12 sets the
+  households' purse by hand before the issue (`HoldersCheck.setSpare`): on HF1's path the cells sat at their cushions
+  at the settle. plots-later holds every sector for its six months and orders a House at month 7, so the one site is
+  the orders' own. It was the landlords' Duplex, finished by month 7 on HF1's path.
 
 ## Reality
 - Statistics Canada, 2021 Census, The Daily 2022-07-13: 26,675 foster children aged 0 to 14 (of nearly 6 million,
@@ -132,6 +172,7 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   households'; none had children).
 - m3, `placePool()` returning at once: DeathRecordCheck 3c two reds (11.366 orphans over the twin, main's figure to
   the third place).
+- m4, `takeInLeftOver()` returning at once: DeathRecordCheck 6 red (4.089 orphans over the twin in the layoff month).
 
 ### The rows this settles
 - **DRC1** and **ORB1** are settled here, in full: their QUEUE.md rows are this batch's to delete (ship.sh takes out
@@ -148,5 +189,8 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 3. ★3 ORB1 with the memory on only, as OX1's and OX2's placements: the bare fresh build keeps its orphans, which its
    own fixtures read. Rec: as built.
 4. ★4 The young's headship over years not built here: HF2 queued. Rec: queue it; the 1% re-forming stays the pace.
-5. The People screen's households line and RealEstate's count read the counted households; the matrix's own total and
+5. ★5 In a month short of adults, a child the month leaves waiting takes an adult from a kept household of adults
+   alone (single adults first). Rec: as built. The other way, keeping the households alone first as OX2 did, leaves
+   those children in the orphan section.
+6. The People screen's households line and RealEstate's count read the counted households; the matrix's own total and
    average size stay the matrix's. Rec: as built (the brief named those figures).
