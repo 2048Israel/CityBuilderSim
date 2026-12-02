@@ -991,7 +991,11 @@ final class FinancesScreen {
        charged for abroad, the bank failed and waiting for the city.
        --------------------------------------------------------------------- */
 
+    /** Bench observation of the moment a draw reads its alert bands, null during ordinary play (KBQ1's receipt). */
+    static Runnable bandsRead;
+
     List<Node> alertBands() {
+        if (bandsRead != null) bandsRead.run();
         Game g = ui.game;
         DebtManager ledger = g.getDebtManager();
         List<Node> out = new ArrayList<>();

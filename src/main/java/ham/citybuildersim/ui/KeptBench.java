@@ -350,6 +350,9 @@ public final class KeptBench {
         ui.pausedBecause = pausedBecause;
     }
 
+    /** What runs at the moment a Finances draw reads its alert bands, null for nothing: the harness's look at the rate the bands are read on (KBQ1). */
+    public static void onBandsRead(Runnable r) { FinancesScreen.bandsRead = r; }
+
     /** Whether the pages are drawn in their panel form (UX10): the bench has no frame to lay the panel, so it is told (UserInterface.narrowNow()). */
     public void narrow(boolean panel) { ui.benchNarrow = panel; }
 

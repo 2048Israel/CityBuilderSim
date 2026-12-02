@@ -1506,9 +1506,20 @@ public class KeptCheck {
                 int[] c = bench.counts(page);
                 long drawnAgain = Math.min(last, c[0] + (long) c[1]);
                 boolean block = c[0] * 10L > drawnAgain && blockHeldStill(bench, page, nodesBefore, c[0], drawnAgain);
-                bench.drawKept(page);
-                bench.passes();
+                java.util.Set<javafx.scene.Node> heldBefore = bench.nodesOnPage();
+                DebtManager ledger = g.getDebtManager();
+                RateRead rateBefore = RateRead.of(ledger);
+                List<RateRead> bandsRead = new ArrayList<>();
+                KeptBench.onBandsRead(() -> bandsRead.add(RateRead.of(ledger)));
+                try {
+                    bench.drawKept(page);
+                    bench.passes();
+                } finally {
+                    KeptBench.onBandsRead(null);
+                }
+                RateRead rateAfter = RateRead.of(ledger);
                 check(page.name() + ": an unchanged draw creates no node", bench.counts(page)[0] == 0);
+                if (bench.counts(page)[0] > 0) System.out.print(unchangedDrawReceipt(bench, page, heldBefore, rateBefore, bandsRead, rateAfter));
                 return new Object[]{before.equals(bench.pageTop()), c[0], c[1], block};
             });
             if ((boolean) r[0]) sameTop++;
@@ -1520,6 +1531,38 @@ public class KeptCheck {
         check(page.name() + ": each month hands back nine in ten of the nodes it draws again, or more (" + redraws.counts() + ")",
                 redraws.holds(HANDED_BACK));
         check(page.name() + ": no block a month made new repeats drawn again held still (KBP1: " + repeated + " did)", repeated == 0);
+    }
+
+    /** One reading of the city's rate against the top of the curve, in points (rate less ceiling), and whether the ledger calls it pinned (KBQ1). */
+    record RateRead(double points, boolean pinned) {
+        static RateRead of(DebtManager ledger) {
+            return new RateRead((ledger.getRate() - ledger.ceilingRate()) * 100, ledger.atCeiling());
+        }
+
+        @Override public String toString() {
+            return String.format(java.util.Locale.ROOT, "%.9f points, %s", points, pinned ? "pinned" : "not pinned");
+        }
+
+        /** The readings a draw's bands were read on, each, or "not read" when it read none. */
+        static String all(List<RateRead> reads) {
+            if (reads.isEmpty()) return "not read";
+            List<String> out = new ArrayList<>();
+            for (RateRead r : reads) out.add(r.toString());
+            return String.join("; ", out);
+        }
+    }
+
+    /** KBQ1's receipt: what a draw of an unchanged page made and dropped (the words), and the rate before it, at each reading of the bands, and after it. */
+    static String unchangedDrawReceipt(KeptBench bench, KeptBench.Page page, java.util.Set<javafx.scene.Node> before, RateRead rateBefore,
+                                       List<RateRead> bandsRead, RateRead rateAfter) {
+        java.util.Set<javafx.scene.Node> after = bench.nodesOnPage();
+        List<javafx.scene.Node> made = new ArrayList<>(), dropped = new ArrayList<>();
+        for (javafx.scene.Node node : after) if (!before.contains(node)) made.add(node);
+        for (javafx.scene.Node node : before) if (!after.contains(node)) dropped.add(node);
+        return String.format("  %s: an unchanged draw made %d nodes through Kept (%d new on the page, %d gone from it)%n"
+                        + "    made: %s%n    dropped: %s%n    rate less ceiling: before %s; bands read at %s; after %s%n",
+                page.name(), bench.counts(page)[0], made.size(), dropped.size(), wordsOf(made, 12), wordsOf(dropped, 12),
+                rateBefore, RateRead.all(bandsRead), rateAfter);
     }
 
     /** Section n: the kept page shows what the page built new shows, month after month, to the pixel at three months, and a figure made wrong is seen and set right. */
@@ -7171,6 +7214,194 @@ public class KeptCheck {
         check(of + "and an unchanged redraw of it makes no node", m.madeAgain() == 0, m.madeAgain() + " made");
     }
 
+    /** The most months the empty-book city is played, before it prices a GDP and a tax revenue, a few. */
+    static final int PIN_CITY_MONTHS = 12;
+
+    /** The overdraft the market's pin is bisected to, in dollars: a few. */
+    static final double PIN_BISECTED_TO = 4;
+
+    /** The words of the band the ledger's pin raises (FinancesScreen.alertBands). */
+    static final String PINNED_BAND = "Your rate is pinned at the top of the curve";
+
+    /** What one kept draw of the empty book saw: the rate before it, at each reading of its bands, and after it; whether the page says the pin; the nodes it made; KBQ1's receipt of them. */
+    private record BookDraw(RateRead before, List<RateRead> bandsRead, RateRead after, boolean says, int made, String receipt) {
+        /** Whether the bands were read, and the last reading of them was of the pin the draw leaves. */
+        boolean readWhatLeft() {
+            return !bandsRead.isEmpty() && bandsRead.get(bandsRead.size() - 1).pinned() == after.pinned();
+        }
+
+        /** Where the bands' last reading stood and where the draw left the rate, as a label's words. */
+        String reading() {
+            return "at the bands " + (bandsRead.isEmpty() ? "not read" : bandsRead.get(bandsRead.size() - 1).pinned() ? "pinned" : "not pinned")
+                    + ", after the draw " + (after.pinned() ? "pinned" : "not pinned");
+        }
+    }
+
+    /** One kept draw of the empty book's page, the hook on its bands for the draw's length only. */
+    private static BookDraw drawBook(KeptBench bench, KeptBench.Page page, DebtManager ledger) throws Exception {
+        java.util.Set<javafx.scene.Node> heldBefore = bench.nodesOnPage();
+        RateRead before = RateRead.of(ledger);
+        List<RateRead> reads = new ArrayList<>();
+        KeptBench.onBandsRead(() -> reads.add(RateRead.of(ledger)));
+        try {
+            bench.drawKept(page);
+            bench.passes();
+        } finally {
+            KeptBench.onBandsRead(null);
+        }
+        RateRead after = RateRead.of(ledger);
+        int made = bench.counts(page)[0];
+        boolean says = wordsOf(bench.nodesOnPage(), Integer.MAX_VALUE).stream().anyMatch(w -> w.contains(PINNED_BAND));
+        return new BookDraw(before, reads, after, says, made, made > 0 ? unchangedDrawReceipt(bench, page, heldBefore, before, reads, after) : "");
+    }
+
+    /** A draw's detail line: the rate less the ceiling before it, at each reading of the bands, and after it, each pinned or not, and whether the band's words are on the page. */
+    private static void bookDrawDetail(String draw, BookDraw d) {
+        System.out.println("  " + draw + ": rate less ceiling before " + d.before() + "; bands read at " + RateRead.all(d.bandsRead()) + "; after " + d.after()
+                + "; the pinned band's words " + (d.says() ? "are" : "are not") + " on the page; " + d.made() + " nodes made");
+    }
+
+    /** The kept page against the page built new in its place, as pageShows sets them: the first difference of their signatures, and of their pictures (null for none). */
+    private static String[] bookAgainstNew(KeptBench bench, KeptBench.Page page) throws Exception {
+        bench.passes();
+        bench.finishPageAnimations();
+        bench.settle();
+        List<String> kept = bench.signature();
+        int[] keptPx = bench.pixels();
+        bench.showFresh(page);
+        bench.finishPageAnimations();
+        bench.settle();
+        List<String> fresh = bench.signature();
+        int[] freshPx = bench.pixels();
+        bench.restoreKeptPage();
+        return new String[]{firstDifference(kept, fresh), alike(keptPx, freshPx) ? null : pixelDifference(keptPx, freshPx)};
+    }
+
+    /** The two checks that a redraw equals the page built new: its signature, and its pixels. */
+    private static void bookEqualsNew(String of, String[] differ) {
+        check(of + ": the redraw equals a page built new", differ[0] == null, differ[0]);
+        check(of + ": the redraw equals a page built new: its pixels", differ[1] == null, differ[1]);
+    }
+
+    /**
+     * FPA1 and KBQ1: the Finances panel asks the alert bands, then the head's figures, and the empty book's page never prices the market
+     * itself, so the bands read the rate the month's last pricing left and the head then reprices it: a band one draw late. The empty book's
+     * treasury overdrawn by twice what the market's own price (DebtManager.rateOwing) pins at, and put back, drawn kept in the panel, wide
+     * and back, each draw's redraw against a page built new; the wide sheet, which asks the figures first, drawn into the pin as the control.
+     * Its own city; its checks count and none throws.
+     */
+    static void emptyBookPinProof() throws Exception {
+        System.out.println("\n--- FPA1 and KBQ1: the empty book's rate crosses the pin between two draws, in the panel, wide and back ---");
+        Game city = fx(() -> {
+            Game town = new Game(GameFiles.scratch("kept-empty-book-pin"));
+            town.newGame();
+            return town;
+        });
+        DebtManager ledger = city.getDebtManager();
+        int played = 0;
+        while (played < PIN_CITY_MONTHS && !(ledger.annualCapacityGdp() > 0 && ledger.annualCapacityRevenue() > 0)) {
+            fx(() -> { month(city); return null; });
+            played++;
+        }
+        check("FPA1 fixture: the ledger prices a GDP and a tax revenue after " + played + " months (a month's GDP " + ledger.annualCapacityGdp() / 12
+                + ", tax revenue " + ledger.annualCapacityRevenue() / 12 + ")", ledger.annualCapacityGdp() > 0 && ledger.annualCapacityRevenue() > 0);
+        if (!(ledger.annualCapacityGdp() > 0 && ledger.annualCapacityRevenue() > 0)) return;
+        KeptBench bench = fx(() -> new KeptBench(city));
+        try {
+            KeptBench.Page page = fx(() -> {
+                bench.narrow(true);
+                KeptBench.Page book = bench.finances("the empty book in the panel", "The book", null);
+                bench.home(book);
+                bench.drawKept(book);
+                bench.passes();
+                bench.settle();
+                return book;
+            });
+            // The premises: an empty book, a rate below the ceiling, a treasury in credit; the overdraft the market's own price pins at.
+            double cash = city.getCash(), advances = ledger.getAdvances(), ceiling = ledger.ceilingRate();
+            RateRead start = RateRead.of(ledger);
+            check("FPA1 fixture: the book is empty", ledger.getDebt().isEmpty());
+            check("FPA1 fixture: the rate stands below the ceiling (" + start + ")", !start.pinned());
+            check("FPA1 fixture: the treasury is in credit, and the ledger's advances are the central bank's (cash " + cash + ", advances " + advances + ")",
+                    cash >= 0 && advances == city.getCentralBank().getAdvancesToTreasury());
+            double above = Math.max(1, ledger.annualCapacityGdp() / 12), below = 0;
+            for (int i = 0; i < 80 && ledger.rateOwing(above + advances, 0) < ceiling - 1e-9; i++) {
+                below = above;
+                above *= 2;
+            }
+            while (above - below > PIN_BISECTED_TO) {
+                double mid = (above + below) / 2;
+                if (ledger.rateOwing(mid + advances, 0) >= ceiling - 1e-9) above = mid;
+                else below = mid;
+            }
+            final double pin = above;
+            System.out.println(String.format(java.util.Locale.ROOT, "  D$%,.2f is the least overdraft the market prices at the ceiling, to D$%.0f (cash D$%,.2f; a month's GDP D$%,.2f, tax revenue D$%,.2f; "
+                    + "rate less ceiling %s; ceiling %.9f points)", pin, PIN_BISECTED_TO, cash, ledger.annualCapacityGdp() / 12, ledger.annualCapacityRevenue() / 12, start, ceiling * 100));
+            check("FPA1 fixture: the market prices " + below + " of overdraft below the ceiling and " + pin + " at it",
+                    ledger.rateOwing(below + advances, 0) < ceiling - 1e-9 && ledger.rateOwing(pin + advances, 0) >= ceiling - 1e-9);
+
+            // The treasury overdrawn by twice that, and not repriced: the ledger still quotes the rate it left.
+            RateRead stale = fx(() -> { city.setCashForTest(-2 * pin); return RateRead.of(ledger); });
+            check("FPA1 fixture: the treasury at -2D, not repriced, leaves the rate where it was, below the ceiling, while the market prices 2D at it (" + stale + ")",
+                    stale.points() == start.points() && !stale.pinned() && ledger.rateOwing(2 * pin + advances, 0) >= ceiling - 1e-9);
+
+            // a. INTO the pin, in the panel.
+            String into = "FPA1: the panel's empty book drawn into the pin";
+            BookDraw drawnIn = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn into the pin, in the panel", drawnIn);
+            check(into + ": the bands read the pin the draw leaves (" + drawnIn.reading() + ")", drawnIn.readWhatLeft());
+            check(into + ": it says \"" + PINNED_BAND + "\"", drawnIn.says());
+            bookEqualsNew(into, fx(() -> bookAgainstNew(bench, page)));
+            BookDraw heldIn = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn into the pin, in the panel, again unchanged", heldIn);
+            check("KBQ1: the panel's empty book drawn into the pin: an unchanged draw creates no node", heldIn.made() == 0);
+            if (heldIn.made() > 0) System.out.print(heldIn.receipt());
+
+            // b. Wide, and back in the panel, the pin held.
+            fx(() -> { bench.narrow(false); return null; });
+            BookDraw wide = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn wide, the pin held", wide);
+            bookEqualsNew(into + ", then wide", fx(() -> bookAgainstNew(bench, page)));
+            fx(() -> { bench.narrow(true); return null; });
+            BookDraw back = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn back in the panel, the pin held", back);
+            bookEqualsNew(into + ", then wide and back in the panel", fx(() -> bookAgainstNew(bench, page)));
+
+            // c. OUT of the pin, in the panel: the treasury put back, not repriced.
+            RateRead pinned = fx(() -> { city.setCashForTest(cash); return RateRead.of(ledger); });
+            check("FPA1 fixture: the treasury put back, not repriced, leaves the rate at the pin, while the market prices no overdraft below it (" + pinned + ")",
+                    pinned.pinned() && ledger.rateOwing(advances, 0) < ceiling - 1e-9);
+            String out = "FPA1: the panel's empty book drawn out of the pin";
+            BookDraw drawnOut = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn out of the pin, in the panel", drawnOut);
+            check(out + ": the bands read the pin the draw leaves (" + drawnOut.reading() + ")", drawnOut.readWhatLeft());
+            check(out + ": it no longer says \"" + PINNED_BAND + "\"", !drawnOut.says());
+            bookEqualsNew(out, fx(() -> bookAgainstNew(bench, page)));
+            BookDraw heldOut = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn out of the pin, in the panel, again unchanged", heldOut);
+            check("KBQ1: the panel's empty book drawn out of the pin: an unchanged draw creates no node", heldOut.made() == 0);
+            if (heldOut.made() > 0) System.out.print(heldOut.receipt());
+
+            // d. The control: the wide sheet's empty book drawn into the pin, and back in the panel.
+            fx(() -> { bench.narrow(false); return null; });
+            RateRead stale2 = fx(() -> { city.setCashForTest(-2 * pin); return RateRead.of(ledger); });
+            check("FPA1 fixture: the treasury overdrawn again by 2D, not repriced, leaves the rate below the ceiling (" + stale2 + ")", !stale2.pinned());
+            String control = "FPA1 control: the wide sheet's empty book drawn into the pin";
+            BookDraw wideIn = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("the wide sheet drawn into the pin", wideIn);
+            check(control + ": the bands read the pin the draw leaves (" + wideIn.reading() + ")", wideIn.readWhatLeft());
+            check(control + ": it says \"" + PINNED_BAND + "\"", wideIn.says());
+            bookEqualsNew(control, fx(() -> bookAgainstNew(bench, page)));
+            fx(() -> { bench.narrow(true); return null; });
+            BookDraw wideBack = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("the wide sheet's pin, drawn back in the panel", wideBack);
+            bookEqualsNew(control + ", and back in the panel", fx(() -> bookAgainstNew(bench, page)));
+        } finally {
+            KeptBench.onBandsRead(null);
+            fx(() -> { bench.release(); return null; });
+        }
+    }
+
     /**
      * Sections 49 and 71 in the panel (UX10): the Sectors tab's list and businesses, and the Government tab's pages, drawn in their panel form
      * month after month, shown, reshaped, and drawn wide and back: each redraw equal to a page built new.
@@ -11329,6 +11560,7 @@ public class KeptCheck {
         try {
             governmentGutterProof(g);
             walkAxisProof(g);
+            emptyBookPinProof();
             System.out.printf("a city played to month %d: %,d people%n", g.getMonth(), g.getPopulationManager().getPopulation());
             mainSections(g, bench);
         } catch (Throwable failure) {
