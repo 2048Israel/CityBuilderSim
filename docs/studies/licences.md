@@ -154,7 +154,7 @@ EP1 will bake history from 1900 (`docs/studies/spec-1900-start.md`). The verdict
 | IMF data (CPI, exchange rates, IFS discount rates, also through FRED) | the IMF's terms | https://www.imf.org/en/About/copyright-and-terms | **no** | evidence only |
 | WDI's FP.CPI.TOTL, PA.NUS.FCRF from 1960 | the IMF's | as above | **no** | the Bank's own series (population, GDP) are yes |
 | Statistics Canada, table 18-10-0005-01 | Statistics Canada Open Licence; may be sold | https://www.statcan.gc.ca/en/terms-conditions/open-licence | yes | its own source line |
-| Historical Statistics of Canada (11-516-X) | none stated; a joint work, partly reprinted | https://www150.statcan.gc.ca/n1/pub/11-516-x/11-516-x1983001-eng.htm | **unclear: no** | Canada 1900-1913 by the gap rule |
+| Historical Statistics of Canada (11-516-X) | Statistics Canada Open Licence for the specific government tables audited in section 7; not a blanket licence for every contributor's work | https://www.statcan.gc.ca/en/terms-conditions/open-licence-faq | yes for those tables (CRL2, read 2026-12-02); other material still needs its own source check | Adapted from Statistics Canada, product, table and reference date; no endorsement. The old LC1 gap-rule decision is historical, not the ruling for the audited tables. |
 | BLS CPI-U, PPI; BEA deflator; EIA; USGS DS140; Federal Reserve Board (H.10, Banking and Monetary Statistics) | US public domain | https://www.bls.gov/opub/copyright-information.htm , https://www.bea.gov/help/faq/145 , https://www.federalreserve.gov/disclaimer.htm | yes | cite each as the source |
 | BEA, GDP by Industry: components of value added by industry as a percentage of value added, 1997-2025 (read 2026-11-08, through DBnomics' copy) | US public domain | https://www.bea.gov/help/faq/145 , https://www.bea.gov/resources/guide-interactive-gdp-industry-accounts-tables | yes | LS1's evidence, not shipped: "Source: U.S. Bureau of Economic Analysis"; no BEA logo |
 | BEA, GDP by Industry: composition of gross output by industry (gross output, value added, compensation, intermediate inputs), 1997-2025 (read 2026-11-08, through DBnomics' copy) | US public domain | https://www.bea.gov/help/faq/145 , https://www.bea.gov/resources/guide-interactive-gdp-industry-accounts-tables | yes | LS1's evidence, not shipped: "Source: U.S. Bureau of Economic Analysis"; no BEA logo |
@@ -195,7 +195,7 @@ EP1 will bake history from 1900 (`docs/studies/spec-1900-start.md`). The verdict
 ## 4. Where the credits are, and where they belong
 
 - `tools/earth/ATTRIBUTION-2.txt` goes beside the exe as `data/earth-2-ATTRIBUTION.txt` (ET1), and since LC1 `tools/world/ATTRIBUTION.txt` as `data/world-ATTRIBUTION.txt`: the Rankings' file and the two fixtures are in the jar, so their credits travel with it.
-- In the game, the Rankings' (i) names each source with its licence. No screen shows the full credits: both attribution files said "the Credits page", which does not exist. A Credits page, from the title screen, showing both files and the fonts' notice, is CR1; until then the files beside the exe are the credits, which CC BY allows ("any reasonable manner").
+- In the game, the Rankings' (i) names each source with its licence. The title screen's Credits page (CR1, extended by CR1-L, CR1-J and CRL1) shows both attribution files in full, the fonts' and icons' notices, the libraries' and runtime's terms, and the source-archive information. CRL2 adds the historical and modern calibration entries to the existing world attribution file; the page and the copy beside the exe keep the same text.
 
 
 ## 5. R6e's GM crop proxy (read 2026-11-21)
@@ -215,3 +215,70 @@ Single figures, each a fact (the rule above; the study's section 2): the game st
 | Stover, R.L. (2010), Desalination and Water Treatment 13:33-41, doi:10.5004/dwt.2010.1064, pp38-39 | the publisher's copyright; a figure quoted is a fact | https://www.deswater.com/DWT_articles/TDWT_I_13_01-03_tfja/TDWT_A_10513367/TDWT_A_10513367_O.pdf | figure fact | Las Palmas III's SWRO process 3.49 to 2.68 kWh/m3 after the PX retrofit; the game applies the ratio to the RO step alone. |
 | US DOE, Seawater Desalination Bandwidth Study (Oct 2017), pp16, 24 | a US government work | https://www.energy.gov/sites/default/files/2017/12/f46/Seawater_desalination_bandwidth_study_2017.pdf | yes | The RO step with energy recovery, 2.7 kWh/m3 (Carlsbad), as the part of the plant's 3.449 kWh/m3 the step applies to. |
 | Lemes et al. (2013), Desalination and Water Treatment 51:749-758, doi:10.1080/19443994.2012.699342, abstract | CC BY-NC-ND 4.0 | https://doi.org/10.1080/19443994.2012.699342 | evidence only | The cross-check only (Las Palmas III whole plant 5.18 to 4.15 kWh/m3); no number of it is in the game. |
+
+## 7. CRL2: the data credits left open (read 2026-12-02)
+
+These rulings concern the copies and uses named below, not permission to redistribute whole books,
+reports, illustrations or other providers' data. Each quoted fragment is from the publisher's own
+terms, at the linked URL, read 2026-12-02.
+
+### Historical Statistics, the Year Books and the 1901 census
+
+The [Statistics Canada Open Licence FAQ](https://www.statcan.gc.ca/en/terms-conditions/open-licence-faq),
+question 3, expressly covers information "regardless of medium, format or reference year". Question 6
+excludes third-party rights and says third-party material is clearly identified. The
+[licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence) permits selling value-added
+products and requires an adapted-source notice and no implied endorsement. This settles the old
+11-516-X conflict by table, rather than treating the age or joint authorship of the volume as a ban.
+
+| tables used | publisher's source notes checked | ruling and scope |
+|---|---|---|
+| A248-253, household size; A351-368, immigration occupations | [Section A](https://www150.statcan.gc.ca/n1/pub/11-516-x/sectiona/4147436-eng.htm): censuses; Department of Manpower and Immigration; the preceding edition's series | yes: the published government statistics, not the chapter's prose |
+| B35-50, deaths by cause; B51-58, infant deaths; B285-297, hospital stay | [Section B](https://www150.statcan.gc.ca/n1/pub/11-516-x/sectionb/4147437-eng.htm): Statistics Canada Vital Statistics and Hospital Statistics | yes: these statistical series, not other contributors' health material |
+| M428-445, domestic disappearance of food | [Section M](https://www150.statcan.gc.ca/n1/pub/11-516-x/sectionm/4057754-eng.htm): Statistics Canada, Agriculture Division | yes: the department's food-balance estimates, adapted to a game basket |
+| Q97-101, electricity customers | [Section Q](https://www150.statcan.gc.ca/n1/pub/11-516-x/sectionq/4057756-eng.htm): the Electric Power Statistics series and its predecessors | yes: these government statistics; the separately identified Canadian Petroleum Association series Q55-74 are not covered by this ruling |
+| T147-194, motor registrations | [Section T](https://www150.statcan.gc.ca/n1/pub/11-516-x/sectiont/4147444-eng.htm): Statistics Canada motor-vehicle publications; 1903 Ontario registrations | yes for the Statistics Canada compilation used here; not a licence for unrelated transport material |
+| Canada Year Books 1907, 1913 and 1975, and Census of Canada 1901 wage statistics | the Year Books and census are government publications on Statistics Canada's site; the game uses their statistical tables, not separately credited illustrations or prose | yes under the same reference-year rule; the actual tables and transformations are named in the attribution file |
+
+This is a bounded reading of the publisher's scope statement and table notes. It does not convert
+every source cited anywhere in 11-516-X to an open licence, nor change LC1's decision about what its
+historical pipeline actually shipped.
+
+### Currency data
+
+| source and terms | publisher's words | ruling for this sold game |
+|---|---|---|
+| IMF COFER; [IMF Copyright and Usage](https://www.imf.org/en/About/copyright-and-terms), Special Terms for Statistical Data | "For any potential commercial reuse of IMF Data, email copyright@imf.org to request permission." | no without permission. The same section allows extraction and describes resale of standalone data, but its express commercial-permission condition remains. Neither free access nor a credit is permission; no yes is inferred. |
+| ECB euro foreign exchange reference rates; [copyright](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html), copyright conditions 1-3; [ESCB reuse policy](https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html) | "the ECB must be cited as the source"; "If the information is modified by the user" | yes for this use with the source and transformations stated. The ESCB policy requires the statistics themselves to remain unmodified; copyright condition 3 explicitly covers disclosed user calculations. This game distributes its own calibrated coefficients and simulated paths, not an altered ECB data table. Buyers must be told before payment and whenever they access the information that the original is free on the ECB site. No right to third-party data is inferred. |
+| Bank of Canada card lending rate; [Terms of Use](https://www.bankofcanada.ca/terms/), sections 1.1-1.3 | "You must attribute the Bank of Canada as the source of the content, and indicate if changes were made." | yes with attribution, changes and no endorsement. A prospective purchaser must be told before distribution or sale that the content came from the Bank's website and is available there free of charge. Third-party content is excluded. |
+
+### Modern figures and the other household evidence
+
+| source and use | publisher's terms read on 2026-12-02 | ruling and precise use |
+|---|---|---|
+| Statistics Canada: Crime (2025 police and offences), CareType (2025 child care; school-age release 2026-03-12), WageBand (2021 Census 98-10-0309-01), BridgeWorks (CPI 18-10-0005-01, 1997-2025) | [Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence), as above | yes; each has a separate adapted-source notice, reference period and source URL in the attribution file. The game's violent-share, imprisonment and skill-band estimates are distinguished from the published observations. |
+| FAO, Global Forest Resources Assessment 2020 database: forest area and growing stock, used in World and Resource | [Statistical Database Terms](https://www.fao.org/contact-us/terms/db-terms-of-use/en/): "Creative Commons Attribution-4.0 International licence"; default for corporate statistical databases unless a dataset says otherwise | yes for the database copy: FAO. 2020. dataset, access date, URL, CC-BY-4.0; no use to promote the game and no implied endorsement. [FRA 2020](https://www.fao.org/forest-resources-assessment/past-assessments/fra-2020/en/) and [database](https://fra-data.fao.org/assessments/fra/2020/). This ruling does not license the separately published main report under CC BY-NC-SA 3.0 IGO; no report, table, text or image is reproduced. The game's 31% and 13,700 m3/km2 are unchanged. |
+| IRENA (2022), Renewable Power Generation Costs in 2021, hydropower cost and capacity factor in BuildingManager | [Publication's copyright page](https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2022/Jul/IRENA_Power_Generation_Costs_2021.pdf), p. 2: "appropriate acknowledgement is given of IRENA as the source and copyright holder" | yes for the publication's own material under its reuse notice; credit IRENA (2022), title, International Renewable Energy Agency, Abu Dhabi, copyright IRENA 2022. No third-party material copied. The $3,000/kW game estimate is distinguished from IRENA's $2,135/kW and 45% observations. |
+| OECD, Minimum relative to average wages of full-time workers, DSD_EARNINGS@MIN2AVE, LabourMarket | [OECD terms](https://www.oecd.org/en/about/terms-conditions.html), section 3: "for any purpose, even for commercial use" | yes for OECD data without additional restrictions; source/year/dataset/URL/access date and pass the acknowledgement requirement onward. The 0.45 tie is the game's choice within the cited range, not a published OECD statistic. Spec-wages S1 identifies the range as calculated from the 33-country 2025 kaitz measure in world-2025.json. |
+| OSFI, Office of the Chief Actuary, Actuarial Study No. 22 (2021), Canadian 2019 mortality, AgeBand | [OSFI terms](https://www.osfi-bsif.gc.ca/en/terms-conditions), Commercial reproduction: "without prior written permission" | no commercial grant for report reproduction. The study is factual evidence for two game-derived grouped mortality anchors, not a shipped mortality table. Under this note's standing facts rule, those isolated calculations may remain; this is not a yes for OSFI material. The source and absence of a reproduction licence are stated in the credit. |
+| CIHI, Hospital stays in Canada, 2022-2023, Sickness's 7.3-day anchor | [CIHI terms](https://www.cihi.ca/en/about-cihi/terms-of-use): "commercial use of CIHI Materials" requires "express prior written authorization"; software incorporation is expressly restricted too | no commercial/software reproduction grant for CIHI Materials. Only one numerical fact is evidence for the game's own technology ratio; no CIHI compilation, report, table, chart, image or wording is incorporated. It remains under the standing facts rule, not an inferred open licence. Credit states this scope. |
+| Dominion Bureau of Statistics, Bakeries 1964; Canada Year Book 1918 and 1975; 1941/1951 censuses, consumption.json | Statistics Canada Open Licence and reference-year FAQ above | yes for their government statistical tables, with adapted-source notice. These supporting sources were also found by CRL2's source audit, beyond CRL1's shorter list. |
+| Canadian Department of Labour, Cost of Living 1915, vol. II | Government work first published 1915; [Copyright Act section 12](https://laws-lois.justice.gc.ca/eng/acts/C-42/section-12.html): "a period of fifty years following the end of that calendar year" | the Crown copyright term ended in 1965; factual historical household-budget evidence, no report wording copied. No broader licence for the digitizing website is inferred. |
+| US Census, Historical Statistics of the United States to 1970, S108-119; USDA Bureau of Agricultural Economics, 1947 household-fuel evidence | US government works; [Census citation policy](https://www.census.gov/about/policies/citation.html) | public domain; credited by publisher and publication. The game uses the evidence for estimates, without reproducing a report or source table. |
+
+The facts ruling for OSFI and CIHI follows the existing rule in this note and the single-figure
+precedent in section 6. It does not turn their restrictive terms into commercial licences. An expansion
+from these isolated numerical anchors to their tables, prose, data files or illustrations needs an
+open replacement or the publisher's permission first. IMF's copied eight-share reserve vector is a
+shipped table rather than such isolated evidence, so that preset and vector are removed, not credited
+as permitted. No replacement vector is invented.
+
+FAO copy verification, 2026-12-02: the [FRA platform](https://fra-data.fao.org/assessments/fra/2020/WO/home/)
+displays CC BY 4.0 in its production footer and links to the database terms, whose Annex 1 names FRA.
+The [global data query](https://fra-data.fao.org/api/cycle-data/table/table-data?assessmentName=fra&cycleName=2020&countryIso=WO&regionCode=WO&countryISOs%5B%5D=WO&tableNames%5B%5D=extentOfForest&tableNames%5B%5D=growingStockTotal&columns%5B%5D=2020)
+gives forest area 4,058,930.81 and land area 13,038,546.75 (thousand hectares), and growing stock
+556,525.9 (million m3), each marked `faoEstimate: true`. The [dashboard metadata](https://fra-data.fao.org/api/cycle-data/dashboard?assessmentName=fra&cycleName=2020&countryIso=WO)
+confirms those units. These round to 4.06 billion hectares, 31% and 557 billion m3, and 13,700 m3/km2.
+No dataset-specific licence override appeared in the fetched global data, dashboard or metadata;
+this does not warrant unrelated FRA material or promotions. It verifies a permitted copy for the
+unchanged figures without claiming that the old code originally took that copy.
