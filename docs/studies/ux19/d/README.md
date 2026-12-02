@@ -44,7 +44,7 @@ matter on top, the alarms where the eye goes, and new choices where they earn a 
 | `mock-16-map-lit` | the map lit | big city | the rest of the map dims; each kind with its count and share; the sites still building their own row | ★ |
 | `mock-17-opening` | the opening policies | young town | four tabs become one page by whom, under what the city starts paying; Skip becomes Start as it stands | ★ |
 | `mock-18-tabs-map` | the rail and every tab's pages | big city | no tab added or removed: the four sets' 70 moves land inside today's thirteen | a study picture |
-| `mock-19-promises-flow` | Policy › Promises, The money | young town | the promises' money as a flow: the treasury, fees, tuition and premiums to the six promises and whom each reaches, the zeros drawn | ★ |
+| `mock-19-promises-flow` | Policy › Promises, The money | young town | the promises' money as a flow: the treasury, fees, tuition and premiums to the six promises and whom each reaches, the zeros named under it | ★ |
 
 ## The figures: two cities, today's pages
 
