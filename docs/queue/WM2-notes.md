@@ -254,6 +254,78 @@ other heavy runs (mail `20261202-093854-855-orchestrator-84e0`). This is not a
 new ensemble go: the explicit scheduling hold remains. The branch is prepared,
 no ensemble or dry run has started, and the provisional marker is retained.
 
+## Authorized 80-run ensemble
+
+The orchestrator gave the explicit go in mail
+`20261202-102534-962-orchestrator-8ce8`: box now, baseline
+`docs/ensemble/0.9.247.md`; the newer main `3c34931d6` is docs-only since the
+merged `75302b9c3`, and no further merge is required for this run. The ALL dry
+run still waits for a separate go.
+
+The 80 were started on the box with label **WM2**, pushed model commit
+**611c8b39edea6a2a8308a0b48ad2898199a3af14** (0.9.254), **8 runs at once**.
+`BASELINE` is explicitly 0.9.247. Laptop data overrides were unset so the runner
+uses the box's own main data files, rather than falling back to a laptop run.
+The runner confirms the box and keeps its source snapshot; no model code
+changed during the run. Remote folder:
+`/home/jerus/cbs/tools/611c8b39edea6a2a8308a0b48ad2898199a3af14/target/ensemble/WM2`.
+Console log: `target/WM2-ensemble.txt`; returned artifacts belong under
+`target/ensemble/WM2/`. The command has a 7200-second limit and its owned
+launcher PID is 33976. It completed normally, **exit 0**, at about 11:05 local:
+**80/80 done, none missing or short, 33.1 minutes on the box**. All our
+launchers and the read-only helper finished; no run was stopped or restarted.
+
+The generated baseline is committed as `docs/ensemble/WM2.md`; only its heading
+and introductory version become `{next}`, retaining snapshot, host, Java and
+data provenance. Java was OpenJDK 21.0.13. ★ The explicit brief/go chooses
+0.9.247 rather than the newest baseline; the comparison was not changed after
+seeing results. No model code, threshold or fixture changed for this run.
+
+| Reading | 0.9.247 | WM2 |
+|---|---:|---:|
+| Counted criteria passed | 21/25 | 23/25 |
+| Hard criteria passed | 10/10 | 10/10 |
+| M1, each of five policies: failed months (unread) | 0 (0) | 0 (0) |
+| F1, each of five policies: finding runs | 0/16 | 0/16 |
+| T1: AUTO2 reaching 40,000; median month | 16/16; 640 | 16/16; 640 |
+| AUTO2 final population median | 6,259,108 | 6,259,108 |
+| ZERO_SLACK final population median | 4,228,903 | 4,228,903 |
+| ZERO_HOT final population median | 12,722 | 12,722 |
+| SHOCK final population median | 126,544 | 126,544 |
+| HIGH final population median | 55,514 | 55,514 |
+
+The scorer's lines are:
+
+```text
+criteria passed: 23/25 (vacuous, not counted: 1; retired, not counted: 1); missing runs: none; short runs: none
+batch verdict PASS (hard criteria passed 10/10)
+changed verdict SHOCK T2 (info) FAIL -> PASS
+changed verdict HIGH T2 (info) FAIL -> PASS
+```
+
+The T2 verdicts improve because this run compares with 0.9.247's own population
+figures, whereas that baseline compared with 0.9.245; these changes are not new
+population growth. Population medians and displayed ranges match 0.9.247 in
+all five policies. This is aggregate agreement, not a bitwise trace comparison.
+There is no population lag here requiring the README's control or mechanism
+hunt. AUTO2 A2 (median 18-month inflation spell) and HIGH R2 (+0.35-point
+unemployment, below +0.50 wanted) remain informational failures. ZERO_HOT H2
+is VACUOUS and H1 RETIRED, excluded from the counted criteria. No new red.
+
+Median seconds per run, baseline to WM2: AUTO2 399.4 to 411.8, ZERO_SLACK
+359.4 to 333.5, ZERO_HOT 39.5 to 34.6, SHOCK 96.5 to 97.1, HIGH 72.2 to 74.8.
+Summed run time is 266.5 to 261.0 minutes; these box suite figures supplement
+the explicit before/after month-6 measures above, not a new timing bound.
+The helper found no progress warnings; compiler/classpath/scorer diagnostic
+files were empty. Full readings and provenance are in the committed baseline;
+returned CSVs, times, snapshot and score remain in `target/ensemble/WM2/`.
+
+The final picker still says **ALL 293**, Game has 249 readers (base
+`75302b9c3`). Its filename-based `review not needed` line does not override the
+money review already received. The provisional marker remains. The ensemble
+verdict and exact scorer lines are mailed with **WM2 dry run?**; the ALL dry
+run waits for the orchestrator's next explicit go.
+
 ## For the manual
 
 The central bank calls a shortfall caused by the month's foreign repricing in
