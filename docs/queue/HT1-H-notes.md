@@ -140,7 +140,15 @@ Observerdb compiles then is CANCELLED_RESOURCE_CALL/ZERO_NATIVE; no new
 cause figures/counts. All helpers and those runs are terminal, all11 keys
 remain OPEN. Historical failed prototype/db backups are not current code.
 
-The preserved pre252 Kept source is EARLY-ISSUANCE WIP, SHA256
+Current rebased252 Kept WIP SHA256 is
+853ca276d30a30ed4545e2c246987009ca4bf754345a6673fa0a84e6b592b2ab.
+It applies cleanly onto main's900cfb:720→730 check calls,719 unchanged plus
+the intended same-month Note comparator, all7Search and newUX12 cases retained;
+closed-lot methods unchanged. Source audit `merge252-candidate-audit.txt`
+and full JSON/reconstruction undermerge252/candidate-audit. Main's pre-Note
+path is unchanged; central pages9→8 alters later shared-g progression before
+fund/Search; new panel/profit-hold loops occur afterward. No252 verdict is
+inferred from the251 history below. The preserved pre252 WIP SHA256 is
 d29bb7646e1813bf8ff2b8d57f9a88626ae572db83fd00c4add8e728ff19460b.
 It retains exact tested Note phase and causes >120 results by121 native
 minimum issues in the fresh early city, then one caused issue in the unchanged
@@ -190,10 +198,40 @@ children alive; validate their recorded start times and stop ONLY the captured
 PIDs16264/16852/1156/12576/31700, then verify all absent. All are ended by
 10:55:21Z, with final copied logs/manifests and controlled-stop receipts.
 Normal source/runner/env and scratch ownership remain isolated.
-Next: reapply the nonintersecting WIP hunks onto merged252, review every
-incoming law, current normal confirmation, separate staleSearch fault, then
-final picked run. No native252 verdict is inferred from the251 control or
-mutation. Bank needs two current actual executions
+Rebase/static review are complete. ACTUAL current252 normal is RUNNING in
+kept-local80-worktree/c5+853+runner7c94, envcf347969544abea64b85f6d3c7a32154
+b3424cccf9a886d78f5c60375f147bf6. Only HEAD/source fences changed; context0,
+wrong-selector85, child-admit0; no guard relaxation. Rootsession71498,
+controllerWindows37656/timeout15884, localAllChecks6596/native34160 since
+11:14:28Z. Source audit adds5 reachable UI types and no new launch/dynamic
+edge. Current native by07:40 has9/11 old-targetG evidence, noFAIL, Note
+362→382, fundB3679/117months/182→73lots, Search124→125 over19–22 and
+ProfitpolicyRowG; native-exit/heap remain pending. Monitor helper
+normal252_monitor reads its live PRIVATEchecks and ROOT normal252-1 archive.
+Do not touch this private source/env or count partial execution as retirement.
+
+Bank-only private fallback is now separately reviewed/approved, no native
+earned: bank-local80-worktree/c5, ONLYrunner7c94/diffe3b7, env12f0c01eedf
+63655c3a265dc0465512af7973d510b0427047a54b3f05c161dfd. Source frontier533
+types/7770edges closes all selected Bank/Central/Young launch paths; exact
+HEAD/CWD/caller/3sourcehash/onepathdiff/runner/13argv/override fences, strict80
+parent/child and gate exclusion remain. ExactBank context0/wrongKept85/
+child-admit0, no JVM by preparation. Details `bank-private-admission/`.
+Rootsession35702/controllerWindows10604 WAITS for current normal252 wrapper
+to end, then two namedBankCheck calls sequentially, stopping on ANY nonzero
+for per-key review. Latest-start08:30; artifactbank-private252-calls.
+This preserves one local harness at a time, normal box-first selection and
+safe fallback without asking for a box reservation. Bank needs two actual
+current executions before the final pick's third; resource calls earn none.
+
+Search mutation tree now separatelyc5+candidate853+FundView0f5699d6bc98616e
+1ef60972bf8f022bcbd7ad33d282c8317cd7bef8ac7176e0, no runner delta,
+StatementView restored. Actual cache returns a fresh mutable copy of the
+stale complete >120 snapshot, preserving collection shape. ROOT box-only
+env29b5 keeps this future fault off the laptop beside Bank. It has NOT run.
+Next: finish current normal, cause the staleSearch old-growth failure on a
+free box, restore/confirm and final picked checks. No native252 verdict is
+inferred from the251 control or mutation. Bank needs two current actual executions
 before the final pick's third; its resource call earns none.
 Mutation worktree is separately detachedb9, exactd29+one-line StatementView
 fault+strict80 runner; root reviewed exact3path/env/source fences and
