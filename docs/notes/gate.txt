@@ -1,8 +1,8 @@
-# gate of Merge batch/DM5: a standing box moves in the 4,000-month city (the nightly, 2026-11-21, on 0.9.174 4f1056f11: the first red night since FULL-FS17's on ac224abf3): LongPlaytest's layout watch (CL3), "a building on the map moved", once, m3991 to m3992, district (-6,4), 1 Fabrication Works of its 1,327 boxes, outside the spill's districts (the box's log: /home/jerus/.cbs-timing/gatebox/2026-11-21-4f1056f11-99PEFqiX/nightly.log). DM1's class (the district plan moves a standing box), mended by DM1 and DM2 on their paths; new since NG1, FS14, OE1 or FS4 moved the city, OE1 the trace mover. Trace the box on the 4,000-month playtest of 0.9.175 (byte-identical to 0.9.174), mend the plan's move, a harness that causes it and fails on main; the map only, so the trace cannot move. Again on 0.9.208 (3bf83d20e, R1g's 1900 default city), the nightly of 2026-11-26: 3 moves in m3005-3011, the worst m3005 to m3006, district (-7,-3), 2 of its 3,621 boxes, 2 Construction Materials Plants (drawn 55->55, counted 0->0), 5 of 4,391,821 compared outside the spill's districts (the box's log: /home/jerus/.cbs-timing/gatebox/2026-11-26-3bf83d20e-Z21yRgkj/nightly.log); again on 0.9.240 (f29334077, the nightly of 2026-12-01): 3 moves in m3989-3991 (the box's log: /home/jerus/.cbs-timing/gatebox/2026-12-01-f29334077-p9LOnKvK), the next lane; trace this night first, the 1900 city being the default now (not beside FS6, PX2, RR1), 0.9.250
+# gate of Merge batch/UX17: uI section: the alert row's red from the one verdict (UX4, left to UX3's batch): an alert is red by the list's own level, so a road at 104 to 111% served is a red mark beside an amber "tight" circle; what its steps and its return read is decided with it, 0.9.251
 # date: 2026-12-02
 # earth-2.bin: named
-# nightly: 2026-12-01 03:23 0.9.240 f29334077 4,000 months: RED, exit 1 in 610 s: FAIL a building on the map moved 3 time(s), months 3989-3991; nightly tier OK; observations: 9 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-01-f29334077-p9LOnKvK
-# suite: 290 harnesses run in 3010s: 274 passed, 16 failed
+# nightly: 2026-12-02 04:07 0.9.250 222cb4ea1 4,000 months: RED, exit 1 in 682 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 1 SLOWER, 2 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-02-222cb4ea1-9Dx1dpfL; SaveSlotCheck | the median due month, 33.6 ms, holds the clock at most CLOCK_MS (25 ms) | previous 27.6, tonight 33.6, budget 25 ms | MKR2 0.9.242 189bfde04ee2fce5b1d78068fba0d3826d1308a6
+# suite: 280 harnesses run in 2390s: 265 passed, 15 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -66,11 +66,11 @@ PlanCheck | 2 FAILED
 CarCheck | exit 1
 CarCheck | the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at FAIL  4800 trials, no edge found
 CarCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.5 minutes
-CopperRefiningCheck | 1 FAILED
 LongPlaytest | exit 1
 LongPlaytest | FAIL industry stands farther out than the homes         1 time(s), months 2400-2400
 GroundSkipCheck | exit 1
 GroundSkipCheck | ...and places nothing: the landlords are still held for land FAIL
 GroundSkipCheck | 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.5 minutes
+CopperRefiningCheck | 1 FAILED
