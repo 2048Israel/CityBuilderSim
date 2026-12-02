@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 1: Finances' hub, the young town</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN, on: 'finances', showNeeds: true, needsList: NEEDS_TOWN, alerts: MARKS_TOWN });
+
+// The ladder: 061-finances.png's "When it falls due", coupons and principal a column a year; the edge abroad violet.
+const LAD = [['1909', 131, 0], ['10', 314, 0], ['11', 314, 0], ['12', 314, 0], ['13', 314, 0], ['14', 314, 0], ['15', 314, 0], ['16', 314, 0],
+  ['17', 314, 0], ['18', 314, 0], ['19', 314, 0], ['1920', 439, 129]];
+const PEAK = 439;
+const ladder = `<div class="ladder">${LAD.map(([y, v, ab], i) => `<div class="c ${i === 11 ? 'hi' : ''}"><b>${i === 0 || i === 1 || i === 11 ? '$' + v + 'k' : ''}</b>
+    ${ab ? `<i class="abroad" style="height:${ab / PEAK * 70}px;border-radius:3px 3px 0 0"></i>` : ''}<i style="height:${(v - ab) / PEAK * 70}px;${ab ? 'border-radius:0' : ''}"></i></div>`).join('')}
+  <div class="c hi"><b>$8.25M</b><i class="later" style="height:72px"></i></div></div>
+  <div class="years">${LAD.map(([y]) => `<span>${y}</span>`).join('')}<span>later</span></div>`;
+
+document.body.insertAdjacentHTML('beforeend', panel(['Finances'], `
+  <div id="s1" class="verdict bad">${ring(.274, 62, BAD, '27%', 6)}
+    <div><div class="vt">The coupon takes 27.4% of the month's take</div>
+      <div class="vs">$26.1k in cash next month, of about $95k coming in: <b class="bad">constrained</b>, past 25%. Felt from 12%.</div></div>
+    <span class="go2">${icon('RIGHT', 18, SOFT)}</span></div>
+
+  <div id="s2">${head([
+    ['Treasury', '$435k', 'banked +$18.4k last month', '', 'COIN'],
+    ['Owed', '$6.55M', '152% of GDP, at face', '', 'SCROLL'],
+    ['Your rate', '12.41%', 'rated AAA · the dial 12.00%', '', 'PERCENT'],
+    ['Next due', '$129k', 'Jan 1920 · in 10y 6m', '', 'CALENDAR']])}</div>
+
+  <div id="s3" class="group">
+    <div class="sec">What it owes <span>the paper, its cost, and borrowing more</span></div>
+    ${doors([
+      ['SCALES', 'The position', '12.41%', 'your rate, taken apart; debt service', M, 'bad'],
+      ['SCROLL', 'The book', '4 pieces', '$26.1k coupon a month, in cash', M],
+      ['HOMES', 'Borrow at home', '7.33%', 'a 10-year bond at fair', M],
+      ['GLOBE', 'Borrow abroad', '1.06%', 'in dollars, the window open', M]], 4)}
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:4px">
+      <div class="group"><div class="sec">Money and markets <span>the central bank's, the firms'</span></div>
+        ${doors([
+          ['BANKNOTE', 'Money', '$3.17M', 'held by the public · $1.04M made', M],
+          ['CANDLES', 'The bond market', '$840k', "30% of the businesses' debt", B]], 2)}</div>
+      <div class="group"><div class="sec">What it owns</div>
+        ${doors([['SAFE', "The city's fund", 'empty', "takes 0% of the year's surplus", M, 'quiet']], 1)}</div></div>
+  </div>
+
+  <div id="s4" class="card">
+    <div class="sec">When it falls due <span>coupons and principal, a column a year</span><span class="r" style="color:#9fb0c3">$12.0M still to pay</span></div>
+    ${ladder}
+    <div class="key" style="margin:8px 0 8px"><span style="--c:#2f6db5">at home</span><span style="--c:#8b6fe0">abroad, in dollars</span><span style="--c:#33506f">later, to 1928</span></div>
+    <div class="chips">${pchip('Jan 1920', 'k', 'GLOBE', '$129k')}${pchip('Mar 1923', 'k', null, '$1.03M')}${pchip('Nov 1925', 'k', null, '$2.59M')}${pchip('Jan 1928', 'k', null, '$2.8M')}</div>
+  </div>
+
+  <div id="s5" class="card" style="padding:6px 12px 8px">
+    <div class="sec" style="margin:4px 0 2px">Standing orders <span>what the city does without you</span></div>
+    <div class="order first">${icon('ROLL', 18, M)}<div class="ow">What falls due<small>sold again a month ahead, once last year's surplus has paid its part</small></div>
+      <span class="on lit">Same structure ${icon('DOWN', 13, ML)}</span></div>
+    <div class="order">${icon('CEILING', 18, M)}<div class="ow">The highest yield it takes<small>every piece the rollover sells is held to it</small></div>
+      <span class="on">fair + 1 pt ${icon('DOWN', 13, SOFT)}</span></div>
+    <div class="order">${icon('LIFEBUOY', 18, M)}<div class="ow">When the bank fails<small>the month it fails, the city resolves it and it reopens</small></div>
+      <span class="on">Automatic ${icon('DOWN', 13, SOFT)}</span></div>
+    <div class="mini" style="padding:6px 2px 0;border-top:1px solid rgba(36,53,74,.7)">Next month nothing falls due. Last, July 1909: $66.0k, $64.9k netted from the surplus.</div>
+  </div>
+`, { back: false }));
+
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s6" class="dock" style="left:652px;top:676px;width:372px">
+  <div class="dh">${icon('ROLL', 16, M)} WHAT FALLS DUE <span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="opt"><span class="rb"></span><div><div class="ot">By hand</div><div class="os">Nothing automatic: what falls due is paid from the cash, and what it can't cover the central bank advances.</div></div></div>
+  <div class="opt on"><span class="rb"></span><div><div class="ot">Same structure</div><div class="os">A month ahead, what falls due is sold again as the same paper, once last year's surplus has paid its part.</div></div></div>
+  <div class="opt"><span class="rb"></span><div><div class="ot">12-month bills</div><div class="os">A month ahead, it is sold again as 12-month bills at home, once last year's surplus has paid its part.</div></div></div>
+  <div class="qsec" style="padding-top:12px">The highest yield it takes</div>
+  <div style="padding:0 14px 12px"><div class="seg s"><div class="on">fair + 1 pt</div><div>at a yield</div><div>fill it</div></div>
+    <div class="mini" style="margin-top:6px">A sale short at the cap pays the rest from the cash, then the central bank advances.</div></div>
+</div>
+
+${note(1052, 120, '<b>1 · The verdict first.</b> Debt service in the model’s own band: comfortable under 12%, felt, constrained past 25%. Here 27.4%, so red; a click opens The position at Debt service.')}
+${note(1052, 222, '<b>2 · Four figures, not five.</b> The treasury, what is owed with its debt to GDP, your rate beside the dial it stands on, the next due. The coupon is the verdict’s.')}
+${note(1052, 314, '<b>3 · The doors at the top</b>, in three groups, an icon and the one figure each. A door in trouble is edged in its tone; an empty one is quiet. Borrow’s two doors stand as they are (UX15).')}
+${note(1052, 436, '<b>4 · When it falls due</b> in a card: a column a year, the edge abroad in violet, the next four as chips that open their line in The book.')}
+${note(1052, 538, '<b>5 · Standing orders, drawn as settings.</b> One line each with the choice in force. A click opens its choices beside the panel; none is drawn as tabs any more.')}
+${note(1052, 870, '<b>6 · The choices, docked.</b> The three ways to roll with their lines, and the highest yield as one choice (UX15’s Borrow keeps its own under More).')}
+${note(1052, 990, '<b>UX19C mockup 1 · Finances’ hub, recommended (★).</b> The young town, slot 1, July 1909 (month 115) on 0.9.253: 061-finances.png and 171-finances-wide.png.', 'pick')}
+`);
+rings([['#s1', 1], ['#s2', 2], ['#s3', 3], ['#s4', 4], ['#s5', 5], ['#s6', 6, 4]]);
+</script></body></html>
