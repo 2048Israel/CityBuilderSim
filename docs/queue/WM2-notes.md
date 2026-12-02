@@ -158,8 +158,9 @@ save assertion or threshold. The named runs remained serial on the laptop
 while the box's gate was busy. Full copied logs and each runner's output are
 `target/WM2-<Harness>.log` and `target/WM2-<Harness>.txt`.
 ReloadCheck's live/reloaded continuation at m1230 matched **836,783 history
-numbers across 358 series**, and **197,991 saved numbers to the cent**. Its
-immediate post-autosave market state matched 69 figures. SaveFileCheck's
+numbers across 358 series**, and 197,991 saved numbers **matched to the cent
+within ReloadCheck's tolerance**. Its immediate post-autosave market state
+matched 69 figures. SaveFileCheck's
 omitted-key loads and unchanged obsolete-format refusals passed; ReplayCheck
 reported 0 failures, kept recording/save folders unchanged, and retained the
 player's preferences. ReloadCheck printed a trailing scratch-folder autosave
@@ -181,6 +182,50 @@ On the stranger's SHIP, merge current main and run the required 80 on the box
 against `docs/ensemble/0.9.247.md`; then ask the orchestrator for the ALL dry run.
 Neither an ensemble nor a dry run has been started without that handoff/go.
 `tools/ensemble/README.md`'s “Reading a lag” was read before any lag diagnosis.
+
+## Post-boot integration
+
+Per the orchestrator's mail, main `e7c11341a` (0.9.251, UX17/EIF1/EDL1) was
+merged after the boot in `147b80a14`. The three conflicts were generated
+documentation; main's copies were taken and regenerated from the combined
+source. Post-boot `--fast` passed (compile 124 s, maps regenerated, Stale 0 firm).
+
+An independent scoped comparison found no incoming change to Game, Bank,
+CentralBank, MoneyAudit, ForeignAccounts, DataSave or HistorySave. VERSION
+changed, but SAVE_FORMAT and oldest-loadable format did not. Unemployment
+extracts exactly the former insured-cap arithmetic into `insuredCapAt`; the
+other model changes concern alert/need readings and episodes. Those displayed
+and saved alert values may differ as intended; the financial audit inputs and
+save schema are unchanged. The earlier long-run and continuation results
+remain evidence for their recorded source commits.
+
+★ Recheck BankRulesCheck on the integrated source, complete the ForeignCheck
+deferred at curfew, and recheck SaveFileCheck for integrated records. The
+incoming diff does not justify repeating the 80-minute central-bank run;
+incoming UI checks already passed their main gate. The full ALL dry run is
+still required after review and the ensemble. **All three focused checks passed,
+exit 0.** BankRulesCheck and ForeignCheck ran on the box (back in 20 s and 34 s);
+SaveFileCheck used the laptop at 44% committed when SFP1's reservation arrived.
+Their logs use `target/WM2-postboot-<Harness>.log` and `.txt`. ForeignCheck's
+curfew deferral is now discharged. No new red or changed threshold.
+
+The stranger's read-only review of `222cb4ea1...d63079e09` returned **SHIP**
+(orchestrator mail `20261202-053956-464-orchestrator-108e`). It confirmed the
+domestic-money accounting, unchanged foreign cash-flow getters, correct wipe
+retention, causal fixtures, unchanged conservation/save/Kept thresholds and no
+new saved schema. It explicitly accepted the later callable-history control
+outside WM2. The review ran no builds, JVMs or harnesses and does not establish
+cent closure for every possible month. Our results above are the measured
+tested runs, and the whole-month timing samples remain explicitly noisy.
+
+The review clarifies that ReloadCheck's 197,991-number comparison is within its
+tolerance, not bitwise; the ship wording now says exactly that. The bitwise
+claim concerns the separately asserted foreign audit readings. The
+orchestrator clears the review step only and explicitly schedules the 80 on
+the box after SFP1, UX12 and AP12 (about 08:30), **waiting for its go**. Therefore
+the earlier SHIP-as-ensemble-go instruction is superseded by this slot hold.
+The ensemble and ALL dry run remain unstarted; their explicit scheduling gos
+are still required. The provisional readiness marker stays in place.
 
 ## For the manual
 
