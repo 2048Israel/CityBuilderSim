@@ -1,4 +1,4 @@
-# BankRulesCheck.java - 1,421 lines · 42 methods · 9 constants · harnesses
+# BankRulesCheck.java - 1,450 lines · 43 methods · 9 constants · harnesses
 
 `ham/citybuildersim/BankRulesCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -9,7 +9,7 @@
 > Sections 3f to 3h (WM1): a collateral repriced after the month's last settle
 > is no loan past it, and the next settle proves the call was met or owed.
 
-**Uses:** [LongPlaytest](LongPlaytest.md) (70), [MoneyAudit](MoneyAudit.md) (52), [CentralBank](CentralBank.md) (51), [BankRules](BankRules.md) (42), [Bank](Bank.md) (39), [Game](Game.md) (38), [LongTermBond](LongTermBond.md) (26), [GameFiles](GameFiles.md) (18), [DebtManager](DebtManager.md) (17), [CallTree](CallTree.md) (8), [ForeignAccounts](ForeignAccounts.md) (8), [YieldCurve](YieldCurve.md) (7), [SectorStatements](SectorStatements.md) (6), [ForeignCheck](ForeignCheck.md) (6), [Mortgage](Mortgage.md) (6), [Exchange](Exchange.md) (5), [TempDirs](TempDirs.md) (4), [Sectors](Sectors.md) (4), [CentralBankCheck](CentralBankCheck.md) (4), [Debt](Debt.md) (3), [ShortTermTBill](ShortTermTBill.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [GameVersion](GameVersion.md) (1), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (1), [Founding](Founding.md) (1)
+**Uses:** [LongPlaytest](LongPlaytest.md) (72), [MoneyAudit](MoneyAudit.md) (54), [CentralBank](CentralBank.md) (51), [BankRules](BankRules.md) (42), [Bank](Bank.md) (39), [Game](Game.md) (39), [LongTermBond](LongTermBond.md) (26), [GameFiles](GameFiles.md) (18), [DebtManager](DebtManager.md) (17), [CallTree](CallTree.md) (8), [ForeignAccounts](ForeignAccounts.md) (8), [YieldCurve](YieldCurve.md) (7), [SectorStatements](SectorStatements.md) (6), [ForeignCheck](ForeignCheck.md) (6), [Mortgage](Mortgage.md) (6), [Exchange](Exchange.md) (5), [TempDirs](TempDirs.md) (4), [Sectors](Sectors.md) (4), [CentralBankCheck](CentralBankCheck.md) (4), [Debt](Debt.md) (3), [ShortTermTBill](ShortTermTBill.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [GameVersion](GameVersion.md) (1), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (1), [Founding](Founding.md) (1)
 
 **Used by (3):** [CentralBankCheck](CentralBankCheck.md), [GoldStandardCheck](GoldStandardCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -46,7 +46,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 16 | 1406 | **type** `public final class BankRulesCheck` | The window against collateral and the bank's rules as the player's dials. |
+| 16 | 1435 | **type** `public final class BankRulesCheck` | The window against collateral and the bank's rules as the player's dials. |
 | 21 | 4 | `static void check(String label, boolean ok)` |  |
 | 26 | 5 | `static void silently(Runnable action)` |  |
 | 33 | 15 | `static boolean dueLiabilityRowsFoot(Bank bank)` | Add the displayed liability rows themselves; the model's enum list cannot stand in for a missing visible row. |
@@ -68,7 +68,7 @@
 | 550 | 34 | `static void coldCallableTreePrefixes()` |  |
 | 586 | 113 | `static void rolloverLaw() throws Exception` | Actual capital actions do not forgive debt; new credit and the next rollover use the live cap. |
 
-### THE MARGIN CALL (WM1, 2026-11-29) (lines 700-1421)
+### THE MARGIN CALL (WM1, 2026-11-29) (lines 700-1450)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -96,5 +96,6 @@
 | 997 | 102 | `static void lentIntoAFall(Game g) throws ReflectiveOperationException` | REV-WM1: a settle that leaves headroom under its own cap is no cover for what is lent after the collateral has fallen. |
 | 1104 | 45 | `static void lentAtScale(Game g) throws ReflectiveOperationException` | REV-WM1: in a city so large that MoneyAudit.tolerance() hides dollars, a loan of LATE_LOAN past a fallen cap is still lending past it: posted as an advance, counted as funded out of what was owed, or written up with n... |
 | 1150 | 54 | `static void callMissedLaw() throws ReflectiveOperationException` |  |
-| 1205 | 216 | `public static void main(String[] args) throws Exception` |  |
+| 1206 | 26 | `static void sameMonthCallLaw()` | WM2: the very month the peg breaks must make its collateral call. |
+| 1233 | 217 | `public static void main(String[] args) throws Exception` |  |
 

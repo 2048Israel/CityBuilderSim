@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**292 harness files, 35,596 labelled assertions.** AllChecks runs 292 of them.
+**292 harness files, 35,600 labelled assertions.** AllChecks runs 292 of them.
 
 ## Which harnesses read which class
 
@@ -2247,7 +2247,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L718 MoneyAudit closes in every month of every seed at its own tolerance
   - L721 every bank's equity movement is explained by its books, including failures
 
-## BankRulesCheck.java - 115 labelled assertions
+## BankRulesCheck.java - 119 labelled assertions
 
 > The window against collateral and the bank's rules as the player's dials.
 > WHY (CBK3): a capital-only equity desk could be financed without limit at
@@ -2339,53 +2339,58 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1196 written off after the settle: fixture: the collateral fell under the window
   - L1199 written off after the settle: the window's end is inside the cap: until WM1 the audit let it by
   - L1201 written off after the settle: it is a finding
-- **L1206 1. the window lends only against haircutted collateral**
-  - L1214 the published loan and government margins determine lending value
-  - L1217 government collateral follows market value instead of its carried face
-  - L1221 even a direct advance cannot exceed the collateral
-  - L1222 a further advance has no room
-  - L1225 a repaid shortfall destroys the whole advance
-  - L1228 a zero request does not price collateral it cannot borrow against
-  - L1231 a positive request still prices and obeys eligible collateral
-- **L1236 2. the equity desk has a stable cash budget**
-  - L1240 equity adds no eligible collateral
-  - L1245 a settlement reads its collateral capacity once and lends inside it
-  - L1248 the capped advance issues exactly its actual principal
-  - L1252 the desk's whole unsupported inventory is funded abroad
-  - L1254 the window is still inside the collateral after refinancing
-  - L1255 capital without stable cash cannot buy shares
-  - L1258 core deposits cause a positive but finite desk cash budget
-  - L1259 the capital rule also respects that cash budget
-  - L1261 one fill spends the budget for every later name
-  - L1264 hot money cannot replenish the stable desk budget
-- **L1266 3. tighter saved rules constrain their own credit door**
-  - L1273 a higher capital minimum supports less credit
-  - L1274 raising risk capital does not relax the insured-loan leverage target
-  - L1286 a 4% risk minimum preserves the leverage target and top (buffer
-  - L1289 a 4% risk minimum cannot grow an insured bank below the leverage floor (buffer
-  - L1292 insured credit still carries at least the leverage minimum (buffer
-  - L1300 a capital change reprices concentration weight at once, preserving its absolute add-on
-  - L1302 concentration does not let a tighter capital rule reduce required equity
-  - L1307 a higher leverage floor leaves less exposure room
-  - L1311 the countercyclical buffer requires more retained capital
-  - L1315 reserves withhold deposits from lending
-  - L1326 a higher window spread raises the cost of genuinely window-funded credit
-  - L1332 closing the window removes secured credit without changing collateral
-  - L1338 a tighter business loan-to-assets rule leaves less credit and exposure
-  - L1343 a tighter loan-to-cost cap refuses the insufficient down payment
-  - L1347 a tighter debt-to-income rule refuses excess debt against rent
-  - L1351 the typed rent-roll path grants a mortgage under the default rules
-  - L1354 the typed rent-roll path applies the saved down-payment cap
-  - L1358 the typed rent-roll path applies the saved income cap
-  - L1364 foreign local-money term funding cannot use a cheap USD short rate
-  - L1381 one-read collateral curve keeps each paper's price to the bit at
-  - L1392 the exact central-bank resolution case enforces Game's raw collateral ceiling
-- **L1400 4. every default is the pre-dial Part 1 rule**
-  - L1405 the dial list matches the measured Part 1 rules
-  - L1409 the additional mortgage income limit starts off
-- **L1412 5. dials and financing survive the real save paths**
-  - L1413 new fields round-trip and a save with no fields reads the defaults
-  - L1414 unpaid window interest and current/last flows round-trip, reset, scale and default on compatible saves
+- **L1207 3i. the same-month margin call (WM2)**
+  - L1220 WM2 fixture: the vault broke the peg in this month
+  - L1221 WM2: the reprice has a third settle in the same month
+  - L1222 WM2: the month's funded window fits its repriced collateral
+  - L1228 WM2: the next month does not first call last month's excess
+- **L1234 1. the window lends only against haircutted collateral**
+  - L1242 the published loan and government margins determine lending value
+  - L1245 government collateral follows market value instead of its carried face
+  - L1249 even a direct advance cannot exceed the collateral
+  - L1250 a further advance has no room
+  - L1253 a repaid shortfall destroys the whole advance
+  - L1256 a zero request does not price collateral it cannot borrow against
+  - L1259 a positive request still prices and obeys eligible collateral
+- **L1264 2. the equity desk has a stable cash budget**
+  - L1268 equity adds no eligible collateral
+  - L1273 a settlement reads its collateral capacity once and lends inside it
+  - L1276 the capped advance issues exactly its actual principal
+  - L1280 the desk's whole unsupported inventory is funded abroad
+  - L1282 the window is still inside the collateral after refinancing
+  - L1283 capital without stable cash cannot buy shares
+  - L1286 core deposits cause a positive but finite desk cash budget
+  - L1287 the capital rule also respects that cash budget
+  - L1289 one fill spends the budget for every later name
+  - L1292 hot money cannot replenish the stable desk budget
+- **L1294 3. tighter saved rules constrain their own credit door**
+  - L1301 a higher capital minimum supports less credit
+  - L1302 raising risk capital does not relax the insured-loan leverage target
+  - L1314 a 4% risk minimum preserves the leverage target and top (buffer
+  - L1317 a 4% risk minimum cannot grow an insured bank below the leverage floor (buffer
+  - L1320 insured credit still carries at least the leverage minimum (buffer
+  - L1328 a capital change reprices concentration weight at once, preserving its absolute add-on
+  - L1330 concentration does not let a tighter capital rule reduce required equity
+  - L1335 a higher leverage floor leaves less exposure room
+  - L1339 the countercyclical buffer requires more retained capital
+  - L1343 reserves withhold deposits from lending
+  - L1354 a higher window spread raises the cost of genuinely window-funded credit
+  - L1360 closing the window removes secured credit without changing collateral
+  - L1366 a tighter business loan-to-assets rule leaves less credit and exposure
+  - L1371 a tighter loan-to-cost cap refuses the insufficient down payment
+  - L1375 a tighter debt-to-income rule refuses excess debt against rent
+  - L1379 the typed rent-roll path grants a mortgage under the default rules
+  - L1382 the typed rent-roll path applies the saved down-payment cap
+  - L1386 the typed rent-roll path applies the saved income cap
+  - L1392 foreign local-money term funding cannot use a cheap USD short rate
+  - L1409 one-read collateral curve keeps each paper's price to the bit at
+  - L1420 the exact central-bank resolution case enforces Game's raw collateral ceiling
+- **L1429 4. every default is the pre-dial Part 1 rule**
+  - L1434 the dial list matches the measured Part 1 rules
+  - L1438 the additional mortgage income limit starts off
+- **L1441 5. dials and financing survive the real save paths**
+  - L1442 new fields round-trip and a save with no fields reads the defaults
+  - L1443 unpaid window interest and current/last flows round-trip, reset, scale and default on compatible saves
 
 ## BankStanceCheck.java - 79 labelled assertions
 

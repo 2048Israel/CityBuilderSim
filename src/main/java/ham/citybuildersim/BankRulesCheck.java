@@ -1202,6 +1202,34 @@ public final class BankRulesCheck {
         r.city().settleProbeForTest = null;
     }
 
+    /** WM2: the very month the peg breaks must make its collateral call. */
+    static void sameMonthCallLaw() {
+        out.println("--- 3i. the same-month margin call (WM2) ---");
+        Repricing r = pegBreak("wm2-same-month");
+        Game g = r.city();
+        LongPlaytest.WindowWatch watch = LongPlaytest.WindowWatch.of(g);
+        r.cause().run();
+        long began = System.nanoTime();
+        month(g);
+        double seconds = (System.nanoTime() - began) / 1e9;
+        int fell = g.getMonth();
+        double held = g.getCentralBank().getAdvancesToBank();
+        double cap = g.getBank().windowCreditLimit();
+        out.printf("   m%d: %d settles, held %.12f, cap %.12f, deferred %.12f; month %.6fs%n",
+                fell, watch.settles.size(), held, cap, g.getCentralBank().getWindowDeferred(), seconds);
+        check("WM2 fixture: the vault broke the peg in this month", r.happened().getAsBoolean());
+        check("WM2: the reprice has a third settle in the same month", watch.settles.size() == 3);
+        check("WM2: the month's funded window fits its repriced collateral",
+                held - g.getCentralBank().getWindowDeferred() <= cap + MoneyAudit.CENT);
+        month(g);
+        var next = watch.settles.get(0);
+        out.printf("   m%d: next opening %.12f, cap %.12f, repaid %.12f, owed %.12f%n",
+                g.getMonth(), next.opened(), next.cap(), next.paid(), next.deferred());
+        check("WM2: the next month does not first call last month's excess",
+                next.opened() <= next.cap() + MoneyAudit.CENT);
+        g.settleProbeForTest = null;
+    }
+
     public static void main(String[] args) throws Exception {
         out.println("--- 1. the window lends only against haircutted collateral ---");
         Bank b = new Bank();
@@ -1392,6 +1420,7 @@ public final class BankRulesCheck {
         check("the exact central-bank resolution case enforces Game's raw collateral ceiling", CentralBankCheck.fails == resolutionFails);
         interestCollateralLaw();
         repricedWindowLaw();
+        sameMonthCallLaw();
         lentPastLaw();
         callMissedLaw();
         coldCallableCollateral();
