@@ -24782,16 +24782,16 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L198 KeptTimingCheck: what the kept pages cost, each against the same month built new (KeptCheck's timed sections, FS4)**
-- **L306 5: what the kept month costs**
-- **L327 10: what the kept chrome costs**
-- **L352 13: what the whole chrome costs, kept**
-- **L384 20: what the kept City History month costs**
-  - L422 the city has
-  - L433 a city category has tiles to order from (
-  - L458 the city has a plain business with a plant standing (
-  - L459 ...and a materials industry with works standing (
-  - L586 the fund's heaviest page is Search or Activity, the two costed (
+- **L208 KeptTimingCheck: what the kept pages cost, each against the same month built new (KeptCheck's timed sections, FS4)**
+- **L316 5: what the kept month costs**
+- **L337 10: what the kept chrome costs**
+- **L362 13: what the whole chrome costs, kept**
+- **L394 20: what the kept City History month costs**
+  - L432 the city has
+  - L443 a city category has tiles to order from (
+  - L468 the city has a plain business with a plant standing (
+  - L469 ...and a materials industry with works standing (
+  - L596 the fund's heaviest page is Search or Activity, the two costed (
 
 ## KnownRedsCheck.java - 71 labelled assertions
 

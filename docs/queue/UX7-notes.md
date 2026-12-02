@@ -50,7 +50,7 @@ Measured on main's classes, on copies of the saves in scratch: the young town (m
   (`BuildCard.VerdictKind.BILL` is the credit case, its look CREDIT), and the foot's Build button, the order bar's and the ghost's click
   (`PlaceGhost.fit()`, "fits, on credit") all read it and all go through `BuildScreen.placeRun()`. A change there reaches every way in.
 - **UX14, the funds and the land beside the order:** the foot's idle lines are `BuildScreen`'s limits; nothing of them is kept.
-- **Shared pieces added beside what is there:** `MapView.Ghost`/`ghost()`/`ghosting()`/`under()`/`takeKeys()`, `BorrowTicket.covers()`,
+- **Shared pieces added beside what is there:** `MapView.Ghost`/`ghost()`/`ghosting()`/`under()`/`takeKeys()`/`overMap()`, `BorrowTicket.covers()` (its box in the window, or null),
   `BuildScreen.placeRun(run, from, then)`; `UserInterface.narrowNow()` and `benchNarrow`,
   `ToastRoom.beside()`/`moved()`, `FrameBench.opensAs()` and `NeedsBarCheck`'s line are **UX9's and UX10's text, taken as it stands**, so whichever
   ships second merges clean (`Frame.NARROW` is a set: the union). `KeptBench.narrow()` is UX10's shape.
@@ -135,8 +135,8 @@ Each shown red on 3cd52f413's classes with the check that is now in the tree (th
 | A2 a count typed on a hidden tile no order | `filed()`: every kind of the page in `pageCards`, in the whole order, drawn or not | `StepsCheck` 5, a folded pick and a filtered one: the bar, the hint, Backspace, Enter (0 of it, 2 of the other) |
 | A3 a false empty line | `BuildTiles.noneShown()`: the one filter in its own words, several by their names; the search is the catalogue's alone | `StepsCheck` 5: 2 |
 | A4 a ring opened on nothing | `openOn()` puts the filters away (`BuildPanel.unfilter()`, which `reveal()` and a new city use) | `StepsCheck` 5: 1 |
-| A5 a loss its owner does not weigh | `BuildCard.weighed()`: not a lab, not a tank farm. Neither mark nor line, "–" in the catalogue's owner column and last by it, never starred | `BuildCardCheck` 16: 2 (the 5 labs and tank farms, all at nothing or less by the estimate) |
-| A6 supply without a tolerance | short from half a unit and from five parts in ten thousand of what was used; `lack()` 0 under it | `BuildCardCheck` 16: 1 |
+| A5 a loss its owner does not weigh | `BuildCard.buysByEstimate()`: not a lab, not a tank farm. Neither mark nor line, "–" in the catalogue's owner column and last by it, never starred | `BuildCardCheck` 16: 2 (the 5 labs and tank farms, all at nothing or less by the estimate) |
+| A6 supply without a tolerance | short from half a unit and from a twentieth of a percent of what was used; `lack()` 0 under it | `BuildCardCheck` 16: 1 |
 | A7 a huge count overflows | the bar's units a long; a count is a billion at most | `StepsCheck` 5: "Build -1,294,967,296", and the cap |
 | A8 (P3) the legend, `none()`'s javadoc | each key in the look a tile has it in, "n" for the number; the javadoc says none stands, whatever is on site | no check: words |
 | A9 (P3) the pick, the sorts, `measureSubtitle` | the pick is of the category on show; a catalogue's sort stays the catalogue's and the owner's a market page's (`Sort.on()`); the ring head's tip | `StepsCheck` 5: the sort, 1 |
@@ -168,3 +168,38 @@ Each shown red on 3cd52f413's classes with the check that is now in the tree (th
 - **The checks on the merge of 0.9.246** (the gate box): the pick, 55 of 290, known reds only (main's: RoadCheck, SectorFlowCheck, OilCheck, LongPlaytest; `KeptCheck` all OK);
   `PanelPagesCheck`, `BooksPanelCheck`, `MapWaitCheck`, `ReplayCheck`, `NewGameCheck` and `MapHooksCheck` by name, green. `BuildCardCheck` 16 now counts 73 kinds that would lose, 7 of them
   the cheapest of their groups, and 30 stars.
+
+## 9. The second pass (REV-UX7A and REV-UX7B on 0f2d9b77e: both SHIP)
+
+"pre" is 0f2d9b77e's classes with the checks now in the tree before them.
+
+| finding | the mend | red on pre |
+|---|---|---|
+| B P2-1 a sitting followed lets go with no count, so a double-click in a replay ordered two | the press's own count, kept at the press (`MapView.pressClicks`) | `MapHooksCheck` 14: 1 on site, then 3 (its second release has no count now, as the Reenactor's) |
+| A a the tolerance's words | `Supply.PART` and `LEAST`, and `BuildCardCheck` 16's label, say "a twentieth of a percent" and no more | words |
+| A b `weighed()` twice in `BuildCard` | `buysByEstimate()` | words |
+| A c a folded family's header showed no count typed in it | the header says how many are dialled of its kinds, as a tile does, from the keystroke (`BuildPanel.typedIn()`) | `StepsCheck` 5: 2 |
+| A d no `KeptTimingCheck` after the mends | run hard, below; Industry's two sections a dial of their own, `KEPT_BUILD_MARKET_MS` (40 ms) | - |
+| B P3-a the ghost's figure was the small footprint's | the largest's, below | - |
+| B P3-b `kind()` left the map a ghost | a kind no longer the city's stops the placing | none: unreachable, the ids are permanent |
+| B P3-c the tag clear of the ticket's whole width | four sides of the pointer asked, against the ticket's own box; then under or over the pointer in the ground beside it | 14, "its tag is by its pointer": pre does not compile with it, so by mutation below |
+| B P3-d `PlaceBench` | `replayMonth()` gone; a frame waits on the map's `dirty` and its pending hover, not 150 ms; "where it fits the ground is what the model builds on" asked always, of the Earth's bare point | - |
+
+- **Mutations** (section 14 rerun on the mended tree, whose own run is green): the release's count 1, the ticket across the map's whole foot 1, the tag under the ticket 2, under the panel's side 1.
+- **The ghost's cost, the largest footprint** (the Tree Plantation's 31x31; big city, month 2,405, 1844x1028, the laptop under other builders): a point of new plots, all read, median
+  0.585 ms, p95 0.978, worst 1.447; the same plots again 0.049 ms. The 0.21 ms of section 8 is the 2x3's.
+- **No check:** the port's landmass (a city with two shores of two landmasses is not in a fixture), the panel's clamp beyond the numbers of `tagRoom()`.
+- **`KeptTimingCheck`, hard** (`--timing`, which runs on the laptop alone: the box takes no timing run of a builder's). The laptop under other
+  builders, every page of every batch over its budget (1.1 to 4 times, the kept month itself 2.2). Build's Overview 23.6 ms, Healthcare 17.9,
+  the construction page 10.0, as far over as the rest; Industry's two new sections, every tile 54.0 and wide 74.7, 4.5 and 6.2 times
+  `KEPT_BUILD_MS`, the furthest. Their kept month (scratch driver, the same city): draw 58 to 66 ms of 72 to 91, so the page's own work,
+  most of it `BuildCard.investors()`, each market kind's estimate, made every month; main's Industry page makes it too and costs
+  314 to 338 ms kept (draw 150 to 170, layout 161 to 165) on the same laptop, the Overview the same on both (32 and 37 ms). So Industry
+  is held to `KEPT_BUILD_MARKET_MS`, set by its ratio to the Overview in the same run (its dial's sentence), not to the Overview's 12 ms.
+  `filed()` and the ring head's tips are not in the profile's top forty.
+- **The merge of 0.9.247** (HO1): the generated documents alone conflicted. **Of 0.9.248** (UX11): `Frame.NARROW` the union (Build's and
+  Finances'); `KeptBench`'s doors both batches' ("sheetRow" UX11's); `CLAUDE.md`'s interface ninety-one files.
+- **The checks on it** (the gate box, 2c2fe9e42 with these notes): `NeedsBarCheck`, `KeptCheck`, `MapHooksCheck`, `StepsCheck`,
+  `BuildCardCheck`, `NewGameCheck`, `MapWaitCheck`, `FrameCheck`, all green; `--fast` green. On the laptop, before 0.9.248, `KeptCheck` 63's
+  fixture ("the issuer's search grew", 1152 to 1152) and `MapWaitCheck`'s picture threads were red: the box has both green (1061 to 1063),
+  and main's `MapWaitCheck` on the laptop is green alone, mine red once in one line, `until()`'s limit under load.

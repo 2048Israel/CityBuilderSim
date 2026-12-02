@@ -33,7 +33,8 @@ import static ham.citybuildersim.KeptCheck.month;
  *  20. the kept City History month is within KEPT_HISTORY_MS;
  *  24, 28, 32. the kept month on Infrastructure (with transit on it, KeptCheck.ensureTransit()), on Services and on the land office
  *      is within KEPT_INFRASTRUCTURE_MS, KEPT_SERVICES_MS and KEPT_LAND_MS;
- *  39, 43. on Build, the Overview and a city category with two orders dialled up and a card pinned, within KEPT_BUILD_MS, and on the
+ *  39, 43. on Build, the Overview and a city category with two orders dialled up and a card pinned, within KEPT_BUILD_MS, Industry's
+ *      every tile and, wide, its every row within KEPT_BUILD_MARKET_MS, and on the
  *      construction page with KeptCheck.SITE_ROWS sites held on, within KEPT_CONSTRUCTION_MS;
  *  52. on the Sectors list within KEPT_SECTORS_MS and on the three business pages that weigh most within KEPT_SECTOR_MS, the plants
  *      held and a works standing (KeptCheck.ensureWorks());
@@ -111,6 +112,15 @@ public final class KeptTimingCheck {
      * months built new 11.6 to 23.7 and 15.0 to 30.0 ms).
      */
     static final double KEPT_BUILD_MS = 12;
+
+    /**
+     * The budget for the kept Build month on a market category's whole page, Industry's every tile in the panel and every row wide (UX7): the
+     * heavier, wide, is 3.2 times the Overview's month in the same run and every tile 2.3 times (the PC under other builders, no quiet run to be had:
+     * 74.7 and 54.0 ms against the Overview's 23.6), so 14 to 19 ms on KEPT_BUILD_MS's quiet Overview, twice that rounded up. Most of the month
+     * is the investors' estimate of each kind (BuildCard.investors()), which the page before UX7 made each month too: its Industry page cost
+     * 314 to 338 ms a kept month on the same PC.
+     */
+    static final double KEPT_BUILD_MARKET_MS = 40;
 
     /**
      * The budget for the kept construction page's month - its draw, then the pulse's CSS and layout, on the Sites tab with the city's
@@ -440,9 +450,9 @@ public final class KeptTimingCheck {
             pageCost(g, bench, ordered, 39, KEPT_BUILD_MS, "KEPT_BUILD_MS");
         }
         KeptBench.Page industry = fx(() -> bench.build("Build, " + BuildAdvice.INDUSTRY + ", every family open", BuildAdvice.INDUSTRY, java.util.Map.of()));
-        pageCost(g, bench, industry, 39, KEPT_BUILD_MS, "KEPT_BUILD_MS");
+        pageCost(g, bench, industry, 39, KEPT_BUILD_MARKET_MS, "KEPT_BUILD_MARKET_MS");
         fx(() -> { bench.narrow(false); return null; });
-        pageCost(g, bench, fx(() -> bench.build("Build, " + BuildAdvice.INDUSTRY + ", wide", BuildAdvice.INDUSTRY, java.util.Map.of())), 39, KEPT_BUILD_MS, "KEPT_BUILD_MS");
+        pageCost(g, bench, fx(() -> bench.build("Build, " + BuildAdvice.INDUSTRY + ", wide", BuildAdvice.INDUSTRY, java.util.Map.of())), 39, KEPT_BUILD_MARKET_MS, "KEPT_BUILD_MARKET_MS");
         pageCost(g, bench, fx(bench::construction), 43, KEPT_CONSTRUCTION_MS, "KEPT_CONSTRUCTION_MS");
         KeptCheck.stopSites();
     }
