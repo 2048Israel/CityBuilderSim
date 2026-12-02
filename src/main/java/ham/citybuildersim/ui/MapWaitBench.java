@@ -330,6 +330,7 @@ public final class MapWaitBench {
         int before = ready.get();
         fx(() -> { answer.forget(); back.removeFirst().run(); return null; });
         checks.put("a late answer after the pointer leaves neither installs nor wakes it", get(answer, "answer") == null && ready.get() == before && !fx(answer::pending));
+        checks.putAll(pinLifecycle());
         return checks;
     }
 
@@ -385,6 +386,7 @@ public final class MapWaitBench {
     }
 
     public Object pointAnswer() throws Exception { return fx(() -> get(get(map(), "pointerRead"), "answer")); }
+    public Object offerAnswer() throws Exception { return fx(() -> get(get(map(), "offerRead"), "answer")); }
 
     public void showOffer(int id) throws Exception {
         fx(() -> {
@@ -402,8 +404,9 @@ public final class MapWaitBench {
     public void hatch() throws Exception {
         fx(() -> {
             MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            Game now = ui.game;
             call("islandHatch", new Class<?>[] {javafx.scene.canvas.GraphicsContext.class, MapFrame.class, Game.class, ham.citybuildersim.CityLand.class},
-                    canvas().getGraphicsContext2D(), f, g, g.getCityLand());
+                    canvas().getGraphicsContext2D(), f, now, now.getCityLand());
             return null;
         });
     }
@@ -420,4 +423,65 @@ public final class MapWaitBench {
             return null;
         });
     }
+
+    private static java.util.Map<String, Boolean> pinLifecycle() throws Exception {
+        java.util.Map<String, Boolean> checks = new java.util.LinkedHashMap<>();
+        java.util.Deque<Runnable> work = new java.util.ArrayDeque<>(), back = new java.util.ArrayDeque<>();
+        MapRead<Integer> held = new MapRead<>(work::add, back::add, () -> {});
+        fx(() -> { held.pin(true); return null; });
+        for (int value : new int[] {1, 2}) {
+            fx(() -> held.get(value, () -> () -> value));
+            runRead(work.removeFirst());
+            fx(() -> { back.removeFirst().run(); return null; });
+        }
+        int one = fx(() -> held.get(1, () -> { throw new AssertionError("preloaded A read again"); }));
+        int two = fx(() -> held.get(2, () -> { throw new AssertionError("preloaded B read again"); }));
+        checks.put("a loaded move retains every complete key it preloaded", one == 1 && two == 2 && work.isEmpty());
+        fx(() -> { held.pin(false); return null; });
+        Integer current = fx(() -> held.get(2, () -> { throw new AssertionError("current answer forgotten"); }));
+        Object missed = fx(() -> held.get(1, () -> () -> 1));
+        checks.put("ending the move releases older keys and keeps only the current answer", current == 2 && missed == null && work.size() == 1);
+        runRead(work.removeFirst());
+        fx(() -> { back.removeFirst().run(); return null; });
+        fx(() -> { held.pin(true); held.forget(); return null; });
+        Object forgotten = fx(() -> held.get(1, () -> () -> 1));
+        checks.put("a real reset clears even the pinned answers of a previous city", forgotten == null && work.size() == 1);
+        runRead(work.removeFirst());
+        fx(() -> { back.removeFirst().run(); held.pin(false); return null; });
+        return checks;
+    }
+
+    private ReplayMode replayMode() throws Exception {
+        var method = UserInterface.class.getDeclaredMethod("replayMode");
+        method.setAccessible(true);
+        return (ReplayMode) method.invoke(ui);
+    }
+
+    public void startReplay(ham.citybuildersim.Recording recording) throws Exception {
+        fx(() -> {
+            ReplayMode mode = replayMode();
+            var enter = ReplayMode.class.getDeclaredMethod("enter", ham.citybuildersim.Recording.class);
+            enter.setAccessible(true);
+            enter.invoke(mode, recording);
+            if (!ui.replayOn()) throw new AssertionError("replay fixture did not open");
+            ui.replayOpenMap();
+            mode.moveCity().beginMove();
+            call("pin", new Class<?>[] {boolean.class}, true);
+            return null;
+        });
+    }
+
+    /** One real replay step followed by the loader's own island readiness check, in the same FX turn. */
+    public boolean replayHatchMonth(int month) throws Exception {
+        return fx(() -> {
+            replayMode().showMonth(month);
+            call("keepUp", new Class<?>[] {});
+            long before = MapView.WORKER.asked();
+            boolean loaded = (Boolean) call("islandsLoaded", new Class<?>[] {});
+            return loaded && MapView.WORKER.asked() == before;
+        });
+    }
+
+    public boolean replayQuick() throws Exception { return fx(() -> !replayMode().moveCity().wholeMonth()); }
+    public void endReplayPin() throws Exception { fx(() -> { call("pin", new Class<?>[] {boolean.class}, false); replayMode().moveCity().endMove(); return null; }); }
 }

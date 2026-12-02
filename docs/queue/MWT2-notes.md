@@ -18,6 +18,8 @@ Reproduced before production edits on main `62a04e49b`, using MapWaitCheck's Ear
 
 These are controlled waits demonstrating the causal path, not measurements of the laptop's normal disk. The helper's original logs are `../mwt2-trace/target/probe-run.log` and `target/checks/MapWaitCheck.log` there. The build ghost's `MapView.under()` returned “the map is being drawn” in 1 ms, with zero FX reads under the same gate; its ground-reading path is left alone.
 
+`-Dmwt2.probe=true` retains the deliberately negative probe: it calls the legacy pure readers on FX and is expected red even on this branch. The normal harness exercises the repaired event paths and keeps all original MWT1 sections.
+
 The first `./batch-check.sh --fast` passed: compile, generated maps, zero firm stale findings, zero changed tree entries. The implementation's first compile caught a local-variable name clash, corrected. Finished verification is recorded below.
 
 ## What changed
@@ -27,6 +29,10 @@ The first `./batch-check.sh --fast` passed: compile, generated maps, zero firm s
 `ui/MapRead` owns one current request ticket. Copied inputs go to the existing normal-priority `city-map` worker, superseded queued jobs are skipped, and a queued FX callback publishes only the current ticket. An error ends that request without a frame-by-frame retry. Leaving the map or starting a ghost forgets pointer tickets without interrupting a disk read. MapView wakes itself when answers arrive; the offer card's pending state makes its existing synchronization fill the card once. No shared Pieces or Frame method was changed.
 
 No model arithmetic, random draws, stored figures or save format changed; no ensemble is owed. The CityLand overload delegates to exactly the existing count, and Geology's construction and tables are unchanged. Its cache now publishes a complete instance after reading outside the monitor.
+
+## Builder review of the helper's checks
+
+The review sharpened four fixtures: hold the pointer inside the world's first build rather than its earlier terrain read, so substituting the shared world really blocks the month's monitor; retain complete UI answers while making the underlying file cold again, so a cached redraw cannot hide a restored FX read; use an actual free field and a measured parcel with nonempty fields, rings and type counts; and record maps in four scratch replay months, including changed island ground and a home-only month, then drive real replay quick steps. The loader is checked through `lacksNothing()` as well as its island-read helper. No old assertion or timing budget was weakened.
 
 ## Calls
 
