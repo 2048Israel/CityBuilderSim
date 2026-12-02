@@ -127,6 +127,9 @@ city builds on the ground it has.
   "known red only, 5 harnesses", exit 3. Over 0.9.247 the pick is 121 of 291: BooksPanelCheck and PanelPagesCheck (new with
   0.9.246) passed there too (exit 0). Before the merges, over 0.9.244, the pick's 118 of 286 ran whole: "known red only, 14 harnesses". The
   pick's review line: "not needed - no money, saves or threading in the diff".
+- **Over 0.9.249 (UX7, faa63a8c8), the last merge:** `--fast` exit 0; LongPlaytest, MapCheck and PlanCheck on the box, exit 3, main's
+  known reds only, the 2,400 months' watch as above (0 moved, 82 off a mine's ground, 0 back on a field). The pick is 122 of 292,
+  the same names as over 0.9.248 (FinancesPanelCheck exit 0 there). Not ALL: no dry run.
 
 ## The review (REV-DM5 on dcc1be488: SHIP, no P1)
 
