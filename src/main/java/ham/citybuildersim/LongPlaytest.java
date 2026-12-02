@@ -1571,6 +1571,8 @@ public class LongPlaytest {
     /** One window of the run: TradeFoot's bridge kept over it, and the materials' take against what was bought abroad. */
     static final class TradeWindow {
         final PartnersCheck.Bridge bridge = new PartnersCheck.Bridge();
+        /** ...and SalesFoot's (CCB1): each sector's goods in the trade record against its books on show, the law across months asked of every sector and side. */
+        final SectorStatementCheck.SalesBridge sales = new SectorStatementCheck.SalesBridge();
         /** Months the materials were read in, and of them those the builders' book held the forecast down in. */
         int materialMonths, bookMonths;
         /** Over the months read: the market's newest take, the units bought abroad (PartnerTrade's imports), and the last month's. */
@@ -1606,11 +1608,15 @@ public class LongPlaytest {
         boolean book = plans != null && plans.forecastTerms(g.getSectors().materials(), market).book();
         if (young) youngTown.see(month, foot, unit, newest, imports, book);
         if (big) bigCity.see(month, foot, unit, newest, imports, book);
+        // ...and the sectors' goods in the trade record against their books (CCB1): see SalesFoot.
+        List<SalesFoot> sales = SalesFoot.of(g);
+        if (young) youngTown.sales.see(sales, unit);
+        if (big) bigCity.sales.see(sales, unit);
     }
 
-    /** The run's two windows, printed and judged: called once, at the end, before the findings are printed and counted. */
+    /** The run's two windows, printed and judged (TPF1, MTI1 and CCB1): called once, at the end, before the findings are printed and counted. */
     static void tradeFootOverTheRun(PrintStream out, int endMonth) {
-        out.println("\n--- TPF1 and MTI1: the partners' month and the investors' count, on the young town and the big city ---\n");
+        out.println("\n--- TPF1, MTI1 and CCB1: the partners' month and the investors' count, and the sectors' goods against the trade record, on the young town and the big city ---\n");
         tradeWindow(out, endMonth, "the young town (months up to " + YOUNG_TOWN_MONTHS + ")", "young town", youngTown, false);
         tradeWindow(out, endMonth, "the big city (the last " + BIG_CITY_MONTHS + " months of the run, after month " + (TARGET_MONTHS - BIG_CITY_MONTHS) + ")", "big city", bigCity, true);
     }
@@ -1635,6 +1641,20 @@ public class LongPlaytest {
         }
         if (servicesExpected && b.read > 0 && b.services == 0) {
             flag(endMonth, "TPF1: no month's services fired in the " + word, "no month's statements bought or sold abroad without a good behind it: " + b.counts());
+        }
+        SectorStatementCheck.SalesBridge s = w.sales;
+        out.println("    the sectors' goods against the trade record: " + s.counts());
+        out.println("      the first first trading month: " + s.example());
+        for (String failure : s.failures) out.println("    the sales law failed: " + failure);
+        if (s.read == 0 || s.across == 0) {
+            flag(endMonth, "CCB1: the bridge was never asked in the " + word, "no two months of the window had the sectors' goods and books to read: " + s.counts());
+        } else if (s.failed > 0) {
+            flag(s.firstFailure, "CCB1: a sector's goods did not bridge from the trade record to its books in the " + word, s.failed + " of " + s.across + " sector-month(s) asked failed (sold "
+                    + s.soldFailed + ", bought " + s.boughtFailed + "); the worst miss, month " + s.worstMonth + ": " + s.worstText + "; the first: " + String.join(" | ", s.failures),
+                    Double.isNaN(s.worst) ? 1 : s.worst);
+        }
+        if (s.across > 0 && s.apart == 0) {
+            flag(endMonth, "CCB1: no sector's record and books parted in the " + word, "the sold side's trade record and books never differed by more than a tolerance: " + s.counts());
         }
         double slack = MATERIALS_SLACK * w.materialMonths;
         if (w.take < w.bought - w.lastBought - slack) {

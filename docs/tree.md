@@ -717,6 +717,13 @@ adds its line here, not in `CLAUDE.md`.
                                    both, against ForeignAccounts' month, the bridge to the cent. Read
                                    between months; held by PartnersCheck 9 and LongPlaytest's TPF1 and
                                    MTI1 section on the young town and the big city
+        SalesFoot.java             a sector's goods in the trade record against its books (batch CCB1, built
+                                   in MTI1, 2026-12-02): per side, the month's fills, Retail's resale the
+                                   markets never record (the pump, the homes' fuel), what was booked since
+                                   the strike and what the statement on show took late of last month's,
+                                   against the statement's goods, the bridge to the cent. Held by
+                                   SectorStatementCheck's CCB1 section and LongPlaytest's TPF1, MTI1 and
+                                   CCB1 section
         TradeLanes.java            the city's trade as routes on the map, without the toolkit (batch WN3,
                                    slice C; docs/studies/spec-nations.md 8, board 1): the partners over
                                    MIN_LANE as a tree of great-circle lanes from the city, a partner joining
