@@ -1566,6 +1566,27 @@ notes, recompute committed pick, then restore exactd29 and TOUCH timestamp
 for genuine recompile (old backup timestamp must not reuse f04 classes).
 Proceed to first native candidate proof; no unmodified baseline repeat.
 
+### After-boot first Kept call — no native execution
+
+The first candidate call at05:38 is TERMINAL1, classified
+ZERO_NATIVE_RESOURCE_CALL, not a model or harness verdict. Preflight box
+was free; SFP1 reserved it during the91s genuine candidate compile. Normal
+selection fell back to laptop43%, and the target-only parent correctly
+declined local AllChecks-f because tracked child admission remains85.
+There is NO fresh Kept log and all11 target outcomes remain unmeasured.
+Compile0, Maps0 and Stale0firm/223soft; exactd29 source, all Java/resources,
+runner and env manifests are unchanged. ControllerWindows37996,
+timeoutWindows33944/session40515 are ended. Evidence:
+`target/ht1-h/kept-early-issue/normal-1/report.md` and complete receipts.
+★ Retry only after a meaningful resource change; no native-baseline repeat,
+law relaxation, manual reservation or forced-laptop workaround.
+
+Merge main76d154f91 after all jobs end: only QUEUE.md and the KBQ1 brief
+were added beyond0.9.251, no Java/resources/runner changes. KBQ1 owns an
+unchanged book-panel draw creating a node (HCT1 full Kept section58,m5510).
+Do not infer that red here without actual execution. This records-only
+merge needs no unchanged-model rerun; candidate proof remains pending.
+
 ### DM5 map-plan main integration — 0.9.250
 
 Starter mail20261202-030857-079-orchestrator-e2e7 (read/done) announces
