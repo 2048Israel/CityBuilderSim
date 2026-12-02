@@ -94,6 +94,7 @@ public final class MapWaitCheck {
         window(fixture);
         pointerReads(fixture);
         pointerWindow(fixture);
+        listedCardWindow(fixture);
         islandReplay(fixture);
     }
 
@@ -1633,6 +1634,103 @@ public final class MapWaitCheck {
         check("fixture: the parcel has positive site counts by type", sites > 0);
         out.printf("MWT2 nonempty answers: %s cell=%d index=%d plot=%d,%d pointFields=%d rings=%d typedSites=%d%n",
                 sample.kind(), sample.cell(), sample.index(), x, y, point.fields().size(), offers.rings().size(), sites);
+    }
+
+    /** The funding fixture has its own scratch city, so its default cannot affect another map law. */
+    static void listedCardWindow(byte[] fixture) throws Exception {
+        String id = EarthTerrain.use(EarthData.of(fixture, 1 << 20, null));
+        LandmassCheck.City c = new LandmassCheck.City("mwt2-listed-card", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
+        for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> c.g.toggleNextMonth());
+        Deposit field = freeField(c.g.getCityLand());
+        check("fixture: the separate listed-card city has a real free field", field != null);
+        if (field == null) return;
+        MapWaitBench b = new MapWaitBench(c.g);
+        try {
+            check("fixture: the separate listed-card window settles and opens the land office", b.settle(false) && b.landOffice());
+            listedCard(fixture, c, b, field);
+        } finally {
+            b.close();
+            b.settle(false);
+        }
+    }
+
+    /** Real owned ground north of a field causes GridOffers' normal frontier listing to include that field. */
+    static LandParcel listedField(LandmassCheck.City c, Deposit f) {
+        LandmassCheck.quietly(() -> {
+            long block = 1L << c.lm.getMarket().getLevel();
+            c.lm.buyRectForTest(f.x() - 1, f.y() - block, f.x(), f.y() - block + 1, c.g.getMonth());
+            c.lm.getMarket().reset();
+            c.lm.updateMarket(c.g.getPopulationManager().getPopulation());
+        });
+        for (LandParcel p : c.lm.getMarket().getListing()) {
+            if (p.getId() > 0 && p.contains(f.x(), f.y()) && p.getSites(f.kind()) > 0) return p;
+        }
+        return null;
+    }
+
+    /** A positive single offer also takes the office's row path, and Enter uses exactly the card's complete answer. */
+    static void listedCard(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Deposit field) throws Exception {
+        LandParcel listed = listedField(c, field);
+        check("fixture: the normal market lists a positive-id offer containing the real field", listed != null && c.lm.getMarket().getListing().contains(listed));
+        if (listed == null) return;
+        CityLand land = c.g.getCityLand();
+        LandReads.Offers wanted = new LandReads(land.key()).offers(land.copy(), List.of(listed));
+        long sites = 0;
+        for (long[] counts : wanted.types().values()) for (long n : counts) sites += n;
+        check("fixture: the single listed offer really has positive sites by type and field rings", sites > 0 && !wanted.rings().isEmpty());
+        out.printf("MWT2 listed card: id=%d field=%s plot=%d,%d typedSites=%d rings=%d%n", listed.getId(), field.kind(), field.x(), field.y(), sites, wanted.rings().size());
+        double cash = c.g.getCash();
+        boolean vault = c.g.isLandPaidFromVault();
+        Gate gate = null;
+        try {
+            MapWaitBench.fx(() -> {
+                c.g.setCashForTest(0);
+                c.g.setLandPaidFromVault(true);
+                c.g.getDebtManager().markForeignDefault();
+                return null;
+            });
+            b.settle(false);
+            check("fixture: the listed card needs funding and has no automatic loan", b.fundingOnly(listed.getId()));
+            gate = coldInputs(fixture, b);
+            Run<Object> show = Run.start("single listed card", () -> { b.showOffer(listed.getId()); return null; });
+            boolean returned = inputReturns(show, gate);
+            check("a single positive listed card returns while its field read is held", returned && gate.stuck(1));
+            check("the positive listed card waits for its entire field answer", returned && b.readPending("offerRead") && b.rings().isEmpty());
+            MapWaitBench.PurchaseState before = returned ? b.purchaseState() : null;
+            Run<Object> enter = null;
+            if (returned) {
+                enter = Run.start("Enter on held listed card", () -> { b.enterOffer(); return null; });
+                returned = inputReturns(enter, gate);
+                check("real Enter returns while the selected listed card's fields are held", returned && gate.stuckNow() > 0);
+                check("Enter on a half-read card leaves purchases, cash, receipt and card untouched", returned && before.equals(b.purchaseState()));
+            }
+            gate.letGo();
+            check("the listed-card input finishes after the read is released", show.ends() && show.threw == null && (enter == null || enter.ends() && enter.threw == null));
+            b.settle(false);
+            check("the complete current positive listed offer is shown without further input", b.offerVisible() && b.offerIds().equals(List.of(listed.getId()))
+                    && Arrays.deepEquals(b.rings().toArray(), wanted.rings().toArray()));
+            check("the listed offer's rows and type words read nothing on FX", fxReads(gate) == 0);
+            Object retained = b.offerAnswer();
+            gate = coldRetained(fixture);
+            Run<Object> redraw = Run.start("retained listed card", () -> { b.redrawOffer(); return null; });
+            returned = inputReturns(redraw, gate);
+            check("a cold retained positive listed card redraw reads no row sites or field types on FX", returned && fxReads(gate) == 0 && retained == b.offerAnswer() && !b.readPending("offerRead"));
+            gate.letGo();
+            redraw.ends();
+            gate = coldRetained(fixture);
+            Run<Object> readyEnter = Run.start("Enter on retained listed card", () -> { b.enterOffer(); return null; });
+            returned = inputReturns(readyEnter, gate);
+            check("real Enter on a cold retained current card reads no field sites or types on FX", returned && fxReads(gate) == 0);
+            gate.letGo();
+            check("ready Enter completes and routes the actual selected offer to funding", readyEnter.ends() && readyEnter.threw == null && b.fundingFor(List.of(listed.getId())));
+            check("the unaffordable Enter route makes no land purchase or cash change", before != null && b.purchaseState().purchased() == before.purchased() && c.g.getCash() == before.cash());
+        } finally {
+            if (gate != null) gate.letGo();
+            MapWaitBench.fx(() -> { c.g.setCashForTest(cash); c.g.setLandPaidFromVault(vault); return null; });
+            b.landOffice();
+            b.closeOffer();
+            b.settle(false);
+        }
     }
 
     static Deposit freeField(CityLand land) {

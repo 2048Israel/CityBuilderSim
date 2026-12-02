@@ -331,6 +331,51 @@ public final class MapWaitBench {
         fx(() -> { answer.forget(); back.removeFirst().run(); return null; });
         checks.put("a late answer after the pointer leaves neither installs nor wakes it", get(answer, "answer") == null && ready.get() == before && !fx(answer::pending));
         checks.putAll(pinLifecycle());
+        checks.putAll(queuePressure());
+        return checks;
+    }
+
+    /** Pointer motion while a disk read is held retains one queued job, whose input is the latest when it starts. */
+    private static java.util.Map<String, Boolean> queuePressure() throws Exception {
+        java.util.Map<String, Boolean> checks = new java.util.LinkedHashMap<>();
+        java.util.Deque<Runnable> work = new java.util.concurrent.ConcurrentLinkedDeque<>(), back = new java.util.concurrent.ConcurrentLinkedDeque<>();
+        java.util.concurrent.atomic.AtomicInteger copies = new java.util.concurrent.atomic.AtomicInteger(), reads = new java.util.concurrent.atomic.AtomicInteger(), ready = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.CountDownLatch in = new java.util.concurrent.CountDownLatch(1), go = new java.util.concurrent.CountDownLatch(1);
+        MapRead<Integer> answer = new MapRead<>(work::add, back::add, ready::incrementAndGet);
+        fx(() -> answer.get(-1, () -> () -> {
+            in.countDown();
+            try { go.await(ANSWERS_S, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            return -1;
+        }));
+        Thread old = new Thread(work.removeFirst(), "held map queue pressure");
+        old.start();
+        int last = 256;
+        try {
+            checks.put("fixture: queue pressure starts with a worker held in its read", in.await(ANSWERS_S, TimeUnit.SECONDS));
+            int peak = fx(() -> {
+                int maximum = 0;
+                for (int key = 0; key <= last; key++) {
+                    int value = key;
+                    answer.get(key, () -> {
+                        if (!Platform.isFxApplicationThread()) throw new AssertionError("copy made off FX");
+                        copies.incrementAndGet();
+                        return () -> { reads.incrementAndGet(); return value; };
+                    });
+                    maximum = Math.max(maximum, work.size());
+                }
+                return maximum;
+            });
+            checks.put("many distinct pointer keys keep at most one queued worker job while an older read is held", peak == 1 && work.size() == 1 && copies.get() == last + 1 && reads.get() == 0);
+            go.countDown();
+            old.join(ANSWERS_S * 1000L);
+            while (!work.isEmpty()) runRead(work.removeFirst());
+            fx(() -> { while (!back.isEmpty()) back.removeFirst().run(); return null; });
+            Integer newest = fx(() -> answer.get(last, () -> { throw new AssertionError("latest key copied twice"); }));
+            checks.put("the queued job claims the latest input without reading intermediate pointer keys", newest != null && newest == last && reads.get() == 1 && ready.get() == 1 && !fx(answer::pending));
+        } finally {
+            go.countDown();
+            old.join(ANSWERS_S * 1000L);
+        }
         return checks;
     }
 
@@ -397,6 +442,26 @@ public final class MapWaitBench {
     }
 
     public void closeOffer() throws Exception { fx(() -> { call("hideBuyCard", new Class<?>[] {}); return null; }); }
+    public record PurchaseState(double cash, int purchased, boolean receipt, Object bought, List<?> card, List<Integer> ids) { }
+    public PurchaseState purchaseState() throws Exception {
+        return fx(() -> new PurchaseState(g.getCash(), g.getLandManager().getBlocksPurchased(), (Boolean) get(map(), "receiptShown"), get(map(), "bought"),
+                List.copyOf(((javafx.scene.layout.VBox) get(map(), "buyBox")).getChildren()), ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).live(g)));
+    }
+    /** Enter through the same Scene filter as a real key, including its typing/card routing. */
+    public void enterOffer() throws Exception {
+        fx(() -> {
+            canvas().requestFocus();
+            javafx.event.Event.fireEvent(stage.getScene().getRoot(), new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", javafx.scene.input.KeyCode.ENTER, false, false, false, false));
+            return null;
+        });
+    }
+    public boolean fundingOnly(int id) throws Exception {
+        return fx(() -> { LandScreen.MapCard card = ui.landScreen.mapCard(List.of(id)); return card != null && card.funding() && card.loans().isEmpty(); });
+    }
+    public boolean fundingFor(List<Integer> ids) throws Exception {
+        return fx(() -> "showLandFunding".equals(ui.currentScreen) && (Boolean) get(map(), "backFromFunding")
+                && get(map(), "bought") != null && ids.equals(get(get(map(), "bought"), "ids")));
+    }
     public boolean offerVisible() throws Exception { return fx(() -> ((javafx.scene.Node) get(map(), "buyBox")).isVisible()); }
     @SuppressWarnings("unchecked") public List<double[]> rings() throws Exception { return fx(() -> List.copyOf((List<double[]>) get(map(), "rings"))); }
     public boolean readPending(String name) throws Exception { return fx(() -> ((MapRead<?>) get(map(), name)).pending()); }
