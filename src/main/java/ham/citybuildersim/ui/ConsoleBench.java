@@ -50,7 +50,13 @@ public final class ConsoleBench {
             section(checks, "console layout", () -> layout(bench, checks));
             section(checks, "console figures", () -> figures(game, bench, checks));
             section(checks, "console actions", () -> actions(game, bench, checks));
-        } finally { bench.shut(); }
+        } finally {
+            Node oldRoot = bench.read(() -> bench.ui().stagePane);
+            checks.that("the console fixture owns a drawing scene before closing", bench.read(() -> oldRoot.getScene() != null));
+            bench.shut();
+            checks.that("closing the console window detaches its old drawing scene", bench.read(() -> oldRoot.getScene() == null));
+        }
+        section(checks, "quick build and the card ordering one building", () -> quickBuild(checks));
         section(checks, "console and Finances booking the same money", () -> money(checks));
         section(checks, "a zero-coupon bill's terms on the debt card", () -> discountBill(checks));
         return checks.fails;
@@ -371,17 +377,6 @@ public final class ConsoleBench {
         checks.that("the ticket's whole-page door carries the same ask into Finances", bench.read(() -> "Borrow".equals(bench.ui().financesScreen.financeArea)
                 && bench.ui().financesScreen.borrowScreen.ask().equals(ask)) && !bench.read(() -> bench.ui().frame.ticket.showing()));
         bench.open("ground", null, null);
-        Node tile = bench.read(() -> nodes(console(bench).wings.getChildren().getFirst()).stream()
-                .filter(n -> n.getAccessibleText() != null && n.getOnMouseClicked() != null
-                        && game.getBuildingManager().getTemplateByName(n.getAccessibleText()) != null).findFirst().orElse(null));
-        checks.that("the quick-build fixture has a real UX7 building tile", tile != null);
-        if (tile != null) {
-            String kind = tile.getAccessibleText();
-            click(bench, () -> tile);
-            checks.that("the quick-build tile starts placing its own kind", bench.read(() -> bench.ui().buildScreen.placing.kind() != null
-                    && kind.equals(bench.ui().buildScreen.placing.kind().getName())));
-            bench.key(KeyCode.ESCAPE);
-        }
         press(bench, () -> console(bench).wings, "More ›");
         checks.that("More opens Build's Overview in the panel", BuildScreen.SCREEN.equals(bench.screen()) && "panel".equals(bench.mode())
                 && bench.read(() -> "Overview".equals(bench.ui().buildScreen.buildCategory)));
@@ -429,6 +424,80 @@ public final class ConsoleBench {
         checks.that("the zoom's lens button opens the short lens list", bench.read(() -> words(console(bench).card).containsAll(List.of("Power and wires", "Water", "Freight", "Land and zoning", "Districts"))));
         picture(bench, "-lens-list");
         press(bench, () -> console(bench).card, "×");
+    }
+
+    /** The two real controls order one on identical played towns; no funded quote or building law is copied here. */
+    private static void quickBuild(Checks checks) throws Exception {
+        Game quickCity = FollowBench.fx(() -> moneyFixture("console-build-one"));
+        Game cardCity = FollowBench.fx(() -> moneyFixture("console-card-build-one"));
+        for (Game city : List.of(quickCity, cardCity)) {
+            GamePrefs prefs = GamePrefs.load(city.getGameFiles());
+            prefs.setFullScreen(false);
+            prefs.setConstructionOpen(false);
+            prefs.setConsoleWing(true, ConsoleWing.QUICK_BUILD);
+            prefs.save(city.getGameFiles());
+        }
+        FrameBench quick = new FrameBench(quickCity), card = new FrameBench(cardCity);
+        try {
+            Node tile = quick.read(() -> nodes(console(quick).wings.getChildren().getFirst()).stream()
+                    .filter(n -> n.getAccessibleText() != null && n.getOnMouseClicked() != null)
+                    .filter(n -> {
+                        BuildingsTemplate t = quickCity.getBuildingManager().getTemplateByName(n.getAccessibleText());
+                        if (t == null) return false;
+                        java.util.Map<BuildingsTemplate, Long> run = java.util.Map.of(t, 1L);
+                        BuildCard.Verdict v = BuildCard.verdict(quickCity, t, 1);
+                        return v.kind() == BuildCard.VerdictKind.MONTHS && v.quote().total > 0 && v.quote().months > 0
+                                && quickCity.buildRunAhead(run) == 1 && quickCity.buildFundingGap(run) == 0;
+                    }).findFirst().orElse(null));
+            checks.that("the quick-build fixture has an affordable, placeable real tile", tile != null);
+            if (tile == null) return;
+            String kind = tile.getAccessibleText();
+            BuildingsTemplate qt = quickCity.getBuildingManager().getTemplateByName(kind);
+            BuildingsTemplate ct = cardCity.getBuildingManager().getTemplateByName(kind);
+            BuildOrder beforeQuick = quick.read(() -> buildOrder(quickCity, qt));
+            BuildOrder beforeCard = card.read(() -> buildOrder(cardCity, ct));
+            checks.that("Build 1 starts from identical legitimate cash and construction queues",
+                    cent(beforeQuick.cash(), beforeCard.cash()) && beforeQuick.yours() == beforeCard.yours()
+                            && java.util.Arrays.equals(beforeQuick.queue(), beforeCard.queue())
+                            && BuildCard.verdict(cardCity, ct, 1).kind() == BuildCard.VerdictKind.MONTHS
+                            && cardCity.buildRunAhead(java.util.Map.of(ct, 1L)) == 1
+                            && cardCity.buildFundingGap(java.util.Map.of(ct, 1L)) == 0);
+            click(quick, () -> tile);
+            checks.that("the quick tile orders exactly one immediately",
+                    quick.read(() -> BuildCard.onSite(quickCity, qt).citys() == beforeQuick.yours() + 1));
+            checks.that("the quick tile keeps the map and leaves no placement ghost",
+                    quick.read(() -> Frame.GROUND.equals(quick.ui().currentScreen)
+                            && quick.ui().buildScreen.placing.kind() == null));
+            card.read(() -> {
+                card.ui().buildScreen.openOnBuilding(BuildAdvice.categoryOf(ct).name(), kind);
+                return null;
+            });
+            settle(card);
+            String buildOne = card.read(() -> card.ui().buildScreen.orderPress(BuildCard.verdict(cardCity, ct, 1), 1, ct).main());
+            checks.that("the comparison is the selected building's actual card and Build 1 button", card.read(() ->
+                    kind.equals(card.ui().buildScreen.panel.picked) && control(card.ui().rootMenu, buildOne) != null));
+            press(card, () -> card.ui().rootMenu, buildOne);
+            BuildOrder afterQuick = quick.read(() -> buildOrder(quickCity, qt));
+            BuildOrder afterCard = card.read(() -> buildOrder(cardCity, ct));
+            checks.out.println("    Build 1 " + kind + ": console paid " + (beforeQuick.cash() - afterQuick.cash())
+                    + ", card paid " + (beforeCard.cash() - afterCard.cash()) + ", on site "
+                    + beforeQuick.yours() + " → " + afterQuick.yours() + " / " + beforeCard.yours() + " → " + afterCard.yours());
+            checks.that("the console and actual card Build 1 spend the same cash to the cent",
+                    beforeQuick.cash() > afterQuick.cash() && beforeCard.cash() > afterCard.cash()
+                            && cent(beforeQuick.cash() - afterQuick.cash(), beforeCard.cash() - afterCard.cash()));
+            checks.that("the console and actual card Build 1 add one identical construction order",
+                    afterQuick.yours() == beforeQuick.yours() + 1 && afterCard.yours() == beforeCard.yours() + 1
+                            && java.util.Arrays.stream(afterQuick.queue()).sum() == java.util.Arrays.stream(beforeQuick.queue()).sum() + 1
+                            && java.util.Arrays.stream(afterCard.queue()).sum() == java.util.Arrays.stream(beforeCard.queue()).sum() + 1
+                            && java.util.Arrays.equals(afterQuick.queue(), afterCard.queue()));
+            checks.that("the card's Build 1 also leaves no placement ghost", card.read(() -> card.ui().buildScreen.placing.kind() == null));
+        } finally { quick.shut(); card.shut(); }
+    }
+
+    private record BuildOrder(double cash, long yours, long[] queue) { }
+
+    private static BuildOrder buildOrder(Game city, BuildingsTemplate t) {
+        return new BuildOrder(city.getCash(), BuildCard.onSite(city, t).citys(), city.getBuildingManager().getUnderConstructionById().clone());
     }
 
     /** Reuse BorrowCheck's bidders and town rather than copying how a bank is given room. */

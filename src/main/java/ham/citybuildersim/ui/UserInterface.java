@@ -6563,6 +6563,11 @@ public class UserInterface extends Application {
         scene.addPostLayoutPulseListener(() -> pace.redrawEnded());    // not pace::redrawEnded: that binds the pace of this call, and the field is not final (UP7b)
         clock = new javafx.animation.AnimationTimer() {
             @Override public void handle(long now) {
+                // A disposed window no longer owns this scene; a harness may close it while the toolkit serves another window.
+                if (stage == null || stage.getScene() != scene) {
+                    stop();
+                    return;
+                }
                 if (lastFrame == 0) { lastFrame = now; return; }
                 double dt = (now - lastFrame) / 1e9;
                 lastFrame = now;
