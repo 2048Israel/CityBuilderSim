@@ -252,14 +252,15 @@ public class EducationCheck {
 
     /**
      * Students put into a course and into the town's books (FS16): finishing()'s cohort, and then the population manager told who is out of
-     * the supply (Education.getStudying()) and the families who the students are (setSeekers()), as the month before would have left them.
+     * the supply (Education.getStudying()) and the families who the students are (setSeekers(), told the housed out of work as the month
+     * tells it, since HF1 keeps only the alone of them), as the month before would have left them.
      * True if the cohort now holds the students.
      */
     static boolean seeded(Game g, EducationType type, double students, int monthsLeft) {
         Education ed = g.getEducation();
         boolean held = finishing(ed, type, students, monthsLeft);
         g.getPopulationManager().setStudying(ed.getStudying());
-        g.getFamilies().setSeekers(g.getFamilies().getSeekers(FamilyModel.Seeker.UNEMPLOYED), g.getPopulationManager().getStudyingTotal());
+        g.getFamilies().setSeekers(g.getUnemployment().getHoused(), g.getPopulationManager().getStudyingTotal());
         return held;
     }
 

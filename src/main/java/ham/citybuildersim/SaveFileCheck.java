@@ -4117,7 +4117,9 @@ public class SaveFileCheck {
             order(g, "Bakery", 3, true);
             order(g, "Coal Power Plant", 2, true);
             order(g, "Water Treatment Plant", 1, true);
-            g.simulateMonths(12);
+            g.simulateMonths(11);
+            if (!played.isUnfitted()) handCars(g);   // its drivers (handCars(), HF1)
+            g.simulateMonths(1);
             return g;
         });
         assertTrue("fixture (" + kind + "): the other city's " + (played.isUnfitted() ? "homes burnt fuel" : "drivers burnt fuel and its bank carries the world's lending") + ", the loaded one's neither",
@@ -4162,6 +4164,20 @@ public class SaveFileCheck {
         bits("...and reads as none bought", old.getLandManager().getLandPurchasesThisMonth(), 0);
         bits("...nor any dollar of it", old.getForeignAccounts().getLandUsdPending(), 0);
         bits("...the plot its own", old.getLandManager().getOwnedSqFt(), live.getLandManager().getOwnedSqFt());
+    }
+
+    /*
+     * The played town's drivers, handed their cars (HF1, 2026-12-02). The town of 300 Houses bought no car in its first year on HF1's
+     * path: a cell wants a whole car a month or none (HouseholdBalance's want, floored), and at CAR_ADOPTION a cell under fifty
+     * households never wants one; main's town bought its first at month 8 only because a layoff pooled 94 households in the one
+     * out-of-work cell, whose cushion read nothing, and HF1 keeps the out of work at their families' tables. So the town's working
+     * cells are handed the cars whole, as Forms1900Check hands its town (FC2): half a car a grown-up, one at most. The drivers are then
+     * the town's commuters with a car, whatever the cell sizes its path brought.
+     */
+    static void handCars(Game g) {
+        for (Household c : g.getHouseholdBalance().cells()) {
+            if (!c.isEmpty() && c.row() < Household.RETIRED_ROW) c.cars = 0.5 * Math.min(1, c.grownUps());
+        }
     }
 
     static void groundForAPlant(Game g) {

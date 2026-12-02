@@ -1574,7 +1574,9 @@ public class NewGameCheck {
         }, g -> g.getDenomination().getUnit() == Denomination.FACTORS[1]);
         after(root, "1900 on gold", gold, plain, g -> { town(g); g.simulateMonths(A_YEAR_ON); },
                 g -> g.getHomeFuel().getBill() > 0 && g.getFounding().isUnfitted());
-        after(root, "today's city, and the next in 1900 on gold", plain, gold, g -> { town(g); g.simulateMonths(A_YEAR_ON); },
+        // Its drivers are handed their cars a month before the year is out (SaveFileCheck.handCars(), HF1): on HF1's path the town bought none.
+        after(root, "today's city, and the next in 1900 on gold", plain, gold,
+                g -> { town(g); g.simulateMonths(A_YEAR_ON - 1); SaveFileCheck.handCars(g); g.simulateMonths(1); },
                 g -> g.getMotoring().getFuelBill() > 0 && !g.getFounding().isUnfitted());
         after(root, "another money, ground and world", Founding.custom("Arden", 62_500, 12_500, .05)
                         .withCurrency(Currency.typed("Arden crown", "ARC")).withWorldSeed(77).withPath(Nations.Path.RANDOM, 7), plain,
