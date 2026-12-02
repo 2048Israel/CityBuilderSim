@@ -4,12 +4,23 @@ Builder: Codex (GPT-6.1-Sol), branch `batch/LQ2`, initially main
 `0b0ed123e` (0.9.245), 2026-12-01.
 
 Status, 2026-12-02: the complete matched experiment passes the real-world
-value-added/jobs median test. Its spending/financial-wealth readings exceed
+value-added/jobs median test. Its spending/wealth-base readings exceed
 the three-case baseline range as recorded below. In mail `081331-805`, the
 orchestrator explicitly restates that range as a screen, not a release law:
 **the 80 is the judge**. Fixed values, all conservation/save laws and M1/F1
-hard stops remain unchanged. Code and owning proofs are complete; prepare
-provisional mends for the stranger's review. No ensemble or dry run has run.
+hard stops remain unchanged. Code and owning proofs are complete. The
+stranger found one P1 in the wealth-comparison record; its text-only mend
+awaits the orchestrator's read. No ensemble or dry run has run.
+
+P1 record correction, 08:45: the probe's `nw/gdp` field measures the
+spending rule's wealth base, not aggregate financial net worth. It sums
+the household-weighted positive part of each cell's savings + converted
+foreign holdings + government paper + bonds less revolving debt. Negative
+cell positions are dropped; company shares, student loans and mortgages
+are omitted. All wealth-base labels below use this definition, including
+historical measurements. Raw field names, data and receipts are unchanged.
+No matching real comparator has been established; the Canadian comparison
+is withdrawn. The 80 judges the movement.
 
 ## Scope and calls
 
@@ -346,7 +357,7 @@ report.py `city_line` formulas and the median of yearly ratios:
 | Luxury Retail workers / staffed posts | 3.3686% |
 | Luxury Retail payroll / value added | 12.8065% |
 | Luxury spend / GDP | 6.5754% |
-| Household net worth / GDP | 1.9831 years |
+| Spending-rule wealth base / GDP | 1.9831 years |
 | Annual mean charged multiple | 1.867875 |
 
 These values **do not meet** the old study's 5–8% / 4–6% forecast bands or
@@ -413,16 +424,16 @@ snapshot, gives these common-window medians (181 yearly ratios, months
 | Luxury workers / staffed posts | 2.4296% | 3.3686% | 2.2294% |
 | Luxury payroll / value added | 12.1382% | 12.8065% | 12.2765% |
 | Luxury spend / GDP | 6.0250% | 6.5754% | 4.9976% |
-| Household net worth / GDP | 1.8608 years | 1.9831 years | 1.5671 years |
+| Spending-rule wealth base / GDP | 1.8608 years | 1.9831 years | 1.5671 years |
 | Annual mean charged multiple | 1.871117 | 1.867875 | 1.871850 |
 
 Seed 0's longer m240–m3996 window (314 yearly ratios) gives value added
 3.8645%, workers 3.9813%, payroll/value added 13.6585%, spend 9.2924%,
-net worth/GDP 2.5070 years, and charged multiple 1.846992. None of the
+wealth base/GDP 2.5070 years, and charged multiple 1.846992. None of the
 common-window value-added/worker pairs meets the historical forecast bands.
 Medians of ratios are not ratios of totals, and the earlier main trace
 does not contain the columns needed for an equivalent value-added, spending
-or net-worth control. No causal conclusion is drawn from that mismatch.
+or wealth-base control. No causal conclusion is drawn from that mismatch.
 
 Rotterdam finishes month 2,405 with 2,474,560 people in 1,481 seconds.
 Its native exit is 1 solely for the registered DM5 map-movement finding,
@@ -516,12 +527,12 @@ m240–m2400) are:
 | Luxury workers / staffed posts | 3.988933% |
 | Booked luxury payroll / value added | 27.304163% |
 | Luxury spend / GDP | 6.996093% |
-| Household net worth / GDP | 1.859572 years |
+| Spending-rule wealth base / GDP | 1.859572 years |
 | Annual mean charged multiple | 1.865358 |
 
 **Both literal section-9.1 bands are missed.** Value added is 1.986796
 percentage points below 5%; workers are 0.011067 points below 4%.
-Rounding the latter to 4.0 would hide its miss. Spend and net worth are also
+Rounding the latter to 4.0 would hide its miss. Spend and wealth base are also
 below the published .139 main ranges, 13.0–19.1% and 4.5–6.6 years.
 Even interpreting the historical spread as its width does not rescue the
 wealth comparison: the old seed-1 displacement is -3.040428 years against
@@ -557,12 +568,15 @@ or successful-primary sampling-phase drift between .139 `c471e961f` and
 obsolete lockout-field adapter. NationalAccounts still returns monthly GDP;
 SectorMonth still supplies booked monthly revenue, inputs, utilities and
 payroll. Workers and staffed posts are current counts, summed consistently
-across each complete year. Financial wealth is averaged before dividing by
+across each complete year. The wealth base is averaged before dividing by
 annual GDP. No formula rescale is justified.
 
-The study's wealth is **financial** net worth: savings, converted foreign
-cash, paper and bonds, less debt. It excludes housing equity. Wages and
-transfers disposable income is also not comprehensive investment income.
+The study's stock is the **spending rule's wealth base**: the
+household-weighted sum of `max(0, savings + converted foreign holdings +
+government paper + bonds - revolving debt)` for each cell. It drops
+negative cell positions and omits company shares, student loans and
+mortgages, so it is not aggregate financial net worth. Wages and transfers
+disposable income is also not comprehensive investment income.
 The pre-existing seam between booked prior pending sales and live counter
 spending/staffing remains; it is not new in LQ2. The old hook could sample a
 refused step; the repaired hook samples each actual advance once. Historical
@@ -634,7 +648,7 @@ Source line: `docs/studies/luxury-budget.md`, section 4, value-added and jobs
 rows (BEA GDP by industry 2023–25, 4A0; BLS CES 2025 nonfarm employment).
 The exact requested dated note is added to section 9.1. The helper verifies
 the extracts and primary source references separately. **The remaining
-requirements stand**: spend and financial net worth relative to the
+requirements stand**: spend and the wealth base relative to the
 same-source main-equivalent seed spread, all three scientific cases,
 no-home spells traced, and every original check. Finish that evidence
 before the provisional mends/review handoff.
@@ -683,8 +697,8 @@ retained in the checked trees; do not claim a fresh reconstruction of them.
 
 The same-seed historical comparison is anchored by
 `docs/studies/luxury-budget/out/cmp-margin.txt`, rows 7–12. Published .139
-prototype 2 has value added 6.7%, jobs 5.4%, spend 15.0% of GDP and financial
-wealth 5.1 years of GDP; current fully fitted seed 1 has 3.013204%,
+prototype 2 has value added 6.7%, jobs 5.4%, spend 15.0% of GDP and a wealth
+base of 5.1 years of GDP; current fully fitted seed 1 has 3.013204%,
 3.988933%, 6.996093% and 1.859572 years. Its value-added and job medians are
 8.413263% and 8.300386% below the real benchmarks, inside the new bounds.
 The source audit names the changed background without allocating those
@@ -808,7 +822,7 @@ the `seed0-closed-diagnosis.json` / `seed0-known-map-*` /
 | Luxury workers / staffed posts | 2.741090% | 4.694683% |
 | Booked luxury payroll / value added | 27.846939% | 31.930920% |
 | Luxury spend / GDP | 6.117034% | 8.826796% |
-| Financial net worth / annual GDP | 2.166989 years | 2.363619 years |
+| Spending-rule wealth base / annual GDP | 2.166989 years | 2.363619 years |
 | Annual mean charged multiple | 1.876533 | 1.844013 |
 
 Against the instructed real figures, **common-window value added passes**
@@ -845,7 +859,7 @@ ten CSVs validated: 200 annual city rows, 22,843 unique cells, all six cell
 aggregates reconciled, seven consecutive 2,404-row monthly series and 46
 ordered borrow events. Its common m240–m2400 medians are value added
 2.550109%, workers 3.475393%, payroll/value added 31.546554%, spend/GDP
-5.924312%, financial wealth/GDP 1.601807 years and charged multiple 1.871333.
+5.924312%, wealth base/GDP 1.601807 years and charged multiple 1.871333.
 Both real-benchmark comparisons pass, 22.4891% and 20.1059% below the
 reference values. Both old prototype bands are missed. Kept evidence:
 `rotterdam-closed-diagnosis.json`, `rotterdam-final-medians-m240-2400.*` and
@@ -995,7 +1009,7 @@ The common window is the same 181 yearly endpoints, m240–m2400:
 | Luxury workers / staffed posts | 3.861218% | 3.988933% | +0.127716 pp |
 | Booked payroll / value added | 27.956862% | 27.304163% | -0.652699 pp |
 | Luxury spend / GDP | 5.790086% | 6.996093% | +1.206007 pp |
-| Financial net worth / annual GDP | 1.470237 years | 1.859572 years | +0.389334 years |
+| Spending-rule wealth base / annual GDP | 1.470237 years | 1.859572 years | +0.389334 years |
 | Annual mean charged multiple | 2.591842 | 1.865358 | -0.726483 |
 
 The relative changes of those medians are respectively -10.5117%, +3.3077%,
@@ -1008,7 +1022,7 @@ with their names; neither is an isolated-retail causal claim from one draw.
 
 Kept summary, commands, positive validation, negative/receipt controls and
 metric output are `target/LQ2-B1-pre-dm5-*`. **Baseline case count is one;
-the three-case spend/financial-wealth spread is incomplete.** The treatment
+the three-case spend/wealth-base spread is incomplete.** The treatment
 medians remain the previously reported values, not recomputed on a selected
 window. No model, harness law or native status changes.
 
@@ -1089,7 +1103,7 @@ The identical 181 yearly endpoints m240–m2400 give:
 | Luxury workers / staffed posts | 3.771107% | 3.475393% | -0.295713 pp |
 | Booked payroll / value added | 28.325349% | 31.546554% | +3.221205 pp |
 | Luxury spend / GDP | 5.418918% | 5.924312% | +0.505394 pp |
-| Financial net worth / annual GDP | 1.397846 years | 1.601807 years | +0.203961 years |
+| Spending-rule wealth base / annual GDP | 1.397846 years | 1.601807 years | +0.203961 years |
 | Annual mean charged multiple | 2.610258 | 1.871333 | -0.738925 |
 
 The relative changes of those medians are -19.8304%, -7.8416%, +11.3722%,
@@ -1256,7 +1270,7 @@ the exact retained evidence; no old guard, data or model law changes.
 
 The same 181 annual endpoints m240–m2400 give these **median years**:
 
-| Case | Luxury VA / GDP | Luxury jobs / staffed | Payroll / VA | Luxury spend / GDP | Financial NW / annual GDP | Charged multiple |
+| Case | Luxury VA / GDP | Luxury jobs / staffed | Payroll / VA | Luxury spend / GDP | Spending-rule wealth base / annual GDP | Charged multiple |
 |---|---:|---:|---:|---:|---:|---:|
 | B0, both off | 3.712328% | 3.897291% | 25.677169% | 6.430740% | 1.710126 years | 2.619358 |
 | T0 | 2.721931% | 2.741090% | 27.846939% | 6.117034% | 2.166989 years | 1.876533 |
@@ -1268,8 +1282,8 @@ The same 181 annual endpoints m240–m2400 give these **median years**:
 | Median of three T cases | 2.721931% | 3.475393% | 27.846939% | 6.117034% | 1.859572 years | 1.871333 |
 
 B0/T0's difference of medians is -0.990397 pp VA, -1.156201 pp jobs,
-+2.169770 pp payroll/VA, -0.313706 pp spending, +0.456863 years financial
-NW/GDP and -0.742825 charged multiple. Relative changes of those medians
++2.169770 pp payroll/VA, -0.313706 pp spending, +0.456863 years wealth
+base/GDP and -0.742825 charged multiple. Relative changes of those medians
 are -26.678588%, -29.666778%, +8.450192%, -4.878227%, +26.715173% and
 -28.359045%. The distinct median of same-endpoint T0-minus-B0 differences
 is -0.548987 pp, -0.451248 pp, -0.135671 pp, +0.585794 pp, +0.154198 years
@@ -1281,11 +1295,11 @@ The common-window main-equivalent seed ranges are:
 | Required measure | Baseline range | Outside treatments | Gap above baseline maximum |
 |---|---:|---|---:|
 | Luxury spending / GDP | 5.418918–6.430740% | T1, 6.996093% | 0.565353 percentage points |
-| Financial NW / annual GDP | 1.397846–1.710126 years | T0, 2.166989 years | 0.456863 years |
-| Financial NW / annual GDP | Same range | T1 and treatment median, 1.859572 years | 0.149446 years |
+| Spending-rule wealth base / annual GDP | 1.397846–1.710126 years | T0, 2.166989 years | 0.456863 years |
+| Spending-rule wealth base / annual GDP | Same range | T1 and treatment median, 1.859572 years | 0.149446 years |
 
 T0, T_Rdm and the treatment median are inside the spending range; T_Rdm
-is inside the financial-NW range. Thus the financial-NW condition also
+is inside the wealth-base range. Thus the wealth-base condition also
 fails under the aggregate-median interpretation, independently of the
 per-case spending miss. No rounding, full-window substitution or farm
 denominator adjustment removes these failures.
@@ -1340,21 +1354,21 @@ earning-nothing illustration intended by the brief. Replacing only the
 helper body by identity restores the former gross bases at every dynamic
 call site. No extra subtraction or own integration defect is found.
 
-The official ratio is monthly-average household **financial** NW stock
+The probe's ratio is the monthly-average **spending-rule wealth base**
 divided by annual nominal GDP. Exact matched-endpoint log identities over
 the 181 observations give the following geometric changes, treatment
 versus its own baseline:
 
-| Pair | Nominal financial NW | Nominal GDP | Financial NW / GDP | Nominal luxury spending | Retail pieces sold |
+| Pair | Nominal wealth base | Nominal GDP | Wealth base / GDP | Nominal luxury spending | Retail pieces sold |
 |---|---:|---:|---:|---:|---:|
 | Seed 0 | -35.136079% | -42.978124% | +13.752696% | -38.579298% | +5.145293% |
 | Seed 1 | -38.089375% | -47.233066% | +17.328449% | -40.967712% | +24.013940% |
 | Rotterdam | -70.149294% | -72.602596% | +8.954505% | -71.375267% | +8.326279% |
 
-Financial NW/GDP is higher at 108 / 118 / 105 of the 181 respective
-endpoints; in 65 / 78 / 88 it rises while nominal NW itself falls. The
-ratio pattern therefore does not establish rising nominal household
-wealth. These matched-year geometric summaries are a different statistic
+Wealth base/GDP is higher at 108 / 118 / 105 of the 181 respective
+endpoints; in 65 / 78 / 88 it rises while the nominal wealth base falls. The
+ratio pattern therefore does not establish a rising nominal wealth base.
+These matched-year geometric summaries are a different statistic
 from the marginal medians above. The logarithmic identity decomposes each
 matched ratio, without dividing unrelated marginal medians.
 
@@ -1393,8 +1407,8 @@ Stale 0 firm / 223 soft; captured Bash 3052 closes, admission memory 42.038%.
 
 SFP1's `SectorFlow.of()` adds an Out presentation row from existing
 `Statement.powerSold`; its actual consumers are UI/checks, with no monthly
-simulation or luxury-probe consumer. The GDP/NW/budget and observation
-sources have no incoming change. This supplies no mechanism invalidating
+simulation or luxury-probe consumer. The GDP, wealth-base, budget and
+observation sources have no incoming change. This supplies no mechanism invalidating
 the immutable matched experiment and does not itself call for a replay.
 
 Rerun SaveFileCheck because the incoming batch changed the shared harness:
@@ -1453,36 +1467,25 @@ in the 2026-10-29 BEA vintage documented in the study's sources. Thus seed
 shown against real other goods' **9.5%**, with the category difference
 explicit. Retail VA's 3.29% and jewelry's 0.34% are different comparisons.
 
-For financial net worth use the households' financial assets less **all
-financial liabilities**, excluding directly held houses and other nonfinancial
-assets. Source: Statistics Canada, [National Balance Sheet Accounts, table
-36-10-0580-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610058001),
-household sector at market value, and [GDP table 36-10-0104-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610010401),
-current prices, annual sum of four unadjusted quarterly flows.
+The spending rule's wealth base / annual GDP remains **2.167 years** in
+seed 0, **1.860** in seed 1 and the treatment median, against the baseline
+maximum **1.710**. In `LuxuryProbe.java`, lines 66 and 74, it is the
+household-weighted sum of the positive part of each cell's savings +
+converted foreign holdings + government paper + bonds less revolving debt.
+Negative cell positions are dropped; company shares, student loans and
+mortgages are omitted. The annual-average stock and annual GDP denominator
+are unchanged. This restricted numerator is not aggregate financial net
+worth, regardless of the original `nw/gdp` field name.
 
-| Reference year | Financial assets | Financial liabilities | Net financial assets | Annual nominal GDP | Financial NW / GDP |
-|---|---:|---:|---:|---:|---:|
-| Canada 2022 | C$9,190.499bn | C$2,893.808bn | C$6,296.691bn | C$2,864.159bn | **2.198 years** |
-| Canada 2025 | C$11,797.128bn | C$3,266.384bn | C$8,530.744bn | C$3,247.208bn | **2.627 years** |
-
-The near-two-years comparison is therefore dated: **2.20 in 2022**, the
-retail-margin survey's reference year; the latest complete annual reference
-is **2.63 in 2025**, not a timeless exact 2.0. Put both beside model seed 0
-**2.167 years**, seed 1 and treatment median **1.860**, and baseline maximum
-**1.710**. The older US **5.91** is total household/nonprofit net worth,
-including nonfinancial assets; it is not the financial-only comparator.
-Canada's stock is at year-end while the model uses a monthly-average stock;
-Canadian assets include insurance/pension holdings, so this is context,
-not a newly imposed exact composition-matched target.
-
-The new [derived CSV](../studies/luxury-budget/real/financial-networth-canada.csv)
-and [extractor](../studies/luxury-budget/real/make_canada_financial.py) pin the
-official bulk ZIPs read on 2026-12-02, test assets minus liabilities against
-reported net financial assets, and require all four GDP quarters. Balance
-sheet vintage is 2026-09-11; GDP vintage 2026-11-30. Sources/licence and
-vectors are in the study's source file. No runtime data or constant changes.
-Also correct the remaining CES-source caution to **seasonally adjusted**,
-matching the already verified `S` series; no employment number changes.
+**No real comparator measuring this same restricted base has been
+established. The 80 judges its movement.** The Canadian household
+net-financial-worth comparison is withdrawn: it subtracts all financial
+liabilities, including mortgages, and has different asset coverage.
+Matching annual GDP denominators cannot reconcile those numerators. The
+Canadian CSV/extractor remain a record of a different quantity; they do not
+validate this probe ratio. No Canadian ratio is placed beside these readings.
+The remaining CES-source caution was corrected to **seasonally adjusted**,
+matching the already verified `S` series; no employment number changed.
 
 #### Which arm the saved evidence identifies
 
@@ -1497,7 +1500,7 @@ in all eight traces and moves neither line.
 The saved historical **LQ2 retail-only** prototype 2 on .139 changes the
 ceiling and the same coverage/stock, with no fund change. Its retained
 `cmp-margin.txt` reports spending 13.6→12.1 / 13.0→15.0 / 19.1→17.6% and
-financial NW/GDP 4.5→3.8 / 4.9→5.1 / 6.6→7.1 years (seed 0 / seed 1 /
+wealth base/GDP 4.5→3.8 / 4.9→5.1 / 6.6→7.1 years (seed 0 / seed 1 /
 Rotterdam). This shows the margin arm can move **both** paths, with different
 directions by case. The original CSVs/completion logs were not retained;
 these are historical reports, not current 052 contribution estimates.
@@ -1512,6 +1515,23 @@ subtracted to manufacture attribution. Record that identification limit
 in the ship file; make no new run. Conditional ensemble arms remain the
 later rule if the 80's verdict changes. The read-only inventory and OP2
 trace recheck leave no job running and change no evidence.
+
+### P1 review mend: correct the wealth-base label
+
+The orchestrator's mail `20261202-084513-513-orchestrator-ed9c` relays the
+stranger's sole P1 finding and directs a record-only mend. Source inspection
+of LuxuryProbe's accumulation confirms the restricted, zero-clipped cell
+positions above. ★ Correct every descriptive probe-wealth label in these
+notes and the ship file; withdraw the mismatched Canadian comparator and
+state that no matching comparator is established. Preserve all original
+model readings, immutable raw field names, receipts and numerical evidence.
+No model, probe, constant, conservation/save law or M1/F1 rule changes.
+No simulation or JVM is run for this text-only correction. The provisional
+marker remains; mail mends for the orchestrator's read before the box's 80.
+`git diff --check` and `sh tools/known-reds.sh LQ2 docs/queue/LQ2-ship.md`
+pass; the latter output is `target/LQ2-P1-known-reds.txt`. The metadata-only
+pick remains **ALL, 293 harnesses**, with money review for TreasuryFund
+(`target/LQ2-P1-pick.txt`). No `--pick` harness run is started.
 
 ## For the manual
 

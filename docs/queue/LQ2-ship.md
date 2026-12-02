@@ -17,23 +17,21 @@ Real comparator: BEA 2025 other goods (goods less vehicles, food at home,
 energy, pharmaceutical/other medical products and tobacco), **9.5% of GDP**
 ($2,940.675bn / $30,861.292bn = 9.529%; the study's 2026-10-29 extract).
 
-Financial NW/annual GDP is **2.167 years** in seed 0 and **1.860** in seed 1
-and the treatment median, versus baseline maximum **1.710**. Real comparator:
-Statistics Canada's household financial assets less all financial liabilities,
-market value, is **2.198 years in 2022** and **2.627 in 2025** over annual
-nominal GDP. These are financial-only figures, not total wealth including
-houses; the near-two reference is dated, not a timeless exact 2.0. Sources:
-[balance sheet 36-10-0580-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610058001),
-[GDP 36-10-0104-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610010401),
-and the derived CSV/source details in docs/studies/luxury-budget/real/.
-Canada is year-end; the model is annual-average financial stock. Coverage
-also differs (including Canadian insurance/pension assets).
+The spending rule's wealth base / annual GDP is **2.167 years** in seed 0
+and **1.860** in seed 1 and the treatment median, versus baseline maximum
+**1.710**. LuxuryProbe sums the household-weighted positive part of each
+cell's savings + converted foreign holdings + government paper + bonds
+less revolving debt. Negative cell positions are dropped; company shares,
+student loans and mortgages are omitted. These readings are not aggregate
+financial net worth. No real comparator measuring this same restricted
+base has been established; the Canadian net-financial-worth comparison is
+withdrawn. The readings remain unchanged, and the 80 judges the movement.
 
 Attribution limit: current paired runs switch LQ2+RB2 together, so they
 identify the bundle, not separate contributions to these readings. LQ2
 directly changes margin/capacity; its historical .139 retail-only prototype
-moves both spending and NW paths, with signs varying by case. RB2 directly
-changes withdrawal/fiscal transfer; FundCheck proves that due identity,
+moves both spending and wealth-base paths, with signs varying by case. RB2
+directly changes withdrawal/fiscal transfer; FundCheck proves that due identity,
 and no executed RB2-only macro pair exists. The prepared retail-OFF kit is
 not a run. OP2's isolated eight traces are byte-identical. No cross-version
 subtraction or invented single-arm attribution; no new runs. Isolating
