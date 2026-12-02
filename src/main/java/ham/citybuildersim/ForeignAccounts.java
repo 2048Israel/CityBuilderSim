@@ -2784,10 +2784,18 @@ public class ForeignAccounts {
      */
     public double netForeignPosition() { return getReserves() - foreignDebt; }
 
-    /** Goods and services sold abroad. */
+    /**
+     * Goods and services sold abroad, the balance of payments' month: the audit's TRADE credits, off the sectors' statements
+     * struck at this month's start, so the trade booked since the last strike, most of it last month's. Not PartnerTrade's
+     * month, which is the one just traded and goods only: TradeFoot is the bridge between the two (TPF1).
+     */
     public double getExports() { return exports; }
 
-    /** Goods bought abroad, interest excluded. */
+    /**
+     * Goods and services bought abroad, interest excluded: the audit's TRADE debits, in getExports()' month. The services
+     * have no good and no partner behind them (a works' consumables, foreign crews, the business services' bought abroad,
+     * the licences), so it is more than the nations' figures by them, and a month behind them (TradeFoot, TPF1).
+     */
     public double tradeImports() { return imports; }
 
     /** Interest paid to foreign creditors. */
