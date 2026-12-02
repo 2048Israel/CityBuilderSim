@@ -39,3 +39,18 @@ it exposes this path but changes no model writer. The auction chart and sector
 output controls pass. SFP1 keeps the failing panel comparison rather than
 removing those six months to conceal it. This is a UI read-order fault, not a
 new money law or a reason to weaken a save or conservation assertion.
+
+REV-SFP1's SHIP review assigned these two additional, nonblocking items to
+FPA1; they are recorded here, not mended in SFP1:
+
+- N1: `SectorScreen.outputWords` recognizes the power row by repeating the
+  literal from `SectorFlow`. Share that identifier through a constant and
+  give the row a real explanatory caption, used by both caption sites.
+  Renaming the label must not silently send the row to “billed: work”.
+- N2: add a steady AuctionChart fixture with a mid-height band and face dust
+  larger than one ulp (the observed scale is 9 in 4.3 billion, about ten
+  million ulps). The current nextUp probe moves only one ulp, and Borrow's
+  watched bands sit near the edges. Require an unchanged raster to avoid a
+  repaint even when bids/face crosses a float vertex, while retaining every
+  positive changed-pixel and resize assertion. Cause the mid-height case;
+  do not wait for the played city to supply it.

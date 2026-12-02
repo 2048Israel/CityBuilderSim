@@ -293,22 +293,47 @@ current result, not an invented mechanism or a Partners code mend.
 
 ## What is next
 
-Current successor state, 2026-12-01 23:12: the complete final bounded pick
-has returned from the box on source `f70d404409`, main `62a04e49b` (0.9.249).
-All 58 native harnesses ran freshly: 55 passed; FundCheck and LongPlaytest
-have only existing known reds; KeptCheck has two newly traced reds described
-below. AU1's 122 assertions, SFP1's four row/caption assertions and Partners'
-five controlled pixel comparisons all pass. The final exact-source `--fast`
-passed (compile 128 seconds, Stale zero firm / 223 soft). The box's unchanged
-native common judge rejudges the original saved suites with the two named
-ownership records: aggregate exit 3, 55 pass / three known-failed harnesses,
-zero NEW, zero missing or extra names. True main's KeptCheck passes on its
-different fixture path, as recorded below. All owned jobs have ended; the
-verdict and `SFP1 box done` mail were sent at 23:11:41 with the full tested
-source commit. The final records and provisional ship file go out for mends;
-the next action is the stranger's review. Keep the readiness marker until
-its go; no ready claim has been made. The bounded pick needs no dry run;
-unchanged traces need no ensemble. All older live states below are historical.
+Current successor state, 2026-12-01 23:29: REV-SFP1 gives SHIP on `e94a0801a`,
+no P1. The orchestrator confirms no ensemble or dry run, and assigns N1/N2
+to FPA1's brief only; those items are now recorded without a code mend.
+Readiness waits on N3: its requested ship-only distinction is impossible
+with the current identical assertion labels and matcher, as shown below.
+Question `20261201-232933-526-SFP1c2-ffe7` recommends a unique panel diagnostic
+label and one genuine Kept result, requesting an exception to ship-only /
+rerun-nothing. No source, fixture or assertion change and no JVM/run has
+started. Keep the provisional marker and wait for the orchestrator's N3 go.
+All owned helpers/jobs are ended. The complete 58 native outcomes, fast and
+unchanged traces remain as recorded below. All older live states are historical.
+
+### Stranger review and the N3 record distinction
+
+The review mail `20261201-232539-722-orchestrator-4dd7` approves all three
+mends and both newly traced Kept ownership classes, with no P1. N1 is the
+shared power-row identifier and a real caption; N2 is a steady mid-height
+auction band with face dust larger than one ulp. Both are FPA1 items, not
+SFP1 code changes. The orchestrator explicitly requires N3's ship-file part
+to exclude section 60's walk and to pass a saved-suite rejudge without
+rerunning harnesses, before readiness.
+
+The read-only helper checks actual saved labels and native matcher semantics:
+section 60 / log 1997 is `The book, Every piece: the redraw and the next equal
+a page built new    OK`; the empty-book panel / log 7112 has precisely the
+same label and four padding spaces, followed by FAIL. The label matches two
+log lines. Adding the whole padded FAIL string matches one current failure
+but would also excuse a later failure of the identical section-60 assertion.
+Five-column KnownReds entries use only harness equality plus literal
+`contains(part)`; its exact-entry alternative also lacks section identity.
+`reds()` drops section headers. There is no supported ship-row regex,
+occurrence or section qualifier. No unique substring is invented.
+
+★ Recommend making only the panel diagnostic label unique, keeping every
+fixture, month, assertion and model line, then narrowing the row and obtaining
+one genuine Kept result. This conflicts with the present ship-only and
+rerun-nothing instructions, so the exception is asked once by bus. Changing
+the matcher would be a much broader process change; relabeling a saved result
+would not be a genuine new native result. N3 is left honestly blocked until
+the orchestrator chooses. No partial narrowing is claimed and no ready mail
+is sent. The provisional marker stays in place.
 
 ### Final reserved box verification, 2026-12-01
 
