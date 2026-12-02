@@ -346,6 +346,24 @@ public final class HousingChoiceCheck {
         } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
     }
 
+    static void residualOutcomes(){
+        System.out.println("--- a vacant-door residue changes no unplaced household's reason (HCT1) ---");
+        double stock=Math.scalb(1.0,20),rounding=FamilyModel.packingRounding(stock);
+        for(boolean real:new boolean[]{false,true}){
+            double occupied=real?stock-4*rounding:Math.nextDown(stock),vacant=stock-occupied;
+            check("fixture: "+(real?"resolved vacancy exceeds":"vacancy residue is within")+" original-stock packing",vacant>0&&(real?vacant>rounding:vacant<=rounding));
+            var home=o("outcome-stock",stock,1,40,1,0,false,1);
+            var demands=List.of(d("funded",occupied,1,0,0,1),d("unplaced",10,1,0,0,0));
+            var cleared=HousingChoice.clear(demands,List.of(home),List.of(),7,false);
+            var summary=HousingChoice.summarize(demands,List.of(home),cleared.leases(),0,occupied,0,Map.of());
+            for(var entry:Map.of("clearing",cleared,"summary",summary).entrySet()){
+                var result=entry.getValue();String label=entry.getKey()+" "+(real?"resolved vacancy":"vacancy residue");
+                check(label+" preserves the funded household and actual bill exactly",result.leases().size()==1&&result.leases().getFirst().households()==occupied&&result.leases().getFirst().count()==occupied&&result.leases().getFirst().bill()==occupied);
+                check(label+" preserves all ten unplaced households",result.unplaced()==10&&result.unaffordable()+result.noSuitable()==10);
+                check(label+" gives the actual unplaced reason",result.unaffordable()==(real?10:0)&&result.noSuitable()==(real?0:10));
+            }
+        }
+    }
     static void normalResiduals(){
         System.out.println("--- a normal residual is nobody in the clearing graph (HCT1) ---");
         var a=d("real-a",1,2,0,0,10);var b=d("real-b",1,2,0,1,10);
@@ -400,6 +418,7 @@ public final class HousingChoiceCheck {
 
     public static void main(String[] args){
         normalResiduals();
+        residualOutcomes();
         emergencyRounding();
         hostRoomRounding();
         groupingBoundaries();
