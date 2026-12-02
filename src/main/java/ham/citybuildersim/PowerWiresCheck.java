@@ -2229,6 +2229,87 @@ public final class PowerWiresCheck {
                 && bm.getStack(wind).getConstructionProgress() == progress && bm.getControl().isCancelling(ConstructionControl.keyOf(wind)));
     }
 
+    /** The real card's complete quote keeps preparation already owed by its old power site (REV-SW3B 11). */
+    static void preparedPlant() {
+        OUT.println("--- 6 (e) a prepared power site's full real quote keeps its actual prefix dates ---");
+        Game g = town("prepared-plant", STEAM);
+        advanceTo(g, lowestMonth());
+        drawPast(g, 2.0 * g.getServicesManager().getUtilitiesHandler().getFoundingGridKw());
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsTemplate wind = named(g, STEAM);
+        // Use the existing employment/wage inputs to keep actual Game output below even one unit's cap.
+        Sector builders = g.getSectors().construction();
+        double[] fill = new double[JobType.values().length];
+        java.util.Arrays.fill(fill, 1);
+        builders.updateJobFillRate(fill);
+        builders.updateWages(g.getEconomyManager().getWageRates(), builders.postsPerTier());
+        double target = Math.floor(BuildingManager.monthCap(wind, wind.getConstructionPoints()) / 2);
+        java.util.Arrays.fill(fill, (g.getMaintenancePoints() + target) / g.getConstructionOutputAtEveryPost());
+        builders.updateJobFillRate(fill);
+        builders.updateWages(g.getEconomyManager().getWageRates(), builders.postsPerTier());
+        quietly(() -> {
+            g.buildStack(wind, 1, false);
+            bm.addPreparation(wind, wind.getConstructionPoints());
+        });
+        BuildAdvice.Suggestion card = powerCard(g);
+        BuildingsStacks stack = bm.getStack(wind);
+        check("prepared: fixture: a real positive same-template Small Steam card, one old unit and signed preparation owed",
+                card != null && card.ahead() != null && card.template() == wind && card.count() > 0
+                && stack.getUnderConstruction() == 1 && stack.getConstructionProgress() <= -wind.getConstructionPoints());
+        if (card == null || card.ahead() == null || card.template() != wind || card.count() < 1) return;
+        long n = card.count(), total = n + stack.getUnderConstruction();
+        Game.BuildQuote quote = g.quoteBuildOn(wind, n, Landmasses.RULE);
+        Frontier oracle = new Frontier(g, card, true, false);
+        BuildingManager placed = oracle.queue(n);
+        double preparation = quote.prepPoints + quote.worksPoints + quote.bridgePoints + quote.deepWaterPoints;
+        double ownPoints = n * (quote.fitout() == null ? (double) wind.getConstructionPoints() : quote.fitout().points());
+        check("prepared: fixture: actual positive Game crew output is below the least old/new single-unit cap",
+                oracle.output > 0 && oracle.output < BuildingManager.monthCap(wind, Math.min(stack.pointsOfFirst(1), ownPoints / n)));
+        check("prepared: fixture: the independent queue places the ACTUAL full quote and preserves all old and new preparation",
+                ownPoints > 0 && oracle.output > 0
+                && placed.getStack(wind).getUnderConstruction() == total
+                && placed.getStack(wind).getConstructionProgress() == stack.getConstructionProgress() - preparation);
+        double cash = g.getCash(), principal = g.getDebtManager().getAllPrincipal(), progress = stack.getConstructionProgress();
+        try {
+            Class<?> type = java.util.Arrays.stream(AutoBuilder.class.getDeclaredClasses()).filter(c -> c.getSimpleName().equals("Wires")).findFirst().orElseThrow();
+            java.lang.reflect.Constructor<?> constructor = type.getDeclaredConstructor(AutoBuilder.class, Game.class, BuildAdvice.Suggestion.class);
+            constructor.setAccessible(true);
+            Object read = constructor.newInstance(g.getAutoBuilder(), g, card);
+            java.lang.reflect.Method batch = type.getDeclaredMethod("batch", long.class), capacity = type.getDeclaredMethod("capacity", long.class, double.class);
+            batch.setAccessible(true); capacity.setAccessible(true);
+            Object full = batch.invoke(read, n);
+            java.lang.reflect.Method prefix = full.getClass().getDeclaredMethod("prefix", long.class);
+            prefix.setAccessible(true);
+            int dateReds = 0, capacityReds = 0;
+            double first = oracle.prefix(n, wind, 1), last = oracle.prefix(n, wind, total);
+            for (long unit = 1; unit <= total; unit++) {
+                double expected = oracle.prefix(n, wind, unit), actual = (double) prefix.invoke(full, unit);
+                if (!Double.isFinite(expected) || !Double.isFinite(actual) || Math.abs(actual - expected) > 1e-9) dateReds++;
+                for (double month : new double[] { Math.ceil(expected) - 1, Math.ceil(expected) }) {
+                    @SuppressWarnings("unchecked") Map<BuildingsTemplate, Long> actualCapacity = (Map<BuildingsTemplate, Long>) capacity.invoke(read, n, month);
+                    if (!actualCapacity.equals(oracle.plantsWith(n, month))) capacityReds++;
+                }
+            }
+            OUT.printf("   prepared: %d x Small Steam, output %.0f, old progress %.12f, quote points %.12f / own %.12f / preparation %.12f; placed FIRST %.12f LAST %.12f; date reds %d / eligibility reds %d%n",
+                    n, oracle.output, progress, ownPoints + preparation, ownPoints, preparation, first, last, dateReds, capacityReds);
+            check("the real full quote's wire reader agrees with EVERY independently placed prefix date", dateReds == 0);
+            check("wire eligibility credits exactly the independently placed capacity before and at EVERY opening", capacityReds == 0);
+            int output = (int) oracle.output, firstOpened = 0, lastOpened = 0;
+            long bound = nativeWorkBound(placed, output);
+            for (int month = 1; month <= bound && lastOpened == 0; month++) {
+                quietly(() -> placed.advanceConstruction(output));
+                if (firstOpened == 0 && placed.getStack(wind).getUnderConstruction() < total) firstOpened = month;
+                if (placed.getStack(wind).getUnderConstruction() == 0) lastOpened = month;
+            }
+            OUT.printf("   prepared: independent native FIRST %d / LAST %d (work bound %d)%n", firstOpened, lastOpened, bound);
+            check("prepared: the independent full quote's FIRST and LAST dates are observed in native construction",
+                    firstOpened > 0 && firstOpened == (int) Math.ceil(first - 1e-9) && lastOpened == (int) Math.ceil(last - 1e-9));
+        } catch (ReflectiveOperationException ex) { throw new AssertionError(ex); }
+        check("reading the prepared quote changes no real cash, principal, physical progress or pending count",
+                g.getCash() == cash && g.getDebtManager().getAllPrincipal() == principal
+                && stack.getConstructionProgress() == progress && stack.getUnderConstruction() == 1);
+    }
+
     public static void main(String[] args) {
         physics();
         ordered();
@@ -2247,6 +2328,7 @@ public final class PowerWiresCheck {
         abroad();
         cancelled();
         cancelledSamePlant();
+        preparedPlant();
         money();
         OUT.println("PowerWiresCheck: " + fails + " failures");
         if (fails > 0) System.exit(1);

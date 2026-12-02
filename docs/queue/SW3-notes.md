@@ -1138,6 +1138,67 @@ Biomass first openings only. The other mutations above leave their fixture
 premises true and fail the guarded model laws. All ten mutated builds
 compile and exit 4; each restores the final model before the next.
 
+## REV-SW3B 11: existing preparation in a prospective prefix
+
+The second stranger clears findings 1–10 but correctly finds that the new
+`cityOrderUnitMonths` reader discards preparation still owed: it clamps
+negative existing progress before computing the crew target. The actual
+advance and the existing-unit quote retain that debt. This is SW3's reader
+defect. ★ Keep signed progress in the crew target and clamp it only at the
+site-floor call. The production change is two lines; no allocation,
+advance, order, payment or saved field changes.
+
+The owning fixtures are frozen and run against exact production
+`df5b6a962` before the mend. ConstructionControlCheck section 11's one
+pending Wind owes its own 2,802 points in preparation, then appends one
+full Wind at output 70. No other work or cap binds. FIRST quotes
+40.028571428571 against independently placed 80.057142857143 and native
+month 81; LAST quotes 80.057142857143 against placed 120.085714285714 and
+native 121. Four law assertions fail, with all premises and the independent
+native observations true.
+
+The caller owner uses the established real Small Steam card pattern. Its
+actual full quote has 41 new units, own points 11,029, no new preparation,
+existing signed progress -269, and actual Game output 8 below the derived
+single-unit cap 17.9333. The independently placed queue quotes FIRST
+67.25 and LAST 1,445.875, observed natively in months 68 and 1,446. Before
+the mend, all 42 prefix comparisons and 83 opening-boundary capacity
+comparisons disagree. These are two owning assertions about mismatch
+counts, not 125 separate failing assertions. The quote reads leave real
+cash, principal, progress and pending count unchanged. An initial Wind
+town yielded no valid same-template planner card; that unproved setup is
+retained and is not used as a finding or replaced by a synthetic card.
+
+With the two-line mend, the same Wind quotes and native openings agree,
+and both caller mismatch counts become zero. One isolated model-line
+mutation restores the old progress clamp and reproduces the same six
+law failures, leaving physical premises and native observations true.
+The intended source is restored byte-exactly with owner hashes unchanged.
+Full canonical ConstructionControlCheck, PowerWiresCheck and WaterFirstCheck
+then pass, batch exit 0; PowerWires' 393 money audits pass, maps regenerate
+and Stale has zero firm findings. All original fixture inputs, numerical
+tolerances, conservation and save assertions remain unchanged.
+
+Exact source patches, hashes, RED `prep-red4`, narrow GREEN `prep-green`,
+isolated mutation `prep-reclamp`, full `prep-full`, and result records are
+under `.claude/worktrees/SW3-prep/target/sw3/`. Root reviews and applies
+`prepared-site.patch`, verifying all three files byte-identical to the
+helper's intended source. Temporary wrapper/map and registry changes are
+removed/restored; all helper processes end before parent validation.
+
+Operational mistake: two initial Where JVMs were attempted during Maven
+compilation. Both fail class lookup and provide no proof. Admission,
+timestamps, PIDs and errors are retained in `lookup-slip.txt`; compilation
+counts as an active JVM, and no further lookup overlaps it. The validation
+calls themselves remain serial under the stricter 80% admission rule.
+
+★ After these full direct owners, recheck the coupled automatic pass,
+proceeds, held quotations, finance and advice. The earlier 17-check result
+is evidence for `df5b6a962`, not relabelled as a result of this mend. No
+new saved state or money path is introduced; the direct full PowerWires
+save/conservation laws remain intact. The 80 and gate stay on hold for the
+same stranger's delta verdict.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
@@ -1150,6 +1211,8 @@ bonus before physical cancellation is settled. A flat or housing-full town
 below the share can still have a physical Water alert with no first order.
 The site clock respects a building's build
 time before and after another order, and when a shell resumes.
+An additional order keeps preparation already owed by the existing site
+in every prospective prefix's crew work.
 Power's wire check begins with the actual batch's first commissioning,
 including old units brought forward by that order. It keeps the dated
 carry needed by each commissioned part of the final paid order. Limited

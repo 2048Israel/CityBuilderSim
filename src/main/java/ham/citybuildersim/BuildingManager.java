@@ -7872,7 +7872,7 @@ public class BuildingManager {
         BuildingsStacks stack = getStack(t);
         long on = stack == null ? 0 : Math.max(0, stack.getUnderConstruction());
         unit = Math.min(unit, on + quantity);
-        double progress = on > 0 ? Math.max(0, stack.getConstructionProgress()) : 0;
+        double progress = on > 0 ? stack.getConstructionProgress() : 0;
         ownPoints = Math.max(0, ownPoints);
         points = Math.max(ownPoints, points);
         double target = Math.max(0, (on > 0 ? stack.pointsOfFirst(Math.min(unit, on)) : 0) - progress
@@ -7880,7 +7880,7 @@ public class BuildingManager {
         double[] mine = { weightOf(t, on + quantity), target };
         String key = ConstructionControl.keyOf(t);
         java.util.Map<String, double[]> projected = quotedSites(t, quantity, points);
-        double floor = siteFloor(t, stack, quantity, ownPoints, progress, unit);
+        double floor = siteFloor(t, stack, quantity, ownPoints, Math.max(0, progress), unit);
         double wait;
         if (!buildersFirstAfter(projected, t, quantity).isEmpty())
             wait = firstWait(key, mine, on == 0, true, siteOutput, t, quantity, points);

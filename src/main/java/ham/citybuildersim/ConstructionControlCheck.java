@@ -920,6 +920,50 @@ public class ConstructionControlCheck {
         assertTrue("fixture: the catalogue has kinds with a build time", kinds > 0);
         prospectiveQueueReader(false);
         prospectiveQueueReader(true);
+        preparedProspectiveQueueReader();
+    }
+
+    /** Preparation already owed belongs to every prefix of an appended batch (REV-SW3B 11). */
+    static void preparedProspectiveQueueReader() {
+        BuildingManager bm = new BuildingManager();
+        bm.initializeTemplates();
+        BuildingsTemplate wind = bm.getTemplateByName("Wind Farm");
+        double points = wind.getConstructionPoints();
+        int output = 70;
+        bm.addStack(wind, 1, false);
+        bm.getStack(wind).bookContract("City", 1, points, 0, 0);
+        bm.addPreparation(wind, points);
+        BuildingsStacks stack = bm.getStack(wind);
+        assertTrue("prepared prefix fixture: one Wind owes exactly its own points in preparation, with no competing work or binding cap",
+                points > 0 && stack.getUnderConstruction() == 1 && stack.getConstructionProgress() == -points
+                && stack.owedPoints() == 2 * points && bm.pointsOwedOnSite() == stack.owedPoints()
+                && output > 0 && output < BuildingManager.siteCap(stack, 0)
+                && output < BuildingManager.siteCap(stack, points)
+                && output < BuildingManager.monthCap(wind, points)
+                && !bm.getControl().isPrioritySet() && bm.firstGroup().isEmpty() && bm.waterFirst().isEmpty());
+        double first = bm.cityOrderUnitMonths(wind, 1, 1, output, points, points);
+        double last = bm.cityOrderUnitMonths(wind, 1, 2, output, points, points);
+        // Actually place precisely that complete order; its existing-unit reader is independent of the prospective reader.
+        bm.addStack(wind, 1, false);
+        stack.bookContract("City", 1, points, 0, 0);
+        assertTrue("prepared prefix fixture: placement keeps the signed preparation and adds exactly one full Wind",
+                stack.getUnderConstruction() == 2 && stack.getConstructionProgress() == -points && stack.owedPoints() == 3 * points);
+        double placedFirst = bm.siteUnitMonths(wind, 1, output), placedLast = bm.siteUnitMonths(wind, 2, output);
+        int months = 0, firstOpened = 0;
+        while (stack.getUnderConstruction() > 0 && months <= Math.ceil(placedLast) + 1) {
+            bm.advanceConstruction(output);
+            months++;
+            if (firstOpened == 0 && stack.getUnderConstruction() < 2) firstOpened = months;
+        }
+        out.printf("  prepared Wind: points %.0f, output %d; FIRST prospective %.12f / placed %.12f / native %d; LAST %.12f / %.12f / %d%n",
+                points, output, first, placedFirst, firstOpened, last, placedLast, months);
+        close("prepared FIRST prefix includes all existing preparation in the independent placed clock", first, placedFirst, 1e-12);
+        close("prepared LAST prefix includes all existing preparation in the independent placed clock", last, placedLast, 1e-12);
+        assertTrue("prepared FIRST independent placed clock is observed in native construction", firstOpened == (int) Math.ceil(placedFirst - 1e-9));
+        assertTrue("prepared LAST independent placed clock is observed in native construction",
+                stack.getUnderConstruction() == 0 && months == (int) Math.ceil(placedLast - 1e-9));
+        assertTrue("prepared FIRST prospective prefix opens in its quoted month", firstOpened == (int) Math.ceil(first - 1e-9));
+        assertTrue("prepared LAST prospective prefix opens in its quoted month", months == (int) Math.ceil(last - 1e-9));
     }
 
     /** The hand keeps School's whole wait ahead of every prefix, before a site and before adding to an existing one. */
