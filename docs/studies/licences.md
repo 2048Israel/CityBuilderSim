@@ -272,3 +272,13 @@ from these isolated numerical anchors to their tables, prose, data files or illu
 open replacement or the publisher's permission first. IMF's copied eight-share reserve vector is a
 shipped table rather than such isolated evidence, so that preset and vector are removed, not credited
 as permitted. No replacement vector is invented.
+
+FAO copy verification, 2026-12-02: the [FRA platform](https://fra-data.fao.org/assessments/fra/2020/WO/home/)
+displays CC BY 4.0 in its production footer and links to the database terms, whose Annex 1 names FRA.
+The [global data query](https://fra-data.fao.org/api/cycle-data/table/table-data?assessmentName=fra&cycleName=2020&countryIso=WO&regionCode=WO&countryISOs%5B%5D=WO&tableNames%5B%5D=extentOfForest&tableNames%5B%5D=growingStockTotal&columns%5B%5D=2020)
+gives forest area 4,058,930.81 and land area 13,038,546.75 (thousand hectares), and growing stock
+556,525.9 (million m3), each marked `faoEstimate: true`. The [dashboard metadata](https://fra-data.fao.org/api/cycle-data/dashboard?assessmentName=fra&cycleName=2020&countryIso=WO)
+confirms those units. These round to 4.06 billion hectares, 31% and 557 billion m3, and 13,700 m3/km2.
+No dataset-specific licence override appeared in the fetched global data, dashboard or metadata;
+this does not warrant unrelated FRA material or promotions. It verifies a permitted copy for the
+unchanged figures without claiming that the old code originally took that copy.

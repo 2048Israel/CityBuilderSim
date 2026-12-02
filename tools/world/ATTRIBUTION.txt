@@ -449,6 +449,9 @@ Forest calibration (FAO)
   Changed: World uses 31% of land as forest; Resource rounds 557 billion m3 divided by 4.06 billion hectares
           to 13,700 m3/km2 of standing timber. These global anchors are not a local forest inventory.
   Source: https://www.fao.org/forest-resources-assessment/past-assessments/fra-2020/en/ (read 2026-12-02).
+          Database verification: https://fra-data.fao.org/api/cycle-data/table/table-data?assessmentName=fra&cycleName=2020&countryIso=WO&regionCode=WO&countryISOs%5B%5D=WO&tableNames%5B%5D=extentOfForest&tableNames%5B%5D=growingStockTotal&columns%5B%5D=2020
+          Raw global totals: 4,058,930.81 thousand hectares of forest, 13,038,546.75 thousand hectares of land,
+          556,525.9 million m3 of stock; rounded to the unchanged game anchors (accessed 2026-12-02).
 
 Renewable power costs (IRENA)
   Credit: IRENA (2022), Renewable Power Generation Costs in 2021, International Renewable Energy Agency, Abu Dhabi.

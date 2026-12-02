@@ -23,6 +23,10 @@ CRL1-notes section 4. Decisions taken by the builder are marked ★.
   report text or dataset from either publisher is shipped. The IMF's eight-share copied table differs.
 - ★ Use the FAO corporate database copy, under its published database terms, for the unchanged
   forest-area and growing-stock anchors. Do not claim that the separately licensed NC report is open.
+  A research helper verified the platform footer's CC BY 4.0, Annex 1's explicit FRA coverage and the
+  global API totals: 4.05893081 billion hectares, 31.130239% forest cover, 556.5259 billion m3 of stock.
+  The publisher's dashboard confirms units. These round to the code's unchanged 31% and 13,700 m3/km2;
+  exact API URLs and the exception check are in licences.md section 7.
 - ★ The public README and the Credits entries carry the ECB and Bank of Canada free-at-source
   notices. The simulated rates and risk coefficients are explicitly the game's calculations.
 - The source audit found more household evidence than CRL1's list: the 1918 Year Book, the 1915
@@ -39,6 +43,11 @@ CRL1-notes section 4. Decisions taken by the builder are marked ★.
   batch exit 4. Logs copied to `target/main-red-suite.txt` and `target/main-red-run.txt`.
   The fixture is the actual shipped Credits text and main's actual enum/vector/save guards, month 0;
   no city or financial premise is changed to manufacture the missing-credit finding.
+- Mutation fixture: remove the 1901 wage entry (7 red), the ECB free-of-charge notice (1), and the CIHI
+  entry (8); retain main's old preset/vector/save guards (3). All four new sections red exactly there:
+  19 explicit failures, no others, batch exit 4. Log kept in the detached `crl2-audit` worktree at
+  `target/checks/suite.txt` and `target/CRL2-mutations.txt`. Source audit and log reports are in this
+  worktree's `target/audit-report.txt` and `target/fao-proof.txt`.
 
 ## Implementation and trace
 
