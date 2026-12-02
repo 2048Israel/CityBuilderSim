@@ -96,6 +96,6 @@ function panelOpen(crumbs, { wide = true, width = 560, extraBtn = '' } = {}) {
 function ringAround(id, n, pad = 4, numAt = 'tr') {
   if (document.fonts && !ringAround.ready) { document.fonts.ready.then(() => { ringAround.ready = true; ringAround(id, n, pad, numAt); }); return; }
   const r = document.getElementById(id).getBoundingClientRect();
-  const nx = numAt === 'tr' ? r.right + pad - 11 : r.left - pad - 11, ny = r.top - pad - 11;
+  const nx = numAt.endsWith('r') ? r.right + pad - 11 : r.left - pad - 11, ny = numAt.startsWith('b') ? r.bottom + pad - 11 : r.top - pad - 11;
   document.body.insertAdjacentHTML('beforeend', outline(r.left - pad, r.top - pad, r.width + 2 * pad, r.height + 2 * pad) + num(nx, ny, n));
 }

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 11 - The city (A, starred): every alert with its figure, the strip lit by its alerts</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+/* The strip, redrawn: each figure keeps its box; one an alert is about carries the alert's colour on its foot. */
+.strip.v2 { z-index: 21; }
+.strip.v2 .fig { position: relative; min-width: 150px; }
+.strip.v2 .fig.lit::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; border-radius: 2px; background: var(--lc); }
+.strip.v2 .fig .v small b { font-weight: 500; color: var(--lc); }
+/* The alert row, redrawn: a mark carries its figure; the reds stand in area order; the ambers are one chip. */
+.alerts.v2 { gap: 6px; }
+.alerts.v2 .mk { width: 50px; height: 56px; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: var(--alert-ground); border: 1.5px solid var(--alert-edge); box-shadow: 0 2px 8px rgba(0,0,0,.45); position: relative; }
+.alerts.v2 .mk b { font-family: PlexMono; font-size: 11px; font-weight: 500; color: #ffd2cc; white-space: nowrap; }
+.alerts.v2 .mk.on { outline: 2px solid #ffb4ad; outline-offset: 1px; }
+.alerts.v2 .gap { width: 1px; align-self: stretch; background: rgba(159,176,195,.35); margin: 4px 3px; }
+.alerts.v2 .amb { height: 56px; padding: 0 11px; border-radius: 9px; display: flex; align-items: center; gap: 7px; background: #2c2614; border: 1.5px solid #8a6d1f;
+  box-shadow: 0 2px 8px rgba(0,0,0,.45); font-size: 12px; color: #f2d58a; }
+.alerts.v2 .amb b { font-family: PlexMono; font-size: 17px; font-weight: 500; color: var(--warn); }
+.alerts.v2 .amb small { display: block; font-size: 10px; color: #b9a26a; }
+.hover { position: absolute; z-index: 30; width: 390px; background: var(--raised); border: 1px solid var(--control-edge); border-radius: 10px; padding: 10px 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.55); font-size: 12px; line-height: 1.4; }
+.hover .t { font-size: 13px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+.hover .t b { font-family: PlexMono; font-size: 18px; font-weight: 500; color: #ff8a80; }
+.hover .s { color: var(--soft); margin-top: 3px; }
+.hover .f { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--spent); }
+</style>
+</head><body>
+<script>
+frame({ ground: 'city', figures: CITY, showNeeds: true, needsList: NEEDS_CITY });
+
+/** A strip figure: name, value, its line in words; lit when an open alert is about it. */
+const fg = (k, c, v, s, lc = '') => `<div class="fig ${lc ? 'lit' : ''}" style="--lc:${lc || 'var(--soft)'}"><div class="k" style="color:${c}">${k}</div><div class="v">${v}<small>${s}</small></div></div>`;
+const R = '#f85149', A = '#e3b341';
+/** A red mark: its icon and its figure. */
+const mk = (ic, f, id = '', on = false) => `<div class="mk ${on ? 'on' : ''}" ${id ? `id="${id}"` : ''}>${icon(ic, 19, '#ff8a80')}<b>${f}</b></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="strip v2">
+  <div class="play"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#fff"/></svg></div>
+  <div class="date"><b>1 June 2100</b><span>month 2,406 &nbsp;‹ 1× ›</span></div>
+  <div id="s0" style="display:flex;gap:6px">${fg('Treasury', AREA.money, '$4.28T', '+$18.0B a month · <b>hoarding</b>', A)}
+  ${fg('Population', AREA.people, '48,409', '▲ 507 this month')}
+  ${fg('GDP', AREA.money, '$1.24T a year', '<b>▼ 8.2% real</b>', A)}
+  ${fg('Inflation', AREA.money, '−1.1% a year', 'expected −0.6% · <b>trust 29%</b>', R)}
+  ${fg('Out of work', AREA.people, '9.2%', '<b>2,724 people</b>', A)}
+  ${fg('Policy rate · $', AREA.money, '1.11%', '$468.69 per US$')}</div>
+  <div class="grow"></div>
+  <div class="chip">${icon('CRANE', 15, '#9fb0c3')} Building <span class="badge" style="background:#c94f86">8</span><span style="color:var(--soft);font-size:11px">· 14 mo</span></div>
+  <div class="chip aaa">AAA</div>
+  <div class="chip">${icon('MAIL', 15)}</div>
+  <div class="chip">${icon('MENU', 15)} Menu</div>
+</div>
+
+<div class="alerts v2" style="left:92px" id="s1">
+  ${mk('FOOD', '59%')}${mk('CANE', '4%')}${mk('CHILD', '2%')}<div class="gap"></div>
+  ${mk('POWER_POLE', '13%')}${mk('SCHOOLHOUSE', '0%')}${mk('FLASK', '0%')}<div class="gap"></div>
+  ${mk('ROADS', '80%')}<div class="gap"></div>
+  ${mk('SCALES', '30%', 'trust', true)}${mk('TRADE', '1.3 mo')}<div class="gap"></div>
+  ${mk('SECTOR', '1 bust')}
+  <div class="amb" id="s2">${icon('ALERT', 17, '#e3b341')}<div><b>7</b> to watch<small>output, the highway, hoarding, idle, owed, cells, water</small></div></div>
+</div>
+
+<div class="hover" id="s3" style="left:520px;top:132px">
+  <div class="t"><b>30%</b>Trust in the central bank is falling</div>
+  <div class="s">3.8 pts under the target, the dial 1.1 pts over the rule · under half, what people expect follows prices more than the bank</div>
+  <div class="f"><span style="white-space:nowrap">open since March 2097 · 3 years</span><span class="act go" style="margin-left:auto">${icon('SCALES', 13, C.money)} The central bank ›</span><span class="act">Dismiss</span></div>
+</div>`);
+
+ringAround('s0', 1, 3, 'br'); ringAround('s1', 2, 6, 'tl'); ringAround('s3', 3); ringAround('s2', 4);
+document.body.insertAdjacentHTML('beforeend',
+  note(150, 330, '<b>1 · The strip says its figures in words,</b> and a figure an open alert is about wears the alert’s colour on its foot: inflation red for trust (the strip’s 29% is the alert’s 30% before rounding), GDP amber for falling output, the treasury amber for hoarding 14.7 years of revenue, out of work as people, not “high”.') +
+  note(150, 520, '<b>2 · Every red alert shows, each with its figure,</b> in the needs’ order: people, services, ground, money, business. Today nine icons stand without a word and “+9” hides the rest; here food reads 59% before the mark is touched.') +
+  note(150, 680, '<b>3 · A mark opens its card in place:</b> the sentence the Alerts page prints, how long it has run, and the page that answers it. Dismiss stays where it is today.') +
+  note(150, 820, '<b>4 · The seven ambers are one chip</b> that names them; it opens Alerts on its watch list. Building says its queue; the mail chip counts the letters not yet read; the alerts are not mail.') +
+  `<div class="changed"><b>UX19D mockup 11 · The city (A ★).</b> What changed: each alert mark carries its figure and the reds stand in the needs’ order, the ambers one chip in place of “+9”; a mark opens its card with the page that answers it; the strip’s figures say their lines in words and wear their alert’s colour. The big city, month 2,406: 17 alerts open, the oldest since 1900.</div>`);
+</script>
+</body></html>
