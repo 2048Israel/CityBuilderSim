@@ -1444,6 +1444,16 @@ reviewed private80 route is Kept-only if actual box busy. At04:03 status
 shows gateUX17/night/SFP1 reservation, so full proof is held for the safe
 post-boot window already mailed; no run risking04:50 is started.
 
+Preboot close04:16: box still gateUX17 plus SFP1 reservation20min; laptop
+full native Kept last took40.6min before admission/shared stages. No safe
+full native slot remains before starter's04:50 limit. ★ Hold required
+native/mutation/Bank/final validation for the queued after-boot window;
+do not reinterpret compiled/static work as a native pass. All own helper
+and command jobs are terminal, no process remains to stop/resume. Exact
+source patch, source/backups and AFTER-BOOT.md persist in this worktree;
+source+five generated docs remain deliberately uncommitted. Only notes
+and whole main integration are pushed; no ship/ready marker or code claim.
+
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
 Named BankCheck also selects CentralBankCheck and YoungBankCheck by
