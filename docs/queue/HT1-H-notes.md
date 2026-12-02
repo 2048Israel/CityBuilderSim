@@ -36,7 +36,45 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — native control passed, 2026-12-02 10:00
+### What is next — mends handoff, 2026-12-02 10:30
+
+Code is final at `56f056f3f`, pushed on `batch/HT1-H`, tested on main254
+`026584c4f`/records75302b9c3. Final records tip3c34931d6 is merged at
+`b9f7b1976`: all307 changes are queue/study records; source treeccc49954,
+resources3e8e415d, tools94972097, pom, runner and known-reds are byte-equal
+to the tested main. The helper audited this separately; no runtime test
+is repeated for unchanged bytes. Final selection still equals the tested71.
+Nine harness files,
+no owned model, save, version, publisher or default-playtest change.
+Kept's final source is D02f. Explicit final `--fast`0; independent final
+Kept0/422s; all repaired guards pass in the picked71. The whole picked
+suite's strict Root HT1-H rejudgment is3, no NEW/self-owner waiver.
+The eight earlier harnesses and Kept each have their own proof commit.
+All positive and negative run sources, phases, complete/partial scope,
+post-checks and exact per-key counts are recorded in the sections below.
+
+Final registry accounting:70 =13 mended +45 retired with three per-key
+greens +6 superseded by reviewed main replacements +5 HT1-H2 +1 RTS1.
+Search growth is additionally mended outside those70. The five unfinished
+unchanged keys are Holders4 and OrderDoor1; their checked-unused H2 brief
+and queued ship row provide the handoff before UI. The paid-rent real
+sign/timing goes to existing RTS1. No other row is removed or transferred.
+
+All owned jobs are TERMINAL and reaped: final normal96663→0,
+pick28540→3, fault90024→4 (deliberate old-label negatives), bank35702→0,
+fast45594/18871→0, earlier normal6741→0 and resource-incomplete fault
+18062→1/ZERO_NATIVE. Captured PID ends and805-file receipts are audited.
+The single helper has finished; no helper owns a job. Private debt source
+is restored383ac7a0; Root's models were always stock.
+
+The handoff is the provisional ship push and `HT1-H mends at` mail,
+then **end this turn and await the required stranger review**. This is
+not ready for the gate yet. The pick is not ALL, so no dry run is owed;
+the resume explicitly forbids an ensemble. On the orchestrator's review
+go, remove the provisional marker last in its own commit, verify it gone
+on origin, then mail ready and publish bus state. Do not bypass review.
+
+### Earlier native checkpoint — 2026-12-02 10:00
 
 The merged254 native control completed: `normal254-176`, wrapper0,
 KeptCheck0/597.6s, gatebox Monocle, 6801 OK lines and no FAIL. All805
