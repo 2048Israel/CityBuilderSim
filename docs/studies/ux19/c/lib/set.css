@@ -140,3 +140,20 @@
 .gauge .ln.l b, .gauge .ln.l em { left: 0; transform: none; }
 .gauge .ln.r b, .gauge .ln.r em { left: auto; right: 0; transform: none; }
 .soft { color: var(--soft); }
+
+/* The Statement view: an accounting statement, line by line (UX19C, mockups 16 and 17). */
+.stmt { display: flex; flex-direction: column; }
+.sth { font-size: 12px; color: var(--text); margin-bottom: 6px; } .sth b { font-weight: 600; }
+.sth small { display: block; font-size: 10.5px; color: var(--soft); margin-top: 1px; }
+.st { display: grid; gap: 10px; align-items: baseline; font-size: 11.5px; line-height: 1.25; padding: 2px 0; }
+.st > span.mono { text-align: right; font-size: 11.5px; white-space: nowrap; }
+.st.cols span { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--spent); text-align: right; font-weight: 600; padding-bottom: 3px; border-bottom: 1px solid var(--edge); }
+.st.cols span:first-child { border-bottom: 1px solid var(--edge); }
+.st.h span:first-child { font-size: 9.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: var(--soft); padding-top: 5px; }
+.st.l span:first-child, .st.n span:first-child, .st.m span:first-child, .st.r span:first-child { padding-left: 12px; }
+.st.n { opacity: .38; }
+.st.g > span { border-top: 1px solid #2f4258; font-weight: 600; padding-top: 2px; }
+.st.s > span { border-top: 1px solid #3a4d66; font-weight: 700; padding-top: 3px; font-size: 11px; letter-spacing: .02em; }
+.st.t > span { border-top: 1px solid #4a5f7a; border-bottom: 3px double #5f7189; font-weight: 700; padding: 3px 0 2px; font-size: 11px; letter-spacing: .02em; }
+.st.m { color: var(--soft); font-style: italic; }
+.st.r { color: var(--bad); }

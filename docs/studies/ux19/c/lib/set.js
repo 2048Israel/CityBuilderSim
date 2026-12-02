@@ -111,3 +111,21 @@ function bankSwitch(on = 0, id = 's0') {
   const P = [['BANK', 'The commercial bank'], ['COLUMNS', 'The central bank'], ['CANDLES', 'The bond market']];
   return `<div id="${id}" class="seg" style="margin-bottom:-2px">${P.map(([ic, n], i) => `<div class="${i === on ? 'on' : ''}">${icon(ic, 14, i === on ? ML : SOFT)}&nbsp; ${n}</div>`).join('')}</div>`;
 }
+
+/**
+ * An accounting statement, the Statement view: its title block, the column heads, and rows [kind, label, ...figures].
+ * Kinds: h a head, l a line, n a line at nothing (left off, as today's StatementView.nil does, unless `every`, then
+ * dimmed), g a group's total, s a subtotal, t a total, m a memo line, r NOT ACCOUNTED FOR. Figures are in the
+ * statement's unit: a negative prints in brackets, nothing as a dash; a string prints as it is.
+ */
+function stmt({ who, title, when, unit, cols, rows, every = false, dp = 1, widths = null, id = '' }) {
+  const W = widths || cols.map(() => 76);
+  const f = v => v === null || v === undefined ? '' : typeof v === 'string' ? v
+    : Math.abs(v) < Math.pow(10, -dp) / 2 ? '–'
+    : (v < 0 ? '(' : '') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }) + (v < 0 ? ')' : '');
+  const grid = `grid-template-columns:1fr ${W.map(w => w + 'px').join(' ')}`;
+  const body = rows.filter(r => every || r[0] !== 'n').map(([k, label, ...v]) =>
+    `<div class="st ${k}" style="${grid}"><span>${label}</span>${v.map(x => `<span class="mono">${f(x)}</span>`).join('')}</div>`).join('');
+  return `<div class="stmt" ${id ? `id="${id}"` : ''}><div class="sth"><b>${who}</b> · ${title}<small>${when} · ${unit}</small></div>
+    <div class="st cols" style="${grid}"><span></span>${cols.map(c => `<span>${c}</span>`).join('')}</div>${body}</div>`;
+}

@@ -2,7 +2,7 @@
 
 Study UX19, set C, 2026-12-02 (Jerus, 08:50 through the desk chat: "yes mockup first ... the ui can start implementing").
 One of four sets (UX19A to UX19D) drawn on one frame. The implementation brief is `docs/queue/UX22.md`, written to
-the starred picks; each pick has a letter, so his other choice swaps in by its letter.
+the picks.
 
 Every screen here is redesigned the way UX7 redid Build and UX15 redid Borrow: groups, an icon per thing, cards, the
 few figures that matter on top, the alarms where the eye goes, and new choices where they earn a place. It starts
@@ -13,7 +13,134 @@ as its doors stand; nothing here places a building on the map (UX18).
 The mockups are drawn in the game's own look over UX1's map grounds at 1920x1080. The white labels are the
 mockup's, not the interface; the yellow one says which mockup it is and where its figures come from.
 
-<!-- SCREENS -->
+## The picks
+
+Jerus saw mockups 1 to 11 at 09:4x on 2 December and approved every starred one: "ok this is good, yes do the
+recommended". The redrawn Finances hub (9 and 10) is his pick over today's tidied (1 and 2), which will not be
+built. Mockups 12 to 17 came after; the star is his default for them. No other screen here had a choice real
+enough for a second drawing, so the brief, `docs/queue/UX22.md`, has no letters to swap.
+
+What moves between tabs is `moves.md`, one row a thing: where it was, where it goes, why, and the mockup that
+draws it. Each mockup that moves something says so in its white label.
+
+He added (the same message): sectors and banks keep a Statement view, an accounting statement one click from the
+picture. Here that is the commercial bank's books (mockup 16) and the central bank's (mockup 17).
+
+## The screens
+
+Each: today's pages in `pictures/`, the mockups, what changed in one line, the pick, and which city and why.
+
+### Finances' hub
+
+- Today: `061-finances--young.png`, `061-finances--big.png`, `171-finances-wide--young.png`.
+- `mock-09-finances-hub-redrawn` (young town, ★, Jerus's pick) and `mock-10-finances-hub-redrawn-city` (big city,
+  ★, the same design): the city's balance sheet as one picture, what it owns against what it owes, by line or
+  by holder; the debt service on its 12% and 25% lines; four action doors; what falls due, with the standing
+  orders as chips. Money and the bond market move out (`moves.md`). The one new figure is "Owns", the
+  treasury plus the fund's worth.
+- `mock-01-finances-hub` (young) and `mock-02-finances-hub-city` (big): today's hub tidied, not taken.
+- Both cities: the hub is where the eye lands. The town owes 152% of GDP with $435k in hand; the city owns $6.04T
+  against $60.3B owed.
+
+### Finances › The position
+
+- Today: 172 to 175 (`--young`), 175 (`--big`).
+- `mock-03-finances-position` (young, ★): four tabs become one page of cards with jump chips: the debt
+  against GDP, the service on its lines, home and abroad, your rate. The market's path moves to the dials
+  (mockup 13).
+- The town: its debt is 152% of GDP and its service is constrained; the city owes 5%.
+
+### Finances › The book
+
+- Today: 176, 206, 207 (`--young`).
+- `mock-04-finances-book` (young, ★): each line a card with its life bar and what closing it at fair would
+  cost; a line's page and its close ticket become one docked ticket, fair against the holders' asks, with a new
+  chip, what the cash pays.
+- The town: four lines, and the cash short of any buyback; the big city has one dollar bond.
+
+### Finances › The city's fund
+
+- Today: 180 to 183 (`--big`).
+- `mock-06-finances-fund` (big, ★): four tabs become one page: a neutral verdict ("it pays the treasury twice
+  what it earns"; the fund has no danger line), ten years with the rescue flagged, the holdings as a treemap
+  with Search as its box, the month as a waterfall; its rules docked. New: a withdrawal rule, What it earns
+  (a model change).
+- The city: the young town's fund is empty.
+
+### Bank › The bond market (moved from Finances)
+
+- Today: 178, 179 (`--big`).
+- `mock-05-bank-bond-market` (big, ★): every business's bonds become a third place on the Bank's switch,
+  beside the loans of mockup 8; a bond's book is docked.
+- The city: 47 bonds of 4 businesses; the young town has 4 bonds of 3.
+
+### Bank › The commercial bank
+
+- Today: 184 to 190 (`--young`).
+- `mock-07-bank` (young, ★): the Bank's choice page becomes a switch (the commercial bank, the central bank,
+  the bond market). The verdict sits on its capital gauge, with four figures and what to watch (the desk's book
+  past its cap), six doors and the ladder of rates as bars; the trading desk is docked.
+- The town: its bank lives on its desk; the big city's bank is mockups 8 and 11.
+
+### Bank › The commercial bank › Lending
+
+- Today: 188 (`--big`, `--young`).
+- `mock-08-bank-lending` (big, ★): borrowers worst first, each with a leverage bar on the model's 0.90x and
+  1.50x lines, and the worst docked (Freight, stage 2). New: the map tinted by credit stage.
+- The city: its Freight is in stage 2; every young borrower is in stage 1.
+
+### Bank › The commercial bank › Its books
+
+- Today: 186, 187, 190 (`--big`, `--young`), 191 (`--big`).
+- `mock-11-bank-books` (big, ★), the picture view: Profit, Balance sheet and Capital & owners become one
+  page with jump chips: the waterfall read down, the sheet as two bars, both capital ratios on the model's
+  lines, its owners and its record docked.
+- `mock-16-bank-statement` (big, ★), the Statement view behind the same page's switch: the statement of profit
+  or loss and the statement of financial position side by side, every line of today's
+  (`SectorStatements.bankIncome`, `bankSheet`), with subtotals, totals and this month against the last and a year
+  ago.
+- The city: its bank was rescued and binds on leverage; the young town's binds on its risk-weighted ratio.
+
+### Bank › The central bank
+
+- Today: 192 to 194, 197 (`--young`), 177 (`--young`, Finances' Money).
+- `mock-12-central-bank` (young, ★): inflation against the target is the verdict, drawn on one scale with
+  the rate. The Inflation & trust tab becomes that card. Its sheet is three lines; six cells say what it sets,
+  among them what it lends the city against its ceiling (UX19A's move). Money is docked, moved in from
+  Finances.
+- The town: 9.79% is the alarm; the big city's is deflation.
+
+### Bank › The central bank › The dials
+
+- Today: 193 (`--big`, `--young`), 175 (`--big`); Policy 113 to 115 are UX19D's pictures.
+- `mock-13-central-bank-dials` (big, ★): one home for the dial, its rule, the currency's five ways and
+  reform (moved from Policy, UX19D) and the market's path (moved from Finances), on one rate line.
+- The city: its dial is held by hand, 1.11 points over its rule.
+
+### Bank › The central bank › Its books
+
+- Today: 195, 196, 197 (`--young`), already statements.
+- `mock-17-central-bank-statement` (young, ★), the Statement view: its statement of profit or loss, its
+  statement of financial position and its money, in mockup 16's form (`CentralBankStatements.income`, `sheet`,
+  `money`).
+- The town: its window earns and its sheet has lines on both sides; the big city's earns nothing this month.
+
+### Trade
+
+- Today: 200 (`--young`, `--big`), 201 to 203 (`--young`).
+- `mock-14-trade` (young, ★): the three gauges a shock is judged on become the verdict. The month across the
+  edge, as steps, and what we trade, as bars, come onto the overview. Four doors replace six tabs, and the
+  partners are docked.
+- The town: its vault is empty and two of the three gauges are red.
+
+### Trade › The vault and the $
+
+- Today: 204, 205 (`--big`).
+- `mock-15-trade-vault` (big, ★): the currency and the reserves become one page under the same gauges. The
+  cover has the exchange's steps to 3 and 6 months, and the rate sits against parity and the fair level on the
+  model's 25% and 50% lines. How the rate is set moves to the dials. New: a floor under the vault, a standing
+  order (a model change).
+- The city: its vault holds something; the town's holds nothing.
 
 ## Where the figures come from
 
@@ -44,4 +171,30 @@ city of an earlier main: they are the ground only, and no figure is read off the
   profile Edge writes nothing; if a page has a script error Edge writes a blank page and does not exit (end it by
   its process id).
 
-<!-- ICONS -->
+## The new icons
+
+The game has none for these yet. They are drawn in `ui/Icons.java`'s outline style (Lucide, ISC: 24x24, a 2px
+stroke) and sit in `lib/set.js`; the brief adds the ones the picks use to `Icons`.
+
+| icon | what it marks | where |
+|---|---|---|
+| `RIGHT`, `BACKC` | a row's chevron, the panel's back | every mockup (the kit) |
+| `CALENDAR` | a date: what falls due, History's door | 1, 2, 3, 4, 5, 7, 12, 13 |
+| `ROLL` | the rollover | 1, 2, 9, 10 |
+| `LIFEBUOY` | a rescue: the bank's, the fund's, when the bank fails | 1, 2, 6, 9, 10, 11 |
+| `CEILING` | a ceiling or a cap | 1, 2, 9, 10, 13 |
+| `GLOBE` | the currency, the world | 1, 2, 3, 4, 9, 10, 14, 15 |
+| `CANDLES` | the bond market | 1, 2, 4, 5, 7, 9, 10 |
+| `PIE` | owners, shares of a whole | 3, 5, 7, 11 |
+| `SEARCH` | the holdings' search box | 5, 6 |
+| `ARROW_IN`, `ARROW_OUT` | money in and money out of the city | 6, 11, 14, 15 |
+| `THERMO` | inflation | 12 |
+| `HANDSHAKE` | trust | 12 |
+| `VAULT` | the vault of reserves | 3, 12, 13, 14, 15 |
+| `PERCENT` | the policy rate's dial | 1, 2, 3, 5, 12, 13 |
+| `LAYERS` | a stack or a floor: lines on lines, the vault's floor | 3, 15 |
+| `MAPTINT` | a map tint | 8 |
+
+## Its row in the queue
+
+    | UX22 | After UX14 and UX18: Finances, the Bank, the central bank and Trade redrawn to UX19C's picks (Jerus, 12-02): the hub as the city's balance sheet, one page each for the position, the book, the fund, the bank's books and the vault and the $, the Bank's switch (the commercial bank, the central bank, the bond market moved from Finances), the dials as one home for the rate and the currency, the Statement view kept; two model changes (the fund's What it earns, the floor under the vault) | [UX22](docs/queue/UX22.md) |
