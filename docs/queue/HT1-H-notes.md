@@ -36,7 +36,7 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — mends handoff, 2026-12-02 10:30
+### What is next — stranger SHIP, ready handoff, 2026-12-02 10:42
 
 Code is final at `56f056f3f`, pushed on `batch/HT1-H`, tested on main254
 `026584c4f`/records75302b9c3. Final records tip3c34931d6 is merged at
@@ -67,12 +67,24 @@ fast45594/18871→0, earlier normal6741→0 and resource-incomplete fault
 The single helper has finished; no helper owns a job. Private debt source
 is restored383ac7a0; Root's models were always stock.
 
-The handoff is the provisional ship push and `HT1-H mends at` mail,
-then **end this turn and await the required stranger review**. This is
-not ready for the gate yet. The pick is not ALL, so no dry run is owed;
-the resume explicitly forbids an ensemble. On the orchestrator's review
-go, remove the provisional marker last in its own commit, verify it gone
-on origin, then mail ready and publish bus state. Do not bypass review.
+Stranger REV-HT1-H (Codex) reviewed `c93f214a9` against main3c34931d6.
+Orchestrator forwarded **SHIP** in mail
+`20261202-103814-574-orchestrator-4b80`,10:38:14 local, and explicitly
+instructed marker removal, commit/push and ready mail. The review ran no
+builds or harnesses. It accepted the native premises and actual mutation
+proofs, both kept/fresh equalities and pixel/signature comparisons,
+same-month strict Note growth, unchanged conservation/custody/save laws
+and tolerances, executed retirements/main replacements, identical five
+H2 keys, RTS1 sign/timing ownership, and the strict71 pick with no NEW or
+self-owner waiver. There are no review findings to mend; code is unchanged.
+
+★ Record this review first, then remove the provisional marker **last in
+its own commit**, verify it gone on origin, mail ready and publish bus
+state. The pick is not ALL, so no dry run is owed; the resume explicitly
+forbids an ensemble. The orchestrator gates `--no-tag` after WM2's80 ends.
+No owned job/helper remains; nothing is started for this metadata handoff.
+The noon stop remains in force. After ready mail, gate scheduling belongs
+to the orchestrator; do not run or publish the gate from this worktree.
 
 ### Earlier native checkpoint — 2026-12-02 10:00
 
