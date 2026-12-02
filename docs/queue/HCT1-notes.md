@@ -44,6 +44,49 @@ native continuation, old-model red, or measured search runtime is claimed.
 The single named HousingMarketCheck diagnostic will return its native slot10
 scratch bytes and figures under `target/checks/HCT1-native-search`.
 
+The25-minute slot opens14:35. The first wrapper attempt has no harness:
+the detached helper checkout's label is `check`, so HCT1's reservation sends
+it to the laptop fallback, which the private guard refuses. A temporary local
+helper branch `HCT1` supplies the correct reservation label; it is not pushed.
+The v2 named box attempt completes one native C02 month1->2, then its diagnostic
+calls `inventory.owned` for an unbuilt quoted studio class and throws. Paid
+House40/store3/farm2 starts are all real sites. Source9.534468883712849,
+bound1.9068937767425698e-12, two zero proposals; no boundary or continuation
+is established. The frozen receipt is `target/HCT1-native-old-search-v2-kept`.
+★ Keep the complete quote catalogue, but require exactly zero stock,
+occupancy, leases, funding and bills for a never-built inventory key; only
+existing stock keys admit the inventory's ownership getter. This repairs a
+new diagnostic premise, with no change to existing laws or the old model.
+Retain rolling native pre-month bytes before any diagnostic assertion too.
+
+The v3 box attempt plays478 native months,239 per town, with six native
+save/load plus live/loaded continuations. C02 sharing27months/groups
+10.46982692263479; C03 sharing31/groups17.202872089867817. Paid construction
+completion laws pass, including12Large houses in C03. Three observed clips
+are only one ULP: C02m31 1.3552527156068805e-20; C03m20
+2.7755575615628914e-17 and m27 5.551115123125783e-17. No positive pool rejection,
+stock/funding failure, native load refusal or next-month divergence is observed.
+Diagnostic25.335s; the five failed assertions do not establish an old-model red.
+Four demand immediate restoration of an unsaved monthly owner-bill quote
+cache; the fifth counts235 rather than239 source observations in C03 because
+stock completion narration prefixes four source lines. Until corrected,
+zero-hit/minimum figures do not have complete observation coverage.
+★ Compare persisted contract bills, positions, balances and census immediately
+after native load; compare the monthly owner-bill cache and flow only after
+both live and loaded cities have actually settled their next month. Preserve
+all count/cent tolerances and laws. The observer must find its token anywhere
+in a captured line, retain that raw line, and still count all239 source rows.
+The corrected v4 single named box diagnostic is in progress; it does not
+change old7f6's model arithmetic, mutation, ordering or conditions.
+
+The earliest genuine native sponsored-sharing event is C02 absolute month4:
+12paid Houses complete,28remain on-site; groups.0698544393038251 and
+.03709219791670606 share with actual hosts. Its native load is not refused
+and live/loaded month5 agrees. ★ Use this nearest production cause for the
+new permanent section if the completed bounded search finds no exact rejected
+pool, as the reviewer expressly permits. Keep the exact synthetic rejected-pool
+old-red controls beside it, and never call a native old-model green red.
+
 The P1 mend accepts normal groups before their leases can supply host rooms,
 then accepts sponsored edges before committing the same host debit, lease and
 hosted count. It preserves one aggregate Sharing transfer per pool. No
@@ -51,7 +94,8 @@ FamilyModel, HousingChoice, save schema or conservation guard is changed by
 this delta. The same stranger's review is still required; the marker stays.
 
 The original7f6 model fails the caused split-host regression in both orders,
-including actual production save refusal. On merged model `cf627919f`, main
+including the unchanged market-state reconciliation refusing its isolated
+result. That is a phase control, not a native city load. On merged model `cf627919f`, main
 `b7c721154` (WM2 0.9.255), all16 split-host assertions and all35 additional
 clipped-normal-host, clipped-guest and mixed-stage assertions print OK. Both
 funding/physical exact controls, census/sponsorship, one aggregate transfer,
