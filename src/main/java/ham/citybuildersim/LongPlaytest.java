@@ -5235,7 +5235,13 @@ public class LongPlaytest {
      *    apart. A box that left because a run laid in that month lies across it, or
      *    beside a highway laid in it (its verge), moved off the run (MF1, batch
      *    BUILDINGS MOVE OFF A RUN; Jerus, 2026-10-23: "Buildings move off"): counted
-     *    apart too, and no move. Any other move is flagged "a building on the map moved".
+     *    apart too, and no move. One a mine's or a well's ground born in that month
+     *    crosses moved off that ground (DM2's law, MapCheck 2h-c; DM5): counted apart
+     *    again, and flagged "a building a mine moved is in its way again" where its
+     *    kind has new boxes on a resource's field in the district that no arrival and
+     *    no run explains - DM5's law, that what a mine moves is never built on a field
+     *    again, where the next ring would move it. Any other move is flagged "a
+     *    building on the map moved".
      *  - THE RING. At the last window's last month, each use's mean distance from the
      *    founding site in km, flagged when industry's is farther than the homes'
      *    (Jerus, 2026-10-20: "residential in middle then industrial in the outer
@@ -5293,6 +5299,8 @@ public class LongPlaytest {
     static long layoutBoxes, layoutMoved, layoutMovedInSpill, layoutNanos;
     /** ...and the boxes that left a district in a month pair because a run laid in that month lies across them or beside them (MF1): moved off it, counted apart and not flagged. */
     static long layoutMovedOffRun;
+    /** ...and those a mine's or a well's ground born in that month crosses (DM5): moved off it, counted apart and not flagged; those of them found built on a resource's field again are, and their count. */
+    static long layoutMovedOffMine, layoutBackOnField;
     /** The spill's moves by the month they were found in (the month pair ending there): how many pairs had any, and when. */
     static final java.util.TreeMap<Integer, Long> layoutSpillByMonth = new java.util.TreeMap<>();
     /** The first window's first month: its month, each district's industry boxes (sorted keys) and its count of boxes by type. */
@@ -5547,7 +5555,14 @@ public class LongPlaytest {
         return name == null ? "type " + type : name;
     }
 
-    /** Two months' snapshots compared district by district (the districts in both): the moves, as the section above counts them. A box that left because a run laid in the month lies across it or beside it (a highway's verge) moved off it (MF1): counted apart, not a move. */
+    /**
+     * Two months' snapshots compared district by district (the districts in both): the moves, as the section above counts them. A box that
+     * left because a run laid in the month lies across it or beside it (a highway's verge) moved off it (MF1): counted apart, not a move. A
+     * box a mine's ground born in the month crosses too (DM5), and none of them may be built on a field again (layoutBackOnField()).
+     * A box a mine moved that the plan sent on is in both, the boxes gone and the type's fall in count: only the part of the mine's
+     * the fall cannot hold is taken away a second time, the fall's share no more than the district's own pairs sent on that month
+     * of the type (CityMap.carriedOnLog()), else each box sent on hid a box of its type that moved (REV-DM5).
+     */
     static void layoutCompare(Game g, CityMap m, int month, Map<Long, LayoutSnap> before, Map<Long, LayoutSnap> now) {
         layoutPairs++;
         for (Map.Entry<Long, LayoutSnap> e : now.entrySet()) {
@@ -5573,25 +5588,33 @@ public class LongPlaytest {
                 }
             }
             // ...those among them a run laid this month lies across or beside moved off it, by type.
-            int[] off = null;
+            int[] off = null, offMine = null, sentOn = null;
             if (ng > 0) {
-                boolean[] marks = layoutRunMarks(m, m.district((int) (key >> 32), (int) key), month, month);
-                if (marks != null) {
-                    for (int q = 0; q < ng; q++) {
-                        if (!layoutBoxHit(marks, a.boxes[goneAt[q]], a.dims[goneAt[q]])) continue;
+                CityMap.District d = m.district((int) (key >> 32), (int) key);
+                boolean[] marks = layoutRunMarks(m, d, month, month), mine = layoutMineMarks(m, d, month, month);
+                for (int q = 0; q < ng && (marks != null || mine != null); q++) {
+                    long box = a.boxes[goneAt[q]];
+                    if (marks != null && layoutBoxHit(marks, box, a.dims[goneAt[q]])) {
                         if (off == null) off = new int[gone.length];
-                        off[(int) (a.boxes[goneAt[q]] >>> 40)]++;
+                        off[(int) (box >>> 40)]++;
+                    } else if (mine != null && layoutBoxHit(mine, box, a.dims[goneAt[q]])) {
+                        if (offMine == null) offMine = new int[gone.length];
+                        offMine[(int) (box >>> 40)]++;
                     }
                 }
+                if (offMine != null && layoutSameCarry(a.carryLog, b.carryLog)) layoutBackOnField(g, m, d, month, a, b, off, offMine);
+                if (offMine != null) sentOn = layoutSentOn(m, d, month, gone.length);
             }
             int moved = 0;
             StringBuilder which = new StringBuilder();
             for (int t = 0; t < gone.length; t++) {
                 if (gone[t] == 0) continue;
                 int fell = Math.max(0, (t < a.byType.length ? a.byType[t] : 0) - (t < b.byType.length ? b.byType[t] : 0));
-                int offRun = off == null ? 0 : off[t];
+                int offRun = off == null ? 0 : off[t], offPit = offMine == null ? 0 : offMine[t];
                 layoutMovedOffRun += offRun;
-                int mv = Math.max(0, gone[t] - fell - offRun);
+                layoutMovedOffMine += offPit;
+                int pitSent = Math.min(offPit, Math.min(fell, sentOn == null ? 0 : sentOn[t]));
+                int mv = Math.max(0, gone[t] - fell - offRun - (offPit - pitSent));
                 if (mv == 0) continue;
                 moved += mv;
                 if (which.length() < 200) which.append(which.length() > 0 ? ", " : "").append(mv).append(" x ").append(layoutName(g, t))
@@ -5608,6 +5631,13 @@ public class LongPlaytest {
                 layoutSpillByMonth.merge(month, (long) moved, Long::sum);
             }
         }
+    }
+
+    /** The buildings district d sent on to the next in the month, by type: its carry out's arrival pairs of that month (a departure's code is ~pair). */
+    static int[] layoutSentOn(CityMap m, CityMap.District d, int month, int nt) {
+        int[] o = m.carriedOnLog(d), by = new int[nt];
+        for (int q = 0; o != null && q + 1 < o.length; q += 2) if (o[q] == month && o[q + 1] >= 0 && o[q + 1] < nt) by[o[q + 1]]++;
+        return by;
     }
 
     /**
@@ -5635,6 +5665,51 @@ public class LongPlaytest {
             }
         }
         return marks;
+    }
+
+    /** The plots of district d's frame a mine or a well born in the months low to high stands on (the source journal's records, DM2), a flag a plot; null for none. */
+    static boolean[] layoutMineMarks(CityMap m, CityMap.District d, int low, int high) {
+        DistrictPlan.Input in = m.planInputHere(d);
+        boolean[] marks = null;
+        for (int q = 0, n = in.siteLog == null || in.siteLogMonth == null ? 0 : Math.min(in.siteLog.length, in.siteLogMonth.length); q < n; q++) {
+            int r = in.siteLog[q];
+            if (in.siteLogMonth[q] < low || in.siteLogMonth[q] > high || (r & 3) != DistrictPlan.SITE_MINED || (r >>> 2 & 3) == DistrictPlan.SITE_MINED) continue;
+            if (marks == null) marks = new boolean[DistrictPlan.AREA];
+            marks[r >>> 4] = true;
+        }
+        return marks;
+    }
+
+    /**
+     * DM5's law on a district a mine's ground moved boxes in: of each kind moved (offMine), the boxes new in it that stand on a resource's
+     * field are no more than the month's arrivals of the kind (the district's log's and the carry's) and those a run moved (off), which may
+     * be built there. More are boxes the mine moved built in its way again, flagged and counted.
+     */
+    private static void layoutBackOnField(Game g, CityMap m, CityMap.District d, int month, LayoutSnap a, LayoutSnap b, int[] off, int[] offMine) {
+        DistrictPlan.Input in = m.planInputHere(d);
+        boolean[] field = new boolean[DistrictPlan.AREA];
+        for (int p = 0; p < field.length; p++) field[p] = in.site[p] == DistrictPlan.SITE_FIELD;
+        int[] back = new int[offMine.length];
+        for (int i = 0, j = 0; j < b.boxes.length; j++) {
+            while (i < a.boxes.length && a.boxes[i] < b.boxes[j]) i++;
+            int type = (int) (b.boxes[j] >>> 40);
+            if (i < a.boxes.length && a.boxes[i] == b.boxes[j] || type >= back.length || offMine[type] == 0) continue;
+            if (layoutBoxHit(field, b.boxes[j], b.dims[j])) back[type]++;
+        }
+        for (int q = 0; in.logMonth != null && q < in.logMonth.length; q++) {
+            if (in.logMonth[q] == month && in.logChange[q] > 0 && in.logType[q] < back.length) back[in.logType[q]] -= in.logChange[q];
+        }
+        int had = a.carryLog == null ? 0 : a.carryLog.length;
+        for (int q = had; b.carryLog != null && q + 1 < b.carryLog.length; q += 2) {
+            if (b.carryLog[q + 1] >= 0 && b.carryLog[q + 1] < back.length) back[b.carryLog[q + 1]]--;
+        }
+        for (int t = 0; t < back.length; t++) {
+            int n = Math.min(offMine[t], back[t] - (off == null ? 0 : off[t]));
+            if (n <= 0) continue;
+            layoutBackOnField += n;
+            flag(month, "a building a mine moved is in its way again", String.format("district (%d,%d), m%d: %d x %s of the %d a mine's ground moved stand on a resource's field again",
+                    d.dx, d.dy, month, n, layoutName(g, t), offMine[t]), n);
+        }
     }
 
     /** Whether the box {key, dims} of a LayoutSnap has a plot among the marks (layoutRunMarks()). */
@@ -5766,15 +5841,16 @@ public class LongPlaytest {
             int[] then = layoutOldCounts.get(e.getKey());
             int nt = then.length;
             int[] had = new int[nt], stand = new int[nt], displaced = new int[nt];
-            // The old boxes a run laid since they were kept lies across or beside moved off it (MF1): not where they stood, and no finding.
-            boolean[] marks = layoutRunMarks(m, m.district((int) (e.getKey() >> 32), (int) (long) e.getKey()), layoutOldMonth + 1, Integer.MAX_VALUE);
+            // The old boxes a run laid since they were kept lies across or beside moved off it (MF1), and those on a mine's ground born since (DM5): not where they stood, and no finding.
+            CityMap.District at = m.district((int) (e.getKey() >> 32), (int) (long) e.getKey());
+            boolean[] marks = layoutRunMarks(m, at, layoutOldMonth + 1, Integer.MAX_VALUE), mine = layoutMineMarks(m, at, layoutOldMonth + 1, Integer.MAX_VALUE);
             int[] size = layoutOldDims.get(e.getKey());
             for (int i = 0; i < old.length; i++) {
                 long k = old[i];
                 int type = (int) (k >>> 40);
                 had[type]++;
                 if (s != null && java.util.Arrays.binarySearch(s.boxes, k) >= 0) stand[type]++;
-                else if (marks != null && layoutBoxHit(marks, k, size[i])) displaced[type]++;
+                else if (marks != null && layoutBoxHit(marks, k, size[i]) || mine != null && layoutBoxHit(mine, k, size[i])) displaced[type]++;
             }
             for (int t = 0; t < nt; t++) {
                 if (had[t] == 0) continue;
@@ -5808,7 +5884,7 @@ public class LongPlaytest {
                 if (stand[t] + displaced[t] < kept) {
                     flag(month, "an old works moved", String.format("district (%d,%d), %s: %d of the %d standing at m%d are not where they stood at m%d,"
                             + " and the district holds %d of the type now against %d then (the model's count of it %d then, as low as %d in between, %d of the oldest it kept sent on;"
-                            + " %d of them moved off a run)",
+                            + " %d of them moved off a run or a mine's ground)",
                             (int) (key >> 32), (int) key, layoutName(g, t), had[t] - stand[t], had[t], layoutOldMonth, month, s.byType[t], then[t],
                             model == null ? -1 : model[0][t], model == null ? -1 : model[1][t], sentOn, displaced[t]), had[t] - stand[t]);
                 }
@@ -5833,7 +5909,9 @@ public class LongPlaytest {
                 layoutBoxes > 0 ? layoutMoved * 100.0 / layoutBoxes : 0, perMonth, layoutMovedInSpill, perMonthSpill,
                 layoutNanos / 1e9, runSeconds));
         out.add(String.format("  ...moved off a run (MF1, counted apart and not a finding): %,d box(es) left a district in a month pair because a run laid in that month lies across them or beside a highway laid in it;"
-                + " %,d of the oldest works are not where they stood for a run laid after they were kept", layoutMovedOffRun, layoutOldMovedOff));
+                + " %,d of the oldest works are not where they stood for a run laid, or a mine born, after they were kept", layoutMovedOffRun, layoutOldMovedOff));
+        out.add(String.format("  ...moved off a mine's ground (DM5, counted apart): %,d box(es) left a district in a month pair because a mine or a well born in that month took the ground they stood on;"
+                + " %,d of them were built on a resource's field again, in the way of the next (a finding)", layoutMovedOffMine, layoutBackOnField));
         if (!layoutSpillByMonth.isEmpty()) {
             StringBuilder when = new StringBuilder();
             int shown = 0;
