@@ -198,6 +198,9 @@ public class Unemployment {
     /** The insured wage this month's cap sits at. */
     public double getInsuredCap()    { return insuredCap; }
 
+    /** The insured maximum at an unskilled wage: what a month strikes (advanceMonth()), and what a city with no month behind it has to show (EIF1). Pure. */
+    public static double insuredCapAt(double unskilledWage) { return Math.max(0, unskilledWage) * MAX_INSURABLE_MULTIPLE; }
+
     /* ------------------------------- the month ------------------------------- */
 
     /** Who the last settle evicted. Moved at the next month's demographics. */
@@ -307,7 +310,7 @@ public class Unemployment {
         int tiers = PayTier.values().length;
         pool = Math.max(0, pool);
         double arrivals = arrivalsLooking;
-        insuredCap = Math.max(0, unskilledWage) * MAX_INSURABLE_MULTIPLE;
+        insuredCap = insuredCapAt(unskilledWage);
 
         jobsLost = 0; openings = 0; localHires = 0; arrivalHires = 0; arrivalsUnhired = 0;
         entrants = 0; otherExits = 0; dropped = 0; deaths = 0; agedOut = 0;

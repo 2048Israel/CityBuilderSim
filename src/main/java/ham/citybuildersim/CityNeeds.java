@@ -116,11 +116,24 @@ public final class CityNeeds {
      *                the wires' served share is the lower (powerPeak()), so the
      *                advice it feeds measures the grid's units (BuildAdvice.measureOf());
      *                false for every other row
+     * @param struck  the level its figure was struck at, before a building on site eased the listing (onTheWay()): what its
+     *                verdict is coloured by (met(), UX17), where level is what the list lists and orders it by
+     * @param delivered the share of the load asked at the grid that the month's dispatch delivered (POWER's: powerDelivered());
+     *                1 for every other row
      */
     public record Need(String label, String reading, int level, double near,
                        Kind kind, Go go, CareType care, EducationType school,
                        double value, double yellow, double red, boolean higherWorse,
-                       long onSite, double onSiteMonths, double a, double b, boolean wires) {
+                       long onSite, double onSiteMonths, double a, double b, boolean wires, int struck, double delivered) {
+
+        /** A need as it is first struck: nothing on site has eased it, and no month's dispatch is read. */
+        public Need(String label, String reading, int level, double near,
+                    Kind kind, Go go, CareType care, EducationType school,
+                    double value, double yellow, double red, boolean higherWorse,
+                    long onSite, double onSiteMonths, double a, double b, boolean wires) {
+            this(label, reading, level, near, kind, go, care, school, value, yellow, red, higherWorse,
+                    onSite, onSiteMonths, a, b, wires, level, 1);
+        }
 
         /** A need that reads no wires: every row but a POWER row the wires bind. */
         public Need(String label, String reading, int level, double near,
@@ -152,7 +165,9 @@ public final class CityNeeds {
             switch (kind) {
                 case BASIC_SCHOOLS:
                     return verdict(kind, care, value);
-                case POWER: case WATER: case ROADS: case CARE: case HIGHER_SCHOOL:
+                case POWER:
+                    return powerDelivered(verdict(kind, care, servedShare(a, b)), delivered);
+                case WATER: case ROADS: case CARE: case HIGHER_SCHOOL:
                     return verdict(kind, care, servedShare(a, b));
                 case HIGHWAYS:
                     return highwayVerdict(servedShare(a, b), value);
@@ -166,8 +181,8 @@ public final class CityNeeds {
         /**
          * THE ONE VERDICT, for every kind with a share (UX4): how much of the
          * need is met, the state and the word - a served row's own (served());
-         * for the rest the row's level over the share its line asks, so a ring
-         * is full exactly while the row is off NEEDS YOU's list:
+         * for the rest the level its figure was struck at over the share its
+         * line asks:
          *
          *   HOMES    the households with the home they want, of all;
          *   CELLS    the caught who were held, of the caught;
@@ -179,28 +194,46 @@ public final class CityNeeds {
          *
          * Null for a row that is not a need of the city's people or ground
          * (the money, the promises, the builders).
+         *
+         * EVERY PLACE READS IT (UX17, 2026-12-01): the sidebar's circle, Build's
+         * ring, the page's figures and dots, and the alert's mark (Alerts), whose
+         * red was the list's level - a red mark beside an amber "tight" circle for
+         * a road at 104 to 111% served. Three things with it, each a colour one
+         * place drew that the others did not:
+         *
+         * - a building on site changes no colour. It eases the LIST, red to amber
+         *   (onTheWay(), 0.7.20); a served row's ring kept its colour since 0.7.41,
+         *   a flag's and a stock's was eased with the list, and the Services page's
+         *   crime was not. A verdict is of the figure (struck);
+         * - crime above Canada's and a caught person not held are amber before the
+         *   list names them (crimeLevel(), notHeldLevel(), the Services page's own
+         *   since UX9), so a circle is not green "in hand" under an amber page;
+         * - power's share is the smaller of the peak hour's and what the month's
+         *   dispatch delivered (powerDelivered(), the page's own since UX9).
          */
         public Served met() {
             Served s = served();
             if (s != null) return s;
             double share;
+            int at = struck;
             switch (kind) {
-                case HOMES: case CELLS: case DEAD: share = servedShare(a, b); break;
+                case HOMES: case DEAD:  share = servedShare(a, b); break;
+                case CELLS:             share = servedShare(a, b); at = Math.max(at, notHeldLevel(value)); break;
                 case FOOD: case JOBS:   share = (1 - value) / (1 - yellow); break;
-                case CRIME:             share = servedShare(yellow, value); break;
+                case CRIME:             share = servedShare(yellow, value); at = Math.max(at, crimeLevel(value)); break;
                 case PLOTS: case GROUND: share = yellow > 0 ? Math.max(0, value) / yellow : 1; break;
                 default: return null;
             }
-            // Off the list is met, whatever rounding left the pair; from 100% the worst a ring says is "tight", as a served row's.
-            if (level == 0) share = Math.max(1, share);
-            return new Served(share, level == 2 && share >= 1 ? 1 : level, level == 0 ? ENOUGH : share >= 1 ? TIGHT : SHORT);
+            // Nothing struck is met, whatever rounding left the pair; from 100% the worst a ring says is "tight", as a served row's.
+            if (at == 0) share = Math.max(1, share);
+            return new Served(share, at == 2 && share >= 1 ? 1 : at, at == 0 ? ENOUGH : share >= 1 ? TIGHT : SHORT);
         }
 
         /**
          * The row's colour on a screen (0.7.41): its verdict's (met(); a served
          * row's alone until UX4), so a gauge and its row read one colour
          * everywhere; the level of a row with no share.
-         * What is listed, its order and the chip stay on level().
+         * What is listed and its order stay on level(); the alert row's red is this too since UX17.
          */
         public int verdictLevel() {
             Served s = met();
@@ -209,19 +242,30 @@ public final class CityNeeds {
 
         Need withOnSite(String moreReading, long units, double months, int newLevel) {
             return new Need(label, reading + moreReading, newLevel, near, kind, go, care, school,
-                    value, yellow, red, higherWorse, units, months, a, b, wires);
+                    value, yellow, red, higherWorse, units, months, a, b, wires, struck, delivered);
         }
 
         /** The same row with its pair (UX4): what met() reads of a flag, and of a row built with none. */
         Need withPair(double have, double asked) {
             return new Need(label, reading, level, near, kind, go, care, school,
-                    value, yellow, red, higherWorse, onSite, onSiteMonths, have, asked, wires);
+                    value, yellow, red, higherWorse, onSite, onSiteMonths, have, asked, wires, struck, delivered);
         }
 
         /** The same row read by the wires: powerPeak()'s answer, set on the POWER row after network() has built it. */
         Need byTheWires() {
             return new Need(label, reading, level, near, kind, go, care, school,
-                    value, yellow, red, higherWorse, onSite, onSiteMonths, a, b, true);
+                    value, yellow, red, higherWorse, onSite, onSiteMonths, a, b, true, struck, delivered);
+        }
+
+        /**
+         * The POWER row with the share of the month's load its dispatch delivered (UX17), said first in its reading where it is the
+         * smaller of that and the peak hour's. Nothing left unserved is the row as it stood.
+         */
+        Need withDelivered(double share) {
+            if (!(share < 1)) return this;
+            String said = !(a > 0) || share > servedShare(a, b) ? reading : servedPct(share) + OF_THE_MONTH + " · " + reading;
+            return new Need(label, said, level, near, kind, go, care, school,
+                    value, yellow, red, higherWorse, onSite, onSiteMonths, a, b, wires, struck, share);
         }
     }
 
@@ -420,6 +464,9 @@ public final class CityNeeds {
 
     /** What the POWER row adds after AT_THE_PEAK_HOUR when the wires, not the plants, are what serves the least of the peak. */
     public static final String BY_THE_WIRES = " by the wires";
+
+    /** What the POWER row's other share is (UX9, the page's; the row's since UX17): the load asked at the grid that the month's dispatch delivered. */
+    public static final String OF_THE_MONTH = " of the month's load delivered";
 
     /**
      * The pair the POWER row reads: supply and demand in kW at the peak hour, and whether they are the wires'.
@@ -631,6 +678,7 @@ public final class CityNeeds {
         network(out, "POWER", Kind.POWER, peak.demand(), peak.supply(), utilities.getEnergyRatio(),
                 AT_THE_PEAK_HOUR + (peak.wires() ? BY_THE_WIRES : ""));
         if (peak.wires() && out.size() > at) out.set(at, out.get(at).byTheWires());
+        if (out.size() > at) out.set(at, out.get(at).withDelivered(utilities.getEnergyRatio()));
         onTheWay(game, w, out, pace, at, peak.wires()
                 ? BuildAdvice.Measure.of(BuildAdvice.Kind.GRID)::serves : BuildAdvice.Measure.of(BuildAdvice.Kind.POWER)::serves);
         at = out.size();
@@ -744,7 +792,7 @@ public final class CityNeeds {
         onTheWay(game, w, out, pace, t -> t.getSafety() == SafetyType.POLICE);
 
         double unheld = crime.getNotHeld();
-        over(out, "CELLS", unheld >= 1 ? w.people(unheld) + " caught, not held" : "enough for the caught",
+        over(out, "CELLS", notHeldLevel(unheld) > 0 ? w.people(unheld) + " caught, not held" : "enough for the caught",
                 unheld, CELLS_YELLOW, CELLS_RED,
                 Kind.CELLS, Go.SAFETY, CareType.NONE, EducationType.NONE, crime.getAdmitted(), crime.getAdmitted() + unheld);
         onTheWay(game, w, out, pace, t -> t.getSafety() == SafetyType.PRISON);
@@ -1165,15 +1213,15 @@ public final class CityNeeds {
     public static String figure(Need n, Words w) {
         Served met = n.met();
         switch (n.kind()) {
-            case HOMES:  return n.level() == 0 ? "all housed" : w.shortNumber(n.value()) + " short";
+            case HOMES:  return met.level() == 0 ? "all housed" : w.shortNumber(n.value()) + " short";
             case JOBS:   return String.format("%.1f%% idle", n.value() * 100);
             // A city nobody has shopped in yet is not "all fed", nor is one with newcomers since the sale (REV-MKR2).
             case FOOD:   return n.reading().equals(NOBODY_MEASURED) ? "—" : n.value() >= .005 ? String.format("%.0f%% hungry", n.value() * 100)
                     : n.reading().startsWith(MEASURED_FED) ? "measured fed" : "all fed";
-            case DEAD:   return n.level() == 0 ? "in hand" : w.shortNumber(n.value()) + " bodies";
+            case DEAD:   return met.level() == 0 ? "in hand" : w.shortNumber(n.value()) + " bodies";
             case PLOTS:  return n.value() < 99.5 ? String.format("%.0f mo plots", n.value()) : String.format("%.0f y plots", n.value() / 12);
-            case CRIME:  return n.level() == 0 ? "in hand" : String.format(n.value() < 9.95 ? "%.1f× Canada" : "%.0f× Canada", n.value());
-            case CELLS:  return n.level() == 0 ? "in hand" : w.shortNumber(n.value()) + " unheld";
+            case CRIME:  return met.level() == 0 ? "in hand" : String.format(n.value() < 9.95 ? "%.1f× Canada" : "%.0f× Canada", n.value());
+            case CELLS:  return met.level() == 0 ? "in hand" : w.shortNumber(n.value()) + " unheld";
             case GROUND: return n.value() > 0 ? LandManager.areaWords(n.value()) : "none free";
             case FREIGHT: if (met.enough()) return "all carried"; break;
             default: break;
@@ -1186,6 +1234,7 @@ public final class CityNeeds {
 
     /** ...and what its hover says after the circle's word: the row's reading, and the pair behind it. */
     static String line(Need n, Words w) {
+        Served met = n.met();
         String of;
         switch (n.kind()) {
             case HOMES: case JOBS: case FOOD: case POWER: case WATER: case ROADS: case FREIGHT: case GROUND: case BASIC_SCHOOLS:
@@ -1201,7 +1250,7 @@ public final class CityNeeds {
             case WATER:    pair = w.shortNumber(n.a()) + " units for " + w.shortNumber(n.b()); break;
             case CARE:     pair = n.a() < n.b() ? w.people(n.a()) + " of " + w.people(n.b()) : w.people(n.a()) + " places for " + w.people(n.b()); break;
             case FREIGHT:  pair = n.b() > 0 ? w.people(n.a()) + " trucks for " + w.people(n.b()) : null; break;
-            case DEAD:     pair = n.level() > 0 ? w.people(n.a()) + " of " + w.people(n.b()) + " dealt with" : null; break;
+            case DEAD:     pair = met.level() > 0 ? w.people(n.a()) + " of " + w.people(n.b()) + " dealt with" : null; break;
             default:       pair = null;
         }
         return of + n.reading() + (pair == null ? "" : " · " + pair);
@@ -1302,15 +1351,15 @@ public final class CityNeeds {
     public static final double CRIME_BENCHMARK = 1;
 
     /**
-     * The crime's standing on the Services page (UX9): 0 at or under Canada's rate, 1 above it, 2 from the step the Alerts
-     * raise it red at (CRIME_RED) - the page coloured a city at 1.15 times Canada's green, since NEEDS YOU lists crime from CRIME_YELLOW.
+     * The crime's standing (UX9, the Services page's; the row's verdict since UX17, met()): 0 at or under Canada's rate, 1 above it,
+     * 2 from CRIME_RED - the page coloured a city at 1.15 times Canada's green, since NEEDS YOU lists crime from CRIME_YELLOW.
      */
     public static int crimeLevel(double vsCanada) {
         return vsCanada >= CRIME_RED ? 2 : vsCanada > CRIME_BENCHMARK ? 1 : 0;
     }
 
     /**
-     * The standing of the caught who were not held, as the page writes them in whole people (UX9): 0 for nobody, 1 from one person
+     * The standing of the caught who were not held, written in whole people (UX9, the page's; the row's verdict since UX17, met()): 0 for nobody, 1 from one person
      * (a half rounds to one, which NEEDS YOU waits a whole person for, CELLS_YELLOW), 2 from CELLS_RED.
      */
     public static int notHeldLevel(double notHeld) {
@@ -1318,7 +1367,7 @@ public final class CityNeeds {
     }
 
     /**
-     * The POWER row read with what the month's dispatch delivered (UX9): the peak hour's served share, or the share of the load
+     * The POWER row read with what the month's dispatch delivered (UX9, the page's; the row's verdict since UX17, served()): the peak hour's served share, or the share of the load
      * asked at the grid that was delivered (UtilitiesHandler.getEnergyRatio()), whichever is the smaller, in the verdict on a power
      * share. While nothing was left unserved (a ratio of 1) it is the peak's, as it stood: a green "362%" over load left in
      * the dark is the page contradicting itself.

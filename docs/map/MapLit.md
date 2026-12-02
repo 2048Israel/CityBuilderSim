@@ -1,4 +1,4 @@
-# MapLit.java - 406 lines · 31 methods · 4 constants · interface
+# MapLit.java - 409 lines · 31 methods · 4 constants · interface
 
 `ham/citybuildersim/ui/MapLit.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -18,7 +18,7 @@
 > shore's works, the mines and wells on their sites and the oil at sea, once a change of it - and the count says whether the
 > buildings are outlined or their tiles tinted before one of them is made: a frame's cost is what is in view, never the city.
 
-**Uses:** [CityMap](CityMap.md) (47), [World](World.md) (16), [MapFrame](MapFrame.md) (8), [Palette](Palette.md) (7), [MapBuildings](MapBuildings.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (1)
+**Uses:** [CityMap](CityMap.md) (47), [World](World.md) (20), [MapFrame](MapFrame.md) (8), [Palette](Palette.md) (7), [MapBuildings](MapBuildings.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
 **Used by (3):** [MapBench](MapBench.md), [MapCards](MapCards.md), [MapView](MapView.md)
 
@@ -28,7 +28,7 @@
 |---:|---|---|---|
 | 38 | `MapLit.LEAST_PX` | `5` | The least a lit building's outline is, in pixels across: smaller is grown about its middle. |
 | 41 | `MapLit.MOST_BOXES` | `4_000` | The most buildings outlined one by one, on the tiles in view: past it the tiles that hold any are tinted. |
-| 44 | `MapLit.SITE_PAD` | `8` | How far past a district's square its sites' boxes are looked for, in plots: a site is under 8 wide and listed with its middle's district. |
+| 44 | `MapLit.SITE_PAD` | `8` | How far past the tiles in view a site's own district is looked for, in plots: a site is under 8 wide and listed with its middle's district. |
 | 50 | `MapLit.FILL_ALPHA` | `0.30, EDGE_ALPHA = 1.0, TILE_ALPHA = 0.22, DISTRICT_ALPHA = 0.34` | A lit building's fill and edge, and a tinted tile's and district's fill. |
 
 ## Fields (state)
@@ -62,7 +62,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 35 | 372 | **type** `final class MapLit` | The buildings lit on the map (UX5): a set a page asked for, outlined over the map's own picture - the city's in Building pink, the market's in Business violet - and the one building whose card is open, in white. |
+| 35 | 375 | **type** `final class MapLit` | The buildings lit on the map (UX5): a set a page asked for, outlined over the map's own picture - the city's in Building pink, the market's in Business violet - and the one building whose card is open, in white. |
 | 66 | 1 | **type** `private record Row(long dy, long first, long last, boolean citys)` | Districts side by side that hold any, all in one colour: their row, and the first's and the last's column, in districts of the world. |
 | 69 | 13 | **type** `private static final class Held` | A district in view as it was last read: of each tile asked of it how many buildings are lit (-1 for not asked), how many of those are the city's, and the buildings themselves once a frame outlined them. |
 | 75 | 6 | `void take(CityMap.Stand now)` _(in MapLit.Held)_ |  |
@@ -88,16 +88,16 @@
 | 203 | 8 | `private void drawSet(GraphicsContext gc, MapFrame f, CityMap shown)` |  |
 | 213 | 20 | `private void drawDistricts(GraphicsContext gc, MapFrame f)` | At the far nodes: the districts that hold any, tinted in the owner's colour most of theirs has. |
 | 235 | 24 | `private List<Row> rows()` | The districts that hold any in rows: by what each counts, and where it counts none - the later sites of a works counted by the first one's district - by the sites worked. |
-| 261 | 60 | `private void drawBuildings(GraphicsContext gc, MapFrame f)` | Nearer: each lit building outlined, or past MOST_BOXES of them the tiles they stand on tinted. |
-| 322 | 3 | `private static void reach(Loose some, long x0, long y0, long x1, long y1, List<Reach> out)` |  |
-| 327 | 7 | `private int litOn(Held h, int tile)` | How many of a tile's buildings are lit, counted the first time a plan of its district is asked. |
-| 336 | 10 | `private List<CityMap.Standing> madeOn(Held h, int tile)` | Those buildings, made the first time they are outlined. |
-| 348 | 1 | `private static long tile(double plot)` | The tile a plot's line is in. |
-| 351 | 1 | `private static long district(double plot)` | The district a plot's line is in. |
-| 353 | 3 | `private static boolean within(CityMap.Standing s, double x0, double y0, double x1, double y1)` |  |
-| 358 | 19 | `private void tintTiles(GraphicsContext gc, MapFrame f, List<Part> parts, List<Reach> loose)` | The tiles in view that hold any, off their counts: a business's where one of theirs is, the city's where all are. |
-| 378 | 1 | `private static long key(long tx, long ty)` |  |
-| 380 | 1 | `private Color colour(CityMap.Standing s)` |  |
-| 383 | 12 | `static double[] screenBox(MapFrame f, CityMap.Standing s)` | A building's box on the screen, LEAST_PX across at least, or null when none of it is in view. |
-| 396 | 10 | `private static void outline(GraphicsContext gc, MapFrame f, CityMap.Standing s, Color colour, double fill, double width)` |  |
+| 261 | 63 | `private void drawBuildings(GraphicsContext gc, MapFrame f)` | Nearer: each lit building outlined, or past MOST_BOXES of them the tiles they stand on tinted. |
+| 325 | 3 | `private static void reach(Loose some, long x0, long y0, long x1, long y1, List<Reach> out)` |  |
+| 330 | 7 | `private int litOn(Held h, int tile)` | How many of a tile's buildings are lit, counted the first time a plan of its district is asked. |
+| 339 | 10 | `private List<CityMap.Standing> madeOn(Held h, int tile)` | Those buildings, made the first time they are outlined. |
+| 351 | 1 | `private static long tile(double plot)` | The tile a plot's line is in. |
+| 354 | 1 | `private static long district(double plot)` | The district a plot's line is in. |
+| 356 | 3 | `private static boolean within(CityMap.Standing s, double x0, double y0, double x1, double y1)` |  |
+| 361 | 19 | `private void tintTiles(GraphicsContext gc, MapFrame f, List<Part> parts, List<Reach> loose)` | The tiles in view that hold any, off their counts: a business's where one of theirs is, the city's where all are. |
+| 381 | 1 | `private static long key(long tx, long ty)` |  |
+| 383 | 1 | `private Color colour(CityMap.Standing s)` |  |
+| 386 | 12 | `static double[] screenBox(MapFrame f, CityMap.Standing s)` | A building's box on the screen, LEAST_PX across at least, or null when none of it is in view. |
+| 399 | 10 | `private static void outline(GraphicsContext gc, MapFrame f, CityMap.Standing s, Color colour, double fill, double width)` |  |
 
