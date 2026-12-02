@@ -4,12 +4,43 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current validation (postboot, not ready)
+## Current validation (main 0.9.253, not ready)
 
-Latest: the game model is fixed; LongPlaytest, SaveFileCheck and both repaired
-played-city harnesses pass. The original city inputs and all money/save laws
-remain unchanged. Final main-0.9.252 merge, fast check and pick follow below;
-the older chronology records intermediate failures, not the current verdict.
+The model is fixed: both matching passes use physical attributes and eligible
+preference profiles; emergency passes and outcome reporting ignore only
+source-bounded residues. Actual affordability, leases, bills and existing
+positive claims remain exact. New sections fail with the old keys and old
+positive-residue conditions; the corrected owning harnesses pass.
+
+Fast, HousingChoiceCheck, LongPlaytest, HomeMarketCheck and ParkingCheck pass,
+with zero firm Stale findings. Main253 SaveFileCheck passes after the same
+native fixture reaches its observed one-ULP dust at m23 through four fixed
+native billings; every save tolerance, bit law and continuation check stays
+hard. Its earlier failed dust premise and the caused repair are recorded below.
+The repaired played-city
+checks keep their original inputs and strengthen the actual conservation laws.
+All twelve required denomination rows pass. The five older decade failures
+remain strict and are carried to HCT2; the exact rent-floor line belongs to
+RTS1 by the orchestrator's decision, and the book-node finding to queued KBQ1.
+The controlled timing measurement is about .79ms per clearing on both models;
+all samples and the much larger between-process drift are recorded below.
+
+The final pick is 53 of 293, not ALL, after the two-line SaveFileCheck fixture
+repair includes its borrowing harnesses. The earlier 20-name box call was
+externally cancelled by SFP1's reservation. Fresh single named
+DenominationCheck and MonetaryCheck
+finish with known findings only on main252. Its KeptCheck run is stopped only
+to merge main253 safely before rebuilding; its partial log is not a verdict.
+Fast passes on main253 and the shorter picked checks completed serially.
+The combined pick awaits the explicit AP12 box release. The local ship file remains
+unpublished and provisional; no mends, stranger SHIP, ensemble or readiness
+request has been made. The stranger's SHIP and 80-game ensemble remain owed;
+there is no dry run for this non-ALL pick.
+
+## Build record
+
+The chronology below preserves intermediate models, failed experiments and
+their actual checks. Its earlier pending statements are historical.
 
 The complete preference-profile, census/stock residue and stable-room model is
 committed and pushed. Fast checks and HousingChoiceCheck pass; the preserved
@@ -297,6 +328,107 @@ only generated indexes/maps conflict, then are regenerated. Final fast passes
 review line `not needed - no money, saves or threading in the diff`; the brief
 still requires the stranger's SHIP and the 80-game box ensemble. The ship's
 HCT2/PKC1 rows validate and publish at Queue line 135, before UI line 136.
+
+The final pick launcher initially fails before any JVM/test because exported
+admission functions interfere with Maven's automatic JDK lookup. Set the
+verified JAVA_HOME explicitly in the ignored local wrapper; no tracked tool
+or check changes. The next call, root PID 25264/Bash 24067, compiles and starts
+the 20 on the free box. At 06:59 SFP1's priority reservation stops it. The
+orchestrator confirms the external cancellation and promises release after its
+gate, about 07:40 (mails 20261202-065942-632-orchestrator-ac99 and
+20261202-070002-663-orchestrator-7c50). No combined verdict is claimed from it;
+the caller is reaped and declines multi-harness laptop fallback.
+
+While the box is reserved, refresh single named checks on the laptop, under
+80%. DenominationCheck completes with known findings only, all twelve required
+rows green and the five older gaps named to HCT2; zero firm Stale findings,
+root PID 26992 (36.73%). MonetaryCheck and KeptCheck follow one at a time.
+The combined pick will be rerun after the explicit box release.
+
+The refreshed main252 MonetaryCheck is known-only, zero firm Stale findings,
+root PID 29388 (40.36%). Its KeptCheck reaches current bank pixel comparisons
+without a logged failure in the bounded read, but is deliberately stopped
+before completion when main253 ships and the box window opens. Only owned
+PID 36552/tree is ended after PID/start-time verification; preserve
+`target/HCT1-main252-KeptCheck-partial.log`, reap the caller and restore its
+two exact admission-script backups before any merge/build. No partial pass
+is claimed. This avoids replacing classes beneath the older running JVM.
+
+Main 1ab71eed3 (0.9.253) merges as 111e43ac4 with generated-index conflicts
+only. The pick stays 20 of 293. Root PID 3000/Bash 32249 needs an 80s compile;
+AP12 is reserved before box admission, so no remote test starts. The caller
+declines laptop multi-harness fallback and exits after zero firm Stale findings.
+The orchestrator confirms AP12 already started at 07:58 and promises HCT1
+the first slot after its gate, about 09:30 (20261202-075913-928-orchestrator-733f).
+The main253 fast check then passes (5s compile), zero firm Stale findings,
+root PID 2492 (49.33%). No new box check is started during the reservation.
+
+Use the wait for explicit single-name laptop checks under the native 80%
+guard, root PID 15428. Results are retained per harness in
+`target/HCT1-main253-NAME.txt` and `target/HCT1-main253-local-results.tsv`.
+The sequence stops at the next harness boundary if the box is released.
+
+The main253 sequence completes sixteen names green/known-only, then stops at
+SaveFileCheck's one new failure: `FRW1 fixture: the native typed match really
+carries subtraction dust`. All other save assertions pass; no failure is
+silently accepted or relabelled. The caller restores its admission scripts
+and is reaped (root 15428). The reader traces the exact new main253 fixture
+and native predicate in parent source, with no JVM or edit permission yet.
+
+The reader checks the actual completed main253 DenominationCheck log, not
+only its suite classification: all required 3 card, 5 second-year and 4
+moved-price labels are present and print OK. Card gaps are 1.3e-15, 1.4e-16,
+1.3e-15; second-year output/annual/rent/currency/bank are 3e-16, 2e-16, 2e-15,
+6e-16, 1e-16; moved-price gaps are 5.7e-16, 1.2e-16, 1.4e-16, 1.8e-16.
+The older rent and treasury rows are 6e-10 and green, people is explicitly
+green, and the five older failures retain the measured sizes. Exactly five
+FAIL assertions are printed. The raw log is byte-identical to the retained
+main252 log, SHA256 342a263741ce696cd02151096dd9551b38ae13416045d58ae0e3f05ae29434a4.
+
+The read-only helper traces FRW1 against SFP1's actual kept green gate, not a
+new baseline JVM: `/home/jerus/cbs/runs/cbs-gate-SFP1-J0AzoPOK/checks/SaveFileCheck.log`,
+SHA256 `be57b7cb3e03b190fbbd899a9de51e0b6aacc0044dab438dc99070ddaadba289`.
+Its native m21 family weight is 920.3498187298944 (`408cc2cc6dc32366`), while
+total minus studio is 920.3498187298945 (`408cc2cc6dc32367`). HCT1's changed
+native match makes both m21 readings 920.280452807023 (`408cc23e5e0a91e2`),
+so the old two-press setup no longer causes the dust it expressly asserts.
+Billing and save/load production sources remain identical to main. This
+read-only trace attributes the changed billing inputs to matching; it does
+not isolate one allocation subcommit as the unique cause.
+
+The failed run itself already plays the same live city to m23. Its total
+963.1981786504718 minus studio 47.506560147753916 gives 915.6916185027179
+(`408c9d886f4813db`), while the independently accumulated family weight is
+915.6916185027178 (`408c9d886f4813da`): exactly one ULP of native dust.
+★ Use four fixed billings from m19 to cause that observed condition. Keep
+the same city, one C08/eight C07, 451.5 migrants and exact dust predicate;
+there is no search until green or injected aggregate. The only source edit
+is `simulateMonths(2)` to `(4)` and its comment. Every founding, JSON, extras,
+both-reader, five-aggregate, two-month continuation and money-audit assertion
+remains untouched. The full named SaveFileCheck starts at 08:59, root PID
+32968, with the native 80% guard, and exits zero at 09:08. Every assertion
+passes, including the m24/m25 native continuation; maps regenerate and Stale
+reports zero firm findings. Frozen receipt:
+`target/HCT1-final-save-m23/SaveFileCheck.log` and `caller.txt`. The temporary
+admission edits restore and the root is reaped before the next fast call.
+The helper confirms all 39 expected literal FRW1 assertion labels occur once,
+all green, with no missing or bailed block and no FAIL in the full raw log.
+The actual m23 family/subtraction bits are `408c9d886f4813da` and
+`408c9d886f4813db`; both readers' five comparisons and both m24/m25 native
+money audits pass. Frozen raw SHA256:
+`c8d31346827cf7ec9ffdd012b98d6a7385c02634507e46e983c2091a01561672`.
+
+Final main253 `--fast` also exits zero: root7312, compile10s, regenerated maps,
+zero firm Stale findings (223 soft); its guard edits restore and root is reaped.
+The actual working-tree pick, with the temporary tools clean, is now **53 of
+293**, not ALL, because SaveFileCheck's borrowed fixtures add readers. Full
+names and exact review line are retained in `target/HCT1-picked-frw1.txt`
+and `target/HCT1-review-frw1.txt`; review says no money, saves or threading
+change, but the brief's stranger review remains required. The provisional
+ship's known-red rows validate with `tools/known-reds.sh`; no own-exemption
+row survives. The fresh combined pick still awaits the orchestrator's
+explicit release after AP12, whose gate owns the box. No box JVM is started
+against that reservation and no readiness is claimed from these partial runs.
 
 ## Finding and calls
 

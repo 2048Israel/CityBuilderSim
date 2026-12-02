@@ -5396,8 +5396,8 @@ public class SaveFileCheck {
         // in the native family additions before and after the studio billing.
         live.getCohorts().migrate(451.5);
         FamilyModel families = live.getFamilies();
-        // The probe village ends at m19; these two native billings cause the m21 carry.
-        quietly(() -> live.simulateMonths(2));
+        // The probe village ends at m19; four fixed native billings cause the observed m23 one-ulp carry.
+        quietly(() -> live.simulateMonths(4));
         double total = families.rentWeight(), studio = families.studioRentWeight(), family = families.familyRentWeight();
         System.out.printf("   FRW1 m%d: total %.17g [%016x], studio %.17g [%016x], family %.17g [%016x], total-studio %.17g [%016x]%n",
                 live.getMonth(), total, Double.doubleToRawLongBits(total), studio, Double.doubleToRawLongBits(studio),
