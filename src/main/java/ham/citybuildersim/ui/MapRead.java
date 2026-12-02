@@ -18,6 +18,9 @@ final class MapRead<T> {
     private final Runnable ready;
     private Object key;
     private volatile Object ticket;
+    /** Queued jobs keep a ticket alone; only the latest preparation and an active reader can retain copied land. */
+    private record Request<T>(Object ticket, Object key, Supplier<T> read) { }
+    private volatile Request<T> request;
     private T answer;
     private boolean pending;
     private java.util.Map<Object, T> pinned;
@@ -34,26 +37,30 @@ final class MapRead<T> {
         Object now = new Object();
         ticket = now;
         key = wanted;
+        request = null;
         answer = pinned == null ? null : pinned.get(wanted);
         if (answer != null) {
             pending = false;
             return answer;
         }
         pending = true;
-        Supplier<T> read = prepare.get();
+        request = new Request<>(now, wanted, prepare.get());
         away.execute(() -> {
-            if (ticket != now) return;
+            Request<T> work = request;
+            if (work == null || work.ticket() != now || ticket != now) return;
             T result = null;
             try {
-                result = read.get();
+                result = work.read().get();
             } catch (RuntimeException | Error e) {
                 System.out.println("The map's ground could not be read aside: " + e);
             }
             T got = result;
+            Object readKey = work.key();
             back.accept(() -> {
                 if (ticket != now) return;
+                request = null;
                 answer = got;
-                if (pinned != null && got != null) pinned.put(wanted, got);
+                if (pinned != null && got != null) pinned.put(readKey, got);
                 pending = false;
                 ready.run();
             });
@@ -63,6 +70,7 @@ final class MapRead<T> {
 
     void forget() {
         ticket = null;
+        request = null;
         key = null;
         answer = null;
         pending = false;

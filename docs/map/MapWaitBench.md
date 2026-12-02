@@ -1,4 +1,4 @@
-# MapWaitBench.java - 492 lines · 65 methods · 1 constants · interface
+# MapWaitBench.java - 511 lines · 70 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/MapWaitBench.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -8,7 +8,7 @@
 > WHY. The map's waits are the screen's thread's: they are seen only in the window, with the map's worker, the planet's picture and the
 > screen all reading the planet's data. The stage is transparent and off the screen, as SteadyBench's is.
 
-**Uses:** [MapFrame](MapFrame.md) (14), [MapView](MapView.md) (11), [MapTiles](MapTiles.md) (11), [Deposit](Deposit.md) (6), [MapRead](MapRead.md) (6), [UserInterface](UserInterface.md) (5), [GlobeFrame](GlobeFrame.md) (5), [DepositMarks](DepositMarks.md) (5), [Game](Game.md) (4), [PagePictures](PagePictures.md) (4), [ReplayMode](ReplayMode.md) (4), [World](World.md) (2), [CityLand](CityLand.md) (2), [Resource](Resource.md) (2), [Recording](Recording.md) (2), [FollowBench](FollowBench.md) (1), [Frame](Frame.md) (1), [LandParcel](LandParcel.md) (1), [LandScreen](LandScreen.md) (1), [LandReads](LandReads.md) (1), [LandMap](LandMap.md) (1)
+**Uses:** [MapFrame](MapFrame.md) (14), [MapView](MapView.md) (11), [MapTiles](MapTiles.md) (11), [Deposit](Deposit.md) (6), [MapRead](MapRead.md) (6), [UserInterface](UserInterface.md) (5), [GlobeFrame](GlobeFrame.md) (5), [DepositMarks](DepositMarks.md) (5), [LandMap](LandMap.md) (5), [Game](Game.md) (4), [PagePictures](PagePictures.md) (4), [ReplayMode](ReplayMode.md) (4), [World](World.md) (2), [CityLand](CityLand.md) (2), [Resource](Resource.md) (2), [Recording](Recording.md) (2), [FollowBench](FollowBench.md) (1), [Frame](Frame.md) (1), [LandParcel](LandParcel.md) (1), [LandScreen](LandScreen.md) (1), [LandReads](LandReads.md) (1)
 
 **Used by (1):** [MapWaitCheck](MapWaitCheck.md)
 
@@ -30,7 +30,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 466 | **type** `public final class MapWaitBench` | The game's window on a city, its map the main view, for MapWaitCheck (MWT1): zoomed a notch at a time, asked whether the screen's thread answers, and what the map has asked for and drawn. |
+| 27 | 485 | **type** `public final class MapWaitBench` | The game's window on a city, its map the main view, for MapWaitCheck (MWT1): zoomed a notch at a time, asked whether the screen's thread answers, and what the map has asked for and drawn. |
 | 37 | 1 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 40 | 22 | `public MapWaitBench(Game g) throws Exception` | The game's window on this city as it lands after a load: the map on the ground. |
 | 64 | 5 | `public static<T> T fx(Callable<T> c) throws Exception` | Runs on the screen's thread and waits for the answer, ANSWERS_S at most (a TimeoutException): what a map that waits fails. |
@@ -96,4 +96,9 @@
 | 485 | 1 | `public boolean replayQuick() throws Exception` |  |
 | 486 | 1 | `public void endReplayPin() throws Exception` |  |
 | 489 | 3 | `public boolean landOffice() throws Exception` | The real Expand action turns on the land office's cursor and picking path. |
+| 493 | 1 | `public boolean blockPickable(long block) throws Exception` |  |
+| 494 | 7 | `public boolean pickBlock(long block) throws Exception` |  |
+| 501 | 8 | `public boolean draftReady() throws Exception` |  |
+| 509 | 1 | `public List<Integer> offerIds() throws Exception` |  |
+| 510 | 1 | `public void redrawOffer() throws Exception` |  |
 

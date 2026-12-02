@@ -489,4 +489,23 @@ public final class MapWaitBench {
     public boolean landOffice() throws Exception {
         return fx(() -> { ui.landScreen.showLandMenu(); map().expand(); return (Boolean) call("canPick", new Class<?>[] {}); });
     }
+
+    public boolean blockPickable(long block) throws Exception { return fx(() -> ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).pickable(ui.game, block)); }
+    public boolean pickBlock(long block) throws Exception {
+        return fx(() -> {
+            boolean picked = ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).onlyBlock(ui.game, block);
+            call("showBuyCard", new Class<?>[] {});
+            return picked;
+        });
+    }
+    public boolean draftReady() throws Exception {
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(ANSWERS_S);
+        while (fx(() -> ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).pricing())) {
+            if (System.nanoTime() > until) return false;
+            Thread.sleep(20);
+        }
+        return true;
+    }
+    public List<Integer> offerIds() throws Exception { return fx(() -> ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).live(ui.game)); }
+    public void redrawOffer() throws Exception { fx(() -> { call("showBuyCard", new Class<?>[] {}); return null; }); }
 }

@@ -1,4 +1,4 @@
-# MapWaitCheck.java - 1,631 lines · 57 methods · 3 constants · harnesses
+# MapWaitCheck.java - 1,652 lines · 58 methods · 3 constants · harnesses
 
 `ham/citybuildersim/MapWaitCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -30,7 +30,7 @@
 >   9. Input and cached redraws read no Earth file on FX; late answers belong only to the current point, city, month and card.
 >  10. A loaded replay keeps each island geometry through quick steps, a home-only month and a return to an earlier month.
 
-**Uses:** [LandmassCheck](LandmassCheck.md) (90), [World](World.md) (85), [EarthData](EarthData.md) (64), [GlobePicture](GlobePicture.md) (47), [LandMap](LandMap.md) (38), [EarthTerrain](EarthTerrain.md) (24), [DepositMarks](DepositMarks.md) (22), [MapWaitBench](MapWaitBench.md) (22), [MapFrame](MapFrame.md) (15), [LandReads](LandReads.md) (13), [Resource](Resource.md) (12), [MapTiles](MapTiles.md) (10), [Deposit](Deposit.md) (10), [Geology](Geology.md) (7), [CityLand](CityLand.md) (7), [LandParcel](LandParcel.md) (6), [EarthMemory](EarthMemory.md) (4), [GlobeFrame](GlobeFrame.md) (4), [LandMarket](LandMarket.md) (4), [EarthCheck](EarthCheck.md) (2), [Recording](Recording.md) (2)
+**Uses:** [LandmassCheck](LandmassCheck.md) (91), [World](World.md) (85), [EarthData](EarthData.md) (64), [GlobePicture](GlobePicture.md) (47), [LandMap](LandMap.md) (39), [EarthTerrain](EarthTerrain.md) (24), [DepositMarks](DepositMarks.md) (22), [MapWaitBench](MapWaitBench.md) (22), [MapFrame](MapFrame.md) (15), [Deposit](Deposit.md) (13), [LandReads](LandReads.md) (13), [Resource](Resource.md) (12), [MapTiles](MapTiles.md) (10), [CityLand](CityLand.md) (8), [Geology](Geology.md) (7), [LandParcel](LandParcel.md) (7), [EarthMemory](EarthMemory.md) (4), [GlobeFrame](GlobeFrame.md) (4), [LandMarket](LandMarket.md) (4), [EarthCheck](EarthCheck.md) (2), [Recording](Recording.md) (2)
 
 ## Sections
 
@@ -78,7 +78,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 59 | 1573 | **type** `public final class MapWaitCheck` | Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another is read, while a third is in its read; the planet's picture is made when t... |
+| 59 | 1594 | **type** `public final class MapWaitCheck` | Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another is read, while a third is in its read; the planet's picture is made when t... |
 | 67 | 4 | `static void check(String label, boolean ok)` |  |
 | 72 | 10 | `public static void main(String[] args)` |  |
 | 83 | 16 | `private static void sections() throws Exception` |  |
@@ -176,7 +176,7 @@
 | 1197 | 46 | `static void pointerProbe(byte[] fixture) throws Exception` | Negative before-code probe: deliberately calls the legacy readers on FX, and is red even here with mwt2.probe=true. |
 | 1244 | 19 | `static void probeRead(byte[] fixture, String name, Callable<Object> what) throws Exception` |  |
 
-### 8. The pointer, the card and the island hatch (MWT2) (lines 1264-1631)
+### 8. The pointer, the card and the island hatch (MWT2) (lines 1264-1652)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -186,8 +186,9 @@
 | 1346 | 9 | `static Gate coldInputs(byte[] fixture, MapWaitBench b) throws Exception` |  |
 | 1357 | 4 | `static boolean inputReturns(Run<?> input, Gate gate) throws Exception` | A deliberately reintroduced FX read ends the observation immediately, instead of waiting out ANSWERS_S. |
 | 1362 | 10 | `static boolean fxBehindRead(Gate gate)` |  |
-| 1373 | 143 | `static void pointerWindow(byte[] fixture) throws Exception` |  |
-| 1517 | 58 | `static void islandReplay(byte[] fixture) throws Exception` |  |
-| 1577 | 8 | `static Gate coldRetained(byte[] fixture) throws IOException` | The disk is cold again, but complete UI answers remain in hand: a redraw must use those answers alone. |
-| 1587 | 44 | `static void nonemptyAnswers(LandReads reads, CityLand land, LandMarket market) throws Exception` | An actual free field and its measured parcel make empty field/ring/type mutations observable. |
+| 1373 | 158 | `static void pointerWindow(byte[] fixture) throws Exception` |  |
+| 1532 | 58 | `static void islandReplay(byte[] fixture) throws Exception` |  |
+| 1592 | 8 | `static Gate coldRetained(byte[] fixture) throws IOException` | The disk is cold again, but complete UI answers remain in hand: a redraw must use those answers alone. |
+| 1602 | 35 | `static void nonemptyAnswers(LandReads reads, CityLand land, LandMarket market) throws Exception` | An actual free field and its measured parcel make empty field/ring/type mutations observable. |
+| 1638 | 13 | `static Deposit freeField(CityLand land)` |  |
 

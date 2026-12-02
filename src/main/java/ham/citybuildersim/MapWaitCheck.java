@@ -1426,6 +1426,14 @@ public final class MapWaitCheck {
             left.ends();
             b.settle(false);
             check("leaving before completion never restores the card", !b.hoverVisible() && b.pointAnswer() == null);
+            Deposit cardField = freeField(land);
+            check("fixture: a real free field for the card's lazy type callback", cardField != null);
+            if (cardField == null) return;
+            // Buy actual adjacent ground, so its block is a legal frontier pick; the field's centre stays free.
+            LandmassCheck.quietly(() -> c.lm.buyRectForTest(cardField.x() - 1, cardField.y(), cardField.x(), cardField.y() + 1, c.g.getMonth()));
+            b.settle(false);
+            long fieldBlock = LandMap.blockAt(c.lm.getMarket().getLevel(), cardField.x(), cardField.y());
+            check("fixture: the real field's block is a legal free frontier pick", b.blockPickable(fieldBlock));
             List<LandParcel> listing = List.copyOf(c.lm.getMarket().getListing());
             check("fixture: at least two offer cards", listing.size() >= 2);
             gate = coldInputs(fixture, b);
@@ -1433,16 +1441,23 @@ public final class MapWaitCheck {
             returned = inputReturns(offer, gate);
             check("the complete offer card returns while its fields are held", returned && gate.stuck(1));
             check("offer rings wait for the whole answer", returned && b.rings().isEmpty() && b.readPending("offerRead"));
-            if (returned) b.showOffer(listing.get(1).getId());
+            if (returned) check("the actual field block is selected through the normal draft path", b.pickBlock(fieldBlock));
             gate.letGo();
             offer.ends();
             b.settle(false);
-            LandReads.Offers wanted = new LandReads(land.key()).offers(land.copy(), List.of(listing.get(1)));
+            check("fixture: the picked field block finishes its normal asynchronous pricing", b.draftReady());
+            b.settle(false);
+            List<Integer> cardIds = b.offerIds();
+            check("fixture: the picked field is a measured draft on the card", cardIds.size() == 1 && cardIds.get(0) < 0);
+            LandParcel selected = cardIds.isEmpty() ? null : c.lm.getMarket().find(cardIds.get(0));
+            check("fixture: the displayed card really has positive field sites", selected != null && selected.getSites(cardField.kind()) > 0);
+            if (selected == null) return;
+            LandReads.Offers wanted = new LandReads(land.key()).offers(land.copy(), List.of(selected));
             check("only the newer offer's rings are installed and drawn with no input", b.offerVisible() && Arrays.deepEquals(b.rings().toArray(), wanted.rings().toArray()));
             check("the offer card, its rows and best/richest reads read nothing on FX", fxReads(gate) == 0);
             Object cachedOffer = b.offerAnswer();
             gate = coldRetained(fixture);
-            Run<Object> offerRedraw = Run.start("retained offer redraw", () -> { b.showOffer(listing.get(1).getId()); return null; });
+            Run<Object> offerRedraw = Run.start("retained offer redraw", () -> { b.redrawOffer(); return null; });
             returned = inputReturns(offerRedraw, gate);
             check("a retained offer card redraw reads no field sites or types on FX", returned && fxReads(gate) == 0 && b.offerAnswer() == cachedOffer && !b.readPending("offerRead"));
             gate.letGo();
@@ -1585,16 +1600,7 @@ public final class MapWaitCheck {
 
     /** An actual free field and its measured parcel make empty field/ring/type mutations observable. */
     static void nonemptyAnswers(LandReads reads, CityLand land, LandMarket market) throws Exception {
-        Deposit sample = null;
-        long reach = World.TILE * 256L;
-        for (Resource r : Resource.values()) {
-            if (!r.inFields()) continue;
-            for (Deposit field : LandMap.fieldsIn(land, r, land.siteX() - reach, land.siteY() - reach,
-                    land.siteX() + reach, land.siteY() + reach, 32)) {
-                if (field.cell() >= 0 && !land.isPart(field) && !land.ownsPlot(field.x(), field.y())) { sample = field; break; }
-            }
-            if (sample != null) break;
-        }
+        Deposit sample = freeField(land);
         check("fixture: a real free field near the fixture city", sample != null);
         if (sample == null) return;
         double[] site = LandMap.siteSquares(sample).get(0);
@@ -1628,4 +1634,19 @@ public final class MapWaitCheck {
         out.printf("MWT2 nonempty answers: %s cell=%d index=%d plot=%d,%d pointFields=%d rings=%d typedSites=%d%n",
                 sample.kind(), sample.cell(), sample.index(), x, y, point.fields().size(), offers.rings().size(), sites);
     }
+
+    static Deposit freeField(CityLand land) {
+        Deposit sample = null;
+        long reach = World.TILE * 256L;
+        for (Resource r : Resource.values()) {
+            if (!r.inFields()) continue;
+            for (Deposit field : LandMap.fieldsIn(land, r, land.siteX() - reach, land.siteY() - reach,
+                    land.siteX() + reach, land.siteY() + reach, 32)) {
+                if (field.cell() >= 0 && !land.isPart(field) && !land.ownsPlot(field.x(), field.y())) { sample = field; break; }
+            }
+            if (sample != null) break;
+        }
+        return sample;
+    }
+
 }

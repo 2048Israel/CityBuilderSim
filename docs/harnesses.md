@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**292 harness files, 35,686 labelled assertions.** AllChecks runs 292 of them.
+**292 harness files, 35,692 labelled assertions.** AllChecks runs 292 of them.
 
 ## Which harnesses read which class
 
@@ -28427,7 +28427,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1917 ...and it is still being placed
   - L1919 ...and goes on on the plane
 
-## MapWaitCheck.java - 211 labelled assertions
+## MapWaitCheck.java - 217 labelled assertions
 
 > Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another
 > is read, while a third is in its read; the planet's picture is made when the view is about to need it, on a share of the cores; nothing
@@ -28619,51 +28619,57 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1419 a new month requests a new complete point even at the same plot
   - L1423 fixture: another pointer read is held
   - L1428 leaving before completion never restores the card
-  - L1430 fixture: at least two offer cards
-  - L1434 the complete offer card returns while its fields are held
-  - L1435 offer rings wait for the whole answer
-  - L1441 only the newer offer's rings are installed and drawn with no input
-  - L1442 the offer card, its rows and best/richest reads read nothing on FX
-  - L1447 a retained offer card redraw reads no field sites or types on FX
-  - L1454 fixture: an unlinked island for the map's hatch
-  - L1464 fixture: owned dry ground on the unlinked island
-  - L1470 an island's hover words return while its landmass read is held
-  - L1474 the completed island hover names its actual landmass
-  - L1475 the island hover read nothing on FX
-  - L1480 a retained island hover reads no landmass grid on FX
-  - L1488 fixture: the loader's tiles, pictures and deposits are complete before the cold hatch
-  - L1492 the island hatch returns while its ground is held
-  - L1493 a loaded move waits for a pending island hatch
-  - L1497 the complete island hatch is drawn for its arrival alone
-  - L1499 the island hatch read nothing on FX
-  - L1500 the loader waits no more once the complete hatch comes back
-  - L1505 globe place words return while their file is held
-  - L1509 globe place words appear for their arrival alone
-  - L1510 the globe's pointer read nothing on FX
-- **L1518 10. a loaded island replay keeps each epoch through quick steps, a home-only month and a return**
-  - L1526 fixture: two different island rectangles
-  - L1533 fixture: the recorded home-only month owns no unlinked island
-  - L1550 fixture: the island's owned geometry changed between the two recorded epochs
-  - L1552 fixture: all four recorded months have maps
-  - L1557 a loaded replay preloads the first island epoch
-  - L1561 the first loaded epoch draws its actual island geometry
-  - L1562 a home-only month between island visits reads no island
-  - L1563 a new land epoch requests its own island geometry
-  - L1566 the new land epoch draws the changed geometry
-  - L1567 a real quick step of the loaded replay uses the preloaded geometry
-  - L1568 returning to the first preloaded epoch asks no worker
-  - L1570 returning draws that epoch's original geometry
-  - L1571 another home-only visit leaves the other preloaded epoch in hand
-  - L1598 fixture: a real free field near the fixture city
-  - L1604 fixture: the pointer really lies over a field's site
-  - L1605 the completed nonempty point keeps the field and site
-  - L1606 the nonempty field's pointer words agree with the original card
-  - L1609 fixture: the office can quote a copied free parcel
-  - L1612 fixture: the real measured parcel contains the field's centre
-  - L1619 fixture: a real measured parcel has field rings
-  - L1620 the completed nonempty offer keeps every ring
-  - L1625 the nonempty parcel's
-  - L1627 fixture: the parcel has positive site counts by type
+  - L1430 fixture: a real free field for the card's lazy type callback
+  - L1436 fixture: the real field's block is a legal free frontier pick
+  - L1438 fixture: at least two offer cards
+  - L1442 the complete offer card returns while its fields are held
+  - L1443 offer rings wait for the whole answer
+  - L1444 the actual field block is selected through the normal draft path
+  - L1448 fixture: the picked field block finishes its normal asynchronous pricing
+  - L1451 fixture: the picked field is a measured draft on the card
+  - L1453 fixture: the displayed card really has positive field sites
+  - L1456 only the newer offer's rings are installed and drawn with no input
+  - L1457 the offer card, its rows and best/richest reads read nothing on FX
+  - L1462 a retained offer card redraw reads no field sites or types on FX
+  - L1469 fixture: an unlinked island for the map's hatch
+  - L1479 fixture: owned dry ground on the unlinked island
+  - L1485 an island's hover words return while its landmass read is held
+  - L1489 the completed island hover names its actual landmass
+  - L1490 the island hover read nothing on FX
+  - L1495 a retained island hover reads no landmass grid on FX
+  - L1503 fixture: the loader's tiles, pictures and deposits are complete before the cold hatch
+  - L1507 the island hatch returns while its ground is held
+  - L1508 a loaded move waits for a pending island hatch
+  - L1512 the complete island hatch is drawn for its arrival alone
+  - L1514 the island hatch read nothing on FX
+  - L1515 the loader waits no more once the complete hatch comes back
+  - L1520 globe place words return while their file is held
+  - L1524 globe place words appear for their arrival alone
+  - L1525 the globe's pointer read nothing on FX
+- **L1533 10. a loaded island replay keeps each epoch through quick steps, a home-only month and a return**
+  - L1541 fixture: two different island rectangles
+  - L1548 fixture: the recorded home-only month owns no unlinked island
+  - L1565 fixture: the island's owned geometry changed between the two recorded epochs
+  - L1567 fixture: all four recorded months have maps
+  - L1572 a loaded replay preloads the first island epoch
+  - L1576 the first loaded epoch draws its actual island geometry
+  - L1577 a home-only month between island visits reads no island
+  - L1578 a new land epoch requests its own island geometry
+  - L1581 the new land epoch draws the changed geometry
+  - L1582 a real quick step of the loaded replay uses the preloaded geometry
+  - L1583 returning to the first preloaded epoch asks no worker
+  - L1585 returning draws that epoch's original geometry
+  - L1586 another home-only visit leaves the other preloaded epoch in hand
+  - L1604 fixture: a real free field near the fixture city
+  - L1610 fixture: the pointer really lies over a field's site
+  - L1611 the completed nonempty point keeps the field and site
+  - L1612 the nonempty field's pointer words agree with the original card
+  - L1615 fixture: the office can quote a copied free parcel
+  - L1618 fixture: the real measured parcel contains the field's centre
+  - L1625 fixture: a real measured parcel has field rings
+  - L1626 the completed nonempty offer keeps every ring
+  - L1631 the nonempty parcel's
+  - L1633 fixture: the parcel has positive site counts by type
 
 ## MarketCheck.java - 117 labelled assertions
 
