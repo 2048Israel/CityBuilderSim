@@ -749,7 +749,7 @@ final class BuildPanel {
     }
 
     /** The same tile's compact second door in the console (UX14), without the page's selection/scroll registrations. */
-    VBox consoleTile(BuildTiles.Tile t, String why, Runnable place) {
+    VBox consoleTile(BuildTiles.Tile t, String why, Runnable order) {
         BuildingLook.Look look = BuildingLook.of(t.template());
         StackPane square = Kept.stack(icon(look.icon(), look.colour(), 22));
         square.setMinSize(38, 38);
@@ -783,8 +783,8 @@ final class BuildPanel {
         tile.setMinWidth(CELL); tile.setPrefWidth(CELL); tile.setMaxWidth(CELL);
         tile.setStyle("-fx-cursor: hand;");
         tile.setAccessibleText(t.name());
-        Kept.tip(tile, why + " · " + tipWords(t) + " · click to place one on the map", 300);
-        Kept.give(tile.onMouseClickedProperty(), e -> { place.run(); e.consume(); });
+        Kept.tip(tile, why + " · " + tipWords(t) + " · click to build one", 300);
+        Kept.give(tile.onMouseClickedProperty(), e -> { order.run(); e.consume(); });
         return tile;
     }
 

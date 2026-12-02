@@ -20,7 +20,7 @@ import static ham.citybuildersim.ui.FinancesScreen.figure;
 /**
  * The map's crowned bottom console (UX14): two independent wings and one fold handle.
  * WHY. Building and the city's paper were journeys through a page. These are second doors to the same tiles,
- * placement ghost, borrowing ticket and finance forms; the clock and Treasury already stand in the top strip.
+ * orders of one, borrowing ticket and finance forms; the clock and Treasury already stand in the top strip.
  */
 final class BottomConsole {
     /** The shell's crown and ends, and its share of the window (Jerus's confirmed mock-03). */
@@ -236,7 +236,9 @@ final class BottomConsole {
             BuildAdvice.Category c = BuildAdvice.categoryOf(t);
             BuildTiles.Page page = tiles.computeIfAbsent(c.name(), ignored -> BuildTiles.of(ui.game, c, needs));
             BuildTiles.Tile tile = page.tile(t.getName());
-            if (tile != null) row.getChildren().add(Kept.scope(t.getName(), () -> ui.buildScreen.panel.consoleTile(tile, entry.getValue(), () -> ui.buildScreen.placing.start(t))));
+            if (tile != null) row.getChildren().add(Kept.scope(t.getName(), () -> ui.buildScreen.panel.consoleTile(tile, entry.getValue(),
+                    () -> ui.buildScreen.placeRun(Map.of(t, 1L),
+                            new BuildScreen.RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false), ui::redraw))));
         }
         if (picked.isEmpty()) row.getChildren().add(words("Nothing to suggest", 10, Palette.TEXT_MUTED));
         row.getChildren().add(door("More ›", "Open Build", () -> ui.buildScreen.openCategory("Overview")));
