@@ -71,7 +71,8 @@ audit it, rather than making a subsequent matching decision. ★ A residue is
 also nobody when classifying an unplaced household: cause both paths in a new
 HousingChoiceCheck section, then require free stock beyond its original
 offer's packingRounding. Preserve every raw lease, bill and unplaced total.
-This mend and its red-before-green proof are still pending.
+The caused section and its red-before-green proof are recorded in the restart
+checkpoint below; the post-mend DenominationCheck remains to be run.
 
 Current selected results: HousingChoiceCheck and PriceLevelCheck green;
 MonetaryCheck has one rent-led single-city floor-transmission pin (pooled law,
@@ -167,9 +168,16 @@ two-site packing mend passes the full HousingChoiceCheck assertions in
 boolean array in clear and a filtered offer list in summarize. This keeps the
 same packing comparison without repeating it for every household. Its final
 named rerun is `target/HCT1-outcome-final.txt`, root PID 23784, admitted at
-64.67%, with a hard 04:49 timeout. No later job is started before the restart.
+64.67%, with a hard 04:49 timeout. It completes green at 04:48, compile 76s,
+zero firm Stale findings, and restores both admission scripts. All owned jobs
+are reaped; the reader is idle. No later job is started before the restart.
 Final fast/Denomination reruns, final clearing timing, outstanding selected
-checks and the household/Parking receipts still precede readiness.
+checks and the household/Parking receipts still precede readiness. Resume after
+the scheduled 05:00 boot: merge any newer main, recompute the pick, finish the
+exact household and parking-budget receipts, then fast, the final picked
+harnesses and preserved-input timing. No provisional ship, stranger review,
+ensemble or ready request has been made. KBQ1 publication belongs to the
+orchestrator's postboot records push, not this ship file.
 
 ## Finding and calls
 

@@ -1,11 +1,11 @@
-# HousingChoiceCheck.java - 497 lines · 20 methods · 0 constants · harnesses
+# HousingChoiceCheck.java - 516 lines · 21 methods · 0 constants · harnesses
 
 `ham/citybuildersim/HousingChoiceCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing.
 > WHY (RES3): neither a pooled price nor a catalogue table proves who obtains an actual home.
 
-**Uses:** [HousingChoice](HousingChoice.md) (160), [FamilyModel](FamilyModel.md) (20), [HousingMarket](HousingMarket.md) (10), [Game](Game.md) (7), [HousingInventory](HousingInventory.md) (6), [HouseholdBalance](HouseholdBalance.md) (2), [GameFiles](GameFiles.md) (2)
+**Uses:** [HousingChoice](HousingChoice.md) (162), [FamilyModel](FamilyModel.md) (21), [HousingMarket](HousingMarket.md) (10), [Game](Game.md) (7), [HousingInventory](HousingInventory.md) (6), [HouseholdBalance](HouseholdBalance.md) (2), [GameFiles](GameFiles.md) (2)
 
 ## Fields (state)
 
@@ -17,7 +17,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 9 | 489 | **type** `public final class HousingChoiceCheck` | Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing. |
+| 9 | 508 | **type** `public final class HousingChoiceCheck` | Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing. |
 | 11 | 1 | `static void check(String label, boolean yes)` |  |
 | 12 | 1 | `static void near(String label, double a, double b)` |  |
 | 13 | 1 | `static HousingChoice.Demand d(String key, double n, int size, int children, int tier, double budget)` |  |
@@ -36,6 +36,7 @@
 | 270 | 42 | `static void groupingBoundaries()` |  |
 | 313 | 11 | `static HousingChoice.Result hostBook(Game game, int key, double tiny, boolean unfitAlternative) throws ReflectiveOperationExcep...` |  |
 | 325 | 23 | `static void hostRoomRounding()` |  |
-| 349 | 50 | `static void normalResiduals()` |  |
-| 401 | 96 | `public static void main(String[] args)` |  |
+| 349 | 18 | `static void residualOutcomes()` |  |
+| 367 | 50 | `static void normalResiduals()` |  |
+| 419 | 97 | `public static void main(String[] args)` |  |
 
