@@ -129,3 +129,49 @@ function stmt({ who, title, when, unit, cols, rows, every = false, dp = 1, width
   return `<div class="stmt" ${id ? `id="${id}"` : ''}><div class="sth"><b>${who}</b> · ${title}<small>${when} · ${unit}</small></div>
     <div class="st cols" style="${grid}"><span></span>${cols.map(c => `<span>${c}</span>`).join('')}</div>${body}</div>`;
 }
+
+/* The Sankey: UX24's drawer in the mockups' terms (docs/queue/UX24.md). Nodes by key, in columns; links between them,
+   each a figure from the model, never negative. A node is as tall as the larger of what comes in and what goes out, and
+   the check (SankeyCheck) is that every node between the ends has the two equal. A closing band (a surplus, a loss, an
+   allowance: a figure that is the difference) is outlined and hatched, not filled. Labels sit outside the first and last
+   columns and to the right of the others, unless a node says side 'l' or 'r'. */
+function sankey({ id = 'sk', w = 520, h = 300, top = 22, bottom = 4, nodeW = 10, gap = 9, colX, cols = [], nodes, links, fmt = v => v.toFixed(1), min = 1.5, lw = 150 }) {
+  const N = {};
+  nodes.forEach(n => N[n.k] = Object.assign({ ins: 0, outs: 0 }, n));
+  links.forEach(l => { N[l.f].outs += l.v; N[l.t].ins += l.v; });
+  Object.values(N).forEach(n => n.v = Math.max(n.ins, n.outs));
+  const ncol = Math.max(...nodes.map(n => n.col)) + 1;
+  const byCol = [...Array(ncol)].map((_, c) => nodes.filter(n => n.col === c).map(n => N[n.k]));
+  const room = h - top - bottom;
+  const scale = Math.min(...byCol.filter(c => c.length).map(c => (room - gap * (c.length - 1)) / c.reduce((s, n) => s + n.v, 0)));
+  const hOf = v => Math.max(min, v * scale);
+  byCol.forEach(c => {
+    const tall = c.reduce((s, n) => s + hOf(n.v), 0) + gap * (c.length - 1);
+    let y = top + (c[0] && c[0].align === 'top' ? 0 : (room - tall) / 2);
+    c.forEach(n => { n.x = colX[n.col]; n.y = y + (n.dy0 || 0); n.hh = hOf(n.v); n.oy = n.y; n.iy = n.y; y = n.y + n.hh + gap; });
+  });
+  const defs = `<defs><pattern id="hz${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(159,176,195,.06)"/><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(159,176,195,.45)" stroke-width="1.4"/></pattern></defs>`;
+  const rib = links.map(l => {
+    const a = N[l.f], b = N[l.t];
+    const ta = Math.max(min, l.v * scale), x1 = a.x + nodeW, x2 = b.x, a0 = a.oy, b0 = b.iy, xm = (x1 + x2) / 2;
+    a.oy += ta; b.iy += ta;
+    const d = `M${x1},${a0} C${xm},${a0} ${xm},${b0} ${x2},${b0} L${x2},${b0 + ta} C${xm},${b0 + ta} ${xm},${a0 + ta} ${x1},${a0 + ta} Z`;
+    const c = l.c || (a.closing || a.col > 0 ? b.c : a.c) || M;
+    return l.closing || a.closing || b.closing
+      ? `<path d="${d}" fill="url(#hz${id})" stroke="${SOFT}" stroke-width="1" stroke-dasharray="3 3" opacity=".95"/>`
+      : `<path d="${d}" fill="${c}" opacity="${l.o || .34}"/>`;
+  }).join('');
+  const box = Object.values(N).map(n => n.closing
+    ? `<rect x="${n.x + .5}" y="${n.y + .5}" width="${nodeW - 1}" height="${Math.max(1, n.hh - 1)}" fill="url(#hz${id})" stroke="${SOFT}" stroke-dasharray="3 2"/>`
+    : `<rect x="${n.x}" y="${n.y}" width="${nodeW}" height="${n.hh}" rx="2" fill="${n.c || M}"/>`).join('');
+  const lab = Object.values(N).filter(n => n.label !== '').map(n => {
+    const side = n.side || (n.col === 0 ? 'l' : 'r');
+    const pos = side === 'l' ? `right:${w - n.x + 6}px;text-align:right` : side === 'c' ? `left:${n.x + nodeW / 2}px;transform:translate(-50%,-50%);text-align:center;white-space:nowrap`
+      : `left:${n.x + nodeW + 6}px`;
+    const y = n.y + n.hh / 2 + (n.dy || 0);
+    return `<div class="skl${n.closing ? ' cl' : ''}${side === 'c' || n.halo ? ' halo' : ''}" style="${pos};top:${y}px;max-width:${n.lw || lw}px">
+      <div class="${side}">${n.ic ? icon(n.ic, 12, n.closing ? SOFT : n.c) : ''}<span>${n.label} <b class="mono">${n.fig || fmt(n.v)}</b>${n.sub ? `<small>${n.sub}</small>` : ''}</span></div></div>`;
+  }).join('');
+  const heads = cols.map(([x, t, al = 'left']) => `<div class="skh" style="left:${x}px;text-align:${al};${al === 'right' ? 'transform:translateX(-100%)' : al === 'center' ? 'transform:translateX(-50%)' : ''}">${t}</div>`).join('');
+  return `<div class="sk" id="${id}" style="width:${w}px;height:${h}px"><svg width="${w}" height="${h}">${defs}${rib}${box}</svg>${heads}${lab}</div>`;
+}
