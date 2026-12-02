@@ -220,7 +220,8 @@ final class BottomConsole {
     private HBox quick() {
         readBuilds();
         HBox row = Kept.row(10);
-        int limit = Math.max(1, (int) ((available - 40) / 72));
+        double room = "quick".equals(surface) ? Math.min(536, Math.max(0, box.getWidth() - Frame.GUTTER - SIDE * 2)) : available;
+        int limit = Math.max(1, (int) ((room - 40) / 72));
         LinkedHashMap<String, String> picked = new LinkedHashMap<>();
         for (BuildAdvice.Suggestion s : advice) if (picked.size() < Math.min(3, limit)) picked.put(s.template().getName(), "Advice: ×" + s.count());
         // The session already keeps the last player orders. Before there are any, show the city's own sites.
