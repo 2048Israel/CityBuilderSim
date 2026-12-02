@@ -28,9 +28,9 @@ import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 
 /**
- * Proves that the map never waits for the Earth's picture (MWT1): a tile of the Earth's data that is in memory is handed over, and another
+ * Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another
  * is read, while a third is in its read; the planet's picture is made when the view is about to need it, on a share of the cores; nothing
- * the screen or the month can want is held at the least priority; and the window's own thread reads nothing of the planet to draw its map.
+ * the screen or the month can want is held at the least priority; and the window's own thread reads nothing of the planet to draw or answer input.
  *
  * WHY THIS EXISTS. Jerus, 2026-11-30: the map froze for a minute at a time on a city of 700,000. The screen's thread was in
  * EarthData.blob()'s one lock - 110 s of 616 - behind nineteen threads of least priority reading the whole planet for a picture nobody had
@@ -51,6 +51,10 @@ import java.util.function.BooleanSupplier;
  *   6. The deposits come back from the worker the same list, late, once, and never in another city.
  *   7. In the window: opening a city on Earth starts no picture until the zoom asks for it; the screen's thread reads nothing of the
  *      planet to draw the map, and draws while the worker and the picture are held; what comes late is drawn untouched.
+ *   8. Complete pointer, offer and island answers match the old reads, including nonempty field sites, rings and type counts;
+ *      their private world and geology reads hold no shared build monitor and keep the caller's priority outside cache locks.
+ *   9. Input and cached redraws read no Earth file on FX; late answers belong only to the current point, city, month and card.
+ *  10. A loaded replay keeps each island geometry through quick steps, a home-only month and a return to an earlier month.
  */
 public final class MapWaitCheck {
 
@@ -1328,13 +1332,15 @@ public final class MapWaitCheck {
         Gate gate = new Gate();
         EarthData a = EarthData.of(fixture, 1 << 20, gate), b = EarthData.of(fixture, 1 << 20, null);
         gate.hold((pos, t) -> t.getName().equals("pointer geology"));
-        Run<Geology> pointer = Run.start("pointer geology", () -> Geology.of(a));
+        Run<Geology> pointer = Run.start("pointer geology", Thread.MIN_PRIORITY, () -> Geology.of(a));
         try {
             check("fixture: a pointer's geology is held in its file read", gate.stuck(1));
+            check("a geology constructor holding no shared lock reads at its caller's least priority", gate.reads().stream().filter(r -> r.thread().equals("pointer geology")).findFirst().map(r -> r.priority() == Thread.MIN_PRIORITY).orElse(false));
             Run<Geology> other = Run.start("other data geology", () -> Geology.of(b));
             check("another data's geology finishes while the pointer's geology is held", endsWhileStuck(other, gate, pointer) && other.got != null);
         } finally { gate.letGo(); }
         check("the held geology finishes after release", pointer.ends() && pointer.threw == null);
+        check("the geology lookup and publication restore the caller's least priority", pointer.priorityAfter == Thread.MIN_PRIORITY);
     }
 
     static Gate coldInputs(byte[] fixture, MapWaitBench b) throws Exception {

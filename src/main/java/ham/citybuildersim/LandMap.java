@@ -2650,7 +2650,7 @@ public final class LandMap {
     /** ...against the blocks and the offers picked now (Picks.pressBoxes()): a picked block boxes as a pickable one does. */
     public static boolean pressBoxes(CityLand land, LandMarket market, long px, long py, boolean shift,
                                      java.util.Set<Long> picked, List<LandParcel> offerPicks) {
-        if (shift || pick(land, market, px, py).owner() == OFFER) return true;
+        if (shift || pick(land, market, px, py, (byte) 0).owner() == OFFER) return true; // ownership alone: no terrain read
         int level = market.getLevel();
         long block = blockAt(level, px, py);
         if (block < 0 || land.ownsPlot(px, py)) return false;

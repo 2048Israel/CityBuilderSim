@@ -36,6 +36,8 @@ No model arithmetic, random draws, stored figures or save format changed; no ens
 
 The review sharpened four fixtures: hold the pointer inside the world's first build rather than its earlier terrain read, so substituting the shared world really blocks the month's monitor; retain complete UI answers while making the underlying file cold again, so a cached redraw cannot hide a restored FX read; use an actual free field and a measured parcel with nonempty fields, rings and type counts; and record maps in four scratch replay months, including changed island ground and a home-only month, then drive real replay quick steps. The loader is checked through `lacksNothing()` as well as its island-read helper. No old assertion or timing budget was weakened.
 
+The final audit also found an ownership-only `pick()` in the land office's cursor (`LandMap.pressBoxes`), hidden by the plain-ground fixture's `canPick=false`. It now supplies unused ground instead of reading terrain, as the click and field-ownership paths do. The input fixture opens the actual land office and starts on a free offered plot, explicitly exercising `canPick=true`; this cursor path gets its own restored-FX-read mutation.
+
 ## Calls
 
 - ★ Complete results only: the worker's answers must be accepted for the current point, city, land and listing, and a late answer must wake the view without another pointer event. Leaving the map invalidates the hover.
