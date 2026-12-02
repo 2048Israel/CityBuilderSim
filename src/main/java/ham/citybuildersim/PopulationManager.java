@@ -1213,7 +1213,13 @@ public class PopulationManager {
         }
     }
     
+    /** Each job type's filled posts over its posts, 1 with none, a fresh array: found once in a reading of the advice (AP12, WorksValue's THE DEAREST READS). */
     public double[] getJobFillRate(){
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? jobFillRateNow() : held.jobFill(this::jobFillRateNow);
+    }
+
+    private double[] jobFillRateNow(){
         double[] fillRate = new double[jobs.length];
         long[] vacancy = getJobVacancy().clone();
         for(int i = 0; i < jobs.length; i++){

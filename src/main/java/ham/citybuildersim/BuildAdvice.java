@@ -763,20 +763,49 @@ public final class BuildAdvice {
         return t.isHydro() ? (staffed > 0 ? 1 : 0) : staffed;
     }
 
-    /** Power's {firm supply, the peak hour's draw}, kW, with these buildings standing as well, at `p`'s demand: THE FIRM SUPPLY above. */
-    private static double[] powerSupplyDemand(Game game, Map<BuildingsTemplate, Long> added, Ahead p) {
-        UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
-        BuildingManager bm = game.getBuildingManager();
+    /** A standing stack of plants: what they generate at their whole output, kW, and the share of it their posts' fill gives (firmFill()). */
+    private record Plant(BuildingsTemplate template, double kw, double staffed) { }
+
+    /** The plants that stand, in the stacks' order: each standing stack (not the catalogue's templates: a plant off the menu still stands), at its own posts' fill. */
+    private static List<Plant> standingPlants(Game game) {
         double[] fill = game.getPopulationManager().getJobFillRate();
-        double demand = p.scale() * u.getPlannedConsumption() + WorksValue.pendingPowerLoad(game, p.months());
-        double share = variableShare(game, added), firm = Math.max(0, u.getWorksPower());
-        // ...each standing stack (not the catalogue's templates: a plant off the menu still stands), at its own posts' fill.
-        for (BuildingsStacks stack : bm.getStacksView()) {
+        List<Plant> plants = new ArrayList<>();
+        for (BuildingsStacks stack : game.getBuildingManager().getStacksView()) {
             BuildingsTemplate t = stack.getBuilding();
             long q = stack.getQuantity();
             if (t.getCategory() == BuildingType.ELECTRICITY && q > 0)
-                firm += q * t.getProduction1() * credit(game, t, share) * firmFill(t, staffing(t, fill));
+                plants.add(new Plant(t, q * t.getProduction1(), firmFill(t, staffing(t, fill))));
         }
+        return plants;
+    }
+
+    /**
+     * The works' power and the standing plants', each at its credit at this share from the variable rows, kW: in a reading the
+     * plants are walked once and each share summed once (AP12, WorksValue's THE DEAREST READS).
+     */
+    private static double standingFirm(Game game, double share) {
+        WorksValue.Reading held = WorksValue.readingOf(game);
+        if (held == null) return firmOf(game, standingPlants(game), share);
+        return held.firm(share, () -> firmOf(game, plants(game), share));
+    }
+
+    private static List<Plant> plants(Game game) {
+        WorksValue.Reading held = WorksValue.readingOf(game);
+        return held == null ? standingPlants(game) : held.read(WorksValue.Figure.STANDING_PLANTS, () -> standingPlants(game));
+    }
+
+    private static double firmOf(Game game, List<Plant> plants, double share) {
+        double firm = Math.max(0, game.getServicesManager().getUtilitiesHandler().getWorksPower());
+        for (Plant p : plants) firm += p.kw() * credit(game, p.template(), share) * p.staffed();
+        return firm;
+    }
+
+    /** Power's {firm supply, the peak hour's draw}, kW, with these buildings standing as well, at `p`'s demand: THE FIRM SUPPLY above. */
+    private static double[] powerSupplyDemand(Game game, Map<BuildingsTemplate, Long> added, Ahead p) {
+        UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
+        double[] fill = game.getPopulationManager().getJobFillRate();
+        double demand = p.scale() * u.getPlannedConsumption() + WorksValue.pendingPowerLoad(game, p.months());
+        double share = variableShare(game, added), firm = standingFirm(game, share);
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
             BuildingsTemplate t = e.getKey();
             long n = e.getValue();
@@ -2576,15 +2605,46 @@ public final class BuildAdvice {
     /** ...of one new building already resolved (QN1): its own power, water, posts; its repairs and upkeep are the template's. */
     static double rawRunningCostAt(Game game, NewUnit u, double streetUtilisation) {
         BuildingsTemplate t = u.template();
+        double share = ConstructionControl.paves(t) ? t.gravelRepairsAt(streetUtilisation) : t.repairsPerYear();
+        Running parts = runningOf(game, u);
+        double repairs = parts.toBuild() * share / 12;
+        return repairs + parts.utilities() + parts.upkeepAndWages();
+    }
+
+    /** What one building's running cost is made of, the traffic aside: what it costs to build with the builders' tax, its power and water, its upkeep and its posts' wages. */
+    record Running(double toBuild, double utilities, double upkeepAndWages) { }
+
+    /** ...found once in a reading, in which no price, wage or template moves (AP12, WorksValue's THE DEAREST READS). */
+    private static Running runningOf(Game game, NewUnit u) {
+        WorksValue.Reading held = WorksValue.readingOf(game);
+        return held == null ? runningNow(game, u) : held.running(u, () -> runningNow(game, u));
+    }
+
+    private static Running runningNow(Game game, NewUnit u) {
+        BuildingsTemplate t = u.template();
         BuildingManager bm = game.getBuildingManager();
         EconomyManager econ = game.getEconomyManager();
         double materials = Math.max(0, bm.getConstructionMaterialPrice());
-        double share = ConstructionControl.paves(t) ? t.gravelRepairsAt(streetUtilisation) : t.repairsPerYear();
-        double repairs = econ.withBuildersTax(bm.nonMaterialCost(t) + t.getConstructionMaterials() * materials)
-                * share / 12;
+        double toBuild = econ.withBuildersTax(bm.nonMaterialCost(t) + t.getConstructionMaterials() * materials);
         double utilities = u.getElectricityConsumption() * econ.getPowerPriceFor(t)
                 + u.getWaterConsumption() * econ.getPricePerWaterUnit();
-        return repairs + utilities + BuildCard.runningCost(game, u);
+        return new Running(toBuild, utilities, BuildCard.runningCost(game, u));
+    }
+
+    /** A road the traffic wears (ConstructionControl.paves()) and how many of it stand. */
+    private record Paving(BuildingsTemplate template, long standing) { }
+
+    /** The roads the traffic wears, in the catalogue's order: found once in a reading (AP12, WorksValue's THE DEAREST READS). */
+    private static List<Paving> pavings(Game game) {
+        WorksValue.Reading held = WorksValue.readingOf(game);
+        return held == null ? pavingsNow(game) : held.read(WorksValue.Figure.STANDING_PAVINGS, () -> pavingsNow(game));
+    }
+
+    private static List<Paving> pavingsNow(Game game) {
+        List<Paving> roads = new ArrayList<>();
+        for (BuildingsTemplate t : game.getBuildingManager().getTemplates())
+            if (ConstructionControl.paves(t)) roads.add(new Paving(t, game.getBuildingManager().getQuantity(t.getId())));
+        return roads;
     }
 
     /** The complete stock change's bill, with its actual traffic wear and one shared pool of fare-paying riders. */
@@ -2594,23 +2654,22 @@ public final class BuildAdvice {
         Map<BuildingsTemplate, Long> change = new LinkedHashMap<>(after);
         for (Map.Entry<BuildingsTemplate, Long> e : before.entrySet())
             change.merge(e.getKey(), -e.getValue(), Long::sum);
+        double used0 = r0.getUtilisation(), used1 = r1.getUtilisation();
         double cost = 0;
         for (Map.Entry<BuildingsTemplate, Long> e : change.entrySet()) {
             long n = e.getValue();
             if (n > 0 && game.foundedUnfitted()) {
                 // R2c-P, REV-R2c-P-1: a city utility's licence is the bill of the whole order, at the month it opens, not one more's fee times n.
-                double raw = rawRunningCostAt(game, NewUnit.of(game, e.getKey()), r1.getUtilisation());
+                double raw = rawRunningCostAt(game, NewUnit.of(game, e.getKey()), used1);
                 cost += n * raw + LicenceFees.forNewWork(game, e.getKey(), raw, n, (int) Math.round(at.months()));
-            } else if (n != 0) cost += n * runningCostAt(game, adding(game, e.getKey(), n),
-                    n > 0 ? r1.getUtilisation() : r0.getUtilisation());
+            } else if (n != 0) cost += n * runningCostAt(game, adding(game, e.getKey(), n), n > 0 ? used1 : used0);
         }
-        for (BuildingsTemplate t : game.getBuildingManager().getTemplates()) {
-            if (!ConstructionControl.paves(t)) continue;
-            long existing = game.getBuildingManager().getQuantity(t.getId()) + before.getOrDefault(t, 0L);
+        for (Paving road : pavings(game)) {
+            BuildingsTemplate t = road.template();
+            long existing = road.standing() + before.getOrDefault(t, 0L);
             if (after.getOrDefault(t, 0L) < before.getOrDefault(t, 0L))
                 existing += after.getOrDefault(t, 0L) - before.getOrDefault(t, 0L);
-            cost += existing * (runningCostAt(game, t, r1.getUtilisation())
-                    - runningCostAt(game, t, r0.getUtilisation()));
+            cost += existing * (runningCostAt(game, t, used1) - runningCostAt(game, t, used0));
         }
         double riders = r1.getTransitRiders() - r0.getTransitRiders();
         return cost - riders * game.getEconomyManager().getTaxPolicy().monthlyFare();
@@ -2815,18 +2874,25 @@ public final class BuildAdvice {
      * city's history (HistorySave.getPopulation()), for the next life's.
      */
     public static double lifeTrend(Game game, double months) {
+        // The record is walked once in a reading (AP12, WorksValue's THE DEAREST READS): a plan's valuation asks at each month of its life.
+        WorksValue.Reading held = WorksValue.readingOf(game);
+        double share = held == null ? lifeShare(game) : held.figure(WorksValue.Figure.LIFE_SHARE, () -> lifeShare(game));
+        return Double.isNaN(share) ? 1 : Math.max(1, 1 + share * Math.max(0, months));
+    }
+
+    /** lifeTrend()'s growth a month, as a share of today's people; NaN with no record to read it from. */
+    private static double lifeShare(Game game) {
         HistorySave h = game.getHistorySave();
         List<Long> people = h == null ? null : h.getPopulation();
         List<Integer> at = h == null ? null : h.getMonth();
-        if (people == null || at == null || people.size() < 2 || at.size() != people.size()) return 1;
+        if (people == null || at == null || people.size() < 2 || at.size() != people.size()) return Double.NaN;
         int last = people.size() - 1, from = 0;
         for (int i = last; i >= 0; i--) {
             if (at.get(last) - at.get(i) >= LIFE_MONTHS) { from = i; break; }
         }
         double now = people.get(last), span = at.get(last) - at.get(from);
-        if (!(now > 0) || !(span > 0)) return 1;
-        double share = (now - people.get(from)) / span / now;
-        return Math.max(1, 1 + share * Math.max(0, months));
+        if (!(now > 0) || !(span > 0)) return Double.NaN;
+        return (now - people.get(from)) / span / now;
     }
 
     /** An order of `count` of t over its life (0.7.101): its quote for the count, its ground at landValue() on the land left, and lifeFactor() months of running() for each. */
