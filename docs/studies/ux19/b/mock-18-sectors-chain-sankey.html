@@ -1,0 +1,124 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 18: Sectors, The chain as a Sankey, who sells to whom (the young town)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.bfh { display: grid; grid-template-columns: minmax(0,1fr) 168px minmax(0,1fr); font-size: 10px; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; padding: 0 2px; }
+.bfh div:first-child { text-align: right; } .bfh div:nth-child(2) { text-align: center; }
+.stage { display: flex; align-items: center; gap: 6px; margin: 7px 0 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: #9fb0c3; }
+.stage::after { content: ""; flex: 1; height: 1px; background: var(--edge); order: 2; }
+.stage .gh { order: 3; display: flex; align-items: center; gap: 3px; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--soft); font-size: 10.5px; }
+.stage .gh .isq { opacity: .55; }
+.bf { display: grid; grid-template-columns: minmax(0,1fr) 168px minmax(0,1fr); align-items: center; height: 31px; padding: 0 2px; border-radius: 6px; }
+.bf.hot { background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff26; }
+.bf .l, .bf .r { display: flex; align-items: center; gap: 4px; height: 100%; }
+.bf .l { flex-direction: row-reverse; }
+.bf .bar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; }
+.bf .l .bar { flex-direction: row-reverse; }
+.bf .bar i { display: block; height: 100%; }
+.bf .fig { font-family: PlexMono; font-size: 10.5px; color: #c9d4e0; white-space: nowrap; }
+.bf .fig.z { color: var(--spent); }
+.bf .mid { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 6px; }
+.bf .mid .nm { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bf .mid .k { font-family: PlexMono; font-size: 10.5px; color: var(--soft); white-space: nowrap; }
+.bf .bar.dim { opacity: .35; }
+.bf .mid .k.bad { color: #ff8a80; }
+.gap { display: flex; gap: 9px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--edge); font-size: 11.5px; line-height: 1.35; }
+.gap:first-of-type { border-top: 0; }
+.gap .gt { font-weight: 600; } .gap .gs { color: var(--soft); font-size: 11px; }
+.keyl { display: flex; gap: 12px; font-size: 10.5px; color: var(--soft); align-items: center; }
+.keyl i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.edge-ar { position: absolute; z-index: 9; font-size: 11.5px; }
+.vsw { display: flex; background: var(--control); border: 1px solid var(--control-edge); border-radius: 8px; padding: 2px; }
+.vsw div { padding: 4px 12px; border-radius: 6px; font-size: 12px; color: var(--soft); display: flex; align-items: center; gap: 5px; }
+.vsw div.on { background: #33202b; color: var(--text); box-shadow: inset 0 0 0 1px var(--building); }
+.colh { position: relative; height: 12px; font-size: 9.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--spent); }
+.colh span { position: absolute; top: 0; white-space: nowrap; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script><script src="lib/sankey.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN19, on: 'sectors', showNeeds: true, needsList: NEEDS_TOWN19, alerts: MARKS_TOWN19, groundX: 400 });
+toneStrip();
+
+// SectorFlow.of(game, s) for each sector, the young town at month 115: In.moneyHome / moneyAbroad summed (bought), Out.moneyHome / moneyAbroad (sold), $k a month.
+// A bar is the split, city against abroad, at one width; its figure is its size (a split under $100 is drawn faint).
+const CIT = '#2ec4b6', ABR = '#7d8ea3', PX = 92;
+const sp = (h, a) => h + a > 0 ? [h / (h + a) * PX, a / (h + a) * PX] : [0, 0];
+const money = v => v === 0 ? '$0' : v >= 100 ? '$' + v.toFixed(0) + 'k' : v >= 1 ? '$' + v.toFixed(1) + 'k' : '$' + Math.round(v * 1000);
+function bf({ n, f, kept, lose, run, bh, ba, sh, sa, note, hot }) {
+  const c = FAM[f][1], b = bh + ba, s = sh + sa;
+  return `<div class="bf ${hot ? 'hot' : ''}">
+    <div class="l"><div class="bar ${b < .1 ? 'dim' : ''}"><i style="width:${sp(bh, ba)[0]}px;background:${CIT}"></i><i style="width:${sp(bh, ba)[1]}px;background:${ABR}"></i></div>
+      <span class="fig ${b ? '' : 'z'}">${note && note[0] ? note[0] : money(b)}</span></div>
+    <div class="mid">${sq(SIC[n], c, 24, 14)}<div style="min-width:0"><div class="nm">${n}</div>
+      <div class="k ${lose ? 'bad' : ''}">kept ${kept}${run ? ' · ' + run : ''}</div></div></div>
+    <div class="r"><div class="bar ${s < .1 ? 'dim' : ''}"><i style="width:${sp(sh, sa)[0]}px;background:${CIT}"></i><i style="width:${sp(sh, sa)[1]}px;background:${ABR}"></i></div>
+      <span class="fig ${s ? '' : 'z'}">${note && note[1] ? note[1] : money(s)}</span></div></div>`;
+}
+const ghosts = (names, fams, words) => `<span class="gh">${names.map((nm, i) => sq(SIC[nm], FAM[fams[i]][1], 18, 11)).join('')}<span style="margin-left:3px">${words}</span></span>`;
+
+const F = n => FAM[{ 'Agriculture': 'market', 'Industry': 'food', 'Construction': 'materials' }[n] || 'market'][1];
+const ICS = n => n === 'Freight' ? 'LORRY' : SIC[n];
+const fig = v => `<tspan class="sks"> ${v}</tspan>`;
+const L = (id, n, v, one) => ({ id: 'l' + id, col: 0, side: 'l', color: F(n), ic: ICS(n), label: one ? n + fig(v) : n, sub: one ? null : v });
+const R = (id, n, v) => ({ id: 'r' + id, col: 1, side: 'r', color: F(n), ic: ICS(n), label: n + fig(v) });
+// SectorFlow.of(game, s) for every sector, the young town, month 115, $k a month. A sale between two sectors is matched by its good:
+// each good sold at home here has one maker, so the match is exact; the model keeps no seller where two sectors make one good.
+const chain = sankey({ w: 506, h: 470, x: [124, 342], gap: 4, minPx: 2, nodes: [
+  { id: 'imp', col: 0, side: 'l', color: ABR, abroad: true, ic: 'TRADE', label: 'Abroad', sub: '$80.0k in' },
+  L('ag', 'Agriculture', '$2.93k'), L('fr', 'Freight', '$240', true), L('in', 'Industry', '$71.2k'), L('co', 'Construction', '$194k'),
+  L('bs', 'Business Services', '$14.7k'), L('re', 'Retail', '$15.9k'), L('rs', 'Restaurants', '$8.78k'), L('lx', 'Luxury Retail', '$9.36k'), L('rl', 'Real Estate', '$13.7k'),
+  { id: 'unn', col: 0, side: 'l', color: '#9fb0c3', unknown: true, ic: 'INFO', label: 'Seller not named', sub: '$14.2k' },
+  R('co', 'Construction', '$50.9k'), R('in', 'Industry', '$19.4k'), R('re', 'Retail', '$8.76k'), R('lx', 'Luxury Retail', '$3.36k'), R('rs', 'Restaurants', '$1.67k'),
+  R('fr', 'Freight', '$70'), R('bs', 'Business Services', '$14.2k'),
+  { id: 'exp', col: 1, side: 'r', color: ABR, abroad: true, ic: 'TRADE', label: 'Abroad' + fig('$70.2k out') },
+  { id: 'unr', col: 1, side: 'r', color: '#9fb0c3', unknown: true, ic: 'INFO', label: 'Buyer not recorded', sub: '$209k' },
+  { id: 'hh', col: 1, side: 'r', color: '#5aa9ff', ic: 'POPULATION', label: 'Its households', sub: '$47.0k' }],
+  links: [
+  { s: 'imp', t: 'rco', v: 50.90, abroad: true }, { s: 'imp', t: 'rin', v: 18.78, abroad: true }, { s: 'imp', t: 'rre', v: 5.79, abroad: true }, { s: 'imp', t: 'rlx', v: 3.36, abroad: true }, { s: 'imp', t: 'rrs', v: 1.08, abroad: true }, { s: 'imp', t: 'rfr', v: 0.07, abroad: true },
+  { s: 'lag', t: 'rin', v: 0.43 }, { s: 'lag', t: 'rre', v: 2.08 }, { s: 'lag', t: 'rrs', v: 0.42 },
+  { s: 'lfr', t: 'rin', v: 0.17 }, { s: 'lfr', t: 'rco', v: 0.04 }, { s: 'lfr', t: 'rre', v: 0.02 },
+  { s: 'lin', t: 'rre', v: 0.85 }, { s: 'lin', t: 'rrs', v: 0.17 }, { s: 'lin', t: 'exp', v: 70.21, abroad: true },
+  { s: 'lco', t: 'unr', v: 193.79, unknown: true }, { s: 'lbs', t: 'unr', v: 14.71, unknown: true }, { s: 'lre', t: 'unr', v: 0.66, unknown: true },
+  { s: 'lre', t: 'hh', v: 15.19 }, { s: 'lrs', t: 'hh', v: 8.78 }, { s: 'llx', t: 'hh', v: 9.36 }, { s: 'lrl', t: 'hh', v: 13.66 },
+  { s: 'unn', t: 'rbs', v: 14.24, unknown: true }] });
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Sectors'])}
+  <div class="body" style="gap:9px">
+    <div id="s1" class="ptabs"><div>${icon('GOVERNMENT', 14)} The economy</div><div>${icon('REPORTS', 14)} The list</div><div class="on">${icon('EXCHANGE', 14)} The chain <b style="color:#e3b341;font-size:9.5px;margin-left:2px">NEW</b></div></div>
+    <div id="s2">${figs([
+      ['Kept', '$126k<small style="font-size:11px;color:var(--soft)">/mo</small>', 'all 25, after tax<br><span class="good">+$3.1k</span> on last month'],
+      ['Losing', '3 <small style="font-size:11px;color:var(--soft)">of 25</small>', 'Cement &amp; Concrete<br>−$12.2k, and 2 more', BZ, 'bad'],
+      ['Bought abroad', '81%', '$80.0k of the $98.4k<br>they buy a month', BZ, 'warn'],
+      ['Sold abroad', '21%', '$70.2k of $331k:<br>the bakeries\' bread']])}</div>
+
+    <div class="row" style="gap:8px"><div class="vsw"><div class="on">${icon('OVERVIEW', 13)} Picture</div><div>${icon('REPORTS', 13)} By stage</div></div>
+      <span style="flex:1"></span><span class="small">July 1909, a month</span></div>
+
+    <div id="s3" class="card" style="padding:8px 12px 7px">
+      <div class="h" style="margin-bottom:4px">Who sells to whom <span>goods and services left to right; the money goes back</span></div>
+      <div class="colh"><span style="right:400px">sellers</span><span style="left:376px">buyers</span></div>
+      <div style="margin-top:4px">${chain}</div>
+      <div class="small" style="margin-top:6px;line-height:1.4">the town’s industries sell each other $4.2k of the $98.4k they buy: Agriculture’s crops, dairy and meat, Industry’s bread and bakery goods, Freight’s haulage · a band under 2 px is drawn at 2 px · hatched, abroad; <span style="color:#c9d4e0">dashed:</span> what the model does not record</div></div>
+
+    <div id="s5" class="card" style="padding:8px 12px 4px">
+      <div class="h" style="margin-bottom:2px">Where the chain breaks <span>bought abroad, and the sector here that would make it</span></div>
+      <div class="gap">${sq('BRICKS', '#8cba7f', 28, 15)}<div style="flex:1"><div class="gt">Building materials · $50.9k a month, all abroad</div>
+        <div class="gs">Construction buys 57 units; Materials' investors count 12 a month, not enough for a first plant.</div></div><span class="small" style="white-space:nowrap">Materials ›</span></div>
+      <div class="gap">${sq('FARMS', '#bdaa65', 28, 15)}<div style="flex:1"><div class="gt">Crops · $18.6k, 95% abroad</div>
+        <div class="gs">The bakeries buy 762 t; Agriculture sells them 35 t: a Mixed Farm's ground costs $173k.</div></div><span class="small" style="white-space:nowrap">Agriculture ›</span></div>
+      <div class="gap">${sq('BOTTLE', '#bdaa65', 28, 15)}<div style="flex:1"><div class="gt">Drinks, snacks, ready meals · $3.0k, all abroad</div>
+        <div class="gs">The shops' and restaurants' food; a Bottling Plant would run at 45%, the rest sold at the floor.</div></div><span class="small" style="white-space:nowrap">Food Proc. ›</span></div></div>
+  </div></div>
+
+`);
+pins([['s1', 1], ['s2', 2], ['s3', 3], ['s5', 4]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(660, 120, '<b>1 · The chain, decided:</b> Sectors’ third tab, here as its Picture; By stage is mockup 6’s rows, one click away.') +
+  note(660, 186, '<b>2 · Its two figures</b> stay: four dollars in five the businesses spend leave the town, and a fifth of what they sell is shipped.') +
+  note(660, 252, '<b>3 · Sector to sector as a Sankey.</b> Sellers on the left, buyers on the right, each sector on both sides; imports come in at the left edge and exports leave at the right. The town is mostly Construction, and the shops sell to its households; the links between its own industries are hairlines, and the drawing says so.') +
+  note(660, 384, '<b>What the model lacks, dashed, never invented:</b> the seller of Business Services’ upkeep supplies and emergency services ($14.2k); the buyers of building work, repairs and Business Services’ work ($209k, the jet fuel and coal Retail sells among it); and, where two sectors make one good, which one sold it. UX21 names the getter, on UX24’s Sankey: <span class="mono">ChainView.sankey()</span>, read from a record of each sale’s seller and buyer kept where the market clears.') +
+  note(660, 540, '<b>4 · Where the chain breaks</b> stays as mockup 6 drew it.') +
+  note(660, 1012, '<b>UX19B mockup 18 · Sectors, The chain as a Sankey.</b> The young town, July 1909, month 115.', 'pick'));
+</script></body></html>
