@@ -184,6 +184,8 @@ import java.util.List;
  *      its way and moves none through later arrivals; recorded ways displace only intersecting boxes and release plots for
  *      later arrivals; the first site or shore exclusion preserves the raw history, its first-batch boundary and standing boxes;
  *      a purchase in the current picture's month releases an unused way without dating a wall record in the future.
+ *      DM5: a mine growing ring by ring over a field the houses have spilled onto moves exactly the boxes each ring crosses, builds
+ *      them again off the field or sends them on, and moves none of them a second time; a run's go on being built on the field last.
  *  19. no avenue through an interchange (batch MF2, 2026-11-08; DistrictPlan's NO AVENUE THROUGH AN INTERCHANGE'S RESERVE
  *      LAID AFTER IT; Jerus's Bergen city drew a diagonal avenue through a cloverleaf's loops): a 19 x 19 reserve laid across
  *      the south-east arm in a month after the avenue was laid (the arm's step 8, inside the cell beside the hub, and step 20,
@@ -405,6 +407,7 @@ public class PlanCheck {
         datedWallEvents(types);
         firstExclusion(types);
         wallPurchaseMonth(types);
+        mineGroundLeftOnce(types);
         interchangeAvenue(types);
         diagonalFrontage(types);
         for (String s : saves) save(Path.of(s));
@@ -5159,6 +5162,134 @@ public class PlanCheck {
         DistrictPlan replay = DistrictPlan.make(in);
         check("the current-month purchase replays the same boxes, streets and wall journal", samePlan(after, replay)
                 && Arrays.equals(after.wallMonth, replay.wallMonth) && Arrays.equals(after.wallChange, replay.wallChange));
+    }
+
+    /** What the rings of section 18f's mine did to the boxes standing: the figures of each ring, added up. */
+    static final class Rings {
+        int first, onField, hit, moved, others, built, backOnField, again, sentOn, sentWrong, onMined, changedCounts, arrived, arrivedOnField;
+        StringBuilder each = new StringBuilder();
+        int runOnField, runMoved;
+    }
+
+    /** The months a ring of section 18f's mine is born in, the rows each takes, and the month houses come again after them. */
+    static final int[] RING_MONTHS = { 10, 11, 12, 20 };
+    static final int RING_ROWS = 5, RING_AFTER = 30;
+
+    /**
+     * Section 18f's district: the four cells about the hub, the southern two a resource's field; shops and houses of one month, more
+     * than the northern cells hold, so the last of the houses stand on the field (spec 2.6); some shops gone before the mine comes, so
+     * the northern cells have room for some of the buildings it moves. The mine is born from the field's north, RING_ROWS rows in each of
+     * RING_MONTHS, in the source journal as CityMap writes it. The plan is made at the month before the rings, at each ring's and after.
+     */
+    static Rings ringsOf(BuildingVisual.Type[] types, int house, int shop, int houses, int shops, int gone, boolean toField) {
+        int C = DistrictPlan.CELL, N = DistrictPlan.FRAME, x0 = 3 * C, y0 = 3 * C, fy = y0 + C + 1;
+        Log all = new Log().add(1, shop, shops).add(1, house, houses).add(5, shop, -gone).add(RING_AFTER, house, 20);
+        Rings r = new Rings();
+        java.util.Set<MapCheck.PlanBox> before = null, came = new java.util.HashSet<>();
+        int[] logBefore = new int[0];
+        List<Integer> months = new ArrayList<>();
+        months.add(RING_MONTHS[0] - 1);
+        for (int m : RING_MONTHS) months.add(m);
+        months.add(RING_AFTER);
+        DistrictPlan.Input in = null;
+        for (int month : months) {
+            in = all.until(month).into(flat(types));
+            in.latticeOnly = true;
+            in.root = true;
+            in.month = month;
+            in.mineMovesToField = toField;
+            Arrays.fill(in.owned, false);
+            for (int y = y0; y <= y0 + 2 * C; y++) for (int x = x0; x <= x0 + 2 * C; x++) in.owned[y * N + x] = true;
+            for (int y = fy; y <= y0 + 2 * C; y++) for (int x = x0; x <= x0 + 2 * C; x++) in.site[y * N + x] = DistrictPlan.SITE_FIELD;
+            List<int[]> log = new ArrayList<>();
+            boolean ring = false;
+            for (int k = 0; k < RING_MONTHS.length && RING_MONTHS[k] <= month; k++) {
+                for (int y = fy + k * RING_ROWS; y < fy + (k + 1) * RING_ROWS; y++) {
+                    for (int x = x0; x <= x0 + 2 * C; x++) {
+                        in.site[y * N + x] = DistrictPlan.SITE_MINED;
+                        log.add(new int[] { RING_MONTHS[k], (y * N + x) << 4 | DistrictPlan.SITE_FIELD << 2 | DistrictPlan.SITE_MINED });
+                    }
+                }
+                ring = RING_MONTHS[k] == month;
+            }
+            in.siteLogMonth = log.stream().mapToInt(q -> q[0]).toArray();
+            in.siteLog = log.stream().mapToInt(q -> q[1]).toArray();
+            DistrictPlan p = DistrictPlan.make(in);
+            java.util.Set<MapCheck.PlanBox> now = MapCheck.boxesOf(p);
+            int[] over = p.overflowLog == null ? new int[0] : p.overflowLog;
+            final byte[] site = in.site;
+            for (MapCheck.PlanBox b : now) if (MapCheck.anyPlot(b, 0, q -> site[q] == DistrictPlan.SITE_MINED)) r.onMined++;
+            int[] wanted = in.counts.clone();
+            for (int i = 0; i < p.buildings; i++) wanted[p.btype[i]]--;
+            for (int t = 0; t < wanted.length; t++) if (wanted[t] != p.overflow[t]) r.changedCounts++;
+            if (before == null) {
+                r.first = p.buildings;
+                r.onField = (int) now.stream().filter(b -> MapCheck.anyPlot(b, 0, q -> site[q] == DistrictPlan.SITE_FIELD)).count();
+            } else if (ring) {
+                int hit = 0, moved = 0, again = 0, built = 0, back = 0;
+                for (MapCheck.PlanBox b : before) {
+                    boolean crossed = MapCheck.anyPlot(b, 0, q -> site[q] == DistrictPlan.SITE_MINED);
+                    if (crossed) hit++;
+                    if (now.contains(b)) continue;
+                    if (crossed) moved++;
+                    else r.others++;
+                    if (came.remove(b)) again++;
+                }
+                for (MapCheck.PlanBox b : now) {
+                    if (before.contains(b)) continue;
+                    built++;
+                    came.add(b);
+                    if (MapCheck.anyPlot(b, 0, q -> site[q] == DistrictPlan.SITE_FIELD)) back++;
+                }
+                // What found no place goes on at the ring's month, after the pairs the log had.
+                int sent = (over.length - logBefore.length) / 2;
+                if (over.length < logBefore.length || !Arrays.equals(logBefore, Arrays.copyOf(over, logBefore.length))) r.sentWrong++;
+                for (int q = logBefore.length; q + 1 < over.length; q += 2) if (over[q] != month) r.sentWrong++;
+                r.hit += hit;
+                r.moved += moved;
+                r.built += built;
+                r.backOnField += back;
+                r.again += again;
+                r.sentOn += sent;
+                r.each.append(String.format("; m%d %d crossed, %d built again (%d on the field), %d sent on, %d moved before", month, hit, built, back, sent, again));
+            } else {
+                for (MapCheck.PlanBox b : before) if (!now.contains(b)) r.others++;
+                r.arrived = now.size() - before.size();
+                for (MapCheck.PlanBox b : now) if (!before.contains(b) && MapCheck.anyPlot(b, 0, q -> site[q] == DistrictPlan.SITE_FIELD)) r.arrivedOnField++;
+            }
+            before = now;
+            logBefore = over;
+        }
+        // ...and a yard laid across the houses of the northern cells, which are full: what a run moves is built on the field last, as before.
+        int run = RING_AFTER + 2;
+        Runs yard = new Runs().lay(run, x0 + C + 4, y0 + 4, 8, 7, DistrictPlan.FIXED_YARD);
+        in.month = run;
+        java.util.Set<MapCheck.PlanBox> laid = MapCheck.boxesOf(DistrictPlan.make(yard.into(in, Integer.MAX_VALUE, true)));
+        final byte[] site = in.site;
+        for (MapCheck.PlanBox b : before) if (!laid.contains(b)) r.runMoved++;
+        for (MapCheck.PlanBox b : laid) if (!before.contains(b) && MapCheck.anyPlot(b, 0, q -> site[q] == DistrictPlan.SITE_FIELD)) r.runOnField++;
+        return r;
+    }
+
+    /** A building a mine's ground takes the place of is built again off the field, where no later ring can move it, or goes on (DM5). */
+    static void mineGroundLeftOnce(BuildingVisual.Type[] types) {
+        out.println("\n--- 18f. a mine growing ring by ring over the houses on its field moves each once: built again off the field, or sent on (DM5) ---");
+        int house = pick(types, 1, t -> t.category() == BuildingType.RESIDENTIAL && !t.outer() && t.site() == null);
+        int shop = pick(types, 1, t -> t.category() == BuildingType.COMMERCIAL && !t.outer() && t.site() == null);
+        int houses = 1600, shops = 200, gone = 40;
+        Rings r = ringsOf(types, house, shop, houses, shops, gone, false), old = ringsOf(types, house, shop, houses, shops, gone, true);
+        out.printf("      %,d boxes before the mine, %d of them on the field%s; then %d houses came, %d on the field; a yard moved %d, %d of them built on the field%n"
+                + "      ...as 0.9.244 placed them%s%n", r.first, r.onField, r.each, r.arrived, r.arrivedOnField, r.runMoved, r.runOnField, old.each);
+        check("fixture: the houses spill onto the field, the rings cross them, and the cells off the field have room for some of them and not for all",
+                r.onField > 100 && r.hit > 60 && r.built > 0 && r.sentOn > 0);
+        check("a mine's ring moves exactly the boxes it crosses (" + r.hit + "), and every other box stands", r.moved == r.hit && r.others == 0 && r.onMined == 0);
+        check("...each of them is built again off the field or sent on at the ring's month, none lost and the carry only appended to",
+                r.backOnField == 0 && r.built + r.sentOn == r.moved && r.sentWrong == 0 && r.changedCounts == 0);
+        check("...and none of them is moved again by a later ring", r.again == 0);
+        check("...where 0.9.244 built them again in the next ring's way and moved them again (" + old.backOnField + " back on the field, " + old.again + " moved again)",
+                old.backOnField > 0 && old.again > 0);
+        check("houses that come afterwards are still built on the field last, and a run's moved boxes too",
+                r.arrived > 0 && r.arrivedOnField > 0 && r.runMoved > 0 && r.runOnField > 0);
     }
 
     /* =====================================================================
