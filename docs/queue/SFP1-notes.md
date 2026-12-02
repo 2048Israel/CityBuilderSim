@@ -293,7 +293,32 @@ current result, not an invented mechanism or a Partners code mend.
 
 ## What is next
 
-Current successor state, 2026-12-01 19:50: the complete latest-main trace
+Current successor state, 2026-12-01 20:45: CentralBankCheck exited 0 at
+20:39:11, observed through its verified open process handle; the read-only
+watcher also exited 0. The original native 54/58 call remains active.
+At 20:19 the orchestrator tightened new laptop starts to below 80%, and
+required new named calls on the box. ★ Temporarily tighten this worktree's
+`tools/check-box.sh` `ROOM` from 85 to 80 so the existing AllChecks rechecks
+the new cap before each remaining harness. It is an operational working
+copy change, explicitly approved by the orchestrator, and MUST be restored
+before final pick/ship; original script blob is
+`62a570f714fb147340a1146a57dc9be132a360ce`. No source/check law changed.
+The runner has no supported cap for its compile or final Maps/Stale JVMs,
+so one bus clarification was necessary. At 20:33 the orchestrator explicitly
+allowed this already-running call to finish whole, Maps and Stale included;
+the stricter child cap is approved. New calls remain boxed, with every local
+pre/post JVM admitted below 80 through ignored scoped wrappers.
+
+Main `73ec4f53b` (0.9.248, UX11) is available, explicitly interface-only
+with no trace moves. Its simulation code, SectorFlow, SectorScreen and
+SaveFileCheck are unchanged; FundView's added getter is pure, and AuctionChart
+is identical upstream. The existing model trace proof therefore applies.
+Finances layouts and Kept's new panel/hover sweeps changed. An isolated
+uncommitted UI merge is being prepared for review and boxed UI refresh;
+root classes stay fixed until the original native call ends. No new local
+harness is authorized. The final root merge/pick/fast/ship remain pending.
+
+Completed trace state at 19:50: the complete latest-main trace
 proof is done, archived and exact at both required month counts. Both
 1,200-month full batches exited 0; all 32 current CSVs / 16 pairs match,
 with no runtime columns excluded. The source model remains `484cebcb3`,
@@ -444,6 +469,23 @@ source slice, snapshots, fresh-log attribution and verified own PID chain
 are in `target/SFP1-evidence/merged-0247/cb-progress/`. No check/JVM, source
 edit, timer/flag/law change or signal was made; all audit-owned work ended.
 The root native job is still active, so mends remains pending.
+
+The native bank process 10448 completed with actual exit code 0 at
+20:39:11. The observer held the verified original process handle, rather
+than guessing from a later reused PID, and made no signal or mutation.
+Its `target/SFP1c2-cb-exit-status.json` records source model `484cebcb3`;
+observer 34128/session 35114 ended 0. The full picked call continues.
+
+For new calls, ignored `target/SFP1c2-*-80.sh` and usage/admission logs
+provide per-JVM exact-counter guards, scoped to this workspace. Maven's
+capability probe and main JVM are gated separately; the installed launcher
+contains two starts. The earlier trace shim gated the Maven invocation as
+a unit, so no separate counter sample between those two starts is claimed.
+This changes no completed model trace or check result. The new box-only
+mode refuses a local AllChecks execution before creating its JVM if a
+handoff races or falls back; compile/Maps/Stale/Where remain guarded.
+No global binary, PATH folder, source assertion or model field is changed.
+The operational helper used syntax/resolution validation only, no JVM.
 
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
