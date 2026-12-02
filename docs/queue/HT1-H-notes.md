@@ -26,8 +26,11 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
   2026-12-02 12:00 local machine time (or earlier when all work is whole).
   Any unfinished rows transfer by the ship file to a checked-unused HT1-H2
   queue row before the UI queue section. Never edit QUEUE.md directly.
-- Memory is read immediately before every JVM, including Where. Above 85%
-  committed, no new local JVM starts. Named checks use batch-check.sh's box
+- Memory is read immediately before every JVM, including Where. The original
+  85% ceiling is now superseded by starter mail `20261201-201945-991-orchestrator-144a`:
+  new local JVM admission strictly below 80%; an existing run may finish.
+  The target-only guard is updated, future helpers source it afresh. Named
+  checks use batch-check.sh's box
   selection, own processes only, scratch saves and the main Earth/world files.
 
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
@@ -43,7 +46,8 @@ The seven original harness repairs (nine keys) remain; Car's OE1 repair
 is now the eighth complete source harness (one more mended key). Three unchanged
 full runs each retire RailDepot's two keys and ForeignDebt/Auction's one
 each. All nine calls in that first baseline group are terminal exit 0.
-The current disposition is ten mended, twenty-six retired, 33 open of 69;
+The current disposition is ten mended, twenty-six retired, one assigned to
+the already queued RTS1, and 32 still open of 69;
 `target/ht1-h/resume-dispositions.json` is the working key ledger, not a
 registry edit. Only CarCheck adds an owned source change since the main merge.
 
@@ -118,7 +122,11 @@ ended historical IDs, not processes to stop. Report and six-key counts:
 Native admission waited above85%; these waits were not reds or hangs.
 The two current red diagnoses are recorded below. Focused current-HO1 Car
 validation is complete, native/wrapper 0/0, no source change. Next
-`monetary-current-brief.md`, `price-current-baselines-brief.md`,
+Monetary is also terminal: two actual asking-rent greens await the final
+pick's third; the paid-rent sign belongs to existing RTS1, no law change.
+Record full proof below. Next merge interface-only UX11 `73ec4f53b`
+(0.9.248, no trace move), regenerate/check indexes, then
+`price-current-baselines-brief.md`,
 `kept-current-baselines-brief.md` and `bank-current-baselines-brief.md`
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 59-check pick: use that final run as their third current green execution,
@@ -987,6 +995,52 @@ exit in `checks/times.tsv`, full fresh log/source/commit/PID receipts.
 Controller Bash 1088536, timeout 1088568 and guarded Java 1089289 are all
 ended historical IDs. Earlier mutation proofs remain historical; this one
 current native pass does not replace the pending final picked validation.
+
+### MonetaryCheck — asking green2; paid timing/sign assigned to RTS1
+
+Two complete unchanged native box runs on source `727e05c6e`, model
+`3f045f47b`, each have 760 OK/1 FAIL, native 1 and wrapper 4. The sole red
+is actual paid rent/door; the asking-rent predicate actually executes green
+twice and stays OPEN pending its third in the required final pick. The first
+run's `res3.housingTrace` only calls reportHeldRent; ordinary run 2 reproduces
+the same exact values, with no fixture/input/seed/window/source change.
+Accepted aggregate doors m25–48 are 82 at 3%, 54 at 10%. C01 asks m49–60
+are 0.03630186905/0.03631952339 (green); actual paid/door is
+0.03640721957/0.03640442700 (red). Both have positive physical rental stock,
+actual trades and 100% occupancy in all twelve months. Rental stock means
+Real Estate-owned rental doors, not all physical doors after HO1.
+
+The shortage is real: mean C01 homes 69.286883/63.588492, funded demand
+77.772108/72.117142, pressure 1.119071/1.131626 (minimum 1.041035/1.051128).
+The paid window matches asks m48–59, 0.03640721958/0.03640442692, to printed
+precision: native lease trades happen before end-of-month repricing, while
+the asking law reads after it. A shifted window would conceal this narrow
+sign split. Scheduled-income/arrival contributions are not separately logged
+and are not inferred from aggregate bids, which include student facilities.
+The full required native harness already runs 17 declared paths. Its closing
+m84 paid family rent/capacity is lower at 10% in 16/17, simple mean relative
+difference −3.70760945%; the original path reads 0.0191055222102/0.0182041283109.
+That is a different object/window from the original C01 m49–60 law. No extra
+17-town sweep was run; this is current HO1 evidence, not EDU2's old table.
+
+★ Keep the paid-rent law unchanged and assign its real sign/timing question
+to the already queued RTS1 through the ship file, as the resume directs.
+No model bug or fixture-only mend is claimed; do not change the seed or
+averaging window to get a pass. Real-world evidence supports distinguishing
+lease-paid and current quote timing: [BLS, 2022](https://www.bls.gov/blog/2022/measuring-changes-in-shelter-prices-in-the-consumer-price-index.htm)
+explains prices fixed by lease terms; [Adams et al., BLS WP555](https://www.bls.gov/osmr/research-papers/2022/ec220100.htm)
+find new-tenant rent inflation leading the all-renter measure. Neither
+calibrates the model's one-month phase. [Dias/Duarte IFDP1248](https://www.federalreserve.gov/econres/ifdp/files/ifdp1248.pdf)
+uses national rent CPI; its median is over bootstrapped impulse responses,
+not towns, and does not prove a universal single-town finite-window sign.
+
+Evidence: `target/ht1-h/resume-baselines/MonetaryCheck/run-{1,2}/`, especially
+`diagnosis.txt`, `original-C01-summary.txt`, class/month CSVs and full logs;
+`target/ht1-h/monetary-current-summary.txt` and `monetary-reality-note.md`.
+Run 1's origin ref is 3f, later shared origin ref 73ec (UX11) was unmerged;
+all tracked source hashes match. Shared stages pass. All owned jobs terminal;
+the early scoped-read controller was stopped by its own captured PID before
+JVM admission. No harness, model, law or registry edit on this branch.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
