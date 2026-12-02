@@ -43,7 +43,7 @@ The seven original harness repairs (nine keys) remain; Car's OE1 repair
 is now the eighth complete source harness (one more mended key). Three unchanged
 full runs each retire RailDepot's two keys and ForeignDebt/Auction's one
 each. All nine calls in that first baseline group are terminal exit 0.
-The current disposition is ten mended, twenty-five retired, 34 open of 69;
+The current disposition is ten mended, twenty-six retired, 33 open of 69;
 `target/ht1-h/resume-dispositions.json` is the working key ledger, not a
 registry edit. Only CarCheck adds an owned source change since the main merge.
 
@@ -98,9 +98,10 @@ model `0b0ed123e`, origin ref `47a920150` (unmerged interface update).
 The trade/load/rail helper and all nine native children/three wrappers are
 TERMINAL exit 0 on model `3f045f47b`, source `82fc5e562`. Reload's one
 retirement, HomeRail's main replacement/two current rows and PassThrough's
-first three green3 rows are recorded below. PassThrough's fourth
-floor row stays OPEN: one native box green, two laptop greens, not three box
-proofs. Complete receipts are under `resume-baselines/`, including the
+first three green3 rows are recorded below. PassThrough's fourth floor row
+has since completed THREE eligible box greens (runs 1/4/5), with the laptop
+greens still excluded from that count. Complete receipts are under
+`resume-baselines/`, including the
 machine-specific proof matrix and preserved scratch autosave warning.
 After Reload's eighteenth harness step, pushed `48e997795` and fetched:
 main is still `3f045f47b`, no merge needed. HomeRail and PassThrough are
@@ -858,7 +859,8 @@ the box and 12.7% on the laptop. Opening shelf/hand-over/need are respectively
 struck-rate and pass-through law remains unchanged. ★ Retire these three
 current-main-green keys under the resume rule, without claiming a repair.
 
-The fourth imported-floor key stays OPEN. It executes green once natively
+At the initial three-run checkpoint, the fourth imported-floor key stayed
+OPEN. It executed green once natively
 on gatebox, plus twice on laptop; laptop proofs do not satisfy its box-only
 assignment. The box's saved played city has FX 0.4210, the laptop's 0.3469;
 the cost floor is active 12/12 with ranges 1.31–1.45 and 1.26–1.39 times
@@ -866,13 +868,30 @@ opening price respectively. No fourth run is added just to chase a box.
 The saved-city dependency is explicit: `theWiring` plays the default founding
 240 months and saves BASE_SLOT; `aStepReachesTheGoods` loads that city before
 reading its imported basket, Retail operating rate/need, cash and coverage.
-These greens do not prove that every moved played city causes the floor.
+These initial greens do not prove that every moved played city causes the floor.
 
 All three wrappers and native children exit 0, first run box and two admitted
 laptop, Maps/Stale/tree green. Evidence:
 `target/ht1-h/resume-baselines/PassThroughCheck/run-{1,2,3}/`, sibling
 `load-trade-proof-matrix.tsv` and machine table. Hashes/commits match Reload
 above, all owned jobs terminal. No source, law or registry change.
+
+Two later normal named runs on the free gatebox, source `727e05c6e`,
+model `3f045f47b`, complete the missing floor confirmations. Eligible box
+runs are 1/4/5; each executes the exact imported-floor law green 12/12,
+floor 1.31–1.45 times opening price. Runs 4/5 have 80 OK/0 FAIL each;
+run 4 shares wrapper 4 solely with Monetary's paid-rent failure, run 5's
+wrapper is 0. ★ Retire the fourth current-main-green row without a fixture
+or assertion change; no laptop green is substituted for box evidence.
+Old/current source blobs are identical (`0704ec95de82e0513bf9ee0dae8730e11f70d275`),
+SHA256 `341f1c56085fa975977330f48b9fce8c3d4c611bf7ace064c7f535cbeaa2f2bf`.
+The later captured origin ref is `73ec4f53b` (UX11), still unmerged during
+the runs; actual compiled model remains 3f. Full receipts are in
+`resume-baselines/PassThroughCheck/run-{4,5}/` and `confirmation-summary.txt`.
+All owned jobs are terminal. The already-going run 5's inherited 85% guard
+admitted post-box Maps/Stale at 80.4352/80.4644 after the new below-80%
+instruction; this admission exception is retained explicitly, not described
+as satisfying the new threshold. Future target-only guards now enforce <80%.
 
 ### CreditCrunchCheck — one row retired, no owned source mend
 
