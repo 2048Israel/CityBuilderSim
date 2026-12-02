@@ -25,7 +25,8 @@ an entire group. The emergency doubling still includes a vacant paid half where
   The score formula, budgets, asks, bills and quantities remain unchanged.
   Resolve last-bit utility ties with the existing packing bound on the final
   cost subtraction's operand magnitude, `abs(score) + costPenalty`; this also
-  covers cancellation. Adjacent scores within their summed bounds share a rank.
+  covers cancellation. Each tie class stays within its highest score's summed
+  arithmetic bounds; nonfinite scores keep their exact order.
   Both graph edge sorts consume these same ranks, then the original rotated key,
   so a representative cannot reintroduce a last-bit preference after grouping.
 - ★ Emergency graph membership uses `FamilyModel.packingRounding` against the
@@ -352,6 +353,21 @@ failures in the full HousingChoiceCheck (box return 21 seconds, compile 13):
 budget preference guard and every earlier assertion pass. Kept log:
 `target/HCT1-choice-ordinal-counterexamples.txt`. Neither fixture nor premise
 is moved by the following anchor/nonfinite mend.
+
+The bounded-class/inactive-row candidate's `--fast` passes (compile 79 seconds,
+Stale zero firm findings). Its one fixed-sampling replay gives **.811379 ms per
+clear**, median 19.473100 ms/24, total 154.618700 ms/216, range
+5.869000–23.366900 ms/24; main's median is .853183 ms/clear. Snapshot SHA and
+sampling are unchanged. PID 41308, admitted at 77.16%, exits zero. I mistakenly
+allowed this short manual probe after status reported DM5's gate; it had exited
+before the mistake was corrected. No further manual JVM is started while the
+gate runs; only fast and one-name checks are used under the 80% admission bound.
+
+The bounded-class mend's full HousingChoiceCheck is green: both newly caused
+bridge/nonfinite assertions and the different-budget preference guard pass,
+along with every existing household, door, budget, rental and tenure assertion.
+Compile 64 seconds; the box identifies the check as too short for its trip,
+so the laptop runs this one harness, admitted below 80%.
 
 ## For the manual
 

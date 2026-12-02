@@ -390,11 +390,13 @@ public final class HousingChoice {
                 order.add(j);
             }
             order.sort(Comparator.<Integer>comparingDouble(j->scores[j]).reversed());
-            int rank=0;
+            int rank=0,anchor=order.isEmpty()?-1:order.getFirst();
             for(int k=0;k<order.size();k++){
                 int j=order.get(k);
-                if(k>0){int previous=order.get(k-1);
-                    if(scores[previous]-scores[j]>roundingErrors[previous]+roundingErrors[j])rank++;
+                if(k>0&&Double.compare(scores[anchor],scores[j])!=0){
+                    // Bound the whole class, so a bridge cannot chain distinct preferences into a tie.
+                    if(!Double.isFinite(scores[anchor])||!Double.isFinite(scores[j])
+                            ||scores[anchor]-scores[j]>roundingErrors[anchor]+roundingErrors[j]){rank++;anchor=j;}
                 }
                 preferences[i][j]=rank;
             }
