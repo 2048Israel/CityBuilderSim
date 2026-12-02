@@ -126,6 +126,14 @@ alert's two reasons, and Trade's gauge's red: REV-UX12A 6), and the line says wh
   and `AllChecks.DISPLAY` beside this branch's, and its `KeptBench`, `Pieces`, `SheetTable` and the header's "POLICY RATE" are main's as they are.
 - **The merge with 0.9.249**: UX7's Build joins `Frame.NARROW`; the interface is ninety-seven files (CLAUDE.md), main's ninety-one and this
   branch's six.
+- **The merges with 0.9.250 and 0.9.251**: DM5's and UX17's (with EIF1 and EDL1) changes are main's as they are; the maps
+  regenerated after each, and `--fast` green on the merge with 0.9.251 (the compile, the maps, Stale's 0 firm findings, the tree).
+- The second round's named harnesses were not run again on the box: the orchestrator's call, since the ALL dry run covers them.
+- **The ALL dry run on fc62398af (0.9.251 merged, main at 76d154f91), the gate box: exit 0** (run
+  `/home/jerus/cbs/runs/cbs-gate-UX12-504wXZVQ`, the suite in 2,771 s, exit 3: known reds only, main's: BondCheck, CarCheck,
+  DenominationCheck, FundCheck, GroundSkipCheck, HoldersCheck, HousingDoorCheck, InvestCheck, LongPlaytest, MonetaryCheck, OrderDoorCheck,
+  PlanCheck, RailDrawCheck, RoadCheck, SectorFlowCheck). MoneyPagesCheck, KeptCheck and StaleCheck all OK; no unnamed lines. After this
+  run, only these notes and the ship file changed.
 
 ## 6. Calls
 

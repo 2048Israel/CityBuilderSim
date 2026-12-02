@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX12-504wXZVQ -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX12, the Bank, the central bank and Trade in the panel — 2026-12-01, ready, see docs/queue/UX12-notes.md
