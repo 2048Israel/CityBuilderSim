@@ -744,6 +744,22 @@ This bounded passive proof is not the final reviewed ensemble or a new
 baseline. Full owning greens, remaining changed-law mutations, the final
 named suite/fast check, stranger SHIP and the 80-town run are still owed.
 
+The next unmutated Power owner attempt, `power-owner-event-green-*`,
+compiles in 148 seconds but is **interrupted for the restart cutoff**.
+Its timeout is stopped at 04:20:49; escaped MSYS AllChecks/JDK/owner
+processes are ended by their captured numeric IDs and verified absent at
+04:24. The owner briefly enters during cleanup, so its output is partial,
+not a no-entry claim, completed green, model red or diagnosed exception.
+The batch's incomplete-summary result records that interruption. No
+mutants start. The helper preserves exact source, registry patches,
+wrapper proof sources and partial logs in its `target/sw3-verify/reboot-0424/`,
+updates `resume-0314.txt`, restores its registry and intended unmutated
+production, and removes temporary source wrappers. Test cleanup remains
+unproved and is not copied into the parent. All helper jobs are ended
+before the scheduled 05:00 restart; fresh owner greens and the remaining
+matrix resume afterward. The permanent parent tree is clean and pushed,
+with the provisional marker intact and no mends/readiness claim.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
