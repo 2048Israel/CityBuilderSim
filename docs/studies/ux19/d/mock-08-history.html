@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 8 - History, the city's story at full width, any lines on an exact window</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.sb { flex: 1; display: grid; align-items: start; grid-template-columns: 238px 1fr 360px; gap: 14px; padding: 10px 16px 14px; overflow: hidden; }
+.topics { display: flex; flex-direction: column; gap: 10px; }
+.tg .tt { display: flex; align-items: center; gap: 7px; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: var(--soft); margin-bottom: 3px; }
+.tg .it { font-size: 12.5px; padding: 5px 8px 5px 27px; border-radius: 7px; color: var(--text); display: flex; }
+.tg .it.on { background: #14263b; box-shadow: inset 2px 0 0 var(--accent); font-weight: 600; }
+.tg .it span { margin-left: auto; font-family: PlexMono; font-size: 11px; color: var(--spent); }
+.big4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; margin: 10px 16px 0; align-items: center; }
+.big4 > div { padding: 7px 14px; border-left: 1px solid var(--edge); }
+.big4 > div:first-child { border-left: 0; }
+.big4 .k { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--soft); }
+.big4 .v { font-family: PlexMono; font-size: 18px; margin: 2px 0; }
+.big4 .s { font-size: 10.5px; color: var(--spent); }
+.chart svg text { font-size: 10.5px; }
+.ep { position: relative; height: 20px; }
+.ep > div { position: absolute; top: 0; height: 18px; border-radius: 4px; font-size: 10.5px; display: flex; align-items: center; padding: 0 6px; white-space: nowrap; overflow: hidden; }
+.side { display: flex; flex-direction: column; gap: 10px; }
+.tile { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 9px 12px; }
+.tile .k { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--soft); display: flex; justify-content: space-between; }
+.tile .k span { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--spent); }
+.tile .v { font-family: PlexMono; font-size: 18px; margin: 3px 0 4px; }
+.cursor { position: absolute; background: #0d1520; border: 1px solid var(--control-edge); border-radius: 8px; padding: 7px 10px; font-size: 11.5px; line-height: 1.5; box-shadow: 0 8px 24px rgba(0,0,0,.5); z-index: 3; }
+.cursor b { font-family: PlexMono; font-weight: 500; }
+/* The stacked panes on one time axis, the exact window, the overview strip, the lines' rows. */
+.panes { position: relative; }
+.pane { position: relative; border-top: 1px solid #22324a; }
+.pane:first-child { border-top: 0; }
+.pane .pl { position: absolute; left: 52px; top: 5px; font-size: 10.5px; display: flex; gap: 8px; pointer-events: none; background: rgba(13,20,29,.8); padding: 0 4px; border-radius: 3px; }
+.pane .pl b { font-weight: 600; }
+.pane .pl span { color: var(--spent); }
+.cur { position: absolute; width: 1px; background: #e6edf3; opacity: .55; z-index: 2; }
+.win { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--soft); }
+.win .in { height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid #3f7fc4; background: #0f1a26; color: var(--text); font-family: PlexMono; font-size: 12px; display: inline-flex; align-items: center; }
+.ov { position: relative; margin: 6px 46px 0; height: 46px; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; background: #0f1823; }
+.ov .dimL, .ov .dimR { position: absolute; top: 0; bottom: 0; background: rgba(6,10,15,.62); }
+.ov .span { position: absolute; top: 0; bottom: 0; border: 1.5px solid #5aa9ff; border-radius: 4px; background: rgba(90,169,255,.08); }
+.ov .span::before, .ov .span::after { content: ""; position: absolute; top: 12px; width: 6px; height: 20px; border-radius: 3px; background: #5aa9ff; }
+.ov .span::before { left: -4px; } .ov .span::after { right: -4px; }
+.ovx { position: relative; height: 14px; margin: 2px 46px 0; }
+.ovx span { position: absolute; transform: translateX(-50%); font-family: PlexMono; font-size: 10px; color: var(--spent); }
+.lns { display: grid; gap: 5px; }
+.lnr { display: grid; grid-template-columns: 4px 1fr auto 12px; gap: 0 8px; align-items: center; background: var(--raised); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 8px 6px 0; overflow: hidden; }
+.lnr > i { align-self: stretch; margin: -6px 0; }
+.lnr .n { font-size: 12px; line-height: 1.25; }
+.lnr .n small { display: block; font-size: 10px; color: var(--spent); }
+.tog { width: 30px; height: 17px; border-radius: 9px; background: #2a3a50; position: relative; flex: none; }
+.tog::after { content: ""; position: absolute; left: 2px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: #9fb0c3; }
+/* The picker, open: every series the history keeps, grouped as today, searched. */
+.pick { position: absolute; z-index: 30; width: 440px; background: var(--raised); border: 1px solid var(--control-edge); border-radius: 10px; padding: 10px 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.pick::after { content: ""; position: absolute; right: -7px; top: 172px; width: 12px; height: 12px; background: var(--raised);
+  border-right: 1px solid var(--control-edge); border-top: 1px solid var(--control-edge); transform: rotate(45deg); }
+.pick .srch { height: 32px; border-radius: 7px; border: 1.5px solid #3f7fc4; background: #0f1a26; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 13px; margin-top: 8px; }
+.pick .srch .caret { width: 1.5px; height: 16px; background: #8fc5ff; margin-left: -6px; }
+.pick .pre { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.pick .pre span { font-size: 10.5px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--control-edge); color: var(--soft); }
+.pick .pre span.on { border-color: #3f7fc4; color: #8fc5ff; }
+.pick .g { font-size: 9.5px; letter-spacing: .08em; font-weight: 600; color: var(--spent); margin: 8px 0 2px; }
+.pick .r { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; font-size: 12px; }
+.pick .r .bx { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid #5f7189; }
+.pick .r.on { background: #13243a; } .pick .r.on .bx { background: #3f7fc4; border-color: #3f7fc4; }
+.pick .r em { font-style: normal; background: rgba(227,179,65,.25); border-radius: 2px; }
+.pick .r small { font-family: PlexMono; font-size: 10px; color: var(--spent); }
+</style>
+</head><body>
+<script>
+frame({ ground: 'city', figures: CITY, on: 'history', showNeeds: false });
+
+// The exact window, January 2093 to December 2096, cut from the ten years read off today's chart (picture 128): the same points, joined smoothly.
+const T0 = 2093.0, SPAN = 4.0, at = y => (y - T0) / SPAN;
+const pts = {
+  rate: [[2090.5, 6.3], [2093.0, 6.3], [2093.25, 2.7], [2099.8, 2.7], [2100.0, 1.1], [2100.4, 1.1]],
+  infl: [[2090.5, 2.8], [2091.0, 3.4], [2091.8, 2.8], [2092.0, 2.2], [2092.3, 1.0], [2092.8, 1.3], [2093.1, 2.5], [2093.5, 3.5], [2093.75, 5.5], [2094.0, 10], [2094.1, 17],
+    [2094.3, 20], [2094.5, 20.5], [2094.8, 15], [2095.1, 11], [2095.4, 9], [2096.0, 4], [2096.2, 0], [2097.0, -4.5], [2097.2, -3.3], [2098.0, -3.3], [2098.9, -3.4], [2099.5, -2.4], [2099.9, -1.8], [2100.0, -0.1], [2100.4, -1.0]],
+  price: [[2090.5, 24.5], [2090.8, 26.3], [2091.2, 26.0], [2091.6, 26.0], [2091.9, 27.0], [2092.1, 26.6], [2092.6, 26.7], [2092.9, 27.6], [2093.1, 27.4], [2093.7, 27.8], [2094.0, 30],
+    [2094.2, 31.5], [2094.5, 32.2], [2094.8, 33.7], [2095.0, 35.0], [2095.6, 36.0], [2096.0, 36.4], [2096.4, 35.6], [2097.0, 35.0], [2097.8, 34.2], [2098.2, 33.6], [2099.0, 32.6], [2099.5, 32.3], [2100.0, 32.2], [2100.4, 32.0]],
+  gdp: [[2090.5, 64], [2092.0, 58], [2093.3, 45], [2093.8, 38], [2094.0, 35], [2094.8, 45], [2096.0, 47], [2098.0, 46], [2099.0, 44], [2100.4, 39]],
+  pop: [[2090.5, 40.0], [2093.0, 40.0], [2093.5, 45], [2094.5, 46.3], [2096.2, 46.5], [2096.8, 44.5], [2099.9, 44.6], [2100.4, 48.4]] };
+const ser = (p, t0 = T0, sp = SPAN) => through(p.map(([y, v]) => [(y - t0) / sp, v]), 200);
+const COL = { infl: '#f17cb0', price: '#2ec4b6', rate: '#5aa9ff', pop: '#7fd8cf', gdp: '#a78bfa' };
+const PW = 1150, PL = 46, PR = 46, IW = PW - PL - PR;
+const bands = [[0, at(2094.5), '#f85149', '']], flag = [[at(2096.0), '#8fc5ff']];
+const pct = v => (v < 0 ? '−' : '') + Math.abs(v) + '%';
+const pane = (h, series, rng, yl, label, xl = []) => `<div class="pane">${lines({ w: PW, h, pad: [PL, PR, 8, xl.length ? 20 : 6], series, rng, yl, xl, bands, flags: flag })}<div class="pl">${label}</div></div>`;
+const XL = [2093, 2094, 2095, 2096, 2097].map(y => [at(y), 'Jan ' + y]);
+const H = [250, 104, 104, 124];
+
+const panes = pane(H[0], [{ vals: ser(pts.infl), col: COL.infl, wd: 2.2 }, { vals: ser(pts.price), col: COL.price, axis: 'r', wd: 2.2 }],
+    { l: [-6, 24], r: [26, 38] }, { l: [20, 15, 10, 5, 0, -5].map(v => [v, pct(v)]), r: [38, 35, 32, 29, 26].map(v => [v, v + 'k']) },
+    `<b style="color:${COL.infl}">Inflation, a year</b><span>left, %</span><b style="color:${COL.price}">Price level</b><span>right, × the founding’s</span><span style="color:#ff8a80">shaded: Depression of 2086, to mid-2094</span>`) +
+  pane(H[1], [{ vals: ser(pts.rate), col: COL.rate, wd: 2.2 }], { l: [1.5, 7] }, { l: [[6, '6%'], [4, '4%'], [2, '2%']] },
+    `<b style="color:${COL.rate}">Borrowing rate</b><span>%, its own pane: it moved 3.6 points to inflation’s 25</span>`) +
+  pane(H[2], [{ vals: ser(pts.pop), col: COL.pop, wd: 2.2 }], { l: [39, 48] }, { l: [[47, '47k'], [44, '44k'], [41, '41k']] },
+    `<b style="color:${COL.pop}">Population</b><span>people · added from The people</span>`) +
+  pane(H[3], [{ vals: ser(pts.gdp), col: COL.gdp, wd: 2.2 }], { l: [30, 56] }, { l: [[50, '$50M'], [40, '$40M'], [30, '$30M']] },
+    `<b style="color:${COL.gdp}">GDP, real</b><span>$ a year at founding prices · added from How it is going</span>`, XL);
+const CX = PL + at(2094.8) * IW;   // the cursor, October 2094
+// The overview strip spans what the range buttons chose (ten years here); the window is a span on it.
+const O0 = 2090.5, OS = 9.9, ox = y => (y - O0) / OS * 100;
+const ov = lines({ w: PW - 92, h: 46, pad: [0, 0, 4, 4], series: [{ vals: ser(pts.infl, O0, OS), col: COL.infl, wd: 1.4 }, { vals: ser(pts.rate, O0, OS), col: COL.rate, wd: 1.4 }],
+  rng: { l: [-6, 24] }, yl: { l: [] }, bands: [[0, (2094.5 - O0) / OS, '#f85149', ''], [(2097.75 - O0) / OS, 1, '#f85149', '']] });
+
+const grp = (ic, t, items) => `<div class="tg"><div class="tt">${icon(ic, 14, C.soft)}${t}</div>${items.map(([n, on, c]) => `<div class="it ${on ? 'on' : ''}">${n}${c ? `<span>${c}</span>` : ''}</div>`).join('')}</div>`;
+const lnr = (col, n, sub, on) => `<div class="lnr"><i style="background:${col}"></i><div class="n">${n}<small>${sub}</small></div>${seg(['left', 'right', 'own'], on)}<span>${icon('CLOSE', 11, C.spent)}</span></div>`;
+const rd = (col, k, v) => `<div><i style="display:inline-block;width:9px;height:3px;background:${col};margin-right:6px;vertical-align:middle"></i>${k} <b>${v}</b></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="sheet">
+  <div class="path"><div class="back">${icon('BACK', 14, C.soft)}</div><span class="crumb here">History</span><div class="grow"></div>
+    <div class="act solid" style="height:30px;margin-right:6px">${icon('REPORTS', 13, '#fff')} Write the year book</div>
+    <div class="btn">${icon('EXPAND', 13, C.soft)} Panel</div><div class="btn" style="padding:0 7px">${icon('CLOSE', 13, C.soft)}</div></div>
+  <div class="big4">
+    <div><div class="k">The city</div><div class="v">200 years</div><div class="s">2,405 months recorded since Feb 1900</div></div>
+    <div><div class="k">Hard times</div><div class="v">94</div><div class="s">named since the founding · 1 in this window</div></div>
+    <div><div class="k">Running now</div><div class="v" style="color:#ff8a80">Depression of 2097</div><div class="s">since Oct 2097 · 33 months</div></div>
+    <div><div class="k">Your decisions</div><div class="v">151</div><div class="s">since the founding · last Jan 2096, flagged in the window</div></div>
+  </div>
+  <div class="sb">
+    <div class="topics">
+      ${grp('FINANCES', 'The economy', [['How it is going'], ['The market'], ['The budget'], ['Money and credit'], ['What money costs', 1], ['What people expect']])}
+      ${grp('BASKET', 'Prices', [['The basket'], ['Groceries']])}
+      ${grp('POPULATION', 'The people', [['The people'], ['The households'], ['Outside the families'], ['Can people live here'], ['Who has died']])}
+      ${grp('SAFETY', 'Safety', [['Crime'], ['Why there is crime']])}
+      ${grp('TRADE', 'The world', [['The world']])}
+      ${grp('REPORTS', 'What happened', [['Hard times', 0, '94'], ['Your decisions', 0, '151']])}
+    </div>
+    <div class="chart" style="position:relative;padding:6px 10px">
+      <div class="row" style="margin-bottom:6px" id="w1"><div style="font-size:14px;font-weight:600;margin-right:14px">What money costs</div>
+        <div class="win">From <span class="in">Jan 2093</span> to <span class="in">Dec 2096</span><span style="margin-left:4px">· 4 years · double-click resets</span></div>
+        <div class="right" style="display:flex;align-items:center;gap:8px"><span class="sub">the strip</span>${seg(['1Y', '5Y', '10Y', '50Y', 'All'], '10Y', 'width:230px')}</div></div>
+      <div class="panes" id="w2">${panes}
+        <div class="cur" style="left:${CX}px;top:8px;height:${H[0] + H[1] + H[2] + H[3] - 8 - 20}px"></div>
+        <div class="cursor" style="left:${CX + 14}px;top:34px"><div style="color:var(--soft);font-size:10.5px">October 2094 · each line in its own unit</div>
+          ${rd(COL.infl, 'inflation', '15.0%')}${rd(COL.price, 'price level', '33.7k')}${rd(COL.rate, 'borrowing', '2.7%')}${rd(COL.pop, 'population', '46.3k')}${rd(COL.gdp, 'GDP, real', '$45M a year')}</div>
+      </div>
+      <div class="ep" style="margin:4px 46px 0"><div style="left:0;width:${at(2094.5) * 100}%;background:#3a1d1d;color:#ff8a80">Depression of 2086, to mid-2094</div>
+        <div style="left:calc(${at(2096.0) * 100}% - 7px);background:#14263b;color:#8fc5ff;padding:0 4px">${icon('FLAG', 11, '#8fc5ff')}</div>
+        <div style="left:calc(${at(2096.0) * 100}% + 18px);color:var(--spent)">you, Jan 2096: the flag opens what was decided</div></div>
+      <div id="w3"><div class="ov">${ov}<div class="dimL" style="left:0;width:${ox(2093)}%"></div><div class="dimR" style="left:${ox(2097)}%;right:0"></div>
+        <div class="span" style="left:${ox(2093)}%;width:${ox(2097) - ox(2093)}%"></div></div>
+      <div class="ovx">${[2091, 2093, 2095, 2097, 2099].map(y => `<span style="left:${ox(y)}%">${y}</span>`).join('')}</div></div>
+    </div>
+    <div class="side">
+      <div id="w4">
+        <div class="h" style="margin-bottom:6px">Lines on the chart <span>5 · from 4 topics</span></div>
+        <div class="lns">
+          ${lnr(COL.infl, 'Inflation, a year', 'What money costs · %', 'left')}
+          ${lnr(COL.price, 'Price level', 'What money costs · × the founding’s', 'right')}
+          ${lnr(COL.rate, 'Borrowing rate', 'Money and credit · % · own, by the rule', 'own')}
+          ${lnr(COL.pop, 'Population', 'The people · people', 'own')}
+          ${lnr(COL.gdp, 'GDP, real', 'How it is going · $ at founding prices', 'own')}
+        </div>
+        <div class="act go" style="justify-content:center;height:30px;margin-top:6px">${icon('PLUS', 13, C.money)} A series · any figure the history keeps</div>
+      </div>
+      <div class="tile" id="w5"><div class="row" style="gap:9px"><div class="tog"></div><div><div style="font-size:12.5px;font-weight:600">Index</div>
+        <div class="sub">every line = 100 at Jan 2093, to compare shapes: the price level would read 123 in October 2094</div></div></div>
+        <div class="row" style="gap:9px;margin-top:7px"><div class="tog"></div><div style="font-size:12.5px;font-weight:600">Log scale</div><span class="link right">${icon('EXPAND', 12, C.money)} Full screen</span></div></div>
+      <div class="tile" style="border-color:#6b2b2a"><div class="k">Running now <span>hard time 94</span></div>
+        <div class="v" style="color:#ff8a80">Depression of 2097</div>
+        <div class="small">33 months since Oct 2097, after this window: GDP down 38.3% over the last ten years, 9.2% out of work.</div>
+        <div class="link" style="margin-top:5px">What the year book says ›</div></div>
+    </div>
+  </div>
+</div>
+<div class="pick" id="w6" style="left:1082px;top:296px">
+  <div class="row"><div style="font-size:13.5px;font-weight:600">Add a series</div><span class="sub" style="margin-left:8px">any figure the history keeps, on any chart</span><span class="right">${icon('CLOSE', 13, C.soft)}</span></div>
+  <div class="srch">${icon('SLIDERS', 14, C.soft)}<span>food</span><span class="caret"></span><span class="sub right">6 found in 4 groups</span></div>
+  <div class="pre"><span style="border:0;padding-left:0">Presets fill the chart:</span><span class="on">What money costs</span><span>How it is going</span><span>The people</span><span>The basket</span><span>Groceries</span><span>+11</span></div>
+  <div class="g">PRICES</div>
+  <div class="r"><div class="bx"></div><div><em>Food</em></div><small>a unit’s price</small></div>
+  <div class="r"><div class="bx"></div><div>Groceries on the shelf</div><small>a unit’s price</small></div>
+  <div class="g">PEOPLE</div>
+  <div class="r on"><div class="bx"></div><div>Households on <em>food</em> assistance</div><small>a count · its own pane</small></div>
+  <div class="g">BUDGET</div>
+  <div class="r"><div class="bx"></div><div><em>Food</em> assistance</div><small>money</small></div>
+  <div class="g">SECTORS · each sector’s own</div>
+  <div class="r"><div class="bx"></div><div><em>Food</em> Processing net income</div><small>money</small></div>
+  <div class="r"><div class="bx"></div><div><em>Food</em> Processing workers</div><small>a count</small></div>
+  <div class="sub" style="margin-top:8px;line-height:1.4">Grouped as today’s picker is (the market’s companies, each sector’s own, each household shape, the basket’s parts); the search runs over all of them. The same picker is every screen’s “+ a series”.</div>
+</div>`);
+
+ringAround('w6', 6, 4, 'tl');
+ringAround('w1', 1, 3, 'tl'); ringAround('w2', 2, 3, 'tl'); ringAround('w3', 3, 3, 'tl'); ringAround('w4', 4, 4, 'tl'); ringAround('w5', 5, 4, 'tl');
+document.body.insertAdjacentHTML('beforeend',
+  `<div class="note" style="left:345px;top:942px;width:470px"><b>1 · An exact window,</b> to the month: typed in the two boxes, or dragged as a span on the strip (3). The range buttons set the strip; pan, the wheel and double-click still work.</div>` +
+  `<div class="note" style="left:830px;top:942px;width:496px"><b>2 · Nothing flattened.</b> The rule, one dial in ChartModel: lines of one unit share an axis unless one moves under a third as far as the other in the window; a line that does not share gets its own pane on the same time axis. The cursor reads every line in its own unit.</div>` +
+  `<div class="note" style="left:1560px;top:776px;width:344px"><b>4 · Any number of lines</b> from any topic, each its own colour, put left, right or in its own pane from its row, taken off by its cross. <b>5 · Index</b> rebases every line to 100 at the window’s start; the log scale and full screen stay. <b>6 · The picker, open:</b> a topic is a preset that fills it, not the only choice; the search runs over every series kept, grouped as today.</div>` +
+  `<div class="changed" style="left:auto;right:20px;bottom:14px;width:560px"><b>UX19D mockup 8 · History (redrawn 12-02).</b> What changed: the window is exact, typed or dragged on the strip; lines come from any topic; a line that would be flattened gets its own pane, so the borrowing rate reads beside inflation, not under it; topics are grouped down the side. The big city, January 2093 to December 2096: inflation reached 20.5% while the rate sat at 2.7%.</div>`);
+</script>
+</body></html>

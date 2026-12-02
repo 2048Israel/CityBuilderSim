@@ -1,4 +1,4 @@
-# FundCheck.java - 2,175 lines · 42 methods · 4 constants · harnesses
+# FundCheck.java - 2,237 lines · 43 methods · 4 constants · harnesses
 
 `ham/citybuildersim/FundCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      at the step, pro rata - since 0.7.102 asked at the desk's bid (A21),
 > ... (41 more lines in the source)
 
-**Uses:** [TreasuryFund](TreasuryFund.md) (137), [Game](Game.md) (88), [Equity](Equity.md) (87), [Bank](Bank.md) (48), [Exchange](Exchange.md) (42), [OrderBook](OrderBook.md) (28), [Household](Household.md) (18), [Founding](Founding.md) (17), [PriceLevel](PriceLevel.md) (16), [HouseholdBalance](HouseholdBalance.md) (11), [ShortSellingCheck](ShortSellingCheck.md) (10), [MoneyAudit](MoneyAudit.md) (8), [PolicyPreview](PolicyPreview.md) (6), [GameFiles](GameFiles.md) (5), [FundLedger](FundLedger.md) (5), [LongTermBond](LongTermBond.md) (5), [CityLand](CityLand.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [CityCalendar](CityCalendar.md) (4), [Sectors](Sectors.md) (4), [LandMarket](LandMarket.md) (4), [CorporateBond](CorporateBond.md) (3), [BondMarket](BondMarket.md) (3), [LandManager](LandManager.md) (3), [TreasuryLine](TreasuryLine.md) (3), [CentralBank](CentralBank.md) (2), [JobType](JobType.md) (2), [FundView](FundView.md) (2), [NationalAccounts](NationalAccounts.md) (2), [WorldEconomy](WorldEconomy.md) (2)... and 4 more
+**Uses:** [TreasuryFund](TreasuryFund.md) (142), [Game](Game.md) (93), [Equity](Equity.md) (90), [Bank](Bank.md) (48), [Exchange](Exchange.md) (48), [OrderBook](OrderBook.md) (31), [PriceLevel](PriceLevel.md) (21), [Household](Household.md) (18), [Founding](Founding.md) (17), [ShortSellingCheck](ShortSellingCheck.md) (11), [HouseholdBalance](HouseholdBalance.md) (11), [FundLedger](FundLedger.md) (9), [MoneyAudit](MoneyAudit.md) (8), [GameFiles](GameFiles.md) (6), [PolicyPreview](PolicyPreview.md) (6), [LongTermBond](LongTermBond.md) (5), [CityLand](CityLand.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [CityCalendar](CityCalendar.md) (4), [Sectors](Sectors.md) (4), [LandMarket](LandMarket.md) (4), [CorporateBond](CorporateBond.md) (3), [BondMarket](BondMarket.md) (3), [LandManager](LandManager.md) (3), [TreasuryLine](TreasuryLine.md) (3), [CentralBank](CentralBank.md) (2), [JobType](JobType.md) (2), [FundView](FundView.md) (2), [NationalAccounts](NationalAccounts.md) (2), [WorldEconomy](WorldEconomy.md) (2)... and 6 more
 
 **Used by (1):** [FundLedgerCheck](FundLedgerCheck.md)
 
@@ -88,9 +88,9 @@
 | 1629 | 9e. a real run at the default dial (RB1-R) |
 | 1849 | 9f. the value after last month's toRaise (RB2) |
 | 1911 | 10. the hand |
-| 1982 | 11. the save |
-| 2039 | 12. Insane |
-| 2103 | 13. Insane, never borrowing (0.7.15) |
+| 2044 | 11. the save |
+| 2101 | 12. Insane |
+| 2165 | 13. Insane, never borrowing (0.7.15) |
 
 ## Constants
 
@@ -115,7 +115,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 111 | 2065 | **type** `public class FundCheck` | Proves the city's fund, the bank's rescue for its shares, the preferred a standing bank asks for, and the Insane founding (0.7.14). |
+| 111 | 2127 | **type** `public class FundCheck` | Proves the city's fund, the bank's rescue for its shares, the preferred a standing bank asks for, and the Insane founding (0.7.14). |
 | 117 | 4 | `static void check(String label, boolean ok)` |  |
 | 122 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 132 | 4 | `static void quietly(Runnable r)` |  |
@@ -225,27 +225,28 @@
 |---:|---:|---|---|
 | 1851 | 59 | `static void theValueAfterToRaise()` |  |
 
-### 10. the hand (lines 1911-1981)
+### 10. the hand (lines 1911-2043)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1913 | 68 | `static void theHand()` |  |
+| 1914 | 21 | `static Game handCity(String label)` | A fixed issuer with opening capital, listed natively before the hand's interval (FS13H). |
+| 1936 | 107 | `static void theHand()` |  |
 
-### 11. the save (lines 1982-2038)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1984 | 54 | `static void theSave()` |  |
-
-### 12. Insane (lines 2039-2102)
+### 11. the save (lines 2044-2100)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2041 | 61 | `static void insane()` |  |
+| 2046 | 54 | `static void theSave()` |  |
 
-### 13. Insane, never borrowing (0.7.15) (lines 2103-2175)
+### 12. Insane (lines 2101-2164)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2113 | 62 | `static void insaneOnAdvances()` | Jerus, asked whether play should work before the city borrows: "Play works from day one. |
+| 2103 | 61 | `static void insane()` |  |
+
+### 13. Insane, never borrowing (0.7.15) (lines 2165-2237)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2175 | 62 | `static void insaneOnAdvances()` | Jerus, asked whether play should work before the city borrows: "Play works from day one. |
 

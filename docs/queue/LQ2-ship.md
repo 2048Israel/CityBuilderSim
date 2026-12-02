@@ -44,6 +44,8 @@ precede economics. Original native 1 map findings retain their historical
 pre-DM5 classifications; DM5 is shipped and is no current queued waiver.
 The old screen's false receipt remains immutable. Notes give exact paired
 statistics, nominal-unit limits, old-save and mutation proofs, and sources.
+Main's HT1-H at 29b348201 is integrated; FundCheck passes unqualified,
+and its retired limit-order known-red entry is removed below.
 
 ## changelog
 
@@ -61,5 +63,4 @@ old-save continuation, mutation proofs and OP2's identical traces.
 
 ## known-reds
 
-FundCheck | a limit posts at its limit | HT1-H | 2026-12-01 | Main's unchanged hand fixture can already hold Retail at the ownership cap, so its limit ticket correctly lapses without cap room.
 LongPlaytest | industry stands farther out than the homes | CL7 | 2026-12-01 | The retained 1900-mode seed-0 study's month-4000 ring has industry at 74.72 km and homes at 73.58 km; the full unchanged run judges known-only. The queued ring sweep owns this finding.

@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 4: Services, Health, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script>
+<style>
+.span { position: relative; height: 30px; margin: 0 4px; }
+.span .ln0 { position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 2px; background: #22303f; }
+.span .dot { position: absolute; top: 8px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #0b1118; }
+.span .e { position: absolute; top: 19px; font-size: 9.5px; color: var(--spent); white-space: nowrap; }
+</style></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'services', showNeeds: true, needsList: NEEDS_CITY, needsOn: 'Health', groundX: 520, alerts: ALERTS_CITY, alertsLeft: 652 });
+
+const R = '#f85149', A = '#e3b341';
+const tabs = ptabs([['HEALTH', 'Health', '2% · least', true, R], ['EDUCATION', 'Education', 'none', false, R], ['UTILITIES', 'Utilities', 'power 13%', false, R], ['SAFETY', 'Safety', '2 unheld', false, A]]);
+const sub = stabs([['Overview', true], ['General care'], ['Childcare', false, R], ['Senior care', false, R], ['Death care', false, A]]);
+
+const body = `
+  ${hero('Off sick', '11.0%', 'of the workforce', '3,268 workers off sick this month, no change on last. Hunger puts 8.0 points of it there: more than every doctor can take off.',
+    [['Least served', '2%', 'childcare', 'bad'], ['Burial ground', 'full', '', 'bad'], ['The bill', '$2.45B', 'a month'], ['Back in fees', '3%', '$66.2M']])}
+
+  <div class="alarms" id="a1">
+    ${alarm('bad', 'CHILD', '2%', 'of the children who need childcare get it', '49 places for 2,101 needed; infant deaths ×33.6 the floor', ['Build childcare', 'build', 'BUILD'])}
+    ${alarm('bad', 'CANE', '4%', 'of the seniors who need care get it', '84 places for 2,317 needed; seniors die ×1.32 as often', ['Build senior care', 'build', 'BUILD'])}
+    ${alarm('warn', 'URN', 'full', 'every burial plot is taken', '2,500 of 2,500 used; the 60 dead were cremated, the crematoria at 13%', ['Death care', ''])}
+  </div>
+
+  ${grp('HEART_PULSE', 'Where the sick rate comes from', '11.0 points', `
+    <div class="card" style="padding:9px 12px" id="g1">
+      ${stack([[3.0, '#5f7189'], [8.0, R], [0.01, A]], 14)}
+      <div style="margin-top:6px">${key([['the floor <b>3.0</b>', '#5f7189'], ['hunger <b>8.0</b>', R], ['violence 0.01', A]])}</div>
+      <div class="row" style="margin-top:7px;gap:8px"><span class="small" style="flex:1">no doctor, no home, the unburied, an outbreak: none this month</span>${lk('Hunger: Household money')}</div></div>`, P)}
+
+  ${grp('STETHOSCOPE', 'The four kinds of care', 'doctors are the scarcest: 83% of their posts filled', `<div class="alarms" id="g2">
+    ${svc([1, P, '362%'], 'STETHOSCOPE', 'General care', '<b>90%</b> of the sick get better: the most care can do', '', `<span class="small" style="text-align:right">175,194 staffed<br>of 191,200 built</span>`, '', P)}
+    ${svc([.02, R, '2%'], 'CHILD', 'Childcare', 'infant deaths <b>×33.6</b>; ×40.0 with nobody served', '', bfi('Build', '2,052 short'), 'bad on', P)}
+    ${svc([.04, R, '4%'], 'CANE', 'Senior care', 'the homes draw <b>+1.1%</b>; +30% if everybody', '', bfi('Build', '2,232 short'), 'bad', P)}
+    ${svc([1, A, 'full'], 'URN', 'Death care', '<b>60</b> died, all dealt with: cremated', '', `<span class="small" style="text-align:right">0 plots free<br>of 2,500</span>`, 'warn', P)}</div>`, P)}
+
+  ${grp('BANKNOTE', 'The bill', '−$2.45B a month', `
+    <div class="line">${icon('STETHOSCOPE', 14, P)}<span style="flex:1">$2.12B wages, $397M buildings, <b>$66.2M</b> back in fees (3%). General care takes <b>$2.4B</b> of it, at 362% served.</span>${lk('The books, wide')}</div>`, P, 'g3')}
+`;
+
+const span = (n, now, at, lo, hi, col) => `<div class="r" style="min-height:44px"><div class="n" style="width:118px">${n}<small>${now} now</small></div>
+  <div class="b"><div class="span"><div class="ln0"></div><div class="dot" style="left:${at * 100}%;background:${col}"></div>
+  <span class="e" style="left:0">nobody ${lo}</span><span class="e" style="right:0">everybody ${hi}</span></div></div></div>`;
+
+const child = `
+  ${hero('Childcare', '2%', 'served', '49 places, every one staffed and filled, for 2,101 children who need one: short by 2,052',
+    [['Infant deaths', '×33.6', '', 'bad'], ['Babies ill', '×1.98', ''], ['Births', '×1.02', ''], ['A place’s fee', '$17,558', 'a month']])}
+  ${grp('CHILD', 'What childcare buys', 'the dot is today; the ends nobody served and everybody', `<div class="rows" id="c1">
+    ${span('Infant deaths', '×33.6', .02, '×40.0', '×0.025', R)}${span('Babies fall ill', '×1.98', .02, '×2.00', '×1.00', A)}${span('Births', '×1.02', .02, '×1.00', '×2.00', P)}</div>`, P)}
+  ${grp('POPULATION', 'Who it reaches', '', `${rows([
+    r('', 'Places needed', '', track(1, '#3a2a2e'), '2,101', ''), r('', 'Built', '', track(49 / 2101, P), '49', ''),
+    r('', 'Staffed', '', track(49 / 2101, P), '49', ''), r('', 'Looked after', '', track(49 / 2101, P), '49', '')])}
+    <div class="row" style="gap:8px;margin-top:4px" id="c2">${cp('short by <b>2,052</b> places', 'bad')}<span style="flex:1"></span>${bfi('Build childcare')}</div>`, P)}
+  <div class="fold">${icon('BANKNOTE', 15, P)}<b>Fees</b> $856k a month from 49 places, at ×1.00 the founding fee<span style="flex:1"></span>${lk('Set the fee')}</div>
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['Services', 'Health'], tabs, stabs: sub, body }) +
+  pane({ x: 652, top: 126, h: 700, path: ['Health', 'Childcare'], tabs: '', body: child, float: true, wide: false, fade: false, id: 'p2' }) +
+  subcap(652, 103, 'A card opened: Health › Childcare') +
+  note(1228, 112, '<b>1 · The four systems, each with its state.</b> Health, Education, Utilities and Safety as tabs that carry their worst figure and a dot; under them Health’s own pages. Books goes: the bill is the foot of the overview, the full books open wide.') +
+  note(1228, 236, '<b>2 · The head is the sick rate,</b> with what drives it. The least served care, the ground and the bill beside it.') +
+  note(1228, 320, '<b>3 · The alarms where the eye goes.</b> Childcare at 2% and senior care at 4%, each with what it costs in deaths and the Build that mends it; the full ground.') +
+  note(1228, 420, '<b>4 · One bar for the sick rate.</b> Hunger is 8.0 of its 11.0 points, and the link goes where hunger is mended, not to more doctors.') +
+  note(1228, 512, '<b>5 · The four kinds of care as cards,</b> a ring each, red where short; a card opens its page. Today’s four columns of seven lines each become one line and a Build.') +
+  note(1228, 616, '<b>6 · The bill in one line,</b> saying where the money goes: general care, built 3.6 times over, takes $2.4B of the $2.45B. Today’s Books page becomes this line and the sheet opened wide.') +
+  note(1228, 712, '<b>7 · A care’s page beside the overview.</b> What it buys, drawn from nobody served to everybody with today’s dot; who it reaches; the Build. Childcare’s fee folds to its foot.') +
+  note(1228, 960, '<b>UX19A mockup 4 · Services › Health, recommended (★).</b> The big city (the playtest at month 2,406), where every system is short: childcare 2%, senior care 4%, the ground full.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('.ptabs', 1); ringAt('.pane .hero', 2); ringAt('#a1', 3); ringAt('#g1', 4); ringAt('#g2', 5); ringAt('#g3', 6); ringAt('#p2', 7, 2); });
+</script></body></html>

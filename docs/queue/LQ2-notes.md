@@ -1574,6 +1574,46 @@ for another SaveFileCheck before the eventual ALL gate. The known-reds
 ship-file validator passes. No ensemble, dry run or `--pick` suite starts;
 the provisional marker remains and the newest-baseline 80 awaits box go.
 
+### Main HT1-H integration, 11:33 notice
+
+Mail `20261202-113322-577-orchestrator-287d` announces untagged main
+`29b348201` (HT1-H), including the new known-red ownership in HT1-H2 and
+RTS1. Merge it at this whole step. The incoming Java changes are harnesses
+only; the FundCheck source merges cleanly and four generated-document
+conflicts are regenerated. The delegated source audit confirms RB2's
+section 9f, its invocation and the adjusted-value section-9d oracle are
+untouched. Incoming section 10 causes live Retail paper and cap room in a
+fresh scratch fixture; its world holdings clear through the real ledger,
+and the cap rejection still requires no purchase, unchanged capped holdings
+and the precise cap reason. The cash, tax, draw and money-audit laws remain.
+No model or retained measurement changes; review SHIP and the outstanding
+separate box go for the newest-baseline 80 remain as recorded above.
+
+`--fast` passes, exit 0, compile 94 seconds, maps regenerated and Stale
+0 firm / 223 soft (`target/LQ2-ht1h-merge-fast.*`). Captured Bash 10276
+closes; admission committed memory is 56.549%, and each subsequent JVM
+uses the existing below-80% guard.
+
+The full FundCheck passes, exit 0 with **all checks passed**
+(`target/LQ2-ht1h-fund.*`), compile 9 seconds, maps regenerated, Stale
+0 firm / 223 soft. WM2 reserves the box, so the runner uses the laptop at
+53% committed. Captured Bash 20832 closes. Section 9f's funded carry,
+both preview dials, stopped-dial projection, late-first settlement and
+cash conservation pass; its illiquid case retains the whole unpaid
+promise and reduces all three value bases even when nothing is paid late.
+Section 10's actual fair/limit posting, cancellation, cash/world/ledger
+cap acquisitions and zero-purchase cap rejection all pass, with closing
+audits. No unexpected red is found.
+
+Retire the old `FundCheck | a limit posts at its limit | HT1-H` ship-file
+row after that unqualified pass. Main's registry has no replacement
+FundCheck exemption; the incoming HT1-H2/RTS1 rows retain their own owners.
+`tools/known-reds.sh LQ2 docs/queue/LQ2-ship.md` passes and its combined
+record contains no FundCheck row (`target/LQ2-ht1h-known-reds.txt`). The
+hand-edited records pass `git diff --check`. No conservation/save law,
+M1/F1 stop, model or fixture in LQ2's own proof is changed. Both launchers
+and the read-only helper have finished; no ensemble or dry run starts.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

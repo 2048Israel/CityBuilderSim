@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 12 - The city (B, the alternative): the alerts folded into one column of the city's state</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.strip.v2 { z-index: 21; }
+.strip.v2 .fig { position: relative; min-width: 150px; }
+.strip.v2 .fig.lit::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; border-radius: 2px; background: var(--lc); }
+.strip.v2 .fig .v small b { font-weight: 500; color: var(--lc); }
+/* One column for the city's state: the needs, and a money group; a row with an open alert carries it. */
+.state { position: absolute; left: 1610px; top: 62px; width: 300px; background: rgba(16, 25, 36, .95); border: 1px solid var(--edge); border-radius: 10px;
+  padding: 8px 8px 6px; z-index: 14; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.state .t { display: flex; align-items: baseline; gap: 6px; font-size: 9.5px; letter-spacing: .08em; font-weight: 600; color: var(--soft); margin: 0 2px 4px; }
+.state .t b { font-family: PlexMono; font-size: 11px; letter-spacing: 0; color: #ff8a80; font-weight: 500; }
+.state .g { font-size: 9px; letter-spacing: .08em; color: var(--spent); margin: 6px 2px 1px; font-weight: 600; }
+.st { display: grid; grid-template-columns: 22px 1fr auto; gap: 0 7px; align-items: center; min-height: 30px; padding: 2px 4px; border-radius: 6px; border-left: 3px solid transparent; }
+.st .w { font-size: 11.5px; line-height: 1.15; }
+.st .w small { display: block; font-size: 9.5px; color: var(--spent); font-family: PlexMono; line-height: 1.25; }
+.st .p { font-family: PlexMono; font-size: 10.5px; padding: 1px 6px; border-radius: 9px; white-space: nowrap; }
+.st.bad { border-left-color: #f85149; background: rgba(248,81,73,.08); } .st.bad .w small { color: #ffb4ad; } .st.bad .p { background: #4a1f1c; color: #ffb4ad; }
+.st.warn { border-left-color: #e3b341; background: rgba(227,179,65,.06); } .st.warn .w small { color: #e8cf8f; } .st.warn .p { background: #3a3113; color: #f2d58a; }
+.st.on { outline: 1.5px solid #ffb4ad; }
+.hover { position: absolute; z-index: 30; width: 410px; background: var(--raised); border: 1px solid var(--control-edge); border-radius: 10px; padding: 10px 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.55); font-size: 12px; line-height: 1.4; }
+.hover .t { font-size: 13px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+.hover .t b { font-family: PlexMono; font-size: 18px; font-weight: 500; color: #ff8a80; }
+.hover .s { color: var(--soft); margin-top: 3px; }
+.hover .f { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--spent); }
+</style>
+</head><body>
+<script>
+frame({ ground: 'town', figures: TOWN });
+
+const fg = (k, c, v, s, lc = '', vc = '') => `<div class="fig ${lc ? 'lit' : ''}" style="--lc:${lc || 'var(--soft)'}"><div class="k" style="color:${c}">${k}</div><div class="v ${vc}">${v}<small>${s}</small></div></div>`;
+const R = '#f85149', A = '#e3b341', ST = { GOOD: '#3fb950', WARN: '#e3b341', BAD: '#f85149' };
+/** One row of the city's state: its ring and word, its line; an open alert colours it and adds its pill. */
+const st = (w, share, s, sub, sev = '', pill = '', on = false) => `<div class="st ${sev} ${on ? 'on' : ''}">${dot(share, ST[s])}<div class="w">${w}<small>${sub}</small></div>${pill ? `<span class="p">${pill}</span>` : '<span></span>'}</div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="strip v2">
+  <div class="play"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#fff"/></svg></div>
+  <div class="date"><b>1 July 1909</b><span>month 115 &nbsp;‹ 1× ›</span></div>
+  ${fg('Treasury', AREA.money, '$435k', '+$10.4k a month · <b>broke</b>', A)}
+  ${fg('Population', AREA.people, '1,888', '▼ 1 this month')}
+  ${fg('GDP', AREA.money, '$4.32M a year', '▲ 83.6% real')}
+  ${fg('Inflation', AREA.money, '9.8% a year', 'expected 3.0% · <b>trust 72%</b>', A, 'bad')}
+  ${fg('Out of work', AREA.people, '42.2%', '<b>418 people</b>', R, 'bad')}
+  ${fg('Policy rate · $', AREA.money, '12.00%', '$1.28 per US$ · <b>▼ 29% a year</b>', R)}
+  <div class="grow"></div>
+  <div class="chip">${icon('CRANE', 15, '#9fb0c3')} Building <span class="badge" style="background:#4a5a6e">0</span></div>
+  <div class="chip aaa">AAA</div>
+  <div class="chip">${icon('MAIL', 15)}<span class="badge">2</span></div>
+  <div class="chip">${icon('MENU', 15)} Menu</div>
+</div>
+
+<div class="state">
+  <div class="t">THE CITY <b>7 alerts · 4 red</b><span class="link" style="margin-left:auto;letter-spacing:0">All ›</span></div>
+  <div id="b1"><div class="g">PEOPLE</div>
+  ${st('Homes', 1, 'GOOD', 'all housed')}
+  ${st('Jobs', .58, 'BAD', '418 of the workforce idle', 'bad', '42.2%')}
+  ${st('Food', 1, 'GOOD', 'measured fed')}
+  <div class="g">SERVICES</div>
+  ${st('Power', 1, 'GOOD', '448%')}${st('Water', 1, 'GOOD', '8×')}${st('Health', .9, 'WARN', '90% · short')}${st('Schools', 1, 'GOOD', '100%')}${st('Safety', .9, 'WARN', '1 unheld')}
+  <div class="g">GROUND</div>
+  ${st('Streets', .48, 'BAD', '48% served · 43% flow', 'bad', '48%')}
+  ${st('Freight', 1, 'GOOD', 'all carried')}${st('Land', .8, 'GOOD', '0.112 km²')}</div>
+  <div id="b3"><div class="g">MONEY · new: the alerts no need carried</div>
+  ${st('Import cover', 0, 'BAD', '$0 against $127k a month', 'bad', '0 mo', true)}
+  ${st('The money', 0, 'BAD', 'leaving · the currency −29% a year', 'bad', '×2')}
+  ${st('Owed abroad', 0, 'WARN', '$129k owed, $0 held', 'warn', 'owes')}
+  ${st('Trust', .72, 'WARN', '3.7 pts over the target', 'warn', '72%')}
+  ${st('Government', 0, 'WARN', 'broke: −3.6 years of revenue', 'warn', '−3.6 yr')}</div>
+</div>
+
+<div class="hover" id="b2" style="left:1150px;top:700px">
+  <div class="t"><b>0 mo</b>Under 3 months of import cover</div>
+  <div class="s">$0 held against $127k a month of imports: the city cannot pay for a month of what it buys abroad if the money stops coming in</div>
+  <div class="f"><span style="white-space:nowrap">open since July 1909 · this month</span><span class="act go" style="margin-left:auto">${icon('SAFE', 13, C.money)} Trade › The vault ›</span><span class="act">Dismiss</span></div>
+</div>`);
+
+ringAround('b1', 1, 2, 'tl'); ringAround('b3', 2, 2, 'tl'); ringAround('b2', 3, 4, 'tl');
+document.body.insertAdjacentHTML('beforeend',
+  note(1150, 130, '<b>1 · One column says how the city is:</b> the alert row above the map goes, and each alert lights the row it is about, with its figure as a pill and its line in the row. The map’s top-left corner is the map’s again.') +
+  note(1150, 470, '<b>2 · Money gets a group,</b> because the needs cannot carry its alerts: in the young town five of the seven are money’s, and today they have no row to light.') +
+  note(860, 860, '<b>3 · A row opens its card to the side,</b> as A’s mark does, with the page that answers it (Trade’s vault, set C’s).') +
+  `<div class="changed" style="left:120px"><b>UX19D mockup 12 · The city (B, the alternative).</b> What changed: the alert row goes; the needs column becomes the city’s state, every alert lighting its row with its figure, and a Money group carries the alerts no need could. The young town, month 115: four of its seven alerts are red, and five are money’s. A keeps the row and is drawn across sets A to D; B moves the alerts into one place.</div>`);
+</script>
+</body></html>
