@@ -1,4 +1,4 @@
-# BuildPanel.java - 818 lines · 44 methods · 16 constants · interface
+# BuildPanel.java - 858 lines · 45 methods · 16 constants · interface
 
 `ham/citybuildersim/ui/BuildPanel.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -21,7 +21,7 @@
 > Laid out as a head that stays, the tiles in a scroller of their own, and the foot under it: in the panel, and the same over
 > the map with the catalogue (BuildCatalogue) in the tiles' place. Drawn kept (Kept), every tile a scope keyed by its building.
 
-**Uses:** [Kept](Kept.md) (125), [Palette](Palette.md) (99), [BuildTiles](BuildTiles.md) (43), [BuildScreen](BuildScreen.md) (18), [BuildAdvice](BuildAdvice.md) (17), [Pieces](Pieces.md) (11), [BuildingLook](BuildingLook.md) (9), [CityNeeds](CityNeeds.md) (8), [BuildCard](BuildCard.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (3), [UserInterface](UserInterface.md) (2), [Money](Money.md) (2), [Icons](Icons.md) (1)
+**Uses:** [Kept](Kept.md) (133), [Palette](Palette.md) (107), [BuildTiles](BuildTiles.md) (44), [BuildScreen](BuildScreen.md) (18), [BuildAdvice](BuildAdvice.md) (17), [Pieces](Pieces.md) (12), [BuildingLook](BuildingLook.md) (11), [CityNeeds](CityNeeds.md) (8), [BuildCard](BuildCard.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (3), [UserInterface](UserInterface.md) (2), [Money](Money.md) (2), [Icons](Icons.md) (1)
 
 **Used by (4):** [BuildCatalogue](BuildCatalogue.md), [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [PlaceBench](PlaceBench.md)
 
@@ -54,7 +54,7 @@
 | 244 | `BuildPanel.INVESTORS_BUILD` | `"Investors put these up whenever they pay.Building one yourself spends the ci...` | What building one of a market's kinds is, for the city: under its set's label. |
 | 293 | `BuildPanel.DOT` | `new Insets(2)` |  |
 | 662 | `BuildPanel.TRIANGLE` | `"M5 0L10 9H0Z", STAR = "M5.5 0L7.1 3.7L11 4.1L8.1 6.8L8.9 10.6L5.5 8.6L2.1 10...` | The mark for a kind its owner would lose on, and for the most per dollar of those that pay. |
-| 771 | `BuildPanel.MARK` | `new Insets(3), COUNTS = new Insets(0, 3, 3, 4)` |  |
+| 811 | `BuildPanel.MARK` | `new Insets(3), COUNTS = new Insets(0, 3, 3, 4)` |  |
 
 ## Fields (state)
 
@@ -68,13 +68,13 @@
 | 100 | `BuildTiles.Sort sort` | Their order. |
 | 103 | `String find` | What the catalogue's box looks for in their names. |
 | 106 | `final Set<BuildingLook.Family> folded` | The families folded. |
-| 761 | `private final java.util.Map<BuildingLook.Family, Runnable> typed` | What each family's header on show says its count with; each draw of a category starts it again (forgetHeads()). |
+| 801 | `private final java.util.Map<BuildingLook.Family, Runnable> typed` | What each family's header on show says its count with; each draw of a category starts it again (forgetHeads()). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 767 | **type** `final class BuildPanel` | A Build category's page: its head - the fourteen categories as icons in two labelled sets, the filters and the sort - its tiles, a building each, under their groups and families, and the box of the one card at its foo... |
+| 52 | 807 | **type** `final class BuildPanel` | A Build category's page: its head - the fourteen categories as icons in two labelled sets, the filters and the sort - its tiles, a building each, under their groups and families, and the box of the one card at its foo... |
 | 83 | 4 | `BuildPanel(UserInterface ui, BuildScreen build)` |  |
 
 ### WHAT THE PLAYER CHOSE, for as long as the city is open (lines 88-133)
@@ -112,7 +112,7 @@
 | 382 | 18 | `private FlowPane legend(BuildAdvice.Category c)` | What the counts' colours, the marks and the dashed edge mean: each in the look a tile has it in. |
 | 401 | 7 | `private static HBox keyed(Node sign, String words)` |  |
 
-### THE TILES (lines 409-818)
+### THE TILES (lines 409-858)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -136,12 +136,13 @@
 | 624 | 28 | `private VBox ringHead(BuildAdvice.Category c, BuildTiles.Cluster k, List<CityNeeds.Need> needs, boolean on)` | A city group's head: its measure, what it serves in the verdict's colour, how far short, what is on site, and the way to the why. |
 | 654 | 6 | `Label whyDoor(BuildAdvice.Measure m)` | The way to the why of a ring's reading. |
 | 665 | 85 | `VBox tile(BuildAdvice.Category c, BuildTiles.Cluster k, BuildTiles.Tile t)` | A building's tile: its square with its icon, its counts and its marks, and its name under it. |
-| 752 | 7 | `private static Label dialled()` | How many are dialled, as a tile's corner and a folded family's header say it. |
-| 763 | 1 | `void forgetHeads()` |  |
-| 766 | 4 | `void typedIn(BuildingLook.Family f)` | A count typed of a kind with no tile drawn: its family's header says it, if it is folded. |
-| 774 | 12 | `static Region mark(String svg, String colour, double wide, double tall)` | A filled mark in a box of its own size. |
-| 788 | 9 | `String tipWords(BuildTiles.Tile t)` | What a tile says to the pointer: its name, what stands and is on site, and its marks in words. |
-| 799 | 4 | `static String countWords(BuildTiles.Tile t)` | "9 standing, the market's · 2 on site, 1 yours". |
-| 805 | 5 | `static String siteWords(BuildTiles.Tile t)` | "2 on site", and whose where it is not the kind's owner's alone: "2 on site, 1 yours". |
-| 812 | 6 | `void pick(BuildAdvice.Category c, BuildTiles.Cluster k, BuildTiles.Tile t)` | A tile clicked: its building's card at the foot, its group's measure the order bar's, and - while one is being placed - the ghost its. |
+| 752 | 38 | `VBox consoleTile(BuildTiles.Tile t, String why, Runnable place)` | The same tile's compact second door in the console (UX14), without the page's selection/scroll registrations. |
+| 792 | 7 | `private static Label dialled()` | How many are dialled, as a tile's corner and a folded family's header say it. |
+| 803 | 1 | `void forgetHeads()` |  |
+| 806 | 4 | `void typedIn(BuildingLook.Family f)` | A count typed of a kind with no tile drawn: its family's header says it, if it is folded. |
+| 814 | 12 | `static Region mark(String svg, String colour, double wide, double tall)` | A filled mark in a box of its own size. |
+| 828 | 9 | `String tipWords(BuildTiles.Tile t)` | What a tile says to the pointer: its name, what stands and is on site, and its marks in words. |
+| 839 | 4 | `static String countWords(BuildTiles.Tile t)` | "9 standing, the market's · 2 on site, 1 yours". |
+| 845 | 5 | `static String siteWords(BuildTiles.Tile t)` | "2 on site", and whose where it is not the kind's owner's alone: "2 on site, 1 yours". |
+| 852 | 6 | `void pick(BuildAdvice.Category c, BuildTiles.Cluster k, BuildTiles.Tile t)` | A tile clicked: its building's card at the foot, its group's measure the order bar's, and - while one is being placed - the ghost its. |
 

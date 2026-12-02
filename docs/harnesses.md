@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**292 harness files, 35,607 labelled assertions.** AllChecks runs 292 of them.
+**292 harness files, 35,620 labelled assertions.** AllChecks runs 292 of them.
 
 ## Which harnesses read which class
 
@@ -35,6 +35,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BorrowScreen](map/BorrowScreen.md) | **none** |
 | [BorrowTicket](map/BorrowTicket.md) | **none** |
 | [Borrowing](map/Borrowing.md) | BorrowCheck, BorrowScreenCheck |
+| [BottomConsole](map/BottomConsole.md) | **none** |
 | [Branding](map/Branding.md) | BrandingCheck |
 | [BridgeGround](map/BridgeGround.md) | **none** |
 | [BridgeSurvey](map/BridgeSurvey.md) | BridgeCheck, IslandLinkCheck, ReadPathCheck |
@@ -91,6 +92,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ClockPace](map/ClockPace.md) | ClockCheck, KeptCheck, NewGameCheck |
 | [CoalMining](map/CoalMining.md) | BuildCardCheck, BuildingDataCheck, CoalMiningCheck, GroundInputCheck, IndustryViewCheck, LandCheck, PowerDrawCheck |
 | [CodeMap](map/CodeMap.md) | **none** |
+| [ConsoleBench](map/ConsoleBench.md) | UiSteadyCheck |
 | [Construction](map/Construction.md) | BankCheck, BuildersFirstCheck, ConstructionControlCheck, ConstructionTrapCheck, FitoutCheck, FittingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, FoundingYardCheck, GapOrderCheck, HousingCheck, InvestCheck, LabourCheck, LongPlaytest, MapHooksCheck, NewGameCheck, PegAnchorCheck, ReloadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SlopeCheck, TownGridCheck, WantedPostsCheck |
 | [ConstructionControl](map/ConstructionControl.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildersFirstCheck, BuildingStackCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, DeathCareFirstCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, ForeignChoiceCheck, ForeignCrewsCheck, HousingMarketCheck, LandmassCheck, LongPlaytest, NewUnitCheck, PowerWiresCheck, RoadCheck, SaveFileCheck, SaveSlotCheck, TownGridCheck, WaterFirstCheck, WorksFinanceCheck |
 | [ConstructionScreen](map/ConstructionScreen.md) | **none** |
@@ -15298,7 +15300,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L632 the money audit's worst month is within 0.01% of what moved
   - L633 ...and nothing moved a pool after it
 
-## FrameCheck.java - 117 labelled assertions
+## FrameCheck.java - 130 labelled assertions
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).
@@ -15314,136 +15316,150 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. THE CITY OPENS ON ITS MAP. No page over it, the map's canvas on the ground and filling it, the zoom in the
 > ...
 
-- **L207 1. the city opens on its map**
-  - L209 the city opens on the ground: no page over its map (
-  - L211 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
-  - L214 the map's canvas is on the ground and fills it (
-  - L217 the zoom stands in the gutter and the map's key is folded
-  - L218 on the map Esc is the menu's, not the frame's
-- **L220 2. the strip**
-  - L222 the strip is one band of
-  - L228 six figures in the strip, in order:
-  - L233 
-  - L241 then building, the rating, the inbox and Menu, Menu last
-  - L244 the rail is its
-  - L246 nothing stands at the window's right edge (the construction tab until UX2)
-  - L250 the building chip opens the construction panel, and folds it again
-  - L252 the strip's Menu opens the game menu (
-- **L255 3. a rail button opens its page wide, at today's width**
-  - L261 People opens in the wide sheet (
-  - L263 the sheet runs from the rail's edge to the gutter, under the strip:
-  - L266 the map under it is dimmed, the path line on top (
-  - L268 the map stays on the ground under the page
-  - L271 a month keeps the page in the sheet where it was (
-  - L274 the same rail button again puts the page away (
-- **L278 4. the map keeps its place and zoom**
-  - L282 fixture: the zoom moved the view
-  - L285 a page opened and closed leaves the map's view as it was
-  - L288 ...and so does the path line's close
-  - L290 ...and a month
-- **L293 5. the path line**
-  - L296 Finances > The position > Debt service is three crumbs
-  - L298 ...each drawn on the path line, with Back and close
-  - L301 the middle crumb lands on its level
-  - L303 Back steps up a level
-  - L305 ...and at the top closes onto the map (
-  - L334 fixture: a level's page scrolls at this window (
-  - L340 from
-- **L345 6. esc**
-  - L350 fixture: Government, its narrow form taken away, is open wide
-  - L352 Esc on a wide page with no narrow form folds it onto the map (
-  - L358 fixture: Expand lays the land office's map head on the ground, no page over it
-  - L360 with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (
-  - L364 fixture: with the office's narrow form taken away, Expand lays the map head on the ground
-  - L366 Esc takes the map head back to the office, whose hero has the canvas (
-  - L370 ...and the next page puts the canvas back on the ground
-  - L373 on the map Esc opens the game menu (
-- **L376 7. the keys**
-  - L388 1 to 9 and 0 press the first ten rail buttons:
-  - L392 the same number again closes its page (
-  - L398 Space runs and pauses the clock
-- **L400 8. the panel, on a page with a narrow form**
-  - L404 Services, which has a narrow form since UX9, opens in the panel (
-  - L405 the panel is
-  - L408 the map beside it is not dimmed, and the path line offers Wide
-  - L411 Wide lays it wide, with Back to the panel (
-  - L414 Esc folds it back to the panel
-  - L416 fixture: a level down, Health > Books
-  - L418 Esc in the panel steps up a level
-  - L420 ...and at the top closes onto the map (
-- **L422 9. the zoom and the map's key**
-  - L424 the zoom stands at the gutter's foot, inside the window (
-  - L432 zoom in moves the view, zoom out brings it back
-  - L436 the key's door opens the map's key, and folds it
-  - L440 the zoom goes on the game menu and comes back on the map
-  - L444 ...and goes in cinematic mode, and comes back after
-  - L460 fixture: the window is the laptop's (
-  - L461 the strip's parts fit the window: their least widths come to
-  - L471 every figure keeps its label and its figure (
-  - L476 a month leaves Menu where it was (
-- **L480 11. an unchanged redraw holds the frame still**
-  - L493 
-- **L498 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
-  - L501 fixture: the map on the ground with nothing to draw stops its pump
-  - L505 a month on the map draws the map again, its pump stopped before (
-  - L509 fixture: W held on the map pans it
-  - L519 fixture: 1 with W held opens its page wide over the map (
-  - L520 ...and W let go under it leaves the map still: no key held, the view where it was
-  - L530 fixture: People left
-  - L535 People's crumb and Household money in one turn leave Household money where it opens (
-  - L546 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
-- **L549 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
-  - L561 fixture: People left
-  - L563 a month that grows the page keeps its place to the pixel (
-  - L565 ...and a month that shrinks it keeps its place too (
-  - L571 fixture: a month makes the page's window
-  - L573 a month that makes the page's window shorter keeps its place to the pixel (
-  - L575 ...and a month that gives it back keeps it too (
-  - L581 fixture: a month makes the page's window
-  - L583 a month whose layout lands a frame late keeps the place to the pixel (
-  - L585 ...and so does the month that gives the window back as late (
-  - L592 fixture: the page's thumb is pressed (
-  - L594 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
-  - L612 fixture: at
-  - L614 a toast that comes keeps the page's place to the pixel (the furthest of them
-  - L615 ...and a toast that leaves keeps it too (the furthest of them
-  - L626 fixture:
-  - L628 ...and a toast's hold never puts back a place that is the player's (value
-  - L637 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
-  - L639 a press whose release is lost does not stop the month keeping the place (
-  - L646 a scroll the player makes between months is theirs:
-  - L652 a page at its foot stays at its foot as a month grows it (
-  - L659 ...and when the month grows it a frame after its draw (
-  - L666 ...and a page at its top stays at its top (
-  - L677 fixture: People in the panel (
-  - L679 a toast beside the panel leaves its page as it was: its place, its length and its window (
-- **L703 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
-  - L707 fixture: a city with no ground free has a red mark for it (
-  - L713 the marks are
-  - L718 the red marks are before the amber ones (
-  - L722 an unchanged redraw leaves every mark and all it holds as they were
-  - L736 a month that changes no alert changes no mark: the same nodes, their look and their place (
-  - L737 ...and a mark that stays keeps its node through months that change others (
-  - L742 the pointer on a mark brings its card out: its title, its line and the two clicks (
-  - L745 ...inside the window under the row (
-  - L748 ...a redraw leaves it out with the same words
-  - L750 ...and it goes with the pointer
-  - L755 the right click puts the mark away at once (
-  - L758 ...with a short toast that says so and takes it back (
-  - L761 ...Undo puts the mark back and takes the toast away
-  - L767 the left click opens it in the panel beside the rail,
-  - L769 ...at Alerts > its title (
-  - L770 ...with what is happening, its two years, what to do and how to put it away
-  - L773 ...the row stands beside the panel (
-  - L775 ...its own button puts it away too
-  - L777 Esc steps up to the list (
-  - L779 ...where the one put away is listed with when it is back (
-  - L782 ...and Esc twice, the dismissed and then the list, puts the panel away (
-  - L790 fixture: more alerts than the row shows (
-  - L791 eight marks and one for the rest (
-  - L794 the +N mark opens the whole list in the panel (
-  - L804 a wide page has the row in its path line,
-  - L807 the game menu has no row
+- **L191 UX14. the console's choices are preferences, never a city's saved state**
+  - L194 A is the default: quick build left, money and debt right
+  - L196 the debt starts with its ratio to GDP, amount, rating, next maturity and today's rate
+  - L202 C's gauges start with inflation, out of work, the budget and the policy rate
+  - L207 the chosen wings and their independent figure lists save on scratch
+  - L209 a restart keeps each wing and each figure choice
+  - L213 swapping the right wing leaves the left wing and its choices alone
+  - L219 a replay's choice changes neither the player's lists nor their settings file
+  - L227 unknown or null wings and figures fall back to A without losing other settings
+  - L232 a partly valid figure list retains its order, drops unknown choices and holds each once
+  - L235 a settings file without console choices reads A
+  - L247 both wings can choose
+  - L251 the city saves with
+  - L261 with
+- **L295 1. the city opens on its map**
+  - L297 the city opens on the ground: no page over its map (
+  - L299 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
+  - L302 the map's canvas is on the ground and fills it (
+  - L305 the zoom stands in the gutter and the map's key is folded
+  - L306 on the map Esc is the menu's, not the frame's
+- **L308 2. the strip**
+  - L310 the strip is one band of
+  - L316 six figures in the strip, in order:
+  - L321 
+  - L329 then building, the rating, the inbox and Menu, Menu last
+  - L332 the rail is its
+  - L334 nothing stands at the window's right edge (the construction tab until UX2)
+  - L338 the building chip opens the construction panel, and folds it again
+  - L340 the strip's Menu opens the game menu (
+- **L343 3. a rail button opens its page wide, at today's width**
+  - L349 People opens in the wide sheet (
+  - L351 the sheet runs from the rail's edge to the gutter, under the strip:
+  - L354 the map under it is dimmed, the path line on top (
+  - L356 the map stays on the ground under the page
+  - L359 a month keeps the page in the sheet where it was (
+  - L362 the same rail button again puts the page away (
+- **L366 4. the map keeps its place and zoom**
+  - L370 fixture: the zoom moved the view
+  - L373 a page opened and closed leaves the map's view as it was
+  - L376 ...and so does the path line's close
+  - L378 ...and a month
+- **L381 5. the path line**
+  - L384 Finances > The position > Debt service is three crumbs
+  - L386 ...each drawn on the path line, with Back and close
+  - L389 the middle crumb lands on its level
+  - L391 Back steps up a level
+  - L393 ...and at the top closes onto the map (
+  - L422 fixture: a level's page scrolls at this window (
+  - L428 from
+- **L433 6. esc**
+  - L438 fixture: Government, its narrow form taken away, is open wide
+  - L440 Esc on a wide page with no narrow form folds it onto the map (
+  - L446 fixture: Expand lays the land office's map head on the ground, no page over it
+  - L448 with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (
+  - L452 fixture: with the office's narrow form taken away, Expand lays the map head on the ground
+  - L454 Esc takes the map head back to the office, whose hero has the canvas (
+  - L458 ...and the next page puts the canvas back on the ground
+  - L461 on the map Esc opens the game menu (
+- **L464 7. the keys**
+  - L476 1 to 9 and 0 press the first ten rail buttons:
+  - L480 the same number again closes its page (
+  - L486 Space runs and pauses the clock
+- **L488 8. the panel, on a page with a narrow form**
+  - L492 Services, which has a narrow form since UX9, opens in the panel (
+  - L493 the panel is
+  - L496 the map beside it is not dimmed, and the path line offers Wide
+  - L499 Wide lays it wide, with Back to the panel (
+  - L502 Esc folds it back to the panel
+  - L504 fixture: a level down, Health > Books
+  - L506 Esc in the panel steps up a level
+  - L508 ...and at the top closes onto the map (
+- **L510 9. the zoom and the map's key**
+  - L512 the zoom stands at the gutter's foot, inside the window (
+  - L520 zoom in moves the view, zoom out brings it back
+  - L524 the key's door opens the map's key, and folds it
+  - L528 the zoom goes on the game menu and comes back on the map
+  - L532 ...and goes in cinematic mode, and comes back after
+  - L548 fixture: the window is the laptop's (
+  - L549 the strip's parts fit the window: their least widths come to
+  - L559 every figure keeps its label and its figure (
+  - L564 a month leaves Menu where it was (
+- **L568 11. an unchanged redraw holds the frame still**
+  - L581 
+- **L586 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
+  - L589 fixture: the map on the ground with nothing to draw stops its pump
+  - L593 a month on the map draws the map again, its pump stopped before (
+  - L597 fixture: W held on the map pans it
+  - L607 fixture: 1 with W held opens its page wide over the map (
+  - L608 ...and W let go under it leaves the map still: no key held, the view where it was
+  - L618 fixture: People left
+  - L623 People's crumb and Household money in one turn leave Household money where it opens (
+  - L634 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
+- **L637 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
+  - L649 fixture: People left
+  - L651 a month that grows the page keeps its place to the pixel (
+  - L653 ...and a month that shrinks it keeps its place too (
+  - L659 fixture: a month makes the page's window
+  - L661 a month that makes the page's window shorter keeps its place to the pixel (
+  - L663 ...and a month that gives it back keeps it too (
+  - L669 fixture: a month makes the page's window
+  - L671 a month whose layout lands a frame late keeps the place to the pixel (
+  - L673 ...and so does the month that gives the window back as late (
+  - L680 fixture: the page's thumb is pressed (
+  - L682 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
+  - L700 fixture: at
+  - L702 a toast that comes keeps the page's place to the pixel (the furthest of them
+  - L703 ...and a toast that leaves keeps it too (the furthest of them
+  - L714 fixture:
+  - L716 ...and a toast's hold never puts back a place that is the player's (value
+  - L725 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
+  - L727 a press whose release is lost does not stop the month keeping the place (
+  - L734 a scroll the player makes between months is theirs:
+  - L740 a page at its foot stays at its foot as a month grows it (
+  - L747 ...and when the month grows it a frame after its draw (
+  - L754 ...and a page at its top stays at its top (
+  - L765 fixture: People in the panel (
+  - L767 a toast beside the panel leaves its page as it was: its place, its length and its window (
+- **L791 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
+  - L795 fixture: a city with no ground free has a red mark for it (
+  - L801 the marks are
+  - L806 the red marks are before the amber ones (
+  - L810 an unchanged redraw leaves every mark and all it holds as they were
+  - L824 a month that changes no alert changes no mark: the same nodes, their look and their place (
+  - L825 ...and a mark that stays keeps its node through months that change others (
+  - L830 the pointer on a mark brings its card out: its title, its line and the two clicks (
+  - L833 ...inside the window under the row (
+  - L836 ...a redraw leaves it out with the same words
+  - L838 ...and it goes with the pointer
+  - L843 the right click puts the mark away at once (
+  - L846 ...with a short toast that says so and takes it back (
+  - L849 ...Undo puts the mark back and takes the toast away
+  - L855 the left click opens it in the panel beside the rail,
+  - L857 ...at Alerts > its title (
+  - L858 ...with what is happening, its two years, what to do and how to put it away
+  - L861 ...the row stands beside the panel (
+  - L863 ...its own button puts it away too
+  - L865 Esc steps up to the list (
+  - L867 ...where the one put away is listed with when it is back (
+  - L870 ...and Esc twice, the dismissed and then the list, puts the panel away (
+  - L878 fixture: more alerts than the row shows (
+  - L879 eight marks and one for the rest (
+  - L882 the +N mark opens the whole list in the panel (
+  - L892 a wide page has the row in its path line,
+  - L895 the game menu has no row
 
 ## FreightViewCheck.java - 88 labelled assertions
 
@@ -41823,14 +41839,14 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   0. THE MEASURE SEES A FAULT. On a scene of its own, a still redraw shows nothing, and each fault caused once - a
 > ...
 
-- **L85 0. the measure sees a fault: a still redraw shows nothing, each fault caused is seen**
-  - L87 a still redraw: no node made, lost or moved, no scroller moved, nothing grew
-  - L88 a label put in another's place: as many nodes made as lost, and some
-  - L89 a box made taller moves the nodes under it
-  - L90 the scroller moved is seen
-  - L91 the page grew is seen
-- **L179 1. an unchanged redraw moves nothing: every node to half a pixel, every scroller**
-- **L185 4. a month keeps the place: the page's scroller a third down, a month played and redrawn**
+- **L86 0. the measure sees a fault: a still redraw shows nothing, each fault caused is seen**
+  - L88 a still redraw: no node made, lost or moved, no scroller moved, nothing grew
+  - L89 a label put in another's place: as many nodes made as lost, and some
+  - L90 a box made taller moves the nodes under it
+  - L91 the scroller moved is seen
+  - L92 the page grew is seen
+- **L186 1. an unchanged redraw moves nothing: every node to half a pixel, every scroller**
+- **L192 4. a month keeps the place: the page's scroller a third down, a month played and redrawn**
 
 ## UndemandedFeedCheck.java - 33 labelled assertions
 

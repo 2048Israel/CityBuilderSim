@@ -20,7 +20,7 @@
 
 **Uses:** [Auction](Auction.md) (19), [Kept](Kept.md) (8), [FinancesScreen](FinancesScreen.md) (6), [Palette](Palette.md) (6), [Settings](Settings.md) (1)
 
-**Used by (3):** [BuildScreen](BuildScreen.md), [FinancesScreen](FinancesScreen.md), [KeptBench](KeptBench.md)
+**Used by (4):** [BottomConsole](BottomConsole.md), [BuildScreen](BuildScreen.md), [FinancesScreen](FinancesScreen.md), [KeptBench](KeptBench.md)
 
 ## Fields (state)
 

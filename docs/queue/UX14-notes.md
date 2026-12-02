@@ -51,6 +51,24 @@ The four source mutations were run separately through named batch-check calls, t
 
 The final instrument wording, populated card, typed controls, compact palettes and wide-page shortcut passed the focused run after the last mends. Full Kept, timing and picked checks follow on the restored tree. No timing budget, conservation check or save check was raised or weakened.
 
+## Main's issuer-search fixture
+
+The full KeptCheck found `fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (1152 to 1152)`. The helper traced `searchShowMoreBounded`: Retail's longest search has 1,152 matching outstanding bonds and closed fund lots, unchanged at months 2,535–2,537. Nothing forces a matching issue or closed lot during those three months. Its displayed 120 rows, retained nodes and fresh-page comparison passed; the missing condition is net search growth, not retention.
+
+KeptCheck, KeptBench, FundScreen, FundView, FundLedger, TreasuryFund and BondMarket are identical to origin/main. UX14's finance edits are in rollover and close-it-now forms, outside that search, and KeptBench constructs no Frame/console. This is the played-fixture class assigned to queued HT1-H (already owner of Kept's fund fixture reds), not shipped FS4/FS5. No model, fixture or assertion was changed. No executable main rerun was made: the source comparison establishes the unchanged path; a narrow reproduction would need a temporary probe because KeptCheck has no section selector.
+
+## Before the December 2 restart
+
+The code, implementation pictures and mutation evidence are committed and pushed. The focused console run passed, and all four mutations compiled, produced their intended reds and were restored. The late compact-tile marks/count scopes are also committed; no model phase, save format or timing budget changed.
+
+The full KeptCheck ran on the laptop from 04:09:47 to 04:43:25, progressing into the panel checks after month 4,668. It was still not near its end. Builders' `batch-check.sh` actually gives it 7,200 seconds on the laptop, so the older 1,740-second default would not stop it before the reboot. It was stopped deliberately; **this run is incomplete, not green and not a harness-timeout verdict**. Its raw partial log is `target/UX14-KeptCheck-partial.log`, and the incomplete suite is `target/UX14-KeptCheck-partial-suite.txt`. Do not judge the partial suite as a completed check.
+
+The captured PowerShell launcher tree (36700) did not include the surviving Git Bash/JVM chain. The owned 04:09:45 AllChecks launcher was identified as 50660 (real JVM 572, KeptCheck 48340), stopped by those exact PIDs, and their exit was verified. No process belonging to another batch was ended. The remaining short map/Stale cleanup finished. Process records are in `target/UX14-owned-pids.txt`.
+
+The final `--fast` call then started at 71.6% committed and completed at 04:46 with exit 0: compile OK (76 seconds), maps regenerated, zero firm Stale findings. Generated documents are committed with this checkpoint. No helper or job remains running.
+
+After boot: fetch/merge main if it moved; rerun **KeptCheck** to completion, then **KeptTimingCheck**, **--fast**, and **--pick** (first confirm it is still not ALL). The current pick is 22 and requires the stranger's UI-wide review. The issuer-search assertion belongs to HT1-H; its proposed exact known-red row is in `target/UX14-ship.draft` and passes `known-reds.sh`. No ship file has been published. Only after completed checks: commit generated documents, finish notes/ship records, push the provisional marker, mail `UX14 mends at …`, and end for review. No ensemble is owed: only UI and GamePrefs changed, not a class in the month's model.
+
 At 02:47 Halifax on December 2, checks waited for capacity: committed memory had remained above 80% (83.7% on the last reading), the stricter limit in this batch's “What must hold”; no hand-started JVM or check call was launched above it. The gate box reported gate DM5, the nightly, and SFP1's reservation. The last focused run's money refusal was fixed in source but awaited rerun. No ship file existed at that checkpoint.
 
 Resumed at 03:12 on the orchestrator's main-update mail. Merged origin/main 222cb4ea1 (0.9.250, DM5) cleanly in 7b1a62ffa; only generated documents were dirty, and their prior diff was kept in `target/UX14-pre-DM5-maps.patch` before restoring them for the merge. Committed memory fell to 75.7%; the next focused run started at 77.9%. The map placement correction is on the branch before the remaining checks.
