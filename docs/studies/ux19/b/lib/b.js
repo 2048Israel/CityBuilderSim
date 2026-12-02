@@ -44,7 +44,7 @@ function srow(o) {
     ${sq(SIC[o.name], c, 32, 17)}
     <div style="min-width:0"><div class="nm">${o.name}${o.tag ? `<span class="small" style="font-weight:400;color:var(--spent)">${o.tag}</span>` : ''}
       ${!o.why && k ? `<span title="${k[2]}" style="display:inline-flex;margin-left:2px">${icon(k[0], 12, k[1])}</span>` : ''}</div>
-      <div class="sub">${o.sub}</div></div>
+      <div class="sub">${o.sub}</div>${o.share != null ? `<div style="height:3px;margin-top:3px;border-radius:2px;background:#243246"><i style="display:block;height:3px;border-radius:2px;width:${Math.max(1, o.share * 100)}%;background:${c}"></i></div>` : ''}</div>
     ${run}
     <div class="w">${o.workers}<small>workers</small></div>
     <div class="k" style="color:${o.lose ? '#ff8a80' : 'var(--text)'}">${o.kept}<small class="${o.moveTone || ''}">${o.move}</small></div>
@@ -97,4 +97,21 @@ const MARKS_TOWN19 = [['ROADS', 'bad', 1], ['POPULATION', 'bad', 1], ['TRADE', '
 function toneStrip(bad = [3, 4]) {
   const v = document.querySelectorAll('.strip .fig .v');
   bad.forEach(i => v[i] && v[i].classList.add('bad'));
+  document.querySelectorAll('.strip .badge').forEach(b => { if (b.textContent.trim() === '0' && !b.closest('.chip').textContent.includes('Building')) b.remove(); });
 }
+
+/** The big city's own ground (ui.PagePictures' map-ground at month 2,406 on main, 0.9.253), in place of UX1's older city. */
+function cityGround(x = 0, y = 0) {
+  const g = document.querySelector('.ground');
+  g.style.backgroundImage = 'url(lib/ground-city19.png)';
+  g.style.backgroundPosition = `${x}px ${y}px`;
+}
+
+/** The big city's strip, needs and marks, as main draws them at month 2,406. */
+const CITY19 = { date: '1 June 2100', month: 'month 2,406', treasury: ['$4.28T', '+$18.0B a month'], people: ['48,409', '▲ 507'], gdp: ['$1.24T/yr', '▼ 8.2% real'],
+  inflation: ['-1.1%', 'expect -0.6% · 29%'], idle: ['9.2%', 'high'], rate: ['$ 1.11%', '$468.69 per US$'], inbox: 0, building: 8, rating: 'AAA' };
+const NEEDS_CITY19 = [
+  ['People', [['Homes', 1, 'GOOD', 'all housed'], ['Jobs', .91, 'WARN', '9.2% idle'], ['Food', .41, 'BAD', '59% hungry']]],
+  ['Services', [['Power', .13, 'BAD', '13% · short'], ['Water', .9, 'WARN', '115% · tight'], ['Health', .02, 'BAD', '2% · short'], ['Schools', 0, 'BAD', 'none'], ['Safety', .9, 'GOOD', '2 unheld']]],
+  ['Ground', [['Streets', .8, 'BAD', '80% · short'], ['Freight', .2, 'BAD', '20% · short'], ['Land', 1, 'GOOD', '1.4 km²']]]];
+const MARKS_CITY19 = [['POLICY', 'bad', 1], ['ROADS', 'bad', 1], ['SECTOR', 'bad', 1], ['TRADE', 'bad', 1], ['UTILITIES', 'bad', 1], ['FLASK', 'bad', 1], ['FOOD', 'bad', 1], ['LORRY', 'bad', 1], '<div class="mark more">+9</div>'];

@@ -91,3 +91,4 @@
 .fold { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--edge); border-radius: 9px; background: var(--raised);
   font-size: 12px; color: var(--soft); }
 .fold b { color: var(--text); }
+.tight .srow { padding-top: 3px; padding-bottom: 3px; }
