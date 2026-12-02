@@ -55,6 +55,7 @@ Zoning's figures are UX19D's, from its
 The big city's chain is not drawn. A run of its fixture from this worktree
 reached a different June 2100 from the pictures' run, and a chain whose
 figures disagree with every other big-city page would mislead.
+UX19E's run does agree with them, and draws it (mockups 20 and 21, below).
 
 ## Sectors
 
@@ -63,9 +64,9 @@ figures disagree with every other big-city page would mislead.
 | 1 | `mock-01-sectors-list.png` | the list | young town | built |
 | 2 | `mock-02-sectors-list-city.png` | the list | big city | built |
 | 3 | `mock-03-sectors-treemap.png` | the list as a treemap | big city | not built |
-| 18 | `mock-18-sectors-chain-sankey.png` | The chain, a new tab: the Picture, who sells to whom | young town | built |
+| 18 | `mock-18-sectors-chain-sankey.png` | The chain, a new tab: the Picture, who sells to whom | young town | its Picture is 20's (UX26) |
 | 6 | `mock-06-sectors-chain.png` | The chain: By stage | young town | built |
-| 17 | `mock-17-sector-goods-sankey.png` | a sector, The month, its goods as a Sankey | young town (Industry) | built |
+| 17 | `mock-17-sector-goods-sankey.png` | a sector, The month, its goods as a Sankey | young town (Industry) | its own picture instead, 22 and 23 (UX25) |
 | 4 | `mock-04-sector-month.png` | a sector, The month, before the Sankey | young town (Industry) | its flow card is 17's |
 | 7 | `mock-07-sector-statement.png` | a sector, The books: Statement | young town (Industry, July against June) | built (kept, Jerus's rule) |
 | 16 | `mock-16-sector-money-sankey.png` | a sector, The books: Picture, its money as a Sankey | young town (Industry) | built |
@@ -233,6 +234,149 @@ What changes:
   - The forest law's two dials and what they would do, on one card.
   - The crew rule, in a line.
   - Farmland's tax relief stays with Policy's taxes, as a link.
+
+## UX19E: every sector's picture, and the whole economy's
+
+Jerus, 12-02, on Iron & Steel's Operations ("THE STEELWORKS THIS MONTH"):
+"You know i also meant this right?", then "And perhaps in just the sector
+tab if you click goods or something an enormous one of everything if you get
+what i mean", then "Yes full every sector and a total as well aka all
+combined in an enormous diagram, same lecel of detail." Two things follow
+from that, and both are decided:
+
+- **Every sector gets its own picture, as full as the steelworks'.** That
+  is `docs/queue/UX25.md`, and it replaces mockup 17's goods Sankey.
+- **The total is The chain's Picture, one tap away on the Sectors tab.**
+  That is `docs/queue/UX26.md`, and it replaces mockup 18's two columns.
+  By stage (mockup 6) and "Where the chain breaks" stay as they are.
+
+| # | file | screen | city | mark |
+|---|---|---|---|---|
+| 20 | `mock-20-chain-total-fit.png` | The chain's Picture, in Wide, at fit on open | big city, month 2,406 | built (UX26) |
+| 21 | `mock-21-chain-total-steel-lit.png` | the same, with the pointer on steel | big city, month 2,406 | built (UX26) |
+| 22 | `mock-22-sector-foodprocessing-picture.png` | a goods maker's own picture, in tonnes: Food Processing, The month | big city, month 2,406 | built (UX25) |
+| 23 | `mock-23-sector-restaurants-picture.png` | a service's own picture, by money: Restaurants, The month | young town, month 115 | built (UX25) |
+| 24 | `mock-24-chain-total-town.png` | The chain's Picture on the young town | young town, month 115 | built (UX26) |
+
+- **20:** the whole economy in five stages:
+  - each sector shows its works, filled to its run and amber where a gate
+    binds, and its tank by good;
+  - every good is a ribbon in its own colour, all on one dollar scale;
+  - abroad lands hatched at a sector's left and ships hatched at its right;
+  - what a sector added is drawn as an outlined block, so its ins and outs
+    foot;
+  - Freight's haulage runs back along a lane at the foot.
+- **21:** the pointer on steel lights its path:
+  - the steel landed at Manufacturing;
+  - the fabricated steel it became, shipped abroad or sold to Automotive;
+  - the cars that steel became.
+
+  The rest dims, and the tooltip gives each edge in tonnes, then in cars.
+- **22:** a goods maker in its own unit:
+  - its feeds by seller;
+  - its three kinds of plant, with their runs and the gate one more plant
+    would face;
+  - its tank, and who took what it made.
+
+  The recipes' water and the pressed-out crops are outlined, so the plant
+  foots. A sale out of last month's store is a band of its own.
+- **23:** the money form. The ribbons are dollars, because a meal and a
+  kilo of fish share no unit. The kitchens' added value is outlined, and
+  its cell splits it into the books' rows.
+- **24:** what the big city hides: a works stage that trades. Cement &
+  Concrete ships $34.3k of lime while its statement books no revenue (see
+  the third finding below).
+
+### Where these figures come from
+
+The source is main at 77376cddf. A scratch driver, UX19E's and not
+committed, printed the following for every sector:
+
+- `SectorFlow`'s `In` and `Out` rows;
+- its buildings, with `BuildCard.investors`' gate, estimate and word;
+- the rows of its income statement;
+- the month's trades, from `GoodsMarket.getTrades()`, grouped by seller,
+  buyer and good.
+
+The two cities:
+
+- **The big city:** `LongPlaytest.probeCity` with `probePlay(2400)`, and
+  one month more, which reaches month 2,406. Its treasury, $4.28T, is the
+  strip's, and Manufacturing's 6 + 49 works are mockup 9's. This run
+  matches the pictures' run, so the big city's chain is now drawn.
+- **The young town:** a copy of slot 1, on scratch, at month 115.
+
+Mockups 20, 21 and 24 are static SVG. UX19E's scratch generator wrote them
+from that print, and they are not tuned by hand. Each ribbon is one of two
+things:
+
+- **A trade:** one edge of the trade record (seller, buyer and good), its
+  width the units times the price.
+- **A named row with no good:** Construction's building work and repairs,
+  the upkeep work, the household emergency services, Wood Products' power
+  to the grid, and Freight's haulage and port handling. Where the books
+  name no counterpart, the picture says so: "no seller recorded" (dashed)
+  or "Buyer not recorded".
+
+In mockups 22 and 23, each kind of works takes its recipe at the run. In
+Food Processing that is 55.15% of all 14 plants, and the goods they made
+give exactly that figure.
+
+### What is hairline
+
+| mockup | scale | under the floor, drawn at the floor |
+|---|---|---|
+| 20, 21 | 10 px = $1.8B | 83 of the 118 ribbons are under 1 px: $2.4B, 1.0% of the $233B |
+| 24 | 10 px = $4.2k | 35 of the 62 ribbons: $4.5k, 1.1% of the $423k |
+| 22 | 10 px = 15.3 t | Agriculture's meat (0.12 t) and what went into the store (0.84 t), at 1.5 px |
+| 23 | 10 px = $303 | the vans and the diesel ($5, $1), at 1.5 px |
+
+On the big city at fit, the ground stage (Agriculture, $56M) and the works
+stage (Wood Products, $862M) are thin blocks among hairlines. The city is
+Manufacturing's: it landed $27.9B of steel and shipped $103B of fabricated
+steel.
+
+### Found while drawing
+
+1. **The record of who sold to whom already exists.** It is
+   `GoodsMarket.getTrades()`: `Trade(good, seller, buyer, units, price)`,
+   with the seller and buyer each a sector key, `world`, `households` or
+   `city`. UX21 section 7 says "a purchase at home books no seller", and
+   for goods that is not so. Some rows with no good do name no
+   counterpart:
+   - Construction's foreign crews;
+   - Business Services' upkeep supplies and its household emergency
+     services;
+   - the upkeep work sold, the repairs billed and the parking let.
+
+   Haulage and port handling pair up by name: the buyer's `In` row and
+   Freight's billed row.
+2. **The trade record and the books disagree, edge by edge.** On the young
+   town, abroad → Construction is $39.6k in the trade record and $50.9k in
+   `SectorFlow`'s `moneyAbroad`: the freight in, the duty. Food
+   Processing's sales are $477.0M in the trade record, against revenue of
+   $438.8M. UX26 therefore foots to the trade record and UX25 to the
+   books, and each names the difference.
+3. **Cement & Concrete on the young town.** The trade record has 6,741 t of
+   lime shipped for $34.3k, and 12,134 t of limestone and 2,022 t of coal
+   landed for $21.0k. Its statement's revenue and cost of sales are 0, and
+   so is `SectorFlow`'s money. Its loss, −$12.17k, is interest alone. This
+   goes to the orchestrator in the done mail; fixing it is not this study's work.
+4. **Food Processing's recipes do not balance in tonnes.**
+   - A Bottling Plant makes 60 t of drinks from 8 t of crops; the
+     difference is water.
+   - A Snack & Oils Plant makes 18 t from 54 t.
+
+   UX25 names both as closing bands.
+
+The helpers are `lib/picture.js`, `lib/picture.css` and `lib/widepage.js`:
+
+- `works(o)` draws a sector's picture: feeds, works, tank and takers, on
+  one scale, with closing and hatched bands and the tank's roof.
+  `works.k` is its scale.
+- `cells()` draws the strip of cells beneath it.
+- `widePage()`, `sectorHead()` and `gateTiles()` draw the Wide page, the
+  sector's head and the gate tiles.
 
 ## The time charts
 
