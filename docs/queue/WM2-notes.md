@@ -351,6 +351,59 @@ started before the ALL run. The dry run uses `sh tools/gate.sh WM2 --dry-run`
 with a 7200-second limit; its log is `target/WM2-dry.txt`. Box data discovery
 uses the box's native Earth/world paths, as for the approved ensemble.
 
+## ALL dry-run result
+
+The authorized dry run completed on the box at 12:26 local, **gate exit 0**.
+The suite took **2769 seconds**, **exit 3: known reds only**. Its tested pair is:
+
+- Branch: `e6956d153a54409e8bd1eba5c2b08a48e07870d5`.
+- Main: `29b3482012a64133eec3667bcbb3117ad64def5c`.
+- Remote kept run: `/home/jerus/cbs/runs/cbs-gate-WM2-lH6VAR6G`.
+- Home copy: `C:/Users/Jerus/AppData/Local/Temp/cbs-gate-WM2-lH6VAR6G`.
+
+Owned launcher PID **360**, committed memory immediately before launch **56.8%**.
+Box compile passed in 10 seconds; data paths are the box's Earth/world files.
+`checks.complete` is present; `unnamed.txt` and `checks/new-reds.txt` are empty.
+No source or retained-run file was edited during or after this dry run.
+
+The picker reports ALL **293 registered harnesses**. The existing gate plan
+excludes its **15 NIGHTLY harnesses** unless directly picked; the retained
+manifest is `full version=0.9.255` with no nightly names. Therefore **278 were
+selected and completed: 268 passed, 10 known-red harnesses**. KeptCheck is
+NIGHTLY and **was not selected or run**. KeptTimingCheck's launcher exited 0
+but **skipped under soft timing**; this supplies no full Kept coverage. No
+selection rule or Kept assertion was changed for WM2. Nineteen selected display
+harnesses started under Monocle, with no selected-display skip permitted.
+
+BankRulesCheck, BankCheck, CentralBankCheck, ForeignCheck, SaveFileCheck,
+SaveSlotCheck, ReloadCheck and ReplayCheck each exited **0** in this suite.
+The causal same-month checks and native save continuations therefore passed
+again on the exact merge above. No conservation, money, save or Kept law was
+loosened. The source blobs match the kept run:
+
+- Game: `2eba72e083e637192745ef15bb5da37581e817b3`.
+- BankRulesCheck: `41be9b9f798aa2634982b93d6b4bcd6c8a281a20`.
+
+Known-red harnesses and current queued owners, all already covered by the
+combined record: DenominationCheck (HCT1), GroundSkipCheck (LP-G2),
+HoldersCheck and OrderDoorCheck (HT1-H2), HousingDoorCheck (FS11),
+LongPlaytest (CL7), MonetaryCheck (RTS1), PlanCheck (PW2-B), RailDrawCheck
+(PW2-T), RoadCheck (FS12). There is **no new or unnamed red**. The ship file
+retains WM2's existing LongPlaytest/CL7 row; no duplicate global rows are added.
+
+Stale reported 0 firm findings. Three soft timing assertions, six observed
+path assertions and 64 CPU-admission waits were recorded; none stops this
+gate, and no bound was changed. Console log: `target/WM2-dry.txt` (PowerShell
+UTF-16); `target/WM2-dry-utf8.txt` is a text-equivalent UTF-8 copy. The latter
+lets the official `tools/wait.sh --line` lookup observe the gate-exit marker;
+earlier polling misses on the UTF-16 console were not a failed dry run.
+
+The ship file's **first line** names the remote kept run for reuse. After
+the dry run only these notes and the ship file changed. The orchestrator's
+11:34 go authorizes ready on this verdict: the provisional marker is removed
+last in its own commit, verified absent on origin, then ready is mailed. No
+additional ensemble, harness or JVM was started after the completed dry run.
+
 ## For the manual
 
 The central bank calls a shortfall caused by the month's foreign repricing in
