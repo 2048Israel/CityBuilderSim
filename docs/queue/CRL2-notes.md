@@ -210,8 +210,114 @@ Kept delta against main replaces WORLD_MIX with MATCH_TRADE and adds ALL_USD in 
 CHOSEN, every other inherited choice, restoration, assertions and tolerances remain. Both panel
 and wide callers use it. The final pick is **ALL, 293 harnesses**, Bank.java 58 readers, with review
 line `needed - money: Bank.java; saves: +SAVE_FORMAT, +OLDEST_LOADABLE_FORMAT`. The ship record
-validates with no batch-specific known-red row. The dry run will use the pushed final tree and
-main `b7c721154`; after it starts only these notes and the ship file may change.
+validates with no batch-specific known-red row before the run. The dry run used the pushed final
+tree and main `77376cddf2e1119b4304d3909876d6a39dc66041`; the latter adds only eleven lines to
+UX21's brief after `b7c721154`, with no code change. After starting, only these notes and the ship
+file change.
+
+### Dry-run results and the routed PAPER prerequisite
+
+Both attempts used candidate `46d547565e32b660ceed2f67973b57b83cae1a11` and main
+`77376cddf2e1119b4304d3909876d6a39dc66041`.
+
+Attempt 1 is retained remotely at `/home/jerus/cbs/runs/cbs-gate-CRL2-yMI7ke7J`. It was cancelled
+by signal at 13:28:34; the gate exited 130 at 13:28:38, with origin refs unmoved. The local launcher
+recorded an SSH connection reset, then network-unreachable and a failed log extraction, exit 1.
+These logs establish neither what initiated the signal nor the network failure; there was no
+recorded 7,200-second expiry or exit 124. Its partial launcher log is preserved at
+`target/pre-retry-dry/CRL2-dry.txt`; no complete local copy or suite verdict is claimed.
+
+The orchestrator's fresh go, mail `20261202-133338-229-orchestrator-4ba4`, reserves ninety minutes
+from 13:35 and explicitly orders a retry. The retry used the same `timeout 7200` shell launcher,
+with a PTY and direct polling of its owning execution session every 45 seconds; the first attempt
+had instead been observed mostly through separate bounded wait commands. This records the process
+change, not a proved cause of the first cancellation. No source changed and no assertion was rerun
+to hunt a better result.
+
+The complete second run is retained at
+`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-CRL2-yKmFRHsc` (remote counterpart
+`/home/jerus/cbs/runs/cbs-gate-CRL2-yKmFRHsc`). It contains `checks.complete`, the logs, commit
+records and `exit=1`. The gate and launcher exited 1 at 14:27:36; the suite exited 4 after 3,098s:
+**285 run, 273 passed, 12 failed**. Eleven failed harnesses are known-only: HousingDoor, OrderDoor,
+Road, Monetary, Holders, Denomination, RailDraw, Plan, CopperRefining, LongPlaytest and GroundSkip.
+All twenty Monocle display harnesses started. The run recorded 91 CPU admission holds, three soft
+timing assertions and six observed-path assertions.
+
+Kept exits 4 in 475.2s, with four failed assertions (the classifier's six unnamed lines also include
+the harness exit and its `4 FAILED` summary). The first three are the Profit page, last-twelve-month
+waterfall and this-month-again waterfall redraw comparisons. Each differs at content line 61 and
+thirteen later lines on a `SizedRegion` axis, colour `#24354a`: the retained node has
+`translateX=-0.0`, while the fresh node omits that property. Bounds are the same `0,0 1x16`; the
+difference persists while the model and clock are held still. No pixel difference is established.
+This is the current queued KPZ1 signed-zero class in the unchanged `WalkRows.rows()/row()` path
+(`zero=-low*scale`). ★ Name each assertion against KPZ1, retaining every style/draw assertion.
+
+The fourth assertion is `fixture: the books hold one piece of every kind of paper PAPER names,
+sold through the model (0 of 6)`. At the late panel setup, month 6298, every default-cap and Fill-it
+attempt genuinely returns empty. For example, callable Term20 Fill-it could sell
+`5.608366536540635e15`, below its native minimum `1.3152612087936552e16`, with `bankRoomFace=0`;
+the unchanged `Game.isTinySale()` rejects it. The panel-entry fixture still sold six of six at
+month 6140. Main's HT1-H evidence records six of six at month 6296. CRL2's additional surviving-mode
+choice adds one month in each wide/panel Trade walk, hence two shared-city months before these
+assertions. A changed trajectory plausibly exposes both premises; exact unchanged-main
+counterfactual causation has not been established.
+
+The model's refusal is not hidden or forced into a sale. No conservation, proceeds, settlement,
+holder, six-kind or UI assertion is relaxed. The defensible fixture successor must preserve and
+assert late-city refusal, unchanged cash/debt and absent sales, then provide a separate explicitly
+native-funded six-paper setup whose quoted capacity is proved before selling. `borrowCity()` is
+unsuitable because it overrides bidders and pins state. Native funding and production-mutation
+proof are needed before claiming such a fixture repaired.
+
+At investigation time HT1-H2 owned five Holders/OrderDoor keys, excluding this PAPER prerequisite,
+which HT1-H had mended previously. Historical FS4/FS5 identifiers are shipped. Mail
+`20261202-143306-886-CRL2-a0e4` reported the red verdict and requested an honest current owner;
+no unrelated owner was borrowed and no new moved-city sweep was invented.
+
+The orchestrator's mail `20261202-143448-518-orchestrator-5d41` explicitly assigns PAPER to HT1-H2
+and confirms KPZ1 for the other three assertions. HT1-H2's brief and queue row are widened on main
+at `858c63512`; `b76501363` and that commit change records only, no source. The orchestrator directs
+the four exact ship records, the kept-run first-line comment and the final marker-only commit,
+then gates with this kept run. No post-run source merge is needed. KPZ1 is already in flight and
+will retire its signed-zero records at its own ship.
+
+The validated four-row record rejudges the **verified copy** of the complete suite to **exit 3,
+known reds only: twelve harnesses, zero NEW**. The original gate exit 1 and raw assertion failures above remain unchanged in
+the retained evidence; no new full-suite or harness execution is claimed. An initial copy command
+used a nonexistent `clone/target/checks` path; PowerShell continued and judged the old local file.
+That judgment is invalid and discarded. The corrected command stops on copy error and copies the
+actual retained `checks/suite.txt` into this worktree's `target/checks/suite.txt` before judgment.
+The valid judgment is `target/CRL2-dry-judge.txt`. Nothing inside the retained run was modified.
+The worktree copy and local/remote retained suites have the same SHA-256:
+`b8a9c809ba754dbe26f911b196f677fefc9a25527ca9e18af4ca48a1bf7a6a24`.
+
+The six core harnesses also pass in this complete merged run:
+
+| harness | exit | seconds |
+|---|---:|---:|
+| CreditsCheck | 0 | 0.4 |
+| VaultMoneysCheck | 0 | 2.1 |
+| SaveFileCheck | 0 | 66.3 |
+| ReadPathCheck | 0 | 28.2 |
+| InterestAbroadCheck | 0 | 6.0 |
+| PackagingCheck | 0 | 0.3 |
+
+The ALL pick's 293 available harnesses become 285 actual runs by the unchanged gate selection:
+fifteen nightly-tier harnesses are normally excluded unless directly picked; seven were directly
+picked. The eight omitted are Education, OrderSearch, MainLine, Auction, Gateway, TruckRoute,
+Prize and IslandLink. This is the configured selection, not a CRL2 flag or softened check.
+
+Conditional coverage and warnings are retained, not hidden: the six observed-path assertions
+include five PriceLevel continuation skips; Credits skips Windows DLL inspection on Linux;
+Packaging skips its packaging-JDK inspection because `/home/jerus/Tools/jdk-21-temurin` is absent.
+This does not claim a full EXE build. Two BorrowScreen and one MapWait Monocle framebuffer
+`BufferOverflowException` entries were logged despite their exit-0 outcomes. Replay logs CSS
+conversion warnings; PublicLicence logs a scratch autosave-write warning after its passing save
+assertions. All twenty display harnesses started; no harness timeout verdict was recorded.
+
+Only these notes and the ship record changed after the run. The source is still the reviewed
+candidate, and no check, fixture, tolerance or conservation/save law was changed to pass these
+four findings. The orchestrator has authorized the final marker removal and kept-run gate.
 
 `ForeignAccounts` loses only the prohibited vector, preset and switch arm. The eight-money order and
 all cash arithmetic are held. `TradeScreen` builds its chips from `Mix.values()`, so it drops the choice
