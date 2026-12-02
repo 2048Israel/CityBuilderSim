@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Supplier;
 import javafx.event.ActionEvent;
+import javafx.event.Event;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -21,6 +22,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.shape.SVGPath;
 
 /**
@@ -102,6 +104,10 @@ public final class ConsoleBench {
             if (control instanceof Button button && button.getOnAction() != null) {
                 if (button.isDisabled()) throw new IllegalStateException("the button is disabled: " + button.getText());
                 button.fire();
+            } else if (control instanceof Pieces.ActionButton) {
+                Event.fireEvent(control, FrameBench.mouse(control, MouseEvent.MOUSE_PRESSED, true));
+                Event.fireEvent(control, FrameBench.mouse(control, MouseEvent.MOUSE_RELEASED, false));
+                Event.fireEvent(control, FrameBench.mouse(control, MouseEvent.MOUSE_CLICKED, false));
             } else FrameBench.click(control);
             return null;
         });
@@ -121,7 +127,8 @@ public final class ConsoleBench {
     }
 
     private static boolean actionable(Node node) {
-        return node.getOnMouseClicked() != null || node instanceof Button button && button.getOnAction() != null;
+        return node.getOnMouseClicked() != null || node instanceof Pieces.ActionButton
+                || node instanceof Button button && button.getOnAction() != null;
     }
 
     private static void press(FrameBench bench, Supplier<Node> root, String text) throws Exception {
@@ -475,7 +482,7 @@ public final class ConsoleBench {
             settle(card);
             String buildOne = card.read(() -> card.ui().buildScreen.orderPress(BuildCard.verdict(cardCity, ct, 1), 1, ct).main());
             checks.that("the comparison is the selected building's actual card and Build 1 button", card.read(() ->
-                    kind.equals(card.ui().buildScreen.panel.picked) && control(card.ui().rootMenu, buildOne) != null));
+                    kind.equals(card.ui().buildScreen.pickedOnPage()) && control(card.ui().rootMenu, buildOne) instanceof Pieces.ActionButton));
             press(card, () -> card.ui().rootMenu, buildOne);
             BuildOrder afterQuick = quick.read(() -> buildOrder(quickCity, qt));
             BuildOrder afterCard = card.read(() -> buildOrder(cardCity, ct));
