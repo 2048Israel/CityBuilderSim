@@ -1260,6 +1260,47 @@ The concrete next-call resource block and safe plan were sent once to starter
 as `20261201-221832-337-HT1-Hc2-8751`; this is not a threshold/law waiver or
 a readiness claim. Current native work continues; no end with its job active.
 
+### Private Kept admission preparation — stronger resource guard only
+
+Later source review finds the tracked inner guard reads rounded CIM virtual
+memory, not the requested Get-Counter, and admits0 when PowerShell is absent.
+Merely changing85 to80 would not meet the starter's exact-counter rule.
+★ Harden the target-only parent guard too: one nonnull finite0..100 counter,
+ErrorAction Stop, fail closed on missing/read/invalid and at>=80. Its actual
+read83.188737 returns85 with ZERO JVM starts. Normal branch scripts stay.
+
+DM5 preempted the earlier call and reserves the box; ★ prepare a disposable
+detached `target/ht1-h/kept-local80-worktree` atc3fa1615f for ONE unmodified
+Kept baseline. Private runner delta is only ROOM80 and validated unrounded
+Get-Counter room(), preserving local gate exclusion and remote routing.
+Private parent additionally fences exact13 argv, focused AllChecks-f
+KeptCheck only, admit/parallel flags, caller/CWD, HEAD, script/diff hashes,
+standard Bash and override-free environment; rechecks after memory waiting.
+Other/multiple/no-admit/final selectors decline85. Normal root remains
+box-only for all native suites; Bank/Central/final are not enabled locally.
+
+Source audit of launch owners, exact reachable helper bodies/initializers
+and13 dynamic sites finds no reachable repository nested JVM route for
+this unmodified Kept source. No global/atomic guarantee is claimed beyond
+the ordinary sample-to-start race. Real read-only validation refuses
+parent81.8338% and child81.7426%; syntax/diff checks pass, no JVM/compiler
+was started by preparation. The positive full argv context was not exercised
+because private classpath was absent; an actual decline must be reported,
+never fixed by relaxing the fence. Root reviewed the source diff and audit
+before authorizing the single normal named wrapper, timeout14400s. It may
+wait for the free box or a validated local reading<80; no --here/reservation.
+
+Runner SHA2567c94e1ff3d4b2f8b939bb7044c45e20a959daa48ccdb634147caff5607b68d66;
+diff SHA256e3b799925a5ff5c085792fd9d1bd63e4b4c73325a87189d86d592f01c7ecc411;
+parent env SHA25616acb5335cae22d9cc079f9f7597463327005e0b7674903e44837c37f528b07c.
+Audit/approval evidence: `target/ht1-h/admission80-review/` and
+`kept-private-admission/`. Detached owner classification differs: retain the
+whole native suite for real-branch rejudging; no custom known-red allowance.
+Resource-only runner proof does not replace final branch/publisher proof.
+No model/harness/law change, candidate apply, normal class mutation or
+product-runner commit; all preparatory helper jobs terminal before dispatch.
+The fresh `kept_baseline80` helper now owns only that immutable baseline.
+
 ### UX7 interface main integration — 0.9.249
 
 After the Kept baseline and all its jobs ended, merged main `62a04e49b`
