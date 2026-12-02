@@ -1,0 +1,112 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 19: Trade's goods by partner and the month across the edge as Sankeys, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+#pnl { width: 1180px; }
+.cols2 { display: grid; grid-template-columns: 766px 1fr; gap: 14px; align-items: start; }
+.skc { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px 8px; }
+.why { font-size: 10.5px; color: var(--soft); line-height: 1.4; display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; }
+.why b { color: var(--text); font-weight: 500; font-family: PlexMono; }
+.foot { font-size: 10.5px; color: var(--soft); margin-top: 4px; }
+.foot b { color: var(--text); font-weight: 500; font-family: PlexMono; }
+.skl.halo { white-space: nowrap; }
+.skl.halo > div { padding: 0 4px; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<script src="mock-19-data.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'trade', showNeeds: true, needsList: NEEDS_CITY, alerts: MARKS_CITY, groundX: 600 });
+
+// What it shows: what the city sold and bought abroad this year, good by good, and to and from whom; beside it, the month
+// across the edge, today's river on the same drawer. The figures are mock-19-data.js: the playtest's city at month 2,406 on
+// 0.9.253, read on scratch (PartnerTrade's year cells, ForeignAccounts' month, Sectors.TradeByGood), in $ billions.
+const $B = v => v >= 9.95 ? '$' + v.toFixed(0) + 'B' : v >= 0.995 ? '$' + v.toFixed(1) + 'B' : '$' + (v * 1000).toFixed(0) + 'M';
+// a good's own icon, as mockup 14 draws them: the set's own where it has one (the brief has Icons.ofGood learn these), the family's otherwise
+const GICON = { MATERIALS: 'BRICKS', BREAD: 'CROISSANT', BAKERY: 'CROISSANT', CROPS: 'TRACTOR', GRAINS: 'TRACTOR', DRINKS: 'BOTTLE', LUXURIES: 'LUXURY',
+  STEEL: 'INGOT', FABRICATED_STEEL: 'GIRDER', MACHINERY: 'GEAR', CARS: 'VEHICLES', VANS: 'VAN', MEAT: 'HAM', PROCESSED_MEAT: 'HAM', FRUIT: 'APPLE',
+  VEGETABLES: 'LEAF', DAIRY_EGGS: 'COW', PETROL: 'FUEL_PUMP', DIESEL: 'FUEL_PUMP', LUBRICANTS: 'OIL_CAN', THERMAL_COAL: 'HEAP', PULPWOOD: 'LOGS',
+  RESIDUES: 'WOOD_PELLETS', PULP: 'PAPER' };
+const gIcon = g => GICON[g] || 'FOOD';
+
+/* ---- goods by partner, this year: partners we bought from → goods bought → THE CITY → goods sold → partners we sold to ---- */
+function byPartner(cells, topIn, topOut) {
+  const sum = (f, k) => { const m = {}; cells.forEach(c => { const v = f(c); if (v > 0) m[k(c)] = (m[k(c)] || 0) + v; }); return m; };
+  const order = m => Object.entries(m).sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  const goodsIn = order(sum(c => c[3], c => c[0])), goodsOut = order(sum(c => c[2], c => c[0]));
+  const keepIn = new Set(goodsIn.slice(0, topIn)), keepOut = new Set(goodsOut.slice(0, topOut));
+  const gin = g => keepIn.has(g) ? 'bi:' + g : 'bi:more', gout = g => keepOut.has(g) ? 'bo:' + g : 'bo:more';
+  const L = {}; const add = (f, t, v) => { if (v > 0) L[f + '>' + t] = (L[f + '>' + t] || 0) + v; };
+  cells.forEach(([g, n, out, inn]) => { add('pi:' + n, gin(g), inn); add(gin(g), 'city', inn); add('city', gout(g), out); add(gout(g), 'po:' + n, out); });
+  const bought = cells.reduce((s, c) => s + c[3], 0), sold = cells.reduce((s, c) => s + c[2], 0);
+  const nodes = [];
+  order(sum(c => c[3], c => c[1])).forEach(n => nodes.push({ k: 'pi:' + n, col: 0, c: '#7c8da3', ic: 'FLAG', label: n }));
+  goodsIn.slice(0, topIn).forEach(g => nodes.push({ k: 'bi:' + g, col: 1, c: '#8b6fe0', ic: gIcon(g), label: NAME[g] || g, side: 'l', halo: true }));
+  if (goodsIn.length > topIn) nodes.push({ k: 'bi:more', col: 1, c: '#8b6fe0', label: (goodsIn.length - topIn) + ' more goods', side: 'l', halo: true });
+  if (sold > bought) nodes.push({ k: 'surplus', col: 1, closing: true, label: 'Sold past what it bought', side: 'l', halo: true });
+  nodes.push({ k: 'city', col: 2, c: '#c9d6e3', label: '' });
+  goodsOut.slice(0, topOut).forEach(g => nodes.push({ k: 'bo:' + g, col: 3, c: B, ic: gIcon(g), label: NAME[g] || g, side: 'r', halo: true }));
+  if (goodsOut.length > topOut) nodes.push({ k: 'bo:more', col: 3, c: B, label: (goodsOut.length - topOut) + ' more goods', side: 'r', halo: true });
+  if (bought > sold) nodes.push({ k: 'deficit', col: 3, closing: true, label: 'Bought past what it sold', side: 'r', halo: true });
+  order(sum(c => c[2], c => c[1])).forEach(n => nodes.push({ k: 'po:' + n, col: 4, c: '#7c8da3', ic: 'FLAG', label: n }));
+  const links = Object.entries(L).map(([k, v]) => { const [f, t] = k.split('>'); return { f, t, v }; });
+  if (sold > bought) links.push({ f: 'surplus', t: 'city', v: sold - bought });
+  if (bought > sold) links.push({ f: 'city', t: 'deficit', v: bought - sold });
+  // order the links so ribbons stack in their nodes' order and do not cross more than they must
+  const pos = {}; nodes.forEach((n, i) => pos[n.k] = i);
+  links.sort((a, b) => pos[a.f] - pos[b.f] || pos[a.t] - pos[b.t]);
+  return { nodes, links, sold, bought };
+}
+
+/* ---- the month across the edge: today's river, its bands on the drawer ---- */
+function river(f) {
+  const nodes = [], links = [];
+  const inn = [['sold', 'Sold abroad', f.exports, B], ['income', 'Income from abroad, net', -f.interest, M], ['capin', 'Capital in', f.finIn, ML]];
+  const out = [['bought', 'Bought abroad', f.imports, '#8b6fe0'], ['paid', 'Paid abroad, net', f.interest, '#3b7dd8', -5], ['capout', 'Capital out', f.finOut, ML, 5]];
+  inn.filter(r => r[2] > 0).forEach(([k, l, v, c]) => { nodes.push({ k, col: 0, c, label: l }); links.push({ f: k, t: 'month', v }); });
+  if (f.balance < 0) { nodes.push({ k: 'def', col: 0, closing: true, label: 'The month’s deficit' }); links.push({ f: 'def', t: 'month', v: -f.balance }); }
+  nodes.push({ k: 'month', col: 1, c: '#c9d6e3', side: 'c', label: 'The month', dy: -56 });
+  out.filter(r => r[2] > 0).forEach(([k, l, v, c, dy = 0]) => { nodes.push({ k, col: 2, c, label: l, dy }); links.push({ f: 'month', t: k, v }); });
+  if (f.balance > 0) { nodes.push({ k: 'sur', col: 2, closing: true, label: 'The month’s surplus', sub: 'held by those who earned it' }); links.push({ f: 'month', t: 'sur', v: f.balance }); }
+  return { nodes, links };
+}
+
+const P = byPartner(CELLS, 6, 4), R = river(FX);
+const inYear = sankey({ id: 'yr', w: 742, h: 470, bottom: 10, gap: 12, colX: [112, 252, 372, 496, 646], nodes: P.nodes, links: P.links, fmt: $B, lw: 104,
+  cols: [[122, 'bought from', 'right'], [257, 'what we bought', 'center'], [377, 'the city · ' + $B(Math.max(P.sold, P.bought)), 'center'], [501, 'what we sold', 'center'], [662, 'sold to', 'left']] });
+const inMonth = sankey({ id: 'mo', w: 346, h: 300, bottom: 10, colX: [116, 168, 220], nodes: R.nodes, links: R.links, fmt: $B, lw: 108,
+  cols: [[126, 'in', 'right'], [173, '', 'center'], [236, 'out', 'left']] });
+
+document.body.insertAdjacentHTML('beforeend', panel(['Trade', 'What we trade'], `
+  <div id="s1" class="row" style="gap:8px;align-items:center">
+    <div class="seg s" style="width:170px"><div>Month</div><div class="on">This year</div></div>
+    ${pchip('by good', 'on')}${pchip('by business')}<span style="flex:1"></span>${pchip('Over the years ›')}</div>
+  <div class="cols2">
+    <div id="s2" class="skc">
+      <div class="sec" style="margin-bottom:4px">Goods across the edge, by partner <span>this year, ${YEAR_SPAN} · to scale</span></div>
+      ${inYear}
+      <div class="foot">Bought <b>${$B(P.bought)}</b> from ${new Set(CELLS.filter(c => c[3] > 0).map(c => c[1])).size} nations, sold <b>${$B(P.sold)}</b> to
+        ${new Set(CELLS.filter(c => c[2] > 0).map(c => c[1])).size}: PartnerTrade’s year, good by nation. ${YEAR_NOTE}</div>
+    </div>
+    <div>
+      <div id="s3" class="skc">
+        <div class="sec" style="margin-bottom:4px">The month across the edge <span>June 2100</span></div>
+        ${inMonth}
+        <div class="foot">${MONTH_FOOT}</div>
+      </div>
+      <div id="s4" class="why">${icon('INFO', 13, SOFT)}<span><b>Month</b> draws the goods without their partners: the month’s goods by nation are
+        worked out as each good is split (PartnerTrade.split) and kept only as each nation’s month and the year’s cell. The brief names the read-only
+        getter, <b>PartnerTrade.monthCells()</b>; until it lands, the Month chip draws goods → the edge.</span></div>
+    </div>
+  </div>
+`));
+document.querySelector('#pnl .btn').innerHTML = icon('EXPAND', 14) + ' Narrow';
+
+document.body.insertAdjacentHTML('beforeend', `
+${note(1272, 120, '<b>1 · Month | This year</b>, Partners’ own chip, on What we trade; by good | by business as today.')}
+${note(1272, 196, '<b>2 · Goods by partner, this year.</b> The goods flow left to right: from the nations we bought from, as the goods we bought, into the city, out as the goods we sold, to the nations we sold to. Every ribbon is a cell of PartnerTrade’s year (a good and a nation); the city foots with one closing band, sold past bought.')}
+${note(1272, 352, '<b>3 · The month across the edge</b>, today’s river (The month’s steps | river) on the same drawer, here beside the goods: its bands, its three stages, the closing band outlined.')}
+${note(1272, 452, '<b>4 · What the model does not keep</b>, said: the month’s partners by good. UX22 names PartnerTrade.monthCells().')}
+${note(1272, 990, '<b>UX19C mockup 19 · Trade › What we trade, as Sankeys (★).</b> What it shows: what the city sold and bought abroad this year, good by good, and to and from whom. The big city, month 2,406, on 0.9.253: PartnerTrade’s year cells and the month’s ForeignAccounts, read on scratch. Drawn by UX24’s drawer.', 'pick')}
+`);
+rings([['#s1', 1, 5], ['#s2', 2], ['#s3', 3], ['#s4', 4, 3]]);
+</script></body></html>
