@@ -581,6 +581,17 @@ native child is admitted at 79.607% committed, and this call ends normally
 before the narrow prospective-route mend begins. HEAD, exact source patch
 and source hashes are retained beside its output.
 
+That isolated prospective-route mend passes in `clock-reader-route-green-*`
+(compile 87 seconds, batch exit 0). School remains 111; empty Wind first
+258 and last 406 match quotes 258 and 405.473684210526. Old two plus new
+two first 258, first-new 553 and last 701 match 258, 552.947368421053 and
+700.421052631579. Every old-site, legacy and catalogue guard remains green.
+The exact route-only delta is `reader-route-isolated.patch`. The intended
+v4 model and these construction guards are checkpointed on the builder
+branch before the independent mutations; the PowerWires owner update and
+its full named run remain owed. No actual queue, allocation, advance,
+payment or saved-state path changes in this reader.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box

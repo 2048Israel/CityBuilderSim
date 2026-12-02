@@ -1553,13 +1553,7 @@ public final class AutoBuilder {
             }
             w = new Wires(game, s);                       // ...with the wires just ordered on site
         }
-        if (w.allows(n)) return n;
-        long lo = 0, hi = n;                              // lo units allowed, hi not
-        while (hi - lo > 1) {
-            long mid = lo + (hi - lo) / 2;
-            if (w.allows(mid)) lo = mid; else hi = mid;
-        }
-        return lo;
+        return w.allowedAtMost(n);
     }
 
     /**
@@ -1573,35 +1567,108 @@ public final class AutoBuilder {
         private final Game game;
         private final BuildAdvice.Suggestion s;
         private final BuildAdvice.Ahead p;
-        private final Map<BuildingsTemplate, Long> plants, grid;
-        private final Map<Double, Map<BuildingsTemplate, Long>> plantsAt = new HashMap<>();
-        private final Map<Long, List<Double>> dates = new HashMap<>();
-        private final Map<Long, Double> points = new HashMap<>();
-        private final Map<Double, BuildAdvice.Ahead> powerAt = new HashMap<>();
-        private final Map<Double, Boolean> exemptAt = new HashMap<>();
+        private final Map<BuildingsTemplate, Long> plants, otherPlants, grid;
+        private final Map<ReadAt, Map<BuildingsTemplate, Long>> plantsAt = memo();
+        private final Map<Long, Iterable<Double>> dates = memo();
+        private final Map<Long, Batch> batches = memo();
+        private final Map<Double, BuildAdvice.Ahead> powerAt = memo();
+        private final Map<Double, Map<BuildingsTemplate, Long>> baselineAt = memo();
+        private final Map<Double, Boolean> exemptAt = memo();
+
+        private record ReadAt(long count, double month) { }
+
+        /** Bounded memoization only: an evicted date, count or prefix is read again, never omitted. */
+        private <K, V> Map<K, V> memo() {
+            return new LinkedHashMap<K, V>(128, .75f, true) {
+                @Override protected boolean removeEldestEntry(Map.Entry<K, V> entry) { return size() > 128; }
+            };
+        }
 
         Wires(Game game, BuildAdvice.Suggestion s) {
             this.game = game;
             this.s = s;
             this.p = s.ahead();
             plants = building(game, s.measure());
+            otherPlants = new LinkedHashMap<>(plants);
+            otherPlants.remove(s.template());
             grid = building(game, GRID);
         }
 
+        /** The new units in this actual batch, with the whole batch sharing the queue. */
+        private final class Batch {
+            final long count, existing;
+            final double ownPoints, points, output;
+            final Map<Long, Double> quotes = memo();
+
+            Batch(long count) {
+                this.count = count;
+                BuildingsStacks stack = game.getBuildingManager().getStack(s.template());
+                existing = stack == null ? 0 : Math.max(0, stack.getUnderConstruction());
+                Game.BuildQuote q = game.quoteBuildOn(s.template(), count, Landmasses.RULE);
+                ownPoints = count * (q.fitout() == null ? (double) s.template().getConstructionPoints() : q.fitout().points());
+                points = ownPoints + q.prepPoints + q.worksPoints + q.bridgePoints + q.deepWaterPoints;
+                output = game.getBuildingOutputAtEveryPost();
+            }
+
+            double unit(long unit) {
+                return prefix(existing + unit);
+            }
+
+            double prefix(long unit) {
+                return quotes.computeIfAbsent(unit, u -> Math.max(game.getBuildingManager().cityOrderUnitMonths(
+                        s.template(), count, u, output, points, ownPoints), game.getBuildingManager().abroadUnitFloor(s.template(), u)));
+            }
+
+            long openBy(double month) {
+                return Math.max(0, combinedOpenBy(month) - existing);
+            }
+
+            long oldOpenBy(double month) {
+                return Math.min(existing, combinedOpenBy(month));
+            }
+
+            long combinedOpenBy(double month) {
+                long lo = 0, hi = existing + count;
+                while (lo < hi) {
+                    long span = hi - lo, mid = lo + span / 2 + span % 2;
+                    double lead = prefix(mid);
+                    if (Double.isFinite(lead) && lead <= month) lo = mid; else hi = mid - 1;
+                }
+                return lo;
+            }
+        }
+
+        Batch batch(long count) { return batches.computeIfAbsent(count, Batch::new); }
+
         /**
-         * The months m of the plant stand to its date: from the whole month an order of m opens by, however long before the
-         * date, to the date.
+         * The months whose capacity the actual batch can change: an accelerated old prefix as well as new units.
          * WHY (REV-PW9-G's second look): read from a year before the date at most, as the plan's frontier runs, an order cut
          * to fewer (by the wires, the builders or the money) opened before the months read, and stood behind wires short of
          * them unread.
          */
-        List<Double> dates(long m) {
+        Iterable<Double> dates(long m) {
             return dates.computeIfAbsent(m, c -> {
-                List<Double> d = new ArrayList<>();
-                double lead = AutoBuilder.wait(game, s, Math.max(1, c));
-                if (Double.isFinite(lead)) for (double month = Math.ceil(lead); month < p.months(); month++) d.add(month);
-                d.add(p.months());
-                return d;
+                Batch b = batch(Math.max(1, c));
+                double lead = b.unit(1);
+                BuildingManager bm = game.getBuildingManager();
+                for (BuildingsTemplate t : plants.keySet()) {
+                    double old = t == s.template() ? b.prefix(1) : Math.max(
+                            bm.siteUnitMonthsAfter(t, 1, b.output, s.template(), c, b.points), bm.abroadUnitFloor(t, 1));
+                    if (Double.isFinite(old)) lead = Math.min(lead, old);
+                }
+                long first = (long) Math.ceil(Double.isFinite(lead) ? lead : p.months());
+                // Generated power dates fit the int calendar. Stream every month, without allocating the whole window.
+                return () -> new java.util.Iterator<Double>() {
+                    long month = first;
+                    boolean tail = true;
+                    public boolean hasNext() { return month < p.months() || tail; }
+                    public Double next() {
+                        if (month < p.months()) return (double) month++;
+                        if (!tail) throw new java.util.NoSuchElementException();
+                        tail = false;
+                        return p.months();
+                    }
+                };
             });
         }
 
@@ -1614,16 +1681,37 @@ public final class AutoBuilder {
             return new BuildAdvice.Ahead(a.months(), a.k(), a.slack());
         }
 
-        Map<BuildingsTemplate, Long> at(double d) {
-            return plantsAt.computeIfAbsent(d, month -> WorksValue.openBy(game, plants, month));
+        Map<BuildingsTemplate, Long> at(long n, double d) {
+            return plantsAt.computeIfAbsent(new ReadAt(n, d), when -> {
+                Map<BuildingsTemplate, Long> projected = new LinkedHashMap<>(
+                        WorksValue.openByAfter(game, otherPlants, d, s.template(), n, batch(n).points));
+                long old = batch(n).oldOpenBy(d);
+                if (old > 0) projected.put(s.template(), old);
+                return projected;
+            });
         }
 
-        /** Whether the plants on site already serve the month's load: the order adds nothing the wires must carry then. */
-        boolean exempt(double d) { return exemptAt.computeIfAbsent(d, month -> !(servedAt(game, s.measure(), at(month), power(month)) < 1)); }
+        Map<BuildingsTemplate, Long> baseline(double d) {
+            return baselineAt.computeIfAbsent(d, month -> WorksValue.openBy(game, plants, month));
+        }
+
+        Map<BuildingsTemplate, Long> capacity(long n, double d) {
+            return BuildAdvice.plus(at(n, d), s.template(), batch(n).openBy(d));
+        }
+
+        /** The independent preceding schedule supplies the exemption; an accelerated old unit cannot exempt itself. */
+        boolean exempt(double d) {
+            return exemptAt.computeIfAbsent(d, month -> !(servedAt(game, s.measure(), baseline(month), power(month)) < 1));
+        }
+
+        boolean caused(long n, double d) {
+            return BuildAdvice.supplyDemand(game, s.measure(), capacity(n, d), power(d))[0]
+                    > BuildAdvice.supplyDemand(game, s.measure(), baseline(d), power(d))[0] + CARRY_EPS;
+        }
 
         /** The grid's units on site open by month d with m of the plant on the crews (none: the queue as it stands). */
         Map<BuildingsTemplate, Long> openWith(long m, double d) {
-            double work = m < 1 ? 0 : points.computeIfAbsent(m, c -> orderPoints(game, s, c));
+            double work = m < 1 ? 0 : batch(m).points;
             return WorksValue.openByAfter(game, grid, d, s.template(), m, work);
         }
 
@@ -1643,28 +1731,38 @@ public final class AutoBuilder {
 
         /** Whether the law binds n at any month: the plants on site short of one. */
         boolean bound(long n) {
-            for (double d : dates(n)) if (!exempt(d)) return true;
+            for (double d : dates(n)) if (!exempt(d) && caused(n, d)) return true;
             return false;
         }
 
         /** Whether the wires on site fall short at a month the law binds n: the cue to order them with it. */
         boolean shortOfWires(long n) {
-            for (double d : dates(n)) if (!exempt(d) && wires(0, d) < 1) return true;
+            for (double d : dates(n)) if (!exempt(d) && caused(n, d) && wires(n, d) < 1) return true;
             return false;
         }
 
         /**
-         * Whether the wires allow the m-th unit at every month it stands: with m units on the crews the wires that open by then
-         * still carry all the load there, or with m - 1 the plants still serve less of it than the wires carry (the unit that
-         * reaches the wires' share allowed).
+         * Whether the actual commissioned units of m fit each month's carry. The last whole unit reaching the wires' share
+         * is allowed; all old and new capacity and the wires read the same full batch on the crews.
          */
         boolean allows(long m) {
             if (m < 1) return true;
             for (double d : dates(m)) {
-                if (exempt(d) || !(wires(m, d) < 1)) continue;
-                if (!(servedAt(game, s.measure(), BuildAdvice.plus(at(d), s.template(), m - 1), power(d)) < wires(m - 1, d))) return false;
+                if (exempt(d) || !caused(m, d) || !(wires(m, d) < 1)) continue;
+                Map<BuildingsTemplate, Long> before = capacity(m, d);
+                long units = before.getOrDefault(s.template(), 0L);
+                if (units > baseline(d).getOrDefault(s.template(), 0L)) {
+                    before = new LinkedHashMap<>(before);
+                    if (units == 1) before.remove(s.template()); else before.put(s.template(), units - 1);
+                }
+                if (!(servedAt(game, s.measure(), before, power(d)) < wires(m, d))) return false;
             }
             return true;
+        }
+
+        long allowedAtMost(long count) {
+            while (count > 0 && !allows(count)) count--;
+            return count;
         }
 
         /**
@@ -1676,11 +1774,11 @@ public final class AutoBuilder {
             java.util.TreeMap<Double, Double> r = new java.util.TreeMap<>();
             if (BuildAdvice.units(grid) == 0 || n < 1) return r;
             for (double d : dates(n)) {
-                if (exempt(d)) continue;
+                if (exempt(d) || !caused(n, d)) continue;
                 double[] standing = pair(Map.of(), d);
                 if (!(standing[0] < standing[1])) continue;
                 double[] read = pair(openWith(n, d), d);
-                double plantsShare = servedAt(game, s.measure(), BuildAdvice.plus(at(d), s.template(), n), power(d));
+                double plantsShare = servedAt(game, s.measure(), capacity(n, d), power(d));
                 double kw = Math.min(read[0], read[1] * Math.min(1, plantsShare));
                 if (kw > standing[0] + CARRY_EPS) r.put(d, kw);
             }
@@ -1855,9 +1953,7 @@ public final class AutoBuilder {
     private long wiresFinal(Game game, BuildAdvice.Suggestion s, long n) {
         if (s.measure().kind() != BuildAdvice.Kind.POWER || s.ahead() == null || n < 1 || wiresAt != null || wiresOffForTest) return n;
         Wires w = new Wires(game, s);
-        long m = n;
-        while (m > 0 && !w.allows(m)) m--;
-        return m;
+        return w.allowedAtMost(n);
     }
 
     /** The construction points an order of `count` of a suggestion puts on the crews: its buildings at the points their equipment takes and its works (R1e). */

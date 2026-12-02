@@ -7864,6 +7864,38 @@ public class BuildingManager {
         return wait == Double.MAX_VALUE ? Double.NaN : priorityWait(wait, siteOutput);
     }
 
+    /** A prefix of the combined old and prospective city site: full batch crew load and queue ahead, and the shared prefix clock. */
+    public double cityOrderUnitMonths(BuildingsTemplate t, long quantity, long unit, double siteOutput,
+                                      double points, double ownPoints) {
+        if (t == null || quantity < 1 || unit < 1) return 0;
+        if (!(siteOutput > 0)) return Double.NaN;
+        BuildingsStacks stack = getStack(t);
+        long on = stack == null ? 0 : Math.max(0, stack.getUnderConstruction());
+        unit = Math.min(unit, on + quantity);
+        double progress = on > 0 ? Math.max(0, stack.getConstructionProgress()) : 0;
+        ownPoints = Math.max(0, ownPoints);
+        points = Math.max(ownPoints, points);
+        double target = Math.max(0, (on > 0 ? stack.pointsOfFirst(Math.min(unit, on)) : 0) - progress
+                + points - ownPoints + ownPoints * Math.max(0, unit - on) / quantity);
+        double[] mine = { weightOf(t, on + quantity), target };
+        String key = ConstructionControl.keyOf(t);
+        java.util.Map<String, double[]> projected = quotedSites(t, quantity, points);
+        double floor = siteFloor(t, stack, quantity, ownPoints, progress, unit);
+        double wait;
+        if (!buildersFirstAfter(projected, t, quantity).isEmpty())
+            wait = firstWait(key, mine, on == 0, true, siteOutput, t, quantity, points);
+        else if (joined(t, quantity, points) != null)
+            wait = handWait(key, mine, on == 0, siteOutput, t, quantity, points);
+        else {
+            double totalWeight = 0;
+            for (double[] site : projected.values()) totalWeight += site[0];
+            java.util.Map<String, Double> rates = cappedWaitRates(projected, key, siteOutput, t, quantity, points);
+            wait = mine[0] > 0 ? rates == null ? target * totalWeight / (siteOutput * mine[0])
+                    : target / rates.get(key) : Double.NaN;
+        }
+        return wait == Double.MAX_VALUE ? Double.NaN : priorityWait(floored(wait, floor), siteOutput);
+    }
+
     /**
      * The soonest the first `units` on t's site can open with part of the site handed to the foreign crews (FC2b, G. ABROAD;
      * REV-PW9-G 5): the city's crews build no more of a site than it owes less the part abroad (homeOwedOf()), so the points of

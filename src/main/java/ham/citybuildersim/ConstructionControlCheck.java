@@ -891,6 +891,8 @@ public class ConstructionControlCheck {
             bm.getControl().setOrder(List.of(key));
             close("...and with the player's order" + at, bm.restartWait(kind, 1, owed, output), floor, 1e-12);
             bm.getControl().clearOrder();
+            double prospectiveFirst = bm.cityOrderUnitMonths(kind, 2, 1, output, 2 * points, 2 * points);
+            double prospectiveLast = bm.cityOrderUnitMonths(kind, 2, 2, output, 2 * points, 2 * points);
             bm.addStack(kind, 1, false);
             double after = bm.siteUnitMonthsAfter(kind, 1, output, kind, 1, points);
             bm.addStack(kind, 1, false);
@@ -908,10 +910,67 @@ public class ConstructionControlCheck {
             }
             out.printf("  %s: first quoted %.12f / opened %d, whole site %.12f / opened %d%n", kind.getName(), firstQuoted, firstOpened, quoted, months);
             assertTrue("...and its first unit actually opens in the quoted month" + at, firstOpened == (int) Math.ceil(firstQuoted - 1e-9));
+            assertTrue("a before-site batch's FIRST unit actually opens in its prospective quoted month" + at,
+                    firstOpened == (int) Math.ceil(prospectiveFirst - 1e-9));
+            assertTrue("a before-site batch's LAST unit actually opens in its prospective quoted month" + at,
+                    bm.getStack(kind).getUnderConstruction() == 0 && months == (int) Math.ceil(prospectiveLast - 1e-9));
             assertTrue("...and the isolated site actually opens in the quoted month" + at,
                     bm.getStack(kind).getUnderConstruction() == 0 && months == (int) Math.ceil(quoted));
         }
         assertTrue("fixture: the catalogue has kinds with a build time", kinds > 0);
+        prospectiveQueueReader(false);
+        prospectiveQueueReader(true);
+    }
+
+    /** The hand keeps School's whole wait ahead of every prefix, before a site and before adding to an existing one. */
+    static void prospectiveQueueReader(boolean oldSite) {
+        BuildingManager bm = new BuildingManager();
+        bm.initializeTemplates();
+        BuildingsTemplate school = bm.getTemplateByName("Middle School"), wind = bm.getTemplateByName("Wind Farm");
+        double schoolPoints = school.getConstructionPoints(), windPoints = wind.getConstructionPoints();
+        double leastCap = Math.min(schoolPoints / school.buildMonths(), windPoints / wind.buildMonths());
+        int output = Math.max(1, (int) Math.floor(leastCap / 4));
+        bm.addStack(school, 1, false);
+        bm.getStack(school).bookContract("City", 1, schoolPoints, 0, 0);
+        if (oldSite) { bm.addStack(wind, 2, false); bm.getStack(wind).bookContract("City", 1, 2 * windPoints, 0, 0); }
+        bm.getControl().setOrder(List.of(ConstructionControl.keyOf(school), ConstructionControl.keyOf(wind)));
+        long old = oldSite ? 2 : 0, total = old + 2;
+        String at = oldSite ? " (HAND two old Wind + two new)" : " (HAND two new Wind)";
+        double first = bm.cityOrderUnitMonths(wind, 2, 1, output, 2 * windPoints, 2 * windPoints);
+        double firstNew = bm.cityOrderUnitMonths(wind, 2, old + 1, output, 2 * windPoints, 2 * windPoints);
+        double last = bm.cityOrderUnitMonths(wind, 2, total, output, 2 * windPoints, 2 * windPoints);
+        double legacy = oldSite ? bm.siteUnitMonthsAfter(wind, 1, output, wind, 2, 2 * windPoints) : Double.NaN;
+        double legacyBaseline = oldSite ? bm.siteUnitMonths(wind, 1, output) : Double.NaN;
+        assertTrue("fixture: HAND School ahead, full extra batch and crew-dominated last-unit caps" + at,
+                output > 0 && output < leastCap && schoolPoints > 0 && windPoints > 0
+                && (bm.getStack(wind) == null ? 0 : bm.getStack(wind).getUnderConstruction()) == old);
+        bm.addStack(wind, 2, false);
+        bm.getStack(wind).bookContract("City", 1, 2 * windPoints, 0, 0);
+        double nativeLast = bm.siteUnitMonths(wind, total, output);
+        int months = 0, schoolOpened = 0;
+        int[] opened = new int[(int) total + 1];
+        while (bm.getStack(wind).getUnderConstruction() > 0 && months <= Math.ceil(nativeLast) + 1) {
+            bm.advanceConstruction(output);
+            months++;
+            if (schoolOpened == 0 && bm.getStack(school).getUnderConstruction() == 0) schoolOpened = months;
+            for (int unit = 1; unit <= total; unit++)
+                if (opened[unit] == 0 && bm.getStack(wind).getUnderConstruction() <= total - unit) opened[unit] = months;
+        }
+        out.printf("  %s: school opened %d; prospective first %.12f / actual %d, first new %.12f / actual %d, last %.12f / actual %d%n",
+                at, schoolOpened, first, opened[1], firstNew, opened[(int) old + 1], last, opened[(int) total]);
+        assertTrue("fixture: School really opens before the first Wind" + at, schoolOpened > 0 && opened[1] > schoolOpened);
+        assertTrue("the prospective first prefix keeps all queue-ahead work and opens in its quoted month" + at,
+                opened[1] == (int) Math.ceil(first - 1e-9));
+        assertTrue("the first NEW unit keeps the preceding site and School's full queue-ahead wait" + at,
+                opened[(int) old + 1] == (int) Math.ceil(firstNew - 1e-9));
+        assertTrue("the prospective final prefix actually opens in its quoted month" + at,
+                bm.getStack(wind).getUnderConstruction() == 0 && opened[(int) total] == (int) Math.ceil(last - 1e-9));
+        if (oldSite) {
+            assertTrue("the legacy existing-prefix reader also keeps School's full queue-ahead wait" + at,
+                    opened[1] == (int) Math.ceil(legacy - 1e-9));
+            assertTrue("the independent legacy baseline keeps the same full queue-ahead wait" + at,
+                    opened[1] == (int) Math.ceil(legacyBaseline - 1e-9));
+        }
     }
 
     static String fmt(double thousands) {
