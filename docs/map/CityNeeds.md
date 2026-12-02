@@ -1,4 +1,4 @@
-# CityNeeds.java - 1,618 lines · 83 methods · 33 constants · model
+# CityNeeds.java - 1,667 lines · 85 methods · 34 constants · model
 
 `ham/citybuildersim/CityNeeds.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -39,30 +39,30 @@
 > Reads the city; changes nothing. Every figure is a getter the screens
 > already read.
 
-**Uses:** [CareType](CareType.md) (55), [EducationType](EducationType.md) (40), [Game](Game.md) (32), [BuildAdvice](BuildAdvice.md) (12), [InfrastructureManager](InfrastructureManager.md) (6), [Education](Education.md) (6), [BuildingManager](BuildingManager.md) (6), [LandManager](LandManager.md) (6), [JobType](JobType.md) (6), [PopulationCohorts](PopulationCohorts.md) (5), [Formats](Formats.md) (4), [BuildingType](BuildingType.md) (4), [PopulationManager](PopulationManager.md) (4), [DebtManager](DebtManager.md) (3), [WageBand](WageBand.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (2), [SafetyType](SafetyType.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [BuildingsStacks](BuildingsStacks.md) (2), [PowerDispatch](PowerDispatch.md) (1), [Migration](Migration.md) (1), [EconomyManager](EconomyManager.md) (1), [Healthcare](Healthcare.md) (1), [Crime](Crime.md) (1), [Bank](Bank.md) (1), [BuildersShort](BuildersShort.md) (1), [Haulage](Haulage.md) (1), [Expectations](Expectations.md) (1), [PriceIndex](PriceIndex.md) (1)... and 10 more
+**Uses:** [CareType](CareType.md) (56), [EducationType](EducationType.md) (41), [Game](Game.md) (32), [BuildAdvice](BuildAdvice.md) (12), [InfrastructureManager](InfrastructureManager.md) (6), [Education](Education.md) (6), [BuildingManager](BuildingManager.md) (6), [LandManager](LandManager.md) (6), [JobType](JobType.md) (6), [PopulationCohorts](PopulationCohorts.md) (5), [Formats](Formats.md) (4), [BuildingType](BuildingType.md) (4), [PopulationManager](PopulationManager.md) (4), [DebtManager](DebtManager.md) (3), [WageBand](WageBand.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (2), [SafetyType](SafetyType.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [BuildingsStacks](BuildingsStacks.md) (2), [PowerDispatch](PowerDispatch.md) (1), [Migration](Migration.md) (1), [EconomyManager](EconomyManager.md) (1), [Healthcare](Healthcare.md) (1), [Crime](Crime.md) (1), [Bank](Bank.md) (1), [BuildersShort](BuildersShort.md) (1), [Haulage](Haulage.md) (1), [Expectations](Expectations.md) (1), [PriceIndex](PriceIndex.md) (1)... and 10 more
 
-**Used by (59):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [AskProceedsCheck](AskProceedsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [AutoBuilder](AutoBuilder.md), [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [BuildTiles](BuildTiles.md), [ChildcareCheck](ChildcareCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FinanceFigures](FinanceFigures.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HungerCheck](HungerCheck.md), [InfrastructureManager](InfrastructureManager.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandCheck](LandCheck.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [MapBench](MapBench.md), [MapBuildings](MapBuildings.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [NeedsBar](NeedsBar.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md), [NewUnitCheck](NewUnitCheck.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PlaytestFixCheck](PlaytestFixCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [RoadCheck](RoadCheck.md), [ServicesScreen](ServicesScreen.md), [StepsCheck](StepsCheck.md), [SummaryScreen](SummaryScreen.md), [TownGridCheck](TownGridCheck.md), [UserInterface](UserInterface.md), [UtilitiesHandler](UtilitiesHandler.md), [WaterCheck](WaterCheck.md), [ZoningViewCheck](ZoningViewCheck.md)
+**Used by (60):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [AskProceedsCheck](AskProceedsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [AutoBuilder](AutoBuilder.md), [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [BuildTiles](BuildTiles.md), [ChildcareCheck](ChildcareCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FinanceFigures](FinanceFigures.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HungerCheck](HungerCheck.md), [Inbox](Inbox.md), [InfrastructureManager](InfrastructureManager.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandCheck](LandCheck.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [MapBench](MapBench.md), [MapBuildings](MapBuildings.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [NeedsBar](NeedsBar.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md), [NewUnitCheck](NewUnitCheck.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PlaytestFixCheck](PlaytestFixCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [RoadCheck](RoadCheck.md), [ServicesScreen](ServicesScreen.md), [StepsCheck](StepsCheck.md), [SummaryScreen](SummaryScreen.md), [TownGridCheck](TownGridCheck.md), [UserInterface](UserInterface.md), [UtilitiesHandler](UtilitiesHandler.md), [WaterCheck](WaterCheck.md), [ZoningViewCheck](ZoningViewCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 256 | THE LINES. Per condition, not one rule, because the same percentage |
-| 383 | SERVED (0.7.41): ONE RULE FOR EVERY SERVICE GAUGE. Jerus, playing |
-| 598 | THE LIST |
-| 624 | · · the networks |
-| 670 | · · the care |
-| 719 | · · the schools |
-| 736 | · · and the schools above them |
-| 739 | · · the police |
-| 752 | · · the housing |
-| 755 | · · the food |
-| 758 | · · the ground |
-| 781 | · · the money |
-| 821 | · · the promises |
-| 1082 | THE NEEDS SIDEBAR'S CIRCLES (UX4, 2026-11-30). UX1's brief: "the needs |
-| 1210 | THE PIECES |
-| 1474 | · the student body the city would get and hire (0.7.51) |
+| 300 | THE LINES. Per condition, not one rule, because the same percentage |
+| 427 | SERVED (0.7.41): ONE RULE FOR EVERY SERVICE GAUGE. Jerus, playing |
+| 645 | THE LIST |
+| 671 | · · the networks |
+| 718 | · · the care |
+| 767 | · · the schools |
+| 784 | · · and the schools above them |
+| 787 | · · the police |
+| 800 | · · the housing |
+| 803 | · · the food |
+| 806 | · · the ground |
+| 829 | · · the money |
+| 869 | · · the promises |
+| 1130 | THE NEEDS SIDEBAR'S CIRCLES (UX4, 2026-11-30). UX1's brief: "the needs |
+| 1259 | THE PIECES |
+| 1523 | · the student body the city would get and hire (0.7.51) |
 
 ## Enum constants
 
@@ -111,195 +111,198 @@
 | 79 | `CityNeeds.Go.FOOD_PROMISE` | Policy › Promises › Food (HG1): FOOD when the people could not pay for a basket. |
 | 81 | `CityNeeds.Go.JOBS` | The People page (UX4): the drawer's OUT OF WORK door, and the sidebar's Jobs circle. |
 | 83 | `CityNeeds.Go.FREIGHT` | Infrastructure › Freight (UX4): the sidebar's Freight circle. |
-| 1097 | `CityNeeds.Area.PEOPLE` |  |
-| 1097 | `CityNeeds.Area.SERVICES` |  |
-| 1097 | `CityNeeds.Area.GROUND` |  |
-| 1101 | `CityNeeds.Circle.HOMES` |  |
-| 1101 | `CityNeeds.Circle.JOBS` |  |
-| 1101 | `CityNeeds.Circle.FOOD` |  |
-| 1102 | `CityNeeds.Circle.POWER` |  |
-| 1102 | `CityNeeds.Circle.WATER` |  |
-| 1103 | `CityNeeds.Circle.HEALTH` |  |
-| 1104 | `CityNeeds.Circle.SCHOOLS` |  |
-| 1105 | `CityNeeds.Circle.SAFETY` |  |
-| 1106 | `CityNeeds.Circle.STREETS` |  |
-| 1106 | `CityNeeds.Circle.FREIGHT` |  |
-| 1107 | `CityNeeds.Circle.LAND` |  |
+| 1145 | `CityNeeds.Area.PEOPLE` |  |
+| 1145 | `CityNeeds.Area.SERVICES` |  |
+| 1145 | `CityNeeds.Area.GROUND` |  |
+| 1149 | `CityNeeds.Circle.HOMES` |  |
+| 1149 | `CityNeeds.Circle.JOBS` |  |
+| 1149 | `CityNeeds.Circle.FOOD` |  |
+| 1150 | `CityNeeds.Circle.POWER` |  |
+| 1150 | `CityNeeds.Circle.WATER` |  |
+| 1151 | `CityNeeds.Circle.HEALTH` |  |
+| 1152 | `CityNeeds.Circle.SCHOOLS` |  |
+| 1153 | `CityNeeds.Circle.SAFETY` |  |
+| 1154 | `CityNeeds.Circle.STREETS` |  |
+| 1154 | `CityNeeds.Circle.FREIGHT` |  |
+| 1155 | `CityNeeds.Circle.LAND` |  |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 241 | `CityNeeds.PLAIN` | `new Words() { @ Override public String people(double count) { return Formats....` | The same four shapes without the toolkit (Formats), for a harness and a log. |
-| 263 | `CityNeeds.NETWORK_YELLOW` | `.75, NETWORK_RED = 1` | A network is listed from three-quarters of its capacity, red once it is over. |
-| 266 | `CityNeeds.POWER_YELLOW` | `1 /(1 + PowerDispatch.RESERVE)` | Power is listed once its firm supply leaves less than the reserve test's margin over the year's peak hour (PW3: 1 / (1 + PowerDispatch.RESERVE)), red once the peak hour is not covered (NETWORK_RED). |
-| 279 | `CityNeeds.HIGHWAY_MIN_FILL` | `.60` | THE HIGHWAYS ARE LISTED (FR7, 2026-10-18) once the through trips with no highway to take them would fill this share of one more highway at free flow: a highway is not built to stand idle, the railway's rule (Freight.M... |
-| 282 | `CityNeeds.HIGHWAY_RED_FILL` | `1.0` | ...and red once those trips would fill a whole highway: a highway's worth of through traffic is on the streets. |
-| 285 | `CityNeeds.GENERAL_YELLOW` | `.80, GENERAL_RED =.50` | General care is watched hardest: it moves the sick rate. |
-| 288 | `CityNeeds.OTHER_CARE_YELLOW` | `.70, OTHER_CARE_RED =.40` | Childcare and senior care kill at the ends of life; a young city legitimately has neither for a while. |
-| 291 | `CityNeeds.PLOTS_WATCHED` | `120` | Burial plots are watched once fewer than this many months are left. |
-| 293 | `CityNeeds.PLOTS_YELLOW` | `24, PLOTS_RED = 6` | ...listed under two years of plots, red under six months. |
-| 296 | `CityNeeds.SCHOOLS_YELLOW` | `.90, SCHOOLS_RED =.60` | The basic ladder's bottleneck, its coverage (read as served since 0.7.41; "taught" until then). |
-| 299 | `CityNeeds.SEATS_YELLOW` | `1.05, SEATS_RED = 2` | A school above the ladder: who would come and be hired (wanted(), 0.7.51; who would come until then) over its seats. |
-| 302 | `CityNeeds.SEATS_FLOOR` | `25` | A class's worth: fewer students than this the city would get and hire (would-be students until 0.7.51) and a school is not a row (measured: 3 would-be law students in a city of 1,650). |
-| 305 | `CityNeeds.CRIME_YELLOW` | `1.2, CRIME_RED = 1.5` | Crime against Canada's rate. |
-| 308 | `CityNeeds.CELLS_YELLOW` | `1, CELLS_RED = 25` | The caught, not held. |
-| 315 | `CityNeeds.HUNGER_YELLOW` | `.04, HUNGER_RED =.20` | The share of the people going short of food (HG1, HouseholdBalance.getHungerRate()): listed from a developed country's very-low-food-security share (USDA ERS, 4.1% of US households in 2019), red from the famine line's... |
-| 322 | `CityNeeds.JOBLESS_SHORT` | `.03, JOBLESS_HIGH =.07, JOBLESS_FAR = Migration.ARRIVALS_STOP_OUT_OF_WORK` | The share of the labour force out of work (UX4; the People page's lines until then): under JOBLESS_SHORT nobody is spare and the next building goes unstaffed, over JOBLESS_HIGH is high (Toronto runs 8.0% and Madrid 9.... |
-| 330 | `CityNeeds.FREIGHT_RED` | `.50` | The share of the city's own tonnes the trucks carry at or under which the sidebar's Freight circle is red (UX4): half of them left standing. |
-| 338 | `CityNeeds.SICK_YELLOW` | `.06, SICK_RED =.12` | The sick rate, the share of the workforce off sick (0.7.28): the left panel's OFF SICK lines (SummaryScreen's literals until then), here so the Services screen colours the same figure by the same lines. |
-| 347 | `CityNeeds.FALLS_DUE_MONTHS` | `3` | FALLS DUE (0.7.24): paper due within this many months is red, as the bottom strip drew its maturity chip until it left the frame (its maturity chip, FinancesScreen's until 0.7.32 and its urgency() since: gap <= 3 red,... |
-| 355 | `CityNeeds.FALLS_DUE_SOON_MONTHS` | `12` | ...and paper due within this many months is amber: the strip's other rule (gap <= 12), named in 0.7.32 so the Finances tab's NEXT DUE, its book and its strip colour a maturity by one line. |
-| 365 | `CityNeeds.SERVICE_FELT` | `.12, SERVICE_CONSTRAINED =.25` | DEBT SERVICE, A SHARE OF THE TAKE (0.7.32): what the city pays its lenders against what it collects is comfortable under SERVICE_FELT, felt from there, and constrained past SERVICE_CONSTRAINED - the bands the Finances... |
-| 375 | `CityNeeds.YEAR_WALL` | `.5` | A WALL ON THE LADDER (0.7.32): a calendar year whose payments - coupons and principal - pass this share of a year of revenue is one a city meets by refinancing before it arrives. |
-| 416 | `CityNeeds.SERVED` | `"served", SHORT = "short", TIGHT = "tight", ENOUGH = "enough"` | The gauges' words (0.7.41), the same on every screen: what the figure is, and its verdict's three words. |
-| 419 | `CityNeeds.AT_THE_PEAK_HOUR` | `" at the peak hour"` | What the POWER row's share is read at (PW1; PW3 the year's peak hour): the firm supply against the peak hour's draw, not the month's average, so "48% served at the peak hour". |
-| 422 | `CityNeeds.BY_THE_WIRES` | `" by the wires"` | What the POWER row adds after AT_THE_PEAK_HOUR when the wires, not the plants, are what serves the least of the peak. |
-| 489 | `CityNeeds.SHORT_ARC` | `.95` | The most of its ring a short need draws (UX4): what is left open is a gap the eye takes for one on the sidebar's small circles. |
-| 502 | `CityNeeds.SERVED_AS_MULTIPLE` | `5` | From this served share up (5 = five times what is asked) a share prints as a multiple, "30×", not a per cent: in a town of 40 a power plant read 13333% served (PT1). |
-| 901 | `CityNeeds.GROUND_YELLOW` | `LandManager.BLOCK_SQ_FT` | Free ground under which NEEDS YOU lists the GROUND row: a block, 100,000 sq ft. |
-| 904 | `CityNeeds.TRUST_RED` | `.5` | Trust in the central bank under which a fall is red in the PRICES row: half - under it, what people expect is more recent prices than the bank's target. |
-| 964 | `CityNeeds.NOBODY_MEASURED` | `"nobody measured yet", MEASURED_FED = "everybody measured fed"` | FOOD's reading while no sale has measured anybody (REV-MKR2); and where it measured some, and all of those ate. |
-| 1156 | `CityNeeds.FIGURE` | `12` | The most characters a circle's figure has: what the sidebar holds beside a circle uncut. |
-| 1302 | `CityNeeds.CRIME_BENCHMARK` | `1` | Canada's rate, which Crime.getRateVsCanada() counts in: a city above it is not doing well, whether or not NEEDS YOU lists it yet (CRIME_YELLOW). |
-| 1477 | `CityNeeds.FIRST_SCHOOL_SHARE` | `BuildAdvice.FIRST_WORK_SHARE` | A first school above the ladder is listed once the students it would get and hire fill this share of the smallest that teaches it - the firms' first-plant share (Materials.FIRST_PLANT_UTILISATION, Agriculture.FIRST_FA... |
+| 285 | `CityNeeds.PLAIN` | `new Words() { @ Override public String people(double count) { return Formats....` | The same four shapes without the toolkit (Formats), for a harness and a log. |
+| 307 | `CityNeeds.NETWORK_YELLOW` | `.75, NETWORK_RED = 1` | A network is listed from three-quarters of its capacity, red once it is over. |
+| 310 | `CityNeeds.POWER_YELLOW` | `1 /(1 + PowerDispatch.RESERVE)` | Power is listed once its firm supply leaves less than the reserve test's margin over the year's peak hour (PW3: 1 / (1 + PowerDispatch.RESERVE)), red once the peak hour is not covered (NETWORK_RED). |
+| 323 | `CityNeeds.HIGHWAY_MIN_FILL` | `.60` | THE HIGHWAYS ARE LISTED (FR7, 2026-10-18) once the through trips with no highway to take them would fill this share of one more highway at free flow: a highway is not built to stand idle, the railway's rule (Freight.M... |
+| 326 | `CityNeeds.HIGHWAY_RED_FILL` | `1.0` | ...and red once those trips would fill a whole highway: a highway's worth of through traffic is on the streets. |
+| 329 | `CityNeeds.GENERAL_YELLOW` | `.80, GENERAL_RED =.50` | General care is watched hardest: it moves the sick rate. |
+| 332 | `CityNeeds.OTHER_CARE_YELLOW` | `.70, OTHER_CARE_RED =.40` | Childcare and senior care kill at the ends of life; a young city legitimately has neither for a while. |
+| 335 | `CityNeeds.PLOTS_WATCHED` | `120` | Burial plots are watched once fewer than this many months are left. |
+| 337 | `CityNeeds.PLOTS_YELLOW` | `24, PLOTS_RED = 6` | ...listed under two years of plots, red under six months. |
+| 340 | `CityNeeds.SCHOOLS_YELLOW` | `.90, SCHOOLS_RED =.60` | The basic ladder's bottleneck, its coverage (read as served since 0.7.41; "taught" until then). |
+| 343 | `CityNeeds.SEATS_YELLOW` | `1.05, SEATS_RED = 2` | A school above the ladder: who would come and be hired (wanted(), 0.7.51; who would come until then) over its seats. |
+| 346 | `CityNeeds.SEATS_FLOOR` | `25` | A class's worth: fewer students than this the city would get and hire (would-be students until 0.7.51) and a school is not a row (measured: 3 would-be law students in a city of 1,650). |
+| 349 | `CityNeeds.CRIME_YELLOW` | `1.2, CRIME_RED = 1.5` | Crime against Canada's rate. |
+| 352 | `CityNeeds.CELLS_YELLOW` | `1, CELLS_RED = 25` | The caught, not held. |
+| 359 | `CityNeeds.HUNGER_YELLOW` | `.04, HUNGER_RED =.20` | The share of the people going short of food (HG1, HouseholdBalance.getHungerRate()): listed from a developed country's very-low-food-security share (USDA ERS, 4.1% of US households in 2019), red from the famine line's... |
+| 366 | `CityNeeds.JOBLESS_SHORT` | `.03, JOBLESS_HIGH =.07, JOBLESS_FAR = Migration.ARRIVALS_STOP_OUT_OF_WORK` | The share of the labour force out of work (UX4; the People page's lines until then): under JOBLESS_SHORT nobody is spare and the next building goes unstaffed, over JOBLESS_HIGH is high (Toronto runs 8.0% and Madrid 9.... |
+| 374 | `CityNeeds.FREIGHT_RED` | `.50` | The share of the city's own tonnes the trucks carry at or under which the sidebar's Freight circle is red (UX4): half of them left standing. |
+| 382 | `CityNeeds.SICK_YELLOW` | `.06, SICK_RED =.12` | The sick rate, the share of the workforce off sick (0.7.28): the left panel's OFF SICK lines (SummaryScreen's literals until then), here so the Services screen colours the same figure by the same lines. |
+| 391 | `CityNeeds.FALLS_DUE_MONTHS` | `3` | FALLS DUE (0.7.24): paper due within this many months is red, as the bottom strip drew its maturity chip until it left the frame (its maturity chip, FinancesScreen's until 0.7.32 and its urgency() since: gap <= 3 red,... |
+| 399 | `CityNeeds.FALLS_DUE_SOON_MONTHS` | `12` | ...and paper due within this many months is amber: the strip's other rule (gap <= 12), named in 0.7.32 so the Finances tab's NEXT DUE, its book and its strip colour a maturity by one line. |
+| 409 | `CityNeeds.SERVICE_FELT` | `.12, SERVICE_CONSTRAINED =.25` | DEBT SERVICE, A SHARE OF THE TAKE (0.7.32): what the city pays its lenders against what it collects is comfortable under SERVICE_FELT, felt from there, and constrained past SERVICE_CONSTRAINED - the bands the Finances... |
+| 419 | `CityNeeds.YEAR_WALL` | `.5` | A WALL ON THE LADDER (0.7.32): a calendar year whose payments - coupons and principal - pass this share of a year of revenue is one a city meets by refinancing before it arrives. |
+| 460 | `CityNeeds.SERVED` | `"served", SHORT = "short", TIGHT = "tight", ENOUGH = "enough"` | The gauges' words (0.7.41), the same on every screen: what the figure is, and its verdict's three words. |
+| 463 | `CityNeeds.AT_THE_PEAK_HOUR` | `" at the peak hour"` | What the POWER row's share is read at (PW1; PW3 the year's peak hour): the firm supply against the peak hour's draw, not the month's average, so "48% served at the peak hour". |
+| 466 | `CityNeeds.BY_THE_WIRES` | `" by the wires"` | What the POWER row adds after AT_THE_PEAK_HOUR when the wires, not the plants, are what serves the least of the peak. |
+| 469 | `CityNeeds.OF_THE_MONTH` | `" of the month's load delivered"` | What the POWER row's other share is (UX9, the page's; the row's since UX17): the load asked at the grid that the month's dispatch delivered. |
+| 536 | `CityNeeds.SHORT_ARC` | `.95` | The most of its ring a short need draws (UX4): what is left open is a gap the eye takes for one on the sidebar's small circles. |
+| 549 | `CityNeeds.SERVED_AS_MULTIPLE` | `5` | From this served share up (5 = five times what is asked) a share prints as a multiple, "30×", not a per cent: in a town of 40 a power plant read 13333% served (PT1). |
+| 949 | `CityNeeds.GROUND_YELLOW` | `LandManager.BLOCK_SQ_FT` | Free ground under which NEEDS YOU lists the GROUND row: a block, 100,000 sq ft. |
+| 952 | `CityNeeds.TRUST_RED` | `.5` | Trust in the central bank under which a fall is red in the PRICES row: half - under it, what people expect is more recent prices than the bank's target. |
+| 1012 | `CityNeeds.NOBODY_MEASURED` | `"nobody measured yet", MEASURED_FED = "everybody measured fed"` | FOOD's reading while no sale has measured anybody (REV-MKR2); and where it measured some, and all of those ate. |
+| 1204 | `CityNeeds.FIGURE` | `12` | The most characters a circle's figure has: what the sidebar holds beside a circle uncut. |
+| 1351 | `CityNeeds.CRIME_BENCHMARK` | `1` | Canada's rate, which Crime.getRateVsCanada() counts in: a city above it is not doing well, whether or not NEEDS YOU lists it yet (CRIME_YELLOW). |
+| 1526 | `CityNeeds.FIRST_SCHOOL_SHARE` | `BuildAdvice.FIRST_WORK_SHARE` | A first school above the ladder is listed once the students it would get and hire fill this share of the smallest that teaches it - the firms' first-plant share (Materials.FIRST_PLANT_UTILISATION, Agriculture.FIRST_FA... |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 1109 | `private final String word` |  |
-| 1110 | `private final Area area` |  |
-| 1111 | `private final java.util.Set<Kind> kinds` |  |
-| 1389 | `private final Game game` |  |
-| 1390 | `private BuildingManager.Plan plan` |  |
+| 1157 | `private final String word` |  |
+| 1158 | `private final Area area` |  |
+| 1159 | `private final java.util.Set<Kind> kinds` |  |
+| 1438 | `private final Game game` |  |
+| 1439 | `private BuildingManager.Plan plan` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 46 | 1573 | **type** `public final class CityNeeds` | NEEDS YOU, measured: everything with a lever, each against its own line, in the order a city is built - the list the left panel's Summary prints, the header's "Needs you" chip counts, and the Build tab's overview and ... |
+| 46 | 1622 | **type** `public final class CityNeeds` | NEEDS YOU, measured: everything with a lever, each against its own line, in the order a city is built - the list the left panel's Summary prints, the header's "Needs you" chip counts, and the Build tab's overview and ... |
 | 48 | 1 | `private CityNeeds()` |  |
 | 51 | 18 | **type** `public enum Kind` | What a need is about - the measure the Build tab's advice and rings read. |
 | 67 | 1 | `public boolean listed()` _(in CityNeeds.Kind)_ | Whether it is a kind of the list's (measure()): all but the sidebar's own two. |
 | 71 | 14 | **type** `public enum Go` | Where a need's fix is: the screen its row opens. |
-| 120 | 107 | **type** `public record Need(String label, String reading, int level, double near, Kind kind, Go go, CareType care, E...` | One thing being watched. |
-| 126 | 7 | `public Need(String label, String reading, int level, double near, Kind kind, Go go, CareType care, EducationType school, double...` _(in CityNeeds.Need)_ | A need that reads no wires: every row but a POWER row the wires bind. |
-| 135 | 9 | `public boolean cityBuilds()` _(in CityNeeds.Need)_ | A need the city answers with a building of its own (BuildAdvice): roads, care, schools, police, cells, power and water. |
-| 151 | 14 | `public Served served()` _(in CityNeeds.Need)_ | What the row's figure serves, read the one way (0.7.41), for the rows that are a supply against a demand - power, water, the road, care and the schools - or null for the rest. |
-| 183 | 15 | `public Served met()` _(in CityNeeds.Need)_ | THE ONE VERDICT, for every kind with a share (UX4): how much of the need is met, the state and the word - a served row's own (served()); for the rest the row's level over the share its line asks, so a ring is full exa... |
-| 205 | 4 | `public int verdictLevel()` _(in CityNeeds.Need)_ | The row's colour on a screen (0.7.41): its verdict's (met(); a served row's alone until UX4), so a gauge and its row read one colour everywhere; the level of a row with no share. |
-| 210 | 4 | `Need withOnSite(String moreReading, long units, double months, int newLevel)` _(in CityNeeds.Need)_ |  |
-| 216 | 4 | `Need withPair(double have, double asked)` _(in CityNeeds.Need)_ | The same row with its pair (UX4): what met() reads of a flag, and of a row built with none. |
-| 222 | 4 | `Need byTheWires()` _(in CityNeeds.Need)_ | The same row read by the wires: powerPeak()'s answer, set on the POWER row after network() has built it. |
-| 233 | 6 | **type** `public interface Words` | How the interface writes a figure, passed in so the readings are its own: a headcount, an amount of money in the model's thousands, a short number for a narrow cell, and a build time. |
-| 234 | 1 | `String people(double count)` _(in CityNeeds.Words)_ |  |
-| 235 | 1 | `String money(double thousands)` _(in CityNeeds.Words)_ |  |
-| 236 | 1 | `String shortNumber(double value)` _(in CityNeeds.Words)_ |  |
-| 237 | 1 | `String monthsWait(double months)` _(in CityNeeds.Words)_ |  |
+| 124 | 147 | **type** `public record Need(String label, String reading, int level, double near, Kind kind, Go go, CareType care, E...` | One thing being watched. |
+| 130 | 7 | `public Need(String label, String reading, int level, double near, Kind kind, Go go, CareType care, EducationType school, double...` _(in CityNeeds.Need)_ | A need as it is first struck: nothing on site has eased it, and no month's dispatch is read. |
+| 139 | 7 | `public Need(String label, String reading, int level, double near, Kind kind, Go go, CareType care, EducationType school, double...` _(in CityNeeds.Need)_ | A need that reads no wires: every row but a POWER row the wires bind. |
+| 148 | 9 | `public boolean cityBuilds()` _(in CityNeeds.Need)_ | A need the city answers with a building of its own (BuildAdvice): roads, care, schools, police, cells, power and water. |
+| 164 | 16 | `public Served served()` _(in CityNeeds.Need)_ | What the row's figure serves, read the one way (0.7.41), for the rows that are a supply against a demand - power, water, the road, care and the schools - or null for the rest. |
+| 214 | 17 | `public Served met()` _(in CityNeeds.Need)_ | THE ONE VERDICT, for every kind with a share (UX4): how much of the need is met, the state and the word - a served row's own (served()); for the rest the level its figure was struck at over the share its line asks: |
+| 238 | 4 | `public int verdictLevel()` _(in CityNeeds.Need)_ | The row's colour on a screen (0.7.41): its verdict's (met(); a served row's alone until UX4), so a gauge and its row read one colour everywhere; the level of a row with no share. |
+| 243 | 4 | `Need withOnSite(String moreReading, long units, double months, int newLevel)` _(in CityNeeds.Need)_ |  |
+| 249 | 4 | `Need withPair(double have, double asked)` _(in CityNeeds.Need)_ | The same row with its pair (UX4): what met() reads of a flag, and of a row built with none. |
+| 255 | 4 | `Need byTheWires()` _(in CityNeeds.Need)_ | The same row read by the wires: powerPeak()'s answer, set on the POWER row after network() has built it. |
+| 264 | 6 | `Need withDelivered(double share)` _(in CityNeeds.Need)_ | The POWER row with the share of the month's load its dispatch delivered (UX17), said first in its reading where it is the smaller of that and the peak hour's. |
+| 277 | 6 | **type** `public interface Words` | How the interface writes a figure, passed in so the readings are its own: a headcount, an amount of money in the model's thousands, a short number for a narrow cell, and a build time. |
+| 278 | 1 | `String people(double count)` _(in CityNeeds.Words)_ |  |
+| 279 | 1 | `String money(double thousands)` _(in CityNeeds.Words)_ |  |
+| 280 | 1 | `String shortNumber(double value)` _(in CityNeeds.Words)_ |  |
+| 281 | 1 | `String monthsWait(double months)` _(in CityNeeds.Words)_ |  |
 
-### THE LINES. Per condition, not one rule, because the same percentage (lines 256-382)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 269 | 1 | `public static double networkYellow(Kind kind)` | A network's yellow line: power's the reserve test's (PW3), water's the quarter in hand. |
-| 325 | 3 | `public static int joblessLevel(double jobless)` | The verdict on a share out of work (UX4): 0 a healthy slack, 1 high or nobody spare, 2 far too many - strictly past each line, as the People page always struck it. |
-| 378 | 4 | `public static int serviceLevel(double share)` | A debt-service share's band (0.7.32): 0 comfortable, 1 felt, 2 constrained; a share that is not a number is comfortable. |
-
-### SERVED (0.7.41): ONE RULE FOR EVERY SERVICE GAUGE. Jerus, playing (lines 383-597)
+### THE LINES. Per condition, not one rule, because the same percentage (lines 300-426)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 429 | 1 | **type** `public record PowerPeak(double supply, double demand, boolean wires)` | The pair the POWER row reads: supply and demand in kW at the peak hour, and whether they are the wires'. |
-| 437 | 7 | `public static PowerPeak powerPeak(Game game)` | ASH1 finding 1: the POWER row's pair is the lesser of the plants and the wires. |
-| 451 | 36 | **type** `public record Served(double share, int level, String word)` | One gauge, read the one way (0.7.41): its share served - supply over demand, unclamped, +∞ when nothing is asked of it - its verdict's level (0 green, 1 amber, 2 red; -1 none, for a gauge no line judges) and its word ... |
-| 453 | 1 | `public boolean enough()` _(in CityNeeds.Served)_ | Green: 100% or more and off NEEDS YOU's list. |
-| 462 | 4 | `public String words()` _(in CityNeeds.Served)_ | The words under its ring, the same on every screen (UX4): "served, enough", "served, tight", or "short" - never "served" under a ring that is short ("served, short" until then), nor where what is served is under the w... |
-| 468 | 1 | `public String figure()` _(in CityNeeds.Served)_ | ...and the figure in it (UX4): its share, or a dash where a share under 100% is enough (no highway is wanted yet), so no full green ring reads 0%. |
-| 471 | 4 | `public String opens()` _(in CityNeeds.Served)_ | ...and those words before a line's own, " · " between them; nothing where it has none. |
-| 481 | 5 | `public double arc()` _(in CityNeeds.Served)_ | How much of its ring is drawn (UX4), 0 to 1: all of it while the need is met, its share while it is short - at most SHORT_ARC, so a ring at 99.8% shows its gap and is not read as a full one. |
-| 492 | 4 | `public static double servedShare(double supply, double demand)` | Supply over demand, unclamped (0.7.41): nothing asked of it is all of it met, +∞; nothing supplying a demand is nothing, 0. |
-| 510 | 6 | `public static String servedPct(double share)` | A served share as a whole per cent, "62%", or from SERVED_AS_MULTIPLE up as a multiple, "30×", or a dash for one that is not a finite number (nothing asked of it). |
-| 524 | 5 | `public static Served served(double share, double offList, double red)` | The verdict on a served share against two lines in served terms (0.7.41): green past `offList` (strictly, as NEEDS YOU lists a row at its line) and at 100% or more; red at or under `red` and under 100% (UX4); amber be... |
-| 531 | 3 | `public static Served unjudged(double share)` | ...and a share no line judges (transit; a school above the ladder NEEDS YOU does not list, listsSchool()): no colour, no word. |
-| 542 | 17 | `public static double[] servedLines(Kind kind, CareType care)` | A served kind's two lines in served terms (0.7.41), {off the list past this, red at or under this} - NEEDS YOU's own lines turned over where its figure was a load (a network, the road) or a crowd (who would come and b... |
-| 570 | 6 | `public static Served highwayVerdict(double share, double fill)` | The through need's verdict (FR7, 2026-10-18), read from the row's own level: a highway is not built to stand idle, so the through trips the streets carry are enough while they would fill under HIGHWAY_MIN_FILL of one ... |
-| 578 | 4 | `public static Served verdict(Kind kind, CareType care, double share)` | The one verdict on a served share of one of NEEDS YOU's served kinds (0.7.41); null for a kind that is not a supply against a demand (and for the highways, whose verdict is highwayVerdict()'s). |
-| 592 | 5 | `public static String freshLimitLine(UtilitiesHandler utilities)` | THE FRESH WATER LIMIT'S LINE (0.7.59, batch J2): what the Services page says under the water when the city's lakes and river hold its plants back - "fresh water limit: 62% of the plants' nameplate idle · buy lake or r... |
+| 313 | 1 | `public static double networkYellow(Kind kind)` | A network's yellow line: power's the reserve test's (PW3), water's the quarter in hand. |
+| 369 | 3 | `public static int joblessLevel(double jobless)` | The verdict on a share out of work (UX4): 0 a healthy slack, 1 high or nobody spare, 2 far too many - strictly past each line, as the People page always struck it. |
+| 422 | 4 | `public static int serviceLevel(double share)` | A debt-service share's band (0.7.32): 0 comfortable, 1 felt, 2 constrained; a share that is not a number is comfortable. |
 
-### THE LIST (lines 598-1081)
+### SERVED (0.7.41): ONE RULE FOR EVERY SERVICE GAUGE. Jerus, playing (lines 427-644)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 607 | 242 | `public static List<Need> measure(Game game, Words w)` | Everything with a lever, measured against its own line, in the order it is read - the fine ones too, because "next to watch" on a healthy city is the nearest of them. |
-| 854 | 1 | `public static Need homes(Game game, Words w)` | The HOMES row on its own (UX4), as measure() lists it: what the People page colours the homes by, so it and NEEDS YOU agree. |
-| 856 | 11 | `private static Need homes(Game game, Words w, SitePace pace)` |  |
-| 873 | 10 | `public static Need jobs(Game game)` | The people out of work (UX4): the sidebar's Jobs circle, and the one verdict on the figure for every screen that shows it (joblessLevel()). |
-| 889 | 10 | `public static Need freight(Game game)` | The city's own haulage (UX4): the share of the tonnes it moves between its businesses that the trucks, and the teams before them, can carry (Haulage.getShare()) - the sidebar's Freight circle. |
-| 922 | 25 | `public static Need prices(Game game)` | PRICES (0.7.45; the UI spec's D2): whether the city still believes the central bank. |
-| 955 | 1 | `public static Need food(Game game)` | FOOD (HG1, 2026-11-28): the share of the people going short of food (HouseholdBalance.getHungerRate()) against HUNGER_YELLOW and HUNGER_RED. |
-| 958 | 4 | `public static String unmeasured(HouseholdBalance households)` | The people here the last sale measured nothing of (REV-MKR2), in words, or no words where it is nobody. |
-| 967 | 16 | `static Need food(HouseholdBalance households)` | FOOD off the households alone. |
-| 1000 | 14 | `public static Need ground(Game game, Words w)` | The GROUND row on its own (0.7.26), as measure() lists it: what the land office's GROUND FREE, Build's LAND FREE and the left panel's land colour themselves by, so the three and NEEDS YOU agree - none of them reads th... |
-| 1023 | 18 | `public static String zonesHoldWords(Game game)` | What the zones hold that the homes may not build on, as the GROUND row names it once it is listed (0.7.109, batch Z2; the zoning study's NEEDS YOU line): every zone's held ground but the landlords' own (Real Estate's ... |
-| 1048 | 6 | `public static List<Need> biting(List<Need> all)` | NEEDS YOU: what is near a line or past one, red above yellow - and inside a tier the order they were measured in, which is the order a city is built. |
-| 1056 | 3 | `public static List<Need> needsYou(Game game)` | NEEDS YOU for this city, in the panel's order. |
-| 1066 | 15 | `public static Need least(List<Need> all, java.util.function.Predicate<Need> of)` | The need that speaks for a group of them (UX4): the worst verdict, of equals the least met, of those the first in order - what a sidebar circle, a Build tile and a Services system show when several needs share them, s... |
+| 476 | 1 | **type** `public record PowerPeak(double supply, double demand, boolean wires)` | The pair the POWER row reads: supply and demand in kW at the peak hour, and whether they are the wires'. |
+| 484 | 7 | `public static PowerPeak powerPeak(Game game)` | ASH1 finding 1: the POWER row's pair is the lesser of the plants and the wires. |
+| 498 | 36 | **type** `public record Served(double share, int level, String word)` | One gauge, read the one way (0.7.41): its share served - supply over demand, unclamped, +∞ when nothing is asked of it - its verdict's level (0 green, 1 amber, 2 red; -1 none, for a gauge no line judges) and its word ... |
+| 500 | 1 | `public boolean enough()` _(in CityNeeds.Served)_ | Green: 100% or more and off NEEDS YOU's list. |
+| 509 | 4 | `public String words()` _(in CityNeeds.Served)_ | The words under its ring, the same on every screen (UX4): "served, enough", "served, tight", or "short" - never "served" under a ring that is short ("served, short" until then), nor where what is served is under the w... |
+| 515 | 1 | `public String figure()` _(in CityNeeds.Served)_ | ...and the figure in it (UX4): its share, or a dash where a share under 100% is enough (no highway is wanted yet), so no full green ring reads 0%. |
+| 518 | 4 | `public String opens()` _(in CityNeeds.Served)_ | ...and those words before a line's own, " · " between them; nothing where it has none. |
+| 528 | 5 | `public double arc()` _(in CityNeeds.Served)_ | How much of its ring is drawn (UX4), 0 to 1: all of it while the need is met, its share while it is short - at most SHORT_ARC, so a ring at 99.8% shows its gap and is not read as a full one. |
+| 539 | 4 | `public static double servedShare(double supply, double demand)` | Supply over demand, unclamped (0.7.41): nothing asked of it is all of it met, +∞; nothing supplying a demand is nothing, 0. |
+| 557 | 6 | `public static String servedPct(double share)` | A served share as a whole per cent, "62%", or from SERVED_AS_MULTIPLE up as a multiple, "30×", or a dash for one that is not a finite number (nothing asked of it). |
+| 571 | 5 | `public static Served served(double share, double offList, double red)` | The verdict on a served share against two lines in served terms (0.7.41): green past `offList` (strictly, as NEEDS YOU lists a row at its line) and at 100% or more; red at or under `red` and under 100% (UX4); amber be... |
+| 578 | 3 | `public static Served unjudged(double share)` | ...and a share no line judges (transit; a school above the ladder NEEDS YOU does not list, listsSchool()): no colour, no word. |
+| 589 | 17 | `public static double[] servedLines(Kind kind, CareType care)` | A served kind's two lines in served terms (0.7.41), {off the list past this, red at or under this} - NEEDS YOU's own lines turned over where its figure was a load (a network, the road) or a crowd (who would come and b... |
+| 617 | 6 | `public static Served highwayVerdict(double share, double fill)` | The through need's verdict (FR7, 2026-10-18), read from the row's own level: a highway is not built to stand idle, so the through trips the streets carry are enough while they would fill under HIGHWAY_MIN_FILL of one ... |
+| 625 | 4 | `public static Served verdict(Kind kind, CareType care, double share)` | The one verdict on a served share of one of NEEDS YOU's served kinds (0.7.41); null for a kind that is not a supply against a demand (and for the highways, whose verdict is highwayVerdict()'s). |
+| 639 | 5 | `public static String freshLimitLine(UtilitiesHandler utilities)` | THE FRESH WATER LIMIT'S LINE (0.7.59, batch J2): what the Services page says under the water when the city's lakes and river hold its plants back - "fresh water limit: 62% of the plants' nameplate idle · buy lake or r... |
 
-### THE NEEDS SIDEBAR'S CIRCLES (UX4, 2026-11-30). UX1's brief: "the needs (lines 1082-1209)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1097 | 1 | **type** `public enum Area` | The areas the circles are grouped by, in the sidebar's order. |
-| 1100 | 27 | **type** `public enum Circle` | The sidebar's circles, in its order: the word, the area, and the kinds each reads. |
-| 1113 | 5 | `Circle(String word, Area area, Kind...kinds)` _(in CityNeeds.Circle)_ |  |
-| 1120 | 1 | `public String word()` _(in CityNeeds.Circle)_ | The need's word beside the circle. |
-| 1122 | 1 | `public Area area()` _(in CityNeeds.Circle)_ |  |
-| 1125 | 1 | `public boolean reads(Need n)` _(in CityNeeds.Circle)_ | Whether a row is one of this circle's. |
-| 1136 | 1 | **type** `public record Ring(Circle circle, Need need, Served met, String figure, String line)` | One circle as the sidebar draws it. |
-| 1139 | 9 | `public static List<Ring> rings(Game game, List<Need> all, Words w)` | The sidebar's circles for this city, in its order, from NEEDS YOU's rows already measured. |
-| 1150 | 4 | `public static Ring ring(Circle c, Need n, Words w)` | ...one of them, for the row that speaks for it (null: nothing asked of it yet, which is met). |
-| 1165 | 21 | `public static String figure(Need n, Words w)` | The figure under a circle's word: a served row's share, with its verdict's word while it is not enough ("48% · short", "104% · tight", "222%" - the dot between, so that 90% met is not read as lacking 90%); a stock's o... |
-| 1188 | 21 | `static String line(Need n, Words w)` | ...and what its hover says after the circle's word: the row's reading, and the pair behind it. |
-
-### THE PIECES (lines 1210-1473)
+### THE LIST (lines 645-1129)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1237 | 3 | `public static double careCover(Game game, CareType care, PopulationCohorts cohorts, double[] staffing)` | How much of the people who need a kind of care the staffed beds less the priced out could take, 0 to 1 (0.7.106; the beds alone until then, Game.careCoverage()'s). |
-| 1242 | 3 | `public static double careServed(Game game, CareType care, PopulationCohorts cohorts, double[] staffing)` | ...what those places serve over the same people, unclamped while nobody is priced out (treats()): what the care rows read as served (0.7.41), and Build's care rings. |
-| 1250 | 3 | `public static double treats(double places, double people, double pricedOut)` | What places of a kind of care serve (UX4): all of them while the fee turns away nobody, to the person - those past the people are room to spare - else no more than the people who can pay it. |
-| 1255 | 3 | `static double careTreats(Game game, CareType care, PopulationCohorts cohorts, double[] staffing)` | ...the city's staffed places as they stand (careHave()): what a care row carries as its supply. |
-| 1260 | 5 | `private static String careReading(Game game, Words w, CareType care, PopulationCohorts cohorts, double[] staffing)` | A care row's words: what it serves, and how many the fee turns away (UX4). |
-| 1267 | 4 | `static double careHave(Game game, CareType care, double[] staffing)` | The places of a kind of care (0.7.41): its staffed beds less the people the fee turned away last month (0.7.106), never under nothing. |
-| 1273 | 5 | `public static double taxRaised(Game game)` | What the city raised in tax last month: profit, sales, wages and property (the Policy tab's TAX A MONTH). |
-| 1280 | 9 | `public static int pinnedBands(Game game)` | Wage bands pinned to the minimum wage with people spare in them. |
-| 1296 | 4 | `public static int level(double value, double yellow, double red, boolean higherWorse)` | A figure's level against two lines, as a row is struck - over() when higher is worse, under() when lower is (0.7.28): for a screen that colours a figure no row lists (the Services screen's OFF SICK) by the same rule, ... |
-| 1308 | 3 | `public static int crimeLevel(double vsCanada)` | The crime's standing on the Services page (UX9): 0 at or under Canada's rate, 1 above it, 2 from the step the Alerts raise it red at (CRIME_RED) - the page coloured a city at 1.15 times Canada's green, since NEEDS YOU... |
-| 1316 | 3 | `public static int notHeldLevel(double notHeld)` | The standing of the caught who were not held, as the page writes them in whole people (UX9): 0 for nobody, 1 from one person (a half rounds to one, which NEEDS YOU waits a whole person for, CELLS_YELLOW), 2 from CELLS... |
-| 1326 | 4 | `public static Served powerDelivered(Served peak, double delivered)` | The POWER row read with what the month's dispatch delivered (UX9): the peak hour's served share, or the share of the load asked at the grid that was delivered (UtilitiesHandler.getEnergyRatio()), whichever is the smal... |
-| 1332 | 7 | `static void over(List<Need> out, String label, String reading, double value, double yellow, double red, Kind kind, Go go, CareT...` | Higher is worse. |
-| 1341 | 7 | `static void under(List<Need> out, String label, String reading, double value, double yellow, double red, Kind kind, Go go, Care...` | Lower is worse. |
-| 1350 | 5 | `static void flag(List<Need> out, String label, String reading, boolean bad, boolean severe, Kind kind, Go go, double value)` | A thing that is simply true or not. |
-| 1364 | 16 | `static void onTheWay(Game game, Words w, List<Need> out, SitePace pace, int at, java.util.function.Predicate<BuildingsTemplate>...` | ...AND WHAT IS ALREADY ON THE WAY (0.7.20). |
-| 1382 | 4 | `static void onTheWay(Game game, Words w, List<Need> out, SitePace pace, java.util.function.Predicate<BuildingsTemplate> serves)` | The same, for the need just measured. |
-| 1388 | 11 | **type** `static final class SitePace` | This month's plan of the sites (Game.sitesPlan()), struck the first time a row on the way asks and read by every row after it; made in measure() and gone with it. |
-| 1392 | 1 | `SitePace(Game game)` _(in CityNeeds.SitePace)_ |  |
-| 1394 | 4 | `BuildingManager.Plan plan()` _(in CityNeeds.SitePace)_ |  |
-| 1411 | 4 | `static void network(List<Need> out, String label, Kind kind, double demand, double supply, double ratio)` | One network: how much of its capacity is spoken for, and whether it is still meeting demand. |
-| 1417 | 19 | `static void network(List<Need> out, String label, Kind kind, double demand, double supply, double ratio, String at)` | ...with the words that say what the share is read at after "served" (POWER: AT_THE_PEAK_HOUR); water's are none. |
-| 1457 | 16 | `static void seatsWanted(Game game, Words w, List<Need> out, SitePace pace)` | SEATS AGAINST WHO WOULD COME, for the schools above the basic ladder: what the schools hold, and the student body this city would sustain - so a bigger second number means another building fills. |
+| 654 | 243 | `public static List<Need> measure(Game game, Words w)` | Everything with a lever, measured against its own line, in the order it is read - the fine ones too, because "next to watch" on a healthy city is the nearest of them. |
+| 902 | 1 | `public static Need homes(Game game, Words w)` | The HOMES row on its own (UX4), as measure() lists it: what the People page colours the homes by, so it and NEEDS YOU agree. |
+| 904 | 11 | `private static Need homes(Game game, Words w, SitePace pace)` |  |
+| 921 | 10 | `public static Need jobs(Game game)` | The people out of work (UX4): the sidebar's Jobs circle, and the one verdict on the figure for every screen that shows it (joblessLevel()). |
+| 937 | 10 | `public static Need freight(Game game)` | The city's own haulage (UX4): the share of the tonnes it moves between its businesses that the trucks, and the teams before them, can carry (Haulage.getShare()) - the sidebar's Freight circle. |
+| 970 | 25 | `public static Need prices(Game game)` | PRICES (0.7.45; the UI spec's D2): whether the city still believes the central bank. |
+| 1003 | 1 | `public static Need food(Game game)` | FOOD (HG1, 2026-11-28): the share of the people going short of food (HouseholdBalance.getHungerRate()) against HUNGER_YELLOW and HUNGER_RED. |
+| 1006 | 4 | `public static String unmeasured(HouseholdBalance households)` | The people here the last sale measured nothing of (REV-MKR2), in words, or no words where it is nobody. |
+| 1015 | 16 | `static Need food(HouseholdBalance households)` | FOOD off the households alone. |
+| 1048 | 14 | `public static Need ground(Game game, Words w)` | The GROUND row on its own (0.7.26), as measure() lists it: what the land office's GROUND FREE, Build's LAND FREE and the left panel's land colour themselves by, so the three and NEEDS YOU agree - none of them reads th... |
+| 1071 | 18 | `public static String zonesHoldWords(Game game)` | What the zones hold that the homes may not build on, as the GROUND row names it once it is listed (0.7.109, batch Z2; the zoning study's NEEDS YOU line): every zone's held ground but the landlords' own (Real Estate's ... |
+| 1096 | 6 | `public static List<Need> biting(List<Need> all)` | NEEDS YOU: what is near a line or past one, red above yellow - and inside a tier the order they were measured in, which is the order a city is built. |
+| 1104 | 3 | `public static List<Need> needsYou(Game game)` | NEEDS YOU for this city, in the panel's order. |
+| 1114 | 15 | `public static Need least(List<Need> all, java.util.function.Predicate<Need> of)` | The need that speaks for a group of them (UX4): the worst verdict, of equals the least met, of those the first in order - what a sidebar circle, a Build tile and a Services system show when several needs share them, s... |
 
-### the student body the city would get and hire (0.7.51) (lines 1474-1618)
+### THE NEEDS SIDEBAR'S CIRCLES (UX4, 2026-11-30). UX1's brief: "the needs (lines 1130-1258)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1484 | 4 | `public static boolean listsSchool(Game game, EducationType type, double want, double seats)` | Whether a school above the ladder is a row: a class's worth wanted (SEATS_FLOOR), and with no school of its kind yet, FIRST_SCHOOL_SHARE of the smallest school's. |
-| 1490 | 7 | `public static double smallestSchool(Game game, EducationType type)` | The seats of the smallest building that teaches this; 0 when none does. |
-| 1504 | 3 | `public static double wanted(Game game, EducationType type, double months, double k)` | The student body the city would get and hire, `months` from now with its posts grown by k: the smaller of who would come by then (wouldComeAt()) and the posts their degree would fill (hires()). |
-| 1509 | 6 | `public static double wouldComeAt(Game game, EducationType type, double months)` | Who would come `months` from now: wouldCome()'s arithmetic with the feeder's graduates by then added to the band (feederOver()); at 0 it is wouldCome(). |
-| 1523 | 11 | `public static double feederOver(Game game, EducationType type, double months)` | The feeder's graduates over the next `months`: for a college or a university the high schools' diplomas a month at the ladder's saved coverage (Education.schoolLeavers(), advanceMonth()'s flow) times the months; for a... |
-| 1544 | 37 | `public static double hires(Game game, EducationType type, double k)` | The posts this school's graduates would take, as a student body: the posts of the band it qualifies for (a professional school: its licence's posts), standing and on site, grown by k, less the people already qualified... |
-| 1583 | 7 | `public static double wouldCome(Game game, EducationType type)` | The student body a school above the ladder would hold if seats were free: eligible x willing x the enrolment rate, times the course. |
-| 1599 | 19 | `static void fallsDue(Game game, Words w, List<Need> out)` | FALLS DUE (0.7.24). |
+| 1145 | 1 | **type** `public enum Area` | The areas the circles are grouped by, in the sidebar's order. |
+| 1148 | 27 | **type** `public enum Circle` | The sidebar's circles, in its order: the word, the area, and the kinds each reads. |
+| 1161 | 5 | `Circle(String word, Area area, Kind...kinds)` _(in CityNeeds.Circle)_ |  |
+| 1168 | 1 | `public String word()` _(in CityNeeds.Circle)_ | The need's word beside the circle. |
+| 1170 | 1 | `public Area area()` _(in CityNeeds.Circle)_ |  |
+| 1173 | 1 | `public boolean reads(Need n)` _(in CityNeeds.Circle)_ | Whether a row is one of this circle's. |
+| 1184 | 1 | **type** `public record Ring(Circle circle, Need need, Served met, String figure, String line)` | One circle as the sidebar draws it. |
+| 1187 | 9 | `public static List<Ring> rings(Game game, List<Need> all, Words w)` | The sidebar's circles for this city, in its order, from NEEDS YOU's rows already measured. |
+| 1198 | 4 | `public static Ring ring(Circle c, Need n, Words w)` | ...one of them, for the row that speaks for it (null: nothing asked of it yet, which is met). |
+| 1213 | 21 | `public static String figure(Need n, Words w)` | The figure under a circle's word: a served row's share, with its verdict's word while it is not enough ("48% · short", "104% · tight", "222%" - the dot between, so that 90% met is not read as lacking 90%); a stock's o... |
+| 1236 | 22 | `static String line(Need n, Words w)` | ...and what its hover says after the circle's word: the row's reading, and the pair behind it. |
+
+### THE PIECES (lines 1259-1522)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1286 | 3 | `public static double careCover(Game game, CareType care, PopulationCohorts cohorts, double[] staffing)` | How much of the people who need a kind of care the staffed beds less the priced out could take, 0 to 1 (0.7.106; the beds alone until then, Game.careCoverage()'s). |
+| 1291 | 3 | `public static double careServed(Game game, CareType care, PopulationCohorts cohorts, double[] staffing)` | ...what those places serve over the same people, unclamped while nobody is priced out (treats()): what the care rows read as served (0.7.41), and Build's care rings. |
+| 1299 | 3 | `public static double treats(double places, double people, double pricedOut)` | What places of a kind of care serve (UX4): all of them while the fee turns away nobody, to the person - those past the people are room to spare - else no more than the people who can pay it. |
+| 1304 | 3 | `static double careTreats(Game game, CareType care, PopulationCohorts cohorts, double[] staffing)` | ...the city's staffed places as they stand (careHave()): what a care row carries as its supply. |
+| 1309 | 5 | `private static String careReading(Game game, Words w, CareType care, PopulationCohorts cohorts, double[] staffing)` | A care row's words: what it serves, and how many the fee turns away (UX4). |
+| 1316 | 4 | `static double careHave(Game game, CareType care, double[] staffing)` | The places of a kind of care (0.7.41): its staffed beds less the people the fee turned away last month (0.7.106), never under nothing. |
+| 1322 | 5 | `public static double taxRaised(Game game)` | What the city raised in tax last month: profit, sales, wages and property (the Policy tab's TAX A MONTH). |
+| 1329 | 9 | `public static int pinnedBands(Game game)` | Wage bands pinned to the minimum wage with people spare in them. |
+| 1345 | 4 | `public static int level(double value, double yellow, double red, boolean higherWorse)` | A figure's level against two lines, as a row is struck - over() when higher is worse, under() when lower is (0.7.28): for a screen that colours a figure no row lists (the Services screen's OFF SICK) by the same rule, ... |
+| 1357 | 3 | `public static int crimeLevel(double vsCanada)` | The crime's standing (UX9, the Services page's; the row's verdict since UX17, met()): 0 at or under Canada's rate, 1 above it, 2 from CRIME_RED - the page coloured a city at 1.15 times Canada's green, since NEEDS YOU ... |
+| 1365 | 3 | `public static int notHeldLevel(double notHeld)` | The standing of the caught who were not held, written in whole people (UX9, the page's; the row's verdict since UX17, met()): 0 for nobody, 1 from one person (a half rounds to one, which NEEDS YOU waits a whole person... |
+| 1375 | 4 | `public static Served powerDelivered(Served peak, double delivered)` | The POWER row read with what the month's dispatch delivered (UX9, the page's; the row's verdict since UX17, served()): the peak hour's served share, or the share of the load asked at the grid that was delivered (Utili... |
+| 1381 | 7 | `static void over(List<Need> out, String label, String reading, double value, double yellow, double red, Kind kind, Go go, CareT...` | Higher is worse. |
+| 1390 | 7 | `static void under(List<Need> out, String label, String reading, double value, double yellow, double red, Kind kind, Go go, Care...` | Lower is worse. |
+| 1399 | 5 | `static void flag(List<Need> out, String label, String reading, boolean bad, boolean severe, Kind kind, Go go, double value)` | A thing that is simply true or not. |
+| 1413 | 16 | `static void onTheWay(Game game, Words w, List<Need> out, SitePace pace, int at, java.util.function.Predicate<BuildingsTemplate>...` | ...AND WHAT IS ALREADY ON THE WAY (0.7.20). |
+| 1431 | 4 | `static void onTheWay(Game game, Words w, List<Need> out, SitePace pace, java.util.function.Predicate<BuildingsTemplate> serves)` | The same, for the need just measured. |
+| 1437 | 11 | **type** `static final class SitePace` | This month's plan of the sites (Game.sitesPlan()), struck the first time a row on the way asks and read by every row after it; made in measure() and gone with it. |
+| 1441 | 1 | `SitePace(Game game)` _(in CityNeeds.SitePace)_ |  |
+| 1443 | 4 | `BuildingManager.Plan plan()` _(in CityNeeds.SitePace)_ |  |
+| 1460 | 4 | `static void network(List<Need> out, String label, Kind kind, double demand, double supply, double ratio)` | One network: how much of its capacity is spoken for, and whether it is still meeting demand. |
+| 1466 | 19 | `static void network(List<Need> out, String label, Kind kind, double demand, double supply, double ratio, String at)` | ...with the words that say what the share is read at after "served" (POWER: AT_THE_PEAK_HOUR); water's are none. |
+| 1506 | 16 | `static void seatsWanted(Game game, Words w, List<Need> out, SitePace pace)` | SEATS AGAINST WHO WOULD COME, for the schools above the basic ladder: what the schools hold, and the student body this city would sustain - so a bigger second number means another building fills. |
+
+### the student body the city would get and hire (0.7.51) (lines 1523-1667)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1533 | 4 | `public static boolean listsSchool(Game game, EducationType type, double want, double seats)` | Whether a school above the ladder is a row: a class's worth wanted (SEATS_FLOOR), and with no school of its kind yet, FIRST_SCHOOL_SHARE of the smallest school's. |
+| 1539 | 7 | `public static double smallestSchool(Game game, EducationType type)` | The seats of the smallest building that teaches this; 0 when none does. |
+| 1553 | 3 | `public static double wanted(Game game, EducationType type, double months, double k)` | The student body the city would get and hire, `months` from now with its posts grown by k: the smaller of who would come by then (wouldComeAt()) and the posts their degree would fill (hires()). |
+| 1558 | 6 | `public static double wouldComeAt(Game game, EducationType type, double months)` | Who would come `months` from now: wouldCome()'s arithmetic with the feeder's graduates by then added to the band (feederOver()); at 0 it is wouldCome(). |
+| 1572 | 11 | `public static double feederOver(Game game, EducationType type, double months)` | The feeder's graduates over the next `months`: for a college or a university the high schools' diplomas a month at the ladder's saved coverage (Education.schoolLeavers(), advanceMonth()'s flow) times the months; for a... |
+| 1593 | 37 | `public static double hires(Game game, EducationType type, double k)` | The posts this school's graduates would take, as a student body: the posts of the band it qualifies for (a professional school: its licence's posts), standing and on site, grown by k, less the people already qualified... |
+| 1632 | 7 | `public static double wouldCome(Game game, EducationType type)` | The student body a school above the ladder would hold if seats were free: eligible x willing x the enrolment rate, times the course. |
+| 1648 | 19 | `static void fallsDue(Game game, Words w, List<Need> out)` | FALLS DUE (0.7.24). |
 
