@@ -64,8 +64,10 @@ months to warm, 120 timed (mean 585,371 people); m838: 4 to warm, 360 timed (50,
 | m1204, 602,000 people | 84.4 (83.2), 84.6 (83.4) | 67.4 (66.6) | 11.86, 11.82 -> 14.84 (+25%) |
 | m838, 50,000 and growing | 56.0 (55.2) | 55.7 (54.7) | 17.86 -> 17.97 (no change past noise) |
 
-OWED: the third before at m1204, the second and third after, and m838's two more pairs (`boxrun2.sh`; UX12 ended the first script by
-mistake at 20:25, then DM5's gate held the box); and 24+60 months at m838 itself, before the city grows (`boxafter.sh`, `q50-*`).
+Since, `boxrun2.sh` (12-02, ending 02:00 to 02:06, the box checked free before each): m1204 after 78.6 (77.4), straight after the
+box's last job ended (its load 9.9 over the five minutes before); m838 before 61.9 (60.8), after 52.3 (51.6). OWED: the third pairs
+and a fourth at m1204, and 24+60 months at m838 itself (`boxrest.sh`, `q50-*`): the nightly, SFP1's reservation and UX17's gate held
+the box from 02:06 past 04:40, and the laptop restarts at 05:00, so they run after the boot.
 
 **JFR shares** (laptop, beside other builders, 120 months from m1204, before -> after): the pass 38.1% -> 20.3%, `supplyDemand` 14.5 ->
 5.5 (`powerSupplyDemand` 10.0 -> 2.0), `runningChange` 9.0 -> 3.2, `getJobFillRate` 4.5 -> under 1 (out of the top). The laptop's month
