@@ -1,10 +1,11 @@
-# MTI1 — two figures that do not foot: the investors' building materials, the partners' month (with TPF1) — 2026-12-02
+# MTI1 — two figures that do not foot: the investors' building materials, the partners' month (with TPF1 and CCB1) — 2026-12-02
 
-Two QUEUE rows, both check-reality findings of UX19's mockups, built as one batch on `batch/MTI1`:
-MTI1 (UX19B, the Investors mockup) and TPF1 (UX19C, the Trade Sankey). Each is caused to the unit
-or the dollar below. Both turn out to be two true measures of different things, so each is
-**named**, not mended: a getter that holds the two apart, the getters' javadoc, and one label line.
-The model does not move (section 5). No screen is redrawn: UX21 and UX22 redraw those pages and
+Three QUEUE rows, all check-reality findings of UX19's mockups, built as one batch on `batch/MTI1`:
+MTI1 (UX19B, the Investors mockup), TPF1 (UX19C, the Trade Sankey) and CCB1 (UX19E, mockup 24).
+Each is caused to the unit or the dollar below. All three turn out to be two true measures of
+different things, so each is **named**, not mended: a getter that holds the two apart, the javadoc,
+and for the first two one label line.
+The model does not move (section 6). No screen is redrawn: UX21 and UX22 redraw those pages and
 read the new getters.
 
 ## 1. MTI1: the investors' 12 units a month against Construction's 57 imported
@@ -50,14 +51,53 @@ nothing for CIF against FOB.
   Products 49,785.681), less timing of $363,545.438k. Freight's $9,886.453k of diesel drawn before
   its strike is in both months alike.
 - **The city's own lines**, found by LongPlaytest's big city (MTI1's first bridge counted them
-  twice, section 4). The utility's coal (`Game.buyPowerFuel`) and the households' cars (`Motoring`)
+  twice, section 5). The utility's coal (`Game.buyPowerFuel`) and the households' cars (`Motoring`)
   are drawn on the markets, so the partners count them, and the audit reads them in the month they
   were drawn: in both, the same month. The strategic reserve's crude is a fill in the month's
   clearing, settled into the accounts at the next month's start: a month behind, as a sector's
   goods are. The plants' upkeep paid abroad and the city's own licences are services. The
   households' petrol line has been Retail's since 0.7.83, and it reads 0.
 
-## 3. What changed
+## 3. CCB1: Cement & Concrete ships lime its statement does not book
+
+Added by the orchestrator while MTI1 waited for the box (12-02, 15:03): the same kind of finding.
+
+**Reality.** A works recognises revenue when control of the goods passes, in the period they are
+delivered (IFRS 15, 31 and 38; ASC 606-10-25-23 and 25-30). On a month's first day the last books
+it has closed are the month before's.
+
+**Caused, on a scratch copy of slot 1** (the save is at month 114; a helper's driver, played two to
+four months; Jerus's folder was only read). Both readers are true; they are two months.
+- **The trade record, month 115 (July):** 6,741.362 t of lime to the world at 0.00509, $34.3011k.
+  From the world, 12,134.451 t of limestone ($18.0379k) and 2,022.408 t of thermal coal ($2.9352k),
+  $20.9731k together. `GoodsMarket.getTrades()` is the month just played: each good's clearing
+  empties it and puts back the month's draws (`startMonth()`, FW5), and `record()` adds each fill.
+- **The statement on show at month 115 is June's.** It was struck at the month's start
+  (`Game.startOfMonthUpdate`, `Sector.strike`), before the month traded. The Lime Kiln was still
+  on site in June, finished in July and traded at once, so revenue 0 and cost of sales 0 are right.
+- **August's statement (struck at 116) books July to the cent:** revenue $34.3011k (lime,
+  abroad), and inputs $23.3618k. Those are the $20.9731k of goods, $1.2806k of consumables and
+  $1.1081k of haulage, charged by `chargeFreight` just before the strike. The trades' money reaches
+  the till at the strike too (`Sector.bank`).
+- The study's loss, "−$12.17k, interest alone", is −$12.1725k: interest $11.8439k, borrowing costs
+  $0.2476k and property tax $0.0810k.
+
+`SectorFlow` already names the two months ("TWO MONTHS, AND WHICH IS WHICH": units of the month
+just run, money of the statement closed on), so in a works' first trading month it shows the lime's
+tonnes beside $0.
+
+**Found while bridging it: Retail's resale is in the books and not in the record.** Retail draws
+the drivers' petrol and the homes' lamp oil and coal on the markets. That draw is a fill with Retail
+the buyer, so it is in the record. Retail then sells on to the households at its own prices
+(`Retail.sellFuel`, `sellHomeFuel`), and books those sales as `Trade`s no market records. Recording
+them would count the litres twice in the market's fills. A real filling station's books hold its
+pump sales, which no wholesale market sees, so both are true here too. SectorStatementCheck's test
+player's city found it: Retail's sold side missed the bridge in every month from 41 to 360, by the
+pump's sales (0.01424 at month 41, 0.910 at worst). It is named as a third term, `offTheMarket`:
+`Retail.getFuelBill()` less `getFuelDuty()`, plus `HomeFuel.getBill()`. Each is exactly the sum of
+those unrecorded trades' values.
+
+## 4. What changed
 
 - `BusinessInvestment.forecastTerms(sector, market)` returns `Forecast(trend, month, visible,
   value)`, with `book()` (the book bound the forecast). `forecast()` returns its `value()`: the same
@@ -76,8 +116,14 @@ nothing for CIF against FOB.
 - `ui/PartnersPage`: one line, `OURS_NOT_THE_ACCOUNTS`, at the end of the "Ours" info text: "This
   month's are the goods just traded; Trade's sold and bought abroad are the month before, as the
   books were struck, with the services no nation is named for, so the two do not match."
+- `SalesFoot` (new, CCB1): per sector and side, goods only, the trade record's month (`traded`) and
+  the goods sold off the market (`offTheMarket`) against the statement on show (`books`), bridged by
+  `afterTheStrike` (`Sector.pending()`) and `lastMonthsLate`, with the same law across months as
+  TradeFoot's. Its javadoc names the two months and the retailer's resale. Read only by the harnesses.
+  No label: the pages that put the record beside the books are UX25's (the books) and UX26's (the
+  record), and the study already names the difference for both.
 
-## 4. The checks
+## 5. The checks
 
 - **InvestCheck 20**, the young town, caused. 100 houses and 2 depots are stood by fiat, 3 months
   played, the yard emptied, 5 houses on site, and the take history set to the month's draw
@@ -97,7 +143,7 @@ nothing for CIF against FOB.
   market's take is never under the materials bought abroad (PartnerTrade's imports), so the
   investors' read counts the imports, while the months the book held the forecast are counted.
   MTI1's first bridge, with no `inBoth`, was red on the big city's bought side in 404 of 405 months:
-  the miss tracked the coal and the cars. Mended, on the branch's traced run (section 5):
+  the miss tracked the coal and the cars. Mended, on the branch's traced run (section 6):
   - the young town, months 2 to 240: 239 held, 0 failed. Timing fired in 239, services in 236,
     apart in 239. Worst gap 2.3e-13, worst miss across months 5.7e-13. Materials' take summed
     17,406.750 against 17,406.750 bought abroad, and the book held the forecast in 75 months.
@@ -109,10 +155,37 @@ nothing for CIF against FOB.
   since CRL2's dry run held the box): exit 3. All three ran; the only red is LongPlaytest's known
   "industry stands farther out than the homes" (CL7), and the TPF1 and MTI1 figures are the traced
   run's above. `./batch-check.sh --fast`: green, 0 firm Stale findings, maps regenerated and committed.
+- **SectorStatementCheck, "the sectors' goods against the trade record (CCB1)"** (`SalesBridge`, fed
+  by `audit()` every month): `./batch-check.sh --here SectorStatementCheck`, exit 0, since the box
+  was not ours until the go.
+  - The test player's city: 8,975 sector-months read and the law asked of 8,950 (3,208 with money
+    in them), failed in 0, worst miss 1.1e-13. Record and books apart in 2,752, a first trading
+    month in 13, goods sold off the market in 320.
+  - The plain founding: 2,975 asked (721 with money), failed in 0, worst miss 3.6e-15. Apart in
+    592, a first trading month in 6, none off the market.
+  - The first trading month: Real Estate at month 2 sold 0.40898 by the record with no books, and
+    month 3's statement books 0.40898.
+  - **Red on main:** main's two readers side by side part in 3,344 sector-months. The mutation
+    `pendSold` = 0 (`afterTheStrike` dropped) is red in 2,751 and 592 sector-months, and on the next
+    statement. Without `offTheMarket`, the slice's first run, Retail's sold side is red in all 320
+    months of the pump.
+- **LongPlaytest, "TPF1, MTI1 and CCB1"**, the same bridge on the young town and the big city:
+  - the young town: the law asked of 5,950 sector-months (1,940 with money), failed in 0, worst
+    miss 1.4e-14; apart in 1,575, a first trading month in 8, off the market in 239.
+  - the big city: asked of 10,100 (7,676 with money), failed in 0, worst miss 1.5e-8; apart in
+    6,885, off the market in 405.
+  - Run traced on the CCB1 tree (9cfeff680, before CRL2's merge): the eight CSVs are byte-identical
+    to main's (b76501363) again, and the only red is CL7's. So the trace does not move with CCB1 either.
+
+**WHERE IT STANDS (16:20, the laptop off until 21:30).** CCB1 is built, checked and committed. Next:
+(1) merge origin/main (CRL2, 0.9.256, SAVE_FORMAT 68); (2) `./batch-check.sh --fast --here`, and commit
+the maps; (3) push, then mail the orchestrator "MTI1 mends at <commit>" again with CCB1 (no review,
+pick ALL, no ensemble, the trace unmoved); (4) wait for "MTI1 dry go", then the dry run as
+docs/contract.md 5 says.
 - The pick (`sh tools/pick.sh origin/main HEAD`): ALL 293 harnesses, for `BusinessInvestment.java`
   (72 readers); review "not needed - no money, saves or threading in the diff". So a dry run is owed.
 
-## 5. The trace, and the ensemble
+## 6. The trace, and the ensemble
 
 **The default trace does not move.** `LongPlaytest` ran traced (`-Dplaytest.trace`, one JVM each,
 both data files named, side by side on the laptop) on main's classes (b76501363, built in a detached
@@ -134,7 +207,7 @@ Both runs have the same one red, main's known "industry stands farther out than 
 m2400 (CL7). So there is no ensemble (docs/contract.md 4): `forecast()` returns the same expression,
 the refusal's words are read by no figure, and `TradeFoot` is read only by the harnesses.
 
-## 6. Calls taken
+## 7. Calls taken
 
 - ★ **MTI1: name both, keep the investors' read.** Recommended and taken. Dropping the book term, so
   that the month's imports bind, puts back the seven-plants fault Materials records. The book is
@@ -149,13 +222,23 @@ the refusal's words are read by no figure, and `TradeFoot` is read only by the h
   InvestCheck 20 are the young town's; LongPlaytest asserts both laws on both.
 - ★ **The partners page gets one line in its info text**, not a figure on the face: redrawing the
   page is UX22's.
+- ★ **CCB1: name both, mend neither.** Recommended and taken. The record is the month just played and
+  the statement the books struck before it; moving either would put a month's trade in another month.
+- ★ **CCB1: the retailer's resale is a named term, not a fill.** Recommended and taken. Recording
+  the pump's and the homes' fuel sales in the market would count the litres twice in its fills, and
+  would move the model. `SalesFoot` reads them from `Retail` and `HomeFuel`, which keep the month's
+  bills.
+- ★ **CCB1's cities are SectorStatementCheck's and LongPlaytest's.** Those are the test player's
+  360 months and the plain founding's 120, audited every month, plus the young town to 240 and the
+  big city. SectorStatementCheck's young founding plays its 36 months with no audit, so its bridge
+  is not asked, and the section says so (unchanged: its fixture is the gates').
 - The word names the book only when the book binds (`Forecast.book()`). When the trend or the month
   binds, the refusal reads as on main.
 - `TradeFoot`'s tolerance is a cent (`1e-5` thousands) or 1e-12 of the side's magnitude, whichever
   is larger. The big city's sides reach $1e8k, and its worst measured gap, 1.2e-7 thousand, is the
   double rounding of sums over a hundred sectors.
 
-## 7. For the manual
+## 8. For the manual
 
 (Not this batch's to publish; the text for whoever edits it next.)
 - **Investors, building materials.** The investors read a materials plant's market as the least of
@@ -167,8 +250,11 @@ the refusal's words are read by no figure, and `TradeFoot` is read only by the h
   Trade figures, sold and bought abroad, are the month before as the books were struck, with the
   services no nation is named for: business services, foreign building crews, licences, the power
   plants' upkeep. The two do not match, and are not meant to.
+- **A works' first month.** A sector's statement is the month before, as its books were closed on
+  the first of the month, so a works that opens and trades this month shows its sales and no revenue
+  until next month's statement.
 
-## 8. Left for Jerus
+## 9. Left for Jerus
 
-Nothing. TPF1's row is settled here: `ship.sh` deletes MTI1's own row, and TPF1's is the
-orchestrator's to take out, as FRW1's and AU1's were with SFP1.
+Nothing. TPF1's and CCB1's rows are settled here: `ship.sh` deletes MTI1's own row, and the other
+two are the orchestrator's to take out, as FRW1's and AU1's were with SFP1.
