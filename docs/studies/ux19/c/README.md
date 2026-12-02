@@ -155,6 +155,12 @@ The playtest's city at month 2,406 is not UX1's (174,226 people) or UX15's (276,
 its path. Every figure in a mockup is one printed on today's page of the same city, unless its line says it is new;
 the pictures used are in `pictures/`, named `NNN-page--young.png` or `--big.png`.
 
+Mockup 16's lines are not on a picture: today's page draws the bank's sheet as a summary and its statements
+one toggle away. They were read on scratch by a small driver, not in the tree. It plays the playtest's city to
+the same month, with the same earth and world files, and prints `SectorStatements.bankIncome` and `bankSheet`
+row by row. Its totals are 186's and 187's: interest $680M, profit $408M, kept $220M, $157.4B a side. It
+corrected one transcribed figure: deposits from abroad a year ago were $74.2B.
+
 The map grounds are UX1's (`docs/studies/ux1/mockups/lib/ground-town.png`, `ground-city.png`), the town and a big
 city of an earlier main: they are the ground only, and no figure is read off them.
 
