@@ -1,0 +1,154 @@
+/* UX19 set D's own pieces (Policy, History, Rankings, Construction, the city's chrome), over UX1's frame (lib/frame.css).
+   Drawn in the game's look: ui/Palette.java's colours, IBM Plex, ui/Icons.java's outline icons. */
+
+.panel.w640 { width: 640px; }
+.body.scroll { overflow: hidden; }
+.sub { font-size: 11px; color: var(--soft); }
+.spent { color: var(--spent); }
+.mono { font-family: PlexMono, monospace; }
+.right { margin-left: auto; }
+.gap4 { display: flex; gap: 4px; } .gap6 { display: flex; gap: 6px; } .gap8 { display: flex; gap: 8px; }
+.wrap { flex-wrap: wrap; }
+
+/* ----- an icon in its tinted square, as Build's tiles and the alert row draw them ----- */
+.sq { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--c, var(--accent)) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c, var(--accent)) 45%, transparent); }
+.sq.s24 { width: 24px; height: 24px; border-radius: 6px; }
+.sq.s38 { width: 38px; height: 38px; border-radius: 10px; }
+
+/* ----- the alarms: where the eye goes first ----- */
+.alarm { display: grid; grid-template-columns: 4px 30px 1fr auto; gap: 0 9px; align-items: center; background: var(--raised);
+  border: 1px solid var(--edge); border-radius: 9px; padding: 6px 9px 6px 0; overflow: hidden; }
+.alarm > .edge { align-self: stretch; margin: -6px 0; background: var(--bad); }
+.alarm.warn > .edge { background: var(--warn); }
+.alarm .what { line-height: 1.25; min-width: 0; }
+.alarm .what b { font-family: PlexMono; font-size: 17px; font-weight: 500; margin-right: 6px; }
+.alarm .what .t { font-size: 13px; }
+.alarm .what .s { font-size: 11px; color: var(--soft); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alarm.bad .what b { color: #ff8a80; } .alarm.warn .what b { color: var(--warn); }
+.act { height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--control-edge); background: var(--control); font-size: 11.5px;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--text); }
+.act.go { border-color: #2b4f78; color: var(--money-light); }
+.act.solid { background: #1f6feb; border-color: #1f6feb; color: #fff; font-weight: 600; }
+.act.green { background: #2ea043; border-color: #2ea043; color: #fff; font-weight: 600; }
+.act.red { border-color: #8e3a36; color: #ffb4ad; }
+
+/* ----- an area of the laws: one tile ----- */
+.areas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.area { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 8px 10px 8px; position: relative; }
+.area .hd { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; }
+.area .hd .chev { margin-left: auto; color: var(--spent); }
+.area .big { font-family: PlexMono; font-size: 17px; font-weight: 500; margin: 5px 0 1px; }
+.area .big small { font-family: Plex; font-size: 11px; color: var(--soft); font-weight: 400; margin-left: 4px; }
+.area .st { font-size: 11px; color: var(--soft); line-height: 1.3; }
+.area .flag { position: absolute; right: 30px; top: 9px; min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; font-size: 10.5px;
+  font-weight: 700; display: grid; place-items: center; background: var(--bad); color: #fff; }
+.area .flag.warn { background: var(--warn); color: #241a00; }
+.area.bad { border-color: #6b2b2a; } .area.warn { border-color: #6b5520; }
+
+/* a labelled gauge: a track, a fill or a mark, its ends named */
+.gauge { position: relative; height: 22px; margin-top: 5px; }
+.gauge .tr { position: absolute; left: 0; right: 0; top: 4px; height: 6px; border-radius: 3px; background: #243246; overflow: hidden; display: flex; }
+.gauge .tr i { display: block; height: 100%; }
+.gauge .mk { position: absolute; top: 0; width: 2px; height: 14px; background: var(--text); border-radius: 1px; }
+.gauge .lb { position: absolute; top: 13px; font-size: 9.5px; color: var(--spent); font-family: PlexMono; white-space: nowrap; }
+
+/* ----- a dial, drawn one way everywhere: name and value, a track with its knob, the ends, one "it would" figure ----- */
+.dial { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px; }
+.dial .top { display: flex; align-items: center; gap: 9px; }
+.dial .top .n { font-size: 13px; font-weight: 600; }
+.dial .top .n small { display: block; font-size: 11px; color: var(--soft); font-weight: 400; }
+.dial .top .v { margin-left: auto; font-family: PlexMono; font-size: 18px; font-weight: 500; }
+.dial .top .v small { font-family: Plex; font-size: 11px; color: var(--soft); font-weight: 400; margin-left: 3px; }
+.slide { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.slide .pm { width: 24px; height: 24px; border-radius: 6px; background: var(--control); border: 1px solid var(--control-edge); display: grid; place-items: center;
+  color: var(--soft); font-size: 15px; flex: none; }
+.slide .track { position: relative; flex: 1; height: 6px; border-radius: 3px; background: #243246; }
+.slide .track .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); }
+.slide .track .knob { position: absolute; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 3px solid #0f1a26; margin-left: -9px; }
+.slide .track .tick { position: absolute; top: -5px; width: 2px; height: 16px; background: var(--warn); margin-left: -1px; border-radius: 1px; }
+.slide .track .tlb { position: absolute; top: 12px; font-size: 9.5px; color: var(--warn); font-family: PlexMono; white-space: nowrap; transform: translateX(-50%); }
+.ends { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--spent); font-family: PlexMono; margin: 3px 32px 0; }
+.would { display: grid; grid-template-columns: 1fr auto auto; gap: 3px 12px; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--edge); font-size: 12px; }
+.would .k { color: var(--soft); }
+.would .v { font-family: PlexMono; text-align: right; }
+.would .d { font-family: PlexMono; text-align: right; font-size: 11px; color: var(--spent); min-width: 70px; }
+
+/* ----- choices drawn one way whether chosen or not ----- */
+.seg { display: flex; background: var(--control); border: 1px solid var(--control-edge); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg > div { flex: 1; text-align: center; padding: 5px 6px; border-radius: 6px; font-size: 11.5px; color: var(--soft); white-space: nowrap; }
+.seg > div.on { background: #23446b; color: #fff; font-weight: 600; box-shadow: inset 0 0 0 1px #3f7fc4; }
+.choices { display: grid; gap: 6px; }
+.choice { background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 8px 10px; display: flex; gap: 10px; align-items: center; }
+.choice.on { border-color: #3f7fc4; background: #14263b; box-shadow: inset 0 0 0 1px #3f7fc4; }
+.choice .ttl { font-size: 12.5px; font-weight: 600; }
+.choice .ttl small { display: block; font-size: 11px; color: var(--soft); font-weight: 400; margin-top: 1px; }
+.radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--control-edge); flex: none; }
+.choice.on .radio { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 4px, transparent 5px); }
+
+/* ----- the area's own tabs: one row, icons ----- */
+.atabs { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--edge); flex: none; }
+.atabs > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; border-radius: 8px; font-size: 10.5px;
+  color: var(--soft); position: relative; border: 1px solid transparent; }
+.atabs > div.on { background: var(--control); color: var(--text); border-color: var(--control-edge); }
+.atabs > div .dotb { position: absolute; right: 8px; top: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); }
+.atabs > div .dotb.warn { background: var(--warn); }
+.pages { display: flex; gap: 2px; padding: 6px 12px 0; border-bottom: 1px solid var(--edge); flex: none; }
+.pages > div { padding: 5px 10px 7px; font-size: 12px; color: var(--soft); border-bottom: 2px solid transparent; display: flex; gap: 5px; align-items: center; }
+.pages > div.on { color: var(--text); border-bottom-color: var(--accent); }
+.pages > div .dotb { width: 6px; height: 6px; border-radius: 50%; background: var(--bad); }
+
+/* ----- rows of a list: who pays, the sectors, the decisions ----- */
+.list { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; }
+.li { display: grid; align-items: center; gap: 8px; padding: 6px 10px; border-top: 1px solid #1c2a3b; font-size: 12px; }
+.li:first-child { border-top: 0; }
+.li .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .fg { font-family: PlexMono; text-align: right; white-space: nowrap; }
+.li .sm { font-size: 10.5px; color: var(--spent); }
+.li.head { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--spent); font-weight: 600; padding: 5px 10px; background: #131f2d; }
+.li.sel { background: #14263b; }
+.hbar { height: 8px; border-radius: 2px; background: #22324a; position: relative; overflow: hidden; }
+.hbar i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.pill { display: inline-flex; align-items: center; gap: 4px; height: 19px; padding: 0 7px; border-radius: 10px; font-size: 10.5px; font-weight: 600;
+  background: #1f2e42; color: var(--soft); white-space: nowrap; }
+.pill.bad { background: #3a1d1d; color: #ff8a80; } .pill.warn { background: #3a3014; color: #f0c75e; } .pill.good { background: #163222; color: #6fdd8b; }
+.pill.on { background: #23446b; color: #cfe6ff; }
+
+/* ----- a figure strip at the head of a page: the few that matter ----- */
+.figs.f3 { grid-template-columns: repeat(3, 1fr); }
+.figs.f5 { grid-template-columns: repeat(5, 1fr); }
+.figs .v.bad { color: #ff8a80; } .figs .v.warn { color: var(--warn); } .figs .v.good { color: #6fdd8b; }
+
+/* ----- a chart in the game's look ----- */
+.chart { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 8px 10px; }
+.chart svg text { font-family: PlexMono; font-size: 9.5px; fill: var(--spent); }
+
+/* ----- a sheet opened wide over the map (UX1's Wide) ----- */
+.sheet { position: absolute; left: var(--rail); top: var(--strip); right: 0; bottom: 0; background: rgba(13, 20, 29, .985); z-index: 16; display: flex; flex-direction: column; }
+.sheet .path { padding-left: 14px; }
+
+/* ----- a dialog over the dimmed map ----- */
+.dialog { position: absolute; background: var(--panel); border: 1px solid var(--control-edge); border-radius: 14px; box-shadow: 0 18px 60px rgba(0,0,0,.6); z-index: 30; }
+
+/* ----- the mockup's own: what changed, in one line, at the foot ----- */
+.changed { position: absolute; z-index: 42; left: 1046px; bottom: 18px; width: 540px; background: #ffe08a; color: #14181d; border-radius: 6px; padding: 7px 11px;
+  font-size: 12.5px; line-height: 1.35; box-shadow: 0 3px 10px rgba(0,0,0,.5); }
+.changed b { font-weight: 700; }
+
+/* ----- the desk (the hub's alternative): every headline law as one row ----- */
+.desk { display: grid; gap: 2px; }
+.dgroup { display: flex; align-items: center; gap: 8px; margin: 8px 0 3px; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: var(--soft); }
+.dgroup span { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--spent); margin-left: auto; }
+.drow { display: grid; grid-template-columns: 22px 150px 1fr 66px 128px; gap: 8px; align-items: center; height: 34px; padding: 0 8px; border-radius: 7px; background: var(--raised); border: 1px solid #1c2a3b; font-size: 12px; }
+.drow .nm small { display: block; font-size: 10px; color: var(--spent); line-height: 1.1; }
+.drow .vv { font-family: PlexMono; text-align: right; font-size: 12.5px; }
+.drow .mv { font-family: PlexMono; text-align: right; font-size: 11.5px; color: var(--soft); white-space: nowrap; }
+.drow .mv small { display: block; font-family: Plex; font-size: 9.5px; color: var(--spent); }
+.drow .mini { position: relative; height: 4px; border-radius: 2px; background: #243246; }
+.drow .mini i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #3f6c9c; }
+.drow .mini b { position: absolute; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid #0f1a26; margin-left: -6px; }
+.drow .mini b.was { background: transparent; border: 2px dashed #5f7189; }
+.drow.staged { border-color: #3f7fc4; background: #13243a; }
+.drow.staged .vv { color: #8fc5ff; }
+.drow.off { opacity: .55; }
+.staged-bar { display: flex; align-items: center; gap: 10px; background: #13243a; border: 1px solid #3f7fc4; border-radius: 10px; padding: 8px 10px; }

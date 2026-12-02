@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 2 - Policy, the hub as one desk (B, alternative)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+</head><body>
+<script>
+frame({ ground: 'town', figures: TOWN, on: 'policy', showNeeds: true, needsList: NEEDS_TOWN,
+  alerts: [['ROADS', 'bad', 1], ['POPULATION', 'bad', 1], ['TRADE', 'bad', 1], ['LEAVE', 'bad', 2], ['SCALES', 'warn', 1], ['BANK', 'warn', 1], ['EXCHANGE', 'warn', 1]] });
+
+/** One law as one row: icon, name, its track with the knob (and the dashed knob where it was), the value, the figure it moves. */
+function drow(ic, c, nm, sub, pos, v, mv, mvs = '', { staged = false, was = null, off = false } = {}) {
+  return `<div class="drow ${staged ? 'staged' : ''} ${off ? 'off' : ''}">${icon(ic, 16, c)}<div class="nm">${nm}<small>${sub}</small></div>
+    <div class="mini"><i style="width:${pos * 100}%"></i>${was !== null ? `<b class="was" style="left:${was * 100}%"></b>` : ''}<b style="left:${pos * 100}%"></b></div>
+    <div class="vv">${v}</div><div class="mv">${mv}<small>${mvs}</small></div></div>`;
+}
+const g = (t, s, ic, c) => `<div class="dgroup">${icon(ic, 13, c)}${t}<span>${s}</span></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+${panelOpen(['Policy'], { extraBtn: `<div class="seg" style="width:150px;margin-right:4px"><div>Areas</div><div class="on">The desk</div></div>` })}
+<div class="body" style="gap:0;padding-top:6px">
+  <div class="desk" id="d1">
+  ${g('Taxes', '$53.4k a month · open Taxes for who pays ›', 'FINANCES', C.money)}
+  ${drow('FINANCES', C.money, 'Profit tax', 'every sector at once', .25, '15.00%', '$35.6k', 'a month')}
+  ${drow('SHOPS', C.money, 'Sales tax', 'every sector at once', .25, '15.00%', '$9,690', 'a month')}
+  ${drow('STAFF', C.money, 'Wage tax', 'every band at once', .25, '15.00%', '$3,723', 'a month')}
+  ${drow('LAND', C.money, 'Property tax', 'a year, on assessed value', .15, '1.50%', '$9,099', 'a month')}
+  ${drow('FUEL_PUMP', C.money, 'Fuel duty · port dues', 'no port: the dues sit idle', 0, 'none', '$0', 'a litre $0.0238', { off: true })}
+  ${g('Wages', 'nobody is paid the floor', 'STAFF', C.money)}
+  ${drow('STAFF', C.money, 'The minimum wage', 'tied to prices', .12, '$19', '95%', 'of the unskilled $20')}
+  ${g('Money', 'the central bank’s dials, the same controls', 'BANK', C.money)}
+  ${drow('BANK', C.money, 'The policy rate', 'in the rule’s hand', .12, '12.00%', '14.69%', 'the rule would set')}
+  ${drow('EXCHANGE', C.money, 'The currency', 'Float · Lean · Band · Peg · Gold', 0, 'Float', '$1.2775', 'per US$')}
+  ${g('Promises', '$20.2k a month · 1 staged', 'HOUSE_HEART', C.people)}
+  ${drow('CANE', C.people, 'Pension', 'of the founding unskilled wage', 1, '100%', '$5,706', 'each senior $24')}
+  ${drow('CANE', C.people, 'Pension contribution', 'off every wage', .2975, '5.95%', '$0 → $1,477', 'covered 0% → 26%', { staged: true, was: 0 })}
+  ${drow('BRIEFCASE', C.people, 'EI', 'of the wage lost, 12 months', .95, '95%', '$7,221', 'a month, on the pool')}
+  ${drow('FOOD', C.people, 'Food help', 'of an eligible household’s baskets', 1, '100%', '$10.6k', '716 households')}
+  ${drow('HEALTH', C.people, 'Patient fees', 'the founding fee times', .0067, '×0.10', '$8,736', 'the treasury’s share')}
+  ${drow('SCHOOLHOUSE', C.people, 'Tuition, the city’s share', 'of every course fee', .79, '79%', '$1,118', 'waived a month')}
+  ${g('Research', '4 problems in reach · no school hosts research', 'FLASK', C.business)}
+  ${drow('FLASK', C.business, 'Grants', '4 fields, every one $0', 0, '$0', 'no school', 'a grant buys nothing', { off: true })}
+  </div>
+  <div class="staged-bar" id="d2" style="margin-top:10px">
+    ${icon('SLIDERS', 16, '#8fc5ff')}<div style="font-size:12px;line-height:1.3"><b>1 change staged</b> · the pension contribution 0.00% → 5.95%<div class="sub">out of the treasury $5,706 → $4,229 a month · a payslip loses 15.00% → 20.95%</div></div>
+    <span class="act right">Undo</span><span class="act solid">Apply</span></div>
+  <div class="row small" style="margin-top:8px;padding:0 4px">${icon('REPORTS', 13, C.soft)} Last decided m23: food assistance to 100%, EI to 95% of a wage, clinic fees to ×0.1 <span class="link right">History ›</span></div>
+</div></div>`);
+
+ringAround('d1', 1); ringAround('d2', 2);
+document.body.insertAdjacentHTML('beforeend',
+  note(1080, 520, '<b>1 · Every headline law, one row each</b>, grouped by area: its track, its value, and the one figure it moves. Drag or type here; the area still holds the why (who pays, the gauges, the tables). The rate and the currency are the central bank’s dials, the same controls there.') +
+  note(1080, 690, '<b>2 · Staged, then applied.</b> A moved row turns blue with its old knob dashed; the bar sums what the changes do before Apply. Today every dial applies at once; the opening policies already stage (PolicyPreview), and this would stage everywhere.') +
+  note(1080, 830, '<b>Why not ★:</b> fast for a player who knows the laws, but it shows no alarm: the town’s 42.2% out of work and its falling trust are not on it. A ★ opens on what needs a decision.') +
+  `<div class="changed"><b>UX19D mockup 2 · Policy, the hub as one desk (B, alternative).</b> What changed: the hub is every headline law as one row to set in place, changes staged and applied together; the areas stay one switch away. The young town, month 115.</div>`);
+</script>
+</body></html>
