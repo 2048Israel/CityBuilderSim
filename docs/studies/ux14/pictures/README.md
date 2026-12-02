@@ -11,6 +11,11 @@ use BorrowCheck's trading-town fixtures, with real issues.
 |---|---|
 | ![](before.png) | ![](console.png) |
 
+The laptop view below is the later implementation on main 0.9.255 plus records, at 1536 × 864.
+Its named check requires all five default debt figures at full text width, inside the wing and without overlap.
+
+![](console-laptop.png)
+
 | Beside Build | Folded |
 |---|---|
 | ![](with-panel.png) | ![](folded.png) |
