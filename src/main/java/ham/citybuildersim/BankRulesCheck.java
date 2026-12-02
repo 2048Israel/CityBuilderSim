@@ -868,7 +868,7 @@ public final class BankRulesCheck {
         double window = cb.getAdvancesToBank(), repriced = b.windowCreditLimit();
         out.printf("   %s, m%d: struck at $%,.6fk under $%,.6fk, the collateral $%,.6fk at the close%n",
                 name, g.getMonth(), struck.closed(), struck.cap(), repriced);
-        check(name + ": fixture: the month settled twice, the last time at the cap, with nothing owed past it",
+        check(name + ": fixture: the month settled three times, the last time at the cap, with nothing owed past it",
                   watch.settles.size() == 3 && window > 0 && struck.closed() == window && struck.cap() == window && struck.deferred() == 0);
         check(name + ": fixture: it happened after that settle, and the window now stands over the cap", r.happened().getAsBoolean()
                 && window > repriced + MoneyAudit.CENT);
@@ -899,7 +899,6 @@ public final class BankRulesCheck {
         check(name + ": the month's money is exact again", moneyExact(g));
         int calls = LongPlaytest.windowCalls, owed = LongPlaytest.windowCallsOwed;
         double called = LongPlaytest.windowCalled, paid = LongPlaytest.windowCallsPaid, left = LongPlaytest.windowCallsLeft;
-        LongPlaytest.WindowWatch.Settle later = watch.last();
         double totalShort = watch.settles.stream().filter(s -> s.shortfall() > s.cent()).mapToDouble(s -> s.shortfall()).sum();
         long totalCalls = watch.settles.stream().filter(s -> s.shortfall() > s.cent()).count();
         check(name + ": the audit proves the call and flags nothing", auditOf(g).isEmpty());
@@ -981,7 +980,7 @@ public final class BankRulesCheck {
         cb.settleWindow(b.windowFunding());
 
         lentIntoAFall(g);
-        new BrokenLender(g, 1, () -> lendPast(g, 100));
+        new BrokenLender(g, 2, () -> lendPast(g, 100));
         month(g);
         check("a real month whose last settle lends $100k past its cap: the money is exact, so only this audit can see it", moneyExact(g));
         check("...and it is a finding", auditOf(g).contains(LongPlaytest.WINDOW_LENT_PAST));
@@ -1150,7 +1149,10 @@ public final class BankRulesCheck {
         java.lang.reflect.Field deferred = CentralBank.class.getDeclaredField("windowDeferred");
         deferred.setAccessible(true);
         for (String broken : new String[]{"lent straight back", "put off with the reserves there", "written off between the months"}) {
-            Repricing r = pegBreak("wm1-missed-" + broken.substring(0, 4).trim());
+            // WM2 now pays the peg's shortfall before this hook. The history's
+            // callable reprice still leaves a real claim for the next settle;
+            // cause that claim, retaining every missed-call/write-off assertion.
+            Repricing r = rateRise("wm1-missed-" + broken.substring(0, 4).trim());
             Game g = r.city();
             CentralBank cb = g.getCentralBank();
             r.cause().run();
@@ -1185,7 +1187,7 @@ public final class BankRulesCheck {
             g.settleProbeForTest = null;
         }
         // ...and the same month's: the shortfall dropped after its last settle instead of left for the next one to call.
-        Repricing r = pegBreak("wm1-missed-late");
+        Repricing r = rateRise("wm1-missed-late");
         CentralBank cb = r.city().getCentralBank();
         r.cause().run();
         month(r.city());
