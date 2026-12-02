@@ -1,7 +1,7 @@
 # UX17, EIF1, EDL1: the alert row from one verdict, the first month's cards, the map's lit checks
 
 The queue's rows UX17, EIF1 and EDL1 are done here and come out with it. Cut from 47a920150 (0.9.246), merged with 3f045f47b
-(0.9.247) and 73ec4f53b (0.9.248). One commit a row. Interface, words and checks; the model's rules, saves and dials are as they were (one pure method
+(0.9.247), 73ec4f53b (0.9.248) and 62a04e49b (0.9.249; `MapHooksCheck` keeps UX7's 14 before this batch's 15 to 17). One commit a row. Interface, words and checks; the model's rules, saves and dials are as they were (one pure method
 added: `Unemployment.insuredCapAt()`, the arithmetic `advanceMonth()` had, which it now calls).
 
 ## 1. UX17: what one verdict is, and what reads it
@@ -139,7 +139,7 @@ Found on the way, not mended: in section 15's coast one mine's site stands twice
 
 | section | proves | on main (47a920150) |
 |---|---|---|
-| `AlertsCheck` 13, one verdict: the mark, the circle and the row | power, water and the roads served from 300% to 10%: the mark red exactly while the circle and the row are, turning red a step of its figure, crossed under 100% and not at it; streets at 104, 108, 110 and 111% an amber "The streets are tight"; seven kinds red with a building on site; put away with one on site, it stays away when it has opened; 96% of the month's load delivered at 300% peak: red mark, red circle; general care at 40% off the list: red circle, red mark; out of work past 12%: red; a first bank on site: "There is no bank" | 25 red |
+| `AlertsCheck` 13, one verdict: the mark, the circle and the row | power, water and the roads served from 300% to 10%: the mark red exactly while the circle and the row are, turning red a step of its figure, crossed under 100% and not at it; streets at 104, 108, 110 and 111% an amber "The streets are tight"; eight kinds red with a building on site (the colleges with a site for each school listed); put away with one on site, it stays away when it has opened; 96% of the month's load delivered at 300% peak: red mark, red circle; general care at 40% off the list: red circle, red mark; out of work past 12%: red; a first bank on site: "There is no bank" | 25 red, and the colleges' fixture added since red there too (A7 is main's line) |
 | `NeedsBarCheck` 2b, amber before the list names it; 7 | crime above Canada's and a caught person not held colour the circle by the page's level, "in hand" only at 0; with a building on site a ring's colour, word and figure are the same at every share; POWER's ring is the smaller share and says which | red (by mutation C1-C3, C7, C8 below) |
 | `PanelPagesCheck` 7, 8, 9, 10, 13 | the Utilities ring, dot and circle of POWER the row's verdict; Safety's crime and cells the rows' verdicts; the ladder's narrowest stage in its verdict's colour; haulage's share and trucks short the Freight circle's colour, amber and red both caused; the Land alarm red as its circle, amber while it only waits | red (by mutation C3, C4, C6, L1, I1, S1-S4) |
 | `OpeningPoliciesCheck` 8, before the first month | both foundings (today's and 1900's), the opening policies and the Policy tab, the cover card and the health premium; then six months with a pension, a contribution and EI set, each card turning to the month's own figure in the month that strikes it | 46 red (main's PolicyScreen, the section's bench) |
@@ -151,7 +151,8 @@ Found on the way, not mended: in section 15's coast one mine's site stands twice
 ## 5. Red by mutation
 
 Each mutant compiled alone over the branch's classes, and the section that owns it run alone (its method called by a driver on
-scratch; `PanelPagesCheck` with `-Dpanel.tabs=services`). Reds are the section's FAIL lines.
+scratch; `PanelPagesCheck` with `-Dpanel.tabs=services`), or the whole harness on the gate box where no section is named (S, L, I, K1,
+E10). Reds are the FAIL lines.
 
 | id | the mutant | section | red |
 |---|---|---|---|
@@ -161,6 +162,9 @@ scratch; `PanelPagesCheck` with `-Dpanel.tabs=services`). Reds are the section's
 | A4 | out of work never red (main's) | AlertsCheck 13 | 1 |
 | A5 | general care red by its level | AlertsCheck 13 | 1 |
 | A6 | crime red by its level | AlertsCheck 13 | 2 |
+| A7 | the colleges' mark red by the list's level | AlertsCheck 13 | 2 (0 at first: the fixture's university and medical school stayed red on the list; a site for each school listed added) |
+| A8 | the ground's mark red by its level | AlertsCheck 13 | **0**, equivalent: the ground has no site to ease it, so its level is its verdict |
+| A9 | open only where red (the list's line lost) | AlertsCheck 13 | 13 |
 | C1 | the verdict at the eased level, not the struck | AlertsCheck 13, NeedsBarCheck 7 | 4, 5 |
 | C2 | cells without `notHeldLevel()` | NeedsBarCheck 2b | 3 |
 | C3 | crime without `crimeLevel()` | NeedsBarCheck 2b, PanelPagesCheck 8 | 3, 2 |
@@ -169,6 +173,12 @@ scratch; `PanelPagesCheck` with `-Dpanel.tabs=services`). Reds are the section's
 | C6 | the row never takes what the dispatch delivered | AlertsCheck 13, PanelPagesCheck 7 | 1, 5 |
 | C7, C8 | crime's, cells' "in hand" by the list's level | NeedsBarCheck 2b | 3, 3 |
 | C9 | a served row's struck level is the eased one | AlertsCheck 13, NeedsBarCheck 7 | 4, 5 |
+| S1 | a system's dot from the rows' list levels (`areaLevel()`) | PanelPagesCheck | 2 |
+| S2 | the narrowest stage amber whatever it served (main's) | PanelPagesCheck | 2 |
+| S3 | Safety's figures by the list's level (`verdictOf()`) | PanelPagesCheck | 3 |
+| S4 | the power story without what the month delivered | PanelPagesCheck | 2 |
+| L1 | WAITING ON GROUND red always (main's) | PanelPagesCheck | L1R |
+| I1 | "trucks short" amber always (main's) | PanelPagesCheck | I1R |
 | E1 | the insured maximum is the struck cap ($0 before a month) | OpeningPoliciesCheck 8 | 6 |
 | E2 | the payroll's words whatever the wage bill | OpeningPoliciesCheck 8 | 16 |
 | E3 | the seniors' words with none | OpeningPoliciesCheck 8 | 4 |
@@ -177,6 +187,7 @@ scratch; `PanelPagesCheck` with `-Dpanel.tabs=services`). Reds are the section's
 | E6, E7 | the cap and the cover card without "at today's unskilled wage" | OpeningPoliciesCheck 8 | 4, 2 |
 | E8 | the health premium "Against this month's payroll" always | OpeningPoliciesCheck 8 | 4 |
 | E9 | the month's cap 1% off the rule's arithmetic | OpeningPoliciesCheck 8 | 12 |
+| E10 | the Covered bars drawn with no pension paid | OpeningPoliciesCheck | 4 |
 | B1-B4 | each of the four bounds from the view's plots (main's) | MapHooksCheck 15 | 1 each (a side each) |
 | D1 | a platform a plot east of its jacket | MapHooksCheck 16 | 4 |
 | D2, D3 | no wells; a well's plot turned | MapHooksCheck 16 | 13, 10 |
@@ -185,6 +196,7 @@ scratch; `PanelPagesCheck` with `-Dpanel.tabs=services`). Reds are the section's
 | G1 | the follower takes no globe view from the log | MapHooksCheck 17 | 3 |
 | G2 | W A S D move the globe while Follow holds it | MapHooksCheck 17 | 1 |
 | G4 | the logged globe view not put on | MapHooksCheck 17 | 3 |
+| K1 | W A S D move the plain ground while Follow holds it | MapHooksCheck | 2 |
 | G3, G3b | the wheel's guard in a replay off on the globe, or gone | MapHooksCheck 17 | **0**: see below |
 
 **G3 and G3b are not red, and why.** `MapView.replayWheel()`'s first line (UX5's) makes a re-enacted wheel do nothing while Follow holds
