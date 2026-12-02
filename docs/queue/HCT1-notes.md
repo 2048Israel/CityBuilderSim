@@ -129,6 +129,11 @@ reaped0); temporary admission files restore. The new section is compiled,
 **not yet executed**. Orchestrator reserves its old-model HousingChoiceCheck
 then the repaired six named checks in a20-minute slot after CRL2's full gate,
 about15:55, on a new `HCT1 slot go`. No harness runs while that gate runs.
+The controlled old-model checkout is prepared from native-section commit
+`948f0ee59` at `hct1-native-old-proof`: its only changed tracked file is
+HousingMarket, the exact unobserved7f6 blob with the SHA recorded above.
+Thus its new section and all controls match the repaired parent byte for byte;
+there is no diagnostic HMC branch or observer in that comparison tree.
 
 The P1 mend accepts normal groups before their leases can supply host rooms,
 then accepts sponsored edges before committing the same host debit, lease and
