@@ -504,6 +504,7 @@ public final class ConsoleBench {
             MoneyAudit.Result settledAudit = city.getLastMoneyAudit();
             checks.that(where + ": settlement leaves the money audit exact to the cent (" + (settledAudit == null ? "none" : settledAudit.residual) + ")",
                     settledAudit != null && Math.abs(settledAudit.residual) <= MoneyAudit.CENT);
+            if (console) nonzeroRatio(city, bench, checks, "after the issue settles");
             if (console) press(bench, () -> console(bench).wings, "Buy back");
             else bench.read(() -> { bench.ui().financesScreen.openClose(paper); return null; });
             settle(bench);
@@ -535,6 +536,7 @@ public final class ConsoleBench {
                     cent(before - city.getCash(), buyback.paid()) && cent(faceBefore - paper.getOustandingPrincipal(), buyback.takenFace()));
             if (console) {
                 checks.that("buyback stays over the map", "ground".equals(bench.mode()) && bench.read(() -> console(bench).showingCard()));
+                nonzeroRatio(city, bench, checks, "after the partial buyback");
                 checks.that("the populated debt card shows this piece's coupon, issue yield, face and due date from the book", bench.read(() -> {
                     BookDesk.Line line = BookDesk.line(city.getDebtManager(), paper);
                     List<String> shown = words(console(bench).card);
@@ -562,6 +564,23 @@ public final class ConsoleBench {
                     audit != null && Math.abs(audit.residual) <= MoneyAudit.CENT);
             return new Books(city.getCash(), city.getCityDebt(), quote.faceValue(), quote.cashReceived(), buyback.takenFace(), buyback.paid(), audit == null ? Double.NaN : audit.residual);
         } finally { bench.shut(); }
+    }
+
+    /** The real issue causes nonzero debt; the wing must follow its public ratio through the partial buyback too. */
+    private static void nonzeroRatio(Game city, FrameBench bench, Checks checks, String at) throws Exception {
+        bench.redraw();
+        bench.read(() -> {
+            double expected = city.getDebtToGdp();
+            checks.that(at + ": fixture debt/GDP is positive (" + expected + ")", expected > 0);
+            BottomConsole.Reading reading = BottomConsole.reading(city, ConsoleFigure.DEBT_TO_GDP, bench.ui().financesScreen.soonest());
+            checks.that(at + ": the raw nonzero ratio is the city's public getter", Double.compare(reading.raw(), expected) == 0);
+            Node wing = console(bench).wings.getChildren().get(1);
+            List<String> shown = words(wing);
+            checks.that(at + ": the visible ratio wing draws the public getter's percentage",
+                    Frame.GROUND.equals(bench.ui().currentScreen) && PagePictures.shown(wing)
+                            && shown.contains("DEBT / GDP") && shown.contains(FinancesScreen.pc1(expected)));
+            return null;
+        });
     }
 
     private static void picture(FrameBench bench, String suffix) throws Exception {
