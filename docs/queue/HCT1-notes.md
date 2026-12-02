@@ -4,7 +4,27 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current validation (main 0.9.256, six named checks complete)
+## Current state: reviewer cent-bound mend, owning rerun pending
+
+REV-HCT1's16:22 review closes everything except one harness P1:
+`nativeMoney` used literal.01 rather than the model's priced cent, about
+38.6times too loose at this founding. ★ Use
+`MoneyAudit.tolerance(max(abs(actual),abs(expected)))`, which applies
+`MoneyAudit.CENT`, the model's relative allowance and its ULP allowance
+at the compared magnitude. Every assertion, label, fixture and physical
+bound is retained; production remains unchanged since d192's accepted repair.
+
+The source correction is checkpointed at16:49. The clock is already past
+the announced16:25 shutdown, so no JVM, harness or merge is started. The
+owning HousingChoiceCheck **has not been rerun on this stricter bound**;
+the green results below belong to the prior unscaled allowance. Next after
+21:30: honor the orchestrator's machine go/admission, rerun HousingChoiceCheck,
+record its actual verdict, refresh generated maps/fast as needed, push and
+mail `HCT1 mends at <commit>` for the one-line stranger look. The provisional
+marker remains. The80 waits for SHIP and the orchestrator's explicit go.
+All previous owned runs were already reaped and the helper is idle.
+
+## Validation before the cent-bound mend (main 0.9.256)
 
 CRL2 main `2323f9252` (0.9.256) is merged at `769539226` before either
 comparison. SAVE_FORMAT and OLDEST_LOADABLE_FORMAT remain main's68; HCT1

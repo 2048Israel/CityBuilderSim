@@ -560,7 +560,7 @@ public final class HousingChoiceCheck {
                 &&Math.abs(actual-expected)<=FamilyModel.packingRounding(Math.max(Math.abs(actual),Math.abs(expected))));
     }
     private static void nativeMoney(String label,double actual,double expected){
-        check(label+" ("+actual+", expected "+expected+")",Double.isFinite(actual)&&Double.isFinite(expected)&&Math.abs(actual-expected)<=.01);
+        check(label+" ("+actual+", expected "+expected+")",Double.isFinite(actual)&&Double.isFinite(expected)&&Math.abs(actual-expected)<=MoneyAudit.tolerance(Math.max(Math.abs(actual),Math.abs(expected))));
     }
     private static void nativeBuild(Game g,String name,long quantity){
         var template=LongPlaytest.template(g,name);var stack=g.getBuildingManager().getStack(template);long before=stack==null?0:stack.getUnderConstruction();
