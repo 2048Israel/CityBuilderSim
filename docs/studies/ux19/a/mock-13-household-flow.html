@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 13: Household money, a household's month as a flow (a Sankey), the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script>
+<style>
+.mx { display: grid; grid-template-columns: 142px repeat(6, minmax(0, 1fr)); gap: 1px 2px; font-size: 10.5px; }
+.mx .mh { font-size: 9.5px; color: var(--soft); text-align: right; text-transform: none; letter-spacing: 0; font-weight: 400; line-height: 1.15; padding: 0 3px 3px; align-self: end; }
+.mx .mh b { display: block; color: var(--text); font-weight: 600; font-size: 10px; }
+.mx .band { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); font-weight: 600; padding: 3px 0 0; border-top: 1px solid var(--edge); margin-top: 2px; }
+.mx .band span { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--spent); }
+.mx .mn { display: flex; align-items: center; gap: 4px; color: #c9d4df; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 16px; line-height: 16px; }
+.mx .mc { height: 16px; line-height: 16px; border-radius: 3px; text-align: right; padding: 0 4px; font-family: PlexMono; font-size: 10px; white-space: nowrap; overflow: hidden; }
+.mx .mc.sel { box-shadow: 0 0 0 2px #e6edf3; position: relative; z-index: 1; }
+.mx .mc.wide { grid-column: span 6; display: flex; justify-content: space-between; }
+.mx .mc.wide i { font-style: normal; font-family: Plex; color: inherit; opacity: .85; }
+.mx .mc.hatch { background: repeating-linear-gradient(135deg, #18222e 0 5px, #121a24 5px 10px); color: #9fb0c3; }
+.mx .mfoot { font-weight: 600; color: var(--text); }
+.legend { display: flex; gap: 3px; align-items: center; font-size: 9.5px; color: var(--soft); }
+.legend i { width: 22px; height: 10px; border-radius: 2px; display: inline-block; }
+</style></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'people', showNeeds: false, groundX: 520, alerts: ALERTS_CITY, alertsLeft: 652 });
+
+const tabs = ptabs([['POPULATION', 'People', '48,409 · ▲ 507'], ['COIN', 'Household money', '59.1% short', true, '#f85149']]);
+// Each cell's month left over, read from today's grid (137-people-household-wide-whole--city.png), in $k; null where the shape forms no such cell.
+const k = v => v === null ? null : v;
+// The pictogram rule (12-02): every shape and tier carries its icon. PERSON and COUPLE are new; the rest are today's ui/Icons.
+Object.assign(ICON, { PERSON: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
+  COUPLE: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' });
+const SHAPE_IC = { 'Single adult': 'PERSON', 'Couple, no children': 'COUPLE', 'Single parent, a child': 'CHILD', 'Couple with a baby': 'BIRTH',
+  'Couple with a child': 'CHILD', 'Couple with a teen': 'BACKPACK', 'Couple, baby and child': 'BIRTH', 'Couple, child and teen': 'BACKPACK',
+  'Couple, two children': 'CHILD', 'Large family': 'POPULATION', 'Five adults sharing': 'HOUSE_TWO', 'Senior alone': 'CANE', 'Senior couple': 'CANE',
+  'Elder alone': 'WHEELCHAIR', 'Elder couple': 'WHEELCHAIR', 'Out of work, on EI': 'COIN', 'Out of work, EI run out': 'ALERT', 'Owner families': 'OFFICES',
+  'Orphans': 'HOUSE_HEART', 'Students': 'BOOKS', 'In prison': 'CELL' };
+const TIER_IC = ['WRENCH', 'GEAR', 'BOOKS', 'BRIEFCASE', 'FILES', 'GEM_TOWER'];
+const sic = n => SHAPE_IC[n] ? icon(SHAPE_IC[n], 12, '#8b9bb0') : '';
+const TIERS = [['Unskilled', '$621k'], ['Skilled', '$962k'], ['College', '$2.13M'], ['Professional', '$3.67M'], ['Senior prof.', '$5.06M'], ['Elite', '$7.84M']];
+const YOUNG = [
+  ['Single adult', [139, 429, 1430, 2740, null, 6290]], ['Couple, no children', [495, 1070, 3080, 5700, null, 12800]],
+  ['Single parent, a child', [-33.1, 257, 1270, 2580, null, 6130]], ['Couple with a baby', [323, 903, 2910, 5540, null, 12600]],
+  ['Couple with a child', [323, 903, 2910, 5540, null, 12600]], ['Couple, baby and child', [151, 731, 2750, 5380, null, 12500]],
+  ['Five adults sharing', [1560, 3010, 8020, null, null, null]]];
+const EST = [
+  ['Single adult', [139, 429, 1430, 2740, 3940, 6290]], ['Couple, no children', [495, 1070, 3080, 5700, null, 12800]],
+  ['Single parent, a child', [-33.1, 257, 1270, null, null, null]], ['Couple with a baby', [323, 903, 2910, 5540, null, 12600]],
+  ['Couple with a child', [323, 903, 2910, 5540, null, null]], ['Couple with a teen', [323, 903, 2910, 5540, null, 12600]],
+  ['Couple, baby and child', [151, 731, 2750, 5380, null, 12500]], ['Couple, child and teen', [151, 731, 2750, 5380, null, 12500]],
+  ['Couple, two children', [151, 731, 2750, 5380, null, null]], ['Large family', [-193, 388, 2410, 5060, null, 12200]],
+  ['Five adults sharing', [1560, 3010, null, null, null, null]]];
+const RET = [['Senior alone', -389], ['Senior couple', -561], ['Elder alone', -389], ['Elder couple', -561]];
+const RET_TIERS = [true, true, true, true, false, true];   // nobody retired from senior professional
+const fmt = v => (v < 0 ? '−' : '') + '$' + (Math.abs(v) >= 1000 ? (+(Math.abs(v) / 1000).toPrecision(3)) + 'M' : Math.abs(v) + 'k');
+const col = v => v === null ? ['#121a24', '#3d4b5c'] : v <= -500 ? ['#8e2a2a', '#ffd9d4'] : v < 0 ? ['#5c2328', '#ffb4ab'] : v < 300 ? ['#1d3528', '#b8e6c2'] : v < 1000 ? ['#21502f', '#d2f5da'] : v < 5000 ? ['#277040', '#e6fbe9'] : ['#2f8f4c', '#f2fff4'];
+const cell = (v, sel = false) => { const [b, t] = col(v); return `<div class="mc ${sel ? 'sel' : ''}" style="background:${b};color:${t}">${v === null ? '—' : fmt(v)}</div>`; };
+const rowsOf = (list, selRow = -1) => list.map(([n, vs], i) => `<div class="mn">${sic(n)}${n}</div>${vs.map((v, j) => cell(v, i === selRow && j === 0)).join('')}`).join('');
+
+const matrix = `<div class="mx" id="mx">
+  <div class="mh" style="text-align:left">a household’s month<br>left over</div>${TIERS.map(([t, w], i) => `<div class="mh"><span style="display:block;line-height:0;margin-bottom:2px">${icon(TIER_IC[i], 12, '#8b9bb0')}</span><b>${t}</b>${w}</div>`).join('')}
+  <div class="band">Young adults <span>18 to 34</span></div>${rowsOf(YOUNG)}
+  <div class="band">Established adults <span>35 to 69</span></div>${rowsOf(EST, 0)}
+  <div class="mn mfoot">every household</div>${[310, 771, 2350, 4460, 5930, 9950].map(v => cell(v)).join('')}
+  <div class="band">The retired <span>by the tier they retired from · a pension of $0 a head</span></div>
+  ${RET.map(([n, v]) => `<div class="mn">${sic(n)}${n}</div>${RET_TIERS.map(on => cell(on ? v : null)).join('')}`).join('')}
+  <div class="band">Outside the families <span>no tier, no wage</span></div>
+  <div class="mn">${sic('Out of work, on EI')}Out of work, on EI</div><div class="mc wide" style="background:#5c2328;color:#ffb4ab"><i>2.4k households</i>−$397k</div>
+  <div class="mn">${sic('Out of work, EI run out')}Out of work, EI run out</div><div class="mc wide" style="background:#5c2328;color:#ffb4ab"><i>410 households</i>−$401k</div>
+  <div class="mn">${sic('Owner families')}Owner families</div><div class="mc wide" style="background:#8e2a2a;color:#ffd9d4"><i>1 household</i>−$777k</div>
+  <div class="mn">${sic('Orphans')}Orphans</div><div class="mc wide hatch"><i>15 orphans: their month is the model’s, not on today’s page</i>?</div>
+  <div class="mn">${sic('Students')}Students</div><div class="mc wide" style="background:#121a24;color:#5f7189"><i>none in class: no college or university</i>—</div>
+  <div class="mn">${sic('In prison')}In prison</div><div class="mc wide" style="background:#121a24;color:#5f7189"><i>none held</i>—</div>
+</div>`;
+
+const legend = `<div class="legend">short ${['#8e2a2a', '#5c2328'].map(c => `<i style="background:${c}"></i>`).join('')}<span style="width:6px"></span>${['#1d3528', '#21502f', '#277040', '#2f8f4c'].map(c => `<i style="background:${c}"></i>`).join('')} left over <span style="margin-left:6px;color:#5f7189">$300k · $1M · $5M</span></div>`;
+
+const body = `
+  ${hero('Going short', '59.1%', 'ate less than a basket', 'A full basket costs <b style="color:#ff8a80">$1.53M</b> a month: every tier, and every cell below, got .38 of one.',
+    [['In the red', '3', 'unskilled kinds', 'bad'], ['The retired', '$0', 'a pension', 'bad'], ['They keep', '37.8%', 'of pay'], ['Rent takes', '24%', 'of pay']])}
+  ${grp('COIN', 'Everyone’s month', `${seg2(['Left over', 'Months of cover'], 'Left over')}${NEW()}`, `
+    ${legend}${matrix}
+    <div class="small" style="margin-top:4px">A click on a cell opens that household’s books. Every cell is one kind of household, nothing folded away.</div>`, P, 'g1')}
+  <div class="line" id="g2">${icon('FOOD', 14, '#f85149')}<span style="flex:1">Why they go short: <b>52.2%</b> can’t afford a basket, <b>6.9%</b> found the shelves empty</span>${lk('Food vouchers')}</div>
+`;
+
+const M = '#8b9bb0';
+const flow = sankey({ w: 528, h: 292, padL: 92, padR: 132, gap: 6, nodeW: 10,
+  cols: [
+    [{ id: 'w', label: 'One wage', fig: '$621k', v: 621, c: M }],
+    [{ id: 'th', label: 'Take-home', fig: '$528k', v: 528, c: '#9fb0c3', lab: 'l' }, { id: 'tx', label: 'Wage tax at 15%', fig: '−$93.2k', sub: 'to the city', v: 93.2, c: '#5aa9ff', lab: 'r' }],
+    [{ id: 'rent', label: 'Rent', fig: '−$212k', v: 212, c: '#f17cb0', lab: 'r' }, { id: 'shop', label: 'The shopping basket', fig: '−$146k', v: 146, c: '#2ec4b6', lab: 'r' },
+     { id: 'fees', label: 'Fuel, fares, fees', fig: '$27.6k + ?', v: 31.0, c: '#a78bfa', lab: 'l' }, { id: 'left', label: 'Left over', fig: '+$139k', figC: '#3fb950', v: 139, c: '#3fb950', lab: 'l' }],
+    [{ id: 'fuel', label: 'Fuel to work', fig: '−$17.1k', v: 17.1, c: '#a78bfa' }, { id: 'fares', label: 'Fares', fig: '−$7,640', v: 7.64, c: '#a78bfa' },
+     { id: 'care', label: 'Care, school', fig: '−$1,411', v: 1.411, c: '#a78bfa' }, { id: 'bank', label: 'Bank fees', fig: '−$1,405', v: 1.405, c: '#a78bfa' },
+     { id: 'int', label: 'Interest', fig: '−$86', v: .086, c: '#e3b341' }, { id: 'hf', label: 'Home fuel, parking', fig: '?', sub: 'charged, not printed', v: 3.36, hatch: true }]],
+  links: [{ s: 'w', t: 'th', v: 528 }, { s: 'w', t: 'tx', v: 93.2, c: '#5aa9ff' },
+    { s: 'th', t: 'rent', v: 212, c: '#f17cb0' }, { s: 'th', t: 'shop', v: 146, c: '#2ec4b6' }, { s: 'th', t: 'fees', v: 31.0, c: '#a78bfa' }, { s: 'th', t: 'left', v: 139, c: '#3fb950' },
+    { s: 'fees', t: 'fuel', v: 17.1 }, { s: 'fees', t: 'fares', v: 7.64 }, { s: 'fees', t: 'care', v: 1.411 }, { s: 'fees', t: 'bank', v: 1.405 }, { s: 'fees', t: 'int', v: .086, c: '#e3b341' }, { s: 'fees', t: 'hf', v: 3.36, hatch: true }],
+  align: { 3: 'fees' } });
+
+const books = `
+  ${hero('One household’s month', '+$139k', 'left over', '2,474 of them, one person each: 10% of the city’s households, 5.2% of its people',
+    [['Take-home', '$528k', ''], ['A full basket', '$1.53M', '', 'bad']])}
+  <div class="row" style="gap:8px;align-items:center" id="f1">${seg2(['The flow', 'The statement'], 'The flow')}${NEW()}<span style="flex:1"></span><span class="small">every width is its figure</span></div>
+  <div class="card" style="padding:8px 4px 0" id="f2">${flow}</div>
+  <div class="line" id="f3">${icon('ALERT', 14, '#e3b341')}<span style="flex:1">Today’s lines leave <b>$142.4k</b>; the page says <b>$139k</b>. The model charges the homes’ fuel and the parking bays in the fees, and the page prints neither.</span></div>
+  ${grp('SAFE', 'What one of them has', '', st([['put by', '$306M'], ['owed to lenders', '−$803'], ['shares, at the quote', '$39.1M'], ['kept abroad', '$38.8M'], ['what one of them is worth', '$386M']]), P)}
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['People', 'Household money'], tabs, body }) +
+  pane({ x: 652, top: 126, h: 800, path: ['Household money', 'Single adult · Unskilled · 35 to 69'], tabs: '', body: books, float: true, wide: false, fade: false, id: 'p2' }) +
+  subcap(652, 103, 'The cell clicked: that household’s month as a flow, its statement one click away') +
+  note(1228, 112, '<b>1 · A household’s month as a flow (Jerus, 12-02: “diagrams like sankey diagrams”).</b> One wage splits into the tax and the take-home; the take-home into rent, the shops, the fuel, fares and fees, and what is left over. Every width is its figure on one scale: the clicked cell’s HouseholdAccounts.statementFor, read, never worked out in the screen.') +
+  note(1228, 262, '<b>2 · The flow and the statement, one click apart.</b> “The statement” is today’s, every line of it, kept; the flow is its picture and opens first. A click on a tier’s head opens that tier’s flow, every household of it, from the accounts’ rows (wages, tax, rent, shopping, fares). New.') +
+  note(1228, 392, '<b>3 · The flow shows what the page hides.</b> Today’s lines leave $142.4k and the page prints $139k: statementFor charges the homes’ lamp oil and coal (R0c) and the leased parking bays (RES4) inside its fees, and the page prints neither. The hatched band is that, with no figure: the brief gives the statement its fee parts, a read-only model change, so the flow and the statement foot.') +
+  note(1228, 560, '<b>4 · Pictograms on the matrix:</b> every household shape and every tier carries its icon (Jerus, 12-02). Two are new, PERSON and COUPLE; the rest are today’s.') +
+  note(1228, 960, '<b>UX19A mockup 13 · Household money: a household’s month as a flow (★, built with mockup 11).</b> The big city, month 2,406: the single adult, unskilled, established, the cell mockup 11 opens. Every figure from today’s opened statement.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('#f2', 1); ringAt('#f1', 2); ringAt('#f3', 3); ringAt('#mx', 4); });
+</script></body></html>

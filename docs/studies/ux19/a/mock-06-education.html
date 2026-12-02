@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 6: Services, Education, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script>
+<style>
+.ladder { display: flex; align-items: stretch; gap: 4px; }
+.ladder .stp { flex: 1; background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 8px 8px 7px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.ladder .stp.bad { border-color: #7d2a2a; background: linear-gradient(180deg, #2a1719, var(--raised) 70%); }
+.ladder .stp .w { font-size: 11.5px; font-weight: 600; }
+.ladder .stp .s { font-size: 10.5px; color: var(--soft); line-height: 1.25; }
+.ladder .ar { display: grid; place-items: center; flex: none; }
+.school { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sc { background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.sc .t { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.sc .t .w2 { margin-left: auto; font-family: PlexMono; font-size: 12.5px; color: var(--text); }
+.sc .s { font-size: 10.5px; color: var(--soft); }
+.sc .bl { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--soft); }
+.sc .bl .track { flex: 1; }
+.sc .bl b { font-family: PlexMono; font-weight: 500; color: var(--text); width: 32px; text-align: right; }
+.rg { display: grid; grid-template-columns: 18px 128px 1fr 62px 104px; grid-template-rows: auto auto; column-gap: 8px; row-gap: 2px; align-items: center; padding: 6px 2px; border-bottom: 1px solid var(--edge); }
+.rg:last-child { border-bottom: 0; }
+.rg .nm { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rg .fg { font-family: PlexMono; font-size: 12px; text-align: right; }
+.rg .xx { grid-row: 1 / span 2; grid-column: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.rg .xx .small { white-space: nowrap; }
+.rg .sm { grid-column: 2 / span 3; font-size: 10.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'services', showNeeds: true, needsList: NEEDS_CITY, needsOn: 'Schools', groundX: 520, alerts: ALERTS_CITY, alertsLeft: 652 });
+
+const R = '#f85149', A = '#e3b341';
+const tabs = ptabs([['HEALTH', 'Health', '2% · least', false, R], ['EDUCATION', 'Education', 'none', true, R], ['UTILITIES', 'Utilities', 'power 13%', false, R], ['SAFETY', 'Safety', '2 unheld', false, A]]);
+const sub = stabs([['Overview', true], ['Schools', false, R], ['After school']]);
+const arrow = `<div class="ar">${icon('RIGHT', 14, '#5f7189')}</div>`;
+const step = (w, share, col, t, s, cls = '') => `<div class="stp ${cls}">${ring(share, 40, col, Math.round(share * 100) + '%', 4)}<div class="w">${w}</div><div class="s">${t}<br>${s}</div></div>`;
+
+const body = `
+  ${hero('The basic ladder', '0%', 'served', 'High school has no seat for any of its 3,230. The ladder is as wide as its narrowest stage: no child leaves with a diploma.',
+    [['Diplomas', '0', 'this month', 'bad'], ['Adults in class', '0', ''], ['New licences', '0', ''], ['Tuition in', '+$360k', 'a month']])}
+
+  <div class="alarms" id="a1">
+    ${alarm('bad', 'SCHOOLHOUSE', '0 seats', 'in high school, for 3,230 teenagers', 'elementary teaches 44 of its 2,602, middle school 33 of its 1,951', ['Build schools', 'build', 'BUILD'])}
+    ${alarm('warn', 'CAP_CROSS', '24,182', 'diploma-holders and no college or university', '15,754 would go on to a university and 8,326 to a college, at today’s wages and tuition', ['After school', ''])}
+  </div>
+
+  ${grp('SCHOOLHOUSE', 'The ladder', 'every child, elementary to high school', `<div class="ladder" id="g1">
+    ${step('Elementary', .02, R, 'taught 44', 'of 2,602')}${arrow}${step('Middle', .02, R, 'taught 33', 'of 1,951')}${arrow}
+    ${step('High school', 0, R, 'no seats', 'of 3,230', 'bad')}${arrow}
+    <div class="stp"><div style="height:40px;display:grid;place-items:center;font-family:PlexMono;font-size:20px">0</div><div class="w">Diplomas</div><div class="s">this month<br>from the leavers</div></div></div>
+    <div class="line">${icon('BANKNOTE', 14, P)}<span style="flex:1">a seat <b>$21,070</b> a month: the city pays 60%, the household <b>$8,427.81</b></span>${lk('The subsidy')}</div>`, P)}
+
+  ${grp('CAP_CROSS', 'After school: what would come, if built', 'none built', `<div class="rows" id="g2">
+    ${r('BOOKS', 'University', '4 years', track(1, P), '15,754', 'would come', `<div class="x">${bfi('Build')}</div>`, P)}
+    ${r('BOOKS', 'College', '2 years', track(8326 / 15754, P), '8,326', 'would come', `<div class="x">${bfi('Build')}</div>`, P)}
+    ${r('SCALES', 'Law school', '3 years', track(78 / 15754, P), '78', 'would come', `<div class="x">${bfi('Build')}</div>`, P)}
+    ${r('STETHOSCOPE', 'Medical school', '7 years', track(75 / 15754, P), '75', 'would come', `<div class="x">${bfi('Build')}</div>`, P)}</div>
+    <div class="line">${icon('BRIEFCASE', 14, '#9fb0c3')}<span style="flex:1">Business school 14, Institute of technology 11: what each pays back</span>${lk('After school')}</div>`, P)}
+
+  ${grp('BANKNOTE', 'The money', '+$360k a month', `
+    <div class="line" id="g3">${icon('COIN', 14, P)}<span style="flex:1">The founding schools cost nothing. Tuition billed <b>$899k</b>; households paid <b>$360k</b>, the city forgave $540k.</span>${lk('The books, wide')}</div>`, P)}
+`;
+
+const MAXP = 7900;
+const rung = (ic, n, mo, fees, paid, after, pf, posts, come, verdict = '') => {
+  const bar = `<div class="track"><i style="left:0;width:${paid / MAXP * 100}%;background:#2a5a55"></i><i style="left:0;width:${after / MAXP * 100}%;background:${P}"></i></div>`;
+  return `<div class="rg">${icon(ic, 15, P)}<div class="nm">${n}</div><div>${bar}</div><div class="fg">${pf}</div>
+    <div class="xx">${come ? `<span class="small">${come} would come</span>${bfi('Build')}` : '<span class="small">built</span>'}</div>
+    <div class="sm">${mo}${fees ? ` · fees ${fees}` : ''} · ${posts}${verdict ? ` · <span style="color:#e3b341">${verdict}</span>` : ''}</div></div>`;
+};
+
+const after = `
+  ${hero('After school', 'none', 'built', 'Each step up the ladder: what it pays a month, and what is left once the course, its fees and the wages forgone are paid for, over 624 working months left',
+    [['Diploma-holders', '24,182', ''], ['Seat subsidy', '60%', '']])}
+  ${grp('CAP_CROSS', 'The ladder of qualifications', `${seg2(['Young adults', 'Established'], 'Young adults')}`, `<div class="rows" id="f1">
+    ${rung('BRIEFCASE', 'No diploma', 'no course', '', 641, 641, '$641k', '14,352 posts · 3,832 holders', '')}
+    ${rung('SCHOOLHOUSE', 'Diploma', '60 months', '$506k', 984, 982, '$982k', '10,938 posts · 24,182 holders', '')}
+    ${rung('BOOKS', 'College', '24 months', '$618k', 2170, 2000, '$2.0M', '1,656 posts · 1,407 holders', '8,326', 'far above the step below')}
+    ${rung('BOOKS', 'University', '48 months', '$2.7M', 3750, 3200, '$3.2M', '164 posts · 262 holders', '15,754', 'far above the step below')}
+    ${rung('STETHOSCOPE', 'Medical school', '84 months', '$10.2M', 7900, 5050, '$5.05M', '128 posts · 106 holders', '75')}
+    ${rung('SCALES', 'Law school', '36 months', '$4.38M', 7130, 5400, '$5.4M', '1 post · 0 holders', '78')}
+    ${rung('BRIEFCASE', 'Business school', '24 months', '$2.92M', 5100, 4020, '$4.02M', '4 posts · 4 holders', '14')}
+    ${rung('ATOM', 'Institute of technology', '48 months', '$5.84M', 5080, 3680, '$3.68M', '0 posts · 0 holders', '11', 'no posts here')}</div>
+    <div class="row" style="gap:10px;margin-top:4px">${key([['what it pays a month, after the course’s cost', P], ['what the course costs of it', '#2a5a55']])}<span style="flex:1"></span><span class="small">money at 3% a year</span></div>`, P)}
+  <div class="line" id="f3">${icon('SLIDERS', 14, P)}<span style="flex:1">The city pays <b>60%</b> of every seat, one share for every course</span>${lk('Policy › Promises')}</div>
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['Services', 'Education'], tabs, stabs: sub, body }) +
+  pane({ x: 652, top: 126, h: 760, path: ['Education', 'After school'], tabs: '', body: after, float: true, wide: false, fade: false, id: 'p2' }) +
+  subcap(652, 103, 'Education › After school: the ladder, from Policy › Wages, with College, University and the professions') +
+  note(1228, 112, '<b>1 · The head is the ladder,</b> 0% served, and why: high school has no seats. Diplomas, adults in class, licences and the money beside it.') +
+  note(1228, 210, '<b>2 · Two alarms.</b> High school’s missing seats, with Build; and 24,182 diploma-holders with no college or university to take them.') +
+  note(1228, 306, '<b>3 · The ladder as steps,</b> a ring each, left to right to the diplomas, the narrowest stage red. The seat’s price and who pays it under it.') +
+  note(1228, 404, '<b>4 · After school ranked by who would come,</b> each with its posts and its Build: today these are six cards in three groups saying “not built” six times.') +
+  note(1228, 500, '<b>5 · The money says which way it runs.</b> Today the tile reads “The bill $360k/mo” and the Books “Net cost to the city $360k”: it is tuition in, and the founding schools cost nothing.') +
+  note(1228, 610, '<b>6 · After school is the ladder of qualifications.</b> Policy › Wages › The ladder moves here (it sets nothing; it says whether a course is worth taking, which is where the schools are), and College, University and Professions join it on one page. Each step: what it pays, what is left after the course’s cost, posts and holders, and for what is not built who would come and its Build. The seat share, 60%, is shown here and set on Policy › Promises, its one home (UX19D), beside health’s fees.') +
+  note(1228, 960, '<b>UX19A mockup 6 · Services › Education, recommended (★).</b> The big city, month 2,406, where Schools reads “none”: the young town’s ladder is served 100% and has nothing to say.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('.pane .hero', 1); ringAt('#a1', 2); ringAt('#g1', 3); ringAt('#g2', 4); ringAt('#g3', 5); ringAt('#p2', 6, 2); });
+</script></body></html>

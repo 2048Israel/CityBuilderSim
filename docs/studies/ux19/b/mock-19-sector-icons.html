@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 19: every sector's icon at 14 px, today and as UX21 gives them</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.irow { display: grid; grid-template-columns: repeat(25, 1fr); gap: 0; align-items: start; }
+.irow > div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 4px; border-radius: 6px; }
+.irow > div.same { background: #f8514922; box-shadow: inset 0 0 0 1px #f8514966; }
+.irow > div.new { background: #3fb95018; box-shadow: inset 0 0 0 1px #3fb95055; }
+.irow .nm { font-size: 9.5px; color: var(--soft); text-align: center; line-height: 1.15; height: 34px; padding: 0 2px; }
+.irow .ic { font-family: PlexMono; font-size: 8.5px; color: var(--spent); text-align: center; height: 20px; line-height: 1.1; word-break: break-all; padding: 0 1px; }
+.rowh { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #9fb0c3; margin: 10px 0 4px; display: flex; gap: 10px; align-items: baseline; }
+.rowh span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--soft); }
+.pairs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pair { border: 1px solid var(--edge); border-radius: 9px; padding: 8px 10px; background: var(--raised); }
+.pair .t { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.pair .s { font-size: 10.5px; color: var(--soft); line-height: 1.35; margin-top: 6px; }
+.pair .v { display: flex; gap: 14px; align-items: flex-end; }
+.pair .v > div { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9.5px; color: var(--soft); }
+.pair .arrow { color: var(--spent); font-size: 14px; align-self: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--edge); background: #ffffff06; font-size: 11.5px; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN19, on: 'sectors', showNeeds: false, alerts: MARKS_TOWN19, groundX: 400 });
+document.querySelector('.ground') && (document.querySelector('.ground').style.filter = 'brightness(.35)');
+
+// The one new outline icon, drawn as the game's are (Lucide's grid: 24 x 24, a 2 px stroke, round ends), for UX21 to add to ui/Icons.
+Object.assign(ICON, {
+  // Gold Mining: a prospector's pan with two nuggets in it, so it no longer reads as Iron & Steel's ingot.
+  GOLD_PAN: 'M2 12h20 M4 12a8 6 0 0 0 16 0 M8 12l1.5-3h3l1 3 M13.5 12l1-2h2l1 2',
+});
+
+// Sectors.KEYS in its order, each with Icons.ofSector today (Icons.java, main) and as UX21 gives it: where it changes,
+// the icon its own buildings wear on Build (BuildingLook), and one new one where none of theirs reads apart.
+const K = [
+  ['Retail', 'SHOPS', 'SHOPS'], ['Real Estate', 'HOMES', 'HOMES'], ['Industry', 'MILL', 'MILL'], ['Construction', 'CRANE', 'CRANE'],
+  ['Heavy Industry', 'INGOT', 'INGOT'], ['Mining', 'ORE', 'ORE'], ['Materials', 'BUILD', 'BRICKS'], ['Business Services', 'OFFICES', 'OFFICES'],
+  ['Manufacturing', 'GEAR', 'GEAR'], ['Agriculture', 'FARMS', 'FARMS'], ['Food Processing', 'CAN', 'CAN'], ['Freight', 'RAIL', 'LORRY'],
+  ['Automotive', 'VEHICLES', 'VEHICLES'], ['Luxury Retail', 'LUXURY', 'LUXURY'], ['Restaurants', 'FOOD', 'FOOD'], ['Oil', 'DROP', 'WELL'],
+  ['Refining', 'INDUSTRY', 'INDUSTRY'], ['Coal Mining', 'SECTOR', 'MINE_CART'], ['Quarrying', 'SECTOR', 'STONE'], ['Cement & Concrete', 'SECTOR', 'ROTARY_KILN'],
+  ['Copper Mining', 'SECTOR', 'HEADFRAME'], ['Copper Refining', 'SECTOR', 'LADLE'], ['Forestry', 'SECTOR', 'TREES'], ['Wood Products', 'SECTOR', 'LOGS'],
+  ['Gold Mining', 'SECTOR', 'GOLD_PAN']];
+const NEWI = ['GOLD_PAN'];
+const today = {}; K.forEach(k => today[k[1]] = (today[k[1]] || 0) + 1);
+const row = (col, mark) => `<div class="irow">${K.map(k => {
+  const ic = k[col], cls = mark === 'today' ? (today[ic] > 1 ? 'same' : '') : (k[2] !== k[1] ? 'new' : '');
+  return `<div class="${cls}">${icon(ic, 14, '#dbe4ee')}<div class="nm">${k[0]}</div><div class="ic">${ic}${NEWI.includes(ic) ? '<br><b style="color:#6fd08c">new</b>' : ''}</div></div>`; }).join('')}</div>`;
+const pair = (t, a, an, b, bn, to, ton, s) => `<div class="pair"><div class="t">${t}</div><div class="v">
+  <div>${icon(a, 14, '#dbe4ee')}${icon(a, 28, '#dbe4ee', 1.6)}${an}</div><div>${icon(b, 14, '#dbe4ee')}${icon(b, 28, '#dbe4ee', 1.6)}${bn}</div>
+  <span class="arrow">→</span><div>${icon(to, 14, '#6fd08c')}${icon(to, 28, '#6fd08c', 1.6)}${ton}</div></div><div class="s">${s}</div></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div style="position:absolute;left:96px;top:114px;width:1300px;z-index:5;background:rgba(16,25,36,.975);border:1px solid var(--edge);border-radius:12px;padding:14px 18px 16px">
+  <div style="font-size:15px;font-weight:600">Every sector's icon at 14 px <span style="font-weight:400;color:var(--soft);font-size:12.5px">· <span class="mono">Icons.ofSector</span> over <span class="mono">Sectors.KEYS</span>, 25 sectors, as the list, the chain and the Sankeys draw them</span></div>
+
+  <div class="rowh">Today <span>main, Icons.java: eight sectors fall to SECTOR, the same square; Oil wears Water's drop; Materials wears the Build tab's icon</span></div>
+  ${row(1, 'today')}
+
+  <div class="rowh">As UX21 gives them <span>green: changed; every one its own path</span></div>
+  ${row(2, 'new')}
+
+  <div class="rowh" style="margin-top:14px">The pairs that read the same at 14 px, and the icon each gets <span>the one marked new is drawn here, in the game’s style, for ui/Icons</span></div>
+  <div class="pairs">
+    ${pair('Gold Mining and Iron &amp; Steel', 'GOLD_BARS', 'GOLD_BARS', 'INGOT', 'INGOT', 'GOLD_PAN', 'GOLD_PAN, new', 'Bars, both: three stacked and one on a step read as one shape at 14 px. Gold Mining takes a pan with its nuggets, the one new path; Iron &amp; Steel keeps its ingot.')}
+    ${pair('Copper Mining and Mining', 'PICKAXE', 'PICKAXE', 'ORE', 'ORE (PICK)', 'HEADFRAME', 'HEADFRAME', 'Its mines wear a pickaxe on Build, and Mining is a pick. Copper Mining takes the headframe over its shaft; Mining keeps its pick.')}
+    ${pair('Forestry and Mining', 'AXE', 'AXE', 'ORE', 'ORE (PICK)', 'TREES', 'TREES', 'Its camp wears an axe: a handle and a head, the pick again. Forestry takes the trees its Build group wears.')}
+    ${pair('Wood Products and Manufacturing', 'SAW_BLADE', 'SAW_BLADE', 'GEAR', 'GEAR', 'LOGS', 'LOGS', 'Its sawmills wear a saw blade, a toothed ring like the gear. Wood Products takes the logs\' ends; Manufacturing keeps its gear.')}
+    ${pair('Materials and Business Services', 'BUILD', 'BUILD', 'OFFICES', 'OFFICES', 'BRICKS', 'BRICKS', 'A block of windows, both, and BUILD is the Build tab\'s own. Materials takes the bricks it makes, its Build group\'s.')}
+    ${pair('Oil and the water gate', 'DROP', 'Oil', 'DROP', 'water', 'WELL', 'WELL', 'Not two sectors, but the same drop on Oil and on water, side by side on every gate row. Oil takes its pump jack, its Build group\'s; not DERRICK, an A-frame like the headframe.')}
+  </div>
+  <div class="small" style="margin-top:8px;font-size:11px">The rest that change: the eight on SECTOR take their own (Coal Mining MINE_CART, Quarrying STONE, Cement &amp; Concrete ROTARY_KILN, Copper Refining LADLE, its smelter\'s, not CABLE, which is Manufacturing\'s rod and cable works); Freight takes LORRY, its mode, from RAIL. Refining keeps INDUSTRY.</div>
+  <div class="row" style="margin-top:12px;gap:10px;font-size:11.5px;color:#c9d4e0">${icon('TICK', 14, '#6fd08c')}<span><b>The guard:</b> BuildingDataCheck asserts that <span class="mono">Icons.ofSector</span> gives each of <span class="mono">Sectors.KEYS</span> a path no other key has, and none of them SECTOR; a new sector without its own icon is red.</span></div>
+</div>
+`);
+document.body.insertAdjacentHTML('beforeend',
+  note(96, 990, '<b>UX19B mockup 19 · Every sector\'s icon at 14 px, today and as UX21 gives them.</b> Not a screen: the check Jerus asked for, drawn with the game\'s own paths (lib/icons.js, read from ui/Icons.java) at the size the list draws them.', 'pick'));
+</script></body></html>

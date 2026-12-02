@@ -1,0 +1,117 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 6: Finances, the city's fund, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.tm { position: relative; height: 128px; display: grid; grid-template-columns: 73.4fr 26.6fr; gap: 3px; }
+.tm > div, .tm .cell { border-radius: 6px; padding: 6px 8px; overflow: hidden; position: relative; }
+.tm .cell b { display: block; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.tm .cell span { font-family: PlexMono; font-size: 11px; color: #c9d6e3; white-space: nowrap; }
+.tm .cell small { display: block; font-size: 9.5px; color: #9fb0c3; white-space: nowrap; }
+.tm .side { display: grid; grid-template-rows: 46fr 54fr; gap: 3px; padding: 0; }
+.tm .four { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; }
+.tm .four .cell { padding: 3px 5px; } .tm .four .cell b { font-size: 9.5px; } .tm .four .cell span { font-size: 9.5px; }
+.wf { display: flex; align-items: flex-end; gap: 6px; height: 132px; padding-top: 14px; position: relative; }
+.wf .c { flex: 1; position: relative; height: 100%; }
+.wf .c i { position: absolute; left: 0; right: 0; border-radius: 3px; }
+.wf .c b { position: absolute; left: 50%; transform: translateX(-50%); font-family: PlexMono; font-size: 10px; font-weight: 500; white-space: nowrap; }
+.wfl { display: flex; gap: 6px; margin-top: 4px; } .wfl span { flex: 1; text-align: center; font-size: 9.5px; color: var(--soft); line-height: 1.2; }
+.slider { position: relative; height: 6px; border-radius: 3px; background: #1b2a3c; margin: 14px 4px 6px; }
+.slider i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--money); }
+.slider b { position: absolute; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(90,169,255,.35); }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'finances', showNeeds: true, needsList: NEEDS_CITY, alerts: MARKS_CITY, groundX: 600 });
+
+// What it is worth over ten years, read off 180-...-portfolio-wide.png's chart ($ trillions), Jul 2090 to Jun 2100.
+const W = [[2090.5, 2.65], [2091, 2.72], [2091.6, 2.5], [2092.3, 2.25], [2093, 1.85], [2093.7, 1.55], [2094.4, 1.3], [2094.9, 1.5], [2095.3, 2.2],
+  [2095.6, 1.9], [2096, 2.6], [2096.4, 2.3], [2096.8, 3.1], [2097.05, 3.7], [2097.3, 2.25], [2097.8, 2.45], [2098.5, 2.2], [2099.2, 1.95], [2099.8, 1.85], [2100.42, 1.76]];
+const CX = t => 34 + (t - 2090.5) / 9.92 * 486, CY = v => 8 + (4 - v) / 3.4 * 96;
+const chart = `<svg width="530" height="128" viewBox="0 0 530 128">
+  ${[1, 2, 3, 4].map(v => `<line x1="34" x2="520" y1="${CY(v)}" y2="${CY(v)}" stroke="#1f2f43"/><text x="28" y="${CY(v) + 3}" fill="#5f7189" font-size="9" text-anchor="end" font-family="PlexMono">$${v}T</text>`).join('')}
+  ${[2092, 2094, 2096, 2098, 2100].map(t => `<text x="${CX(t)}" y="122" fill="#5f7189" font-size="9" text-anchor="middle" font-family="PlexMono">${t}</text>`).join('')}
+  <path d="${W.map(([t, v], i) => (i ? 'L' : 'M') + CX(t).toFixed(1) + ' ' + CY(v).toFixed(1)).join(' ')} L${CX(2100.42)} ${CY(.6)} L34 ${CY(.6)} Z" fill="${M}1f"/>
+  <path d="${W.map(([t, v], i) => (i ? 'L' : 'M') + CX(t).toFixed(1) + ' ' + CY(v).toFixed(1)).join(' ')}" fill="none" stroke="${M}" stroke-width="1.8" stroke-linejoin="round"/>
+  <line x1="${CX(2096.1)}" x2="${CX(2096.1)}" y1="${CY(3.95)}" y2="${CY(.6)}" stroke="#e3b341" stroke-dasharray="3 3"/>
+  <rect x="${CX(2096.1) - 103}" y="1" width="98" height="15" rx="4" fill="#33290f" stroke="#6e5719"/><text x="${CX(2096.1) - 54}" y="11.5" fill="#f0c860" font-size="9" text-anchor="middle" font-family="Plex">the bank rescued, $35.6B</text>
+  <circle cx="${CX(2100.42)}" cy="${CY(1.76)}" r="3.4" fill="${M}"/></svg>`;
+
+document.body.insertAdjacentHTML('beforeend', panel(['Finances', "The city's fund"], `
+  <div id="s1" class="verdict">${icon('SAFE', 30, M)}
+    <div><div class="vt">It pays the treasury twice what it earns</div>
+      <div class="vs">$5.26B out last month, 0.25% of its worth; $2.52B came in, dividends and coupons: 47.9% of the transfer. The rest came from selling shares.</div></div></div>
+
+  <div id="s2">${head([
+    ['Worth', '$1.76T', '46 holdings and its cash', '', 'SAFE'],
+    ['Made', '+$3.25T', 'since it began, on $132B put in · ×25.6', 'good', 'UP'],
+    ['Its cash', '$214B', '12% of it · earns nothing', '', 'COIN'],
+    ['To the treasury', '$5.26B', 'last month · $40.4B this year', '', 'ARROW_OUT']])}</div>
+
+  <div id="s3" class="card" style="padding:9px 12px 4px">
+    <div class="sec">What it is worth <span>the rescue flagged</span>
+      <span class="r"><span class="chips" style="gap:3px">${['1Y', '5Y', '10Y', '50Y', 'All'].map(c => `<span class="pchip k ${c === '10Y' ? 'on' : ''}" style="height:22px;padding:0 7px;font-size:10.5px">${c}</span>`).join('')}</span></span></div>
+    ${chart}
+  </div>
+
+  <div id="s4" class="group">
+    <div class="sec">What it holds <span>sized by worth · a click opens a holding</span><span class="r">shares 85.9% · the aim 70%</span></div>
+    <div class="tm">
+      <div class="cell" style="background:#1e4f86"><b>${icon('SECTOR', 13, '#fff')} Manufacturing</b><span>$1.30T · 73.4% of the fund</span>
+        <small>10.1% of the company · bought at $0.0641 a share, now $17,794 · -16.7% this year</small>
+        <small style="position:absolute;bottom:6px;left:8px;color:#c9d6e3">paid +$2.03B this month</small></div>
+      <div class="side">
+        <div class="cell" style="background:#26384d"><b>${icon('COIN', 12, '#c9d6e3')} Its cash</b><span>$214B · 12.2%</span><small>earns nothing</small></div>
+        <div class="four">
+          <div class="cell" style="background:#5a4a1c"><b>The bank</b><span>$74.0B</span></div>
+          <div class="cell" style="background:#2b4f74"><b>Automotive</b><span>$54.6B</span></div>
+          <div class="cell" style="background:#2b4f74"><b>Materials</b><span>$47.6B</span></div>
+          <div class="cell" style="background:#22405f"><b>41 more</b><span>$71.6B</span></div></div></div></div>
+    <div class="row" style="gap:8px"><div style="flex:1;height:30px;border-radius:8px;background:#0d1520;border:1px solid var(--control-edge);display:flex;align-items:center;gap:8px;padding:0 10px;color:#5f7189;font-size:12px">${icon('SEARCH', 15, SOFT)} find a company, a coupon, a year</div>
+      <div class="chips" style="gap:4px">${pchip('All', 'on k')}${pchip('Shares', 'k')}${pchip('Bonds', 'k')}${pchip('To buy', 'k')}</div></div>
+  </div>
+
+  <div id="s5" class="card" style="padding:9px 12px 8px">
+    <div class="sec">Its cash this month <span>June 2100, what came in and went out</span><span class="r">-$289M</span></div>
+    <div class="wf">
+      <div class="c"><i style="bottom:6%;height:40.2%;background:#2f6db5"></i><b style="bottom:48%">+$2.40B</b></div>
+      <div class="c"><i style="bottom:46.2%;height:2%;background:#2f6db5"></i><b style="bottom:50%">+$118M</b></div>
+      <div class="c"><i style="bottom:48.2%;height:37.3%;background:#2f6db5"></i><b style="bottom:87%">+$2.23B</b></div>
+      <div class="c"><i style="bottom:85.5%;height:3.7%;background:#2f6db5"></i><b style="bottom:91%">+$222M</b></div>
+      <div class="c"><i style="bottom:1.2%;height:88%;background:#b0563b"></i><b style="bottom:76%;color:#fff">-$5.26B</b></div>
+      <div class="c"><i style="bottom:0.7%;height:1.2%;background:#b0563b"></i><b style="bottom:5%">-$4.9M</b></div>
+      <div style="position:absolute;left:0;right:0;bottom:calc(6% * 118 / 132);border-top:1px dashed #5f7189"></div></div>
+    <div class="wfl"><span>dividends, 10 companies</span><span>coupons, 29 bonds</span><span>the rule sold shares · +$2.22B made</span><span>#844 repaid · -$4.19M</span><span>to the treasury</span><span>the rule bought 3 bonds</span></div>
+  </div>
+`));
+
+// Its rules, docked: 183-...-rules-cash-wide.png.
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s6" class="dock" style="left:652px;top:118px;width:392px">
+  <div class="dh">${icon('SLIDERS', 16, M)} ITS RULES <span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="dbody">
+    <div><div class="sec" style="margin-bottom:2px">The withdrawal <span>to the treasury, each month</span><span class="r mono" style="font-size:15px;color:#e6edf3">0.25%</span></div>
+      <div class="slider"><i style="width:2.5%"></i><b style="left:calc(2.5% - 9px)"></b></div>
+      <div class="lf" style="display:flex;justify-content:space-between;font-size:9.5px;color:#5f7189;font-family:PlexMono"><span>0%</span><span>3% a year · Norway's rule, what it is expected to earn</span><span>10%</span></div></div>
+    <div class="seg s"><div class="on">A share of its worth</div><div>What it earns <span class="tag biz" style="margin-left:4px">new</span></div></div>
+    <div>
+      ${lrow([null, M, 'To the treasury next month', 'on the fund as it stands', '$4.77B'], true)}
+      ${lrow([null, M, '...not paid, for want of cash', '', '$0'])}
+      ${lrow([null, M, 'Worth in a year, earning nothing', 'what the withdrawal alone leaves', '$1.71T'])}</div>
+    <div><div class="sec" style="margin-bottom:6px">The yearly share <span>of the year's surplus, each December</span><span class="r mono" style="font-size:15px;color:#e6edf3">0%</span></div>
+      <div class="chips">${pchip('-50', 'k')}${pchip('-10', 'k')}${pchip('+10', 'k')}${pchip('+50', 'k')}<span style="flex:1"></span><span class="mini" style="align-self:center">this year so far <span class="warn mono">-$63.1B</span></span></div></div>
+    <div><div class="sec" style="margin-bottom:6px">Pay in, draw out <span>the treasury $4.28T · its cash $214B</span></div>
+      <div class="row" style="gap:6px"><span class="btn" style="flex:1;justify-content:center">${icon('ARROW_IN', 14, M)} Pay in…</span><span class="btn" style="flex:1;justify-content:center">${icon('ARROW_OUT', 14, M)} Draw out…</span></div></div>
+    ${lrow(['LIFEBUOY', WARN, 'The rescue book', "the bank's shares, taken in a resolution · 100% of the bank · outside the 10% cap", '$74.0B'], true)}
+  </div></div>
+
+${note(1060, 120, '<b>1 · The verdict says what the fund is doing</b>: paying out twice its income, the rest from sales. No colour: the model draws no danger line for a fund.')}
+${note(1060, 206, '<b>2 · Four figures</b>, the cash among them: $214B earns nothing.')}
+${note(1060, 278, '<b>3 · Its worth over the years</b>, the rescue flagged where it fell; the range chips as today.')}
+${note(1060, 364, '<b>4 · What it holds, as a map of its worth:</b> one company is 73% of it, and it shows. Today that is a row in a 46-row table. Search and the four filters replace the Search tab.')}
+${note(1060, 470, '<b>5 · Its cash this month, as a waterfall:</b> the Activity tab’s latest month in six bars; the whole record opens Wide.')}
+${note(1060, 556, '<b>6 · Its rules, docked</b> (the Rules & cash tab): the withdrawal on a slider with what it would do, the yearly share, pay in and draw out, the rescue book.')}
+${note(1060, 660, '<b>New choice: “What it earns”</b> pays the treasury the month’s dividends and coupons instead of a share of the worth, so the fund never draws down. A model change: a second withdrawal rule.')}
+${note(1060, 990, '<b>UX19C mockup 6 · Finances › The city’s fund (★).</b> The big city, month 2,406, on 0.9.253: 180-183 (wide). Drawn on the city: the young town’s fund is empty.', 'pick')}
+`);
+rings([['#s1', 1, 5], ['#s2', 2, 5], ['#s3', 3], ['#s4', 4], ['#s5', 5], ['#s6', 6, 4]]);
+</script></body></html>

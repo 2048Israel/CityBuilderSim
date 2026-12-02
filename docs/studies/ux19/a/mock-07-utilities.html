@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 7: Services, Utilities, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'services', showNeeds: true, needsList: NEEDS_CITY, needsOn: 'Power', groundX: 520, alerts: ALERTS_CITY, alertsLeft: 652 });
+
+const R = '#f85149', A = '#e3b341', B = '#5aa9ff', V = '#a78bfa';
+const tabs = ptabs([['HEALTH', 'Health', '2% · least', false, R], ['EDUCATION', 'Education', 'none', false, R], ['UTILITIES', 'Utilities', 'power 13%', true, R], ['SAFETY', 'Safety', '2 unheld', false, A]]);
+const sub = stabs([['Overview', true], ['Power', false, R], ['Water', false, A]]);
+
+const body = `
+  ${hero('Power delivered', '15%', 'of the load asked', 'The plants can make <b style="color:#e6edf3">94.9 MW</b> against the 57.0 MW the city asks, yet the wires carried 15% of the month’s load: 32,150 MWh went unserved.',
+    [['Power', '13%', 'at the peak', 'bad'], ['Water', '115%', 'tight', 'warn'], ['Unserved', '32,150', 'MWh'], ['They earn', '−$618M', 'a month']])}
+
+  <div class="alarms" id="a1">
+    ${alarm('bad', 'PYLON', '68.3 MW', 'short at the peak, by the wires', 'the grid’s units carry less of the peak than the plants make: 710 MWh made this month was thrown away', ['Build grid units', 'build', 'BUILD'])}
+    ${alarm('warn', 'DROP', '5,233', 'units of water spare: tight', '39,853 made for 34,620 asked; 41,000 at full staff', ['Build water', 'build', 'BUILD'])}
+  </div>
+
+  ${grp('UTILITIES', 'Is there enough for what the city draws', 'the tick is what the city asks', `<div class="alarms" id="g1">
+    ${svc([.13, R, '13%'], 'UTILITIES', 'Power', 'plants <b>94.9 MW</b> (93.5 at full staff) for <b>57.0 MW</b> asked: enough plant, too little wire', track(94.9 / 100, P, .57), bfi('Build'), 'bad', P)}
+    ${svc([1, A, '115%'], 'DROP', 'Water', '<b>39,853</b> units for <b>34,620</b> asked; 33 treatment plants', track(39853 / 41000, P, 34620 / 41000), bfi('Build'), 'warn', P)}</div>`, P)}
+
+  ${grp('ARRIVE', 'Who draws it', 'homes are not billed for either', `<div class="card" style="padding:9px 12px">
+    <div class="small" style="margin-bottom:3px">Power, 57.0 MW</div>${stack([[21.5, V], [35.5, B]], 10)}
+    <div style="margin-top:2px">${key([['business, billed 21.5 MW', V], ['the city’s own 35.5 MW', B]])}</div>
+    <div class="small" style="margin:7px 0 3px">Water, 34,620 units</div>${stack([[18780, V], [14523, P], [1318, B]], 10)}
+    <div style="margin-top:2px">${key([['business, billed 18,780', V], ['residents 14,523', P], ['the city’s own 1,318', B]])}</div></div>`, P, 'g2')}
+
+  ${grp('PYLON', 'How the power ran, this month', '39,350 MWh asked', `<div class="card" style="padding:9px 12px">
+    ${stack([[6840, P], [360, '#5f7189'], [32150, R]], 14)}
+    <div style="margin-top:3px">${key([['delivered 6,840 MWh', P], ['lost on the wires', '#5f7189'], ['unserved 32,150 MWh', R]])}</div>
+    <div class="chips" style="margin-top:6px">${cp('generated <b>7,200 MWh</b>')}${cp('curtailed <b>710 MWh</b>: made and thrown away', 'warn')}${cp('<b>$351k</b> a MWh')}</div></div>`, P, 'g3')}
+
+  ${grp('BANKNOTE', 'The money', '−$618M a month', `
+    <div class="line" id="g4">${icon('COIN', 14, P)}<span style="flex:1">Power nets <b>$7.56B</b>, $6.96B of it sold to the city’s own water works; water nets <b>−$8.17B</b>. Together <b>−$618M</b>.</span>${lk('The books, wide')}</div>`, P)}
+`;
+
+const blk = (n, h, mw, share) => r('', n, h, track(share, R), mw, 'unserved', '');
+const power = `
+  ${hero('Power', '13%', 'served at the peak', 'Short by the wires: the plants make more than the wires can carry at every hour of the month',
+    [['Plants', '94.9 MW', ''], ['Asked', '57.0 MW', '']])}
+  ${grp('UTILITIES', 'The plants', '5 stand, 1 on site', `${rows([
+    r('GENERATOR', 'Diesel stations', '', track(.8, P), '4', '', '', P), r('WIND_TURBINE', 'Wind farm', '', track(.2, P), '1', '', '', P)])}`, P)}
+  ${grp('PYLON', 'Short in every block', 'windy hours; calm the same at base, shoulder', `${rows([
+    blk('Base', '180 hours', '39.4 MW', 39.4 / 55.6), blk('Shoulder', '144 hours', '48.5 MW', 48.5 / 55.6), blk('Peak', '36 hours', '55.6 MW', 1)])}`, P, 'f1')}
+  <div class="line">${icon('BANKNOTE', 14, P)}<span style="flex:1">Every block cleared at <b>$351k</b> a MWh. Dispatch May 2100, tariffs set June, billed July</span></div>
+  ${grp('BANKNOTE', 'What power earns', '', st([['sales to business', '$950M'], ['sold to the water works', '$6.96B'], ['wages', '−$12.4M'], ['power bought from the works', '−$345M'], ['net income', '$7.56B']]), P)}
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['Services', 'Utilities'], tabs, stabs: sub, body }) +
+  pane({ x: 652, top: 126, h: 760, path: ['Utilities', 'Power'], tabs: '', body: power, float: true, wide: true, fade: false, id: 'p2' }) +
+  subcap(652, 103, 'Utilities › Power, the next tab') +
+  note(1228, 112, '<b>1 · The head says what is wrong in one figure:</b> 15% of the load delivered, while the plants could make more than the city asks. Today the page leads with “13%” and leaves the reader to find the wires in a caption.') +
+  note(1228, 226, '<b>2 · The alarm names the cause,</b> the wires, and the Build that mends it (the grid’s units, as the build card reads them), with the power thrown away while the city went short.') +
+  note(1228, 328, '<b>3 · Power and water as cards</b> with today’s bar: what stands, and the city’s ask as a tick.') +
+  note(1228, 404, '<b>4 · Who draws it,</b> one bar each; homes are not billed for either, said once.') +
+  note(1228, 470, '<b>5 · The month’s power in one bar:</b> delivered, lost, unserved; generation, curtailment and the price as chips. Today it is five figures across the page and ten bars.') +
+  note(1228, 572, '<b>6 · The money nets the city paying itself.</b> Power’s $7.56B is mostly its sale to the city’s own water works; the Books page goes, the line says it and the sheet opens wide.') +
+  note(1228, 676, '<b>7 · Power and Water get their own tabs:</b> the plants, each block of the month short, and what power earns. Overview and Books today.') +
+  note(1228, 960, '<b>UX19A mockup 7 · Services › Utilities, recommended (★).</b> The big city, month 2,406, where the power runs 85% unserved with plants to spare; the young town makes 448% of its power and 8× its water.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('.pane .hero', 1); ringAt('#a1', 2); ringAt('#g1', 3); ringAt('#g2', 4); ringAt('#g3', 5); ringAt('#g4', 6); ringAt('#p2', 7, 2); });
+</script></body></html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 2: Sectors, the list on the big city, biggest first (A ★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ figures: CITY19, on: 'sectors', showNeeds: true, needsList: NEEDS_CITY19, alerts: MARKS_CITY19 });
+cityGround(120, 0);
+toneStrip([3]);
+
+const pw = '<span class="gate bad">power 18%</span>';
+const rows = [
+  { fam: 'making', name: 'Manufacturing', sub: 'held by <span class="gate">freight 64%</span> · 5 on site', run: .40, workers: '14,245', kept: '$48.7B', move: '−$1.23B', moveTone: 'bad', kind: 'BUILDING', share: .788, hot: true },
+  { fam: 'materials', name: 'Construction', sub: 'held by ' + pw + ' · 15.5 months queued', run: .14, workers: '2,470', kept: '$5.22B', move: '+$130M', moveTone: 'good', kind: 'BUILDING', share: .084 },
+  { fam: 'market', name: 'Real Estate', sub: '84% of its homes let · 1,971 on site', run: .84, runText: '84% let', workers: '165', kept: '$2.72B', move: '+$35.4M', moveTone: 'good', kind: 'BUILDING', share: .044 },
+  { fam: 'materials', name: 'Materials', sub: 'held by <span class="gate">roads 83%</span>', run: .74, workers: '745', kept: '$2.10B', move: '−$44.1M', moveTone: 'bad', kind: 'CREDIT', share: .034 },
+  { fam: 'market', name: 'Automotive', sub: 'held by <span class="gate">power 80%</span>', run: .58, workers: '672', kept: '$1.57B', move: '+$78.9M', moveTone: 'good', kind: 'CREDIT', share: .025 },
+  { fam: 'market', name: 'Retail', sub: 'handed over 85% · ' + pw + ' · 203 on site', run: .85, runText: '85% hand.', workers: '1,582', kept: '$798M', move: '+$790M', moveTone: 'good', kind: 'BUILDING', share: .013 },
+  { fam: 'food', name: 'Industry', tag: 'food mills', sub: 'held by <span class="gate">roads 80%</span>', run: .63, workers: '314', kept: '$580M', move: '+$97.1M', moveTone: 'good', kind: 'ENOUGH', share: .0094 },
+  { fam: 'market', name: 'Restaurants', sub: 'held by ' + pw, run: .11, workers: '388', kept: '$374M', move: '+$87.8M', moveTone: 'good', kind: 'BUILDING', share: .006 },
+  { fam: 'materials', name: 'Wood Products', sub: 'held by ' + pw, run: .10, workers: '194', kept: '$184M', move: '+$41.5M', moveTone: 'good', kind: 'MONEY', share: .003 },
+  { fam: 'food', name: 'Food Processing', sub: 'held by <span class="gate">roads 80%</span>', run: .55, workers: '70', kept: '$161M', move: '−$49.5M', moveTone: 'bad', kind: 'MONEY', share: .0026 },
+  { fam: 'market', name: 'Agriculture', sub: 'held by ' + pw, run: .13, workers: '21', kept: '$20.8M', move: '+$4.1M', moveTone: 'good', kind: 'MONEY', share: .0003 },
+  { fam: 'market', name: 'Business Services', sub: 'no practice yet; books its fees', run: null, workers: '0', kept: '−$68.7M', move: '+$42.7k', moveTone: 'good', lose: true, kind: 'LICENCE',
+  },
+  { fam: 'market', name: 'Freight', sub: 'held by ' + pw + ' · no depot yet', run: .14, workers: '76', kept: '−$226M', move: '+$1.15M', moveTone: 'good', lose: true, kind: 'ENOUGH' },
+  { fam: 'market', name: 'Luxury Retail', sub: 'held by ' + pw + ' · 33 on site', run: .14, workers: '958', kept: '−$319M', move: '−$37.5M', moveTone: 'bad', lose: true, kind: 'BUILDING',
+    why: 'built 6 Boutiques of the 100 it asked: the bank is short of capital', whyTone: '#f0c4c0' }];
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Sectors'])}
+  <div class="body" style="gap:8px">
+    <div id="s1">${figs([
+      ['Kept', '$61.9B<small style="font-size:11px;color:var(--soft)">/mo</small>', 'all 25, after tax<br><span class="bad">−$97.5M</span> on last month'],
+      ['Losing', '3 <small style="font-size:11px;color:var(--soft)">of 25</small>', 'Luxury Retail −$319M<br>Freight, Business Serv.', BZ, 'bad'],
+      ['Workers', '21,899', 'of 22,026 posts<br>in 13 sectors'],
+      ['Running at', '10–74%', 'power 18–100%<br>roads 74–85%', BZ, 'bad']])}</div>
+
+    <div id="s2" class="alarm">${sq('UTILITIES', '#ff8a80', 38, 20, '#4a2123')}
+      <div style="min-width:0"><div class="t">Power holds 7 sectors at 10–14%</div>
+        <div class="s">The grid gives them 18% of what they draw; two of the three that lose.</div></div>
+      <span class="go">${go('Power', 'UTILITIES')}</span></div>
+    <div id="s2b" class="alarm warn" style="padding:7px 12px">${sq('BANK', '#e3b341', 30, 16, '#3a3115')}
+      <div style="min-width:0"><div class="t" style="font-size:12.5px">The bank is short of capital for 4</div>
+        <div class="s" style="margin-top:0">Materials and Automotive refused; Retail and Luxury Retail built fewer</div></div>
+      <span class="go">${go('Bank', 'BANK')}</span></div>
+
+    <div id="s3" class="row" style="gap:8px">
+      <div class="seg2"><div>${icon('OVERVIEW', 12)} By family</div><div class="on">Biggest first</div><div>Losing first</div></div>
+      <span style="flex:1"></span><span class="small">bar: its share of all kept</span></div>
+
+    <div id="s4" class="tight" style="display:flex;flex-direction:column;gap:0">${rows.map(srow).join('')}</div>
+
+    <div id="s5" class="fold">${icon('SECTOR', 15, '#9fb0c3')}<b>11 with nothing standing</b>
+      <span class="kind" style="color:#e3b341">${icon('PICKAXE', 12, '#e3b341')}ore 7</span>
+      <span class="kind" style="color:#e3b341">${icon('COIN', 12, '#e3b341')}money 3</span>
+      <span class="kind" style="color:#5f7189">${icon('TICK', 12, '#5f7189')}enough 1</span>
+      <span style="flex:1"></span>${icon('DOWN', 15, '#9fb0c3')}</div>
+  </div></div>
+
+<div class="lit" style="left:1080px;top:372px;width:40px;height:78px"></div>
+<div class="lit" style="left:1132px;top:410px;width:30px;height:52px"></div>
+<div class="lit" style="left:1022px;top:600px;width:58px;height:40px"></div>
+<div class="lit" style="left:942px;top:800px;width:58px;height:32px"></div>
+<div id="s6" class="mapcard" style="left:1040px;top:208px;width:280px">
+  <div class="h2">${sq('GEAR', '#e3956d', 24, 14)} Manufacturing<span style="flex:1"></span><span class="mono">$48.7B</span></div>
+  <div class="kv" style="margin-top:6px"><span>14,245 workers · its plants lit</span><span>40%</span></div>
+  <div class="kv"><span>what holds it</span><span class="warn">freight 64%</span></div>
+  <div class="kv"><span>building</span><span>5 on site · ~32 mo</span></div>
+  <div class="link" style="margin-top:5px">Its books ›</div></div>
+`);
+
+pins([['s1', 1], ['s2', 2], ['s2b', 3], ['s3', 4], ['s5', 5], ['s6', 6]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1440, 520, '<b>1 · The same four, at the big city\'s scale.</b> One money format that scales its unit ($48.7B, $580M, $20.8M), never "$14,155,161.0k".') +
+  note(1440, 606, '<b>2 · The gate that binds most, on top.</b> Here it is power, under seven sectors and two of the three that lose; the button opens Services › Utilities.') +
+  note(1440, 694, '<b>3 · A second alarm when it is one cause.</b> Four words said "the bank is short of capital" in four cards; said once, with the way to the Bank.') +
+  note(1440, 782, '<b>4 · Biggest first.</b> The bar under each name is its share of all that was kept: Manufacturing\'s 79% is a bar, the rest slivers. The losing sort lifts the three red rows.') +
+  note(660, 950, '<b>5 · Nothing standing, folded:</b> eleven sectors in one line by their reasons; it opens to mockup 1\'s card.') +
+  note(1330, 208, '<b>6 · The hovered row lights its plants on the map.</b>') +
+  note(660, 1020, '<b>UX19B mockup 2 · Sectors, the list (A ★), the big city.</b> The playtest at month 2,406 (June 2100): 48,409 people, 13 sectors with a plant.', 'pick'));
+</script></body></html>
