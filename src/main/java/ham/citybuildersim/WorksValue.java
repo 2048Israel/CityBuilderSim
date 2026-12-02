@@ -515,8 +515,8 @@ public final class WorksValue {
     /** What an order's quote in one reading is told apart by. */
     private record OrderKey(BuildingsTemplate template, long count) { }
 
-    /** The figures of the whole city that every candidate of a reading asks for. */
-    enum Figure { OUTPUT_AT_EVERY_POST, STANDING_VARIABLE_KW }
+    /** The figures of the whole city that every candidate of a reading asks for (from LIFE_SHARE on, THE DEAREST READS', AP12). */
+    enum Figure { OUTPUT_AT_EVERY_POST, STANDING_VARIABLE_KW, LIFE_SHARE, BASE_PRICE_PER_POINT, JOB_FILL, WORKS_ON_SITE, STANDING_PLANTS, STANDING_PAVINGS }
 
     /** One reading's quotes, of one city and on one thread. */
     static final class Reading {
@@ -525,6 +525,9 @@ public final class WorksValue {
         private final Map<BiddersKey, Auction.Bidders> bidders = new java.util.HashMap<>();
         private final Map<OrderKey, Game.BuildQuote> orders = new java.util.HashMap<>();
         private final Map<Figure, Double> figures = new java.util.EnumMap<>(Figure.class);
+        private final Map<Figure, Object> reads = new java.util.EnumMap<>(Figure.class);
+        private final Map<Double, Double> firm = new java.util.HashMap<>();
+        private final Map<Object, BuildAdvice.Running> running = new java.util.IdentityHashMap<>();
 
         private Reading(Game game) { this.game = game; }
 
@@ -550,6 +553,35 @@ public final class WorksValue {
         /** A figure of the whole city: the one this reading found, or `bare` found now and held. */
         double figure(Figure what, java.util.function.DoubleSupplier bare) {
             return once(figures, what, bare::getAsDouble);
+        }
+
+        /* ----- THE DEAREST READS (AP12, 2026-12-01) -----
+           The test player's city at month 1204 (601,930 people) still spent a third of its month in three reads of the advice:
+           what a measure has and needs (BuildAdvice.supplyDemand(), 14.5%: 13,000 asked a month, each walking every stack for
+           the power plants and the site for its stamp), the change in a plan's running cost (runningChange(), 9%: the gravel
+           roads found among every template and stack, and a building's bill priced afresh, at each month of a plan's life) and
+           the job fill rate (4.5%: its inputs read again at each). The parts of them that are the city's alone are found once
+           in a reading and their sums run on from there in the same order, so each is the bare one to the bit. ----- */
+
+        /** The job fill rates: the ones this reading found, or `bare` found now and held. The caller's copy is its own. */
+        double[] jobFill(java.util.function.Supplier<double[]> bare) {
+            return read(Figure.JOB_FILL, bare).clone();
+        }
+
+        /** What stands of one kind in the city (the plants, the gravel roads), in its own order: found now by `bare` and held. */
+        <T> T read(Figure what, java.util.function.Supplier<T> bare) {
+            @SuppressWarnings("unchecked") Map<Figure, T> held = (Map<Figure, T>) (Map<Figure, ?>) reads;
+            return once(held, what, bare);
+        }
+
+        /** The standing plants' firm supply, kW, with this share of the city's energy from the variable rows (BuildAdvice.credit()). */
+        double firm(double share, java.util.function.DoubleSupplier bare) {
+            return once(firm, share, bare::getAsDouble);
+        }
+
+        /** What one building costs to run before the traffic's wear: told apart by its own unit where it carries a recipe of its own, else by its template. */
+        BuildAdvice.Running running(NewUnit u, java.util.function.Supplier<BuildAdvice.Running> bare) {
+            return once(running, u.proposed() ? u : u.template(), bare);
         }
 
         private static <K, V> V once(Map<K, V> held, K key, java.util.function.Supplier<V> bare) {
@@ -597,25 +629,53 @@ public final class WorksValue {
         return open != null && open.game == g && !bareReading() ? open : null;
     }
 
+    /** The reading under way on this thread for the city these buildings are, or null (AP12). */
+    static Reading readingOf(BuildingManager buildings) {
+        Reading open = READING.get();
+        return open != null && open.game.getBuildingManager() == buildings && !bareReading() ? open : null;
+    }
+
+    /** ...for the city these people are. */
+    static Reading readingOf(PopulationManager people) {
+        Reading open = READING.get();
+        return open != null && open.game.getPopulationManager() == people && !bareReading() ? open : null;
+    }
+
     /**
-     * The held loads for this city, rebuilt when the site's stamp has moved; null when no scope for it is open, or inside
-     * a pricing that reads every template as it stands (NewUnit.of() reads the template there, not the new unit).
+     * The held loads for this city: the reading's under way, which reads the stamp once (AP12), or the open scope's, rebuilt
+     * when the site's stamp has moved; null when neither is open, or inside a pricing that reads every template as it stands
+     * (NewUnit.of() reads the template there, not the new unit).
      */
     private static Loads held(Game g) {
+        if (NewUnit.resolving() || LicenceFees.pricing()) return null;
+        Reading r = readingOf(g);
+        return r == null ? scoped(g) : r.read(Figure.WORKS_ON_SITE, () -> {
+            Loads open = scoped(g);
+            return open != null ? open : loadsNow(g);
+        });
+    }
+
+    /** The open scope's loads for this city, rebuilt when the site's stamp has moved; null when no scope for it is open. */
+    private static Loads scoped(Game g) {
         Scope s = HELD.get();
-        if (s == null || s.game != g || NewUnit.resolving() || LicenceFees.pricing()) return null;
+        if (s == null || s.game != g) return null;
         java.util.List<Object> stamp = g.getBuildingManager().siteStamp();
         stamp.add(g.getMonth());
         stamp.add(g.getBuildingOutputAtEveryPost());
         if (s.loads == null || !stamp.equals(s.stamp)) {
-            Map<BuildingsTemplate, Double> draws = new java.util.HashMap<>();
-            Map<BuildingsTemplate, PendingWork> schedule = completionSchedule(g, pendingLoads(g, draws));
-            SCHEDULES.incrementAndGet();
             s.built++;
-            s.loads = new Loads(schedule, draws);
+            s.loads = loadsNow(g);
             s.stamp = stamp;
         }
         return s.loads;
+    }
+
+    /** The schedule of the non-power works on site and their draws, built now. */
+    private static Loads loadsNow(Game g) {
+        Map<BuildingsTemplate, Double> draws = new java.util.HashMap<>();
+        Map<BuildingsTemplate, PendingWork> schedule = completionSchedule(g, pendingLoads(g, draws));
+        SCHEDULES.incrementAndGet();
+        return new Loads(schedule, draws);
     }
 
     /** The schedule of the non-power works on site, as it stands: built afresh, outside a scope. */
@@ -794,6 +854,8 @@ public final class WorksValue {
             r0 = BuildAdvice.roads(g, before, at.scale());
             r1 = BuildAdvice.roads(g, after, at.scale());
         }
+        // Each road's streams read once for every business's mix (AP12).
+        InfrastructureManager.Flow f0 = r0 == null ? null : r0.flow(), f1 = r1 == null ? null : r1.flow();
         double result = 0;
         Health health = g.getHealth();
         for (Sector sector : g.getSectors().all()) {
@@ -805,7 +867,7 @@ public final class WorksValue {
                 case WATER: oldFactor = sector.getWaterRatio(); a = pre; b = post; break;
                 case ROADS: case HIGHWAYS: case TRANSIT: {
                     double[] mix = traffic.get(sector);
-                    oldFactor = sector.getRoadRatio(); a = r0.throughputFor(mix); b = r1.throughputFor(mix); break;
+                    oldFactor = sector.getRoadRatio(); a = f0.throughputFor(mix); b = f1.throughputFor(mix); break;
                 }
                 case CARE:
                     if (m.care() != CareType.GENERAL) continue;
