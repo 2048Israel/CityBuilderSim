@@ -1,4 +1,4 @@
-# MapCards.java - 523 lines · 30 methods · 4 constants · interface
+# MapCards.java - 534 lines · 30 methods · 4 constants · interface
 
 `ham/citybuildersim/ui/MapCards.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -18,7 +18,7 @@
 > the map, so a page with a set has "On the map" on its path line: the map comes forward with the set lit and the legend leads
 > back to the page. Esc, the legend's × or another page puts it away.
 
-**Uses:** [Kept](Kept.md) (52), [Palette](Palette.md) (52), [MapBuildings](MapBuildings.md) (32), [BuildAdvice](BuildAdvice.md) (15), [Money](Money.md) (9), [Pieces](Pieces.md) (6), [ServicesScreen](ServicesScreen.md) (5), [BuildCard](BuildCard.md) (5), [AlertRow](AlertRow.md) (4), [CityMap](CityMap.md) (4), [MapView](MapView.md) (4), [UserInterface](UserInterface.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [Sector](Sector.md) (2), [Ports](Ports.md) (2), [Frame](Frame.md) (2), [BuildingLook](BuildingLook.md) (2), [CityNeeds](CityNeeds.md) (1), [Game](Game.md) (1), [MapFrame](MapFrame.md) (1), [MapLit](MapLit.md) (1), [BuildScreen](BuildScreen.md) (1), [SectorScreen](SectorScreen.md) (1)
+**Uses:** [Kept](Kept.md) (52), [Palette](Palette.md) (52), [MapBuildings](MapBuildings.md) (33), [BuildAdvice](BuildAdvice.md) (15), [Money](Money.md) (9), [Pieces](Pieces.md) (6), [ServicesScreen](ServicesScreen.md) (5), [BuildCard](BuildCard.md) (5), [AlertRow](AlertRow.md) (4), [CityMap](CityMap.md) (4), [MapView](MapView.md) (4), [UserInterface](UserInterface.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [Sector](Sector.md) (2), [Ports](Ports.md) (2), [Frame](Frame.md) (2), [BuildingLook](BuildingLook.md) (2), [CityNeeds](CityNeeds.md) (1), [Game](Game.md) (1), [MapFrame](MapFrame.md) (1), [MapLit](MapLit.md) (1), [BuildScreen](BuildScreen.md) (1), [SectorScreen](SectorScreen.md) (1)
 
 **Used by (2):** [Frame](Frame.md), [MapBench](MapBench.md)
 
@@ -27,10 +27,10 @@
 | line | section |
 |---:|---|
 | 101 | THE STATE |
-| 185 | WHAT A PAGE LIGHTS |
-| 249 | LAID WITH THE FRAME |
-| 319 | THE CARD |
-| 456 | THE LIT SET'S LEGEND |
+| 190 | WHAT A PAGE LIGHTS |
+| 257 | LAID WITH THE FRAME |
+| 330 | THE CARD |
+| 467 | THE LIT SET'S LEGEND |
 
 ## Constants
 
@@ -60,11 +60,11 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 43 | 481 | **type** `final class MapCards` | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at the map's top left under the alert row. |
+| 43 | 492 | **type** `final class MapCards` | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at the map's top left under the alert row. |
 | 81 | 13 | `MapCards(UserInterface ui)` |  |
 | 95 | 5 | `private static void width(Region r, double w)` |  |
 
-### THE STATE (lines 101-184)
+### THE STATE (lines 101-189)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -72,49 +72,49 @@
 | 109 | 1 | `MapBuildings.Lit lit()` | What is lit, or null. |
 | 112 | 4 | `void clicked(CityMap.Standing s)` | A click on the plain ground: a building's card, or none. |
 | 118 | 5 | `void close()` | The card closed. |
-| 125 | 9 | `private boolean escape()` | Esc on the plain ground: the card closes, else a set lit by hand goes out; false with neither. |
-| 136 | 9 | `void light(Supplier<MapBuildings.Lit> set, String words, Runnable backTo)` | Lights a set on the ground by hand: the map comes forward with it, and its legend leads back to what asked. |
-| 147 | 5 | `boolean lightNeed(CityNeeds.Need need)` | Lights what would answer a need (the sidebar's, UX4): the model has no need's figure by district, so no district is tinted (MapBuildings.need()). |
-| 154 | 6 | `void putOut()` | The set lit by hand put out. |
-| 162 | 8 | `void redrawn()` | A replay's other month of the same city (UserInterface.replayAnotherMonth()): what is open and lit stands, on nodes of the new month's. |
-| 172 | 12 | `void forget()` | Another city: nothing of the last one's is open or lit. |
+| 125 | 14 | `private boolean escape()` | Esc on the plain ground: what is being placed stops, else the card closes, else a set lit by hand goes out; false with none. |
+| 141 | 9 | `void light(Supplier<MapBuildings.Lit> set, String words, Runnable backTo)` | Lights a set on the ground by hand: the map comes forward with it, and its legend leads back to what asked. |
+| 152 | 5 | `boolean lightNeed(CityNeeds.Need need)` | Lights what would answer a need (the sidebar's, UX4): the model has no need's figure by district, so no district is tinted (MapBuildings.need()). |
+| 159 | 6 | `void putOut()` | The set lit by hand put out. |
+| 167 | 8 | `void redrawn()` | A replay's other month of the same city (UserInterface.replayAnotherMonth()): what is open and lit stands, on nodes of the new month's. |
+| 177 | 12 | `void forget()` | Another city: nothing of the last one's is open or lit. |
 
-### WHAT A PAGE LIGHTS (lines 185-248)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 190 | 30 | `MapBuildings.Lit pageSet()` | The set of the page on show, or null where it is about no building: a business's works, a system's kinds, the lines' and ports', the kinds on Build's order. |
-| 222 | 10 | `private static List<BuildAdvice.Measure> measures(String area, String page)` | The measures a system's page is about - every one of the system's with no page given - by the page that explains each (ServicesScreen.pageFor()). |
-| 234 | 4 | `boolean pageLights()` | Whether the page on show has buildings to show on the map: what "On the map" stands on the path line for. |
-| 240 | 8 | `void showPage(Frame.Crumb here)` | "On the map" pressed: the page's set lit on the ground, the legend leading back to the level the page is at. |
-
-### LAID WITH THE FRAME (lines 249-318)
+### WHAT A PAGE LIGHTS (lines 190-256)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 254 | 20 | `void place(String mode)` | With the frame at every draw: what is lit for the mode it is laid in, and both boxes drawn for this month. |
-| 275 | 1 | `private boolean filming()` |  |
-| 277 | 15 | `private void draw()` |  |
-| 294 | 24 | `private void follow()` | Both boxes where they stand in the frame drawn last: the card beside its building, the legend at the map's top left under the alert row. |
+| 195 | 33 | `MapBuildings.Lit pageSet()` | The set of the page on show, or null where it is about no building: a business's works, a system's kinds, the lines' and ports', the kind picked on Build and those on its order. |
+| 230 | 10 | `private static List<BuildAdvice.Measure> measures(String area, String page)` | The measures a system's page is about - every one of the system's with no page given - by the page that explains each (ServicesScreen.pageFor()). |
+| 242 | 4 | `boolean pageLights()` | Whether the page on show has buildings to show on the map: what "On the map" stands on the path line for. |
+| 248 | 8 | `void showPage(Frame.Crumb here)` | "On the map" pressed: the page's set lit on the ground, the legend leading back to the level the page is at. |
 
-### THE CARD (lines 319-455)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 323 | 1 | `private static String ownerColour(MapBuildings.Owner o)` |  |
-| 326 | 7 | `static String ownerWords(MapBuildings.Card c)` | Whose it is, as the card says it: the city's, a sector's by its name, or the bank's. |
-| 335 | 3 | `static String figureWords(BuildCard.Figures f)` | The figure the card gives for what it does, in the words Build's card gives it in (BuildScreen.heroRow()). |
-| 339 | 75 | `private List<Node> cardKids(BuildingsTemplate t)` |  |
-| 415 | 5 | `private static Region spacer()` |  |
-| 421 | 11 | `private static Label cross(String tip, Runnable go)` |  |
-| 434 | 1 | **type** `record Door(String words, Runnable go)` | A card's link: its words and what it opens. |
-| 437 | 18 | `Door doorOf(MapBuildings.Card c)` | The page a building's card opens: its sector's books, the bank, the system that a city's building is of - or, where no page is about it, its card on Build. |
-
-### THE LIT SET'S LEGEND (lines 456-523)
+### LAID WITH THE FRAME (lines 257-329)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 460 | 38 | `private List<Node> legendKids()` |  |
-| 500 | 17 | `private static HBox kindRow(MapBuildings.Kind k)` | A kind's row: its owner's colour, its name and how many stand. |
-| 518 | 5 | `private static Label muted(String words)` |  |
+| 262 | 23 | `void place(String mode)` | With the frame at every draw: what is lit for the mode it is laid in, and both boxes drawn for this month. |
+| 286 | 1 | `private boolean filming()` |  |
+| 288 | 15 | `private void draw()` |  |
+| 305 | 24 | `private void follow()` | Both boxes where they stand in the frame drawn last: the card beside its building, the legend at the map's top left under the alert row. |
+
+### THE CARD (lines 330-466)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 334 | 1 | `private static String ownerColour(MapBuildings.Owner o)` |  |
+| 337 | 7 | `static String ownerWords(MapBuildings.Card c)` | Whose it is, as the card says it: the city's, a sector's by its name, or the bank's. |
+| 346 | 3 | `static String figureWords(BuildCard.Figures f)` | The figure the card gives for what it does, in the words Build's card gives it in (BuildScreen.heroRow()). |
+| 350 | 75 | `private List<Node> cardKids(BuildingsTemplate t)` |  |
+| 426 | 5 | `private static Region spacer()` |  |
+| 432 | 11 | `private static Label cross(String tip, Runnable go)` |  |
+| 445 | 1 | **type** `record Door(String words, Runnable go)` | A card's link: its words and what it opens. |
+| 448 | 18 | `Door doorOf(MapBuildings.Card c)` | The page a building's card opens: its sector's books, the bank, the system that a city's building is of - or, where no page is about it, its card on Build. |
+
+### THE LIT SET'S LEGEND (lines 467-534)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 471 | 38 | `private List<Node> legendKids()` |  |
+| 511 | 17 | `private static HBox kindRow(MapBuildings.Kind k)` | A kind's row: its owner's colour, its name and how many stand. |
+| 529 | 5 | `private static Label muted(String words)` |  |
 
