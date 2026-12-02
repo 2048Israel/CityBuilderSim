@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * The vault in eight, and gold (WN6, GD2; docs/studies/spec-nations.md 8, the Trade screen's The reserves with the eight moneys in a table): what the vault holds of
- * each of the eight moneys of the IMF's COFER (WorldMoneys.EIGHT's order) and of gold, the ninth (ForeignAccounts.GOLD, XAU), what each is worth, how each moved
+ * each of the eight moneys (WorldMoneys.EIGHT's order) and of gold, the ninth (ForeignAccounts.GOLD, XAU), what each is worth, how each moved
  * against the US$ this month, its central bank's policy rate (gold has none: NaN), and what the city owes in it (gold: nothing, the city's paper is in the eight).
  * A pure model of what a screen draws, built from the game's public getters alone.
  * <p>

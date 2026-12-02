@@ -47,6 +47,14 @@ statistics, nominal-unit limits, old-save and mutation proofs, and sources.
 Main 0.9.255/WM2 at b7c721154 is integrated after HT1-H; FundCheck and
 BankRulesCheck pass unqualified. HT1-H's retired FundCheck limit-order
 known-red entry is removed below.
+Main 0.9.256/CRL2 at 2323f9252 is integrated, with save format/load floor
+68. The untouched-main format-67 continuation proof is retained as
+historical pre-CRL2 evidence; format 67 is no longer loadable. LQ2 adds no
+save field or further bump.
+SaveFileCheck verifies format-68 roundtrips and continuation, both money
+audits, RB2's carried/late fields and the authentic format-67 refusal.
+CreditsCheck also passes, including live source/licence notices and the
+removed reserve preset's guards.
 
 ## changelog
 
@@ -60,7 +68,7 @@ its decimal. The fund reserves last month's carried withdrawal before
 striking the new due, through one calculation in settlement and preview.
 Student loans keep their founding availability as the dead opening flag
 retires. Notes retain the study readings, first-decade wages and profit,
-old-save continuation, mutation proofs and OP2's identical traces.
+save roundtrips and continuation, mutation proofs and OP2's identical traces.
 
 ## known-reds
 

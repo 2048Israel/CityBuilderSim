@@ -39,7 +39,9 @@ is withdrawn. The 80 judges the movement.
   including three false assignments. HO1 has been told; those obsolete
   fixtures must measure the founding-open facility without changing their
   paid-income and contractual-forbearance laws.
-- No save fields or money-audit laws change. Old-save continuation is owed.
+- LQ2 adds no save field and changes no money-audit law. Its original
+  untouched-main format-67 continuation proof is historical after CRL2
+  raises the format and floor to 68; see the integration record below.
 
 ## Evidence and checks
 
@@ -191,7 +193,8 @@ series and report.py's calculations are unchanged; its gate API repair is
 recorded below. The launcher now propagates Java's exit status.
 `bash -n` passes. Supporting script count: 29 added / 20 removed lines.
 
-An untouched main save was copied from this run's own TempDirs directory,
+Historical pre-CRL2 proof (format 67 is no longer loadable under format 68):
+an untouched main save was copied from this run's own TempDirs directory,
 never the player's saves: month 384, format 67, with history and map. The data
 JSON's SHA-256 is
 `7262b17b8f4935201568ff4dc2d8a1897ada89e9bbcf2d97336ac530a72ab728`.
@@ -1671,6 +1674,74 @@ known-red validator and hand-edited-record diff check pass. No model law,
 fixed luxury value, conservation/save check or M1/F1 stop changes. All
 three launchers and the read-only helper finish; no ensemble or dry run
 starts, and the provisional marker remains pending box go.
+
+### Main 0.9.256 integration, CRL2 and format 68
+
+Mail `20261202-155212-935-orchestrator-2d5d` explicitly announces CRL2
+at `2323f9252` and the **68/68 save format/load floor**, directing its
+merge. All source merges cleanly; regenerate six conflicting generated
+documents. The delegated audit confirms the only incoming BuildingManager
+change is an attribution comment; the fixed luxury values and IDs remain
+unchanged, as do TreasuryFund and RB2's settlement callers. Removing the
+WORLD_MIX preset changes saved reserve-policy ordinals, so the incoming
+floor deliberately rejects format 67 and earlier rather than reinterpreting
+their policy. LQ2 adds no saved field and needs no bump from 68.
+
+The untouched-main **format-67 month 384→396/twelve-audit proof above is
+historical pre-CRL2 evidence, not a claim that format 67 still loads**.
+Keep that fixture and reading unchanged. SaveFileCheck's current-format
+roundtrips and `rentWeightsCrossASave()` cover native format-68 save/load,
+two-month continuation and both money audits. The RB2 positive-toRaise
+roundtrip, independent net-value due oracle, positive-paidLate roundtrip
+and cash-conservation laws remain intact. Seven-field fund compatibility
+is missing-field compatibility inside a current-format file; it does not
+permit an older file through the new floor. Preserve all authentic
+format-67 refusal, file-preservation and running-city assertions.
+
+The sole LQ2 LongPlaytest known-red still belongs to CL7. Keep its original
+74.72/73.58 km reading; main's refreshed 48.36/43.36 km reading has its own
+source. The historical paired studies retain their provenance, and the
+newest-main 80 still awaits the orchestrator's separate box go.
+
+`--fast` passes, exit 0, compile 141 seconds, maps regenerated, Stale
+0 firm / 223 soft (`target/LQ2-main256-merge-fast.*`). Captured Bash 3344
+closes; admission committed memory is 59.125%, and each JVM uses the
+existing below-80% guard. No unresolved source or generated-doc conflict
+remains.
+
+SaveFileCheck passes, exit 0 with all native checks passed
+(`target/LQ2-main256-save.*`), compile 4 seconds, maps regenerated, Stale
+0 firm / 223 soft. HCT1 reserves the box, so the runner uses the laptop at
+59% committed; captured Bash 31336 closes. Native format-68 save/load and
+both continued months pass, with both money audits closing each month.
+The authentic format-67 old-policy fixture is refused while both files
+and the running loaded twin remain intact. RB2's positive-toRaise and
+positive-paidLate roundtrips pass. The independent net-value due oracle
+finds zero new due/payment/carry after reserving the old withdrawal; exact
+sale proceeds and cash conservation pass, as do the seven-field fund and
+default-rule fallbacks. The full native log is retained as
+`target/LQ2-main256-save-native.log`. No save or conservation assertion is
+weakened to accommodate the floor; the incoming refusal is verified.
+
+CreditsCheck also passes, exit 0, native `CreditsCheck: all ok`
+(`target/LQ2-main256-credits.*`), compile 7 seconds, maps regenerated,
+Stale 0 firm / 223 soft. Its estimated box duration is below five seconds,
+so it runs on the laptop at 76% committed, still under the guarded 80%
+limit; captured Bash 10776 closes. Live Credits entries, historical/modern
+source notices, licence references, ECB/Bank of Canada README notices and
+missing-resource negative controls all pass. WORLD_MIX/COFER_SHARES
+absence and the old-ordinal save floor guards pass. The raw native log is
+retained at `target/LQ2-main256-credits-native.log`.
+
+★ Use `--fast`, SaveFileCheck and CreditsCheck sequentially for this
+integration: they cover the shared save harness, accepted-format
+continuation, explicit new floor and credit/resource changes. No incoming
+RB2 settlement, caller or fixture change justifies repeating FundCheck;
+there is no need to replay the historical probes. Ship-file known-red
+validation and the hand-edited-record diff check pass. All three
+launchers and the read-only helper finish. No ensemble, dry run or
+`--pick` suite is started; review SHIP remains recorded and the provisional
+marker remains until the separately ordered box work is complete.
 
 ## For the manual
 
