@@ -151,7 +151,9 @@ red, no fixture applied. Read its `current80-baseline/report.md` before A2.
 The stronger80 private resource guard is explained under Checks/integration.
 A2 has now applied exactcandidate61a0e922 to normal KeptCheck ONLY; it is
 UNCOMMITTED, awaiting normal/fault proof. One approved private normal proof
-is active; see its scope/guard/PIDs below. No mended/retired count changes.
+is now TERMINAL native4: note passes its intended phase, Search has three
+new fixture-guard failures plus the old growth failure. Fresh bounded cause
+trace owns the next input/phase proposal; no mended/retired count changes.
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
 after two earlier greens, and retire none until all three actually pass.
@@ -1281,9 +1283,27 @@ Normal root runner/model/classes stay untouched; only Kept source is WIP.
 
 One timeout14400s proof at05:26UTC, privatec3/main62, source61: controller
 1232338, timeout1232368, session67674. Source/guard/route/full logs under
-`target/ht1-h/kept-mend-a2/proof-1/`. Native result pending; no baseline
-repeat, model/UI mutant, confirmation or code commit is claimed. Root must
-review actual failures before any changed source/hash gets another proof.
+`target/ht1-h/kept-mend-a2/proof-1/`. This one call is TERMINAL at06:10UTC:
+native4,5733OK/4FAIL,2438.3s, wrapper4. Maven106s/73.8078%, selector chooses
+laptop at74.6251% because new DM5 gate, parent76.4272%, judge67.1011%.
+Same-month note2 at m1673 passes closed362→open382 and fresh/redraw equality.
+All123 fully funded issues and native buyer/seller/full-ACB purchase pass.
+
+Three new Search guards fail: exact opening-quantity/ACB survival over
+m19→137; native maturity/principal/live-contract/full-ACB; exact+1 growth.
+The watched B:6 remains positive at m137, held=ACB9.795133616960219e-5,
+due139. Opening quantity was not printed, so no narrower cause is inferred.
+Old growth also fails132→132 over m138/139/140,120shown each; old row-slot
+identity, bound and fresh equality still pass. ★ Diagnose native fund and
+maturity flows before another input/phase change, keeping all old laws and
+real counterpart guards; no guessed cause or loosened assertion. Fresh
+`kept_search_cause` owns this bounded source/log diagnosis, no new run.
+
+All Java/resource/tool/source/env/runner manifests match before/after;
+private742 automatic generated docs are the only later output. All four
+captured process IDs/session are terminal/absent, no process killed. No
+baseline repeat, mutant, confirmation, whole-code commit or passing Search
+claim. Model/main still62a after root fetch02:16; candidate61 remains WIP.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
