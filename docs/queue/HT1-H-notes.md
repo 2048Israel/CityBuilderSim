@@ -36,9 +36,9 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — successor checkpoint, integrated 0.9.248, 2026-12-01
+### What is next — successor checkpoint, integrated 0.9.249, 2026-12-01
 
-Current integrated main is `73ec4f53b` (0.9.248, UX11, interface only).
+Current integrated main is `62a04e49b` (0.9.249, UX7, interface only).
 The physical model/trace remains HO1 `3f045f47b` (0.9.247); the earlier
 successor integration `67858c6ca` was `0b0ed123e` (0.9.245).
 The first retirement checkpoint was pushed at `587005e56`; latest notes
@@ -137,9 +137,11 @@ zero-exit criterion R1, intended same-month note law U1 despite its green
 native label. All11 Kept keys remain OPEN, no run2 started. Actual baseline
 source is main73ec/0.9.248; main has since advanced to UX7 `62a04e49b`.
 Its note/search methods are unchanged but other Kept Build fixtures changed;
-merge it before implementation, and do not call the old run proof of UX7.
-Next use a fresh helper for a Kept same-month-note/search-growth fixture
-bundle, then `bank-current-baselines-brief.md`.
+it is now merged with regenerated indexes and fast exit0. Do not call the
+old run proof of UX7. Next use a fresh bounded Stage A helper for current
+unmodified Kept reproduction, same-month-note/search-growth implementation
+and one normal proof. Separate fresh stages carry the isolated guarded faults
+and remaining confirmation; then `bank-current-baselines-brief.md`.
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
 after two earlier greens, and retire none until all three actually pass.
@@ -1179,6 +1181,31 @@ unchanged; helpers source the private env afresh for new calls.
 The concrete next-call resource block and safe plan were sent once to starter
 as `20261201-221832-337-HT1-Hc2-8751`; this is not a threshold/law waiver or
 a readiness claim. Current native work continues; no end with its job active.
+
+### UX7 interface main integration — 0.9.249
+
+After the Kept baseline and all its jobs ended, merged main `62a04e49b`
+into `0eef012a5`. Three generated conflicts (dials, harnesses and map README)
+are taken from main and regenerated from the merged source. Static helper
+review confirms all eight owned harnesses are identical in HEAD/index/tree;
+runtime imports are UI, read-only BuildCard figures and VERSION's string.
+Game, SimulationEngine, Bank, HouseholdBalance, DataSave and HistorySave are
+unchanged. Physical IDs/order and SAVE_FORMAT/OLDEST_LOADABLE_FORMAT67 stay.
+Kept adds Build coverage, while note/search bodies and the original heap
+bound are unchanged; the old UX11 whole run is not UX7 validation. The same
+69 registry keys remain. Source inference: no default simulation/trace move,
+and no owned model/UI/version change. Review: `target/ht1-h/merge249-review.txt`.
+
+Merged-source `--fast` is terminal exit0: compile133s, Maps regenerated,
+Stale0 firm/223 soft, expected uncommitted tree103 changes/54 generated.
+Direct below80 admission readings are Maven79.9287%, Maps77.3830%,
+Stale77.1823%. Receipts: `target/ht1-h/merge249-fast.log`, `.exit`,
+`merge249-compile.txt`, `merge249-maps.txt`, `merge249-stale.txt`; source
+0eef012a5 plus main62a04e49b. Controller Bash1181476, timeout1181507,
+Maven1181819, Maps1182327 and Stale1182405 are ended historical IDs;
+tool session93524 ended0. No native suite was started by this fast call.
+Commit merge/indexes/notes together, recompute the committed pick and push.
+No ensemble, version or dry run.
 
 ### UX11 interface main integration — 0.9.248
 

@@ -141,7 +141,6 @@ The UI rework's own order (Jerus, 2026-11-27: "there are no queue for UI"): besi
 
 | batch | what | brief |
 |---|---|---|
-| UX7 | After UX2, UX5, UX6 and BMD1: the build screen in the panel: the categories in two sets (the city's job, the market's), Industry's 18 groups in five families, a tile per building with the city's and the market's counts told apart, filters and a sort, one card, placing by a ghost on the map, Wide for the catalogue; mends UiSteadyCheck's -build-industry | docs/queue/UX7.md |
 | UX12 | After UX2, UX3, UX8, CBK3 and CBK2: the Bank, the central bank and Trade in the panel, one alert once, empty pages folded, the dials in one place drawn one way, danger drawn as danger | docs/queue/UX12.md |
 | UX13 | After UX2, UX3, UX8 and HO4: Policy, History and Rankings in the panel, the alarms where the player looks, drawings that hold, one way to each area, tables an eye can follow | docs/queue/UX13.md |
 | UX14 | After UX2, UX5 and UX7: the bottom console (Jerus, 11-27: "something semi round occupying 60% of the bottom", "perhaps the build, for quick access, or the debt?"): its shell and two wings meeting at a fold handle, quick build on the left, money and debt on the right (Borrow, Buy back and the rollover straight over the map; a debt card), the map's lenses by the zoom; no clock ("clock stays at the top"); a mockup with two alternatives to the desk chat first | docs/queue/UX14.md |
@@ -153,6 +152,7 @@ Not done, and waiting on Jerus.
 
 | item | what is left | why it waits | brief |
 |---|---|---|---|
+| UX7-X | the plot a click on the map picks is not kept: the order is counted and the map places it (0.9.249) | the model keeps no place a building (UX5); a building is put where the map's own packing puts it | docs/queue/UX7-notes.md |
 | PW3-T | the tandem module, research E31 (0.9.202) | it raises a module's watts a square metre, not a farm's yield a kWp: its gain is the farm's ground, FE9's question, with PW7 | docs/queue/PW3-notes.md |
 | R6e-rest-E24 | E24 resolved against PW3's place and season dispatch (0.9.201) | PW3 in flight | docs/queue/R6e-rest-notes.md |
 | PW7 | Natural gas, imported (after PW2; Jerus: "Imported gas"): a natural gas good at the Pink Sheet's gas price, the combined-cycle plant and the gas turbine; its speculative rows are in research-speculative §7 (R6-T-P, 2026-11-16); for R6-G-P (2026-11-20): E25 the single-axis tracker, E31 the tandem module (before FE9) and E28 the 60% combined cycle enter `research.json` here. PW2 shipped without it (0.9.194) | Waits for the one world-1.bin re-bake with WD1's and EP1b's (the orchestrator's call, 2026-11-23, scheduling being its: one re-bake and one release asset for Jerus rather than two); then Good.NATURAL_GAS, the cooling gate's two gas rows (the combined cycle cooled, the gas turbine not) and E28. E25 and E31 wait with it: they did not fit PW2's fixed-tilt solar farm (PW2 notes ★2), and PW3's row also takes them | [spec-electricity §5](docs/studies/spec-electricity.md#5-the-batches), [PW2 notes §2](docs/queue/PW2-notes.md) |
