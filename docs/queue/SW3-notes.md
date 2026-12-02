@@ -372,11 +372,36 @@ soft) and the complete AutoBuildCheck, including the formerly red coverage
 law. The kept logs are `target/sw3/coverage-fast.log` and
 `target/sw3/coverage-AutoBuildCheck.log`.
 
-A source-only helper review then identifies a second edge: the fresh round
+A source-only helper review identifies a second edge: the fresh round
 must also use the original funding preparation which releases a lower
-priority ask's held cash for a current unfunded shortage. A focused owning
-red is being built before that funding mend. The original m463 case has
-cash available and does not prove this separate law.
+priority ask's held cash for a current unfunded shortage. The original
+m463 case has cash available and does not prove this separate law.
+AskProceedsCheck's new section 6 proves it red on `c9adb52bd`, before the
+mend: all eight setup premises and three independent monetary checks are
+green; exactly two ordering/release assertions fail. A genuine initial
+Police AHEAD decision becomes warranted and physically short when four
+paid University buildings move its raw quote from 4.533092 to 62.031632
+months (supply 4.32, demand 17.597776). A valid lower Water expansion ask
+has a real partial bond sale, proceeds 1937.998213 and principal
+1949.488311. The debt limit stays 6 and the ratio is 0.379106; the sale
+uses the market's available funding. Held funds are 2313.046876, free cash
+375.048663, and the first Police cost 1925.447081. Police precedes Water
+in the actual kept order (indices 1 and 4). Yet the old final round leaves
+Water open and records Police HELD/DEBT with zero ordered. Cash remains
+2436.459384; principal, borrowed total and bond count do not drift.
+
+★ Share the original lower-ask release block with the fresh round, after
+it has found an actual unresolved work to reconsider. Keep its priority,
+cost, affordability and withdrawal rules verbatim. This releases the
+reservation before the same normal ordering/funding helper; no new debit,
+borrow, refund or price formula is introduced. The new owner section
+keeps the independent cash/principal checks. Its first setup attempt had
+standing Police and an inadmissible ask; those premise failures are
+retained, never counted as model reds. The final fixture founds without
+Police and uses a permitted real sale with unchanged policy. Exact run
+source, owner patch, compile/suite output and diagnostics are under
+`SW3-verify/target/sw3-verify/late-funding-*`. Green full-owner validation
+and an isolated removal of the new final-round call follow this mend.
 
 ★ Keep the actual advance and the player's order unchanged. The three
 broader defects are explicit Queued rows in the ship file, each with a

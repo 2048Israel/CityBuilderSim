@@ -1343,35 +1343,7 @@ public final class AutoBuilder {
                 if (measure == null || cardFor(game, all, measure, a) == null)
                     reoffer(game, all, kept, a);
             }
-            BuildAdvice.Measure unfunded = null;
-            boolean heldProceeds = asks.stream().anyMatch(a -> held(game, a) > 0);
-            if (heldProceeds) for (BuildAdvice.Measure m : kept) {
-                if (priority(game, m).order() != 0) continue;
-                OpenAsk own = askFor(m);
-                BuildAdvice.Suggestion needed = own == null
-                        ? BuildAdvice.suggestFor(game, rowFor(all, m), m, game.getCash(),
-                                game.getLandManager().getAvailableSqFt())
-                        : cardFor(game, all, m, own);
-                if (needed == null) continue;
-                double first = firstCost(game, m);
-                double cost = Math.max(first, needed.price());
-                if (own != null) {
-                    long n = Math.max(1, Math.min(own.count, needed.count()));
-                    Ground ground = needed.paving() ? Ground.NONE : groundFor(game, needed.template(), n);
-                    if (ground == null) continue;
-                    cost = total(game, needed, n) + ground.cash();
-                }
-                if (Double.isFinite(first) && !canPay(game, cost, own)) {
-                    unfunded = m;
-                    break;
-                }
-            }
-            if (unfunded != null) for (int i = kept.indexOf(unfunded) + 1; i < kept.size(); i++) {
-                OpenAsk a = askFor(kept.get(i));
-                if (a != null && held(game, a) > 0)
-                    withdrawAsk(a, "Cash is needed for " + unfunded.label() + ", which currently lacks service.",
-                            game.getDecisions());
-            }
+            releaseLowerAsks(game, all, kept);
             for (BuildAdvice.Measure m : kept) {
                 protection = orderKeptMeasure(game, all, kept, m, protection);
             }
@@ -1379,6 +1351,39 @@ public final class AutoBuilder {
           finishPass(game, protection, getOrders() != ordersBefore);
         } finally {
             game.getDecisions().release();
+        }
+    }
+
+    /** The pass's existing proceeds-release rule, also needed when a later queue warrants an earlier shortage. */
+    private void releaseLowerAsks(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept) {
+        BuildAdvice.Measure unfunded = null;
+        boolean heldProceeds = asks.stream().anyMatch(a -> held(game, a) > 0);
+        if (heldProceeds) for (BuildAdvice.Measure m : kept) {
+            if (priority(game, m).order() != 0) continue;
+            OpenAsk own = askFor(m);
+            BuildAdvice.Suggestion needed = own == null
+                    ? BuildAdvice.suggestFor(game, rowFor(all, m), m, game.getCash(),
+                            game.getLandManager().getAvailableSqFt())
+                    : cardFor(game, all, m, own);
+            if (needed == null) continue;
+            double first = firstCost(game, m);
+            double cost = Math.max(first, needed.price());
+            if (own != null) {
+                long n = Math.max(1, Math.min(own.count, needed.count()));
+                Ground ground = needed.paving() ? Ground.NONE : groundFor(game, needed.template(), n);
+                if (ground == null) continue;
+                cost = total(game, needed, n) + ground.cash();
+            }
+            if (Double.isFinite(first) && !canPay(game, cost, own)) {
+                unfunded = m;
+                break;
+            }
+        }
+        if (unfunded != null) for (int i = kept.indexOf(unfunded) + 1; i < kept.size(); i++) {
+            OpenAsk a = askFor(kept.get(i));
+            if (a != null && held(game, a) > 0)
+                withdrawAsk(a, "Cash is needed for " + unfunded.label() + ", which currently lacks service.",
+                        game.getDecisions());
         }
     }
 
@@ -1448,6 +1453,7 @@ public final class AutoBuilder {
                     break;
                 }
                 if (next == null) return;
+                releaseLowerAsks(game, all, kept);
                 BuildAdvice.Measure m = next;
                 reconsidered.add(m);
                 steps.removeIf(s -> s.measure().equals(m) && s.outcome() == Outcome.AHEAD);
