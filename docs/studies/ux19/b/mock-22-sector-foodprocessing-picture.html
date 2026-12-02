@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19E mockup 22: a goods maker's own picture, in its own unit: Food Processing, The month (the big city)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css"><link rel="stylesheet" href="lib/picture.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script><script src="lib/picture.js"></script><script src="lib/widepage.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY19, on: 'sectors', groundX: 400 });
+
+// The big city, month 2,406 (UX19E's driver on main 77376cddf, the playtest's 2,400 and six): SectorFlow.of(game, Food Processing)'s rows,
+// the trade ledger (GoodsMarket.getTrades()), its three kinds' recipes and BuildCard.investors, the income statement. Tonnes; kg / 1000.
+// Each kind's feed is its recipe at the run (55.15% of the 14 plants, as the made goods give it): Snack & Oils 270 t of crops at full, Bottling 40 t.
+const t = v => v >= 100 ? v.toFixed(0) + ' t' : v >= 10 ? v.toFixed(1) + ' t' : v.toFixed(2) + ' t';
+const C = { crops: '#c9b458', meat: '#c96a5a', veg: '#7fbf6a', grains: '#d8c27a', pmeat: '#a65a4a', ready: '#b98ad6', snacks: '#e0b34f', fats: '#e8d58a', drinks: '#6fb7c9', water: '#58bad6' };
+const imp = s => `<tspan class="imp">${s}</tspan>`;
+const hot = s => `<tspan style="fill:#e3b341">${s}</tspan>`;
+const pic = works({ w: 1390, h: 486, top: 62, minPx: 1.5, roof: 'mill', iconX: 22,
+  cols: { src: { x: 300, kind: 'src', w: 12 }, u: { x: 640, kind: 'unit', w: 60 }, tank: { x: 940, kind: 'tank', w: 170 }, take: { x: 1170, kind: 'take', w: 12 } },
+  heads: [{ x: 40, t: 'In', s: '193 t of food bought · 149 t of water the recipes add' }, { x: 640, t: 'Its works' }, { x: 940, t: 'What it made', s: '243 t of five goods · 99 t pressed out' }, { x: 1170, t: 'Who took it' }],
+  power: `<g transform="translate(940 47)">${icon('POWER_POLE', 12, '#ffd866')}<text x="17" y="10" class="psub">draws 92 kW · burns 71.5 t of coal for its steam, landed</text></g>`,
+  nodes: [
+    { id: 'ag', col: 'src', color: '#bdaa65', ic: 'FARMS', label: 'Agriculture', sub: 'crops 12.0 t, meat 0.12 t · $3.84M' },
+    { id: 'ab', col: 'src', color: '#7d8ea3', hatched: true, ic: 'TRADE', label: 'Crops, meat, vegetables, grains', sub: imp('imported') + ' · 180 t · $106M' },
+    { id: 'wa', col: 'src', color: C.water, closing: true, ic: 'DROP', label: 'Water, in the recipes', sub: 'no feed carries it: 149 t' },
+    { id: 'mw', col: 'u', ic: 'CAN', words: ['Meat Works ×4', 'runs 55%', hot('one more would run at 21%')], gateTone: '#e3b341' },
+    { id: 'sn', col: 'u', ic: 'MILL', words: ['Snack & Oils Plant ×5', 'runs 55%', 'one more: passes, $11.5M a month'] },
+    { id: 'bt', col: 'u', ic: 'DROP', words: ['Bottling Plant ×5', 'runs 55%', 'one more: passes, $21.2M a month'] },
+    { id: 'st', col: 'u', dashed: true, words: ['From the store', 'made before, sold now', '7.35 t'] },
+    { id: 'dr', col: 'tank', color: C.drinks, label: 'Drinks', fig: '165 t' },
+    { id: 'sk', col: 'tank', color: C.snacks, label: 'Snacks', fig: '27.6 t' },
+    { id: 'fa', col: 'tank', color: C.fats, label: 'Cooking fats', fig: '22.1 t' },
+    { id: 'rm', col: 'tank', color: C.ready, label: 'Ready meals', fig: '16.5 t' },
+    { id: 'pm', col: 'tank', color: C.pmeat, label: 'Processed meats', fig: '11.0 t' },
+    { id: 'po', col: 'tank', color: '#9fb0c3', closing: true, label: 'Pressed out', fig: '99.3 t' },
+    { id: 're', col: 'take', color: '#a78bfa', ic: 'SHOPS', label: 'Retail', sub: 'five goods · $412M', fig: '210 t' },
+    { id: 'rs', col: 'take', color: '#a78bfa', ic: 'FOOD', label: 'Restaurants', sub: 'five goods · $41.9M', fig: '21.4 t' },
+    { id: 'ex', col: 'take', color: C.fats, hatched: true, ic: 'TRADE', label: 'Abroad', sub: imp('shipped') + ': cooking fats · $23.2M', fig: '18.2 t' },
+    { id: 'ks', col: 'take', color: '#9fb0c3', closing: true, label: 'Into the store', sub: 'fats, processed meats', fig: '0.84 t' }],
+  links: [
+    { s: 'ag', t: 'mw', v: .117, color: C.meat }, { s: 'ag', t: 'sn', v: 10.45, color: C.crops }, { s: 'ag', t: 'bt', v: 1.55, color: C.crops },
+    { s: 'ab', t: 'mw', v: 13.12, color: C.meat, hatched: true }, { s: 'ab', t: 'mw', v: 6.62, color: C.veg, hatched: true }, { s: 'ab', t: 'mw', v: 1.65, color: C.grains, hatched: true },
+    { s: 'ab', t: 'sn', v: 138.45, color: C.crops, hatched: true }, { s: 'ab', t: 'bt', v: 20.51, color: C.crops, hatched: true },
+    { s: 'wa', t: 'mw', v: 6.07, color: C.water, closing: true }, { s: 'wa', t: 'bt', v: 143.40, color: C.water, closing: true },
+    { s: 'mw', t: 'pm', v: 11.03, color: C.pmeat }, { s: 'mw', t: 'rm', v: 16.55, color: C.ready },
+    { s: 'sn', t: 'sk', v: 27.58, color: C.snacks }, { s: 'sn', t: 'fa', v: 22.06, color: C.fats }, { s: 'sn', t: 'po', v: 99.27, color: '#9fb0c3', closing: true },
+    { s: 'bt', t: 'dr', v: 165.46, color: C.drinks },
+    { s: 'st', t: 'dr', v: 5.80, color: C.drinks, closing: true }, { s: 'st', t: 'sk', v: .97, color: C.snacks, closing: true }, { s: 'st', t: 'rm', v: .58, color: C.ready, closing: true },
+    { s: 'dr', t: 're', v: 155.43 }, { s: 'dr', t: 'rs', v: 15.83 },
+    { s: 'sk', t: 're', v: 25.90 }, { s: 'sk', t: 'rs', v: 2.64 },
+    { s: 'fa', t: 're', v: 2.81 }, { s: 'fa', t: 'rs', v: .29 }, { s: 'fa', t: 'ex', v: 18.23, hatched: true }, { s: 'fa', t: 'ks', v: .73, closing: true },
+    { s: 'rm', t: 're', v: 15.54 }, { s: 'rm', t: 'rs', v: 1.58 },
+    { s: 'pm', t: 're', v: 9.91 }, { s: 'pm', t: 'rs', v: 1.01 }, { s: 'pm', t: 'ks', v: .11, closing: true }] });
+
+const cellsHtml = cells([
+  { name: 'Made, 5 goods', color: C.drinks, bar: [[242.67 / 440, C.drinks]], rows: [['its 14 plants could make', '440 t'], ['made', '243 t'], ['of it drinks', '165 t'], ['in the store at the month’s end', '231 t']] },
+  { name: 'The feeds, 4 foods', color: C.crops, bar: [[12.1 / 192.6, '#2ec4b6'], [180.5 / 192.6, '#7d8ea3', true]], rows: [['bought', '193 t · $110M'], ['from the city: Agriculture', '12.1 t'], ['landed', '180 t'], ['crops of it', '171 t']] },
+  { name: 'Sold, 249 t', color: '#a78bfa', bar: [[209.6 / 249.1, '#a78bfa'], [21.35 / 249.1, '#c3a6f5'], [18.23 / 249.1, C.fats, true]], rows: [['to Retail', '210 t · $412M'], ['to the Restaurants', '21.4 t · $41.9M'], ['shipped: cooking fats', '18.2 t · $23.2M'], ['from the store', '7.35 t']] },
+  { name: 'Power and fleet', color: '#ffd866', bar: [[1, '#ffd866']], rows: [['drawn', '92 kW'], ['coal for its steam, landed', '71.5 t · $7.75M'], ['diesel', '525 L'], ['haulage, Freight', '$0.56M']] }]);
+
+widePage({ crumbs: ['Sectors', 'Food Processing', 'The month'], marks: ['ROADS', 'POWER_POLE', 'TRADE'], body: `
+<div style="position:absolute;left:24px;top:14px;width:1440px">
+  ${sectorHead({ name: 'Food Processing', ic: 'CAN', color: '#bdaa65', fam: 'Food', words: 'Food processing, as on Build · 14 plants of 3 kinds, 70 posts filled',
+    figures: [['Made', '243 t', 'of five goods<br>55% of what it could'], ['Sold', '$439M', '<span class="bad">−$47.7M</span> on last month'], ['Kept', '$161M', 'after tax<br><span class="bad">−$49.5M</span> on last month'], ['Running at', '55%', 'the roads, power, well and freight']] })}
+  <div id="p1" class="pcard" style="margin-top:12px">
+    <div class="ph">The plants this month <span>from what they bought to who took it · ribbons to scale in tonnes</span><b>10 px of ribbon = ${t(10 / works.k)}</b></div>
+    ${pic}
+    <div class="pstrip-h">This month, cell by cell <span>a cell’s bar: made of what it could · the feeds from the city, landed (hatched) · sold to the shops, the restaurants, abroad</span></div>
+    ${cellsHtml}</div>
+  <div id="p2" style="margin-top:10px">${gateTiles([['staffed', 'STAFF', 1], ['power', 'POWER_POLE', .83], ['water', 'DROP', 1], ['roads', 'ROADS', .80, true], ['well', 'HEALTH', .89], ['freight', 'LORRY', .93]],
+    'Four hold it, and their product is the run: power 83%, roads 80%, well 89%, freight 93%, so 55%. No new plant: a Meat Works would run at 21%, the rest going abroad at the floor, where the trade does not pay.', 'Roads')}</div>
+</div>` });
+
+pins([['p1', 1], ['p2', 2]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1560, 120, '<b>1 · A goods maker in its own unit, as full as the steelworks.</b> Every feed and product is food, so the ribbons are tonnes: its feeds by who sold them, the imports hatched; each kind of its works, what it runs at and one more’s gate; the tank of what it made; who took it; the power line; the strip.') +
+  note(1560, 300, '<b>The recipes are drawn as they are.</b> A Bottling Plant makes 60 t of drinks from 8 t of crops: the water is outlined, no feed carries it. The Snack &amp; Oils Plant presses 149 t of crops into 50 t of snacks and fats: the rest leaves its tank outlined. Each band is <span class="mono">IndustryView</span>’s <span class="mono">CLOSING</span>, so the plant foots.') +
+  note(1560, 500, '<b>A sale out of last month’s store is its own band</b> (dashed, under the works), so what was sold this month foots to the ledger’s trades, ton for ton.') +
+  note(1560, 640, '<b>2 · The gates</b> stay under it, the binding one lit.') +
+  note(1560, 1000, '<b>UX19E mockup 22 · Food Processing, The month, its own picture.</b> The big city, month 2,406.', 'pick'));
+</script></body></html>
