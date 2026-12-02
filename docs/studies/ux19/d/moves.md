@@ -20,5 +20,7 @@ The pictures are today's (`pictures/`, PagePictures on main at 1ab71eed3).
 | Every tax at once, and the three single-rate pages | Policy › Taxes › Everything, Profit, Sales, Wage (104-107) | Policy › Taxes, one linked dial that unlinks in place | the same dial four times | inside D |
 | Who pays (four lists) | Policy › Taxes › each tax's page | Policy › Taxes › Who pays, docked beside, one list by a switch | one list, read the same way for each tax | inside D |
 | Recent decisions | History's "Your decisions" tile (151) and the chart's "you" flags (128) | also Policy's hub, the latest three, each opening History at its month | a player looks for what was decided where it is decided; History keeps the whole list | inside D |
+| What a payslip loses (wage tax, pension contribution, EI premium, health premium) | Policy › Taxes › Wage (107) | Policy › Promises, a card under the list; Taxes keeps the total as a figure | the premiums are the promises' funding | inside D |
+| Pensions, Out of work, Food, Health, Schools, Subsidies (six tabs) | Policy › Promises (117-122) | Policy › Promises, one list by whom it is for, worst first; a row docks its page beside | a player asks who is looked after, not which instrument | inside D |
 
 Policy ends with five areas: Taxes, Wages (the floor), Credit, Promises, Research.

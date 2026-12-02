@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 6 - Policy, Promises: who the city looks after</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.body > * { flex-shrink: 0; }
+.net { display: grid; gap: 6px; }
+.who { display: grid; grid-template-columns: 4px 30px 1fr 112px 76px 12px; gap: 0 9px; align-items: center; background: var(--raised); border: 1px solid var(--edge);
+  border-radius: 9px; padding: 7px 9px 7px 0; overflow: hidden; }
+.who .edge { align-self: stretch; margin: -7px 0; }
+.who .n { font-size: 12.5px; font-weight: 600; line-height: 1.25; min-width: 0; }
+.who .n b { font-family: PlexMono; font-weight: 500; font-size: 15px; margin-right: 5px; }
+.who .n small { display: block; font-weight: 400; font-size: 10.5px; color: var(--soft); margin-top: 2px; line-height: 1.3; }
+.who .dl { font-size: 10.5px; color: var(--spent); line-height: 1.35; }
+.who .dl b { font-family: PlexMono; font-weight: 500; font-size: 12px; color: var(--text); }
+.who .cost { font-family: PlexMono; text-align: right; font-size: 12.5px; }
+.who .cost small { display: block; font-family: Plex; font-size: 10px; color: var(--spent); }
+.who.sel { border-color: #3f7fc4; background: #13243a; }
+.fed { display: flex; height: 16px; border-radius: 4px; overflow: hidden; gap: 2px; margin-top: 6px; }
+.fed i { display: block; height: 100%; }
+</style>
+</head><body>
+<script>
+frame({ ground: 'city', figures: CITY, on: 'policy', showNeeds: true, needsList: NEEDS_CITY, needsOn: 'Food', alertsLeft: 1125,
+  alerts: [['SCALES', 'bad', 1], ['ROADS', 'bad', 1], ['SECTOR', 'bad', 2], ['TRADE', 'warn', 1], ['POWER_POLE', 'warn', 1], ['FLASK', 'warn', 1], ['FOOD', 'bad', 1], ['CANE', 'bad', 1], '<div class="mark more">+9</div>'] });
+
+const E = { bad: '#f85149', warn: '#e3b341', good: '#3fb950' };
+/** One promise, by whom it is for: how they are doing, the dial or dials that keep it, what it costs. */
+const who = (sev, ic, c, big, n, s, dl, cost, cs, sel = false) => `<div class="who ${sel ? 'sel' : ''}"><div class="edge" style="background:${E[sev]}"></div>${sq(ic, c, 30, 15)}
+  <div class="n"><b style="color:${sev === 'bad' ? '#ff8a80' : sev === 'warn' ? '#e3b341' : '#6fdd8b'}">${big}</b>${n}<small>${s}</small></div>
+  <div class="dl">${dl}</div><div class="cost">${cost}<small>${cs}</small></div><span>${icon('BACK', 12, C.spent).replace('<svg', '<svg style="transform:rotate(180deg)"')}</span></div>`;
+const grp = (nm, n, w) => `<div class="li" style="grid-template-columns:1fr 120px 70px"><div class="nm">${nm}</div><div class="hbar"><i style="left:0;width:${w}%;background:#2ec4b6"></i></div><div class="fg">${n}</div></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+${panelOpen(['Policy', 'Promises'])}
+<div class="body" style="gap:10px">
+  <div class="figs f3">
+    <div><div class="k">Paid to people</div><div class="v bad">$0</div><div class="s">a month: pensions, EI, food help</div></div>
+    <div><div class="k">Care, the treasury’s</div><div class="v">$2.45B</div><div class="s">97% of what the clinics cost</div></div>
+    <div><div class="k">Schools, the city’s</div><div class="v">60%</div><div class="s">of every fee · $540k waived</div></div>
+  </div>
+
+  <div class="h">Who the city looks after <span>worst first · a row opens its page beside</span></div>
+  <div class="net" id="p1">
+    ${who('bad', 'FOOD', C.people, '59.1%', 'ate less than a basket', '52.2% cannot afford one · 6.9% met empty shelves · 19,116 households would qualify',
+      'food help <b>0%</b><br>of the baskets', '$0', 'a month', true)}
+    ${who('bad', 'CANE', C.people, '6,651', 'seniors, eating savings', 'a pensioner household is left −$285k against a $512k basket: $478k drawn this month',
+      'pension <b>0%</b><br>contribution <b>0.00%</b>', '$0', 'a month')}
+    ${who('bad', 'BRIEFCASE', C.people, '2,371', 'out of work, paid nothing', 'on EI for 12 months a claim, insured to $1.06M; the premium raises nothing',
+      'EI <b>0%</b> of a wage<br>premium <b>0.00%</b>', '$0', 'a month')}
+    ${who('warn', 'SECTOR', C.business, '2', 'sectors cannot borrow', 'Business Services for 181 more months · Freight for 16 · neither is protected',
+      'protected <b>1</b><br>of 25 sectors', '$0', 'paid last month')}
+    ${who('good', 'HEALTH', C.people, '0', 'turned away at a clinic', 'general care, childcare and senior care: nobody priced out; fees cover 3%',
+      'fees <b>×1.00</b><br>premium <b>0.00%</b>', '$2.45B', 'the treasury’s')}
+    ${who('good', 'SCHOOLHOUSE', C.people, '77', 'students, every place filled', '44 in 44 elementary places, 33 in 33 middle; the city has built no school yet',
+      'the city pays <b>60%</b><br>places <b>×1.00</b>', '$540k', 'waived a month')}
+  </div>
+  <div class="card" id="p4">
+    <div class="h">What the promises take off a payslip <span>beside the wage tax · each premium is set on its row’s page</span></div>
+    <div class="take" style="margin-top:7px"><i style="width:100%;background:#5f7189"></i></div>
+    <div class="legend"><div><b><i style="background:#5f7189"></i>15.00%</b><span>wage tax</span></div><div><b><i style="background:#2ec4b6"></i>0.00%</b><span>pension contribution</span></div>
+      <div><b><i style="background:#7fd8cf"></i>0.00%</b><span>EI premium</span></div><div><b><i style="background:#b7ece6"></i>0.00%</b><span>health premium</span></div></div>
+    <div class="sub" style="margin-top:6px">Today this bar sits on Taxes › Wage; the premiums are the promises’, so it moves here (Taxes keeps the payslip’s total).</div>
+  </div>
+</div></div>
+
+${panelOpen(['Promises', 'Food help'], { wide: false, width: 470 }).replace('class="panel"', 'class="panel dock"')}
+<div class="body" style="gap:10px">
+  <div class="card" id="p2">
+    <div class="h">Who goes without <span>of the people measured; 547 not measured yet</span></div>
+    <div style="font-family:PlexMono;font-size:22px;color:#ff8a80;margin-top:4px">59.1%<span style="font-family:Plex;font-size:12px;color:var(--soft);margin-left:8px">ate less than a basket last month</span></div>
+    <div class="fed"><i style="width:52.2%;background:#f85149"></i><i style="width:6.9%;background:#e3b341"></i><i style="flex:1;background:#2b4a3a"></i></div>
+    <div class="legend" style="grid-template-columns:1fr 1fr 1fr"><div><b><i style="background:#f85149"></i>52.2%</b><span>cannot afford one</span></div>
+      <div><b><i style="background:#e3b341"></i>6.9%</b><span>the shelves ran short</span></div><div><b><i style="background:#2b4a3a"></i>40.9%</b><span>ate a basket</span></div></div>
+    <div class="sub" style="margin-top:7px">A voucher reaches the first. It cannot put a basket on an empty shelf: that is the shops’ and the farms’ <span class="link">Sectors ›</span></div>
+  </div>
+  ${dial({ ic: 'FOOD', c: C.people, name: 'Food assistance', sub: 'of an eligible household’s baskets', v: '0%', pos: 0, ends: ['0%', '100%'],
+    would: [['Paid a month, at the last sale', '$0'], ['Households with a voucher', '0'], ['Baskets it pays for', '0'], ['<b style="color:var(--text)">The budget, a month</b>', '<b>+$25.5B</b>']] })}
+  <div class="sub" style="padding:0 4px;margin-top:-4px">Against the last sale: a voucher bids, so who gets the baskets moves too.</div>
+  <div>
+    <div class="h" style="margin-bottom:6px">Who would hold a voucher <span>their baskets take over half of what is left after bills</span></div>
+    <div class="list" id="p3">
+      <div class="li head" style="grid-template-columns:1fr 120px 70px"><div>Households</div><div>each got .38 of a basket</div><div style="text-align:right">eligible</div></div>
+      ${grp('Unskilled', '7,613', 38)}${grp('Skilled', '5,205', 38)}${grp('Retired, no earner', '3,448', 38)}${grp('Out of work', '2,857', 38)}
+      <div class="li" style="grid-template-columns:1fr 70px"><div class="nm" style="font-weight:600">Every household that qualifies</div><div class="fg">19,116</div></div>
+    </div>
+  </div>
+</div></div>`);
+
+ringAround('p1', 1); ringAround('p2', 2); ringAround('p3', 3); ringAround('p4', 4);
+document.body.insertAdjacentHTML('beforeend',
+  note(1130, 130, '<b>1 · By whom, not by dial.</b> Six tabs named for instruments become six rows named for people: how they are doing first (the figure, coloured by the same lines as the alarms), then the dial or pair that keeps the promise, then what it costs. Worst first; the subsidies’ 25 cards are one row here and a list on its page.') +
+  note(1130, 330, '<b>2 · A row opens its page docked beside,</b> starting from the outcome: the hungry split into those who cannot afford a basket and those who met empty shelves, the half a voucher cannot reach.') +
+  note(1130, 480, '<b>3 · Then the dial, and who it would reach.</b> The four groups and their 19,116 households; every group got .38 of a basket, as today’s table prints it.') +
+  note(1130, 640, '<b>4 · The payslip’s premiums</b> come here from Taxes › Wage: each is a promise’s funding.') + `<div class="changed far"><b>UX19D mockup 6 · Policy, Promises.</b> What changed: the six instrument tabs become one list of who the city looks after, worst first, each row with its dials and cost; a row docks its page beside. The big city, month 2,406: every promise but care and schools is at 0% while 59.1% eat short.</div>`);
+</script>
+</body></html>

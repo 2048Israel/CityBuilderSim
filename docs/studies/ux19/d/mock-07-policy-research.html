@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 7 - Policy, Research: what is in reach and what reaches it</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.body > * { flex-shrink: 0; }
+.field { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 9px 11px; }
+.field .hd { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; }
+.field .hd small { font-weight: 400; color: var(--soft); font-size: 11px; }
+.prob { display: grid; grid-template-columns: 18px 1fr; gap: 6px; font-size: 11.5px; line-height: 1.3; margin-top: 6px; }
+.prob small { display: block; color: var(--spent); font-size: 10.5px; }
+.lever { display: grid; grid-template-columns: 96px 1fr 70px; gap: 10px; align-items: center; margin-top: 8px; font-size: 11.5px; }
+.lever .tr { position: relative; height: 4px; border-radius: 2px; background: #243246; }
+.lever .tr .kn { position: absolute; top: -5px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid #0f1a26; margin-left: -7px; }
+.lever .tr .mk { position: absolute; top: -6px; width: 2px; height: 16px; background: var(--warn); margin-left: -1px; }
+.lever .tr .ml { position: absolute; top: 9px; font-size: 9.5px; font-family: PlexMono; color: var(--warn); white-space: nowrap; }
+.lever .v { font-family: PlexMono; text-align: right; }
+.lever.off { opacity: .5; }
+.dots { position: relative; height: 54px; margin-top: 6px; }
+.dots .ln { position: absolute; left: 70px; right: 6px; height: 1px; background: #26364b; }
+.dots .lb { position: absolute; left: 0; font-size: 10.5px; color: var(--soft); }
+.dots .d { position: absolute; width: 8px; height: 8px; border-radius: 50%; border: 1.6px solid #a78bfa; margin: -4px 0 0 -4px; }
+.dots .yr { position: absolute; top: 44px; font-size: 9.5px; font-family: PlexMono; color: var(--spent); transform: translateX(-50%); }
+</style>
+</head><body>
+<script>
+frame({ ground: 'town', figures: TOWN, on: 'policy', showNeeds: true, needsList: NEEDS_TOWN,
+  alerts: [['ROADS', 'bad', 1], ['POPULATION', 'bad', 1], ['TRADE', 'bad', 1], ['LEAVE', 'bad', 2], ['SCALES', 'warn', 1], ['BANK', 'warn', 1], ['EXCHANGE', 'warn', 1]] });
+
+const lever = (nm, v, pos, mk = null, mkl = '', off = false) => `<div class="lever ${off ? 'off' : ''}"><div>${nm}</div><div class="tr">${mk !== null ? `<div class="mk" style="left:${mk}%"></div><div class="ml" style="left:calc(${mk}% + 4px)">${mkl}</div>` : ''}<div class="kn" style="left:${pos}%"></div></div><div class="v">${v}</div></div>`;
+const prob = (t, s) => `<div class="prob">${icon('FLASK_ROUND', 15, '#a78bfa')}<div>${t}<small>${s}</small></div></div>`;
+// The timeline: 1900 to 1909.6 across the line; engineering's ten finds and business's one, all from abroad (hollow), as page 127 draws them.
+const L = 70, W = 470 - 76, x = y => L + (y - 1900) / 9.6 * W;
+const eng = [1900.4, 1900.8, 1901.0, 1901.3, 1902.3, 1903.5, 1904.5, 1905.5, 1908.0, 1909.0];
+
+document.body.insertAdjacentHTML('beforeend', `
+${panelOpen(['Policy', 'Research'])}
+<div class="body" style="gap:10px">
+  <div class="figs f3">
+    <div><div class="k">In reach</div><div class="v warn">4</div><div class="s">problems: engineering 3, medicine 1</div></div>
+    <div><div class="k">At work on them</div><div class="v">0</div><div class="s">researchers · $0 a month</div></div>
+    <div><div class="k">Found here</div><div class="v">0</div><div class="s">11 came from abroad since 1900</div></div>
+  </div>
+  <div id="r1">${alarm({ sev: 'warn', ic: 'FLASK', big: '4', t: 'problems in reach, nobody on them', s: 'no school hosts research, so a grant buys nothing; a prize brings labs without one',
+    act: `<span class="act go">Post a prize</span>`, act2: `<span class="act">${icon('SCHOOLHOUSE', 13, C.soft)} A school</span>` })}</div>
+
+  <div class="h" style="margin-top:2px">What could be found here <span>by field · a prize is paid only on a find</span></div>
+  <div id="r2" style="display:grid;gap:8px">
+  <div class="field"><div class="hd">${sq('GEAR', C.business, 30, 15)}<div>Engineering<br><small>no school · 10 finds from abroad</small></div><span class="pill warn" style="margin-left:auto">3 in reach</span></div>
+    ${prob('Cracking', 'the Small Cracking Unit and the Cracking Unit')}
+    ${prob('A fertiliser works', 'there is no fertiliser good yet')}
+    ${prob('Assembly', 'the Assembly Plant, the Vehicle Works and the Commercial Vehicle Plant')}
+    ${lever('Prize, a find', '$0', 0, 4.24, 'labs come at $212k')}
+    ${lever('Grant, a month', '$0', 0, null, '', true)}
+    <div class="sub" style="margin:3px 0 0 106px">the prize runs to $5.0M · a grant waits for a school with faculty</div>
+  </div>
+  <div class="field"><div class="hd">${sq('STETHOSCOPE', C.business, 30, 15)}<div>Medicine<br><small>no school · none from abroad yet</small></div><span class="pill warn" style="margin-left:auto">1 in reach</span></div>
+    ${prob('Milk-borne TB', 'babies’ deaths')}
+    ${lever('Prize, a find', '$0', 0, 3.93, 'labs come at $393k')}
+    ${lever('Grant, a month', '$0', 0, null, '', true)}
+  </div>
+  <div class="list">
+    <div class="duty">${sq('BRIEFCASE', C.spent, 30, 15)}<div class="n">Business<small>no school · 1 from abroad · no lab could finish one before the world</small></div><div class="fg">none<small>in reach</small></div><span></span></div>
+    <div class="duty">${sq('GAVEL', C.spent, 30, 15)}<div class="n">Law<small>no school · none from abroad · no lab could finish one before the world</small></div><div class="fg">none<small>in reach</small></div><span></span></div>
+  </div>
+  </div>
+
+  <div class="card" id="r3">
+    <div class="h">What the city knows <span>hollow from abroad · filled found here · 91 more arrive on history’s date</span></div>
+    <div class="dots">
+      <div class="ln" style="top:12px"></div><div class="lb" style="top:5px">Engineering</div>
+      <div class="ln" style="top:34px"></div><div class="lb" style="top:27px">Business</div>
+      ${eng.map(y => `<div class="d" style="left:${x(y)}px;top:12px"></div>`).join('')}
+      <div class="d" style="left:${x(1905.3)}px;top:34px"></div>
+      ${[1900, 1903, 1906, 1909].map(y => `<div class="yr" style="left:${x(y)}px">${y}</div>`).join('')}
+    </div>
+    <div class="row small" style="margin-top:6px">${icon('GEAR', 13, C.soft)} In use: 2 recipes, 2 pieces of equipment · the long kiln is not worth fitting yet <span class="link right">All ›</span></div>
+  </div>
+</div></div>`);
+
+ringAround('r1', 1); ringAround('r2', 2); ringAround('r3', 3);
+document.body.insertAdjacentHTML('beforeend',
+  note(1090, 470, '<b>1 · The way in, on the alarm.</b> Today’s Funding page says a grant buys nothing without a school, and only lower down that a prize brings labs from $212k. The alarm offers both: post a prize, or build a school.') +
+  note(1090, 600, '<b>2 · Field by field, the problems first,</b> named for what they unlock, then the two levers on one line each: the prize with the mark where labs come, the grant greyed until a school hosts the field. Business and law have nothing in reach: one row each.') +
+  note(1090, 760, '<b>3 · Overview, Funding and Found become one page;</b> the timeline keeps its lanes for the fields with finds. “Q11”, today’s leaked note on the fertiliser works, is gone.') +
+  `<div class="changed"><b>UX19D mockup 7 · Policy, Research.</b> What changed: three tabs become one page that opens on what could be found here and the lever that reaches it; a prize, which needs no school, is offered beside building one. The young town, month 115: it has four problems in reach; the big city has none.</div>`);
+</script>
+</body></html>

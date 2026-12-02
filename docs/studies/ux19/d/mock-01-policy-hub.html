@@ -16,24 +16,20 @@ ${panelOpen(['Policy'])}
     ${alarm({ sev: 'bad', ic: 'CANE', big: FIG.pension.seniors, t: 'seniors, no pension', s: FIG.pension.sub, act: `<span class="act go">${icon('CANE', 13, C.money)} Pensions ${FIG.pension.dial} ›</span>` })}
     ${alarm({ sev: 'bad', ic: 'FLASK', big: '0', t: 'researchers, in any field', s: 'no school of the city’s own · nothing in reach in any field', act: `<span class="act go">${icon('FLASK', 13, C.money)} Research ›</span>`, act2: `<span class="act build" style="border-color:#c94f86;color:#f9bcd7">${icon('SCHOOLHOUSE', 13, '#f17cb0')} A school</span>` })}
     ${alarm({ sev: 'warn', ic: 'SECTOR', big: '2', t: 'sectors cannot borrow', s: 'Business Services for 181 more months · Freight for 16', act: `<span class="act go">${icon('SECTOR', 13, C.money)} Subsidies ›</span>` })}
-    ${alarm({ sev: 'warn', ic: 'BANK', big: '−5.64%', t: 'the rule wants; the dial stops at 0%', s: 'the dial holds 1.11% · trust 29% and falling, 3.8 pts under the target', act: `<span class="act go">${icon('BANK', 13, C.money)} The rate ›</span>` })}
-    <div class="row small" style="padding:0 4px"><span class="pill warn">+1</span> 13,244 more with a diploma than its work; their wage is as low as the market goes <span class="link right">The floor ›</span></div>
+    ${alarm({ sev: 'warn', ic: 'BANK', big: '−5.64%', t: 'the rule wants; the dial stops at 0%', s: 'the dial holds 1.11% · trust 29% and falling, 3.8 pts under the target', act: `<span class="act go">${icon('BANK', 13, C.money)} The dials · Bank ›</span>` })}
+    <div class="row small" style="padding:0 4px"><span class="pill warn">+1</span> 13,244 more with a diploma than its work; their wage is as low as the market goes <span class="link right">Education ›</span></div>
   </div>
 
-  <div id="r2" style="display:grid;gap:6px"><div class="h" style="margin-top:2px">The laws <span>seven areas · the figure each one moves</span></div>
+  <div id="r2" style="display:grid;gap:6px"><div class="h" style="margin-top:2px">The laws <span>five areas · the figure each one moves</span></div>
   <div class="areas">
     ${area({ ic: 'FINANCES', name: 'Taxes', big: '$23.4B', small: 'a month', st: FIG.tax.st,
       gauge: gauge(FIG.tax.parts, [], [[0, 'profit'], [.5, 'sales', 'c'], [1, 'wage · property', 'r']]) })}
     ${area({ ic: 'STAFF', name: 'Wages', big: '$588k', small: 'the floor, a month', st: '85% of what unskilled work goes for, $692k · binds only in a glut', flag: 1, sev: 'warn',
       gauge: gauge([[.583, '#2f3f55'], [.25, '#6b5520'], [.167, '#5a2a2a']], [[.708, '#fff']], [[.583, '70%', 'c'], [.708, '85%', 'c'], [.833, '100%', 'c']]) })}
-    ${area({ ic: 'BANK', name: 'Money', big: '1.11%', small: 'the policy rate', st: 'in your hand · the rule wants −5.64% · trust 29%', flag: 1, sev: 'warn',
-      gauge: gauge([[.6, 'repeating-linear-gradient(45deg,#3a3014 0 4px,#243246 4px 8px)']], [[.036, C.warn], [.711, '#fff']], [[0, 'rule −5.64%'], [.711, 'dial 1.11%', 'c'], [1, '4%', 'r']]) })}
-    ${area({ ic: 'SAFE', name: 'Credit', big: '6', small: 'rules on the bank', st: 'capital 8% · leverage 3% · the window +0.25% · HO4\'s levers join here',
-      gauge: gauge([[.25, '#a78bfa']], [], [[0, '4%'], [.25, 'capital 8%', 'c'], [1, '20%', 'r']]) })}
+    ${area({ ic: 'SAFE', name: 'Credit', big: '3.00%', small: 'the leverage floor binds', st: 'the bank holds 6.7% on $157B · capital 22.2% against 8% · HO4’s levers land here', flag: 1, sev: 'warn',
+      gauge: gauge([[.222, '#3f6c9c']], [[.222, '#fff'], [.633, '#3fb950']], [[0, '1%'], [.222, 'floor 3%', 'c'], [.633, 'bank 6.7%', 'c'], [1, '10%', 'r']]) })}
     ${area({ ic: 'HOUSE_HEART', c: C.people, name: 'Promises', big: '$0', small: 'on pensions, EI and food', st: 'care: the treasury pays 97% · school: the city 60% · 1 sector protected', flag: 2,
       gauge: gauge([[.16, '#3a4a60'], [.008, 'transparent'], [.16, '#3a4a60'], [.008, 'transparent'], [.16, '#3a4a60'], [.008, 'transparent'], [.16, '#2ec4b6'], [.008, 'transparent'], [.16, '#2ec4b6'], [.008, 'transparent'], [.164, '#2ec4b6']], [], [[0, 'pension EI food'], [1, 'care school subsidy', 'r']]) })}
-    ${area({ ic: 'ZONING', c: C.building, name: 'Ground', big: 'none', small: 'zoned', st: 'free for anyone · 21.7 of 23.1 km² built · no forest owned · opens on the map',
-      gauge: gauge([[.06, '#f17cb0'], [.94, '#2f3f55']], [], [[0, FIG.ground.free], [1, 'the city\'s ground', 'r']]) })}
     ${area({ ic: 'FLASK', c: C.business, name: 'Research', big: '0', small: 'at work', st: '0 found here · 102 from abroad · nothing in reach', flag: 1,
       gauge: gauge([[1, '#2f3f55']], [], [[0, 'nothing spent'], [1, '4 fields', 'r']]) })}
     <div class="area" id="r3" style="background:transparent;border-style:dashed">
@@ -43,14 +39,16 @@ ${panelOpen(['Policy'])}
       </div>
       <div class="link" style="margin-top:6px">every decision, on History ›</div>
     </div>
-  </div></div>
+  </div>
+  <div class="small" style="padding:2px 4px 0">Moved: the rate, the currency and reform are the central bank’s <span class="link">The dials ›</span> · zoning and the forest law the Land office’s <span class="link">Zoning ›</span></div>
+  </div>
 </div></div>`;
 document.body.insertAdjacentHTML('beforeend', body);
 ringAround('r1', 1); ringAround('r2', 2); ringAround('r3', 3, 2);
 document.body.insertAdjacentHTML('beforeend',
   note(1060, 120, '<b>1 · Needs a decision, first.</b> The crises Policy can answer, one row each: the figure big, its sentence, and the one dial that answers it, named with its value. Four "cannot borrow" cards are one row; the rule and trust are one row. Sorted bad first. Today they sat on sub-pages, or as six cards of three lines below four look-alike strips.') +
-  note(1060, 300, '<b>2 · Seven areas, one tile each.</b> The headline figure, one line of state, and a gauge whose ends are named (no bare bars). A badge counts the area\'s rows above. <b>Credit</b> is new: the bank\'s rules leave Money (CBK3 put them there) and HO4\'s levers land here. Zoning is <b>Ground</b>, and opens on the map.') +
-  note(1060, 470, '<b>3 · Recent decisions in the eighth place</b>, above the fold, with the month; every one is on History. The area buttons, the strip of four and the cards that said the same thing are gone: the tiles are the only way in, and the path line the way back.') +
-  `<div class="changed"><b>UX19D mockup 1 · Policy, the hub (A ★).</b> What changed: the page is a panel beside the map that opens on what needs a decision, then seven area tiles; the strip, the area buttons and the look-alike cards are gone. The big city, month 2,406.</div>`);
+  note(1060, 300, '<b>2 · Five areas, one tile each.</b> The headline figure, one line of state, and a gauge whose ends are named (no bare bars). A badge counts the area’s rows above. <b>Credit</b> is new: the bank’s rules and HO4’s levers. Money leaves for the central bank’s The dials, Zoning for the Land office (moves.md); one line says where they went.') +
+  note(1060, 470, '<b>3 · Recent decisions in the sixth place</b>, above the fold, with the month; every one is on History. The area buttons, the strip of four and the cards that said the same thing are gone: the tiles are the only way in, and the path line the way back.') +
+  `<div class="changed"><b>UX19D mockup 1 · Policy, the hub (A ★).</b> What changed: the page is a panel beside the map that opens on what needs a decision, then five area tiles (Credit new; Money moved to the central bank, Zoning to the Land office); the strip, the area buttons and the look-alike cards are gone. The big city, month 2,406.</div>`);
 </script>
 </body></html>
