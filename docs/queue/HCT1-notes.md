@@ -477,6 +477,34 @@ The exact KBQ1 book-node assertion persists. HousingDoor's MC1, Monetary's
 RTS1 and Fund's limit-post findings are globally known. The helper traces the
 Profit mismatch before root assigns ownership or changes any source. Kept is
 also in HT1-H's active scope; no shared parent source is edited.
+The bounded trace identifies the shown mechanism without declaring the whole
+page equal. All six printed kept/fresh pairs (first look and two held-still
+looks, two pairs each) become byte-equal by removing only the exact
+` -fx-translate-x=-0.0` token; their printed0,0 bounds and1x16 size match.
+`firstDifference` reports11 differing signature lines but prints only two,
+leaving nine unexposed. This `pageReshapedCaused` call has pixels=false;
+neighboring pixel tests cannot establish this exact picture's equality.
+
+The route is BankScreen.profitPage -> waterfallCard's narrow branch ->
+WalkRows.rows. WalkRows starts low=+0 and computes zero=-low*scale, then sets
+the one-pixel axis's translateX to that -0. Kept.region reuses the axis.
+The helper verifies [OpenJFX21's DoublePropertyBase.set](https://github.com/openjdk/jfx/blob/jfx21/modules/javafx.base/src/main/java/javafx/beans/property/DoublePropertyBase.java#L131):
+primitive `value != newValue` retains fresh default+0 when asked for-0,
+while a previous nonzero value becomes-0. KeptBench.codeSet uses boxed
+Objects.equals against the initial value, so the latter emits the token.
+The previous axis value and actual bank ledger/low values are not logged;
+the source mechanism and shown pairs do not invent that missing history.
+These four source files have no diff from main; WalkRows comes from UX12.
+
+★ Keep the Profit assertion hard and coordinate its exact ownership through
+the orchestrator/active HT1-H. KBQ1 covers the distinct book-node allocation;
+FS5H's explicit Lending/Government scope does not cover this Profit line.
+Recommended caused proof for that owner: a retained nonzero axis -> zero-range
+walk versus a fresh same walk; expose ALL property bits/signatures, exact
+bounds and pixels, with a genuine nonzero-translation control still red.
+Then decide exact-zero canonicalization in UI or signature, keeping every
+nonzero/content/geometry/pixel law. No arbitrary-small-number normalization,
+tolerance, dropped assertion or parent Kept/UI edit is taken in HCT1.
 Main254's explicit `--fast` then passes (root35212, native admission41.33%,
 compile5s, maps regenerated, Stale0firm/223soft). The guard edits restore;
 the root is reaped. The helper reads the frozen picked logs independently.
