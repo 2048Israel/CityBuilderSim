@@ -760,6 +760,23 @@ before the scheduled 05:00 restart; fresh owner greens and the remaining
 matrix resume afterward. The permanent parent tree is clean and pushed,
 with the provisional marker intact and no mends/readiness claim.
 
+At 04:34 committed memory falls to 71.700%, leaving a safe short-check
+window. The builder applies the helper's exact two test-only cleanup
+patches and runs **one full named PowerWiresCheck** on the merged parent;
+production remains unchanged. Compile is 94 seconds, final child admission
+77.3828%, and the run completes before the cutoff with **seven assertions
+red**. Two original native capacity/wire-bound-month laws, the added
+old-unit fixture premise, three heavy-order laws and the added later-map
+premise require diagnosis. The summary reports no monetary/save law red;
+neither a model defect nor an incomplete law is inferred from that alone.
+Exact source, test diff, complete driver/batch/suite/compile output and
+PID/admission evidence are kept in `target/sw3/power-owner-parent-preboot*`.
+The WaterFirst five-line API assertion compiles in that call but is not
+run and is not called green. After archiving, both unproved test files and
+their generated-doc changes are restored to the committed parent. The
+helper receives the new full findings for post-boot source/native tracing;
+no successor JVM starts. The branch remains a clean provisional checkpoint.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
