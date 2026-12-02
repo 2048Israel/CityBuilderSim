@@ -358,6 +358,38 @@ PolicyOpenCheck pass, native 0. Remaining owning checks are still running
 under the 85% JVM-start guard; their final results follow below. No Maven
 dependency change lies between the pinned model and this integration.
 
+### Restoring the study's actual founding fixture
+
+The first probe set inherited the current `playtest.founded=1900` default.
+That is not the documented historical study fixture. Source/history checks
+show .139 `c471e961f` defaulted to `today`, and LQ1's launcher `f8a271655`
+set no founding override. R1g `6e6834c47` (2026-11-20) changed the default to
+`1900` and explicitly kept `-Dplaytest.founded=today` as the older mode.
+Discarded historical external environment flags cannot be independently
+recovered; the recorded recipe and source default are the available evidence.
+
+`today` means all technology/equipment fitted and known, **not today's
+calendar date**. Both modes still open January 1900 at month 1. Historical
+mode uses unfitted equipment, discoveries and the 1901 wage assumptions.
+This proves an experiment mismatch; it does not attribute every ratio change
+to that one difference or remove other intervening model changes.
+
+★ Keep the entire 1900 diagnostic set and its reported forecast miss, and
+restore the original study's fully fitted mode explicitly for its three
+scientific reruns. The runner now defaults `FOUNDED=today`; callers can
+explicitly select `1900`, and later JOPTS remain an explicit override. The
+default-playtest/first-decade/80-case checks remain in their current 1900
+mode. No dial, coverage, assertion or acceptance band changes to make a
+result pass. The restored runs use a fresh snapshot of merged 0.9.247.
+
+Post-HO1 verification so far: merged HousingMarketCheck passes native 0;
+FundCheck still has only the HT1-H known red, exit 3; the original main
+format-67 save again loads at month 384 and advances twelve months, native
+0 (`target/LQ2-oldsave247-proof.*`; the prior proof is archived separately).
+SaveFileCheck's merged rerun remains in progress. Supporting measurement
+files now total 33 added / 23 removed lines versus main (run.sh 32/22,
+LuxuryProbe.java 1/1).
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
