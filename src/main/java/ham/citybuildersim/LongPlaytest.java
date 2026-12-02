@@ -1620,7 +1620,6 @@ public class LongPlaytest {
         out.println("  " + title + ": " + b.counts());
         for (String failure : b.failures) out.println("    the law failed: " + failure);
         if (b.acrossFailed > 0) out.println("    the worst miss across months, month " + b.worstAcrossMonth + ": " + b.worstAcrossTerms);
-        if (b.acrossFailed > 0) out.println("    " + b.missAgainstOwn());
         out.printf("    building materials over %,d month(s): the market's take summed %,.3f; bought abroad %,.3f (PartnerTrade's imports), the last month's %,.3f;"
                 + " the builders' book held the investors' forecast in %,d month(s)%n", w.materialMonths, w.take, w.bought, w.lastBought, w.bookMonths);
         if (b.read == 0) {

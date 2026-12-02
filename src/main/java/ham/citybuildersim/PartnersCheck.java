@@ -49,9 +49,9 @@ import java.util.function.Supplier;
  *      a curve (the sold ones, by the books, largest first), the parts of a sale or a purchase the curve's allocation, adding to 1, and what moves it the
  *      curve's three differences; and Game's year of real GDP is the page's.
  *   9. THE PARTNERS' MONTH AGAINST THE BALANCE OF PAYMENTS' (TPF1, built in MTI1): on the playtest's own young town, read every month it plays, TradeFoot's bridge
- *      closes to the cent on each side (partners - afterTheStrike + lastMonthsLate + services + cityOwn = accounts), and each month's lastMonthsLate is the month
+ *      closes to the cent on each side (partners - afterTheStrike + lastMonthsLate + services = accounts), and each month's lastMonthsLate is the month
  *      before's afterTheStrike in the month's money (a reform between them scales it); the timing fires, the two months do not foot as they stand, and the
- *      services and the city's own lines are counted. bridgeFails() is the law LongPlaytest keeps on the playtest's young town and its big city too.
+ *      services and the city's own goods both count alike are counted. bridgeFails() is the law LongPlaytest keeps on the playtest's young town and its big city too.
  */
 public class PartnersCheck {
 
@@ -125,8 +125,8 @@ public class PartnersCheck {
 
     /** One side's every term, for a line that says what failed. */
     static String terms(String side, int month, TradeFoot.Side s) {
-        return String.format("m%d %s: partners %,.5f afterTheStrike %,.5f lastMonthsLate %,.5f services %,.5f cityOwn %,.5f accounts %,.5f, the bridge leaves %.3e",
-                month, side, s.partners(), s.afterTheStrike(), s.lastMonthsLate(), s.services(), s.cityOwn(), s.accounts(), s.gap());
+        return String.format("m%d %s: partners %,.5f afterTheStrike %,.5f lastMonthsLate %,.5f services %,.5f inBoth %,.5f accounts %,.5f, the bridge leaves %.3e",
+                month, side, s.partners(), s.afterTheStrike(), s.lastMonthsLate(), s.services(), s.inBoth(), s.accounts(), s.gap());
     }
 
     /** The bridge's law with no reform between the months: bridgeFails(now, last, 1). */
@@ -165,7 +165,7 @@ public class PartnersCheck {
     static final class Bridge {
         /** Months read, held and failed; the months the law across months was asked of, and those of them across a reform; months with no record to read. */
         int read, held, failed, across, rescaled, unread;
-        /** Months in which, on either side: the month's afterTheStrike and lastMonthsLate part; services were not nothing; the city's own lines were not nothing; the accounts and the partners parted. */
+        /** Months in which, on either side: the month's afterTheStrike and lastMonthsLate part; services were not nothing; the city's own goods, in both, were not nothing; the accounts and the partners parted. */
         int timing, services, own, apart;
         /** Of the months services and the city's own fired, those the bridge failed in. */
         int servicesFailed, ownFailed;
@@ -176,8 +176,6 @@ public class PartnersCheck {
         int gapFailed, acrossFailed, soldAcrossFailed, boughtAcrossFailed, acrossBelow;
         /** Every term of the side and the two months of the worst miss across months. */
         String worstAcrossTerms;
-        /** Over the months the law across months was asked of, bought side: the misses, the city's own lines, and what is left of the miss with them added (the lines the audit books that no sector does, which the partners may count too), each as absolute sums. */
-        double boughtMissAbs, boughtOwnAbs, boughtMissLessOwnAbs;
         /** The first three failures, every term. */
         final List<String> failures = new ArrayList<>();
         private TradeFoot last;
@@ -209,16 +207,11 @@ public class PartnersCheck {
                 if (!(Math.abs(s.gap()) <= tol)) gapOut = true;
                 if (Math.abs(s.afterTheStrike() - s.lastMonthsLate()) > tol) parted = true;
                 if (Math.abs(s.services()) > tol) served = true;
-                if (Math.abs(s.cityOwn()) > tol) own = true;
+                if (Math.abs(s.inBoth()) > tol) own = true;
                 if (Math.abs(s.accounts() - s.partners()) > tol) apart = true;
                 if (next) {
                     TradeFoot.Side was = side == 0 ? last.sold() : last.bought();
                     double miss = s.lastMonthsLate() - was.afterTheStrike() * r;
-                    if (side == 1) {
-                        boughtMissAbs += Math.abs(miss);
-                        boughtOwnAbs += Math.abs(s.cityOwn());
-                        boughtMissLessOwnAbs += Math.abs(miss + s.cityOwn());
-                    }
                     if (Math.abs(miss) > worstAcross || (Double.isNaN(miss) && worstAcrossTerms == null)) {
                         worstAcross = Math.abs(miss);
                         worstAcrossMonth = now.month();
@@ -243,15 +236,10 @@ public class PartnersCheck {
             lastUnit = unit;
         }
 
-        /** Bought side over the months the law across months was asked of: the misses against the city's own lines, as sums of absolute months. */
-        String missAgainstOwn() {
-            return String.format("bought side, sums of absolute months over %,d: the miss %,.3f, the city's own lines %,.3f, the miss with the own lines added %,.3f", across, boughtMissAbs, boughtOwnAbs, boughtMissLessOwnAbs);
-        }
-
         /** The counts as one line. */
         String counts() {
             return String.format("%,d month(s) read (months %d-%d), %,d held, %,d failed (%,d with no record); across months asked of %,d (%,d across a reform); the timing fired in %,d,"
-                            + " the services in %,d, the city's own lines in %,d; the accounts and the partners parted by more than a tolerance in %,d;"
+                            + " the services in %,d, the city's own goods in both in %,d; the accounts and the partners parted by more than a tolerance in %,d;"
                             + " the month's own gap failed in %,d, the law across months in %,d (sold %,d, bought %,d; a side under last month's afterTheStrike in %,d);"
                             + " worst gap %.3e, worst miss across months %.3e (month %d)",
                     read, firstRead, lastRead, held, failed, unread, across, rescaled, timing, services, own, apart, gapFailed, acrossFailed, soldAcrossFailed,
@@ -1018,7 +1006,6 @@ public class PartnersCheck {
         out.println("   the playtest's young town to month " + g.getMonth() + ", months up to " + YOUNG_MONTHS + " read: " + bridge.counts());
         for (String failure : bridge.failures) out.println("   the law failed: " + failure);
         if (bridge.acrossFailed > 0) out.println("   the worst miss across months, month " + bridge.worstAcrossMonth + ": " + bridge.worstAcrossTerms);
-        if (bridge.acrossFailed > 0) out.println("   " + bridge.missAgainstOwn());
         assertTrue("the law was asked of at least " + MONTHS_ASKED + " months (" + bridge.read + ") and across months of at least as many (" + bridge.across + ")",
                 bridge.read >= MONTHS_ASKED && bridge.across >= MONTHS_ASKED);
         assertTrue("the bridge held in every month it was asked, each side to the cent, and each month's lastMonthsLate was the month before's afterTheStrike ("
@@ -1026,7 +1013,7 @@ public class PartnersCheck {
         assertTrue("the timing fired: in " + bridge.timing + " month(s) the trade booked after the strike and last month's the accounts took parted", bridge.timing > 0);
         assertTrue("the two months do not foot as they stand: in " + bridge.apart + " month(s) the accounts and the partners parted by more than a tolerance on some side", bridge.apart > 0);
         assertTrue("services fired in " + bridge.services + " of " + bridge.read + " month(s) (counted) and the bridge held in each of them", bridge.servicesFailed == 0);
-        assertTrue("the city's own lines fired in " + bridge.own + " of " + bridge.read + " month(s) (counted) and the bridge held in each of them", bridge.ownFailed == 0);
+        assertTrue("the city's own goods, in both alike, fired in " + bridge.own + " of " + bridge.read + " month(s) (counted) and the bridge held in each of them", bridge.ownFailed == 0);
         TradeFoot last = TradeFoot.of(g);
         if (last != null) {
             out.println("   " + terms("sold", last.month(), last.sold()));

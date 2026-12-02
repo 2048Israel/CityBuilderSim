@@ -16,11 +16,16 @@ package ham.citybuildersim;
  * $103,641,385,051.</li>
  * <li><b>Services.</b> The accounts count what the city sold and bought abroad that has no good behind it: the
  * business services' and the builders' foreign crews, a works' consumables, the licences (Sector.bookImportedService(),
- * bookExportedService()). No nation is named for them, so the partners have none. They were $3.97B of the
- * month's imports at 2,406.</li>
- * <li><b>The city's own.</b> The audit's lines for trade no sector booked: the strategic reserve's settled crude,
- * the utility's coal and its plants' upkeep, the city's own licences, the households' cars and petrol
- * (MoneyAudit's TRADE lines). Nothing in either city of the finding.</li>
+ * bookExportedService()), and the city's own: the power plants' upkeep paid abroad and the licences its own works pay
+ * (MoneyAudit's TRADE lines no sector books). No nation is named for them, so the partners have none. They were $3.97B
+ * of the month's imports at 2,406.</li>
+ * <li><b>Not a difference: the city's own goods.</b> The utility's coal (Game.buyPowerFuel()) and the households' cars
+ * (Motoring) are draws on the markets, so the partners count them, and the audit reads them in the month they were
+ * drawn, so the accounts count them too: in both, the same month (inBoth). The strategic reserve's crude is a fill in
+ * the month's clearing, in the partners' month, and settled into the accounts at the next month's start (Game's
+ * settleReserve()): a month behind, as the sectors' goods are. The households' petrol line is Retail's since 0.7.83.
+ * Found by LongPlaytest's big city, where the coal and the cars are millions a month (MTI1's first bridge counted them
+ * twice).</li>
  * </ul>
  * A real balance of payments shows the same two: merchandise trade statistics, which partner figures are, leave the
  * services out and record goods as they cross the border, where the accounts record them as they change hands, and
@@ -28,12 +33,13 @@ package ham.citybuildersim;
  * and foreign trade statistics"). The valuation gap a real one also has, imports at CIF against FOB, is not here: both
  * sides value a unit at the price it was struck at.
  *
- * <p>THE BRIDGE, per side: {@code partners - afterTheStrike + lastMonthsLate + services + cityOwn = accounts}.
- * afterTheStrike is this month's trade booked since this month's statements were struck (Sector.pending(), the goods
- * abroad): the accounts take it next month. lastMonthsLate is what this month's statements took of last month's,
- * read from the books: their goods abroad less what this month traded before its strike, so it is last month's
- * afterTheStrike, which is the bridge's law across months (a harness asserts it). {@link Side#gap()} is what is left,
- * nothing when the bridge holds.
+ * <p>THE BRIDGE, per side: {@code partners - afterTheStrike + lastMonthsLate + services = accounts}. afterTheStrike
+ * is this month's trade the accounts take next month: the sectors' goods abroad booked since this month's statements
+ * were struck (Sector.pending()) and the reserve's crude not yet settled (StrategicReserve.getBoughtAbroad(),
+ * getSoldAbroad()). lastMonthsLate is what this month's accounts took of last month's, read from the books: the
+ * statements' goods abroad less what the sectors traded this month before their strike, and the reserve's settled
+ * crude; so it is last month's afterTheStrike, which is the bridge's law across months (a harness asserts it).
+ * {@link Side#gap()} is what is left, nothing when the bridge holds.
  *
  * <p>The model's thread's, between months: it reads the sectors' live ledgers. Nothing in the month reads it.
  */
@@ -41,21 +47,21 @@ public record TradeFoot(int month, Side sold, Side bought) {
 
     /**
      * One side of the city's trade with the world, thousands of the city's money: the partners' month, the bridge's
-     * three terms, and the accounts' month.
+     * three terms, what both count alike, and the accounts' month.
      *
      * @param partners       PartnerTrade's month: the nations' figures and the trade with no partner (Snapshot)
-     * @param afterTheStrike goods booked since this month's statements were struck, which the accounts take next month
-     * @param lastMonthsLate goods of last month's the accounts took this month, read from the struck statements
-     * @param services       what the struck statements bought or sold abroad with no good behind it
-     * @param cityOwn        the audit's TRADE lines no sector books
+     * @param afterTheStrike goods traded this month that the accounts take next month
+     * @param lastMonthsLate goods of last month's the accounts took this month, read from the books
+     * @param services       what the accounts count abroad with no good behind it, the sectors' and the city's own
+     * @param inBoth         the city's own goods both count in the same month, inside partners and accounts alike
      * @param accounts       ForeignAccounts' month: getExports() or tradeImports()
      */
-    public record Side(double partners, double afterTheStrike, double lastMonthsLate, double services, double cityOwn,
+    public record Side(double partners, double afterTheStrike, double lastMonthsLate, double services, double inBoth,
                        double accounts) {
         /** What the bridge leaves over, accounts less the partners through the three terms; nothing when it holds. */
-        public double gap() { return accounts - (partners - afterTheStrike + lastMonthsLate + services + cityOwn); }
+        public double gap() { return accounts - (partners - afterTheStrike + lastMonthsLate + services); }
 
-        /** The goods the accounts' month holds: the partners' month moved to the statements' window. */
+        /** The goods the accounts' month holds: the partners' month moved to the accounts' window. */
         public double goods() { return partners - afterTheStrike + lastMonthsLate; }
     }
 
@@ -82,14 +88,16 @@ public record TradeFoot(int month, Side sold, Side bought) {
             svcSold += st.exports - goodsSold;
             svcBought += st.imports - goodsBought;
         }
+        StrategicReserve reserve = g.getReserve();
         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
-        double ownSold = g.getReserve().getSettledExports();
-        double ownBought = g.getReserve().getSettledImports() + u.getFuelImported() + u.getUpkeepPaid()
-                + g.getPublicIpPaid() + g.getHouseholdCarImports() + g.getHouseholdFuelImports();
-        // What this month traded before its strike is the partners' month less what came after it.
-        Side sold = new Side(ptSold, pendSold, booksSold - (ptSold - pendSold), svcSold, ownSold, fa.getExports());
-        Side bought = new Side(ptBought, pendBought, booksBought - (ptBought - pendBought), svcBought, ownBought,
-                fa.tradeImports());
+        double bothBought = u.getFuelImported() + g.getHouseholdCarImports();
+        svcBought += u.getUpkeepPaid() + g.getPublicIpPaid() + g.getHouseholdFuelImports();
+        double laterSold = pendSold + reserve.getSoldAbroad(), laterBought = pendBought + reserve.getBoughtAbroad();
+        // What the sectors traded this month before their strike is the partners' month less what comes later and what both count alike.
+        Side sold = new Side(ptSold, laterSold, booksSold - (ptSold - laterSold) + reserve.getSettledExports(), svcSold, 0,
+                fa.getExports());
+        Side bought = new Side(ptBought, laterBought, booksBought - (ptBought - laterBought - bothBought) + reserve.getSettledImports(),
+                svcBought, bothBought, fa.tradeImports());
         return new TradeFoot(pt.month(), sold, bought);
     }
 }
