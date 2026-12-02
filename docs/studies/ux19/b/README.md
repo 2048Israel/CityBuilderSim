@@ -257,6 +257,8 @@ from that, and both are decided:
 | 22 | `mock-22-sector-foodprocessing-picture.png` | a goods maker's own picture, in tonnes: Food Processing, The month | big city, month 2,406 | built (UX25) |
 | 23 | `mock-23-sector-restaurants-picture.png` | a service's own picture, by money: Restaurants, The month | young town, month 115 | built (UX25) |
 | 24 | `mock-24-chain-total-town.png` | The chain's Picture on the young town | young town, month 115 | built (UX26) |
+| 25 | `mock-25-chain-total-abroad.png` | The chain's Picture, abroad a node at both edges, three figures on top | big city, month 2,406 | built (UX26): the picture as it opens |
+| 26 | `mock-26-chain-total-only-abroad.png` | the same with Only abroad on | big city, month 2,406 | built (UX26) |
 
 - **20:** the whole economy in five stages:
   - each sector shows its works, filled to its run and amber where a gate
@@ -286,6 +288,19 @@ from that, and both are decided:
 - **24:** what the big city hides: a works stage that trades. Cement &
   Concrete ships $34.3k of lime while its statement books no revenue (see
   the third finding below).
+- **25:** Jerus, 13:4x, of 20: "clear how much import and export?" Abroad
+  becomes a node at both edges, on the one scale:
+  - "Bought abroad", $54.5B, is a column before the ground, and every
+    import leaves it;
+  - "Sold abroad", $106.8B, is a final buyer, and every export ends in it.
+
+  Three tiles go on top: imported, at 83% of all the businesses bought;
+  exported; and the balance, +$52.3B. The tooltip on a tile names its
+  measure. These figures are the trade record's, not the balance of
+  payments: `ForeignAccounts` has $103.6B and $58.1B, and the gap between
+  the two is TPF1's. Mockup 20 stays as the first look.
+- **26:** with Only abroad on, every home ribbon dims, as a good is lit
+  on 21, and so do the sectors with no trade abroad.
 
 ### Where these figures come from
 
@@ -327,6 +342,7 @@ give exactly that figure.
 | mockup | scale | under the floor, drawn at the floor |
 |---|---|---|
 | 20, 21 | 10 px = $1.8B | 83 of the 118 ribbons are under 1 px: $2.4B, 1.0% of the $233B |
+| 25, 26 | 10 px = $3.2B | 84 of the 118: $2.6B, 1.1% (abroad, the biggest buyer, sets the scale) |
 | 24 | 10 px = $4.2k | 35 of the 62 ribbons: $4.5k, 1.1% of the $423k |
 | 22 | 10 px = 15.3 t | Agriculture's meat (0.12 t) and what went into the store (0.84 t), at 1.5 px |
 | 23 | 10 px = $303 | the vans and the diesel ($5, $1), at 1.5 px |
