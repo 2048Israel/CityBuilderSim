@@ -1,0 +1,94 @@
+Native format67 producer evidence; 2026-12-02 America/Halifax
+Model base: 62a04e49b524503543ca825fcc4f13dd81294a41 (main 0.9.249, format/floor67)
+Oracle JDK21.0.4+8-LTS-274; direct bin executables; final javac PID33980, producer PID40996
+Admission committed percentages: javac76.558%, producer77.983%; both exit0
+Producer source SHA256: 
+da07e0b7bb0058b93bc320b00012cba6247618094213b8ca9034d945bd879689
+Donor source changes from base: CreditsCheck.java only (harness, not used by producer)
+Model source identities:
+Game.java git-blob=27aa3ebbf507e6b867a78f7a917909fd1242fd1f sha256=4c9087a0b677169b085fbe7ef3fca486a65c7df10e056580015dff3ed7f9f808
+GameVersion.java git-blob=e47dabe17a53be50548cfee57d5201e0ef8d9bae sha256=81c6ea13a5dfe5dea5815ad118fdb69eeb2c03bca6f193047e23367bf9c1ccc5
+DataSave.java git-blob=4cbd57ce16f47e51f9c215da6ee6da657764e2ad sha256=e780f9fda1703cae43b6766adcffe0cb9e9159634cf545bf535c4defe2ed6cd3
+HistorySave.java git-blob=e773c2c1da4fac51c255c6fc265715bed8e7bc62 sha256=1fe4d687faa74eb1bff6407b76d418949bd1a4ac09a55fa419fcbdcea7371a0e
+GameFiles.java git-blob=a471d75aa1ad6d1f19f12e355ad53b3ac45fe03c sha256=c40b23f037f3e22f4113eaa6c9284c73a6e52f866d04af415dff5ab6032e942e
+LongPlaytest.java git-blob=c5e2b10ba4124ea6b4f35f98a57581be35d75fd1 sha256=52a1bdd72e07b6d909a949682151f79fc47db0bd6bd1e82de2fb037ff52e8198
+ForeignAccounts.java git-blob=30700b1db5ac0dc4e0f41a3669c6ddfb7290141e sha256=ff04c41eb963d88c4a1b79599101c75af3cb9b81e14b8303d18cac167d139488
+Model class SHA256:
+Game.class 4e0974a31c3becb7d26294ebecf492a389921cf040ce0b46c3cd6d85e699af75
+GameVersion.class ec8004a7247d9f9b62b85585619f340ee44cdf44cebe35c9cbbd9838474df0f3
+DataSave.class 1a74d8b53a8a91f648f6919fabc7be1091937ad7037932568487739c1e4b6dca
+HistorySave.class 3a57799fc98d248b385e6b659e1ed1ccda50ed7abc1c6f8f518fd8838f1c0263
+GameFiles.class 77ad5a887e29c60961d6d36ec57bfaa0b92a46c6b051d964fa118327da19004b
+LongPlaytest.class a1762f61f1f9a3c7df7bea07e58e3b612090189effd2c065f27dd0ec3231e22f
+ForeignAccounts.class 1e422e248ec25baa900f4199725ad27829157e8ef867e3faca044c54c596b071
+Successful exact commands and earlier rejected wrapper attempt:
+COMMAND C:\Program Files\Common Files\Oracle\Java\javapath\javac.exe -J-Xmx256m --release 21 -cp C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/crl2-audit/target/classes;C:\Users\Jerus\.m2\repository\com\google\code\gson\gson\2.10.1\gson-2.10.1.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21-win.jar;C:\Users\Jerus\.m2\repository\org\testfx\openjfx-monocle\21.0.2\openjfx-monocle-21.0.2.jar -d C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-CRL2/target/CRL2-format67-producer/producer-classes C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-CRL2 /tools/fixtures/ReserveFormat67Fixture.java
+START 2026-12-02T03:09:51.1335259-04:00 committed=79.542469461342
+javac: committed=79.542% PID=30000
+END 2026-12-02T03:09:51.3875267-04:00 exit=2
+COMMAND C:\Program Files\Common Files\Oracle\Java\javapath\javac.exe -J-Xmx256m --release 21 -cp C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/crl2-audit/target/classes;C:\Users\Jerus\.m2\repository\com\google\code\gson\gson\2.10.1\gson-2.10.1.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21-win.jar;C:\Users\Jerus\.m2\repository\org\testfx\openjfx-monocle\21.0.2\openjfx-monocle-21.0.2.jar -d C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-CRL2/target/CRL2-format67-producer/producer-classes C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-CRL2/tools/fixtures/ReserveFormat67Fixture.java
+START 2026-12-02T03:11:59.7721974-04:00 committed=75.2734741138465
+javac: committed=75.273% PID=35916
+END 2026-12-02T03:12:01.4431277-04:00 exit=0
+COMMAND C:\Program Files\Common Files\Oracle\Java\javapath\java.exe -Xms32m -Xmx768m -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Xlog:class+load=info:file=target/CRL2-format67-producer/class-load.log -cp C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-CRL2/target/CRL2-format67-producer/producer-classes;C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/crl2-audit/target/classes;C:\Users\Jerus\.m2\repository\com\google\code\gson\gson\2.10.1\gson-2.10.1.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21-win.jar;C:\Users\Jerus\.m2\repository\org\testfx\openjfx-monocle\21.0.2\openjfx-monocle-21.0.2.jar ham.citybuildersim.ReserveFormat67Fixture C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-CRL2/target/CRL2-format67-producer/raw C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/crl2-audit/target/classes
+START 2026-12-02T03:12:02.4691238-04:00 committed=75.5148365338135
+producer: committed=75.515% PID=37512
+END 2026-12-02T03:12:14.6239600-04:00 exit=0
+COMMAND C:/Program Files/Java/jdk-21/bin/javac.exe -J-Xmx256m --release 21 -cp C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/crl2-audit/target/classes;C:\Users\Jerus\.m2\repository\com\google\code\gson\gson\2.10.1\gson-2.10.1.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21-win.jar;C:\Users\Jerus\.m2\repository\org\testfx\openjfx-monocle\21.0.2\openjfx-monocle-21.0.2.jar -d C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-CRL2/target/CRL2-format67-producer/producer-classes C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-CRL2/tools/fixtures/ReserveFormat67Fixture.java
+START 2026-12-02T03:13:54.2563001-04:00 committed=76.5583045260418
+javac: committed=76.558% PID=33980
+END 2026-12-02T03:13:55.5125359-04:00 exit=0
+COMMAND C:/Program Files/Java/jdk-21/bin/java.exe -Xms32m -Xmx768m -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Xlog:class+load=info:file=target/CRL2-format67-producer/class-load.log -cp C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-CRL2/target/CRL2-format67-producer/producer-classes;C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/crl2-audit/target/classes;C:\Users\Jerus\.m2\repository\com\google\code\gson\gson\2.10.1\gson-2.10.1.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21-win.jar;C:\Users\Jerus\.m2\repository\org\testfx\openjfx-monocle\21.0.2\openjfx-monocle-21.0.2.jar ham.citybuildersim.ReserveFormat67Fixture C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-CRL2/target/CRL2-format67-producer/raw C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/crl2-audit/target/classes
+START 2026-12-02T03:13:56.5631293-04:00 committed=77.9832708598076
+producer: committed=77.983% PID=40996
+END 2026-12-02T03:14:06.7773723-04:00 exit=0
+Model origin lines from final native run:
+Producer JVM PID 40996
+Game origin C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\crl2-audit\target\classes
+GameVersion origin C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\crl2-audit\target\classes
+DataSave origin C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\crl2-audit\target\classes
+HistorySave origin C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\crl2-audit\target\classes
+GameFiles origin C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\crl2-audit\target\classes
+LongPlaytest origin C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\crl2-audit\target\classes
+ForeignAccounts origin C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\crl2-audit\target\classes
+JDK 21.0.4+8-LTS-274
+Native format67 0.9.249, month 31, CHOSEN ordinal 3, scratch C:\Users\Jerus\AppData\Local\Temp\citybuildersim-tmp\40996\crl2-native-format6713717387660216143794\data
+Packaging command:
+COMMAND 
+C:\Python314\python.exe
+ 
+C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-CRL2\target\CRL2-format67-producer
+/package.py 
+C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-CRL2\target\CRL2-format67-producer
+/raw 
+C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-CRL2\src\main\resources\fixtures\crl2-format67
+Packaging PID44200, exit0; no Java used for packaging
+Packaging source SHA256: 
+90f3b638fe2e5af7e953749d873e8fd5acbd21febedc58ece32bfad89f341ab5
+Full Git source-blob manifest SHA256: 
+37d73877fcaff0a229d0527843e1657b14c692f6d42928aea62bb2e55ea03054
+Final class-load.log SHA256: 
+691ac14e6a5090f9c66d3dac31ee75c001a3683ff9cc88aa743a34ab69858324
+Packaging source:
+import gzip, hashlib, json, pathlib, sys
+raw = pathlib.Path(sys.argv[1])
+out = pathlib.Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=True)
+save = json.loads((raw / 'save.json').read_text(encoding='utf-8'))
+history = json.loads((raw / 'history.json').read_text(encoding='utf-8'))
+assert save['saveFormat'] == 67 and save['gameVersion'] == '0.9.249'
+assert save['foreignAccounts'][121] == 3
+assert all(k in save for k in ('housingMarket', 'homePayIndices', 'usedCarTrade'))
+assert len(history['debtSurveys']) > 0
+summary = {'version': save['gameVersion'], 'format': save['saveFormat'], 'month': save['month'], 'chosenOrdinal': save['foreignAccounts'][121], 'foreignSlots': len(save['foreignAccounts']), 'debtSurveyRows': len(history['debtSurveys']), 'files': {}}
+for name in ('save', 'history'):
+    data = (raw / (name + '.json')).read_bytes()
+    dest = out / (name + '.json.gz')
+    with dest.open('wb') as fh:
+        with gzip.GzipFile(filename='', mode='wb', fileobj=fh, compresslevel=9, mtime=0) as zipped:
+            zipped.write(data)
+    packaged = dest.read_bytes()
+    assert gzip.decompress(packaged) == data
+    assert packaged[3] == 0 and packaged[4:8] == bytes(4)
+    summary['files'][name] = {'rawBytes': len(data), 'rawSHA256': hashlib.sha256(data).hexdigest(), 'gzipBytes': len(packaged), 'gzipSHA256': hashlib.sha256(packaged).hexdigest(), 'gzipHeader': packaged[:10].hex()}
+print(json.dumps(summary, indent=2))

@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.256 — CRL2, the data credits left open — 2026-12-02, ready, see docs/queue/CRL2-notes.md
+The Credits page now names the historical tables and modern calibration sources, their terms, reference
+periods and transformations, with the ECB and Bank of Canada free-at-source notices in the public README
+too. The historical Statistics Canada ruling is settled by table; the forest anchors are verified against
+FAO's open database. The unlicensed IMF reserve-share preset is removed; all-US$, match-trade and chosen
+shares remain. Saves from 0.9.255 and older do not open in this build: use 0.9.255 for its format-67
+cities, or the build that wrote an earlier city. Format 68 refuses the old reserve-policy ordinals,
+held by a genuine format-67 pair and all earlier refusal checks. The remaining calibration figures
+and the default playtest are unchanged by CRL2.
+
 ### 0.9.255 — WM2, the same-month margin call — 2026-12-02, ready, see docs/queue/WM2-notes.md
 The central bank calls a shortfall caused by foreign collateral repricing in
 the month it happens, after the currency, price index and expectations have

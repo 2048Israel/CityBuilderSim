@@ -1102,14 +1102,16 @@ public class InterestAbroadCheck {
         dm.setAutopilot(false);
         dm.setPolicyRate(HOT_DIAL);
         for (int m = 1; m <= 2; m++) play(g);
-        fx.setReserveMix(ForeignAccounts.Mix.WORLD_MIX);
+        // Synthetic chosen shares put every earning money in the fixture, with no gold.
+        fx.setChosenShares(new double[] {.4, .3, .1, .1, .05, .025, .015, .01, 0});
+        fx.setReserveMix(ForeignAccounts.Mix.CHOSEN);
         double spend = g.getCash() / 10;
         g.buyForeignCurrency(spend);
         out.printf("   the purchase is %.2f years of the town's output (INTERVENTION_LINEAR %.2f: past it XI1's bound reads it)%n",
                 fx.yearsOfOutput(spend), ForeignAccounts.INTERVENTION_LINEAR);
         int held = 0;
         for (int k = 0; k < WorldMoneys.EIGHT.size(); k++) if (fx.getHolding(k) > 0) held++;
-        assertTrue("fixture: a purchase by the world's mix puts a balance in each of the eight (" + held + ") and none in gold, which no COFER mix holds",
+        assertTrue("fixture: a purchase by the synthetic chosen mix puts a balance in each of the eight (" + held + ") and none in gold, whose chosen share is zero",
                 held == WorldMoneys.EIGHT.size() && fx.getHolding(ForeignAccounts.GOLD) == 0);
 
         int months = 24, earned = 0, positive = 0;
