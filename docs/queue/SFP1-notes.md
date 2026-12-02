@@ -429,6 +429,22 @@ The 14-line final report and completed matrix are copied to
 The earlier pending snapshot remains historical; it is not the final
 verdict. No ensemble or other check was started by the helper.
 
+The second bounded read-only progress audit ended at 20:08. Twenty fresh
+logs have explicit green terminal markers and zero FAIL lines; no current
+NEW assertion was observed. CentralBankCheck is in final section 21,
+`howStrict`'s finite 24-city shape loop, with 15 rows printed at 20:08.
+The nine unfinished shapes have an upper bound of 9,720 full-city month
+steps less in-flight work (branch 600, two horizons of 240). Later checks
+are bounded rules/trust/save reads, with no further full-city loop. The
+current internal month is suppressed, so a reliable completion estimate
+and whether the complete suite meets the original outer deadline are
+unknown; do not infer a hang or alter any timer. The current checker blob
+equals main exactly (`8c100cf3e59cbff0cf7d0cdc6476359bc6be9918`). Report,
+source slice, snapshots, fresh-log attribution and verified own PID chain
+are in `target/SFP1-evidence/merged-0247/cb-progress/`. No check/JVM, source
+edit, timer/flag/law change or signal was made; all audit-owned work ended.
+The root native job is still active, so mends remains pending.
+
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
