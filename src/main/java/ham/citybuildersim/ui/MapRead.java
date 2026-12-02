@@ -20,6 +20,7 @@ final class MapRead<T> {
     private volatile Object ticket;
     private T answer;
     private boolean pending;
+    private java.util.Map<Object, T> pinned;
 
     MapRead(Executor away, Consumer<Runnable> back, Runnable ready) {
         this.away = away;
@@ -33,7 +34,11 @@ final class MapRead<T> {
         Object now = new Object();
         ticket = now;
         key = wanted;
-        answer = null;
+        answer = pinned == null ? null : pinned.get(wanted);
+        if (answer != null) {
+            pending = false;
+            return answer;
+        }
         pending = true;
         Supplier<T> read = prepare.get();
         away.execute(() -> {
@@ -48,6 +53,7 @@ final class MapRead<T> {
             back.accept(() -> {
                 if (ticket != now) return;
                 answer = got;
+                if (pinned != null && got != null) pinned.put(wanted, got);
                 pending = false;
                 ready.run();
             });
@@ -60,7 +66,17 @@ final class MapRead<T> {
         key = null;
         answer = null;
         pending = false;
+        if (pinned != null) pinned.clear();
     }
 
     boolean pending() { return pending; }
+
+    /** A replay's load keeps every complete answer it visits until the move ends, just as the picture caches do. */
+    void pin(boolean on) {
+        if (!on) pinned = null;
+        else if (pinned == null) {
+            pinned = new java.util.HashMap<>();
+            if (answer != null) pinned.put(key, answer);
+        }
+    }
 }

@@ -463,6 +463,7 @@ final class MapView {
     private record Plot(long x, long y) { }
     private record GlobePoint(double lat, double lon, byte drawn) { }
     private record OfferRead(int listing, List<Integer> ids) { }
+    private record IslandRead(Game game, World.Key world, long stamp, Set<Integer> unlinked) { }
 
     private ReadKey readKey(Object at) {
         Game g = ui.game;
@@ -736,7 +737,6 @@ final class MapView {
         side = place = litSide = litPlace = overSide = overPlace = -1;
         fittedFor = Long.MIN_VALUE;
         // The island hatch is keyed on the books' version, which restarts at every load (ET5): another city's key can equal this one's.
-        islandFor = Long.MIN_VALUE;
         // ...and so are the globe's numbers, the picked ground's shapes and the box's preview on the land's, which the same ground founded again reads (NGR1).
         globeLabelsFor = groundShapesFor = Long.MIN_VALUE;
         previewFor = "";
@@ -747,10 +747,9 @@ final class MapView {
         resetGlobePicture();
         forgetPointer();
         offerRead.forget();
-        islandRead.forget();
+        if (!keepPictures) islandRead.forget();
         islandRuns = List.of();
         islandChips = List.of();
-        islandFor = Long.MIN_VALUE;
         hoverQuotes.redraw();
         shownMap = null;
         tiles = null;
@@ -2431,7 +2430,6 @@ final class MapView {
     /** The runs of owned dry ground on landmasses no port links, as LandMap.unlinkedRuns() gave them, the chips beside them, and what they were worked out for: the linked set's version and the land's stamp. Fetched again only when either moves. */
     private List<long[]> islandRuns = List.of();
     private List<LandMap.Chip> islandChips = List.of();
-    private long islandFor = Long.MIN_VALUE;
 
     /**
      * The city's ground that no port links, hatched in amber over the ground (under the offers and the city's edge) and
@@ -2442,21 +2440,12 @@ final class MapView {
     private void islandHatch(GraphicsContext gc, MapFrame f, Game g, CityLand land) {
         Landmasses lms = g.getLandManager().getLandmasses();
         if (!lms.anyUnlinked()) {
-            islandFor = Long.MIN_VALUE;
-            islandRead.forget();
             islandRuns = List.of();
             islandChips = List.of();
             return;
         }
-        long key = (lms.version() * 31L + land.stamp()) * 31L + land.purchases().size();
-        LandMap.Islands islands = islandRead.get(readKey(key), () -> {
-            CityLand copy = land.copy();
-            Set<Integer> bad = Set.copyOf(lms.unlinkedIds());
-            LandReads reader = landReads(land);
-            return () -> reader.islands(copy, bad);
-        });
+        LandMap.Islands islands = islands(g, land);
         if (islands == null) return;
-        islandFor = key;
         islandRuns = islands.runs();
         islandChips = islands.chips();
         if (islandRuns.isEmpty()) return;
@@ -2478,6 +2467,16 @@ final class MapView {
             gc.fill();
         }
         islandChips(gc, f, g, lms);
+    }
+
+    /** Hatch geometry depends on owned ground and unlinked ids, not the month or a replay's replacement land object. */
+    private LandMap.Islands islands(Game g, CityLand land) {
+        Set<Integer> bad = Set.copyOf(g.getLandManager().getLandmasses().unlinkedIds());
+        return islandRead.get(new IslandRead(g, land.key(), land.stamp(), bad), () -> {
+            CityLand copy = land.copy();
+            LandReads reader = landReads(land);
+            return () -> reader.islands(copy, bad);
+        });
     }
 
     /** The chip lines' widths kept by string, as nameW keeps the names' (the plate is IslandChip's). */
@@ -6235,7 +6234,6 @@ final class MapView {
 
     /** Another month of a replay's city, loaded whole, with the ground kept (UX5): what is worked out against a version that starts again at every load is worked out again. */
     void replayMonth() {
-        islandFor = Long.MIN_VALUE;
         draftsFailed = 0;
         requestDraw();
     }
@@ -6537,6 +6535,7 @@ final class MapView {
         }
         farFields.pin(on);
         nearFields.pin(on);
+        islandRead.pin(on);
     }
 
     /**
@@ -6713,7 +6712,13 @@ final class MapView {
         }
         if (m.stuckDeposits) m.deficient = true;
         else if (!depositsLoaded()) return false;
-        return !pictureComing() && scanView(m, false, 0);
+        return islandsLoaded() && !pictureComing() && scanView(m, false, 0);
+    }
+
+    /** A loaded plane move waits for the hatch as well as the deposits; complete answers are pinned across its months. */
+    private boolean islandsLoaded() {
+        Game g = ui.game;
+        return onGlobe() || !g.getLandManager().getLandmasses().anyUnlinked() || islands(g, g.getCityLand()) != null;
     }
 
     /** Whether the deposits the view as it stands draws are in hand, or the world's cells they are found in; else they are asked of WORKER (MWT1). */
