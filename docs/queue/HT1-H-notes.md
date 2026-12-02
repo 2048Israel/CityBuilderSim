@@ -149,6 +149,9 @@ The fresh `kept_baseline80` is TERMINAL: actual unmodified UX7 native1,
 5608OK/1FAIL, nine targetG/oneR/one semanticU. It reproduces the same Search
 red, no fixture applied. Read its `current80-baseline/report.md` before A2.
 The stronger80 private resource guard is explained under Checks/integration.
+A2 has now applied exactcandidate61a0e922 to normal KeptCheck ONLY; it is
+UNCOMMITTED, awaiting normal/fault proof. One approved private normal proof
+is active; see its scope/guard/PIDs below. No mended/retired count changes.
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
 after two earlier greens, and retire none until all three actually pass.
@@ -1253,6 +1256,34 @@ Receipts/matrix/freshness/platform/source under
 children/waiters are TERMINAL. No new code/mutant/proof repeat. ★ Fresh A2
 can now apply the reviewed causing-fixture candidate and run one full proof;
 current unmodified reproduction is complete and must not be repeated.
+
+### Kept A2 candidate — applied, proof pending, not yet a harness commit
+
+Fresh A2 applies exactcandidate SHA25661a0e9221e3b338be153f28e0d2648cfa60aa491a297906f0a2024d1fda002c0
+to normal root KeptCheck only (+169/-62), diff check clean, no model/hook.
+★ Root review confirms same-month note baseline and funded native maturity/
+replacement cause, all old labels/strict bounds/conservation/save kept.
+Source FundScreen.fillResults uses position scopes and resets every field/
+click target; original index identity law deliberately tests reused row
+slots as securities change. Keep that law and fresh-content comparison;
+the extra stable-security-prefix request is retracted after source tracing.
+
+DM5 starts another gate05:19UTC, so ★ authorize one normal proof through
+the reviewed private80 tree. Root restores ONLY742 archived generated docs
+there, copies exactKept61 and touches its timestamp for real Maven rebuild.
+Private context now permits exactly KeptCheck.java plus unchanged guarded
+runner, and verifies the exact Kept SHA as well as all previous argv/CWD/
+HEAD/environment/admit predicates. New private env SHA256
+89637c3369f3ab1af6d072d0878e95764ef1744e65842669aecc394f9950eb9c;
+runner7c94e1ff/diff e3b79992 unchanged. New fixture entry methods use already
+audited native Game/LongPlaytest APIs, adding no process/reflection route.
+Normal root runner/model/classes stay untouched; only Kept source is WIP.
+
+One timeout14400s proof at05:26UTC, privatec3/main62, source61: controller
+1232338, timeout1232368, session67674. Source/guard/route/full logs under
+`target/ht1-h/kept-mend-a2/proof-1/`. Native result pending; no baseline
+repeat, model/UI mutant, confirmation or code commit is claimed. Root must
+review actual failures before any changed source/hash gets another proof.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
