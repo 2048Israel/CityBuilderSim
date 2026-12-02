@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-WM2-lH6VAR6G -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — WM2, the same-month margin call — 2026-12-02, ready, see docs/queue/WM2-notes.md
 The central bank calls a shortfall caused by foreign collateral repricing in
