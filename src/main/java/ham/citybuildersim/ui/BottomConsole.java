@@ -295,7 +295,9 @@ final class BottomConsole {
         for (BookDesk.Line line : desk.lines()) content.getChildren().add(Kept.scope(line.debt(), () -> {
             Debt d = line.debt();
             VBox piece = Kept.column(4, words(FinancesScreen.kindNoun(d) + " · " + CityCalendar.formatShort(d.getMaturityMonth()), 12, Palette.TEXT_HEAD));
-            piece.getChildren().add(words("Rate " + Money.pct2(line.couponRate()) + " · left " + Money.money(line.face()) + " · " + CityCalendar.until(ui.game.getMonth(), d.getMaturityMonth()), 11, Palette.TEXT_LABEL));
+            piece.getChildren().add(words("Coupon " + FinanceSheets.coupon(line) + " · issue yield " + Money.pct2(line.bookedRate())
+                    + (d instanceof InflationLinkedBond ? " real" : "") + " · left " + Money.money(line.face())
+                    + " · " + CityCalendar.until(ui.game.getMonth(), d.getMaturityMonth()), 11, Palette.TEXT_LABEL));
             piece.getChildren().add(words("Coupon " + Money.money(line.coupon()) + " / month · if closed now " + Money.signed(line.ifClosedNow(), false), 11, Palette.TEXT_LABEL));
             piece.getChildren().add(door("Buy back", "Open this piece's buyback card", () -> buyback(d)));
             return piece;

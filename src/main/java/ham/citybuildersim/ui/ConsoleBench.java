@@ -52,6 +52,7 @@ public final class ConsoleBench {
             section(checks, "console actions", () -> actions(game, bench, checks));
         } finally { bench.shut(); }
         section(checks, "console and Finances booking the same money", () -> money(checks));
+        section(checks, "a zero-coupon bill's terms on the debt card", () -> discountBill(checks));
         return checks.fails;
     }
 
@@ -90,7 +91,14 @@ public final class ConsoleBench {
     private static BottomConsole console(FrameBench bench) { return bench.ui().frame.console; }
 
     private static void click(FrameBench bench, Supplier<Node> node) throws Exception {
-        bench.read(() -> { FrameBench.click(Objects.requireNonNull(node.get(), "the control is on show")); return null; });
+        bench.read(() -> {
+            Node control = Objects.requireNonNull(node.get(), "the control is on show");
+            if (control instanceof Button button && button.getOnAction() != null) {
+                if (button.isDisabled()) throw new IllegalStateException("the button is disabled: " + button.getText());
+                button.fire();
+            } else FrameBench.click(control);
+            return null;
+        });
         settle(bench);
     }
 
@@ -100,10 +108,14 @@ public final class ConsoleBench {
         FrameBench.walk(root, node -> {
             if (found[0] != null || !(node instanceof Labeled label) || !text.equals(label.getText()) || !PagePictures.shown(node)) return;
             Node hand = node;
-            while (hand != null && hand != root && hand.getOnMouseClicked() == null) hand = hand.getParent();
-            if (hand != null && hand.getOnMouseClicked() != null) found[0] = hand;
+            while (hand != null && hand != root && !actionable(hand)) hand = hand.getParent();
+            if (hand != null && actionable(hand)) found[0] = hand;
         });
         return found[0];
+    }
+
+    private static boolean actionable(Node node) {
+        return node.getOnMouseClicked() != null || node instanceof Button button && button.getOnAction() != null;
     }
 
     private static void press(FrameBench bench, Supplier<Node> root, String text) throws Exception {
@@ -506,11 +518,13 @@ public final class ConsoleBench {
                     cent(before - city.getCash(), buyback.paid()) && cent(faceBefore - paper.getOustandingPrincipal(), buyback.takenFace()));
             if (console) {
                 checks.that("buyback stays over the map", "ground".equals(bench.mode()) && bench.read(() -> console(bench).showingCard()));
-                checks.that("the populated debt card shows this piece's rate, face and due date from the book", bench.read(() -> {
+                checks.that("the populated debt card shows this piece's coupon, issue yield, face and due date from the book", bench.read(() -> {
                     BookDesk.Line line = BookDesk.line(city.getDebtManager(), paper);
                     List<String> shown = words(console(bench).card);
                     return shown.contains(FinancesScreen.kindNoun(line.debt()) + " · " + CityCalendar.formatShort(line.debt().getMaturityMonth()))
-                            && shown.contains("Rate " + Money.pct2(line.couponRate()) + " · left " + Money.money(line.face()) + " · " + CityCalendar.until(city.getMonth(), line.debt().getMaturityMonth()));
+                            && shown.contains("Coupon " + FinanceSheets.coupon(line) + " · issue yield " + Money.pct2(line.bookedRate())
+                                    + (line.debt() instanceof InflationLinkedBond ? " real" : "") + " · left " + Money.money(line.face())
+                                    + " · " + CityCalendar.until(city.getMonth(), line.debt().getMaturityMonth()));
                 }));
                 checks.that("the populated debt card shows the book's monthly coupon and gain if closed now", bench.read(() -> {
                     BookDesk.Line line = BookDesk.line(city.getDebtManager(), paper);
@@ -544,6 +558,35 @@ public final class ConsoleBench {
             PagePictures.png(bench.ui().frame.ground.getScene().snapshot(null), file);
             return null;
         });
+    }
+
+    /** A separate display fixture: a bill really sold at discount, with no coupon and a positive booked yield. */
+    private static void discountBill(Checks checks) throws Exception {
+        Game city = FollowBench.fx(() -> moneyFixture("console-discount-display"));
+        GamePrefs prefs = GamePrefs.load(city.getGameFiles());
+        prefs.setFullScreen(false); prefs.save(city.getGameFiles());
+        Borrowing.Booked issued = FollowBench.fx(() -> {
+            Borrowing.Ask empty = new Borrowing.Ask("Note", null, ShortTermTBill.nearestTerm(6), 0, Auction.Cap.DEFAULT, false, false);
+            Borrowing.Ask ask = empty.with(4 * Borrowing.minimum(city, empty));
+            return Borrowing.issue(city, ask, Borrowing.quote(city, ask));
+        });
+        checks.that("the display fixture actually issues its zero-coupon bill", issued.issued());
+        FrameBench bench = new FrameBench(city);
+        try {
+            Debt bill = bench.read(() -> city.getDebtManager().getDebt().stream().filter(ShortTermTBill.class::isInstance).findFirst().orElse(null));
+            checks.that("the display fixture has a bill with no coupon and a positive effective issue yield", bill != null
+                    && bill.getMonthlyCoupon() == 0 && bill.getEffectiveRate() > 0);
+            click(bench, () -> console(bench).wings.getChildren().get(1));
+            checks.that("the bill reads Coupon discount and its issue yield, never a generic Rate 0%", bench.read(() -> {
+                BookDesk.Line line = BookDesk.line(city.getDebtManager(), bill);
+                List<String> shown = words(console(bench).card);
+                return line.couponRate() == 0 && line.bookedRate() == bill.getEffectiveRate()
+                        && shown.stream().anyMatch(text -> text.startsWith("Coupon discount · issue yield " + Money.pct2(line.bookedRate())))
+                        && shown.stream().noneMatch(text -> text.startsWith("Rate "));
+            }));
+            fresh(bench, checks, "the zero-coupon bill's debt card");
+            picture(bench, "-bill-card");
+        } finally { bench.shut(); }
     }
 
     /** The same city's visual before: only UX14's added layers are temporarily put away, no earlier build claimed. */
