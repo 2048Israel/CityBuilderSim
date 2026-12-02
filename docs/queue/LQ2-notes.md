@@ -1014,8 +1014,91 @@ committed memory**, actual Java PID and full command captured, and the
 watchdog closes. The unchanged frozen overlay, sources, data and dependencies
 revalidate; its UI's compiled ceiling remains 4.0. Every simulated month and
 check remains. A complete baseline-0/4,000-month run will not fit before
-the restart and must resume afterward. No final Earth-control result is
-claimed here while it is active.
+the restart and must resume afterward.
+
+### Earth control closed, native zero
+
+The Rotterdam main-equivalent control closes at 03:56 with controller and
+native exit 0. Its captured Bash/Java processes are gone. The primary run
+reaches m2405 in 1,467 seconds: all 2,404 monthly audits pass, all six
+reload comparisons match, the map drops no district and all 79 terminal
+money/save fixture assertions pass. The 52 layout months compare 48 pairs
+and 15,826,408 boxes with no moved box inside or outside the spill; the
+layout windows take 168.2 seconds. The full raw log contains no failure.
+Its SHA-256 is
+`5804bf323da4d32e29c01ef38cfa0822883e0fd8cc251c3cffd09591bbe6ed76`;
+the actual native result is retained, never relabeled.
+
+The whole-run diagnostic reconciles all six city/cell aggregates and all
+ten complete CSVs: 200 annual endpoints, 23,063 unique annual cells, seven
+2,404-row consecutive monthly traces and 45 ordered borrowing events.
+All 2,404 monthly build-trace rows print
+`stillUnplaced=0.000`, so there is no HN1 placement spell at its greater
+than one-household threshold. The separate unhoused-people stock ends at
+zero and peaks at 153,278 in m1795. Cumulative eviction shares/departures
+are 1,746,731 / 436,683; these remain flows/episodes rather than unique
+people or placement spells. The unemployment-unhoused cell is present in
+122 annual windows, m276 through m2340; this does not supply missing monthly
+chronology. Diagnostic: `target/LQ2-Rdm-control-closed-diagnosis.json`,
+SHA-256 `cd0b3306fb30ff8f3c43c2df978cbf6dab9e64996c3642ba3db2b97ebb33e8a4`.
+
+The dedicated Rotterdam validator requires **native zero for both arms**;
+no historical allowance is needed or added here. It checks the complete
+closed runs, all source/observer/overlay/command/dependency/data pins and
+the previously accepted B1 receipt. Positive validation and 128 rejection
+controls pass before economics is emitted, including wrong native status,
+money/save/unknown findings, incomplete raw/CSV, source/command changes and
+receipt tampering. The original validators and money/save laws stay intact.
+Eight additional receipt rejection controls pass. The exact native-zero
+acceptance receipt is SHA-256
+`0329395e19a76831d268031416ad19249711b4242fc7162ed3e1c2603e6bea04`.
+★ Preserve the complete first proof set in `target/LQ2-Rdm-before-lf/`
+while normalizing the temporary validation scripts to LF. Full positive
+validation and all 128 plus eight rejection controls run again to bind the
+exact normalized source bytes. Raw/native/CSV data and all numerical
+measurements remain unchanged. The original receipt is retained in that
+archive, SHA-256
+`febad504f6b2b5565658dcec4b882bed6eaff85c11c51c3c7484762a881309a9`.
+Tracked repository changes are also verified UTF-8/LF. The helper's first
+completed proof turn 44 ends exit 0 at 04:05:42 with its owned watcher
+already closed and no JVM started. The LF refresh turn 45 ends exit 0 at
+04:14:06; captured metadata PIDs 41152, 14972, 32096 and 49520 are checked
+absent. It starts no JVM and leaves no owned proof process.
+
+The identical 181 yearly endpoints m240–m2400 give:
+
+| Rotterdam statistic | Main-equivalent B_Rdm | Treatment T_Rdm | T minus B, difference of medians |
+|---|---:|---:|---:|
+| Luxury value added / GDP | 3.180894% | 2.550109% | -0.630785 pp |
+| Luxury workers / staffed posts | 3.771107% | 3.475393% | -0.295713 pp |
+| Booked payroll / value added | 28.325349% | 31.546554% | +3.221205 pp |
+| Luxury spend / GDP | 5.418918% | 5.924312% | +0.505394 pp |
+| Financial net worth / annual GDP | 1.397846 years | 1.601807 years | +0.203961 years |
+| Annual mean charged multiple | 2.610258 | 1.871333 | -0.738925 |
+
+The relative changes of those medians are -19.8304%, -7.8416%, +11.3722%,
++9.3265%, +14.5911% and -28.3085%. The separately named **median of
+same-endpoint differences** is -0.697060 pp, -0.704259 pp, +4.422545 pp,
++0.239964 pp, +0.070664 years and -0.749600. These compare the bundle on
+its identical background; they do not isolate LQ2 from RB2 or equate the
+two statistical summaries. Kept output and native-zero receipt:
+`target/LQ2-Rdm-control-medians-m240-2400.*` and
+`target/LQ2-Rdm-control-native0-acceptance.json`.
+
+The 4,000-month default seed-zero control has not started. The
+unchanged under-80% controller refuses it with fewer than two hours before
+the protected cutoff. It resumes only after the reboot window, using the
+same frozen compiled overlay and original complete fixture/check set.
+`target/LQ2-resume-20261202.md` records its exact relaunch point. Baseline
+spread remains incomplete until that actual closed third control is proved.
+
+Pre-restart metadata pick against main `222cb4ea1` is **ALL 292 harnesses**
+(`BuildingManager.java`, 139 readers), with **money review needed for
+TreasuryFund.java**. `--pick` is not run. Latest integrated main 0.9.250's
+`--fast` is already exit 0; this checkpoint changes only the records.
+There is no provisional ship file or mends claim before the third baseline
+control and its spread verdict. The protected restart window is the next
+external prerequisite; all city simulations have stopped.
 
 ## For the manual
 
