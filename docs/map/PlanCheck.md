@@ -1,4 +1,4 @@
-# PlanCheck.java - 5,697 lines · 190 methods · 59 constants · harnesses
+# PlanCheck.java - 5,698 lines · 190 methods · 59 constants · harnesses
 
 `ham/citybuildersim/PlanCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -93,11 +93,11 @@
 | 3914 | 9. A SAVE NAMED ON THE COMMAND LINE: EVERY DISTRICT |
 | 4009 | 15. THE RUNS DATED (batch FX7) |
 | 4202 | 15b. BUILDINGS MOVE OFF A RUN (batch MF1, 2026-10-28) |
-| 4454 | 15c. THE GROUND KEPT (batch UP5; FX7's star 3) |
-| 4671 | · 16. the far bank (FW3) |
-| 4720 | · 17. a street piece buildings wall in (FW11) |
-| 4853 | · 18. a street piece the houses on a resource field wall in (LC3, EM1-M) |
-| 5295 | 19. NO AVENUE THROUGH AN INTERCHANGE (batch MF2, 2026-11-08) |
+| 4455 | 15c. THE GROUND KEPT (batch UP5; FX7's star 3) |
+| 4672 | · 16. the far bank (FW3) |
+| 4721 | · 17. a street piece buildings wall in (FW11) |
+| 4854 | · 18. a street piece the houses on a resource field wall in (LC3, EM1-M) |
+| 5296 | 19. NO AVENUE THROUGH AN INTERCHANGE (batch MF2, 2026-11-08) |
 
 ## Constants
 
@@ -154,14 +154,14 @@
 | 3867 | `PlanCheck.RIM_EVERY` | `37` | ...and of those, one in this many is planned: 37, a stride that takes districts all round it. |
 | 4052 | `PlanCheck.RUN_HOUSES` | `250` | The houses each month of the runs' fixtures brings: with the shops, works and farms beside them, a district that grows by some hundreds of boxes a month. |
 | 4208 | `PlanCheck.Across.YW` | `8, YH = 7, HW = 40` |  |
-| 5175 | `PlanCheck.RING_MONTHS` | `{ 10, 11, 12, 20 }` | The months a ring of section 18f's mine is born in, the rows each takes, and the month houses come again after them. |
-| 5176 | `PlanCheck.RING_ROWS` | `5, RING_AFTER = 30` |  |
-| 5315 | `PlanCheck.RESERVE_SIDE` | `19` | The reserve of a cloverleaf, in plots a side: CityRuns.F_RESERVE's 19 x 19 (InterchangeGround). |
-| 5383 | `PlanCheck.STRIP` | `TilePainter.JUNCTION_APART` | How far from the verge the strip reaches, in plots beyond it: 8, the width of one block of the lattice (TilePainter.JUNCTION_APART). |
-| 5393 | `PlanCheck.STRIP_MARGIN` | `0.02` | The most the highway may cost the strip, in share of its plots (a building or a street) used, against the same district with no highway (the same fill, the same arrivals; the verge, which H5 bars to buildings, is coun... |
-| 5396 | `PlanCheck.FRONTAGE_OFFSET` | `37` | The highway's offset, in plots: its staircase is the plots with y = x - OFFSET and y = x - OFFSET - 1, off the avenues' arms (which lie on x - y = 0). |
-| 5399 | `PlanCheck.MAIN_LATE_STRIP_USED` | `4373` | Used strip plots on main 01402a54e in this section's identical late-run fixture (2026-11-15), 4373/6936. |
-| 5569 | `PlanCheck.RR1_TURN_NW` | `100, RR1_TURN_SE = 200` | Section 20's turns (RR1): the diagonal highway turns at both ends of its run along a row - west at its north-west end, east at its south-east one, as Jerus's fjord city's (0.9.181, his shots 2 and 4) did where its lin... |
+| 5176 | `PlanCheck.RING_MONTHS` | `{ 10, 11, 12, 20 }` | The months a ring of section 18f's mine is born in, the rows each takes, and the month houses come again after them. |
+| 5177 | `PlanCheck.RING_ROWS` | `5, RING_AFTER = 30` |  |
+| 5316 | `PlanCheck.RESERVE_SIDE` | `19` | The reserve of a cloverleaf, in plots a side: CityRuns.F_RESERVE's 19 x 19 (InterchangeGround). |
+| 5384 | `PlanCheck.STRIP` | `TilePainter.JUNCTION_APART` | How far from the verge the strip reaches, in plots beyond it: 8, the width of one block of the lattice (TilePainter.JUNCTION_APART). |
+| 5394 | `PlanCheck.STRIP_MARGIN` | `0.02` | The most the highway may cost the strip, in share of its plots (a building or a street) used, against the same district with no highway (the same fill, the same arrivals; the verge, which H5 bars to buildings, is coun... |
+| 5397 | `PlanCheck.FRONTAGE_OFFSET` | `37` | The highway's offset, in plots: its staircase is the plots with y = x - OFFSET and y = x - OFFSET - 1, off the avenues' arms (which lie on x - y = 0). |
+| 5400 | `PlanCheck.MAIN_LATE_STRIP_USED` | `4373` | Used strip plots on main 01402a54e in this section's identical late-run fixture (2026-11-15), 4373/6936. |
+| 5570 | `PlanCheck.RR1_TURN_NW` | `100, RR1_TURN_SE = 200` | Section 20's turns (RR1): the diagonal highway turns at both ends of its run along a row - west at its north-west end, east at its south-east one, as Jerus's fjord city's (0.9.181, his shots 2 and 4) did where its lin... |
 
 ## Fields (state)
 
@@ -222,18 +222,18 @@
 | 4209 | `final Runs runs` |  |
 | 4210 | `int yx, yy, hx, hy, underYard, besideHw, hit` |  |
 | 4211 | `boolean decoyed` |  |
-| 4723 | `static int citiesDistricts, citiesWalled, citiesKept, citiesLeft` | The districts of this harness's cities (sections 5 and 6), those planned again to join a piece the buildings wall in, the plots so kept clear, and the districts still left with a piece the ground does not part (FW11). |
-| 4726 | `static int citiesField` | ...and, of those planned again, the districts whose way crossed houses on a resource field's plots (LC3). |
-| 4738 | `static int[] playedCase` | Section 17's cities, kept for section 18's count (LC3): {districts, planned again, of them over a field's houses, left apart} of MapCheck's played city, and of its river fixture alone. |
-| 5169 | `int first, onField, hit, moved, others, built, backOnField, again, sentOn, sentWrong, onMined, changedCount...` |  |
-| 5170 | `StringBuilder each` |  |
-| 5171 | `int runOnField, runMoved` |  |
+| 4724 | `static int citiesDistricts, citiesWalled, citiesKept, citiesLeft` | The districts of this harness's cities (sections 5 and 6), those planned again to join a piece the buildings wall in, the plots so kept clear, and the districts still left with a piece the ground does not part (FW11). |
+| 4727 | `static int citiesField` | ...and, of those planned again, the districts whose way crossed houses on a resource field's plots (LC3). |
+| 4739 | `static int[] playedCase` | Section 17's cities, kept for section 18's count (LC3): {districts, planned again, of them over a field's houses, left apart} of MapCheck's played city, and of its river fixture alone. |
+| 5170 | `int first, onField, hit, moved, others, built, backOnField, again, sentOn, sentWrong, onMined, changedCount...` |  |
+| 5171 | `StringBuilder each` |  |
+| 5172 | `int runOnField, runMoved` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 225 | 5473 | **type** `public class PlanCheck` | The district plan: one street network, + junctions no nearer than eight plots, every building within reach and none on a street or beside a highway, and the model's road drawn exactly as the streets' surface - on the ... |
+| 225 | 5474 | **type** `public class PlanCheck` | The district plan: one street network, + junctions no nearer than eight plots, every building within reach and none on a street or beside a highway, and the model's road drawn exactly as the streets' surface - on the ... |
 | 230 | 4 | `static void check(String label, boolean ok)` |  |
 | 372 | 45 | `public static void main(String[] args) throws Exception` |  |
 
@@ -479,7 +479,7 @@
 | 4068 | 6 | `static int boxesIn(DistrictPlan p, DistrictPlan old, int x, int y, int w, int h)` | How many of plan p's boxes have a plot in the rectangle; with `old`, only those that plan does not have (the arrivals since it). |
 | 4075 | 126 | `static void runsDated(BuildingVisual.Type[] types)` |  |
 
-### 15b. BUILDINGS MOVE OFF A RUN (batch MF1, 2026-10-28) (lines 4202-4453)
+### 15b. BUILDINGS MOVE OFF A RUN (batch MF1, 2026-10-28) (lines 4202-4454)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -497,67 +497,67 @@
 | 4312 | 4 | `static boolean monthsNeverFall(int[] log)` | Whether an overflow log's months never fall (it is append-only, in the order of the events). |
 | 4318 | 5 | `static int[] pairsBefore(int[] log, int month)` | An overflow log's pairs of the months before `month`. |
 | 4325 | 5 | `static int pairsAt(int[] log, int month)` | ...and how many of its pairs are arrivals at `month`. |
-| 4331 | 112 | `static void movedOffRuns(BuildingVisual.Type[] types)` |  |
-| 4445 | 8 | `static int crossingsOn(DistrictPlan p, int x)` | How many plots of column x a plan's streets cross a railway on (the surface's CROSSING flag). |
+| 4331 | 113 | `static void movedOffRuns(BuildingVisual.Type[] types)` |  |
+| 4446 | 8 | `static int crossingsOn(DistrictPlan p, int x)` | How many plots of column x a plan's streets cross a railway on (the surface's CROSSING flag). |
 
-### 15c. THE GROUND KEPT (batch UP5; FX7's star 3) (lines 4454-4670)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4459 | 23 | `static boolean deepSame(Object a, Object b)` | Whether two values are the same all the way down: arrays by their elements, lists by theirs, the rest by equals(). |
-| 4484 | 13 | `static List<String> fieldsDiffering(DistrictPlan a, DistrictPlan b)` | The names of the fields of DistrictPlan, every one of them, on which plans a and b differ: none when they are the same plan in all they hold (boxes, streets, cells, curves, avenues, the overflow, the moves). |
-| 4499 | 10 | `static DistrictPlan makeGround(DistrictPlan.Input in, boolean keep, boolean verify)` | The plan of `in` made with the ground kept between passes (`keep`) or worked whole each time, and with each limited pass checked against the whole ground (`verify`); the switches back to play's after. |
-| 4511 | 12 | `static double planMs(DistrictPlan.Input in, boolean keep, int reps)` | The median of the time, in ms, `reps` plans of `in` take made one way, after two to warm it. |
-| 4529 | 30 | `static DistrictPlan.Input keptInput(BuildingVisual.Type[] types, Log log, Runs runs, boolean bought)` | A district for THE GROUND KEPT: flat, with a river eight plots wide down column 100, a lake, a salt corner with a shallows, steep ground, a field's sites and a mine's, a reserve fixed from the start; its runs, dated, ... |
-| 4561 | 19 | `static Runs keptRuns(int months)` | `runs` given the arms of THE GROUND KEPT's districts: two highway arms and a staircase one growing a plot a month for `months` months, a railway a few plots a month, the last arm's end taken up again, yards laid and l... |
-| 4582 | 11 | `static Log keptLog(int house, int shop, int works, int farm, int paved, int months, int housesAMonth)` | A district's log for THE GROUND KEPT: a first batch in month 0, then a few dozen boxes a month to month `months`, some of them leaving. |
-| 4595 | 5 | `static int boxesOutsideCore(DistrictPlan p)` | How many of a plan's boxes have a plot outside keptInput()'s core (cells 2 to 5 each way): on the ground bought later. |
-| 4601 | 69 | `static void groundKept(BuildingVisual.Type[] types)` |  |
-
-### 16. the far bank (FW3) (lines 4671-4719)
+### 15c. THE GROUND KEPT (batch UP5; FX7's star 3) (lines 4455-4671)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4674 | 9 | `static DistrictPlan.Input farBankInput(BuildingVisual.Type[] types, double gravel)` | A river too wide for any bridge across a root district south of its hub: its streets' road counted from the hub's side. |
-| 4685 | 11 | `static double[] farBankWidths(DistrictPlan p)` | The surfaced width over a plan's surfaced streets (kind TRACK to HIGHWAY), [network, parted], and their plot counts. |
-| 4697 | 22 | `static void farBank(BuildingVisual.Type[] types)` |  |
+| 4460 | 23 | `static boolean deepSame(Object a, Object b)` | Whether two values are the same all the way down: arrays by their elements, lists by theirs, the rest by equals(). |
+| 4485 | 13 | `static List<String> fieldsDiffering(DistrictPlan a, DistrictPlan b)` | The names of the fields of DistrictPlan, every one of them, on which plans a and b differ: none when they are the same plan in all they hold (boxes, streets, cells, curves, avenues, the overflow, the moves). |
+| 4500 | 10 | `static DistrictPlan makeGround(DistrictPlan.Input in, boolean keep, boolean verify)` | The plan of `in` made with the ground kept between passes (`keep`) or worked whole each time, and with each limited pass checked against the whole ground (`verify`); the switches back to play's after. |
+| 4512 | 12 | `static double planMs(DistrictPlan.Input in, boolean keep, int reps)` | The median of the time, in ms, `reps` plans of `in` take made one way, after two to warm it. |
+| 4530 | 30 | `static DistrictPlan.Input keptInput(BuildingVisual.Type[] types, Log log, Runs runs, boolean bought)` | A district for THE GROUND KEPT: flat, with a river eight plots wide down column 100, a lake, a salt corner with a shallows, steep ground, a field's sites and a mine's, a reserve fixed from the start; its runs, dated, ... |
+| 4562 | 19 | `static Runs keptRuns(int months)` | `runs` given the arms of THE GROUND KEPT's districts: two highway arms and a staircase one growing a plot a month for `months` months, a railway a few plots a month, the last arm's end taken up again, yards laid and l... |
+| 4583 | 11 | `static Log keptLog(int house, int shop, int works, int farm, int paved, int months, int housesAMonth)` | A district's log for THE GROUND KEPT: a first batch in month 0, then a few dozen boxes a month to month `months`, some of them leaving. |
+| 4596 | 5 | `static int boxesOutsideCore(DistrictPlan p)` | How many of a plan's boxes have a plot outside keptInput()'s core (cells 2 to 5 each way): on the ground bought later. |
+| 4602 | 69 | `static void groundKept(BuildingVisual.Type[] types)` |  |
 
-### 17. a street piece buildings wall in (FW11) (lines 4720-4852)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4729 | 7 | `static void count(Tally t)` | A section's tally of one city added to the cities' (FW11). |
-| 4746 | 16 | `static void planDrawn(CityMap map, Tally t, List<DistrictPlan.Input> walledIns, boolean[] ok)` | Every district of a map planned as the map draws it, each from its job's input, and tallied: those planned again kept in walledIns, ok[0] cleared where a plan is not the same plan made twice (boxes, streets, ways kept... |
-| 4764 | 22 | `static boolean wallBounds(DistrictPlan p, DistrictPlan.Input in)` | The incoming journal survives, its active plots are exactly the kept way, and a new keep requires and results from a retry. |
-| 4787 | 65 | `static void walledIn(BuildingVisual.Type[] catalog) throws Exception` |  |
-
-### 18. a street piece the houses on a resource field wall in (LC3, EM1-M) (lines 4853-5294)
+### 16. the far bank (FW3) (lines 4672-4720)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4863 | 16 | `static DistrictPlan.Input fieldBelt(BuildingVisual.Type[] types, int house, int houses)` | LC3's district, built to cause the case: the hub's own cell, owned whole, with a band LATTICE - 1 plots wide across it between two of its lattice columns that is a mine's site (SITE_MINED: no street, no building, no w... |
-| 4881 | 9 | `static int[] housesOnField(DistrictPlan p, DistrictPlan.Input in)` | The boxes of a plan with a plot on a resource field's plots, and those plots. |
-| 4891 | 41 | `static void fieldWall(BuildingVisual.Type[] types)` |  |
-| 4934 | 66 | `static void fieldWallArrivals(BuildingVisual.Type[] types)` | A dated field belt keeps its first way while later houses arrive (DM2). |
-| 5002 | 27 | `static void datedWallEvents(BuildingVisual.Type[] types)` | A recorded way moves only its intersecting box. |
-| 5031 | 80 | `static void firstExclusion(BuildingVisual.Type[] types)` | A first site or shore adjustment changes today's units without reordering or netting the district's earlier raw history. |
-| 5113 | 5 | `static Object[] exclusionState(CityMap.District district)` | A copy of every source exclusion record, its totals and stamps, and the district's unchanged raw log and boundary. |
-| 5120 | 7 | `static DistrictPlan.Input exclusionInput(CityMap map, CityMap.District district, BuildingVisual.Type[] types, Log log, int excl...` | Rebuilds the raw input after the source records have already established how many units are excluded now. |
-| 5129 | 37 | `static void wallPurchaseMonth(BuildingVisual.Type[] types)` | A purchase in the picture's month can release an unused way without dating a record in the future (DM2). |
-| 5168 | 5 | **type** `static final class Rings` | What the rings of section 18f's mine did to the boxes standing: the figures of each ring, added up. |
-| 5184 | 89 | `static Rings ringsOf(BuildingVisual.Type[] types, int house, int shop, int houses, int shops, int gone, boolean toField)` | Section 18f's district: the four cells about the hub, the southern two a resource's field; shops and houses of one month, more than the northern cells hold, so the last of the houses stand on the field (spec 2.6); som... |
-| 5275 | 19 | `static void mineGroundLeftOnce(BuildingVisual.Type[] types)` | A building a mine's ground takes the place of is built again off the field, where no later ring can move it, or goes on (DM5). |
+| 4675 | 9 | `static DistrictPlan.Input farBankInput(BuildingVisual.Type[] types, double gravel)` | A river too wide for any bridge across a root district south of its hub: its streets' road counted from the hub's side. |
+| 4686 | 11 | `static double[] farBankWidths(DistrictPlan p)` | The surfaced width over a plan's surfaced streets (kind TRACK to HIGHWAY), [network, parted], and their plot counts. |
+| 4698 | 22 | `static void farBank(BuildingVisual.Type[] types)` |  |
 
-### 19. NO AVENUE THROUGH AN INTERCHANGE (batch MF2, 2026-11-08) (lines 5295-5697)
+### 17. a street piece buildings wall in (FW11) (lines 4721-4853)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5300 | 12 | `static int[] streetsIn(DistrictPlan p, int x, int y, int w, int h)` | The street plots (any kind), the avenue plots and the plots beneath a highway in the w x h box from (x, y) of plan p. |
-| 5317 | 63 | `static void interchangeAvenue(BuildingVisual.Type[] types)` |  |
-| 5402 | 161 | `static void diagonalFrontage(BuildingVisual.Type[] types)` | MF2's unchanged probe, now the next permanent section (FA1). |
-| 5572 | 13 | `static DistrictPlan.Input turnsInput(BuildingVisual.Type[] types)` | Section 20's turns: the district laid that Z highway, its frontage arms running on LATTICE steps past each turn (frontageArm()). |
-| 5594 | 38 | `static void frontageTurns(BuildingVisual.Type[] types)` | Section 20 (RR1): a frontage arm ends where it last crosses a street, not a stair step past it. |
-| 5634 | 5 | `static boolean onBand(DistrictPlan p, int x, int y, int band)` | Whether plot (x, y) of the plan is an avenue plot on the frontage band whose line (x - y) is `band` or one more: a staircase's two plots a column. |
-| 5641 | 24 | `static void frontageGrowth(BuildingVisual.Type[] types)` | Later arrivals open more frontage cells without disturbing the cells already built. |
-| 5667 | 30 | `static int frontageFloorBad(DistrictPlan p)` | The extra arms' lines read independently from the painted staircase marks, with the existing junction law. |
+| 4730 | 7 | `static void count(Tally t)` | A section's tally of one city added to the cities' (FW11). |
+| 4747 | 16 | `static void planDrawn(CityMap map, Tally t, List<DistrictPlan.Input> walledIns, boolean[] ok)` | Every district of a map planned as the map draws it, each from its job's input, and tallied: those planned again kept in walledIns, ok[0] cleared where a plan is not the same plan made twice (boxes, streets, ways kept... |
+| 4765 | 22 | `static boolean wallBounds(DistrictPlan p, DistrictPlan.Input in)` | The incoming journal survives, its active plots are exactly the kept way, and a new keep requires and results from a retry. |
+| 4788 | 65 | `static void walledIn(BuildingVisual.Type[] catalog) throws Exception` |  |
+
+### 18. a street piece the houses on a resource field wall in (LC3, EM1-M) (lines 4854-5295)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4864 | 16 | `static DistrictPlan.Input fieldBelt(BuildingVisual.Type[] types, int house, int houses)` | LC3's district, built to cause the case: the hub's own cell, owned whole, with a band LATTICE - 1 plots wide across it between two of its lattice columns that is a mine's site (SITE_MINED: no street, no building, no w... |
+| 4882 | 9 | `static int[] housesOnField(DistrictPlan p, DistrictPlan.Input in)` | The boxes of a plan with a plot on a resource field's plots, and those plots. |
+| 4892 | 41 | `static void fieldWall(BuildingVisual.Type[] types)` |  |
+| 4935 | 66 | `static void fieldWallArrivals(BuildingVisual.Type[] types)` | A dated field belt keeps its first way while later houses arrive (DM2). |
+| 5003 | 27 | `static void datedWallEvents(BuildingVisual.Type[] types)` | A recorded way moves only its intersecting box. |
+| 5032 | 80 | `static void firstExclusion(BuildingVisual.Type[] types)` | A first site or shore adjustment changes today's units without reordering or netting the district's earlier raw history. |
+| 5114 | 5 | `static Object[] exclusionState(CityMap.District district)` | A copy of every source exclusion record, its totals and stamps, and the district's unchanged raw log and boundary. |
+| 5121 | 7 | `static DistrictPlan.Input exclusionInput(CityMap map, CityMap.District district, BuildingVisual.Type[] types, Log log, int excl...` | Rebuilds the raw input after the source records have already established how many units are excluded now. |
+| 5130 | 37 | `static void wallPurchaseMonth(BuildingVisual.Type[] types)` | A purchase in the picture's month can release an unused way without dating a record in the future (DM2). |
+| 5169 | 5 | **type** `static final class Rings` | What the rings of section 18f's mine did to the boxes standing: the figures of each ring, added up. |
+| 5185 | 89 | `static Rings ringsOf(BuildingVisual.Type[] types, int house, int shop, int houses, int shops, int gone, boolean toField)` | Section 18f's district: the four cells about the hub, the southern two a resource's field; shops and houses of one month, more than the northern cells hold, so the last of the houses stand on the field (spec 2.6); som... |
+| 5276 | 19 | `static void mineGroundLeftOnce(BuildingVisual.Type[] types)` | A building a mine's ground takes the place of is built again off the field, where no later ring can move it, or goes on (DM5). |
+
+### 19. NO AVENUE THROUGH AN INTERCHANGE (batch MF2, 2026-11-08) (lines 5296-5698)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5301 | 12 | `static int[] streetsIn(DistrictPlan p, int x, int y, int w, int h)` | The street plots (any kind), the avenue plots and the plots beneath a highway in the w x h box from (x, y) of plan p. |
+| 5318 | 63 | `static void interchangeAvenue(BuildingVisual.Type[] types)` |  |
+| 5403 | 161 | `static void diagonalFrontage(BuildingVisual.Type[] types)` | MF2's unchanged probe, now the next permanent section (FA1). |
+| 5573 | 13 | `static DistrictPlan.Input turnsInput(BuildingVisual.Type[] types)` | Section 20's turns: the district laid that Z highway, its frontage arms running on LATTICE steps past each turn (frontageArm()). |
+| 5595 | 38 | `static void frontageTurns(BuildingVisual.Type[] types)` | Section 20 (RR1): a frontage arm ends where it last crosses a street, not a stair step past it. |
+| 5635 | 5 | `static boolean onBand(DistrictPlan p, int x, int y, int band)` | Whether plot (x, y) of the plan is an avenue plot on the frontage band whose line (x - y) is `band` or one more: a staircase's two plots a column. |
+| 5642 | 24 | `static void frontageGrowth(BuildingVisual.Type[] types)` | Later arrivals open more frontage cells without disturbing the cells already built. |
+| 5668 | 30 | `static int frontageFloorBad(DistrictPlan p)` | The extra arms' lines read independently from the painted staircase marks, with the existing junction law. |
 
