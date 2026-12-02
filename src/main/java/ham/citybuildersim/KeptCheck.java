@@ -6504,7 +6504,7 @@ public class KeptCheck {
             java.lang.reflect.Constructor<?> pool = poolType.getDeclaredConstructor();
             java.lang.reflect.Method draw = Class.forName("ham.citybuildersim.ui.Kept").getDeclaredMethod("draw", poolType, Runnable.class);
             row.setAccessible(true); money.setAccessible(true); pool.setAccessible(true); draw.setAccessible(true);
-            SectorFlow.Out power = new SectorFlow.Out(null, "Power sold to the grid", Double.NaN, Double.NaN, 0, 0, 0, 0, 0, Double.NaN, 12345.678, 987.654, Double.NaN, Double.NaN);
+            SectorFlow.Out power = new SectorFlow.Out(null, SectorFlow.POWER_SOLD, Double.NaN, Double.NaN, 0, 0, 0, 0, 0, Double.NaN, 12345.678, 987.654, Double.NaN, Double.NaN);
             SectorFlow.Out work = new SectorFlow.Out(null, "Building work billed", Double.NaN, Double.NaN, 0, 0, 0, 0, 0, Double.NaN, 7654.321, 0, Double.NaN, Double.NaN);
             SectorFlow.Flow flow = new SectorFlow.Flow(null, List.of(), List.of(power, work), null, true, null, Double.NaN, Double.NaN);
             Pane[] rows = new Pane[flow.outputs().size()];
@@ -6518,7 +6518,7 @@ public class KeptCheck {
                 String caption = ((javafx.scene.control.Label) rows[i].getChildren().get(rows[i].getChildren().size() - 1)).getText();
                 check("SFP1 " + output.name() + ": actual output row shows that Out's own name and money", output.good() == null && output.money() > 0
                         && words.contains(output.name()) && words.contains((String) money.invoke(null, output.money())));
-                check("SFP1 " + output.name() + ": actual row keeps its caption", caption.equals(i == 0 ? power.name() : "billed: work, not a good"));
+                check("SFP1 " + output.name() + ": actual row keeps its caption", caption.equals(i == 0 ? SectorFlow.POWER_SOLD_WORDS : "billed: work, not a good"));
             }
             return null;
         });
