@@ -195,7 +195,7 @@ EP1 will bake history from 1900 (`docs/studies/spec-1900-start.md`). The verdict
 ## 4. Where the credits are, and where they belong
 
 - `tools/earth/ATTRIBUTION-2.txt` goes beside the exe as `data/earth-2-ATTRIBUTION.txt` (ET1), and since LC1 `tools/world/ATTRIBUTION.txt` as `data/world-ATTRIBUTION.txt`: the Rankings' file and the two fixtures are in the jar, so their credits travel with it.
-- In the game, the Rankings' (i) names each source with its licence. No screen shows the full credits: both attribution files said "the Credits page", which does not exist. A Credits page, from the title screen, showing both files and the fonts' notice, is CR1; until then the files beside the exe are the credits, which CC BY allows ("any reasonable manner").
+- In the game, the Rankings' (i) names each source with its licence. The title screen's Credits page (CR1, extended by CR1-L, CR1-J and CRL1) shows both attribution files in full, the fonts' and icons' notices, the libraries' and runtime's terms, and the source-archive information. CRL2 adds the historical and modern calibration entries to the existing world attribution file; the page and the copy beside the exe keep the same text.
 
 
 ## 5. R6e's GM crop proxy (read 2026-11-21)
