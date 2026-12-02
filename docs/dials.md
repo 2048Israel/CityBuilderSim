@@ -9423,7 +9423,7 @@ Generated 2026-12-02 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 61 | `MapWaitCheck.out` | `System.out` |  |
 | 65 | `MapWaitCheck.LIMIT_S` | `120` | How long a call that should come back is waited for before it is a hang, seconds. |
-| 1007 | `MapWaitCheck.FX` | `"JavaFX Application Thread"` |  |
+| 1008 | `MapWaitCheck.FX` | `"JavaFX Application Thread"` |  |
 
 ### MarketCheck.java ([map](map/MarketCheck.md))
 

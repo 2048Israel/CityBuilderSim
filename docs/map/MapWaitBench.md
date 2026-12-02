@@ -1,4 +1,4 @@
-# MapWaitBench.java - 511 lines · 70 methods · 1 constants · interface
+# MapWaitBench.java - 576 lines · 75 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/MapWaitBench.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -8,7 +8,7 @@
 > WHY. The map's waits are the screen's thread's: they are seen only in the window, with the map's worker, the planet's picture and the
 > screen all reading the planet's data. The stage is transparent and off the screen, as SteadyBench's is.
 
-**Uses:** [MapFrame](MapFrame.md) (14), [MapView](MapView.md) (11), [MapTiles](MapTiles.md) (11), [Deposit](Deposit.md) (6), [MapRead](MapRead.md) (6), [UserInterface](UserInterface.md) (5), [GlobeFrame](GlobeFrame.md) (5), [DepositMarks](DepositMarks.md) (5), [LandMap](LandMap.md) (5), [Game](Game.md) (4), [PagePictures](PagePictures.md) (4), [ReplayMode](ReplayMode.md) (4), [World](World.md) (2), [CityLand](CityLand.md) (2), [Resource](Resource.md) (2), [Recording](Recording.md) (2), [FollowBench](FollowBench.md) (1), [Frame](Frame.md) (1), [LandParcel](LandParcel.md) (1), [LandScreen](LandScreen.md) (1), [LandReads](LandReads.md) (1)
+**Uses:** [MapFrame](MapFrame.md) (14), [MapView](MapView.md) (11), [MapTiles](MapTiles.md) (11), [MapRead](MapRead.md) (8), [Deposit](Deposit.md) (6), [LandMap](LandMap.md) (6), [UserInterface](UserInterface.md) (5), [GlobeFrame](GlobeFrame.md) (5), [DepositMarks](DepositMarks.md) (5), [Game](Game.md) (4), [PagePictures](PagePictures.md) (4), [ReplayMode](ReplayMode.md) (4), [World](World.md) (2), [CityLand](CityLand.md) (2), [Resource](Resource.md) (2), [LandScreen](LandScreen.md) (2), [Recording](Recording.md) (2), [FollowBench](FollowBench.md) (1), [Frame](Frame.md) (1), [LandParcel](LandParcel.md) (1), [LandReads](LandReads.md) (1)
 
 **Used by (1):** [MapWaitCheck](MapWaitCheck.md)
 
@@ -30,7 +30,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 485 | **type** `public final class MapWaitBench` | The game's window on a city, its map the main view, for MapWaitCheck (MWT1): zoomed a notch at a time, asked whether the screen's thread answers, and what the map has asked for and drawn. |
+| 27 | 550 | **type** `public final class MapWaitBench` | The game's window on a city, its map the main view, for MapWaitCheck (MWT1): zoomed a notch at a time, asked whether the screen's thread answers, and what the map has asked for and drawn. |
 | 37 | 1 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 40 | 22 | `public MapWaitBench(Game g) throws Exception` | The game's window on this city as it lands after a load: the map on the ground. |
 | 64 | 5 | `public static<T> T fx(Callable<T> c) throws Exception` | Runs on the screen's thread and waits for the answer, ANSWERS_S at most (a TimeoutException): what a map that waits fails. |
@@ -70,35 +70,41 @@
 | 252 | 1 | `public void close() throws Exception` | The window closed. |
 | 254 | 5 | `public static List<long[]> offerTypes(ham.citybuildersim.CityLand land, List<ham.citybuildersim.LandParcel> parcels)` |  |
 | 260 | 9 | `public String ghostProbe() throws Exception` |  |
-| 271 | 65 | `public static java.util.Map<String, Boolean> readLifecycle() throws Exception` | The handoff itself, with the reading and returning queues driven independently. |
-| 337 | 6 | `private static void runRead(Runnable job) throws Exception` |  |
-| 345 | 12 | `public void coldReads() throws Exception` | Cold MWT2 input memories, with the world's file not read by this setup. |
-| 358 | 1 | `private javafx.scene.canvas.Canvas canvas() throws Exception` |  |
-| 360 | 4 | `private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y)` |  |
-| 365 | 8 | `public void hoverPlot(long x, long y) throws Exception` |  |
-| 374 | 3 | `public void exitPointer() throws Exception` |  |
-| 378 | 1 | `public boolean hoverVisible() throws Exception` |  |
-| 380 | 7 | `public List<String> hoverLines() throws Exception` |  |
-| 388 | 1 | `public Object pointAnswer() throws Exception` |  |
-| 389 | 1 | `public Object offerAnswer() throws Exception` |  |
-| 391 | 7 | `public void showOffer(int id) throws Exception` |  |
-| 399 | 1 | `public void closeOffer() throws Exception` |  |
-| 400 | 1 | `public boolean offerVisible() throws Exception` |  |
-| 401 | 1 | `public List<double[]> rings() throws Exception` |  |
-| 402 | 1 | `public boolean readPending(String name) throws Exception` |  |
-| 404 | 9 | `public void hatch() throws Exception` |  |
-| 414 | 1 | `public List<long[]> hatchRuns() throws Exception` |  |
-| 416 | 10 | `public void hoverFarGlobe() throws Exception` |  |
-| 427 | 26 | `private static java.util.Map<String, Boolean> pinLifecycle() throws Exception` |  |
-| 454 | 5 | `private ReplayMode replayMode() throws Exception` |  |
-| 460 | 13 | `public void startReplay(ham.citybuildersim.Recording recording) throws Exception` |  |
-| 475 | 9 | `public boolean replayHatchMonth(int month) throws Exception` | One real replay step followed by the loader's own island readiness check, in the same FX turn. |
-| 485 | 1 | `public boolean replayQuick() throws Exception` |  |
-| 486 | 1 | `public void endReplayPin() throws Exception` |  |
-| 489 | 3 | `public boolean landOffice() throws Exception` | The real Expand action turns on the land office's cursor and picking path. |
-| 493 | 1 | `public boolean blockPickable(long block) throws Exception` |  |
-| 494 | 7 | `public boolean pickBlock(long block) throws Exception` |  |
-| 501 | 8 | `public boolean draftReady() throws Exception` |  |
-| 509 | 1 | `public List<Integer> offerIds() throws Exception` |  |
-| 510 | 1 | `public void redrawOffer() throws Exception` |  |
+| 271 | 66 | `public static java.util.Map<String, Boolean> readLifecycle() throws Exception` | The handoff itself, with the reading and returning queues driven independently. |
+| 339 | 42 | `private static java.util.Map<String, Boolean> queuePressure() throws Exception` | Pointer motion while a disk read is held retains one queued job, whose input is the latest when it starts. |
+| 382 | 6 | `private static void runRead(Runnable job) throws Exception` |  |
+| 390 | 12 | `public void coldReads() throws Exception` | Cold MWT2 input memories, with the world's file not read by this setup. |
+| 403 | 1 | `private javafx.scene.canvas.Canvas canvas() throws Exception` |  |
+| 405 | 4 | `private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y)` |  |
+| 410 | 8 | `public void hoverPlot(long x, long y) throws Exception` |  |
+| 419 | 3 | `public void exitPointer() throws Exception` |  |
+| 423 | 1 | `public boolean hoverVisible() throws Exception` |  |
+| 425 | 7 | `public List<String> hoverLines() throws Exception` |  |
+| 433 | 1 | `public Object pointAnswer() throws Exception` |  |
+| 434 | 1 | `public Object offerAnswer() throws Exception` |  |
+| 436 | 7 | `public void showOffer(int id) throws Exception` |  |
+| 444 | 1 | `public void closeOffer() throws Exception` |  |
+| 445 | 1 | **type** `public record PurchaseState(double cash, int purchased, boolean receipt, Object bought, List<?> card, List<...` |  |
+| 446 | 4 | `public PurchaseState purchaseState() throws Exception` |  |
+| 451 | 7 | `public void enterOffer() throws Exception` | Enter through the same Scene filter as a real key, including its typing/card routing. |
+| 458 | 3 | `public boolean fundingOnly(int id) throws Exception` |  |
+| 461 | 4 | `public boolean fundingFor(List<Integer> ids) throws Exception` |  |
+| 465 | 1 | `public boolean offerVisible() throws Exception` |  |
+| 466 | 1 | `public List<double[]> rings() throws Exception` |  |
+| 467 | 1 | `public boolean readPending(String name) throws Exception` |  |
+| 469 | 9 | `public void hatch() throws Exception` |  |
+| 479 | 1 | `public List<long[]> hatchRuns() throws Exception` |  |
+| 481 | 10 | `public void hoverFarGlobe() throws Exception` |  |
+| 492 | 26 | `private static java.util.Map<String, Boolean> pinLifecycle() throws Exception` |  |
+| 519 | 5 | `private ReplayMode replayMode() throws Exception` |  |
+| 525 | 13 | `public void startReplay(ham.citybuildersim.Recording recording) throws Exception` |  |
+| 540 | 9 | `public boolean replayHatchMonth(int month) throws Exception` | One real replay step followed by the loader's own island readiness check, in the same FX turn. |
+| 550 | 1 | `public boolean replayQuick() throws Exception` |  |
+| 551 | 1 | `public void endReplayPin() throws Exception` |  |
+| 554 | 3 | `public boolean landOffice() throws Exception` | The real Expand action turns on the land office's cursor and picking path. |
+| 558 | 1 | `public boolean blockPickable(long block) throws Exception` |  |
+| 559 | 7 | `public boolean pickBlock(long block) throws Exception` |  |
+| 566 | 8 | `public boolean draftReady() throws Exception` |  |
+| 574 | 1 | `public List<Integer> offerIds() throws Exception` |  |
+| 575 | 1 | `public void redrawOffer() throws Exception` |  |
 
