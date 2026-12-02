@@ -45,6 +45,7 @@ function works(o) {
   const headOf = c => kindOf(c) === 'tank' ? 50 : kindOf(c) === 'unit' ? 46 : 0;
   const room = H - top - pad * 2;
   const k = Math.min(...Object.entries(cols).map(([c, l]) => (room - headOf(c) - gapOf(c) * (l.length - 1)) / sum(l.map(n => ({ v: n.val })))));
+  works.k = k;   // px per unit of the ribbons, for the card's scale line
   Object.entries(cols).forEach(([c, l]) => {
     const tot = l.reduce((s, n) => s + Math.max(minPx, n.val * k), 0) + gapOf(c) * (l.length - 1) + headOf(c);
     let y = top + pad + (room - tot) / 2 + headOf(c);
@@ -77,8 +78,10 @@ function works(o) {
       if (n.ic && n.h > 22) rects += icon(n.ic, 13, PIC.t2).replace('<svg class="i"', `<svg class="i" x="${n.x + n.w / 2 - 6.5}" y="${n.y + n.h / 2 - 6.5}"`);
       (n.words || []).forEach((wd, i) => { labels += txt(n.x, n.y - 34 + i * 13, wd, i ? (i === 2 ? 'pw3' : 'pw2') : 'pw1', 'start', i === 2 && n.gateTone ? n.gateTone : ''); });
     } else if (kd === 'tank') {
-      rects += `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="${n.color}" fill-opacity=".9"/>`;
-      if (n.h >= 12) labels += `<text x="${n.x + 7}" y="${n.y + n.h / 2 + 4}" class="pband">${n.label}</text><text x="${n.x + n.w - 7}" y="${n.y + n.h / 2 + 4}" text-anchor="end" class="pband">${n.fig || ''}</text>`;
+      rects += n.closing ? `<rect x="${n.x + .5}" y="${n.y + .5}" width="${n.w - 1}" height="${n.h - 1}" fill="${n.color}" fill-opacity=".1" stroke="${n.color}" stroke-dasharray="4 3"/>`
+        : `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="${n.color}" fill-opacity=".9"/>`;
+      const bt = n.closing ? ` style="fill:${PIC.t2}"` : '';
+      if (n.h >= 12) labels += `<text x="${n.x + 7}" y="${n.y + n.h / 2 + 4}" class="pband"${bt}>${n.label}</text><text x="${n.x + n.w - 7}" y="${n.y + n.h / 2 + 4}" text-anchor="end" class="pband"${bt}>${n.fig || ''}</text>`;
     } else {
       rects += `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="1.5" ${n.hatched ? `fill="${picHatch(st, n.color)}" stroke="${n.color}" stroke-width=".8"` : n.closing ? `fill="${n.color}" fill-opacity=".3" stroke="${n.color}"` : n.dashed ? `fill="#9fb0c3" fill-opacity=".2" stroke="#9fb0c3" stroke-dasharray="3 2"` : `fill="${n.color}"`}/>`;
       if (!n.label) return;
