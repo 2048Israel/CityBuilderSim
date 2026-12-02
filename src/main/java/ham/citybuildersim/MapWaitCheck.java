@@ -1377,19 +1377,30 @@ public final class MapWaitCheck {
         LandmassCheck.City c = new LandmassCheck.City("mwt2-window", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
         for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> c.g.toggleNextMonth());
         CityLand land = c.g.getCityLand();
-        long x = land.siteX(), y = land.siteY();
+        LandParcel firstOffer = c.lm.getMarket().getListing().get(0);
+        double[] free = LandMap.freeCells(land, firstOffer).get(0);
+        long x = (long) Math.floor((free[0] + free[2]) / 2), y = (long) Math.floor((free[1] + free[3]) / 2);
+        check("fixture: the first hover is free ground of an actual offered parcel", !land.ownsPlot(x, y)
+                && LandMap.pick(land, c.lm.getMarket(), x, y, World.GRASS).owner() == LandMap.OFFER);
         MapWaitBench b = new MapWaitBench(c.g);
         Gate gate = null;
         try {
             check("fixture: pointer window settles", b.settle(false));
+            check("fixture: the land office is expanded and its cursor can pick", b.landOffice());
+            b.settle(false);
             gate = coldInputs(fixture, b);
             Run<Object> input = Run.start("pointer event", () -> { b.hoverPlot(x, y); return null; });
             boolean returned = inputReturns(input, gate);
             check("hover ground, relief, fields and place words return while the file is held", returned && gate.stuck(1));
             check("no card is composed from a half-read point", returned && !b.hoverVisible() && b.readPending("pointerRead"));
-            if (returned) b.hoverPlot(x + 400, y + 200);
+            Run<Object> newerPointer = null;
+            if (returned) {
+                newerPointer = Run.start("newer pointer event", () -> { b.hoverPlot(x + 400, y + 200); return null; });
+                check("the newer hover also returns with the old read held", inputReturns(newerPointer, gate));
+            }
             gate.letGo();
             check("the hover event completes after release", input.ends() && input.threw == null);
+            if (newerPointer != null) check("the newer hover event completes after release", newerPointer.ends() && newerPointer.threw == null);
             b.settle(false);
             check("the newer point is shown when it comes back, with no pointer movement", b.hoverVisible()
                     && b.hoverLines().containsAll(LandMap.hoverWords(land, c.lm.getMarket(), c.books(), x + 400, y + 200, LandMap.CARD_FIELDS)));

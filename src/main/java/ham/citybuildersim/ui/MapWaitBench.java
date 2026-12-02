@@ -484,4 +484,9 @@ public final class MapWaitBench {
 
     public boolean replayQuick() throws Exception { return fx(() -> !replayMode().moveCity().wholeMonth()); }
     public void endReplayPin() throws Exception { fx(() -> { call("pin", new Class<?>[] {boolean.class}, false); replayMode().moveCity().endMove(); return null; }); }
+
+    /** The real Expand action turns on the land office's cursor and picking path. */
+    public boolean landOffice() throws Exception {
+        return fx(() -> { ui.landScreen.showLandMenu(); map().expand(); return (Boolean) call("canPick", new Class<?>[] {}); });
+    }
 }
