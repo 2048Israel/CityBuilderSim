@@ -941,6 +941,52 @@ UX12 and canonical fallback runs below 44% committed; the ordinary-rate
 call uses box run `check-check.Dq3xSq`. Production is restored exactly
 between these cases. Wire-window and carry-map mutations follow.
 
+The completed changed-law matrix keeps every immutable physical and
+independent fixture premise true. Each mutant changes only production
+code; the approved owner sources stay frozen. Counts below exclude suite
+exit/footer lines.
+
+| isolated model defect | actual assertion reds |
+|---|---:|
+| FIRST prefix replaced by whole LAST | 12 |
+| LAST prefix replaced by FIRST | 11 |
+| HAND's whole wait scaled, including the queue ahead | 4 |
+| ordinary capped rates disabled only in the new prefix API | 1 |
+| Wires' window starts at the whole batch's LAST | 18 |
+| accelerated OLD units omitted from window start | 1 |
+| whole new batch credited at FIRST | 4 |
+| only the first relied carry retained | 6 |
+
+The whole-LAST mutation restores native idle capacity to 8,163.809
+kW-months, equal to law off, and first orders seven plants in both runs.
+It also breaks final feasible cuts, the cash hold and dated maps. Its 103
+native audits still close (worst 4.03e-8). Omitting OLD fails the targeted
+native-first window assertion while the same 198 < 303 < 318 < 364 ordering
+and all other assertions remain green. Crediting the whole batch at FIRST
+breaks three original queue maps and the independent EVERY-date map.
+Keeping only the first relied entry breaks six model-effect assertions;
+its 103 audits close (worst 4.96e-8), with cash/principal/pending,
+no-phantom and cancelled-capacity laws green.
+
+An optional projected-exemption mutation causes **zero** failures in the
+full PowerWires owner: it is explicitly uncaused, not counted as proof,
+and no fixture is changed to make it fail. No every-line coverage claim
+is made. Assertions about actual paid-map multiplicity are model effects,
+despite an inherited `fixture` label; the save assertion's additional
+`paid.size() > 1` clause can also fail from that effect. Neither establishes
+a serialization defect: the actual map's round trip remains green.
+
+The helper's `target/sw3-verify/final-mutant-matrix.{md,json}` lists all
+nine attempted cases and exact labels. Isolated `reader-*.patch` and
+`wires-*.patch`, per-case logs/hashes/source diffs, restored-source hashes
+and `final-process-evidence.json` are retained beside it. All temporary
+source wrappers and intended-source backups are removed; its registry is
+restored to its original HEAD. Root verifies AutoBuilder, BuildingManager,
+BuildAdvice and both owner files byte-identical to the approved manifest.
+All helper jobs end, and no successor is queued. The parent then starts
+the 15 remaining named checks serially at 43.5737% committed, on merged
+0.9.252; the two full green owners above are not repeated gratuitously.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
@@ -1068,3 +1114,9 @@ bonus before physical cancellation is settled. A flat or housing-full town
 below the share can still have a physical Water alert with no first order.
 The site clock respects a building's build
 time before and after another order, and when a shell resumes.
+Power's wire check begins with the actual batch's first commissioning,
+including old units brought forward by that order. It keeps the dated
+carry needed by each commissioned part of the final paid order. Limited
+crews can leave plants unfinished while protected care progresses; the
+physical service tradeoff remains visible. The wider crew/site and
+parallel-cap timing defects, and the foreign pace, await SW5–SW7.
