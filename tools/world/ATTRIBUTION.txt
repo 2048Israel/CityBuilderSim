@@ -465,7 +465,7 @@ Renewable power costs (IRENA)
 
 Hours worked (OECD)
   Credit: OECD (2025 data), Minimum relative to average wages of full-time workers, OECD Data Explorer,
-          https://www.oecd.org/en/data/indicators/minimum-wages-relative-to-median-wages.html (accessed 2026-12-02).
+          https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.ELS.SAE&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_EARNINGS%40MIN2AVE&df%5Bvs%5D=1.0 (accessed 2026-12-02).
   Licence: OECD data terms, https://www.oecd.org/en/about/terms-conditions.html (section 3).
           Further redistribution must retain the same acknowledgement requirement.
   Changed: LabourMarket's hours-from-wage tie uses the game's 0.45 within the observed minimum/average wage
