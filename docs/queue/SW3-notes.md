@@ -915,6 +915,32 @@ asserted. The unchanged two-unit crew-protection branch is not claimed
 caused by the later one-unit contribution fixture. Mutations of the new
 prefix/window/map lines follow this fresh full-owner baseline.
 
+Main `53211b7ee`, 0.9.252 UX12, is merged as `8ada7aac0` before final
+checks. Production merges automatically; four generated conflicts
+(`harnesses`, Alerts/BuildingManager maps and map index) retain ours until
+regeneration. The delegated incoming-source account isolates the only
+non-UI production delta to SectorStatements' label “Lent to the families”;
+its `Bank.Sheet.FAMILIES` key, amounts and arithmetic are unchanged.
+There is no direct caller from Game, AutoBuilder, BuildAdvice, LongPlaytest,
+DataSave or Ensemble. All deciding, quote and passive-observer source
+remains unchanged; VERSION provenance and presentation change. No new
+economic or byte-identical trace claim is inferred from the merge itself.
+
+The remaining prospective-reader mutations compile and exit 4 on true
+fixture premises. LAST-prefix gives 11 normative reds (the eight catalogue
+last openings and three HAND old/new/last observations); scaling HAND's
+entire queue wait gives four prefix/ahead reds. Disabling capped rates in
+the new API alone gives one red: 7.300689593 against placed 3.627261704,
+with every other WaterFirst assertion green. FIRST-prefix's prior 12-red
+proof remains retained. The pure BuildingManager wrapper has no money or
+save fixture; those are covered by the unchanged full owner baseline.
+Artifacts are `reader-prefix-last-final-*`, `reader-hand-scale-final-*`
+and `reader-ordinary-rates-final-*` with their isolated `.patch` files in
+the helper's target folder. The HAND call's box attempt is preempted by
+UX12 and canonical fallback runs below 44% committed; the ordinary-rate
+call uses box run `check-check.Dq3xSq`. Production is restored exactly
+between these cases. Wire-window and carry-map mutations follow.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
