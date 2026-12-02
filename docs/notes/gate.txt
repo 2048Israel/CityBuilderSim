@@ -1,8 +1,8 @@
-# gate of Merge batch/WM2: the same-month margin call: a third settle after the month's last reprice (`checkForeignSolvency()` in `Game.nextMonth`) and the audit struck again, so the call is made the month the collateral falls; moves the trace, 0.9.255
+# gate of Merge batch/CRL2: the data credits left open: Statistics Canada's historical tables (11-516-X: the code says Open Licence, `docs/studies/licences.md` says "unclear: no"; settle it, then credit or replace them in `consumption.json`, `ArrivalMix`, `WageLadder`, `CausesOfDeath` and `Sickness`), the IMF's COFER shares in `ForeignAccounts` (ruled "no"), the ECB's rates in `WorldMoneys` and the Bank of Canada's card rate in `Bank` (credit and a notice), and an entry for the single modern figures, 0.9.256
 # date: 2026-12-02
 # earth-2.bin: named
 # nightly: 2026-12-02 04:07 0.9.250 222cb4ea1 4,000 months: RED, exit 1 in 682 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 1 SLOWER, 2 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-02-222cb4ea1-9Dx1dpfL; SaveSlotCheck | the median due month, 33.6 ms, holds the clock at most CLOCK_MS (25 ms) | previous 27.6, tonight 33.6, budget 25 ms | MKR2 0.9.242 189bfde04ee2fce5b1d78068fba0d3826d1308a6
-# suite: 278 harnesses run in 2748s: 268 passed, 10 failed
+# suite: 285 harnesses run in 3085s: 273 passed, 12 failed
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED
@@ -49,11 +49,17 @@ RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
+KeptCheck | exit 4
+KeptCheck | Profit page: the redraw and the next equal a page built new              FAIL
+KeptCheck | the waterfall on the last twelve months: the redraw and the next equal a page built new FAIL
+KeptCheck | the waterfall on this month again: the redraw and the next equal a page built new FAIL
+KeptCheck | fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (0 of 6) FAIL
+KeptCheck | 4 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.5 minutes
+CopperRefiningCheck | 1 FAILED
 LongPlaytest | exit 1
 LongPlaytest | FAIL industry stands farther out than the homes         1 time(s), months 2400-2400
 GroundSkipCheck | exit 1
 GroundSkipCheck | ...and places nothing: the landlords are still held for land FAIL
 GroundSkipCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.5 minutes
-CopperRefiningCheck | 1 FAILED

@@ -105,7 +105,8 @@ public enum Resource {
     URANIUM("Uranium", "tonne", 0.0002, 0.1, 200, 0xCEDE42, null, 0),
 
     /**
-     * Standing timber: the terrain's forest class, 31% of land (FAO 2020),
+     * Standing timber: the terrain's forest class, 31% of land (FAO FRA 2020
+     * database, CC BY 4.0 plus database terms; tools/world/ATTRIBUTION.txt),
      * World.FOREST_M3_PER_KM2 a square kilometre. Not in fields; the map's
      * forest green. Cut by Forestry since 0.7.138 (batch I9;
      * docs/studies/spec-materials.md 2.4, 2.11): about half sawlogs and half

@@ -279,12 +279,11 @@ Goods with a thin world market move sooner: a city making 1% of the world's copp
 ### 5.2 The vault in eight
 
 Jerus: "Own prices, vault in 8".
-- **The eight** are the dollar, euro, yen, pound, yuan, and the Canadian and Australian dollars and the Swiss franc: the currencies the IMF's COFER names. In 2026's second quarter they held about 94% of the world's reserves: the dollar 56.7%, the euro 20.6%, the yen 5.0%, the yuan 2.1%, and the pound, the Canadian and Australian dollars and the Swiss franc about 9.5% together [R23].
+- **The eight** are the dollar, euro, yen, pound, yuan, and the Canadian and Australian dollars and the Swiss franc. Their saved order stays fixed. CRL2 removes the IMF COFER allocation table and preset: its commercial reuse requires permission (licences.md section 7), so no global reserve-share figures ship as a policy.
 - **The vault** keeps a balance in each, valued in US$ for the cover and the backing as today (`reservesUsd` becomes their sum at the day's cross rates).
 - **The treasury's buys** go into the eight by a **reserve mix** (D20):
   - **all US$**, today's behaviour and the default;
   - **match our trade**: the city's trade by money, the eight's shares;
-  - **the world's mix**: COFER's shares;
   - **choose**.
   Sells come from the largest holding unless the player names one. The exchange card on Trade › The reserves gets a money picker.
 - **Dollar bonds stay dollar bonds.** Debt in other moneys is later, with CD5's floaters (§11).
@@ -452,7 +451,7 @@ Four boards in `nations/`, drawn in the game's palette (`ui/Palette`):
 17. **D17. The services keep today's fixed band;** the one-sided goods keep their side. **Recommend yes.**
 18. **D18. θ is each good's price over its trade elasticity** (about 5 on average, est. 8 to 10 for bulk commodities, §4.3), with **fixed pair preferences** so the base year reproduces BACI's flows. **Recommend yes.**
 19. **D19. The city is an ordinary seller** in each market (no preference, no penalty). **Recommend yes.**
-20. **D20. The reserve mix defaults to all US$**, as today; "match our trade" and "the world's mix" are one click. **Recommend yes.** WN4's traces stay identical and the choice is the player's.
+20. **D20. The reserve mix defaults to all US$**, as today; "match our trade" is one click and "choose" sets the player's own mix. CRL2 removes the unlicensed global reserve-share preset. The untouched default still plays identically.
 21. **D21. Canada is the land's reference (factor 1),** others by their land price against it. A generated world's host is 1. **Recommend yes.**
 22. **D22. The territorial sea** (12 nautical miles) is the coast's nation's; beyond, the host's. **Recommend yes.**
 23. **D23. A generated world stands, for the market, at a real coastal place drawn from its seed.** **Recommend yes.** The alternative, no nations on a generated world, would leave its cities on today's static world.
