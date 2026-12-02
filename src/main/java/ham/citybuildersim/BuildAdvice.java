@@ -1421,7 +1421,8 @@ public final class BuildAdvice {
             if (!m.serves(t)) continue;
             double unit = built(game, m, t);
             BuildingsStacks stack = game.getBuildingManager().getStack(t);
-            if (unit > 0 && stack != null && stack.getUnderConstruction() > 0) onSite = true;
+            if (unit > 0 && stack != null && stack.getUnderConstruction() > 0
+                    && !game.getBuildingManager().getControl().isCancelling(ConstructionControl.keyOf(t))) onSite = true;
             if (m.kind() == Kind.HIGHWAYS) unit *= InfrastructureManager.FREE_FLOW;
             if (unit > 0 && unit <= least) {
                 if (unit < least) smallest.clear();

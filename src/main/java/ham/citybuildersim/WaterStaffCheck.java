@@ -528,6 +528,25 @@ public final class WaterStaffCheck {
         double kept = g.getAutoBuilder().promisedMonths(g, WATER);
         out.printf("REV-SW3 6: automatic promise before %.12f after shrinking pass %.12f%n", promised, kept);
         check("REV-SW3 6: the next automatic pass preserves its first-works deadline", Double.isFinite(kept) && kept == promised);
+        // Cancellation is a player decision before the next automatic pass; the physical shell is settled later in the month.
+        boolean cancelled = g.cancelSite(ConstructionControl.keyOf(water), true);
+        double threshold = BuildAdvice.FIRST_WORK_SHARE * BuildAdvice.built(g, WATER, water);
+        long pending = bm.getStack(water).getUnderConstruction();
+        double cash = g.getCash(), principal = g.getDebtManager().getAllPrincipal();
+        check("fixture: the same shrinking under-threshold town has cancelled its still-physical first Water site",
+                cancelled && bm.getControl().isCancelling(ConstructionControl.keyOf(water)) && pending > 0
+                && now[1] < threshold && g.getBusinessInvestment().getPopulationGrowth() <= 0);
+        check("a cancelled first works does not retain the live-site warrant", !BuildAdvice.warranted(g, WATER));
+        check("its cancelled site does not keep the first-work promised lack", !BuildAdvice.lacksNow(g, WATER));
+        pass(g);
+        AutoBuilder.Step afterCancel = step(g);
+        double afterPromise = g.getAutoBuilder().promisedMonths(g, WATER);
+        out.printf("REV-SW3 cancelled: warrant %s lacksNow %s step %s, promised %.12f, physical pending %d%n",
+                BuildAdvice.warranted(g, WATER), BuildAdvice.lacksNow(g, WATER), afterCancel, afterPromise, bm.getStack(water).getUnderConstruction());
+        check("the cancellation observation orders no replacement and preserves the real cash and principal",
+                afterCancel != null && afterCancel.ordered() == 0 && bm.getStack(water).getUnderConstruction() == pending
+                && near(cash, g.getCash()) && near(principal, g.getDebtManager().getAllPrincipal()));
+
     }
 
 }

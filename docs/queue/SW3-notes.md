@@ -620,6 +620,23 @@ BUILDERS hold is retained while that incomplete placement law is traced.
 No production mend is inferred from these failed setup assumptions; all
 original inputs and monetary/save laws remain fixed.
 
+The cancellation addition to WaterStaff's existing shrinking-town fixture
+then shows **two predicate reds with every fixture, no-replacement and
+money assertion green**, before the mend (`water-cancel-red-*`, compile
+159 seconds, normal exit 4). The real first Water site is still physically
+pending and marked cancelling, demand remains below the 30% threshold,
+and growth is nonpositive; both warranted and lacksNow incorrectly stay
+true. The next pass is AHEAD, orders zero and keeps raw deadline **17**
+(the helper's first report said 47 and is corrected against the log).
+★ Only a live committed site gets the on-site warrant bonus. Add the
+existing cancellation flag to that condition; do not change pending
+capacity, remembered deadlines, pause policy or cancellation settlement.
+`water-cancel-green-*` compiles in 151 seconds and exits 0 with the same
+owning section and wrapper. Its test source is unchanged between runs.
+The raw deadline stays an observation, while the predicates end the
+cancelled work's protection. The local checkpoint includes both the
+two-line model delta and this addition to WaterStaffCheck.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
@@ -742,7 +759,8 @@ recent population growth and the housing standing or on site as its bound.
 A shrinking town or one with fewer than two observations gets no trend
 uplift. The player's reserve margin and the advice's extra planning months
 do not lower that threshold. A committed first works keeps its warrant
-while on site even if that trend reverses. A flat or housing-full town
+while live on site even if that trend reverses; cancelling it ends that
+bonus before physical cancellation is settled. A flat or housing-full town
 below the share can still have a physical Water alert with no first order.
 The site clock respects a building's build
 time before and after another order, and when a shell resumes.
