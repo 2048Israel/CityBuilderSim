@@ -445,6 +445,9 @@ final class MapView {
     private boolean pressed;
     /** The button the press was made with (MS1): only the primary clicks or draws a box; the others pan. */
     private javafx.scene.input.MouseButton pressButton;
+
+    /** The press's own count of a double-click's (UX7): 0 where it has none. */
+    private int pressClicks;
     private double[] hoverAt;
     /** Whether Shift was held when the pointer last moved over the map: the cursor says a press would box from anywhere (MS1). */
     private boolean hoverShift;
@@ -1290,6 +1293,7 @@ final class MapView {
         worldLines(gc, f);
         overlays(gc, f);
         if (expanded && !landTools) lit.draw(gc, f, shownMap);      // (UX5) what a page lit, over the map's own picture
+        if (ghosting() && pointerAt != null) ghost.draw(gc, f, pointerAt[0], pointerAt[1]);      // (UX7) the kind being placed, at the pointer
         tradeArrows(gc);
         drawRings(gc);
         partnerLabel(gc, f);
@@ -1330,6 +1334,116 @@ final class MapView {
     /** Lights a set of buildings on the plain ground, or none (null). */
     void light(MapBuildings.Lit set) {
         if (lit.set(set)) requestDraw();
+    }
+
+    /** A kind being placed on the plain ground (PlaceGhost, UX7): drawn at the pointer over the map's picture, and told of a click in the map's cards' place. */
+    interface Ghost {
+        void draw(GraphicsContext gc, MapFrame f, double sx, double sy);
+        void click(double sx, double sy);
+    }
+
+    private Ghost ghost;
+
+    /** A kind being placed, or none (null). */
+    void ghost(Ghost g) {
+        if (ghost == g) return;
+        ghost = g;
+        if (g == null) under = null;
+        if (g == null && expanded && !pressed) Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.OPEN_HAND);
+        requestDraw();
+    }
+
+    /** Whether a kind is being placed and drawn at the pointer: on the plain ground alone, and where the plane is drawn - no ghost is over the globe or behind a loading move's words (REV-UX7B). */
+    boolean ghosting() { return ghost != null && expanded && !landTools && planeFrame() != null; }
+
+    /** The keys are the map's: a page's field lets them go (UX7: Esc stops what is being placed, as its tag says). */
+    void takeKeys() { canvas.requestFocus(); }
+
+    /** A box of the window's, in the map's own pixels: what stands over it, for the tag of a kind being placed (UX7). */
+    javafx.geometry.Bounds overMap(javafx.geometry.Bounds scene) { return canvas.sceneToLocal(scene); }
+
+    /** What under() says where a tile's plans are not drawn, or its ground is not in hand. */
+    static final String BEING_DRAWN = "the map is being drawn";
+
+    /**
+     * What under() read last: the plots of a box, the plot it was asked at, the tiles by the keys their inputs had (MapTiles.tileKey(): equal
+     * keys, equal inputs), and what it says. One is kept: a frame drawn for a boat or a train asks of the plots the last one did.
+     */
+    private record Under(MapTiles tiles, long x0, long y0, long x1, long y1, long px, long py, long[] keys, String says) { }
+
+    private Under under;
+
+    /**
+     * Why a building does not stand on the plots of a box, as the map has them, or null where it does: ground that is not the city's, water,
+     * ground too steep to build on (World.buildable()), then what stands there - at (px, py) first, by its name; a street or a track. L0 alone
+     * draws plots one by one.
+     *
+     * Read off the tiles as they are painted, with the ground they keep: a tile whose plans are not drawn, or whose ground on Earth is
+     * not in hand, is asked of WORKER and answered BEING_DRAWN - nothing of the planet is read here (MWT1). Of plans being drawn again, as an
+     * order just placed has them, the plots last read at the same point are answered while the picture is still theirs.
+     */
+    String under(long x0, long y0, long x1, long y1, long px, long py) {
+        if (tiles == null) return BEING_DRAWN;
+        long ax = Math.floorDiv(x0, (long) World.TILE), bx = Math.floorDiv(x1 - 1, (long) World.TILE);
+        long ay = Math.floorDiv(y0, (long) World.TILE), by = Math.floorDiv(y1 - 1, (long) World.TILE);
+        long[] keys = new long[(int) ((bx - ax + 1) * (by - ay + 1))];
+        boolean away = false, again = false;
+        int n = 0;
+        for (long ty = ay; ty <= by; ty++) for (long tx = ax; tx <= bx; tx++, n++) {
+            if (tiles.groundAway(tx, ty)) {
+                askGround(tx, ty);
+                away = true;
+            } else if (!tiles.ready(tx, ty)) {
+                ask(tx, ty);
+                again = true;
+            } else keys[n] = tiles.tileKey(tx, ty);
+        }
+        if (away) return BEING_DRAWN;
+        Under u = under;
+        boolean here = u != null && u.tiles == tiles && u.x0 == x0 && u.y0 == y0 && u.x1 == x1 && u.y1 == y1 && u.px == px && u.py == py;
+        if (again) return here ? u.says : BEING_DRAWN;
+        if (!here || !java.util.Arrays.equals(u.keys, keys)) {
+            under = u = new Under(tiles, x0, y0, x1, y1, px, py, keys, readUnder(x0, y0, x1, y1, px, py));
+        }
+        return u.says;
+    }
+
+    private String readUnder(long x0, long y0, long x1, long y1, long px, long py) {
+        boolean others = false, wet = false, steep = false;
+        String at = null, other = null;
+        for (long ty = Math.floorDiv(y0, (long) World.TILE); ty <= Math.floorDiv(y1 - 1, (long) World.TILE); ty++) {
+            for (long tx = Math.floorDiv(x0, (long) World.TILE); tx <= Math.floorDiv(x1 - 1, (long) World.TILE); tx++) {
+                long stamp = tiles.input(tx, ty, in);
+                TilePainter.Painted painted = tiles.painted(tx, ty, in, stamp);
+                TilePainter.Input pin = tiles.paintedInput(tx, ty) == null ? in : tiles.paintedInput(tx, ty);
+                long top = ty * World.TILE, left = tx * World.TILE;
+                for (long y = Math.max(y0, top); y < Math.min(y1, top + World.TILE); y++) {
+                    for (long x = Math.max(x0, left); x < Math.min(x1, left + World.TILE); x++) {
+                        int plot = (int) ((y - top) * World.TILE + (x - left));
+                        if (!pin.owned[plot]) others = true;
+                        else if (!World.dry(pin.terrain[plot])) wet = true;
+                        else if (!World.buildable(pin.terrain[plot], pin.relief[plot])) steep = true;
+                        boolean here = x == px && y == py;
+                        if (!here && other != null) continue;
+                        String what = standsOn(pin, painted, plot);
+                        if (what == null) continue;
+                        if (here) at = what;
+                        else other = what;
+                    }
+                }
+            }
+        }
+        String what = at != null ? at : other;
+        return others ? PlaceGhost.NOT_OURS : wet ? PlaceGhost.WATER : steep ? PlaceGhost.STEEP : what == null ? null : what + " is there";
+    }
+
+    /** What stands on a plot as the map draws it: a building by its name, or the kind of a street or a track; null for bare ground. */
+    private String standsOn(TilePainter.Input pin, TilePainter.Painted painted, int plot) {
+        int type = LandMap.buildingAt(pin, painted, plot);
+        if (type >= 0) return nameOf(type);
+        String what = LandMap.plotWords(pin, painted, plot, this::nameOf);
+        // The kind alone: a street's width and role are its hover's.
+        return what == null ? null : what.split(",|:| ·", 2)[0];
     }
 
     /** The view on a plot of the plane at a scale, on the globe too. */
@@ -3689,6 +3803,7 @@ final class MapView {
             hoverQuotes.leave();
             showIf(readout, false);
             if (card != null) Kept.give(card.visibleProperty(), false);
+            if (ghost != null) requestDraw();      // (UX7) its ghost leaves with the pointer
             if (overSide >= 0) {
                 overSide = overPlace = -1;
                 requestDraw();
@@ -3704,6 +3819,7 @@ final class MapView {
             hoverQuotes.leave();
             pointerAt = null;       // a press pans or boxes: no boat is named under it (WN7)
             pressButton = e.getButton();
+            pressClicks = e.getClickCount();
             pressX = lastX = boxX = e.getX();
             pressY = lastY = boxY = e.getY();
             moved = 0;
@@ -3747,7 +3863,9 @@ final class MapView {
             pointerAt = hoverAt;
             hoverShift = e.isShiftDown();
             if (box) boxed(pressX, pressY, e.getX(), e.getY());
-            else if (click) click(e.getX(), e.getY(), e.isShiftDown());
+            // (UX7) A double-click's second click is no press where a click orders (the house's rule, Pieces' cards): by the press's own count,
+            // since a sitting followed lets go with none (Reenactor.release()).
+            else if (click && !(ghost != null && pressClicks > 1)) click(e.getX(), e.getY(), e.isShiftDown());
             else requestDraw();
         });
         Kept.give(canvas.onScrollProperty(), e -> {
@@ -3850,6 +3968,10 @@ final class MapView {
         // (UX2) The plain ground picks nothing: its click is not the land office's, whose picks, cards and side the click would move.
         // (UX5) It reports the building clicked, or none.
         if (expanded && !landTools) {
+            if (ghost != null) {                         // (UX7) a kind being placed takes it, where it is drawn
+                if (ghosting()) ghost.click(sx, sy);
+                return;
+            }
             // (UX9) With the office drawn in the panel beside it, a click on an offer picks it there: its row lights and its side shows.
             if (officeShown() && offersDrawn() && pickOffer(plotAt(sx, sy))) return;
             if (onBuilding != null) onBuilding.accept(buildingAt(sx, sy));
@@ -3926,6 +4048,14 @@ final class MapView {
     /** What the pointer is over: the offer it lights, and the words - one line on the small map, a card on the expanded one. */
     private void hover(double sx, double sy) {
         quoteUsed = false;
+        // (UX7) A kind being placed has its own tag, which says what is under it: no hover card over it.
+        if (ghosting()) {
+            hoverQuotes.leave();
+            Kept.give(card.visibleProperty(), false);
+            if (!pressed) Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.CROSSHAIR);
+            dirty = true;
+            return;
+        }
         try { hoverHere(sx, sy); }
         finally { if (!quoteUsed) hoverQuotes.leave(); }
     }

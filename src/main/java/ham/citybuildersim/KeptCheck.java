@@ -90,6 +90,7 @@ import java.util.concurrent.TimeUnit;
  * 103. Caused FB2 regressions: buyback resolution, header geometry, bar labels, Partners and Search,
  *      and Government's recurring lines retained after one-off lines fill a parked scope.
  * 104-106. Bank's choice and the central bank's pages: kept pages, equality, pictures and reshaping (CBK1), wide and in the panel.
+ * 107. Build's pages wide and their filters, sorts and folds, after every other page (UX7).
  *
  * WHY (FS5): the old header repeated several hundred lines of these methods' premises and labels;
  * this section map keeps the assertions discoverable while paying for the new checks machinery.
@@ -2289,9 +2290,32 @@ public class KeptCheck {
         afterMonth = null;
     }
 
-    /** Build's pages: the Overview and a city category with two orders dialled up (so that its order bar shows), kept, as built new, reshaped and costed. Sections 36 to 39. */
+    /** A building's tile picked on a Build page and a count typed on its card, the page drawn between them as the click draws it: what went wrong, or null. */
+    private static String pickAndType(KeptBench b, KeptBench.Page page, String at, int tile, String count) throws Exception {
+        b.buildOpen(at);
+        b.drawKept(page);
+        b.passes();
+        if (!b.buildPick(tile)) return "the page has no tile " + tile;
+        b.drawKept(page);
+        b.passes();
+        return b.buildType(count) ? null : "the card at the foot has no count";
+    }
+
+    /**
+     * Build's pages, in the panel they stand in (UX7) and opened wide: the Overview, a city category and a market one with two orders
+     * dialled up (so that the order bar shows) and one's card at the foot, kept, as built new, reshaped and costed. Sections 36 to 39.
+     */
     static void build(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== Build (KP3) ===");
+        fx(() -> { bench.narrow(true); return null; });
+        try {
+            buildPages(g, bench);
+        } finally {
+            fx(() -> { bench.narrow(false); return null; });
+        }
+    }
+
+    private static void buildPages(Game g, KeptBench bench) throws Exception {
         System.out.println("  " + fx(() -> ensureSites(g, SITE_ROWS)) + "; cash " + String.format("%,.0f", g.getCash()));
         int onSite = fx(bench::sitesOn);
         check("the city has " + SITE_ROWS + " sites on to draw (" + onSite + ")", onSite >= SITE_ROWS);
@@ -2304,12 +2328,13 @@ public class KeptCheck {
             bench.passes();
             return bench.buildCardNames();
         });
-        System.out.println("  " + cat + " lays out " + names.size() + " cards, the first two " + names.subList(0, Math.min(2, names.size())));
-        check("a city category has cards to dial an order on (" + names.size() + ")", names.size() >= 2);
+        System.out.println("  " + cat + " lays out " + names.size() + " tiles, the first two " + names.subList(0, Math.min(2, names.size())));
+        check("a city category has tiles to order from (" + names.size() + ")", names.size() >= 2);
+        check("...the page's tiles are the keyboard's list, in its order", names.equals(fx(bench::buildTileNames)));
         if (names.size() < 2) return;
         final String first = names.get(0), second = names.get(1);
         KeptBench.Page overview = fx(() -> bench.build("the Build Overview", BuildAdvice.OVERVIEW, java.util.Map.of()));
-        KeptBench.Page ordered = fx(() -> bench.build("Build, " + cat + ", orders dialled up, a card pinned", cat, java.util.Map.of(first, 3L, second, 2L), java.util.Set.of(first)));
+        KeptBench.Page ordered = fx(() -> bench.build("Build, " + cat + ", orders dialled up, a card and its details open", cat, java.util.Map.of(first, 3L, second, 2L), java.util.Set.of(first)));
         String words = "3 × " + first + " + 2 × " + second;
         boolean bar = fx(() -> {
             bench.home(ordered);
@@ -2324,13 +2349,13 @@ public class KeptCheck {
             bench.drawKept(ordered);
             return bench.buildBarFills() - before;
         });
-        check("a kept draw fills the order bar once, after the last card (" + fills + " fills)", fills == 1);
+        check("a kept draw fills the order bar once, after the last tile (" + fills + " fills)", fills == 1);
 
         pageKeptCaused(g, bench, overview, 36);
         pageKeptCaused(g, bench, ordered, 36);
         pageShows(g, bench, overview, 37);
         pageShows(g, bench, ordered, 37);
-        // ...and a market category in its groups, two orders dialled up, the first card's stats pinned open.
+        // ...and a market category in its families, two orders dialled up, the first one's card and details open.
         String market = null;
         for (String name : KeptBench.buildPages()) if (!name.equals(BuildAdvice.OVERVIEW) && !KeptBench.buildIsCity(name)) { market = name; break; }
         final String marketCat = market;
@@ -2341,9 +2366,9 @@ public class KeptCheck {
             bench.passes();
             return bench.buildCardNames();
         });
-        check("a market category has cards to dial an order on (" + marketCat + ": " + marketNames.size() + ")", marketNames.size() >= 2);
+        check("a market category has tiles to order from (" + marketCat + ": " + marketNames.size() + ")", marketNames.size() >= 2);
         if (marketNames.size() >= 2) {
-            KeptBench.Page marketPage = fx(() -> bench.build("Build, " + marketCat + ", orders dialled up, a card pinned", marketCat,
+            KeptBench.Page marketPage = fx(() -> bench.build("Build, " + marketCat + ", orders dialled up, a card and its details open", marketCat,
                     java.util.Map.of(marketNames.get(0), 4L, marketNames.get(1), 1L), java.util.Set.of(marketNames.get(0))));
             fx(() -> {
                 bench.home(marketPage);
@@ -2375,41 +2400,25 @@ public class KeptCheck {
                 }));
             }
         }
-        // ...an order dialled with a card's own stepper and cleared with its own, on a city category and on a market one.
+        // ...a tile picked and a count typed on its card, then another's, and both cleared, on a city category and on a market one; the
+        // card's details opened and put away. The rest of the page's choices are section 107's, at the end: a choice is a month of this city.
         for (String at : market == null ? List.of(cat) : List.of(cat, market)) {
-        choices.add(choice("an order dialled up on " + at + " (current steps, two cards)", b -> {
-                b.buildOpen(at);
-                b.drawKept(page);
-                b.passes();
-            return b.buildStep(0, b.buildStepLabel(0, true)) && b.buildStep(1, b.buildStepLabel(1, false)) ? null : "the page has no two cards to dial";
+            choices.add(choice("two tiles picked and counts typed on their cards, on " + at, b -> {
+                String wrong = pickAndType(b, page, at, 0, "20");
+                return wrong != null ? wrong : pickAndType(b, page, at, 1, "2k");
             }));
-            choices.add(choice("...a card's order cleared with its own ↺", b -> {
-                b.buildOpen(at);
-                b.drawKept(page);
-                b.passes();
-                return b.buildStep(0, "↺") ? null : "the page has no card to clear";
+            choices.add(choice("...a tile's count cleared on its card", b -> pickAndType(b, page, at, 0, "")));
+            choices.add(choice("...and the other's", b -> pickAndType(b, page, at, 1, "")));
+            choices.add(choice("the card's details opened on " + at, b -> {
+                b.buildDetails(b.buildPicked(), true);
+                return null;
             }));
-            choices.add(choice("...and the other cleared", b -> {
-                b.buildOpen(at);
-                b.drawKept(page);
-                b.passes();
-                return b.buildStep(1, "↺") ? null : "the page has no second card to clear";
-            }));
-            // ...a card's stats pinned open and let go.
-            choices.add(choice("a card's stats pinned on " + at, b -> {
-                b.buildOpen(at);
-                b.drawKept(page);
-                b.passes();
-                return b.buildPin(0) ? null : "the page has no card to pin";
-            }));
-            choices.add(choice("...and unpinned", b -> {
-                b.buildOpen(at);
-                b.drawKept(page);
-                b.passes();
-                return b.buildPin(0) ? null : "the page has no card to unpin";
+            choices.add(choice("...and put away", b -> {
+                b.buildDetails(b.buildPicked(), false);
+                return null;
             }));
         }
-        // ...automatic building on and off, on the Overview (its cards) and on a category (the head's chip to them).
+        // ...automatic building on and off, on the Overview (its cards) and on a category (the head's chip to it).
         boolean autoWas = fx(() -> bench.buildAuto());
         choices.add(acting("automatic building turned on (the Overview)", b -> { b.buildOpen(BuildAdvice.OVERVIEW); b.buildAuto(true); return null; }));
         choices.add(choice("...and off", b -> { b.buildOpen(BuildAdvice.OVERVIEW); b.buildAuto(false); return null; }));
@@ -2668,7 +2677,7 @@ public class KeptCheck {
         return false;
     }
 
-    /** Section 45: auto-build slider holds/commits; cap-yield and construction-find boxes retain node/text/caret/focus; a stepper refills the order bar in place. */
+    /** Section 45: auto-build slider holds/commits; cap-yield and construction-find boxes retain node/text/caret/focus; a count typed refills the order bar in place. */
     static void buildControls(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 45: a control keeps the player's hand ---");
         AutoBuilder auto = g.getAutoBuilder();
@@ -2834,89 +2843,106 @@ public class KeptCheck {
             return null;
         });
 
-        // A stepper pressed between draws: the order bar refilled in place, the next kept draw a page built new.
+        // A count typed between draws: the order bar refilled in place, the next kept draw a page built new; a click on a tile, and on the
+        // card's (i), draws the page it was made for (UX7: the tile's card at the foot, where each building had a card and a stepper of its own).
         final String cat = BuildAdvice.HEALTHCARE;
+        fx(() -> { bench.narrow(true); return null; });
         KeptBench.Page cards = fx(() -> bench.build("Build, " + cat, cat, java.util.Map.of()));
         Object[] press = fx(() -> {
             bench.home(cards);
-            // WHY: an unpicked ring follows the worst need after a month; keep this reset on its original Childcare card.
-            bench.buildRing(cat, BuildAdvice.measuresOf(cat).indexOf(BuildAdvice.Measure.care(CareType.CHILDCARE)));
             bench.drawKept(cards);
             bench.passes();
             List<String> names = bench.buildCardNames();
-            String word = "1 × " + names.get(0);
+            String one = names.get(0);
+            boolean none = bench.buildField() == null;
+            bench.showBuild();
+            boolean clicked = bench.buildClick(one);
+            bench.passes();
+            boolean card = one.equals(bench.buildPicked()) && bench.buildField() != null;
+            javafx.scene.control.TextField field = bench.buildField();
+            boolean opened = bench.buildInfo() && bench.buildPinned(one), away = bench.buildInfo() && !bench.buildPinned(one);
+            boolean same = bench.buildField() == field;
+            bench.drawKept(cards);
+            bench.passes();
+            String word = "7 × " + one;
             int fillsBefore = bench.buildBarFills();
-            boolean pressed = bench.buildStep(0, bench.buildStepLabel(0, false));
-            int fillsByPress = bench.buildBarFills() - fillsBefore;
-            String count = bench.buildCount(0);
+            boolean typed = bench.buildType("7");
+            int fillsByTyping = bench.buildBarFills() - fillsBefore;
+            String mark = bench.buildMark(0);
             boolean barBetween = bench.buildBarShows(word);
             bench.drawKept(cards);
             bench.passes();
             boolean barAfter = bench.buildBarShows(word);
             String after = againstNew(bench, cards);
-            // ...and the current large step, a month, and the draw.
+            // ...and the arrow's step, a month, and the draw.
             bench.drawKept(cards);
-            boolean pressed100 = bench.buildStep(0, bench.buildStepLabel(0, true));
+            boolean stepped = bench.buildArrow(true) && bench.buildOrdered(one) > 7;
             month(g);
             bench.drawKept(cards);
             String monthLater = againstNew(bench, cards);
-            // ...cleared by the card's own ↺, outside a draw: the bar goes and the next draw is a page built new.
+            // ...and words that are no count, which are none, outside a draw: the bar goes and the next draw is a page built new.
             bench.drawKept(cards);
-            String beforeClear = bench.buildCount(0) + " × " + names.get(0);
-            List<String> resetNames = bench.buildCardNames();
-            long held = bench.buildOrdered(names.get(0));
-            check("fixture: reset retains the same first building with positive held order (" + names.get(0)
-                    + ", current " + resetNames + ", held " + held + ", shown " + bench.buildCount(0) + ")",
-                    !resetNames.isEmpty() && names.get(0).equals(resetNames.get(0)) && held > 0
-                            && Long.toString(held).equals(bench.buildCount(0)));
-            boolean cleared = bench.buildStep(0, "↺");
+            long held = bench.buildOrdered(one);
+            String beforeClear = held + " × " + one;
+            check("fixture: the order is still the same building's, its count the field's (" + one + ", " + bench.buildPicked() + ", held " + held + ")",
+                    one.equals(bench.buildPicked()) && held > 7 && Long.toString(held).equals(bench.buildField().getText()));
+            boolean cleared = bench.buildType("") && bench.buildOrdered(one) == 0 && bench.buildMark(0) == null;
             boolean barGone = !bench.buildBarShows(word) && !bench.buildBarShows(beforeClear);
             bench.drawKept(cards);
             String afterClear = againstNew(bench, cards);
             bench.home(cards);
-            return new Object[]{pressed, count, barBetween, barAfter, after, pressed100, monthLater, cleared, barGone, afterClear, fillsByPress};
+            return new Object[]{none, clicked && card, opened && away && same, typed, mark, barBetween, (Integer) fillsByTyping, barAfter, after, stepped, monthLater, cleared, barGone, afterClear};
         });
-        check("a card's + pressed between draws is a press on the card (the count reads \"" + press[1] + "\")", (boolean) press[0] && "1".equals(press[1]));
-        check("...the order bar is refilled in place at once, outside any draw, once (" + press[10] + " fill)", (boolean) press[2] && (int) press[10] == 1);
-        check("...and the next kept draw keeps the bar and equals a page built new", (boolean) press[3] && press[4] == null);
-        if (press[4] != null) System.out.println("  " + press[4]);
-        check("the current large step, a month and a kept draw equal a page built new", (boolean) press[5] && press[6] == null);
-        if (press[6] != null) System.out.println("  " + press[6]);
-        check("the card's own ↺ clears the order, the bar goes, and the next kept draw equals a page built new", (boolean) press[7] && (boolean) press[8] && press[9] == null);
-        if (press[9] != null) System.out.println("  " + press[9]);
+        check("with no tile picked the foot has no count", (boolean) press[0]);
+        check("a click on a tile puts its card at the foot, a count on it", (boolean) press[1]);
+        check("...a click on the card's (i) opens its details and a second puts them away, the count's field the same node", (boolean) press[2]);
+        check("a count typed between draws is the tile's mark (\"" + press[4] + "\")", (boolean) press[3] && "×7".equals(press[4]));
+        check("...the order bar is refilled in place at once, outside any draw, once (" + press[6] + " fill)", (boolean) press[5] && (int) press[6] == 1);
+        check("...and the next kept draw keeps the bar and equals a page built new", (boolean) press[7] && press[8] == null);
+        if (press[8] != null) System.out.println("  " + press[8]);
+        check("the arrow's step, a month and a kept draw equal a page built new", (boolean) press[9] && press[10] == null);
+        if (press[10] != null) System.out.println("  " + press[10]);
+        check("the count emptied clears the order and the tile's mark, the bar goes, and the next kept draw equals a page built new", (boolean) press[11] && (boolean) press[12] && press[13] == null);
+        if (press[13] != null) System.out.println("  " + press[13]);
+        fx(() -> { bench.narrow(false); return null; });
     }
 
-    /** Section 46: the hover. A card's (i) keeps its stat cover shown across a kept draw while the pointer is over it, and hides it once the pointer goes; and the Overview's tiles, a category's door and a small ring card keep the look their own mouse-entered gives them. */
+    /** Section 46: the hover. A building's tile and its row in the catalogue, a category's button, a family's header, the wide Overview's tiles and a door keep the look their own mouse-entered gives them. */
     static void buildHover(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 46: the hover is kept (Build) ---");
         java.util.Map<String, Boolean> found = new java.util.LinkedHashMap<>();
-        KeptBench.Page overview = fx(() -> bench.build("the Build Overview", BuildAdvice.OVERVIEW, java.util.Map.of()));
+        KeptBench.Page overview = fx(() -> bench.build("the Build Overview, wide", BuildAdvice.OVERVIEW, java.util.Map.of()));
         fx(() -> {
             bench.home(overview);
             bench.drawKept(overview);
             bench.passes();
             return null;
         });
-        for (String kind : List.of("jobTile", "marketTile", "door")) {
+        for (String kind : List.of("jobTile", "marketTile")) {
             String d = fx(() -> bench.hoverKept(kind, () -> bench.drawKept(overview)));
-            hoverLine(found, "the Build Overview", kind, d);
+            hoverLine(found, "the Build Overview, wide", kind, d);
         }
-        for (String city : List.of(BuildAdvice.HEALTHCARE, BuildAdvice.EDUCATION)) {
-            KeptBench.Page page = fx(() -> bench.build("Build, " + city, city, java.util.Map.of()));
-            fx(() -> {
-                bench.home(page);
-                bench.drawKept(page);
-                bench.passes();
-                return null;
-            });
-            for (String kind : city.equals(BuildAdvice.EDUCATION) ? List.of("door", "ringCard") : List.of("door")) {
-                String d = fx(() -> bench.hoverKept(kind, () -> bench.drawKept(page)));
-                hoverLine(found, "Build, " + city, kind, d);
+        for (boolean panel : new boolean[]{true, false}) {
+            fx(() -> { bench.narrow(panel); return null; });
+            for (String at : List.of(BuildAdvice.HEALTHCARE, BuildAdvice.INDUSTRY)) {
+                String name = "Build, " + at + (panel ? "" : ", wide");
+                KeptBench.Page page = fx(() -> bench.build(name, at, java.util.Map.of()));
+                fx(() -> {
+                    bench.home(page);
+                    bench.drawKept(page);
+                    bench.passes();
+                    return null;
+                });
+                List<String> kinds = new ArrayList<>(List.of("door", "buildCategory", panel ? "buildTile" : "buildRow"));
+                if (at.equals(BuildAdvice.INDUSTRY)) kinds.add("buildFamily");
+                for (String kind : kinds) {
+                    String d = fx(() -> bench.hoverKept(kind, () -> bench.drawKept(page)));
+                    hoverLine(found, name, kind, d);
+                }
             }
-            String d = fx(() -> bench.hoverCover(() -> bench.drawKept(page)));
-            hoverLine(found, "Build, " + city, "(i) cover", d);
         }
-        for (String kind : List.of("jobTile", "marketTile", "door", "ringCard", "(i) cover")) {
+        fx(() -> { bench.narrow(false); return null; });
+        for (String kind : List.of("jobTile", "marketTile", "door", "buildTile", "buildRow", "buildCategory", "buildFamily")) {
             check("a " + kind + " was found on a Build page of this city, to put the pointer on",
                     found.getOrDefault(kind, false));
         }
@@ -3163,7 +3189,12 @@ public class KeptCheck {
         java.util.Map<String, Integer> finds = new java.util.HashMap<>(town.getResearch().foundHere());
         finds.put("PE1", 9);
         ResearchViewCheck.setFinds(town, finds);
-        KeptBench bench = fx(() -> new KeptBench(town));
+        // Beside the map, where its tiles are (UX7); the catalogue's row says NEW in its name's colour.
+        KeptBench bench = fx(() -> {
+            KeptBench of = new KeptBench(town);
+            of.narrow(true);
+            return of;
+        });
         BuildingsTemplate furnace = ResearchViewCheck.template(town, "Electric Arc Furnace");
         ResearchView.Origin origin = ResearchView.origin(town, furnace);
         List<BuildingsTemplate> fresh = ResearchView.newTemplates(town);
@@ -3198,13 +3229,31 @@ public class KeptCheck {
             return null;
         });
         check("the card is drawn in month " + month + ": the screen notes that month for it", Integer.valueOf(month).equals(bench.buildNewSeen(furnace)));
-        check("...it shows NEW: the chip in its head and the violet edge", bench.buildShowsNew(furnace) && fx(bench::buildNewChips) >= 1
+        check("...it shows NEW: the mark in its tile's corner and the violet edge", bench.buildShowsNew(furnace) && fx(bench::buildNewChips) >= 1
                 && fx(bench::buildNewEdges) >= 1);
         String strip = fx(bench::buildNewStrip);
         String place = "the " + furnace.getName() + " (" + (origin.source() == ResearchView.Source.HERE ? "found here, " : "from abroad, ")
                 + CityCalendar.format(origin.month()) + ")";
         check("...the strip under the head says what is new (" + place + ")", strip != null && strip.startsWith("New: ") && strip.contains(place));
-        check("...the chip of " + cat + " carries the dot", fx(bench::buildNewDots).contains(cat));
+        int[] strips = fx(() -> {
+            int[] n = { bench.buildNewStrips(), 0 };
+            bench.narrow(false);
+            bench.drawKept(page);
+            n[1] = bench.buildNewStrips();
+            bench.narrow(true);
+            bench.drawKept(page);
+            bench.passes();
+            return n;
+        });
+        check("...ONCE, in the panel and wide (" + strips[0] + ", " + strips[1] + ")", strips[0] == 1 && strips[1] == 1);
+        check("...the button of " + cat + " carries the dot", fx(bench::buildNewDots).contains(cat));
+        // Its card is the foot's once its tile is picked (UX7).
+        fx(() -> {
+            bench.buildPick(furnace.getName());
+            bench.drawKept(page);
+            bench.passes();
+            return null;
+        });
         String shown = String.join("\n", fx(bench::signature));
         String line = String.format(java.util.Locale.ROOT, "\"Found here, %s · %s found it, %.1f years before the world\"", CityCalendar.format(origin.month()),
                 origin.entry().field().school(), origin.yearsAhead());
@@ -3231,6 +3280,12 @@ public class KeptCheck {
             bench.drawKept(page);
             bench.passes();
             return new Object[]{ResearchView.isNew(town, furnace), againstNew(bench, page)};
+        });
+        fx(() -> {
+            bench.buildPick(null);
+            bench.drawKept(page);
+            bench.passes();
+            return null;
         });
         check("the month after, the model alone still says NEW (the premise of the seen rule)", (boolean) next[0]);
         check("...and the screen does not: the card was first drawn in month " + month + ", an earlier month", !bench.buildShowsNew(furnace));
@@ -3263,6 +3318,8 @@ public class KeptCheck {
         String labCat = BuildAdvice.categoryOf(lab).name();
         fx(() -> {
             bench.buildOpen(labCat);
+            bench.buildPick(lab.getName());
+            bench.buildDetails(lab.getName(), true);
             bench.drawKept(page);
             bench.passes();
             return null;
@@ -3278,7 +3335,7 @@ public class KeptCheck {
 
         // The played city: no NEW anywhere, and a lab there says it only idles.
         check("a city founded the default way has no NEW in the model", ResearchView.newTemplates(g).isEmpty());
-        KeptBench.Page labPage = fx(() -> played.build("Build, " + labCat + " in the played city", labCat, java.util.Map.of()));
+        KeptBench.Page labPage = fx(() -> played.build("Build, " + labCat + " in the played city", labCat, java.util.Map.of(), java.util.Set.of(lab.getName())));
         arrive(played, labPage);
         String playedLabs = String.join("\n", fx(played::signature));
         check("...no NEW chip, edge, strip or dot on " + labCat + "'s page", fx(played::buildNewChips) == 0 && fx(played::buildNewEdges) == 0
@@ -3399,7 +3456,7 @@ public class KeptCheck {
      * landlord's Operations page none, where its Investors page weighs each of the landlords' buildings once. WHY: a card shows its
      * sector's word, and the one record held the word with every building weighed; since RES3 weighing a home is the housing forecast.
      * And the homes a draw weighs it weighs on one housing forecast (KT3): the Investors page, its statement's every gate, and the
-     * Build tab's Homes cards, each weighed once, a stat card pinned or not. WHY: each weighing built up to three of its own, and a
+     * Build tab's Homes tiles, each weighed once, one's card open at the foot or not. WHY: each weighing built up to three of its own, and a
      * card was weighed for its investors' line and again for its stat card: 42 a draw of the page and 84 of the cards.
      */
     static void sectorsWeigh(Game g, KeptBench bench, KeptBench.Page list, String ops) throws Exception {
@@ -3417,7 +3474,7 @@ public class KeptCheck {
         });
         KeptBench.Page cards = fx(() -> bench.build("Build, " + BuildAdvice.HOMES, BuildAdvice.HOMES, java.util.Map.of()));
         String first = homeCards.isEmpty() ? "House" : homeCards.get(0);
-        KeptBench.Page pinned = fx(() -> bench.build("Build, " + BuildAdvice.HOMES + ", an order dialled up, a card pinned", BuildAdvice.HOMES,
+        KeptBench.Page pinned = fx(() -> bench.build("Build, " + BuildAdvice.HOMES + ", an order dialled up, a card and its details open", BuildAdvice.HOMES,
                 java.util.Map.of(first, 3L), java.util.Set.of(first)));
         Weighed folded = weighedBy(bench, list, null), opened = weighedBy(bench, list, b -> {
             b.sectorsMore(true);
@@ -3432,8 +3489,8 @@ public class KeptCheck {
                 + everyGate + ")", folded.forecasts() == 0 && opened.forecasts() == 0 && operations.forecasts() == 0 && homes > 1
                 && investors.forecasts() == 1 && everyGate.forecasts() == 1);
         Weighed plainCards = weighedBy(bench, cards, null), pinnedCards = weighedBy(bench, pinned, null);
-        check("the Build tab's " + homeCards.size() + " homes' cards are each weighed once a draw, on one housing forecast (" + plainCards
-                + "), with an order dialled up and a stat card pinned too (" + pinnedCards + ")", homeCards.size() > 1
+        check("the Build tab's " + homeCards.size() + " homes are each weighed once a draw, on one housing forecast (" + plainCards
+                + "), with an order dialled up and one's card and details open too (" + pinnedCards + ")", homeCards.size() > 1
                 && plainCards.weighings() == homeCards.size() && plainCards.forecasts() == 1
                 && pinnedCards.weighings() == homeCards.size() && pinnedCards.forecasts() == 1);
         fx(() -> {
@@ -10800,6 +10857,57 @@ public class KeptCheck {
         check("the final heap sample starts with reconstructible bitmap and idle caches empty", finalRelease[7] == 0 && finalRelease[2] == 0);
     }
 
+    /**
+     * Section 107: what UX7 added to Build's pages, last of the pages so that no section above is at another month for it: the pages opened
+     * wide (the Overview's columns, the catalogue's one table), the card put away, every filter, the city's own, every sort, the families
+     * folded and unfolded, and the page wide and back.
+     */
+    static void buildOpened(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n--- 107: Build's pages wide, and every filter, sort and fold (UX7) ---");
+        final String cat = BuildAdvice.HEALTHCARE;
+        try {
+            List<String> names = fx(() -> {
+                KeptBench.Page probe = bench.build("probe", cat, java.util.Map.of());
+                bench.home(probe);
+                bench.drawKept(probe);
+                bench.passes();
+                return bench.buildCardNames();
+            });
+            check("a city category, wide, has tiles to order from (" + names.size() + ")", names.size() >= 2);
+            if (names.size() < 2) return;
+            KeptBench.Page wideOverview = fx(() -> bench.build("the Build Overview, wide", BuildAdvice.OVERVIEW, java.util.Map.of()));
+            KeptBench.Page wideCity = fx(() -> bench.build("Build, " + cat + ", wide, orders dialled up, a card and its details open", cat,
+                    java.util.Map.of(names.get(0), 3L, names.get(1), 2L), java.util.Set.of(names.get(0))));
+            KeptBench.Page wideIndustry = fx(() -> bench.build("Build, " + BuildAdvice.INDUSTRY + ", wide", BuildAdvice.INDUSTRY, java.util.Map.of()));
+            for (KeptBench.Page p : List.of(wideOverview, wideCity, wideIndustry)) {
+                fx(() -> {
+                    bench.home(p);
+                    bench.drawKept(p);
+                    bench.passes();
+                    return null;
+                });
+                pageShows(g, bench, p, 107);
+            }
+            fx(() -> { bench.narrow(true); return null; });
+            KeptBench.Page page = fx(() -> bench.build("the Build screen", BuildAdvice.OVERVIEW, java.util.Map.of()));
+            List<Choice> choices = new ArrayList<>();
+            choices.add(choice("a tile picked on " + cat, b -> pickAndType(b, page, cat, 0, "")));
+            choices.add(choice("...and the card put away", b -> b.buildPick(null) ? null : "no card"));
+            choices.add(choice("the page " + BuildAdvice.INDUSTRY + " opened", b -> { b.buildOpen(BuildAdvice.INDUSTRY); return null; }));
+            for (String f : KeptBench.buildFilters()) choices.add(choice("the filter " + f, b -> { b.buildShow(f, false); return null; }));
+            choices.add(choice("the city's own alone", b -> { b.buildShow(KeptBench.buildFilters().get(0), true); return null; }));
+            choices.add(choice("everything again", b -> { b.buildShow("ALL", false); return null; }));
+            for (String by : KeptBench.buildSorts()) choices.add(choice("sorted " + by, b -> { b.buildSort(by); return null; }));
+            choices.add(choice("the families folded", b -> { b.buildSort("ORDER"); b.buildFold(true); return null; }));
+            choices.add(choice("...and the page wide", b -> { b.narrow(false); return null; }));
+            choices.add(choice("...the families unfolded there", b -> { b.buildFold(false); return null; }));
+            choices.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            pageReshapedCaused(g, bench, page, 107, choices);
+        } finally {
+            fx(() -> { bench.narrow(false); return null; });
+        }
+    }
+
     /** Section 102: the kept sweep's remaining draw, drag and retention conditions, each caused here. */
     static void kp2cMends(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 102: unchanged state stays put, a press survives greying, retired pages are released ---");
@@ -11110,6 +11218,7 @@ public class KeptCheck {
         kp2bRowsPicture(g, bench);
         up7Frame(g, bench);
         up7Speed(g, bench);
+        buildOpened(g, bench);
         kp2cMends(g, bench);
         fb2Repairs(g, bench);
         financesInThePanel(g, bench);

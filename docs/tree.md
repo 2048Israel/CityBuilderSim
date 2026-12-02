@@ -304,7 +304,9 @@ adds its line here, not in `CLAUDE.md`.
                                    it stands on its typed field, how its sector's planner weighs it on its
                                    whole cost with its lorries (the investors' "this one:" its gate), its
                                    own power, the old metal a yard buys, who here buys what it makes, a
-                                   crew's E - and the nine industries' pages' chain (chainLines()); pure -
+                                   crew's E - and the nine industries' pages' chain (chainLines()); since
+                                   UX7 its group's supply, what is on site by who pays, whether the city
+                                   needs or can staff one, and the most per $ of those that pay; pure -
                                    BuildCardCheck holds it
         SectorFlow.java            one business's month as a flow (0.7.30): each good in and out, its units off
                                    the production rows and its money off the statement, the plant's six
@@ -1014,6 +1016,11 @@ adds its line here, not in `CLAUDE.md`.
                                    and the bank's share), Ladder.java (every dial, since 0.7.6), Palette.java (the colours, and
                                    its nested Fonts, which loads IBM Plex since 0.7.21), Icons.java (the outlines),
                                    BuildingLook.java (UX6: a building's icon and colour, asked in one place; UX1's families), and
+                                   the Build tab's (UX7, 2026-12-01): BuildTiles.java (a category's page without drawing it - families,
+                                   groups, a tile a building with the city's count told from the market's, marks, filters, sorts;
+                                   BuildCardCheck 16), BuildPanel.java (the page in the panel: the categories, the tiles, the one card
+                                   at the foot), BuildCatalogue.java (the page opened wide: every kind in one sortable table) and
+                                   PlaceGhost.java (the kind being placed over the map: "fits" or why not, a click orders one), and
                                    FoundingScreen.java (New city's page, 0.7.10, one panel since 0.7.21, two
                                    columns on the real Earth since 0.7.121 - its globe and the founding card,
                                    EarthSite's, the globe the map's own since 0.7.135 (GlobeFrame,

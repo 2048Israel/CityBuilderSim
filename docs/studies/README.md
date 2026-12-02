@@ -18,6 +18,7 @@ where it has been built.
 | [ux2/](ux2/README.md) | 2026-11-29 | The frame (UX2, the first build of the interface rework): three pages before and after, the city on its map, the path line over a page three levels down, a wide page. |
 | [ux5/](ux5/README.md) | 2026-11-30 | The map's hooks (UX5): a building's card, a sector's works lit on the map and beside its books, the "On the map" button, before and after. |
 | [ux3/](ux3/README.md) | 2026-11-30 | The alert row (UX3): the city, its alerts, the inbox and a Trade page before and after, a big city and a young town. |
+| [ux7/](ux7/README.md) | 2026-12-01 | The build screen (UX7): the Overview, Homes and Industry of a young town and a big city before and after, and six states (a card at the foot, folds, a filter, the ghost, the wide tables). | [UX7](../queue/UX7.md) |
 | [ux15/](ux15/README.md) | 2026-12-01 | The borrow screen (UX15): the four mockups, Jerus's pick (the ticket for quick borrowing, the panel and its quote as the page), where every figure comes from, and the pages before and after. |
 | [ux12/](ux12/README.md) | 2026-12-01 | The Bank, the central bank and Trade in the panel (UX12): six pages before and after, the playtest's big city. |
 | [ux9/](ux9/README.md) | 2026-12-01 | People, Services, Infrastructure and the Land office in the panel (UX9): six pages before and after, a big city and a young town. |
