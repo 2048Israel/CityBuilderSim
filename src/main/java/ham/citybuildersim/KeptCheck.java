@@ -4729,7 +4729,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
 
     /** A page of Finances in the panel, then wide, then in the panel again. */
     static void bothForms(List<Choice> out, String name, Hand hand, boolean acts) {
-        out.add(new Choice(name, hand, false, acts));
+        out.add(new Choice("The book, Every piece".equals(name) ? "Finances panel, " + name : name, hand, false, acts));
         out.add(new Choice(name + ", wide", b -> { b.narrow(false); return null; }, false, acts));
         out.add(new Choice("...and back in the panel", b -> { b.narrow(true); return null; }, false, acts));
     }

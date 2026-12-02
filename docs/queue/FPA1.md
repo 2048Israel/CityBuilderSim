@@ -40,6 +40,14 @@ output controls pass. SFP1 keeps the failing panel comparison rather than
 removing those six months to conceal it. This is a UI read-order fault, not a
 new money law or a reason to weaken a save or conservation assertion.
 
+SFP1's post-review diagnostic rename distinguishes this panel assertion from
+section 60's separate wide-page walk. The FPA1 known-red part is now
+`Finances panel, The book, Every piece: the redraw and the next equal a page built new`.
+The wide walk keeps its original unqualified label. Retire FPA1's row by the
+new panel label when the caused empty-book regression passes; never approve
+the unqualified walk under this record. The rename changes no fixture, month,
+action or assertion; the source line count is unchanged.
+
 REV-SFP1's SHIP review assigned these two additional, nonblocking items to
 FPA1; they are recorded here, not mended in SFP1:
 

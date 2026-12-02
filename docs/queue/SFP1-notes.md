@@ -293,17 +293,107 @@ current result, not an invented mechanism or a Partners code mend.
 
 ## What is next
 
-Current successor state, 2026-12-01 23:29: REV-SFP1 gives SHIP on `e94a0801a`,
-no P1. The orchestrator confirms no ensemble or dry run, and assigns N1/N2
-to FPA1's brief only; those items are now recorded without a code mend.
-Readiness waits on N3: its requested ship-only distinction is impossible
-with the current identical assertion labels and matcher, as shown below.
-Question `20261201-232933-526-SFP1c2-ffe7` recommends a unique panel diagnostic
-label and one genuine Kept result, requesting an exception to ship-only /
-rerun-nothing. No source, fixture or assertion change and no JVM/run has
-started. Keep the provisional marker and wait for the orchestrator's N3 go.
-All owned helpers/jobs are ended. The complete 58 native outcomes, fast and
-unchanged traces remain as recorded below. All older live states are historical.
+Current successor state, 2026-12-02 04:37: final N3 validation is held for
+after the reboot, exactly as the orchestrator allows if UX17's gate runs
+late. UX17 still owns the box at the 04:35 safe-start cutoff. Zero final
+Kept callers, uploads, JVMs or saved-suite rejudges have started. All own
+wait/observer jobs have ended and their inputs and cleanup proofs are kept.
+The unique panel label, narrow FPA1 part and retirement instructions are
+preserved as a completed implementation step; validation remains pending.
+The provisional marker stays and no SFP1 ready claim is made.
+
+Main remains 0.9.250 / `222cb4ea11e8eca51bc987a68ae624df3938c23e`, merged as
+`5aff820ad134452319759d7caef7d828bc96a739`. Its fast check passed (112-second
+compile, Stale zero firm / 223 soft). Kept source is
+`aed4a38b5ce975d727a77ba6be51cc3420ccbc7a`, only the approved diagnostic-name
+expression beyond the reviewed source. REV-SFP1's SHIP and the one-Kept /
+saved-rejudge exception remain the go; no ensemble or dry run is needed.
+After boot, fetch/review/merge main if it advanced, establish fresh source
+identity and a fresh post-boot start guard, then run KeptCheck once on the
+box and rejudge its genuine new suite (exit 3, zero NEW). Only then commit
+the validation records, drop the marker last, push, verify it gone on origin
+and mail ready. The earlier 58 native outcomes remain historical; they do
+not substitute for the renamed label's still-pending run.
+
+### Safe-start cutoff and resumption after boot
+
+The later order mail `20261202-032031-600-orchestrator-c3a1` puts UX17's gate
+after the nightly and before our check, estimating a 04:10 end and extending
+SFP1's reservation to 04:36. It explicitly moves the check after the boot if
+that gate is late, and puts SFP1's gate first after the boot. The native
+observer records the nightly ending at 04:08:12; UX17 remains active at
+04:35:01. No native SFP1 check starts during either heavy job or their gap.
+
+★ Hold a new Kept start after 04:35, leaving the prior 7–10-minute run plus
+compilation/rejudgment inside the hard 04:50 limit. This guard is rechecked
+after DNS/main lookup, admission and source/record parity, immediately before
+the native caller; a slow lookup cannot cause an unsafe late start. At the
+cutoff the guarded launcher ends naturally. The remaining status observer
+and its own child are reaped only after creation-time/PID verification.
+All own jobs are ended: no native caller PID file exists, no source is
+uploaded, no harness or judge JVM starts, and no result is relabeled.
+
+The final read-only check still sees main `222cb4ea1`, merge HEAD `5aff820ad`,
+the exact `aed4a38b` Kept blob, all 801 source hashes and all three record
+hashes equal to the approved snapshot. Artifacts, including
+`HOLD-after-boot.txt`, `final-state.txt`, status history and cleanup proof,
+are in `target/SFP1-evidence/merged-0250/final-kept-label/`. The obsolete
+08:35 UTC start guard must be replaced after the reboot; it must not silently
+remain an expired cutoff. The first native Kept and its real saved-suite
+rejudge remain the only required validation before readiness. The completed
+label/record step is committed and pushed with the marker retained so the
+forced restart loses no work.
+
+### Main 0.9.250 and the reserved final check, 2026-12-02
+
+The original ship-only N3 instruction was impossible because both labels
+were identical. The approved exception changes one Choice diagnostic-name
+expression in bothForms: only the panel's Every piece gains the prefix;
+the following wide/back choices are untouched. The comparison is written
+constant-first so null names retain the old behavior. The source still has
+the same line count; no fixture, month, action or assertion changes.
+
+Native status-only admission waits launch no Kept caller: DM5's first two
+gates die at their ends in DNS outages, followed by competing UX12/UX17
+checks and DM5's retries. No laptop fallback or saved-log relabeling is used.
+The 02:15 resource-block mail `20261202-021535-339-SFP1c2-4a3f` requests a
+short reserved slot. The reply `20261202-021643-735-orchestrator-19e5`
+reserves SFP1 for 110 minutes from about 02:18: third DM5 gate, then nightly,
+then our first new check around 03:55, with no check between the heavy jobs.
+The obsolete autonomous waiters are stopped only by their captured own PIDs
+before any native caller starts. The replacement observer is status-only and
+records the nightly's appearance and both heavy-job transitions. Admission
+will also recheck the expected remote-main identity and source/record parity.
+
+At 03:07 main advances to `222cb4ea1` / 0.9.250, DM5. Read-only source review
+confirms no shared SFP1 Java file moves. DistrictPlan's mine-displaced boxes
+avoid resource fields; LongPlaytest changes only its layout watch/counters
+and report, not probe setup, month advancement, numeric trace collection or
+CSV writers. DM5 itself records eight byte-identical CSVs across 4,000
+months. Our complete 32-file / 16-pair proof remains evidence for SFP1's
+unchanged numeric behavior; its extension to 0.9.250 is source-reviewed,
+not a claim that those 32 CSVs were newly executed on 0.9.250. The old DM5
+layout failures are the watch/placement class now mended; CL7 remains.
+
+Preserve the four pending N3 files in stash
+`e4f12a27e27fcf3c0dc98b2387e00a2cdaf8d288`, verifying its exact Kept blob
+before applying it. Main merges without a Java conflict; only dials,
+harnesses and the map index conflict. ★ Regenerate the indexes from the
+merged source, rather than hand-merging their numbers. The merged-source
+`--fast` passes 0: compile 112 seconds, Stale zero firm / 223 soft. Its scoped
+80% wrapper samples Maven's probe at 78.623% and main at 79.106%; later
+Stale starts at 75.356%. All own fast processes end and the session is reaped.
+Trim only the five generated blank-description lines flagged for trailing
+spaces, then pass diff --check. Logs, owned PIDs and Stale output are in
+`target/SFP1-evidence/merged-0250/fast/`. Merge commit `5aff820ad` is pushed
+as the completed main/index step; applying the exact saved stash restores
+the same four pending N3 files and the verified `aed4a38b` Kept blob.
+
+The 03:05 mail `20261202-030500-371-orchestrator-097e` sets the hard schedule:
+no new turns from 04:30, start no run that cannot finish by 04:50, laptop
+restarts at 05:00. The launcher will hold new Kept starts after 04:35, with
+the expected 7–10-minute run well inside the reserved window. The existing
+observer, patches and exact source manifests are retained for resumption.
 
 ### Stranger review and the N3 record distinction
 
@@ -334,6 +424,16 @@ the matcher would be a much broader process change; relabeling a saved result
 would not be a genuine new native result. N3 is left honestly blocked until
 the orchestrator chooses. No partial narrowing is claimed and no ready mail
 is sent. The provisional marker stays in place.
+
+The orchestrator's immediate reply approves precisely the recommended label
+change and one Kept run on the box after DM5's gate, followed by its saved
+suite's rejudge (3, zero NEW), commit/push and ready. The one source line is
+the panel's Choice diagnostic name: only `The book, Every piece` gets the
+`Finances panel, ` prefix. The wide walk is byte-unchanged and the new part
+matches `[wide FAIL, panel FAIL]` as `[false, true]`. No month, fixture action,
+assertion, pixel comparison or production source changes; line count stays
+the same. No saved result is relabeled. At 23:31 the box reports DM5's gate
+active since 03:23 UTC and reserved to DM5; no check starts during that gate.
 
 ### Final reserved box verification, 2026-12-01
 
