@@ -151,7 +151,7 @@ Found on the way, not mended: in section 15's coast one mine's site stands twice
 ## 5. Red by mutation
 
 Each mutant compiled alone over the branch's classes, and the section that owns it run alone (its method called by a driver on
-scratch; `PanelPagesCheck` with `-Dpanel.tabs=services`), or the whole harness on the gate box where no section is named (S, L, I, K1,
+scratch; `PanelPagesCheck` with `-Dpanel.tabs=` its tab), or the whole harness on the gate box where no section is named (S, K1,
 E10). Reds are the FAIL lines.
 
 | id | the mutant | section | red |
@@ -177,8 +177,8 @@ E10). Reds are the FAIL lines.
 | S2 | the narrowest stage amber whatever it served (main's) | PanelPagesCheck | 2 |
 | S3 | Safety's figures by the list's level (`verdictOf()`) | PanelPagesCheck | 3 |
 | S4 | the power story without what the month delivered | PanelPagesCheck | 2 |
-| L1 | WAITING ON GROUND red always (main's) | PanelPagesCheck | L1R |
-| I1 | "trucks short" amber always (main's) | PanelPagesCheck | I1R |
+| L1 | WAITING ON GROUND red always (main's) | PanelPagesCheck, land | 2 |
+| I1 | "trucks short" amber always (main's) | PanelPagesCheck, infrastructure | 2 |
 | E1 | the insured maximum is the struck cap ($0 before a month) | OpeningPoliciesCheck 8 | 6 |
 | E2 | the payroll's words whatever the wage bill | OpeningPoliciesCheck 8 | 16 |
 | E3 | the seniors' words with none | OpeningPoliciesCheck 8 | 4 |
