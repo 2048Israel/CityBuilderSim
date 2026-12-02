@@ -1,7 +1,7 @@
 # UX17, EIF1, EDL1: the alert row from one verdict, the first month's cards, the map's lit checks
 
 The queue's rows UX17, EIF1 and EDL1 are done here and come out with it. Cut from 47a920150 (0.9.246), merged with 3f045f47b
-(0.9.247), 73ec4f53b (0.9.248) and 62a04e49b (0.9.249; `MapHooksCheck` keeps UX7's 14 before this batch's 15 to 17). One commit a row. Interface, words and checks; the model's rules, saves and dials are as they were (one pure method
+(0.9.247), 73ec4f53b (0.9.248), 62a04e49b (0.9.249; `MapHooksCheck` keeps UX7's 14 before this batch's 15 to 17) and 222cb4ea1 (0.9.250). One commit a row. Interface, words and checks; the model's rules, saves and dials are as they were (one pure method
 added: `Unemployment.insuredCapAt()`, the arithmetic `advanceMonth()` had, which it now calls).
 
 ## 1. UX17: what one verdict is, and what reads it
@@ -236,6 +236,10 @@ Three ways, each on its own:
   harnesses that own the rows, whole, on the laptop one at a time (the box held by DM5's gate): `AlertsCheck` (with the colleges'
   fixture), `NeedsBarCheck`, `OpeningPoliciesCheck` (356 OK), `MapHooksCheck` (UX7's 14 and this batch's 15 to 17 together),
   `PanelPagesCheck` (all four tabs): each exit 0, no FAIL line. The pick on it (42 harnesses) did not reach the box before DM5's gate.
+- REV-UX17 (Codex, at 9a9460d29): SHIP, no findings.
+- On the merge with 0.9.250 (DM5: `DistrictPlan`, `MapCheck`, the map's plan): `--fast` green, and `MapHooksCheck` whole again, green
+  (section 15 stands on `MapCheck`'s coast and `DistrictPlan`). MSB1 still stands there: the same 6 x 6 iron site twice in district
+  (4, -5)'s `siteList()` (a probe on scratch: 1,685 sites, one twice).
 - No conservation, save or Kept check is loosened; no harness's assertion was changed but by adding to it. No ensemble (the interface).
 
 ## 8. For the manual
