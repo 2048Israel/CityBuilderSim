@@ -1143,6 +1143,31 @@ The seed-zero baseline is still unstarted while its controller's protected
 window remains closed until 05:30; its original 4,000-month horizon,
 complete checks and four-hour admission/run budget remain intact.
 
+The shared remote main ref then advances to `76d154f91`, adding only
+`QUEUE.md`'s KBQ1 record and its brief. Merge `03c9985f7` adopts those
+publisher records without editing them on LQ2. Executable source is
+unchanged, so the preceding green fast result still applies; the protected
+publication files match that main parent.
+
+### Final matched control admitted after boot
+
+The default-world B0 control starts after the protected window opens:
+actual Java PID **34688**, born **05:36:49**, admitted at **43.8918%**
+committed memory. Captured outer Bash PID is **17460**, its budget 14,400
+seconds; Java's observed wrapper parent is **1808**. Root execution session
+is 19408. The exact actual command and process metadata are retained in
+`seed0-command.txt` in the control output and root's
+`target/LQ2-main-equivalent-seed0-java.*` / `*-lineage.json`.
+
+It uses the same detached 052 inputs and frozen overlay as B1 and B_Rdm,
+both LQ2 and RB2 off, TODAY founding, seed 0, 4,000 months and the default
+world. The official study runner and all month/audit/layout/reload/final
+money/save checks remain intact. No heap, horizon, observation phase or
+check changes. Its result is not accepted and its economic ratios are not
+computed while it is live. Only the actual closed third control, with
+native status, full data and source-specific finding guards proved, can
+complete the baseline spread verdict.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
