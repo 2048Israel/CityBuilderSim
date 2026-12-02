@@ -36,9 +36,38 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — successor checkpoint, integrated 0.9.252, 2026-12-02
+### What is next — successor checkpoint, integrated 0.9.253, 2026-12-02
 
-Current integrated main is `53211b7ee` (0.9.252, UX12; prior251 e7c11341a).
+Current integrated main is `1ab71eed3` (0.9.253, SFP1; prior25253211b7ee).
+LATEST09:00: normal252853 is TERMINAL native2/wrapper4,6610OK/2FAIL:
+late6PAPER0/6 and lasting-panel-line0 after its oldTerm10 matures. All its
+PIDs/session71498 ended; reportnowexists atnormal252-1/report.md. Historical
+9/11 keysG and2R, not a current green Kept harness. Source binding quotes
+weren't logged. This is the same uncased late played-city fixture, not a
+diagnosed model/cash/cap defect.
+Search actual mutation is COMPLETE onbox: native6/wrapper4,6643OK/6FAIL,
+414.4s; OLDgrowth124→124R, other6oldSearchlawsG; inventory4R+caused-id1R.
+All122issue and122holdercash guardsG, no lost native IDs, no latePAPERred
+on that box execution. Its detailed15-line report isfault-search/run-1/
+report.md; source/resources stable, all jobs ended. No current normal0 or
+retirement is inferred from this deliberate negative run.
+Root diff review corrected an UNRUN late-panel prototype: successful sales
+must not add repricing diagnostics; both long setup lines must be noncallable;
+all6PAPER must sell again before the original per-class line choices. Saved
+current pre253 candidate SHAfeeeecbb726cd157b38ff1596d20ba2f60a325bcf2a85dfa3
+fa183d647af15bf, preservingall730oldcalls,732declared. Native entry funding
+is UNPROVED. Backup/properpatch inmerge253, source/diff/audit inkept-late-panel.
+Main253review/fast0complete; commitwholemerge thenreapplyitsdisjointWIPand
+run current candidate. Source1abaddsone newHT1-H paper-premise key, so ledger
+now70(10mended/37retired/1RTS1/22open), all69oldfullrows unchanged. Separate
+Search-growth key remainsoutside that ledger. Newkeysource is saved under
+merge253/new-owned-key.txt; do not lose it at handoff.
+RootONLYlivejobcurrentlyBankprivate252call2, sourcec5ONLYrunner7c94/env12f0,
+session35702; call1fullwrapper0, call2started12:52:14Z. Exactper-key/native
+receipts still need a helper review; no Bankretirement until3actualgreens.
+No own source/model/runner changes outside ROOTKept WIP; private bank must
+stayfrozen while ROOTmerges. Older paragraphs below are chronology, not live
+process instructions; supersede their ACTIVE/PENDING statements by this block.
 Bank/economy cores remain HO1 `3f045f47b` (0.9.247); the earlier
 successor integration `67858c6ca` was `0b0ed123e` (0.9.245).
 The first retirement checkpoint was pushed at `587005e56`; latest notes
@@ -1623,6 +1652,28 @@ One wrapper is launched: controller Bash1206519/Windows42048, timeout14400s
 child1206561/Windows31604, session68350. Immutable source/hash/runner/PID
 receipts are under `resume-baselines/KeptCheck/current80-baseline/`. This
 one call is now terminal; its complete native1 result is recorded above.
+
+### SFP1 main integration — 0.9.253
+
+Starter mail20261202-074734-342-orchestrator-2648 read/done: main1ab71eed3,
+AP12ALLdry/gate thenWM2's80 onbox; merge atnextmerge, nootherorderchange.
+AtasafeROOTboundary allKeptjobsended; Bank remainsseparatec5private. Save
+exactfeeeWIP+properpatch, restoreONLYROOTKept, merge1abinto44c. Threegenerated
+conflicts dials/harnesses/mapREADME take main thenregenerate. No source conflict.
+Source review `merge253-review.txt`: SectorFlow powerSold home-revenue row,
+AuctionChart draw/tooltip/resize caching andKept AU1/row/formatter controls;
+no nativecashwriter/Game/simulation/save/schema67/ID/monthorder change. All8
+completedharnesses andLongPlaytest/factories unchanged. No defaultraceequivalence
+isinferred; incomingKept'sown-cityauctionwatchadds6sharedgmonths and canmove
+playedfixtures. Newreflection routes resolveinspectedexistingUI/records,
+nonewrepositorylaunchroute; strict80fencesremainrequired. All69oldownedrows
+unchanged;70thpaperpremiseat5386joinsHT1-H andisaddedOPEN tothekeyledger.
+
+Mergedcommittedsource --fast TERMINAL0, session80994/controllerWindows38804/
+timeout27416ended; logs/commits/PIDs/compiledKeptsource inmerge253. WIPremains
+unprovedandoutsidecommit. Reapplyallnonintersectinghunksafterwholemergecommit,
+retainingmain'snewcases/labels, thencurrentnativeproof. No ownedproduction
+model/UI/runnerchange, noensemble orversion/tagchange.
 
 ### UX12 main integration — 0.9.252
 
