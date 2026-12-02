@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UX17, the alert row from one verdict (with EIF1 and EDL1) — 2026-12-01, ready, see docs/queue/UX17-notes.md
 
