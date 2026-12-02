@@ -72,6 +72,28 @@ No saved field, format, key, restore path or enum order changes. Existing
 BankRulesCheck's native/missing-key save checks remain intact; the named
 save/load/continuation checks and gate supply the old-save regression coverage.
 
+Final BankRulesCheck on `295d30663`: **0 failures**, all old laws, all three
+same-month fixtures and the positive foreign-owner rescue green. The full
+Households audit (month, both stocks, both flows, own, residual, detail and all
+figures) matches across the settlement to the bit. All 19 foreign gross/net
+readings match to the bit. The final `--fast` passed (compile 3 s, maps/Stale/tree).
+
+| caused fall | month | principal before call | cap / funded after | repaid | deferred |
+|---|---:|---:|---:|---:|---:|
+| peg break | 6 | 1037.849299754513 | 389.766393787152 | 648.082905967361 | 0 |
+| peg break, short reserves | 6 | 1037.849299754513 | 389.766393787152 | 169.378625197727 | 478.704280769635 |
+| foreign debt revaluation | 18 | 11628.746931361415 | 11469.453916237697 | 159.293015123718 | 0 |
+
+The short-reserve case holds total principal 868.470674556786: its deferred
+part is still owed, not forgiven. In the funded peg case month 7 now opens on
+389.766393787152 and pays only that month's further 4.807890309658.
+Final measured month 6: **0.090874 s**, versus main **0.113485 s** (19.9% less).
+Short-reserve and dollar cases measured 0.095182 s and 0.091807 s. These are
+single local measures under other builders' load, not a hard speed benchmark;
+an earlier branch sample read 0.177749 s. No timing bound was changed.
+The actual final compile took 108 s, local admission 75% committed; logs
+`target/WM2-BankRulesCheck.txt` and `target/WM2-BankRulesCheck.log`.
+
 ## For the manual
 
 The central bank calls a shortfall caused by the month's foreign repricing in
