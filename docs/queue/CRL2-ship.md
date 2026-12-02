@@ -1,5 +1,4 @@
 <!-- gate-run: C:/Users/Jerus/AppData/Local/Temp/cbs-gate-CRL2-yKmFRHsc -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — CRL2, the data credits left open — 2026-12-02, ready, see docs/queue/CRL2-notes.md
 The Credits page now names the historical tables and modern calibration sources, their terms, reference
