@@ -590,7 +590,7 @@ public class HoldersCheck {
             // three it was written for, and no piece of paper held a world sliver in the fixture until the city that founds
             // with a staffed yard let the auction allot the world a bit (0.1 of the 5,602.5 owed here).
             for (String k : new String[] {"householdPrincipal", "centralBankPrincipal", "firmPrincipal", "worldPrincipal", "settleDue",
-                    "issueYield", "issueDiscount", "bankDiscount", "householdDiscount", "centralBankDiscount", "firmDiscount",
+                    "issueYield", "issueDiscount", "bankDiscount", "householdDiscount", "centralBankCostDiscount", "firmDiscount",
                     "worldDiscount", "unsettledDiscount"}) d.remove(k);   // BK2: each holder's own discount, six keys in place of the one pool (discountLeft)
         }
         // ...and the sectors' array as it was before their paper was appended (CD2, slice 4).

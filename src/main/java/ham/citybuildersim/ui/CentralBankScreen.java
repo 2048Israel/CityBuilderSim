@@ -491,8 +491,8 @@ final class CentralBankScreen {
         List<Node> rows = new ArrayList<>();
         ratio(rows, cb.equity(), "Equity, of its assets", of(cb.equity(), assets), cb.equity() < 0 ? Palette.BAD : Palette.TEXT_LABEL,
                 "What it owns past what it owes, over everything it owns.");
-        ratio(rows, cb.getPaperHeld(), "Its paper, of its assets", of(cb.getPaperHeld(), assets), Palette.TEXT_LABEL,
-                "The city's paper it holds, at face, over everything it owns.");
+        ratio(rows, cb.getPaperCarried(), "Its paper, of its assets", of(cb.getPaperCarried(), assets), Palette.TEXT_LABEL,
+                "The city's paper it holds, as it carries it (at amortised cost), over everything it owns.");
         ratio(rows, cb.getVault(), "The vault, of its assets", of(cb.getVault(), assets), Palette.TEXT_LABEL, null);
         ratio(rows, cb.getAdvancesToTreasury(), "Its advances, of the ceiling", Double.isNaN(ceiling) ? "—" : share1(ceiling), Palette.TEXT_LABEL,
                 "What it has advanced the treasury over the most the treasury may owe it.");
@@ -664,11 +664,12 @@ final class CentralBankScreen {
         return card(cardHead(Icons.COIN, Palette.MONEY, "ITS BOOK AT MARKET",
                         "What the market would pay today for every piece it holds, against what the treasury owes it. The months "
                                 + "left are the average of its pieces', weighted by their face.", null),
-                cardLine("At face, as it carries it", m(cb.getPaperHeld()), null),
+                cardLine("As it carries it, at amortised cost", m(cb.getPaperCarried()), null),
                 cardLine("At market, what the market would pay", m(ledger.centralBankMarketValue()), null),
-                cardLine("The mark: market less face", mv(mark), something(mark) && mark < 0 ? Palette.BAD : null),
+                cardLine("The mark: market less what it carries", mv(mark), something(mark) && mark < 0 ? Palette.BAD : null),
                 cardLine("Months left, on average", monthsLeft(ledger.centralBankMonthsLeft()), null),
-                muted("It carries the paper at face. The mark is not booked, so it is not in the equity on the balance sheet."));
+                muted("It carries the paper at amortised cost: its face, and the premium it paid over face earned off over the "
+                        + "paper's life. The mark is not booked, so it is not in the equity on the balance sheet."));
     }
 
     /** BOUGHT AND SOLD THIS MONTH: what it paid for paper and from whom, what it sold, what the paper paid it, and the gains: the lines there is something on. */
