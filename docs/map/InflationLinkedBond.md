@@ -41,7 +41,7 @@
 
 **Uses:** [Debt](Debt.md) (1), [Game](Game.md) (1)
 
-**Used by (12):** [BookDesk](BookDesk.md), [Borrowing](Borrowing.md), [CapitalGainsCheck](CapitalGainsCheck.md), [DebtManager](DebtManager.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [IssueCapCheck](IssueCapCheck.md)
+**Used by (13):** [BookDesk](BookDesk.md), [Borrowing](Borrowing.md), [CapitalGainsCheck](CapitalGainsCheck.md), [DebtManager](DebtManager.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [IssueCapCheck](IssueCapCheck.md), [KeptCheck](KeptCheck.md)
 
 ## Constants
 

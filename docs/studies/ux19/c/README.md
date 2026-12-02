@@ -16,15 +16,21 @@ mockup's, not the interface; the yellow one says which mockup it is and where it
 ## The picks
 
 Jerus saw mockups 1 to 11 at 09:4x on 2 December and approved every starred one: "ok this is good, yes do the
-recommended". The redrawn Finances hub (9 and 10) is his pick over today's tidied (1 and 2), which will not be
-built. Mockups 12 to 17 came after; the star is his default for them. No other screen here had a choice real
-enough for a second drawing, so the brief, `docs/queue/UX22.md`, has no letters to swap.
+recommended". At 10:2x every pick was made ("And yes rec"): the starred mockups are built everywhere, and both
+model changes (the fund's What it earns, the floor under the vault) are built. The redrawn Finances hub (9 and 10)
+is the hub; today's tidied (1 and 2) will not be built. The brief, `docs/queue/UX22.md`, writes each screen as
+decided.
 
 What moves between tabs is `moves.md`, one row a thing: where it was, where it goes, why, and the mockup that
 draws it. Each mockup that moves something says so in its white label.
 
 He added (the same message): sectors and banks keep a Statement view, an accounting statement one click from the
 picture. Here that is the commercial bank's books (mockup 16) and the central bank's (mockup 17).
+
+And at 10:2x: "By pictograms you know i mean diagrams like sankeydiagrams or similar right?" Mockups 18 and 19 are
+Sankeys, drawn by the kit's `sankey()` (`lib/set.js`), which is UX24's drawer in the mockups' terms:
+`docs/queue/UX24.md` is one Sankey drawer for every flow, ahead of UX22. Every band is a figure a public getter
+gives; where the model does not keep a flow, the mockup says so and the brief names the read-only getter.
 
 ## The screens
 
@@ -93,8 +99,11 @@ Each: today's pages in `pictures/`, the mockups, what changed in one line, the p
 
 - Today: 186, 187, 190 (`--big`, `--young`), 191 (`--big`).
 - `mock-11-bank-books` (big, ★), the picture view: Profit, Balance sheet and Capital & owners become one
-  page with jump chips: the waterfall read down, the sheet as two bars, both capital ratios on the model's
-  lines, its owners and its record docked.
+  page with jump chips: the waterfall read down, the sheet (as two bars here, as a Sankey in mockup 18), both
+  capital ratios on the model's lines, its owners and its record docked.
+- `mock-18-bank-sankey` (big, ★), the sheet as a Sankey, in the two bars' place. What it shows: where the
+  commercial bank's money comes from and where it is. Every band is a line of `bankSheet`; the bank stands at
+  its TOTAL ASSETS, the loans at their gross; the allowance is a closing band; a year ago is docked.
 - `mock-16-bank-statement` (big, ★), the Statement view behind the same page's switch: the statement of profit
   or loss and the statement of financial position side by side, every line of today's
   (`SectorStatements.bankIncome`, `bankSheet`), with subtotals, totals and this month against the last and a year
@@ -131,7 +140,12 @@ Each: today's pages in `pictures/`, the mockups, what changed in one line, the p
 - `mock-14-trade` (young, ★): the three gauges a shock is judged on become the verdict. The month across the
   edge, as steps, and what we trade, as bars, come onto the overview. Four doors replace six tabs, and the
   partners are docked.
-- The town: its vault is empty and two of the three gauges are red.
+- `mock-19-trade-sankey` (big, ★, Wide), What we trade as Sankeys. What it shows: what the city sold and bought
+  abroad this year, good by good, and to and from whom, every ribbon a cell of `PartnerTrade`'s year; the month's
+  river beside it, on the same drawer. The model does not keep the month's goods by nation (the brief names
+  `PartnerTrade.monthCells()`), and the partners' month does not foot to the balance of payments ($106.8B sold
+  by nation against $103.6B of exports), so the two are drawn apart.
+- The town: its vault is empty and two of the three gauges are red; the city trades with five nations.
 
 ### Trade › The vault and the $
 
@@ -159,7 +173,9 @@ Mockup 16's lines are not on a picture: today's page draws the bank's sheet as a
 one toggle away. They were read on scratch by a small driver, not in the tree. It plays the playtest's city to
 the same month, with the same earth and world files, and prints `SectorStatements.bankIncome` and `bankSheet`
 row by row. Its totals are 186's and 187's: interest $680M, profit $408M, kept $220M, $157.4B a side. It
-corrected one transcribed figure: deposits from abroad a year ago were $74.2B.
+corrected one transcribed figure: deposits from abroad a year ago were $74.2B. Mockup 18 draws the same sheet.
+Mockup 19's figures come from the same driver on the same month, printing `ForeignAccounts`' month,
+`Sectors.TradeByGood` and `PartnerTrade`'s snapshot: its 28 year cells are `mock-19-data.js`.
 
 The map grounds are UX1's (`docs/studies/ux1/mockups/lib/ground-town.png`, `ground-city.png`), the town and a big
 city of an earlier main: they are the ground only, and no figure is read off them.
@@ -170,7 +186,7 @@ city of an earlier main: they are the ground only, and no figure is read off the
 - `lib/`: UX1's kit as UX15 copied it (`frame.css`, `frame.js`, the strip as UX2 builds it, with today's figures);
   `icons.js` read again from `ui/Icons.java` by UX1's `icons2js.py` (207 icons on 0.9.253); `set.css` and
   `set.js`, this set's pieces (the verdict, the head, the doors, the ladder, the standing orders, the docked card,
-  the gauge, the list row, the statement).
+  the gauge, the list row, the statement, the Sankey).
 - `pictures/`: today's pages used, from `ui.PagePictures`.
 - To render one: Edge headless from PowerShell, `--headless=new --disable-gpu --hide-scrollbars
   --user-data-dir=<a scratch folder> --window-size=1920,1080 --screenshot=<png> file:///<html>`. Without its own
@@ -185,22 +201,28 @@ stroke) and sit in `lib/set.js`; the brief adds the ones the picks use to `Icons
 | icon | what it marks | where |
 |---|---|---|
 | `RIGHT`, `BACKC` | a row's chevron, the panel's back | every mockup (the kit) |
-| `CALENDAR` | a date: what falls due, History's door | 1, 2, 3, 4, 5, 7, 12, 13 |
+| `CALENDAR` | a date: what falls due, History's door, a year ago | 1, 2, 3, 4, 5, 7, 12, 13, 18 |
 | `ROLL` | the rollover | 1, 2, 9, 10 |
 | `LIFEBUOY` | a rescue: the bank's, the fund's, when the bank fails | 1, 2, 6, 9, 10, 11 |
 | `CEILING` | a ceiling or a cap | 1, 2, 9, 10, 13 |
-| `GLOBE` | the currency, the world | 1, 2, 3, 4, 9, 10, 14, 15 |
+| `GLOBE` | the currency, the world | 1, 2, 3, 4, 9, 10, 14, 15, 18 |
 | `CANDLES` | the bond market | 1, 2, 4, 5, 7, 9, 10 |
-| `PIE` | owners, shares of a whole | 3, 5, 7, 11 |
+| `PIE` | owners, shares of a whole, the Picture view | 3, 5, 7, 11, 16, 17, 18 |
 | `SEARCH` | the holdings' search box | 5, 6 |
 | `ARROW_IN`, `ARROW_OUT` | money in and money out of the city | 6, 11, 14, 15 |
 | `THERMO` | inflation | 12 |
 | `HANDSHAKE` | trust | 12 |
 | `VAULT` | the vault of reserves | 3, 12, 13, 14, 15 |
 | `PERCENT` | the policy rate's dial | 1, 2, 3, 5, 12, 13 |
-| `LAYERS` | a stack or a floor: lines on lines, the vault's floor | 3, 15 |
+| `LAYERS` | a stack or a floor: lines on lines, the vault's floor, off the sheet | 3, 15, 18 |
 | `MAPTINT` | a map tint | 8 |
 
-## Its row in the queue
+A good's icon is its own where the set has one, as mockups 14 and 19 draw them (`BRICKS`, `CROISSANT`,
+`TRACTOR`, `BOTTLE`, `INGOT`, `GIRDER`, `GEAR`, `VAN`, `HAM`, `APPLE`, `LEAF`, `COW`, `FUEL_PUMP`, `OIL_CAN`,
+`HEAP`, `LOGS`, `WOOD_PELLETS`, `PAPER`, all in `Icons` today). `Icons.ofGood` learns them; today it draws `FOOD`
+for every good it does not name.
 
-    | UX22 | After UX14 and UX18: Finances, the Bank, the central bank and Trade redrawn to UX19C's picks (Jerus, 12-02): the hub as the city's balance sheet, one page each for the position, the book, the fund, the bank's books and the vault and the $, the Bank's switch (the commercial bank, the central bank, the bond market moved from Finances), the dials as one home for the rate and the currency, the Statement view kept; two model changes (the fund's What it earns, the floor under the vault) | [UX22](docs/queue/UX22.md) |
+## Its rows in the queue
+
+    | UX24 | Ahead of UX22: one Sankey drawer for every flow (UX19C, Jerus 12-02 10:2x, "diagrams like sankeydiagrams"): Sankey (pure) and ui/SankeyPane through Kept, SankeyCheck (every width sums to the figures it splits, within a cent or a unit), Trade's river and the Operations card moved onto it | [UX24](docs/queue/UX24.md) |
+    | UX22 | After UX24, UX14 and UX18: Finances, the Bank, the central bank and Trade redrawn to UX19C's picks (Jerus, 12-02): the hub as the city's balance sheet, one page each for the position, the book, the fund, the bank's books and the vault and the $, the Bank's switch (the commercial bank, the central bank, the bond market moved from Finances), the dials as one home for the rate and the currency, the Statement view kept, the bank's sheet and Trade's goods by partner as Sankeys; two model changes (the fund's What it earns, the floor under the vault) | [UX22](docs/queue/UX22.md) |

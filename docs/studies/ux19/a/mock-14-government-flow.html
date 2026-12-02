@@ -1,0 +1,64 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 14: Government, the month as a flow (a Sankey), the young town</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN, on: 'government', showNeeds: true, groundX: 120,
+  alerts: [['ROADS', 'bad', 1], ['POPULATION', 'bad', 1], ['TRADE', 'bad', 1], ['LEAVE', 'bad', 2], ['POLICY', 'warn', 1], ['BANK', 'warn', 1], ['EXCHANGE', 'warn', 1]], alertsLeft: 652 });
+
+const IN = ['#5aa9ff', '#2f7fd6', '#8cc4ff', '#1f5fa8', '#bcdcff', '#5f7189'], OUT = ['#f0883e', '#e3b341', '#f17cb0', '#c9703a', '#d9b26a', '#5f7189'];
+const flow = sankey({ w: 532, h: 318, padL: 146, padR: 166, gap: 5, nodeW: 9,
+  cols: [
+    [{ id: 'bt', label: 'Business tax', fig: '$33.7k', v: 33.7, c: IN[0], ic: 'OFFICES' }, { id: 'cg', label: 'Capital gains', fig: '$15.3k', v: 15.3, c: IN[2], ic: 'EXCHANGE' },
+     { id: 'st', label: 'Sales tax', fig: '$9,690', v: 9.69, c: IN[3], ic: 'SHOPS' }, { id: 'pt', label: 'Property tax', fig: '$6,264', v: 6.264, c: IN[4], ic: 'HOMES' },
+     { id: 'wt', label: 'Wage tax', fig: '$3,723', v: 3.723, c: IN[4], ic: 'STAFF' }, { id: 'cb', label: 'Central bank', fig: '$25.6k', v: 25.6, c: IN[1], ic: 'BANK' },
+     { id: 'ui', label: 'Utility income', fig: '$431', v: .431, c: IN[5], ic: 'UTILITIES' }, { id: 'hf', label: 'Healthcare fees', fig: '$371', v: .371, c: IN[5], ic: 'HEALTH' },
+     { id: 'sf', label: 'School fees', fig: '$297', v: .297, c: IN[5], ic: 'EDUCATION' }],
+    [{ id: 'in', label: 'Taken in', fig: '$95.4k', v: 95.376, c: '#5aa9ff', lab: 'r' }, { id: 'xg', label: 'Exchange gain', fig: '$16.6k', sub: 'no cash', v: 16.6, c: '#5f7189', lab: 'b' }],
+    [{ id: 'int', label: 'Interest', fig: '$26.9k', v: 26.9, c: OUT[0], ic: 'BOND' }, { id: 'edu', label: 'Education', fig: '$11.1k', v: 11.1, c: OUT[1], ic: 'EDUCATION' },
+     { id: 'food', label: 'Food assistance', fig: '$10.6k', v: 10.6, c: OUT[2], ic: 'FOOD' }, { id: 'rep', label: 'Repairs', fig: '$10.4k', v: 10.4, c: OUT[3], ic: 'WRENCH' },
+     { id: 'hc', label: 'Healthcare', fig: '$9,107', v: 9.107, c: OUT[4], ic: 'HEALTH' }, { id: 'pen', label: 'Pensions', fig: '$5,706', v: 5.706, c: OUT[4], ic: 'CANE' },
+     { id: 'ei', label: 'EI', fig: '$3,887', v: 3.887, c: OUT[4], ic: 'COIN' }, { id: 'sur', label: 'Surplus', fig: '+$34.2k', figC: '#3fb950', sub: 'the budget’s result', v: 34.2, c: '#3fb950', ic: 'SAFE', icC: '#3fb950' }]],
+  links: [
+    ...['bt', 'cg', 'st', 'pt', 'wt', 'cb', 'ui', 'hf', 'sf'].map(id => ({ s: id, t: 'in', v: { bt: 33.7, cg: 15.3, st: 9.69, pt: 6.264, wt: 3.723, cb: 25.6, ui: .431, hf: .371, sf: .297 }[id] })),
+    ...[['int', 26.9], ['edu', 11.1], ['food', 10.6], ['rep', 10.4], ['hc', 9.107], ['pen', 5.706], ['ei', 3.887]].map(([t, v]) => ({ s: 'in', t, v, c: OUT[0] })),
+    { s: 'in', t: 'sur', v: 95.376 - 77.7, c: '#3fb950' }, { s: 'xg', t: 'sur', v: 16.6, c: '#5f7189', hatch: true }] });
+const tabs = ptabs([['GOVERNMENT', 'Overview', '+$34.2k', true], ['COIN', 'Revenue', '$95.4k in'], ['BANKNOTE', 'Spending', '$77.7k out'], ['REPORTS', 'Output', '$4.32M/yr']], MO);
+const step = (k, v, s, col) => `<div class="tl" style="flex:1"><div class="top">${k}</div><div class="v" style="color:${col}">${v}</div><div class="s">${s}</div></div>`;
+const arrow = `<div style="display:grid;place-items:center;color:#5f7189;flex:none">${icon('RIGHT', 16, '#5f7189')}</div>`;
+const src = (ic, n, v, share, col) => r(ic, n, '', track(share / .353, col), v, '', (share * 100).toFixed(1) + '%', col);
+
+const body = `
+  ${hero('The budget, this month', '+$34.2k', 'surplus', '$95.4k taken in, $77.7k paid out, and +$16.6k gained on the foreign debt as the money moved',
+    [['Twelve months', '−$2.33M', '', 'bad'], ['Owed', '$6.55M', '152%'], ['Tax take', '38.8%', 'of GDP'], ['Rated', 'AAA', '']], MO)}
+
+  <div class="alarms" id="a1">
+    <div class="alarm bad" style="align-items:flex-start"><div class="ic">${icon('SAFE', 19, '#ff8a80')}</div><div class="t"><b>−3.6 years</b>of revenue held: the government is broke
+      <small>it owes $6.55M, 152% of a year’s GDP; twelve months ran a $2.33M deficit, 54.1% of GDP. Nothing to give back: the three ways back show only to a city that holds more than it needs.</small>
+      ${wealthScale(.03)}</div><div class="go">${icon('FINANCES', 13, '#9fb0c3')}Finances ›</div></div>
+    ${alarm('info', 'BANK', '−$8k', 'without two lines that are not tax', 'the central bank’s remittance, $25.6k, and the exchange gain, $16.6k, which was no cash', ['Revenue', ''])}
+  </div>
+
+  ${grp('EXCHANGE', 'One month, three counts', '<span class="link">the bridge, line by line, wide ›</span>', `
+    <div class="row" style="gap:6px;align-items:stretch" id="g1">
+      ${step('Earned', '+$10.4k', 'the strip’s figure', '#9be9a8')}${arrow}
+      ${step('Surplus', '+$34.2k', 'the budget', '#9be9a8')}${arrow}
+      ${step('Banked', '+$18.4k', 'the cash, $417k → $435k', '#9be9a8')}</div>
+    <div class="chips">${cp('+ remittance <b>$25.6k</b>')}${cp('+ exchange gain <b>$16.6k</b>')}${cp('+ gains tax <b>$15.3k</b>')}${cp('4 more')}</div>`, MO, 'g1w')}
+
+  ${grp('COIN', 'The month, as a flow', '$95.4k in, $77.7k out', `<div class="card" style="padding:8px 2px 0" id="g2">${flow}</div>
+    <div class="row" style="gap:10px;margin-top:4px">${key([['money in', IN[0]], ['money out', OUT[0]], ['the result', '#3fb950'], ['no cash', '#5f7189']])}<span style="flex:1"></span>${lk('Revenue')}${lk('Spending')}</div>`, MO)}
+
+  <div class="fold" id="g5">${icon('BANK', 15, MO)}<b>Central bank</b> owes $0 of a $832k ceiling, 6.0 months of revenue<span style="flex:1"></span>${lk('Bank')}</div>
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['Government'], tabs, body }) +
+  note(660, 120, '<b>1 · One result on top.</b> The budget’s result is the head; the year’s deficit, the debt, the tax take and the rating sit beside it. Today the page opens wide over the map with five tiles; here it is a panel page.') +
+  note(660, 238, '<b>2 · The alarms where the eye goes.</b> Broke, with what it owes, the year’s deficit and one scale from broke to hoarding; the three ways back are offered only to a city that can afford them. Then what the surplus leans on: without the remittance and the exchange gain the month runs short.') +
+  note(660, 372, '<b>3 · Three counts, one line.</b> Earned (the strip), the budget’s surplus and the cash banked, left to right, the largest steps between them as chips: the page no longer shows three results side by side unexplained.') +
+  note(660, 506, '<b>4 · The month as a flow (Jerus, 12-02: “diagrams like sankey diagrams”).</b> Each tax and income on the left, into what was taken in; out to every line of spending and to the budget’s result. The exchange gain, which was no cash, joins the result alone: the surplus is $34.2k where cash in less cash out is less. One scale, money in blue and out amber, every line its icon. It takes the place of mockup 9’s two bars; Revenue and Spending keep the rows. The lines are the budget’s own (GovernmentScreen’s, through the model’s getters); nothing is summed in the screen.') +
+  note(660, 960, '<b>UX19A mockup 14 · Government, the month as a flow (★, built on mockup 9).</b> The young town, July 1909, month 115: $95.4k taken in from nine lines, $77.7k out on seven, a $34.2k surplus a third of it no cash.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('.hero', 1); ringAt('#a1', 2); ringAt('#g1w', 3); ringAt('#g2', 4, 2);  });
+</script></body></html>

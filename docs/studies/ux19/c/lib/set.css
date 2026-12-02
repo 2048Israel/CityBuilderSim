@@ -157,3 +157,16 @@
 .st.t > span { border-top: 1px solid #4a5f7a; border-bottom: 3px double #5f7189; font-weight: 700; padding: 3px 0 2px; font-size: 11px; letter-spacing: .02em; }
 .st.m { color: var(--soft); font-style: italic; }
 .st.r { color: var(--bad); }
+
+/* the Sankey (UX24's drawer) */
+.sk { position: relative; }
+.sk > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.skl { position: absolute; transform: translateY(-50%); font-size: 11px; line-height: 1.25; color: var(--text); white-space: normal; }
+.skl > div { display: flex; gap: 4px; align-items: flex-start; }
+.skl > div.l { justify-content: flex-end; }
+.skl > div > svg { flex: none; margin-top: 1px; }
+.skl b { font-weight: 500; font-size: 11px; color: var(--text); white-space: nowrap; }
+.skl small { display: block; font-size: 10px; color: var(--soft); }
+.skl.cl, .skl.cl b { color: var(--soft); font-style: italic; }
+.skh { position: absolute; top: 0; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--spent); white-space: nowrap; }
+.skl.halo > div { background: rgba(21,33,48,.92); padding: 1px 5px; border-radius: 4px; }
