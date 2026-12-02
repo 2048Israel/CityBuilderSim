@@ -693,6 +693,57 @@ PlanCheck and GameVersion. A static helper comparison checks the incoming
 player/observer and money/save paths before the two-run proof. The
 temporary proof wrapper is not part of this merge or its committed source.
 
+The portable cancellation guard then completes normally with exit 0:
+`same-plant-cancel-standalone-green-*`, compile 139 seconds, final child
+admission 79.4543%. Its independent NEW quote is 22.4166667 months and
+the card date is 472; credited capacity is OLD zero/NEW one. Both real
+fixture premises, both capacity laws and cash/principal/progress/cancel
+invariants pass. The earlier "runtime owed" checkpoint is superseded by
+this result, not by an inferred timeout or an unexecuted source review.
+
+DM5's static comparison (`dm5-static-review.txt` under the helper's kept
+target) finds no incoming player/deciding/action, economic quote, money,
+passiveObserver, saved-schema or SAVE_FORMAT change. DistrictPlan changes
+map-box relocation, including avoiding resource fields; LongPlaytest
+changes layout-watch classification/counters and mine sent-on counting.
+Map/log bytes are not claimed identical. The merged own-model files
+AutoBuilder, BuildingManager and BuildAdvice remain byte-identical to the
+helper's intended model (`ddde-parent-model-identity.json`).
+
+The first Windows OFF telemetry call passes functionally, but `--here`
+omits the canonical per-child admission property. Its OFF data remains
+diagnostic evidence. Its queued ON call is stopped before the AllChecks
+JVM or city starts; the MSYS descendants require separate cleanup by
+their captured numeric IDs, each verified by creation time and the owned
+proof command. No other session's process is stopped. ★ Supply the
+existing cbs.admit shell and parallel=1 explicitly even with --here, then
+repeat both calls; the final child hook records a fresh under-80 reading.
+
+The corrected **same-Windows, fresh-JVM OFF and ON calls both exit 0**
+on merged model `2b849904c`, source feature `8fc04d669`, series
+`final-2b849904c-r2-20261202`. OFF compiles in 254 seconds including
+admission waits; ON compiles in 12 seconds. Each retains exactly 23
+clean audited scored rows for literal m2–24 and forwards 23 before/23
+after callbacks to the prior observer, restoring its identity. ON adds
+exactly one unplayed m1 row (audit explicitly unavailable), and exactly
+46 complete water rows: before m1–23 and after m2–24. All requested fields
+and policy/seed/phase keys pass. `Files.mismatch` reports **-1** for both
+raw primary CSV and retirement streams; no normalization is used.
+Primary SHA256 is
+`a5ede84eea4aa5773f469227d4ec6815b07e8423670227c5721abb89899138c6`;
+retirements are
+`f0730856909944bf3a0dec4e8622ab59ab5edc83884199b1ed7bdcdc266b04cc`.
+Final proof source, source hashes, controller/PID/admission records,
+driver/compile/suite logs and raw sidecars are kept in `target/sw3/`,
+under `passive-{off,on}-r2-2b849904c*`; the wrapper's source is
+`Sw3InitialTelemetryCheck-final-source.java`. The temporary registry is
+restored hash-exact, the owned temporary source/map removed, and temporary
+generated-doc changes preserved separately then restored for final
+regeneration. The helper receives the JVM slot only after both calls end.
+This bounded passive proof is not the final reviewed ensemble or a new
+baseline. Full owning greens, remaining changed-law mutations, the final
+named suite/fast check, stranger SHIP and the 80-town run are still owed.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
