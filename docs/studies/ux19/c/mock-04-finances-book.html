@@ -1,0 +1,113 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 4: Finances, the book, the young town</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.line { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 9px 12px 9px; position: relative; }
+.line.on { background: #13263d; border-color: var(--money); box-shadow: 0 0 0 3px rgba(90,169,255,.12); }
+.line .t { display: flex; align-items: center; gap: 9px; }
+.line .nm { font-size: 13.5px; font-weight: 600; }
+.line .nm small { display: block; font-size: 10.5px; font-weight: 400; color: var(--soft); margin-top: 1px; }
+.line .fv { margin-left: auto; text-align: right; font-family: PlexMono; font-size: 16px; font-weight: 500; }
+.line .fv small { display: block; font-family: Plex; font-size: 10px; color: var(--soft); font-weight: 400; }
+.life { position: relative; height: 6px; border-radius: 3px; background: #1b2a3c; margin: 9px 0 4px; }
+.life i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #33506f; }
+.life b { position: absolute; top: -4px; width: 3px; height: 14px; border-radius: 2px; background: #e6edf3; }
+.lf { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--spent); font-family: PlexMono; }
+.nums { display: grid; grid-template-columns: repeat(4, 1fr) 1.35fr; gap: 6px; margin-top: 7px; align-items: end; }
+.nums .mini { font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase; }
+.nums .mono { font-size: 13px; }
+.shut { text-align: right; }
+.shut .mono { font-size: 14px; font-weight: 500; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN, on: 'finances', showNeeds: true, needsList: NEEDS_TOWN, alerts: MARKS_TOWN });
+
+// The four lines, 176-finances-the-book-every-piece-wide.png: [icon, colour, name, kind and sale, months gone of 240, left,
+// face, coupon, price, yield, worth, closing at fair ($ thousands, its share), on].
+const LINES = [
+  ['GLOBE', '#8b6fe0', '3% US$ bond, Jan 1920', '20-year, in dollars · sold Jan 1900', 114, '10y 6m', '$129k', '3.00%', '114.06', '1.55%', '$147k', -18.2, '-14.1%'],
+  ['BOND', M, '3⅞% Mar 1923', '20-year · sold Mar 1903 · reopened', 76, '13y 8m', '$1.03M', '3.88%', '73.15', '6.92%', '$754k', 252.6, '+25.1%'],
+  ['BOND', M, '3⅛% Nov 1925', '20-year · sold Nov 1905 · reopened', 44, '16y 4m', '$2.59M', '3.13%', '63.87', '6.79%', '$1.65M', 666.3, '+28.7%'],
+  ['BOND', M, '6¾% Jan 1928', '20-year · sold Jan 1908 · reopened', 18, '18y 6m', '$2.80M', '6.75%', '98.51', '6.89%', '$2.76M', 193.6, '+6.6%', 'on']];
+const card = ([ic, col, nm, sub, gone, left, face, cpn, price, yld, worth, shut, pct, on]) => `<div class="line ${on || ''}">
+  <div class="t"><div class="ib" style="width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:${col}22;flex:none">${icon(ic, 17, col)}</div>
+    <div class="nm">${nm}<small>${sub}</small></div><div class="fv">${face}<small>face</small></div></div>
+  <div class="life"><i style="width:${gone / 240 * 100}%"></i><b style="left:calc(${gone / 240 * 100}% - 1px)"></b></div>
+  <div class="lf"><span>sold</span><span style="color:#9fb0c3">${left} left</span><span>due</span></div>
+  <div class="nums">
+    <div><div class="mini">coupon</div><div class="mono">${cpn}</div></div>
+    <div><div class="mini">price</div><div class="mono">${price}</div></div>
+    <div><div class="mini">yield</div><div class="mono">${yld}</div></div>
+    <div><div class="mini">worth</div><div class="mono">${worth}</div></div>
+    <div class="shut"><div class="mini">closed now, at fair</div><div class="mono ${shut < 0 ? 'bad' : 'good'}">${shut < 0 ? '-' : '+'}$${Math.abs(shut).toFixed(1)}k <span style="font-size:11px">${pct}</span></div></div></div></div>`;
+
+// Where each line sits on the curve: today's zero curve (the 10-year 6.97%, the 30-year 6.50%), and each line by what it has left.
+const TICKS = [.25, 1, 2, 5, 10, 20, 30, 40, 50], CW = 300, CH = 116, X0 = 30, Y0 = 8;
+const xOf = y => { for (let i = 1; i < TICKS.length; i++) if (y <= TICKS[i]) return X0 + (i - 1 + (y - TICKS[i - 1]) / (TICKS[i] - TICKS[i - 1])) * CW / 8; return X0 + CW; };
+const yOf = r => Y0 + (15 - r) / 15 * CH;
+const CURVE = [[.25, 12.4], [1, 10.6], [2, 9.1], [5, 7.6], [10, 6.97], [20, 6.85], [30, 6.5], [40, 6.45], [50, 6.4]];
+const DOTS = [[10.5, 1.55, '#8b6fe0', 1], [13.7, 6.92, M], [16.3, 6.79, M], [18.5, 6.89, '#fff']];
+const curve = `<svg width="360" height="140" viewBox="0 0 340 140" style="flex:none">
+  ${[0, 5, 10, 15].map(r => `<line x1="${X0}" x2="${X0 + CW}" y1="${yOf(r)}" y2="${yOf(r)}" stroke="#1f2f43"/><text x="${X0 - 5}" y="${yOf(r) + 3}" fill="#5f7189" font-size="9" text-anchor="end" font-family="PlexMono">${r}%</text>`).join('')}
+  ${TICKS.map(t => `<text x="${xOf(t)}" y="${Y0 + CH + 13}" fill="#5f7189" font-size="9" text-anchor="middle" font-family="PlexMono">${t < 1 ? '3m' : t + 'y'}</text>`).join('')}
+  <path d="${CURVE.map(([t, r], i) => (i ? 'L' : 'M') + xOf(t).toFixed(1) + ' ' + yOf(r).toFixed(1)).join(' ')}" fill="none" stroke="#e3b341" stroke-width="1.8"/>
+  ${DOTS.map(([t, r, c, hollow]) => `<circle cx="${xOf(t)}" cy="${yOf(r)}" r="4.2" fill="${hollow ? 'none' : c}" stroke="${hollow ? c : '#0f1722'}" stroke-width="${hollow ? 1.8 : 1.2}"/>`).join('')}
+  <text x="${xOf(18.5) - 6}" y="${yOf(6.89) - 9}" fill="#e6edf3" font-size="9.5" font-family="Plex" text-anchor="middle">6¾% 1928</text>
+  <text x="${xOf(10.5) - 8}" y="${yOf(1.55) + 3}" fill="#b9a6f5" font-size="9.5" font-family="Plex" text-anchor="end">the dollar paper</text></svg>`;
+
+document.body.insertAdjacentHTML('beforeend', panel(['Finances', 'The book'], `
+  <div id="s1">${head([
+    ['Owed, at face', '$6.55M', '4 lines · 152% of GDP', '', 'SCROLL'],
+    ['Worth today', '$5.31M', 'on today\'s curve · carried $6.41M', '', 'CANDLES'],
+    ['Coupon', '$26.1k', 'a month, in cash', '', 'CALENDAR'],
+    ['To close with', '$435k', 'in cash, as a buyback is paid', 'warn', 'COIN']])}</div>
+
+  <div id="s2" class="group">
+    <div class="sec">Every line <span>by when it falls due · a click opens its page</span>
+      <span class="r"><span class="seg s" style="width:230px;display:inline-flex"><div class="on">Due</div><div>Face</div><div>Closing</div></span></span></div>
+    ${LINES.map(card).join('')}
+    <div class="row" style="justify-content:space-between;padding:2px 4px 0;font-size:12px">
+      <span class="soft">The book: carried less worth, what closing it all at fair would book</span>
+      <span class="mono good" style="font-size:15px;font-weight:500">+$1.09M <small style="font-size:11px">+17.1%</small></span></div>
+  </div>
+
+  <div id="s3" class="card" style="padding:9px 12px 6px">
+    <div class="sec">Where each line sits on the curve <span>by years left</span><span class="r">a point on it moves the worth $545k</span></div>
+    <div class="row" style="gap:6px;align-items:flex-start">${curve}
+      <div class="key" style="flex-direction:column;align-items:flex-start;gap:5px;margin-top:14px;font-size:10.5px">
+        <span style="--c:#e3b341">today's curve</span><span style="--c:#5aa9ff">a bond</span><span style="--c:#8b6fe0">hollow: paper abroad</span>
+        <span class="mini" style="margin-top:6px;line-height:1.35">Face less worth, what the price saves against what is owed: <b class="mono" style="color:#e6edf3">+$1.24M</b></span></div></div>
+  </div>
+`));
+
+// The line's page and its ticket, docked: 206-finances-line-wide.png and 207-finances-close-wide.png.
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s4" class="dock" style="left:652px;top:118px;width:400px">
+  <div class="dh">${icon('BOND', 16, M)} 6¾% JAN 1928 · CLOSE IT <span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="dbody">
+    ${head([['Face', '$2.80M', '18y 6m left'], ['Worth', '$2.76M', '98.51 per 100'], ['Carried', '$2.95M', '105.43 per 100'], ['Coupon', '$15.8k', 'a month']], 4)}
+    <div><div class="sec" style="margin-bottom:6px">What closing it books <span>against what the books carry</span></div>
+      ${lrow([null, GOOD, 'At fair', 'what the book\'s desk shows', '+$194k', '+6.6%', 'good'], true)}
+      ${lrow([null, BAD, 'At the holders\' asks', 'the reverse auction\'s own: households ask $1.32M over fair', '-$1.13M', '-38.2%', 'bad'])}</div>
+    <div><div class="sec" style="margin-bottom:6px">How much face</div>
+      <div class="chips">${pchip('a quarter', 'k')}${pchip('a half', 'k')}${pchip('all on offer', 'on k', null, '$2.80M')}${pchip('what the cash pays', 'k', 'COIN', 'new')}</div></div>
+    <div>
+      ${lrow(['SCALES', '#5aa9ff', 'From the bank', 'its capital ratio 29.0% to 30.9%', '$1.42M', 'for $1.44M face'], true)}
+      ${lrow(['HOMES', '#2ec4b6', 'From households', 'they ask the most', '$2.66M', 'for $1.36M face'])}
+      ${lrow([null, M, 'The price', 'the stop 224.875, the average 145.670 a 100; fair 98.513', '<b>$4.08M</b>'])}</div>
+    <div><div class="row" style="justify-content:space-between;font-size:11px;margin-bottom:4px"><span class="soft">The treasury pays it in cash</span><span class="mono bad">$435k of $4.08M · 11%</span></div>
+      <div style="height:8px;border-radius:4px;background:#3a1d1c"><i style="display:block;height:100%;width:10.7%;border-radius:4px;background:${BAD}"></i></div></div>
+    <div class="mini" style="line-height:1.4">It stops $15.8k a month of coupon; $4.08M borrowed again at the 18.5-year rate, 6.54%, would cost $22.2k: <span class="bad">$6,474 a month more</span>.</div>
+    <div class="row" style="gap:8px"><span class="btn" style="flex:1;justify-content:center;opacity:.5">Buy back $2.80M · pay $4.08M</span><span class="btn" style="opacity:.5">Call it · not callable</span></div>
+  </div></div>
+
+${note(1068, 120, '<b>1 · Four figures</b>, and the fourth is the cash a buyback is paid from: $435k, amber against a book worth $5.31M.')}
+${note(1068, 206, '<b>2 · Every line a card</b> with its kind’s icon, its life as a bar (sold, now, due), its four market figures, and what closing it at fair books, green or red. The table’s twelve columns open Wide.')}
+${note(1068, 334, '<b>3 · The curve, small:</b> today’s yield by years left and each line on it; the dollar paper hollow, on its own money’s curve.')}
+${note(1068, 436, '<b>4 · A line’s page and its ticket in one card.</b> Fair against the holders’ asks, side by side: today they are two pages apart, and the loss is on the second.')}
+${note(1068, 540, '<b>New choice: “what the cash pays”</b> sets the face to what the treasury’s cash buys at the holders’ asks, cheapest first. Today the ticket only refuses: “ask for less, or limit the price”.')}
+${note(1068, 990, '<b>UX19C mockup 4 · Finances › The book (★).</b> The young town, month 115, on 0.9.253: 176, 206 and 207 (wide). Drawn on the town: four lines, and the cash short of any buyback; the big city has one dollar bond.', 'pick')}
+`);
+rings([['#s1', 1, 5], ['#s2', 2], ['#s3', 3], ['#s4', 4, 4]]);
+</script></body></html>

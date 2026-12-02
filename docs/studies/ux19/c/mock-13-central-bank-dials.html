@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 13: the central bank's dials, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.rline { position: relative; height: 78px; margin: 2px 14px 0 54px; }
+.rline .ax { position: absolute; left: 0; right: 0; top: 38px; height: 4px; border-radius: 2px; background: #1b2a3c; }
+.rline .p { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.rline .p i { display: block; margin: 0 auto; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #0f1722; }
+.rline .p b { display: block; font-family: PlexMono; font-size: 11px; font-weight: 500; }
+.rline .p small { display: block; font-size: 9.5px; color: var(--soft); }
+.slider { position: relative; height: 6px; border-radius: 3px; background: #1b2a3c; margin: 12px 4px 4px; }
+.slider i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--money); }
+.slider b { position: absolute; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(90,169,255,.35); }
+.slider s { position: absolute; top: -5px; width: 2px; height: 16px; background: #e3b341; }
+.way { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.way div { border: 1px solid var(--control-edge); background: var(--control); border-radius: 8px; padding: 6px 7px; font-size: 11.5px; font-weight: 600; }
+.way div small { display: block; font-weight: 400; font-size: 9.5px; color: var(--soft); line-height: 1.2; margin-top: 2px; }
+.way div.on { background: #13263d; border-color: var(--money); color: var(--money-light); box-shadow: 0 0 0 2px rgba(90,169,255,.12); }
+.kv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.kv .mini { font-size: 9.5px; } .kv .mono { font-size: 13px; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'bank', showNeeds: true, needsList: NEEDS_CITY, alerts: MARKS_CITY, groundX: 600 });
+
+// Every rate in the city on one scale, 0 to 4.5%: Policy 113 (UX19D's figures-big-policy.md) and 193.
+const RX = v => (v / 4.5 * 100) + '%';
+const pt = (v, col, label, line, up) => `<div class="p" style="left:${RX(v)};top:${up ? 0 : 33}px">${up ? `<b style="color:${col}">${label}</b><small>${line}</small><i style="background:${col};margin-top:3px"></i>` : `<i style="background:${col}"></i><b style="color:${col};margin-top:3px">${label}</b><small>${line}</small>`}</div>`;
+const rline = `<div class="rline"><div class="ax"></div>
+  <div style="position:absolute;left:0;top:30px;font-size:10px;color:#ff9b94;transform:translateX(-100%);padding-right:4px;white-space:nowrap">◀ -5.64%</div>
+  ${pt(0, WARN, '0.00%', 'the rule', true)}${pt(.25, SOFT, '0.25%', 'the US', false)}${pt(1.11, '#fff', '1.11%', 'the dial', true)}
+  ${pt(2, GOOD, '2%', 'the target', false)}${pt(3, SPENT, '3.00%', 'neutral', true)}${pt(4.19, M, '4.19%', 'prime', false)}</div>`;
+
+document.body.insertAdjacentHTML('beforeend', panel(['Bank', 'The central bank', 'The dials'], `${bankSwitch(1)}
+  <div class="chips" style="margin-top:-4px">${pchip('The rate', 'on k', 'PERCENT')}${pchip('The rule', 'k', 'SCALES')}${pchip('The currency', 'k', 'EXCHANGE')}${pchip('Holdings', 'k', 'VAULT')}${pchip('Advances', 'k', 'CEILING')}${pchip('Reform', 'k', 'BANKNOTE')}</div>
+
+  <div id="s1" class="verdict warn" style="display:block;padding:10px 14px 8px">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><div class="vt">You hold the dial 1.11 points over the rule</div><span class="tag warn">by hand</span></div>
+    <div class="vs">Prices fall 1.1% a year; the rule wants -5.64% and the dial stops at 0%. Every rate in the city, on one scale:</div>
+    ${rline}
+  </div>
+
+  <div id="s2" class="card" style="padding:9px 12px 9px">
+    <div class="sec">${icon('PERCENT', 14, M)} The dial <span>the one number under every other rate</span><span class="r mono" style="font-size:17px;color:#e6edf3">1.11%</span></div>
+    <div class="row" style="gap:8px"><div class="seg s" style="width:220px"><div class="on">You set it</div><div>The rule sets it</div></div><span class="mini">the rule would set 0.00%</span></div>
+    <div class="slider"><i style="width:22.2%"></i><s style="left:0"></s><b style="left:calc(22.2% - 9px)"></b></div>
+    <div class="row" style="justify-content:space-between;font-size:9.5px;color:#5f7189;font-family:PlexMono"><span>0%</span><span>a step is 0.05% · the scale here 0-5%, 100% by the end chip</span><span>5%</span></div>
+    <div class="kv">
+      <div><div class="mini">THE CITY BORROWS</div><div class="mono">1.12%</div></div><div><div class="mini">SAVERS, NEXT MONTH</div><div class="mono">0.091%</div></div>
+      <div><div class="mini">PRIME</div><div class="mono">4.19%</div></div><div><div class="mini">HOUSEHOLDS SPEND</div><div class="mono">99.3%</div><div class="mini">of what they would at zero</div></div></div>
+  </div>
+
+  <div id="s3" class="card" style="padding:9px 12px 9px">
+    <div class="sec">${icon('SCALES', 14, M)} The rule <span>what it aims at, and how hard</span></div>
+    <div class="row" style="gap:10px;align-items:center"><span class="mini" style="width:64px">the target</span>
+      <div class="chips" style="gap:4px">${['0%', '1%', '2%', '3%', '4%', '5%'].map(c => pchip(c, c === '2%' ? 'on k' : 'k')).join('')}<span class="mini" style="align-self:center">to 20%, by half points</span></div></div>
+    <div class="row" style="gap:10px;align-items:center;margin-top:6px"><span class="mini" style="width:64px">how strictly</span>
+      <div class="seg s" style="flex:1"><div>Very loose</div><div>Loose</div><div class="on">Standard</div><div>Strict</div><div>Very strict</div></div></div>
+    <div class="mini" style="margin-top:6px">On target it sets 3.00%; at this inflation -5.64%, held at the 0% floor. Core inflation is -3.8%.</div>
+  </div>
+
+  <div id="s4" class="card" style="padding:9px 12px 9px">
+    <div class="sec">${icon('EXCHANGE', 14, M)} How the currency is set <span>moved here from Policy</span><span class="r">$468.69 per US$</span></div>
+    <div class="way">
+      <div class="on">Float<small>the market sets it</small></div><div>Lean<small>the vault sells against a fall</small></div><div>Band<small>free inside your edges</small></div>
+      <div>Peg<small>held at one rate</small></div><div>Gold<small>so many to an ounce</small></div></div>
+    <div class="row" style="gap:12px;margin-top:8px;font-size:11px">
+      <div style="flex:1"><span class="mini">WHO BUYS AT THE STRONG EDGE</span><div class="seg s" style="margin-top:3px"><div class="on">Central bank</div><div>The treasury</div></div></div>
+      <div style="flex:1;opacity:.55"><span class="mini">WHAT THE DIAL AIMS AT · waits for a band</span><div class="seg s" style="margin-top:3px"><div class="on">Inflation</div><div>Currency</div><div>A mix</div></div></div></div>
+    <div class="mini" style="margin-top:6px">Pegs have broken twice since founding. US$597k bought at an edge, all in new money.</div>
+  </div>
+
+  <div id="s5" class="card" style="padding:4px 12px">
+    ${lrow(['VAULT', M, 'Its share of the term paper', 'holds none · 0-100% by tens, set at once', '0%'], true)}
+    ${lrow(['CEILING', M, 'How far it advances the treasury', 'months of revenue: a ceiling of $206B', '6 months'])}
+  </div>
+`));
+
+// The market's path, moved from Finances' Your rate (175), and currency reform, moved from Policy (115).
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s6" class="dock" style="left:652px;top:118px;width:364px">
+  <div class="dh">${icon('CALENDAR', 16, WARN)} WHAT THE MARKET EXPECTS OF THE DIAL <span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="dbody">
+    <div style="display:flex;align-items:flex-end;gap:10px;height:74px;padding:0 6px">
+      ${[['today', 1.11], ['in a year', .15], ['in five', 0], ['settles', 0]].map(([k, v]) => `<div style="flex:1;text-align:center"><div class="mono" style="font-size:12px;margin-bottom:3px">${v.toFixed(2)}%</div>
+        <div style="height:${Math.max(2, v / 1.11 * 46)}px;border-radius:3px 3px 0 0;background:${k === 'today' ? '#fff' : WARN}"></div><div class="mini" style="margin-top:3px">${k}</div></div>`).join('')}</div>
+    <div class="mini" style="line-height:1.4">It expects cuts over the year and more after, and inflation to settle at -0.68%, not the 2% target: at 29% trust the rest is what the city has lived through. A dial held off the rule by hand is expected back to it in about 6 months.</div>
+  </div></div>
+
+<div id="s7" class="dock" style="left:652px;top:390px;width:364px">
+  <div class="dh">${icon('BANKNOTE', 16, M)} CURRENCY REFORM <span class="tag grey" style="margin-left:6px">moved from Policy</span><span style="flex:1"></span></div>
+  <div class="dbody">
+    <div class="small" style="line-height:1.4">A new dollar worth a round number of old ones; every price, wage, balance and debt restated at once. Nobody gains and nobody loses.</div>
+    <div><div class="row" style="justify-content:space-between;font-size:11px"><span class="soft">prices since founding</span><span class="mono">×31.9k <span class="soft">· unlocks at ×10</span></span></div>
+      <div style="height:7px;border-radius:4px;background:${M};margin-top:4px"></div></div>
+    <div class="seg"><div>10 to 1</div><div>100 to 1</div><div class="on">1,000 to 1</div></div>
+    <div class="row" style="gap:8px"><span class="mini" style="flex:1">$468.69 per US$ would read $0.47. Nothing happens until you confirm.</span><span class="btn">Reform the dollar…</span></div>
+  </div></div>
+
+${note(1032, 120, '<b>0 · One home for every dial.</b> The rate with its rule, the currency’s five ways and reform come here from Policy (UX19D’s move); the market’s path from Finances. Policy keeps an alarm that links here.')}
+${note(1032, 218, '<b>1 · The verdict is the gap between the dial and its rule</b>, and every rate in the city on one line under it: the rule at the floor, the dial, the target, neutral, prime.')}
+${note(1032, 316, '<b>2 · The dial</b>: yours or the rule’s, and what it would do to four rates.')}
+${note(1032, 388, '<b>3 · The rule</b>: the target by half points, how strictly on five steps.')}
+${note(1032, 460, '<b>4 · The currency’s five ways as cards</b>, each a line of what it does; the two choices that only bite under a band are dimmed under a float.')}
+${note(1032, 524, '<b>5 · The holdings and the advances</b>, a line each with the setting.')}
+${note(1032, 584, '<b>6 · The market’s path, docked</b>: where it expects the dial in a year and in five.')}
+${note(1032, 644, '<b>7 · Reform, docked, with its confirm.</b> The 1,000 to 1 chip is drawn picked to show its line; today none is picked until you pick one.')}
+${note(1032, 990, '<b>UX19C mockup 13 · Bank › The central bank › The dials (★).</b> The big city, month 2,406, on 0.9.253: 175 and 193 (wide), Policy 113-115 (UX19D’s figures). Drawn on the city: its dial is held by hand; the young town’s is the rule’s.', 'pick')}
+`);
+rings([['#s1', 1], ['#s2', 2], ['#s3', 3], ['#s4', 4], ['#s5', 5], ['#s6', 6, 4], ['#s7', 7, 4]]);
+</script></body></html>

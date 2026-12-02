@@ -1,0 +1,97 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 17: the central bank's books, the Statement view, the young town</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.stc { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px 9px; }
+.st.n > span:first-child, .st.m > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st > span:first-child { min-width: 0; font-size: 11px; }
+.nil { font-size: 10.5px; color: var(--soft); margin-top: 5px; display: flex; gap: 6px; align-items: center; }
+.fade { height: 54px; overflow: hidden; position: relative; }
+.fade::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(16,25,36,0), rgba(16,25,36,.98)); }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN, on: 'bank', showNeeds: true, needsList: NEEDS_TOWN, alerts: MARKS_TOWN });
+
+// 195-bank-central-income-wide.png (young): CentralBankStatements.income, in $, this month | last month | change.
+const PL = [
+  ['h', 'Interest and gains earned'],
+  ['l', 'On its advances to the commercial bank, at the window', 25916, 25638, 278],
+  ['n', 'On its advances to the treasury', 0, 0, 0], ['n', 'Coupons on the city’s paper it holds', 0, 0, 0], ['n', 'Gains on its paper against face', 0, 0, 0],
+  ['g', 'Earned', 25916, 25638, 278],
+  ['h', 'Interest paid'], ['n', 'On the commercial bank’s reserves here', 0, 0, 0],
+  ['g', 'Paid', 0, 0, 0],
+  ['t', 'PROFIT FOR THE MONTH', 25916, 25638, 278],
+  ['h', 'What the month’s strike did with it'], ['n', 'Made good a loss carried from before', 0, 0, 0],
+  ['l', 'Owed to the treasury, paid at the next press', -25916, -25638, -278], ['n', 'A loss, carried to be made good from profit', 0, 0, 0],
+  ['t', 'KEPT BY THE CENTRAL BANK', 0, 0, 0],
+  ['h', 'For the record, outside the profit'],
+  ['m', 'Paid to the treasury this month: last month’s profit', 25638, 22075, 3563],
+  ['n', 'A loss still carried, before anything is remitted again', 0, 0, 0], ['n', 'The vault’s interest: kept in the vault, not remitted', 0, 0, 0]];
+
+// 196-bank-central-balance-sheet-wide.png (young): CentralBankStatements.sheet, in $ thousands, this month | a year ago | change | of assets.
+const BS = [
+  ['h', 'Assets'],
+  ['l', 'Advances to the commercial bank, at the window', 1069.2, 643.6, 425.6],
+  ['n', 'Interest on window advances, still to collect', 0, 0, 0], ['n', 'Advances to the treasury: what it has printed', 0, 0, 0],
+  ['n', 'The city’s paper it holds, at face', 0, 0, 0], ['n', 'Its paper the treasury bought back, still to settle', 0, 0, 0],
+  ['n', 'The vault: the foreign reserves, at the month’s rate', 0, 0, 0],
+  ['t', 'TOTAL ASSETS', 1069.2, 643.6, 425.6],
+  ['h', 'Liabilities'],
+  ['l', 'Reserves: the commercial bank’s account here', 1043.3, 678.7, 364.5], ['n', 'Currency in circulation', 0, 0, 0],
+  ['s', 'TOTAL LIABILITIES: M0', 1043.3, 678.7, 364.5],
+  ['h', 'Equity'],
+  ['l', 'Its equity: what it owns past what it owes', 25.9, -35.1, 61.1],
+  ['g', 'TOTAL EQUITY', 25.9, -35.1, 61.1],
+  ['t', 'TOTAL LIABILITIES AND EQUITY', 1069.2, 643.6, 425.6],
+  ['h', 'For the record'],
+  ['m', 'Of its equity: owed to the treasury at the next press', 25.9, 0, 25.9],
+  ['m', 'Of its equity: a loss carried, to make good from profit', 0, -35.1, 35.1],
+  ['n', 'The city’s paper it holds, at what the market would pay', 0, 0, 0], ['n', '…against face: the gain or loss the market shows, unbooked', 0, 0, 0]];
+
+// 197-bank-central-money-wide.png (young): CentralBankStatements.money, in $ thousands; its top only, the page scrolls to it.
+const MO = [['h', 'Money made'], ['l', 'The remittance: last month’s profit, to the treasury', 25.6, 22.1, 3.6], ['g', 'Money made', 25.6, 22.1, 3.6]];
+
+const nil = (n, open) => `<div class="nil">${icon(open ? 'DOWN' : 'RIGHT', 12, SOFT)} ${n} lines at nothing ${open ? 'shown, dimmed' : 'left off'}</div>`;
+
+document.body.insertAdjacentHTML('beforeend', panel(['Bank', 'The central bank', 'Its books'], `
+  <div id="s1" class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+    <div class="seg s" style="width:190px"><div>${icon('PIE', 13, SOFT)}&nbsp; Picture</div><div class="on">${icon('REPORTS', 13, M)}&nbsp; Statement</div></div>
+    ${pchip('Profit or loss', 'on')}${pchip('Financial position')}${pchip('Money')}<span style="flex:1"></span>${pchip('the change', 'on')}${pchip('% of assets', '', null, 'in Wide')}</div>
+
+  <div id="s2" class="stc">${stmt({ who: 'The central bank', title: 'Statement of profit or loss', when: 'For the month of July 1909', unit: 'in $, rounded',
+    cols: ['this month', 'last month', 'change'], rows: PL, dp: 0, widths: [62, 62, 50] })}${nil(8, false)}</div>
+
+  <div id="s3" class="stc">${stmt({ who: 'The central bank', title: 'Statement of financial position', when: 'As July 1909 closed', unit: 'in $ thousands, rounded',
+    cols: ['this month', 'a year ago', 'change'], rows: BS, every: true, widths: [62, 62, 50] })}${nil(8, true)}</div>
+
+  <div class="stc fade">${stmt({ who: 'The central bank', title: 'Money made and destroyed', when: 'For the month of July 1909', unit: 'in $ thousands, rounded',
+    cols: ['this month', 'last month', 'change'], rows: MO, widths: [62, 62, 50] })}</div>
+`));
+
+// Read as ratios, beside the statements today (195, 196): docked.
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s4" class="dock" style="left:652px;top:118px;width:330px">
+  <div class="dh">${icon('PERCENT', 16, M)} READ AS RATIOS <span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="dbody" style="gap:2px">
+    <div class="sec" style="margin:2px 0 2px">Its profit</div>
+    ${qrow('Return on its assets', '29.09%', 'a year')}
+    ${qrow('The window, of what it earned', '100.0%')}
+    ${qrow('Owed the treasury, of its profit', '100.0%')}
+    <div class="sec" style="margin:8px 0 2px">Its sheet</div>
+    ${qrow('Equity, of its assets', '2.4%')}
+    ${qrow('M0, of its assets', '97.6%')}
+    ${qrow('Reserves, of M0', '100.0%', 'no currency out')}
+    ${qrow('Its advances to the city, of the ceiling', '0.0%', '$0 of $832k')}
+  </div></div>
+
+${note(1000, 120, '<b>1 · Picture | Statement</b>, the switch every sector’s and bank’s books carry; chips jump to each statement. In the panel, the periods and the change; the share of assets is Wide’s, as today.')}
+${note(1000, 214, '<b>2 · The statement of profit or loss</b>, CentralBankStatements.income, as an accountant lays it: heads, lines, the group’s total over a rule, the profit and what was kept under a double rule, the brackets for what goes out.')}
+${note(1000, 346, '<b>3 · The statement of financial position</b>, CentralBankStatements.sheet: assets = liabilities + equity, a year ago beside it. Here its eight lines at nothing are shown, dimmed; folded, they are left off, as today.')}
+${note(1000, 482, '<b>4 · Read as ratios</b>, beside the statements today, docked.')}
+${note(1000, 540, '<b>The third, Money made and destroyed</b>, follows under the sheet (the page scrolls), in the same form.')}
+${note(1000, 618, '<b>Mockup 16 draws the commercial bank’s</b> in the same view, the panel wide. One drawing would not do: a central bank’s statement has its own lines (the strike, M0), and the brief keeps both.')}
+${note(1000, 990, '<b>UX19C mockup 17 · Bank › The central bank › Its books, Statement (★).</b> The young town, month 115, on 0.9.253: 195-197 (wide), every figure as today’s statements print it.', 'pick')}
+`);
+rings([['#s1', 1, 5], ['#s2', 2], ['#s3', 3], ['#s4', 4, 4]]);
+</script></body></html>

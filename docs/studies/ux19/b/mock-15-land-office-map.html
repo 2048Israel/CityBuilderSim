@@ -1,0 +1,106 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 15: the Land office, Buy ground on the map (the young town, B)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.ground { image-rendering: pixelated; }
+.best { display: inline-flex; align-items: center; font-size: 9.5px; letter-spacing: .05em; font-weight: 600; padding: 1px 6px; border-radius: 9px; color: #6fd08c; border: 1px solid #3fb95088; background: #3fb95018; }
+.buy { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 7px; background: #c94f86; color: #fff; font-weight: 600; font-size: 12px; white-space: nowrap; }
+.step { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--control-edge); border-radius: 7px; overflow: hidden; }
+.step span { width: 26px; height: 26px; display: grid; place-items: center; background: var(--control); font-family: PlexMono; }
+.step b { width: 30px; text-align: center; font-family: PlexMono; font-weight: 500; }
+.sides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.sides > div { border: 1px solid var(--control-edge); border-radius: 7px; padding: 4px 8px; font-size: 11px; color: var(--soft); background: var(--control); }
+.sides > div.on { border-color: #f17cb0; background: #f17cb014; color: var(--text); }
+.sides b { display: block; font-family: PlexMono; font-weight: 500; font-size: 12px; color: var(--text); }
+.sides > div.on b { color: #6fd08c; }
+.pr { display: grid; grid-template-columns: 24px 90px 1fr 96px 92px; gap: 0 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--edge); font-size: 11.5px; }
+.pr .n { font-family: PlexMono; font-weight: 600; }
+.pr .dry { height: 6px; border-radius: 3px; background: #2f6f8f; overflow: hidden; display: flex; }
+.pr .dry i { background: #a3c27a; }
+.pr .k { color: var(--soft); font-size: 10.5px; font-family: PlexMono; }
+.pr .p { text-align: right; font-family: PlexMono; }
+.pr .p small { display: block; font-family: Plex; color: #ff8a80; font-size: 10px; }
+.pr.top { background: #3fb95010; border-radius: 6px; }
+.vb { display: grid; grid-template-columns: 112px 1fr 92px; gap: 4px 8px; align-items: center; font-size: 11.5px; }
+.vb .t { height: 9px; border-radius: 3px; background: #ffffff0a; display: flex; overflow: hidden; }
+.vb .f { text-align: right; font-family: PlexMono; font-size: 11px; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ figures: TOWN19, on: 'land', showNeeds: true, needsList: NEEDS_TOWN19, needsOn: 'Land', alerts: MARKS_TOWN19 });
+toneStrip();
+// The map is today's (pictures/023-land--town.png), at 2.5 times, so the plots and their numbers are where the game draws them.
+const G = document.querySelector('.ground');
+G.style.backgroundImage = 'url(pictures/023-land--town.png)'; G.style.backgroundSize = '4800px 2700px'; G.style.backgroundPosition = '-1275px -840px'; G.style.clipPath = 'inset(0 0 0 636px)';
+const LD = '#f17cb0';
+// The west's five plots, as the Land office lists them (month 115): [plot, dry share, price a dry km², price, short].
+const row = (n, dry, km, price, short, top) => `<div class="pr ${top ? 'top' : ''}"><span class="n">${n}</span>
+  <div><div class="dry"><i style="width:${dry}%"></i></div><div class="k" style="margin-top:2px">${dry === 100 ? 'all dry' : dry + '% dry · ' + (100 - dry) + '% sea'}</div></div>
+  <span class="k">${km} a dry km²</span><span class="p">${price}${short ? `<small>short ${short}</small>` : ''}</span>
+  <span style="text-align:right">${top ? '<span class="buy">Buy</span>' : go('Fund it', null, LD)}</span></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Land office'])}
+  <div class="body" style="gap:9px">
+    <div class="ptabs"><div class="on">${icon('LAND', 14)} Buy ground</div><div>${icon('ZONING', 14)} Zoning <span class="small" style="margin-left:6px">from Policy</span></div></div>
+
+    <div id="s1">${figs([
+      ['Ground free', '0.112 km²', 'room for 151 houses<br>85.1% of the dry is built on', LD, 'warn'],
+      ['The city', '1.3 km²', '0.755 dry · 0.498 fresh<br>no sea', LD],
+      ['The cheapest', '$2.7M', 'a dry km², the west<br>of 23 plots offered', LD],
+      ['Treasury', '$435k', 'pays, at $1.2775 per US$<br>the vault US$0', LD]])}</div>
+
+    <div id="s2" class="word" style="--c:#3fb950;padding:7px 12px">${icon('TICK', 16, '#6fd08c')}
+      <div style="flex:1;min-width:0;font-size:12px"><b>No sector waits on ground.</b> <span class="small" style="font-size:11.5px">The best five plots would more than double the room: 151 houses to 344.</span></div></div>
+
+    <div id="s3" class="card" style="padding:9px 12px;border-color:#3fb95066">
+      <div class="row" style="gap:11px">${sq('LAND', LD, 38, 20)}
+        <div style="flex:1;min-width:0"><div class="row" style="gap:8px"><span style="font-weight:600;font-size:13.5px">Plot 22, the west</span><span class="best">BEST VALUE</span></div>
+          <div class="small" style="font-size:11.5px;margin-top:2px">0.0288 km², all dry · $2.7M a dry km²; the west's next is $23.8M</div></div>
+        <div class="mono" style="font-size:16px">$77,868</div><span class="buy">${icon('LAND', 13, '#fff')} Buy</span></div></div>
+
+    <div id="s4" class="card" style="padding:8px 12px">
+      <div class="row" style="gap:10px"><div class="h" style="flex:1">The best offers <span>the cheapest dry ground first, from every side</span></div></div>
+      <div class="row" style="gap:12px;margin-top:6px"><span class="step"><span>−</span><b>5</b><span>+</span></span>
+        <div style="flex:1"><span class="mono" style="font-size:15px">$404k</span> <span class="small">US$316k listed · 0.144 km²</span></div><span class="buy">${icon('LAND', 13, '#fff')} Buy the best 5</span></div>
+      <div style="display:flex;height:14px;border-radius:4px;overflow:hidden;margin-top:8px;gap:2px">
+        <i style="width:43.8%;background:#3fb950"></i>${[1, 2, 3, 4, 5].map(() => `<i style="width:10.8%;background:${LD}aa"></i>`).join('')}</div>
+      <div class="row" style="margin-top:4px;font-size:11px;color:var(--soft)"><span style="flex:1"><span style="color:#3fb950">■</span> free now 0.112 km² · 151 houses</span><span><span style="color:${LD}">■</span> after the five, 0.256 km² · 344 houses</span></div></div>
+
+    <div id="s5" class="card" style="padding:8px 12px 5px">
+      <div class="h" style="margin-bottom:6px">By side <span>each side's cheapest a dry km²; its plots are priced on the map</span></div>
+      <div class="sides"><div>North<b>$2.83M</b></div><div>East<b>$2.71M</b></div><div>South<b>$2.99M</b></div><div class="on">West · 5<b>$2.7M</b></div></div>
+      <div class="row" style="border-top:1px solid var(--edge);margin-top:7px;padding-top:5px;font-size:11px;color:var(--soft)"><span style="flex:1">the side\'s five plots wear their prices on the map; 24 has no room yet</span><span class="link">The list ›</span></div></div>
+
+    <div id="s6" class="card" style="padding:8px 12px">
+      <div class="h" style="margin-bottom:6px">What the ground is worth <span>a m², to the city, today</span></div>
+      <div class="row" style="gap:18px;font-size:11.5px"><span>the world asks <b class="mono">$2.77</b> <span class="small">US$0.195 × 1.10 × crowding 10.1</span></span>
+        <span>investors pay <b class="mono">$3.10</b> <span class="good mono">+$0.327</span></span></div>
+      <div class="vb" style="margin-top:7px"><span>the ground under a house</span><div class="t"><i style="width:44%;background:${LD}"></i><i style="width:56%;background:#5f7189"></i></div><span class="f">44% · $2,302</span>
+        <span>under a food plant</span><div class="t"><i style="width:4%;background:${LD}"></i><i style="width:96%;background:#5f7189"></i></div><span class="f">4% · $11.5k</span></div>
+      <div class="small" style="margin-top:3px"><span style="color:${LD}">■</span> the ground <span style="color:#5f7189">■</span> the build ($2,891 and $264k)</div></div>
+
+    <div id="s7" class="row" style="gap:8px;font-size:11.5px;padding:0 2px">${icon('ORE', 14, '#9fb0c3')}<span style="flex:1">Ore and oil: no deposit on the city's ground; of the world's 1.12 Pt of iron the city owns none</span></div>
+  </div></div>
+
+<div id="s8" style="position:absolute;left:702px;top:345px;font-size:11px;color:#e6edf3;background:#152130f0;padding:3px 8px;border-radius:6px;z-index:10">${icon('LAND', 12, LD)} the west's five, priced where they lie</div>
+<svg style="position:absolute;left:0;top:0;z-index:9" width="1920" height="1080"><path d="M948 400 L1028 455" stroke="#3fb950" stroke-width="2" fill="none"/><circle cx="1040" cy="455" r="13" fill="none" stroke="#3fb950" stroke-width="3"/></svg>
+<div class="mapcard up" style="left:702px;top:380px;width:246px;padding:5px 8px;z-index:10"><div class="row" style="gap:6px;font-size:11.5px"><b class="mono">22</b><span class="mono">$77,868</span><span class="best" style="margin-left:4px">BEST</span><span style="flex:1"></span><span class="buy" style="height:22px;padding:0 9px">Buy</span></div></div>
+<svg style="position:absolute;left:0;top:0;z-index:9" width="1920" height="1080"><path d="M948 450 L996 485" stroke="#f17cb0" stroke-width="2" fill="none"/><circle cx="1008" cy="485" r="13" fill="none" stroke="#f17cb0" stroke-width="3"/></svg>
+<div class="mapcard up" style="left:702px;top:430px;width:246px;padding:5px 8px;z-index:10"><div class="row" style="gap:6px;font-size:11.5px"><b class="mono">21</b><span class="mono">$685,105</span><span style="color:#ff8a80;font-size:10px;margin-left:4px">short $250k</span><span style="flex:1"></span><span class="btn" style="height:22px;white-space:nowrap;border-color:#f17cb066;color:#f17cb0">Fund it ›</span></div></div>
+<svg style="position:absolute;left:0;top:0;z-index:9" width="1920" height="1080"><path d="M948 500 L996 515" stroke="#f17cb0" stroke-width="2" fill="none"/><circle cx="1008" cy="515" r="13" fill="none" stroke="#f17cb0" stroke-width="3"/></svg>
+<div class="mapcard up" style="left:702px;top:480px;width:246px;padding:5px 8px;z-index:10"><div class="row" style="gap:6px;font-size:11.5px"><b class="mono">20</b><span class="mono">$812,570</span><span style="color:#ff8a80;font-size:10px;margin-left:4px">short $377k</span><span style="flex:1"></span><span class="btn" style="height:22px;white-space:nowrap;border-color:#f17cb066;color:#f17cb0">Fund it ›</span></div></div>
+<svg style="position:absolute;left:0;top:0;z-index:9" width="1920" height="1080"><path d="M948 550 L996 545" stroke="#f17cb0" stroke-width="2" fill="none"/><circle cx="1008" cy="545" r="13" fill="none" stroke="#f17cb0" stroke-width="3"/></svg>
+<div class="mapcard up" style="left:702px;top:530px;width:246px;padding:5px 8px;z-index:10"><div class="row" style="gap:6px;font-size:11.5px"><b class="mono">23</b><span class="mono">$859,687</span><span style="color:#ff8a80;font-size:10px;margin-left:4px">short $424k</span><span style="flex:1"></span><span class="btn" style="height:22px;white-space:nowrap;border-color:#f17cb066;color:#f17cb0">Fund it ›</span></div></div>
+<svg style="position:absolute;left:0;top:0;z-index:9" width="1920" height="1080"><path d="M948 600 L1028 575" stroke="#f17cb0" stroke-width="2" fill="none"/><circle cx="1040" cy="575" r="13" fill="none" stroke="#f17cb0" stroke-width="3"/></svg>
+<div class="mapcard up" style="left:702px;top:580px;width:246px;padding:5px 8px;z-index:10"><div class="row" style="gap:6px;font-size:11.5px"><b class="mono">19</b><span class="mono">$971,447</span><span style="color:#ff8a80;font-size:10px;margin-left:4px">short $536k</span><span style="flex:1"></span><span class="btn" style="height:22px;white-space:nowrap;border-color:#f17cb066;color:#f17cb0">Fund it ›</span></div></div>
+`);
+pins([['s1', 1], ['s3', 2], ['s5', 3], ['s8', 4]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1490, 470, '<b>B · The map carries the offers.</b> The same page as A (mockup 13) to its sides, but the plots leave the panel: each plot of the side picked wears its price and its button where it lies.') +
+  note(1490, 560, '<b>2 · The best buy and the best offers</b> stay at the top of the panel, as in A.') +
+  note(1490, 616, '<b>3 · The sides stay as chips;</b> a chip moves the map to its side and tags its plots. The list is one link away, for the player who wants it.') +
+  note(1490, 690, '<b>4 · For:</b> where a plot lies (beside the works, across the water) is half its worth, and today the panel and the map name it twice. <b>Against:</b> five tags hide the town they sit on, and a side of many plots crowds the map.') +
+  note(660, 1000, '<b>UX19B mockup 15 · The Land office on the map (B, the alternative to 13).</b> The young town, month 115.', 'pick'));
+</script></body></html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 7: the Bank, the commercial bank, the young town</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.rl { display: grid; grid-template-columns: 250px 1fr 56px; align-items: center; gap: 8px; height: 21px; font-size: 11.5px; }
+.rl .bar { height: 7px; border-radius: 3px; background: #1b2a3c; position: relative; }
+.rl .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.rl .mono { text-align: right; font-size: 12px; }
+.wl { display: flex; align-items: center; gap: 9px; padding: 6px 0; border-top: 1px solid rgba(36,53,74,.7); font-size: 12px; }
+.wl:first-child { border-top: 0; }
+.wl .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.wl small { display: block; font-size: 10.5px; color: var(--soft); }
+.wl .mono { margin-left: auto; font-size: 13px; text-align: right; white-space: nowrap; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN, on: 'bank', showNeeds: true, needsList: NEEDS_TOWN, alerts: MARKS_TOWN });
+
+// The ladder of its rates, 185-bank-commercial-wide.png: [name, line, rate, colour, tone].
+const RATES = [['What savers get', '-12.00 pts on policy', 0.0, '#2ec4b6'], ['The policy rate', 'the central bank\'s', 12.00, SOFT],
+  ['A loan\'s money', '+0.13 pts on policy', 12.13, M], ['Prime', '+0.59 pts · down 0.09', 12.71, M],
+  ['Seven borrowers', 'Retail and six more · Freight 12.86%', 12.81, B], ['Business Services', 'shut 26 months', 40.41, BAD, 'bad']];
+const rl = ([n, l, r, c, tone]) => `<div class="rl"><span class="${tone || ''}" style="white-space:nowrap">${n} <small style="font-size:9.5px;color:#5f7189">${l}</small></span>
+  <div class="bar"><i style="width:${r / 42 * 100}%;background:${c}"></i></div><span class="mono ${tone || ''}">${r.toFixed(2)}%</span></div>`;
+
+const sw = bankSwitch(0);
+
+document.body.insertAdjacentHTML('beforeend', panel(['Bank', 'The commercial bank'], `${sw}
+  <div id="s1" class="verdict good">${ring(29 / 40, 62, GOOD, '29.0%', 6)}
+    <div style="flex:1"><div class="vt">Healthy, and lending freely</div>
+      <div class="vs">Its capital is 29.0% of its risk-weighted book, over the 8.0% it aims for; past 10.5% it returns it to its owners.</div>
+      ${gauge(29 / 40, '#2c6b39', [[8 / 40, '8.0%', ''], [10.5 / 40, '', '10.5%']], 29 / 40)}</div></div>
+
+  <div id="s2">${head([
+    ['Profit', '$74.8k', 'this month · $648k a year', 'good', 'COIN'],
+    ['Return on equity', '67.97%', 'its owners want 12.50%', 'good', 'UP'],
+    ['Lent out', '$5.51M', '63% of it the city\'s paper', '', 'SCROLL'],
+    ['Deposits', '$3.21M', 'banked with it', '', 'SAFE']])}</div>
+
+  <div id="s3" class="card" style="padding:9px 12px 6px">
+    <div class="sec">${icon('ALERT', 14, WARN)} What to watch <span>its profit is the desk's, and the window funds it</span></div>
+    <div class="wl"><span class="dot" style="background:${BAD}"></span><div>Net interest, this month<small>earned $23.0k on its loans; the central bank's window cost $25.9k</small></div><span class="mono bad">-$2,873</span></div>
+    <div class="wl"><span class="dot" style="background:${GOOD}"></span><div>The trading desk<small>+$83.3k of it re-marking the shares it holds</small></div><span class="mono good">+$88.0k</span></div>
+    <div class="wl"><span class="dot" style="background:${BAD}"></span><div>Borrowed overnight<small>at the window's 12.25% a year</small></div><span class="mono bad">$1.07M</span></div>
+    <div class="wl"><span class="dot" style="background:${WARN}"></span><div>The desk's book<small>of the bank's equity, against a 50% cap · its largest, Restaurants, 79% of a 25% cap</small></div><span class="mono warn">142%</span></div>
+    <div class="wl"><span class="dot" style="background:${BAD}"></span><div>Money from abroad, leaving<small>0.4% of its funding · Trade's reserves</small></div><span class="mono bad">$11.5k</span></div>
+  </div>
+
+  <div id="s4">${doors([
+    ['REPORTS', 'Profit', '$74.8k', 'from what it earned to what it kept', M],
+    ['SCALES', 'Its books', '$6.95M', 'owns; owes $5.90M; its owners\' $1.05M', M],
+    ['BRIEFCASE', 'Lending', '$5.51M', 'lends freely · Business Services shut', B, 'warn'],
+    ['SAFE', 'Funding', '$3.21M', 'banked · the window $1.07M', M, 'bad'],
+    ['PIE', 'Capital & owners', '29.0%', 'held abroad, 100% · $8.26M', M],
+    ['CALENDAR', 'History', '33 of 114', 'months it lost money', M]], 3)}</div>
+
+  <div id="s5" class="card" style="padding:9px 12px 8px">
+    <div class="sec">The ladder of its rates <span>from the price of money to what a borrower pays, a year</span></div>
+    ${RATES.map(rl).join('')}
+  </div>
+`));
+
+// The desk, docked: 186-bank-commercial-profit-wide.png's trading desk.
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s6" class="dock" style="left:652px;top:118px;width:372px">
+  <div class="dh">${icon('CANDLES', 16, M)} ITS TRADING DESK <span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="dbody">
+    ${head([['Holds', '$1.45M', 'at the mark'], ['This month', '+$88.0k', 'its profit', 'good'], ['Re-marked', '+$83.3k', 'of it']], 3)}
+    <div><div class="row" style="justify-content:space-between;font-size:11.5px;margin-bottom:4px"><span>Its book, of the bank's equity</span><span class="mono warn">142% of a 50% cap</span></div>
+      <div style="position:relative;height:8px;border-radius:4px;background:#1b2a3c"><i style="display:block;height:100%;width:100%;border-radius:4px;background:${WARN}"></i><span style="position:absolute;left:35.2%;top:-3px;width:2px;height:14px;background:#fff"></span></div>
+      <div class="mini" style="margin-top:3px">the cap is the white mark; it sells down to it as the prices allow</div></div>
+    <div><div class="row" style="justify-content:space-between;font-size:11.5px;margin-bottom:4px"><span>Its largest, Restaurants</span><span class="mono warn">79% of a 25% cap</span></div>
+      <div style="position:relative;height:8px;border-radius:4px;background:#1b2a3c"><i style="display:block;height:100%;width:100%;border-radius:4px;background:${WARN}"></i><span style="position:absolute;left:31.6%;top:-3px;width:2px;height:14px;background:#fff"></span></div></div>
+    <div>
+      ${lrow([null, M, 'Dividends on what it holds', '', '$2,885'], true)}
+      ${lrow([null, M, 'Tendered into buybacks', '', '$1,843'])}
+      ${lrow([null, M, 'Bought from families leaving', 'the city', '$1,372'])}</div>
+    <div class="chips">${pchip('Restaurants', 'k', 'FOOD')}${pchip('Cement & Concrete', 'k', 'CUBE')}${pchip('Luxury Retail', 'k', 'LUXURY')}${pchip('Real Estate', 'k', 'HOMES')}${pchip('3 more', 'k')}</div>
+  </div></div>
+
+${note(1040, 120, '<b>0 · One Bank, one switch.</b> Today’s first page, a choice between two banks, goes: the tab opens on the commercial bank, and the switch at the top holds the central bank and the bond market, moved here from Finances.')}
+${note(1040, 208, '<b>1 · The verdict and its capital on one band:</b> 29.0% of its risk-weighted book, the minimum and the top of its band drawn (UX12’s green over target).')}
+${note(1040, 296, '<b>2 · Four figures</b>; what it lends says what most of it is: the city’s own paper.')}
+${note(1040, 368, '<b>3 · What to watch, where the eye goes.</b> Healthy on capital, but its profit this month is marks on shares it holds; its loans lost money against the window. Each line is today’s, coloured as today’s page colours it.')}
+${note(1040, 488, '<b>4 · Six doors for the six pages</b>, each with its one figure; the tabs go.')}
+${note(1040, 560, '<b>5 · The ladder as bars:</b> savers get nothing, every borrower pays prime, and the shut sector stands out.')}
+${note(1040, 648, '<b>6 · The trading desk, docked</b> from the Profit page: its book against its two caps, the cap a white mark.')}
+${note(1040, 990, '<b>UX19C mockup 7 · Bank › The commercial bank (★).</b> The young town, month 115, on 0.9.253: 184-190 (wide). Drawn on the town: its bank lives on its desk; the big city’s is mockups 8 and 11.', 'pick')}
+`);
+rings([['#s0', 0, 4, 'left'], ['#s1', 1], ['#s2', 2], ['#s3', 3], ['#s4', 4], ['#s5', 5], ['#s6', 6, 4]]);
+</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 12: what the city makes (today Government › Output), the young town</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN, on: 'sectors', showNeeds: true, groundX: 120,
+  alerts: [['ROADS', 'bad', 1], ['POPULATION', 'bad', 1], ['TRADE', 'bad', 1], ['LEAVE', 'bad', 2], ['POLICY', 'warn', 1], ['BANK', 'warn', 1], ['EXCHANGE', 'warn', 1]], alertsLeft: 652 });
+
+const C = ['#bcdcff', '#5aa9ff', '#2f7fd6', '#8b7fd6'];
+const body = `
+  ${hero('What the city makes', '$4.32M', 'a year', '$237k this month, $2,288 a head. Up 83.6% in twelve months after prices; 101.5% before them.',
+    [['This month', '$237k', ''], ['Real, a year', '▲ 83.6%', '', 'good'], ['A month, trend', '$360k', 'twelve-month'], ['Month on month', '+10%', 'annualised']], AREA.business)}
+
+  <div class="alarms" id="a1">
+    ${alarm('info', 'CRANE', '$179k', 'of this month’s $237k is construction put up', 'the town is building more than it makes: investment leads, the shops follow', ['Build', '', 'BUILD'])}
+    ${alarm('warn', 'TRADE', '−$24.0k', 'net exports: it buys more abroad than it sells', 'the builders bought $50.9k of materials abroad; the shops $5,814 of food', ['Trade', '', 'TRADE'])}
+  </div>
+
+  ${grp('REPORTS', 'This month, as one bar', 'consumption, investment, the government, trade', `<div class="card" style="padding:9px 12px" id="g1">
+    <div style="position:relative">${stack([[50.8, C[0]], [179, C[1]], [30.4, C[2]]], 14)}<span style="position:absolute;left:calc(91.1% - 1px);top:-4px;width:3px;height:22px;background:#fff;border-radius:2px;box-shadow:0 0 0 2px #0b1118"></span></div>
+    <div style="margin-top:4px">${key([['consumption $50.8k', C[0]], ['investment $179k', C[1]], ['government $30.4k', C[2]], ['the tick: GDP, $237k', '#ffffff']])}</div>
+    <div class="small" style="margin-top:4px">The bar runs $24.0k past the $237k: that much came from abroad or out of stock.</div></div>`, AREA.business)}
+
+  ${tiles([['SHOPS', 'Consumption', '$50.8k', 'the shops $37.1k, rent $13.7k', '', C[0]], ['CRANE', 'Investment', '$179k', 'construction $179k, stock +$297', '', C[1]]], 2)}
+  ${tiles([['GOVERNMENT', 'Government', '$30.4k', 'its own services, at cost', '', C[2]], ['TRADE', 'Net exports', '−$24.0k', 'exports $70.2k, imports $94.2k', 'warn', '#e3b341']], 2)}
+
+  ${grp('TRADE', 'Who buys abroad', '$94.2k of imports', `${rowsT([
+    r('BRICKS', 'The builders', 'materials', track(50.9 / 94.2, C[3]), '$50.9k', ''), r('BAG', 'Everyone else', '', track(37.5 / 94.2, C[3]), '$37.5k', ''),
+    r('FOOD', 'The shops', 'food', track(5.814 / 94.2, C[3]), '$5,814', '')])}`, AREA.business, 'g2')}
+
+  <div class="line" id="g3">${icon('EXPAND', 14, '#5aa9ff')}<span style="flex:1">The rolling year since 1901, in founding money, with the stack behind it</span>${lk('Open wide')}${lk('History')}</div>
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['Sectors', 'The economy'], tabs: '', body }) +
+  note(660, 112, '<b>G4 · Where this page lives.</b> ★ A: it leaves Government for Sectors, as Sectors’ first tab, “The economy”: what the city makes and who buys it, beside who makes it. Today it is Government › Output, and only one part of it, the government’s $30.4k, is the government’s. B, the alternative: it stays Government’s fourth tab, drawn the same. Government keeps the tax take against GDP.') +
+  note(660, 290, '<b>1 · One figure on top,</b> the year’s output, with the month, the real growth and the trend beside it.') +
+  note(660, 372, '<b>2 · What the figures say, as alarms:</b> construction is three quarters of the month; the builders’ materials make the trade deficit. Each opens where it is mended.') +
+  note(660, 474, '<b>3 · The month as one bar</b> and four tiles under it, each with its parts. The imports by who buys them, a row each (today a sentence under the net exports card).') +
+  note(660, 598, '<b>4 · The chart goes wide,</b> and to History: over the years is History’s, a line here.') +
+  note(660, 960, '<b>UX19A mockup 12 · what the city makes (G4 A ★, moved to Sectors).</b> The young town, July 1909, month 115: $237k this month, $179k of it construction.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('.pane .hero', 1); ringAt('#a1', 2); ringAt('#g1', 3); ringAt('#g3', 4); });
+</script></body></html>
