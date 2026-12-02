@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 4 - Policy, Wages: the floor on the wage line</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.wline { position: relative; height: 128px; margin: 4px 6px 0; }
+.wline .zone { position: absolute; top: 34px; height: 12px; }
+.wline .ax { position: absolute; left: 0; right: 0; top: 46px; height: 1px; background: #33465f; }
+.wline .m { position: absolute; top: 26px; width: 2px; height: 28px; margin-left: -1px; border-radius: 1px; }
+.wline .ml { position: absolute; font-size: 10.5px; white-space: nowrap; transform: translateX(-50%); text-align: center; line-height: 1.2; }
+.wline .ml b { font-family: PlexMono; font-weight: 500; font-size: 11.5px; display: block; }
+.wline .knob { position: absolute; top: 31px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 3px solid #0f1a26; margin-left: -9px; box-shadow: 0 0 0 2px #5aa9ff55; }
+.wline .zl { position: absolute; top: 18px; font-size: 9.5px; color: var(--spent); white-space: nowrap; }
+.near { display: flex; height: 16px; border-radius: 4px; overflow: hidden; gap: 2px; margin-top: 6px; }
+.near i { display: block; height: 100%; }
+.covers { display: flex; height: 14px; border-radius: 3px; overflow: hidden; gap: 1px; margin-top: 6px; position: relative; }
+.covers i { display: block; height: 100%; }
+</style>
+</head><body>
+<script>
+frame({ ground: 'city', figures: CITY, on: 'policy', showNeeds: true, needsList: NEEDS_CITY,
+  alerts: [['SCALES', 'bad', 1], ['ROADS', 'bad', 1], ['SECTOR', 'bad', 2], ['TRADE', 'warn', 1], ['POWER_POLE', 'warn', 1], ['FLASK', 'warn', 1], ['FOOD', 'bad', 1], ['CANE', 'bad', 1], '<div class="mark more">+9</div>'] });
+
+// The wage line runs $300k to $1.0M a month: every figure on it is the page's own (111).
+const X = v => ((v - 300) / 700 * 100).toFixed(2) + '%';
+const mk = (v, c, top, html, h = 28) => `<div class="m" style="left:${X(v)};background:${c};height:${h}px"></div><div class="ml" style="left:${X(v)};top:${top}px;color:${c}">${html}</div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+${panelOpen(['Policy', 'Wages'])}
+<div class="body" style="gap:10px">
+  <div class="figs f3" id="w0">
+    <div><div class="k">The floor</div><div class="v">$588k</div><div class="s">a month · $18 at founding prices</div></div>
+    <div><div class="k">Of the going rate</div><div class="v warn">85%</div><div class="s">binds in a glut, as now (9.2% idle)</div></div>
+    <div><div class="k">Paid the floor</div><div class="v">0</div><div class="s">nobody: unskilled work goes for $641k</div></div>
+  </div>
+  ${alarm({ sev: 'warn', ic: 'STAFF', big: '14,352', t: 'are paid within 10% of the floor', s: '53% of the workforce: every no-diploma post, at $641k; a floor past $641k reaches all of them', act: `<span class="act go">Who ›</span>` })}
+
+  <div class="card" id="w1">
+    <div class="h">The wage line <span>every wage that judges the floor, on one scale · drag the knob</span></div>
+    <div class="wline">
+      <div class="zone" style="left:0;width:${X(484)};background:repeating-linear-gradient(45deg,#1d2a3a 0 5px,#243246 5px 10px)"></div>
+      <div class="zone" style="left:${X(484)};width:calc(${X(692)} - ${X(484)});background:#4a3d16"></div>
+      <div class="zone" style="left:${X(692)};right:0;background:#4a2422"></div>
+      <div class="zl" style="left:4px">never binds</div>
+      <div class="zl" style="left:${X(492)};color:#e3b341">binds in a glut</div>
+      <div class="zl" style="left:${X(700)};color:#ff8a80">binds when hands are short</div>
+      <div class="ax"></div>
+      ${mk(366, '#9fb0c3', 58, '<b>$366k</b>one adult alone')}
+      ${mk(484, '#e3b341', 58, '<b>70%</b>of the going rate')}
+      ${mk(641, '#2ec4b6', 88, '<b>$641k</b>unskilled is paid', 58)}
+      ${mk(692, '#ff8a80', 58, '<b>$692k</b>the going rate')}
+      ${mk(905, '#a78bfa', 58, '<b>65%</b>the average wage')}
+      <div class="knob" style="left:${X(588)}"></div>
+      <div class="ml" style="left:${X(588)};top:0;color:#8fc5ff"><b>$588k the floor</b></div>
+    </div>
+    <div class="row small" style="margin-top:2px">${icon('MINUS', 13, C.soft)} ${icon('PLUS', 13, C.soft)} one step $16.4k · the dial runs $173k to $3.46M <span class="right">once wages walk there, about a year</span></div>
+    <div class="would">
+      <div class="k">Workers lifted</div><div class="v">0</div><div class="d">their pay −</div>
+      <div class="k">The payroll, a month</div><div class="v">$24.3B</div><div class="d">everyone above unchanged</div>
+      <div class="k">The city’s own payroll</div><div class="v">$2.12B</div><div class="d">a month</div>
+    </div>
+  </div>
+
+  <div class="card" id="w2">
+    <div class="h">What a full-time floor job pays for <span>covers 137%</span></div>
+    <div class="small">Take-home <b style="color:var(--text)">$500k</b> a month (15.0% off the payslip), against one adult living alone, <b style="color:var(--text)">$366k</b>:</div>
+    <div class="covers"><i style="width:42.4%;background:#5f7189"></i><i style="width:29.2%;background:#2ec4b6"></i><i style="width:1.6%;background:#e3b341"></i><i style="width:26.8%;background:#3fb950"></i></div>
+    <div class="legend"><div><b><i style="background:#5f7189"></i>$212k</b><span>rent</span></div><div><b><i style="background:#2ec4b6"></i>$146k</b><span>food</span></div>
+      <div><b><i style="background:#e3b341"></i>$7,670</b><span>fees</span></div><div><b><i style="background:#3fb950"></i>$134k</b><span>left over</span></div></div>
+    <div class="sub" style="margin-top:6px">Under 100% such workers share a home.</div>
+  </div>
+
+  <div class="card">
+    <div class="h">Against other nations <span>the floor over the average wage</span></div>
+    ${gauge([[.38, '#243246'], [.17, '#33465f']], [[.17, '#9fb0c3'], [.43, '#9fb0c3'], [.65, '#5aa9ff'], [.69, '#9fb0c3']],
+      [[.17, 'US 17%', 'c'], [.43, 'Canada 43%', 'c'], [.62, 'here 65%', 'r'], [.72, 'Costa Rica 69%', 'l']])}
+    <div class="sub" style="margin-top:6px">27 of the 33 nations sit at 38-55% (the OECD’s, shaded). It reads high because 94% of posts here are unskilled or diploma posts, paid near the floor; the line above is the one that says whether the floor bites.</div>
+  </div>
+
+  <div id="w3">
+    <div class="h" style="margin-bottom:6px">Tie the floor to <span>what moves it between your changes</span></div>
+    <div class="choices" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="choice on"><div class="radio"></div><div class="ttl">Prices<small>keeps what it buys · the default · in force</small></div></div>
+      <div class="choice"><div class="radio"></div><div class="ttl">The average wage<small>held at 65%: moves with pay</small></div></div>
+      <div class="choice"><div class="radio"></div><div class="ttl">Nothing<small>a dollar figure inflation wears down</small></div></div>
+    </div>
+  </div>
+  <div class="row small" style="padding:0 4px">${icon('SCHOOLHOUSE', 13, C.soft)} What every course pays against its cost, the ladder, is on Services › Education now <span class="link right">Education ›</span></div>
+</div></div>`);
+
+ringAround('w0', 1); ringAround('w1', 2); ringAround('w2', 3); ringAround('w3', 4);
+document.body.insertAdjacentHTML('beforeend',
+  note(660, 130, '<b>1 · Who the floor reaches, first.</b> Nobody is paid it, but 53% of the workforce sits within 10% above it: that is the fact a player needs before moving it.') +
+  note(660, 300, '<b>2 · One line instead of a dial and two gauges.</b> The knob slides on the wage line itself, among the wages that judge it: one adult’s cost, where it starts to bind (70% of the going rate), what unskilled work is paid, the going rate, the average. The zones are today’s gauge’s three.') +
+  note(660, 480, '<b>3 · What it pays for</b> stays, as one bar. The nations gauge moves below it, smaller: it is context, not the test.') +
+  note(660, 640, '<b>4 · The tie as three choices drawn alike;</b> the ladder left for Education (moves.md): it sets nothing here.') +
+  `<div class="changed"><b>UX19D mockup 4 · Policy, Wages.</b> What changed: the floor is a knob on a line of every wage that judges it, under who it reaches; the ladder moved to Services › Education. The big city, month 2,406. The young town reads the same shape (85%, 53% near it), but its floor job covers 58% of living alone: there that card turns red and rings as a second alarm.</div>`);
+</script>
+</body></html>

@@ -152,3 +152,21 @@
 .drow.staged .vv { color: #8fc5ff; }
 .drow.off { opacity: .55; }
 .staged-bar { display: flex; align-items: center; gap: 10px; background: #13243a; border: 1px solid #3f7fc4; border-radius: 10px; padding: 8px 10px; }
+
+/* ----- a sub-page docked beside the area's panel, over the map ----- */
+.panel.dock { left: 637px; border-left: 1px solid var(--control-edge); box-shadow: 8px 0 30px rgba(0,0,0,.35); }
+.changed.far { left: 1150px; width: 520px; }
+.chain { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11px; color: var(--soft); }
+.duty { display: grid; grid-template-columns: 30px 1fr auto 14px; gap: 9px; align-items: center; padding: 7px 10px; border-top: 1px solid #1c2a3b; font-size: 12px; }
+.duty:first-child { border-top: 0; }
+.duty .n small { display: block; font-size: 10.5px; color: var(--spent); }
+.duty .fg { font-family: PlexMono; text-align: right; white-space: nowrap; }
+.duty .fg small { display: block; font-family: Plex; font-size: 10.5px; color: var(--spent); }
+.take { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; }
+.take i { display: block; height: 100%; }
+.legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; margin-top: 7px; font-size: 11px; }
+.legend > div { display: flex; flex-direction: column; }
+.legend b { font-family: PlexMono; font-weight: 500; font-size: 12.5px; display: flex; align-items: center; gap: 5px; }
+.legend b i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.legend span { color: var(--spent); font-size: 10.5px; }
+.card { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px; }
