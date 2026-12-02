@@ -1,0 +1,110 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 14: Trade, the young town</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.trio .k { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: #ffb3ad; line-height: 1.2; height: 23px; }
+.trio .v { font-family: PlexMono; font-size: 18px; font-weight: 500; margin: 2px 0 4px; }
+.trio .bar { height: 7px; border-radius: 4px; display: flex; overflow: hidden; gap: 1px; position: relative; }
+.trio .bar i { display: block; }
+.trio .bar b { position: absolute; top: -3px; width: 3px; height: 13px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.6); }
+.trio small { display: block; font-size: 9.5px; color: #ffb3ad; margin-top: 4px; line-height: 1.2; }
+.gd { display: grid; grid-template-columns: 22px 120px 1fr 1fr 62px; align-items: center; gap: 6px; height: 21px; font-size: 11.5px; }
+.gd .l, .gd .r { height: 9px; position: relative; } .gd .l i { position: absolute; right: 0; top: 0; bottom: 0; border-radius: 3px 0 0 3px; background: #b0563b; }
+.gd .r i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 3px 3px 0; background: #3fb950; }
+.gd .mono { text-align: right; font-size: 11.5px; }
+.edge { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.edge .big { font-family: PlexMono; font-size: 17px; font-weight: 500; }
+.pt { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(36,53,74,.7); }
+.pt:first-child { border-top: 0; }
+.pt .fl { width: 34px; height: 24px; border-radius: 4px; flex: none; }
+.pt .nm { font-size: 12.5px; font-weight: 600; } .pt .nm small { display: block; font-size: 10.5px; color: var(--soft); font-weight: 400; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN, on: 'trade', showNeeds: true, needsList: NEEDS_TOWN, alerts: MARKS_TOWN });
+
+// What we trade this month, 200 and 202 (wide): [icon, good, bought, sold] in $ thousands.
+const GOODS = [['BRICKS', 'Building materials', 50.9, 0], ['CROISSANT', 'Bread', 0, 35.2], ['CROISSANT', 'Bakery goods', 0, 35.0], ['TRACTOR', 'Crops', 18.6, 0],
+  ['LUXURY', 'Luxury goods', 3.365, 0], ['BOTTLE', 'Drinks', 1.229, 0]];
+const GM = 51;
+const gd = ([ic, n, b, s]) => `<div class="gd">${icon(ic, 14, SOFT)}<span>${n}</span>
+  <div class="l">${b ? `<i style="width:${b / GM * 100}%"></i>` : ''}</div><div class="r">${s ? `<i style="width:${s / GM * 100}%"></i>` : ''}</div>
+  <span class="mono ${s ? 'good' : ''}">${s ? '+$' + s.toFixed(1) + 'k' : '-$' + (b >= 10 ? b.toFixed(1) + 'k' : (b * 1000).toFixed(0).replace(/\B(?=(\d{3})+$)/, ','))}</span></div>`;
+
+// The month across the edge, 201 (wide), $ thousands: the current account on its own scale, then capital.
+const CUR = [['sold abroad', 0, 70.2, 'in'], ['bought abroad', 70.2, -24.0, 'out'], ['interest and dividends', -24.0, -57.4, 'out'], ['current account', 0, -57.4, 'sum']];
+const CS = 100, CZ = 60;
+const cur = CUR.map(([n, a, b, k]) => {
+  const lo = Math.min(a, b), w = Math.abs(b - a), col = k === 'sum' ? BAD : k === 'in' ? GOOD : '#b0563b';
+  return `<div class="gd" style="grid-template-columns:150px 1fr 70px"><span ${k === 'sum' ? 'style="font-weight:600"' : ''}>${n}</span>
+    <div style="position:relative;height:10px"><span style="position:absolute;left:${CZ}%;top:-3px;bottom:-3px;width:1px;background:#5f7189"></span>
+      <i style="position:absolute;top:0;bottom:0;border-radius:2px;left:${CZ + lo / CS * 40}%;width:${w / CS * 40}%;background:${col}"></i></div>
+    <span class="mono ${k === 'sum' ? 'bad' : ''}">${b - a >= 0 && k !== 'sum' ? '+' : '-'}$${(k === 'sum' ? Math.abs(b) : w).toFixed(1)}k</span></div>`;
+}).join('');
+
+document.body.insertAdjacentHTML('beforeend', panel(['Trade & the world'], `
+  <div id="s1" class="verdict bad" style="display:block;padding:10px 14px 11px">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><div class="vt">A shock would find nothing behind the town</div><span class="tag bad">2 of 3 red</span></div>
+    <div class="trio">
+      <div><div class="k">Import cover</div><div class="v bad">none</div><div class="bar"><i style="flex:3;background:#7a2c28"></i><i style="flex:3;background:#7a6220"></i><i style="flex:4;background:#2c6b39"></i><b style="left:0"></b></div><small>crisis pricing under 3 months</small></div>
+      <div><div class="k">Backing for the money that can leave</div><div class="v bad">0%</div><div class="bar"><i style="flex:25;background:#7a2c28"></i><i style="flex:75;background:#2c6b39"></i><b style="left:0"></b></div><small>a run likely under 25%</small></div>
+      <div><div class="k" style="color:#9fb0c3">From parity</div><div class="v" style="color:#e6edf3">21.1%</div><div class="bar"><i style="flex:2;background:#2f6db5"></i><i style="flex:1;background:#7a6220"></i><i style="flex:1;background:#7a2c28"></i><b style="left:28%"></b></div><small style="color:#9fb0c3">weaker · near</small></div></div>
+  </div>
+
+  <div id="s2">${head([
+    ['Sold abroad', '$70.2k', 'to 1 nation', '', 'ARROW_OUT'],
+    ['Bought abroad', '$94.2k', 'from 2 nations', '', 'ARROW_IN'],
+    ['The month', '+$1.36M', 'across the edge', 'good', 'EXCHANGE'],
+    ['The $', '$1.2775', 'per US$ · floating', '', 'GLOBE']])}</div>
+
+  <div id="s3" class="card" style="padding:9px 12px 9px">
+    <div class="sec">The month across the edge <span>July 1909</span><span class="r">claims written off $1,739</span></div>
+    ${cur}
+    <div class="row" style="justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid rgba(36,53,74,.9);font-size:11.5px">
+      <span>Capital: in <span class="mono good">+$1.45M</span>, out <span class="mono">-$33.6k</span></span><span>the month <b class="mono good" style="font-size:14px">+$1.36M</b></span></div>
+    <div class="mini" style="margin-top:4px">It buys more than it sells and pays the world its interest; the world's money in pays for it.</div>
+  </div>
+
+  <div id="s4" class="card" style="padding:9px 12px 9px">
+    <div class="sec">What each holds of the other</div>
+    <div class="edge">
+      <div><div class="mini">THE TOWN HOLDS ABROAD</div><div class="big">$110k</div><div class="wbar" style="height:7px;margin:4px 0"><i style="flex:89.8;background:#2ec4b6"></i><i style="flex:20.3;background:#a78bfa"></i></div><div class="mini">households' paper $89.8k · firms' $20.3k · the vault $0</div></div>
+      <div><div class="mini">THE WORLD HOLDS HERE</div><div class="big">$9.94M</div><div class="wbar" style="height:7px;margin:4px 0"><i style="flex:8.34;background:#e3a86b"></i><i style="flex:1.45;background:#8b6fe0"></i><i style="flex:.15;background:#5aa9ff"></i></div><div class="mini">the city's shares $8.34M · bank debt $1.45M · the dollar paper $129k</div></div></div>
+  </div>
+
+  <div id="s5" class="card" style="padding:9px 12px 7px">
+    <div class="sec">What we trade <span>bought left, sold right</span><span class="r">+13 more · $18.4k bought</span></div>
+    ${GOODS.map(gd).join('')}
+  </div>
+
+  <div id="s6">${doors([
+    ['REPORTS', 'The month', '+$1.36M', 'the statement, and what each holds', M],
+    ['CUBE', 'What we trade', '21 goods', 'each good, who sold, who bought', M],
+    ['FLAG', 'Partners', '2 nations', 'where the next kilo goes', M],
+    ['VAULT', 'The vault', 'US$0', 'and the $: no reserves, 21.1% weak', M, 'bad']], 4)}</div>
+`));
+
+// Our partners, docked: 200 and 203 (wide).
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s7" class="dock" style="left:652px;top:118px;width:372px">
+  <div class="dh">${icon('FLAG', 16, M)} OUR PARTNERS THIS MONTH <span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="dbody" style="gap:4px">
+    <div class="pt"><span class="fl" style="background:linear-gradient(#ae1c28 0 33%, #fff 33% 66%, #21468b 66%)"></span><div class="nm">Netherlands<small>27 km · the euro, $1.2946</small></div>
+      <div style="margin-left:auto;text-align:right"><div class="mono good" style="font-size:11.5px;white-space:nowrap">sold $70.3k</div><div class="mono" style="font-size:11.5px;white-space:nowrap">bought $75.4k</div></div></div>
+    <div class="pt"><span class="fl" style="background:linear-gradient(90deg,#009246 0 33%, #fff 33% 66%, #ce2b37 66%)"></span><div class="nm">Italy<small>1,459 km · the euro</small></div>
+      <div style="margin-left:auto;text-align:right"><div class="mono" style="font-size:11.5px;white-space:nowrap">bought $4,904</div></div></div>
+    <div class="mini" style="padding:6px 0 0;border-top:1px solid rgba(36,53,74,.7);line-height:1.4">Bread goes all to the Netherlands, at $0.0642 a kilo. Next to buy: Belgium, then Ireland and the United Kingdom, as we sell more.</div>
+  </div></div>
+
+${note(1040, 120, '<b>1 · The verdict is the three gauges a shock is judged on</b>, in a row at the top: today they are the overview’s last section. Two are red, so the card is.')}
+${note(1040, 212, '<b>2 · Four figures</b>: out, in, the month, the $.')}
+${note(1040, 284, '<b>3 · The month across the edge</b>: the current account as steps on its own scale, then the capital that paid for it, in a line. The Month tab’s waterfall, read in five seconds.')}
+${note(1040, 384, '<b>4 · What each holds of the other</b>, from the Month tab: the world holds ninety times what the town holds abroad, most of it the town’s shares.')}
+${note(1040, 470, '<b>5 · What we trade</b>, each good with its icon, bought left and sold right on one scale.')}
+${note(1040, 548, '<b>6 · Four doors</b> for six tabs: the reserves and the currency become one page, mockup 15.')}
+${note(1040, 620, '<b>7 · The partners, docked</b>, a flag each, and where the next kilo of bread would go.')}
+${note(1040, 990, '<b>UX19C mockup 14 · Trade (★).</b> The young town, month 115, on 0.9.253: 200-203 (wide). Drawn on the town: its vault is empty; the big city’s vault is mockup 15.', 'pick')}
+`);
+rings([['#s1', 1], ['#s2', 2], ['#s3', 3], ['#s4', 4], ['#s5', 5], ['#s6', 6], ['#s7', 7, 4]]);
+</script></body></html>

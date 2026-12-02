@@ -14,6 +14,7 @@ UX19D's tabs map (`docs/studies/ux19/tabs-map.md`). "Mockup" is the one that dra
 | How the currency is set, its five ways, who buys at the strong edge, what the dial aims at (Policy 114, UX19D's move) | Policy › Money | Bank › The central bank › The dials | the same: the dials hold the regime already. Trade's currency page shows the regime as a line with a door here | 13, 15 |
 | Currency reform: lopping the zeros off (Policy 115, UX19D's move) | Policy › Money | Bank › The central bank › The dials, a row with its confirm | the money is the central bank's; reform sits beside the regime | 13 |
 | Inflation & trust (194) | Bank › The central bank › Inflation & trust | Bank › The central bank's overview, as its verdict and two gauges | inflation against the target is the central bank's whole story; a tab of its own hid it one click down | 12 |
+| What the city owes the central bank, against its ceiling ($0 of $832k, 6.0 months of revenue in the young town; UX19A's move) | Government's overview, its Central bank box | Bank › The central bank's overview, a cell of What it sets | the ceiling is the central bank's dial; Government keeps one line with a link to Bank | 12 |
 | The trading desk (186) | Bank › The commercial bank › Profit | Bank › The commercial bank's overview, docked | in the young town it is where the profit comes from | 7 |
 | Profit, Balance sheet, Capital & owners (186, 187, 190) | three tabs of the commercial bank | Bank › The commercial bank › Its books, one page with jump chips | the waterfall, the sheet and the capital ratios are one story: what it earns, what it holds, what it can carry | 11 |
 | The position's four tabs (172-175) | Finances › The position, four tabs | Finances › The position, one page of cards with jump chips | each tab was a card's worth | 3 |
@@ -23,5 +24,6 @@ UX19D's tabs map (`docs/studies/ux19/tabs-map.md`). "Mockup" is the one that dra
 | The Month and What we trade (201, 202) | two tabs of Trade | Trade's overview, the month as a waterfall and the goods as bars; Wide for the rest | the month across the edge is the first thing Trade has to say | 14 |
 | The reserves and the currency (204, 205) | two tabs of Trade | Trade › The vault and the currency, one page: the three shock gauges on top | the vault, the cover and the rate are read together in a shock | 15 |
 
-Nothing moves out of another set's tab into mine but UX19D's three rows from Policy, drawn in mockup 13. Nothing of
+Nothing moves out of another set's tab into mine but UX19D's three rows from Policy, drawn in mockup 13, and UX19A's
+Central bank box from Government, drawn in mockup 12. Nothing of
 mine moves into another set's tab.
