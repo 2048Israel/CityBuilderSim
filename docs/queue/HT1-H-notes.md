@@ -115,7 +115,8 @@ All former PIDs/sessions in `resume-baselines/housing-current-run-*/` are
 ended historical IDs, not processes to stop. Report and six-key counts:
 `resume-baselines/housing-current-report.md` / `housing-current-target-summary.tsv`.
 Native admission waited above85%; these waits were not reds or hangs.
-Record the two current red diagnoses separately, then a focused current-HO1
+OrderDoor's current red diagnosis is recorded below; record Holders next,
+then a focused current-HO1
 Car validation before `monetary-current-brief.md`, `price-current-baselines-brief.md`,
 `kept-current-baselines-brief.md` and `bank-current-baselines-brief.md`
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
@@ -891,6 +892,28 @@ are 0/0. Maps/Stale/tree pass in all, 0 firm/219 soft, source hashes equal.
 Evidence: `target/ht1-h/resume-baselines/CreditCrunchCheck/run-{1,2,3}/`,
 `housing-current-target-summary.tsv` and `housing-current-report.md`.
 All owned jobs are terminal; registry unchanged on the branch.
+
+### OrderDoorCheck — current HO1 reproduction, not mended
+
+The unchanged harness is red once on current model `3f045f47b`, source
+`070019d40`/notes `1ea5ce977`, native exit 1. At m200, doors are
+180.613410339/407.690142291, NOI −0.566006960556, tested rate
+0.0473438468426, lender 0/1 and 0/2, orders asked/passed 0. Every other
+printed edge guard is true. The closed-card control also refuses both:
+doors 171.823597062/393.443728218, NOI −0.585268084863, rate
+0.0539991884375. Scalar Mortgage.decide gets exact down payment and no
+BankRules DTI, so the negative NOI fails LENDERS_TEST, not capital.
+
+Actual posted asks, the same forecast's income(1/2), funded residual demand
+and H1/H2 are unmeasured by this log. ★ Keep the one row open while taking
+the cheaper remaining work; do not assert low demand, calibrate a quote from
+missing inputs, or repeat the unchanged red. The next bounded observer must
+measure those inputs before the prior static proposal can become a mend.
+No model defect, causing fixture or mutation proof is claimed.
+Current evidence: `target/ht1-h/resume-baselines/OrderDoorCheck/run-2/`
+and `housing-current-report.md`; run 1 is the historical 0b-model case.
+Source hashes unchanged; grouped wrapper 4 is the own-owner veto discussed
+above, shared stages pass, every owned job terminal. No registry change.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
