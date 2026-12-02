@@ -138,10 +138,18 @@ function sankey({ w = 520, h = 300, cols, links, gap = 6, nodeW = 10, padL = 0, 
   }
   for (const d of Object.values(at)) svg += `<rect x="${d.x}" y="${d.y}" width="${nodeW}" height="${d.h}" rx="2" fill="${d.hatch ? 'url(#skh)' : d.c}"/>`;
   for (const o of labs) {
-    const d = o.d, r = o.side === 'r', x = r ? d.x + nodeW + 6 : d.x - 6, anc = r ? 'start' : 'end', cy = d.y + d.h / 2;
-    const tw = (d.label.length + (d.fig || '').length) * 6.1 + 12, bx = r ? x - 3 : x - tw + 3;
-    if (Math.abs(o.y - cy) > 3) svg += `<path d="M${r ? d.x + nodeW : d.x} ${cy} L${r ? x - 2 : x + 2} ${o.y}" stroke="#5f7189" stroke-width="1" fill="none"/>`;
+    if (o.side === 'b') {   // under the node, centred: for a node whose sides are both taken
+      const d = o.d, cx = d.x + nodeW / 2, y = d.y + d.h + 13, tw = (d.label.length + (d.fig || '').length) * 6.1 + 12;
+      svg += `<rect x="${cx - tw / 2}" y="${y - 10}" width="${tw}" height="${d.sub ? 27 : 15}" rx="3" fill="#0d141d" opacity=".82"/>`;
+      svg += `<text x="${cx}" y="${y + 1.5}" text-anchor="middle" font-size="11.5" fill="#e6edf3">${d.label}${d.fig ? ` <tspan font-family="PlexMono" fill="${d.figC || '#e6edf3'}">${d.fig}</tspan>` : ''}</text>`;
+      if (d.sub) svg += `<text x="${cx}" y="${y + 13.5}" text-anchor="middle" font-size="10" fill="#8b9bb0">${d.sub}</text>`;
+      continue;
+    }
+    const d = o.d, r = o.side === 'r', x0 = r ? d.x + nodeW + 6 : d.x - 6, x = d.ic ? (r ? x0 + 16 : x0 - 16) : x0, anc = r ? 'start' : 'end', cy = d.y + d.h / 2;
+    const tw = (d.label.length + (d.fig || '').length) * 6.1 + 12 + (d.ic ? 16 : 0), bx = r ? x0 - 3 : x0 - tw + 3;
+    if (Math.abs(o.y - cy) > 3) svg += `<path d="M${r ? d.x + nodeW : d.x} ${cy} L${r ? x0 - 2 : x0 + 2} ${o.y}" stroke="#5f7189" stroke-width="1" fill="none"/>`;
     svg += `<rect x="${bx}" y="${o.y - 8}" width="${tw}" height="${d.sub ? 27 : 15}" rx="3" fill="#0d141d" opacity=".82"/>`;
+    if (d.ic) svg += icon(d.ic, 12, d.icC || '#9fb0c3').replace('<svg ', `<svg x="${r ? x0 : x0 - 12}" y="${o.y - 6}" `);
     svg += `<text x="${x}" y="${o.y + 3.5}" text-anchor="${anc}" font-size="11.5" fill="#e6edf3">${d.label}${d.fig ? ` <tspan font-family="PlexMono" font-size="11.5" fill="${d.figC || '#e6edf3'}">${d.fig}</tspan>` : ''}</text>`;
     if (d.sub) svg += `<text x="${x}" y="${o.y + 15.5}" text-anchor="${anc}" font-size="10" fill="#8b9bb0">${d.sub}</text>`;
   }
