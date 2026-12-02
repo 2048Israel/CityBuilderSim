@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 5: Health's General care, Senior care and Death care, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script>
+<style>
+.span { position: relative; height: 30px; margin: 0 4px; }
+.span .ln0 { position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 2px; background: #22303f; }
+.span .dot { position: absolute; top: 8px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #0b1118; }
+.span .e { position: absolute; top: 19px; font-size: 9.5px; color: var(--spent); white-space: nowrap; }
+.hist { display: flex; align-items: flex-end; gap: 4px; height: 64px; position: relative; padding-bottom: 14px; }
+.hist i { flex: 1; background: var(--people); border-radius: 3px 3px 0 0; min-height: 2px; }
+.hist .cut { position: absolute; top: -4px; bottom: 14px; border-left: 1px dashed #9fb0c3; }
+.hist .cut span { position: absolute; top: -2px; left: 4px; font-size: 9.5px; color: var(--soft); white-space: nowrap; }
+.hist .ax { position: absolute; bottom: 0; font-size: 9.5px; color: var(--spent); }
+.pane.float.half .body { gap: 7px; }
+</style></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'services', showNeeds: false, groundX: 520, alerts: ALERTS_CITY, alertsLeft: 652 });
+
+const R = '#f85149', A = '#e3b341';
+const tabs = ptabs([['HEALTH', 'Health', '2% · least', true, R], ['EDUCATION', 'Education', 'none', false, R], ['UTILITIES', 'Utilities', 'power 13%', false, R], ['SAFETY', 'Safety', '2 unheld', false, A]]);
+const sub = (on) => stabs([['Overview', on === 0], ['General care', on === 1], ['Childcare', on === 2, R], ['Senior care', on === 3, R], ['Death care', on === 4, A]]);
+const span = (n, now, at, lo, hi, col, h = 44) => `<div class="r" style="min-height:${h}px"><div class="n" style="width:124px">${n}<small>${now} now</small></div>
+  <div class="b"><div class="span"><div class="ln0"></div><div class="dot" style="left:${at * 100}%;background:${col}"></div>
+  <span class="e" style="left:0">nobody ${lo}</span><span class="e" style="right:0">everybody ${hi}</span></div></div></div>`;
+
+const general = `
+  ${hero('General care', '362%', 'served', '191,200 places for 48,409 people: room for every one of them three times over. 90% of the sick get better each month, the most care can do.',
+    [['Sick', '6,462', 'this month'], ['Got better', '90%', 'a month'], ['Ill two months', '64', 'can die of it', 'warn'], ['Died of it', '2', 'last month']])}
+  <div class="alarms" id="a1">
+    ${alarm('warn', 'STAFF', '83%', 'of the doctors’ posts filled', '16,006 places stand empty for want of staff: the city has no medical school to train more', ['Medical school', '', 'EDUCATION'])}
+    ${alarm('info', 'BANKNOTE', '$2.4B', 'a month on general care, built 3.6 times over', 'past 100% served a place buys nothing more; childcare and senior care are at 2% and 4%', ['On the map', '', 'MAP'])}
+  </div>
+  ${grp('STETHOSCOPE', 'What care cures', '', `<div class="rows">${span('Get better a month', '90%', 1, '50%', '90%', P)}</div>`, P)}
+  ${grp('POPULATION', 'Who gets a doctor', 'enough places for everyone', `${rows([
+    r('', 'To serve', '', track(48409 / 191200, P), '48,409', ''), r('', 'Places built', '', track(1, PL), '191,200', ''),
+    r('', 'Staffed', '', track(175194 / 191200, P, null, [175194 / 191200, 1, '#3a2a2e']), '175,194', '16,006 empty'), r('', 'Treated', '', track(47902 / 191200, P), '47,902', '')])}`, P, 'g2')}
+  <div class="fold" id="g3">${icon('BANKNOTE', 15, P)}<b>Fees</b> $1,170.53 a visit, $56.1M a month, at ×1.00 the founding fee<span style="flex:1"></span>${lk('Set the fee')}</div>
+  <div class="line">${icon('EXPAND', 14, '#5aa9ff')}<span style="flex:1">The chance of dying by age, and the sick rate month by month</span>${lk('Open wide')}</div>
+`;
+
+const senior = `
+  ${hero('Senior care', '4%', 'served', '84 places, all staffed, for 2,317 seniors and elders who need one: short by 2,232',
+    [['Senior deaths', '×1.32', '', 'bad'], ['Homes’ draw', '+1.1%', '']])}
+  ${grp('CANE', 'What senior care buys', '', `<div class="rows" id="s1">
+    ${span('Senior deaths', '×1.32', .04, '×1.35', '×0.74', R, 36)}${span('Elder deaths', '×1.72', .04, '×1.80', '×0.56', R, 36)}
+    ${span('Seniors fall ill', '×1.96', .04, '×2.00', '×1.00', A, 36)}${span('Homes’ draw', '+1.1%', .04, '+0%', '+30%', P, 36)}</div>`, P)}
+  <div class="row" style="gap:8px">${cp('short by <b>2,232</b> places', 'bad')}${cp('fee <b>$35,116</b> a month')}<span style="flex:1"></span>${bfi('Build senior care')}</div>
+`;
+
+const death = `
+  ${hero('Death care', 'full', 'the burial ground', '60 died this month and every one was dealt with: the crematoria took them all',
+    [['Crematoria', '13%', 'used'], ['Funeral fees', '$6.33M', 'a month']])}
+  ${grp('URN', 'Where the dead went', '60 this month', `${stack([[60, P], [0, A], [0, R]], 12)}
+    <div style="margin-top:2px">${key([['cremated <b>60</b>', P], ['buried 0', A], ['lying unburied 0', R]])}</div>`, P, 'd1')}
+  ${grp('LAND', 'The ground and the crematoria', '', `${rows([
+    r('', 'Burial plots', '', track(1, A), '2,500', '0 free', `<div class="x">${bfi('Build')}</div>`),
+    r('', 'Crematoria', '', track(.13, P), '13%', '60 of 480', '')])}`, P, 'd2')}
+  <div class="fold">${icon('BANKNOTE', 15, P)}<b>Fees</b> a burial $351,159 · a cremation $105,348<span style="flex:1"></span>${lk('Set the fee')}</div>
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['Services', 'Health', 'General care'], tabs, stabs: sub(1), body: general }) +
+  pane({ x: 652, top: 126, h: 432, path: ['Health', 'Senior care'], tabs: '', body: senior, float: true, wide: false, fade: false, id: 'p2' }) +
+  pane({ x: 652, top: 600, h: 470, path: ['Health', 'Death care'], tabs: '', body: death, float: true, wide: false, fade: false, id: 'p3' }) +
+  subcap(652, 103, 'Senior care: the shape of Childcare (mockup 4)') + subcap(652, 577, 'Death care') +
+  note(1228, 112, '<b>1 · General care leads with what it buys:</b> 362% served, 90% of the sick better each month (the most care can do), and beside it the sick: 6,462 this month, 64 ill past two months (from there they can die of it), 2 who did. Today’s chart of the sick by month ill goes wide.') +
+  note(1228, 214, '<b>2 · The alarms are the staff and the money,</b> not the places. 16,006 places stand empty for want of doctors, and the mend is a medical school (Education), not another hospital. $2.4B a month goes on places past 100%, while childcare and senior care are at 2% and 4%.') +
+  note(1228, 372, '<b>3 · Who gets a doctor,</b> one bar scale for need, places, staff and the treated; the empty places drawn as the staffed bar’s gap.') +
+  note(1228, 456, '<b>4 · Senior care is Childcare’s page:</b> each thing it buys drawn from nobody served to everybody, today’s dot on it, the shortfall, the fee and the Build in one row.') +
+  note(1228, 572, '<b>5 · Death care says the ground is full</b> and that nobody lies unburied: the crematoria took all 60 and run at 13%. The plots row carries the Build; the fees fold to the foot.') +
+  note(1228, 690, '<b>6 · No Books tab.</b> Health’s bill is the overview’s last line (mockup 4); every care’s fee and cost is the sheet opened wide, as today’s Books page reads.') +
+  note(1228, 960, '<b>UX19A mockup 5 · Health’s pages, recommended (★).</b> The big city, month 2,406: General care in the panel, Senior care and Death care beside it.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('.pane .hero', 1); ringAt('#a1', 2); ringAt('#g2', 3); ringAt('#p2', 4, 2); ringAt('#p3', 5, 2); });
+</script></body></html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 13: the Land office, Buy ground (the young town, A ★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.ground { image-rendering: pixelated; }
+.best { display: inline-flex; align-items: center; font-size: 9.5px; letter-spacing: .05em; font-weight: 600; padding: 1px 6px; border-radius: 9px; color: #6fd08c; border: 1px solid #3fb95088; background: #3fb95018; }
+.buy { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 7px; background: #c94f86; color: #fff; font-weight: 600; font-size: 12px; white-space: nowrap; }
+.step { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--control-edge); border-radius: 7px; overflow: hidden; }
+.step span { width: 26px; height: 26px; display: grid; place-items: center; background: var(--control); font-family: PlexMono; }
+.step b { width: 30px; text-align: center; font-family: PlexMono; font-weight: 500; }
+.sides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.sides > div { border: 1px solid var(--control-edge); border-radius: 7px; padding: 4px 8px; font-size: 11px; color: var(--soft); background: var(--control); }
+.sides > div.on { border-color: #f17cb0; background: #f17cb014; color: var(--text); }
+.sides b { display: block; font-family: PlexMono; font-weight: 500; font-size: 12px; color: var(--text); }
+.sides > div.on b { color: #6fd08c; }
+.pr { display: grid; grid-template-columns: 24px 90px 1fr 96px 92px; gap: 0 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--edge); font-size: 11.5px; }
+.pr .n { font-family: PlexMono; font-weight: 600; }
+.pr .dry { height: 6px; border-radius: 3px; background: #2f6f8f; overflow: hidden; display: flex; }
+.pr .dry i { background: #a3c27a; }
+.pr .k { color: var(--soft); font-size: 10.5px; font-family: PlexMono; }
+.pr .p { text-align: right; font-family: PlexMono; }
+.pr .p small { display: block; font-family: Plex; color: #ff8a80; font-size: 10px; }
+.pr.top { background: #3fb95010; border-radius: 6px; }
+.vb { display: grid; grid-template-columns: 112px 1fr 92px; gap: 4px 8px; align-items: center; font-size: 11.5px; }
+.vb .t { height: 9px; border-radius: 3px; background: #ffffff0a; display: flex; overflow: hidden; }
+.vb .f { text-align: right; font-family: PlexMono; font-size: 11px; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ figures: TOWN19, on: 'land', showNeeds: true, needsList: NEEDS_TOWN19, needsOn: 'Land', alerts: MARKS_TOWN19 });
+toneStrip();
+// The map is today's (pictures/023-land--town.png), at 2.5 times, so the plots and their numbers are where the game draws them.
+const G = document.querySelector('.ground');
+G.style.backgroundImage = 'url(pictures/023-land--town.png)'; G.style.backgroundSize = '4800px 2700px'; G.style.backgroundPosition = '-1275px -840px'; G.style.clipPath = 'inset(0 0 0 636px)';
+const LD = '#f17cb0';
+// The west's five plots, as the Land office lists them (month 115): [plot, dry share, price a dry km², price, short].
+const row = (n, dry, km, price, short, top) => `<div class="pr ${top ? 'top' : ''}"><span class="n">${n}</span>
+  <div><div class="dry"><i style="width:${dry}%"></i></div><div class="k" style="margin-top:2px">${dry === 100 ? 'all dry' : dry + '% dry · ' + (100 - dry) + '% sea'}</div></div>
+  <span class="k">${km} a dry km²</span><span class="p">${price}${short ? `<small>short ${short}</small>` : ''}</span>
+  <span style="text-align:right">${top ? '<span class="buy">Buy</span>' : go('Fund it', null, LD)}</span></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Land office'])}
+  <div class="body" style="gap:9px">
+    <div class="ptabs"><div class="on">${icon('LAND', 14)} Buy ground</div><div>${icon('ZONING', 14)} Zoning <span class="small" style="margin-left:6px">from Policy</span></div></div>
+
+    <div id="s1">${figs([
+      ['Ground free', '0.112 km²', 'room for 151 houses<br>85.1% of the dry is built on', LD, 'warn'],
+      ['The city', '1.3 km²', '0.755 dry · 0.498 fresh<br>no sea', LD],
+      ['The cheapest', '$2.7M', 'a dry km², the west<br>of 23 plots offered', LD],
+      ['Treasury', '$435k', 'pays, at $1.2775 per US$<br>the vault US$0', LD]])}</div>
+
+    <div id="s2" class="word" style="--c:#3fb950;padding:7px 12px">${icon('TICK', 16, '#6fd08c')}
+      <div style="flex:1;min-width:0;font-size:12px"><b>No sector waits on ground.</b> <span class="small" style="font-size:11.5px">The best five plots would more than double the room: 151 houses to 344.</span></div></div>
+
+    <div id="s3" class="card" style="padding:9px 12px;border-color:#3fb95066">
+      <div class="row" style="gap:11px">${sq('LAND', LD, 38, 20)}
+        <div style="flex:1;min-width:0"><div class="row" style="gap:8px"><span style="font-weight:600;font-size:13.5px">Plot 22, the west</span><span class="best">BEST VALUE</span></div>
+          <div class="small" style="font-size:11.5px;margin-top:2px">0.0288 km², all dry · $2.7M a dry km²; the west's next is $23.8M</div></div>
+        <div class="mono" style="font-size:16px">$77,868</div><span class="buy">${icon('LAND', 13, '#fff')} Buy</span></div></div>
+
+    <div id="s4" class="card" style="padding:8px 12px">
+      <div class="row" style="gap:10px"><div class="h" style="flex:1">The best offers <span>the cheapest dry ground first, from every side</span></div></div>
+      <div class="row" style="gap:12px;margin-top:6px"><span class="step"><span>−</span><b>5</b><span>+</span></span>
+        <div style="flex:1"><span class="mono" style="font-size:15px">$404k</span> <span class="small">US$316k listed · 0.144 km²</span></div><span class="buy">${icon('LAND', 13, '#fff')} Buy the best 5</span></div>
+      <div style="display:flex;height:14px;border-radius:4px;overflow:hidden;margin-top:8px;gap:2px">
+        <i style="width:43.8%;background:#3fb950"></i>${[1, 2, 3, 4, 5].map(() => `<i style="width:10.8%;background:${LD}aa"></i>`).join('')}</div>
+      <div class="row" style="margin-top:4px;font-size:11px;color:var(--soft)"><span style="flex:1"><span style="color:#3fb950">■</span> free now 0.112 km² · 151 houses</span><span><span style="color:${LD}">■</span> after the five, 0.256 km² · 344 houses</span></div></div>
+
+    <div id="s5" class="card" style="padding:8px 12px 5px">
+      <div class="h" style="margin-bottom:6px">By side <span>each side's cheapest a dry km² · a plot short of the treasury funds it</span></div>
+      <div class="sides"><div>North<b>$2.83M</b></div><div>East<b>$2.71M</b></div><div>South<b>$2.99M</b></div><div class="on">West · 5<b>$2.7M</b></div></div>
+      <div style="margin-top:6px">${row(22, 100, '$2.7M', '$77,868', null, true)}${row(21, 100, '$23.8M', '$685,105', '$250k')}${row(20, 100, '$28.2M', '$812,570', '$377k')}
+        ${row(23, 88, '$34.1M', '$859,687', '$424k')}${row(19, 100, '$33.7M', '$971,447', '$536k')}</div>
+      <div class="row" style="border-top:1px solid var(--edge);padding-top:5px;font-size:11px;color:var(--soft)"><span style="flex:1">24: no room on this edge yet; it lists when the city grows here</span><span class="link">Pick on the map ›</span></div></div>
+
+    <div id="s6" class="card" style="padding:8px 12px">
+      <div class="h" style="margin-bottom:6px">What the ground is worth <span>a m², to the city, today</span></div>
+      <div class="row" style="gap:18px;font-size:11.5px"><span>the world asks <b class="mono">$2.77</b> <span class="small">US$0.195 × 1.10 × crowding 10.1</span></span>
+        <span>investors pay <b class="mono">$3.10</b> <span class="good mono">+$0.327</span></span></div>
+      <div class="vb" style="margin-top:7px"><span>the ground under a house</span><div class="t"><i style="width:44%;background:${LD}"></i><i style="width:56%;background:#5f7189"></i></div><span class="f">44% · $2,302</span>
+        <span>under a food plant</span><div class="t"><i style="width:4%;background:${LD}"></i><i style="width:96%;background:#5f7189"></i></div><span class="f">4% · $11.5k</span></div>
+      <div class="small" style="margin-top:3px"><span style="color:${LD}">■</span> the ground <span style="color:#5f7189">■</span> the build ($2,891 and $264k)</div></div>
+
+    <div id="s7" class="row" style="gap:8px;font-size:11.5px;padding:0 2px">${icon('ORE', 14, '#9fb0c3')}<span style="flex:1">Ore and oil: no deposit on the city's ground; of the world's 1.12 Pt of iron the city owns none</span></div>
+  </div></div>
+
+<div class="lit" style="left:993px;top:440px;width:62px;height:150px;box-shadow:0 0 0 3px ${LD}e6, 0 0 18px 6px ${LD}77"></div>
+<div class="lit" style="left:1027px;top:444px;width:28px;height:24px;box-shadow:0 0 0 3px #3fb950f0, 0 0 14px 5px #3fb95088"></div>
+<div id="s8" class="mapcard" style="left:770px;top:300px;width:250px">
+  <div class="h2">${sq('LAND', LD, 24, 14)} Plot 22<span style="flex:1"></span><span class="best">BEST VALUE</span></div>
+  <div class="kv" style="margin-top:6px"><span>0.0288 km², all dry</span><span>$77,868</span></div>
+  <div class="row" style="margin-top:7px"><span class="small" style="flex:1">the west's five are lit</span><span class="buy" style="height:24px">Buy</span></div></div>
+`);
+pins([['s1', 1], ['s2', 2], ['s3', 3], ['s4', 4], ['s5', 5], ['s6', 6], ['s8', 7]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1490, 470, '<b>1 · Two tabs: Buy ground, and Zoning, moved in from Policy</b> (mockup 14). The four tiles stay; Ground free leads, with the houses it has room for (from the wide page).') +
+  note(1490, 552, '<b>2 · What waits on ground, on top</b> (the wide page\'s Waiting on ground tile): here nothing, said in one line, with what the best five would do.') +
+  note(1490, 618, '<b>3 · The best buy first.</b> Today plot 22 is the fourth row of the West tab, the one Buy among four Fund its; it is the page\'s card.') +
+  note(1490, 684, '<b>4 · The best offers, with what they add:</b> the stepper and its button stay; the bar of the ground they add was the wide page\'s only.') +
+  note(1490, 752, '<b>5 · The sides as four chips and the plots as rows</b>, cheapest first. Fund it stays on each row; the Not bought page (today 025, a page with one box) becomes that row\'s own red line when a funded buy comes back short.') +
+  note(1490, 860, '<b>6 · 7 · What the ground is worth, and the ore:</b> the wide page\'s four cards in two figures, two bars and a line. On the map the side\'s plots are lit, the best one in green.') +
+  note(660, 1000, '<b>UX19B mockup 13 · The Land office, Buy ground (A ★).</b> The young town, month 115, where ground runs short (85.1% built on); the big city has 1.4 km² free and the same page. The map is today\'s picture, enlarged.', 'pick'));
+</script></body></html>

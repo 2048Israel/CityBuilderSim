@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 1: Sectors, the list (the young town, A ★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN19, on: 'sectors', showNeeds: true, needsList: NEEDS_TOWN19, alerts: MARKS_TOWN19, groundX: 400 });
+toneStrip();
+
+const reasons = [
+  ['ORE', 7, 'no ground to dig', ['Iron Mining', 'Coal Mining', 'Quarrying', 'Copper Mining', 'Gold Mining', 'Oil', 'Forestry'], go('Land office', 'LAND', BD)],
+  ['MONEY', 4, 'would not pay', ['Wood Products', 'Iron & Steel', 'Food Processing', 'Copper Refining'], ''],
+  ['ENOUGH', 2, 'too little to sell', ['Materials', 'Refining'], ''],
+  ['STAFF', 1, 'short of staff', ['Manufacturing'], ''],
+  ['SUPPLY', 1, 'nothing to make it of', ['Automotive'], '']];
+const famOf = { 'Iron Mining': 'metals', 'Coal Mining': 'energy', 'Quarrying': 'materials', 'Copper Mining': 'metals', 'Gold Mining': 'metals', 'Oil': 'energy',
+  'Forestry': 'materials', 'Wood Products': 'materials', 'Iron & Steel': 'metals', 'Food Processing': 'food', 'Copper Refining': 'metals', 'Materials': 'materials',
+  'Refining': 'energy', 'Manufacturing': 'making', 'Automotive': 'market' };
+const held = '<span class="gate">roads 43%</span>';
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Sectors'])}
+  <div class="body" style="gap:8px">
+    <div id="s1">${figs([
+      ['Kept', '$126k<small style="font-size:11px;color:var(--soft)">/mo</small>', 'all 25, after tax<br><span class="good">+$3.1k</span> on last month'],
+      ['Losing', '3 <small style="font-size:11px;color:var(--soft)">of 25</small>', 'Cement &amp; Concrete<br>−$12.2k, and 2 more', BZ, 'bad'],
+      ['Workers', '404', 'of 416 posts<br>in 7 sectors'],
+      ['Running at', '37–42%', 'roads 43%<br>well 97%', BZ, 'warn']])}</div>
+
+    <div id="s2" class="alarm">${sq('ROADS', '#ff8a80', 38, 20, '#4a2123')}
+      <div style="min-width:0"><div class="t">The roads hold every plant at 37–42%</div>
+        <div class="s">7 of the 8 with a plant run at what the roads carry, 43%: one gate under them all.</div></div>
+      <span class="go">${go('Roads', 'ROADS')}</span></div>
+
+    <div id="s3" class="row" style="gap:8px">
+      <div class="seg2"><div class="on">${icon('OVERVIEW', 12)} By family</div><div>Biggest first</div><div>Losing first</div></div>
+      <span style="flex:1"></span><span class="small">Build's families · biggest first in each</span></div>
+
+    <div id="s4" style="display:flex;flex-direction:column;gap:1px">
+      ${fam('food', '1 of 2 with a plant', '$36.9k')}
+      ${srow({ fam: 'food', name: 'Industry', tag: 'food mills', sub: 'held by ' + held, run: .40, workers: '157', kept: '$36.9k', move: '+$1.8k', moveTone: 'good', kind: 'ENOUGH' })}
+      ${fam('materials', '2 of 6', '$75.8k')}
+      ${srow({ fam: 'materials', name: 'Construction', sub: 'held by ' + held + ' · 0.8 months queued', run: .42, workers: '90', kept: '$88.0k', move: '+$630', moveTone: 'good', kind: 'ENOUGH' })}
+      ${srow({ fam: 'materials', name: 'Cement & Concrete', sub: 'held by ' + held, run: .37, workers: '40', kept: '−$12.2k', move: '−$3', moveTone: 'bad', lose: true, hot: true, kind: 'MONEY',
+        why: 'a Lime Kiln would earn $14.6k a month on $1.93M: under 1.25× the interest on its cost' })}
+      ${fam('market', '6 of 8', '$13.7k')}
+      ${srow({ fam: 'market', name: 'Real Estate', sub: 'its homes, all let', run: 1, runText: '100% let', workers: '0', kept: '$5.2k', move: '+$72', moveTone: 'good', kind: 'CREDIT',
+        why: 'Declined Terrace: its rent covers the mortgage 0.67×; the lender asks 1.20×', whyTone: '#f0c4c0' })}
+      ${srow({ fam: 'market', name: 'Restaurants', sub: 'held by ' + held, run: .42, workers: '16', kept: '$4.2k', move: '+$0.1k', moveTone: 'good', kind: 'ENOUGH' })}
+      ${srow({ fam: 'market', name: 'Luxury Retail', sub: 'held by ' + held, run: .37, workers: '14', kept: '$3.1k', move: '−$915', moveTone: 'bad', kind: 'STAFF' })}
+      ${srow({ fam: 'market', name: 'Retail', sub: 'handed over 93% asked · ' + held, run: .93, runText: '93% hand.', workers: '48', kept: '$2.3k', move: '+$77', moveTone: 'good', kind: 'ENOUGH' })}
+      ${srow({ fam: 'market', name: 'Agriculture', sub: 'held by ' + held, run: .42, workers: '39', kept: '$591', move: '−$53', moveTone: 'bad', kind: 'MONEY' })}
+      ${srow({ fam: 'market', name: 'Business Services', sub: 'no practice yet; books its fees', run: null, workers: '0', kept: '−$1.7k', move: '−$4', moveTone: 'bad', lose: true, kind: 'LICENCE',
+        why: '39 more engineering licences before a practice could open' })}
+      ${srow({ fam: 'market', name: 'Freight', sub: '2,917 t a month; a first depot wants 30,000', run: null, workers: '0', kept: '−$39', move: '+$1.4k', moveTone: 'good', lose: true, kind: 'ENOUGH' })}
+    </div>
+
+    <div id="s5" class="card" style="padding:7px 12px 4px">
+      <div class="h" style="margin-bottom:2px">15 with nothing standing, by why <span>none in Metals, Making or Energy</span></div>
+      ${reasons.map(([k, n, w, names, btn]) => `<div class="why-row"><span class="kind" style="color:${KIND[k][1]};width:62px">${icon(KIND[k][0], 13, KIND[k][1])}${KIND[k][2]}</span>
+        <span class="cnt">${n}</span><span style="flex:1;white-space:nowrap">${w}</span>
+        <span class="ics">${names.map(nm => sq(SIC[nm], FAM[famOf[nm]][1], 22, 13)).join('')}</span>${btn ? `<span style="margin-left:4px">${btn}</span>` : ''}</div>`).join('')}
+    </div>
+  </div></div>
+
+<div class="lit bad" style="left:1142px;top:585px;width:36px;height:36px"></div>
+<div id="s6" class="mapcard" style="left:1112px;top:428px;width:268px">
+  <div class="h2">${sq('ROTARY_KILN', '#8cba7f', 24, 14)} Cement &amp; Concrete<span style="flex:1"></span><span class="mono bad">−$12.2k</span></div>
+  <div class="kv" style="margin-top:6px"><span>Lime Kiln · 40 workers</span><span>37%</span></div>
+  <div class="kv"><span>what holds it</span><span class="warn">roads 43%</span></div>
+  <div class="link" style="margin-top:5px">Its books ›</div></div>
+`);
+
+pins([['s1', 1], ['s2', 2], ['s3', 3], ['s4', 4], ['s5', 5], ['s6', 6]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1500, 560, '<b>1 · The four that matter.</b> What all 25 kept, how many lose, the workers against the posts, the range they run at: SectorScreen.listFigures, as today.') +
+  note(1500, 650, '<b>2 · The one gate, said once.</b> Seven cards each said "roads 43%" in grey; the list says it once, on top, with the way to the roads. Shown while one gate holds most of the plants.') +
+  note(1500, 755, '<b>3 · Sorted three ways.</b> By family (Build\'s own, so a sector sits in the same family on both), biggest first, or losing first.') +
+  note(1500, 830, '<b>4 · A row a sector, not a card.</b> Its own icon (eight had the same factory), what it runs at, workers, what it kept and its move. The word is written out only where it is news: losing, or refused credit. Elsewhere its kind\'s icon, the words on hover.') +
+  note(660, 862, '<b>5 · Nothing standing: five reasons, not fifteen cards.</b> Fifteen cards of $0 become one line per why, the sectors as icons; "no ground to dig" goes to the land office.') +
+  note(660, 410, '<b>6 · The row under the pointer lights its buildings on the map</b>, red for a losing plant, with a card: the gate, and the way to its books.') +
+  note(660, 990, '<b>UX19B mockup 1 · Sectors, the list (A ★).</b> The young town, slot 1, July 1909 (month 115): 25 sectors, 8 with a plant.', 'pick'));
+</script></body></html>

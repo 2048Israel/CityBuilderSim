@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 14 - Alerts, History: the inbox's record as a time line</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.body > * { flex-shrink: 0; }
+.gantt { position: relative; background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 8px 10px 6px; }
+.gr { display: grid; grid-template-columns: 196px 1fr; gap: 10px; align-items: center; height: 25px; font-size: 11.5px; }
+.gr .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr .nm small { color: var(--spent); font-family: PlexMono; font-size: 10px; margin-left: 4px; }
+.gr .tr { position: relative; height: 100%; }
+.gr .b { position: absolute; top: 8px; height: 9px; border-radius: 3px; }
+.gr .b.bad { background: linear-gradient(90deg, #6b2622, #f85149); }
+.gr .b.warn { background: linear-gradient(90deg, #5a4718, #e3b341); }
+.gr .b.done { background: #4a5a6e; }
+.gr .b.done::after { content: ""; position: absolute; right: -1px; top: -3px; width: 2px; height: 15px; background: #9fb0c3; }
+.gr.done .nm { color: var(--soft); }
+.gr.sel { background: #13243a; border-radius: 5px; outline: 1px solid #3f7fc4; }
+.axis { position: relative; height: 16px; margin-left: 206px; }
+.axis span { position: absolute; transform: translateX(-50%); font-family: PlexMono; font-size: 10px; color: var(--spent); }
+.grid { position: absolute; top: 8px; bottom: 22px; width: 1px; background: #2c3f5a; }
+.now { position: absolute; top: 4px; bottom: 20px; width: 2px; background: #8fc5ff; }
+.now span { position: absolute; top: -2px; left: 5px; font-size: 9.5px; color: #8fc5ff; white-space: nowrap; }
+</style>
+</head><body>
+<script>
+frame({ ground: 'city', figures: CITY, showNeeds: true, needsList: NEEDS_CITY });
+
+// The bar runs from the month it opened to now (June 2100) or to the month it settled; the record as the inbox lists it today.
+const Y0 = 1900, Y1 = 2100.5, W = 560 - 32 - 20 - 206;   // the track's width inside the panel
+const x = y => (y - Y0) / (Y1 - Y0) * W;
+const NOW = 2100.4;
+/** [title, opened (year), settled (year) or null, severity now]. */
+const REC = [
+  ['Schools: high school short', 1900.1, null, 'bad', 'Feb 1900'], ['Childcare is short', 1904.4, null, 'bad', 'Jun 1904'],
+  ['Senior care is short', 1906.6, null, 'bad', 'Aug 1906'], ['People go hungry', 1907.0, null, 'bad', 'Jan 1907'],
+  ['College: too few seats', 1942.0, null, 'bad', 'Jan 1942'], ['Power is short', 2015.3, null, 'bad', 'Apr 2015'],
+  ['Water is tight', 2047.8, null, 'warn', 'Oct 2047'], ['Too few cells for the caught', 2073.0, null, 'warn', 'Jan 2073'],
+  ['Under 3 months of import cover', 2073.3, null, 'bad', 'Apr 2073'], ['Owes the world more than it holds', 2073.9, null, 'warn', 'Dec 2073'],
+  ['Businesses have nowhere to build', 2082.4, 2100.1, 'done', 'May 2082'], ['Businesses are going bust', 2084.6, null, 'bad', 'Aug 2084'],
+  ['Government wealth: hoarding', 2084.8, null, 'warn', 'Oct 2084'], ['The streets are short', 2093.3, null, 'bad', 'Apr 2093'],
+  ['Many are out of work', 2093.7, null, 'warn', 'Sep 2093'], ['Trust in the central bank is falling', 2097.2, null, 'bad', 'Mar 2097'],
+  ['Output is falling', 2097.9, null, 'warn', 'Nov 2097'], ['The budget is short', 2100.0, 2100.3, 'done', 'Jan 2100'],
+  ['Through traffic wants a highway', 2100.2, null, 'warn', 'Mar 2100']];
+const row = ([t, a, b, sev, d], i) => `<div class="gr ${sev === 'done' ? 'done' : ''} ${i === 10 ? 'sel' : ''}"><div class="nm">${t}</div>
+  <div class="tr"><div class="b ${sev}" style="left:${x(a)}px;width:${Math.max(3, x(b || NOW) - x(a))}px"></div></div></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+${panelOpen(['Alerts', 'History'])}
+<div class="body" style="gap:9px">
+  <div class="figs f3" id="h1">
+    <div><div class="k">In the record</div><div class="v">19</div><div class="s">alerts, every one the inbox lists</div></div>
+    <div><div class="k">Still open</div><div class="v bad">17</div><div class="s">10 red · 7 amber</div></div>
+    <div><div class="k">Settled</div><div class="v good">2</div><div class="s">both this year</div></div>
+  </div>
+  <div class="row" style="gap:8px">${seg(['Open 17', 'Letters', 'Dismissed', 'History'], 'History')}<span class="sub right">from</span>${seg(['1900', '50 years', '10 years'], '1900')}</div>
+
+  <div class="gantt" id="h2">
+    ${[1900, 1950, 2000, 2050].map(y => `<div class="grid" style="left:${216 + x(y)}px"></div>`).join('')}
+        ${REC.map(row).join('')}
+    <div class="axis">${[1900, 1950, 2000, 2050, 2100].map(y => `<span style="left:${x(y)}px;${y === 2100 ? 'transform:translateX(-100%)' : y === 1900 ? 'transform:none' : ''}">${y}</span>`).join('')}</div>
+  </div>
+
+  <div class="card" id="h3">
+    <div class="row">${sq('INFO', C.money, 26, 13)}<div class="small" style="line-height:1.4">Five of the ten reds opened before 1945 and have never settled: high school, childcare, senior care, hunger and college. The two that settled did so this year.</div></div>
+  </div>
+  <div class="card" id="h4" style="border-color:#3f7fc4">
+    <div class="row" style="gap:10px">${sq('SECTOR', C.business, 26, 13)}<div><div style="font-size:12.5px;font-weight:600">Your businesses have nowhere to build</div>
+      <div class="sub">opened May 2082 · settled February 2100 · ran 17 years 9 months</div></div><span class="act go right">${icon('LAND', 13, C.money)} Land office ›</span></div>
+  </div>
+  <div class="sub" style="padding:0 2px">${icon('MAIL', 12, C.soft)} Letters: none in the big city’s record. The young town’s two, from abroad (Fat hydrogenation, June 1909; Chlorination, September 1908), stand on the Letters tab and open Research’s “What the city knows”.</div>
+</div></div>`);
+
+ringAround('h2', 1, 3, 'tl'); ringAround('h3', 2); ringAround('h4', 3);
+document.body.insertAdjacentHTML('beforeend',
+  note(660, 150, '<b>1 · The inbox’s list of alerts becomes a time line:</b> each bar runs from the month it opened to now, or to the month it settled (grey, ending in a tick). Today the inbox prints “opened January 1907” nineteen times over, and two centuries of hunger read like any other line.') +
+  note(660, 640, '<b>2 · One sentence the record earns,</b> read off the bars, with no figure the page does not hold.') +
+  note(660, 760, '<b>3 · A bar opens its alert:</b> when it opened, when it settled, how long it ran, and its page. The young town’s seven all opened in July 1909: its time line is one column, so its History opens on the 10-year view.') +
+  `<div class="changed"><b>UX19D mockup 14 · Alerts, History (today’s inbox).</b> What changed: the inbox leaves the strip’s mail button and becomes two tabs of Alerts: Letters, and History, where the alerts’ record is a time line from 1900. The big city, month 2,406: 19 alerts in the record, two settled this year.</div>`);
+</script>
+</body></html>

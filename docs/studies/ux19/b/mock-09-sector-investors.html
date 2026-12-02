@@ -1,0 +1,95 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 9: a sector's Investors (the big city's Manufacturing, A ★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.bl { display: grid; grid-template-columns: 30px 1fr auto; gap: 4px 9px; align-items: center; padding: 7px 0; border-top: 1px solid var(--edge); }
+.bl:first-of-type { border-top: 0; }
+.bl .nm { font-size: 12.5px; font-weight: 600; } .bl .nm span { font-weight: 400; color: var(--soft); font-size: 11px; }
+.bl .ln { font-size: 11px; color: var(--soft); line-height: 1.35; }
+.bl .ln b { font-family: PlexMono; font-weight: 500; color: #c9d4e0; }
+.vd { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+.vd.pass { background: #3fb95022; color: #6fd08c; } .vd.fail { background: #e3b34122; color: #e3b341; } .vd.lose { background: #f8514922; color: #ff8a80; }
+.fit { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 3px 8px; border-radius: 6px; border: 1px solid #58bad688; color: #8fd6ea; background: #58bad614; white-space: nowrap; }
+.lad { position: relative; height: 46px; margin: 4px 6px 0; }
+.lad .ax { position: absolute; left: 0; right: 0; top: 22px; height: 2px; background: #33475f; }
+.lad .band { position: absolute; top: 17px; height: 12px; background: #5aa9ff33; border: 1px solid #5aa9ff88; border-radius: 3px; }
+.lad .mk { position: absolute; top: 14px; width: 2px; height: 18px; }
+.lad .lb { position: absolute; font-size: 10px; color: var(--soft); white-space: nowrap; transform: translateX(-50%); }
+.lad .lb b { font-family: PlexMono; color: #c9d4e0; font-weight: 500; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ figures: CITY19, on: 'sectors', showNeeds: true, needsList: NEEDS_CITY19, alerts: MARKS_CITY19 });
+cityGround(120, 0);
+toneStrip([3]);
+const MC = FAM.making[1];
+// The price ladder: bid $17,704, ask $17,883 (= fair value), last $18,062; the axis from $17,600 to $18,150.
+const L = v => (v - 17600) / 550 * 100;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Sectors', 'Manufacturing', 'Investors'])}
+  <div class="body" style="gap:9px">
+    <div class="ptabs"><div>${icon('OVERVIEW', 14)} The month</div><div>${icon('PAPER', 14)} The books</div><div class="on">${icon('POPULATION', 14)} Investors</div></div>
+
+    <div id="s1" class="word" style="--c:#f17cb0;align-items:flex-start;padding:9px 12px">${sq('CRANE', '#f17cb0', 32, 17)}
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600"><span style="color:#f17cb0">Building</span> · 5 Fabrication Works on site</div>
+        <div class="small" style="font-size:11.5px;margin-top:2px">about 32 months at today's queue; its investors' next order, 1 more</div>
+        <div style="display:flex;gap:3px;margin-top:6px">${[0, 1, 2, 3, 4].map(() => `<span style="width:30px;height:7px;border-radius:2px;background:#f17cb0aa"></span>`).join('')}<span style="width:30px;height:7px;border-radius:2px;border:1px dashed #f17cb0"></span></div></div>
+      ${go('Construction', 'CRANE')}</div>
+
+    <div id="s2" class="card" style="padding:8px 12px 4px">
+      <div class="h" style="margin-bottom:2px">Its buildings, and the first gate each meets <span>a row opens it on Build</span></div>
+      <div class="bl">${sq('GEAR', MC, 28, 15)}<div><div class="nm">Fabrication Works <span>· 49 standing, 5 on site</span></div>
+          <div class="ln">adds <b>$3.76B</b> a month; its investors reckon <b>$1.07B</b></div></div>
+        <div style="text-align:right"><span class="vd pass">${icon('TICK', 11, '#6fd08c')} every gate</span><div style="margin-top:4px"><span class="fit">${icon('WRENCH', 12, '#8fd6ea')} Fit electric motor drive · $102M</span></div></div></div>
+      <div class="bl">${sq('HAMMER', MC, 28, 15)}<div><div class="nm">Fabrication Shop <span>· 6 standing</span></div>
+          <div class="ln">adds <b>$1.50B</b> a month; they reckon <b>$406M</b></div></div>
+        <div style="text-align:right"><span class="vd pass">${icon('TICK', 11, '#6fd08c')} every gate</span><div style="margin-top:4px"><span class="fit">${icon('WRENCH', 12, '#8fd6ea')} Fit electric motor drive · $43.6M</span></div></div></div>
+      <div class="bl">${sq('ROBOT_ARM', '#5f7189', 28, 15)}<div><div class="nm">Machine Works <span>· none</span></div>
+          <div class="ln">would add <b>$1.19B</b>; they reckon <b>$13.8M</b> · the city could staff 78% of one, now or with a year's arrivals</div></div>
+        <span class="vd fail">${icon('STAFF', 11, '#e3b341')} staff 78% of 80%</span></div>
+      <div class="bl">${sq('CABLE', '#5f7189', 28, 15)}<div><div class="nm">Wire &amp; Cable Works <span>· none</span></div>
+          <div class="ln">would add <b>$5.51B</b>; they reckon it would lose <b style="color:#ff8a80">$348M</b> a month</div></div>
+        <span class="vd lose">${icon('COIN', 11, '#ff8a80')} would lose</span></div></div>
+
+    <div id="s3">${figs([
+      ['Earnings a share', '$67.90', 'the month'],
+      ['Dividend a share', '$25.02', 'the month; $18.0B in all'],
+      ['Price, earnings', '21.8×', 'a year at this month\'s'],
+      ['Price, book', '8.0×', 'book $2,229.31 a share']])}</div>
+
+    <div id="s4" class="card" style="padding:8px 12px 8px">
+      <div class="row" style="margin-bottom:2px"><div class="h" style="flex:1">Its share <span>$12.8T at the quote · 133,638 traded in June</span></div><span class="link">Order book ›</span></div>
+      <div class="lad"><div class="ax"></div>
+        <div class="band" style="left:${L(17704)}%;width:${L(17883) - L(17704)}%"></div>
+        <div class="mk" style="left:${L(17794)}%;background:#fff"></div><div class="mk" style="left:${L(18062)}%;background:#e3b341"></div>
+        <div class="lb" style="left:${L(17704)}%;top:0">bid <b>$17,704</b></div><div class="lb" style="left:${L(17883)}%;top:0">ask = fair value <b>$17,883</b></div>
+        <div class="lb" style="left:${L(17794)}%;top:33px">quote <b>$17,794</b></div><div class="lb" style="left:${L(18062)}%;top:33px">last <b>$18,062</b></div></div>
+      <div class="row" style="gap:16px;margin-top:8px;font-size:11px;color:var(--soft)">
+        <span>returns <b class="mono" style="color:var(--text)">5.0%</b> a year at the price</span><span>yields <b class="mono" style="color:var(--text)">2.0%</b></span>
+        <span>bought back <b class="mono" style="color:var(--text)">0.01%</b></span></div>
+      <div style="margin-top:8px"><div class="small" style="margin-bottom:3px">who holds it</div>
+        <div style="display:flex;height:10px;border-radius:5px;overflow:hidden"><i style="width:100%;background:#2ec4b6"></i></div>
+        <div class="small" style="margin-top:3px"><span style="color:#2ec4b6">■</span> the city's households 100% · abroad 0% · the bank's desk 0%</div></div></div>
+  </div></div>
+
+<div class="lit" style="left:1080px;top:372px;width:40px;height:78px"></div>
+<div class="lit" style="left:1132px;top:410px;width:30px;height:52px"></div>
+<div class="lit" style="left:1022px;top:600px;width:58px;height:40px"></div>
+<div class="lit" style="left:942px;top:800px;width:58px;height:32px"></div>
+<div id="s5" class="mapcard" style="left:1180px;top:330px;width:268px">
+  <div class="h2">${sq('GEAR', MC, 24, 14)} Fabrication Works<span style="flex:1"></span><span class="small">1 of 49</span></div>
+  <div class="kv" style="margin-top:6px"><span>gates</span><span class="good">passes every one</span></div>
+  <div class="kv"><span>held by</span><span class="warn">freight 64%</span></div>
+  <div style="margin-top:6px"><span class="fit">${icon('WRENCH', 12, '#8fd6ea')} Fit electric motor drive · $102M</span></div></div>
+`);
+pins([['s1', 1], ['s2', 2], ['s3', 3], ['s4', 4], ['s5', 5]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1490, 520, '<b>1 · What its investors are doing, first.</b> The status line that sat on every tab is this page\'s head: the word, what is on site, how long the queue makes it, the next order, and the way to Construction.') +
+  note(1490, 610, '<b>2 · Its buildings by the first gate each meets</b>, on the narrow page too (today only the wide table had them): a tick, or the gate that stops it and its figure. A fit is a button where its building passes.') +
+  note(1490, 712, '<b>3 · For its shareholders, four figures</b>; the dividend\'s total and the book a share go under them.') +
+  note(1490, 782, '<b>4 · The share as a ladder</b>: bid and ask as the band, the quote, the last trade, fair value. Eleven tiles become one line; the order book and the share\'s history open from it.') +
+  note(1490, 878, '<b>5 · A building\'s card on the map</b> carries the same gate and fit.') +
+  note(660, 1012, '<b>UX19B mockup 9 · A sector\'s Investors (A ★).</b> The big city\'s Manufacturing, June 2100, month 2,406.', 'pick'));
+</script></body></html>
