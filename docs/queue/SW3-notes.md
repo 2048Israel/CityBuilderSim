@@ -592,6 +592,18 @@ branch before the independent mutations; the PowerWires owner update and
 its full named run remain owed. No actual queue, allocation, advance,
 payment or saved-state path changes in this reader.
 
+The independent first-prefix mutation replaces only the requested prefix
+with the combined site's last unit. `reader-prefix-first-*` compiles and
+exits 4 with **12 normative failures, zero failed fixture premises**: all
+eight catalogue FIRST laws, plus FIRST/first-NEW in both HAND cases. LAST,
+actual queue setup and the legacy baseline remain green. The intended v4
+source is restored byte for byte after the call. Its compile initially
+waits above 80%; the last recorded JVM admission is 77.165% at 00:10:12
+on December 2. The tool result is not delivered until about 01:15, so no
+progress through that interval is inferred from the late receipt. At
+01:16 the builder reads 62.211% and the box has no active runs, with seven
+minutes of DM5's reservation remaining.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
