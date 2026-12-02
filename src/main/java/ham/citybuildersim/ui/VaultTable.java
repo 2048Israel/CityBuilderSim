@@ -83,6 +83,7 @@ final class VaultTable {
     VBox eightCard() {
         if (!applies()) return null;
         VaultView v = VaultView.of(game());
+        if (ui.narrowNow()) return panelCard(v);
         VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "IN THE VAULT, IN EIGHT MONEYS AND GOLD", EIGHT_INFO,
                 quiet("worth " + usd(v.worthUsd()) + " · " + trade.d(v.worthD()))));
         boolean owed = false;
@@ -92,6 +93,66 @@ final class VaultTable {
         if (moved != null) c.getChildren().add(line(moved, null));
         c.getChildren().add(trade.fold("reserves:eight", "the eight over the years", this::years));
         return c;
+    }
+
+    /** What the panel's card sends to the wide page's, whose fold of the eight over the years the press opens. */
+    static final String WIDE_LINE = "The move this month, the policy rates, what is owed in each money and the eight over the years.";
+
+    /**
+     * The card in the panel (UX12): the moneys held with their units, worth and share, and the moneys owed with none of them held; the
+     * month's move, the rates and what is owed in those held are the wide page's, where anything is held or owed.
+     */
+    private VBox panelCard(VaultView v) {
+        VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "IN THE VAULT, IN EIGHT MONEYS AND GOLD", EIGHT_INFO, null));
+        List<VaultView.Row> held = new ArrayList<>();
+        for (VaultView.Row r : v.rows()) if (r.held() > 0) held.add(r);
+        List<String> owed = new ArrayList<>();
+        boolean owes = false;
+        for (VaultView.Row r : v.rows()) {
+            owes |= r.owedOwn() > 0;
+            // The dollars' own figure is the dollars: no bracket repeats it (as PartnersPage's money card).
+            if (r.owedOwn() > 0 && !(r.held() > 0)) owed.add(r.index() == 0 ? usd(r.owedUsd()) : TradeScreen.ownMoney(r.index(), r.owedOwn()) + " (" + usd(r.owedUsd()) + ")");
+        }
+        if (held.isEmpty()) c.getChildren().add(Kept.scope("nothing held", () -> muted("The vault holds nothing yet.")));
+        else c.getChildren().add(Kept.scope("held", () -> heldTable(v, held)));
+        if (!owed.isEmpty()) c.getChildren().add(Kept.scope("owed", () -> line("Owed, with none of it in the vault: " + String.join(" · ", owed) + ".", null)));
+        String moved = revaluation(v);
+        if (moved != null) {
+            int cut = moved.indexOf(". Nothing was spent");
+            c.getChildren().add(Kept.scope("moved", () -> TradeScreen.noteLine(cut < 0 ? moved : moved.substring(0, cut) + ".", moved, PanelPieces.CARD_WIDE)));
+        }
+        if (!held.isEmpty() || owes) c.getChildren().add(Kept.scope("wide", () -> trade.openWide(WIDE_LINE, "reserves:eight")));
+        return c;
+    }
+
+    /** The panel's table: a row a money held, and the total where there are two. */
+    private static GridPane heldTable(VaultView v, List<VaultView.Row> held) {
+        double[] widths = {160, 100, 100, 60};
+        GridPane t = Pieces.grid(widths, rightAfterFirst(widths.length));
+        t.setHgap(10);
+        t.setVgap(5);
+        gridHead(t, "money", "held", "worth, US$", "share");
+        int at = 1;
+        for (VaultView.Row r : held) {
+            int row = at++;
+            Kept.scope("row:" + r.index(), () -> {
+                String named = capital(r.name()) + (r.index() == ForeignAccounts.GOLD ? " · " + TradeScreen.goldPrice(r.usdPerUnit(), "oz") : "");
+                t.add(gridCell(named, Palette.TEXT_BODY, Palette.SIZE_LABEL + 1, false), 0, row);
+                t.add(gridCell(TradeScreen.ownMoney(r.index(), r.held()), Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 1, row);
+                t.add(gridCell(usd(r.worthUsd()), Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 2, row);
+                t.add(gridCell(Money.share1(r.share()), Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 3, row);
+            });
+        }
+        int last = at;
+        if (held.size() > 1) {
+            Kept.scope("in all", () -> {
+                t.add(gridCell("In all", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, false), 0, last);
+                t.add(gridCell("", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 1, last);
+                t.add(gridCell(usd(v.worthUsd()), Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 2, last);
+                t.add(gridCell("100%", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 3, last);
+            });
+        }
+        return t;
     }
 
     /** The table: a row a money and a total row. */
