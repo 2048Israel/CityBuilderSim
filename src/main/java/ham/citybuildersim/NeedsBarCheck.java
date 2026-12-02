@@ -576,7 +576,7 @@ public class NeedsBarCheck {
             BuildAdvice.Measure on = b.measure();
             boolean measured = m == null || m.kind() == BuildAdvice.Kind.PLOTS ? true : m.equals(on);
             String page = b.page();
-            check(c.word() + " opens " + door + ", and is lit", page.equals(door) && b.lit() == c && b.drawnLit().equals(List.of(c)) && f.opensAs().equals(f.mode()) && measured,
+            check(c.word() + " opens " + door + ", and is lit", page.equals(door) && b.lit() == c && b.drawnLit().equals(List.of(c)) && (door.startsWith("Build") ? "panel" : f.opensAs()).equals(f.mode()) && measured,
                     page + " lit " + b.lit() + " on " + on + " " + f.mode());
             f.close();
             check("...closed onto the map, where none is", b.lit() == null && b.drawnLit().isEmpty() && "ground".equals(f.mode()));

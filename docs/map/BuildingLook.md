@@ -31,7 +31,7 @@
 
 **Uses:** [Icons](Icons.md) (222), [Palette](Palette.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (5), [BuildAdvice](BuildAdvice.md) (4), [BuildCard](BuildCard.md) (2)
 
-**Used by (3):** [BuildingDataCheck](BuildingDataCheck.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md)
+**Used by (10):** [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [BuildTiles](BuildTiles.md), [BuildingDataCheck](BuildingDataCheck.md), [KeptBench](KeptBench.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [PlaceGhost](PlaceGhost.md)
 
 ## Sections
 
