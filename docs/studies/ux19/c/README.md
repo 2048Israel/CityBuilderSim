@@ -170,7 +170,7 @@ city of an earlier main: they are the ground only, and no figure is read off the
 - `lib/`: UX1's kit as UX15 copied it (`frame.css`, `frame.js`, the strip as UX2 builds it, with today's figures);
   `icons.js` read again from `ui/Icons.java` by UX1's `icons2js.py` (207 icons on 0.9.253); `set.css` and
   `set.js`, this set's pieces (the verdict, the head, the doors, the ladder, the standing orders, the docked card,
-  the gauge, the list row).
+  the gauge, the list row, the statement).
 - `pictures/`: today's pages used, from `ui.PagePictures`.
 - To render one: Edge headless from PowerShell, `--headless=new --disable-gpu --hide-scrollbars
   --user-data-dir=<a scratch folder> --window-size=1920,1080 --screenshot=<png> file:///<html>`. Without its own
