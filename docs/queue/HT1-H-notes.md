@@ -47,8 +47,8 @@ The seven original harness repairs (nine keys) remain; Car's OE1 repair
 is now the eighth complete source harness (one more mended key). Three unchanged
 full runs each retire RailDepot's two keys and ForeignDebt/Auction's one
 each. All nine calls in that first baseline group are terminal exit 0.
-The current disposition is ten mended, twenty-six retired, one assigned to
-the already queued RTS1, and 32 still open of 69;
+The current disposition is ten mended, thirty-seven retired, one assigned to
+the already queued RTS1, and 21 still open of 69;
 `target/ht1-h/resume-dispositions.json` is the working key ledger, not a
 registry edit. Only CarCheck adds an owned source change since the main merge.
 
@@ -127,12 +127,11 @@ Monetary is also terminal: two actual asking-rent greens await the final
 pick's third; the paid-rent sign belongs to existing RTS1, no law change.
 Full proof is below. Interface-only UX11 `73ec4f53b` is now merged with
 indexes regenerated and fast exit 0; own eight harnesses preserved exactly,
-registry still 69 keys. The `price_current` helper IS ACTIVE under
-`price-current-baselines-brief.md`: run 1 native/wrapper 0/0 is archived;
-run 2's controller 1116787/timeout 1116796, tool session66281 waits at
-strict below-80% local compile admission, run 3 sequential/unstarted.
-Do not duplicate this active wrapper. All 11 keys stay OPEN until the three
-executions/replacement controls finish. Next after Price is whole:
+registry still 69 keys. The Price helper and ALL wrappers/capture watchers
+are TERMINAL. Three native/wrapper runs are 0/0, source unchanged; seven
+unchanged keys and four main-repaired kind findings retire below. Source
+head is b11e24a42 with notes-only movement to 956adbdbc, main73ec4f53b.
+No helper/check is active. Next:
 `kept-current-baselines-brief.md` and `bank-current-baselines-brief.md`
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
@@ -1048,31 +1047,42 @@ all tracked source hashes match. Shared stages pass. All owned jobs terminal;
 the early scoped-read controller was stopped by its own captured PID before
 JVM admission. No harness, model, law or registry edit on this branch.
 
-### PriceLevelCheck — first current run complete, confirmations pending
+### PriceLevelCheck — eleven retired, no owned source mend
 
-Source `b11e24a42`, main `73ec4f53b`; first named gatebox run native 0
-(236.6s), wrapper 0, all shared stages green, clean tree. Full 42 child
-digests were copied read-only before TempDirs' terminal cleanup and match
-the native C/Q/S completeness counts. Seven unchanged laws actually execute
-green once: built onset m28 has 8 same-level/9 across-level pairs, compares
-0..27; h.sickRate index 3 is 0.0815 at both levels (R/R), h.unhoused 0/0
-(R/R), 27 history entries compared. The 1900 onset is m40, 10 same/11 across,
-prefix 0..39; m17 diesel is 36.32916843245105 at both levels (R/R).
-Both real-series aggregates are green; missing FAIL-only text is not the
-basis for these counts. The separate played prefix for kind tests is 0..19.
+Three complete unchanged native/wrapper runs exit 0/0, source `b11e24a42`
+with notes-only head `956adbdbc`, main `73ec4f53b`. Run 1 is gatebox
+(236.6s); runs 2/3 are admitted laptop (664.6/682.5s) when the normal
+selector finds three box checks. Maps/Stale/tree pass each, 0 firm/220 soft.
+Seven unchanged laws execute green3/red0/not-executed0: built onset m28,
+8 same-level/9 across-level pairs, compared through27; h.sickRate and
+h.unhoused index3 included in 27 history entries; built real aggregate;
+1900 onset m40, 10 same/11 across, compared through39; m17 diesel and its
+real aggregate. Retained runs 1/3 give sickRate 0.0815/0.0815, unhoused0/0,
+diesel36.32916843245105 at both levels, all R/R. Both aggregates stay within
+the unchanged 1e-9 law (reported worst 7.4e-15 PETROL/8.6e-15 TRUCKS).
+These are actual series/horizon evaluations, not missing FAIL text.
 
-HO1 already repaired the four rare-nonzero kind premises in `59b50af11`:
-Digest.history probes independent ones(h) snapshots rather than classifying
-from whether 120 played values contain a nonzero. The four current replacement
-controls are N/N, with zero full-120 and 19-entry compared played histories.
-The old rare-event premise did NOT execute and is not counted green; these
-are main-superseded candidates, awaiting three replacement-control runs.
-All 11 keys remain OPEN at this checkpoint, no source or assertion edit.
-Evidence: `target/ht1-h/resume-baselines/PriceLevelCheck/run-1/`, particularly
-`evaluations.json`, raw digests, source/commit hashes and native receipts.
-First session24445 is terminal. Sequential runs 2/3 are still owned/active:
-controller1116787, timeout1116796, session66281; fresh under-80 admission is
-waiting (reported lows82.1%, latest84.83%), no additional JVM/probe started.
+HO1's `59b50af11` already repaired the cause behind capitalTaxWrittenOff,
+fundValue, fundPutIn and fundTakenOut: Digest.history classifies on two
+independent ones(h) copies, one redenominated, and appends the untouched real
+history. The kind comparison remains; its classification no longer depends
+on whether a rare nonzero occurs in 120 played months. Current replacement
+controls pass 3/3; retained raw histories are N/N, full120 zeros and played
+prefix19. The old rare-event premise is not exercised (NE3), not claimed
+green. ★ Retire seven current-main-green exemptions and four stale findings
+superseded by this shipped main repair, without an HT1-H mend or law change.
+
+Evidence: `target/ht1-h/resume-baselines/PriceLevelCheck/run-{1,2,3}/`,
+`per-key-execution-counts.json`, `native-run-receipts.json`, the exact
+`main-classifier-59b50af11.diff` and source/runner/tree hashes. All42 raw
+digests were retained for runs1/3 and verified against native C/Q/S counts.
+Run2's files were cleaned before local fallback was detected; its law
+execution is proved by unchanged source, actual complete shapes/horizons and
+assertions, without copying run1 values into run2 claims. New local Maven /
+AllChecks admissions recorded below80 (run2 79.5598/79.6873%, run3
+79.6796/76.8182%). The selector's rounded82% message did not bypass the
+separate strict80 guard. All controllers, native children, tool sessions and
+the non-JVM capture watcher are terminal; no tracked source/registry edit.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
