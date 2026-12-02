@@ -1,4 +1,4 @@
-# WaterStaffCheck.java - 533 lines · 29 methods · 12 constants · harnesses
+# WaterStaffCheck.java - 552 lines · 29 methods · 12 constants · harnesses
 
 `ham/citybuildersim/WaterStaffCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -30,7 +30,7 @@
 > 8. A highway and a street on site together (REV-SW1): the through traffic's line names and counts the highway alone, whose months
 >    it gives, the street opening before it; a street alone on site is not a works it waits for.
 
-**Uses:** [BuildAdvice](BuildAdvice.md) (34), [Game](Game.md) (32), [AutoBuilder](AutoBuilder.md) (30), [EssentialWorksCheck](EssentialWorksCheck.md) (14), [WageBand](WageBand.md) (7), [JobType](JobType.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [NewUnit](NewUnit.md) (4), [AskProceedsCheck](AskProceedsCheck.md) (3), [Founding](Founding.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [Notice](Notice.md) (3), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [Alerts](Alerts.md) (1), [PopulationManager](PopulationManager.md) (1), [ServicesManager](ServicesManager.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [GameFiles](GameFiles.md) (1), [PowerWiresCheck](PowerWiresCheck.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [LandManager](LandManager.md) (1), [TempDirs](TempDirs.md) (1)
+**Uses:** [BuildAdvice](BuildAdvice.md) (40), [Game](Game.md) (32), [AutoBuilder](AutoBuilder.md) (31), [EssentialWorksCheck](EssentialWorksCheck.md) (14), [WageBand](WageBand.md) (7), [JobType](JobType.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [NewUnit](NewUnit.md) (4), [AskProceedsCheck](AskProceedsCheck.md) (3), [Founding](Founding.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [Notice](Notice.md) (3), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [ConstructionControl](ConstructionControl.md) (2), [Alerts](Alerts.md) (1), [PopulationManager](PopulationManager.md) (1), [ServicesManager](ServicesManager.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [GameFiles](GameFiles.md) (1), [PowerWiresCheck](PowerWiresCheck.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [LandManager](LandManager.md) (1), [TempDirs](TempDirs.md) (1)
 
 **Used by (2):** [EssentialWorksCheck](EssentialWorksCheck.md), [WaterFirstCheck](WaterFirstCheck.md)
 
@@ -61,7 +61,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 495 | **type** `public final class WaterStaffCheck` | A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the works on site and when they open, the posts nobody is there to fill, the fresh water spent... |
+| 39 | 514 | **type** `public final class WaterStaffCheck` | A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the works on site and when they open, the posts nobody is there to fill, the fresh water spent... |
 | 43 | 4 | `static void check(String words, boolean condition)` |  |
 | 48 | 3 | `static boolean near(double a, double b)` |  |
 | 79 | 19 | `static Game town(Path root, String name)` | WorksFinanceCheck's town on its founding wells alone: no treatment plant, MILLS Pulp Mills, its streets ahead of their load, DEPOTS depots; its builder on, its treasury full and no debt to be had. |
@@ -90,5 +90,5 @@
 | 430 | 18 | `static void gridOnce()` |  |
 | 450 | 40 | `static void mixedSite(Path root)` | EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. |
 | 491 | 15 | `public static void main(String[] args) throws Exception` |  |
-| 508 | 24 | `static void reviewPendingWarrant(Path root)` | REV-SW3: a first works on site keeps the promised shortage through a shrinking observation. |
+| 508 | 43 | `static void reviewPendingWarrant(Path root)` | REV-SW3: a first works on site keeps the promised shortage through a shrinking observation. |
 

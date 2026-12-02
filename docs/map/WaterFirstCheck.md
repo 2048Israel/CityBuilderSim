@@ -1,4 +1,4 @@
-# WaterFirstCheck.java - 1,134 lines · 44 methods · 8 constants · harnesses
+# WaterFirstCheck.java - 1,139 lines · 44 methods · 8 constants · harnesses
 
 `ham/citybuildersim/WaterFirstCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      month settles the lake. A save from before SW2 starts at what its
 > ... (5 more lines in the source)
 
-**Uses:** [BuildingManager](BuildingManager.md) (100), [Game](Game.md) (48), [BuildingsTemplate](BuildingsTemplate.md) (14), [Sectors](Sectors.md) (12), [WaterStaffCheck](WaterStaffCheck.md) (9), [BuildingsStacks](BuildingsStacks.md) (7), [WaterSettled](WaterSettled.md) (6), [WorksValue](WorksValue.md) (6), [ConstructionControl](ConstructionControl.md) (5), [UtilitiesHandler](UtilitiesHandler.md) (5), [BuildAdvice](BuildAdvice.md) (4), [DeathCareFirstCheck](DeathCareFirstCheck.md) (4), [ConstructionControlCheck](ConstructionControlCheck.md) (3), [Fitout](Fitout.md) (2), [GameFiles](GameFiles.md) (2), [MoneyAudit](MoneyAudit.md) (1), [TempDirs](TempDirs.md) (1), [Founding](Founding.md) (1), [LandManager](LandManager.md) (1), [LandParcel](LandParcel.md) (1), [ServicesManager](ServicesManager.md) (1)
+**Uses:** [BuildingManager](BuildingManager.md) (101), [Game](Game.md) (48), [BuildingsTemplate](BuildingsTemplate.md) (14), [Sectors](Sectors.md) (12), [WaterStaffCheck](WaterStaffCheck.md) (9), [BuildingsStacks](BuildingsStacks.md) (7), [WaterSettled](WaterSettled.md) (6), [WorksValue](WorksValue.md) (6), [ConstructionControl](ConstructionControl.md) (5), [UtilitiesHandler](UtilitiesHandler.md) (5), [BuildAdvice](BuildAdvice.md) (4), [DeathCareFirstCheck](DeathCareFirstCheck.md) (4), [ConstructionControlCheck](ConstructionControlCheck.md) (3), [Fitout](Fitout.md) (2), [GameFiles](GameFiles.md) (2), [MoneyAudit](MoneyAudit.md) (1), [TempDirs](TempDirs.md) (1), [Founding](Founding.md) (1), [LandManager](LandManager.md) (1), [LandParcel](LandParcel.md) (1), [ServicesManager](ServicesManager.md) (1)
 
 ## Sections
 
@@ -108,7 +108,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 78 | 1057 | **type** `public class WaterFirstCheck` | The water works first while water is short (SW2, 2026-11-30): the rule that serves the city's own water works, as far as they would cover what is short, first out of its share of the crews, held on a town caught in th... |
+| 78 | 1062 | **type** `public class WaterFirstCheck` | The water works first while water is short (SW2, 2026-11-30): the rule that serves the city's own water works, as far as they would cover what is short, first out of its share of the crews, held on a town caught in th... |
 | 84 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 89 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 95 | 5 | `static void bits(String label, double actual, double expected)` |  |
@@ -197,10 +197,10 @@
 | 1040 | 11 | `static void samePlan(String label, BuildingManager a, BuildingManager b, double output)` | The plan of one month's output and every city site's wait at it: the plan to the bit, the waits to the rounding of what they sum. |
 | 1052 | 1 | `static boolean bits(double a, double b)` |  |
 
-### 10. CONSERVED (lines 1054-1134)
+### 10. CONSERVED (lines 1054-1139)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1056 | 7 | `static void conserved()` |  |
-| 1065 | 68 | `static void reviewCappedQueues()` | REV-SW3: a capped site ahead, a rule restart beside it, and a materially binding prospective rule cap. |
+| 1065 | 73 | `static void reviewCappedQueues()` | REV-SW3: a capped site ahead, a rule restart beside it, and a materially binding prospective rule cap. |
 

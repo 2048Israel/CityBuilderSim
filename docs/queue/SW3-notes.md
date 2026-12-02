@@ -987,6 +987,42 @@ All helper jobs end, and no successor is queued. The parent then starts
 the 15 remaining named checks serially at 43.5737% committed, on merged
 0.9.252; the two full green owners above are not repeated gratuitously.
 
+The final parent named call on `19af8653c` completes normally with **15
+passed, zero failed**, in 1,193 seconds after a 92-second compile. SFP1
+holds the gate box, so the canonical script chooses the laptop at 38%
+committed and runs one harness at a time. The complete list is
+AutoBuildCheck, AskProceedsCheck, HeldQuotesCheck,
+ConstructionControlCheck, WaterStaffCheck, EssentialWorksCheck,
+BuildAdviceCheck, WorksFinanceCheck, BuildersFirstCheck,
+DeathCareFirstCheck, ReadPathCheck, SaveFileCheck, ReloadCheck,
+NewUnitCheck and EnsembleCheck. Combined with the full PowerWiresCheck
+and WaterFirstCheck owners above, all 17 named checks pass. The call's
+actual source is frozen; subsequent parent commit `bb4c99897` changes only
+these notes. Output, source patch, head and per-harness logs are retained
+as `target/sw3/final-combined-remaining-8ada7aac0*`.
+
+The required final `--fast` on `bb4c99897` also exits 0, with compile 11
+seconds, maps regenerated and Stale zero firm findings (223 soft).
+Immediately preceding memory is 40.6604%. Both parent jobs end normally;
+no helper or check remains active. Its log and frozen source/head records
+are `target/sw3/final-fast-8ada7aac0*`. The 17 generated documents are
+committed verbatim from the merged 0.9.252 source. No publisher-owned
+record or VERSION differs from main, and SW3 introduces no saved field
+or format; the full read/save/reload checks and actual paid-map round
+trips above remain green.
+
+The current-main queue-only preview applies the publisher's exact queue
+transform in scratch: SW5/SW6/SW7 land at lines 134–136, before `### UI`
+at 138. It is retained as `target/sw3/queued-preview-final252.md` and
+does not write QUEUE.md or run ship.sh. The ship-file known-red validator
+exits 0, with no SW3 known-red exemptions. Main is still `53211b7ee`.
+The final pick is **ALL 293 harnesses**, BuildingManager 140 readers;
+its review line is `not needed - no money, saves or threading in the diff`.
+The explicitly ordered stranger review still applies. The marker stays
+provisional for the second “mends at” handoff. The 80-town ensemble and
+ALL dry run are still owed in the requested order; neither is implied by
+these named or bounded passive runs.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
