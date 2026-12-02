@@ -650,6 +650,25 @@ one is cancelled, the actual card is real, the NEW slot/date is finite,
 and independent NEW capacity is exactly one. The model credits OLD one
 and combined two. That is the guarded defect before the filtered-old clamp.
 
+The filtered-old clamp then passes that guard (`same-plant-cancel-green-*`,
+exit 0). ★ Credit at most the old units in the existing cancellation-filtered
+plants map, retaining the raw physical old count only as the NEW-slot prefix
+offset. No cancellation or replacement policy changes. The self-contained
+owning addition and main call are extracted against the original
+PowerWiresCheck, without the other still-unproved owner rewrites. That
+portable version compiles in 139 seconds; its runtime waits above 80%
+committed in `same-plant-cancel-standalone-green-*`. The builder checkpoints
+the checked model delta and compiling isolated guard, explicitly leaving
+that portable runtime and the full named owner pass owed.
+
+★ Stop the speculative foreign cash search after its six inconclusive
+cases. The actual post-money wiresFinal call and the crewLimit call/late
+protection loop are unchanged by this batch. Retain the original inputs,
+their actual hold/effect and every monetary/save law; call-site-specific
+mutation coverage remains **unproved**, not a claimed model finding or a
+hypothetical queued bug. The changed unit-window, prefix, filtered-old
+capacity and full relied-map laws still require independent owning reds.
+
 ★ Prepare passive final-ensemble evidence in `tools/ensemble/Ensemble.java`
 while the helper owns the power diagnosis; start no overlapping parent JVM.
 `ensemble.initial=true` writes one separate unplayed founding row, keeping

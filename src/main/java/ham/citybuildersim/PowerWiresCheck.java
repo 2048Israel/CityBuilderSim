@@ -1840,6 +1840,78 @@ public final class PowerWiresCheck {
 
 
 
+    /** Excluding cancelled old capacity must survive a same-template prospective batch's combined prefix reader. */
+    static void cancelledSamePlant() {
+        OUT.println("--- 12 (b) a cancelled OLD plant is not reinserted by a new batch of the same template ---");
+        Game g = town("cancelled-same-plant", STEAM);
+        advanceTo(g, lowestMonth());
+        drawPast(g, 2.0 * g.getServicesManager().getUtilitiesHandler().getFoundingGridKw());
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsTemplate wind = named(g, STEAM);
+        quietly(() -> g.buildStack(wind, 1, false));
+        boolean cancelled = g.cancelSite(ConstructionControl.keyOf(wind), true);
+        BuildAdvice.Suggestion card = powerCard(g);
+        check("same-cancel: fixture: the real paid old Small Steam remains physically pending and cancelled, with a real same-template card",
+                cancelled && bm.getStack(wind).getUnderConstruction() == 1 && bm.getControl().isCancelling(ConstructionControl.keyOf(wind))
+                && card != null && card.ahead() != null && card.template() == wind && card.count() > 0);
+        if (card == null || card.ahead() == null || card.template() != wind) return;
+        // Place the complete quote on a separate saved queue, independent of Wires and its prospective reader.
+        BuildingManager placed = new BuildingManager();
+        placed.initializeTemplates();
+        for (BuildingsStacks stack : bm.getStacksView()) {
+            BuildingsTemplate t = stack.getBuilding();
+            placed.addStack(t, stack.getQuantity(), true);
+            placed.restoreConstruction(t.getId(), stack.getUnderConstruction(), stack.getConstructionProgress(),
+                    stack.getMaterialsOwed(), stack.getContractValue());
+        }
+        placed.restoreLots(bm.getLotsById());
+        placed.restoreContractRecords(bm.getContractRecords());
+        placed.getControl().restore(bm.getControl().toState().copy());
+        for (java.lang.reflect.Field f : BuildingManager.class.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+            String type = f.getType().getName();
+            if (!type.equals("java.util.function.Supplier") && !type.equals("java.util.function.DoubleSupplier")
+                    && !f.getName().equals("buildersFirstOn") && !f.getName().equals("buildersShortOn")) continue;
+            try { f.setAccessible(true); f.set(placed, f.get(bm)); }
+            catch (ReflectiveOperationException ex) { throw new AssertionError(ex); }
+        }
+        Game.BuildQuote quote = g.quoteBuildOn(wind, 1, Landmasses.RULE);
+        placed.addStack(wind, 1, false, quote.fitout());
+        placed.addPreparation(wind, quote.prepPoints + quote.worksPoints + quote.bridgePoints + quote.deepWaterPoints);
+        placed.getStack(wind).bookContract("City", 1, quote.total, 0, 0);
+        double output = g.getBuildingOutputAtEveryPost();
+        double newFirst = Math.max(placed.siteUnitMonths(wind, 2, output), placed.abroadUnitFloor(wind, 2));
+        double date = Math.max(newFirst, card.ahead().months());
+        long combined = 0;
+        for (long unit = 1; unit <= 2; unit++) {
+            double when = Math.max(placed.siteUnitMonths(wind, unit, output), placed.abroadUnitFloor(wind, unit));
+            if (Double.isFinite(when) && when <= date) combined = unit;
+        }
+        Map<BuildingsTemplate, Long> expected = combined > 1 ? Map.of(wind, combined - 1) : Map.of();
+        check("same-cancel: fixture: a finite positive actual NEW-slot quote and date count exactly one independent NEW Small Steam beyond the still-pending old slot",
+                Double.isFinite(newFirst) && newFirst > 0 && Double.isFinite(date) && date > 0
+                && expected.getOrDefault(wind, 0L) == 1 && bm.getStack(wind).getUnderConstruction() == 1);
+        double cash = g.getCash(), principal = g.getDebtManager().getAllPrincipal(), progress = bm.getStack(wind).getConstructionProgress();
+        try {
+            Class<?> type = java.util.Arrays.stream(AutoBuilder.class.getDeclaredClasses()).filter(c -> c.getSimpleName().equals("Wires")).findFirst().orElseThrow();
+            java.lang.reflect.Constructor<?> constructor = type.getDeclaredConstructor(AutoBuilder.class, Game.class, BuildAdvice.Suggestion.class);
+            constructor.setAccessible(true);
+            Object read = constructor.newInstance(g.getAutoBuilder(), g, card);
+            java.lang.reflect.Method old = type.getDeclaredMethod("at", long.class, double.class);
+            old.setAccessible(true);
+            @SuppressWarnings("unchecked") Map<BuildingsTemplate, Long> before = (Map<BuildingsTemplate, Long>) old.invoke(read, 1L, date);
+            java.lang.reflect.Method capacity = type.getDeclaredMethod("capacity", long.class, double.class);
+            capacity.setAccessible(true);
+            @SuppressWarnings("unchecked") Map<BuildingsTemplate, Long> with = (Map<BuildingsTemplate, Long>) capacity.invoke(read, 1L, date);
+            OUT.printf("   same-cancel: raw old1, native new-slot quote %.12f, date %.12f; old read %s, combined %s, independent %s%n", newFirst, date, before, with, expected);
+            check("a same-template batch reads zero OLD capacity from the cancelled site", before.getOrDefault(wind, 0L) == 0);
+            check("its future capacity contains only actually quoted NEW slots, with no cancelled old unit relabelled", with.equals(expected));
+        } catch (ReflectiveOperationException ex) { throw new AssertionError(ex); }
+        check("the cancellation capacity read changes no real cash, principal, physical progress or cancellation decision",
+                g.getCash() == cash && g.getDebtManager().getAllPrincipal() == principal
+                && bm.getStack(wind).getConstructionProgress() == progress && bm.getControl().isCancelling(ConstructionControl.keyOf(wind)));
+    }
+
     public static void main(String[] args) {
         physics();
         ordered();
@@ -1856,6 +1928,7 @@ public final class PowerWiresCheck {
         rushed();
         abroad();
         cancelled();
+        cancelledSamePlant();
         money();
         OUT.println("PowerWiresCheck: " + fails + " failures");
         if (fails > 0) System.exit(1);

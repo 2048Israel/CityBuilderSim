@@ -1685,7 +1685,7 @@ public final class AutoBuilder {
             return plantsAt.computeIfAbsent(new ReadAt(n, d), when -> {
                 Map<BuildingsTemplate, Long> projected = new LinkedHashMap<>(
                         WorksValue.openByAfter(game, otherPlants, d, s.template(), n, batch(n).points));
-                long old = batch(n).oldOpenBy(d);
+                long old = Math.min(plants.getOrDefault(s.template(), 0L), batch(n).oldOpenBy(d));
                 if (old > 0) projected.put(s.template(), old);
                 return projected;
             });
