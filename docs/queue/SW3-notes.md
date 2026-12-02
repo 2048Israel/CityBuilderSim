@@ -684,6 +684,15 @@ OFF/ON byte comparison, observer lifecycle and schema proof remain owed
 on the final model before mends. These are sidecars, never unaudited scored
 rows or a substitute for the final reviewed 80-town run.
 
+Main `222cb4ea1` (DM5, 0.9.250) arrives before the passive proof. The
+builder first restores its temporary AllChecks registration byte for byte,
+then merges main; production merges automatically. The two generated
+harness/map indexes temporarily retain ours for final regeneration. The
+incoming source is DistrictPlan, LongPlaytest's layout watch, MapCheck,
+PlanCheck and GameVersion. A static helper comparison checks the incoming
+player/observer and money/save paths before the two-run proof. The
+temporary proof wrapper is not part of this merge or its committed source.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
