@@ -43,7 +43,7 @@ The seven original harness repairs (nine keys) remain; Car's OE1 repair
 is now the eighth complete source harness (one more mended key). Three unchanged
 full runs each retire RailDepot's two keys and ForeignDebt/Auction's one
 each. All nine calls in that first baseline group are terminal exit 0.
-The current disposition is ten mended, twenty-four retired, 35 open of 69;
+The current disposition is ten mended, twenty-five retired, 34 open of 69;
 `target/ht1-h/resume-dispositions.json` is the working key ledger, not a
 registry edit. Only CarCheck adds an owned source change since the main merge.
 
@@ -105,18 +105,23 @@ machine-specific proof matrix and preserved scratch autosave warning.
 After Reload's eighteenth harness step, pushed `48e997795` and fetched:
 main is still `3f045f47b`, no merge needed. HomeRail and PassThrough are
 steps nineteen/twenty, commits `865ac657c` / `070019d40`, both pushed.
-The current housing helper IS ACTIVE with CreditCrunch/OrderDoor/Holders
-under `target/ht1-h/housing-current-baselines-brief.md`; source `070019d40`,
-model `3f045f47b`. Controller Bash PID 1070587, owned timed batch PID 1070754,
-tool session 3876; receipts `resume-baselines/housing-current-run-1/`.
-At the 19:40 checkpoint no JVM or harness has started: guarded Maven waits
-while committed memory is about 90–92%, box occupied by UX11's dry run.
-This is an admission wait, not a red or a hang. Do not duplicate it; wait
-for terminal receipts before taking another check/helper. No source changed.
-The six current target labels exist, and prior 0b-model candidates remain
-historical. Next after this whole group: `monetary-current-brief.md`, then
-`price-current-baselines-brief.md`, then `kept-current-baselines-brief.md`
-(all in `target/ht1-h/`), then coupled Bank/Central confirmations. Main HO1
+The housing helper and all five native children/three wrappers are TERMINAL;
+source `070019d40`, notes-only head `1ea5ce977`, model `3f045f47b`.
+CreditCrunch is green3/3 and retired below. OrderDoor's one and Holders' four
+premises are each red once, native exits 1 and 4, with all 136 Holders audits
+closed. No all-red repetition or source change. Raw grouped wrapper 4 is the
+deliberate own-owner veto, not a new model defect; Credit-only wrappers 0/0.
+All former PIDs/sessions in `resume-baselines/housing-current-run-*/` are
+ended historical IDs, not processes to stop. Report and six-key counts:
+`resume-baselines/housing-current-report.md` / `housing-current-target-summary.tsv`.
+Native admission waited above85%; these waits were not reds or hangs.
+Record the two current red diagnoses separately, then a focused current-HO1
+Car validation before `monetary-current-brief.md`, `price-current-baselines-brief.md`,
+`kept-current-baselines-brief.md` and `bank-current-baselines-brief.md`
+(all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
+59-check pick: use that final run as their third current green execution,
+after two earlier greens, and retire none until all three actually pass.
+This saves an extra long run without reducing the proof count. Main HO1
 gate times are scheduling hints only: Monetary 122.1s, PriceLevel 195.7s,
 Kept 410.6s, Bank/Central/YoungBank 19.1/801.1/5.3s, not our native proofs.
 After Float's twelfth harness commit, push/fetch still finds main
@@ -867,6 +872,25 @@ laptop, Maps/Stale/tree green. Evidence:
 `target/ht1-h/resume-baselines/PassThroughCheck/run-{1,2,3}/`, sibling
 `load-trade-proof-matrix.tsv` and machine table. Hashes/commits match Reload
 above, all owned jobs terminal. No source, law or registry change.
+
+### CreditCrunchCheck — one row retired, no owned source mend
+
+HO1's shipped fixture on model/main `3f045f47b` retains the exact registered
+post-native-household-issue capital premise; branch source equals main for
+this harness. It executes green in three complete current native runs,
+source `070019d40` with notes-only head `1ea5ce977`, all admitted laptop.
+At m270 each reads cost2 474.28602866496440, held 355.71452149872334,
+homeMeans/homeRaised 46.556900474547350, principal2 76.969397959891990
+against sectorRoom 14.039511428921514 (insuredRoom 20.840394518902940),
+lender passes 2/6. All remaining native assertions also pass.
+★ Retire this current-main-green row under the resume rule; HO1's repair
+is not an owned HT1-H mend and no fixture/assertion change is made here.
+Native exits 0/0/0, durations 28.0/64.8/55.0s. Grouped wrapper 4 includes
+OrderDoor/Holders' five deliberately vetoed own reds; Credit-only wrappers
+are 0/0. Maps/Stale/tree pass in all, 0 firm/219 soft, source hashes equal.
+Evidence: `target/ht1-h/resume-baselines/CreditCrunchCheck/run-{1,2,3}/`,
+`housing-current-target-summary.tsv` and `housing-current-report.md`.
+All owned jobs are terminal; registry unchanged on the branch.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
