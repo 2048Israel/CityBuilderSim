@@ -1587,6 +1587,31 @@ unchanged book-panel draw creating a node (HCT1 full Kept section58,m5510).
 Do not infer that red here without actual execution. This records-only
 merge needs no unchanged-model rerun; candidate proof remains pending.
 
+The second root call05:49:55–05:50:54 is likewise TERMINAL1/nativeNONE:
+UX12's dry run won the box after the6s compile. The guard again declined
+local suite execution;11 keys plusSearch remainU, not another native red.
+Source/resources unchanged, Maps0 and Stale0firm/223soft; controllerWindows
+30680/timeout18744/session81929 ended. Full second receipt:
+`target/ht1-h/kept-early-issue/normal-2/report.md`.
+
+★ Refresh the already reviewed private strict80 route to exact mergedb9:
+verify resolved absolute own target, detached tree and only the7 known
+old WIP paths, archive env, reset own private tree, reapply byte-identical
+resource-only runner patch, copy/touch exactd29. Final private delta is ONLY
+Kept+runner. The parent env changes ONLY its exact HEAD fence from2b tob9;
+runnerSHA7c94 and runnerdiffSHAe3b7 remain identical. New envSHA0e5b95df
+6ff0ba719650e9b372658b4deaa295f34935330feb9ce3a1083ce4c3. Syntax passes;
+real positive13argv context0, wrongBank85, child-admit0, ZERO JVMs by these
+tests. One quoted inline test failed shell parsing before executing anything;
+the retained literal script corrects it. Evidence `private251-admission/`.
+This enables one normal named wrapper's ordinary safe laptop fallback,
+without changing root scripts or forcing a route. All exact source/CWD/
+caller/hash/override/argv fences and the finite unrounded<80 child admission
+remain; no permission for Bank/final selectors. Dispatch immutable candidate
+to foreground helper `kept_private251_proof`, timeout14400, evidence under
+`kept-early-issue/normal-private-1/`. A successful private native proof still
+does not replace final fresh root/publisher validation.
+
 ### DM5 map-plan main integration — 0.9.250
 
 Starter mail20261202-030857-079-orchestrator-e2e7 (read/done) announces
