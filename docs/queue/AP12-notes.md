@@ -150,7 +150,8 @@ Nothing. A played city's months run faster; no rule, figure or screen changed.
   without AP12, has the same line and the same figures (`$8.1731 per US$`, 1152), while on the box this branch has `1061 to 1063` and OK,
   as main's HO1 and UX11 gates. So KeptCheck's played city is not the same on the laptop as on the box since 0.9.247 (at 0.9.246 both had
   945 to 947: SFP1's and DM5's laptop runs, UX9's gate). Said to the orchestrator; not built here.
-- **Compile, maps, Stale, tree** on the 0.9.252 merge (dd917c0d9; UX12, the money pages and KeptCheck, none of this batch's classes):
+- **Compile, maps, Stale, tree** on the 0.9.253 merge (e96098fab; SFP1, SectorFlow and its screens, none of this batch's classes):
+  `batch-check.sh --fast` compile OK, Stale 0 firm (223 soft), the maps committed. On the 0.9.252 merge (dd917c0d9; UX12, the money pages and KeptCheck, none of this batch's classes):
   `batch-check.sh --fast` compile OK, Stale 0 firm (223 soft), the maps committed. On the 0.9.251 merge (b43784416; UX17 with EIF1 and EDL1, none of this batch's classes):
   `batch-check.sh --fast` compile OK, Stale 0 firm (223 soft), the maps committed (72fcc8c18). On the 0.9.250 merge (debb4052c; DM5 brought the map's plan only, none of this batch's five classes):
   the five classes it changed compiled, Stale 0 firm (223 soft), the maps committed (6570204c1). On the 0.9.249 merge: compile OK, Stale 0 firm (223 soft), the maps committed (162db0c2e); on the 0.9.248 merge compile OK,
