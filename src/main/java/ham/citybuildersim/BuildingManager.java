@@ -4914,6 +4914,8 @@ public class BuildingManager {
            1900 station: Shawinigan's first was about 7.5 MW (c. 1901),
            Niagara's Adams station of 1895 ten sets of about 3.7 MW each.
 
+           IRENA 2022, Renewable Power Generation Costs in 2021; credit and
+           publication terms: tools/world/ATTRIBUTION.txt (CRL2).
            WHAT IT COSTS. $3,000 a kW, against IRENA's world average of about
            $2,135 (2021, rising), since small stations and Canada's run
            dearer: 21,920 at the Wind Farm's cash per dollar ($30.0M; the

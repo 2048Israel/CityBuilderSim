@@ -4158,7 +4158,7 @@ final class TradeScreen {
 
     /**
      * THE RESERVE MIX (WN4, D20): where a purchase of the treasury's, the strong edge's or a peg's goes - All US$ (the default), Match our
-     * trade, The world's mix, or Choose - read from and written to ForeignAccounts; under Choose nine rows of the money (the eight, then gold: no interest, GD2), its share and
+     * trade, or Choose - read from and written to ForeignAccounts; under Choose nine rows of the money (the eight, then gold: no interest, GD2), its share and
      * two small buttons, the model keeping the shares at 100%; (what the vault holds in each money is VaultTable's card, since WN6). Empty where
      * no money but the dollar has a rate and the vault holds nothing else: there is nothing to mix.
      */

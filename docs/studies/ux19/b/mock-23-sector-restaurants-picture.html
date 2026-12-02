@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19E mockup 23: a service's own picture, by money: Restaurants, The month (the young town)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css"><link rel="stylesheet" href="lib/picture.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script><script src="lib/picture.js"></script><script src="lib/widepage.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN19, on: 'sectors', groundX: 400 });
+toneStrip();
+
+// The young town, month 115 (UX19E's driver on main 77376cddf): SectorFlow.of(game, Restaurants)'s In and Out rows ($k, units),
+// the trade ledger's sellers (GoodsMarket.getTrades()), BuildCard.investors(game, Diner) and the income statement's rows.
+const $ = v => v >= 1 ? '$' + v.toFixed(2) + 'k' : '$' + Math.round(v * 1000);
+const C = { dairy: '#e9e2c8', meat: '#c96a5a', bakery: '#d9a55b', bread: '#c9954a', drinks: '#6fb7c9', snacks: '#e0b34f', ready: '#b98ad6',
+  fruit: '#e07a8f', veg: '#7fbf6a', pmeat: '#a65a4a', fish: '#7aa6c9', grains: '#d8c27a', fats: '#e8d58a', vans: '#8496ab', diesel: '#d9805f', meals: '#bdaa65' };
+const imp = s => `<tspan class="imp">${s}</tspan>`;
+const pic = works({ w: 1390, h: 430, top: 62, minPx: 1.5, roof: 'kitchen', iconX: 22,
+  cols: { src: { x: 300, kind: 'src', w: 12 }, u: { x: 640, kind: 'unit', w: 60 }, tank: { x: 940, kind: 'tank', w: 170 }, take: { x: 1170, kind: 'take', w: 12 } },
+  heads: [{ x: 40, t: 'In', s: '$1.65k of food and supplies · $7.13k added' }, { x: 640, t: 'The kitchens' }, { x: 940, t: 'What it sold', s: '29,759 meals · 1 product' }, { x: 1170, t: 'Who took it' }],
+  power: `<g transform="translate(940 47)">${icon('POWER_POLE', 12, '#ffd866')}<text x="17" y="10" class="psub">draws 88 kW from the grid · makes none</text></g>`,
+  nodes: [
+    { id: 'ag', col: 'src', color: '#bdaa65', ic: 'FARMS', label: 'Agriculture', sub: 'dairy and eggs, meat · $419' },
+    { id: 'in', col: 'src', color: '#c9954a', ic: 'MILL', label: 'Industry', sub: 'bakery goods, bread · $169' },
+    { id: 'ab', col: 'src', color: '#7d8ea3', hatched: true, ic: 'TRADE', label: 'Eleven foods, vans and diesel', sub: imp('imported') + ' · $1.07k' },
+    { id: 'add', col: 'src', color: '#bdaa65', closing: true, ic: 'STAFF', label: 'Added by the kitchens', sub: '$7.13k: its work, the city’s, what it kept' },
+    { id: 'diner', col: 'u', ic: 'FOOD', words: ['Diner ×4', 'runs 42%', 'one more: passes every gate'] },
+    { id: 'meals', col: 'tank', color: C.meals, label: 'Restaurant meals', fig: '$8.78k' },
+    { id: 'hh', col: 'take', color: '#5aa9ff', ic: 'POPULATION', label: 'The households', sub: '29,759 meals', fig: '$8.78k' }],
+  links: [
+    { s: 'ag', t: 'diner', v: .328, color: C.dairy }, { s: 'ag', t: 'diner', v: .091, color: C.meat },
+    { s: 'in', t: 'diner', v: .119, color: C.bakery }, { s: 'in', t: 'diner', v: .050, color: C.bread },
+    ...[['drinks', .206], ['snacks', .150], ['ready', .143], ['fruit', .128], ['veg', .116], ['meat', .103], ['pmeat', .100], ['fish', .068], ['grains', .030], ['fats', .016], ['vans', .005], ['diesel', .001]]
+      .map(([g, v]) => ({ s: 'ab', t: 'diner', v, color: C[g], hatched: true })),
+    { s: 'add', t: 'diner', v: 7.125, color: '#bdaa65', closing: true },
+    { s: 'diner', t: 'meals', v: 8.777, color: C.meals }, { s: 'meals', t: 'hh', v: 8.777, color: C.meals }] });
+
+const cellsHtml = cells([
+  { name: 'Restaurant meals', color: C.meals, bar: [[29759 / 54000, C.meals]], rows: [['seats a month, 4 Diners', '54,000'], ['sold', '29,759'], ['to the households', '$8.78k'], ['kept', 'none: a meal is not stocked']] },
+  { name: 'The pantry', color: '#d8c27a', bar: [[4617 / 16215, '#2ec4b6'], [11598 / 16215, '#7d8ea3', true]], rows: [['bought, 13 foods', '16.2 t'], ['from the city', '4.62 t'], ['landed', '11.6 t'], ['on the shelves', '28.8 t']] },
+  { name: 'Added here, $7.13k', color: '#bdaa65', bar: [[.474 / 7.125, '#2ec4b6'], [2.257 / 7.125, '#5aa9ff'], [.24 / 7.125, '#9fb0c3'], [4.153 / 7.125, '#bdaa65']],
+    rows: [['its workers', '$474'], ['the city: sales, property, business tax, water', '$2.26k'], ['repairs, finance', '$240'], ['kept', '$4.15k']] },
+  { name: 'Power', color: '#ffd866', bar: [[1, '#ffd866']], rows: [['drawn', '88 kW'], ['made', '0 kW'], ['sold', '0 kW'], ['haulage', '$0: its own vans']] }]);
+
+widePage({ crumbs: ['Sectors', 'Restaurants', 'The month'], marks: ['ROADS', 'POPULATION', 'TRADE'], body: `
+<div style="position:absolute;left:24px;top:14px;width:1440px">
+  ${sectorHead({ name: 'Restaurants', ic: 'FOOD', color: '#a78bfa', fam: 'the market’s', words: 'Restaurants, as on Build · 4 Diners, 16 posts filled',
+    figures: [['Sold', '$8.78k', '29,759 meals<br>+$75 on last month'], ['Added', '$7.13k', '81% of what it sold'], ['Kept', '$4.15k', 'after tax<br><span class="good">+$61</span> on last month'], ['Running at', '42%', 'the roads hold it']] })}
+  <div id="p1" class="pcard" style="margin-top:12px">
+    <div class="ph">The kitchens this month <span>from what they bought to who ate it · ribbons to scale in dollars</span><b>10 px of ribbon = ${$(10 / works.k)}</b></div>
+    ${pic}
+    <div class="pstrip-h">This month, cell by cell <span>a cell's bar: meals of the seats · the pantry from the city, landed (hatched) · what was added, by whom it went to</span></div>
+    ${cellsHtml}</div>
+  <div id="p2" style="margin-top:10px">${gateTiles([['staffed', 'STAFF', 1], ['power', 'POWER_POLE', 1], ['water', 'DROP', 1], ['roads', 'ROADS', .43, true], ['well', 'HEALTH', .97], ['freight', 'LORRY', 1]],
+    'The roads bind: 4 Diners serve 42% of their tables, the roads letting 43% of the trips through. No Restaurant: one more fails the interest, it would earn $36 a month.', 'Roads')}</div>
+</div>` });
+
+pins([['p1', 1], ['p2', 2]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1560, 120, '<b>1 · A service drawn as full as the steelworks, by money.</b> A meal and a kilo of fish share no unit, so the ribbons are dollars. Its feeds by who sold them, each good its own colour and the imports hatched; its kinds of works with what they run at and one more’s gate; the tank of what it sold; who took it; the power line; the strip.') +
+  note(1560, 300, '<b>The closing band says what a service is.</b> $7.13k of the $8.78k is the kitchens’ own: drawn outlined (UX24’s <span class="mono">CLOSING</span>), and its cell splits it to the workers, the city and what it kept, the books’ rows.') +
+  note(1560, 440, '<b>Each good’s ribbon is the ledger’s sale</b> (<span class="mono">GoodsMarket.getTrades()</span>: Agriculture’s dairy and meat, Industry’s bread); a figure the model lacks is never drawn. The pantry has no price in the view: <span class="mono">RestaurantsView</span> (UX25) names it.') +
+  note(1560, 600, '<b>2 · The gates</b> stay under it, the binding one lit.') +
+  note(1560, 1000, '<b>UX19E mockup 23 · Restaurants, The month, its own picture.</b> The young town, July 1909, month 115.', 'pick'));
+</script></body></html>
