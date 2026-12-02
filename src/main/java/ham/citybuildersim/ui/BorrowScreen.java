@@ -409,7 +409,7 @@ final class BorrowScreen {
         grid.add(cell("OWED", Money.money(now.debtBefore()), Palette.TEXT_HEAD,
                 now.debtBefore() < Money.NOTHING ? "nothing owed" : OWED + (now.measured() ? ", " + FinancesScreen.pc1(now.ratioBefore()) + " of a year's output" : ", no output to compare"),
                 true, "The book: every piece of paper, and what each would cost to retire", () -> fin.open("The book", null, null)), 1, 0);
-        grid.add(cell("THE RATE", pct2(now.rateBefore()), ledger.atCeiling() ? Palette.BAD : Palette.TEXT_HEAD,
+        grid.add(cell("YOUR RATE", pct2(now.rateBefore()), ledger.atCeiling() ? Palette.BAD : Palette.TEXT_HEAD,
                 "rated " + now.ratingBefore() + "\nfloor " + pct2(ledger.floorRate()),
                 true, "Your rate: what it is made of", () -> fin.open("The position", "Your rate", null)), 2, 0);
         grid.add(cell("NEXT DUE", soonest == null ? "nothing" : Money.money(soonest.getOustandingPrincipal()),

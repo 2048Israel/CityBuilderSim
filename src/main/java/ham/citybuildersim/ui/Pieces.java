@@ -6728,6 +6728,28 @@ public final class Pieces {
         return box;
     }
 
+    /**
+     * A row that is pressed made one the keyboard presses too (UX11): Tab reaches it, Enter does `go`, and a ring is round it while it has the focus;
+     * a null `go` is no door. Space is the clock's in a city (UserInterface), so a row answers Enter alone. The ring is a border drawn outside the
+     * row's own box, so it moves nothing; its listener is added once. To be called at every draw of the row, with a null `go` for one that is no door
+     * now: Kept.resetOmitted() clears neither onKeyPressed nor focusTraversable, so a kept row keeps what its last call gave it.
+     */
+    static void keyed(Region row, Runnable go) {
+        row.setFocusTraversable(go != null);
+        Kept.give(row.onKeyPressedProperty(), go == null ? null : e -> {
+            if (e.getCode() != javafx.scene.input.KeyCode.ENTER) return;
+            e.consume();
+            go.run();
+        });
+        if (row.getProperties().putIfAbsent(KEYED, Boolean.TRUE) == null)
+            row.focusedProperty().addListener((o, was, now) -> row.setBorder(now ? FOCUS_RING : null));
+    }
+
+    /** The key in a row's properties for its focus ring's listener being on it, and the ring. */
+    static final String KEYED = "pieces.keyed";
+    private static final javafx.scene.layout.Border FOCUS_RING = new javafx.scene.layout.Border(new javafx.scene.layout.BorderStroke(javafx.scene.paint.Color.web(Palette.ACCENT),
+            javafx.scene.layout.BorderStrokeStyle.SOLID, new javafx.scene.layout.CornerRadii(6), new javafx.scene.layout.BorderWidths(1), new javafx.geometry.Insets(-1)));
+
     /** The key under which a search box carries the consumer of what is typed in it, for the listener added once to call. */
     private static final String TYPED = "pieces.typed";
 

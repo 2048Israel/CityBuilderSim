@@ -1,6 +1,6 @@
-# PanelPieces.java - 413 lines · 26 methods · 17 constants · interface
+# PanelPieces.java - 405 lines · 25 methods · 17 constants · interface
 
-`ham/citybuildersim/ui/PanelPieces.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PanelPieces.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its
 > cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide.
@@ -15,9 +15,9 @@
 > the same view of the model. The narrow form keeps every figure: what is a table of many columns is
 > {@link #openWide a line and "Open wide"}, which opens the same page over the map.
 
-**Uses:** [Palette](Palette.md) (58), [Kept](Kept.md) (51), [Pieces](Pieces.md) (8), [UserInterface](UserInterface.md) (4), [ServicesScreen](ServicesScreen.md) (2), [Icons](Icons.md) (2), [Frame](Frame.md) (1)
+**Uses:** [Palette](Palette.md) (58), [Kept](Kept.md) (51), [Pieces](Pieces.md) (8), [UserInterface](UserInterface.md) (3), [ServicesScreen](ServicesScreen.md) (2), [Icons](Icons.md) (2), [Frame](Frame.md) (1)
 
-**Used by (21):** [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [LandScreen](LandScreen.md), [MoneyBench](MoneyBench.md), [PanelBench](PanelBench.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [StatementView](StatementView.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [VaultTable](VaultTable.md)
+**Used by (16):** [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [LandScreen](LandScreen.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [StatementView](StatementView.md)
 
 ## Sections
 
@@ -49,13 +49,13 @@
 | 291 | `PanelPieces.ROW` | `80` | How high a row of a section stands, so a ring row and a row with none are one height in it (an unbuilt school beside a built). |
 | 301 | `PanelPieces.BESIDE_RING` | `CARD_WIDE - RING - RING_GAP` | The width beside the ring in a {@link #ringRow}: what a bar in it is drawn at. |
 | 309 | `PanelPieces.BUILD_FOR` | `"Build for it"` | The build button's words, the same on every page. |
-| 350 | `PanelPieces.OPEN_WIDE` | `"Open wide"` | "Open wide"'s words. |
+| 342 | `PanelPieces.OPEN_WIDE` | `"Open wide"` | "Open wide"'s words. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 381 | **type** `final class PanelPieces` | The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide. |
+| 33 | 373 | **type** `final class PanelPieces` | The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide. |
 | 59 | 1 | `private PanelPieces()` |  |
 
 ### THE PAGE: a head that stays, and a body that scrolls under it (lines 61-115)
@@ -97,15 +97,14 @@
 | 294 | 5 | `static VBox level(VBox row)` | A row of a section whose rows stand level: at least {@link #ROW} high, its words in the middle of it. |
 | 304 | 3 | `static HBox buildFor(Runnable go)` | The one build button (UX9, brief 4): "Build for it", in the building pink, opening Build at its category. |
 
-### THE LINE FOR A LONG TABLE, and a page with nothing on it (lines 311-413)
+### THE LINE FOR A LONG TABLE, and a page with nothing on it (lines 311-405)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 316 | 3 | `static HBox openWide(UserInterface ui, String line, String note)` | A long table as a line: what it says in short, and "Open wide", which opens the same page over the map. |
-| 321 | 27 | `static HBox openWide(UserInterface ui, String line, String note, Runnable first)` | ...with what the press does first (UX12): the fold the table is under on the wide page is opened by it. |
-| 353 | 3 | `static VBox nothing(String line)` | A page with nothing built, in one line and no chart (brief 3). |
-| 358 | 5 | `static VBox heading(String title, String info, String hint)` | A section's heading in the panel: its title with its (i), and under it, quiet, what would not fit at its right. |
-| 368 | 15 | `static HBox line(String name, String figure, String tone, boolean total)` | One line of a statement in the panel: its name at the left and its figure at the right, as wide as the column; a total has a rule over it and its name in the head's colour. |
-| 385 | 15 | `static HBox lead(String name, String figure, String tone)` | The first line of a statement in the panel, the one it comes to: the heading's size in the head's colour, with no rule over it. |
-| 402 | 11 | `static Region cards(boolean narrow, int across, List<? extends Node> cards)` | Cards in a grid of `across` on the wide page, and one under another in the panel. |
+| 316 | 24 | `static HBox openWide(UserInterface ui, String line, String note)` | A long table as a line: what it says in short, and "Open wide", which opens the same page over the map. |
+| 345 | 3 | `static VBox nothing(String line)` | A page with nothing built, in one line and no chart (brief 3). |
+| 350 | 5 | `static VBox heading(String title, String info, String hint)` | A section's heading in the panel: its title with its (i), and under it, quiet, what would not fit at its right. |
+| 360 | 15 | `static HBox line(String name, String figure, String tone, boolean total)` | One line of a statement in the panel: its name at the left and its figure at the right, as wide as the column; a total has a rule over it and its name in the head's colour. |
+| 377 | 15 | `static HBox lead(String name, String figure, String tone)` | The first line of a statement in the panel, the one it comes to: the heading's size in the head's colour, with no rule over it. |
+| 394 | 11 | `static Region cards(boolean narrow, int across, List<? extends Node> cards)` | Cards in a grid of `across` on the wide page, and one under another in the panel. |
 

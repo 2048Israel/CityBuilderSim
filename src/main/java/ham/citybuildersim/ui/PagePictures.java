@@ -169,9 +169,18 @@ public final class PagePictures {
         }
         out.add(new Page("history", () -> ui.pressRail("reports")));
         out.add(new Page("rankings", () -> ui.pressRail("rankings")));
+        // (UX11) What opens under Finances' areas: a line of the book, closing one, a security of the fund.
+        out.add(new Page("finances-line", () -> { ui.pressRail("finances"); if (!g.getDebtManager().getDebt().isEmpty()) ui.financesScreen.openLine(longest(g)); }));
+        out.add(new Page("finances-close", () -> { ui.pressRail("finances"); if (!g.getDebtManager().getDebt().isEmpty()) ui.financesScreen.openClose(longest(g)); }));
+        out.add(new Page("finances-security", () -> {
+            ui.pressRail("finances");
+            ui.financesScreen.open(FundScreen.AREA, "Portfolio", null);
+            List<FundScreen.Holding> held = FundScreen.holdings(g);
+            if (!held.isEmpty()) ui.financesScreen.fundScreen.openSecurity(held.get(0).key());
+        }));
         // (UX10) The pages drawn in the panel, again with Wide pressed: both forms are the window's. They stand here so no other page's number moves.
         for (Page p : List.copyOf(out)) {
-            if (PANEL_PAGES.stream().anyMatch(t -> p.name().equals(t) || p.name().startsWith(t + "-"))) {
+            if (PANEL_PAGES.stream().anyMatch(t -> p.name().equals(t) || p.name().startsWith(t + "-")) && !p.name().startsWith("finances-borrow")) {
                 out.add(new Page(p.name() + "-wide", () -> { p.open().run(); ui.frame.widen(true); }));
             }
         }
@@ -203,7 +212,14 @@ public final class PagePictures {
     }
 
     /** The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. */
-    static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government", "bank", "trade");
+    static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government", "finances", "bank", "trade");
+
+    /** The line of the city's paper with the longest to run: the one a page of its own says most of. */
+    private static ham.citybuildersim.Debt longest(Game g) {
+        ham.citybuildersim.Debt longest = null;
+        for (ham.citybuildersim.Debt d : g.getDebtManager().getDebt()) if (longest == null || d.getMaturityMonth() > longest.getMaturityMonth()) longest = d;
+        return longest;
+    }
 
     /** The borrow screen at its opening choices, nothing asked and More folded. */
     private static void borrowNothing(FinancesScreen fin) {
