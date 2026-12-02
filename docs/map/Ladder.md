@@ -1,6 +1,6 @@
 # Ladder.java - 449 lines · 31 methods · 6 constants · interface
 
-`ham/citybuildersim/ui/Ladder.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Ladder.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > One dial, drawn the one way: a "−" worth one step, a slider that snaps to
 > the step, a "+" worth one step, the reading, and a line under them saying
@@ -59,7 +59,7 @@
 
 **Uses:** [Palette](Palette.md) (21), [Kept](Kept.md) (17), [Pieces](Pieces.md) (1)
 
-**Used by (20):** [Bank](Bank.md), [BankCheck](BankCheck.md), [BankRulesPane](BankRulesPane.md), [BankScreen](BankScreen.md), [BorrowScreen](BorrowScreen.md), [BuildScreen](BuildScreen.md), [DebtManager](DebtManager.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundScreen](FundScreen.md), [HoldingsRulesPane](HoldingsRulesPane.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [Levers](Levers.md), [MortgageCheck](MortgageCheck.md), [PolicyScreen](PolicyScreen.md), [ResearchScreen](ResearchScreen.md), [SectorScreen](SectorScreen.md), [ZoningScreen](ZoningScreen.md)
+**Used by (21):** [Bank](Bank.md), [BankCheck](BankCheck.md), [BankRulesPane](BankRulesPane.md), [BankScreen](BankScreen.md), [BorrowScreen](BorrowScreen.md), [BuildScreen](BuildScreen.md), [CentralDials](CentralDials.md), [DebtManager](DebtManager.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundScreen](FundScreen.md), [HoldingsRulesPane](HoldingsRulesPane.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [Levers](Levers.md), [MortgageCheck](MortgageCheck.md), [PolicyScreen](PolicyScreen.md), [ResearchScreen](ResearchScreen.md), [SectorScreen](SectorScreen.md), [ZoningScreen](ZoningScreen.md)
 
 ## Constants
 
