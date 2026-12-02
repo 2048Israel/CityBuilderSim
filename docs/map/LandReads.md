@@ -11,7 +11,7 @@
 
 **Uses:** [LandMap](LandMap.md) (23), [World](World.md) (11), [Resource](Resource.md) (8), [CityLand](CityLand.md) (6), [Landmasses](Landmasses.md) (2), [Deposit](Deposit.md) (2), [LandParcel](LandParcel.md) (2), [LandMarket](LandMarket.md) (1), [LandmassView](LandmassView.md) (1), [EarthTerrain](EarthTerrain.md) (1)
 
-**Used by (1):** [MapView](MapView.md)
+**Used by (3):** [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md)
 
 ## Fields (state)
 

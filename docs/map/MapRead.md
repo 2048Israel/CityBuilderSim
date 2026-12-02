@@ -1,4 +1,4 @@
-# MapRead.java - 66 lines · 4 methods · 0 constants · interface
+# MapRead.java - 82 lines · 5 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/MapRead.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -8,7 +8,7 @@
 > Only the screen touches the key and answer; the worker sees a volatile ticket, skips superseded jobs, and publishes through
 > the screen's queue. Forgetting interrupts nobody and waits for nothing. A different key, or forgetting, permits a retry.
 
-**Used by (1):** [MapView](MapView.md)
+**Used by (2):** [MapView](MapView.md), [MapWaitBench](MapWaitBench.md)
 
 ## Fields (state)
 
@@ -21,14 +21,16 @@
 | 20 | `private volatile Object ticket` |  |
 | 21 | `private T answer` |  |
 | 22 | `private boolean pending` |  |
+| 23 | `private java.util.Map<Object, T> pinned` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 15 | 52 | **type** `final class MapRead<T>` | One current map input's complete answer, handed from a worker to the screen (MWT2). |
-| 24 | 5 | `MapRead(Executor away, Consumer<Runnable> back, Runnable ready)` |  |
-| 31 | 26 | `T get(Object wanted, Supplier<Supplier<T>> prepare)` | Prepare a copied input here, read it there, publish only for the ticket still current here. |
-| 58 | 6 | `void forget()` |  |
-| 65 | 1 | `boolean pending()` |  |
+| 15 | 68 | **type** `final class MapRead<T>` | One current map input's complete answer, handed from a worker to the screen (MWT2). |
+| 25 | 5 | `MapRead(Executor away, Consumer<Runnable> back, Runnable ready)` |  |
+| 32 | 31 | `T get(Object wanted, Supplier<Supplier<T>> prepare)` | Prepare a copied input here, read it there, publish only for the ticket still current here. |
+| 64 | 7 | `void forget()` |  |
+| 72 | 1 | `boolean pending()` |  |
+| 75 | 7 | `void pin(boolean on)` | A replay's load keeps every complete answer it visits until the move ends, just as the picture caches do. |
 

@@ -64,7 +64,7 @@
 
 **Uses:** [Palette](Palette.md) (427), [Kept](Kept.md) (348), [LandParcel](LandParcel.md) (56), [Pieces](Pieces.md) (49), [PanelPieces](PanelPieces.md) (46), [LandManager](LandManager.md) (37), [LandmassView](LandmassView.md) (31), [Game](Game.md) (25), [CityLand](CityLand.md) (23), [LandMap](LandMap.md) (18), [Resource](Resource.md) (17), [Icons](Icons.md) (17), [MapView](MapView.md) (16), [LandMarket](LandMarket.md) (16), [SectorScreen](SectorScreen.md) (14), [Money](Money.md) (12), [HistoryScreen](HistoryScreen.md) (11), [World](World.md) (7), [OreView](OreView.md) (7), [UserInterface](UserInterface.md) (6), [TileRaster](TileRaster.md) (6), [CityNeeds](CityNeeds.md) (5), [Sector](Sector.md) (5), [OilView](OilView.md) (5), [DebtQuote](DebtQuote.md) (5), [ForeignAccounts](ForeignAccounts.md) (3), [SummaryScreen](SummaryScreen.md) (3), [BuildAdvice](BuildAdvice.md) (3), [ServicesScreen](ServicesScreen.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2)... and 14 more
 
-**Used by (5):** [KeptBench](KeptBench.md), [MapView](MapView.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [UserInterface](UserInterface.md)
+**Used by (6):** [KeptBench](KeptBench.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
