@@ -310,6 +310,12 @@ public final class Ladder {
 
         Marks() { }
 
+        /** Where the mark of this name stands, as a value of the dial; NaN with none of that name (what a check reads, UX12). */
+        double markedAt(String name) {
+            for (int i = 0; i < at.length && i < names.size(); i++) if (name.equals(names.get(i).getText())) return at[i];
+            return Double.NaN;
+        }
+
         /** What the marks show now: the dial's ends, where each mark sits and what it is called, and the width. */
         void set(double min, double max, double[] at, String[] names, double width) {
             boolean moved = !told || this.min != min || this.max != max || !java.util.Arrays.equals(this.at, at);

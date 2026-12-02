@@ -4384,6 +4384,11 @@ final class PolicyScreen {
      * the whole set).
      */
     private List<Node> currencyFoot(String label, Runnable apply, String... keys) {
+        return currencyFootThen(label, apply, this::showPolicyMenu, keys);
+    }
+
+    /** ...with what its buttons do once they have set or dropped what was staged (UX12): the central bank's page draws itself again, not Policy. */
+    List<Node> currencyFootThen(String label, Runnable apply, Runnable again, String... keys) {
         boolean any = false;
         for (String k : keys) any |= isStaged(k);
         if (!any) return List.of();
@@ -4393,13 +4398,13 @@ final class PolicyScreen {
                     new Press(Look.GO, label, null), () -> {
                         apply.run();
                         for (String k : keys) unstage(k);
-                        showPolicyMenu();
+                        again.run();
                     });
             go.setMinWidth(240);
             Pieces.ActionButton no = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
                     new Press(Look.CHOOSE, "Leave it as it is", null), () -> {
                         for (String k : keys) unstage(k);
-                        showPolicyMenu();
+                        again.run();
                     });
             no.setMinWidth(170);
             HBox bar = Kept.row(8, go, no);
@@ -4546,10 +4551,7 @@ final class PolicyScreen {
                 continue;
             }
             cols[i] = option(r.words, regimeSays(r), r == want, r == now, () -> {
-                // A money staged for a peg the city is not entering (and is not in) has nothing to apply to: it goes with the choice (WN4b).
-                if (now != ForeignAccounts.Regime.PEG && r != ForeignAccounts.Regime.PEG) unstage(XR_ANCHOR);
-                // ...and so does a par staged for gold the city is not entering (GD3).
-                if (now != ForeignAccounts.Regime.GOLD && r != ForeignAccounts.Regime.GOLD) unstage(XR_MINT);
+                dropForOther(now, r);
                 choose(XR_REGIME, now, r);
             });
         }
@@ -4561,11 +4563,25 @@ final class PolicyScreen {
         if (thin != null) c.getChildren().add(Kept.scope("thinVault", () -> words(thin, Palette.SIZE_LABEL + 1, Palette.WARN)));
         String broke = breakLine(fx);
         if (broke != null && now != ForeignAccounts.Regime.PEG) c.getChildren().add(Kept.scope("broke", () -> muted(broke)));
+        c.getChildren().addAll(regimeFoot(fx, now, want, this::showPolicyMenu));
+        return c;
+    }
+
+    /** What a regime picked leaves nothing to apply to goes with the choice, here and on the central bank's page (UX12). */
+    void dropForOther(ForeignAccounts.Regime now, ForeignAccounts.Regime r) {
+        // A money staged for a peg the city is not entering (and is not in) has nothing to apply to (WN4b).
+        if (now != ForeignAccounts.Regime.PEG && r != ForeignAccounts.Regime.PEG) unstage(XR_ANCHOR);
+        // ...and so does a par staged for gold the city is not entering (GD3).
+        if (now != ForeignAccounts.Regime.GOLD && r != ForeignAccounts.Regime.GOLD) unstage(XR_MINT);
+    }
+
+    /** The regime staged: its Apply and "Leave it as it is", or nothing while none is; the same on the central bank's page (UX12), which draws itself again. */
+    List<Node> regimeFoot(ForeignAccounts fx, ForeignAccounts.Regime now, ForeignAccounts.Regime want, Runnable again) {
         // Out of a peg, the money staged for the next one goes with the regime's Apply or its "Leave it as it is" (WN4b); in one it is the peg card's own.
         // ...and the par staged for the gold it is entering (GD3); in the gold it is the gold card's own.
         String[] keys = now == ForeignAccounts.Regime.PEG || now == ForeignAccounts.Regime.GOLD ? new String[] {XR_REGIME}
                 : new String[] {XR_REGIME, XR_ANCHOR, XR_MINT};
-        c.getChildren().addAll(currencyFoot(regimeApplies(fx, want), () -> {
+        return currencyFootThen(regimeApplies(fx, want), () -> {
             // The money staged for the peg it is entering is the one it is kept in (WN4b): set before the regime, so the peg is struck in it.
             if (want == ForeignAccounts.Regime.PEG && isStaged(XR_ANCHOR)) ui.game.setPegAnchor(WorldMoneys.EIGHT.get(stagedAnchor(fx)));
             double par = goldPar(fx);
@@ -4581,8 +4597,7 @@ final class PolicyScreen {
             unstage(XR_SLOPE);
             unstage(XR_WIDTH);
             unstage(XR_ANCHOR);
-        }, keys));
-        return c;
+        }, again, keys);
     }
 
     /* ----- THE PEG ----- */
@@ -4918,7 +4933,7 @@ final class PolicyScreen {
     /* ----- THE GOLD STANDARD ----- */
 
     /** Whether gold has a price this month, so the mint can be struck against it: the city has the world's file and has played a month (pure). */
-    private static boolean goldPriced(ForeignAccounts fx) {
+    static boolean goldPriced(ForeignAccounts fx) {
         return fx.hasRate(ForeignAccounts.GOLD) && fx.getMoneyUsd(ForeignAccounts.GOLD) > 0;
     }
 
@@ -5310,7 +5325,7 @@ final class PolicyScreen {
     }
 
     /** The tied dial now: the peg's (DebtManager.tiedRate()), or the gold's from the cover (goldRate()) under gold (pure). */
-    private double tiedNow(DebtManager market, ForeignAccounts fx) {
+    double tiedNow(DebtManager market, ForeignAccounts fx) {
         return fx.getRegime() == ForeignAccounts.Regime.GOLD ? market.goldRate(fx.currencyGap(), ui.game.getGoldCover()) : market.tiedRate(fx.currencyGap());
     }
 
