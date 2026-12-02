@@ -293,7 +293,167 @@ current result, not an invented mechanism or a Partners code mend.
 
 ## What is next
 
-Current successor state, 2026-12-01 20:45: CentralBankCheck exited 0 at
+Current successor state, 2026-12-01 23:12: the complete final bounded pick
+has returned from the box on source `f70d404409`, main `62a04e49b` (0.9.249).
+All 58 native harnesses ran freshly: 55 passed; FundCheck and LongPlaytest
+have only existing known reds; KeptCheck has two newly traced reds described
+below. AU1's 122 assertions, SFP1's four row/caption assertions and Partners'
+five controlled pixel comparisons all pass. The final exact-source `--fast`
+passed (compile 128 seconds, Stale zero firm / 223 soft). The box's unchanged
+native common judge rejudges the original saved suites with the two named
+ownership records: aggregate exit 3, 55 pass / three known-failed harnesses,
+zero NEW, zero missing or extra names. True main's KeptCheck passes on its
+different fixture path, as recorded below. All owned jobs have ended; the
+verdict and `SFP1 box done` mail were sent at 23:11:41 with the full tested
+source commit. The final records and provisional ship file go out for mends;
+the next action is the stranger's review. Keep the readiness marker until
+its go; no ready claim has been made. The bounded pick needs no dry run;
+unchanged traces need no ensemble. All older live states below are historical.
+
+### Final reserved box verification, 2026-12-01
+
+The starter's 22:34 urgent go reserved SFP1's box until 23:20, required the
+whole bounded pick after merging UX7, and explicitly required a box-release
+mail. Merged and pushed main `62a04e49b` (0.9.249) without conflicts as
+`f70d40440960713568efea75a0c319c7f1e7fc90`. UX7 changed BuildCard's grouping
+and UI checks; it changes no simulation, save reader, SectorFlow or AU chart
+code. UX11's preceding merge likewise changes no model writer. The complete
+32-file / 16-pair zero-and-1,200-month byte-equality proof against 0.9.247
+therefore still applies to this unchanged simulation. No runtime columns
+were excluded; no ensemble was started.
+
+`sh tools/pick.sh origin/main HEAD` selected 54 of 292 literal names, bounded,
+with review `not needed - no money, saves or threading in the diff`. Native
+substring matching expands these to 58: BankCheck also selects
+CentralBankCheck and YoungBankCheck, CardCheck selects BuildCardCheck, and
+BridgeCheck selects BridgeMapCheck. The exact saved list is
+`target/SFP1c2-final-pick-0249.txt`; the mends mail carries the whole list.
+
+★ Partition that exact union into three independent native box calls, with
+no missing, duplicate or skipped harnesses. Each snapshots the same frozen
+801 source inputs, compiles remotely and uses the repository's native
+batch-check runner and common judge. Separate read-only SFP1 worktrees
+preserve the reservation owner; no branch ref or source changes occur during
+the calls. A final source-hash audit matches all 801 inputs in every lane.
+The front-end compile/maps/Stale remain covered by the final exact-source
+fast run; no local named harness was started under this latest go.
+
+- `check-SFP1.2HvCo1`: 53 native outcomes, 52 pass plus FundCheck's existing
+  `a limit posts at its limit` / HT1-H. OilCheck is green on this final run.
+  MapCheck's two timing bounds are soft. Native cohort exit 3.
+- `check-SFP1.w99mmh`: BankCheck, CentralBankCheck and YoungBankCheck all
+  pass, native exit 0 (23.6, 880.6 and 8.9 seconds respectively).
+- `check-SFP1.e8bBYy`: LongPlaytest completes with main's map-box movement
+  at m1802–1804 / DM5 and outer-industry finding at m2400 / CL7. KeptCheck
+  completes with exactly two new failed assertions, native exit 2; the cohort
+  exits 4 before their new ownership records. LongPlaytest takes 502.5 seconds
+  and KeptCheck 550.8 seconds. AU1 is 122/122, SFP1 4/4, and Partners pixels
+  `0 0 0 0 0`, so the retired PJC1 draft stays retired.
+
+All three calls ended and were reaped at 22:58:32. Complete suites, harness
+logs, native times, commands, registry/fork records and before/after source
+manifests are under
+`.claude/worktrees/SFP1-ui248/target/SFP1-ui248-evidence/root-native-audit/boxed-groups/full-*-0249/`.
+Their original verdicts remain preserved even after a later rejudgment.
+
+The later native rejudgment runs only the unchanged f70 KnownReds.java on
+copies of those three suites and the exact combined draft ownership record,
+on isolated box scratch, fourth argument `1` to ignore old tags. No harness
+is rerun and no laptop JVM starts. Actual native verdicts are bank 0,
+long/Kept 3, rest 3: 58 unique outcomes, 55 pass / three known-failed
+harnesses, zero NEW or omitted/extra names. All five judge input hashes are
+unchanged. Its three captured remote judge PIDs end, scratch is removed,
+and script, arguments, inputs, hashes, audit and outputs are retained in
+`target/SFP1-evidence/merged-0249/rejudge/`. The original
+raw 0/4/3 cohort verdicts are not rewritten. This is the repository's common
+judge with new exact ownership rows, not a substitute classifier.
+
+The additional true-main counterfactual uses a coherent, unadapted 0.9.249
+source snapshot: all 801 source inputs equal `62a04e49b`. Native KeptCheck
+passes, 397.3 seconds (415 seconds caller), run `check-SFP1.g1Di3Y`; compile
+takes ten seconds. Its paper premise is one piece / OK and its book-panel
+comparisons are OK. This quantifies the changed shared fixture path: main
+does not run the extra six AU watch months. It is not claimed to reproduce
+the empty-book failure on that earlier path. The main-owned empty-book code
+and its ordering are unchanged by AU1; the actual hard failing path remains
+the final f70 fixture above. Native log, suite, times, command and before/after
+801-source manifests are retained in
+`target/SFP1-evidence/merged-0249/main-kept/`. The original main-Finances-only
+overlay was rejected before launch because unchanged current Kept requires
+AU1's added stopTip probe field; no adapter or false main result was used.
+The true-main call ends normally and its captured session is reaped; no
+cutoff, cancellation or other process termination is needed.
+
+The native judge's archived SHA256SUMS hashes to
+`FE920FAC9A6547DCF18C9D8E9E33D98CBB143942ADD7FCC2EE7D0689F3D7CA4F`.
+The starter's box-release mail is `20261201-231141-355-SFP1c2-d6d6`, with
+both raw/rejudged verdicts and the green-main/different-path qualification.
+No more run is started. A final fetch still names `62a04e49b`, so no further
+merge or model trace run is needed before these publication records.
+
+### The two final Kept findings
+
+The red-tracing helper finds no model mutation in the AU record probes or
+synthetic sector captions. Adding AuctionChart to the existing private
+Borrow spot does add one ordinary six-month picture watch; moneyPictures'
+existing mirror loop also advances the shared city those six months. This
+changes the later harness fixture's path, not the game's default trace.
+
+At section 92 / m5386 the books contain zero paper: all previously sold
+paper has matured, and three native sale attempts (Term 10, Note 12, Serial
+10, default cap then Fill) return Nothing issued. The fixture assumes willing
+bidders instead of causing them. This is current HT1-H's played-city premise
+class; keep the hard premise and all following laws, and name this exact line
+under HT1-H in the ship file. It is not a failed debt-conservation law.
+
+The final Finances panel sweep's `The book, Every piece` hard kept/fresh
+comparison then fails: content height 189 versus 281 pixels, column height
+165 versus 257. Both held comparisons retain the difference; wide and return
+are green. Source trace: an empty bookPage returns before bookDesk prices the
+market; FinancesPanel draws its page and reads alertBands before its head
+figures call bookDesk and update the rate. An alert can be one draw late.
+UX11's notes document the same mechanism for a nonempty page's quote, fixed
+by moving bands after the page, but the empty-book head still prices later.
+The exact missing band's words are clipped in the log: PINNED is an inference
+from that ordering and the height delta, while the hard mismatch is observed.
+
+★ Keep this new exposure and every AU/panel assertion. Separating the added
+AU watch from the shared fixture could restore the previous six-month path,
+but would hide this discovered main UI fault. Queue FPA1's empty-book ordering
+mend with a fixture that causes the rate/pin transition, and give this exact
+panel mismatch its own FPA1 known-red row. No existing queued UI row owns it;
+HT1-H covers only the first premise. FPA1's brief records the evidence and
+requires hard panel/wide/return equality; no check or model law is weakened.
+
+### Final indexes and local admission
+
+The exact-f70 fast run ends 0 at 22:51:28. Scoped ignored wrappers sample the
+exact committed-memory counter below the starter's tightened 80% cap before
+each local JVM, including Maven's probe and main separately. The temporary
+tracked ROOM=80 edit from the older call was restored to its original blob
+before f70; no process-policy or tools change ships. The box calls start no
+local harness JVM. At 22:43 committed memory is 93.485%, so no new local JVM
+is admitted; a real scheduling/restart risk was mailed once to the starter.
+
+Fast regenerates 742 documents. A byte audit normalizing only generated
+header dates finds 733 date-only differences (main's UTC Dec 2 versus the
+laptop's Halifax Dec 1); leave those alone. The nine structural indexes are
+reviewed and adopted: dials, harnesses, BuildingManager, FamilyModel,
+FinancesScreen, JobType, KeptCheck, the map index and SaveFileCheck. Their
+39 new static assertion sites reconcile as Kept 15, SaveFile 13, SectorFlow
+11; the map's +581 source lines / +34 methods / +1 constant reconcile with
+the tested sources. Fast log and full before/after generated manifest are in
+`target/SFP1-evidence/merged-0249/fast/`. No additional test is needed for
+discarding header-only date churn. Trim only the five generated blank
+assertion-description lines flagged for trailing spaces by git diff --check;
+the final whitespace check passes. FPA1's queued row goes through the ship
+file's ordinary Queued insertion, before QUEUE.md's `### UI`; QUEUE.md itself
+is not edited by this branch. FRW1 and AU1's carried rows go out through the
+orchestrator's records push as the ship file says.
+
+### Historical 20:45 checkpoint
+
+At 20:45, CentralBankCheck exited 0 at
 20:39:11, observed through its verified open process handle; the read-only
 watcher also exited 0. The original native 54/58 call remains active.
 At 20:19 the orchestrator tightened new laptop starts to below 80%, and
