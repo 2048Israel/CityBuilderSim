@@ -910,6 +910,144 @@ All owned jobs terminal. Final/interim call, source, PID and model receipts:
 `target/ht1-h/car/evidence.md`, `full-named-final/`, `final-mutants/`,
 `hold-control/`. Retire only CI1's two keys and mend only OE1's one key.
 
+### KeptCheck — complete, native fixtures and production fault proofs
+
+★ Note measures the closed and open page in the *same tested month*.
+The optional Choice baseline is absent for every other choice. Its strict
+`grown > closed` law remains, and a missing expandable note still fails.
+The current254 control reads343→363. The earlier actual StatementView
+fault suppressing a single opened income note makes the original guard
+362→362 red. That was a **partial target run**, deliberately stopped and
+its captured children ended; it is not called a full native verdict or a
+new254 mutation. Its source/phase and archived target are recorded above.
+The unchanged production renderer and Note operation retain that proof.
+
+★ Search uses an independent fixed early probe city, a real native fund
+transfer,121 minimum-size quoted Retail issues, and one more actual issue
+inside the three-month watch. All issue/proceeds and holder cash
+counterparts are asserted. It inventories every actual matching live id,
+including Luxury Retail *if present*, preserves ids/issuers/maturities,
+allows real partial write-offs, and excludes maturity inside the watch.
+There are no actual Luxury hits in these runs; no positive Luxury coverage
+is claimed. Every old paging/node/fresh-page law stays hard. The played
+city still advances its original three months, separately. Current254
+Search124→125 passes. The actual production FundView stale-query cache
+fault, on c5/main252 with driver853, finishes native6/wrapper4 and makes
+the original growth124→124 red; the other six old Search laws pass.
+That proof's five further inventory/id reds are additional guards, not a
+substitute for the old growth failure. The Search component is unchanged
+in finalD02f; this older fault run is not relabelled as a254 execution.
+
+★ The late panel now sells all six native PAPER kinds at entry and again
+before its per-kind line choices. Dedicated native noncallable Term50 and
+Linked30 sales, at three native minima, cause lines that survive its
+watched stretch; their real proceeds, settlement and paid holdings must
+pass, as must four identity/type/maturity guards. All old funding,
+cash-ULP, page, conservation and save comparisons remain unchanged.
+Current254 control6801OK/0FAIL, native0/597.6s, has PAPER6/6 at2384,
+2996,6138 and6296. The long lines mature6739/6499, beyond the required6322.
+Its archive is `normal254-176`, source176, and14-line exact review is
+`normal254-176-review`; all805 source/resource hashes agree before/after.
+
+The final driverD02f removes only the13-line *unused* fourth book fallback:
+the existing first Term10 at6042 already funded one line, due6162. This is
+not a mend claim for that new registry key. The source was precompiled
+with explicit `--fast`: exit0,81s, Maps, Stale0firm/223soft; no hook/model
+change. Its independent final native normal completes0/422.0s,
+6801OK/0FAIL, ending14:20:21Z, wrapper0/box441s. All805 before/after
+Java/resource entries agree; finalD02f matches the archived tar. All12
+registered keys, four6/6 PAPER setups, Note343→363, Search124→125,
+paid holdings and four lifetime guards pass again. The six critical
+assertion groups match the picked176 texts/counts exactly. Final report:
+`target/ht1-h/final-native-audit/normal254-d02f-report.txt`. Source
+capture and full returned checks are `kept-early-issue/normal254-d02f`.
+Session96663 is reaped0; captured WIN31016/32484 are absent.
+
+The PAPER production fault uses finalD02f unchanged and only
+DebtManager.getDebt's real curve-book cutoff6041, observed in the control.
+`paper-fault254-2` completes native12/wrapper4,566.4s, no fatal exception:
+the original book-premise law fails at0, and the original six-kind PAPER
+law fails0/6 at6137 and6295, after its two earlier6/6 greens. Thus the
+guarded production fault reaches the old laws; the nine other failures
+are not used instead of them. All805 source/resource receipts are stable;
+the only model delta against the final normal is getter383ac7a0→788d6cbd.
+The full13-line report, exact targets and one-file diff are under
+`target/ht1-h/final-native-audit/paper-fault254-2-*`. The resource-incomplete
+first attempt is unscored. Session90024 is reaped, captured PIDs ended,
+and the private DebtManager source is restored to383ac7a0; Root's models
+were always stock. Native classes for the positive normal are independent.
+
+Nine unchanged Kept keys retire with three actual full harness executions:
+fund bond, held fund rule, Portfolio folds, node reuse, heap, Term10
+funding, Profit policy row, Term20 funding, and the new book premise.
+The credited runs are `normal-private-1` (251/d29, native0),
+`normal252-1` (252/853, native2: two *other* failures), and
+`normal254-176` (254/176, native0). Each credited key actually passes in
+each run; multiple occurrences in one run count once. The new book label
+is explicitly present once at native log7936/8857/9006 respectively, each
+with one piece and OK. See `final-native-audit/new70-three-controls.json`.
+Note, six-kind PAPER and the aggregate failed-harness exemption are mends;
+Search growth is an additional repaired law outside the70 registry rows.
+
+### Final picked validation and five further unchanged-law retirements
+
+The merged254 picked call completes wrapper3,13:40:05–14:11:52Z, box
+1752s:71 selected names expand to80 native result rows. KeptTiming is
+wholly SKIPPED soft timing; Map/Plan/EarthTerrain skip only their soft
+timing sections. None receives skipped-law credit. All12 display
+harnesses start on Monocle. Compile86s locally/11s on box; Maps and
+Stale0firm/223soft pass. All805 source/resource entries agree before/after.
+The exact full run is preserved under the detached final-pick254-worktree
+at `target/ht1-h/kept-early-issue/final-pick254-1`. Kept176 finishes0,
+611.7s/6801OK; its fourth fallback marker is absent and its Note, Search,
+paper and KP2b phases equal the first254 control. Deleting those unused13
+lines has no executed-path effect in either positive run.
+
+The four Bank/Central keys now have their third actual green: private
+call1 and2 at c5/main252, then this254 picked execution. The paired
+native calls complete all Bank/Central/Young harnesses; sources are
+unchanged, not inferred from a whole-suite exemption. Bank's printed
+claim/kept/write-off at m20 is372.74/−27.74/26.59k. Central's m84 par and
+paid are20000.1525/19476.9988k, with discount0→523.1537k. Exact numerical
+netting0 is unlogged; the actual unchanged predicate is `<1e-9`, with
+no-issues and near-zero-to-roll. No tolerance was changed here. The
+asking-rent key likewise has its third actual green after its two earlier
+current HO1 runs. Monetary as a *whole* remains native1 on the separate
+paid-rent sign; that real sign/timing stays with the existing queued RTS1.
+
+Every one of the10 earlier mended assertion keys executes green in the
+pick. Fund/Currency/Education/Invest/Car/TownGrid/Bond finish0. Plan
+finishes1 on its unrelated rim/crescent law, before our local input mend:
+the entire source prefix through4366, rim inputs/assertion and main's
+ordering match origin/main byte-for-byte. Rim fails at native log399;
+our section15b only starts429 and its strict51-versus25 advantage is
+green439. The only executable source delta is its later local home
+choice4→9. This source/order evidence excludes our change as the rim's
+cause. Existing PW2-B owns rim; CL7 owns LongPlaytest's industry/home
+radius m2400; HCT1 owns Denomination's19 old-label assertions. All are
+already queued, and no extra exemption for our own change is added.
+
+★ Because the detached checkout labels itself `check`, its raw wrapper3
+alone cannot establish the HT1-H owner veto. The supported rejudgment
+copies its *whole immutable suite* to Root `final-rejudge/pick254-full`,
+uses Root's genuine six ship transfers and CBS_REJUDGE, and completes3.
+Original/copy hash c65ba28f and input hashes agree before/after. New-reds
+is empty; used owners are CL7×1/PW2-B×1/HCT1×19/HT1-H2×4/RTS1×1;
+HT1-H self-owner used0. This is a rejudgment, not another native run.
+Exact80 results, individual keys, skips, PIDs and source receipts are in
+`target/ht1-h/final-native-audit/final-pick254-1-*` and
+`strict-pick254-rejudge-receipts.json`. The original archive is unchanged.
+
+The70-row final disposition is13 mended,45 retired by three per-key
+executions,6 superseded by main's reviewed replacements,1 real paid-rent
+sign reassigned RTS1, and5 unchanged premises transferred HT1-H2. Search
+growth is an additional mended law outside those70. The five transfers
+are four Holders keys (current picked native4) and OrderDoor (unchanged
+earlier reproduced red, not selected by this pick). Their brief is
+`HT1-H2.md`; its queued ship row lands before QUEUE.md's UI subsection by
+the publisher's first Queued-table insertion. No direct queue/registry
+edit, model/save/version change or ensemble was made.
+
 ## Rows retired on merged main
 
 ### RailDepotCheck — two rows retired, no source mend
