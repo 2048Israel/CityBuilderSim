@@ -40,7 +40,7 @@ final class MapLit {
     /** The most buildings outlined one by one, on the tiles in view: past it the tiles that hold any are tinted. */
     static final int MOST_BOXES = 4_000;
 
-    /** How far past a district's square its sites' boxes are looked for, in plots: a site is under 8 wide and listed with its middle's district. */
+    /** How far past the tiles in view a site's own district is looked for, in plots: a site is under 8 wide and listed with its middle's district. */
     private static final long SITE_PAD = 8;
 
     /** The most buildings outlined in a view: MOST_BOXES, or a check's own, to see the line at a smaller set. */
@@ -264,8 +264,11 @@ final class MapLit {
         List<Part> parts = new ArrayList<>();
         List<Reach> loose = new ArrayList<>();
         Set<CityMap.District> inView = new HashSet<>();
-        // Every district in view is read, whatever it counts: a plan's buildings may be another's, carried or packed.
-        for (long dy = district(y0 - SITE_PAD); dy <= district(y1 + SITE_PAD); dy++) for (long dx = district(x0 - SITE_PAD); dx <= district(x1 + SITE_PAD); dx++) {
+        // Every district in view is read, whatever it counts: a plan's buildings may be another's, carried or packed. And the one past it
+        // whose site may reach over onto a tile in view: from the tiles' bounds, not the view's, for a tile is counted whole (EDL1).
+        long fromX = district(tx0 * World.TILE - SITE_PAD), toX = district((tx1 + 1) * World.TILE - 1 + SITE_PAD);
+        long fromY = district(ty0 * World.TILE - SITE_PAD), toY = district((ty1 + 1) * World.TILE - 1 + SITE_PAD);
+        for (long dy = fromY; dy <= toY; dy++) for (long dx = fromX; dx <= toX; dx++) {
             CityMap.District d = map.districtOfTile(dx * CityMap.TILES_A_SIDE, dy * CityMap.TILES_A_SIDE);
             if (d == null) continue;
             inView.add(d);
