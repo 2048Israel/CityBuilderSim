@@ -694,6 +694,55 @@ finding. The existing eight trace schemas do not contain its monthly
 chronology. The helper traces its source meaning and mechanism separately;
 the matched baselines will preserve the same built-in summary for comparison.
 
+### Seed-1 no-home trace completed to the retained evidence
+
+The separately retained `target/LQ2-seed1-housing-trace.json` verifies the
+original raw/native, all ten CSVs and seven source hashes. Its SHA-256 is
+`c37ef472f783e9209315930109d5c37841737bd91f1b841f11b623837dec74b2`.
+The HN1 family-placement condition is absent in all 2,404 recorded months.
+The different end/peak unhoused figures are **current people stocks**,
+not that month's evictions or unique cumulative victims. LongPlaytest sums
+Unemployment's stock and FamilyModel's unhoused families/seekers; the latter
+explicitly excludes the evicted adults already in Unemployment.
+
+Its other totals are cumulative flows: 3,532,706 booked eviction shares and
+883,177 departures when broke. UnemployedHousehold permits the destitution
+transition only off EI. HouseholdBalance books an unfunded share after
+savings/credit funding, including a refused or unfunded typed door/guest;
+these are model transitions, not a count of court-ordered physical evictions.
+HO1 owner arrears are excluded. The next demographics pass caps pending
+evictions by the off-EI group; 25% depart and 75% enter the unhoused stock.
+Hires, deaths, ageing and other pool exits subsequently reduce it. Job loss
+first enters the EI ring; it does not itself immediately create homelessness.
+Only housed unemployment groups enter family door demand, so spare vacant
+homes alone do not directly clear the unhoused unemployment stock.
+
+Source anchors on `052f72ed5`: LongPlaytest 2018–2023, 2098–2100 and
+7690–7696; HouseholdBalance 1679–1682; Unemployment 204–222 and 303–412;
+FamilyModel 340–351; Game's eviction/demographic/family phases. This is a
+permitted mechanism distinct from the HN1 finding, not proof of a new bug.
+The qualitative income/employment-loss trigger also appears in
+[HUD's rental-counseling and evictions report](https://www.huduser.gov/portal/sites/default/files/pdf/Final-Eviction-Counseling-Report.pdf).
+That evidence does not calibrate these magnitudes or the model's 25/75 rule.
+
+Annual cells provide bounded extra chronology for **UNEMPLOYED:UNHOUSED
+only**: 154 positive annual windows in eight blocks of year-end rows:
+228–348 (11), 444–480 (4), 528–540 (2), 564–576 (2), 612–888 (24),
+948–1284 (29), 1356–1716 (31), and 1800–2400 (51). The first positive
+window covers samples 217–228. Those blocks do not establish continuous
+monthly spells, and they omit FamilyModel's separate component. Cell
+values have six-significant-digit precision, the HN1 trace three decimals,
+and summary people counts are rounded integers.
+
+★ Keep this source/mechanism and bounded existence trace without inventing
+missing chronology. No original seed-1 scratch history or journal remains;
+the eight trace schemas lack the total stock series. A replay could print
+monthly PEOPLE through existing bank-window diagnostic flags, but it is
+not needed to establish absence of the specified HN1 placement class.
+No new failure, owner or queue row follows merely from the permitted
+positive stock. Bundle attribution awaits the same-case main-equivalent
+summaries and annuals; nothing here claims it is unchanged by the bundle.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
