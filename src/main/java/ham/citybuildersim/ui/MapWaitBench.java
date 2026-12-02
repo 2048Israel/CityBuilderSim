@@ -582,4 +582,138 @@ public final class MapWaitBench {
     }
     public List<Integer> offerIds() throws Exception { return fx(() -> ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).live(ui.game)); }
     public void redrawOffer() throws Exception { fx(() -> { call("showBuyCard", new Class<?>[] {}); return null; }); }
+
+    /* ----- MWT2c2: the land office's rows through the real click and the real Buy ----- */
+
+    /** The office's rows' answer forgotten as coldReads() forgets the other inputs' (kept apart, so the earlier windows' fixtures stay as they were). */
+    public void coldRows() throws Exception { fx(() -> { ((MapRead<?>) get(map(), "rowRead")).forget(); return null; }); }
+
+    /** Whether the office's rows' read is still out. */
+    public boolean rowsPending() throws Exception { return readPending("rowRead"); }
+
+    private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y,
+                                                       javafx.scene.input.MouseButton button, int clicks, boolean down) {
+        return new javafx.scene.input.MouseEvent(type, x, y, x, y, button, clicks,
+                false, false, false, false, down && button == javafx.scene.input.MouseButton.PRIMARY, false, false, false, false, down, null);
+    }
+
+    /** Where the middle of a plot is in the canvas's own pixels, and the canvas's room to click in: {x, y, width less what the sidebar and the panel cover, height}. */
+    public double[] screenOf(long x, long y) throws Exception {
+        return fx(() -> {
+            MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            return new double[] { f.screenX(x + 0.5), f.screenY(y + 0.5),
+                (Double) call("cardsWidth", new Class<?>[] {}) - (ui.narrowNow() ? Frame.PANEL_WIDTH : 0), canvas().getHeight() };
+        });
+    }
+
+    /** The place the office has picked on its side (-1 for none). */
+    public int officePlace() throws Exception { return fx(() -> ui.landScreen.place); }
+
+    /** A real primary press and release on the map canvas over a plot, fired at the canvas through the Scene, so the map's own mouse handlers take it as a click. */
+    public void clickPlot(long x, long y) throws Exception {
+        double[] at = fx(() -> {
+            MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            javafx.geometry.Point2D scene = canvas().localToScene(f.screenX(x + 0.5), f.screenY(y + 0.5));
+            return new double[] { scene.getX(), scene.getY() };
+        });
+        fx(() -> {
+            javafx.event.Event.fireEvent(canvas(), mouse(javafx.scene.input.MouseEvent.MOUSE_PRESSED, at[0], at[1], javafx.scene.input.MouseButton.PRIMARY, 1, true));
+            return null;
+        });
+        fx(() -> {
+            javafx.event.Event.fireEvent(canvas(), mouse(javafx.scene.input.MouseEvent.MOUSE_RELEASED, at[0], at[1], javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            return null;
+        });
+    }
+
+    /** The land office as the Land button opens it, beside the plain ground map, drawn twice (the first draw lays the sheet that the second draws in): whether it is the panel's. */
+    public boolean panelOffice() throws Exception {
+        return fx(() -> {
+            ui.frame.leaveMapTools();
+            ui.landScreen.showLandMenu();
+            ui.landScreen.showLandMenu();
+            return ui.narrowNow() && map().grounded() && !map().landTools() && "showLandMenu".equals(ui.currentScreen);
+        });
+    }
+
+    /** Whether the office is drawn in the panel now, and not in its wide form. */
+    public boolean narrow() throws Exception { return fx(() -> ui.narrowNow()); }
+
+    /** The side the office shows. */
+    public int officeSide() throws Exception { return fx(() -> ui.landScreen.side); }
+
+    /** The screen the window shows. */
+    public String screen() throws Exception { return fx(() -> ui.currentScreen); }
+
+    /** Every node under `n` once - a scroll pane's content is its child through the skin too - each handed to `each`. */
+    private static void walk(javafx.scene.Node n, java.util.function.Consumer<javafx.scene.Node> each) {
+        walk(n, each, java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+    }
+
+    private static void walk(javafx.scene.Node n, java.util.function.Consumer<javafx.scene.Node> each, java.util.Set<javafx.scene.Node> seen) {
+        if (!seen.add(n)) return;
+        each.accept(n);
+        if (n instanceof javafx.scene.control.ScrollPane s && s.getContent() != null) walk(s.getContent(), each, seen);
+        if (n instanceof javafx.scene.Parent p) for (javafx.scene.Node c : p.getChildrenUnmodifiable()) walk(c, each, seen);
+    }
+
+    /** Every tooltip's words anywhere in the window: what a player would read hovering each thing. */
+    public List<String> tooltips() throws Exception {
+        return fx(() -> {
+            List<String> words = new ArrayList<>();
+            walk(stage.getScene().getRoot(), n -> {
+                javafx.scene.control.Tooltip t = Kept.tipOf(n);
+                if (t != null && t.getText() != null) words.add(t.getText());
+            });
+            return words;
+        });
+    }
+
+    private List<javafx.scene.control.Button> buyPills(ham.citybuildersim.LandParcel p) {
+        List<javafx.scene.control.Button> pills = new ArrayList<>();
+        walk(stage.getScene().getRoot(), n -> {
+            javafx.scene.control.Tooltip t = Kept.tipOf(n);
+            if (n instanceof javafx.scene.control.Button b && t != null && ("Buy " + p.where()).equals(t.getText())) pills.add(b);
+        });
+        return pills;
+    }
+
+    /** How many Buy pills the window draws for an offer. */
+    public int buyPillCount(ham.citybuildersim.LandParcel p) throws Exception { return fx(() -> buyPills(p).size()); }
+
+    /** The row Buy pill of an offer pressed: the button the office draws for it, fired as its press does. False where the window has not exactly one. */
+    public boolean pressBuy(ham.citybuildersim.LandParcel p) throws Exception {
+        return fx(() -> {
+            List<javafx.scene.control.Button> pills = buyPills(p);
+            if (pills.size() != 1) return false;
+            pills.get(0).fire();
+            return true;
+        });
+    }
+
+    /** Whether an offer holds sites of a resource that has types: the deposits whose tooltip says them. */
+    public static boolean typed(ham.citybuildersim.LandParcel p, ham.citybuildersim.Resource r) { return r.inFields() && r.hasTypes() && p.getSites(r) > 0; }
+
+    /**
+     * What a typed deposit of an offer says on its row's tooltip (DepositWords.tip()) with its sites by type `counts`, or while they are
+     * still being read (null): "Iron ore: 56 sites, 38.4 Mt - 30 hematite, 26 magnetite" and the like.
+     */
+    public static String typedTip(ham.citybuildersim.LandParcel p, ham.citybuildersim.Resource r, long[] counts) {
+        return LandScreen.depositWords(q -> q == r ? p.getSites(q) : 0, p::getAmount, q -> counts == null ? LandScreen.READING : counts).get(0).tip();
+    }
+
+    /** Whether a tooltip is an offer's row's and says this deposit tip: the row's tip has each deposit's on a line of its own. */
+    public static boolean rowSays(String tooltip, String depositTip) { return tooltip.contains("\n" + depositTip + LandScreen.WHOLE_FIELDS); }
+
+    /** Whether a row's tooltip has the resource's line end in exactly these type words: "... - 30 hematite, 26 magnetite" and the field words after. */
+    public static boolean rowSaysTypes(String tooltip, ham.citybuildersim.Resource r, String words) {
+        for (String line : tooltip.split("\n")) if (line.startsWith(r.label() + ": ") && line.endsWith(" - " + words + LandScreen.WHOLE_FIELDS)) return true;
+        return false;
+    }
+
+    /** A typed resource's sites by type in words (LandScreen.typeWords()). */
+    public static String typeWords(ham.citybuildersim.Resource r, long[] byType) { return LandScreen.typeWords(r, byType); }
+
+    /** What a typed deposit's tooltip says in place of its types until they are read. */
+    public static String readingTypes() { return LandScreen.READING_TYPES; }
 }

@@ -55,6 +55,8 @@ import java.util.function.BooleanSupplier;
  *      their private world and geology reads hold no shared build monitor and keep the caller's priority outside cache locks.
  *   9. Input and cached redraws read no Earth file on FX; late answers belong only to the current point, city, month and card.
  *  10. A loaded replay keeps each island geometry through quick steps, a home-only month and a return to an earlier month.
+ *  11. The land office's rows take the worker's type counts on every redraw a player reaches: a real click in the panel's form and in the wide form, and a real purchase;
+ *      the screen's thread reads nothing of the file there, the rows say they read until the answer comes, and the office draws itself again with it.
  */
 public final class MapWaitCheck {
 
@@ -96,6 +98,7 @@ public final class MapWaitCheck {
         pointerWindow(fixture);
         listedCardWindow(fixture);
         islandReplay(fixture);
+        officeRows(fixture);
     }
 
     /* ----- the apparatus ----- */
@@ -1729,6 +1732,274 @@ public final class MapWaitCheck {
             MapWaitBench.fx(() -> { c.g.setCashForTest(cash); c.g.setLandPaidFromVault(vault); return null; });
             b.landOffice();
             b.closeOffer();
+            b.settle(false);
+        }
+    }
+
+    /* ----- 11. The land office's rows through a real click, both forms of the office and a real purchase (MWT2c2) ----- */
+
+    /** One typed deposit of an offer's row: what its tooltip says while its types are read, and with the model's own counts (null where none are asked). */
+    record Typed(LandParcel offer, Resource kind, String reading, String complete, String words) { }
+
+    /** The offers of one side in the office's order, as it draws them. */
+    static List<LandParcel> sideOffers(LandMarket market, int side) {
+        List<LandParcel> offers = new ArrayList<>();
+        for (int at = 0; at < LandMarket.OFFERS_A_SIDE; at++) {
+            LandParcel p = market.offerIn(side, at);
+            if (p != null) offers.add(p);
+        }
+        return offers;
+    }
+
+    /**
+     * The typed deposits of these offers' rows. With `land`, the type counts off the screen's thread by the old synchronous count
+     * (MapWaitBench.offerTypes()) - which reads the file, so never while a read is held; null, none are counted.
+     */
+    static List<Typed> typedOf(List<LandParcel> offers, CityLand land) {
+        List<Typed> all = new ArrayList<>();
+        for (LandParcel p : offers) {
+            List<long[]> counts = land == null ? null : MapWaitBench.offerTypes(land, List.of(p));
+            for (Resource r : Resource.values()) {
+                if (!MapWaitBench.typed(p, r)) continue;
+                long[] by = counts == null ? null : counts.get(r.ordinal());
+                all.add(new Typed(p, r, MapWaitBench.typedTip(p, r, null), counts == null ? null : MapWaitBench.typedTip(p, r, by),
+                        counts == null ? null : MapWaitBench.typeWords(r, by)));
+            }
+        }
+        return all;
+    }
+
+    /** Whether the row tooltip of each of these typed deposits' offers says its deposit: while its types are read, or complete. */
+    static boolean rowsSay(List<String> tooltips, List<Typed> want, boolean complete) {
+        for (Typed t : want) {
+            String tip = complete ? t.complete() : t.reading();
+            if (tooltips.stream().noneMatch(w -> w.contains(t.offer().where() + ": ") && MapWaitBench.rowSays(w, tip))) return false;
+        }
+        return true;
+    }
+
+    /** Whether any of these typed deposits' complete words is on its offer's row. */
+    static boolean anyRowSays(List<String> tooltips, List<Typed> want) {
+        for (Typed t : want) {
+            if (tooltips.stream().anyMatch(w -> w.contains(t.offer().where() + ": ") && MapWaitBench.rowSays(w, t.complete()))) return true;
+        }
+        return false;
+    }
+
+    /** Whether each row's line for the resource ends in exactly the type words of the model's own count, formatted by LandScreen.typeWords(). */
+    static boolean rowsSayWords(List<String> tooltips, List<Typed> want) {
+        for (Typed t : want) {
+            if (tooltips.stream().noneMatch(w -> w.contains(t.offer().where() + ": ") && MapWaitBench.rowSaysTypes(w, t.kind(), t.words()))) return false;
+        }
+        return true;
+    }
+
+    /** The plot a real click takes an offer by: the middle of its first free cell, or null where it has none. */
+    static long[] clickAt(CityLand land, LandParcel p) {
+        List<double[]> cells = LandMap.freeCells(land, p);
+        if (cells.isEmpty()) return null;
+        double[] free = cells.get(0);
+        return new long[] { (long) Math.floor((free[0] + free[2]) / 2), (long) Math.floor((free[1] + free[3]) / 2) };
+    }
+
+    /** Whether a point of MapWaitBench.screenOf() is on the canvas, clear of the panel and the edges. */
+    static boolean room(double[] at) { return at != null && at[0] > 40 && at[0] < at[2] - 40 && at[1] > 40 && at[1] < at[3] - 40; }
+
+    /** An offer a real click can take on the map as it stands, with a typed deposit somewhere on its side where `typed`: the preferred one, else the first listed. */
+    static LandParcel clickable(MapWaitBench b, CityLand land, LandMarket market, LandParcel prefer, boolean typed) throws Exception {
+        List<LandParcel> order = new ArrayList<>();
+        if (prefer != null) order.add(prefer);
+        order.addAll(market.getListing());
+        for (LandParcel p : order) {
+            long[] at = p.getId() > 0 ? clickAt(land, p) : null;
+            if (at == null || !room(b.screenOf(at[0], at[1]))) continue;
+            if (!typed || !typedOf(sideOffers(market, p.getSide()), null).isEmpty()) return p;
+        }
+        return null;
+    }
+
+    static void officeRows(byte[] fixture) throws Exception {
+        out.println("--- 11. the land office's rows: a real click in each form of the office and a real purchase read nothing of the Earth's file on FX ---");
+        String cannot = MapWaitBench.startJavaFx();
+        check("fixture: JavaFX starts for the office's rows", cannot == null);
+        if (cannot != null) return;
+        String id = EarthTerrain.use(EarthData.of(fixture, 1 << 20, null));
+        LandmassCheck.City c = new LandmassCheck.City("mwt2-office-rows", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
+        for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> c.g.toggleNextMonth());
+        Deposit field = freeField(c.g.getCityLand());
+        check("fixture: the office-rows city has a real free field", field != null);
+        if (field == null) return;
+        MapWaitBench b = new MapWaitBench(c.g);
+        Gate[] gate = new Gate[1];
+        try {
+            check("fixture: the office-rows window settles", b.settle(false));
+            LandParcel listed = listedField(c, field);
+            check("fixture: the normal market lists a positive-id offer containing the real field", listed != null && c.lm.getMarket().getListing().contains(listed));
+            if (listed == null) return;
+            CityLand land = c.g.getCityLand();
+            LandMarket market = c.lm.getMarket();
+            check("fixture: the city pays its land in cash, and has the cash to buy", !c.g.isLandPaidFromVault() && c.g.getCash() > c.g.landPriceLocal(List.of(listed.getId())));
+            check("fixture: the office is drawn in the panel beside the plain ground map", b.panelOffice());
+            b.settle(false);
+            LandParcel panelClick = clickable(b, land, market, listed, true);
+            check("fixture: an offer whose side holds a typed deposit is on the panel's map", panelClick != null);
+            if (panelClick != null) clickRows(fixture, c, b, panelClick, true, gate);
+            check("fixture: the office's map takes its land tools, as Expand does, and can pick", b.landOffice());
+            b.settle(false);
+            LandParcel wideClick = clickable(b, land, market, panelClick != null ? panelClick : listed, true);
+            check("fixture: an offer whose side holds a typed deposit is on the expanded map", wideClick != null);
+            if (wideClick != null) clickRows(fixture, c, b, wideClick, false, gate);
+            officePurchase(fixture, c, b, gate);
+        } finally {
+            if (gate[0] != null) gate[0].letGo();
+            b.close();
+            b.settle(false);
+        }
+        generatedOfficeRows();
+    }
+
+    /** A real click on an offer in one form of the office, with the worker's read of the rows held, and the office after the read is let go. */
+    static void clickRows(byte[] fixture, LandmassCheck.City c, MapWaitBench b, LandParcel clicked, boolean panel, Gate[] held) throws Exception {
+        String form = panel ? "panel" : "wide";
+        CityLand land = c.g.getCityLand();
+        LandMarket market = c.lm.getMarket();
+        List<LandParcel> side = sideOffers(market, clicked.getSide());
+        List<Typed> reading = typedOf(side, null), complete = typedOf(side, land);
+        boolean words = !complete.isEmpty() && complete.stream().allMatch(t -> t.words() != null && !t.words().isEmpty() && !t.complete().equals(t.reading()));
+        check("fixture: the " + form + " office: the clicked side's rows hold typed deposits whose types differ from the unread tooltip (" + complete.size() + ")", words);
+        long[] at = clickAt(land, clicked);
+        check("fixture: the " + form + " office: the offer's free ground is on the map, clear of the panel", at != null && room(b.screenOf(at[0], at[1])));
+        check("fixture: the " + form + " office is drawn in the form under test, as the land office's page", b.narrow() == panel && "showLandMenu".equals(b.screen()));
+        if (!words || at == null) return;
+        Gate gate = coldInputs(fixture, b);
+        held[0] = gate;
+        b.coldRows();
+        Run<Object> click = Run.start("real click, " + form + " office", () -> { b.clickPlot(at[0], at[1]); return null; });
+        boolean returned = inputReturns(click, gate);
+        check("the " + form + " office: a real click on a listed offer returns while the rows' read is held in the worker", returned && gate.stuck(1) && b.rowsPending());
+        check("the " + form + " office: the click read nothing of the Earth's file on the screen's thread", fxReads(gate) == 0);
+        check("the " + form + " office: the click picked the offer's side and place, and the office stays in the same form",
+                returned && b.officeSide() == clicked.getSide() && b.officePlace() == clicked.getPlace() && b.narrow() == panel);
+        List<String> unread = returned ? b.tooltips() : List.of();      // a screen's thread held in a read answers nothing
+        check("the " + form + " office: each typed deposit of the clicked side's rows says " + MapWaitBench.readingTypes() + " while the worker reads", returned && rowsSay(unread, reading, false));
+        check("the " + form + " office: no row says a count of types it has not read", returned && !anyRowSays(unread, complete));
+        gate.letGo();
+        check("the " + form + " office: the click finishes after the read is let go", click.ends() && click.threw == null);
+        b.settle(false);
+        List<String> read = b.tooltips();
+        check("the " + form + " office: the office draws itself again with no further event, each typed deposit's tooltip the reference's", rowsSay(read, complete, true) && !b.rowsPending());
+        check("the " + form + " office: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them", rowsSayWords(read, complete));
+        check("the " + form + " office: no row says " + MapWaitBench.readingTypes() + " once the answer is in", read.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())));
+        check("the " + form + " office: the whole click and its answer read nothing on the screen's thread", fxReads(gate) == 0);
+        out.printf("MWT2 office rows: %s click id=%d side=%d typedDeposits=%d%n", form, clicked.getId(), clicked.getSide(), complete.size());
+    }
+
+    /** Whether the thread is inside the model's purchase, Game.buyLandParcels(): the ground it takes is counted by landmass and by water there, on the screen's thread where a purchase is made. */
+    static boolean buyingLand(Thread t) {
+        for (StackTraceElement e : t.getStackTrace()) if (e.getClassName().equals("ham.citybuildersim.Game") && e.getMethodName().equals("buyLandParcels")) return true;
+        return false;
+    }
+
+    /** Whether the screen's thread is held in a read: one the purchase's model work does not make, or the redraw after it does. */
+    static boolean fxStuck(Gate gate) { return gate.stuckThreads().stream().anyMatch(t -> t.getName().equals(FX)); }
+
+    /** inputReturns() for a purchase, whose own model reads on the screen's thread go through (buyingLand()): ended with the screen's thread held in no read. */
+    static boolean purchaseReturns(Run<?> input, Gate gate) throws Exception {
+        until(() -> !input.isAlive() || fxStuck(gate));
+        boolean stuck = fxStuck(gate);
+        if (stuck) fxReads(gate);
+        return !input.isAlive() && input.threw == null && !stuck;
+    }
+
+    /** The screen's thread's reads from the `mark`th of the gate's on: what is read after the purchase is done. */
+    static long fxReadsSince(Gate gate, int mark) {
+        List<Gate.Read> all = gate.reads();
+        long n = 0;
+        for (Gate.Read r : all.subList(Math.min(mark, all.size()), all.size())) {
+            if (!r.thread.equals(FX)) continue;
+            if (n++ < 6) out.println("      the screen's thread reads at " + r.pos + ": " + r.stack);
+        }
+        return n;
+    }
+
+    /** A real purchase through a row's Buy pill with the worker's read held: it is made, and the office after it waits for the answer without reading the file. */
+    static void officePurchase(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Gate[] held) throws Exception {
+        CityLand land = c.g.getCityLand();
+        LandMarket market = c.lm.getMarket();
+        check("fixture: the office is drawn in the panel again for the purchase", b.panelOffice());
+        b.settle(false);
+        int side = b.officeSide();
+        LandParcel target = null;
+        for (LandParcel p : sideOffers(market, side)) {
+            boolean other = sideOffers(market, side).stream().anyMatch(q -> q != p && Arrays.stream(Resource.values()).anyMatch(r -> MapWaitBench.typed(q, r)));
+            if (p.getId() > 0 && !p.isMostlySea() && other && !c.g.landNeedsFunding(List.of(p.getId()))) { target = p; break; }
+        }
+        check("fixture: an affordable offer beside a typed deposit's offer is on the office's side", target != null);
+        if (target == null) return;
+        LandParcel buying = target;
+        double price = c.g.landPriceLocal(List.of(buying.getId()));
+        List<Typed> before = typedOf(sideOffers(market, side), land);
+        MapWaitBench.PurchaseState was = b.purchaseState();
+        check("fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it", price > 0 && !c.g.landNeedsFunding(List.of(buying.getId())) && b.buyPillCount(buying) == 1);
+        Gate gate = coldInputs(fixture, b);
+        held[0] = gate;
+        // The purchase itself counts the ground by landmass and by water on the screen's thread (Game.buyLandParcels() > LandManager.landChanged()), the model's
+        // own and not the office's: those reads go through, and every other read of the screen's thread - the redraw after the purchase - is held as ever.
+        gate.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals(FX) && !buyingLand(t));
+        b.coldRows();
+        Run<Boolean> buy = Run.start("real Buy on a row", () -> b.pressBuy(buying));
+        boolean returned = purchaseReturns(buy, gate);
+        check("the row's real Buy returns while the office's rows are held in the worker", returned && Boolean.TRUE.equals(buy.got) && gate.stuck(1) && b.rowsPending());
+        MapWaitBench.PurchaseState now = returned ? b.purchaseState() : was;
+        check("the purchase completed: the cash fell by its price and the blocks purchased rose", returned && was.cash() - now.cash() > 0
+                && Math.abs(was.cash() - now.cash() - price) <= 1e-6 * price && now.purchased() > was.purchased());
+        int own = gate.reads().size();
+        check("the office drawn after the purchase read nothing of the Earth's file on the screen's thread, past the purchase's own recount of its ground", returned && !fxStuck(gate));
+        List<LandParcel> after = sideOffers(market, side);
+        List<Typed> reading = typedOf(after, null);
+        List<String> unread = returned ? b.tooltips() : List.of();
+        check("fixture: the purchase's own office still has typed deposits on its side (" + reading.size() + ")", !reading.isEmpty());
+        check("the office after the purchase: each typed deposit of the side's rows says " + MapWaitBench.readingTypes() + " while the worker reads", returned && rowsSay(unread, reading, false));
+        check("the office after the purchase: no row keeps a complete count from before it", returned && !anyRowSays(unread, before));
+        int lastHeld = gate.reads().size();
+        gate.letGo();
+        check("the purchase's input finishes after the read is let go", buy.ends() && buy.threw == null);
+        b.settle(false);
+        List<Typed> complete = typedOf(after, land);
+        List<String> read = b.tooltips();
+        check("the office after the purchase draws itself again with the worker's complete answer and no further event", !complete.isEmpty() && rowsSay(read, complete, true) && !b.rowsPending());
+        check("the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them", rowsSayWords(read, complete));
+        check("the office after the purchase: no row says " + MapWaitBench.readingTypes() + " once the answer is in", read.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())));
+        check("the office's answered draw after the purchase read nothing on the screen's thread either", fxReadsSince(gate, lastHeld) == 0);
+        out.printf("MWT2 office rows: purchase id=%d price=%.2f cash %.2f -> %.2f blocks %d -> %d; reads of the screen's thread in the purchase's own model work: %d%n",
+                buying.getId(), price, was.cash(), now.cash(), was.purchased(), now.purchased(),
+                gate.reads().subList(0, own).stream().filter(r -> r.thread().equals(FX)).count());
+    }
+
+    /** A generated world reads no file, and holds no typed field among its offers (twenty seeds tried): a real click answers its rows at once, and none of them waits. */
+    static void generatedOfficeRows() throws Exception {
+        LandmassCheck.City g = new LandmassCheck.City("mwt2-office-rows-generated", World.Key.generated(LandmassCheck.SEED + 11), 40);
+        for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> g.g.toggleNextMonth());
+        CityLand land = g.g.getCityLand();
+        LandMarket market = g.lm.getMarket();
+        check("fixture: the generated world's city is no Earth's, and lists offers", !land.key().earth() && !market.getListing().isEmpty());
+        MapWaitBench b = new MapWaitBench(g.g);
+        try {
+            check("fixture: the generated world's window settles, its office drawn in the panel", b.settle(false) && b.panelOffice());
+            b.settle(false);
+            LandParcel clicked = clickable(b, land, market, null, false);
+            check("fixture: a listed offer is on the generated world's map", clicked != null);
+            if (clicked == null) return;
+            List<LandParcel> side = sideOffers(market, clicked.getSide());
+            long[] at = clickAt(land, clicked);
+            b.clickPlot(at[0], at[1]);
+            List<String> shown = b.tooltips();
+            check("a generated world's real click answers the office's rows at once: its read is never pending and no tooltip says " + MapWaitBench.readingTypes(),
+                    !b.rowsPending() && shown.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())) && b.officeSide() == clicked.getSide());
+            check("a generated world's real click draws every row of the clicked side, each tooltip with its listing",
+                    !side.isEmpty() && side.stream().allMatch(p -> shown.stream().anyMatch(w -> w.contains(p.where() + ": ") && w.contains("Listed in month"))));
+        } finally {
+            b.close();
             b.settle(false);
         }
     }
