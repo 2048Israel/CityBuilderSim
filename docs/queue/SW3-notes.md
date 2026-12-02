@@ -479,6 +479,41 @@ is established by it. Data and the 33-line read/print-only diagnostic
 patch are retained in `power-wires-probe-owner-early.log` and
 `power-wires-diagnostic.patch` under the helper's artifact directory.
 
+The first model-only prototype compiles in 132 s and runs the original
+power assertions unchanged. It clears the three native-idle comparison
+reds and the cancellation comparison; six assertions remain, including
+two contiguity laws, a whole-order cash timing premise and promise
+expectations/search premises. All 122 native audits close (worst
+4.21e-08), and save round-trip remains green. This is not a complete green
+wrapper verdict: only the captured own controller is stopped after the
+fixture ends, while the post-judge waits for the under-80 gate. The outer
+diagnostic is labelled interrupted; its raw owner data and exact source
+remain under `power-wires-v1-*`.
+
+★ The parent diff review catches another necessary case before accepting
+that prototype: adding units can accelerate an older pending unit of the
+same template before any newly added unit opens. The independent old
+schedule supplies the exemption; the accelerated unit must not exempt
+itself or be skipped because the new-unit count is zero. The first
+prototype still reports native idle 1743 against 8164 with the law off
+(first plants 6, wires 10), despite the comparison assertions passing.
+The fuller model and an independent pending-Wind/grid-between guard are
+therefore required. Quote and credited capacity must use the same prefix
+curve, including full queue-ahead time for old and new units.
+
+The source bounds are explicit: generated power counts are at most
+MOST (2^22), and powerPlan rejects a lead beyond
+Integer.MAX_VALUE minus the current month and twelve. Its planning date
+is no more than eleven months past the rounded lead. Thus generated dates
+stay below 2^31; a double increment at 2^53 cannot stall this path.
+★ Stream every integer month and the final planning date, with bounded
+read memoization that recomputes evicted values. This avoids allocating
+the entire widened window before a short-circuit, without omitting a
+month or adding an economic horizon/cap. Exact descending feasibility
+matches the existing final-count recheck. These are finite bounds, not a
+worst-case runtime guarantee; no concrete generated pathological runtime
+has been established by this review.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
