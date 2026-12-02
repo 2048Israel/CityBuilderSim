@@ -3,7 +3,7 @@
 Jerus, 2026-12-02 09:28 (through the orchestrator): "its both a tidy up and a redesign, also to feel free to move
 stuff around, aka if something is in policy but shouldnt be there, or if there should be a new tab". Each set kept
 its moves in its own `moves.md`; this page gathers the four, and `d/mock-18-tabs-map.png` draws the rail they
-leave. Gathered from study/UX19A at 56389eedc, UX19B at 5e8f36b07, UX19C at d009510ee and UX19D's own.
+leave. Gathered from study/UX19A at 56389eedc, UX19B at 229ff6bf4, UX19C at d009510ee (each set's head once its brief was written) and UX19D's own.
 
 **The rail keeps its thirteen tabs, in today's order.** No set added or removed one: every move lands inside a
 tab, and the new pages (Sectors › The economy and The chain, Policy › Credit, Land office › Zoning, Education ›
