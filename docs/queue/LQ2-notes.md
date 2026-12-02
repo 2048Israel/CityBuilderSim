@@ -823,6 +823,88 @@ Rotterdam's fully fitted treatment starts on the same frozen model at
 and Java PID retained. Its horizon is still 2,400 with `--earth rotterdam`;
 the controller bounds the outer run before the protected restart window.
 
+### Rotterdam and the three-case calibration median
+
+Rotterdam closes natively **0** at month 2,405: 2,404 money audits, six
+matching reloads, no count mismatch, dropped box, unexplained layout move
+or failure family. The primary run takes 1,395 seconds, of which layout is
+117.5 seconds; the whole captured call takes about 25 minutes. All 52 layout
+months / 48 pairs remain, comparing 13,575,892 boxes. Raw SHA-256 is
+`ba7083ffa35f9c88d3ab940a43d48c64e21bd1eed473aa4f458280d2bb337347`.
+
+The unchanged original native-zero-only analysis utility passes, with all
+ten CSVs validated: 200 annual city rows, 22,843 unique cells, all six cell
+aggregates reconciled, seven consecutive 2,404-row monthly series and 46
+ordered borrow events. Its common m240–m2400 medians are value added
+2.550109%, workers 3.475393%, payroll/value added 31.546554%, spend/GDP
+5.924312%, financial wealth/GDP 1.601807 years and charged multiple 1.871333.
+Both real-benchmark comparisons pass, 22.4891% and 20.1059% below the
+reference values. Both old prototype bands are missed. Kept evidence:
+`rotterdam-closed-diagnosis.json`, `rotterdam-final-medians-m240-2400.*` and
+the original helper's provenance in the fully fitted folder.
+
+All 2,404 HN1 placement readings print 0.000, with no finding. The separate
+current unhoused people stock ends at 24,610, peak 191,822 at month 2,031;
+eviction shares 1,850,780 and departures 462,695 are cumulative flows.
+The UNEMPLOYED:UNHOUSED cell is positive in 123 annual windows, first
+year-end 264 and last 2400; this is bounded annual presence, not exact
+monthly spells or the total stock's full chronology.
+
+The completed treatments, all using the same common 181-year window, are:
+
+| Case | Value added / GDP | Workers / all staffed posts |
+|---|---:|---:|
+| Seed 0 | 2.721931% | 2.741090% |
+| Seed 1 | 3.013204% | 3.988933% |
+| Rotterdam, seed 0 | 2.550109% | 3.475393% |
+| **Three-case median** | **2.721931%** | **3.475393%** |
+| BEA / BLS reference | 3.29% | 4.35% |
+
+The three-case median is 17.2665% below BEA and 20.1059% below BLS, meeting
+the instructed about-25% comparison. **Seed 0's jobs reading is still an
+individual outlier: 2.74%, about 37% below BLS.** Its full-window result
+does not replace the common window. Reply
+`20261202-024243-737-orchestrator-1e2e` explicitly confirms using this
+three-case median with the model unchanged, keeping that outlier beside it.
+`tools/ensemble/README.md`, “Reading a lag”, is read: one seed is a draw,
+and an isolated gap is not a mechanism.
+
+The denominator caveat is real and uncorrected. Probe sums all staffed
+JobType posts, including farms; BLS CES counts nonfarm establishment payroll
+jobs ([BLS concepts](https://www.bls.gov/opub/hom/ces/concepts.htm)). Excluding
+actual farm employment would raise the model share, but none of the ten
+retained CSV schemas contains that employment by industry. Household cells
+group shape/stage/pay tier; labour traces group JobTypes into WageBands.
+No imputation, subtraction or rescaling is justified, and no numerical
+agriculture contribution is claimed. The closed T0/T1 composition audit is
+kept as `closed-T0-T1-employment-composition.json`. Retail fills are near
+100% in both; the observed cross-seed composition differences are descriptive,
+not a paired causal result. The original metrics and windows remain intact.
+
+### First main-equivalent baseline starts
+
+The same-source seed-1/2,400-month baseline starts with both economic
+changes reversed, on the unchanged 052 / HO1 background. Its owned Java
+starts at 02:16:26 December 2, admitted at 75.287% committed memory; the
+official four-source PATCH compile starts at 75.866%. The exact command
+records probe/proto/base/dependencies in that order. The compiled overlay
+is frozen with manifest SHA-256
+`284f7bc13cc447757c11164b924f306d0db38b0b120d013bb52c1e9bcc4492ba`.
+Source/resource/class/dependency/data checks pass, and the unchanged UI
+source's compiled ceiling is independently read as 4.0. An earlier freeze
+attempt, made before the actual runtime appeared, correctly rejects the
+partial compiler output and writes no accepted manifest.
+
+★ Keep the 04:45 protected cutoff. The original two-hour minimum start
+budget was a conservative controller choice, not a simulated check. The
+matched Rotterdam treatment now completes with every check in 25m22s;
+allow its Earth-only control with at least one hour available, more than
+twice that measured call. The 4,000-month case keeps the longer admission
+budget. No horizon, heap, audit, reload, layout comparison, assertion or
+completion requirement changes, and an incomplete timed-out run cannot
+be accepted. This may finish the short control before the planned restart;
+it does not manufacture the missing full three-case baseline spread.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
