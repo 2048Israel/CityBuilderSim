@@ -12,7 +12,7 @@
 
 **Uses:** [Kept](Kept.md) (1)
 
-**Used by (4):** [FrameBench](FrameBench.md), [HeadlineRow](HeadlineRow.md), [KeptBench](KeptBench.md), [UserInterface](UserInterface.md)
+**Used by (5):** [FrameBench](FrameBench.md), [HeadlineRow](HeadlineRow.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [UserInterface](UserInterface.md)
 
 ## Fields (state)
 

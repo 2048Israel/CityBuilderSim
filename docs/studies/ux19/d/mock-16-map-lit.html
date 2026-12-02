@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 16 - The map lit: one sector's buildings, the rest dimmed</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+#lit { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.litbar { position: absolute; left: 88px; top: 124px; z-index: 16; width: 470px; background: rgba(16, 25, 36, .97); border: 1px solid #5b4c8f; border-radius: 10px; padding: 9px 11px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.litbar .hd { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; }
+.litbar .hd small { font-weight: 400; color: var(--soft); font-size: 11px; }
+.kinds { display: grid; gap: 5px; margin-top: 8px; }
+.kind { display: grid; grid-template-columns: 16px 14px 1fr 60px 120px; gap: 8px; align-items: center; font-size: 12px; padding: 4px 6px; border-radius: 6px; background: #1a2638; }
+.kind .bx { width: 14px; height: 14px; border-radius: 3px; background: #3f7fc4; border: 1.5px solid #3f7fc4; }
+.kind .sw { width: 12px; height: 12px; border-radius: 2px; }
+.kind .n { font-family: PlexMono; text-align: right; }
+.kind .hb { height: 6px; border-radius: 3px; background: #243246; position: relative; overflow: hidden; }
+.kind .hb i { position: absolute; left: 0; top: 0; bottom: 0; background: #8f7fe0; }
+.alerts.v2 { gap: 6px; }
+.alerts.v2 .mk { width: 50px; height: 56px; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: var(--alert-ground); border: 1.5px solid var(--alert-edge); box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.alerts.v2 .mk b { font-family: PlexMono; font-size: 11px; font-weight: 500; color: #ffd2cc; white-space: nowrap; }
+.alerts.v2 .gap { width: 1px; align-self: stretch; background: rgba(159,176,195,.35); margin: 4px 3px; }
+.alerts.v2 .amb { height: 56px; padding: 0 11px; border-radius: 9px; display: flex; align-items: center; gap: 7px; background: #2c2614; border: 1.5px solid #8a6d1f; font-size: 12px; color: #f2d58a; }
+.alerts.v2 .amb b { font-family: PlexMono; font-size: 17px; font-weight: 500; color: var(--warn); }
+</style>
+</head><body>
+<canvas id="lit" width="1920" height="1080"></canvas>
+<script>
+// Today's lit picture (211, the big city at month 2,406, Retail lit): the lit pixels kept, every other pixel dimmed, as the redrawn lit would draw it.
+const img = new Image();
+img.onload = () => {
+  const cv = document.getElementById('lit'), g = cv.getContext('2d');
+  g.drawImage(img, 0, 0, 1920, 1080);
+  const d = g.getImageData(0, 0, 1920, 1080), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    // The game lights a kind in one colour, (167, 139, 250); the business lots' own violet, (144, 118, 186), is not lit and dims with the rest.
+    const lit = Math.abs(p[i] - 167) + Math.abs(p[i + 1] - 139) + Math.abs(p[i + 2] - 250) < 40;
+    if (!lit) { const y = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) * .42; p[i] = y; p[i + 1] = y * 1.04; p[i + 2] = y * 1.12; }
+  }
+  g.putImageData(d, 0, 0);
+};
+img.src = 'pictures/211-map-lit--big.png';
+
+frame({ ground: 'none', figures: CITY, showNeeds: true, needsList: NEEDS_CITY });
+document.querySelector('.ground').remove();
+const mk = (ic, f) => `<div class="mk">${icon(ic, 19, '#ff8a80')}<b>${f}</b></div>`;
+const kind = (sw, nm, n, w) => `<div class="kind"><div class="bx"></div><div class="sw" style="background:${sw}"></div><div>${nm}</div><div class="n">${n}</div><div class="hb"><i style="width:${w}%"></i></div></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="alerts v2" style="left:92px">
+  ${mk('FOOD', '59%')}${mk('CANE', '4%')}${mk('CHILD', '2%')}<div class="gap"></div>${mk('POWER_POLE', '13%')}${mk('SCHOOLHOUSE', '0%')}${mk('FLASK', '0%')}<div class="gap"></div>
+  ${mk('ROADS', '80%')}<div class="gap"></div>${mk('SCALES', '30%')}${mk('TRADE', '1.3 mo')}<div class="gap"></div>${mk('SECTOR', '1 bust')}
+  <div class="amb">${icon('ALERT', 17, '#e3b341')}<div><b>7</b> to watch</div></div>
+</div>
+<div class="litbar" id="l1">
+  <div class="hd">${sq('SHOPS', C.business, 28, 14)}<div>Lit: Retail<br><small>322 standing · the rest of the map dims</small></div><span class="act go" style="margin-left:auto">${icon('SECTOR', 13, C.money)} Retail ›</span><span>${icon('CLOSE', 13, C.soft)}</span></div>
+  <div class="kinds" id="l2">
+    ${kind('#8f7fe0', 'Convenience Store', '308', 96)}
+    ${kind('#6d5fb8', 'Filling Station', '14', 4)}
+    <div class="kind" style="background:transparent"><div class="bx" style="background:transparent;border-color:#5f7189"></div><div class="sw" style="background:repeating-linear-gradient(45deg,#8f7fe0 0 2px,transparent 2px 4px)"></div><div style="color:var(--soft)">On site, still building</div><div class="n" style="color:var(--soft)">203</div><div class="sub">~12 mo at the queue</div></div>
+  </div>
+  <div class="row small" style="margin-top:7px;color:var(--soft)">${icon('PIN', 13, C.soft)} Up close, a building opens its card (mockup 15) · a kind’s box lights it alone</div>
+</div>`);
+
+ringAround('l1', 1, 4, 'tl'); ringAround('l2', 2);
+document.body.insertAdjacentHTML('beforeend',
+  note(92, 330, '<b>1 · Lit means the rest goes dark.</b> Today the retail lots are lit a light violet among the business lots’ own violet, at full colour, so the eye cannot find them; here everything else dims. The card says how many stand and links to the sector.') +
+  note(92, 460, '<b>2 · Each kind with its count and its share,</b> a box to light one kind alone, and the sites still building as their own row: today “203 on site” sits under 308 and 14 without saying it is not part of them.') +
+  note(92, 590, '<b>The panel (212):</b> opening a sector’s page lights its buildings, and this card stands at the panel’s edge in place of today’s second copy of it on the map.') +
+  `<div class="changed"><b>UX19D mockup 16 · The map, lit.</b> What changed: the lit kind stands out because the rest of the map dims; the card counts each kind with its share, lights one kind alone and gives the sites still building their own row. The big city, month 2,406, Retail: 322 standing and 203 on site; the young town lights its 18 builders’ yards the same way.</div>`);
+</script>
+</body></html>

@@ -341,9 +341,20 @@ public class CarCheck {
 
         GameFiles files = GameFiles.scratch("carcheck");
         Game game = new Game(files);
+        double[] carOpening = new double[3];
 
         quietly(() -> {
             game.newGame();
+            // HT1-H: cause the import-only shelf before any production month. No fabrication or car works stand or are on site;
+            // native holds prevent private orders, while the town still trades. The manually built plants below use their own town.
+            game.getBusinessInvestment().holdSector(Sectors.MANUFACTURING);
+            game.getBusinessInvestment().holdSector(Sectors.AUTOMOTIVE);
+            Sector fabrication = game.getSectors().manufacturing();
+            carOpening[0] = fabrication.getCapacity(Good.FABRICATED_STEEL) + fabrication.getPipeline(Good.FABRICATED_STEEL);
+            for (Sector maker : game.getSectors().all()) if (maker.isMaker(Good.CARS)) {
+                carOpening[1] += maker.getCapacity(Good.CARS) + maker.getPipeline(Good.CARS);
+                carOpening[2] += maker.getStock(Good.CARS);
+            }
             // THE TREASURY THIS FIXTURE WAS WRITTEN AGAINST (0.7.10): its build list
             // is bought out of cash, and a city founds on D$100M since 0.7.10, not the
             // D$2.5B it assumed - so it is given that, the Wealthy preset's, explicitly.
@@ -359,6 +370,10 @@ public class CarCheck {
             game.buildStack(b.getTemplateByName("Construction Depot"), 4, true);
             for (int i = 0; i < 24; i++) game.toggleNextMonth();
         });
+        report("the import-only opening: no fabrication or car capacity, pipeline or cars on the makers' shelves",
+                carOpening[0] == 0 && carOpening[1] == 0 && carOpening[2] == 0,
+                String.format("fabrication %.0f, cars %.0f (capacity plus pipeline); %.0f cars on shelves",
+                        carOpening[0], carOpening[1], carOpening[2]));
 
         HouseholdBalance homes = game.getHouseholdBalance();
         InfrastructureManager roads = game.getInfrastructureManager();
@@ -1222,16 +1237,21 @@ public class CarCheck {
      */
     static void drawnIsPaid(Game game, HouseholdBalance homes, GoodsMarket carMarket) {
         System.out.println("\n--- and a car drawn is a car placed and paid for, on the whole-car edge (OE1) ---");
-        // Every household at its cushion, so none wants a car, and none holds one, so none is scrapped or offered second-hand.
+        // ASH4: car demand spends past spendingCushion, not the larger reserve for buying paper. At that opening none wants a
+        // car, and none holds one, so none is scrapped or offered second-hand; no probe may buy before the edge is given money.
         java.util.List<Household> buyers = new java.util.ArrayList<>();
         for (Household c : homes.cells()) {
             if (c.isEmpty()) continue;
             c.cars = 0;
             c.debt = 0;
             c.shutOut = 0;
-            c.savings = HouseholdBalance.cushion(c);
+            c.savings = HouseholdBalance.spendingCushion(c);
             if (c.canInvest() && !c.isGoingShort()) buyers.add(c);
         }
+        double openingWanted = homes.carsWanted(1e-9, 1);
+        report("the opening: at the spending cushion no household wants a car", openingWanted == 0,
+                String.format("%.0f cars wanted before the edge is funded", openingWanted));
+        if (openingWanted != 0) return;
         buyers.sort((a, b) -> Double.compare(b.households, a.households));
         /*
          * FC2, 2026-11-23: the cells the edge is searched in are given EDGE_HOUSEHOLDS each. On FC2's path the edge was found in a
@@ -1263,7 +1283,7 @@ public class CarCheck {
         int trials = 0;
         search:
         for (Household c : buyers.subList(0, Math.min(3, buyers.size()))) {
-            double cushion = HouseholdBalance.cushion(c);
+            double cushion = HouseholdBalance.spendingCushion(c);
             for (double cut : new double[] {3.5, 5.5, 6.5, 7.5}) {
                 c.savings = cushion;
                 // The shelf a cut of the edge's price, so the households size the draw for several cars at it and can buy one at the world's.

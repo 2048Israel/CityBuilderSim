@@ -1,0 +1,89 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 11: the Bank, its books, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.wfr { display: grid; grid-template-columns: 168px 1fr 70px; align-items: center; gap: 8px; height: 19px; font-size: 11.5px; }
+.wfr .tr { position: relative; height: 11px; }
+.wfr .tr i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.wfr .mono { text-align: right; font-size: 12px; }
+.wfr.sum { font-weight: 600; border-top: 1px solid rgba(36,53,74,.9); height: 22px; }
+.wfr.sum .mono { font-weight: 500; }
+.sh { display: flex; height: 22px; border-radius: 5px; overflow: hidden; gap: 2px; }
+.sh i { display: flex; align-items: center; padding-left: 6px; font-style: normal; font-size: 10px; color: #0f1722; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.cap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'bank', showNeeds: true, needsList: NEEDS_CITY, alerts: MARKS_CITY, groundX: 600 });
+
+// From what it earned to what it kept, 186-bank-commercial-profit-wide.png, this month ($ millions): [name, from, to, kind].
+const WF = [['Interest earned', 0, 680, 'in'], ['Paid to savers', 680, 438, 'out'], ['Net interest', 0, 438, 'sum'], ['Fees', 438, 533.6, 'in'],
+  ['Provisions released', 533.6, 561, 'in'], ['The trading desk', 561, 558.9, 'out'], ['Staff and branches', 558.9, 485.6, 'out'], ['Profit before tax', 0, 486, 'sum'],
+  ['Tax', 486, 408.2, 'out'], ['What it kept', 0, 408, 'sum'], ['Dividends to its owners', 408, 220, 'out'], ['Kept in the bank', 0, 220, 'sum']];
+const SC = 680, money2 = v => (v >= 1000 ? '$' + (v / 1000).toFixed(2) + 'B' : '$' + (v >= 100 ? v.toFixed(0) : v.toFixed(1)) + 'M');
+const wf = WF.map(([n, a, b, k]) => {
+  const lo = Math.min(a, b), w = Math.abs(b - a), col = k === 'sum' ? M : k === 'in' ? GOOD : '#b0563b';
+  const v = k === 'sum' ? money2(b) : (b > a ? '+' : '-') + money2(w);
+  return `<div class="wfr ${k === 'sum' ? 'sum' : ''}"><span>${n}</span><div class="tr"><i style="left:${lo / SC * 100}%;width:${Math.max(.6, w / SC * 100)}%;background:${col}"></i></div><span class="mono ${k === 'sum' ? '' : ''}">${v}</span></div>`;
+}).join('');
+
+const capGauge = (name, v, min, tgt, top, max, binds, line) => `<div>
+  <div class="row" style="justify-content:space-between;align-items:baseline"><span class="mini" style="letter-spacing:.06em;text-transform:uppercase;font-weight:600">${name}</span>${binds ? '<span class="tag grey">binds</span>' : ''}</div>
+  <div class="mono good" style="font-size:20px;margin:2px 0 0">${v.toFixed(1)}%</div>
+  ${gauge(v / max, '#2c6b39', [[min / max, min.toFixed(1) + '%', ''], [tgt / max, tgt.toFixed(1) + '%', ''], [top / max, '', top.toFixed(1) + '% top']], v / max)}
+  <div class="mini" style="margin-top:14px">${line}</div></div>`;
+
+document.body.insertAdjacentHTML('beforeend', panel(['Bank', 'The commercial bank', 'Its books'], `
+  <div id="s1">${head([
+    ['Profit', '$408M', 'this month · $4.1B a year', 'good', 'COIN'],
+    ['Return on equity', '42.19%', 'its owners want 12.50%', 'good', 'UP'],
+    ['Leverage', '6.7%', 'its target 6.2% · it binds', 'good', 'SCALES'],
+    ['Pays out', '45%', 'of its profit · $188M', '', 'ARROW_OUT']])}</div>
+  <div class="chips" style="margin-top:-4px">${pchip('Profit', 'on k', 'REPORTS')}${pchip('The sheet', 'k', 'SCALES')}${pchip('Capital & owners', 'k', 'PIE')}<span style="flex:1"></span>${pchip('this month', 'on k')}${pchip('12 months', 'k')}</div>
+
+  <div id="s2" class="card" style="padding:9px 12px 8px">
+    <div class="sec">From what it earned to what it kept <span>June 2100</span><span class="r">margin 3.56% · costs 15.4%</span></div>
+    ${wf}
+    <div class="mini" style="margin-top:5px">Nothing this month from the window, wholesale abroad, the city's paper, bonds or buybacks.</div>
+  </div>
+
+  <div id="s3" class="card" style="padding:9px 12px 9px">
+    <div class="sec">The sheet <span>$ billions, June 2100</span><span class="r">a year ago $106B</span></div>
+    <div class="row" style="gap:8px;margin-bottom:4px"><span class="mini" style="width:40px">owns</span><div class="sh" style="flex:1">
+      <i style="flex:76.3;background:#2ec4b6">families 76.3</i><i style="flex:47.4;background:#e3a86b">landlords 47.4</i><i style="flex:26.1;background:#a78bfa">firms 26.1</i><i style="flex:8.8;background:#8b6fe0"></i><i style="flex:.9;background:#9fb0c3"></i></div><span class="mono" style="width:44px;text-align:right">$157B</span></div>
+    <div class="row" style="gap:8px"><span class="mini" style="width:40px">owes</span><div class="sh" style="flex:1">
+      <i style="flex:103.5;background:#5aa9ff">savers' money, net 103.5</i><i style="flex:43.4;background:#c9a2f5">from abroad 43.4</i><i style="flex:10.5;background:#3fb950">own 10.5</i></div><span class="mono" style="width:44px;text-align:right">$157B</span></div>
+    <div class="mini" style="margin-top:6px">Less $2.15B set aside for loans expected to go bad. Its owners' $10.5B: $35.6B paid in, -$25.1B retained. Beside the sheet, the city's $9.64T banked with it, 61x the sheet.</div>
+  </div>
+
+  <div id="s4" class="card" style="padding:9px 12px 9px">
+    <div class="sec">Capital <span>what its owners' money carries</span></div>
+    <div class="cap">
+      ${capGauge('Leverage', 6.7, 3.0, 6.2, 7.1, 10, true, 'equity $10.5B of $157B lent, whatever it weighs')}
+      ${capGauge('Risk-weighted', 22.2, 8.0, 16.5, 19.0, 28, false, 'equity of a weighted book of $47.4B')}</div>
+  </div>
+`));
+
+// Its owners and its record, docked: 190-...-capital-owners and 191-...-history (wide).
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s5" class="dock" style="left:652px;top:118px;width:360px">
+  <div class="dh">${icon('PIE', 16, M)} ITS OWNERS, AND ITS RECORD <span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="dbody">
+    ${head([['A share', '$11,587', 'the quote'], ['Worth', '$74.0B', 'at the quote'], ['On the books', '$1,649', 'a share']], 3)}
+    <div><div class="wbar" style="height:9px"><i style="flex:100;background:#2ec4b6"></i></div>
+      <div class="key" style="margin-top:6px"><span style="--c:#2ec4b6">at home 100%</span><span style="--c:#c9a26a">abroad 0%</span></div>
+      <div class="mini" style="margin-top:4px">the city's fund holds $74.0B of it in its rescue book: 100% of the bank</div></div>
+    <div><div class="sec" style="margin-bottom:6px">Since founding <span>2,405 months</span></div>
+      <div class="chips">${'<span class="tag warn">under its target 211 months</span>'}${'<span class="tag bad">under the minimum 15 months</span>'}${'<span class="tag warn">lost money 368 months</span>'}</div></div>
+    ${lrow(['LIFEBUOY', WARN, 'Rescued for its shares', 'automatic, flagged in 2096 on its charts', '$35.6B'], true)}
+  </div></div>
+
+${note(1030, 120, '<b>1 · Three tabs become one page,</b> Profit, Balance sheet, Capital & owners, and the chips jump to each. Four figures on top: what it made, what that is to its owners, the ratio that binds, what it pays out.')}
+${note(1030, 228, '<b>2 · The waterfall reads down</b>: each step a bar from where the last ended, green in, red out, the sums in blue. Today’s runs across, twelve bars on one line.')}
+${note(1030, 330, '<b>3 · The sheet as two bars of one length</b>, owns and owes, its owners’ part green; the city’s deposits beside it in a line.')}
+${note(1030, 420, '<b>4 · Capital, both measures, on the model’s lines:</b> the minimum, the target, the top of its band (UX12’s green over target).')}
+${note(1030, 506, '<b>5 · Its owners and its record, docked</b>: the share, who holds it, and the months under its lines since founding, in History’s colours.')}
+${note(1030, 990, '<b>UX19C mockup 11 · Bank › Its books (★).</b> The big city, month 2,406, on 0.9.253: 186, 187, 190 and 191 (wide). Drawn on the city: its bank was rescued and binds on leverage; the young town’s binds on its risk-weighted ratio.', 'pick')}
+`);
+rings([['#s1', 1, 5], ['#s2', 2], ['#s3', 3], ['#s4', 4], ['#s5', 5, 4]]);
+</script></body></html>

@@ -829,46 +829,38 @@ public class CurrencyCheck {
                 market.advisedPolicyRate(.45), market.ruleRate(.45), 0);
 
         /*
-         * THE AUTOPILOT ON A CITY WHOSE RULE ASKS MORE THAN 25%: a year of
-         * prices read as 45% inflation - the index's own history, restored,
-         * the way a save carries it - so the month opens on a rule of 67.5%.
+         * THE AUTOPILOT ON A CITY WHOSE RULE ASKS MORE THAN 25%: a complete
+         * year of prices read as 45% inflation, carried in by restore() as a
+         * save carries it. Native shopping inputs cause both annual windows;
+         * a played town's date does not say how many readings it has.
          */
         Path root = TempDirs.create("currencycheck-rule");
         Game city = new Game(new GameFiles(root.resolve("data"), root.resolve("no-legacy")));
+        int yearEnd = PriceIndex.SETTLING_MONTHS + PriceIndex.WINDOW;
         System.setOut(quiet);
         try {
             city.run();
-            city.buildStack(ForeignCheck.template(city, "House"), 200, false);
-            /*
-             * THE SHOPS STAND FROM THE START (0.7.17): the index is a year of
-             * the city's own prices, and a city with no shop has none. Ordered
-             * beside two hundred houses they shared the builders with them
-             * (BuildingManager, EVERY BUILDING GETS THE CREW IT CAN USE) and
-             * opened later, and in month forty-one the index did not hold the
-             * year this section restores into (it held fifteen months before;
-             * measured again on the rule as shipped: no year, no 45%).
-             */
-            city.buildStack(ForeignCheck.template(city, "Convenience Store"), 4, true);
-            city.simulateMonths(40);
-        } finally {
-            System.setOut(out);
+            // The empty city's calendar catches up to the supplied shopping history.
+            city.simulateMonths(yearEnd);
+        } finally { System.setOut(out); }
+        PriceIndex year = new PriceIndex();
+        for (int month = 1; month <= yearEnd; month++) {
+            double price = month == yearEnd ? 1.45 : 1;
+            year.takeMonth(price, price, 1, 1, month + 1);
         }
         PriceIndex prices = city.getPriceIndex();
-        double[] saved = prices.toSaveArray();
-        int seen = (int) Math.round(saved[4]);
+        prices.restore(year.toSaveArray());
+        int seen = (int) Math.round(prices.toSaveArray()[4]);
         out.printf("   restored-rule fixture at m%d: %d indexed months, %d until a rate, hasRate=%s%n",
                 city.getMonth(), seen, prices.monthsUntilRate(), prices.hasRate());
-        double now = saved[5 + (seen - 1) % PriceIndex.WINDOW];
-        saved[5 + seen % PriceIndex.WINDOW] = now / 1.45;
-        // ASH2: the rule reads the core (PriceIndex.ruleInflation(): less food, energy and fees), so the year is put on the core's ring as
-        // well, the last WINDOW slots of the array after its count (PriceIndex.CORE_TAIL), when the core has a year to put it on.
-        int coreAt = saved.length - PriceIndex.WINDOW, coreSeen = (int) Math.round(saved[coreAt - 1]);
-        if (coreSeen > PriceIndex.WINDOW) saved[coreAt + coreSeen % PriceIndex.WINDOW] = saved[coreAt + (coreSeen - 1) % PriceIndex.WINDOW] / 1.45;
-        prices.restore(saved);
         double read = prices.inflation();
         close("fixture: the city reads a year of 45% inflation", read, .45, 1e-9);
         close("fixture: ...and so does the rule (ruleInflation(), the core's year or, before the core has one, the headline's)", prices.ruleInflation(), .45, 1e-9);
         DebtManager rules = city.getDebtManager();
+        city.getForeignAccounts().setRegime(ForeignAccounts.Regime.FLOAT);
+        rules.setAim(DebtManager.Aim.INFLATION);
+        rules.setStrictness(DebtManager.Strictness.STANDARD);
+        rules.setInflationTarget(DebtManager.DEFAULT_INFLATION_TARGET);
         rules.setAutopilot(true);
         // ASH2: the rule smooths, a shadow closing RULE_CLOSE of its gap a month; a city whose rule has asked this rate a while has its
         // shadow there, and that is the dial the old stop cut short. The shadow is put at the rule's rate.

@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 10: Infrastructure, Transit (the big city, A ★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ figures: CITY19, on: 'infra', showNeeds: true, needsList: NEEDS_CITY19, alerts: MARKS_CITY19 });
+cityGround(120, 0);
+toneStrip([3]);
+const MODES_CITY = on => modes(on, [
+  ['roads', 'ROADS', 'Roads', '73%', 'flow · 80% served', 'bad'], ['transit', 'TRAM', 'Transit', '45%', 'of commuters ride', ''],
+  ['freight', 'LORRY', 'Freight', '152,651 t', 'a month, all by lorry', ''], ['ports', 'ANCHOR', 'Ports', '75%', 'of its berth · 22 calls', '']]);
+// The commute (InfrastructureScreen's wide FROM COMMUTERS TO RIDERS, month 2,406): 61,379 commuters.
+const C = 61379, P = v => (v / C * 100).toFixed(2) + '%';
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Infrastructure', 'Transit'])}
+  <div class="body" style="gap:9px">
+    <div id="s1">${MODES_CITY('transit')}</div>
+
+    <div id="s2" class="alarm warn" style="padding:8px 12px">${sq('TRAM', '#e3b341', 34, 18, '#3a3115')}
+      <div style="min-width:0"><div class="t" style="font-size:13px">The vehicles hold the riders at 27,500</div>
+        <div class="s" style="margin-top:1px">Of three ceilings the lowest wins: the lines could take 39,896, the road under them 128,000.</div></div>
+      <span class="go">${go('Build', 'BUILD', BD)}</span></div>
+
+    <div id="s3" class="card" style="padding:8px 12px">
+      <div class="h" style="margin-bottom:6px">How the 61,379 commuters go <span>45% ride, at $292.63 a ride</span></div>
+      <div class="stack" style="height:24px"><i style="width:${P(23524)};background:#2ec4b6">${icon('TRAM', 12, '#0b1118')} ride 23.5k</i><i style="width:${P(3976)};background:#7fe0d6"></i>
+        <i style="width:${P(12667)};background:#9fb0c3">walk 12.7k</i><i style="width:${P(21212)};background:#e3956d">${icon('VEHICLES', 12, '#0b1118')} drive 21.2k</i></div>
+      <div class="row" style="margin-top:5px;font-size:11px;color:var(--soft);gap:6px;flex-wrap:wrap">
+        <span><span style="color:#2ec4b6">■</span> no car, in reach: 23,524 ride</span><span><span style="color:#7fe0d6">■</span> with a car, chose the bus: 3,976</span>
+        <span><span style="color:#9fb0c3">■</span> no car, out of reach: 12,667 walk</span><span><span style="color:#e3956d">■</span> chose the car: 21,212</span></div>
+      <div class="small" style="margin-top:5px">driving, the 27,500 riders would add 61k trips to a road already at 73%</div></div>
+
+    <div id="s4" class="card" style="padding:8px 12px">
+      <div class="h" style="margin-bottom:7px">Three ceilings, the lowest wins <span>riders a month</span></div>
+      <div class="ceil">
+        <span><b>the vehicles</b> could carry</span><div class="t"><i style="width:${27500 / 1280}%;background:#e3b341"></i></div><span class="f warn">27,500</span>
+        <span>the most the lines reach, 65% of each group</span><div class="t"><i style="width:${39896 / 1280}%;background:#5f7189"></i></div><span class="f">39,896</span>
+        <span>the road under them, 2× the streets</span><div class="t"><i style="width:100%;background:#5f7189"></i></div><span class="f">128,000</span></div>
+      <div class="small" style="margin-top:6px;color:#d8cfb0">${icon('BUILD', 12, '#e3b341')} More vehicles take up to 12,396 more riders, and their trips, off the road.</div></div>
+
+    <div id="s5" class="card" style="padding:8px 12px">
+      <div class="row" style="margin-bottom:6px"><div class="h" style="flex:1">The fare <span>a ride costs 45% of a drive's fuel ($645.61)</span></div><span class="mono" style="font-size:15px">$292.63</span></div>
+      <div class="dial"><span class="pm">−</span><div class="tr"><i style="left:calc(5% - 8px)"></i></div><span class="pm">+</span><span class="small">free to $5,852.65</span></div>
+      <div class="wd"><span>riders</span><span>27,500</span><span>car owners on the bus</span><span>3,976</span><span>fares collected, a month</span><span>$322M</span>
+        <span>trips back onto the road</span><span>none</span></div>
+      <div class="small" style="margin-top:4px">a month's pass is 1.4% of an unskilled household's take-home</div></div>
+
+    <div id="s6" class="row" style="gap:10px;padding:7px 12px;border-radius:9px;background:var(--raised);border:1px solid var(--edge)">
+      ${icon('PAPER', 15, '#9fb0c3')}<div style="flex:1;font-size:11.5px"><b>What it costs the city</b> · $1.91B a month to run, $322M back in fares (17%)</div>
+      <span class="mono bad">−$1.59B</span><span class="link">Spending ›</span></div>
+  </div></div>
+
+`);
+pins([['s1', 1], ['s2', 2], ['s3', 3], ['s4', 4], ['s5', 5], ['s6', 6]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1490, 470, '<b>1 · The four modes, each with its figure;</b> the Books tab goes: each mode says what it costs on its own page (6), and Government › Spending has the four together (UX19A).') +
+  note(1490, 566, '<b>2 · The ceiling that binds, on top.</b> Today it is a bar in a list on the wide page only.') +
+  note(1490, 640, '<b>3 · The commute as one bar</b>: who rides, who walks, who drives, and why; the wide page\'s eight rows of riders by reason.') +
+  note(1490, 724, '<b>4 · The three ceilings</b>, the binding one lit, and what lifting it would do.') +
+  note(1490, 796, '<b>5 · The fare is the page\'s one dial</b>, with what it would do.') +
+  note(1490, 852, '<b>6 · What it costs</b>, one line, the way to the budget.') +
+  note(660, 1012, '<b>UX19B mockup 10 · Infrastructure, Transit (A ★).</b> The big city, June 2100, month 2,406, where 45% ride.', 'pick'));
+</script></body></html>

@@ -5503,6 +5503,28 @@ final class MapView {
         fillNationCard();
     }
 
+    /** The card's doors, the row fillNationCard() puts under its grid (UX12: a row of its own, which a check presses in). */
+    HBox nationDoors(int nation, String iso3) {
+        // The card's door to the Rankings tab (LB2; spec-leaderboards 9): the map is put away first, without drawing the office it left, and the tab opens on this nation.
+        Label allMeasures = door("All its measures", Palette.MONEY, () -> {
+            collapse(false);
+            ui.rankingsScreen.openOn(iso3);
+        });
+        HBox doors = new HBox(Palette.GAP_LOOSE, allMeasures);
+        doors.setAlignment(Pos.CENTER_LEFT);
+        // ...and to Trade > Partners (WN6): the same, onto this nation's page, where the city has a market to trade with it by.
+        if (ui.game.getPartnerTrade() != null) doors.getChildren().add(tradeDoor(nation));
+        return doors;
+    }
+
+    /** The card's door to Trade > Partners, on this nation's page: the map is put away first. */
+    private Label tradeDoor(int nation) {
+        return door("Its trade with us", Palette.BUSINESS, () -> {
+            collapse(false);
+            ui.tradeScreen.openNation(nation);
+        });
+    }
+
     /** What the card was drawn for: the nation and the month, which moves the year and the D$ it is struck in. */
     private String nationCardKey() { return nationShown + "|" + ui.game.getMonth(); }
 
@@ -5580,22 +5602,7 @@ final class MapView {
         nationBox.setMinWidth(NATION_CARD_W);
         nationBox.setPrefWidth(NATION_CARD_W);
         nationBox.setMaxWidth(NATION_CARD_W);
-        // The card's door to the Rankings tab (LB2; spec-leaderboards 9): the map is put away first, without drawing the office it left, and the tab opens on this nation.
-        final String iso3 = ns.iso3(nationShown);
-        Label allMeasures = door("All its measures", Palette.MONEY, () -> {
-            collapse(false);
-            ui.rankingsScreen.openOn(iso3);
-        });
-        // ...and to Trade > Partners (WN6): the same, onto this nation's page, where the city has a market to trade with it by.
-        final int shown = nationShown;
-        HBox doors = new HBox(Palette.GAP_LOOSE, allMeasures);
-        doors.setAlignment(Pos.CENTER_LEFT);
-        if (g.getPartnerTrade() != null) {
-            doors.getChildren().add(door("Its trade with us", Palette.BUSINESS, () -> {
-                collapse(false);
-                ui.tradeScreen.openNation(shown);
-            }));
-        }
+        HBox doors = nationDoors(nationShown, ns.iso3(nationShown));
         nationBox.getChildren().setAll(head, distance, grid, doors);
         Kept.give(nationBox.visibleProperty(), true);
         nationBox.applyCss();

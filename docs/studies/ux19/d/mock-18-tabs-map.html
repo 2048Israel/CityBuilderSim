@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 18 - The tabs map: the rail and every tab's pages after the four sets' moves</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+html, body { overflow: hidden; }
+.sheet { padding: 14px 16px 12px; gap: 10px; right: auto; bottom: auto; width: 1844px; height: 1028px; box-sizing: border-box; }
+.sheet .hd1 { display: flex; align-items: baseline; gap: 14px; }
+.sheet .hd1 h1 { margin: 0; font-size: 20px; font-weight: 600; }
+.lg { display: flex; gap: 16px; font-size: 11.5px; color: var(--soft); margin-left: auto; align-items: center; }
+.tg { font-size: 10.5px; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+.tg.in { background: rgba(63,185,80,.14); color: #7ee08f; border: 1px solid rgba(63,185,80,.45); }
+.tg.nw { background: rgba(90,169,255,.14); color: #8fc5ff; border: 1px solid rgba(90,169,255,.5); }
+.grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.tc { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px 10px; border-top: 3px solid var(--c); }
+.tc.faint { opacity: .55; }
+.tc .th { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.tc .th .set { margin-left: auto; font-family: PlexMono; font-size: 10.5px; font-weight: 500; color: var(--soft); border: 1px solid var(--control-edge); border-radius: 8px; padding: 1px 7px; }
+.pg { display: flex; align-items: baseline; gap: 6px; font-size: 13px; line-height: 1.25; padding: 2.5px 0; flex-wrap: wrap; }
+.pg .m { margin-left: auto; font-family: PlexMono; font-size: 10.5px; color: var(--soft); white-space: nowrap; }
+.pg.grp { font-weight: 600; margin-top: 3px; }
+.pg.sub { padding-left: 13px; color: #c9d4e0; flex-wrap: nowrap; }
+.pg.sub::before { content: ""; width: 5px; height: 5px; border-left: 1px solid #4a5d75; border-bottom: 1px solid #4a5d75; margin-left: -10px; margin-right: 3px; align-self: center; }
+.pg .tg { margin-top: 1px; }
+.out { margin-top: 7px; padding-top: 6px; border-top: 1px dashed #2c3f5a; font-size: 11.5px; color: #8193a8; line-height: 1.35; }
+.out b { color: var(--soft); font-weight: 500; }
+.offr { grid-column: span 2; }
+.offr .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+</style>
+</head><body>
+<script>
+frame({ ground: 'city', figures: CITY, on: '' });
+
+/** A page line: name, its mockup, then tags: ['in', 'from …'] or ['nw', 'new']. */
+const pg = (nm, m = '', tags = [], cls = '') => `<div class="pg ${cls}"><span>${nm}</span>${tags.map(([k, t]) => `<span class="tg ${k}">${k === 'in' ? '+ ' : ''}${t}</span>`).join('')}<span class="m">${m}</span></div>`;
+const grp = (nm, m = '', tags = []) => pg(nm, m, tags, 'grp');
+const sub = (nm, m = '', tags = []) => pg(nm, m, tags, 'sub');
+const out = (...xs) => `<div class="out">${xs.map(x => '→ ' + x).join('<br>')}</div>`;
+const tc = (ic, area, name, set, body, cls = '', id = '') => `<div class="tc ${cls}" ${id ? `id="${id}"` : ''} style="--c:${AREA[area]}"><div class="th">${icon(ic, 17, AREA[area])}${name}<span class="set">${set}</span></div>${body}</div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="sheet">
+  <div class="hd1"><h1>The tabs after UX19</h1><span class="sub">thirteen tabs, in today’s order; every move lands inside one</span>
+    <div class="lg"><span class="tg in">+ joined, from where</span><span class="tg nw">new</span><span>→ left, to where</span><span class="mono" style="font-size:10.5px">B 14</span><span>the set and mockup that draw it</span></div></div>
+  <div class="grid5" id="t1">
+    ${tc('BUILD', 'building', 'Build', 'UX7', pg('as UX7 drew it: the catalogue, the card, the auto-builder') + '<div class="out">not this study’s</div>', 'faint')}
+    ${tc('LAND', 'building', 'Land office', 'B', pg('Buy ground', 'B 13 ★ · 15') + pg('Zoning', 'B 14', [['in', 'from Policy › Zoning']]) + sub('the ground, the forest law') +
+      out('Funding and Not bought: into each plot row', 'the best buy: the first card'), '', 't2')}
+    ${tc('POPULATION', 'people', 'People', 'A', pg('People, one page of groups', 'A 1 ★') + pg('Household money, the matrix', 'A 11 ★') +
+      out('the four care cards: one line, to Health', 'the retired’s 20 rows: the matrix’s band'))}
+    ${tc('SERVICES', 'people', 'Services', 'A', grp('Health', 'A 4, 5') + sub('Overview · General care · Childcare · Senior care · Death care') +
+      grp('Education', 'A 6') + sub('Overview') + sub('After school', '', [['in', 'the ladder, from Policy']]) +
+      grp('Utilities', 'A 7') + sub('Overview · Power · Water') + grp('Safety, one page', 'A 8') +
+      out('each Books: its overview’s last line', 'College, University, Professions: After school', 'Police and Prisons: one page'), '', 't3')}
+    ${tc('INFRASTRUCTURE', 'building', 'Infrastructure', 'B', pg('Roads', 'B 5') + pg('Transit', 'B 10') + pg('Freight, one page', 'B 11', [['in', 'the carrier card, from Sectors']]) + pg('Ports', 'B 12') +
+      out('the five tiles: each mode’s own figure', 'Books: each mode’s line', 'the all-together cost: Government › Spending'))}
+
+    ${tc('SECTOR', 'business', 'Sectors', 'B', pg('The economy', 'A 12', [['in', 'from Government › Output']]) + pg('The list', 'B 1 ★, 2 · 3') + pg('The chain', 'B 6', [['nw', 'new']]) +
+      grp('a sector', '') + sub('The month', 'B 4') + sub('The books: Picture | Statement', 'B 8, 7') + sub('Investors', 'B 9') +
+      out('a sector’s five tabs: three'), '', 't4')}
+    ${tc('GOVERNMENT', 'money', 'Government', 'A', pg('Overview, a panel page', 'A 9') + pg('Revenue', 'A 10') + pg('Spending', 'A 10', [['in', 'Infrastructure’s cost']]) +
+      out('Output: Sectors › The economy (in A’s B, it stays)', 'the central bank box: the central bank'))}
+    ${tc('FINANCES', 'money', 'Finances', 'C', pg('The hub, the city’s balance sheet', 'C 9, 10') + pg('The position, one page', 'C 3') + pg('The book, a line docked', 'C 4') +
+      pg('The city’s fund, one page', 'C 6') + pg('Borrow', 'UX15') +
+      out('Money: the central bank’s books', 'the bond market: Bank', 'the policy path: The dials'))}
+    ${tc('BANK', 'money', 'Bank', 'C', grp('a switch of three', '', [['nw', 'new']]) +
+      sub('The commercial bank', 'C 7, 8') + sub('… its books, Statement', 'C 11, 16') +
+      sub('The central bank', 'C 12', [['in', 'what the city owes it']]) + sub('… The dials', 'C 13', [['in', 'rate, $, reform from Policy']]) + sub('… its books, Statement', 'C 17', [['in', 'Money']]) +
+      sub('The bond market', 'C 5', [['in', 'from Finances']]) +
+      out('the choice between the two banks: the switch'), '', 't5')}
+    ${tc('TRADE', 'business', 'Trade', 'C', pg('Overview: the month, what we trade', 'C 14') + pg('Partners') + pg('The vault and the $', 'C 15') +
+      out('The Month, What we trade, The currency, The reserves: two pages'))}
+
+    ${tc('POLICY', 'money', 'Policy', 'D', pg('The hub', 'D 1') + pg('Taxes, one page', 'D 3') + pg('Wages: the floor', 'D 4') + pg('Credit', 'D 5', [['nw', 'new'], ['in', 'bank rules, from Money']]) +
+      pg('Promises, one list', 'D 6', [['in', 'the payslip']]) + pg('Research, one page', 'D 7') +
+      out('Money: The dials and Credit', 'Zoning: the Land office', 'the ladder: Education › After school'), '', 't6')}
+    ${tc('REPORTS', 'money', 'History', 'D', pg('One page: topics as presets', 'D 8') + sub('the picker: every series, a search') + sub('UX23’s chart: exact window, any lines, own panes') +
+      out('sixteen tabs: grouped topics', 'the latest decisions: also on Policy’s hub'))}
+    ${tc('TROPHY', 'money', 'Rankings', 'D', pg('A panel: the rank card, the places either side', 'D 9') + sub('the pinned measures as rank tiles') + out('three columns: one panel'))}
+    <div class="tc offr" id="t7" style="--c:#9fb0c3"><div class="th">${icon('MAP', 17, '#9fb0c3')}Off the rail<span class="set">D</span></div>
+      <div class="two"><div>${pg('Construction, one page', 'D 10') + sub('Pull down, docked') + pg('Alerts: Open · Letters · Dismissed · History', 'D 13, 14', [['in', 'the inbox']]) + pg('The opening policies, one page', 'D 17')}</div>
+      <div>${pg('The city: A, the marks with figures', 'D 11 ★') + sub('B, one column of the city’s state', 'D 12') + pg('The map card', 'D 15', [['in', 'Pull down']]) + pg('The map, lit', 'D 16')}</div></div>
+      ${out('Demolish: the map card’s Pull down · the strip’s mail chip: Alerts › Letters · Building chip: Construction')}</div>
+  </div>
+  <div class="changed" style="position:static;width:auto;margin-top:auto"><b>UX19D mockup 18 · The tabs map.</b> What changed: no tab added or removed; the four sets’ 70 moves land inside today’s thirteen, ringed where most is joined: (1) the Land office takes Zoning, (2) Bank becomes a switch of three that takes Policy’s money dials and Finances’ bond market and Money, (3) Policy keeps five areas and gains Credit, (4) Construction, Alerts and the map stay off the rail. Drawn from study/UX19A to D, 2 December; the rows are <span class="mono">docs/studies/ux19/tabs-map.md</span>.</div>
+</div>`);
+
+ringAround('t2', 1, 4, 'tl'); ringAround('t5', 2, 4, 'tl'); ringAround('t6', 3, 4, 'tl'); ringAround('t7', 4, 4, 'tl');
+</script>
+</body></html>

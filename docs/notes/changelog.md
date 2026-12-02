@@ -18,6 +18,61 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.255 — WM2, the same-month margin call — 2026-12-02, ready, see docs/queue/WM2-notes.md
+The central bank calls a shortfall caused by foreign collateral repricing in
+the month it happens, after the currency, price index and expectations have
+been handed on. A third window settle repays what reserves can meet and leaves
+the rest owed. Both money audits are struck again; every gross and net foreign
+flow stays the same to the bit, while the repayment is recorded as domestic
+money destroyed. The regression causes a peg break and foreign debt revaluation,
+with full and short reserves, and retains the later callable-history control.
+Native reload continuations matched to the cent within ReloadCheck's tolerance;
+the save format is unchanged.
+The 80-run ensemble passed all 10 hard money and findings criteria.
+
+### HT1-H — Harness fixtures that cause their condition — 2026-12-02, ready, see docs/queue/HT1-H-notes.md
+Cause premises through native fixtures in FundCheck, PlanCheck, CurrencyCheck,
+EducationCheck, BondCheck, TownGridCheck, InvestCheck, CarCheck and KeptCheck.
+Measure Kept's note in one month, grow Search with a funded issue, and sell
+paper that lasts through the panel's watches. Preserve the existing money,
+save and numerical laws, with production mutations proving repaired guards.
+Retire exemptions with per-line executions or main's reviewed replacements;
+transfer unfinished premises to HT1-H2 and the paid-rent sign to RTS1.
+Harnesses only, no model or version change; publish --no-tag.
+
+### 0.9.254 — AP12, a played city's month, its three dearest reads — 2026-12-02, ready, see docs/queue/AP12-notes.md
+The test player's city at month 1204 (602,000 people) spent a third of its month in three reads of the advice, each the city's own
+parts found again inside one reading: what power has and needs (`BuildAdvice.supplyDemand`, 14.5%: every stack walked for the plants,
+the site for its loads), a plan's change in running cost (`runningChange`, 9%: the gravel roads and a building's bill priced afresh at
+each month of its life) and the job fill rate (4.5%). One reading of the advice now finds them once (`WorksValue`, THE DEAREST READS:
+the plants and their firm supply at each share, the works on site, the fill rates, a building's bill, the gravel roads, the life's trend,
+the price of a point) and lets them go at its end, and a road's streams are read once for many mixes. On the gate box a month at
+602,000 people takes 68 ms, from 84 (23% more months a second), and at 50,000 people 38 ms, from 42 (10% more). No figure moves: the
+4,000-month playtest's trace is the same byte for byte, and so are three played cities stepped by both trees and saved, but for the
+save's time; every held figure is the bare one (4.9 million compared); `HeldQuotesCheck`'s new sections change each of 25 things the
+reads depend on, compare every held figure with the bare one, and are red under 43 mutations.
+
+### 0.9.253 — SFP1, the sector flow counts the power sold (with FRW1 and AU1) — 2026-12-02, ready, see docs/queue/SFP1-notes.md
+The sector's output flow includes power sold to the grid, so its revenue agrees with the income statement, including after a load.
+Its power row has its own caption. A catalogue fixture causes the finished generating works, including the pulp mill, and checks paid
+and unpaid months. The family rent weights already saved by RES3 now have a regression that causes subtraction dust and checks both
+load readers and ordinary continued play to the bit. The auction chart compares and paints the same prepared geometry and displayed
+words, keeping its picture still when only undrawn figures move and repainting when the drawn figures change.
+<!-- FRW1's and AU1's rows go out by the orchestrator's records push. -->
+
+### 0.9.252 — UX12, the Bank, the central bank and Trade in the panel — 2026-12-01, ready, see docs/queue/UX12-notes.md
+The two banks and Trade open in the panel beside the map, their long tables wide. The central bank's nine tabs are six (Overview, The
+dials, Inflation & trust, Its books, and Holdings and History once they hold something), with six figures at the top of each; a page with
+nothing on it is one line. Everything it can set is on one page, each power one control that says the value the model holds: the policy
+rate and the currency picked and then applied, the target, how strictly it is held, the share of the term paper, the advance, its holdings'
+and the bank's rules at once. What is in danger is coloured at the model's own lines: the central bank's equity under nothing, inflation
+off its target, trust under a half, the bank's two ratios under their minimum, and a profit is green only while the bank pays it out. The
+bank's rescue and its offer of preferred are cards on three pages and one line on the rest; the profit's waterfall is at its page's top.
+A regime picked on the central bank's page drops a peg's staged money, as Policy's does. New: MoneyPagesCheck (every page's fit at two
+windows and in five cities, the dials, the doors, danger, one alert, kept, Trade's figures and doors, the home book); KeptCheck walks the
+three in the panel, its 104-106 read the pages there are, 78 a month that shows the profit tax; KeptTimingCheck costs Trade and the Bank
+in the panel. What the bank lent on the families' homes (HO1) has its lines on Lending and the balance sheet.
+
 ### 0.9.251 — UX17, the alert row from one verdict (with EIF1 and EDL1) — 2026-12-01, ready, see docs/queue/UX17-notes.md
 
 An alert is red where its need is: the mark, its card and its place in the row, the sidebar's circle, Build's ring and the page read one
