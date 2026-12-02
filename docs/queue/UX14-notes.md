@@ -1,0 +1,29 @@
+# UX14 — the bottom console's wings
+
+## Findings and calls
+
+Merged origin/main at 62a04e49b (0.9.249) before building. UX2, UX5, UX7 and UX15 are present. The 11-29 study is the mockup step; Jerus's picks in the current brief override its older cash and years-of-revenue figures.
+
+The source differs from the older account in two useful ways: UX15 already added `Game.getDebtToGdp()` and `NationalAccounts.getAnnualisedGdp()`, and BuildScreen already holds five player receipts. No duplicate ratio getter or saved purchase history is needed.
+
+★ Each wing is chosen independently in GamePrefs. Debt and gauges also offer an ordered selection of figures. Missing or invalid settings fall back to A (quick build left, debt right); settings never enter DataSave.
+
+★ The space once used by Cash is the debt/GDP headline. Owed stays beside it, followed by rating, next due and the city's borrowing rate. Treasury and the clock stay in the strip.
+
+★ Need lenses use UX5's existing answering-building sets. The model has no district coverage figures; the console must not invent them.
+
+## Checks
+
+Baseline, before any console integration: the new UiSteadyCheck section on main's young-town fixture is red: `the map has its own bottom console FAIL`. The fixture is month 19, debt/GDP 0, owed 0, monthly GDP 54.066081643366836. Full evidence is `target/UX14-baseline-suite.txt` and `target/checks/UiSteadyCheck.log`. The box held gate DM5, so batch-check selected the laptop at 79% committed. The focused `cbs.consoleOnly` path runs the same console assertions as the full walk. No existing assertion was removed.
+
+The first baseline compile found a private-field access in the new picture helper; it was corrected to use Frame's ground scene. The rerun reproduced console absence. Baseline's sole Stale firm finding is the interface-file count after adding ConsoleBench; the final count will be updated with the implementation.
+
+Preference checks added to FrameCheck cover A, independent wings, restart, invalid settings, replay isolation and scratch-slot-10 city saves with every wing choice. All model JSON fields are compared, excluding only savedAt and mapStamp write metadata. Results pending implementation checks.
+
+## Helpers and review
+
+One foreground helper compared the brief against main (15-line report), implemented preferences and their checks, traced finance callbacks, then added explicit surface callbacks to the existing finance forms. The builder retained the design, review, tests and commits. The finance overloads preserve the existing page wrappers and do not copy quote or booking logic.
+
+## For the manual
+
+Describe the crowned console, its fold handle and independent wing settings; quick placement and recent orders; debt/GDP, Borrow's ticket, buyback and rollover directly over the map; lenses beside zoom. The manual itself is outside this batch.
