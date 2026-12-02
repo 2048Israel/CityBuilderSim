@@ -4,7 +4,30 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current validation (main 0.9.255, provisional delta review)
+## Current validation (main 0.9.255, native proof still required)
+
+At13:00 REV-HCT1 accepts the source repair on `d192f95c6` and finds no
+further source defect, but returns MENDS for one proof P1. The strict phase
+controls inject isolated HousingMarket state and JSON restoration; they do
+not prove a real catalogue city finishes the affected clearing, saves through
+the native loader, and continues through the next month's later passes.
+The general SaveFileCheck continuation is a different city/condition.
+
+The source repair and every phase control stay unchanged. A native fixture
+must use production household/construction/clearing paths, native scratch
+save/load, and continued live/loaded months with stock, funding, census and
+bills checked to the unit/cent. It must be tried against7f6's old HousingMarket
+with the figures reported. If a bounded few-hundred-month native search finds
+no exact split-host rejection, the reviewer expressly allows the nearest
+native forced-sharing cause, with search/figures and the equivalence explained;
+an old-model green must never be described as red.
+
+Fresh focused helper HCT1-native starts from d192 in its own detached worktree
+at13:12, admitted49.84%, for a read-only native API/search plan first. No JVM
+is authorized in that helper yet. Parent `--admit` at13:08 refuses while the
+gate/dry run is active. No market state, offer, lease or private-phase injection
+will be used for the new native proof, and the existing16+35 phase controls
+remain beside it. The marker stays provisional; SHIP/80 remain unrun.
 
 The P1 mend accepts normal groups before their leases can supply host rooms,
 then accepts sponsored edges before committing the same host debit, lease and
