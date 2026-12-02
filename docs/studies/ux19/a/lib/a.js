@@ -109,3 +109,41 @@ function wealthScale(at, label = 'broke') {
     <span style="position:absolute;left:${at * 100}%;top:-4px;width:4px;height:17px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #0b1118"></span></div>
     <div class="row" style="justify-content:space-between;margin-top:3px;font-size:10px;color:#9fb0c3"><span style="color:#ff8a80;font-weight:600">${label}</span><span>lean</span><span>sound</span><span>rich</span><span>hoarding</span></div>`;
 }
+
+/* ----- a Sankey (UX19, 12-02 10:3x: "diagrams like sankey diagrams"). cols: [[{id, label, fig, sub, v, c, hatch, lab}]],
+   links: [{s, t, v, c}]; one scale k for every column, so every width is its figure; a node too thin to see is drawn 2 px.
+   align: {colIndex: nodeId} centres a column on that node of the column before it. Labels 'l' or 'r' of the node, pushed
+   apart where they would touch, each on a backdrop so a band behind it still reads. ----- */
+function sankey({ w = 520, h = 300, cols, links, gap = 6, nodeW = 10, padL = 0, padR = 0, padT = 6, align = {}, top = {} }) {
+  const at = {}, n = cols.length, span = (w - padL - padR - nodeW) / (n - 1);
+  const k = Math.min(...cols.map(c => (h - (c.length - 1) * gap) / c.reduce((a, d) => a + d.v, 0)));
+  cols.forEach((col, i) => {
+    const hs = col.map(d => Math.max(d.v * k, 2)), tot = hs.reduce((a, b) => a + b, 0) + (col.length - 1) * gap;
+    let y = padT;
+    if (align[i]) { const a = at[align[i]]; y = Math.max(padT, a.y + a.h / 2 - tot / 2); }
+    else if (top[i] !== undefined) y = padT + top[i];
+    col.forEach((d, j) => { at[d.id] = { ...d, x: padL + i * span, y, h: hs[j], col: i, so: 0, to: 0 }; y += hs[j] + gap; });
+  });
+  let svg = `<svg width="${w}" height="${h + padT * 2 + 24}" style="display:block;overflow:visible"><defs><pattern id="skh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#5f7189"/></pattern></defs>`;
+  for (const l of links) {
+    const a = at[l.s], b = at[l.t], hh = Math.max(l.v * k, 1.2);
+    const x0 = a.x + nodeW, x1 = b.x, xm = (x0 + x1) / 2, y0 = a.y + a.so, y1 = b.y + b.to;
+    a.so += hh; b.to += hh;
+    svg += `<path d="M${x0} ${y0} C${xm} ${y0} ${xm} ${y1} ${x1} ${y1} L${x1} ${y1 + hh} C${xm} ${y1 + hh} ${xm} ${y0 + hh} ${x0} ${y0 + hh} Z" fill="${l.hatch ? 'url(#skh)' : (l.c || a.c)}" opacity="${l.hatch ? .7 : .38}"/>`;
+  }
+  const labs = Object.values(at).map(d => ({ d, side: d.lab || (d.col === n - 1 ? 'r' : 'l'), y: d.y + d.h / 2 }));
+  for (const side of ['l', 'r']) for (let i = 0; i < n; i++) {
+    const g = labs.filter(o => o.d.col === i && o.side === side).sort((p, q) => p.y - q.y);
+    for (let j = 1; j < g.length; j++) { const need = g[j - 1].d.sub ? 25 : 14; if (g[j].y - g[j - 1].y < need) g[j].y = g[j - 1].y + need; }
+  }
+  for (const d of Object.values(at)) svg += `<rect x="${d.x}" y="${d.y}" width="${nodeW}" height="${d.h}" rx="2" fill="${d.hatch ? 'url(#skh)' : d.c}"/>`;
+  for (const o of labs) {
+    const d = o.d, r = o.side === 'r', x = r ? d.x + nodeW + 6 : d.x - 6, anc = r ? 'start' : 'end', cy = d.y + d.h / 2;
+    const tw = (d.label.length + (d.fig || '').length) * 6.1 + 12, bx = r ? x - 3 : x - tw + 3;
+    if (Math.abs(o.y - cy) > 3) svg += `<path d="M${r ? d.x + nodeW : d.x} ${cy} L${r ? x - 2 : x + 2} ${o.y}" stroke="#5f7189" stroke-width="1" fill="none"/>`;
+    svg += `<rect x="${bx}" y="${o.y - 8}" width="${tw}" height="${d.sub ? 27 : 15}" rx="3" fill="#0d141d" opacity=".82"/>`;
+    svg += `<text x="${x}" y="${o.y + 3.5}" text-anchor="${anc}" font-size="11.5" fill="#e6edf3">${d.label}${d.fig ? ` <tspan font-family="PlexMono" font-size="11.5" fill="${d.figC || '#e6edf3'}">${d.fig}</tspan>` : ''}</text>`;
+    if (d.sub) svg += `<text x="${x}" y="${o.y + 15.5}" text-anchor="${anc}" font-size="10" fill="#8b9bb0">${d.sub}</text>`;
+  }
+  return svg + '</svg>';
+}
