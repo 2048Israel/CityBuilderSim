@@ -3,6 +3,12 @@
 Builder: Codex (GPT-6.1-Sol), branch `batch/LQ2`, initially main
 `0b0ed123e` (0.9.245), 2026-12-01.
 
+Status, 2026-12-02: the complete matched three-case experiment passes the
+restated real-world value-added/jobs median test, but **fails the retained
+spending/financial-wealth seed-spread requirement**. Code, conservation,
+save and mutation proofs remain as recorded. Source/ratio diagnosis is in
+progress; there is no mends, provisional ship, ensemble or dry-run claim.
+
 ## Scope and calls
 
 - LQ2 implements luxury-budget section 9.1: ceiling 2.5, planner's settled
@@ -1224,6 +1230,102 @@ Integrated `--fast` is exit 0 (`target/LQ2-main252-merge-fast.*`): compile
 20500 closes; committed memory immediately before launch is 37.832%, with
 per-JVM under-80% guards. This build runs after the model JVM is gone; no
 parallel model JVM is started. The matched scientific snapshots stay on 052.
+
+### Complete six-case comparison: retained spread requirement fails
+
+All six actual datasets pass the independent positive data/provenance
+validation before economics. The new validator retains B0's native zero
+and T0's historical native one, binding T0's original actual pre-fix judge
+3, full raw/native/frame/class/registry and genuine 052 queue evidence to
+the shipped DM5 fix's lineage. This is an exact historical scientific
+measurement, with no new T0 judge-run claim, current gate pass or currently
+queued DM5 waiver. B1/T1 and Rotterdam's existing receipt bindings reproduce
+exactly. All 59 older validators/receipts and 3,277 inventory files remain
+unchanged; all twelve metadata subprocesses close.
+
+The complete positive pass, 160 rejection controls, a fresh positive pass
+and physical hash verification precede every calculation. Controls reject
+changed money/save/unknown failures, native/source/command/case/window
+changes and incomplete or altered data. Initial attempts catch two errors
+in the new diagnostic's assumptions before computing any economics: the
+2,400-month schedule is m600/m1200/m1800/m2387, and B1's four affected map
+months differ from its seventeen moved boxes. Correct the new checker to
+the exact retained evidence; no old guard, data or model law changes.
+
+The same 181 annual endpoints m240–m2400 give these **median years**:
+
+| Case | Luxury VA / GDP | Luxury jobs / staffed | Payroll / VA | Luxury spend / GDP | Financial NW / annual GDP | Charged multiple |
+|---|---:|---:|---:|---:|---:|---:|
+| B0, both off | 3.712328% | 3.897291% | 25.677169% | 6.430740% | 1.710126 years | 2.619358 |
+| T0 | 2.721931% | 2.741090% | 27.846939% | 6.117034% | 2.166989 years | 1.876533 |
+| B1, both off | 3.367148% | 3.861218% | 27.956862% | 5.790086% | 1.470237 years | 2.591842 |
+| T1 | 3.013204% | 3.988933% | 27.304163% | 6.996093% | 1.859572 years | 1.865358 |
+| B_Rdm, both off | 3.180894% | 3.771107% | 28.325349% | 5.418918% | 1.397846 years | 2.610258 |
+| T_Rdm | 2.550109% | 3.475393% | 31.546554% | 5.924312% | 1.601807 years | 1.871333 |
+| Median of three B cases | 3.367148% | 3.861218% | 27.956862% | 5.790086% | 1.470237 years | 2.610258 |
+| Median of three T cases | 2.721931% | 3.475393% | 27.846939% | 6.117034% | 1.859572 years | 1.871333 |
+
+B0/T0's difference of medians is -0.990397 pp VA, -1.156201 pp jobs,
++2.169770 pp payroll/VA, -0.313706 pp spending, +0.456863 years financial
+NW/GDP and -0.742825 charged multiple. Relative changes of those medians
+are -26.678588%, -29.666778%, +8.450192%, -4.878227%, +26.715173% and
+-28.359045%. The distinct median of same-endpoint T0-minus-B0 differences
+is -0.548987 pp, -0.451248 pp, -0.135671 pp, +0.585794 pp, +0.154198 years
+and -0.744050. In particular the spending and payroll signs differ between
+the two summaries; they cannot be substituted for one another.
+
+The common-window main-equivalent seed ranges are:
+
+| Required measure | Baseline range | Outside treatments | Gap above baseline maximum |
+|---|---:|---|---:|
+| Luxury spending / GDP | 5.418918–6.430740% | T1, 6.996093% | 0.565353 percentage points |
+| Financial NW / annual GDP | 1.397846–1.710126 years | T0, 2.166989 years | 0.456863 years |
+| Financial NW / annual GDP | Same range | T1 and treatment median, 1.859572 years | 0.149446 years |
+
+T0, T_Rdm and the treatment median are inside the spending range; T_Rdm
+is inside the financial-NW range. Thus the financial-NW condition also
+fails under the aggregate-median interpretation, independently of the
+per-case spending miss. No rounding, full-window substitution or farm
+denominator adjustment removes these failures.
+
+The real-world VA/jobs **three-case median** criterion remains green:
+2.721931% / 3.475393%, 17.2665% / 20.1059% below the rounded 3.29% / 4.35%
+references, within the instructed 25%. T0's 2.741090% jobs outlier remains
+below that band. The fixed model is unchanged; the retained spread
+requirement is **false**, so this is not a mends result.
+
+Exact measurement receipt:
+`target/LQ2-B0-phase2-measurement-receipt.json`, SHA-256
+`f5ee164d0bcab841e14cd6335f89ae9b518f0c8a773c1db9260b12ddb5f2aeea`.
+It binds positive proof `a4bbfd1ff7d885b4fae5291e1fb8b36d4b77d31665fb3cb6b51ca85d69f6858e`,
+negative proof `0f92e81d5c0e967fefe5c8fcb99ea6b59c0c852d32d64c6aabe2772da2805cf1`
+and summary `731a772d12c314f7c7757f4c450d3c6b1a5bbad97f01d05742cb2f5eef1bbde1`.
+The compact handoff and exact reproduction commands are
+`target/LQ2-B0-phase2-compact.txt` and `target/LQ2-B0-phase2-commands.txt`.
+The supplementary 314-endpoint seed-zero results remain explicitly
+supplementary and never replace this common-window decision.
+
+### Reality check and source audit of the spread miss
+
+Before treating this as a calibration decision, audit all four RB2 call
+sites, settlement order, idle reservation and annual projection against
+the brief, and decompose the validated stock/flow ratios. No additional
+simulation or standalone LQ2/RB2 arm is authorized here. The fixed
+2.5 / 13 / 149 / 39 / 447 model and all conservation/save laws stay intact.
+
+[BEA's industry-accounting definition](https://www.bea.gov/help/faq/1197)
+measures retail gross output through sales less goods resold, then subtracts
+intermediate inputs for value added. Thus retail sales/quantity and domestic
+value added are different measures. [BEA's expenditure explanation](https://www.bea.gov/news/blog/2025-06-03/expenditures-approach-measuring-gdp)
+subtracts imports to exclude foreign production already included in final
+expenditures; it does not establish that imports alone cause a GDP loss.
+The [Federal Reserve's financial-accounts discussion](https://www.federalreserve.gov/econresdata/notes/feds-notes/2015/us-net-wealth-in-the-financial-accounts-of-the-united-states-20151008.html)
+distinguishes households' financial claims from nonfinancial and national
+wealth. These definitions support checking numerator, denominator and
+domestic-margin effects separately. They do **not** settle the acceptable
+magnitude of this game's measured spillover or waive the retained spread
+requirement. The pending source/data audit must distinguish accounting
+identities, implementation defects and plausible bundle-level inference.
 
 ## For the manual
 
