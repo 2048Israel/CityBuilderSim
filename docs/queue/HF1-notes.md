@@ -162,6 +162,15 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - The evicted who leave the city take their children with them.
 - The newcomers' children are placed with their adults: the orphan section holds next to none.
 
+## Where HF1 stands (2026-12-02 16:17, the laptop taken until 21:30)
+- Code final at 2b2f4915c; origin/main 0.9.256 (CRL2) merged at c215033b2, generated docs regenerated; `--fast` green on it.
+- The named nine (DeathRecord, HouseholdMemory, Ashbourne, Population, Outside, Education, SaveFile, HouseholdStage,
+  NewGame) green before the merge (target/HF1-named4.txt).
+- The ALL pick (293) was running on the box when the laptop was taken; stopped. NEXT: on the orchestrator's go,
+  `./batch-check.sh --pick` again (box), green or exit 3; then push and mail "HF1 mends at <commit>" with the review line
+  (saves: HistorySave.java) and the pick; then the stranger, the ensemble (brief says 0.9.247.md; main now has 0.9.255.md:
+  ask), "HF1 dry run?".
+
 ## Checks
 
 ### Each mend red by mutation (each compiled into its own folder ahead of the tree's classes)
