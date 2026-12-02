@@ -1,6 +1,6 @@
 # FrameBench.java - 992 lines · 120 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/FrameBench.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FrameBench.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail
 > button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed from outside.
@@ -12,7 +12,7 @@
 
 **Uses:** [FollowBench](FollowBench.md) (21), [PagePictures](PagePictures.md) (12), [Frame](Frame.md) (9), [UserInterface](UserInterface.md) (7), [Alerts](Alerts.md) (6), [AlertRow](AlertRow.md) (4), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
 
-**Used by (10):** [BooksBench](BooksBench.md), [BorrowBench](BorrowBench.md), [BorrowScreenCheck](BorrowScreenCheck.md), [FrameCheck](FrameCheck.md), [MapBench](MapBench.md), [MapHooksCheck](MapHooksCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md)
+**Used by (12):** [BooksBench](BooksBench.md), [BorrowBench](BorrowBench.md), [BorrowScreenCheck](BorrowScreenCheck.md), [FinancesBench](FinancesBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FrameCheck](FrameCheck.md), [MapBench](MapBench.md), [MapHooksCheck](MapHooksCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md)
 
 ## Sections
 

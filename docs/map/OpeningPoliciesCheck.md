@@ -1,6 +1,6 @@
 # OpeningPoliciesCheck.java - 547 lines · 33 methods · 4 constants · harnesses
 
-`ham/citybuildersim/OpeningPoliciesCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OpeningPoliciesCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The opening policies hold: a founding offers its promises before the first month, a promise set there is the policy
 > screen's and stands from the first month, and a skip is the founding as it was (ui/OpeningPolicies).
