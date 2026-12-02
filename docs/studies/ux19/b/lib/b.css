@@ -1,0 +1,93 @@
+/* UX19B's own pieces (Infrastructure, the land office, Sectors), over UX1's frame.css. Nothing here is the game's code, only its look. */
+
+.panel .path .wide { margin-left: auto; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pc { height: 24px; padding: 0 9px; border-radius: 12px; background: var(--control); border: 1px solid var(--control-edge);
+  display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--soft); white-space: nowrap; }
+.pc.on { background: #1d3550; border-color: var(--accent); color: var(--text); }
+.pc.bz.on { background: #2a2346; border-color: var(--business); }
+.pc b { color: var(--text); font-weight: 600; }
+.pc .m { font-family: PlexMono; font-size: 11px; }
+.seg2 { display: inline-flex; background: var(--control); border: 1px solid var(--control-edge); border-radius: 8px; overflow: hidden; }
+.seg2 div { padding: 4px 10px; font-size: 11.5px; color: var(--soft); display: flex; align-items: center; gap: 5px; border-left: 1px solid var(--control-edge); }
+.seg2 div:first-child { border-left: 0; }
+.seg2 div.on { background: #2a2346; color: var(--text); }
+.seg2.money div.on { background: #1d3550; }
+.seg2.building div.on { background: #3a1f2d; }
+.toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--soft); }
+.toggle .sw { width: 28px; height: 16px; border-radius: 8px; background: var(--control-edge); position: relative; }
+.toggle .sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #9fb0c3; }
+.toggle.on .sw { background: var(--business); }
+.toggle.on .sw::after { left: 14px; background: #fff; }
+
+/* ----- the alarm: one card, where the eye goes ----- */
+.alarm { border-radius: 9px; padding: 10px 12px; display: flex; gap: 12px; align-items: center; border: 1px solid var(--alert-edge);
+  background: linear-gradient(90deg, #3a1d1f, #24191d 70%); }
+.alarm.warn { border-color: #8a6d1f; background: linear-gradient(90deg, #2f2914, #1d1e1a 70%); }
+.alarm .t { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.alarm .s { font-size: 11.5px; color: #d6c3c3; line-height: 1.35; margin-top: 2px; }
+.alarm.warn .s { color: #d8cfb0; }
+.alarm .go { margin-left: auto; flex: none; }
+.isq { flex: none; display: grid; place-items: center; border-radius: 8px; }
+
+/* ----- a family of sectors, and a sector's row ----- */
+.fam { display: flex; align-items: center; gap: 8px; padding: 5px 2px 4px; border-bottom: 1px solid var(--edge); }
+.fam .sw { width: 9px; height: 9px; border-radius: 2px; flex: none; }
+.fam .n { font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.fam .c { font-size: 11px; color: var(--spent); }
+.fam .tot { margin-left: auto; font-family: PlexMono; font-size: 12px; color: var(--soft); }
+.srow { display: grid; grid-template-columns: 32px 1fr 62px 52px 84px; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 8px; }
+.srow:hover, .srow.hot { background: var(--control); }
+.srow.hot { outline: 1px solid var(--accent); }
+.srow.lose { background: linear-gradient(90deg, rgba(248,81,73,.13), rgba(248,81,73,0) 75%); }
+.srow .nm { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.srow .sub { font-size: 11px; color: var(--soft); line-height: 1.3; margin-top: 1px; }
+.srow .sub .gate { color: var(--warn); }
+.srow .sub .gate.bad { color: #ff8a80; }
+.srow .w { font-family: PlexMono; font-size: 11.5px; color: var(--soft); text-align: right; }
+.srow .w small { display: block; font-family: Plex; font-size: 10px; color: var(--spent); }
+.srow .k { text-align: right; font-family: PlexMono; font-size: 14px; font-weight: 500; }
+.srow .k small { display: block; font-size: 10.5px; font-weight: 400; }
+.srow .why { grid-column: 2 / 6; font-size: 11px; line-height: 1.35; display: flex; gap: 6px; align-items: flex-start; margin-top: -2px; }
+.kind { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; text-transform: lowercase; }
+.dead { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 4px 2px 6px; align-items: center; }
+.dead .lead { font-size: 11px; color: var(--spent); margin-right: 2px; }
+.dchip { height: 24px; padding: 0 8px 0 5px; border-radius: 6px; border: 1px dashed var(--control-edge); display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--soft); }
+.bar.thin { height: 4px; }
+.spark { display: block; }
+
+/* ----- a reason's row: why nothing stands ----- */
+.why-row { display: flex; align-items: center; gap: 9px; padding: 3px 0; border-top: 1px solid var(--edge); font-size: 12px; }
+.why-row:first-of-type { border-top: 0; }
+.why-row .cnt { font-family: PlexMono; font-size: 14px; font-weight: 600; width: 22px; text-align: right; }
+.why-row .ics { margin-left: auto; display: flex; gap: 3px; }
+
+/* ----- the map's own marks ----- */
+.lit { position: absolute; border: 2px solid #fff; border-radius: 3px; box-shadow: 0 0 0 3px rgba(167,139,250,.9), 0 0 18px 6px rgba(167,139,250,.55); z-index: 11; }
+.lit.bad { box-shadow: 0 0 0 3px rgba(248,81,73,.95), 0 0 18px 6px rgba(248,81,73,.55); }
+.mapcard.up::after { display: none; }
+.mapcard .h2 { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.kv { display: flex; justify-content: space-between; font-size: 11.5px; padding: 3px 0; border-top: 1px solid var(--edge); }
+.kv span:first-child { color: var(--soft); }
+.kv span:last-child { font-family: PlexMono; }
+.legend { position: absolute; z-index: 13; background: rgba(16,25,36,.93); border: 1px solid var(--edge); border-radius: 9px; padding: 8px 10px; font-size: 11px; }
+.legend .li { display: flex; align-items: center; gap: 7px; height: 19px; color: var(--soft); }
+.legend .li i { width: 22px; height: 6px; border-radius: 3px; display: inline-block; }
+
+/* ----- tiles: a card per thing ----- */
+.tiles { display: grid; gap: 8px; }
+.tile { background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 9px 10px; }
+.tile.on { border-color: var(--accent); background: #172a40; }
+.tile .k { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--soft); display: flex; align-items: center; gap: 6px; }
+.tile .v { font-family: PlexMono; font-size: 17px; font-weight: 500; margin: 4px 0 2px; }
+.tile .s { font-size: 10.5px; color: var(--soft); line-height: 1.3; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.tbl td, .tbl th { padding: 4px 6px; border-top: 1px solid var(--edge); }
+.tbl th { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--spent); font-weight: 600; text-align: right; border-top: 0; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+.tbl td { text-align: right; font-family: PlexMono; }
+.tbl td:first-child { font-family: Plex; }
+.fold { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--edge); border-radius: 9px; background: var(--raised);
+  font-size: 12px; color: var(--soft); }
+.fold b { color: var(--text); }
