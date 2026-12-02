@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 19 - Policy, Promises: the money as a flow, where it comes from, what each promise buys, for whom</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.body > * { flex-shrink: 0; }
+.sk { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 12px 10px 8px; }
+.sk .hd { display: flex; justify-content: space-between; font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--soft); margin: 0 4px 8px; }
+.sk svg text { font-family: Plex, sans-serif; }
+.alerts.v2 { gap: 6px; }
+.alerts.v2 .mk { width: 50px; height: 56px; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: var(--alert-ground); border: 1.5px solid var(--alert-edge); box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.alerts.v2 .mk b { font-family: PlexMono; font-size: 11px; font-weight: 500; color: #ffd2cc; white-space: nowrap; }
+.alerts.v2 .gap { width: 1px; align-self: stretch; background: rgba(159,176,195,.35); margin: 4px 3px; }
+.alerts.v2 .amb { height: 56px; padding: 0 11px; border-radius: 9px; display: flex; align-items: center; gap: 7px; background: #2c2614; border: 1.5px solid #8a6d1f; font-size: 12px; color: #f2d58a; }
+.alerts.v2 .amb b { font-family: PlexMono; font-size: 17px; font-weight: 500; color: var(--warn); }
+</style>
+</head><body>
+<script>
+frame({ ground: 'town', figures: TOWN, on: 'policy', showNeeds: true, needsList: NEEDS_TOWN });
+const mk = (ic, f) => `<div class="mk">${icon(ic, 19, '#ff8a80')}<b>${f}</b></div>`;
+
+/* The young town, month 115, last month's books as today's Promises pages print them (figures-young-policy.md, 117-122):
+   pensions $5,706 (236 seniors at $24, from general revenue); EI paid $3,887 (332 on EI); food assistance $10.6k at the last
+   sale (716 households, 1,205 baskets); care $9,107 (treatment fees $185, funeral fees $186, the treasury $8,736); schools'
+   staff and buildings $11.1k (tuition $297, the city's net $10.8k, $1,118 more waived); subsidies $0; every premium 0.00%. */
+const SRC = [
+  { k: 'tr', nm: 'The treasury', v: '$39.7k', sub: 'general revenue · 98%', n: 39732, col: '#5aa9ff' },
+  { k: 'fee', nm: 'Care’s fees', v: '$371', sub: 'treatments, funerals', n: 371, col: '#2ec4b6' },
+  { k: 'tu', nm: 'Tuition', v: '$297', sub: 'what households paid', n: 297, col: '#2ec4b6' },
+  { k: 'pr', nm: 'The premiums', v: '$0', sub: 'pension, EI, health: 0.00%', n: 0, col: '#f85149' }];
+const DST = [
+  { k: 'sch', ic: 'SCHOOLHOUSE', nm: 'Schools', v: '$11.1k', sub: 'staff and buildings', n: 11100, col: '#79b8ff' },
+  { k: 'food', ic: 'FOOD', nm: 'The hungry', v: '$10.6k', sub: '716 households · 1,205 baskets', n: 10600, col: '#e3b341' },
+  { k: 'care', ic: 'HEALTH', nm: 'The sick', v: '$9,107', sub: 'the clinics · fees cover 4%', n: 9107, col: '#2ec4b6' },
+  { k: 'pen', ic: 'CANE', nm: 'Seniors', v: '$5,706', sub: '236 seniors, $24 each', n: 5706, col: '#f17cb0' },
+  { k: 'ei', ic: 'BRIEFCASE', nm: 'Out of work', v: '$3,887', sub: '332 on EI', n: 3887, col: '#a78bfa' },
+  { k: 'sub', ic: 'SECTOR', nm: 'Sectors', v: '$0', sub: 'none protected', n: 0, col: '#a78bfa' }];
+const LINKS = [['tr', 'sch', 10803], ['tr', 'food', 10600], ['tr', 'care', 8736], ['tr', 'pen', 5706], ['tr', 'ei', 3887], ['fee', 'care', 371], ['tu', 'sch', 297]];
+
+const W = 530, X0 = 150, X1 = 318, NW = 9, K = 372 / 40400, GAP = 17, MIN = 2.5;
+const h = n => n > 0 ? Math.max(MIN, n * K) : 0;
+// The places: the treasury on top, the small sources below with room for their words; the promises largest first.
+let y = 0; const SY = {}, DY = {};
+SRC.forEach((s, i) => { SY[s.k] = [y, y + h(s.n)]; y += h(s.n) + (i === 0 ? 26 : 30); });
+y = 0; DST.forEach(d => { DY[d.k] = [y, y + h(d.n)]; y += h(d.n) + GAP; });
+const H = Math.max(y, 470) + 26;
+const outAt = {}, inAt = {};
+SRC.forEach(s => outAt[s.k] = SY[s.k][0]); DST.forEach(d => inAt[d.k] = DY[d.k][0]);
+const band = ([a, b, n]) => {
+  const w = n * K, ya = outAt[a], yb = inAt[b]; outAt[a] += w; inAt[b] += w;
+  const xm = (X0 + NW + X1) / 2, d = DST.find(x => x.k === b);
+  return `<path d="M${X0 + NW} ${ya} C${xm} ${ya},${xm} ${yb},${X1} ${yb} L${X1} ${yb + w} C${xm} ${yb + w},${xm} ${ya + w},${X0 + NW} ${ya + w} Z" fill="${d.col}" fill-opacity=".34"/>`;
+};
+const mid = r => (r[0] + r[1]) / 2;
+const node = (x, r, col, zero) => zero
+  ? `<line x1="${x}" x2="${x + NW}" y1="${r[0]}" y2="${r[0]}" stroke="#f85149" stroke-width="2" stroke-dasharray="3 2"/>`
+  : `<rect x="${x}" y="${r[0]}" width="${NW}" height="${r[1] - r[0]}" rx="1.5" fill="${col}"/>`;
+const srcLabel = s => { const m = mid(SY[s.k]), z = s.n === 0;
+  return `<text x="${X0 - 8}" y="${m - 2}" text-anchor="end" font-size="12.5" font-weight="600" fill="${z ? '#ff8a80' : '#e6edf3'}">${s.nm} <tspan font-family="PlexMono" font-weight="500">${s.v}</tspan></text>
+    <text x="${X0 - 8}" y="${m + 12}" text-anchor="end" font-size="10.5" fill="#9fb0c3">${s.sub}</text>`; };
+const dstLabel = d => { const m = d.n > 0 ? mid(DY[d.k]) : DY[d.k][0], z = d.n === 0;
+  return `<g transform="translate(${X1 + NW + 8},${m - 9})">${icon(d.ic, 14, z ? '#5f7189' : d.col).replace('<svg', '<svg x="0" y="-1"')}</g>
+    <text x="${X1 + NW + 28}" y="${m + 2}" font-size="12.5" font-weight="600" fill="${z ? '#9fb0c3' : '#e6edf3'}">${d.nm} <tspan font-family="PlexMono" font-weight="500">${d.v}</tspan></text>
+    <text x="${X1 + NW + 28}" y="${m + 16}" font-size="10.5" fill="#9fb0c3">${d.sub}</text>`; };
+const svg = `<svg width="${W}" height="${H}" viewBox="0 -8 ${W} ${H}">${LINKS.map(band).join('')}
+  ${SRC.map(s => node(X0, SY[s.k], s.col, s.n === 0)).join('')}${DST.map(d => node(X1, DY[d.k], d.col, d.n === 0)).join('')}
+  ${SRC.map(srcLabel).join('')}${DST.map(dstLabel).join('')}</svg>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="alerts v2" style="left:652px">
+  ${mk('POPULATION', '42.2%')}<div class="gap"></div>${mk('ROADS', '48%')}<div class="gap"></div>${mk('TRADE', '0 mo')}${mk('LEAVE', '−29%')}
+  <div class="amb">${icon('ALERT', 17, '#e3b341')}<div><b>3</b> to watch</div></div>
+</div>
+${panelOpen(['Policy', 'Promises'])}
+<div class="body" style="gap:10px">
+  ${alarm({ sev: 'bad', ic: 'SAFE', big: '$0', t: 'raised for any promise', s: 'the treasury pays $39.7k of $40.4k; every premium is at 0.00%', act: `<span class="act go">The premiums ›</span>` })}
+  <div class="row" style="gap:8px">${seg(['By whom', 'The money'], 'The money')}<span class="sub right">last month’s books</span></div>
+  <div class="figs f3" id="p1">
+    <div><div class="k">The promises, a month</div><div class="v">$40.4k</div><div class="s">paid out, the six together</div></div>
+    <div><div class="k">Out of the treasury</div><div class="v bad">$39.7k</div><div class="s">98% of it</div></div>
+    <div><div class="k">Raised for them</div><div class="v">$668</div><div class="s">care’s fees and tuition</div></div>
+  </div>
+  <div class="sk" id="p2"><div class="hd"><span>Where it comes from</span><span>Whom it reaches</span></div>${svg}</div>
+  <div class="sub" style="padding:0 2px" id="p3">${icon('INFO', 12, C.soft)} A band’s width is its dollars. A promise opens its row on By whom; a source opens what sets it (the treasury, Finances; a premium, its dial). Schools waived $1,118 more of tuition, forgone and outside the flow.</div>
+</div></div>`);
+
+ringAround('p2', 1, 4, 'tl'); ringAround('p1', 2); ringAround('p3', 3, 4, 'bl');
+document.body.insertAdjacentHTML('beforeend',
+  note(660, 150, '<b>1 · Promises’ money as a flow.</b> Left, where it comes from: the treasury, the fees, tuition, the premiums; right, the six promises by whom, each with what it reaches. The widths are last month’s dollars, from the getters today’s six pages print them by: nothing is worked out in the screen.') +
+  note(660, 330, '<b>2 · The head the flow sums to:</b> $40.4k out, $39.7k of it the treasury’s, $668 raised. Today no page adds the six together.') +
+  note(660, 470, '<b>3 · A zero is drawn, not dropped:</b> the premiums at 0.00% and the subsidies with no sector protected are dashed stubs, each a door to its dial. Drawn by UX24’s one Sankey drawer, as Trade’s and a sector’s are.') +
+  note(660, 640, '<b>Found:</b> EI’s cover card says $3,887 paid while its dial says $7,221 a month. The first is last month’s books, the second today’s 332 claimants at $22: the flow draws the books, and the dial should say which it is.') +
+  `<div class="changed"><b>UX19D mockup 19 · Policy › Promises, the money.</b> What changed: Promises gets a second view, its money as a flow from where it comes from to whom each promise reaches, with the zeros drawn. The young town, month 115: every promise but the subsidies pays out there and none raises a cent, so the treasury pays $39.7k of $40.4k; in the big city care’s $2.52B is the one band, the rest at $0.</div>`);
+</script>
+</body></html>
