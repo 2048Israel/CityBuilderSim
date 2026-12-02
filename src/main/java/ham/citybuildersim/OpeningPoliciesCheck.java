@@ -343,6 +343,9 @@ public final class OpeningPoliciesCheck {
         if (card.equals("WHAT WORKERS PAY IN")) {
             boolean drawn = em.pensionsPaidUnder(policy(g)) > 0;
             check(where + ", " + card + ": \"Covered\" is " + (drawn ? "a share" : "of no pension paid, not 100%"), w.contains("no pension paid") == !drawn && (drawn || !w.contains("100%")), w.toString());
+            double[] bars = b.covered();
+            check(where + ", " + card + ": ...and its bars are " + (drawn ? "drawn to it" : "empty"), bars != null && (drawn ? bars[0] == PolicyPreview.pensionCoverageUnder(g, policy(g)) : bars[0] == 0 && bars[1] == 0),
+                    java.util.Arrays.toString(bars));
         }
     }
 

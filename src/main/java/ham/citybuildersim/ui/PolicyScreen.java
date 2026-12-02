@@ -5675,15 +5675,16 @@ final class PolicyScreen {
     DoubleFunction<List<Effect>> contributionEffects(TaxPolicy policy) {
         EconomyManager em = ui.game.getEconomyManager();
         double contribution = policy.getContributionRate();
-        // EIF1: with no pension paid there is nothing to cover, as the cover card beside it says; the model's share is a whole one then ("Covered 100%" of nothing).
+        // EIF1: with no pension paid there is nothing to cover, as the cover card beside it says; the model's share is a whole one then ("Covered 100%" of nothing),
+        // so its words say so and its bars stand empty.
         boolean drawn = em.pensionsPaidUnder(policy) > 0;
         return v -> {
             TaxPolicy after = with("contrib", v);
             return List.of(
                     Effect.of("Collected a month", em.contributionsAt(contribution), em.contributionsAt(v), PolicyScreen::amount)
                             .delta(PolicyScreen::moneyMove),
-                    Effect.of("Covered", PolicyPreview.pensionCoverageUnder(ui.game, policy),
-                            PolicyPreview.pensionCoverageUnder(ui.game, after), drawn ? PolicyScreen::pct0 : x -> "no pension paid").scale(1),
+                    Effect.of("Covered", drawn ? PolicyPreview.pensionCoverageUnder(ui.game, policy) : 0,
+                            drawn ? PolicyPreview.pensionCoverageUnder(ui.game, after) : 0, drawn ? PolicyScreen::pct0 : x -> "no pension paid").scale(1),
                     Effect.of("Out of the treasury, a month", PolicyPreview.pensionGapUnder(ui.game, policy),
                             PolicyPreview.pensionGapUnder(ui.game, after), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
                     Effect.of("A payslip loses, at the wage rate", policy.payslipShare(null), after.payslipShare(null), Money::pct2)

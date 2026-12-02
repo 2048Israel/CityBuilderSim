@@ -3,6 +3,7 @@ package ham.citybuildersim.ui;
 import ham.citybuildersim.Founding;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.Sector;
+import ham.citybuildersim.TaxPolicy;
 import javafx.collections.ListChangeListener;
 import javafx.event.Event;
 import javafx.geometry.Bounds;
@@ -246,6 +247,16 @@ public final class OpeningBench {
     /** What a card says whose figures come off the wages while none is paid (EIF1), and whether any word on show reads exactly this. */
     public static String noPayroll() { return PolicyScreen.NO_PAYROLL; }
     public boolean says(String word) throws Exception { return read(() -> words(root()).contains(word)); }
+
+    /** The contribution card's "Covered" bars, before and after, at the thumb where it stands: the figures its bars are drawn to. */
+    public double[] covered() throws Exception {
+        return read(() -> {
+            TaxPolicy p = ui.game.getEconomyManager().getTaxPolicy();
+            for (Pieces.Effect e : ui.policyScreen.contributionEffects(p).apply(p.getContributionRate()))
+                if (e.label().equals("Covered")) return new double[] {e.before(), e.after()};
+            return null;
+        });
+    }
 
     /** A card's words, found by its title. */
     public List<String> card(String title) throws Exception { return read(() -> words(cardOf(title))); }
