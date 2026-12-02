@@ -227,6 +227,33 @@ the earlier SHIP-as-ensemble-go instruction is superseded by this slot hold.
 The ensemble and ALL dry run remain unstarted; their explicit scheduling gos
 are still required. The provisional readiness marker stays in place.
 
+## Main 0.9.254 preparation
+
+Main `75302b9c3` (including UX12, SFP1 and AP12, version 0.9.254) was merged in
+`a5d3855d0` before the next ensemble slot. The three generated-documentation
+conflicts were regenerated; `--fast` passed (compile 87 s, maps, Stale 0 firm).
+The only incoming CLAUDE.md change was the interface-file count, not a rule.
+
+A scoped independent comparison again found no incoming edits to Game, Bank,
+CentralBank, MoneyAudit, ForeignAccounts, DataSave or HistorySave, and no save
+format change. SFP1 adds already-struck grid sales to SectorFlow's read model
+and changes a SectorStatements display label; its rent-weight save change is
+test coverage. AP12's caches are scoped to one WorksValue.Reading; arrays are
+cloned for callers and throughput retains stream order/arithmetic. Construction
+reads can influence decisions indirectly, but AP12 records matching traces.
+No direct new financial-audit input or WM2 integration conflict was found.
+
+Minimal rechecks **BankRulesCheck and ForeignCheck both passed, exit 0**, on
+the box (back in 35 s and 45 s). Logs are
+`target/WM2-main254-<Harness>.log` and `.txt`; fast output is
+`target/WM2-main254-fast.txt`. WM2's Game/BankRulesCheck code remains identical
+to the reviewed `d63079e09`; the changed base is distinguished here.
+
+The orchestrator's latest order is HCT1/HT1-H checks, then WM2's 80, then the
+other heavy runs (mail `20261202-093854-855-orchestrator-84e0`). This is not a
+new ensemble go: the explicit scheduling hold remains. The branch is prepared,
+no ensemble or dry run has started, and the provisional marker is retained.
+
 ## For the manual
 
 The central bank calls a shortfall caused by the month's foreign repricing in
