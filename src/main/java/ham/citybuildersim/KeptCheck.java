@@ -3347,6 +3347,7 @@ public class KeptCheck {
     /** Sections 47 to 54: the Sectors tab kept. */
     static void sectors(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== Sectors (KP4) ===");
+        sectorOutputRows(bench);
         System.out.println("  " + fx(() -> ensureWorks(g)));
         SectorKinds kinds = fx(() -> sectorKinds(g));
         String plain = kinds.plain(), works = kinds.materials();
@@ -4731,7 +4732,7 @@ public class KeptCheck {
 
     /** A page of Finances in the panel, then wide, then in the panel again. */
     static void bothForms(List<Choice> out, String name, Hand hand, boolean acts) {
-        out.add(new Choice(name, hand, false, acts));
+        out.add(new Choice("The book, Every piece".equals(name) ? "Finances panel, " + name : name, hand, false, acts));
         out.add(new Choice(name + ", wide", b -> { b.narrow(false); return null; }, false, acts));
         out.add(new Choice("...and back in the panel", b -> { b.narrow(true); return null; }, false, acts));
     }
@@ -5997,10 +5998,9 @@ public class KeptCheck {
         // bank under its capital floor stops buying and a thin household market cannot fund a ten-year issue, so the fixture causes its
         // premise: no ask could, since in three of those months the households' bids sat under one lot, and Borrow's own city bids a finite
         // bank bid of twice its cash that clears the ask. The ask is a sixth of that city's cash, or four times its minimum issue, and the
-        // quote is struck in every month watched (the month hand below), asserted by moneyPictures after the watches. Only the Columns are
-        // watched here, for the AuctionChart needs no sale and stays on the played city below, where the market moves it every month: on a
-        // city whose bidders stand still its Result's face moved in the last digits with the lot (4,313,910,641 then 4,313,910,650 then
-        // 4,313,910,642 of 4.3bn), a move no pixel shows, and the chart drew itself again with nothing changed in 3 of 6 months (slice H's run).
+        // quote is struck in every month watched (the month hand below), asserted by moneyPictures after the watches. AU1 watches the
+        // AuctionChart here too: with bidders standing still, the lot can move the Result's face in its last digits while no pixel changes.
+        // The played-city watch below remains, so the chart is also watched where the market moves every month.
         Game own = fx(KeptCheck::borrowCity);
         KeptBench ownBench = fx(() -> new KeptBench(own));
         double ownAsk = fx(() -> Math.max(own.minimumIssueSize() * 4, own.getCash() / 6));
@@ -6015,7 +6015,7 @@ public class KeptCheck {
             // The quote the page strikes (BorrowScreen.look(), at home, a Term bond not asked callable), on the page's own cap.
             DebtQuote quote = own.quoteDebt("Term", ownAsk, 10, BondMarket.issueLot(own, "Term", null), b.borrowCap());
             ownCity.sold().add(!quote.isEmpty());
-        }, ownCity, java.util.Set.of("Columns")));
+        }, ownCity, java.util.Set.of("Columns", "AuctionChart")));
         spots.add(new Spot("Borrow at home, asking for a sixth of the cash", fx(() -> bench.finances("Borrow at home", "Borrow", "At home")), b -> {
             b.financesBorrow("Term", 10, moneys.get(0), ask, false, false);
             // The ladder this would build is drawn only while the quote is not empty, and at the tail's cap a month's bids can all
@@ -6044,6 +6044,7 @@ public class KeptCheck {
     /** Section 64: census money pictures on their first two pages retain nodes/nine-in-ten parts, repaint only changed figures, never repaint an unchanged draw, and equal fresh. */
     static void moneyPictures(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 64: the pictures on the money screens are kept ---");
+        auctionChartMutations(bench);
         Debt piece = paperLasting(g, bench, "64's census of the pictures");
         // ASH4 (2026-11-28): a line's page draws its PathChart once the piece has PRICED_CLOSES month-closes of prices
         // (FinancesScreen.linePage(), DebtManager.recordTheBook()), and paper paperLasting() put on the books this month has none: on
@@ -6129,6 +6130,7 @@ public class KeptCheck {
     static void pictureKept(Game g, KeptBench bench, Spot spot, String kind) throws Exception {
         final KeptBench.Page page = spot.page();
         final boolean bar = kind.equals("RankBar"), chart = kind.equals("TimeChart");
+        final boolean auctionOwn = kind.equals("AuctionChart") && spot.own() != null;
         String what = "the " + kind + " on " + spot.label();
         int count = fx(() -> {
             bench.home(page);
@@ -6150,7 +6152,8 @@ public class KeptCheck {
                 java.util.Map<Pane, Object[]> before = new java.util.IdentityHashMap<>();
                 java.util.Map<Pane, Boolean> dirtyBefore = new java.util.IdentityHashMap<>();
                 for (Pane p : bench.pictures(kind)) {
-                    before.put(p, new Object[]{bench.repaints(p), bar ? KeptBench.figuresOf(p) : KeptBench.pictureSignature(p)});
+                    before.put(p, new Object[]{bench.repaints(p), bar ? KeptBench.figuresOf(p) : KeptBench.pictureSignature(p),
+                            auctionOwn ? auctionChartPixels(p) : null, auctionOwn ? auctionChartSale(p).ask().face() : null});
                     dirtyBefore.put(p, KeptBench.layoutRequested(p));
                 }
                 month(g);
@@ -6176,7 +6179,17 @@ public class KeptCheck {
                     held++;
                     boolean painted = bar ? asked.get(p) : bench.repaints(p) > (int) was[0];
                     if (painted) drew++;
-                    if (painted && (bar ? KeptBench.figuresOf(p) : KeptBench.pictureSignature(p)).equals(was[1])) waste++;
+                    boolean sameFigures = (bar ? KeptBench.figuresOf(p) : KeptBench.pictureSignature(p)).equals(was[1]);
+                    boolean samePicture = sameFigures;
+                    if (auctionOwn) {
+                        int[] pixels = auctionChartPixels(p);
+                        samePicture = java.util.Arrays.equals((int[]) was[2], pixels);
+                        Auction.Result sale = auctionChartSale(p);
+                        System.out.printf("  AU1 m%d face %.17g -> %.17g, fair %.17g, stop %.17g, sold %.17g; paints %d -> %d; signature same %s, pixels same %s (%dx%d)%n",
+                                g.getMonth(), (double) was[3], sale.ask().face(), sale.ask().fair(), sale.stop(), sale.sold(),
+                                (int) was[0], bench.repaints(p), sameFigures, samePicture, pixels[0], pixels[1]);
+                    }
+                    if (painted && samePicture) waste++;
                 }
                 // The same month drawn again: the figures are the same, so nothing is drawn.
                 bench.drawKept(page);
@@ -6195,7 +6208,7 @@ public class KeptCheck {
                     still &= quietOne;
                 }
                 bench.passes();
-                String d = againstNew(bench, page);
+                String d = auctionOwn ? auctionChartAgainstNew(g, bench, page) : againstNew(bench, page);
                 return new Object[]{held, before.size(), drew, waste, still, d, why, !java.util.Arrays.equals(figuresWere, deskFigures(g))};
             });
             if ((boolean) r[7]) figuresMoved++;
@@ -6222,11 +6235,250 @@ public class KeptCheck {
                     figuresMoved > 0);
             check("fixture: ...and the same month read twice moves none, so a move is a month's", java.util.Arrays.equals(deskFigures(g), deskFigures(g)));
         }
-        check(what + ": a month whose figures moved draws it again (" + repainted + " of " + PICTURE_MONTHS + " months did)", repainted > 0);
+        // AU1's new own-city watch has six identical pictures; the deliberate mutations below cause its positive coverage.
+        if (!auctionOwn) check(what + ": a month whose figures moved draws it again (" + repainted + " of " + PICTURE_MONTHS + " months did)", repainted > 0);
         check(what + ": no month draws it again with nothing changed in it", wasted == 0);
         check(what + (chart ? ": a redraw in the same month paints no more than the two frames a chart is told (its data, its size) (" : ": a redraw in the same month draws nothing (")
                 + quiet + " of " + PICTURE_MONTHS + ")", quiet == PICTURE_MONTHS);
         check(what + ": the page equals a page built new at every month (" + differ + " differ)", differ == 0);
+    }
+
+    /** AU1: the exact sale the chart was told, for the red-on-main face/paint evidence. */
+    static Auction.Result auctionChartSale(Pane chart) throws ReflectiveOperationException {
+        java.lang.reflect.Field field = chart.getClass().getDeclaredField("r");
+        field.setAccessible(true);
+        return (Auction.Result) field.get(chart);
+    }
+
+    /** AU1: a chart's actual raster, including its dimensions, rather than the signature's rounded coordinates. */
+    static int[] auctionChartPixels(Pane chart) {
+        javafx.scene.image.WritableImage image = chart.snapshot(null, null);
+        int width = (int) image.getWidth(), height = (int) image.getHeight();
+        int[] pixels = new int[2 + width * height];
+        pixels[0] = width;
+        pixels[1] = height;
+        image.getPixelReader().getPixels(0, 0, width, height, javafx.scene.image.PixelFormat.getIntArgbInstance(), pixels, 2, width);
+        return pixels;
+    }
+
+    /** AU1: retain the full-page comparison and also compare the kept/fresh chart pixels, without signature rounding. */
+    static String auctionChartAgainstNew(Game g, KeptBench bench, KeptBench.Page page) throws Exception {
+        bench.passes();
+        bench.finishPageAnimations();
+        bench.settle();
+        List<String> kept = bench.signature();
+        int[] keptPixels = auctionChartPixels(bench.pictures("AuctionChart").get(0));
+        bench.showFresh(page);
+        bench.finishPageAnimations();
+        bench.settle();
+        List<String> fresh = bench.signature();
+        int[] freshPixels = auctionChartPixels(bench.pictures("AuctionChart").get(0));
+        bench.restoreKeptPage();
+        boolean same = java.util.Arrays.equals(keptPixels, freshPixels);
+        System.out.println("  AU1 m" + g.getMonth() + " kept/fresh pixels same " + same + ": " + pixelDifference(keptPixels, freshPixels));
+        String difference = firstDifference(kept, fresh);
+        return difference != null ? difference : same ? null : "the AuctionChart pixels differ: " + pixelDifference(keptPixels, freshPixels);
+    }
+
+    /** AU1: change one record component without reproducing either the auction or the screen's comparison scheme. */
+    @SuppressWarnings("unchecked")
+    static <T> T auctionWith(T record, String name, Object value) throws ReflectiveOperationException {
+        java.lang.reflect.RecordComponent[] fields = record.getClass().getRecordComponents();
+        Class<?>[] types = new Class<?>[fields.length];
+        Object[] values = new Object[fields.length];
+        boolean found = false;
+        for (int i = 0; i < fields.length; i++) {
+            types[i] = fields[i].getType();
+            values[i] = fields[i].getAccessor().invoke(record);
+            if (fields[i].getName().equals(name)) { values[i] = value; found = true; }
+        }
+        if (!found) throw new IllegalArgumentException(name);
+        return (T) record.getClass().getDeclaredConstructor(types).newInstance(values);
+    }
+
+    record AuctionTelling(Auction.Result sale, Auction.Bidders bidders, java.util.function.DoubleFunction<String> money) { }
+
+    /** AU1's standalone chart on the same themed, fixed host and CSS/layout passes as the bench's existing controlled probes. */
+    static final class AuctionProbe {
+        final KeptBench bench;
+        final java.lang.reflect.Constructor<?> constructor;
+        final java.lang.reflect.Method set, host, passes;
+        final Pane kept, root;
+        double width = 720;
+
+        AuctionProbe(KeptBench bench, AuctionTelling initial) throws Exception {
+            this.bench = bench;
+            Class<?> type = Class.forName("ham.citybuildersim.ui.FinancesScreen$AuctionChart");
+            constructor = type.getDeclaredConstructor(); constructor.setAccessible(true);
+            set = type.getDeclaredMethod("set", Auction.Result.class, Auction.Bidders.class, java.util.function.DoubleFunction.class); set.setAccessible(true);
+            host = KeptBench.class.getDeclaredMethod("probeFixed", javafx.scene.layout.Region.class, double.class, double.class); host.setAccessible(true);
+            passes = KeptBench.class.getDeclaredMethod("passes", javafx.scene.Scene.class, javafx.scene.Parent.class); passes.setAccessible(true);
+            kept = (Pane) constructor.newInstance();
+            root = host(kept);
+            tell(initial);
+            bench.repaints(kept);
+        }
+
+        Pane host(Pane chart) throws Exception { return (Pane) host.invoke(bench, chart, 1300.0, 320.0); }
+
+        void layout(Pane chart, Pane parent) throws Exception {
+            chart.resizeRelocate(0, 0, width, 240);
+            passes.invoke(null, parent.getScene(), parent);
+        }
+
+        void tell(AuctionTelling telling) throws Exception {
+            set.invoke(kept, telling.sale(), telling.bidders(), telling.money());
+            layout(kept, root);
+        }
+
+        Pane fresh(AuctionTelling telling) throws Exception {
+            Pane chart = (Pane) constructor.newInstance(), parent = host(chart);
+            set.invoke(chart, telling.sale(), telling.bidders(), telling.money());
+            layout(chart, parent);
+            return chart;
+        }
+    }
+
+    /** Words actually installed on nodes, for the text-only/subpixel controls and the actual SFP1 output rows. */
+    static List<String> auctionWords(javafx.scene.Node node) {
+        List<String> words = new ArrayList<>();
+        if (node instanceof javafx.scene.control.Labeled labeled) words.add(labeled.getText());
+        if (node instanceof javafx.scene.Parent parent) for (javafx.scene.Node child : parent.getChildrenUnmodifiable()) words.addAll(auctionWords(child));
+        return words;
+    }
+
+    static javafx.scene.shape.Circle auctionDot(Pane chart) {
+        return chart.getChildren().stream().filter(n -> n instanceof javafx.scene.shape.Circle)
+                .map(n -> (javafx.scene.shape.Circle) n).findFirst().orElseThrow();
+    }
+
+    /** Each positive premise is a changed fresh raster, and each negative premise is an exactly equal fresh raster. */
+    static void auctionMutation(AuctionProbe probe, AuctionTelling base, String name, AuctionTelling changed, boolean moves, boolean subpixel) throws Exception {
+        probe.tell(base);
+        Pane first = probe.fresh(base);
+        int[] before = auctionChartPixels(first);
+        check("AU1 " + name + ": baseline kept equals fresh exactly", java.util.Arrays.equals(auctionChartPixels(probe.kept), before));
+        int paints = probe.bench.repaints(probe.kept);
+        probe.tell(changed);
+        Pane fresh = probe.fresh(changed);
+        int[] expected = auctionChartPixels(fresh), actual = auctionChartPixels(probe.kept);
+        boolean differs = !java.util.Arrays.equals(before, expected);
+        int drew = probe.bench.repaints(probe.kept) - paints;
+        System.out.println("  AU1 mutation " + name + ": paints " + drew + ", fresh difference " + pixelDifference(before, expected));
+        check("AU1 " + name + (moves ? ": fixture moves fresh pixels" : ": fixture leaves every fresh pixel unchanged"), differs == moves);
+        check("AU1 " + name + (moves ? ": changed drawing repaints" : ": unchanged drawing does not repaint"), moves ? drew > 0 : drew == 0);
+        check("AU1 " + name + ": kept equals fresh pixels exactly", java.util.Arrays.equals(actual, expected));
+        if (subpixel) {
+            double dx = Math.abs(auctionDot(first).getCenterX() - auctionDot(fresh).getCenterX());
+            check("AU1 subpixel fixture moves the actual dot by more than zero and less than one pixel (" + dx + ")", dx > 0 && dx < 1);
+            check("AU1 subpixel fixture keeps all displayed label text identical", auctionWords(first).equals(auctionWords(fresh)));
+        }
+        int quiet = probe.bench.repaints(probe.kept);
+        probe.tell(changed);
+        check("AU1 " + name + ": repeating the same telling is quiet", probe.bench.repaints(probe.kept) == quiet
+                && java.util.Arrays.equals(auctionChartPixels(probe.kept), expected));
+    }
+
+    static AuctionTelling auctionTelling(Auction.Ask ask, Auction.Bidders bidders, Auction.Cap cap,
+                                         java.util.function.DoubleFunction<String> money) {
+        return new AuctionTelling(Auction.run(ask, bidders, cap), bidders, money);
+    }
+
+    /** AU1: exact raster controls for drawn/unused fields, real subpixel geometry, current formatters, tooltip-only changes and resizing. */
+    static void auctionChartMutations(KeptBench bench) throws Exception {
+        System.out.println("\n--- AU1: AuctionChart's consumed figures, tooltip and resize ---");
+        fx(() -> {
+            java.util.function.DoubleFunction<String> money = Money::money;
+            Auction.Ask ask = new Auction.Ask(Auction.Kind.BOND, 120, 1000, .04, Double.NaN, .001);
+            Auction.Bidders bidders = new Auction.Bidders(0, 0, 0, 0, 0, 0, 0, false, 0, 1200, .003031);
+            Auction.Cap cap = Auction.Cap.at(.05);
+            AuctionTelling base = auctionTelling(ask, bidders, cap, money);
+            check("AU1 fixture: the actual auction fully sells the positive face above fair", !base.sale().shortSale()
+                    && base.sale().sold() == ask.face() && base.sale().stop() > ask.fair());
+            AuctionProbe probe = new AuctionProbe(bench, base);
+            auctionMutation(probe, base, "face", auctionTelling(auctionWith(ask, "face", 1400.0), bidders, cap, money), true, false);
+            auctionMutation(probe, base, "fair", auctionTelling(auctionWith(ask, "fair", .042), bidders, cap, money), true, false);
+            auctionMutation(probe, base, "ceiling", auctionTelling(ask, bidders, Auction.Cap.at(.047), money), true, false);
+            auctionMutation(probe, base, "Fill it", auctionTelling(ask, bidders, Auction.Cap.FILL, money), true, false);
+            auctionMutation(probe, base, "short sale/sold", auctionTelling(ask, auctionWith(bidders, "bankRoomFace", 350.0), cap, money), true, false);
+            auctionMutation(probe, base, "bank band", auctionTelling(ask, auctionWith(bidders, "bankRoomFace", 1300.0), cap, money), true, false);
+            auctionMutation(probe, base, "bank step/stop", auctionTelling(ask, auctionWith(bidders, "bankExtra", .0045), cap, money), true, false);
+            auctionMutation(probe, base, "household band", auctionTelling(ask, auctionWith(bidders, "householdSpare", 2500.0), cap, money), true, false);
+            auctionMutation(probe, base, "firm band", auctionTelling(ask, auctionWith(bidders, "firmsIdle", 1000.0), cap, money), true, false);
+            Auction.Bidders foreign = auctionWith(bidders, "monthlyGdp", 1000.0);
+            auctionMutation(probe, base, "world band", auctionTelling(ask, foreign, cap, money), true, false);
+            auctionMutation(probe, base, "subpixel bank step", auctionTelling(ask, auctionWith(bidders, "bankExtra", .003033), cap, money), true, true);
+            auctionMutation(probe, base, "formatter words", new AuctionTelling(base.sale(), bidders, v -> "marked " + money.apply(v)), true, false);
+            auctionMutation(probe, base, "equal formatter/new function", new AuctionTelling(base.sale(), bidders, v -> Money.money(v)), false, false);
+            auctionMutation(probe, base, "fee/proceeds", auctionTelling(auctionWith(ask, "fee", .002), bidders, cap, money), false, false);
+            for (String field : List.of("coupon", "pricePer100", "proceeds")) {
+                double old = (double) base.sale().getClass().getDeclaredMethod(field).invoke(base.sale());
+                auctionMutation(probe, base, "unused Result." + field, new AuctionTelling(auctionWith(base.sale(), field, old + 1), bidders, money), false, false);
+            }
+            Auction.Fill fills = base.sale().fills();
+            auctionMutation(probe, base, "unused allocation", new AuctionTelling(auctionWith(base.sale(), "fills",
+                    new Auction.Fill(fills.households() + 1, fills.firms(), fills.world(), fills.bank() - 1)), bidders, money), false, false);
+            AuctionTelling dust = auctionTelling(auctionWith(ask, "face", Math.nextUp(ask.face())), auctionWith(bidders, "bankRoomFace", Math.nextUp(bidders.bankRoomFace())), cap, money);
+            auctionMutation(probe, base, "face/bidder dust", dust, false, false);
+            check("AU1 latest quiet raw inputs are retained for resize", auctionChartSale(probe.kept) == dust.sale()
+                    && healthcareField(probe.kept, "bidders") == dust.bidders());
+            AuctionTelling cover = new AuctionTelling(auctionWith(base.sale(), "cover", base.sale().cover() + 1), bidders, money);
+            probe.tell(base);
+            javafx.scene.control.Tooltip tip = (javafx.scene.control.Tooltip) healthcareField(probe.kept, "stopTip");
+            String oldTip = tip.getText();
+            javafx.scene.shape.Circle oldDot = auctionDot(probe.kept);
+            auctionMutation(probe, base, "tooltip-only cover", cover, false, false);
+            Pane coverFresh = probe.fresh(cover);
+            check("AU1 tooltip-only cover refreshes the same tooltip on the same dot to fresh displayed text", tip == healthcareField(probe.kept, "stopTip")
+                    && oldDot == auctionDot(probe.kept) && !tip.getText().equals(oldTip)
+                    && tip.getText().equals(((javafx.scene.control.Tooltip) healthcareField(coverFresh, "stopTip")).getText()));
+            auctionMutation(probe, base, "subdisplay tooltip cover", new AuctionTelling(auctionWith(base.sale(), "cover", Math.nextUp(base.sale().cover())), bidders, money), false, false);
+            probe.tell(dust);
+            for (double width : new double[]{720.625, 877.3, 420, 1153.75}) {
+                int paints = bench.repaints(probe.kept);
+                int[] before = auctionChartPixels(probe.kept);
+                probe.width = width;
+                probe.layout(probe.kept, probe.root);
+                int[] fresh = auctionChartPixels(probe.fresh(dust));
+                check("AU1 resize to " + width + " changes fresh pixels and repaints", !java.util.Arrays.equals(before, fresh) && bench.repaints(probe.kept) > paints);
+                check("AU1 resize to " + width + " uses latest quiet inputs and equals fresh exactly", java.util.Arrays.equals(auctionChartPixels(probe.kept), fresh));
+                int quiet = bench.repaints(probe.kept);
+                probe.tell(dust);
+                check("AU1 telling after resize to " + width + " is quiet", bench.repaints(probe.kept) == quiet);
+            }
+            return null;
+        });
+    }
+
+    /** SFP1: invoke the actual row and its caption in a Kept draw; power revenue is work with no Good to dereference. */
+    static void sectorOutputRows(KeptBench bench) throws Exception {
+        System.out.println("\n--- SFP1: the actual power/work output rows and captions ---");
+        fx(() -> {
+            Object ui = healthcareField(bench, "ui"), screen = healthcareField(ui, "sectorScreen");
+            Class<?> type = screen.getClass(), poolType = Class.forName("ham.citybuildersim.ui.Kept$Pool");
+            java.lang.reflect.Method row = type.getDeclaredMethod("outputRow", SectorFlow.Out.class, SectorFlow.Flow.class);
+            java.lang.reflect.Method money = type.getDeclaredMethod("m", double.class);
+            java.lang.reflect.Constructor<?> pool = poolType.getDeclaredConstructor();
+            java.lang.reflect.Method draw = Class.forName("ham.citybuildersim.ui.Kept").getDeclaredMethod("draw", poolType, Runnable.class);
+            row.setAccessible(true); money.setAccessible(true); pool.setAccessible(true); draw.setAccessible(true);
+            SectorFlow.Out power = new SectorFlow.Out(null, "Power sold to the grid", Double.NaN, Double.NaN, 0, 0, 0, 0, 0, Double.NaN, 12345.678, 987.654, Double.NaN, Double.NaN);
+            SectorFlow.Out work = new SectorFlow.Out(null, "Building work billed", Double.NaN, Double.NaN, 0, 0, 0, 0, 0, Double.NaN, 7654.321, 0, Double.NaN, Double.NaN);
+            SectorFlow.Flow flow = new SectorFlow.Flow(null, List.of(), List.of(power, work), null, true, null, Double.NaN, Double.NaN);
+            Pane[] rows = new Pane[flow.outputs().size()];
+            draw.invoke(null, pool.newInstance(), (Runnable) () -> {
+                try { for (int i = 0; i < rows.length; i++) rows[i] = (Pane) row.invoke(screen, flow.outputs().get(i), flow); }
+                catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+            });
+            for (int i = 0; i < rows.length; i++) {
+                SectorFlow.Out output = flow.outputs().get(i);
+                List<String> words = auctionWords(rows[i].getChildren().get(0));
+                String caption = ((javafx.scene.control.Label) rows[i].getChildren().get(rows[i].getChildren().size() - 1)).getText();
+                check("SFP1 " + output.name() + ": actual output row shows that Out's own name and money", output.good() == null && output.money() > 0
+                        && words.contains(output.name()) && words.contains((String) money.invoke(null, output.money())));
+                check("SFP1 " + output.name() + ": actual row keeps its caption", caption.equals(i == 0 ? power.name() : "billed: work, not a good"));
+            }
+            return null;
+        });
     }
 
     /* ----- the count-up (65) ----- */
