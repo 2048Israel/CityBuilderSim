@@ -10,5 +10,6 @@ money destroyed. The regression causes a peg break and foreign debt revaluation,
 with full and short reserves, and retains the later callable-history control.
 Native reload continuations matched to the cent within ReloadCheck's tolerance;
 the save format is unchanged.
+The 80-run ensemble passed all 10 hard money and findings criteria.
 ## known-reds
 LongPlaytest | industry stands farther out than the homes | CL7 | 2026-12-02 | Existing industry-ring layout class: at m2400 industry 48.36 km, homes 43.36 km, outer kinds 47.72 km. No money or window finding; the complete run is known-red-only.
