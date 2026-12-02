@@ -120,6 +120,29 @@ or 20 minutes without a measurement. A check that cannot fit is left unstarted
 and explicitly recorded for after the boot. ForeignCheck can instead remain
 in the required ALL dry run; no incomplete run is reported as passed.
 
+On the merged source, `--fast` passed again (compile 127 s, regenerated indexes,
+Stale 0 firm findings). Those generated files and the bank-check record are
+committed and pushed in `4778262bc`.
+
+**LongPlaytest completed, exit 3, existing known red only.** Main play funded
+and audited **2404 months**. No money or window failure was reported. Its
+default-policy summary records **0 collateral margin calls, 0 called repayment,
+0 deferred and 0 months over repriced collateral**; these counters are not
+claimed as evidence that this policy caused the fall. The three BankRulesCheck
+fixtures do cause it. The required 80-policy/seed ensemble remains after the
+stranger's SHIP.
+
+The one main-play finding at m2400 is **CL7**, `industry stands farther out than
+the homes`: industry 48.36 km, homes 43.36 km, outer kinds 47.72 km. This is the
+existing industry-ring layout class already named by the common known-reds
+record and still queued as CL7, not a money or bank-window finding. It is also
+named in this ship file; the known-reds parser passes. No finding was removed
+or tolerance changed. The money fixtures also completed without a new red;
+the outer runner judged the entire harness known-red-only. Full log
+`target/WM2-LongPlaytest.log`, runner `target/WM2-LongPlaytest.txt`.
+The runner used the laptop at 81% committed because the box had the nightly,
+UX17 gate and SFP1 reservation; GB7 made the choice under its 85% admission rule.
+
 ## For the manual
 
 The central bank calls a shortfall caused by the month's foreign repricing in
