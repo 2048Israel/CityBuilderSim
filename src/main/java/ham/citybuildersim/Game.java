@@ -15318,10 +15318,6 @@ public class Game {
 
         lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);
         lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);
-        // Declared (0.7.14): the valuation a resolution wiped off the world's
-        // shares is a month's, whether the month's or a press's before it.
-        ownersWipedAbroadThisMonth = 0;
-
         /*
          * ...AND THE SAME MONTH, READ AS A BALANCE OF PAYMENTS.
          *
@@ -15483,6 +15479,17 @@ public class Game {
                 debtManager.neutralRate(),
                 debtManager.holdingPath(priceIndex.hasRate() ? priceIndex.ruleInflation() : target));   // at what the rule reads, the core (ASH2), on its path (ASH2-H)
         handOnExpectations();
+
+        // WM2: foreign repricing (and the index/rule it hands on) can lower
+        // the window's collateral after the settle the currency's audit read.
+        // Call it in this month, without a second interest bill or foreign
+        // refinancing: repayment destroys domestic money, crossing no city edge.
+        centralBank.settleWindow(bank.windowFunding());
+        lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);
+        lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);
+        // Declared by BOTH strikes (0.7.14): retain the month's valuation
+        // until the final audit has read it, including a resolution before a press.
+        ownersWipedAbroadThisMonth = 0;
 
         // A year of the rate, so next year can tell a drift from a run.
         rateHistory[month % 12] = foreign.getRate();
