@@ -400,8 +400,39 @@ standing Police and an inadmissible ask; those premise failures are
 retained, never counted as model reds. The final fixture founds without
 Police and uses a permitted real sale with unchanged policy. Exact run
 source, owner patch, compile/suite output and diagnostics are under
-`SW3-verify/target/sw3-verify/late-funding-*`. Green full-owner validation
-and an isolated removal of the new final-round call follow this mend.
+`SW3-verify/target/sw3-verify/late-funding-*`.
+
+On `c6846d8ef`, full AskProceedsCheck exits 0 (compile 124 s; the laptop
+waits at 85% admission while UX11's dry run holds the box). The formerly
+red section closes Water and orders one Police Station for 1925.447081,
+cash 2436.459384 to 511.012303. It borrows nothing more and principal stays
+1949.488311. All existing owner checks and the independent monetary
+assertions pass. Maps regenerate; Stale is zero firm / 219 soft. The
+complete output is archived in `target/sw3/reviewfinal-AskProceedsCheck/`.
+The helper's isolated removal of only the new final-round call now checks
+that this guard is independently red; it leaves the initial release stage
+and its funding rules intact.
+
+The same serial sequence passes full AutoBuildCheck (413 s on the laptop,
+including an admission hold) and HeldQuotesCheck (the box, back in 34 s).
+Both exit 0, with Stale zero firm / 219 soft. PowerWiresCheck then exits 4
+and the sequence stops: new reds include frontier contiguity, timing and
+promise premises, and the cancelled-grid comparison. Its complete owner,
+suite and batch outputs are kept under
+`target/sw3/reviewfinal-PowerWiresCheck/`. A helper diagnoses unchanged
+owner fixtures against current main before any mend or law restatement;
+none is silently accepted or passed as a global known red. Telemetry
+remains paused for that diagnosis.
+
+At 20:19 the orchestrator tightens admission: no new laptop JVM until
+committed memory reads strictly under 80%; an active run may finish.
+Future local check starts use that guard, and named harnesses use the box
+when available. The active PowerWires call finishes before any new call.
+The wrapper for future calls is replaced atomically, preserving the open
+old script's contents rather than editing its live inode. All model
+source remains committed and no other session's process is stopped.
+UX11 ships interface-only as main `73ec4f53b`, 0.9.248; it has no trace
+change and is merged at the next safe boundary, after this sequence ends.
 
 ★ Keep the actual advance and the player's order unchanged. The three
 broader defects are explicit Queued rows in the ship file, each with a
