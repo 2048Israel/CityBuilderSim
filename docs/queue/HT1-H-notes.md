@@ -1204,8 +1204,14 @@ Stale77.1823%. Receipts: `target/ht1-h/merge249-fast.log`, `.exit`,
 0eef012a5 plus main62a04e49b. Controller Bash1181476, timeout1181507,
 Maven1181819, Maps1182327 and Stale1182405 are ended historical IDs;
 tool session93524 ended0. No native suite was started by this fast call.
-Commit merge/indexes/notes together, recompute the committed pick and push.
-No ensemble, version or dry run.
+The committed merge is `29df28d39`, pushed. Its committed pick is59 of292;
+review floor "not needed - no money, saves or threading in the diff". The
+explicit stranger review is still required. No ensemble, version or dry run.
+The root's target-only coverage audit matches all69 unique registry keys
+exactly (missing0/surplus0). Refreshed transfer draft has23 rows:21 still-open
+original keys, one genuine RTS1 reassignment and the extra Kept search-growth
+finding. It is only coverage preparation, not a decision to leave those rows
+or a readiness claim; remaining proofs may reduce it.
 
 ### UX11 interface main integration — 0.9.248
 
