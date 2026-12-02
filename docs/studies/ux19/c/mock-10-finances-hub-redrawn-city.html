@@ -1,0 +1,99 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 10: Finances redrawn as the city's balance sheet, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.bs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bs .colh { display: flex; align-items: baseline; justify-content: space-between; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: var(--soft); margin-bottom: 5px; }
+.bs .colh b { font-family: PlexMono; font-size: 17px; letter-spacing: 0; color: var(--text); font-weight: 500; }
+.stack { height: 236px; display: flex; flex-direction: column; gap: 2px; }
+.blk { border-radius: 5px; position: relative; display: flex; align-items: center; gap: 7px; padding: 0 9px; font-size: 11.5px; overflow: visible; cursor: pointer; }
+.blk b { font-weight: 600; } .blk .mono { margin-left: auto; font-size: 12px; }
+.blk.thin { padding: 0; } .blk.thin .lab { position: absolute; left: 0; right: 0; top: -1px; transform: translateY(-100%); display: flex; gap: 6px; font-size: 10.5px; color: var(--soft); }
+.hole { background: repeating-linear-gradient(135deg, rgba(248,81,73,.30) 0 6px, rgba(248,81,73,.12) 6px 12px); border: 1.5px dashed #b0453f; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 12px; }
+.hole .mono { margin: 0; font-size: 20px; color: #ff9b94; } .hole small { color: #ffb3ad; font-size: 10.5px; }
+.empty { border: 1.5px dashed #33506f; background: transparent; color: var(--soft); height: 26px; flex: none; }
+.acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.act { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 9px 10px; }
+.act .ah { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; }
+.act .av { font-family: PlexMono; font-size: 15px; margin-top: 5px; } .act .al { font-size: 10px; color: var(--soft); line-height: 1.25; }
+.away { display: flex; gap: 8px; }
+.away div { flex: 1; display: flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 8px; border: 1px dashed #33506f; font-size: 11px; color: var(--soft); }
+.away b { color: var(--text); font-weight: 600; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'finances', showNeeds: true, needsList: NEEDS_CITY, alerts: MARKS_CITY, groundX: 600 });
+
+// The city's own balance sheet, 172 and 176 (wide), as carried: owes $6.41M in four lines; owns $435k in the treasury and an empty fund.
+const H = 236, TOT = 6040;
+const px = v => Math.round(v / TOT * H);
+const LINES = [['GLOBE', '#8b6fe0', '8.88% US$ bond, Oct 2113', 60.3]];
+const owes = LINES.map(([ic, c, n, v]) => px(v) < 14
+  ? `<div class="blk thin" style="height:${Math.max(4, px(v))}px;background:${c};margin-top:16px"><div class="lab">${icon(ic, 12, '#b9a6f5')} ${n} <span class="mono" style="margin-left:auto;color:#e6edf3">$${v}B</span></div></div>`
+  : `<div class="blk" style="height:${px(v) - 2}px;background:${c}">${icon(ic, 14, '#dce9f7')}<b>${n}</b><span class="mono">$${v >= 1 ? v.toFixed(2) + 'M' : (v * 1000).toFixed(0) + 'k'}</span></div>`).join('');
+
+const band = `<div style="position:relative;height:10px;display:flex;gap:2px;margin:18px 0 16px">
+  <i style="flex:12;background:#2c6b39;border-radius:5px 0 0 5px"></i><i style="flex:13;background:#7a6220"></i><i style="flex:25;background:#7a2c28;border-radius:0 5px 5px 0"></i>
+  <span style="position:absolute;left:calc(2.8% - 2px);top:-5px;width:4px;height:20px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5)"></span>
+  <em style="position:absolute;left:24%;bottom:-15px;transform:translateX(-50%);font-size:9.5px;font-style:normal;color:#5f7189">12%</em>
+  <em style="position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:9.5px;font-style:normal;color:#5f7189">25%</em>
+  <em style="position:absolute;left:12%;top:-16px;transform:translateX(-50%);font-size:9.5px;font-style:normal;color:#7ee08f">comfortable</em>
+  <em style="position:absolute;left:37%;top:-16px;transform:translateX(-50%);font-size:9.5px;font-style:normal;color:#f0c860">felt</em>
+  <em style="position:absolute;left:80%;top:-16px;transform:translateX(-50%);font-size:9.5px;font-style:normal;color:#ff9b94">constrained</em></div>`;
+
+const LAD = [['2100', 2.69], ['01', 5.39], ['02', 5.39], ['03', 5.39], ['04', 5.39], ['05', 5.39], ['06', 5.39], ['07', 5.39], ['08', 5.39], ['09', 5.39], ['10', 5.39], ['2111', 5.39]];
+const ladder = `<div class="ladder" style="height:66px;padding-top:14px">${LAD.map(([y, v], i) => `<div class="c ${i === 11 ? 'hi' : ''}"><b>${i === 0 || i === 1 ? '$' + v + 'B' : ''}</b>
+  <i style="height:${v / 5.39 * 46}px"></i></div>`).join('')}
+  <div class="c"><b>$70.6B</b><i class="later" style="height:46px"></i></div></div>
+  <div class="years">${LAD.map(([y]) => `<span>${y}</span>`).join('')}<span>later</span></div>`;
+
+document.body.insertAdjacentHTML('beforeend', panel(['Finances'], `
+  <div id="s1" class="card" style="padding:11px 14px 12px">
+    <div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:9px">
+      <div class="sec" style="margin:0">${icon('SCALES', 14, M)} What the city owns, and what it owes</div>
+      <span class="seg s" style="width:170px;display:inline-flex"><div class="on">By line</div><div>By holder</div></span></div>
+    <div class="bs">
+      <div><div class="colh">Owns <b>$6.04T</b></div>
+        <div class="stack">
+          <div class="blk" style="height:${px(4280) - 2}px;background:#2a7a5a;flex:none">${icon('COIN', 14, '#d8f5e6')}<b>The treasury</b><span class="mono">$4.28T</span></div>
+          <div class="blk" style="flex:1;background:#1e4f86;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px"><div class="row" style="gap:7px;width:100%">${icon('SAFE', 14, '#dce9f7')}<b>The city's fund</b><span class="mono" style="margin-left:auto">$1.76T</span></div><small style="color:#c9d6e3;font-size:10px">73% of it one company · paid the treasury $5.26B</small></div></div></div>
+      <div><div class="colh">Owes <b>$60.3B</b></div>
+        <div class="stack">${owes}<div class="blk hole" style="flex:1;margin-top:4px;background:repeating-linear-gradient(135deg, rgba(63,185,80,.22) 0 6px, rgba(63,185,80,.08) 6px 12px);border-color:#2c6b39"><span class="mono" style="color:#7ee08f">+$4.22T</span><small style="color:#a6e8b1">net: the treasury less what is owed · debt 4.9% of GDP</small><small style="color:#a6e8b1;margin-top:3px">and the fund's $1.76T on top</small></div></div></div></div>
+    <div class="mini" style="margin-top:7px">As carried; at face $60.7B, worth today $121B. Owns is the treasury and the fund's worth, a new figure (UX22). A block opens its page.</div>
+  </div>
+
+  <div id="s2" class="verdict good" style="padding:10px 14px 10px">
+    <div style="flex:1"><div class="row" style="justify-content:space-between;align-items:baseline"><div class="vt">The coupon takes 1.4% of the month's take</div><span class="tag good">comfortable</span></div>
+      ${band}
+      <div class="vs" style="margin-top:0">$449M in cash next month: one piece of paper, a dollar bond to 2113</div></div></div>
+
+  <div id="s3" class="group">
+    <div class="sec">What you can do</div>
+    <div class="acts">
+      <div class="act">${'<div class="ah">' + icon('HOMES', 15, M) + ' Borrow at home</div>'}<div class="av">1.00%</div><div class="al">a 10-year bond at fair</div></div>
+      <div class="act">${'<div class="ah">' + icon('GLOBE', 15, M) + ' Borrow abroad</div>'}<div class="av">0.40%</div><div class="al">in dollars, the window open</div></div>
+      <div class="act">${'<div class="ah">' + icon('ROLL', 15, M) + ' Buy back</div>'}<div class="av bad">-$60.7B</div><div class="al">closing it at fair books a loss</div></div>
+      <div class="act">${'<div class="ah">' + icon('SAFE', 15, M) + ' The fund</div>'}<div class="av">$1.76T</div><div class="al">paid $5.26B to the treasury</div></div></div>
+  </div>
+
+  <div id="s4" class="card" style="padding:9px 12px 8px">
+    <div class="sec">What falls due <span>coupons and principal, a year</span><span class="r">$133B still to pay</span></div>
+    ${ladder}
+    <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+      <span class="mini" style="margin-right:4px">rules in force:</span>${pchip('rolls as the same structure', 'k', 'ROLL')}${pchip('takes fair + 1 pt', 'k', 'CEILING')}${pchip('bank failures automatic', 'k', 'LIFEBUOY')}</div>
+  </div>
+
+  <div id="s5" class="away">
+    <div>${icon('BANKNOTE', 15, SOFT)}<span><b>Money</b> is the central bank's now · $9.66T</span></div>
+    <div>${icon('CANDLES', 15, SOFT)}<span><b>The bond market</b> is the Bank's now · $83.6B</span></div></div>
+`, { wide: true }));
+
+document.body.insertAdjacentHTML('beforeend', `
+${note(1052, 120, '<b>1 · The same balance sheet, the other way up:</b> the treasury and the fund, $6.04T, against one dollar bond; the gap green on the owing side at its net, +$4.22T. The fund’s block says what the eye should know of it: one company is 73% of it.')}
+${note(1052, 262, '<b>2 · The same band, calm:</b> 1.4% is comfortable, so green.')}
+${note(1052, 334, '<b>3 · The doors read the city:</b> the buyback says what closing the one bond would book, a $60.7B loss at fair, red as the book has it.')}
+${note(1052, 420, '<b>4 · What falls due:</b> eleven even years of coupon, the face in 2113.')}
+${note(1052, 990, '<b>UX19C mockup 10 · Finances, redrawn, on the big city (★, the same design).</b> Month 2,406, on 0.9.253: 061, 172 and 176. Drawn on both cities: the hub is where the eye lands.', 'pick')}
+`);
+rings([['#s1', 1], ['#s2', 2], ['#s3', 3], ['#s4', 4]]);
+</script></body></html>
