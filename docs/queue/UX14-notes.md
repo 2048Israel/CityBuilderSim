@@ -36,7 +36,22 @@ That focused run passed on 0.9.250: both surfaces issued 18.0 face in model unit
 
 The new Fill it assertion exposed a bench routing error: the cap control is a Button with an action, while the finder climbed to the card's consuming mouse handler. The finder now fires the real Button action; the cap-mode assertion is unchanged.
 
-At 02:47 Halifax on December 2, checks wait for capacity: committed memory has remained above 80% (83.7% on the last reading), the stricter limit in this batch's “What must hold”; no new JVM was started above it. The gate box reports gate DM5, the nightly, and SFP1's reservation. The last focused run's money refusal is fixed in source but awaits rerun. No ship file exists and this is not a mends/ready candidate.
+★ Wing changes redraw the frame immediately, so B's quick-build door appears beside zoom without waiting for a month. Lens and quick-build doors on a wide page bring the plain map and their card forward. Short palettes take their content's height up to 474 px and stand beside zoom; finance cards remain above the right wing. The quick palette's tile count uses its own width even when the shell is folded. Actual handlers cover B's palette and the wide-page route.
+
+## Mutation proofs
+
+The four source mutations were run separately through named batch-check calls, then restored byte for byte. Each compiled and exited 4 for the intended NEW assertions; none failed compilation or infrastructure. The kept artifacts are `target/UX14-mutations/`.
+
+| Mutation | Finding |
+|---|---|
+| Crown 110 → 120 | Section 6: six crown/shoulder failures, at 1920, 1536 and 1024, both on the ground and beside Build. |
+| Getter and displayed debt/GDP +0.05 | Section 7: raw and rendered getter assertions fail at months 19 and 20 (four failures). |
+| Borrow opens the page instead of the ticket | Section 8: the ticket-destination assertion fails; dependent missing-ticket/booking failures follow, as expected. |
+| Left preference defaults to debt | FrameCheck's UX14 section: default A and settings-without-console-keys fail (two failures). |
+
+The final instrument wording, populated card, typed controls, compact palettes and wide-page shortcut passed the focused run after the last mends. Full Kept, timing and picked checks follow on the restored tree. No timing budget, conservation check or save check was raised or weakened.
+
+At 02:47 Halifax on December 2, checks waited for capacity: committed memory had remained above 80% (83.7% on the last reading), the stricter limit in this batch's “What must hold”; no hand-started JVM or check call was launched above it. The gate box reported gate DM5, the nightly, and SFP1's reservation. The last focused run's money refusal was fixed in source but awaited rerun. No ship file existed at that checkpoint.
 
 Resumed at 03:12 on the orchestrator's main-update mail. Merged origin/main 222cb4ea1 (0.9.250, DM5) cleanly in 7b1a62ffa; only generated documents were dirty, and their prior diff was kept in `target/UX14-pre-DM5-maps.patch` before restoring them for the merge. Committed memory fell to 75.7%; the next focused run started at 77.9%. The map placement correction is on the branch before the remaining checks.
 
@@ -49,3 +64,5 @@ One foreground helper compared the brief against main (15-line report), implemen
 ## For the manual
 
 Describe the crowned console, its fold handle and independent wing settings; quick placement and recent orders; debt/GDP, Borrow's ticket, buyback and rollover directly over the map; lenses beside zoom. The manual itself is outside this batch.
+
+Each wing's ⋯ chooses its contents; debt and gauges also offer figure selection. Preferences follow the application rather than a city save. The debt card distinguishes coupon wording from issue yield, including discount bills, floating margins and real coupons. The implementation pictures are in `docs/studies/ux14/pictures/`.
