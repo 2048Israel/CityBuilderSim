@@ -710,6 +710,13 @@ adds its line here, not in `CLAUDE.md`.
                                    the finished years' tables for the history, an immutable snapshot
                                    published through a volatile for the screens (it is TradeLanes.Feed),
                                    and the save's State
+        TradeFoot.java             the partners' month against the balance of payments' month (batch TPF1,
+                                   built in MTI1, 2026-12-02): per side, PartnerTrade's month, what was
+                                   traded after the statements' strike, what the accounts took late of last
+                                   month, the services no nation is named for and the city's own goods in
+                                   both, against ForeignAccounts' month, the bridge to the cent. Read
+                                   between months; held by PartnersCheck 9 and LongPlaytest's TPF1 and
+                                   MTI1 section on the young town and the big city
         TradeLanes.java            the city's trade as routes on the map, without the toolkit (batch WN3,
                                    slice C; docs/studies/spec-nations.md 8, board 1): the partners over
                                    MIN_LANE as a tree of great-circle lanes from the city, a partner joining
