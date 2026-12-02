@@ -1,0 +1,104 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 16: a sector's money as a Sankey, The books' Picture view (the young town's food mills)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.vsw { display: flex; background: var(--control); border: 1px solid var(--control-edge); border-radius: 8px; padding: 2px; }
+.vsw div { padding: 4px 12px; border-radius: 6px; font-size: 12px; color: var(--soft); display: flex; align-items: center; gap: 5px; }
+.vsw div.on { background: #33202b; color: var(--text); box-shadow: inset 0 0 0 1px var(--building); }
+.wf { display: grid; grid-template-columns: 128px 1fr 64px; align-items: center; row-gap: 3px; font-size: 11.5px; }
+.wf .lb { color: #c9d4e0; white-space: nowrap; } .wf .lb.sub { font-weight: 600; color: var(--text); }
+.wf .tr { position: relative; height: 13px; }
+.wf .tr i { position: absolute; top: 0; height: 13px; border-radius: 2px; }
+.wf .fg { text-align: right; font-family: PlexMono; font-size: 11px; white-space: nowrap; }
+.sbar { display: flex; height: 16px; border-radius: 4px; overflow: hidden; }
+.sbar i { display: block; height: 100%; }
+.lg { display: flex; flex-wrap: wrap; gap: 3px 11px; font-size: 10.5px; color: var(--soft); margin-top: 4px; }
+.lg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.lg b { color: #c9d4e0; font-weight: 500; font-family: PlexMono; }
+.stl { font-size: 11px; color: var(--accent, #79b8ff); white-space: nowrap; }
+.pr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
+.pr div { background: #ffffff08; border-radius: 6px; padding: 4px 7px; font-size: 10.5px; color: var(--soft); }
+.pr b { display: block; font-family: PlexMono; font-size: 13px; color: var(--text); font-weight: 500; }
+.colh { position: relative; height: 12px; font-size: 9.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--spent); }
+.colh span { position: absolute; top: 0; white-space: nowrap; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script><script src="lib/sankey.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN19, on: 'sectors', showNeeds: true, needsList: NEEDS_TOWN19, alerts: MARKS_TOWN19, groundX: 400 });
+toneStrip();
+const FC = FAM.food[1];
+const IN = '#5aa9ff', COST = '#e3956d', PROF = '#3fb950', ABR = '#7d8ea3', CIT = '#2ec4b6';
+
+// The young town's Industry, July 1909 (month 115), $k. Every figure is a row the model keeps:
+//   where it came from: SectorFlow.Out's moneyAbroad and moneyHome by good; the statement's "Sales tax refunded".
+//   the costs and the profit: SectorStatements.income's rows (mockup 7).
+//   who got it: SectorFlow.In's moneyAbroad / moneyHome (the inputs); wages; the city's water and taxes; Construction's
+//   repairs; the cash flows' "Paid to its shareholders" and "Its own shares bought back"; kept, the profit less those two.
+const money = sankey({ w: 506, h: 330, x: [92, 182, 278, 392], gap: 9, minPx: 2, nodes: [
+  { id: 'bread', col: 0, color: IN, label: 'Bread, shipped', sub: '$35.2k', side: 'l' },
+  { id: 'bakery', col: 0, color: IN, label: 'Bakery goods', sub: 'shipped $35.0k', side: 'l' },
+  { id: 'town', col: 0, color: CIT, label: 'Sold in the town', sub: '$1.02k', side: 'l' },
+  { id: 'refund', col: 0, color: '#9fb0c3', label: 'Sales tax', sub: 'refunded $99', side: 'l' },
+  { id: 'rev', col: 1, color: IN, label: 'Revenue $71.3k', side: 't', bold: true },
+  { id: 'cos', col: 2, color: COST, label: 'Cost of sales', sub: '$19.4k' },
+  { id: 'wages', col: 2, color: COST, label: 'Wages', sub: '$5.97k' },
+  { id: 'wr', col: 2, color: COST, label: 'Water, repairs', sub: '$1.19k' },
+  { id: 'ptax', col: 2, color: COST, label: 'Property tax', sub: '$1.41k' },
+  { id: 'btax', col: 2, color: COST, label: 'Business tax', sub: '$6.51k' },
+  { id: 'profit', col: 2, color: PROF, label: 'Profit', sub: '$36.9k', bold: true },
+  { id: 'abroad', col: 3, color: ABR, label: 'Abroad', sub: '$18.8k' },
+  { id: 'firms', col: 3, color: CIT, label: "The town's firms", sub: '$1.67k' },
+  { id: 'workers', col: 3, color: CIT, label: 'Its workers', sub: '$5.97k' },
+  { id: 'city', col: 3, color: '#e3b341', label: 'The city', sub: '$8.03k' },
+  { id: 'div', col: 3, color: PROF, label: 'Paid out', sub: '$14.0k' },
+  { id: 'back', col: 3, color: PROF, label: 'Shares bought back', sub: '$9.64k' },
+  { id: 'kept', col: 3, color: PROF, label: 'Kept', sub: '$13.2k', bold: true }],
+  links: [
+  { s: 'bread', t: 'rev', v: 35.24 }, { s: 'bakery', t: 'rev', v: 34.97 }, { s: 'town', t: 'rev', v: 1.02 }, { s: 'refund', t: 'rev', v: 0.099 },
+  { s: 'rev', t: 'cos', v: 19.379, color: COST }, { s: 'rev', t: 'wages', v: 5.970, color: COST }, { s: 'rev', t: 'wr', v: 1.185, color: COST },
+  { s: 'rev', t: 'ptax', v: 1.405, color: COST }, { s: 'rev', t: 'btax', v: 6.508, color: COST }, { s: 'rev', t: 'profit', v: 36.876, color: PROF },
+  { s: 'cos', t: 'abroad', v: 18.78 }, { s: 'cos', t: 'firms', v: 0.60 }, { s: 'wages', t: 'workers', v: 5.970 },
+  { s: 'wr', t: 'firms', v: 1.069 }, { s: 'wr', t: 'city', v: 0.116 }, { s: 'ptax', t: 'city', v: 1.405 }, { s: 'btax', t: 'city', v: 6.508 },
+  { s: 'profit', t: 'div', v: 14.014 }, { s: 'profit', t: 'back', v: 9.637 }, { s: 'profit', t: 'kept', v: 13.225 }] });
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Sectors', 'Industry · food mills', 'The books'])}
+  <div class="body" style="gap:8px">
+    <div class="ptabs"><div>${icon('OVERVIEW', 14)} The month</div><div class="on">${icon('PAPER', 14)} The books</div><div>${icon('POPULATION', 14)} Investors</div></div>
+    <div id="s1" class="row" style="gap:8px"><div class="vsw"><div class="on">${icon('OVERVIEW', 13)} Picture</div><div>${icon('PAPER', 13)} Statement</div></div>
+      <span style="flex:1"></span><span class="small">July 1909</span></div>
+
+    <div id="s2" class="card" style="padding:8px 12px">
+      <div class="row" style="margin-bottom:5px"><div class="h" style="flex:1">July's money <span>where it came from, where it went · 51.8¢ of each dollar its profit</span></div><span class="stl">Profit or loss ›</span></div>
+      <div class="colh"><span style="right:414px">it sold</span><span style="left:166px">it took</span><span style="left:278px">its costs, its profit</span><span style="right:0">who got it</span></div>
+      <div id="sk" style="margin-top:20px">${money}</div>
+      <div class="small" style="margin-top:7px;line-height:1.4">the town's firms: Agriculture's crops $430, Freight's haulage $170, Construction's repairs $1.07k · no rent: it owns its ground · outside the trading result, +$364 (the coupons on its bonds), not drawn</div></div>
+
+    <div id="s3" class="card" style="padding:8px 12px">
+      <div class="row" style="margin-bottom:6px"><div class="h" style="flex:1">What it owns, and whose it is <span>$1.38M at the close</span></div><span class="stl">Financial position ›</span></div>
+      <div class="small" style="margin-bottom:2px">owns</div>
+      <div class="sbar"><i style="width:79.2%;background:#a78bfa"></i><i style="width:12.5%;background:#2ec4b6"></i><i style="width:3.9%;background:#5aa9ff"></i><i style="width:2.5%;background:#bdaa65"></i><i style="width:1.8%;background:#e3956d"></i><i style="width:.2%;background:#9fb0c3"></i></div>
+      <div class="lg"><span><i style="background:#a78bfa"></i>buildings <b>$1.09M</b></span><span><i style="background:#2ec4b6"></i>cash <b>$172k</b></span><span><i style="background:#5aa9ff"></i>bonds <b>$53.2k</b></span>
+        <span><i style="background:#bdaa65"></i>land <b>$34.5k</b></span><span><i style="background:#e3956d"></i>stock <b>$24.1k</b></span><span><i style="background:#9fb0c3"></i>abroad <b>$2.1k</b></span></div>
+      <div class="small" style="margin:7px 0 2px">owes, and its owners' part</div>
+      <div class="sbar"><i style="width:100%;background:#3fb950"></i></div>
+      <div class="lg"><span><i style="background:#3fb950"></i>its owners' equity <b>$1.38M</b></span><span>owes nothing</span><span class="good">+$15.5k on June</span></div>
+      <div class="pr"><div>return on equity<b>32.4%</b>a year</div><div>debt to equity<b>0.00</b></div><div>could borrow at<b>12.81%</b></div></div></div>
+
+    <div id="s4" class="card" style="padding:8px 12px">
+      <div class="row" style="margin-bottom:6px"><div class="h" style="flex:1">Cash: where it went <span>$168.2k at the start</span></div><span class="stl">Cash flows ›</span></div>
+      <div class="wf" style="grid-template-columns:128px 1fr 64px">
+        ${(() => { const ok = '#3fb950', M = 210, Y = v => v / M * 100, s = (lb, a, b, c, sb, fg) => `<div class="lb ${sb ? 'sub' : ''}">${lb}</div><div class="tr"><i style="left:${Y(Math.min(a, b))}%;width:${Math.max(.6, Y(Math.abs(b - a)))}%;background:${c}"></i></div><div class="fg">${fg}</div>`;
+          return s('At the start', 0, 168.23, '#9fb0c3', true, '$168.2k') + s('From trading', 168.23, 205.47, ok, false, '+$37.2k') + s('Bonds bought', 205.47, 195.43, '#e3b341', false, '−$10.0k')
+            + s('To its owners', 195.43, 171.77, '#e3b341', false, '−$23.7k') + s('At the end', 0, 171.77, '#9fb0c3', true, '$171.8k'); })()}</div></div>
+  </div></div>
+`);
+pins([['s1', 1], ['s2', 2], ['s3', 3], ['s4', 4]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(660, 120, '<b>1 · The Picture, one click from the Statement</b> (mockup 7), as Jerus asked: the money as a Sankey, on top.') +
+  note(660, 196, '<b>2 · The month\'s money as a Sankey, left to right:</b> what it sold, abroad and in the town; the revenue; the statement\'s costs and its profit; and who got each dollar: abroad, the town\'s firms, its workers, the city, its owners, and what it kept. Each band is as wide as its figure; a band under 2 px is drawn at 2 px. It replaces mockup 8\'s waterfall.') +
+  note(660, 352, '<b>Every figure is one the model keeps:</b> SectorFlow\'s sales and purchases by good, abroad and at home, and SectorStatements\' rows. Two need a new getter, so the screen sums nothing: who got each cost, and what it kept (the profit less what it paid out and bought back). UX21 names them: <span class="mono">SectorMoneyFlow.of(game, sector)</span>, a pure model, its nodes and bands.') +
+  note(660, 536, '<b>3 · 4 · The sheet and the cash bridge stay</b> as mockup 8 drew them.') +
+  note(660, 1000, '<b>UX19B mockup 16 · A sector\'s money as a Sankey, The books\' Picture view.</b> The young town\'s food mills ("Industry"), July 1909, month 115.', 'pick'));
+</script></body></html>
