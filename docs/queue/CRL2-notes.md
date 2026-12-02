@@ -55,6 +55,29 @@ CRL1-notes section 4. Decisions taken by the builder are marked ★.
   `needed - money: Bank.java; saves: +SAVE_FORMAT, +OLDEST_LOADABLE_FORMAT`. Bank's change is a source
   comment; the reserve policy removal and save ordinal guard still receive the requested stranger's review.
   No `--pick` run is started for ALL; its full-suite run belongs to the orchestrator-authorized dry run.
+- `VaultMoneysCheck`: exit 0, including the old exact-dollar expressions and the synthetic mixed holdings.
+- The first `SaveFileCheck` run found two stale boundary-fixture premises: its helper required
+  `floor - 1 == 66` before trying any archived pair, and its exact-below-floor header always read
+  format 66. With floor 68, both fail. The actual refusal-without-rewrite assertion passed.
+  A helper traced the identical code and archive on main; no loader defect or absent-file exception.
+  The initial red is kept in `target/CRL2-SaveFileCheck-suite.txt`.
+
+### The genuine format-67 boundary ★
+
+★ Preserve all format-62–66 bytes, hash/schema assertions and fresh/running refusal guards; their
+law is that format 66 is below the loadable floor. Add the genuine format-67 boundary rather than
+relabel a new save. `ReserveFormat67Fixture` ran alone against main `62a04e49b`'s unmodified model,
+pins version 0.9.249, format/floor 67 and old CHOSEN ordinal 3, and verifies seven model class origins.
+It uses scratch slot 10, month 31 (probe city month 19 plus 12), synthetic chosen shares and a native
+purchase. The raw save/history bytes are unchanged, packaged with deterministic gzip and pinned
+hashes in `fixtures/crl2-format67/`; its README and PROVENANCE give commands, source/class hashes,
+origins and the successful producer's actual PID 40996 (77.983% committed; exit 0).
+
+SaveFileCheck adds the format-67 schema/hash/common-refusal case; the exact floor-minus-one header
+reads that pair. ReadPathCheck adds its repeated-read counterpart. The builder reviewed the slice:
+every previous archive and refusal invariant remains; no save, conservation or tolerance is weakened.
+The producer's initial argument/shim attempts produced none of the installed bytes; its final direct
+JDK compile and run exited 0. No producer process remains.
 
 ## Implementation and trace
 

@@ -173,6 +173,7 @@ public class SaveFileCheck {
         assertTrue("HC1 native format61 refusal preserves bytes and the running loaded twin", nativeCard61Refusal(false));
         assertTrue("PW5 format63: native shipped format62 refusal preserves both files and the running loaded twin", nativeGrid62Refusal(false));
         assertTrue("RES3 refuses the genuine shipped format62, format63, format64, format65 and format66 pairs with both files and the running city intact", nativeHousingBoundaryRefusal(false));
+        assertTrue("CRL2 refuses the genuine shipped format67 pair with its old chosen-policy ordinal, both files and the running city intact", nativeReservePolicy67Refusal(false));
         System.out.println("--- UX3: the alerts' months of money through a reform and a save ---");
         assertTrue("a dismissed alert of the treasury's reformed in the middle crosses DataSave and the load path, its two years in the new money", AlertsCheck.saveChecks());
         System.out.println("--- R2c: paid IP service flows cross the save objects ---");
@@ -3394,9 +3395,9 @@ public class SaveFileCheck {
          * player told which build saved it and still opens it. Until 0.7.108
          * the loader refused no older format but the sectors' break, so a bump
          * alone refused nothing. The old city is now the genuine .188
-         * format-60 save/history pair shared with HC1. Separate synthetic
-         * header fixtures still exercise exactly one below the current floor,
-         * the floor itself, a missing build stamp, and a future format.
+         * format-60 save/history pair shared with HC1. A genuine format-67
+         * pair exercises exactly one below the current floor; separate header
+         * fixtures exercise the floor itself, a missing stamp and a future format.
          */
         GameFiles oldest = new GameFiles(root.resolve("oldest"), root.resolve("no-legacy"));
         Files.createDirectories(oldest.saveFile(1).getParent());
@@ -3422,11 +3423,11 @@ public class SaveFileCheck {
                 Files.copy(full.getGameFiles().historyFile(1), oldest.historyFile(slot));
             }
         }
-        // The format-67 boundary is res3-format66's real pair from shipped R6e-rest 0.9.201,
+        // The format-68 boundary is crl2-format67's real pair from shipped main 0.9.249,
         // not today's schema with yesterday's format number pasted onto it.
-        byte[] boundaryBytes = nativeHousingBoundaryBytes("save");
+        byte[] boundaryBytes = nativeReservePolicyBoundaryBytes("save");
         Files.write(oldest.saveFile(10), boundaryBytes);
-        Files.write(oldest.historyFile(10), nativeHousingBoundaryBytes("history"));
+        Files.write(oldest.historyFile(10), nativeReservePolicyBoundaryBytes("history"));
         SaveHeader boundaryHeader = oldest.readHeader(10);
         assertTrue("fixture: exactly one below the floor still reads as an older, unloadable header",
                 boundaryHeader != null && boundaryHeader.getSaveFormat() == GameVersion.OLDEST_LOADABLE_FORMAT - 1
@@ -3672,12 +3673,12 @@ public class SaveFileCheck {
                 "96f979fb5aa13adf36165eb07170410ba9190f2000a553574e982863348637bf");
     }
 
-    static byte[] nativeHousingBoundaryBytes(String name) throws IOException {
-        return nativeFixtureBytes("res3-format66", name);
+    static byte[] nativeReservePolicyBoundaryBytes(String name) throws IOException {
+        return nativeFixtureBytes("crl2-format67", name);
     }
 
     static boolean nativeHousingBoundaryRefusal(boolean readPaths) {
-        return GameVersion.OLDEST_LOADABLE_FORMAT - 1 == 66
+        return 66 < GameVersion.OLDEST_LOADABLE_FORMAT
                 && nativeHousingFixtureRefusal(62, "0.9.191",
                         "4c2d3ae2e2fd4c4168b24446ab06d0f6db158d0a0b71b0a7018a8a621ba8ad0c",
                         "953d14f3113bf858b73f242370fcdb103fe76d818dcf001a6d4384fc8fa87a87", readPaths)
@@ -3692,6 +3693,23 @@ public class SaveFileCheck {
                 && nativeHousingFixtureRefusal(66, "0.9.201",
                         "43f82bba8e92d69fcb0e26625cd23e494af880643adc4201b204dc1374b35166",
                         "9b7a70fdb88856a31c3b1e7926f51bf127590170ac279ae0d5700162ee033dd8", readPaths);
+    }
+
+    /** A native format-67 pair keeps the old CHOSEN ordinal and is refused before either load path applies it. */
+    static boolean nativeReservePolicy67Refusal(boolean readPaths) {
+        try {
+            byte[] save = nativeReservePolicyBoundaryBytes("save"), history = nativeReservePolicyBoundaryBytes("history");
+            var old = com.google.gson.JsonParser.parseString(new String(save, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            var oldHistory = com.google.gson.JsonParser.parseString(new String(history, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            boolean genuine = 67 < GameVersion.OLDEST_LOADABLE_FORMAT && old.get("saveFormat").getAsInt() == 67
+                    && old.get("gameVersion").getAsString().equals("0.9.249")
+                    && old.has("housingMarket") && old.has("homePayIndices") && old.has("usedCarTrade")
+                    && old.getAsJsonArray("foreignAccounts").get(121).getAsInt() == 3
+                    && oldHistory.getAsJsonArray("debtSurveys").size() > 0
+                    && java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(save)).equals("86456e3db73e72135fe10aee8b52a8ca74e7e493f1f535b800a304be4af430f1")
+                    && java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(history)).equals("f1ba459edab2eb40bf0c268af1cd01e3daec481f89ad5acc240c5049b4f62e7d");
+            return genuine && nativePairRefusal(67, "0.9.249", save, history, readPaths);
+        } catch (Exception ex) { ex.printStackTrace(); return false; }
     }
 
     private static boolean nativeHousingFixtureRefusal(int format, String version, String saveHash,
