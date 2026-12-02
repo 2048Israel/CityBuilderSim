@@ -9,6 +9,6 @@ if (-not $Names) { $Names = Get-ChildItem $here -Filter "mock-*.html" | ForEach-
 foreach ($n in $Names) {
   $html = Join-Path $here "$n.html"; $png = Join-Path $here "$n.png"
   $url = "file:///" + ($html -replace '\\', '/')
-  & $edge --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$profile" --window-size=1920,1080 --virtual-time-budget=4000 --screenshot="$png" $url 2>$null | Out-Null
+  & $edge --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files --user-data-dir="$profile" --window-size=1920,1080 --virtual-time-budget=4000 --screenshot="$png" $url 2>$null | Out-Null
   if (Test-Path $png) { "$n.png" } else { "FAILED $n" }
 }
