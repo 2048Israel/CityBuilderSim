@@ -142,21 +142,43 @@ remain OPEN. Historical failed prototype/db backups are not current code.
 
 Current uncommitted Kept source is EARLY-ISSUANCE WIP, SHA256
 d29bb7646e1813bf8ff2b8d57f9a88626ae572db83fd00c4add8e728ff19460b.
-It retains exact tested Note phase and attempts >120 results by121 native
+It retains exact tested Note phase and causes >120 results by121 native
 minimum issues in the fresh early city, then one caused issue in the unchanged
 3-month window. All717 old checks preserved except the verified Note
 comparison; 7oldSearch checks and closed-lot methods remain. Native cash
-guards/source review pass STATICALLY; the source also passes --fast0.
-Funding121/native/mutants remain unproved. Partial native face changes are logged while live IDs/
-query membership remain guarded. No old conservation/save bound changes.
+guards/source review pass statically; the source also passes preboot --fast0.
+At06:18 the FIRST actual candidate native run is STILL ACTIVE. Note isG at
+m1673,362 closed to382open same-month. Search isG at fixedm19–22:121
+normal minimum issues then one native growth issue;124→125 actual query
+hits including LuxuryRetail, no lost keys, all245 cash/contract checksG.
+The full native/wrapper verdict, later reuse/heap and both mutations remain
+PENDING. No old conservation/save bound changes. All11 Kept registry keys
+remain OPEN until their whole proof/three executions; the additional Search
+growth key is outside the69-key ledger.
 
 Read `target/ht1-h/AFTER-BOOT.md`, `kept-early-issue/root-review.md` and
-latest sections before resuming. First full new-source Kept proof is queued
-after boot, then its actual UI/model faults and confirmations; then Bank.
-One SHORT --fast attempt is TERMINAL0 (session39354, own timeoutWin3636);
-no full native before boot. All own jobs/helpers ended. No code
-commit/mended/retired count is earned by static work or cancelled calls.
-(all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
+latest sections before resuming. Main251 merge052 and records76 mergeb9
+are pushed; latest notes checkpoint547 precedes this update. Both root
+candidate calls are ZERO_NATIVE resource races, archived normal-1/normal-2;
+all their jobs ended. Current foreground helper `kept_private251_proof` owns
+session60132 in `target/ht1-h/kept-local80-worktree`, detachedb9, EXACTd29
+plus the reviewed strict80 resource-only runner. AllChecksWindows16368,
+nativeKept33420 started09:55:45Z. Its immutable receipts are
+`kept-early-issue/normal-private-1/`; live native log is in that private
+tree's target/checks. Do not edit its source/env or launch a repeat. Root
+Bank watcher session92239/launcherWindows37532/timeout2068 waits every60s
+for ordinary box availability; currently UX12 dry-run. It will run TWO
+named BankCheck calls (alsoCentral/Young), stopping outside0/3, under
+`resume-baselines/bank-current-calls/`. No Bank native started yet.
+Neither helper nor watcher is terminal; never end with either active.
+Next after whole first native result: separately execute the prepared actual
+Note and staleSearch UI faults, normal confirmation, then final picked run.
+Mutation worktree is separately detachedb9, exactd29+one-line StatementView
+fault+strict80 runner; root reviewed exact3path/env/source fences and
+positive/wrong-harness contexts. It has NOT run. The Search mutant is only
+an artifact. Read `kept-early-issue/root-fault-review.md` and fault-plan.md.
+No code commit/mended/retired count is earned by static/cancelled/resource
+calls or partial native success. ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
 after two earlier greens, and retire none until all three actually pass.
 This saves an extra long run without reducing the proof count. Main HO1
@@ -1611,6 +1633,20 @@ remain; no permission for Bank/final selectors. Dispatch immutable candidate
 to foreground helper `kept_private251_proof`, timeout14400, evidence under
 `kept-early-issue/normal-private-1/`. A successful private native proof still
 does not replace final fresh root/publisher validation.
+
+The private candidate reaches ACTUAL native execution after91s compile:
+normal selector finds UX12 dry-run, then validated local fallback44.7335%.
+Controller session60132, AllChecksWindows16368/nativeKept33420; no hand
+long JVM or resource decline. Full verdict is pending. ★ While that isolated
+native run occupies the laptop, let the independent Bank/Central/Young
+confirmations use the next ordinarily free box slot; root source/classes
+and private source/classes are separate. This changes only execution order
+from the earlier mailed sequence, preserving Kept's first actual start and
+the mandatory final pick. A60s status watcher opens no reservation or JVM;
+when free it runs up toTWO standard named BankCheck calls, each timeout14400,
+stopping on any wrapper exit outside0/3. No red repeat or local85 fallback.
+Watcher session92239/outer timeout21600, receipts under
+`resume-baselines/bank-current-calls/`, are currently pending, not greens.
 
 ### DM5 map-plan main integration — 0.9.250
 
