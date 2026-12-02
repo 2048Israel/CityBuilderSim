@@ -1,12 +1,12 @@
-# HousingChoice.java - 495 lines · 37 methods · 12 constants · model
+# HousingChoice.java - 506 lines · 38 methods · 12 constants · model
 
-`ham/citybuildersim/HousingChoice.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingChoice.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > A bounded household-cell to dwelling-class allocation, retaining valid leases first.
 > WHY (RES3): size-only packing hid premium vacancy and let an enum's first cell
 > win a rationed home. Residual paths maximize suitable placements before preferences.
 
-**Uses:** [FamilyModel](FamilyModel.md) (18), [HousingInventory](HousingInventory.md) (16)
+**Uses:** [FamilyModel](FamilyModel.md) (19), [HousingInventory](HousingInventory.md) (16)
 
 **Used by (15):** [DenominationCheck](DenominationCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [LongPlaytest](LongPlaytest.md), [MonetaryCheck](MonetaryCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [RealEstate](RealEstate.md), [Village1900Check](Village1900Check.md)
 
@@ -31,15 +31,15 @@
 
 | line | field | says |
 |---:|---|---|
-| 488 | `final int to, cost` |  |
-| 488 | `double left` |  |
-| 488 | `Edge reverse` |  |
+| 499 | `final int to, cost` |  |
+| 499 | `double left` |  |
+| 499 | `Edge reverse` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 10 | 486 | **type** `public final class HousingChoice` | A bounded household-cell to dwelling-class allocation, retaining valid leases first. |
+| 10 | 497 | **type** `public final class HousingChoice` | A bounded household-cell to dwelling-class allocation, retaining valid leases first. |
 | 11 | 1 | `private HousingChoice()` |  |
 | 38 | 1 | `public static int line(int bedrooms)` | The most people a door of so many bedrooms holds at the census line (H55 4, D90 6, H120 8). |
 | 43 | 5 | **type** `public record Demand(String key, double count, int size, int children, boolean retired, int tier, boolean y...` |  |
@@ -81,17 +81,18 @@
 | 285 | 58 | `static Completion completePaidExcess(List<Demand> demand, List<Offer> offers, List<Lease> old, int month)` | After all movers, keep old claims exact and move only paid-half excess to unused normal doors. |
 | 344 | 15 | `public static Result summarize(List<Demand> demand, List<Offer> offers, List<Lease> leases, double kept, double normal, double ...` | Books the outcome of internal emergency phases without clearing or pricing again. |
 | 359 | 1 | **type** `private record OfferSignature(int capacity, int bedrooms, double area, double quality, double garden, boole...` |  |
-| 361 | 12 | **type** `private record Grouping(List<Demand> ds, List<Offer> os, int[][] preferences, double[] activeDemand, double...` | Physical attributes and the complete eligible preference order define a group's actual choices. |
+| 361 | 13 | **type** `private record Grouping(List<Demand> ds, List<Offer> os, int[][] preferences, int[] activeRows)` | Physical attributes and the complete eligible preference order define a group's actual choices. |
 | 362 | 1 | `boolean demandActive(int i)` _(in HousingChoice.Grouping)_ |  |
-| 363 | 4 | `DemandSignature demand(int i)` _(in HousingChoice.Grouping)_ |  |
-| 367 | 5 | `OfferSignature offer(int j)` _(in HousingChoice.Grouping)_ |  |
-| 374 | 21 | `private static Grouping grouping(List<Demand> ds, List<Offer> os, double[] demand, double[] supply, boolean emergency)` | Ordinal utility, including ties and exact affordability, is independent of a nominal money key. |
-| 396 | 1 | `private static double residual(double left, double source)` | A subtraction residue is measured against its original source, before it can create a graph node. |
-| 397 | 33 | `private static double allocate(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, int month, boolean ...` |  |
-| 436 | 52 | `private static double completeEmergency(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, double[][]...` | Complete the maximum normal matching through its residual paths. |
-| 488 | 1 | **type** `private static final class Edge` |  |
-| 488 | 1 | `Edge(int to, double left, int cost)` _(in HousingChoice.Edge)_ |  |
-| 489 | 4 | `private static long rotatedKey(String key, int month)` |  |
-| 493 | 1 | `private static Edge edge(List<List<Edge>> g, int u, int v, double cap)` |  |
-| 494 | 1 | `private static Edge costEdge(List<List<Edge>> g, int u, int v, double cap, int cost)` |  |
+| 363 | 1 | `int preference(int i, int j)` _(in HousingChoice.Grouping)_ |  |
+| 364 | 4 | `DemandSignature demand(int i)` _(in HousingChoice.Grouping)_ |  |
+| 368 | 5 | `OfferSignature offer(int j)` _(in HousingChoice.Grouping)_ |  |
+| 375 | 31 | `private static Grouping grouping(List<Demand> ds, List<Offer> os, double[] demand, double[] supply, boolean emergency)` | Ordinal utility, including ties and exact affordability, is independent of a nominal money key. |
+| 407 | 1 | `private static double residual(double left, double source)` | A subtraction residue is measured against its original source, before it can create a graph node. |
+| 408 | 33 | `private static double allocate(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, int month, boolean ...` |  |
+| 447 | 52 | `private static double completeEmergency(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, double[][]...` | Complete the maximum normal matching through its residual paths. |
+| 499 | 1 | **type** `private static final class Edge` |  |
+| 499 | 1 | `Edge(int to, double left, int cost)` _(in HousingChoice.Edge)_ |  |
+| 500 | 4 | `private static long rotatedKey(String key, int month)` |  |
+| 504 | 1 | `private static Edge edge(List<List<Edge>> g, int u, int v, double cap)` |  |
+| 505 | 1 | `private static Edge costEdge(List<List<Edge>> g, int u, int v, double cap, int cost)` |  |
 

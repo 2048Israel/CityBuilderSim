@@ -25,11 +25,15 @@ has been published/run, and there is no dry run for this non-ALL pick.
 The unchanged bridge, nonfinite-area and two-budget fixtures now also assert
 their premises through the model's score, affordability, BUDGET_WEIGHT and
 packingRounding, so a future constant change cannot silently stop causing the
-condition. Their named rerun is held before compilation by the 80% guard
-(committed memory above 82% from approximately 23:33 onward). No new JVM is
-started while it waits. The selected sequence is asked to stop after that one
-harness, allowing the bounded observed DenominationCheck to run next; no other
-selected harness has started in that sequence yet.
+condition. Their named rerun passes in full, with zero firm Stale findings.
+The 80% guard held JVM starts during the resource contention (observed above
+82% from approximately 23:33); its reported 2181-second compile wall time
+includes admission waiting. The sequence ends at the requested one-harness
+boundary, so no other selected harness started. The resource block was mailed
+to the orchestrator at 23:53; the caller was kept alive. At 01:17 on December 2,
+the bounded observed full DenominationCheck starts in the helper checkout with
+64.91% committed, parent PID 4524/Bash 1227891. No outside cause is claimed until
+that actual run is read.
 
 ## Finding and calls
 
