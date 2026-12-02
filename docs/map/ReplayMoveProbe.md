@@ -1,6 +1,6 @@
-# ReplayMoveProbe.java - 1,165 lines · 39 methods · 12 constants · interface
+# ReplayMoveProbe.java - 1,162 lines · 39 methods · 12 constants · interface
 
-`ham/citybuildersim/ui/ReplayMoveProbe.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ReplayMoveProbe.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > What a replay's camera moves show unpainted, measured: it opens the real window full screen on a recorded city in replay
 > mode, runs the seven moves a trailer makes (the fly out and back, the glide from the street to the whole Earth and back, a
@@ -47,7 +47,7 @@
 > check() is the public entry ReplayCheck 5d runs (CM1): the same window off screen on a generated world's recording, a short glide
 > loaded and run by a click, one across months run by a key, and Esc while one loads, returned as figures (Checked) for it to assert on.
 
-**Uses:** [MapView](MapView.md) (55), [CameraPath](CameraPath.md) (18), [GlobeFrame](GlobeFrame.md) (17), [ReplayMode](ReplayMode.md) (13), [MapFrame](MapFrame.md) (12), [GameFiles](GameFiles.md) (8), [UserInterface](UserInterface.md) (7), [Recording](Recording.md) (7), [Game](Game.md) (6), [ReplayCamera](ReplayCamera.md) (5), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [MiniMap](MiniMap.md) (2), [ReplayCity](ReplayCity.md) (2), [CityMap](CityMap.md) (2), [World](World.md) (1), [FollowBench](FollowBench.md) (1)
+**Uses:** [MapView](MapView.md) (55), [CameraPath](CameraPath.md) (18), [GlobeFrame](GlobeFrame.md) (17), [ReplayMode](ReplayMode.md) (13), [MapFrame](MapFrame.md) (12), [GameFiles](GameFiles.md) (8), [Recording](Recording.md) (7), [UserInterface](UserInterface.md) (6), [Game](Game.md) (6), [ReplayCamera](ReplayCamera.md) (5), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [ReplayCity](ReplayCity.md) (2), [CityMap](CityMap.md) (2), [World](World.md) (1), [FollowBench](FollowBench.md) (1)
 
 **Used by (1):** [ReplayCheck](ReplayCheck.md)
 
@@ -59,7 +59,7 @@
 | 360 | · views and waiting |
 | 448 | · the moves |
 | 534 | · the check ReplayCheck runs (5d) |
-| 1116 | · the toolkit and reflection |
+| 1113 | · the toolkit and reflection |
 
 ## Constants
 
@@ -99,7 +99,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 85 | 1081 | **type** `public final class ReplayMoveProbe` | What a replay's camera moves show unpainted, measured: it opens the real window full screen on a recorded city in replay mode, runs the seven moves a trailer makes (the fly out and back, the glide from the street to t... |
+| 85 | 1078 | **type** `public final class ReplayMoveProbe` | What a replay's camera moves show unpainted, measured: it opens the real window full screen on a recorded city in replay mode, runs the seven moves a trailer makes (the fly out and back, the glide from the street to t... |
 | 87 | 1 | `private ReplayMoveProbe()` |  |
 | 133 | 11 | `private static void offScreen(Stage s)` | The window moved off every screen at the primary screen's size, then made visible: drawn as full screen would be, seen by nobody. |
 | 145 | 8 | `private static void bind()` |  |
@@ -136,7 +136,7 @@
 | 451 | 11 | `private static void zoomOutGlide(String heading) throws Exception` | M3 and M7: the street at the city marked A, the whole Earth B, the street taken again and settled, then the glide. |
 | 471 | 62 | `private static void move(String heading, Runnable start, boolean glide) throws Exception` | Runs a move: started, its load waited for (at most LOAD_MAX_S) and printed, then run as a click runs it (the tally reset in the same FX task), polled until the camera is idle (at most MOVE_MAX_S), and printed under it... |
 
-### the check ReplayCheck runs (5d) (lines 534-1115)
+### the check ReplayCheck runs (5d) (lines 534-1112)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -147,27 +147,27 @@
 | 617 | 1 | **type** `public record Cancelled(boolean wasLoading, boolean taken, String phaseAfter, boolean heldAfter, int pinned...` | Escape pressed while a glide loads: whether it was loading, whether the key was taken, and where the camera and the map were left. |
 | 620 | 2 | **type** `public record Left(boolean ready, int preparedBefore, boolean replayAfter, boolean heldAfter, int pinnedAft...` | Leaving a Ready move, measured in the same FX call before a detached canvas could tick again (CM2). |
 | 627 | 2 | **type** `public record Checked(String cannot, boolean globe, Normal normal, Moved zoomOut, Moved months, Cancelled e...` | What check() measured. |
-| 637 | 48 | `public static Checked check(Path recordingFolder, GameFiles windowFiles, double glideSeconds) throws Exception` | CM1's check, run by ReplayCheck 5d (2026-11-03): the window off screen on a game of its own (windowFiles), first as the normal game draws its map, then in the replay of the recording at recordingFolder with the expand... |
-| 686 | 97 | `private static Checked measureAll(Path folder, GameFiles windowFiles, double glideSeconds, Map<String, Boolean> followups) thro...` |  |
-| 785 | 5 | `private static void stopPump(Object owner) throws Exception` | Stop and unregister a harness window's pump now; a closed stage alone does not unregister AnimationTimer (CM1b). |
-| 793 | 140 | `private static void reviewFollowups(Map<String, Boolean> results) throws Exception` | Cause the review's retained-store, half-view input, stalled-job and heap cases on the real replay window (CM1b). |
-| 934 | 3 | `private static KeyEvent press(KeyCode key)` |  |
-| 938 | 7 | `private static void startFixtureLoad()` |  |
-| 947 | 4 | `private static void finishFixtureLoad()` | Restore the fixture even when the cancellation under test is broken, so a later finding has its own premise. |
-| 953 | 9 | `private static void markMonths(double first, double last) throws Exception` | M6's marks: the last month at `last` is B, the first month at `first` is A, and the view is settled on A. |
-| 964 | 9 | `private static MapView waitForMap() throws Exception` | Waits for the expanded map to exist on the window (the normal game's) and returns its view. |
-| 978 | 85 | `private static Moved measureGlide(String name, boolean byKey) throws Exception` | The glide set up from the marks: loaded (at most CHECK_LOAD_MAX_S), held while it waits, run by a click on the canvas's middle or by a plain key as the window sends it to ReplayMode.key(), and polled until the camera ... |
-| 1065 | 27 | `private static Left leaveWhileReady() throws Exception` | Test the actual chartNodes range while a real move is retained, then leave without yielding another FX frame. |
-| 1094 | 21 | `private static Cancelled cancelWhileLoading() throws Exception` | A glide set up from the marks and, once the map has begun to load it, Escape sent to ReplayMode.key(); then where it all stands. |
+| 637 | 45 | `public static Checked check(Path recordingFolder, GameFiles windowFiles, double glideSeconds) throws Exception` | CM1's check, run by ReplayCheck 5d (2026-11-03): the window off screen on a game of its own (windowFiles), first as the normal game draws its map, then in the replay of the recording at recordingFolder with the expand... |
+| 683 | 97 | `private static Checked measureAll(Path folder, GameFiles windowFiles, double glideSeconds, Map<String, Boolean> followups) thro...` |  |
+| 782 | 5 | `private static void stopPump(Object owner) throws Exception` | Stop and unregister a harness window's pump now; a closed stage alone does not unregister AnimationTimer (CM1b). |
+| 790 | 140 | `private static void reviewFollowups(Map<String, Boolean> results) throws Exception` | Cause the review's retained-store, half-view input, stalled-job and heap cases on the real replay window (CM1b). |
+| 931 | 3 | `private static KeyEvent press(KeyCode key)` |  |
+| 935 | 7 | `private static void startFixtureLoad()` |  |
+| 944 | 4 | `private static void finishFixtureLoad()` | Restore the fixture even when the cancellation under test is broken, so a later finding has its own premise. |
+| 950 | 9 | `private static void markMonths(double first, double last) throws Exception` | M6's marks: the last month at `last` is B, the first month at `first` is A, and the view is settled on A. |
+| 961 | 9 | `private static MapView waitForMap() throws Exception` | Waits for the expanded map to exist on the window (the normal game's) and returns its view. |
+| 975 | 85 | `private static Moved measureGlide(String name, boolean byKey) throws Exception` | The glide set up from the marks: loaded (at most CHECK_LOAD_MAX_S), held while it waits, run by a click on the canvas's middle or by a plain key as the window sends it to ReplayMode.key(), and polled until the camera ... |
+| 1062 | 27 | `private static Left leaveWhileReady() throws Exception` | Test the actual chartNodes range while a real move is retained, then leave without yielding another FX frame. |
+| 1091 | 21 | `private static Cancelled cancelWhileLoading() throws Exception` | A glide set up from the marks and, once the map has begun to load it, Escape sent to ReplayMode.key(); then where it all stands. |
 
-### the toolkit and reflection (lines 1116-1165)
+### the toolkit and reflection (lines 1113-1162)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1119 | 1 | `private static String startJavaFx()` | Why JavaFX cannot start here, in a few words, or null when it is up: the one start, FollowBench's (GB5). |
-| 1122 | 5 | `private static<T> T fx(Callable<T> c) throws Exception` | Runs on the FX thread and waits for the answer; an exception in it comes back here. |
-| 1128 | 9 | `private static Field field(Class<?> c, String name)` |  |
-| 1138 | 9 | `private static Method method(Class<?> c, String name, Class<?>...parameters)` |  |
-| 1148 | 7 | `private static Object get(Field f, Object on)` |  |
-| 1156 | 9 | `private static Object call(Method m, Object on, Object...arguments)` |  |
+| 1116 | 1 | `private static String startJavaFx()` | Why JavaFX cannot start here, in a few words, or null when it is up: the one start, FollowBench's (GB5). |
+| 1119 | 5 | `private static<T> T fx(Callable<T> c) throws Exception` | Runs on the FX thread and waits for the answer; an exception in it comes back here. |
+| 1125 | 9 | `private static Field field(Class<?> c, String name)` |  |
+| 1135 | 9 | `private static Method method(Class<?> c, String name, Class<?>...parameters)` |  |
+| 1145 | 7 | `private static Object get(Field f, Object on)` |  |
+| 1153 | 9 | `private static Object call(Method m, Object on, Object...arguments)` |  |
 

@@ -99,6 +99,15 @@ final class ConstructionScreen {
         pickerList = null;
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): nothing of it is picked to come down, and no site is open. */
+    void leaveCity() {
+        pick = null;
+        pickShell = false;
+        count = 1;
+        filter = "";
+        focus = null;
+    }
+
     private void draw() {
         // Kept (KP3): the page is drawn over last time's nodes on a redraw (a month landing, a button on a row, a pick); the
         // rail's own tab pressed, or another screen before, is an arrival, which forgets the pool and goes to the top.
@@ -316,7 +325,8 @@ final class ConstructionScreen {
         table.getChildren().add(Kept.scope("top", () -> sitesTop(g, control)));
         // ...and while the dead wait, the line that says their care goes first (0.7.129);
         // while a depot on site goes first, the one that says the builders build it
-        // first (0.7.130) - a warning only while the dead wait.
+        // first (0.7.130); while water is short, the one that says its works go first
+        // (SW2) - a warning only while the dead wait or water is short.
         String firstLine = plan.line();
         if (firstLine != null) {
             table.getChildren().add(Kept.scope("plan line", () -> {
@@ -324,7 +334,8 @@ final class ConstructionScreen {
                 first.setWrapText(true);
                 first.setMinWidth(0);
                 first.setStyle(Palette.words(Palette.SIZE_CAPTION,
-                        plan.deathCareFirst.isEmpty() ? Palette.TEXT_MUTED : Palette.WARN) + " -fx-padding: 0 12 6 12;");
+                        plan.deathCareFirst.isEmpty() && plan.waterFirst.isEmpty() ? Palette.TEXT_MUTED : Palette.WARN)
+                        + " -fx-padding: 0 12 6 12;");
                 return first;
             }));
         }
@@ -376,6 +387,10 @@ final class ConstructionScreen {
                 + "its share of the crews first - each what it still owes - ahead of your order, and the rest "
                 + "of the city's sites follow in your order or, with none set, by the rule. The unburied make "
                 + "people sick, and the sick do not build. Once they are buried, the order is yours again.\n\n"
+                + "WATER WORKS FIRST. While the city has less water than it asks for and you have set no order, the "
+                + "city's own water works that would cover the shortage take its share of the crews before its "
+                + "other sites, after any death care served first. An order you set is yours: the works keep the "
+                + "place you give them.\n\n"
                 + "THE BUILDERS' DEPOTS FIRST. A depot on site - the builders' own, or one the city bought - that "
                 + "the crews' rule would keep there longer than the "
                 + String.format("%.0f", ham.citybuildersim.BusinessInvestment.BACKLOG_MONTHS_BEFORE_EXPANDING)

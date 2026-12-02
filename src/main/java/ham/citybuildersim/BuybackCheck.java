@@ -647,6 +647,12 @@ public class BuybackCheck {
         double rate0 = bond.getEffectiveRate(), coupon0 = bond.getMonthlyInterestExpense();
         double issueDiscount0 = bond.getIssueDiscount(), discountLeft0 = bond.getDiscountLeft();
         double[] flows0 = bond.remainingCashFlows();
+        Debt.Holder[] holders = Debt.Holder.values();
+        double[] held0 = new double[holders.length], own0 = new double[holders.length];
+        for (int i = 0; i < holders.length; i++) {
+            held0[i] = bond.heldBy(holders[i]);
+            own0[i] = bond.discountOf(holders[i]);
+        }
         double bank0 = bond.bankPrincipal(), hh0 = bond.householdPrincipal(), firm0 = bond.firmPrincipal(), world0 = bond.worldPrincipal();
         double cash0 = city.getCash(), bankCash0 = bank.getCash(), bankBook0 = bank.getCityBook();
         double savings0 = hb.totalSavings(), hotPaper0 = hot.getPaper(), carried0 = city.getBuybackUnsettled();
@@ -669,7 +675,26 @@ public class BuybackCheck {
         near("...the face", bond.getFaceValue(), f0 * k, .01);
         near("...the carrying value", bond.getCarryingValue(), c0 * k, .01);
         near("...the issue discount", bond.getIssueDiscount(), issueDiscount0 * k, .01);
-        near("...and what is left of it", bond.getDiscountLeft(), discountLeft0 * k, .01);
+        // BK2: each seller's own discount goes with the face it sells, and the holders' discounts are not one a face: what is left is each
+        // holder's own less its own part sold. Scaling the whole by k (until MKR2) is the same only while they are one a face.
+        double left = 0, worstOwn = 0, leastOwn = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < holders.length; i++) {
+            double sold = switch (holders[i]) {
+                case BANK -> deal.bankFace();
+                case HOUSEHOLDS -> deal.householdFace();
+                case FIRMS -> deal.firmFace();
+                case WORLD -> deal.worldFace();
+                case CENTRAL_BANK -> 0;
+            };
+            left += own0[i] * (held0[i] > 0 ? Math.max(0, 1 - sold / held0[i]) : 1);
+            if (held0[i] > 0) {
+                worstOwn = Math.max(worstOwn, own0[i] / held0[i]);
+                leastOwn = Math.min(leastOwn, own0[i] / held0[i]);
+            }
+        }
+        out.printf("   the holders' own discount a unit of face %.3g to %.3g before it; left %.9f (the piece's before it %.9f, times %.6f)%n",
+                leastOwn, worstOwn, bond.getDiscountLeft(), discountLeft0, k);
+        near("...and what is left of it: each seller's own discount on the face it sold", bond.getDiscountLeft(), left, 1e-6);
         near("...the coupon", bond.getMonthlyInterestExpense(), coupon0 * k, .01);
         near("...but the effective rate is the same", bond.getEffectiveRate(), rate0, 0);
         double[] flows1 = bond.remainingCashFlows();

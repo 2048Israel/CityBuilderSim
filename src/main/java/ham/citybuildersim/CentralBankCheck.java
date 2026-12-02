@@ -313,6 +313,9 @@ public class CentralBankCheck {
         return kinds;
     }
 
+    /** Section 10: the smallest issues worth selling the bank is given room for before its note is sold. */
+    static final int NOTE_ROOM = 40;
+
     /** Plays a month and holds it to the identities. Returns how many kinds of flow it had. */
     static int play(Game g) {
         double m0Before = g.getCentralBank().m0();
@@ -873,6 +876,13 @@ public class CentralBankCheck {
         pricesSaved[4] = pricesSeen;
         for (int k = 0; k < PriceIndex.WINDOW; k++) pricesSaved[5 + k] = pricesNow;
         pricesSaved[5 + pricesSeen % PriceIndex.WINDOW] = pricesNow / (1 + YEAR_RISE);
+        // ASH2: the rule reads the core (ruleInflation()), its count and ring the array's last 1 + WINDOW slots (PriceIndex.CORE_TAIL): the year goes on it too.
+        int coreAt = pricesSaved.length - PriceIndex.WINDOW;
+        int coreSeen = Math.max((int) Math.round(pricesSaved[coreAt - 1]), PriceIndex.WINDOW + 1);
+        double coreNow = prices.getCoreIndex();
+        pricesSaved[coreAt - 1] = coreSeen;
+        for (int k = 0; k < PriceIndex.WINDOW; k++) pricesSaved[coreAt + k] = coreNow;
+        pricesSaved[coreAt + coreSeen % PriceIndex.WINDOW] = coreNow / (1 + YEAR_RISE);
         prices.restore(pricesSaved);
         out.printf("   the price index restored to a year of prices: %.1f%% on the year, read at the month's open%n",
                 prices.inflation() * 100);
@@ -881,12 +891,17 @@ public class CentralBankCheck {
         ledger.setAutopilot(true);
         assertTrue("fixture: there is a year of prices to read", city.getPriceIndex().hasRate());
         close("fixture: the year reads the rise it was given", city.getPriceIndex().inflation(), YEAR_RISE, 1e-9);
-        double inflation = city.getPriceIndex().inflation();
+        close("fixture: ...and so does the rule's reading, the core's (ruleInflation())", city.getPriceIndex().ruleInflation(), YEAR_RISE, 1e-9);
+        double inflation = city.getPriceIndex().ruleInflation();
         double advised = ledger.advisedPolicyRate(inflation);
         assertTrue("fixture: the rule wants something else", Math.abs(advised - .20) > 1e-6);
+        double said = ledger.ruledDial(inflation, 0);
         play(city);
-        close("with the rule's hand on it, the month opens with the dial where the rule says",
-                ledger.getPolicyRate(), advised, 1e-12);
+        // ASH2: the rule smooths: its month moves the dial RULE_CLOSE of the way from where the player left it to the rule's rate, on the quarter point nearest.
+        close("with the rule's hand on it, the month opens with the dial where the rule's month says (ruledDial(), read before it)",
+                ledger.getPolicyRate(), said, 0);
+        assertTrue("...moved from the player's 20% toward the rule's rate, and not past it",
+                Math.abs(ledger.getPolicyRate() - advised) < Math.abs(.20 - advised) && (ledger.getPolicyRate() - advised) * (.20 - advised) >= 0);
         ledger.takeTheDial(.07);
         assertTrue("the player's hand takes it back", !ledger.isAutopilot());
         play(city);
@@ -969,10 +984,27 @@ public class CentralBankCheck {
         /* ================= 10. an old save ================= */
         out.println("\n--- 10. a save from before the central bank founds an empty one ---");
 
+        /*
+         * The bank is in resolution here and bids nothing (Game.auctionBidders()), so it is brought back into business first
+         * (ASH4-A, 2026-11-30), with room over Bank.RISK_CITY for the note. Under Auction.MAX_SPARE_IN_ONE_ISSUE the households bid a
+         * quarter of a spare of 1.20 (0.30) and the firms 0.06, short of the smallest issue worth selling, Game.minimumIssueSize(),
+         * whose floor MINIMUM_ISSUE_FLOOR a reform does not scale (1.29), so without the bank the sale books nothing.
+         */
+        Bank thin = city.getBank();
+        thin.injectCapital(Math.max(0, thin.resolutionExitEquity() - thin.equity())
+                + NOTE_ROOM * city.minimumIssueSize() * Bank.RISK_CITY * thin.capitalMinimum());
+        thin.resolveIfFailed();
+        assertTrue("fixture: the bank is in business, so it bids for the note", !thin.isInsolvent());
         quietly(() -> city.handleTBillLogic(20_000 * PriceLevel.FACTOR, Game.BUILD_NOTE_MONTHS, 1000.0 * PriceLevel.FACTOR));
         int notesBefore = 0;
-        for (Debt d : ledger.getDebt()) if (d instanceof ShortTermTBill) notesBefore++;
+        double unsettledBefore = 0;
+        for (Debt d : ledger.getDebt()) {
+            if (!(d instanceof ShortTermTBill)) continue;
+            notesBefore++;
+            unsettledBefore += d.getSettleDue();
+        }
         assertTrue("fixture: the city carries a note", notesBefore > 0);
+        assertTrue("fixture: ...sold and not yet settled when the city is saved", unsettledBefore > 0);
         quietly(() -> city.saveGame(7, "before the central bank"));
         com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(
                 Files.readString(files.saveFile(7))).getAsJsonObject();
@@ -994,8 +1026,24 @@ public class CentralBankCheck {
         close("...nothing printed", founded.getPrintedLifetime(), 0, 0);
         assertTrue("...nothing owed in arrears", !old.hasArrears());
         assertTrue("...and the player's hand on the dial", !old.getDebtManager().isAutopilot());
+        java.util.List<Debt> unsettled = new java.util.ArrayList<>();
+        double unsettledLoaded = 0;
+        for (Debt d : old.getDebtManager().getDebt()) {
+            if (!(d instanceof ShortTermTBill) || !(d.getSettleDue() > 0)) continue;
+            unsettled.add(d);
+            unsettledLoaded += d.getSettleDue();
+        }
+        close("the loaded city owes its buyers what the note's sale left unsettled", unsettledLoaded, unsettledBefore, 1e-6);
+        assertTrue("...so it carries a note to settle", !unsettled.isEmpty());
         int brokenOld = monthsBroken;
-        for (int i = 0; i < Game.BUILD_NOTE_MONTHS + 1; i++) play(old);
+        play(old);
+        for (Debt d : unsettled) {
+            double held = 0;
+            for (Debt.Holder h : Debt.Holder.values()) held += d.heldBy(h);
+            assertTrue("the note settled after the load: nothing owed, nothing unsettled", d.getSettleDue() == 0 && d.unsettledFace() == 0);
+            close("...and its holders hold all of it", held, d.getOustandingPrincipal(), 1e-6);
+        }
+        for (int i = 0; i < Game.BUILD_NOTE_MONTHS; i++) play(old);
         assertTrue("and it runs, closing the audit and the M0 identity every month",
                 monthsBroken == brokenOld);
         int notesAfter = 0;
@@ -1768,7 +1816,8 @@ public class CentralBankCheck {
 
     /** A line as the section reads it at one moment: its face, each holder's own discount (Debt.Holder order), the bank's face of it, and the bank's book and unearned discount over all the paper. */
     record LineNow(double face, double[] discounts, double bankFace, double householdFace, double centralBankFace,
-                   double bankBook, double bankUnearned, double discountLeft, int sales, String lastHow) {
+                   double bankBook, double bankUnearned, double discountLeft, int sales, String lastHow,
+                   double householdsHeld, double deskPaid) {
         double of(Debt.Holder h) { return discounts[h.ordinal()]; }
     }
 
@@ -1779,7 +1828,10 @@ public class CentralBankCheck {
         java.util.List<Debt.Sale> sales = line.getSales();
         return new LineNow(line.getOustandingPrincipal(), discounts, line.bankPrincipal(), line.householdPrincipal(),
                 line.centralBankPrincipal(), g.getDebtManager().bankBook(), g.getDebtManager().bankUnearnedDiscount(), line.getDiscountLeft(),
-                sales.size(), sales.isEmpty() ? "" : sales.get(sales.size() - 1).getHow());
+                sales.size(), sales.isEmpty() ? "" : sales.get(sales.size() - 1).getHow(),
+                // BPM1: what the households held of every line, and what the desk has paid them since the bank's month began
+                // (Bank.startMonth(), before the probe): the price of the face they sold it, which the bank carries at its cost.
+                g.getDebtManager().householdPrincipal(), g.getBank().getPaperBoughtFromHouseholds());
     }
 
     /** A month played, with the line read going in and read once the central bank's face has joined it: after the roll and the holdings step, before the households' settle and the month's accretion (Game.settleProbeForTest). */
@@ -1960,18 +2012,27 @@ public class CentralBankCheck {
         // out, or the spread gone: HouseholdBalance's paper desk), and the face carries the households' discount per face with it. That is
         // not the roll's, and it is accounted: what is asserted is that the roll moved nothing else.
         double hhFace = going.householdFace(), hhPerFace = hhFace > 0 ? going.of(Debt.Holder.HOUSEHOLDS) / hhFace : 0;
-        double deskFace = hhFace - rolled.householdFace(), deskDiscount = deskFace * hhPerFace;
+        // BPM1: the desk takes that face at its cost (Game.desksBuysHouseholdPaper(), one price a face over every line it buys that
+        // month), so the bank's own discount on it is the face less what the bank paid for it, not the households' handed on: theirs
+        // leaves with their face (Debt.sell()). A discount is a yield adjustment from the date of purchase (the OCC's Bank Accounting
+        // Advisory Series, 1A question 16).
+        double deskFace = hhFace - rolled.householdFace(), deskAll = going.householdsHeld() - rolled.householdsHeld();
+        double deskPerFace = deskAll > 0 ? rolled.deskPaid() / deskAll : 0;
+        double deskDiscount = deskFace - deskFace * deskPerFace;
         close(how + ": the central bank's own discount on the line rose by the par less what it paid (not under nothing)",
                 rolled.of(Debt.Holder.CENTRAL_BANK), expectedCb, 1e-9 * scale);
         close(how + ": the households' own discount per face did not move across the roll (read before the settle and the month's accretion)",
                 rolled.of(Debt.Holder.HOUSEHOLDS), hhPerFace * rolled.householdFace(), 1e-9 * scale);
-        close(how + ": the bank's own did not move but by the discount on the face the households' desk sold it (" + String.format("$%,.4fk", deskFace) + " of face)",
+        close(how + ": the bank's own did not move but by the face the households' desk sold it less what it paid for that face (BPM1: at its cost; "
+                        + String.format("$%,.4fk", deskFace) + " of face)",
                 rolled.of(Debt.Holder.BANK), going.of(Debt.Holder.BANK) + deskDiscount, 1e-9 * scale);
         close(how + ": the businesses' and the world's did not move either",
                 rolled.of(Debt.Holder.FIRMS) + rolled.of(Debt.Holder.WORLD),
                 going.of(Debt.Holder.FIRMS) + going.of(Debt.Holder.WORLD), 1e-9 * scale);
-        close(how + ": the line's discount left grew by the central bank's alone", rolled.discountLeft() - going.discountLeft(),
-                expectedCb - going.of(Debt.Holder.CENTRAL_BANK), 1e-9 * scale);
+        // BPM1: ...and by what the desk's face carries at the bank's cost over what it carried at the households' (nothing if no desk).
+        close(how + ": the line's discount left grew by the central bank's, and by the desk's face at the bank's cost over the households'",
+                rolled.discountLeft() - going.discountLeft(),
+                expectedCb - going.of(Debt.Holder.CENTRAL_BANK) + deskDiscount - deskFace * hhPerFace, 1e-9 * scale);
 
         /* ---- the bank's books did not move ---- */
         close(how + ": the bank's face of the line grew by the desk's face and nothing from the roll", rolled.bankFace(),
@@ -2240,21 +2301,25 @@ public class CentralBankCheck {
      * The very loose twin's months by the side of its target the rule read (0.7.81): in a month under it the rate
      * is Standard's, to the bit; in one over it, money cheaper than Standard's rule at that reading - inside the
      * band the neutral rate. One game's tally; howStrict() keeps one for the twin of the three and one for the
-     * fourth game, met by a fall in the world's prices.
+     * fourth game, met by a fall in the world's prices. ASH2: the rule smooths, so the rate is the one its shadow
+     * closes on (advisedPolicyRate() at the reading, read before the month), and the dial, the rule's month toward
+     * it, is tallied apart (ruledDial(), read before the month).
      */
     static final class LooseMonths {
-        int under, underSoon, underAsStandard, over, overCheaper, past;
+        int months, ruled, under, underSoon, underAsStandard, over, overCheaper, past;
 
-        /** One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), the dial what the rule set. */
-        void take(Game g, double read, double target, int month) {
+        /** One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), `aimed` the rule's rate at it and `said` the rule's month, both read before it. */
+        void take(Game g, double read, double aimed, double said, double target, int month) {
             double set = g.getDebtManager().getPolicyRate(), holding = g.getDebtManager().holdingRate(read);
+            months++;
+            if (bits(set, said)) ruled++;
             if (read < target) {
                 under++;
                 if (month <= STRICT_FALL_WINDOW) underSoon++;
-                if (bits(set, holding)) underAsStandard++;
+                if (bits(aimed, holding)) underAsStandard++;
             } else if (read > target) {
                 over++;
-                if (set < holding) overCheaper++;
+                if (aimed < holding) overCheaper++;
                 if (read > target + DebtManager.Strictness.VERY_LOOSE.band()) past++;
             }
         }
@@ -2407,10 +2472,11 @@ public class CentralBankCheck {
             double start = g.getPriceIndex().getIndex(), yearAgo = start;
             for (int m = 1; m <= STRICT_HORIZON; m++) {
                 if (m == STRICT_HORIZON - 11) yearAgo = g.getPriceIndex().getIndex();
-                // What the autopilot reads at the top of the month (Game.nextMonth(), THE AUTOPILOT).
-                double read = g.getPriceIndex().inflation();
+                // What the autopilot reads at the top of the month (Game.nextMonth(), THE AUTOPILOT): the core since ASH2.
+                double read = g.getPriceIndex().ruleInflation();
+                double aimed = g.getDebtManager().advisedPolicyRate(read), said = g.getDebtManager().ruledDial(read, 0);
                 strictMonth(g);
-                if (ends[i] == loosest) plain.take(g, read, target, m);
+                if (ends[i] == loosest) plain.take(g, read, aimed, said, target, m);
                 topRate[i] = Math.max(topRate[i], g.getDebtManager().getPolicyRate());
                 meanRate[i] += g.getDebtManager().getPolicyRate() / STRICT_HORIZON;
                 trust[i] += g.getExpectations().getCredibility() / STRICT_HORIZON;
@@ -2420,7 +2486,7 @@ public class CentralBankCheck {
             PolicyPreview.RuleAt preview = PolicyPreview.ruleAt(g, ends[i]);
             DebtManager rule = g.getDebtManager();
             previewIsTheRule &= preview.aims().equals(rule.aimWords()) && bits(preview.onTarget(), rule.ruleRate(target))
-                    && bits(preview.advised(), rule.advisedPolicyRate(g.getPriceIndex().inflation()));
+                    && bits(preview.advised(), rule.advisedPolicyRate(g.getPriceIndex().ruleInflation()));
             out.printf("   %-11s %s: inflation %.3f%% a year over the %d months, the last year %.2f%%, the dial at most %.2f%%"
                     + " and %.3f%% on average, trust %.3f on average; %,d people at the end%n", ends[i].words, DebtManager.aimWords(target, ends[i]),
                     inflation[i] * 100, STRICT_HORIZON, lastYear[i] * 100, topRate[i] * 100, meanRate[i] * 100, trust[i],
@@ -2450,9 +2516,10 @@ public class CentralBankCheck {
         double fallTop = 0;
         worldPricesFall(fallen[0], STRICT_WORLD_FALL);
         for (int m = 1; m <= STRICT_HORIZON; m++) {
-            double read = fallen[0].getPriceIndex().inflation();
+            double read = fallen[0].getPriceIndex().ruleInflation();
+            double aimed = fallen[0].getDebtManager().advisedPolicyRate(read), said = fallen[0].getDebtManager().ruledDial(read, 0);
             strictMonth(fallen[0]);
-            fall.take(fallen[0], read, target, m);
+            fall.take(fallen[0], read, aimed, said, target, m);
             fallTop = Math.max(fallTop, fallen[0].getDebtManager().getPolicyRate());
         }
         out.printf("   %-11s after a %.0f%% fall in the world's prices: under its target in %d months of %d (%d of them in the first %d)"
@@ -2543,6 +2610,9 @@ public class CentralBankCheck {
                 underAsStandard == under);
         assertTrue(String.format("...and in every month over it, money cheaper than Standard's rule at that reading (%d of %d): it"
                 + " minds high inflation less", overCheaper, over), overCheaper == over);
+        assertTrue(String.format("...and in every month of both the dial was the rule's month at that reading, as ruledDial() said before it,"
+                + " to the bit (%d of %d): the rule smooths toward that rate (ASH2)", plain.ruled + fall.ruled, plain.months + fall.months),
+                plain.ruled + fall.ruled == plain.months + fall.months && plain.months + fall.months > 0);
         double fullMiss = Expectations.TOLERANCE + Expectations.MISS_SCALE;
         for (int i : new int[] { 0, 2 }) {
             assertTrue(ends[i].words + ": the dial never reaches its stop", topRate[i] < DebtManager.MAX_POLICY_RATE);

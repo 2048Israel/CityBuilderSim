@@ -21,11 +21,11 @@ re-reads the whole conversation so far, so a long tool output costs again on
 every call after it.
 
 - **Checks:** `./batch-check.sh [harness names]` - compile, suite, maps,
-  Stale, tree, in about ten lines (`--fast` skips the suite, `--timing`
-  runs the timing harnesses alone and hard, judged nightly on the gate box by `tools/nightly.sh`, `--pick` runs the harnesses that
-  read what the diff changed, `tools/pick.sh`). Exit 3 means the only reds
-  are exact lines in `docs/notes/gate.txt` or harness-scoped parts in
-  `docs/notes/known-reds.txt` (GR2, the approvals left in temp scripts). Logs go to
+  Stale, tree, in about ten lines (`--fast` skips the suite, `--timing` runs the
+  timing harnesses alone and hard, `--pick` runs the harnesses that read what the
+  diff changed, `tools/pick.sh`). Suite, pick and names run on the gate box while
+  it is free, uncommitted edits too (GB7; `--here` not). Exit 3 means the only
+  reds are exact lines in `docs/notes/gate.txt` or parts in `docs/notes/known-reds.txt`. Logs go to
   `target/checks/`; grep them, never cat them. On the PC: the same script in
   Git Bash; `Batch check.bat`, Jerus's double-click, has no `--pick` and no
   exit 3.
@@ -52,7 +52,7 @@ every call after it.
 ## Open these before reading source
 
 The tree is over 500,000 lines (about 315,000 of code); `Game.java` alone is over 20,000, and the
-interface is fifty-eight files, the largest about 7,400.
+interface is ninety-one files, the largest about 7,700.
 
 | document | what it answers |
 |---|---|

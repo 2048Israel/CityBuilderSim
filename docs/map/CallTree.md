@@ -1,6 +1,6 @@
 # CallTree.java - 330 lines · 18 methods · 11 constants · model
 
-`ham/citybuildersim/CallTree.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CallTree.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > What a callable bond is worth, and what the right to call it costs: a Ho-Lee
 > short-rate tree on monthly steps, fitted to the city's curve (CD4,
@@ -34,7 +34,7 @@
 
 **Uses:** [YieldCurve](YieldCurve.md) (6), [LongTermBond](LongTermBond.md) (1), [Auction](Auction.md) (1)
 
-**Used by (6):** [BankRulesCheck](BankRulesCheck.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [DebtManager](DebtManager.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md)
+**Used by (11):** [BankRulesCheck](BankRulesCheck.md), [BorrowCheck](BorrowCheck.md), [BorrowScreen](BorrowScreen.md), [BorrowScreenCheck](BorrowScreenCheck.md), [Borrowing](Borrowing.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [DebtManager](DebtManager.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [HeldQuotesCheck](HeldQuotesCheck.md)
 
 ## Sections
 

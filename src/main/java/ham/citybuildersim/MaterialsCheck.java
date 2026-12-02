@@ -469,6 +469,9 @@ public class MaterialsCheck {
     /** The works' price the last month of powerTown() was struck at: the book of the month before, read before that month ran (PW1; a statement is struck at the top of its month, at the book the month before struck). */
     static double powerTownWorksPrice;
 
+    /** ...and what Industry's works had to sell in it, kW: the month before's, at the activity it settled (PL1). */
+    static double powerTownSurplus;
+
     /** The power town: section 4's and 5's, bakeries handed power of their own and consumables, run `months`. */
     static Game powerTown(GameFiles files, int months) {
         Game g = town(files);
@@ -485,6 +488,7 @@ public class MaterialsCheck {
             g.buildStack(small, 2, true);
             g.simulateMonths(months - 1);
             powerTownWorksPrice = g.getEconomyManager().getWorksPricePerWatt();
+            powerTownSurplus = g.getSectors().byKey(Sectors.INDUSTRY).getPowerSurplus();
             g.simulateMonths(1);
         });
         return g;
@@ -500,15 +504,17 @@ public class MaterialsCheck {
                 && over.powerBought() == 0 && over.powerSold() == 150 && under.powerBought() == 60 && under.powerSold() == 0);
 
         GameFiles files = GameFiles.scratch("materialscheck-power");
-        Game g = powerTown(files, 3);
+        // ...four months: a statement is paid the month before's surplus, and in the town's second month the founding grid held the bakeries' run under their own draw.
+        Game g = powerTown(files, 4);
         BuildingManager b = g.getBuildingManager();
         Sector industry = g.getSectors().byKey(Sectors.INDUSTRY);
         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
         double price = g.getEconomyManager().getPricePerWatt(), worksPrice = powerTownWorksPrice;
-        double surplus = b.totalBySector(Sectors.INDUSTRY, x -> BuildingsTemplate.isBilledForUtilities(x) ? x.powerSold() : 0);
-        double net = b.totalBySector(Sectors.INDUSTRY, x -> BuildingsTemplate.isBilledForUtilities(x) ? x.powerBought() : 0);
-        double gross = b.totalBySector(Sectors.INDUSTRY, x -> BuildingsTemplate.isBilledForUtilities(x) ? x.getElectricityConsumption() : 0);
-        report("fixture: three Industrial Bakeries making three times their draw and two Bakeries half theirs, three months on",
+        // ...each building's at the activity the month settled (PL1; Sector.powerActivity()).
+        double surplus = b.totalBySector(Sectors.INDUSTRY, x -> BuildingsTemplate.isBilledForUtilities(x) ? industry.powerSold(x) : 0);
+        double net = b.totalBySector(Sectors.INDUSTRY, x -> BuildingsTemplate.isBilledForUtilities(x) ? industry.powerBought(x) : 0);
+        double gross = b.totalBySector(Sectors.INDUSTRY, x -> BuildingsTemplate.isBilledForUtilities(x) ? x.drawAt(industry.powerActivity(x)) : 0);
+        report("fixture: three Industrial Bakeries making three times their draw and two Bakeries half theirs, four months on",
                 surplus > 0 && net > 0 && net < gross, String.format("Industry draws %,.0f kW net of %,.0f, sells %,.0f kW", net, gross, surplus));
         assertTrue("the sector's surplus is its buildings' power past their draws, and its bill its net draw at the ratio, the month's season (PW1-R: the kWh served) and the tariff",
                 industry.getPowerSurplus() == surplus
@@ -516,11 +522,12 @@ public class MaterialsCheck {
                         && industry.getPowerSeason() == u.getPowerSeason());
         Sector.Statement st = industry.statement();
         assertTrue("its statement's powerSold is the surplus at the works' price (the struck book's), undimmed by the grid, and in its revenue past its sales",
-                st.powerSold == surplus * worksPrice && st.powerSold > 0
+                st.powerSold == powerTownSurplus * worksPrice && st.powerSold > 0
                         && st.revenue == st.localSales + st.exports + st.otherRevenue + st.powerSold);
         assertTrue("...and in its operating income, every cost taken off the revenue it is in",
                 st.operatingIncome == st.revenue - st.inputs - st.payroll - st.electricity - st.water - st.maintenance);
-        double allNet = b.getTotalDouble(BuildingsTemplate::powerBought), allSold = b.getTotalDouble(BuildingsTemplate::powerSold);
+        double allNet = b.getTotalDouble(x -> { Sector s = g.getSectors().byKey(x.getSector()); return s == null ? x.powerBought() : s.powerBought(x); });
+        double allSold = b.getTotalDouble(x -> { Sector s = g.getSectors().byKey(x.getSector()); return s == null ? x.powerSold() : s.powerSold(x); });
         // PW9: what the grid generates is its jobless founding endowment and each plant
         // standing at its own posts' fill (a hydro station at its water), as updateEnergyRatio() offers them; the works' surplus on top.
         double generated = u.getFoundingGridKw();
@@ -613,14 +620,17 @@ public class MaterialsCheck {
         };
         SpreadPlanner.Candidate c = ProcessingSector.estimate(t, v, city, factor, tariff, null);
         double byHand = v.out(Good.STEEL, 1000 * rate) - v.in(Good.SCRAP, 1100 * rate) - running - standing
-                - (20 * rate * factor - 900 * tariff);
+                // ...its power: short of full it draws, and makes, what its rate has it do (PL1; a works' gen follows its run), the whole draw in its running cost.
+                - (20 * rate * factor - ((600 - t.powerBought(rate)) * tariff + t.powerSold(rate) * tariff));
+        assertTrue("...a works at part of its rate sells the power it makes at it past the draw it has at it", t.powerBought(rate) == 0
+                && near(t.powerSold(rate), 900 * rate - 600 * (PowerDraw.standing(t) + (1 - PowerDraw.standing(t)) * rate)));
         report("a candidate earns what it makes at outValue() less what it uses at inValue(), at the rate, less its running and"
                         + " standing costs, its consumables and its power - to the bit", c.earns() == byHand && c.cost() == 50_000
                         && c.passes(), String.format("%,.4fk a month", c.earns()));
         double last = ProcessingSector.lastEarns(t, v, city, factor, tariff);
         assertTrue("...and the last one standing the mirror: what it makes at inValue(), what losing it would cost the city, and what it"
                 + " uses at outValue(), what losing it would free", last == v.in(Good.STEEL, 1000 * rate) - v.out(Good.SCRAP, 1100 * rate)
-                - running - standing - (20 * rate * factor - 900 * tariff));
+                - running - standing - (20 * rate * factor - ((600 - t.powerBought(rate)) * tariff + t.powerSold(rate) * tariff)));
         SpreadPlanner.Candidate fed = ProcessingSector.estimate(t, v, city, factor, tariff, "no feed");
         assertTrue("a refusal of its feed is the first gate it fails (a chain's own feed gate; none by default)",
                 fed.failed() == SpreadPlanner.Gate.FEED && SpreadPlanner.best(List.of(fed, c)) == c);
@@ -1241,29 +1251,37 @@ public class MaterialsCheck {
         Game g = town(files);
         BuildingManager b = g.getBuildingManager();
         // ...the works' price the last month's statement is struck at: the book of the month before, read before that month runs (PW1).
-        double[] struckAt = new double[1];
+        double[] struckAt = new double[2];
         quietly(() -> {
             b.addStack(b.getTemplate(HeavyIndustry.COKE_OVENS), 1, true);
             b.addStack(b.getTemplate(HeavyIndustry.BLAST_FURNACE), 1, true);
             b.addStack(b.getTemplate(HeavyIndustry.OXYGEN_STEEL_SHOP), 1, true);
             g.buildStack(b.getTemplateByName("Coal Power Plant"), 1, true);
-            // ...four months: the first two clear before the plants are staffed (at nothing, then short), and a statement is struck at the month before's book.
-            g.simulateMonths(3);
+            // ...five months: the first two clear before the plants are staffed (at nothing, then short), and a statement is struck at the month before's book.
+            // Four until EDU2, whose month before's surplus was .5 kW of 14,400, and on the founding schools' path none (15.7 a month on).
+            g.simulateMonths(4);
             struckAt[0] = g.getEconomyManager().getWorksPricePerWatt();
+            struckAt[1] = g.getSectors().heavyIndustry().getPowerSurplus();
             g.simulateMonths(1);
         });
         Sector heavy = g.getSectors().heavyIndustry();
         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
         double industryPrice = g.getEconomyManager().getIndustryPricePerWatt(), worksPrice = struckAt[0];
-        double sold = 5_800 + 8_600, bought = b.getTemplate(HeavyIndustry.COKE_OVENS).powerBought()
-                + b.getTemplate(HeavyIndustry.BLAST_FURNACE).powerBought() + b.getTemplate(HeavyIndustry.OXYGEN_STEEL_SHOP).powerBought();
-        report("fixture: a town with the Coke Ovens, the Blast Furnace and the Oxygen Steel Shop standing, four months on",
-                b.getQuantity(HeavyIndustry.BLAST_FURNACE) == 1 && heavy.getPowerSurplus() == sold && bought == 26_600,
+        BuildingsTemplate ovens = b.getTemplate(HeavyIndustry.COKE_OVENS), furnace = b.getTemplate(HeavyIndustry.BLAST_FURNACE),
+                shop = b.getTemplate(HeavyIndustry.OXYGEN_STEEL_SHOP);
+        // ...at the activity each settled (PL1): the whole of it, 5,800 and 8,600 sold and 26,600 bought, is the study's.
+        double sold = heavy.powerSold(ovens) + heavy.powerSold(furnace) + heavy.powerSold(shop),
+                bought = heavy.powerBought(ovens) + heavy.powerBought(furnace) + heavy.powerBought(shop);
+        report("fixture: a town with the Coke Ovens, the Blast Furnace and the Oxygen Steel Shop standing, five months on: whole they sell 5,800 and 8,600 kW and buy 26,600,"
+                        + " and what Iron & Steel sells and buys is theirs at the activity the month settled",
+                b.getQuantity(HeavyIndustry.BLAST_FURNACE) == 1 && ovens.powerSold() == 5_800 && furnace.powerSold() == 8_600
+                        && ovens.powerBought() + furnace.powerBought() + shop.powerBought() == 26_600
+                        && heavy.getPowerSurplus() == sold && sold > 0 && heavy.getGridDraw() == bought && bought > 0 && bought < 26_600,
                 String.format("Iron & Steel sells %,.0f kW, buys %,.0f", heavy.getPowerSurplus(), bought));
         Sector.Statement st = heavy.statement();
-        assertTrue("its statement's powerSold is the ovens' 5,800 kW and the furnace's 8,600 at the works' price, in its revenue past its sales;"
-                        + " its bill the shop's 26,600 at the ratio, the month's season and the industry price (Heavy Industry takes power at high voltage)",
-                st.powerSold == sold * worksPrice && st.powerSold > 0 && st.revenue == st.localSales + st.exports + st.otherRevenue + st.powerSold
+        assertTrue("its statement's powerSold is the ovens' and the furnace's surplus the month before at the works' price, in its revenue past its sales;"
+                        + " its bill what it buys at the ratio, the month's season and the industry price (Heavy Industry takes power at high voltage)",
+                st.powerSold == struckAt[1] * worksPrice && st.powerSold > 0 && st.revenue == st.localSales + st.exports + st.otherRevenue + st.powerSold
                         && heavy.getElectricityCost() == bought * heavy.getEnergyRatio() * heavy.getPowerSeason() * industryPrice
                         && heavy.getPowerSeason() == u.getPowerSeason());
         assertTrue("the utility pays the works what their statement booked, and the grid counts their surplus as generation",
@@ -1756,6 +1774,34 @@ public class MaterialsCheck {
                         && extras.containsKey(SpreadPlanner.LAST_KEY + "109.0"),
                 seen.toString());
         assertTrue("...and what it held before the restore is gone", b.marginMonths("old") == 0 && Double.isNaN(b.marginOverYear("old")));
+
+        // A REFORM (PH1): the year is money, and a holding and a count of months are not.
+        Works reformed = new Works(new Good[] { Good.COKE }, new Good[0]), plain = new Works(new Good[] { Good.COKE }, new Good[0]);
+        for (Works w : new Works[] { reformed, plain }) {
+            for (int m = 1; m <= n; m++) {
+                w.planner().noteMargin("108", m, 40 + 13.37 * m);
+                w.planner().noteMonth("108", 3, m, 17.3 - 2.9 * m);
+            }
+        }
+        final double UNIT = 1 / 128.0;   // a power of two, so the figures divide to the bit
+        reformed.redenominate(UNIT);
+        SpreadPlanner r = reformed.planner(), pl = plain.planner();
+        assertTrue("a reform divides a kind's year of margins, and what its last one earned, to the bit",
+                r.marginOverYear("108") == pl.marginOverYear("108") * UNIT && r.lastOverYear("108") == pl.lastOverYear("108") * UNIT);
+        assertTrue("...and moves no month of them, no count and no holding", r.marginMonths("108") == n && r.idleMonths("108") == pl.idleMonths("108")
+                && reformed.extras().get(SpreadPlanner.HOLDING_KEY + "108") == 3);
+        // The order a year refuses is refused in the new unit as it was in the old: the month's figure over a bad year.
+        assertTrue("fixture: the month is over the year's mean, so the year decides", pl.marginOverYear("108") > 0
+                && SpreadPlanner.lesser(1e6, pl.marginOverYear("108")) == pl.marginOverYear("108"));
+        assertTrue("...and the same year decides in the new unit, not the month",
+                SpreadPlanner.lesser(1e6 * UNIT, r.marginOverYear("108")) == pl.marginOverYear("108") * UNIT);
+        r.noteMargin("108", n + 1, 1e6 * UNIT);
+        pl.noteMargin("108", n + 1, 1e6);
+        assertTrue("a month noted after it takes its place among them in the new unit", near(r.marginOverYear("108"), pl.marginOverYear("108") * UNIT));
+        reformed.redenominate(1 / UNIT);
+        r.noteMonth("108", 3, n + 1, 1);
+        pl.noteMonth("108", 3, n + 1, 1);
+        assertTrue("...and a holding as it was before it starts no year again", near(r.lastOverYear("108"), pl.lastOverYear("108")));
         Map<String, Double> bad = new LinkedHashMap<>();
         bad.put(SpreadPlanner.MARGIN_KEY + "K.x", 1.0);
         bad.put(SpreadPlanner.MARGIN_KEY + "K." + n, 2.0);
@@ -1796,6 +1842,21 @@ public class MaterialsCheck {
         quietly(() -> g.simulateMonths(1));
     }
 
+    /**
+     * What a paying month of section 20's cycle sells rod at, of its literals (rodPays() sells at 2). Under 2 since PL1: a mill that runs part of its month
+     * draws part of its power, so a mill weighed at the town's rate loses less in a trough, and at 2 the cycle's year paid - which is no cycle whose year does not.
+     * 1.6 until HO1: with the bank's room given, the year of the last peak (its month 90k) had climbed to the hurdle.
+     */
+    static final double CYCLE_PEAK = 1.5;
+
+    /** One real month of section 20's cycle. */
+    static void cycleMonth(Game g, boolean peak) {
+        if (peak) g.getMarkets().get(Good.COPPER_ROD).setWorldPrices(Good.COPPER_ROD.worldImportPrice() * CYCLE_PEAK, Good.COPPER_ROD.worldExportPrice() * CYCLE_PEAK);
+        else CopperRefiningCheck.rodUnpaid(g);
+        handWorkers(g);
+        quietly(() -> g.simulateMonths(1));
+    }
+
     /** ...with the planner's year emptied first, so that month's plan weighs the month alone: the town on main's rule (to CY1). */
     static void monthAlone(Game g, boolean pays) {
         g.getSectors().copperRefining().planner().restoreMargins(Map.of());
@@ -1808,6 +1869,12 @@ public class MaterialsCheck {
         BuildingsTemplate rod = b.getTemplate(CopperRefining.ROD_MILL);
         return b.getQuantity(rod.getId()) + b.underConstructionByName(rod.getName());
     }
+
+    /** The bank's capital raised past what a works' loans ask of it. */
+    static void roomyBank(Game g) { g.getBank().setCash(g.getBank().getCash() + BANK_CAPITAL); }
+
+    /** What roomyBank() adds to the bank's capital, thousands: two Rod Mills' whole price. */
+    static final double BANK_CAPITAL = 3_000;
 
     /** Whether Copper Refining is barred from borrowing (a default's ban, BusinessDebtManager.restructure()). */
     static boolean barred(Game g) {
@@ -1949,6 +2016,9 @@ public class MaterialsCheck {
         String kind = ProcessingSector.kindOf(rod);
         BusinessInvestment hp = h.getBusinessInvestment();
         hp.holdSector(Sectors.COPPER_REFINING);
+        // ...with capital in the bank for a Rod Mill's loan, so an order is refused or placed on what the mill earns and not on the bank's room: its
+        // households' mortgages take the capital of a town this young (HO1), and the twin's every peak was refused for it.
+        for (Game town : new Game[] { g, twin, h }) roomyBank(town);
         // ...a year of the trough first, so the cycle is read on a full year (a short one reads the months it has).
         for (int k = 1; k <= n; k++) {
             rodMonth(g, false);
@@ -1960,9 +2030,10 @@ public class MaterialsCheck {
         double firstMonth = Double.NaN, firstYear = Double.NaN, firstHurdle = Double.NaN, stranded = Double.NaN;
         for (int k = 1; k <= 2 * n; k++) {
             boolean peak = k % 3 == 0;
-            rodMonth(g, peak);
-            monthAlone(twin, peak);
-            rodMonth(h, peak);
+            cycleMonth(g, peak);
+            tr.planner().restoreMargins(Map.of());
+            cycleMonth(twin, peak);
+            cycleMonth(h, peak);
             handWorkers(h);
             SpreadPlanner.Candidate c = candidate(hr.appraise(hp, h), rod);
             BusinessInvestment.Decision d = hr.plan(hp, h);
@@ -2255,7 +2326,7 @@ public class MaterialsCheck {
             b.addStack(b.getTemplate(HeavyIndustry.BLAST_FURNACE), 1, true);
             b.addStack(b.getTemplate(HeavyIndustry.OXYGEN_STEEL_SHOP), 1, true);
             g.buildStack(b.getTemplateByName("Coal Power Plant"), 1, true);
-            // ...four months, as section 14 plays them: the furnace and the shop load the grid past what the ovens make, so a book is struck at a price above nothing.
+            // ...four months, section 14's town a month younger: the furnace and the shop load the grid past what the ovens make, so a book is struck at a price above nothing.
             g.simulateMonths(4);
         });
         HeavyIndustry heavy = g.getSectors().heavyIndustry();
@@ -2271,14 +2342,19 @@ public class MaterialsCheck {
                 String.format("%,.0f kW made past a %,.0f kW draw; commerce %.6g, industry %.6g (sector %.6g), works %.6g (sector %.6g) a kW", gen, draw, commerce, industry, tariff, works, worksTariff));
 
         double own = SpreadPlanner.ownCosts(ovens, rate, factor, tariff, worksTariff);
-        double byHand = ovens.getConsumables() * rate * factor - Math.min(gen, draw) * tariff - (gen - draw) * worksTariff;
-        report("its own costs are its consumables at the rate and the exchange factor, less its draw replaced at the industry price and its surplus"
-                        + " past the draw at the works' price (to 1e-12)",
+        // ...its gen follows its run, and its draw its standing share and its run (PL1): at this rate it still makes more than it draws.
+        double drawAt = ovens.drawAt(rate), genAt = ovens.genAt(rate);
+        assertTrue("...at the rate it makes more than it draws", genAt == gen * rate && genAt > drawAt && drawAt < draw && ovens.powerBought(rate) == 0);
+        double byHand = ovens.getConsumables() * rate * factor - draw * tariff - (genAt - drawAt) * worksTariff;
+        report("its own costs are its consumables at the rate and the exchange factor, less its draw, which it makes itself, at the industry price and its surplus"
+                        + " at the rate past its draw there at the works' price (to 1e-12)",
                 Math.abs(own - byHand) <= 1e-12 * Math.abs(byHand) && byHand != SpreadPlanner.ownCosts(ovens, rate, factor, tariff),
                 String.format("D$%.6gk a month, not the flat price's D$%.6gk", own, SpreadPlanner.ownCosts(ovens, rate, factor, tariff)));
 
         // ...the idle book's figure for the works that stand: the works' price moved by a tenth, and the last one earns the surplus times that more.
         double d = .1 * works;
+        // ...the surplus at the rate the planner weighs it at (PL1).
+        double surplusAt = ovens.powerSold(heavy.planner().city(heavy, g.getBusinessInvestment(), g).rate());
         double lastBefore = heavy.lastEarns(ovens), lastAfter, lastBack;
         try {
             econ.setPowerPrices(commerce, industry, works + d);
@@ -2290,9 +2366,9 @@ public class MaterialsCheck {
         report("the last one standing earns what its surplus gains at a works' price a tenth higher, and no more: lastEarns() rises by the surplus"
                         + " times the rise (to 1e-9), and falls back with the price",
                 Double.isFinite(lastBefore) && Double.isFinite(lastAfter) && lastBack == lastBefore
-                        && Math.abs((lastAfter - lastBefore) - (gen - draw) * d) <= 1e-9 * Math.abs(lastBefore),
+                        && Math.abs((lastAfter - lastBefore) - surplusAt * d) <= 1e-9 * Math.abs(lastBefore) && surplusAt > 0,
                 String.format("D$%.6gk a month, then D$%.6gk (+%.4gk of the %.4gk surplus x the rise)", lastBefore, lastAfter,
-                        lastAfter - lastBefore, (gen - draw) * d));
+                        lastAfter - lastBefore, surplusAt * d));
 
         // ...and the industry price moved by the same: it moves what replaces the draw, and not the surplus.
         double ownMoved;

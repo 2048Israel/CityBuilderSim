@@ -495,11 +495,11 @@ public class GdpCheck {
 
         // Annual GDP is 12,000; revenue annualised is 525 * 12 = 6,300.
         check("revenue to GDP", gov.getRevenueToGdp(), (525.0 * 12) / 12000);
-        check("debt to GDP", gov.getDebtToGdp(6000), .5);
-        check("no debt -> zero", gov.getDebtToGdp(0), 0);
+        check("debt to GDP", gov.debtToRecordedYear(6000), .5);
+        check("no debt -> zero", gov.debtToRecordedYear(0), 0);
 
         NationalAccounts empty = new NationalAccounts();
-        check("no output -> no ratio blow-up", empty.getDebtToGdp(1000), 0);
+        check("no output -> no ratio blow-up", empty.debtToRecordedYear(1000), 0);
         check("...nor for revenue", empty.getRevenueToGdp(), 0);
 
         /* ==================== 4. THE INTEREST LINE IS REAL ====================

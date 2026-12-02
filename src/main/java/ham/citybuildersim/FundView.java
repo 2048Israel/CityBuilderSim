@@ -321,6 +321,29 @@ public final class FundView {
         return new RangeReturn(gain, base > 0 ? gain / base : Double.NaN, from, to, recordedFrom);
     }
 
+    /** What the fund's worth did between the two ends of a window (UX11): worth `start` at the first, plus what was put in, less what was taken out, plus what it made, is `end`. */
+    public record RangeWalk(int fromMonth, int toMonth, double start, double putIn, double takenOut, double made, double end) { }
+
+    /**
+     * The walk between the ends of the window a return was struck over: the same months and the same flows as rangeReturn()'s, so its `made` is that
+     * return's gain and the four add up. Null where the return was not recorded.
+     */
+    public static RangeWalk rangeWalk(HistorySave h, RangeReturn r) {
+        if (!r.recorded()) return null;
+        List<Integer> axis = h.getMonth();
+        double[] v = h.aligned("fundValue"), in = h.aligned("fundPutIn"), out = h.aligned("fundTakenOut");
+        int i0 = axis.indexOf(r.fromMonth()), i1 = axis.indexOf(r.toMonth());
+        if (i0 < 0 || i1 < 0) return null;
+        double putIn = 0, takenOut = 0;
+        for (int i = i0 + 1; i <= i1; i++) {
+            double a = in[i] - in[i - 1], b = out[i] - out[i - 1];
+            if (Double.isNaN(a - b)) continue;
+            putIn += a;
+            takenOut += b;
+        }
+        return new RangeWalk(r.fromMonth(), r.toMonth(), v[i0], putIn, takenOut, r.gain(), v[i1]);
+    }
+
     /** The fund's net put in, month by month - what went in less what came out, cumulative (HistorySave's fundPutIn less fundTakenOut) - for the Portfolio chart's second line; NaN where not recorded. */
     public static double[] netPutIn(HistorySave h) {
         double[] in = h.aligned("fundPutIn"), out = h.aligned("fundTakenOut");
@@ -871,18 +894,27 @@ public final class FundView {
     /** Activity's latest months and older calendar years, newest first, with each line in exactly one period. */
     public record ActivityRecord(List<Line> recent, List<ActivityYear> years) { }
 
-    /** The ledger's money and realized result for a group of trades on one side of one market. */
-    public record ActivityTotals(int trades, double money, double realized) { }
+    /** How many lines one Activity line opens to - the rule's trades on one side of one market, a sector's write-downs - and the ledger's units, money and realized result over them. */
+    public record ActivityTotals(int lines, double units, double money, double realized) { }
 
     /** The figures on a grouped Activity row, read from its own ledger rows. */
     public static ActivityTotals activityTotals(List<Line> lines) {
-        double money = 0, realized = 0;
+        double units = 0, money = 0, realized = 0;
         for (Line line : lines) {
             if (line.row() == null) continue;
+            units += line.row().units();
             money += line.row().money();
             realized += line.row().realized();
         }
-        return new ActivityTotals(lines.size(), money, realized);
+        return new ActivityTotals(lines.size(), units, money, realized);
+    }
+
+    /** The sector whose bond a write-down's row took face from, by the lot's own record (a closed lot still says it); null for any other line, a company's shares gone with it among them. */
+    public static String writtenDownSector(Game g, Line line) {
+        FundLedger.Activity a = line.row();
+        if (a == null || !FundLedger.WRITTEN_DOWN.equals(a.kind())) return null;
+        FundLedger.Lot lot = g.getFund().getLedger().lot(a.key());
+        return lot != null && lot.isBond() ? lot.issuer() : null;
     }
 
     /** The periods Activity draws, with counts and net figures worked out here before any screen is drawn. */

@@ -18,6 +18,404 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.249 — UX7, the build screen: groups, an icon per building, the city's own told from the market's — 2026-12-01, ready, see docs/queue/UX7-notes.md
+Build opens beside the map (UX1's P4 A, mockups 9 and 10): two labelled sets of category buttons, the city's job with each need's dot and the market's; Industry's 18 groups in
+five families that fold and keep their counts; a tile a building, its UX6 icon, what stands in its owner's colour and what is on site in its payer's; ▲ where its owner would
+lose, ★ the most per money only among those that pay; "Needed now", "Can staff", "All", "The city's own" and four sorts. One card at the foot: what it makes, all in, its price in
+months, its staff, what its owner would make; no stepper. "Place on the map" hands the cursor a ghost that fits or says why not, its kind's standing outlined, Esc stops; a click
+orders one, and the map picks the plot (a building has no place in the model). Wide opens the category as one sortable table. The old page showed 76 open cards on the big city's
+Industry (13,162 nodes, 13,507 px; 785 ms a draw); it is now 1,363 nodes and 125 ms. No model file a month runs moves, so no ensemble. `BuildCardCheck` 16, `MapHooksCheck` 14 and
+`KeptCheck` 107 hold it.
+
+### 0.9.248 — UX11, Finances in the panel and the wide sheet — 2026-12-01, ready, see docs/queue/UX11-notes.md
+
+Finances opens in the 560 px panel beside the map, every page of it, and lays wide on Wide. The hub's doors are first, and Borrow at
+home and abroad are two of the seven (UX15's one screen). Each page's head is its own figures, not the hub's five on all fourteen, given
+once for both forms and held to their getter and to the row they stand over. The wide tables are one piece with a first column that
+stays, groups, shading and totals: every issue, the book's every line, the fund's holdings and activity, a line's next six months; a bond
+is found by typing its business, number, coupon or the year it falls due, not from 12 chips of 181. A column of the ladder opens the
+book on that year's lines, and the settings' rows and the tables' rows answer the keyboard. The fund's return is written out beside its chart (worth then, put in, paid out, made,
+worth now): "+19.5% over 10Y" stood beside a line that had not risen. Debt service's headline is the next 12 months in every city.
+THE RATE is YOUR RATE, on Borrow too; the fund's "dial" is THE YEARLY SHARE; settings are rows and switches, not tabs; Pay in and Draw
+out are first on Rules & cash; a default charge that has faded to 0.0 points no longer warns. `FinancesPanelCheck` (new, twelve sections).
+The interface alone, no ensemble.
+
+### 0.9.247 — HO1, owning a home — 2026-12-01, ready, see docs/queue/HO1-notes.md
+Families buy homes. Each month, after the cars and before the luxuries, Real Estate lists homes whose quote is above both what a lender values
+them at (V_L) and, while no more than a natural share of the class stands empty over the year, what another would cost to put up, families who
+may take a loan buy them (a thirty-year loan at a five-year rate, 5% down and the insured premium financed with it, GDS 39% and TDS 44% two points over, half the common fee in the ratios and all of it in the cash test) and Real Estate buys back below V_L;
+a tenant may buy its own class and a refusal goes on renting. An owner pays no rent: its share of the common cost (a fixed-weight account of the
+homes and the parking facility they own together, the parking's receipts first), property tax, heat and loan, settled on the opening positions;
+a loan keeps its own contract (its rate, its renewal at month 60, its last payment), held in pools of one month's loans of a kind, rate and life. Estates, leavers and defaults sell in cohorts by
+age, claims first, the net to the heirs, out of the city or the cell. A home waiting still owes its loan. The bank's room is one pool for insured
+and uninsured loans. A manager's own work is a taxed sale; what it pays on as the owners' agent is not. The landlords never retire a home for money,
+and the city buys out and pulls down only buildings the landlords still hold whole; a fire spares no house for its title: the lot and its owner's
+savings pay the loan, and the owner owes the rest as it did, to pay or default on like any debt. What is common is shared over what stands. What the owners pay the treasury and its insurance of their loans
+are the budget's lines. Households that own and become one sell the home they do not live in, what it leaves short theirs to pay and owe, and a flatshare carries nobody's home. Everything is aggregate: no person, home or loan has a record, and a thousandfold city plays the
+same. Real Estate's cash flow carries homes sold and bought; the bank's home book is weighted at 0 and 35%, and at 100% what is owed on a home that is gone; an older save loads with no owners (no
+format bump). The homes are 9 to 15% of a month (the search asks once a cell for the homes it can
+afford; a loan's sums move with the loans), and AP11 is in this batch. The 80 passes, hard 10 of 10; its median city has 48% of EDU2's people at month 720, 44% at 1,200 and 79% at 2,400, and that is not HO1's: 32
+cities against EDU2's 32 on seeds 16-47 are level (.97 at 720), and EDU2's own block 0-15 grew twice as fast as its other seeds, unexplained.
+HomeMarketCheck (43 sections, 1,454 checks), SaveFileCheck, ParkingCheck, BondCheck, and the affected harnesses.
+
+### 0.9.246 — UX9, People, Services, Infrastructure and the Land office in the panel (with UX10) — 2026-12-01, ready, see docs/queue/UX9-notes.md
+
+The four tabs open in the 560 px panel beside the map, every page of them: the figures in one row, the cards as rows with the one
+served ring, their bar and one "Build for it", a wide table a line and "Open wide"; the wide forms behind Wide, of the same reading.
+The books stand open (their folds are gone), a page with nothing built is one line, the roads' and lines' upkeep is in Infrastructure's books.
+No page contradicts itself: what is short is the ring's, a full cemetery and full berths are warnings, $0 police with officers on
+shift is the founding constabulary, the officers are the month's everywhere, and a road with a highway says which flow its curve is.
+The causes of death are the era's. The Land office has no second map: an offer is picked on the ground beside it. A toast over the map
+moves no panel page. `PanelPagesCheck` (new, 14 sections); UiSteadyCheck's -services- and -infrastructure- green (UX2's mend). The
+interface alone, no ensemble. With it, UX10, Sectors and Government in the panel: a row a business with what cuts its plants, its five
+pages as tabs, the equity's walk a bridge on its own scale; a headline's share is its rows' sum (it was the year's over the month's
+rows), a month's surplus in a deficit year is never green, what the bars leave is their own difference, every gain on a line (one was
+in the balance and on none), Output's bar takes imports off past GDP's mark; `BooksPanelCheck` (new). docs/queue/UX10-notes.md.
+
+### 0.9.245 — EDU2, the founding schools (with BKH1) — 2026-12-01, ready, see docs/queue/EDU2-notes.md
+A founded city starts with school places and a few research posts (Jerus, 2026-11-22: "city with nothing starts with some
+space, aka say 50 seats at each step, including college or something"): today's town with 61 elementary, 46 middle, 73
+high, 6 college and 28 university places (the last two its full-time students), and 1900's with 44 and 33, and no high
+school, college or university: `cover()` would give the diploma to every teen of the age where one in ten went (EDU3).
+They are an endowment, as the founding care is: no plot, payroll, upkeep or staffing discount, one set per founding
+endowment, and a school built adds to them. The faculty are two science and two policy staff today and two science in
+1900, with room for two posts a field. Without them today's city had no elementary school for 12 years, no college for
+35 to 40 and no university for 87 and more; with them skilled workers are 94% against 84% at month 120 and the
+university band 25 against 4 (twelve villages). Early the village is a median 9% smaller (students do not work) and by
+month 300 the larger in 8 of 12; the 1900 village's growth is unchanged. A save from before has none.
+FoundingSchoolsCheck (seven sections) is new.
+With it, BKH1, the bank's stance holds across its minimum: a bank that closes a month under its minimum capital is on a
+capital plan until it has closed twelve months in a row at or over it (12 USC 1831o: a restoration plan stands until four
+consecutive quarters of adequate capital). On the plan its stance stays, it pays no dividend, buys back no share or
+warrant and repays the city nothing (the preferred's dividend accrues), and its offer to the city stands on one card,
+asking for nothing in a month it is at its target; declined, it asks again after the quarter. A fall, a failure and a
+resolution are read at once. Its lending never reads the plan, the offer's size is main's rule and dividends are paid
+where they were. The save carries the plan; an old save starts from its own books. New: BankStanceCheck (notes:
+docs/queue/BKH1-notes.md).
+The bundle's ensemble of 80 on 0.9.243 passes its hard criteria 10 of 10: 40,000 people at month 564 in the median (624),
+1.04 times the people at month 2,400 under AUTO2 and 1.69 and 2.48 times under SHOCK and HIGH, 120 bank failures in 63 runs
+(114 in 58), and SHOCK's K2 fails (info) at the twin's own inflation.
+
+### 0.9.244 — UX15, a new borrow screen — 2026-12-01, ready, see docs/queue/UX15-notes.md
+**Jerus, 2026-11-27: "not the old borrow, a new much better borrow screen, that shows the info, but is also very intuitive and easy to
+borrow fast, yet all availbe options iwth icons and stuff"**, and of the mockups, "i love ticket.png image for its wuick borrow". Finances'
+Borrow is one page in the panel: an amount with six presets, six terms with their yields, the five kinds by icon, Callable, at home or in any
+of the eight moneys, and its quote docked over the map - the rate, each month, the interest in all, the debt, the debt to GDP, the rate and
+the rating before and after, who buys it, and one button. **Quick borrow** is the same ask as one strip over the map (the ticket), from
+Finances today and from the console's Borrow when UX14 ships. The rarer settings fold under More. What is quoted is what is booked: no
+month lands while Borrow is held down, and a quote that moved under the press is booked at today's when it is no worse by more than a quarter
+of a point, and otherwise not at all (of 120 presses at 10x, 20x and 50x, 66 booked nothing before, 4 now). New getters: the city's debt, its
+debt to GDP, a year's deficit.
+Found on the way: a press could book another price than the one read, and abroad a sale could cost more than it raised; both are refused.
+No month moves: the trace is the same.
+
+### 0.9.243 — SW2, the water works first on the city's own crews while water is short (with ARL1, PB1) — 2026-12-01, ready, see docs/queue/SW2-notes.md
+While the city makes less water than it asks for and the player has set no order, the city's own water works that would cover
+it take its share of the crews before its other sites, after any death care and the builders' depots served first; only the
+buildings the shortage needs, only works that would add something, never another owner's site, never past an order of the
+player's. On 0.9.238 a town short with a works on site waited 26, 6 and 13 months in three of sixteen ZERO_HOT seeds (the other
+thirteen play the same to the byte) and waits 13, 6 and 10 with the rule; half of the city's share gave 16, 6 and 13 and was not
+taken. What the whole holds back is the city's own: one seed's police station opened in m401 for main's m385 (m397 at half). The
+shortage read is the last settled month's, saved (`DataSave.waterSettled`; an older or cut save starts at what its services
+say), so a purchase, a load or a preview moves nothing; a quote stands in the order its site will once placed, its preparation
+first, and a power plant's no sooner than its build time, by whichever hand times it. The construction page's line says when it
+acts. WaterFirstCheck: the plant opens in month 9, against 31 without. No save format change.
+With it, ARL1, the test player's servicing test counts principal, and the 1900 city's unsettled fees (PB1): The test player borrows by Ontario's Annual Repayment Limit: a year of the book's own coupons and level principal, and the
+new bond's, within 25% of a year's tax (it tested the interest alone, at the next bond's rate). `-Dplaytest.servicing=interest`
+keeps the old rule, equal to it in all eight traces over 605 months. The first bond refused that the interest alone lends:
+m119 on the 1900 city, m64 on today's Rotterdam. The 1900 city grows later (108,000 people at m1200 against 480,000, 4.5M against
+5.3M at m2400) and interest stays 45% of tax on Rotterdam at m801-1200, for most of that debt is the automatic builder's. It is
+the test player's rule only. PB1: the unsettled fees were RES3's to mend (0.9.216) and are nought; `LongPlaytest`'s nine own-line
+bounds are set again from the 1900 city's own runs, none widened. All eight LongPlaytest md5s move by design. docs/queue/ARL1-notes.md.
+The ensemble of 80 on 0.9.242 passes its hard criteria 10 of 10 and its info T2 under HIGH falls 32% (a fail): an arm with the old
+borrowing rule puts that on ARL1 (SW2 alone -4%, above the line), and three seeds' later growth on it too; ZERO_HOT's population
+is 12% lower by it, AUTO2's median is not (docs/queue/SW2-notes.md 5e).
+
+### 0.9.242 — MKR2, the draw hands over what it says it took, and a residue is no household (PH1) — 2026-11-30, ready, see docs/queue/MKR2-notes.md
+`Markets.draw()` split what it took by `local * stock / held` a maker, so a lone maker gave a step more or less than the draw said
+(one in eleven). It and `quote()` share one `split()`: a shed a draw empties is sold whole, a quote is its draw, and `local` is its
+trades' own sum to the bit. PH1: `Unemployment.reconcile()` put a pool's last digit in the off-EI group, 2^-43 households whose hunger,
+means income and debt ceiling were the next arrivals'; a residue is nobody now and the three go with the people who move. Hunger's share
+is of the people the last sale measured, saved beside everybody here (no floor move). `SpreadPlanner`'s year of margins (CY1) was money
+no reform divided; DenominationCheck's decade parts in `HousingChoice` still (HCT1). With it, OX2: the arrivals' children come with their
+adults (`FamilyModel.arrive`), a month short of adults keeps the established's families with children first: a layoff's greatest excess
+of orphans over its twin falls from 2.013 to 0.604, an arrivals wave's from 10.66 to 0.43. docs/queue/OX2-notes.md. And AP10, the
+auto-builder's share of Ersia's month, 44.4 to 20.6%: a reading of the advice reads the bidders, runs each auction and prices each order
+once (`WorksValue`) and lets them go at its end, and a sale its households can buy whole at the dearest reads no 170-band table. No figure
+moves; `HeldQuotesCheck` (36 mutations) compares every held quote with the bare one. docs/queue/AP10-notes.md.
+
+### 0.9.241 — NGR1, a new city in a played game is the city founded in a fresh one (with LPM1, FO2, BMD1, UX5) — 2026-11-30, ready, see docs/queue/NGR1-notes.md
+A city founded, or a save loaded, in a game that had played another kept 104 fields of it after a year: the bank's customers and
+equity stood, so its founders' issue was not made, and the cash was 829.30 off at the second month, 9 people at the third.
+buildWorld() cleared what was final by a list; the list is gone. Every field of Game is the city's and is put back to a new Game's own as
+a city is founded or loaded, unless it says it outlives the city, with its reason (OutlivesTheCity, 27 do); a final field that does
+not say so stops the class. The window's half-made state of the last city (a loan typed, an order's ticket, a security open, drawn-month marks,
+the Sector tab's own Sector) goes at Found and Load, by each screen's leaveCity(), and the clock stands stopped; pages, views and
+preferences stay. NewGameCheck 17-19: ten lives then a founding, every field and two months to the bit; every field poisoned; every
+number and flag of the window. SaveFileCheck's walk reads which object too, and HBS1's exemptions for a used game are gone. LPM1: the land bought
+since the last press is saved, with its dollars, so the month to come books it; older saves read none. The default trace does not move.
+With it, FO2, the opening policies: Jerus, 2026-11-24: "just when they click found city a popup appears that of you want to put up some policies before game start, aka pension
+food assistance amd ei, subsidy. like same as in policy acreen ... click and set or just skip and done". "Found the city" founds it as before
+and shows the opening policies before the map: Pensions, Out of work, Food and Subsidies, the Policy tab's own cards over the same staged set
+(`ui/OpeningPolicies`, drawn through `Kept`), nothing on the city until "Start the city" or Enter puts them on by the cards' own setters; "Skip"
+or Esc is a founding nobody touched, with no line in the decision log. A city started with promises pays its first pensions in the first month
+and collects contributions in the second, saves before the first press and plays on to the bit, and nothing of the last city is in the dials.
+Nothing new is saved; the test players never see it; "Found with defaults" has been gone since 0.7.21. `OpeningPoliciesCheck` (the real window,
+nine mutants red) and four promise cases in `SaveFileCheck` prove it. Main's pictures do not move but for the popup's five; the trace is main's. docs/queue/FO2-notes.md.
+With it, BMD1, the research labs' descriptions and BuildMenuCheck's exit: The four Research Labs' build cards were empty (FS5). Each now says what it does in the model: 100 research posts in its
+field that work the open problems the field's prize pays for, cheapest first; it sells nothing; a find pays the purse once,
+split by the work done, the labs' part to Business Services; and one line on the state now (nothing open in a city founded the default
+way, no prize set, a prize that pays for nothing, or the first problem a lab would take, from the model's own labTarget). BuildMenuCheck now
+exits 1 on any failure; its assertions also find a description that says it does nothing ("Carries 0 trips") or counts a
+thing of itself ("120 cars of cars"), and red on a mutated lab, transit line and prize. Read once, every other card's
+sentence was mended where it was plainly false: the planted stand, transit lines, highways, substations, the refinery's units,
+the sea terminals, the filling station, the Tank Farm, platforms, the Strategic Reserve, groceries, schools, childcare and
+general care, and the iron mine's field. No figure moves and buildings.json is untouched; what is a design question is listed in the notes. docs/queue/BMD1-notes.md.
+With it, UX5, the map's hooks, a card on a building and a page that lights its buildings: From UX1 (mockups 1, 2 and 9). A click on a building on the map opens a small card beside it: its icon, whose it is (the
+city's in pink, the market's in violet, by its owner's name), what it does with its figure, its staff, its cost a month, how
+many stand, and a link to its page; Esc, its ×, or a click elsewhere closes it, and it follows its building as the map moves.
+A page about some buildings (a business's books, a service's page, Transit, Freight, Ports, Build with an order) has "On the
+map" by its path: the map comes forward with them outlined, tinted by tile or district further out, a short legend of what
+is lit, and the way back. In the panel they light by themselves. A need lights what answers it (UX4 calls it): no need has a
+figure by district, so no district is tinted. The map's key has one fold, its button by the zoom. Every figure is a getter's
+(MapBuildings, CityMap's read of what stands where); how the map is drawn is not touched, and no figure moves. A recorded sitting keeps the map's view and the card opened, and
+replays to the same building; the lit frame and the pointer read the tiles in view, not the city. MapHooksCheck
+(new) clicks all 149 kinds the young town draws and holds the set lit to the pixel; UiSteadyCheck 5 holds both still. docs/queue/UX5-notes.md.
+
+### 0.9.240 — MWT1, The map never waits for the Earth's picture — 2026-11-30, ready, see docs/queue/MWT1-notes.md
+
+The screen and the month waited on the Earth's one lock, held over the file's read and the inflate by 19 least-priority
+threads making the globe's picture (110 s of 616 in the measured city). Now a tile in hand is never waited for and one
+tile's read never holds another's; nothing of the Earth's is held at the least priority, and a thread reading a tile another
+waits for is lifted; the map's deposits and tile ground are read by the map's worker and drawn when there; the picture is
+made when the view nears the globe, in bands of a degree, on a quarter of the cores once a city's map is open, and one begun
+before gives its threads back. Found with it: an interrupted read (a hover's quote cancelled) shut the planet's file for the
+run. No model figure moves: 1,200 months' traces are byte-identical on the Earth and a generated world, so no ensemble.
+`MapWaitCheck` (138 assertions) holds it, 61 mutations red; a replay's loaded move loads its deposits too (ReplayCheck 5d), and
+LandNationsCheck's low-priority quote is judged over forty looks (notes 3). The laptop's D3D probe waits for a quiet hour.
+
+### GB8 — The gate's tools refuse a word that is no batch — 2026-11-30, ready, see docs/queue/GB8-notes.md
+
+`gate.sh` and `gate-box.sh` took any first word that passed the id's form for a batch's id, so `gate-box.sh --help`, `status` and
+`--status` each opened a run on the gate box (four on 2026-11-30), which counts as a gate to every check and ensemble there until it
+dies. They now take a batch's id (its branch on origin, or its `docs/queue/ID-ship.md`, so `ASH4-A` and `RN1-H-M` stay ids), `--stop`,
+and `--nightly` or `--ensemble LABEL` as before, print the usage on `--help`, and refuse every other word with the usage in three
+lines before anything is opened or asked of the box. A look that opens nothing is `bash tools/check-box.sh --status`: what runs on
+the box, since when, the checks, what is reserved, in at most eight lines. The gate no longer mails "ID shipped" to a shipped builder
+(its state line says so). Tools only, their self-tests and the words of `docs/gatebox.md`, `docs/contract.md` and `docs/orchestrator.md`.
+
+### 0.9.239 — PL1, a building's power draw follows what it does — 2026-11-30, ready, see docs/queue/PL1-notes.md
+A building drew its template's power whatever it did: an idle works loaded the grid, and was billed, as a full one. Its
+draw is now a standing share, which no output moves, and the rest in proportion to its activity: what a works would make of
+its nameplate with its power whole, or the share of its posts filled where it makes nothing sold, struck once a month as the
+month's goods are made (`Sector.settleActivity()`, saved) and read by the load, the water works, the bill and the utility's
+invoice alike; a brownout neither lowers it nor raises it. What a works' own plant generates follows what was made, the
+brownout in it (a blast furnace not blown makes no gas), and the electrolysers' saving the hydrogen made. The shares are of
+electricity, by sector (`PowerDraw`): the EIA's MECS 2022 and CBECS 2018, the DOE's mining study, New York's farm audits (an
+estimate): a refinery 5 %, a steelworks 11 %, a coal mine 27 %, a farm 45 %, a shop 88 %. Homes, the city's own buildings,
+the bank, rail, oil and forestry draw whole. Forecasts plan at the activity no month's order cut, and weigh new units whole,
+so a plant built ahead is not undersized. `PowerDrawCheck` (426 assertions): a works staffed then idle, its load and bill to
+1e-9; brownouts; the held figures, each red by mutation; saves in the founding month and mid-month.
+
+### 0.9.238 — UX4, the needs sidebar — 2026-11-30, ready, see docs/queue/UX4-notes.md
+The city's eleven needs stand as small circles at the window's right edge, 112 px wide over the map (UX1, mockup 1): homes,
+jobs, food; power, water, health, schools, safety; streets, freight, land. A ring is how far the need is met, in its colour,
+its word and a short figure beside it ("48% · short"); pointing tells its line, a click opens its page, and the one whose page
+is open is lit. On a wide page the circles alone stand in the map's gutter. One reading: CityNeeds has one verdict for every
+need (share, colour, word), which the sidebar, Build's tiles and rings, the Services rings, and the People page's homes and
+hunger read. "Served" is said only of a need wholly met, red only under 100%, a ring is full exactly when its need is met.
+Services' power is the peak hour's, the lesser of the plants and the wires: 5%, where it read "320% served, enough" in green
+over a brownout; a care's is who is treated, so a fee half its people cannot pay reads 50%. The map's cards stand clear of the
+bar. A month makes no node of it and moves no circle; NeedsBarCheck (new) holds it. The figures' trace is unmoved.
+With it, UX8, the figures read one way: every page now writes its money the same way. A figure in text is whole dollars under
+$10,000, then three significant figures in k, M, B or T, and never past T: "$948k", "$14.2M", "$2.26T" (the sheet's
+"$14,155,161.0k" and "$2,261.6B" are gone). A table takes the one unit its largest row needs, said once in its head ("in $
+millions, rounded"), its cells bare figures to one decimal, an entry under that "<0.1": a sector's statements, the bank's and
+the central bank's sheets, the fund's portfolio, the debt desk and the bonds. A chart's axis reads in its largest tick's unit
+("$4T", not "$4000B"). The city's sign is one sign on every page ("D$" is gone), the minus stands before it, and "US$" or
+another money's mark stands only where two moneys meet; a foreign mark that is the city's own sign gives way to its code. A
+factor prints at most three significant figures ("×30.7k", "×0.0004"). The price of one share, bond, unit or building keeps its
+cents to $10,000 and its dollars to $1M ("$10,049"); only totals and axes scale under that. What a city keeps is written in its
+own money, and Zoning's pages read in km² throughout. Formats is the model's one place and ui/Money the interface's; the
+planners' sentences keep their bytes and are read at the page (Formats.read()), so an old save's read the new way too.
+FormatsCheck, MoneySignCheck, MoneyWordsCheck and CurrencyCheck hold it. docs/queue/UX8-notes.md.
+With it, FAR1: the city fund's Activity drew a row for every lot each month its sector's bonds were written down: 3,974 nodes
+on the nightly's city, and the nightly's KeptTimingCheck out of its 2 GB there. A month's write-downs of one sector's bonds are
+now one line that opens to its lots, every figure the lots' sum and the record unchanged: 854 nodes, and the page's kept month
+205.0 to 15.6 ms. The harness makes its months and its fresh pages in a call each of the toolkit's thread, which let them go,
+and watches that they do: it found the sectors' hatched fill holding every page it was drawn on for the session, mended at the
+cause. KT4: Household money's kept month, 25.7 and 38.6 ms with a cell's books open against a budget of 8, is 2.6 and 4.0: a
+parking bill walked every lease of the city a household statement's cell; it reads a sum struck once a list of leases. The
+trace's eight files equal main's. docs/queue/FAR1-notes.md.
+With it, KT3: since RES3 a landlord's home is weighed on the housing forecast, and each of the 14 built three of its own: for
+its estimate, for the lender's rent, for the lender's roll. The landlords' Investors page built 42 a draw, its statement 42,
+and the Build tab's Homes cards 84, each card being weighed twice. A draw builds one now (`BuildCard.homes()`) and hands it to
+every home it weighs; a card is weighed once. Passed, not held: nothing outlives the draw. The month's catalogue was on one
+already; an order built three (an estimate its lender never read, the lender's, and its count asked again) and builds one, so
+LongPlaytest's 2,400 months build 6,738 forecasts for 11,321. On the laptop, loaded, at 9,547 people: the Investors page 264 to
+38 ms, its statement 284 to 40, the Homes cards 729 to 62. No figure moves: the trace's eight md5s are main's, and 106 drawings
+of the pages are main's node for node and pixel for pixel. BuildCardCheck section 15 (new) holds each home, weighed together,
+to what it says alone, to the bit; KeptCheck section 47 counts the forecasts; seventeen mutations each read red.
+docs/queue/KT3-notes.md.
+
+### 0.9.237 — FC3, the foreign crews take their share of a contract — 2026-11-30, ready, see docs/queue/FC3-notes.md
+A payer's site handed to the foreign crews moved its whole home contract to them, whatever points went: a site whose other
+points were on FC2's pooled book had the home crews draw its material with nothing left to earn (ASH4c's ZERO_HOT seed 3, GDP
+-85 at m275), and R1g's premium could take the allowance for material still to be drawn. `BuildingsStacks.handAbroad()` now moves
+the points handed over the payer's own points of the site (value, units, allowance and points alike), the record owes the units
+the contract moved, and `earnAhead()` leaves the allowance (`getHomeSpare()`). ForeignChoiceCheck 11 to 18: on main's methods the
+claimed site draws 15,339 units against nothing from month 15 and GDP is -1,124 at its least; the totals to the cent through a
+second handover, a cancel, a demolition, either crew last, a failing payer, a load and two payers. No format bump; a save made
+mid-handover reads as it was saved. The 80 runs: no finding and no negative month; AUTO2's A3 (info) FAILs on one seed, 12 months.
+
+### 0.9.236 — ASH4-A, one issue takes at most a quarter of a household's spare — 2026-11-29, ready, see docs/queue/ASH4-A-notes.md
+From Jerus's answer of 2026-11-29 ("Yes cap for now"): one issue of the city's paper takes at most a quarter of the
+households' savings past their cushion, counted in money (Auction.MAX_SPARE_IN_ONE_ISSUE, a dial a later batch may
+restate). D32's bid, a fifth of the issue per point of spread over the deposit rate, stands under it. On ASH4's town a
+30-year issue of four times the spare took 93.0% of the owner families' balance and now takes 23.1%; where the others'
+room is small the sale falls short (2,186k against 6,015k there). That it is on the city's paper alone, not on a
+business's bond (which reads as on main to the bit), is the orchestrator's call: ASH4-B asks Jerus. Reality: UCITS lets a
+fund hold at most 30% in one government issue. What the households no longer take, the bank buys at the same yield, and
+the one cost measured is its capital ratio, about 2 points thinner in the run traced (its room never short, the
+treasury's interest level). The ensemble against 0.9.235: 80 of 80, PASS, hard 10 of 10, M1 0 and F1 0. Bank failures read 174
+against 159 (81 against 79 with the months four policies share counted once), AUTO2 ends at 6.83M people against 6.98M, and
+SHOCK and HIGH end smaller in 11 and 10 of 16 cities: none is significant. IssueCapCheck (seven sections) is new.
+
+### GB7 — the builders' heavy checks run on the gate box — 2026-11-30, ready, see docs/queue/GB7-notes.md
+A builder's suite, pick or named harnesses run on the gate box while it is free (Jerus, 2026-11-29: the laptop's memory
+capped the lanes while the box idled; "preserving for gates and ensembles aka when its free its available"). batch-check.sh
+hands them to tools/check-box.sh: the working tree goes as it stands, committed or not; the branch's own batch-check.sh runs
+there in a clone; the output streams back, the logs land in target/checks, the exit codes and tags are as here. The compile,
+pick, maps and Stale stay on the laptop, as do --fast, --timing, --judge and --here. A gate, dry run, night or ensemble there,
+or reserved (check-box.sh --reserve ID, --release ID), sends a check to the laptop, a harness at a time, each asked for under
+the 85% rule and beside no gate there; one that comes stops it in seconds and waits for nothing. A stopped caller or dropped
+connection leaves nothing there; a box that does not answer is said and mailed once. A long harness gets an hour there, two
+here; a run under 5 of the box's seconds stays. check-box-selftest.sh: 118 and 141 cases. Nothing of a gate or ensemble moved.
+
+### 0.9.235 — WM1, the window's margin call is judged when it can be made — 2026-11-29, ready, see docs/queue/WM1-notes.md
+The playtest's audit read the bank's window against its collateral at the month's end, after the month's reprices, so a window lent inside
+its cap read as lent past it: a peg's break (ASH4, and the baseline's ZERO_HOT seed 15), the foreign debt's revaluation (BPM1's seed 4 at
+m286 and ZERO_HOT seed 3 at m213; ASH4-A's m2366, which was the weaker D$ and not the rate's rise). It is now judged against the cap its
+settle read, and the margin call at the next month's first settle, which must take the shortfall or leave it owed to the cent
+(`LongPlaytest.WindowWatch`, read through `CentralBank.windowProbeForTest`, null in a game). A window lent past its own settle's cap, a call
+never made or put off with the reserves there, principal written off, and anything lent outside a settle past the collateral of its moment
+are each a finding; main's reading missed most of these. BankRulesCheck 3f to 3h prove it on fixtures for the peg's break, the dollar debt, a
+rate rise and reserves short, and twenty-four mutations are red. The trace does not move: the 80-run ensemble passes hard 10 of 10 with F1 at 0 of 80
+(0.9.228's 2 were this line), and its CSVs equal 0.9.228's in every column but the findings'. The same-month call is queued (WM2).
+
+### 0.9.234 — KTO1, a harness out of memory ends at once — 2026-11-30, ready, see docs/queue/KTO1-notes.md
+On 2026-11-30 KeptTimingCheck's FX thread outlived its OutOfMemoryError and hung to AllChecks' 1,740 s limit, and so did three of
+the six runs of its timing pair. Each harness JVM now has `-XX:+ExitOnOutOfMemoryError`; `AllChecks` reads the JVM's one line as
+a red of its own, which a known red before it would have covered (KnownRedsCheck section 9). `tools/nightly-timing.sh` stops a
+pair at its first incomplete side, says which, never judges it OK or SLOWER, and goes on; the night's own such run counts too.
+With it, CRL1: the Credits page has "The icons", Lucide's licence in full (ISC, and Feather's part, MIT), in the jar and beside
+the exe (`legal/lucide/LICENSE`), pinned, and a build without it stops (`CreditsCheck` section 12); 87 of the 89 Lucide outlines
+in `ui/Icons` are its 1.84.0's. Three credits of the nations' data were mended; what else is owed is CRL2. docs/queue/CRL1-notes.md.
+With it, SW1: "No building the city could staff would move it now" (OA1, two years at 40% water) was never the staff: the works
+was on site, the outcome AHEAD given NOTHING's words. The inbox's line now says the works on site and the months to the first
+opening, or the water spent, posts nobody fills, or no order due. Words only: ZERO_HOT 6, 9 and 15 byte for byte;
+WaterStaffCheck (new). What keeps the water short: SW2, SW3. docs/queue/SW1-notes.md.
+
+### 0.9.233 — UX3, the alert row — 2026-11-30, ready, see docs/queue/UX3-notes.md
+Every condition the game warns of is one mark under the top strip, beside the panel (UX1, mockup 7; Jerus: "appear on the
+top and you can click to open or right click to make disappear"). A new model, Alerts, holds 38 kinds, one mark each, read
+from the getters the old warnings read: the kind's icon on red or amber, a count where it stands for several, bad first, the
+newest first, eight and then "+N". Pointing tells what it is; a left click opens it in the 560 px panel (its figures, its
+last two years against the steps it worsens by, what to do, "Dismiss until it worsens"), the first page in UX2's panel; a
+right click puts it away, with an Undo. A dismissed alert is back when it worsens a step, turns bad, or still holds twelve
+months on; it leaves by itself when its condition clears. The dismissed are saved, no format bump. The inbox keeps letters
+and each alert's story. Gone: the Needs you chip, its drawer and pin, the toasts' [!] cards, the bank's card on its 16 pages,
+Trade's four. A month makes no node of the row and moves no page; AlertsCheck (new) and FrameCheck 14 hold the rules.
+
+### 0.9.232 — HBS1, a save right after a hand build reloads exactly — 2026-11-30, ready, see docs/queue/HBS1-notes.md
+A city saved before its first press reloads as the live city, to the bit: whatever was ordered, its state before the press and
+its first two months, in cash, every pool of money, the people and the goods. The state was the founding's, not the build's: the live city has struck
+none of the figures a month strikes (posts, fills, wage bills, utility prices and dispatch, the bank's branches, the world market), and a load
+struck them all, so such a save came back as a city whose first month was half struck, 1.17 in cash off at a bare founding and
+8.54 with a school ordered. A save in the founding month now strikes nothing as it loads but what the founding struck,
+its wage table (Game, THE FOUNDING MONTH). No saved
+field and no format bump; older saves in that month read right too. Bank.reset() empties the carry book it left. SaveFileCheck proves
+the kinds of build, the orders taken back, the foundings, a city mid-construction and loads into a played game, every field of the two
+games before a press among them: 197 of its 318 new checks red on main. The trace of a
+city never saved does not move. Land bought between presses (LPM1) and a new city founded in a used game (NGR1) are queued.
+
+### 0.9.231 — KT2, the Sectors list's kept month — 2026-11-30, ready, see docs/queue/KT2-notes.md
+The nightly of 2026-11-29 read the Sectors list's kept month at 47.1 ms against KEPT_SECTORS_MS 18, from 6.16 on 0.9.215.
+On the quiet gate box 0.9.215 reads 5.3 to 5.7 ms, RES3 (0.9.216, the next merge) 46.0, main 65.9 to 71.6. Each card shows
+its sector's word, and asked `BuildCard.sectorInvestors()` for it, which weighed every market building of the sector; the
+first-month line asked again. Since RES3 weighing a home is the whole housing forecast, run again for each of the
+landlords' 14 forms: 2.1 ms each, 30 ms a list, twice a draw (1,012 of the profile's 1,077 samples). The word weighs nothing
+now: `sectorInvestors()` reads what the sector filed and what is on its sites, and `sectorBuildings()` weighs each building
+for the Investors page, which shows it. The list's kept month is 3.0 to 3.7 ms, budget 18 unchanged. The list and
+each sector's Operations and Investors pages are node for node and pixel for pixel as before (308 drawings); the trace's
+eight md5s are main's. BuildCardCheck section 8 and KeptCheck section 47 count the weighings. The landlords' Investors page
+and the Homes cards still pay one forecast a home: KT3.
+
+### 0.9.230 — UX6, the icon set: an icon and a colour per building — 2026-11-30, ready, see docs/queue/UX6-notes.md
+From UX1 (Jerus: "an icon and colour per building"). Every one of the 174 kinds has an outline of its own on Icons' grid
+(122 new, 58 of them Lucide's and 64 drawn here; no two kinds share one), and the same thing in another size wears the
+same outline over a bar, short under the smaller and long under the larger. Every kind has a colour: a hue per family,
+five steps of it over a group's kinds. Industry's five families (food, metals, making, materials, energy) are straw,
+steel, copper, green and petrol, the city's own the people teal, the market's the business violet, each 4:1 or better on
+the panel and on a raised block and none near a verdict's. `ui/BuildingLook` is the one place to ask, for Build's tiles
+(UX7), the map's card (UX5) and Construction: no page draws them yet. A building added later without a line gets its
+group's base glyph and its family's colour. BuildingDataCheck holds all of it: an icon and a colour each, no two of a
+group alike, every path read by JavaFX's own reader on the 24 by 24 grid, any two of a group apart at 20 px, the colours
+measured. Every class but these is main's byte for byte, so no page and no figure moves. Waits on nothing.
+
+### 0.9.229 — UX2, the frame: the map as the ground — 2026-11-29, ready, see docs/queue/UX2-notes.md
+The first of the UI lane's builds, from UX1's four picks (all A). The city opens on its map, and every page lies over it:
+the rail's minimap is gone, and the map's key folds behind a door under the zoom, bottom right. The 84 px header is one
+52 px strip: the clock and speed, then the treasury, population, GDP, inflation, out of work and the rate, each a label
+in its area's colour over its figure and short line (which yields to its tooltip in a 1,536 window), then Needs you,
+the building chip (the construction strip's tab until now), the rating, the inbox and Menu, moved from the rail's foot.
+ui/Frame holds the 560 px panel beside the rail and the wide sheet over the dimmed map to a 44 px gutter, each under a
+path line (Back, the crumbs, Wide, close): Back and Esc step up a level, a crumb's page keeps its scroll, and the same
+rail button again closes it. No page has its narrow form yet (UX9-UX13), so every page opens wide, unchanged. The keys
+1-9 and 0 press the first ten rail buttons, Esc folds the sheet, then the panel, and Space pauses. A month keeps every
+scroller on a page at its pixel, on every page, and a toast coming or going keeps the page's (UX1's F3, Kept.Places).
+FrameCheck proves the frame in the real window;
+the model is untouched (the trace's eight md5s are main's).
+
+### 0.9.228 — MKR1, Markets' clearing takes the whole bid when covered — 2026-11-29, ready, see docs/queue/MKR1-notes.md
+Main's latent rounding, found at R1g's second dry run. A market gave each buyer bid x fill / bid of the local fill,
+and each seller its piece take x offer / offered; with the offers covering the bids these round a step either way in
+about one bid in twelve, and a step low was bought from the world. On R1g's path RefineryCheck's 600-house town met it
+at m18: 9.09e-13 barrels (2^-40) of crude imported against "imported == 0"; BA1 had dodged it by holding 1900's deaths
+off. Now a covered buyer takes its whole bid and imports nothing (Markets.share()), and the pieces the sellers give add
+up to the take (handOver(): each its pro rata piece, the one with most on offer the rest). MarketClearCheck proves it and
+goes red on the old lines; RefineryCheck runs 1900's deaths again. Every clearing's last digits move: the 80-run ensemble
+on 0.9.227 passes (M1 0; F1 two ZERO_HOT runs, seed 3 from m204 and seed 15 at m82, both WM1's line, for the baseline's six).
+
+### 0.9.227 — BPM1, the bank's purchased bond premiums carried — 2026-11-29, ready, see docs/queue/BPM1-notes.md
+The bank now carries a premium it pays for the city's paper at cost and earns it off over the paper's life by the interest method,
+to the first call on a callable line, as a real bank's book at amortised cost does (the OCC's Bank Accounting Advisory Series, 1A
+questions 16 and 17). Main floored the bank's own discount at nothing and lost the premium to its equity the month it bought, at
+the auction's settle and at the desks, the channel of ASH2's extra falling-rate failures. Its discounts move from straight-line to
+the interest method with it. The desks buy at cost; a sale to the central bank or a buyback books its real gain or loss against
+what the bank carried, each line's own whole. The Bank tab's balance sheet draws a net premium as the
+tick at the net of what the bank owes, where the sheet nets it. No new saved field; old saves load as they were. BondPremiumCheck proves each path on a fixture of its own
+and replays CBK3's ZERO_HOT seed 4; BankCheck, HoldersCheck and CentralBankCheck are restated to the real law. The central bank's
+amortised cost is queued (CBAC1). The 80-run ensemble on 0.9.226 fails F1 and ships by name (the orchestrator,
+2026-11-29): in two cities not on the baseline (seed 4 at m286, ZERO_HOT seed 3 at m213) the month's last reprice, of the dollar debt,
+left the bank's window over its collateral cap by 0.0038 and 0.136. That is main's order of the month, which WM1, widened, is to
+mend next; whether BPM1 makes it commoner over all seeds was not counted. M1 passes, and bank failures are 146 for 318.
+
+### 0.9.226 — ASH2, the city's rate rule smooths and looks through food — 2026-11-29, ready, see docs/queue/ASH2-notes.md
+From Jerus's Ashbourne findings 7, 14, 14b and 4. Handed the dial, the rule set it whole each month: one month's 1% in
+prices moved the rate 1.5 points and back a year later (261 bp in two months), and a food shock took it from 11.7% to
+22.4% in six months. Now it runs the world's banks' shadow, closing half its gap to the rule's rate in nine months, the
+dial on the quarter point nearest it (Clarida, Galí and Gertler's 0.79 a quarter), at every strictness. It reads core
+inflation, the index less food, energy and the city's fees (the Czech National Bank's), so the food shock asks 5.2 to
+8.7%. The market prices the rule it knows (Broadbent, 2022), and trust judges the bank on its rule's path, not its lag:
+judged on the whole advice, credibility fell to 50% and AUTO2's inflation rose to 3.36%; now 2.76%, main's 2.99%. The
+shadow is saved (no format bump), and a band's mix adds today's currency term whole. Finding 4's 302 bp was the rule's
+own volatility; the smoothed path prices it at 75 bp. RateRuleCheck proves it. The bank fails more on the way down than
+main's (102 against 84 in AUTO2): it books a premium paid for city paper at once (main's; BPM1 mends).
+
+### 0.9.225 — RES4, aggregate parking capacity and bills — 2026-11-29, ready, see docs/queue/RES4-notes.md
+A city's parking bays are now aggregate pools, one per housing form. Supply comes from standing structures, and included rights are reserved with their titles. The rest is let to the households whose cars need a bay. Need is the exact binomial expectation per door: private bays first, and a lodger's car on the pool. The ask is struck on the facility's own capital and repriced by the housing rule. A standing project's homes carry the rest of its carry, and an unbuilt form's homes carry all of it, as RES3c's hurdle needs. Households pay with their fixed bills, so their next housing budget and a car's full cost both see it. Real Estate books a "Parking let" line. A share of a facility can pass to a common account, which pays its carry at cost and owes the rest as a call (HO1's to bill); its cash is a bank deposit, in M2, and earns its share of the deposit interest. A shortage deletes no car and is counted by reason. An old save reads as no leases and no bills. ParkingCheck's 569 checks cover each caused line, S = I + L + V every month, and the money to the cent. Measured demand, occupancy and fees: docs/queue/RES4-parking.md.
+
 ### 0.9.224 — ASH3, four small mends from Ashbourne and the founding year's hunger — 2026-11-28, ready, see docs/queue/ASH3-notes.md
 The buyback and holdings cards say what the commercial bank books on the paper it gives up, and its capital ratio after.
 A practice waiting on licences is demand for the school that grants them. The rollover nets maturities against last

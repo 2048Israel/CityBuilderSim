@@ -1,6 +1,6 @@
 # AdultStage.java - 88 lines · 10 methods · 0 constants · model
 
-`ham/citybuildersim/AdultStage.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AdultStage.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The two stages of an adult life inside AgeBand.ADULT: the young, 18-34, and
 > the established, 35-69.
@@ -25,7 +25,7 @@
 
 **Uses:** [FamilyStructure](FamilyStructure.md) (1)
 
-**Used by (25):** [BuildAdviceCheck](BuildAdviceCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CardCheck](CardCheck.md), [DebtStatistics](DebtStatistics.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HouseholdAccounts](HouseholdAccounts.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HouseholdMemoryCheck](HouseholdMemoryCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [KeptBench](KeptBench.md), [MoneyWordsCheck](MoneyWordsCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyScreen](PolicyScreen.md), [PopulationCohorts](PopulationCohorts.md), [SchoolingLadder](SchoolingLadder.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [WorkingHousehold](WorkingHousehold.md)
+**Used by (29):** [BuildAdviceCheck](BuildAdviceCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CardCheck](CardCheck.md), [DebtStatistics](DebtStatistics.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdAccounts](HouseholdAccounts.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HouseholdMemoryCheck](HouseholdMemoryCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [KeptBench](KeptBench.md), [MoneyWordsCheck](MoneyWordsCheck.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyScreen](PolicyScreen.md), [PopulationCohorts](PopulationCohorts.md), [SchoolingLadder](SchoolingLadder.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [WorkingHousehold](WorkingHousehold.md)
 
 ## Enum constants
 

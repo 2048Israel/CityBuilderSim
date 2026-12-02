@@ -1,6 +1,6 @@
-# DiscoveryCheck.java - 1,381 lines · 44 methods · 4 constants · harnesses
+# DiscoveryCheck.java - 1,397 lines · 45 methods · 4 constants · harnesses
 
-`ham/citybuildersim/DiscoveryCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DiscoveryCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The city finds discoveries of its own, and a discovery found here is known here from the month it was found (R3, slice A: Research, and the
 > seam in Recipe, Equipment, BuildingsTemplate, Recipes and EquipmentFit; docs/studies/research-design.md 1.8, 5.1, 5.2, 6.3).
@@ -33,7 +33,7 @@
 >      research, or an empty one, every reading is history's; the planners' pure cores (canRun, best, judge) and the game layer agree.
 >  10. REPRODUCIBLE. The same months, researchers and seed find the same codes in the same months; another seed does not; a run saved, restored
 >      and continued finds what the uninterrupted one does; a malformed save entry is skipped.
->  11. A NEW GAME CLEARS IT. Grants, posts, piles and finds are gone after newGame().
+>  11. A NEW GAME CLEARS IT. Grants, posts, piles and finds are gone after newGame(), the research the new city's own.
 > 
 > Slice B, the research in the city's month (Game.nextMonth() strikes the posts, getJobs() counts them, advanceDemographics() pays and works them,
 > finalUpdateEconomy() settles the treasury's line; DataSave, Inbox; TaxPolicy.bringForward() until OP1); each section plays a village with a University:
@@ -58,7 +58,7 @@
 >  20. THE CITY'S OWN PAYROLL at a new floor counts the research posts (PolicyPreview.cityPayrollAt()), and the landlords' credit check counts every
 >      post the city offers, the research posts' jobs included (RealEstate.latentHeadShortfall()), as plan() does.
 
-**Uses:** [Research](Research.md) (218), [Recipes](Recipes.md) (36), [JobType](JobType.md) (27), [BuildingsTemplate](BuildingsTemplate.md) (26), [Game](Game.md) (23), [EquipmentFit](EquipmentFit.md) (17), [TreasuryLine](TreasuryLine.md) (11), [Notice](Notice.md) (9), [EducationType](EducationType.md) (8), [PolicyPreview](PolicyPreview.md) (6), [PayTier](PayTier.md) (5), [Recipe](Recipe.md) (5), [Equipment](Equipment.md) (5), [EconomyManager](EconomyManager.md) (5), [MoneyAudit](MoneyAudit.md) (5), [PolicyDates](PolicyDates.md) (5), [BuildingType](BuildingType.md) (4), [GameFiles](GameFiles.md) (3), [EquipmentCheck](EquipmentCheck.md) (3), [ResearchCatalog](ResearchCatalog.md) (2), [PriceLevel](PriceLevel.md) (2), [BuildingCatalog](BuildingCatalog.md) (2), [BusinessInvestment](BusinessInvestment.md) (2), [FittingCheck](FittingCheck.md) (2), [Founding](Founding.md) (2), [BuildingManager](BuildingManager.md) (2), [Good](Good.md) (1), [MaterialsCheck](MaterialsCheck.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [NationalAccounts](NationalAccounts.md) (1)... and 4 more
+**Uses:** [Research](Research.md) (221), [Recipes](Recipes.md) (36), [JobType](JobType.md) (30), [BuildingsTemplate](BuildingsTemplate.md) (26), [Game](Game.md) (24), [EquipmentFit](EquipmentFit.md) (17), [TreasuryLine](TreasuryLine.md) (11), [EducationType](EducationType.md) (9), [Notice](Notice.md) (9), [PolicyPreview](PolicyPreview.md) (6), [PayTier](PayTier.md) (5), [Recipe](Recipe.md) (5), [Equipment](Equipment.md) (5), [EconomyManager](EconomyManager.md) (5), [MoneyAudit](MoneyAudit.md) (5), [PolicyDates](PolicyDates.md) (5), [BuildingType](BuildingType.md) (4), [GameFiles](GameFiles.md) (3), [EquipmentCheck](EquipmentCheck.md) (3), [ResearchCatalog](ResearchCatalog.md) (2), [PriceLevel](PriceLevel.md) (2), [BuildingCatalog](BuildingCatalog.md) (2), [BusinessInvestment](BusinessInvestment.md) (2), [FittingCheck](FittingCheck.md) (2), [Founding](Founding.md) (2), [BuildingManager](BuildingManager.md) (2), [Good](Good.md) (1), [MaterialsCheck](MaterialsCheck.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [NationalAccounts](NationalAccounts.md) (1)... and 5 more
 
 **Used by (6):** [DriverlessTruckCheck](DriverlessTruckCheck.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PrizeCheck](PrizeCheck.md), [ResearchViewCheck](ResearchViewCheck.md)
 
@@ -77,16 +77,16 @@
 | 576 | 8. a find, 9. known in this city |
 | 782 | 10. reproducible |
 | 835 | 11. a new game clears it |
-| 871 | R3 SLICE B: THE RESEARCH IN THE CITY'S MONTH (sections 12 to 18). A city founded the 1900 way, a University (and a La... |
-| 949 | 12. the posts are jobs the labour market sees |
-| 999 | 13. the bill |
-| 1060 | 14. a city founded the default way |
-| 1111 | 15. the inbox |
-| 1163 | 16. a law find opens no lever |
-| 1182 | 17. the save |
-| 1245 | 18. a reform of the money |
-| 1275 | 19. a school ordered demolished (R3b) |
-| 1306 | 20. the city's own payroll and the heads it houses (R3b) |
+| 872 | R3 SLICE B: THE RESEARCH IN THE CITY'S MONTH (sections 12 to 18). A city founded the 1900 way, a University (and a La... |
+| 959 | 12. the posts are jobs the labour market sees |
+| 1009 | 13. the bill |
+| 1070 | 14. a city founded the default way |
+| 1121 | 15. the inbox |
+| 1173 | 16. a law find opens no lever |
+| 1192 | 17. the save |
+| 1257 | 18. a reform of the money |
+| 1287 | 19. a school ordered demolished (R3b) |
+| 1322 | 20. the city's own payroll and the heads it houses (R3b) |
 
 ## Constants
 
@@ -109,7 +109,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 76 | 1306 | **type** `public class DiscoveryCheck` | The city finds discoveries of its own, and a discovery found here is known here from the month it was found (R3, slice A: Research, and the seam in Recipe, Equipment, BuildingsTemplate, Recipes and EquipmentFit; docs/... |
+| 76 | 1322 | **type** `public class DiscoveryCheck` | The city finds discoveries of its own, and a discovery found here is known here from the month it was found (R3, slice A: Research, and the seam in Recipe, Equipment, BuildingsTemplate, Recipes and EquipmentFit; docs/... |
 | 81 | 4 | `static void check(String label, boolean ok)` |  |
 | 87 | 4 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
 | 92 | 3 | `static void near(String label, double actual, double expected, double tolerance)` |  |
@@ -187,77 +187,78 @@
 |---:|---:|---|---|
 | 784 | 50 | `static void sectionTen()` |  |
 
-### 11. a new game clears it (lines 835-870)
+### 11. a new game clears it (lines 835-871)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 837 | 33 | `static void sectionEleven()` |  |
+| 837 | 34 | `static void sectionEleven()` |  |
 
-### R3 SLICE B: THE RESEARCH IN THE CITY'S MONTH (sections 12 to 18). A city founded the 1900 way, a University (and a La... (lines 871-948)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 877 | 3 | `static void play(Game g, int months)` | One press of the clock, quietly (the player's button: the auto-builder's pass first). |
-| 882 | 12 | `static Game cityWithSchools(String label, boolean the1900Way, boolean lawSchool)` | A village (FittingCheck.village) with a University standing, and a Law School if asked, and the staff handed; founded the 1900 way or the default way. |
-| 896 | 9 | `static EnumMap<Field, Double> roomOf(Game g)` | The posts the standing schools have room for in each field, written from each stack's template and quantity (Research.staffByField(), Research.room()). |
-| 907 | 5 | `static List<Notice> noticesKeyed(Game g, String prefix)` | The notices in a city's inbox whose key starts as given, in the order raised. |
-| 914 | 3 | `static boolean same(long[] a, long[] b)` | Whether two long arrays are equal, entry by entry. |
-| 919 | 4 | `static boolean noPosts(Research r)` | Whether a research holds no post in any field (it may hold work piled and finds: the faculty of a school research with no grant at all). |
-| 925 | 5 | `static long[] plus(long[] buildings, long[] posts)` | The buildings' jobs plus the research posts' of a field, by JobType ordinal: what the labour market is to see. |
-| 932 | 8 | `static double[] billOf(Research research, double[] wages, double[] fill)` | The money bill of a research the way the model prices it: the sums of Research.payroll() and Research.bill() over the fields at the wages and fill. |
-| 942 | 6 | `static void pileJustUnder(Game g, Entry e)` | Sets a pile just under the size of an entry in a city's research (and keeps the rest), so that one month of researchers in its field finds it. |
-
-### 12. the posts are jobs the labour market sees (lines 949-998)
+### R3 SLICE B: THE RESEARCH IN THE CITY'S MONTH (sections 12 to 18). A city founded the 1900 way, a University (and a La... (lines 872-958)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 951 | 47 | `static void sectionTwelve()` |  |
+| 878 | 3 | `static void play(Game g, int months)` | One press of the clock, quietly (the player's button: the auto-builder's pass first). |
+| 883 | 12 | `static Game cityWithSchools(String label, boolean the1900Way, boolean lawSchool)` | A village (FittingCheck.village) with a University standing, and a Law School if asked, and the staff handed; founded the 1900 way or the default way. |
+| 897 | 9 | `static EnumMap<Field, Double> roomOf(Game g)` | The posts the standing schools and the founding faculty (EDU2) have room for in each field, written from each stack's template and quantity (Research.staffByField(), Research.room()). |
+| 908 | 7 | `static EnumMap<Field, Double> foundingRoomOf(Game g)` | The posts the founding faculty alone have room for: their university-band staff, split as a University's (EDU2). |
+| 917 | 5 | `static List<Notice> noticesKeyed(Game g, String prefix)` | The notices in a city's inbox whose key starts as given, in the order raised. |
+| 924 | 3 | `static boolean same(long[] a, long[] b)` | Whether two long arrays are equal, entry by entry. |
+| 929 | 4 | `static boolean noPosts(Research r)` | Whether a research holds no post in any field (it may hold work piled and finds: the faculty of a school research with no grant at all). |
+| 935 | 5 | `static long[] plus(long[] buildings, long[] posts)` | The buildings' jobs plus the research posts' of a field, by JobType ordinal: what the labour market is to see. |
+| 942 | 8 | `static double[] billOf(Research research, double[] wages, double[] fill)` | The money bill of a research the way the model prices it: the sums of Research.payroll() and Research.bill() over the fields at the wages and fill. |
+| 952 | 6 | `static void pileJustUnder(Game g, Entry e)` | Sets a pile just under the size of an entry in a city's research (and keeps the rest), so that one month of researchers in its field finds it. |
 
-### 13. the bill (lines 999-1059)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1001 | 58 | `static void sectionThirteen()` |  |
-
-### 14. a city founded the default way (lines 1060-1110)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1062 | 48 | `static void sectionFourteen()` |  |
-
-### 15. the inbox (lines 1111-1162)
+### 12. the posts are jobs the labour market sees (lines 959-1008)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1113 | 49 | `static void sectionFifteen()` |  |
+| 961 | 47 | `static void sectionTwelve()` |  |
 
-### 16. a law find opens no lever (lines 1163-1181)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1165 | 16 | `static void sectionSixteen()` |  |
-
-### 17. the save (lines 1182-1244)
+### 13. the bill (lines 1009-1069)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1184 | 60 | `static void sectionSeventeen() throws Exception` |  |
+| 1011 | 58 | `static void sectionThirteen()` |  |
 
-### 18. a reform of the money (lines 1245-1274)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1247 | 27 | `static void sectionEighteen()` |  |
-
-### 19. a school ordered demolished (R3b) (lines 1275-1305)
+### 14. a city founded the default way (lines 1070-1120)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1277 | 28 | `static void sectionNineteen()` |  |
+| 1072 | 48 | `static void sectionFourteen()` |  |
 
-### 20. the city's own payroll and the heads it houses (R3b) (lines 1306-1381)
+### 15. the inbox (lines 1121-1172)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1308 | 73 | `static void sectionTwenty()` |  |
+| 1123 | 49 | `static void sectionFifteen()` |  |
+
+### 16. a law find opens no lever (lines 1173-1191)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1175 | 16 | `static void sectionSixteen()` |  |
+
+### 17. the save (lines 1192-1256)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1194 | 62 | `static void sectionSeventeen() throws Exception` |  |
+
+### 18. a reform of the money (lines 1257-1286)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1259 | 27 | `static void sectionEighteen()` |  |
+
+### 19. a school ordered demolished (R3b) (lines 1287-1321)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1289 | 32 | `static void sectionNineteen()` |  |
+
+### 20. the city's own payroll and the heads it houses (R3b) (lines 1322-1397)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1324 | 73 | `static void sectionTwenty()` |  |
 

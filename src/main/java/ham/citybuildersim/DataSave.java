@@ -26,6 +26,13 @@ public class DataSave implements Cloneable {
     /** See setNotices: null on every save written before the inbox existed. */
     private java.util.List<Notice> notices;
 
+    /** The alerts' standings - what the player has dismissed, the step and the month, and each figure's months - and the month they were last taken (UX3): null and 0 in a save from before the alert row, which is nothing dismissed. */
+    private java.util.List<Alerts.Standing> alerts;
+    private int alertsTaken;
+
+    /** The alerts' stories the inbox keeps (UX3): null in a save from before the alert row. */
+    private java.util.List<Inbox.AlertStory> alertStories;
+
     private String slotName;
     private String gameVersion;
     private int saveFormat;
@@ -102,6 +109,24 @@ public class DataSave implements Cloneable {
     private HousingMarket.State housingMarket;
     public void setHousingMarket(HousingMarket.State state) { housingMarket=state; }
     public HousingMarket.State getHousingMarket() { return housingMarket; }
+    /** RES4: the parking pools, their leases and the common accounts; a save without the key has no leases and no bills (null resets). */
+    private Parking.State parking;
+    public void setParking(Parking.State state) { parking = state; }
+    public Parking.State getParking() { return parking; }
+    /**
+     * HO1: the home market (the classes' quotes and charges, the seller cohorts, the common accounts and the month's flows) and the homes the
+     * households own, per household of each cell (HouseholdBalance.homePositionsForSave()). A save without the keys is a city nobody owns a
+     * home in and Real Estate holds every home: null resets the market, and the positions load as none.
+     */
+    private HomeMarket.Snapshot homeMarket;
+    public void setHomeMarket(HomeMarket.Snapshot state) { homeMarket = state; }
+    public HomeMarket.Snapshot getHomeMarket() { return homeMarket; }
+    private java.util.List<HouseholdBalance.HomeRow> homePositions;
+    public void setHomePositions(java.util.List<HouseholdBalance.HomeRow> rows) { homePositions = rows; }
+    public java.util.List<HouseholdBalance.HomeRow> getHomePositions() { return homePositions; }
+    private java.util.List<HomeContracts.Contract> homeContracts;
+    public void setHomeContracts(java.util.List<HomeContracts.Contract> contracts) { homeContracts = contracts; }
+    public java.util.List<HomeContracts.Contract> getHomeContracts() { return homeContracts; }
     private Motoring.UsedTrade usedCarTrade;
     public void setUsedCarTrade(Motoring.UsedTrade state) { usedCarTrade = state; }
     public Motoring.UsedTrade getUsedCarTrade() { return usedCarTrade; }
@@ -156,6 +181,11 @@ public class DataSave implements Cloneable {
      * harness's copy of one K times over. Boxed, so a save without it reads as 1 (getFoundingEndowments()).
      */
     private Long foundingEndowments;
+    /**
+     * The schools and the faculty the city was founded with (EDU2; FoundingSchools), by name, written only for a city that has them. A save
+     * without it, from before EDU2, reads NONE and plays as it did; no format bump, Gson leaving a missing key alone.
+     */
+    private String foundingSchools;
     /**
      * The player's hand on the queue (0.7.22; ConstructionControl): the
      * city's order of its own sites, the rushes and their months on
@@ -448,6 +478,11 @@ public class DataSave implements Cloneable {
      * gives it what its fresh plants already pump.
      */
     private Double freshRights;
+    /**
+     * The city's water as its last month settled it (SW2; WaterSettled.toState()): what was short, the share served, the fresh
+     * water left, and what one more works of each kind would treat. Null on a save from before SW2, whose load strikes it.
+     */
+    private double[] waterSettled;
     /**
      * The stamp of the city map's sidecar written with this save (0.7.60,
      * batch J3; CityMap.writeSidecar()): a load reads slot-NN-map.bin only
@@ -1041,6 +1076,17 @@ public class DataSave implements Cloneable {
         // UP1: copies, not the live inbox - markRead() changes a Notice after it is saved.
         this.notices = SaveCopy.list(notices, Notice::copy);
     }
+
+    /** The alert row's standings and the month they were taken (UX3): copies, as the notices are, since a dismissal changes a live one. */
+    public void setAlerts(java.util.List<Alerts.Standing> alerts, int taken){
+        this.alerts = SaveCopy.list(alerts, Alerts.Standing::copy);
+        this.alertsTaken = taken;
+    }
+
+    /** The alerts' stories (UX3): copies, for the same reason. */
+    public void setAlertStories(java.util.List<Inbox.AlertStory> stories){
+        this.alertStories = SaveCopy.list(stories, Inbox.AlertStory::copy);
+    }
     public void setGraphs(boolean graphs){
         this.graphs = graphs;
     }
@@ -1425,6 +1471,12 @@ public class DataSave implements Cloneable {
     /** The founding endowments as saved, or 1 on a save without the figure (FW9). */
     public long getFoundingEndowments() { return foundingEndowments != null ? foundingEndowments : 1L; }
 
+    public void setFoundingSchools(FoundingSchools schools) {
+        this.foundingSchools = schools == null || schools == FoundingSchools.NONE ? null : schools.name();
+    }
+    /** The founding schools as saved, or NONE on a save without them (EDU2). */
+    public FoundingSchools getFoundingSchools() { return FoundingSchools.read(foundingSchools); }
+
     // UP1: a copy - toState() is the control's own live state.
     public void setConstructionControl(ConstructionControl.State state) { this.constructionControl = state == null ? null : state.copy(); }
     /** Null on a save from before 0.7.22 (format 27 and older). */
@@ -1641,6 +1693,10 @@ public class DataSave implements Cloneable {
     /** The water rights as saved, or null on a save from before 0.7.59. */
     public Double getFreshRights()          { return freshRights; }
 
+    public void setWaterSettled(double[] state) { this.waterSettled = state; }
+    /** The city's water as its last month settled it, or null on a save from before SW2. */
+    public double[] getWaterSettled()       { return waterSettled; }
+
     public void setMapStamp(Long stamp)     { this.mapStamp = stamp; }
     /** The city map's sidecar stamp, or null when the city had no map (or the save is from before 0.7.60). */
     public Long getMapStamp()               { return mapStamp; }
@@ -1692,6 +1748,9 @@ public class DataSave implements Cloneable {
      */
     private String[] householdCellKeys;
     private double[] householdCells;
+
+    /** The people the hunger was measured on (REV-MKR2): null on a save from before it, which HouseholdBalance.restoreCells() reads as it read itself. */
+    private Double hungerMeasured;
 
     /**
      * The owner line (BO1): the companies that have an owner family, each with
@@ -1777,6 +1836,9 @@ public class DataSave implements Cloneable {
     }
     public String[] getHouseholdCellKeys() { return householdCellKeys; }
     public double[] getHouseholdCells()    { return householdCells; }
+
+    public void setHungerMeasured(Double people) { this.hungerMeasured = people; }
+    public Double getHungerMeasured()            { return hungerMeasured; }
 
     public void setOwnerFamilies(java.util.Map<String, Integer> line) { this.ownerFamilies = line; }
     public java.util.Map<String, Integer> getOwnerFamilies()          { return ownerFamilies; }
@@ -2269,6 +2331,16 @@ public class DataSave implements Cloneable {
     public boolean getPolicyAutopilot()        { return policyAutopilot != null && policyAutopilot; }
 
     /**
+     * The rule's shadow (ASH2; DebtManager.getRuleShadow()): where the rule
+     * has the rate, which the dial follows in whole steps. Null on an older
+     * save, which starts it at the dial.
+     */
+    private Double policyRuleShadow;
+
+    public void setPolicyRuleShadow(double shadow) { this.policyRuleShadow = Double.isFinite(shadow) ? shadow : null; }
+    public Double getPolicyRuleShadow()            { return policyRuleShadow; }
+
+    /**
      * What the autopilot aims at (XR2; DebtManager.Aim), by name. Null on an
      * older save, which reads Inflation: the rule it was played under.
      */
@@ -2342,6 +2414,24 @@ public class DataSave implements Cloneable {
 
     public void setLandPaidFromVault(boolean fromVault) { this.landPaidFromVault = fromVault; }
     public boolean getLandPaidFromVault()               { return landPaidFromVault != null && landPaidFromVault; }
+
+    /**
+     * The land bought since the last press, which the month to come books
+     * (LPM1, 2026-11-30): what the city paid for it
+     * (LandManager.getLandPurchasesThisMonth()), then the part bought abroad as
+     * ForeignAccounts.landMonthForSave() has it. One key, so the budget's land
+     * line and its dollars come back together. Null on an older save, which
+     * reads as none bought - what every load read until it.
+     */
+    private double[] landMonth;
+
+    public void setLandMonth(double paid, double[] abroad) {
+        landMonth = new double[1 + abroad.length];
+        landMonth[0] = paid;
+        System.arraycopy(abroad, 0, landMonth, 1, abroad.length);
+    }
+    public double getLandPaidSinceThePress()    { return landMonth == null || landMonth.length == 0 ? 0 : Math.max(0, landMonth[0]); }
+    public double[] getLandAbroadSinceThePress() { return landMonth == null || landMonth.length < 2 ? null : java.util.Arrays.copyOfRange(landMonth, 1, landMonth.length); }
 
     /**
      * The inflation target the rule aims at (0.7.4) - DebtManager
@@ -2580,6 +2670,15 @@ public class DataSave implements Cloneable {
 
     public void setHouseholdFlows(double[] v) { this.householdFlows = v == null ? null : v.clone(); }
     public double[] getHouseholdFlows()       { return householdFlows == null ? null : householdFlows.clone(); }
+
+    /**
+     * RES4 (REV-RES4): the parking the month's settled cells were billed (HouseholdBalance.getLastParkingBilled()), a figure of
+     * the month that no census rebuilds, so a loaded city read none until its next press. Not a SAVE_FORMAT change: Gson leaves
+     * an absent field alone, so a save from before it loads with none, as it did.
+     */
+    private double householdParkingBilled;
+    public void setHouseholdParkingBilled(double v) { this.householdParkingBilled = v; }
+    public double getHouseholdParkingBilled()       { return householdParkingBilled; }
 
     public void setRememberedCommute(double v) { this.rememberedCommute = v; }
     public double getRememberedCommute() {
@@ -3119,6 +3218,18 @@ public class DataSave implements Cloneable {
     }
     public java.util.List<Notice> getNotices(){
         return notices;
+    }
+    /** The alert row's standings, or null in a save from before it (UX3). */
+    public java.util.List<Alerts.Standing> getAlerts(){
+        return alerts;
+    }
+    /** The month the standings were last taken, 0 before the first (UX3). */
+    public int getAlertsTaken(){
+        return alertsTaken;
+    }
+    /** The alerts' stories, or null in a save from before the alert row (UX3). */
+    public java.util.List<Inbox.AlertStory> getAlertStories(){
+        return alertStories;
     }
     public boolean getGraphs(){
         return graphs;

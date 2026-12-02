@@ -1,6 +1,6 @@
-# PriceIndex.java - 835 lines · 42 methods · 15 constants · model
+# PriceIndex.java - 931 lines · 48 methods · 16 constants · model
 
-`ham/citybuildersim/PriceIndex.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PriceIndex.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > What a month costs a household, against what it cost at founding.
 > 
@@ -29,16 +29,17 @@
 > a food-weighted index, and it should, because that is whose cost of living
 > this is.
 
-**Used by (32):** [BankScreen](BankScreen.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [ChartModel](ChartModel.md), [CityNeeds](CityNeeds.md), [CpiCoverageFinding](CpiCoverageFinding.md), [CpiReferenceFinding](CpiReferenceFinding.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [CurveCheck](CurveCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [Expectations](Expectations.md), [ExpectationsCheck](ExpectationsCheck.md), [Game](Game.md), [GroceryCheck](GroceryCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [HungerCheck](HungerCheck.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [MonetaryCheck](MonetaryCheck.md), [PassThroughCheck](PassThroughCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [ReloadCheck](ReloadCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [StepsCheck](StepsCheck.md), [UserInterface](UserInterface.md), [YearBook](YearBook.md)
+**Used by (35):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [BankScreen](BankScreen.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [ChartModel](ChartModel.md), [CityNeeds](CityNeeds.md), [CpiCoverageFinding](CpiCoverageFinding.md), [CpiReferenceFinding](CpiReferenceFinding.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [CurveCheck](CurveCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [Expectations](Expectations.md), [ExpectationsCheck](ExpectationsCheck.md), [Game](Game.md), [GroceryCheck](GroceryCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [HungerCheck](HungerCheck.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [MonetaryCheck](MonetaryCheck.md), [PassThroughCheck](PassThroughCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyScreen](PolicyScreen.md), [RateRuleCheck](RateRuleCheck.md), [ReadPathCheck](ReadPathCheck.md), [ReloadCheck](ReloadCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [StepsCheck](StepsCheck.md), [UserInterface](UserInterface.md), [YearBook](YearBook.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 60 | WHAT IS IN THE BASKET (0.7.43; the project's spec-inflation.md 2.8) |
-| 179 | THE HIGH AND LOW WATER MARKS |
-| 343 | THE BASKET IS CHAINED (0.7.43) |
-| 623 | · carrying |
+| 165 | · THE CORE THE RATE RULE READS (ASH2, 2026-11-28) |
+| 213 | THE HIGH AND LOW WATER MARKS |
+| 381 | THE BASKET IS CHAINED (0.7.43) |
+| 709 | · carrying |
 
 ## Constants
 
@@ -56,9 +57,10 @@
 | 111 | `PriceIndex.REBASE_MONTHS` | `120` | Months between one basket and the next: ten years. |
 | 115 | `PriceIndex.LUXURY_WEIGHT_CAP` | `.15` | Historical display API only; no expenditure cap is applied. |
 | 154 | `PriceIndex.RENT_CAP` | `1 / 3.0` | The most of the basket rent may be in the level the currency's parity is struck from: a third, about its share in real consumer price indexes (Jerus, 2026-10-21, XR1, "Basket, rent capped"). |
-| 626 | `PriceIndex.SLOTS_BEFORE_CHAIN` | `5 + WINDOW + 5` | The slots a save carried before the chained basket (0.7.43): the two-component basket, the ring, the marks and the settling count. |
-| 629 | `PriceIndex.CHAIN_MARKER` | `743` | What follows them in a save from 0.7.43 on, so an older array - which ends there - is told apart from one that goes on. |
-| 632 | `PriceIndex.CHAIN_TAIL_0743` | `4 + COMPONENTS * 3 + FEE_LINES * 3 + 1 + WEIGHT_MONTHS *(COMPONENTS + FEE_LINES)` | The chained basket's slots behind the marker as 0.7.43 wrote them: the link, its month, the pending flag, the bases, weights and last prices, the fee lines', and the trailing year. |
+| 712 | `PriceIndex.SLOTS_BEFORE_CHAIN` | `5 + WINDOW + 5` | The slots a save carried before the chained basket (0.7.43): the two-component basket, the ring, the marks and the settling count. |
+| 715 | `PriceIndex.CHAIN_MARKER` | `743` | What follows them in a save from 0.7.43 on, so an older array - which ends there - is told apart from one that goes on. |
+| 718 | `PriceIndex.CHAIN_TAIL_0743` | `4 + COMPONENTS * 3 + FEE_LINES * 3 + 1 + WEIGHT_MONTHS *(COMPONENTS + FEE_LINES)` | The chained basket's slots behind the marker as 0.7.43 wrote them: the link, its month, the pending flag, the bases, weights and last prices, the fee lines', and the trailing year. |
+| 721 | `PriceIndex.CORE_TAIL` | `2 + WINDOW` | The core's slots at the end (ASH2): its link, its count of readings and its ring. |
 
 ## Fields (state)
 
@@ -77,80 +79,95 @@
 | 135 | `private boolean linkPending` | True on a save from before 0.7.43 until its first month links the basket. |
 | 143 | `private final double[] componentLink` | Each component's own level at the link, chained (0.7.45): what its relative is multiplied by to give its price against founding, unbroken across every link (getComponentLevel()). |
 | 163 | `private double parityLink` | The level the capped basket was linked at (XR1): the capped level on the basket just left at this month's prices, or the index's own level at the first basing and on a link pending, so the capped level runs on unbroke... |
-| 166 | `private final double[] feeBase` | Each fee line's price at the link, its share of the fees then, and its last price seen. |
-| 167 | `private final double[] feeShare` |  |
-| 168 | `private final double[] feeLast` |  |
-| 171 | `private final double[][] spendRing` | The trailing year of what the households spent on each component, and on each fee line, as rings; how many months they hold. |
-| 172 | `private final double[][] feeRing` |  |
-| 173 | `private int ringMonths` |  |
-| 175 | `private double index` |  |
-| 176 | `private final double[] history` |  |
-| 177 | `private int monthsSeen` |  |
-| 203 | `private double peak` |  |
-| 204 | `private int peakMonth, troughMonth` |  |
+| 187 | `private double coreLink` | The level the core was linked at: the core on the basket just left at this month's prices, or the index's level at the first basing and on a link pending. |
+| 189 | `private double coreIndex` | The core this month, and a ring of its last WINDOW readings, as history keeps the index's; how many it has taken. |
+| 190 | `private final double[] coreHistory` |  |
+| 191 | `private int coreSeen` |  |
+| 200 | `private final double[] feeBase` | Each fee line's price at the link, its share of the fees then, and its last price seen. |
+| 201 | `private final double[] feeShare` |  |
+| 202 | `private final double[] feeLast` |  |
+| 205 | `private final double[][] spendRing` | The trailing year of what the households spent on each component, and on each fee line, as rings; how many months they hold. |
+| 206 | `private final double[][] feeRing` |  |
+| 207 | `private int ringMonths` |  |
+| 209 | `private double index` |  |
+| 210 | `private final double[] history` |  |
+| 211 | `private int monthsSeen` |  |
+| 237 | `private double peak` |  |
+| 238 | `private int peakMonth, troughMonth` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 803 | **type** `public class PriceIndex` | What a month costs a household, against what it cost at founding. |
+| 33 | 899 | **type** `public class PriceIndex` | What a month costs a household, against what it cost at founding. |
 
-### WHAT IS IN THE BASKET (0.7.43; the project's spec-inflation.md 2.8) (lines 60-178)
+### WHAT IS IN THE BASKET (0.7.43; the project's spec-inflation.md 2.8) (lines 60-164)
 
-### THE HIGH AND LOW WATER MARKS (lines 179-342)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 217 | 6 | `public void takeMonth(double shelfPrice, double rentPrice, double foodSpend, double rentSpend, int month)` | Prices the basket for the month: groceries and rent alone, the two components the index had until 0.7.43 - meals, luxury and services unpriced and unspent on. |
-| 236 | 106 | `public void takeMonth(double[] prices, double[] spends, double[] fees, double[] feeSpends, int month)` | Prices the basket for the month. |
-
-### THE BASKET IS CHAINED (0.7.43) (lines 343-622)
+### THE CORE THE RATE RULE READS (ASH2, 2026-11-28) (lines 165-212)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 362 | 7 | `static boolean goodsBought(double[] prices, double[] spends)` | Whether the month bought a good beside groceries and rent at a price (HG1): meals, luxury, new cars, petrol, lamp oil or home coal - the half of a basing that carries prices from outside the rent-wage loop when the ci... |
-| 375 | 5 | `private boolean groceriesJoin()` | Whether groceries join the basket this month (HG1): it was struck with none in its weights, and now every month of the trailing year (WEIGHT_MONTHS) bought them at a price - so they come in at a whole year's weight, l... |
-| 382 | 11 | `private double levelOnThisBasket()` | The level this month on the basket in force: the link times each component's price over its base, weighted. |
-| 400 | 10 | `private double[] cappedWeights()` | The weights of the basket in force with rent held to RENT_CAP (XR1): rent at the cap and every other weight scaled so the components add to what they did - when rent weighs more than the cap and the others weigh somet... |
-| 412 | 10 | `private double cappedLevelOnThisBasket()` | The level this month on the basket in force with rent capped: parityLink times each component's relative, weighted by cappedWeights() - parityLink with no weights yet. |
-| 424 | 9 | `private double feeLevel()` | The services price: each fee line's price over its price at the link, weighted by its share of the fees then - 1 at the link, and with no fees, for ever. |
-| 439 | 68 | `private void relink(int month, double level)` | Strikes a new basket: the weights from the trailing year's spending (this month's alone with no year yet), each component based at its price now - and the link, the level the basket opens at. |
-| 509 | 1 | `public double getPeak()` | The dearest the basket has ever been, against founding. |
-| 511 | 1 | `public int getPeakMonth()` | ...and the month it happened. |
-| 513 | 1 | `public double getTrough()` | The cheapest it has ever been. |
-| 514 | 1 | `public int getTroughMonth()` |  |
-| 523 | 1 | `public double swing()` | Peak over trough - how far the level has travelled, in one number. |
-| 526 | 1 | `public double getIndex()` | The basket now, against the basket at founding. |
-| 528 | 1 | `public boolean isBased()` |  |
-| 531 | 1 | `public double getFoodWeight()` | How the basket is split: groceries and rent, as the basket in force weighs them - fixed at a link, re-weighted only at the next (0.7.43; never until then). |
-| 532 | 1 | `public double getRentWeight()` |  |
-| 535 | 1 | `public double getWeight(int component)` | One component's weight in the basket in force (COMPONENTS order). |
-| 538 | 1 | `public double getRelative(int component)` | One component's price this month over its price at the link: 1 at the link, and for a component not in the basket. |
-| 541 | 1 | `public double getBase(int component)` | One component's price at the link (the services' fee index: 1). |
-| 544 | 1 | `public double getComponentPrice(int component)` | The price used in the current relative, for comparisons at a common physical basket. |
-| 547 | 1 | `public double getLink()` | The level the basket in force was linked at: 1 for a city's first basket. |
-| 556 | 1 | `public double getParityLevel()` | The currency's parity level (XR1): the basket with rent held to RENT_CAP, chained and priced as the index is - the level the capped basket was linked at times each component's price over its base, weighted by getParit... |
-| 559 | 1 | `public double getParityWeight(int component)` | One component's weight in the basket parity is struck from: the basket in force with rent held to RENT_CAP (COMPONENTS order; they add to what the basket's do). |
-| 562 | 1 | `public boolean isRentCapped()` | True when the basket in force has rent over RENT_CAP, so the level parity is struck from holds it down to the cap (XR1). |
-| 565 | 1 | `public int getLinkedMonth()` | The month the basket in force was linked: the base month, or the last chain-link. |
-| 568 | 1 | `public double getFeeShare(int line)` | One fee line's share of the services price (FEE_LINES order). |
-| 571 | 1 | `public double getFeeBase(int line)` | One fee's price at the link, for comparisons with the same quantities across baskets. |
-| 574 | 1 | `public double getFeePrice(int line)` | One fee's latest price used by the index. |
-| 577 | 1 | `public boolean isLinkPending()` | True on a save from before 0.7.43 until its first month links the current basket. |
-| 585 | 1 | `public double getComponentLevel(int component)` | One component's own price level against founding, chained across every link (0.7.45; COMPONENTS order): its level at the link times its relative - so a basket struck again does not reset it to 1, as the relative does. |
-| 588 | 1 | `public boolean isLuxuryCapped()` | Historical display API: actual reference expenditures are never capped. |
-| 599 | 6 | `public double inflation()` | Inflation over the last twelve months. |
-| 607 | 1 | `public boolean hasRate()` | True once there is a year of readings and the rate means anything. |
-| 617 | 5 | `public int monthsUntilRate()` | How many more months before hasRate() (0.7.20): the settling months still to come, then the readings after the basket is fixed - for the header, which says when the first rate comes rather than printing a placeholder ... |
+| 194 | 4 | `public static boolean outOfCore(int component)` | Whether a component is out of the core the rate rule reads (ASH2): food (groceries, meals), energy (petrol, lamp oil, home coal) and the city's own fees (services). |
 
-### carrying (lines 623-835)
+### THE HIGH AND LOW WATER MARKS (lines 213-380)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 634 | 50 | `public double[] toSaveArray()` |  |
-| 685 | 46 | `public void restore(double[] saved)` |  |
-| 733 | 38 | `private void restoreChain(double[] saved)` | The chained basket behind the marker, or a link pending on an older save; the array is read whole or not at all. |
-| 773 | 17 | `private void clearChain()` | Nothing linked, nothing spent: a basket still to be struck. |
-| 791 | 12 | `public void reset()` |  |
-| 817 | 17 | `public void redenominate(double scale)` | The basket's base prices, in the new unit. |
+| 251 | 6 | `public void takeMonth(double shelfPrice, double rentPrice, double foodSpend, double rentSpend, int month)` | Prices the basket for the month: groceries and rent alone, the two components the index had until 0.7.43 - meals, luxury and services unpriced and unspent on. |
+| 270 | 110 | `public void takeMonth(double[] prices, double[] spends, double[] fees, double[] feeSpends, int month)` | Prices the basket for the month. |
+
+### THE BASKET IS CHAINED (0.7.43) (lines 381-708)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 400 | 7 | `static boolean goodsBought(double[] prices, double[] spends)` | Whether the month bought a good beside groceries and rent at a price (HG1): meals, luxury, new cars, petrol, lamp oil or home coal - the half of a basing that carries prices from outside the rent-wage loop when the ci... |
+| 413 | 5 | `private boolean groceriesJoin()` | Whether groceries join the basket this month (HG1): it was struck with none in its weights, and now every month of the trailing year (WEIGHT_MONTHS) bought them at a price - so they come in at a whole year's weight, l... |
+| 420 | 11 | `private double levelOnThisBasket()` | The level this month on the basket in force: the link times each component's price over its base, weighted. |
+| 438 | 10 | `private double[] cappedWeights()` | The weights of the basket in force with rent held to RENT_CAP (XR1): rent at the cap and every other weight scaled so the components add to what they did - when rent weighs more than the cap and the others weigh somet... |
+| 450 | 10 | `private double cappedLevelOnThisBasket()` | The level this month on the basket in force with rent capped: parityLink times each component's relative, weighted by cappedWeights() - parityLink with no weights yet. |
+| 462 | 13 | `private double coreLevelOnThisBasket()` | The core this month on the basket in force (ASH2): coreLink times each core component's relative, weighted as the basket weighs it - the whole basket's relative with nothing in the core, coreLink with no weights yet. |
+| 477 | 9 | `private double feeLevel()` | The services price: each fee line's price over its price at the link, weighted by its share of the fees then - 1 at the link, and with no fees, for ever. |
+| 492 | 70 | `private void relink(int month, double level)` | Strikes a new basket: the weights from the trailing year's spending (this month's alone with no year yet), each component based at its price now - and the link, the level the basket opens at. |
+| 564 | 1 | `public double getPeak()` | The dearest the basket has ever been, against founding. |
+| 566 | 1 | `public int getPeakMonth()` | ...and the month it happened. |
+| 568 | 1 | `public double getTrough()` | The cheapest it has ever been. |
+| 569 | 1 | `public int getTroughMonth()` |  |
+| 578 | 1 | `public double swing()` | Peak over trough - how far the level has travelled, in one number. |
+| 581 | 1 | `public double getIndex()` | The basket now, against the basket at founding. |
+| 583 | 1 | `public boolean isBased()` |  |
+| 586 | 1 | `public double getFoodWeight()` | How the basket is split: groceries and rent, as the basket in force weighs them - fixed at a link, re-weighted only at the next (0.7.43; never until then). |
+| 587 | 1 | `public double getRentWeight()` |  |
+| 590 | 1 | `public double getWeight(int component)` | One component's weight in the basket in force (COMPONENTS order). |
+| 593 | 1 | `public double getRelative(int component)` | One component's price this month over its price at the link: 1 at the link, and for a component not in the basket. |
+| 596 | 1 | `public double getBase(int component)` | One component's price at the link (the services' fee index: 1). |
+| 599 | 1 | `public double getComponentPrice(int component)` | The price used in the current relative, for comparisons at a common physical basket. |
+| 602 | 1 | `public double getLink()` | The level the basket in force was linked at: 1 for a city's first basket. |
+| 611 | 1 | `public double getParityLevel()` | The currency's parity level (XR1): the basket with rent held to RENT_CAP, chained and priced as the index is - the level the capped basket was linked at times each component's price over its base, weighted by getParit... |
+| 614 | 1 | `public double getParityWeight(int component)` | One component's weight in the basket parity is struck from: the basket in force with rent held to RENT_CAP (COMPONENTS order; they add to what the basket's do). |
+| 617 | 1 | `public boolean isRentCapped()` | True when the basket in force has rent over RENT_CAP, so the level parity is struck from holds it down to the cap (XR1). |
+| 620 | 1 | `public int getLinkedMonth()` | The month the basket in force was linked: the base month, or the last chain-link. |
+| 623 | 1 | `public double getFeeShare(int line)` | One fee line's share of the services price (FEE_LINES order). |
+| 626 | 1 | `public double getFeeBase(int line)` | One fee's price at the link, for comparisons with the same quantities across baskets. |
+| 629 | 1 | `public double getFeePrice(int line)` | One fee's latest price used by the index. |
+| 632 | 1 | `public boolean isLinkPending()` | True on a save from before 0.7.43 until its first month links the current basket. |
+| 640 | 1 | `public double getComponentLevel(int component)` | One component's own price level against founding, chained across every link (0.7.45; COMPONENTS order): its level at the link times its relative - so a basket struck again does not reset it to 1, as the relative does. |
+| 643 | 1 | `public boolean isLuxuryCapped()` | Historical display API: actual reference expenditures are never capped. |
+| 654 | 6 | `public double inflation()` | Inflation over the last twelve months. |
+| 662 | 1 | `public boolean hasRate()` | True once there is a year of readings and the rate means anything. |
+| 665 | 6 | `public double coreInflation()` | The core over the last twelve months (ASH2): the basket less food, energy and the city's fees, year on year, as inflation() is; 0 without a year of it. |
+| 673 | 1 | `public boolean hasCoreRate()` | True once the core has a year of its own readings: with hasRate() in a city that kept it from the start, a year after the first month on this build in a save from before it. |
+| 683 | 1 | `public double ruleInflation()` | The inflation the city's rate rule reads (ASH2): the core's year, or the headline's while the core has no year of its own (a save from before it, for a year). |
+| 686 | 1 | `public double getCoreIndex()` | The core's level this month, against founding, chained as the index is (ASH2). |
+| 689 | 5 | `public double getCoreWeight()` | The core's share of the basket in force (ASH2): the weights of the components in it. |
+| 703 | 5 | `public int monthsUntilRate()` | How many more months before hasRate() (0.7.20): the settling months still to come, then the readings after the basket is fixed - for the header, which says when the first rate comes rather than printing a placeholder ... |
+
+### carrying (lines 709-931)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 723 | 54 | `public double[] toSaveArray()` |  |
+| 778 | 46 | `public void restore(double[] saved)` |  |
+| 826 | 50 | `private void restoreChain(double[] saved)` | The chained basket behind the marker, or a link pending on an older save; the array is read whole or not at all. |
+| 878 | 21 | `private void clearChain()` | Nothing linked, nothing spent: a basket still to be struck. |
+| 913 | 17 | `public void redenominate(double scale)` | The basket's base prices, in the new unit. |
 

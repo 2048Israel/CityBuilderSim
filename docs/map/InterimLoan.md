@@ -1,6 +1,6 @@
 # InterimLoan.java - 35 lines · 1 methods · 1 constants · model
 
-`ham/citybuildersim/InterimLoan.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/InterimLoan.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Interim financing: the bank's loan to a sector in the month it defaulted,
 > for what the month's bills left unpaid after its debt was written down,
@@ -26,7 +26,7 @@
 
 **Uses:** [BusinessLoan](BusinessLoan.md) (1)
 
-**Used by (5):** [BankFailureCheck](BankFailureCheck.md), [BusinessDebtManager](BusinessDebtManager.md), [CreditCheck](CreditCheck.md), [Game](Game.md), [LongPlaytest](LongPlaytest.md)
+**Used by (6):** [BankFailureCheck](BankFailureCheck.md), [BusinessDebtManager](BusinessDebtManager.md), [CreditCheck](CreditCheck.md), [Game](Game.md), [HomeMarketCheck](HomeMarketCheck.md), [LongPlaytest](LongPlaytest.md)
 
 ## Constants
 

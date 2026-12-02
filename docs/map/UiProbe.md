@@ -1,6 +1,6 @@
-# UiProbe.java - 791 lines · 25 methods · 6 constants · interface
+# UiProbe.java - 790 lines · 25 methods · 6 constants · interface
 
-`ham/citybuildersim/ui/UiProbe.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/UiProbe.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > What the window costs the JavaFX thread as a city ages, measured: it grows
 > the playtest's city to the months it is given, opens the real window on it,
@@ -81,7 +81,7 @@
 | 174 | `UiProbe.FRAME_P95` | `Map.ofEntries(Map.entry("Build", 99.0), Map.entry("Land", 57.0), Map.entry("P...` | Every rail screen's 95th-percentile frame at 50x at month 4,000, ms: its figure before UP2, as this probe measured it on the PC on main f29b9938 (0.8.27) with nothing else running, the run the batch's own is set besid... |
 | 183 | `UiProbe.FRAME_P95_FROM` | `4000` | The month from which FRAME_P95 is asserted: the city it was measured on. |
 | 658 | `UiProbe.KEYS` | `{ "ham.citybuildersim.ui.UserInterface$", "ham.citybuildersim.Game.nextMonth"...` | The prefixes of "type.method" an FX-thread sample is counted under, if any frame of its stack starts with one: inclusive shares, so a sample counts once for each key it is under. |
-| 695 | `UiProbe.FX_THREAD` | `"JavaFX Application Thread"` | The JavaFX thread's name, as the recording names it: the only thread whose samples analyse() reads. |
+| 694 | `UiProbe.FX_THREAD` | `"JavaFX Application Thread"` | The JavaFX thread's name, as the recording names it: the only thread whose samples analyse() reads. |
 
 ## Fields (state)
 
@@ -100,11 +100,11 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 143 | 649 | **type** `public final class UiProbe` | What the window costs the JavaFX thread as a city ages, measured: it grows the playtest's city to the months it is given, opens the real window on it, and times every rail screen, the real clock at 50x and the save. |
+| 143 | 648 | **type** `public final class UiProbe` | What the window costs the JavaFX thread as a city ages, measured: it grows the playtest's city to the months it is given, opens the real window on it, and times every rail screen, the real clock at 50x and the save. |
 | 145 | 1 | `private UiProbe()` |  |
 | 191 | 17 | `static double[] pulse(javafx.scene.Scene sc) throws Exception` | The pulse's CSS and layout, as a frame runs them (Scene.focusCleanup and doCSSPass, then doLayoutPass; by reflection, since the toolkit is on the class path): {CSS ms, layout ms}. |
 | 210 | 9 | `private static Method forgetChrome()` | UserInterface.forgetChrome() where the chrome is kept (UP2), or null on a build that rebuilds it. |
-| 221 | 7 | `private static void chrome() throws Exception` | The chrome drawn again, as every redraw draws it: the header, the rail, the city panel, the construction panel and the inbox. |
+| 221 | 7 | `private static void chrome() throws Exception` | The chrome drawn again, as every redraw draws it: the header, the rail, the construction panel, the inbox and the alert row. |
 | 230 | 5 | `private static<T> T fx(Callable<T> c) throws Exception` | The window's pump: runs on the FX thread and waits for the answer. |
 | 236 | 1 | **type** `private record Screen(String name, Runnable show)` |  |
 | 239 | 16 | `private static List<Screen> screens()` | The thirteen rail screens, in rail order. |
@@ -127,10 +127,10 @@
 | 613 | 31 | `private static void saveAndLoad(GameFiles files) throws Exception` | The save as UP1 made it, then the load. |
 | 645 | 5 | `private static int buildings()` |  |
 
-### reading the recording (lines 651-791)
+### reading the recording (lines 651-790)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 697 | 49 | `private static void analyse(Path jfr) throws Exception` |  |
-| 753 | 38 | `private static void callers(String[] a) throws Exception` | {@code --callers file.jfr method-prefix [rows]}: for the FX-thread samples with a method starting with the prefix in their stack, the ham.* frames from there up (six at most), most common path first. |
+| 696 | 49 | `private static void analyse(Path jfr) throws Exception` |  |
+| 752 | 38 | `private static void callers(String[] a) throws Exception` | {@code --callers file.jfr method-prefix [rows]}: for the FX-thread samples with a method starting with the prefix in their stack, the ham.* frames from there up (six at most), most common path first. |
 

@@ -38,25 +38,26 @@ public class AllChecks {
 
     /** Every harness: the gate and nightly selections together cover this registry. */
     static final String[] HARNESSES = {
-        "CopperBufferCheck", "UndemandedFeedCheck", "GroundInputCheck", "BuildingDataCheck", "BrandingCheck", "CreditsCheck", "PackagingCheck", "MoneySignCheck", "NewGameCheck", "WorldCheck", "GridCheck", "CalendarCheck", "BooksCheck", "WaterCheck", "HydroCheck", "PowerDispatchCheck", "SubstationCheck", "PowerPriceCheck", "PowerPlantsCheck", "PowerPlanCheck", "WaterPowerCheck", "PowerViewCheck",
+        "CopperBufferCheck", "UndemandedFeedCheck", "GroundInputCheck", "MarketClearCheck", "BuildingDataCheck", "BrandingCheck", "CreditsCheck", "PackagingCheck", "MoneySignCheck", "NewGameCheck", "WorldCheck", "GridCheck", "CalendarCheck", "BooksCheck", "WaterCheck", "HydroCheck", "PowerDispatchCheck", "PowerDrawCheck", "SubstationCheck", "PowerPriceCheck", "PowerPlantsCheck", "PowerPlanCheck", "WaterPowerCheck", "PowerViewCheck",
         "EarthCheck", "WorldDataCheck", "NationsCheck", "WorldMeasuresCheck", "RankingsCheck", "WorldMarketCheck", "WorldMoneysCheck", "RealDollarCheck", "PartnersCheck", "VaultMoneysCheck", "PegAnchorCheck", "InterestAbroadCheck", "GoldPriceCheck", "GoldStandardCheck", "EarthTerrainCheck", "EarthFoundingCheck", "EarthDepositsCheck", "GlobeCheck",
         "PolicyCheck", "PolicyOpenCheck", "MoneyDatesCheck", "LandCheck", "SlopeCheck", "LandClassCheck", "LandmassCheck", "LandNationsCheck", "BridgeCheck", "RunWorksCheck", "ZoningCheck", "ZoningViewCheck", "FarmlandReserveCheck", "MiningCheck", "InvestCheck", "CreditCheck", "MortgageCheck", "HousingDoorCheck", "CreditCrunchCheck", "OrderDoorCheck",
-        "ConstructionControlCheck", "DeathCareFirstCheck", "BuildersFirstCheck", "GapOrderCheck", "ConstructionTrapCheck", "ForeignCrewsCheck", "FoundingYardCheck", "BuildAdviceCheck", "BuildCardCheck", "RoadCheck", "ChildcareCheck", "AutoBuildCheck", "EssentialWorksCheck", "WorksFinanceCheck", "IslandLinkCheck", "SectorFlowCheck", "PolicyPreviewCheck", "AskProceedsCheck",
-        "RestructureCheck", "BuybackCheck", "CallCheck", "FloatLinkCheck", "DeskCheck", "GdpCheck", "HistoryCheck",
-        "BankCheck", "BankRulesCheck", "ForeignCheck", "CurrencyCheck", "ExchangeRateCheck", "InterventionCheck", "CurrencyRegimeCheck", "PassThroughCheck", "ForeignDebtCheck", "DebtExchangeCheck", "DebtMoneysCheck", "CapitalFlowCheck", "CarryTradeCheck", "EquityCheck", "ExchangeCheck", "ShortSellingCheck", "MarketCheck", "MonetaryCheck", "ExpectationsCheck", "CurveCheck", "GroceryCheck", "SupplierCreditCheck", "CentralBankCheck", "FundCheck", "FundLedgerCheck", "FormatsCheck", "HoldersCheck", "BondCheck", "OrderBookCheck",
+        "ConstructionControlCheck", "DeathCareFirstCheck", "WaterFirstCheck", "BuildersFirstCheck", "GapOrderCheck", "ConstructionTrapCheck", "ForeignCrewsCheck", "FoundingYardCheck", "FoundingSchoolsCheck", "BuildAdviceCheck", "BuildCardCheck", "RoadCheck", "ChildcareCheck", "AutoBuildCheck", "EssentialWorksCheck", "WorksFinanceCheck", "IslandLinkCheck", "SectorFlowCheck", "PolicyPreviewCheck", "AskProceedsCheck", "WaterStaffCheck",
+        "BorrowCheck", "BorrowScreenCheck", "FinancesPanelCheck", "RestructureCheck", "BuybackCheck", "CallCheck", "FloatLinkCheck", "DeskCheck", "GdpCheck", "HistoryCheck",
+        "BankCheck", "BankStanceCheck", "BankRulesCheck", "ForeignCheck", "CurrencyCheck", "ExchangeRateCheck", "InterventionCheck", "CurrencyRegimeCheck", "PassThroughCheck", "ForeignDebtCheck", "DebtExchangeCheck", "DebtMoneysCheck", "CapitalFlowCheck", "CarryTradeCheck", "EquityCheck", "ExchangeCheck", "ShortSellingCheck", "MarketCheck", "MonetaryCheck", "ExpectationsCheck", "CurveCheck", "GroceryCheck", "SupplierCreditCheck", "CentralBankCheck", "FundCheck", "FundLedgerCheck", "FormatsCheck", "HoldersCheck", "BondPremiumCheck", "BondCheck", "OrderBookCheck",
         "DenominationCheck", "PriceLevelCheck", "DeterminismCheck", "StepsCheck",
             "HouseholdCheck", "CardCheck", "DebtStatisticsCheck", "HouseholdFlowCheck", "CapitalGainsCheck", "HouseholdStageCheck", "PopulationCheck", "LabourCheck", "MonthPostsCheck", "EducationCheck", "HealthCheck",
         "InfrastructureCheck", "ReadPathCheck", "RobustnessCheck", "SaveFileCheck", "ReloadCheck",
-        "SaveSlotCheck", "ScaleCheck", "BuildingStackCheck", "MapCheck", "GatewayCheck", "MainLineCheck", "RailDrawCheck", "JunctionCheck", "PlanCheck", "OrderSearchCheck", "SkipReportCheck", "InboxCheck", "PlaytestFixCheck", "BuildMenuCheck", "KeptCheck", "KeptTimingCheck", "ChartFitCheck", "ToastCheck", "MoneyWordsCheck", "ClockCheck",
+        "SaveSlotCheck", "ScaleCheck", "BuildingStackCheck", "MapCheck", "MapWaitCheck", "GatewayCheck", "MainLineCheck", "RailDrawCheck", "JunctionCheck", "PlanCheck", "OrderSearchCheck", "SkipReportCheck", "InboxCheck", "AlertsCheck", "PlaytestFixCheck", "BuildMenuCheck", "KeptCheck", "KeptTimingCheck", "ChartFitCheck", "ToastCheck", "MoneyWordsCheck", "ClockCheck",
         "ConsumptionCheck", "SectorStatementCheck", "TreasuryCheck", "HousingCheck", "OutsideCheck", "SicknessCheck", "CausesOfDeathCheck", "MedicineCheck", "HouseholdMemoryCheck", "DeathRecordCheck", "CrimeCheck", "BusinessServicesCheck", "DistressBleedCheck", "ManufacturingCheck", "AgricultureCheck", "FoodIndustryCheck", "FoodProcessingCheck", "TradeCostCheck", "RailCheck", "RailDepotCheck", "HaulageCheck", "CarCheck", "VanCheck", "RestaurantsCheck", "LuxuryRetailCheck", "OilCheck", "RefineryCheck", "RefineryViewCheck", "OilViewCheck", "WellCheck", "PortCheck", "QuayRailCheck", "QuayCraneCheck", "LandlordPortCheck", "HomeRailCheck", "FreightViewCheck", "TradeBandCheck", "MaterialsCheck", "HydrogenSteelCheck", "CoalMiningCheck", "QuarryingCheck", "CementConcreteCheck", "CopperMiningCheck", "SulphideLeachCheck", "GoldMiningCheck", "CopperRefiningCheck", "ForestryCheck", "WoodProductsCheck", "IndustryViewCheck", "YearBookCheck", "ChartCheck", "TimingCheck", "ObservationCheck", "StaleCheck", "KnownRedsCheck", "EnsembleCheck", "TruckRouteCheck", "AuctionCheck", "LongPlaytest",
         "IslandNetCheck", "IslandRailCheck", "CrossingCheck", "BridgeMapCheck", "WantedPostsCheck", "PartnerCallsCheck", "Forms1900Check", "EquipmentCheck", "FittingCheck", "DriverlessTruckCheck", "FieldOperatorsCheck", "ElectrolyserCheck", "RecipeCheck", "HistoricalRecipeCheck", "HistoricalLicenceCheck", "LicenceFeesCheck", "PublicLicenceCheck", "ResearchCheck", "DiscoveryCheck", "PrizeCheck", "ResearchPreviewCheck", "ResearchViewCheck", "WageLadderCheck", "ArrivalMixCheck", "BasketYearCheck", "Village1900Check",
         "ReplayCheck", "StaffingDrawCheck", "StaffingTieCheck", "OwnerCheck",
-        "HousingInventoryCheck", "HousingChoiceCheck", "HousingMarketCheck",
+        "HousingInventoryCheck", "HousingChoiceCheck", "HousingMarketCheck", "ParkingCheck", "HomeMarketCheck",
         "GovernmentViewCheck", "GovernmentPlayerCheck", "BankFailureCheck", "ER1Check", "PostwarRecipeCheck", "ModernEngineeringCheck", "ModernRowsCheck", "YoungBankCheck", "NewUnitCheck", "FitoutCheck", "FB13Check", "GroundSkipCheck",
         "ForeignChoiceCheck",
         "SchoolingLadderCheck", "SchoolingPageCheck", "CentralBankStatementCheck",
-        "UiSteadyCheck", "TownGridCheck", "PowerWiresCheck", "CentralBankPaceCheck", "HungerCheck", "AshbourneCheck",
-        "AshbourneMendsCheck"
+        "UiSteadyCheck", "NeedsBarCheck", "TownGridCheck", "PowerWiresCheck", "CentralBankPaceCheck", "HungerCheck", "AshbourneCheck",
+        "RateRuleCheck", "AshbourneMendsCheck", "FrameCheck", "IssueCapCheck", "OpeningPoliciesCheck", "MapHooksCheck",
+        "HeldQuotesCheck", "BooksPanelCheck", "PanelPagesCheck"
     };
 
     /** How many harnesses a soft, logged run runs at once (SP1); memory, not the cores, bounds it. */
@@ -74,6 +75,15 @@ public class AllChecks {
     /** A harness gets four times KeptCheck's usual 435 seconds before its process tree is ended (GF1, CD9's hung FX thread). */
     static final int HARNESS_SECONDS = 4 * 435;
 
+    /** The property that gives a builder's check a longer limit in seconds, never a shorter one (GB7: CentralBankCheck takes 70 minutes on the laptop). */
+    static final String LIMIT_PROPERTY = "cbs.harness.seconds";
+
+    /** The property that names the shell to ask, before each start, whether the machine takes one (GB7: a builder's run that fell back to the laptop). */
+    static final String ADMIT_PROPERTY = "cbs.admit";
+
+    /** A start the machine does not take asks again after this many seconds (GB7). */
+    static final int ADMIT_SECONDS = 10;
+
     /** Non-heap room is 512 MB per harness, above SP1's measured 103 MB at startup and allowing compiler, classes and JavaFX growth (MG1). */
     static final int NON_HEAP_MB = 512;
 
@@ -90,7 +100,7 @@ public class AllChecks {
     static final int CPU_SAMPLES = 3;
 
     /** GB5: the harnesses that start the JavaFX toolkit (ui.FollowBench.startJavaFx; TimingCheck 10 keeps the list whole). */
-    static final List<String> DISPLAY = List.of("ChartFitCheck", "KeptCheck", "KeptTimingCheck", "MapCheck", "MoneyWordsCheck", "NewUnitCheck", "ReplayCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
+    static final List<String> DISPLAY = List.of("BooksPanelCheck", "BorrowScreenCheck", "ChartFitCheck", "FinancesPanelCheck", "FrameCheck", "KeptCheck", "KeptTimingCheck", "MapCheck", "MapHooksCheck", "MapWaitCheck", "MoneyWordsCheck", "NeedsBarCheck", "NewUnitCheck", "OpeningPoliciesCheck", "PanelPagesCheck", "ReplayCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
 
     /** Longest first when no previous run's seconds can be read (HA1, 2026-11-12 medians). */
     static final List<String> LONGEST_FIRST = List.of("KeptCheck", "KeptTimingCheck", "CentralBankCheck", "MapCheck", "GlobeCheck", "ShortSellingCheck", "LandmassCheck", "LongPlaytest", "CopperRefiningCheck", "EarthTerrainCheck");
@@ -113,8 +123,8 @@ public class AllChecks {
     /** A harness's closing count, "N FAILED": printed, but not under the last section's title. */
     static final Pattern SUMMARY = Pattern.compile("^\\s*\\d+ FAILED\\s*$");
 
-    /** A line that says something failed: an assertion's FAIL, the "N FAILED" summary, an exception. */
-    static final Pattern FAILING = Pattern.compile("\\bFAIL(ED)?\\b|Exception|^\\S*Error\\b|^Caused by");
+    /** A line that says something failed: an assertion's FAIL, the "N FAILED" summary, an exception, the JVM's last words out of memory (KTO1: else a known red printed before them covers the exit). */
+    static final Pattern FAILING = Pattern.compile("\\bFAIL(ED)?\\b|Exception|^\\S*Error\\b|^Caused by|Terminating due to java\\.lang\\.OutOfMemoryError");
 
     /** The line failingLines prints when it left failing lines out: "... 52 failing lines in all: <log>". */
     static final Pattern IN_ALL = Pattern.compile("^\\.\\.\\. [0-9]+ failing lines in all: ");
@@ -180,6 +190,8 @@ public class AllChecks {
         Map<String, Future<double[]>> runs = new HashMap<>();   // each: its exit code and its own seconds, from its start
         for (String name : order) {
             runs.put(name, pool.submit(() -> {
+                String shell = System.getProperty(ADMIT_PROPERTY);
+                if (shell != null) admit(name, List.of(shell, "tools/check-box.sh", "--admit"), ADMIT_SECONDS * 1000L);
                 ProcessBuilder pb = new ProcessBuilder(command(java, classpath, name, logged));
                 pb.redirectErrorStream(true);
                 if (logged) pb.redirectOutput(LOGS.resolve(name + ".log").toFile());
@@ -205,7 +217,7 @@ public class AllChecks {
                     live.add(p);
                 }
                 try {
-                    return new double[] {waitForHarness(p, HARNESS_SECONDS, logged ? LOGS.resolve(name + ".log") : null),
+                    return new double[] {waitForHarness(p, harnessSeconds(), logged ? LOGS.resolve(name + ".log") : null),
                             (System.currentTimeMillis() - t) / 1000.0};
                 } finally {
                     if (p.isAlive()) endTree(p);
@@ -303,6 +315,9 @@ public class AllChecks {
                 .thenComparingInt(n -> LONGEST_FIRST.contains(n) ? LONGEST_FIRST.indexOf(n) : LONGEST_FIRST.size());
     }
 
+    /** A gate's limit, or the longer one LIMIT_PROPERTY names (GB7). */
+    static int harnessSeconds() { return Math.max(HARNESS_SECONDS, Integer.getInteger(LIMIT_PROPERTY, 0)); }
+
     /** Waits at most the harness's limit, recording a timeout as a failing assertion (GF1). */
     static int waitForHarness(Process process, int seconds, Path log) throws InterruptedException, IOException {
         if (process.waitFor(seconds, TimeUnit.SECONDS)) return process.exitValue();
@@ -320,6 +335,18 @@ public class AllChecks {
         process.destroyForcibly();
         for (ProcessHandle child : descendants) child.onExit().completeOnTimeout(null, 5, TimeUnit.SECONDS).join();
         process.onExit().completeOnTimeout(null, 5, TimeUnit.SECONDS).join();
+    }
+
+    /** Waits until the command says yes by exit 0; exit 1 is no, its output why, and any other end is an error, so a run that cannot ask starts nothing. */
+    static void admit(String name, List<String> ask, long pause) throws IOException, InterruptedException {
+        for (boolean said = false; ; said = true, Thread.sleep(pause)) {
+            Process p = new ProcessBuilder(ask).redirectErrorStream(true).start();
+            String why = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
+            int code = p.waitFor();
+            if (code == 0) return;
+            if (code != 1) throw new IOException(name + " was not started: its admission ended " + code + " " + why);
+            if (!said) System.out.println("memory: " + name + " start held, " + why);
+        }
     }
 
     /**
@@ -546,7 +573,8 @@ public class AllChecks {
 
     /** Starts a heap-bounded harness with forwarded properties and UTF-8 logged output (SP1, TM3). */
     static List<String> command(String java, String classpath, String name, boolean logged) {
-        List<String> c = new ArrayList<>(List.of(java, "-Xmx" + HEAP_MB + "m", "-Xms" + HEAP_START_MB + "m"));
+        // WHY (KTO1): KeptTimingCheck's FX thread outlived its OutOfMemoryError and held the gate box HARNESS_SECONDS a run.
+        List<String> c = new ArrayList<>(List.of(java, "-Xmx" + HEAP_MB + "m", "-Xms" + HEAP_START_MB + "m", "-XX:+ExitOnOutOfMemoryError"));
         // WHY (FS5): soft-only renderer images otherwise survive by heap headroom and wall time, including orphan locked pool entries.
         if (name.equals("KeptCheck")) c.add("-XX:SoftRefLRUPolicyMSPerMB=0");
         Observation.forwardTo(c);

@@ -1,6 +1,6 @@
 # AutoBuildCheck.java - 2,232 lines · 51 methods · 10 constants · harnesses
 
-`ham/citybuildersim/AutoBuildCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AutoBuildCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Automatic building (0.7.73, batch N4): AutoBuilder's month held to its
 > rules, in a city it builds for decades and in fixtures that cause each of
@@ -64,7 +64,7 @@
 >      and its central bank's advances counted - and a young city's year
 > ... (51 more lines in the source)
 
-**Uses:** [AutoBuilder](AutoBuilder.md) (372), [Game](Game.md) (109), [BuildAdvice](BuildAdvice.md) (109), [LongPlaytest](LongPlaytest.md) (56), [BuildingsTemplate](BuildingsTemplate.md) (29), [DecisionLog](DecisionLog.md) (24), [CityNeeds](CityNeeds.md) (24), [ChildcareCheck](ChildcareCheck.md) (22), [GameFiles](GameFiles.md) (15), [CareType](CareType.md) (14), [LandManager](LandManager.md) (11), [WorksValue](WorksValue.md) (10), [LandParcel](LandParcel.md) (9), [EducationType](EducationType.md) (9), [DebtQuote](DebtQuote.md) (7), [Observation](Observation.md) (6), [Notice](Notice.md) (6), [PriceLevel](PriceLevel.md) (4), [LandMarket](LandMarket.md) (4), [UtilitiesHandler](UtilitiesHandler.md) (3), [ConstructionControl](ConstructionControl.md) (3), [NationalAccounts](NationalAccounts.md) (3), [TreasuryFund](TreasuryFund.md) (2), [TaxPolicy](TaxPolicy.md) (2), [CityLand](CityLand.md) (2), [Resource](Resource.md) (2), [TempDirs](TempDirs.md) (1), [Founding](Founding.md) (1), [BuildingManager](BuildingManager.md) (1), [Sector](Sector.md) (1)... and 6 more
+**Uses:** [AutoBuilder](AutoBuilder.md) (372), [Game](Game.md) (109), [BuildAdvice](BuildAdvice.md) (109), [LongPlaytest](LongPlaytest.md) (56), [BuildingsTemplate](BuildingsTemplate.md) (29), [DecisionLog](DecisionLog.md) (24), [CityNeeds](CityNeeds.md) (24), [ChildcareCheck](ChildcareCheck.md) (23), [GameFiles](GameFiles.md) (15), [CareType](CareType.md) (14), [LandManager](LandManager.md) (11), [WorksValue](WorksValue.md) (10), [LandParcel](LandParcel.md) (9), [EducationType](EducationType.md) (9), [DebtQuote](DebtQuote.md) (7), [Observation](Observation.md) (6), [Notice](Notice.md) (6), [PriceLevel](PriceLevel.md) (4), [LandMarket](LandMarket.md) (4), [UtilitiesHandler](UtilitiesHandler.md) (3), [ConstructionControl](ConstructionControl.md) (3), [NationalAccounts](NationalAccounts.md) (3), [TreasuryFund](TreasuryFund.md) (2), [TaxPolicy](TaxPolicy.md) (2), [CityLand](CityLand.md) (2), [Resource](Resource.md) (2), [TempDirs](TempDirs.md) (1), [Founding](Founding.md) (1), [BuildingManager](BuildingManager.md) (1), [Sector](Sector.md) (1)... and 6 more
 
 **Used by (2):** [IslandLinkCheck](IslandLinkCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 

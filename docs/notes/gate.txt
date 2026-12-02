@@ -1,8 +1,8 @@
-# gate of Merge batch/ASH3: after CBK3: four small mends from Ashbourne findings 13, 15, 10, 6: the buyback card shows the bank's loss and capital after; a licence wait counts as its school's demand; the rollover nets maturities against the operating balance; Retail weighs every format it could staff, and a short shelf prices above its floor; and HG2 bundled in (11-28, the same shop: HG1-notes section 6), the founding year goes hungry, a default-founded city's first shop selling only at about month 15-17, traced and mended at its cause. An ensemble, 0.9.224
-# date: 2026-11-29
+# gate of Merge batch/UX7: after UX2, UX5, UX6 and BMD1: the build screen in the panel: the categories in two sets (the city's job, the market's), Industry's 18 groups in five families, a tile per building with the city's and the market's counts told apart, filters and a sort, one card, placing by a ghost on the map, Wide for the catalogue; mends UiSteadyCheck's -build-industry, 0.9.249
+# date: 2026-12-02
 # earth-2.bin: named
-# nightly: 2026-11-29 04:52 0.9.223 7b41beaba 4,000 months: RED, exit 1 in 617 s: FAIL a building on the map moved 6 time(s), months 3002-3998; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 2 SLOWER, 1 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-11-29-7b41beaba-hfMWT8Ja; SaveSlotCheck | the median due month, 30.0 ms, holds the clock at most CLOCK_MS (25 ms) | previous 22.2, tonight 28.5, budget 25 ms | RES3 0.9.216 4d9c5aebef4e1e715a81753212a12aeda412078b; KeptTimingCheck | the kept month on the Sectors list is within KEPT_SECTORS_MS (18.0 ms) | previous 6.16, tonight 47.1, budget 18 ms | RES3 0.9.216 4d9c5aebef4e1e715a81753212a12aeda412078b
-# suite: 259 harnesses run in 1584s: 243 passed, 16 failed
+# nightly: 2026-12-01 03:23 0.9.240 f29334077 4,000 months: RED, exit 1 in 610 s: FAIL a building on the map moved 3 time(s), months 3989-3991; nightly tier OK; observations: 9 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-01-f29334077-p9LOnKvK
+# suite: 280 harnesses run in 2565s: 265 passed, 15 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -20,6 +20,9 @@ SectorFlowCheck | exit 1
 SectorFlowCheck | ...and its outputs, goods and work billed, to its revenue                                            FAIL
 SectorFlowCheck | ...and both are the SectorBooks month the Income page draws                                          FAIL
 SectorFlowCheck | 2 FAILED
+MonetaryCheck | exit 1
+MonetaryCheck | that higher-rate supply shortage raises the same class's actual paid rent per door later FAIL
+MonetaryCheck | 1 FAILED
 FundCheck | exit 1
 FundCheck | a limit posts at its limit                                                                       FAIL
 FundCheck | 1 FAILED
@@ -29,20 +32,30 @@ HoldersCheck | ...until it has none: the dial past the bank's holding took all o
 HoldersCheck | fixture: ...and the step came from the households                        FAIL
 HoldersCheck | fixture: in the middle - the households still hold some                  FAIL
 HoldersCheck | 4 FAILED
+BondCheck | exit 1
+BondCheck | ...and the plan says what the book would have cleared the whole at                           FAIL  NaN against NaN
+BondCheck | 1 FAILED
 DenominationCheck | exit 1
-DenominationCheck | the same output                                                FAIL  11.5981701871 != 11.5981924515  (1.92e-06 apart)
-DenominationCheck | ...and the same year of it                                     FAIL  152.9469257856 != 152.9468445083  (5.31e-07 apart)
-DenominationCheck | the same rent                                                  FAIL  0.0001603880 != 0.0001603876  (1.99e-06 apart)
-DenominationCheck | the same price level                                           FAIL  1.6373365762 != 1.6373484346  (7.24e-06 apart)
-DenominationCheck | the same currency                                              FAIL  0.0095178430 != 0.0095178965  (5.62e-06 apart)
-DenominationCheck | the same treasury                                              FAIL  666.6568209883 != 666.6566926446  (1.93e-07 apart)
-DenominationCheck | the same bank                                                  FAIL  123.1136405339 != 123.1142246718  (4.74e-06 apart)
-DenominationCheck | 7 FAILED
-PriceLevelCheck | exit 1
-PriceLevelCheck | --twin-1900: the twins part only where rounding parts two cities of one level (month 17: 0 same-level pairs and 16 across) FAIL
-PriceLevelCheck | FAIL mkt.DIESEL.demand (real) month 17: 37.89090722 at the factor , 37.89090199 at today's prices (1.38e-07 apart)
-PriceLevelCheck | every real series equal within 1.0E-9 (worst 1.4e-07 in mkt.DIESEL.demand)             FAIL
-PriceLevelCheck | 2 FAILED
+DenominationCheck | a decade on, output is the same                                FAIL  7.6790798673 != 7.6790346460  (5.89e-06 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  101.3838628098 != 101.3836249689  (2.35e-06 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0001115052 != 0.0001115047  (4.97e-06 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  1.0821241677 != 1.0821139168  (9.47e-06 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0059334004 != 0.0059333664  (5.73e-06 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  619.8607294738 != 619.8608657094  (2.20e-07 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  127.8556541786 != 127.8556717726  (1.38e-07 apart)
+DenominationCheck | a year turned on: the nation card's year to date is the plain city's, divided FAIL  (5.4e-10 apart, 1e-12 allowed)
+DenominationCheck | a year turned on: ...and its tonnes are the plain city's       FAIL  (1.1e-09 apart, 1e-12 allowed)
+DenominationCheck | a year turned on: the month's figures the lanes are made of are the plain city's, divided FAIL  (5.4e-10 apart, 1e-12 allowed)
+DenominationCheck | with its second year turned, output is the same                FAIL  0.7574846070 != 0.7574843281  (3.68e-07 apart)
+DenominationCheck | with its second year turned, and so is its year's              FAIL  9.8408231133 != 9.8408222392  (8.88e-08 apart)
+DenominationCheck | with its second year turned, rent is the same                  FAIL  0.0000977966 != 0.0000977962  (3.89e-06 apart)
+DenominationCheck | with its second year turned, the currency is the same          FAIL  0.0088856175 != 0.0088856175  (4.25e-09 apart)
+DenominationCheck | with its second year turned, the bank is the same              FAIL  6.1319208722 != 6.1319286380  (1.27e-06 apart)
+DenominationCheck | with prices moved: the nation card's year to date is the plain city's, divided FAIL  (5.2e-07 apart, 1e-12 allowed)
+DenominationCheck | with prices moved: ...and its tonnes are the plain city's      FAIL  (7.6e-07 apart, 1e-12 allowed)
+DenominationCheck | with prices moved: the month's figures the lanes are made of are the plain city's, divided FAIL  (6.2e-08 apart, 1e-12 allowed)
+DenominationCheck | with prices moved: ...and, the cities being the same, the plain city's times the reform's scale FAIL  (2.3e-05 apart, 1e-12 allowed)
+DenominationCheck | 19 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
@@ -50,21 +63,16 @@ PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | (2) ...built again nearby: of the 74 boxes the runs lie across 74 stand in the cell they stood in (the cell a box left is tried first), against 74 with the first place that fits in any cell, where the larger homes' hole in the first cell takes them FAIL
 PlanCheck | 2 FAILED
-DeathRecordCheck | exit 1
-DeathRecordCheck | the layoff adds at most one orphan against its twin in every month of the two years FAIL
-DeathRecordCheck | 1 FAILED
 CarCheck | exit 1
 CarCheck | the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at FAIL  4800 trials, no edge found
 CarCheck | 1 FAILED
-AuctionCheck | exit 1
-AuctionCheck | fixture: the played market covers the lineup serial                                  FAIL
-AuctionCheck | 1 FAILED
+LongPlaytest | exit 1
+LongPlaytest | FAIL a building on the map moved                        2 time(s), months 1802-1804
+LongPlaytest | FAIL industry stands farther out than the homes         1 time(s), months 2400-2400
 GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 56 month(s) FAIL
+GroundSkipCheck | ...and places nothing: the landlords are still held for land FAIL
 GroundSkipCheck | 1 FAILED
-UiSteadyCheck | exit 1
-UiSteadyCheck | 2. 054-government-revenue: an unchanged redraw makes no node new and lets none go (540 nodes)    FAIL  2 made, 2 lost: Label "Capital gains: assessed ..." in Column; LabeledText in Label
-UiSteadyCheck | UiSteadyCheck: 1 FAILED
 CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | 1 FAILED
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 7.7 minutes; its output: /tmp/citybuildersim-tmp/1466412/copperrefiningcheck-rodmills4066785837686059884/seed1.log
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.7 minutes
+CopperRefiningCheck | 2 FAILED

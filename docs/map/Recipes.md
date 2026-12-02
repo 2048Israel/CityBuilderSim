@@ -1,6 +1,6 @@
-# Recipes.java - 494 lines · 33 methods · 1 constants · model
+# Recipes.java - 493 lines · 33 methods · 1 constants · model
 
-`ham/citybuildersim/Recipes.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Recipes.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Chooses the recipe each part of a stack runs, at the city's own prices, and sets the template's figures to what its buildings run: the driver of
 > R1c's recipes, as EquipmentForms is of R1's forms.
@@ -69,7 +69,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 46 | 449 | **type** `public final class Recipes` | Chooses the recipe each part of a stack runs, at the city's own prices, and sets the template's figures to what its buildings run: the driver of R1c's recipes, as EquipmentForms is of R1's forms. |
+| 46 | 448 | **type** `public final class Recipes` | Chooses the recipe each part of a stack runs, at the city's own prices, and sets the template's figures to what its buildings run: the driver of R1c's recipes, as EquipmentForms is of R1's forms. |
 | 52 | 13 | **type** `public record Prices(ToDoubleFunction<Good> good, double[] wages, double pricePerWatt, double pricePerWater...` | The prices a recipe is valued at, as the planners know them: a good's price a unit (the city's, SpreadPlanner.cityValue(); or a harness's own), the wage of each band by JobType ordinal, the three units' prices and the... |
 | 56 | 3 | `public Prices(ToDoubleFunction<Good> good, double[] wages, double pricePerWatt, double pricePerWaterUnit, double exchange)` _(in Recipes.Prices)_ | Prices whose works' surplus is credited at the draw's own price: a harness's flat prices, as every recipe was weighed before PW1-G. |
 | 61 | 3 | `public Prices withGoods(ToDoubleFunction<Good> other)` _(in Recipes.Prices)_ | The same prices with another price for the goods. |
@@ -101,7 +101,7 @@
 | 234 | 18 | `public void apply(Game game)` | Sets every template with a choice of recipes to what its buildings run: the recipes chosen (the default where none was, or where the template no longer has the one saved), weighted by the buildings of each part (the s... |
 | 261 | 7 | `private static void declareGoods(Game game, BuildingsTemplate t)` | The sector of a template with a choice of recipes declares the goods of EVERY recipe of it that its constructor did not (Sector.declareRecipeGoods()), as Agriculture.setHorseShare() declares CROPS once a share is set:... |
 
-### THE 1900 HOME (R1g, 2026-11-19; docs/queue/R1g-notes.md, the cause and the fix) (lines 269-494)
+### THE 1900 HOME (R1g, 2026-11-19; docs/queue/R1g-notes.md, the cause and the fix) (lines 269-493)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -116,8 +116,8 @@
 | 434 | 8 | `public void restorePayIndices(double[] months, int month)` | Puts back the walk's saved months, before the load path's apply(): none (a save from before R1g's walk, or a city founded the default way) leaves the walk to start afresh at the loaded month. |
 | 444 | 3 | `public boolean datedHome(BuildingsTemplate t)` | Whether this city's homes are built to 1900's standard: for the harnesses. |
 | 449 | 4 | `public double datedScale(BuildingsTemplate t)` | The scale a dated home stands at (homeScale(), or the walk's mean); 1 for a home this has not dated: for the harnesses. |
-| 459 | 4 | `public void clear()` | Forgets the choices and the walk's months: Game.buildWorld() calls it, so that a Game that played a 1900 city starts the next city as a fresh process does. |
-| 468 | 4 | `public String[] chosen(int templateId)` | The recipes a template's two parts run now (R5: what ResearchView.recipesInUse() counts): a copy of [the fitted part's recipe id, the unfitted part's], or null when both run the default (the template has no choice kept). |
-| 474 | 5 | `public Map<Integer, List<String>> forSave()` | The choices to save, by template id: [the fitted part's recipe id, the unfitted part's]; a fresh map, empty when every part runs the default (the save then has no key). |
-| 485 | 9 | `public void restore(Map<Integer, List<String>> byId)` | Puts the saved choices back, replacing all (Game's load path, then apply()): a load ends on the SAVED choices and does not strike them again from the loaded prices. |
+| 458 | 4 | `public void clear()` | Forgets the choices and the walk's months: for a harness. |
+| 467 | 4 | `public String[] chosen(int templateId)` | The recipes a template's two parts run now (R5: what ResearchView.recipesInUse() counts): a copy of [the fitted part's recipe id, the unfitted part's], or null when both run the default (the template has no choice kept). |
+| 473 | 5 | `public Map<Integer, List<String>> forSave()` | The choices to save, by template id: [the fitted part's recipe id, the unfitted part's]; a fresh map, empty when every part runs the default (the save then has no key). |
+| 484 | 9 | `public void restore(Map<Integer, List<String>> byId)` | Puts the saved choices back, replacing all (Game's load path, then apply()): a load ends on the SAVED choices and does not strike them again from the loaded prices. |
 

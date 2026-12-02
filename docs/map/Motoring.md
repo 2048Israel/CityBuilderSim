@@ -1,6 +1,6 @@
-# Motoring.java - 487 lines · 33 methods · 2 constants · model
+# Motoring.java - 489 lines · 33 methods · 2 constants · model
 
-`ham/citybuildersim/Motoring.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Motoring.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The households' car market: the second-hand pass, then the showroom, with
 > the road told what is parked on it - and since 0.7.49 the drivers' fuel and
@@ -92,7 +92,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 56 | 432 | **type** `public final class Motoring` | The households' car market: the second-hand pass, then the showroom, with the road told what is parked on it - and since 0.7.49 the drivers' fuel and a buyer who weighs a car's full cost against the fare. |
+| 56 | 434 | **type** `public final class Motoring` | The households' car market: the second-hand pass, then the showroom, with the road told what is parked on it - and since 0.7.49 the drivers' fuel and a buyer who weighs a car's full cost against the fare. |
 | 67 | 1 | **type** `public record NewTrade(double units, double spend, double imports, double credit, double price)` | Closed-month new-car flow: physical cars, local money paid/imported/advanced, local money/car. |
 | 69 | 3 | `public NewTrade newTradeForSave()` |  |
 | 73 | 10 | `public void restoreNewTrade(NewTrade saved)` |  |
@@ -110,7 +110,7 @@
 
 ### THE FUEL, AND THE BUYER WEIGHS THE FARE (0.7.49) (lines 155-206)
 
-### THE FUEL IS DRAWN (0.7.62, batch K) (lines 207-487)
+### THE FUEL IS DRAWN (0.7.62, batch K) (lines 207-489)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -135,5 +135,5 @@
 | 333 | 1 | `void restoreUsedCarPrice(double price)` | ...restored from a save (PW2; DataSave.usedCarPrice): the month's figure the households' cars are marked at until the next month clears its own. |
 | 336 | 1 | `public double getUsedCarSpend()` | What the buyers paid for them, all in. |
 | 339 | 1 | `public double getUsedCarCredit()` | ...and what of that a lender advanced. |
-| 342 | 145 | `void month(Game game)` | The car market's month. |
+| 342 | 147 | `void month(Game game)` | The car market's month. |
 

@@ -68,11 +68,11 @@ public final class PolicyPreview {
     /**
      * The tax a month every line would raise under one policy, struck on this
      * month's books: profit, sales and property by sector key, wage by band,
-     * and the bank's profit tax at the policy's retail rate (next month's
-     * bill - Bank.taxAt()).
+     * the bank's profit tax at the policy's retail rate (next month's
+     * bill - Bank.taxAt()), and the property tax on the homes their owners hold (HO1).
      */
     public record TaxTake(Map<String, Double> profit, Map<String, Double> sales,
-                          Map<String, Double> property, Map<WageBand, Double> wage, double bank) {
+                          Map<String, Double> property, Map<WageBand, Double> wage, double bank, double owners) {
 
         /** One sector's line of a kind, 0 for a sector the map does not hold. */
         public double profit(String key)   { return profit.getOrDefault(key, 0.0); }
@@ -83,7 +83,8 @@ public final class PolicyPreview {
         /** Every sector's profit tax and the bank's: the Profit page's head, which NationalAccounts' business line includes the bank in (the spec's B5). */
         public double profitTotal() { return sum(profit) + bank; }
         public double salesTotal()  { return sum(sales); }
-        public double propertyTotal() { return sum(property); }
+        /** Every sector's and the owners' of homes, which the budget's property tax has too (NationalAccounts.getPropertyTax()); the buyers' closing tax is a price's, at no dial's rate. */
+        public double propertyTotal() { return sum(property) + owners; }
         public double wageTotal() {
             double t = 0;
             for (double v : wage.values()) t += v;
@@ -112,7 +113,7 @@ public final class PolicyPreview {
         }
         Map<WageBand, Double> wage = new EnumMap<>(WageBand.class);
         for (WageBand band : WageBand.values()) wage.put(band, em.wageTaxUnder(band, p));
-        return new TaxTake(profit, sales, property, wage, g.bankTaxUnder(p));
+        return new TaxTake(profit, sales, property, wage, g.bankTaxUnder(p), em.propertyTaxOnHomesHeldElsewhere(p));
     }
 
     /* =====================================================================
@@ -667,6 +668,6 @@ public final class PolicyPreview {
         PriceIndex px = g.getPriceIndex();
         double target = m.getInflationTarget();
         return new RuleAt(step, DebtManager.aimWords(target, step), DebtManager.ruleRate(target, target, step),
-                px.hasRate() ? m.advisedPolicyRate(px.inflation(), step) : Double.NaN);
+                px.hasRate() ? m.advisedPolicyRate(px.ruleInflation(), step) : Double.NaN);
     }
 }

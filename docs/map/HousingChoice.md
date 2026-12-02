@@ -1,6 +1,6 @@
 # HousingChoice.java - 456 lines · 31 methods · 12 constants · model
 
-`ham/citybuildersim/HousingChoice.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingChoice.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > A bounded household-cell to dwelling-class allocation, retaining valid leases first.
 > WHY (RES3): size-only packing hid premium vacancy and let an enum's first cell
@@ -8,7 +8,7 @@
 
 **Uses:** [FamilyModel](FamilyModel.md) (17), [HousingInventory](HousingInventory.md) (16)
 
-**Used by (11):** [DenominationCheck](DenominationCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [LongPlaytest](LongPlaytest.md), [MonetaryCheck](MonetaryCheck.md), [RealEstate](RealEstate.md), [Village1900Check](Village1900Check.md)
+**Used by (15):** [DenominationCheck](DenominationCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [LongPlaytest](LongPlaytest.md), [MonetaryCheck](MonetaryCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [RealEstate](RealEstate.md), [Village1900Check](Village1900Check.md)
 
 ## Constants
 

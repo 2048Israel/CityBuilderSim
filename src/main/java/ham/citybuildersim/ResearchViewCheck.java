@@ -1138,18 +1138,20 @@ public class ResearchViewCheck {
                 && ResearchView.perThousandWorkers(0, 1000) == 0);
 
         // The schools that host each field, by their names and counts.
-        check("engineering is hosted by an Institute of Technology and two Universities: \"" + o.fields().get(0).schoolsWords() + "\"",
-                o.fields().get(0).schoolsWords().equals("1 Institute of Technology, 2 Universities")
-                        && o.fields().get(0).schools().equals(List.of(new ResearchView.SchoolCount("Institute of Technology", 1), new ResearchView.SchoolCount("University", 2))));
-        check("medicine by a Medical School and the Universities, business and law by the Universities alone (a school of the field first, the Universities after)",
-                o.fields().get(1).schoolsWords().equals("1 Medical School, 2 Universities") && o.fields().get(2).schoolsWords().equals("2 Universities")
+        check("engineering is hosted by an Institute of Technology, two Universities and the founding faculty (EDU2): \"" + o.fields().get(0).schoolsWords() + "\"",
+                o.fields().get(0).schoolsWords().equals("1 Institute of Technology, 2 Universities, the founding faculty")
+                        && o.fields().get(0).schools().equals(List.of(new ResearchView.SchoolCount("Institute of Technology", 1), new ResearchView.SchoolCount("University", 2),
+                                new ResearchView.SchoolCount(ResearchView.FOUNDING_FACULTY, 1))));
+        check("medicine by a Medical School, the Universities and the founding faculty, business and law, which a 1900 founding has no faculty in, by the Universities alone "
+                        + "(a school of the field first, the Universities after, the founding faculty last)",
+                o.fields().get(1).schoolsWords().equals("1 Medical School, 2 Universities, the founding faculty") && o.fields().get(2).schoolsWords().equals("2 Universities")
                         && o.fields().get(3).schoolsWords().equals("2 Universities"), o.fields().get(1).schoolsWords() + " / " + o.fields().get(2).schoolsWords());
         long hosted = 0;
         for (BuildingsStacks s : g.getBuildingManager().getStacksView()) {
             if (s.getQuantity() > 0 && s.getBuilding().getTeaches() != null && Research.staffByField(s.getBuilding().getTeaches(), null).containsKey(Field.ENGINEERING)) hosted += s.getQuantity();
         }
         check("...the engineering count is every standing school the model's staffByField() gives it a share of: " + hosted,
-                hosted == o.fields().get(0).schools().stream().mapToLong(ResearchView.SchoolCount::count).sum());
+                hosted == o.fields().get(0).schools().stream().filter(school -> !school.name().equals(ResearchView.FOUNDING_FACULTY)).mapToLong(ResearchView.SchoolCount::count).sum());
 
         // The words, on their own.
         check("\"nothing in reach\" for none, \"1 in reach: rail\" for one, \"2 in reach: a; b\" for two, the count alone where the texts are blank",
@@ -1669,8 +1671,10 @@ public class ResearchViewCheck {
                         && ResearchView.hostsResearch(EducationType.BUSINESS) && ResearchView.hostsResearch(EducationType.LAW) && !ResearchView.hostsResearch(EducationType.HIGH)
                         && !ResearchView.hostsResearch(EducationType.COLLEGE) && !ResearchView.hostsResearch(null));
         List<ResearchView.SchoolRow> rows = ResearchView.schoolRows(g);
-        check("the Overview's schools are the hosting kinds that stand, with how many: the University (2), the Medical School (1) and the Institute of technology (1) - in the kinds' order",
-                rows.size() == 3 && rows.get(0).kind() == EducationType.UNIVERSITY && rows.get(0).count() == 2 && rows.get(1).kind() == EducationType.MEDICAL && rows.get(1).count() == 1
+        check("the Overview's schools are the hosting kinds that stand, with how many: the University (2), the Medical School (1) and the Institute of technology (1) - in the kinds' order, "
+                        + "and the founding faculty last, in engineering and medicine (EDU2)",
+                rows.size() == 4 && rows.get(3).kind() == EducationType.NONE && rows.get(3).posts().stream().map(ResearchView.SchoolPosts::field).toList().equals(List.of(Field.ENGINEERING, Field.MEDICINE))
+                        && rows.get(0).kind() == EducationType.UNIVERSITY && rows.get(0).count() == 2 && rows.get(1).kind() == EducationType.MEDICAL && rows.get(1).count() == 1
                         && rows.get(2).kind() == EducationType.ENGINEERING && rows.get(2).count() == 1 && rows.get(0).posts().equals(uni), rows.toString());
 
         // THE BUDGET.

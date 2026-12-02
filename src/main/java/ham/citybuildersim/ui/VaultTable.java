@@ -53,6 +53,12 @@ final class VaultTable {
         this.trade = trade;
     }
 
+    /** Another city opened (TradeScreen.leaveCity()): the two charts are back on their range. */
+    void leaveCity() {
+        rateWindow.reset();
+        policyWindow.reset();
+    }
+
     private Game game() { return ui.game; }
 
     static final String EIGHT_INFO = "The vault keeps a balance in each of the eight moneys central banks keep: the US dollar, the euro, the yen, "
@@ -189,7 +195,7 @@ final class VaultTable {
         // Kept (KP6): each chart a scope of its own, keyed by what it shows, so the one there keeps its window, zoom and crosshair.
         if (!rates.isEmpty()) {
             charts.add(Kept.scope("the seven", () -> chart("THE SEVEN AGAINST THE US$", "US$ one buys, 100 at the start", rates, rateWindow, rateHidden,
-                    new TimeChart.Axis((v, step) -> String.format("%.0f", v), false), wide)));
+                    new TimeChart.Axis((v, step, top) -> String.format("%.0f", v), false), wide)));
         }
         if (!policies.isEmpty()) {
             charts.add(Kept.scope("the eight", () -> chart("THE EIGHT'S POLICY RATES", "a year", policies, policyWindow, policyHidden,

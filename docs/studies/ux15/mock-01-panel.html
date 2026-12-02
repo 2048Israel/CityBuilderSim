@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX15 mockup 1: the borrow screen in the panel, its quote beside it</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/borrow.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/borrow.js"></script><script src="lib/figures.js"></script></head>
+<body><script>
+frame({ on: 'finances', groundX: 600 });
+const q = Q.TERM10;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  <div class="path"><div class="back">${icon('RIGHT', 15, '#e6edf3').replace('<path', '<path transform="rotate(180 12 12)"')}</div>
+    <span class="crumb">Finances</span><span class="sep">›</span><span class="crumb here">Borrow</span>
+    <span class="grow"></span><span class="btn">${icon('CLOSE', 14)}</span></div>
+  <div class="body" style="gap:22px">
+    <div class="figs">
+      <div><div class="k" style="color:${M}">Cash</div><div class="v">${P.cash}</div><div class="s">${P.cashSub}</div></div>
+      <div><div class="k" style="color:${M}">Owed</div><div class="v">${P.owed}</div><div class="s">${P.owedSub}</div></div>
+      <div><div class="k" style="color:${M}">The rate</div><div class="v">${P.rate}</div><div class="s">${P.rateSub}</div></div>
+      <div><div class="k" style="color:${M}">Next due</div><div class="v" style="color:#9fb0c3">${P.nextDue}</div><div class="s">${P.nextDueSub}</div></div></div>
+
+    <div id="s1" style="display:flex;flex-direction:column;gap:9px">
+      <div class="h">How much <span>lots of ${P.lot}; Enter sets what is typed</span></div>
+      <div class="amount"><div class="step">${icon('MINUS', 16)}</div>
+        <div class="box"><span class="cur">D$</span><span class="v">${P.askShort}</span><span class="hint">type it:<br>40B, 2.5T, 750M</span></div>
+        <div class="step">${icon('PLUS', 16)}</div></div>
+      <div class="chips">
+        ${pchip("a month's spending", 'on', 'ZAP', P.monthOfSpending)}${pchip('the minimum', '', 'ZAP', P.minimum)}${pchip('a year of tax', '', 'ZAP', P.yearOfTax)}
+        ${pchip('cover the gap', 'spent', null, P.gapWords)}${pchip('a year of the deficit', 'spent', null, P.deficitWords)}</div></div>
+
+    <div id="s2" style="display:flex;flex-direction:column;gap:6px">
+      <div class="h">For how long <span>each term's fair yield, with this ask on the books</span></div>
+      ${terms(P.bondTerms, 10)}</div>
+
+    <div id="s3" style="display:flex;flex-direction:column;gap:10px">
+      <div class="h">What kind <span>the icon is the kind; its line says what it means</span></div>
+      <div class="tiles">
+        ${tile('BILL', 'Bill', '1-12 months,<br>at a discount')}${tile('BOND', 'Bond', '2-50 years, the<br>face at the end', 'on')}${tile('SERIAL', 'Amortizing', '5-30 years,<br>repaid in slices')}
+        ${tile('FLOAT', 'Floating', '2 or 5 years,<br>on the dial')}${tile('LINKED', 'Linked', '10 or 30 years,<br>follows prices')}</div>
+      <div class="row"><span class="toggle"><span class="sw"></span>${icon('CALL', 16, '#9fb0c3')} Callable <span class="small">a bond of ten years or more, called at 100</span></span></div>
+      <div class="h" style="margin-top:4px">Where <span>at home the auction; abroad the world's price, in its money</span></div>
+      <div class="seg"><div class="on">${icon('HOME', 15, M)} At home · D$</div><div>${icon('GLOBE', 15, '#9fb0c3')} Abroad</div></div>
+      <div class="chips" style="opacity:.55">${P.moneys.map(([c, r]) => pchip(c, '', null, r)).join('')}</div></div>
+
+    <div id="s6" class="fold">${icon('SLIDERS', 15, '#9fb0c3')}<b>More</b> the highest yield you will take (fair + 1 pt) · the auction's bids · the rollover
+      <span style="flex:1"></span>${icon('DOWN', 15, '#9fb0c3')}</div>
+  </div></div>
+
+<div id="s4" class="quote" style="position:absolute;left:652px;top:64px;width:396px;z-index:16">
+  <div class="qh" style="white-space:nowrap"><span class="live"></span><b style="font-size:12px;letter-spacing:.06em">THE QUOTE</b>
+    <span style="flex:1"></span>${icon('BOND', 16, M)}<span class="small" style="color:${ML}">a 10-year bond, at home</span></div>
+  <div class="big"><div class="r">${q.stop}<small>a year</small></div>
+    <div class="s">${q.bigWords}</div></div>
+  ${qrow('You receive', q.cash, q.cashWords)}
+  ${qrow('Each month', q.monthly, q.monthlyWords)}
+  ${qrow('Interest in all', q.total, q.totalWords)}
+  <div class="qsec">What it does to the city</div>
+  ${moves('Debt', P.owed, q.debtAfter)}
+  ${moves('Years of tax', P.debtYears, q.debtYearsAfter, `the debt against a year of tax, ${P.yearOfTax}`)}
+  ${moves('The rate', P.rateNow, q.rateAfter, 'the short rate with this borrowing priced in: under 1 bp more')}
+  ${moves('Rating', P.rating, q.ratingAfter, q.ratingWords, 'good')}
+  <div class="qsec">Who buys it <span style="text-transform:none;letter-spacing:0;font-weight:400;color:#5f7189">· the auction, run on the bidders as they stand</span></div>
+  <div class="who">${q.who.filter(w => w[1] > 0).map(([n, s, c]) => `<i style="flex:${s};background:${c}"></i>`).join('')}</div>
+  <div class="whokey">${q.who.map(([n, s, c]) => `<span style="--c:${c}">${n} ${s}%</span>`).join('')}</div>
+  <div id="s5" class="go">${icon('BANKNOTE', 18, '#fff')} Borrow ${q.cash} <small>for 10 years</small></div>
+  <div class="fine">What is quoted is what is booked. Nothing is committed until you press it.</div>
+</div>
+
+${note(1064, 66, '<b>1 · One amount.</b> Typed, stepped by the lot, or a preset: each chip is the model’s own figure; a dashed one says why it has none (this city is not overdrawn and runs a surplus).')}
+${note(1064, 166, '<b>2 · One term.</b> Six tiles, each the fair yield of a bond of that term with this ask on the books: the curve, to click. A bill’s tiles are months.')}
+${note(1064, 248, '<b>3 · Every option, by icon.</b> Five kinds, Callable, at home or abroad and the eight moneys with their rates. A choice that cannot go with the rest greys, never hides.')}
+${note(1064, 348, '<b>4 · The quote beside it, live.</b> The rate, what reaches the treasury, each month’s cost and the interest in all; then the debt, its years of tax, the rate and the rating, before and after. Every figure a getter’s.')}
+${note(1064, 466, '<b>5 · One click.</b> Borrow books exactly the quote. The console’s Borrow (UX14) opens this same screen over the map, and closing it returns there (mockup 2).')}
+${note(1064, 566, '<b>6 · The rarer settings, folded.</b> The highest yield, the auction’s bids and the rollover, one click down (mockup 2).')}
+${note(1064, 1000, `<b>UX15 mockup 1 · the borrow screen, recommended (A ★).</b> The playtest city at month 2,406: ${P.askLong} for ten years, quoted by DebtManager.`, 'pick')}
+`);
+document.fonts.ready.then(() => { ringAt('#s1', 1); ringAt('#s2', 2); ringAt('#s3', 3); ringAt('#s4', 4, 4); ringAt('#s5', 5, 4); ringAt('#s6', 6); });
+</script></body></html>

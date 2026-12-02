@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -986,6 +987,8 @@ public abstract class Sector {
 
     protected double energyRatio = 1, waterRatio = 1, roadRatio = 1, healthRatio = 1;
     protected double electricity, water;
+    /** The draw a unit's cost is struck on, and what it was before the steam share took its part off (setElectricityAtRun(), PL1). */
+    private double electricityAtRun, electricityAtRunBeforeSteam;
     protected double pricePerWatt, pricePerWaterUnit;
     /** The struck book's other two prices a kW a month (PW1, the merit order): Heavy Industry and Mining (the energy and the long wires), and what a works' surplus is paid. */
     protected double pricePerWattIndustry, pricePerWattWorks;
@@ -1017,10 +1020,17 @@ public abstract class Sector {
         return pricePerWattWorks;
     }
     public void setPricePerWaterUnit(double p)  { pricePerWaterUnit = p; }
-    /** Draw at nameplate, off its own buildings. Set by EconomyManager each month. */
+    /** Its draw, off its own buildings at the activity the month settled (PL1). Set by EconomyManager each month; the draw its line is costed at is the same one until setElectricityAtRun(). */
     public void setElectricityConsumption(double kw)  {
         electricityBeforeSteam = kw;
         electricity = steamShare > 0 ? kw * (1 - steamShare) : kw;
+        setElectricityAtRun(kw);
+    }
+
+    /** What its buildings would draw at the run a unit is costed at, no order cutting it (PL1, THE POWER IT DRAWS FOLLOWS WHAT IT DOES): set by EconomyManager beside the draw. */
+    public void setElectricityAtRun(double kw) {
+        electricityAtRunBeforeSteam = kw;
+        electricityAtRun = steamShare > 0 ? kw * (1 - steamShare) : kw;
     }
     public void setWaterConsumption(double units)     { water = units; }
 
@@ -1153,7 +1163,17 @@ public abstract class Sector {
 
     /** Charged for what was DELIVERED, not asked for - the utility books the same slice - and on the kWh the season served it, not the year's mean (PW1-R). */
     public double getElectricityCost() {
-        double served = electricity * energyRatio * powerSeason;
+        return electricityCostOf(electricity);
+    }
+
+    /** What a month's power costs at the run a unit is costed at (PL1; setElectricityAtRun()): getElectricityCost(), to the bit, where the month ran all it could. */
+    public double getElectricityCostAtRun() {
+        return electricityCostOf(electricityAtRun);
+    }
+
+    /** A draw's bill at the month's ratio, season and prices. */
+    private double electricityCostOf(double kw) {
+        double served = kw * energyRatio * powerSeason;
         if (highVoltageShare <= 0) return served * pricePerWatt;
         if (highVoltageShare >= 1) return served * pricePerWattIndustry;
         return served * (pricePerWatt * (1 - highVoltageShare) + pricePerWattIndustry * highVoltageShare);
@@ -1177,7 +1197,7 @@ public abstract class Sector {
        month's window.
        ------------------------------------------------------------------- */
 
-    /** kW its buildings make past their own draws, at nameplate - what it sells the grid. Set by EconomyManager with the draw. */
+    /** kW its buildings make past their own draws, at the activity the month settled (PL1) - what it sells the grid. Set by EconomyManager with the draw. */
     protected double powerSurplus;
 
     public void setPowerSurplus(double kw) { powerSurplus = Double.isFinite(kw) ? Math.max(0, kw) : 0; }
@@ -1225,6 +1245,7 @@ public abstract class Sector {
         if (steamShare > 0) uses(Good.THERMAL_COAL);
         if (was > 0 || steamShare > 0) {
             electricity = steamShare > 0 ? electricityBeforeSteam * (1 - steamShare) : electricityBeforeSteam;
+            electricityAtRun = steamShare > 0 ? electricityAtRunBeforeSteam * (1 - steamShare) : electricityAtRunBeforeSteam;
         }
     }
 
@@ -1258,6 +1279,228 @@ public abstract class Sector {
     protected double formInput(Good g, boolean ordered) {
         if (g != Good.THERMAL_COAL || !(steamShare > 0)) return 0;
         return steamCoal(ordered ? this::buildingOrder : null);
+    }
+
+    /* ===== THE POWER IT DRAWS FOLLOWS WHAT IT DOES (PL1, 2026-11-30; PowerDraw)
+     *
+     * Each building's draw is its standing share and the rest in proportion to its activity (BuildingsTemplate.powerBought(activity)). The
+     * activity is settled once a month (settleActivity()), in the market pass after every good is made and while the month's orders still
+     * stand (Markets.clearMonth()), and held: the sector's draw and the one its bill is struck on (EconomyManager.setElectricityConsumption()),
+     * the grid's load, the water works' and the draw invoiced (ServicesManager) all read the one held figure, so the bill is the load's.
+     *
+     *   - A works that makes a traded good: what the month made of it over its nameplate - its staffing, water, roads, health and freight
+     *     (rateLessPower()), what its ground gave of the ask (runLimit()) and the share of its inputs it ordered (runCut()).
+     *   - A building with no such output: its staffing, the posts filled over all its posts (staffingOf()) - a shop, a kitchen, a builders'
+     *     yard, a depot, a laboratory; whole where it has no posts either.
+     *
+     * THE POWER RATIO IS NOT IN IT: it is what the works ask the grid for, and the ratio is what the grid gave them. With it in, a brownout
+     * would lower the load it is struck on and hide itself, and the bill - the draw times the ratio - would be discounted twice. Nor is what the
+     * ratio does to the rest of it: a works that makes for a home demand under its nameplate, or on a feed short of it, made as much at half its
+     * power and all of it was a whole month's part, so it would ask for more the less it was given. In a brownout the order and the limit are
+     * read as they are with the power whole (withWholePower()). What a works' own furnaces and ovens generate is the other way about: it comes
+     * out of what was made, and a brownout cuts that. So beside the activity its run is settled, what the month made of its nameplate with the
+     * ratio in (powerRun()), and its generation, what it nets off its draw and what it sells are the run's.
+     *
+     * Beside it, what a forecast plans for (plannedActivity()): the same with no order cut, so a plant built ahead counts a works the month's
+     * prices idled as the running works it may be again, and one that has no hands, or no ground, as idle. It is also the run a unit is costed
+     * at (getElectricityCostAtRun()): the bill of a month the works stood idle, over a full month's output, would make the next unit look
+     * nearly free, and the works start and stop by turns.
+     *
+     * A building with no figure - built since the month settled, or in a save from before PL1 - draws whole. Both cross a save (SectorState).
+     * =================================================================== */
+
+    /** The activity each template's draw was settled at, by its id; none reads 1. */
+    private final Map<Integer, Double> powerActivity = new HashMap<>();
+
+    /** ...and the activity a forecast plans for. */
+    private final Map<Integer, Double> powerPlanned = new HashMap<>();
+
+    /** ...and the activity its own generation ran at: what the month made, the power's ratio in it. Kept where a brownout held it under the activity. */
+    private final Map<Integer, Double> powerRun = new HashMap<>();
+
+    /** The activity, 0 to 1, a building's draw is at until the next month settles it: 1 for one that has none settled. */
+    public double powerActivity(BuildingsTemplate t) {
+        return t == null ? 1 : powerActivity.getOrDefault(t.getId(), 1.0);
+    }
+
+    /** ...and the activity a forecast plans for it (THE POWER IT DRAWS FOLLOWS WHAT IT DOES): never under what it was settled at. */
+    public double plannedActivity(BuildingsTemplate t) {
+        return t == null ? 1 : powerPlanned.getOrDefault(t.getId(), 1.0);
+    }
+
+    /** The activity a building's own generation ran at (THE POWER IT DRAWS FOLLOWS WHAT IT DOES): its activity, less what a brownout cut of its run. */
+    public double powerRun(BuildingsTemplate t) {
+        return t == null ? 1 : powerRun.getOrDefault(t.getId(), powerActivity(t));
+    }
+
+    /** kW one of its buildings buys from the grid at its settled activity, past what it made itself. */
+    public double powerBought(BuildingsTemplate t) {
+        return t.powerBought(powerActivity(t), powerRun(t));
+    }
+
+    /** kW one of its buildings sells the grid: what it made itself past its draw at its settled activity. */
+    public double powerSold(BuildingsTemplate t) {
+        return t.powerSold(powerActivity(t), powerRun(t));
+    }
+
+    /** kW one of its buildings buys from the grid at the activity a forecast plans for. */
+    public double plannedPowerBought(BuildingsTemplate t) {
+        return t.powerBought(plannedActivity(t));
+    }
+
+    /** A settled activity as a save carries it, by the template's id as text, in the ids' order. */
+    private static Map<String, Double> activityToSave(Map<Integer, Double> from) {
+        Map<String, Double> out = new LinkedHashMap<>();
+        for (Map.Entry<Integer, Double> e : new java.util.TreeMap<>(from).entrySet()) out.put(String.valueOf(e.getKey()), e.getValue());
+        return out;
+    }
+
+    /** ...and read back: a line that is not a template's id or not a number is dropped, and its building draws whole. */
+    private static void activityFromSave(Map<String, Double> from, Map<Integer, Double> to) {
+        to.clear();
+        if (from == null) return;
+        for (Map.Entry<String, Double> e : from.entrySet()) {
+            if (e.getValue() == null || !Double.isFinite(e.getValue())) continue;
+            try {
+                to.put(Integer.valueOf(e.getKey()), PowerDraw.activity(e.getValue()));
+            } catch (NumberFormatException notAnId) {
+                // a hand-edited save's line: no building of that name
+            }
+        }
+    }
+
+    /** Settles the month's activity for every building of it that stands: called once, after every good is made and before the orders end (Markets.clearMonth()). */
+    public void settleActivity() {
+        forgetActivity();
+        if (buildings == null) return;
+        double rate = rateLessPower(), power = PowerDraw.activity(getPowerRatio());
+        for (BuildingsTemplate t : buildings.getTemplatesBySector(key)) {
+            if (buildings.getQuantity(t.getId()) <= 0) continue;
+            double planned, asked, run;
+            if (runsALine(t)) {
+                double limit = runLimit(t), cut = runCut(t);
+                planned = PowerDraw.activity(rate * limit);
+                asked = Math.min(PowerDraw.activity(rate * limit * cut), planned);
+                run = asked * power;
+                if (power < 1) {
+                    limit = withWholePower(() -> runLimit(t));
+                    cut = withWholePower(() -> runCut(t));
+                    asked = PowerDraw.activity(rate * limit * cut);
+                    planned = Math.max(asked, PowerDraw.activity(rate * limit));
+                }
+            } else {
+                planned = asked = PowerDraw.activity(staffingOf(t));
+                run = asked * power;
+            }
+            powerActivity.put(t.getId(), asked);
+            powerPlanned.put(t.getId(), planned);
+            if (t.getGen() > 0 && run != asked) powerRun.put(t.getId(), run);
+        }
+    }
+
+    /** Whether the sector is being read as it would be with its power whole (withWholePower()). */
+    private boolean wholePower;
+
+    /** ...for a sector that keeps a feed of its own: its ground (ExtractionSector), its old copper, its crude. */
+    protected final boolean readWhole() { return wholePower; }
+
+    /** Whether the month's power is short, so what it would be with it whole is kept beside what it is. */
+    protected final boolean powerShort() { return PowerDraw.activity(getPowerRatio()) < 1; }
+
+    /**
+     * What a figure of the sector's would be this month with its power whole (THE POWER IT DRAWS FOLLOWS WHAT IT DOES): its ratio 1, its
+     * order the one planned at that (planOrders()), and its feed and its ground what there was before the month took any (wouldCome()).
+     */
+    protected final double withWholePower(java.util.function.DoubleSupplier figure) {
+        double held = energyRatio;
+        boolean was = wholePower;
+        wholePower = true;
+        energyRatio = 1;
+        try {
+            return figure.getAsDouble();
+        } finally {
+            energyRatio = held;
+            wholePower = was;
+        }
+    }
+
+    /** Forgets what was settled: every building draws whole until the next month settles it (a new city's, and a harness's). */
+    public void forgetActivity() {
+        powerActivity.clear();
+        powerPlanned.clear();
+        powerRun.clear();
+    }
+
+    /** Whether a building's activity is what it makes and not its staffing: one that makes a traded good. A sector whose buildings make a good together says so of the rest. */
+    protected boolean runsALine(BuildingsTemplate t) {
+        for (Map.Entry<Good, Double> e : t.goodsMade().entrySet()) {
+            if (e.getValue() > 0 && e.getKey().traded()) return true;
+        }
+        return false;
+    }
+
+    /** The operating rate with the power's ratio left out (THE POWER IT DRAWS FOLLOWS WHAT IT DOES): staffing, water, roads, health and freight. */
+    protected double rateLessPower() {
+        return averageFill * waterRatio * roadRatio * healthRatio * getFreightRatio();
+    }
+
+    /** What its ground or its feed let a building make of its run this month: groundShare(), and of a flow good the share of the ask that came. */
+    protected double runLimit(BuildingsTemplate t) {
+        return Math.min(groundShare(t), flowShare(t));
+    }
+
+    /** What the month's order left of a building's run: the share of its nameplate its inputs were ordered for, which the month made (THE ORDER). */
+    protected double runCut(BuildingsTemplate t) {
+        return buildingOrder(t);
+    }
+
+    /** The share of a flow good's ask its ground or its feed gave this month, where it was short (produceFlow()); emptied as the next month's orders are planned, never saved. */
+    private final Map<Good, Double> flowShares = new EnumMap<>(Good.class);
+
+    /** ...and the share of the ask it would have made with its power whole that the same ground or feed would have given, as it stood before the month took any: empty in a month its power was. */
+    private final Map<Good, Double> wholeFlowShares = new EnumMap<>(Good.class);
+
+    /** Keeps what came of a flow good's ask (produceFlow(), and a sector that makes its own): only a shortfall is kept. */
+    protected final void noteFlow(Good g, double asked, double came) {
+        if (asked > 0 && came < asked) flowShares.put(g, Math.max(0, came / asked));
+        else flowShares.remove(g);
+    }
+
+    /** ...and what would have come of the ask with the power whole (produceFlow(), before the month takes any): a brownout's smaller ask, filled whole, says nothing of it. */
+    private void noteWholeFlow(Good g, double capacity) {
+        double asked = withWholePower(() -> capacity * getOperatingRate() * (ordering && g.traded() ? flowRunShare(g) : 1));
+        double came = withWholePower(() -> wouldCome(g, asked));
+        if (asked > 0 && came < asked) wholeFlowShares.put(g, Math.max(0, came / asked));
+    }
+
+    /** What groundLimit() would give of an ask, and nothing taken: the ask, but for a sector whose ground or feed limits it. */
+    protected double wouldCome(Good g, double asked) { return asked; }
+
+    /** The greatest share of its ask any traded good of a building's came to this month: 1 where none fell short. */
+    protected double flowShare(BuildingsTemplate t) {
+        Map<Good, Double> shares = wholePower ? wholeFlowShares : flowShares;
+        if (shares.isEmpty()) return 1;
+        double most = 0;
+        boolean traded = false;
+        for (Map.Entry<Good, Double> e : t.goodsMade().entrySet()) {
+            if (!(e.getValue() > 0) || !e.getKey().traded()) continue;
+            traded = true;
+            most = Math.max(most, shares.getOrDefault(e.getKey(), 1.0));
+        }
+        return traded ? most : 1;
+    }
+
+    /** The share of a building's posts that are filled: each tier's fill on the posts its sector offers of it, over every post it has; 1 for one with none. */
+    protected double staffingOf(BuildingsTemplate t) {
+        double filled = 0;
+        long posts = 0;
+        for (JobType type : JobType.values()) {
+            int n = t.getJobs(type);
+            if (n <= 0) continue;
+            posts += n;
+            filled += n * buildings.offeredShareOf(key, type) * fill[type.ordinal()];
+        }
+        return posts == 0 ? 1 : filled / posts;
     }
 
     /* -------------------------------------------------------------------
@@ -2212,8 +2455,12 @@ public abstract class Sector {
          * its cash left the buyer's pool when it was booked and reaches this till at bank(), and MoneyAudit.pools() counts it in between.
          */
         public double upkeepSold;
+        /** ...and the part of it paid on as an agent for others (HO1; bookUpkeepSold()), no sale of its own. */
+        public double upkeepAsAgent;
         /** Household emergency-service receipts inside otherRevenue and salesToHouseholds (HC1). */
         public double householdServices;
+        /** The bays Real Estate lets households, inside otherRevenue and salesToHouseholds (RES4; bookParkingLet()). */
+        public double parkingLet;
         /**
          * What it pays the city this month for a service the city sells and
          * no business does (FR3, payTheCity()): the port dues. In inputs and
@@ -2235,7 +2482,9 @@ public abstract class Sector {
             localSales = exports = otherRevenue = imports = salesToHouseholds = paidEarlier = 0;
             oldMetalSold = 0;
             upkeepSold = 0;
+            upkeepAsAgent = 0;
             householdServices = 0;
+            parkingLet = 0;
             paidToCity = 0;
             purchasesBySupplier.clear();
             capitalBySupplier.clear();
@@ -2258,7 +2507,9 @@ public abstract class Sector {
             paidEarlier *= s;
             oldMetalSold *= s;
             upkeepSold *= s;
+            upkeepAsAgent *= s;
             householdServices *= s;
+            parkingLet *= s;
             paidToCity *= s;
             purchasesBySupplier.replaceAll((k, v) -> v * s);
             capitalBySupplier.replaceAll((k, v) -> v * s);
@@ -2425,6 +2676,23 @@ public abstract class Sector {
         }
     }
 
+    /** What it could pay for its stock with its power whole, and the share of each order that funds (PL1): struck as openPurchases() strikes its own, in a month its power is short. */
+    private double wholePurse = Double.POSITIVE_INFINITY, wholePurchaseShare = 1;
+
+    void openWholePurchases(double budget, double orderValue) {
+        wholePurse = Double.isNaN(budget) ? Double.POSITIVE_INFINITY : Math.max(0, budget);
+        wholePurchaseShare = orderValue > wholePurse ? wholePurse / orderValue : 1;
+    }
+
+    /** What it would have bought of a stock good with its power whole, of `order` units, as that good has cleared at `unit` each: the order's share, no further than what its other stock would have left of the purse. */
+    protected final double wholePurchase(Good g, double order, double unit) {
+        if (wholePurse == Double.POSITIVE_INFINITY || !(unit > 0)) return order;
+        Input in = input(g);
+        double others = Math.max(0, Math.max(0, rPurchaseBudget) - purchasesLeft - (in.boughtLocal + in.imported) * unit);
+        if (purchaseShare > 0) others *= wholePurchaseShare / purchaseShare;
+        return Math.min(order * wholePurchaseShare, Math.max(0, wholePurse - others) / unit);
+    }
+
     /** ...and closes it: a purchase outside the clearing is not read against it. What it bought on its suppliers' credit is struck here (SupplierCredit.close()). */
     public void closePurchases() {
         purchasesLeft = Double.POSITIVE_INFINITY;
@@ -2576,6 +2844,17 @@ public abstract class Sector {
         pending.householdServices += amount;
     }
 
+    /** The name of the bays Real Estate lets households, in a statement's otherParts (RES4). */
+    public static final String PARKING_LET = "Parking let";
+
+    /** RES4: the bays let households, booked like household services: other revenue tagged as consumption, named at the strike. */
+    protected final void bookParkingLet(double amount) {
+        if (!(amount > 0) || !Double.isFinite(amount)) return;
+        pending.otherRevenue += amount;
+        pending.salesToHouseholds += amount;
+        pending.parkingLet += amount;
+    }
+
     /**
      * ...and upkeep sold (HL1; BusinessServices.sellUpkeep()): other revenue
      * like any, named apart on the income statement as UPKEEP_SOLD whatever
@@ -2583,10 +2862,17 @@ public abstract class Sector {
      * cash has already left its pool; this till gets it at bank(), and the
      * audit counts it in between (MoneyAudit.pools()).
      */
-    protected final void bookUpkeepSold(double amount) {
+    protected final void bookUpkeepSold(double amount) { bookUpkeepSold(amount, 0); }
+
+    /**
+     * ...of which `asAgent` is a bill of somebody else's it paid on the buyer's account and is paid back, at cost (HO1; Real Estate for its
+     * owners): that supplier's sale, taxed where that supplier sold it, and no sale of this sector's (EconomyManager.settleSalesTax()).
+     */
+    protected final void bookUpkeepSold(double amount, double asAgent) {
         if (!(amount > 0) || !Double.isFinite(amount)) return;
         pending.otherRevenue += amount;
         pending.upkeepSold += amount;
+        pending.upkeepAsAgent += Math.max(0, Math.min(amount, asAgent));
     }
 
     /**
@@ -2747,6 +3033,8 @@ public abstract class Sector {
          * closed, not the one running. See Sector.nameOtherRevenue().
          */
         public Map<String, Double> otherParts = new LinkedHashMap<>();
+        /** The part of the upkeep sold it paid on as an agent (HO1; Ledger.upkeepAsAgent): no sale of its own, so no sales tax of its own. */
+        public double upkeepAsAgent;
         /**
          * ...and the parts of the INPUT line that are not a good: haulage on
          * the shippers' books, fuel on the railway's. Copied from the ledger
@@ -2797,6 +3085,7 @@ public abstract class Sector {
             for (Split x : sold.values())   { x.atHome *= s; x.abroad *= s; }
             for (Split x : bought.values()) { x.atHome *= s; x.abroad *= s; }
             otherParts.replaceAll((k, v) -> v * s);
+            upkeepAsAgent *= s;
             otherInputs.replaceAll((k, v) -> v * s);
             servicesSold.replaceAll((k, v) -> v * s);
         }
@@ -2841,15 +3130,18 @@ public abstract class Sector {
         // ...and what it paid the city (FR3), added only when there is some: a zero added is not always nothing.
         if (pending.paidToCity != 0) s.inputs += pending.paidToCity;
         // LAST, because nameOtherRevenue() reads s.otherRevenue above it.
-        if (pending.oldMetalSold != 0 || pending.upkeepSold != 0 || pending.householdServices != 0) {
+        if (pending.oldMetalSold != 0 || pending.upkeepSold != 0 || pending.householdServices != 0 || pending.parkingLet != 0) {
             // ...its old steel sold named apart (0.7.123, sellOldMetal()) and its upkeep sold (HL1,
             // sellUpkeep()): the sector names the rest, then the whole is put back.
-            s.otherRevenue = pending.otherRevenue - pending.oldMetalSold - pending.upkeepSold - pending.householdServices;
+            s.otherRevenue = pending.otherRevenue - pending.oldMetalSold - pending.upkeepSold - pending.householdServices - pending.parkingLet;
             s.otherParts = nameOtherRevenue();
             s.otherRevenue = pending.otherRevenue;
             if (pending.oldMetalSold != 0) s.otherParts.merge(OldMetal.SOLD, pending.oldMetalSold, Double::sum);
             if (pending.upkeepSold != 0) s.otherParts.merge(UPKEEP_SOLD, pending.upkeepSold, Double::sum);
+            s.upkeepAsAgent = pending.upkeepAsAgent;
             if (pending.householdServices != 0) s.otherParts.merge(HOUSEHOLD_SERVICES, pending.householdServices, Double::sum);
+            // RES4: the bays let, named apart as the household services are.
+            if (pending.parkingLet != 0) s.otherParts.merge(PARKING_LET, pending.parkingLet, Double::sum);
         } else {
             s.otherParts = nameOtherRevenue();
         }
@@ -2975,6 +3267,7 @@ public abstract class Sector {
         s.bought = copyOf(saved.bought);
         s.otherParts = saved.otherParts == null
                 ? new LinkedHashMap<>() : new LinkedHashMap<>(saved.otherParts);
+        s.upkeepAsAgent = saved.upkeepAsAgent;
         s.otherInputs = saved.otherInputs == null
                 ? new LinkedHashMap<>() : new LinkedHashMap<>(saved.otherInputs);
         // ...a statement saved before FC2 named none (null): it sold none.
@@ -3115,7 +3408,7 @@ public abstract class Sector {
     public double getCostPerUnit(Good g) {
         double output = getCapacity(g) * getOperatingRate();
         if (output <= 0) return Double.MAX_VALUE;
-        return (getPayroll() + getElectricityCost() + getWaterCost() + maintenanceExpense
+        return (getPayroll() + getElectricityCostAtRun() + getWaterCost() + maintenanceExpense
                 + inputCostAtRate()) * costShareOf(g) / output;
     }
 
@@ -3182,7 +3475,7 @@ public abstract class Sector {
     public double getMarginalCostPerUnit(Good g) {
         double output = getCapacity(g) * getOperatingRate();
         if (output <= 0) return Double.MAX_VALUE;
-        return (getElectricityCost() + getWaterCost() + inputCostAtRate())
+        return (getElectricityCostAtRun() + getWaterCost() + inputCostAtRate())
                 * costShareOf(g) / output;
     }
 
@@ -3286,7 +3579,9 @@ public abstract class Sector {
         // comes out of (flowRunShare()).
         double asked = ordering && g.traded() ? full * flowRunShare(g) : full;
         o.planned = asked;
+        if (powerShort()) noteWholeFlow(g, o.capacity);
         o.produced = groundLimit(g, asked);
+        noteFlow(g, asked, o.produced);
         o.idled = full - asked;
         o.exportBound = 0;
         if (o.idled > 0) flowCut.put(g, o.idled);
@@ -3435,8 +3730,10 @@ public abstract class Sector {
        makes. That is the building's inputs and NOT getMarginalCostPerUnit(),
        which splits the joint bill by sales value (costShareOf()) and in
        Medellin read 214 a tonne of rod while the cathode in it cost 443;
-       power, water and consumables are left out on purpose, as their bills do
-       not move with the order, so inputs are all an order can save. The
+       power, water and consumables are left out on purpose, as their bills did
+       not move with the order, so inputs were all an order could save (the
+       power's part that follows the run moves with it since PL1, and is left
+       out still: a small share of these works' cost, its own batch). The
        volume is judged on the slope too (GoodsMarket.netExportPriceAt()): it
        is not enough that this month's price pays, since exporting the whole
        spare would sink next month's, so the spare exported is the most whose
@@ -3460,6 +3757,9 @@ public abstract class Sector {
     /** The share of each traded good's nameplate this month's inputs are ordered for (THE ORDER; a flow good's since FL1): empty outside the market pass, never saved - it is decided afresh each month. */
     private final Map<Good, Double> orderShares = new EnumMap<>(Good.class);
 
+    /** ...and the share it would have been with the sector's power whole (PL1; withWholePower()): empty in a month its power was. */
+    private final Map<Good, Double> wholeShares = new EnumMap<>(Good.class);
+
     /** The units of a flow good this month's order cut from its nameplate at the rate (FL1): only a cut over 0 is here, empty outside the market pass and never saved. */
     private final Map<Good, Double> flowCut = new EnumMap<>(Good.class);
 
@@ -3478,7 +3778,10 @@ public abstract class Sector {
     /** Decides the month's order shares, before the flow goods are made (Markets.clearMonth(), after the fleets): nothing to decide for a sector that makes no traded good (THE ORDER; a flow good's since FL1). */
     public void planOrders() {
         orderShares.clear();
+        wholeShares.clear();
         flowCut.clear();
+        flowShares.clear();
+        wholeFlowShares.clear();
         ordering = false;
         if (buildings == null || markets == null || !ordersForWhatItMakes()) return;
         boolean any = false;
@@ -3487,6 +3790,12 @@ public abstract class Sector {
         ordering = true;
         deciding = true;
         try {
+            if (powerShort()) {
+                withWholePower(() -> {
+                    for (Good g : makes) orderShare(g);
+                    return 0;
+                });
+            }
             for (Good g : makes) orderShare(g);
         } finally {
             deciding = false;
@@ -3496,6 +3805,7 @@ public abstract class Sector {
     /** The market pass is over: nothing is planned, every share reads 1 again (THE ORDER). */
     public void endOrders() {
         orderShares.clear();
+        wholeShares.clear();
         flowCut.clear();
         ordering = false;
     }
@@ -3503,7 +3813,8 @@ public abstract class Sector {
     /** What share of a traded good's nameplate this month's inputs are ordered for (THE ORDER; a flow good's is FL1's): 1 for a good that is not traded and outside the market pass. */
     public double orderShare(Good g) {
         if (!ordering || !g.traded()) return 1;
-        Double known = orderShares.get(g);
+        Map<Good, Double> shares = wholePower ? wholeShares : orderShares;
+        Double known = shares.get(g);
         if (known != null) return known;
         if (!deciding || !planning.add(g)) return 1;
         double share;
@@ -3512,7 +3823,7 @@ public abstract class Sector {
         } finally {
             planning.remove(g);
         }
-        orderShares.put(g, share);
+        shares.put(g, share);
         return share;
     }
 
@@ -3621,7 +3932,7 @@ public abstract class Sector {
     /**
      * What the inputs of a unit of a flow good cost the sector (THE ORDER, FL1): over its standing buildings that make it, nameplate-weighted, each
      * one's traded inputs at inputCost() less what its other traded goods are worth (their export price, else their price here), to no less than
-     * nothing. Power, water and consumables are left out (they do not move with the order), and so is the joint bill's split by sales value that
+     * nothing. Power, water and consumables are left out (THE ORDER; all but the power's running part do not move with the order), and so is the joint bill's split by sales value that
      * getMarginalCostPerUnit() makes. 0 for a good no building of it makes, or one that buys nothing to make it.
      */
     public double flowCostPerUnit(Good g) {
@@ -4304,6 +4615,10 @@ public abstract class Sector {
         while (last > 0 && borrowingChargesLeft[last] == 0) last--;
         s.borrowingChargesLeft = last > 0 ? java.util.Arrays.copyOf(borrowingChargesLeft, last + 1) : null;
         s.vansKnown = vansKnown;
+        // ...and the activity its draw was settled at (PL1), and the one a forecast plans for.
+        s.powerActivity = activityToSave(powerActivity);
+        s.powerPlanned = activityToSave(powerPlanned);
+        s.powerRun = activityToSave(powerRun);
         // The month's trade in units (A1): through the getters, so a city
         // loaded and saved again before its first press carries it again -
         // written even when empty, which a save from before it is not (0.7.63).
@@ -4392,6 +4707,10 @@ public abstract class Sector {
          * override remembering to call super, and two of them do not.
          */
         vansKnown = s.vansKnown;
+        // ...and the activity its draw was settled at (PL1); a save from before it has none, and every building draws whole.
+        activityFromSave(s.powerActivity, powerActivity);
+        activityFromSave(s.powerPlanned, powerPlanned);
+        activityFromSave(s.powerRun, powerRun);
         // ...and the month's trade, carried to the first strike (A1); a save
         // from before it has no map, which is the zero it always read.
         carry(s.exported, carriedExports);
@@ -4445,6 +4764,7 @@ public abstract class Sector {
         outputs.clear();
         inputs.clear();
         orderShares.clear();
+        wholeShares.clear();
         ordering = false;
         carriedExports.clear();
         carriedImports.clear();
@@ -4460,6 +4780,7 @@ public abstract class Sector {
         java.util.Arrays.fill(jobs, 0);
         energyRatio = waterRatio = roadRatio = healthRatio = 1;
         powerSeason = 1;
+        forgetActivity();
         vansKnown = false;
         tradeToDerive = false;
         resetExtras();
@@ -4509,16 +4830,16 @@ public abstract class Sector {
        Reads only.
        ===================================================================== */
 
-    /** kW its buildings make themselves, at nameplate: every billed building's gen (BuildingsTemplate.getGen()) - nothing until a works makes power. */
+    /** kW its buildings make themselves, at the run the month settled (PL1; powerRun()): every billed building's gen (BuildingsTemplate.genAt()) - nothing until a works makes power. */
     public double getPowerMade() {
         return buildings == null ? 0 : buildings.totalBySector(key,
-                t -> BuildingsTemplate.isBilledForUtilities(t) ? t.getGen() : 0);
+                t -> BuildingsTemplate.isBilledForUtilities(t) ? t.genAt(powerRun(t)) : 0);
     }
 
-    /** ...and kW they draw, at nameplate, before what they make: every billed building's whole draw. */
+    /** ...and kW they draw, at the activity it settled, before what they make: every billed building's (BuildingsTemplate.drawAt()). */
     public double getPowerDrawn() {
         return buildings == null ? 0 : buildings.totalBySector(key,
-                t -> BuildingsTemplate.isBilledForUtilities(t) ? t.getElectricityConsumption() : 0);
+                t -> BuildingsTemplate.isBilledForUtilities(t) ? t.drawAt(powerActivity(t)) : 0);
     }
 
     /** ...and kW they draw from the grid past what they make: the net draw its bill is struck on (setElectricityConsumption()), beside the surplus it sells (getPowerSurplus()). */

@@ -265,6 +265,9 @@ public class Bank {
      */
     public static final double RISK_INSURED_MORTGAGE = 0.0;
 
+    /** An uninsured home mortgage (HO1): 35%, OSFI's Capital Adequacy Requirements (2027) chapter 4, Table 10, the weight of a residential mortgage in the 70-80% loan-to-value band that a buyer putting 20% down starts in. */
+    public static final double RISK_UNINSURED_MORTGAGE = 0.35;
+
     /** What a loan repaying tomorrow weighs against one repaying never. */
     public static final double SHORTEST_WEIGHT = .40;
 
@@ -317,6 +320,19 @@ public class Bank {
      */
     private double mortgageBook;
     private double mortgageWeighted;
+
+    /**
+     * The households' home mortgages inside householdBook (HO1), the insured
+     * ones apart: the whole of them and the insured part of that, so what the
+     * cards and lines hold is householdBook less the first (getCardBook()).
+     * Set by Game.refreshBank() beside the book, off the households' own
+     * positions (HouseholdBalance.homeMortgageBalance()); a Bank built by
+     * hand holds none. Like mortgageBook they are PART of their book, so
+     * getBook(), the window's collateral and the stable funding it needs read
+     * them as lent to families.
+     */
+    private double homeMortgageBook;
+    private double insuredHomeMortgageBook;
 
     /**
      * ...and what the businesses owe it sector by sector, in Sectors.KEYS
@@ -434,6 +450,8 @@ public class Bank {
         this.householdWeighted = this.householdBook;
         this.mortgageBook = 0;
         this.mortgageWeighted = 0;
+        this.homeMortgageBook = 0;
+        this.insuredHomeMortgageBook = 0;
         // ...and its loans by sector and the interim financing among them (0.7.13).
         java.util.Arrays.fill(this.loansBySector, 0);
         java.util.Arrays.fill(this.interimBySector, 0);
@@ -472,6 +490,32 @@ public class Bank {
     public double getMortgageBook() { return mortgageBook; }
 
     /**
+     * ...and the households' home mortgages inside THEIR book (HO1): the
+     * insured and the uninsured, which the weight table's FAMILIES row
+     * carries at the weights Game.refreshBank() sets with them
+     * (RISK_INSURED_MORTGAGE, RISK_UNINSURED_MORTGAGE). Each is clamped at
+     * nothing and the two together at householdBook, as setMortgageBook()
+     * clamps its part of the businesses'. Set after refresh(); a Bank built
+     * by hand holds none.
+     */
+    public void setHomeMortgageBook(double insured, double uninsured) {
+        double i = Math.max(0, Math.min(insured, householdBook));
+        double u = Math.max(0, Math.min(uninsured, householdBook - i));
+        this.insuredHomeMortgageBook = i;
+        this.homeMortgageBook = i + u;
+        homeLentInsured = homeLentUninsured = 0;              // the book is struck: what was lent is in it
+    }
+
+    /** The home mortgages it holds, insured and not, part of getHouseholdBook(). */
+    public double getHomeMortgageBook() { return homeMortgageBook; }
+
+    /** ...the insured part of them, part of getHomeMortgageBook(). */
+    public double getInsuredHomeMortgageBook() { return insuredHomeMortgageBook; }
+
+    /** What the families owe it on their cards and lines: the households' book less the home mortgages. */
+    public double getCardBook() { return householdBook - homeMortgageBook; }
+
+    /**
      * ...and the rest of the businesses' book by sector, with the interim
      * financing apart (0.7.13): for each sector in Sectors.KEYS order, its
      * loans that are neither an insured mortgage nor interim financing, and
@@ -491,10 +535,18 @@ public class Bank {
      * The deposit components already have their own save; their held sum also needs carrying. */
     public record HeldBooks(double deposits, double sectorBook, double cityBook, double householdBook,
                             double mortgageBook, double interimBook, double bondBook,
-                            double[] loansBySector, double[] interimBySector) {
+                            double[] loansBySector, double[] interimBySector,
+                            double homeMortgageBook, double insuredHomeMortgageBook) {
         public HeldBooks {
             loansBySector = loansBySector == null ? null : loansBySector.clone();
             interimBySector = interimBySector == null ? null : interimBySector.clone();
+        }
+        /** The components before HO1's home mortgages, which are none. */
+        public HeldBooks(double deposits, double sectorBook, double cityBook, double householdBook,
+                         double mortgageBook, double interimBook, double bondBook,
+                         double[] loansBySector, double[] interimBySector) {
+            this(deposits, sectorBook, cityBook, householdBook, mortgageBook, interimBook, bondBook,
+                    loansBySector, interimBySector, 0, 0);
         }
         @Override public double[] loansBySector() { return loansBySector == null ? null : loansBySector.clone(); }
         @Override public double[] interimBySector() { return interimBySector == null ? null : interimBySector.clone(); }
@@ -502,7 +554,8 @@ public class Bank {
 
     public HeldBooks heldBooksForSave() {
         return new HeldBooks(deposits, sectorBook, cityBook, householdBook, mortgageBook,
-                interimBook, bondBook, loansBySector, interimBySector);
+                interimBook, bondBook, loansBySector, interimBySector,
+                homeMortgageBook, insuredHomeMortgageBook);
     }
 
     /** Put the held books over the load's final refresh and deposit reconstruction, without settling anything. */
@@ -516,6 +569,8 @@ public class Bank {
         cityBook = saved.cityBook();
         householdBook = saved.householdBook();
         mortgageBook = saved.mortgageBook();
+        homeMortgageBook = saved.homeMortgageBook();
+        insuredHomeMortgageBook = saved.insuredHomeMortgageBook();
         interimBook = saved.interimBook();
         bondBook = saved.bondBook();
         System.arraycopy(loans, 0, loansBySector, 0, loansBySector.length);
@@ -765,6 +820,9 @@ public class Bank {
 
     /** What a sound loan is expected to lose a year through the cycle, as a share of the book: 0.4%, about what Canada's big banks provision for credit losses in a normal year (RBC, 2025). */
     public static final double BASE_LOSS_RATE = .004;
+
+    /** What an uninsured home mortgage is expected to lose a year (HO1): a probability of default near 0.5% times a loss given default near 20%, so 0.1%, where an insured loan's loss is the insurer's. */
+    public static final double HOME_LOSS_RATE = .001;
 
     /** How many times BASE_LOSS_RATE a year of provisions runs at before the Bank tab's CREDIT LOSSES is a warning: twice what a sound book loses (0.7.33; the screen's own literal until then). */
     public static final double LOSS_WATCH = 2;
@@ -1210,6 +1268,24 @@ public class Bank {
                 + capitalCharge(policyAnnual, term, RISK_INSURED_MORTGAGE);
     }
 
+    /**
+     * A HOME MORTGAGE (HO1): what the money costs for HomeLoan.TERM_MONTHS -
+     * the funds-transfer price at the curve's five-year point - running the
+     * bank, and the capital it ties up at its weight: RISK_INSURED_MORTGAGE,
+     * nothing, for a CMHC-insured loan (the leverage floor still asks its
+     * equity, as insuredMortgageRate()'s does), RISK_UNINSURED_MORTGAGE for
+     * one nobody insures. The uninsured loan also pays HOME_LOSS_RATE, the
+     * year's loss the bank expects to carry itself; an insured loan's loss
+     * is the insurer's, so it pays none. The borrower's own risk does not
+     * enter it, as a landlord's does not enter insuredMortgageRate().
+     */
+    public double homeMortgageRate(double policyAnnual, boolean insured) {
+        int term = HomeLoan.TERM_MONTHS;
+        return fundsTransferPrice(policyAnnual, term) + runningCostRate()
+                + capitalCharge(policyAnnual, term, insured ? RISK_INSURED_MORTGAGE : RISK_UNINSURED_MORTGAGE)
+                + (insured ? 0 : HOME_LOSS_RATE);
+    }
+
     /** What a household's credit line starts from: the four parts at RISK_HOUSEHOLD, revolving, so no term premium. Household.settle() adds its months of income owed. */
     public double householdRate(double policyAnnual) {
         return loanRate(policyAnnual, 0, RISK_HOUSEHOLD);
@@ -1462,6 +1538,7 @@ public class Bank {
         upkeep = 0;
         lentToHouseholds = 0;
         repaidByHouseholds = 0;
+        homeLent = homeRepaid = homeInterest = 0;
         fundingCost = 0;
         windowOwedCost = 0;
         placementIncome = 0;
@@ -1510,6 +1587,7 @@ public class Bank {
         openingHouseholdAllowance = householdAllowance;
         writtenOffBySector.clear();
         householdWrittenOff = 0;
+        homeWrittenOff = 0;
         allowanceUsed = 0;
         sharesBoughtBack = 0;
         sharesIssued = 0;
@@ -2016,6 +2094,9 @@ public class Bank {
                 shortfallLifetime  += shortfall;
             }
             inResolution = true;
+            // A failure is past any capital plan: what reopens is the resolution's bank (BKH1).
+            restoring = false;
+            adequateCapitalMonths = 0;
             return;
         }
         /*
@@ -2460,21 +2541,25 @@ public class Bank {
         return false;
     }
 
-    /** True when a standing bank is under its minimum and would ask the city for preferred. */
-    public boolean wantsPreferred() {
-        if (branches <= 0 || isInsolvent()) return false;
-        double minimum = minimumEquity();
-        return minimum > 0 && equity() < minimum;
-    }
+    /** True when a standing bank is under its minimum, or on the capital plan that began there (BKH1), and would ask the city for preferred. */
+    public boolean wantsPreferred() { return payoutStance() == Payout.UNDER_MINIMUM; }
 
-    /** What it takes back to its target: recapitalisationNeeded() for a standing bank under its minimum. */
-    private double preferredNeed() { return wantsPreferred() ? recapitalisationNeeded() : 0; }
+    /**
+     * What it takes back to its target: recapitalisationNeeded() for a
+     * standing bank under its minimum, and, while its capital plan holds over
+     * it (BKH1), what it is still short of that same target - which is the one
+     * reading the hold adds to the offer: the size is main's rule on it.
+     */
+    private double preferredNeed() {
+        if (!wantsPreferred()) return 0;
+        return isUnderMinimum() ? recapitalisationNeeded() : Math.max(0, targetEquity() - equity());
+    }
 
     /**
      * WHAT IT ASKS THE CITY FOR: what takes it back to its target, held
      * between PREFERRED_MIN_SHARE and PREFERRED_MAX_SHARE of its
      * risk-weighted assets (getWeightedBook()). Nothing when it is not
-     * asking.
+     * asking, nor in a month its plan holds it at or over its target.
      */
     public double preferredOfferSize() {
         double need = preferredNeed();
@@ -2549,7 +2634,7 @@ public class Bank {
             accrued += a;
         }
         preferredAccruedThisMonth += accrued;
-        double room = branches > 0 && !isInsolvent() ? Math.max(0, equity() - targetEquity()) : 0;
+        double room = branches > 0 && !isInsolvent() && !onCapitalPlan() ? Math.max(0, equity() - targetEquity()) : 0;
         double paid = 0;
         for (Preferred p : preferred) {
             double pay = Math.max(0, Math.min(p.arrears, room - paid));
@@ -2591,7 +2676,8 @@ public class Bank {
      *
      * A BANK THAT IS NOT STANDING REDEEMS NOTHING: in resolution, or with no
      * branch, the due blocks wait - and a resolution cancels them - so no
-     * offering is ever made for a failed bank or for none.
+     * offering is ever made for a failed bank or for none. Nor does one on its
+     * capital plan (BKH1): the blocks due wait, accruing, until it is released.
      *
      * @param offering what an offering of new common raises for a sum asked:
      *                 raised and put into this bank's capital, returned
@@ -2599,7 +2685,7 @@ public class Bank {
      */
     public double[] redeemDuePreferred(java.util.function.DoubleUnaryOperator offering) {
         double arrearsPaid = 0, parPaid = 0;
-        if (branches <= 0 || isInsolvent()) return new double[] { 0, 0 };
+        if (branches <= 0 || isInsolvent() || onCapitalPlan()) return new double[] { 0, 0 };
         for (Preferred p : preferred) {
             if (!p.due(month)) continue;
             double due = p.arrears + p.par;
@@ -2651,7 +2737,7 @@ public class Bank {
      */
     public double repurchaseWarrants(double price, double sigma, double riskFree,
                                      java.util.function.DoubleUnaryOperator offering) {
-        if (branches <= 0 || isInsolvent() || preferredOutstanding() > 0) return 0;
+        if (branches <= 0 || isInsolvent() || onCapitalPlan() || preferredOutstanding() > 0) return 0;
         boolean any = false;
         for (Preferred p : preferred) any |= p.warrantsOut;
         if (!any) return 0;
@@ -2913,14 +2999,16 @@ public class Bank {
     public double getInternalInterest() { return internalInterest; }
 
     /**
-     * Paper bought below par: income the bank earns without any cash moving.
+     * Paper bought below par: income the bank earns without any cash moving - and since BPM1 paper bought above it, signed: the
+     * month's premium amortised comes off the interest it earned, a yield adjustment over the paper's life by the interest method
+     * (Debt.bankStep(); the OCC's Bank Accounting Advisory Series, 1A question 16), not a loss the month it bought.
      *
      * The book already carries the bond at face value, so this is the other side
      * of that entry rather than a second one. Counted as internal, because the
      * city is the one paying it and the city is inside the audit.
      */
     public void takeDiscount(double amount) {
-        if (amount <= 0) return;
+        if (!Double.isFinite(amount) || amount == 0) return;
         interestEarned += amount;
         internalInterest += amount;
         discountAccreted += amount;
@@ -2958,7 +3046,7 @@ public class Bank {
     public double sellPaperBack(double price, double principal, double unearned) {
         double before = cityBook;
         double off = Math.min(Math.max(0, principal), before);
-        double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        double u = unearnedLeaving(unearned);
         double gain = paperSaleGain(price, principal, unearned);
         cash += Math.max(0, price);
         cityBook = before - off;
@@ -2972,13 +3060,24 @@ public class Bank {
     /**
      * What this sale would book, struck before it happens (ASH3, Jerus's Ashbourne finding 13: the player cannot see what a buyback or the
      * holdings dial costs the bank): the price less what the book carries the paper at - the face less the discount not yet earned on it,
-     * each as sellPaperBack() takes it (the face no more than the book, the discount no more than the book's own). Negative: the loss.
+     * each as sellPaperBack() takes it (the face no more than the book, the slice's own discount signed). Negative: the loss.
      * Held to maturity as ever: nothing here marks the rest of the book to the market.
      */
     public double paperSaleGain(double price, double face, double unearned) {
         double off = Math.min(Math.max(0, face), cityBook);
-        double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        double u = unearnedLeaving(unearned);
         return Math.max(0, price) - (off - u);
+    }
+
+    /**
+     * BPM1: the unearned discount a sale of this paper takes off the book with its face: the slice's own, signed, so a premium the book
+     * carries leaves with it, and a discount whole. Not capped at the book's own, as main's was: with a premium on one line and a
+     * discount on another the book's figure is their net, and a cap there took off only the net (REV-BPM1, 2026-11-29: lines of +100 and
+     * -80, the +100 line sold, 20 taken off, the gain short by 80 and the next refresh's re-derivation adding 80 that nothing explained).
+     * The carried figure is the lines' sum at every writer (BondPremiumCheck section 10), so the slice's own is what the book holds of it.
+     */
+    private double unearnedLeaving(double unearned) {
+        return Double.isFinite(unearned) ? unearned : 0;
     }
 
     /** What a face of the city's paper weighs against capital with this long left: the weight the refresh gives it (Game.refreshBank()), and so the weight that leaves the book with it. */
@@ -2997,17 +3096,18 @@ public class Bank {
         // This piece's own weight, as the refresh gives it; with no piece to name, the share of the city's weight the sale itself takes.
         double weight = d != null ? cityPaperWeight(Math.min(off, d.bankPrincipalPaid()), d.getRemainingMonths())
                 : cityBook > 0 ? cityWeighted * off / cityBook : 0;
-        return ratioAfterPaperTrade(Math.max(0, price), -off, -Math.max(0, unearned), -weight);
+        return ratioAfterPaperTrade(Math.max(0, price), -off, -unearnedLeaving(unearned), -weight);
     }
 
     /**
      * ...and as it would stand after a trade of the city's paper of any direction (the holdings dial's): the cash, the face on the book, the
      * unearned discount and the weight each change by what is given, signed - a sale's cash positive and its face, discount and weight negative;
-     * a purchase's the other way round. The book and the discount do not go under nothing, as the trade's own clamps keep them.
+     * a purchase's the other way round. The book does not go under nothing, as the trade's own clamp keeps it; the discount is signed
+     * since BPM1 (a premium carried).
      */
     public double ratioAfterPaperTrade(double cashChange, double faceChange, double unearnedChange, double weightChange) {
         double bookAfter = Math.max(0, cityBook + faceChange);
-        double unearnedAfter = Math.max(0, unearnedDiscount + unearnedChange);
+        double unearnedAfter = unearnedDiscount + unearnedChange;
         double weightAfter = getWeightedBook() + Math.max(weightChange, -cityWeighted);
         double cashAfter = cash + cashChange;
         double assetsAfter = Math.max(0, cashAfter) + (getBook() + (bookAfter - cityBook)) - getAllowance() + Math.max(0, securities);
@@ -3066,7 +3166,7 @@ public class Bank {
      */
     private double unearnedDiscount;
 
-    public void setUnearnedDiscount(double amount) { unearnedDiscount = Math.max(0, amount); }
+    public void setUnearnedDiscount(double amount) { unearnedDiscount = Double.isFinite(amount) ? amount : 0; }   // BPM1: signed, a premium carried
     public double getUnearnedDiscount()            { return unearnedDiscount; }
     public double getPaperGains()                  { return paperGains; }
     public double getPaperBoughtFromHouseholds()   { return paperBoughtFromHouseholds; }
@@ -3112,12 +3212,17 @@ public class Bank {
         return takePaperOntoTheBook(price, face, unearned);
     }
 
-    /** The desk pays this price and the face joins its book with the unearned discount riding on it: the month's gain or loss is the difference. */
+    /**
+     * The desk pays this price and the face joins its book with the unearned discount riding on it: the month's gain or loss is the
+     * difference. Since BPM1 the caller hands in the bank's own discount at cost (Debt.sell(): face less what it paid, line by line,
+     * signed), so a purchase books nothing beyond the rounding of the lines' sum: a premium is carried and amortised, a bargain earned
+     * over the life, neither a gain or a loss the day it buys (the OCC's Bank Accounting Advisory Series, 1A question 16).
+     */
     private double takePaperOntoTheBook(double price, double face, double unearned) {
         cash -= price;
         addToCityBook(face);
-        unearnedDiscount += Math.max(0, unearned);
-        double gain = (face - Math.max(0, unearned)) - price;
+        unearnedDiscount += unearned;
+        double gain = (face - unearned) - price;
         paperGains += gain;
         return gain;
     }
@@ -3125,7 +3230,7 @@ public class Bank {
     /** The central bank buys this face from the bank's book, in money it made. */
     public double sellPaperToCentralBank(double price, double face, double unearned) {
         if (!(price > 0) || !(face > 0)) return 0;
-        double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        double u = unearnedLeaving(unearned);
         double gain = paperSaleToCentralBankGain(price, face, unearned);
         cash += price;
         paperSoldToCentralBank += price;
@@ -3137,13 +3242,13 @@ public class Bank {
 
     /** What selling the central bank this face at this price would book, struck before it happens (ASH3): the price less the face less the discount not yet earned on it. */
     public double paperSaleToCentralBankGain(double price, double face, double unearned) {
-        double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        double u = unearnedLeaving(unearned);
         return price - (face - u);
     }
 
-    /** ...and what buying it back from the central bank would book: the face less its discount, less the price (negative where the bank pays over what it carries it at). */
+    /** ...and what buying it back from the central bank would book: the face less its discount, less the price; nothing since BPM1, the discount handed in being the purchase's own (face less the price: Game.holdingsPlan()). */
     public double paperPurchaseFromCentralBankGain(double price, double face, double unearned) {
-        return (face - Math.max(0, unearned)) - price;
+        return (face - unearned) - price;
     }
 
     /** ...and sells it back: the bank pays, and the face returns to its book. */
@@ -3152,7 +3257,7 @@ public class Bank {
         cash -= price;
         paperBoughtFromCentralBank += price;
         addToCityBook(face);
-        unearnedDiscount += Math.max(0, unearned);
+        unearnedDiscount += unearned;
         double gain = paperPurchaseFromCentralBankGain(price, face, unearned);
         paperGains += gain;
         return gain;
@@ -3293,6 +3398,63 @@ public class Bank {
         writeOffs += amount;
         householdWrittenOff += amount;
     }
+
+    /*
+     * THE HOME MORTGAGES' MONTH (HO1): the families' home loans have their own
+     * counters beside the cards', because the money audit and the Bank tab
+     * read the cards' flows as the cards (getLentToHouseholds() and
+     * getRepaidByHouseholds() are no part of these). Month lines, cleared at
+     * the top of the month and saved with its lines.
+     */
+    private double homeLent, homeRepaid, homeInterest, homeWrittenOff;
+
+    /**
+     * A home mortgage lent: the cash goes out to the seller (HO1), for the buyer, who owes it. Counted in getHomeLent(); the book takes it at
+     * the next refresh, and until then the room it took is gone for every later loan of either kind (homeRoom()).
+     */
+    public void lendHomeMortgage(double amount, boolean insured) {
+        if (amount <= 0) return;
+        cash -= amount;
+        homeLent += amount;
+        if (insured) homeLentInsured += amount; else homeLentUninsured += amount;
+    }
+
+    /**
+     * ...and what the owners paid on their home mortgages: the principal and the interest, both cash in. The interest is
+     * income, as a card's is (interestEarned), and counted by who paid it among the families' (interestFromHouseholds,
+     * so the interest by payer still sums to the whole), and apart in getHomeInterest().
+     */
+    public void takeHomeMortgage(double principal, double interest) {
+        if (principal > 0) { cash += principal; homeRepaid += principal; }
+        if (interest > 0) {
+            cash += interest;
+            interestEarned += interest;
+            interestFromHouseholds += interest;
+            homeInterest += interest;
+        }
+    }
+
+    /**
+     * ...and an UNINSURED home mortgage that will not be repaid, the loss recognised (HO1). Like writeOff() it COSTS THE
+     * BOOK, NOT THE CASH: the loan's money left the building when it was lent, and the book loses the balance at the next
+     * refresh. It is the month's write-offs, so the provision charges it once (provisions()); it is NOT householdWrittenOff,
+     * which is the cards' loss and which the families' allowance absorbs - no allowance is held against a home mortgage,
+     * its expected loss is in its price (HOME_LOSS_RATE). An INSURED loan's loss is the insurer's: receiveInsuranceClaim().
+     */
+    public void writeOffHomeMortgages(double amount) {
+        if (amount <= 0) return;
+        writeOffs += amount;
+        homeWrittenOff += amount;
+    }
+
+    /** What it lent on home mortgages this month. */
+    public double getHomeLent()       { return homeLent; }
+    /** ...the principal the owners repaid on them. */
+    public double getHomeRepaid()     { return homeRepaid; }
+    /** ...the interest they paid, inside getInterestFromHouseholds(). */
+    public double getHomeInterest()   { return homeInterest; }
+    /** ...and the uninsured loss it recognised on them, inside getWriteOffs(). */
+    public double getHomeWrittenOff() { return homeWrittenOff; }
 
     /** Wages and running costs, which are real money leaving. The upkeep is all of the buildings' costs; see the three-part form. */
     public void payRunning(double payroll, double upkeep) {
@@ -3577,7 +3739,8 @@ public class Bank {
     public double windowCollateral() {
         double businesses = Math.max(0, sectorBook - Math.max(0, getAllowance() - householdAllowance));
         double families = Math.max(0, householdBook - householdAllowance);
-        double government = governmentCollateral == null ? Math.max(0, cityBook - unearnedDiscount)
+        // BPM1: the fallback (no market wired) at most at face, as the floored discount always held it: no collateral from a premium.
+        double government = governmentCollateral == null ? Math.max(0, cityBook - Math.max(0, unearnedDiscount))
                 : Math.max(0, governmentCollateral.getAsDouble());
         return businesses * (1 - BUSINESS_COLLATERAL_HAIRCUT)
                 + families * (1 - HOUSEHOLD_COLLATERAL_HAIRCUT)
@@ -4990,8 +5153,89 @@ public class Bank {
         return Math.max(0, equity() - topEquity());
     }
 
-    /** Where its capital puts it, for the words and the rules. */
-    public Payout payoutStance() {
+    /* ----- the capital plan (BKH1) -----
+     *
+     * A BANK THAT CLOSES A MONTH UNDER ITS MINIMUM IS ON A CAPITAL PLAN UNTIL
+     * IT HAS CLOSED A YEAR OF MONTHS IN A ROW AT OR OVER IT. On the plan it
+     * makes no distribution - no dividend, common or preferred, no buyback, no
+     * redemption - and its offer to the city stands. Its lending does not read
+     * the plan: the growth its capital allows (lendingGrowthLimit()) and what
+     * keeps its borrowers going are the live curve's, as they were.
+     *
+     * WHY. payoutStance() was struck fresh at every read from that month's
+     * equity, so a bank whose equity crossed its minimum month by month swung
+     * UNDER_MINIMUM <-> REBUILDING with it, paying nothing in one month and
+     * free to in the next, and its offer and its alert came and went with the
+     * line (ASH2's second dry run: Danzik's m2255-m2260). A bank's capital is
+     * not supervised like that. An undercapitalized bank files a capital
+     * restoration plan and works to it (12 USC 1831o(e)(2)), and the plan is
+     * kept to, guaranteed by the bank's owners, until it has been adequately
+     * capitalized "on average during each of 4 consecutive calendar quarters"
+     * ((e)(2)(C)): the four quarters are the year here. While a supervisor's
+     * enforcement order on its capital stands (12 USC 1818(b)) it declares no
+     * dividend and repays no capital without leave. The plan here gives no leave,
+     * and starts its year again at one close under, which is stricter than the law:
+     * a regulator may permit a payment by a bank well over its minimum, or a
+     * redemption matched by a new issue (1831o(d)(1)(B)), main's "Sell new shares
+     * to repay". Both are kept choices: one rule, read one way.
+     *
+     * ONE WAY. The hold only keeps a bank on its plan: a fall is read at once,
+     * wherever it is read, and no bank and a failed one always read as they are.
+     */
+
+    /** The monthly closes in a row at or over its minimum that end a bank's capital plan: a year, the four quarters a restoration plan is guaranteed over (12 USC 1831o(e)(2)(C)). */
+    public static final int RESTORATION_MONTHS = 12;
+
+    /** True from the first close under its minimum to the close that ends the plan; struck once a month (strikePayoutStance()), saved. */
+    private boolean restoring;
+    /** The closes in a row at or over its minimum so far, on the plan. */
+    private int adequateCapitalMonths;
+    /** The last month struck: a month's close counts once. */
+    private int payoutStanceMonth = Integer.MIN_VALUE;
+    /** Between restoreCapitalRecord() and the end of the load: the save carried no plan. */
+    private transient boolean payoutStanceMissing;
+
+    /**
+     * THE MONTH'S CLOSE, read for the capital plan: once a month, when the
+     * last thing that moves its equity or its minimum has (Game.nextMonth(),
+     * before the audit). Under its minimum the plan starts, or its count
+     * starts again; on it and at or over its minimum, a month more.
+     */
+    public void strikePayoutStance() {
+        if (payoutStanceMonth == month) return;
+        payoutStanceMonth = month;
+        switch (capitalStanceNow()) {
+            case NO_BANK, FAILED -> { restoring = false; adequateCapitalMonths = 0; }
+            case UNDER_MINIMUM   -> { restoring = true;  adequateCapitalMonths = 0; }
+            default -> {
+                if (restoring && ++adequateCapitalMonths >= RESTORATION_MONTHS) { restoring = false; adequateCapitalMonths = 0; }
+            }
+        }
+    }
+
+    /** An older save carries no plan: one is on it if its own restored books are under the minimum, its count at nothing. The end of the load's, when every book is back. */
+    public void initializePayoutStance() {
+        if (!payoutStanceMissing) return;
+        payoutStanceMissing = false;
+        restoring = isUnderMinimum();
+        adequateCapitalMonths = 0;
+        payoutStanceMonth = month;
+    }
+
+    /** True while a standing bank is on its capital plan: the last close struck was under its minimum, or within RESTORATION_MONTHS after one that was. */
+    public boolean onCapitalPlan() { return restoring && branches > 0 && !isInsolvent(); }
+
+    /** The closes in a row at or over its minimum so far, on its plan; nothing off it. */
+    public int adequateCapitalMonths() { return adequateCapitalMonths; }
+
+    /** True when a standing bank's capital is under its minimum as its books are now, whatever the plan. */
+    public boolean isUnderMinimum() { return capitalStanceNow() == Payout.UNDER_MINIMUM; }
+
+    /** Where its capital puts it, for the words and the rules: its books as they are, held under its minimum while its capital plan is (BKH1). */
+    public Payout payoutStance() { return onCapitalPlan() ? Payout.UNDER_MINIMUM : capitalStanceNow(); }
+
+    /** ...and with no plan: what its equity says now. The rule until BKH1. */
+    Payout capitalStanceNow() {
         if (branches <= 0) return Payout.NO_BANK;
         if (isInsolvent()) return Payout.FAILED;
         // Under the larger of the two minimums since round 2 of 0.7.11.
@@ -5006,7 +5250,7 @@ public class Bank {
         return switch (payoutStance()) {
             case NO_BANK       -> "no bank yet";
             case FAILED        -> "failed - pays nothing";
-            case UNDER_MINIMUM -> "under its minimum - pays nothing";
+            case UNDER_MINIMUM -> isUnderMinimum() ? "under its minimum - pays nothing" : "on its capital plan - pays nothing";
             case REBUILDING    -> "rebuilding capital - pays nothing";
             case PAYING        -> String.format("paying out %.0f%% of its profit", PAYOUT_IN_BAND * 100);
             case RETURNING     -> "returning excess capital";
@@ -5023,7 +5267,8 @@ public class Bank {
      * decision.
      */
     public double dividendDue(double profitAfterTax) {
-        if (branches <= 0 || isInsolvent()) return 0;
+        // ...nothing on its capital plan, as its last close struck it (BKH1); the room over the target is as it stands now.
+        if (branches <= 0 || isInsolvent() || onCapitalPlan()) return 0;
         // ...and nothing while the city's preferred is owed a dividend
         // (0.7.14): TARP's "no common dividend ... while preferred dividends
         // are unpaid". The preferred's dividend ranks first.
@@ -5123,11 +5368,12 @@ public class Bank {
 
     /**
      * True when the desk buys the bank's own shares back from whoever sells:
-     * standing, and at or over its own capital target. Read at every deal, so
-     * a buyback that takes it under its target is the last one.
+     * standing, off its capital plan (BKH1), and at or over its own capital
+     * target. Read at every deal, so a buyback that takes it under its target
+     * is the last one.
      */
     public boolean buysBackOwnShares() {
-        if (branches <= 0 || isInsolvent()) return false;
+        if (branches <= 0 || isInsolvent() || onCapitalPlan()) return false;
         // ...and never while the city's consent binds (0.7.14): TARP's three
         // years without its consent for "any share repurchase".
         if (inConsentPeriod()) return false;
@@ -5294,6 +5540,71 @@ public class Bank {
         return minimum > 0 && equity() < minimum;
     }
 
+    /**
+     * WHAT IT WILL LEND ON HOME MORTGAGES, in principal, on the book as the last refresh left it (HO1; the caller
+     * lending several in a month takes what it has lent, getHomeLent(), off it). None failed, and none when it lends
+     * only to keep its borrowers going - a house is no existing borrower's going concern. Otherwise the funding it has
+     * over what it lends, fundingLimit() less getBook(); and for an uninsured loan also the capital it has over what the
+     * weighted book ties up, at the loan's own weight (RISK_UNINSURED_MORTGAGE), as capacity() reads capitalLimit().
+     *
+     * AND THE GROWTH CAP EVERY OTHER NEW LOAN MEETS, because the bank rations all of them by it
+     * (lendingGrowthLimit(): the debt of a borrower may grow so much a month between its minimum and its target):
+     *   - an uninsured loan ties up capital under the risk weights as a building's loan does, so it is asked the
+     *     project desk's room (settledProjectHeadroom()): the room to the target, the band's share under it. That
+     *     counts the loan at a full weight, where it weighs RISK_UNINSURED_MORTGAGE, so it is the cautious side; and,
+     *     while the risk weights bind, it is the nearer of the two capital terms, as the target is over the minimum
+     *     (it also holds back the strain headroom() keeps, so funding is seldom what binds an uninsured loan);
+     *   - an insured loan ties up none, so, as BusinessDebtManager.canFundMortgage() asks of a landlord's, it is asked
+     *     the leverage room (leverageHeadroom()) only while the leverage requirement binds (leverageBinds()).
+     * The cap's other face is a rate on one borrower's own debt (BusinessDebtManager.capitalRoom(),
+     * HouseholdBalance.setCapitalRule()): there is no borrower here, so that one is the caller's, a buyer at a time.
+     */
+    public double homeLendingRoom(boolean insured) { return homeRoom().left(insured, 0, 0); }
+
+    /**
+     * The bank's limits on the month's home loans TOGETHER (REV-HO1 2), read once for a month's closings: the funding is one pool
+     * both kinds draw on, an insured dollar and an uninsured one alike (fundingLimit() reads the deposits, not who insures what
+     * they are lent on), the leverage requirement counts both alike, and the capital and the growth cap weigh the uninsured alone.
+     * What was lent since the book was last struck is off them already (homeLentInsured, homeLentUninsured).
+     *
+     * @param funding  the funding over what it lends
+     * @param capital  the capital over the weighted book, at an uninsured loan's weight
+     * @param growth   the uninsured loans' growth cap (settledProjectHeadroom(), at a full weight)
+     * @param exposure what the leverage side of that cap leaves both kinds, where an uninsured loan asks it
+     * @param leverage the leverage room of an insured loan; no limit while the leverage requirement does not bind
+     */
+    public record HomeRoom(double funding, double capital, double growth, double exposure, double leverage) {
+        /** The most a loan of this kind may be, with so much already accepted of each kind. */
+        public double left(boolean insured, double insuredLent, double uninsuredLent) {
+            double lent = insuredLent + uninsuredLent;
+            double room = insured ? Math.min(funding, leverage) - lent
+                    : Math.min(Math.min(funding, exposure) - lent, Math.min(capital, growth) - uninsuredLent);
+            return Math.max(0, room);
+        }
+        /** What the two kinds may come to together. */
+        public double shared() { return Math.max(0, Math.min(funding, leverage)); }
+        /** Whether a loan is past the room its kind has left: by more than the rounding of the sums accepted before it. */
+        public boolean refuses(boolean insured, double loan, double insuredLent, double uninsuredLent) {
+            return loan > left(insured, insuredLent, uninsuredLent) + 1e-9 * (loan + insuredLent + uninsuredLent);
+        }
+    }
+
+    /** ...as they stand now; none of either kind in resolution, or while it lends only to keep its borrowers going. */
+    public HomeRoom homeRoom() {
+        if (inResolution || lendsOnlyToKeepBorrowersGoing()) return new HomeRoom(0, 0, 0, 0, 0);
+        double lent = homeLentInsured + homeLentUninsured, growth = settledProjectHeadroom(), leverage = leverageHeadroom();
+        return new HomeRoom(Math.max(0, fundingLimit() - getBook()) - lent,
+                Math.max(0, capitalLimit() - getWeightedBook()) / RISK_UNINSURED_MORTGAGE - homeLentUninsured,
+                growth - homeLentUninsured, Math.max(growth, leverage) - lent,
+                leverageBinds() ? leverage - lent : Double.POSITIVE_INFINITY);
+    }
+
+    /** What the bank has lent on home mortgages, insured and not, since its book was last struck with them (setHomeMortgageBook()): the room those loans took, until the book shows them. */
+    private double homeLentInsured, homeLentUninsured;
+
+    /** ...the insured, and the uninsured. */
+    public double getHomeLentUnbooked(boolean insured) { return insured ? homeLentInsured : homeLentUninsured; }
+
     /** The growth of the book the capital rule allows this month, in money: infinite when it lends freely. */
     public double lendingLimit() {
         double g = lendingGrowthLimit();
@@ -5399,11 +5710,13 @@ public class Bank {
      * The record the target and the owners' year are struck from (0.7.8):
      * the months recorded, the worst year, the rings of provisions and of
      * the weighted book, the owners' month count and the rings of dividends
-     * and buybacks. An older save carries none: a bank with no record, which
-     * holds the standard buffer until it has lived a year.
+     * and buybacks; and the capital plan's three since BKH1 - on it or not,
+     * its adequate closes, the month last struck. An older save carries none:
+     * a bank with no record, which holds the standard buffer until it has
+     * lived a year, and a plan its own books say (initializePayoutStance()).
      */
     public double[] capitalRecordToSave() {
-        double[] out = new double[3 + 4 * YEAR_MONTHS];
+        double[] out = new double[CAPITAL_RECORD + 3];
         int i = 0;
         out[i++] = lossMonths;
         out[i++] = worstLossRate;
@@ -5412,11 +5725,21 @@ public class Bank {
             System.arraycopy(ring, 0, out, i, ring.length);
             i += ring.length;
         }
+        out[i++] = restoring ? 1 : 0;
+        out[i++] = adequateCapitalMonths;
+        out[i] = payoutStanceMonth;
         return out;
     }
 
+    /** The capital record's length before the capital plan's three (BKH1). */
+    static final int CAPITAL_RECORD = 3 + 4 * YEAR_MONTHS;
+
     public void restoreCapitalRecord(double[] in) {
-        if (in == null || in.length != 3 + 4 * YEAR_MONTHS) return;
+        restoring = false;
+        adequateCapitalMonths = 0;
+        payoutStanceMonth = Integer.MIN_VALUE;
+        payoutStanceMissing = in == null || in.length == CAPITAL_RECORD;
+        if (in == null || (in.length != CAPITAL_RECORD && in.length != CAPITAL_RECORD + 3)) return;
         int i = 0;
         lossMonths = (int) Math.round(in[i++]);
         worstLossRate = in[i++];
@@ -5425,6 +5748,10 @@ public class Bank {
             System.arraycopy(in, i, ring, 0, ring.length);
             i += ring.length;
         }
+        if (in.length == CAPITAL_RECORD) return;
+        restoring = in[i++] != 0;
+        adequateCapitalMonths = (int) in[i++];
+        payoutStanceMonth = (int) in[i];
     }
 
     /**
@@ -5462,12 +5789,15 @@ public class Bank {
                 // 0.7.19's: the branches' operating cost inside upkeep, and the customers.
                 operatingCost, customers,
                 // BK1's: the bank's share of a reopened line's discount, re-struck.
-                discountRestruck, windowOwedCost };
+                discountRestruck, windowOwedCost,
+                // HO1's: the home mortgages' month.
+                homeLent, homeRepaid, homeInterest, homeWrittenOff };
     }
 
     /** ...and back. Nothing on an older save, whose Profit page reads zero for a month as it always did. */
     public void restoreMonthLines(double[] v) {
         windowOwedCost = 0;
+        homeLent = homeRepaid = homeInterest = homeWrittenOff = 0;
         if (v == null || v.length < 44) return;
         int i = 0;
         interestEarned = v[i++]; internalInterest = v[i++]; writeOffs = v[i++]; payroll = v[i++]; upkeep = v[i++];
@@ -5504,7 +5834,12 @@ public class Bank {
         customers = v.length > i ? v[i++] : 0;
         // ...and BK1's; an older save's month re-struck nothing.
         discountRestruck = v.length > i ? v[i++] : 0;
-        windowOwedCost = v.length > i ? v[i] : 0;
+        windowOwedCost = v.length > i ? v[i++] : 0;
+        // ...and HO1's; an older save's city lent on no home mortgage.
+        homeLent = v.length > i ? v[i++] : 0;
+        homeRepaid = v.length > i ? v[i++] : 0;
+        homeInterest = v.length > i ? v[i++] : 0;
+        homeWrittenOff = v.length > i ? v[i] : 0;
     }
 
     /* ------------------------------- reading ------------------------------- */
@@ -5975,14 +6310,18 @@ public class Bank {
         sectorBook = 0;
         mortgageBook = 0;
         mortgageWeighted = 0;
+        homeMortgageBook = insuredHomeMortgageBook = 0;
+        homeLentInsured = homeLentUninsured = 0;
         insuranceClaims = 0;
         bondBook = bondWeighted = bondFace = 0;
+        carryBook = 0;   // HBS1: the last city's carry lending stood in the new one's opening capital, till its first month re-read the book
         exposures.clear();
         concentrationMarginal.clear();
         concentrationHerfindahl = concentrationAddOn = concentrationExposure = 0;
         cityBook = 0;
         unearnedDiscount = 0;
         householdBook = 0;
+        homeWrittenOff = 0;
         sectorWeighted = 0;
         cityWeighted = 0;
         householdWeighted = 0;
@@ -6002,6 +6341,10 @@ public class Bank {
         closedThisMonth = false;
         branchesCapitalised = 0;
         inResolution = false;
+        restoring = false;
+        adequateCapitalMonths = 0;
+        payoutStanceMonth = Integer.MIN_VALUE;
+        payoutStanceMissing = false;
         failures = 0;
         taxPaid = 0;
         profitLastMonth = 0;
@@ -6086,6 +6429,8 @@ public class Bank {
         sectorBook        *= scale;
         mortgageBook      *= scale;
         mortgageWeighted  *= scale;
+        homeMortgageBook  *= scale;
+        insuredHomeMortgageBook *= scale;
         insuranceClaims   *= scale;
         // ...and its bonds and the book's concentration (0.7.12): money,
         // all but the index and the per-dollar add-ons.
@@ -6133,6 +6478,10 @@ public class Bank {
         lastUpkeepPerLater *= scale;
         lentToHouseholds  *= scale;
         repaidByHouseholds *= scale;
+        homeLent          *= scale;
+        homeLentInsured   *= scale;
+        homeLentUninsured *= scale;
+        homeRepaid        *= scale;
         fundingCost       *= scale;
         windowOwedCost    *= scale;
         placementIncome   *= scale;
@@ -6191,6 +6540,7 @@ public class Bank {
         householdAllowance        *= scale;
         openingHouseholdAllowance *= scale;
         householdWrittenOff       *= scale;
+        homeWrittenOff            *= scale;
         householdWatchedDebt      *= scale;
         payoutProfit              *= scale;
         payoutExcess              *= scale;
@@ -6208,6 +6558,7 @@ public class Bank {
         interestFromBusinesses    *= scale;
         interestFromCity          *= scale;
         interestFromHouseholds    *= scale;
+        homeInterest              *= scale;
         discountAccreted          *= scale;
         treasuryBuybackGain       *= scale;
         allowanceOpened           *= scale;
@@ -6872,9 +7223,14 @@ public class Bank {
             case FAILED -> String.format("Failed: it lost more than it owned, and lends nothing new until"
                     + " its capital is back to %.1f%% of %s - from a rescue, or"
                     + " from its own profit.", bindingMinimum() * RESOLUTION_EXIT_BUFFER * 100, measure);
-            case UNDER_MINIMUM -> String.format("Under the minimum, and lending only to keep its borrowers"
+            case UNDER_MINIMUM -> isUnderMinimum()
+                    ? String.format("Under the minimum, and lending only to keep its borrowers"
                     + " going: its capital is %.1f%% of %s, where the city requires %.1f%%.",
-                    ratio * 100, measure, bindingMinimum() * 100);
+                    ratio * 100, measure, bindingMinimum() * 100)
+                    : String.format("On its capital plan: its capital is %.1f%% of %s, back over the %.1f%% the city"
+                    + " requires, and it pays nothing out until it has closed %d months in a row there, %d so far."
+                    + " Its lending goes by its capital now: %s.",
+                    ratio * 100, measure, bindingMinimum() * 100, RESTORATION_MONTHS, adequateCapitalMonths, lendingStance());
             case REBUILDING -> String.format("Rebuilding its capital, and lending carefully: %.1f%% of"
                     + " %s against the %.1f%% it aims for, so new lending may grow a borrower's debt"
                     + " %.2f%% this month; the lines that keep its borrowers going stay open.", ratio * 100, measure,

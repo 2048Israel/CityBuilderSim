@@ -16,7 +16,8 @@ import java.io.PrintStream;
  *   2. THE RENT: 1901's wages pay for today's homes, so the 1900 village's homes ask a household alone well over TARGET_RENT_BURDEN of
  *      its households' take-home in rent (HousingMarket.aloneBurden(); RES3: on the typed market doubled-up households pay little or
  *      nothing, so the paid burden is not what a mover reads), and today's twin's ask under DEAR_RENT times the target, the line the
- *      village is over (0.331 at month 60 on 0.9.174, 0.232 on 0.9.159). So the village doubles up as 1900's households did, two
+ *      village is over (0.331 at month 60 on 0.9.174, 0.232 on 0.9.159), without the founding schools (EDU2) and for the paid burden with
+ *      them; with them its students are housed and earn nothing, and its homes ask a household alone more, under the village's. So the village doubles up as 1900's households did, two
  *      households to a door on paid half shares, a larger share of them than today's twin's, and a mover there weighs a half share's
  *      ask (HousingMarket.askedBurden(), the orchestrator's call of 2026-11-25), under a household alone's. The affordability pull still
  *      cuts its draw below today's twin's, and the rent is what binds: the pull strikes more off the city the village's jobs and homes
@@ -38,9 +39,10 @@ import java.io.PrintStream;
  *   5. THE 1900 HOME (Recipes.HOMES_1900): each of the 1900 village's homes is built at the scale it stands at (Recipes.datedScale();
  *      homeScale() with the walk off) of today's twin's (the cash cost as the catalogue states it, the materials and the points; the land not
  *      moved), its households are asked under the stalled village's rent, at most DEAR_RENT times the target, and it draws more of
- *      the arrivals at the end of the five years than the stalled village does (with the home off the two are one village)
+ *      the arrivals over the last two of the five years than the stalled village does (with the home off the two are one village)
  *   6. THE APPRENTICES (PopulationManager.APPRENTICES_1900): the five years' apprentices are the teens who came of age times the year's
- *      trade share (ArrivalMix.tradeShareAt()), there being no school, and the village holds more diploma workers than the stalled one
+ *      trade share (ArrivalMix.tradeShareAt()), there being no high school, and the village holds more diploma-holders than it would
+ *      without them: that month's, every one
  *   7. TODAY'S CITY DOES NOT MOVE: today's twin played with both switches on is today's twin played with both off, to the bit
  *   8. THE WALK (Recipes.HOME_WALK; Jerus, 2026-11-20: the home's "cost moves with WAGES"): each month of the 1900 home's village takes the
  *      households' pay once (Recipes.homeScaleOfPay() as the month before ended), the window holding the last Recipes.PAY_MONTHS, and its
@@ -80,6 +82,9 @@ public class Village1900Check {
     /** The last months the arrivals are summed over: the sixth year's first months, when the 1900 village has all but stopped drawing anybody. */
     static final int QUIET_MONTHS = 5;
 
+    /** The last months the 1900 home's village is read growing over: two years, longer than one round of homes and posts (it stands at its target for five or six months between two). */
+    static final int GROWTH_MONTHS = 24;
+
     /** How many times TARGET_RENT_BURDEN the 1900 village's households are asked at the least, a household alone: one and a half (R1g measured 2.0 at month 60). */
     static final double DEAR_RENT = 1.5;
 
@@ -105,7 +110,7 @@ public class Village1900Check {
     static final class Seen {
         final boolean the1900Way;
         double gateShare = Double.NaN, gateDiplomaWanted = Double.NaN, gateDiplomaWorkers = Double.NaN;
-        double arrivalsLate;
+        double arrivalsLate, arrivalsGrowing;
         /** The apprentices of every month, and the coming-of-age teens times the year's trade share less the schools' diploma-holders. */
         double apprentices, apprenticesExpected;
         /** Each month played, the pay the walk took at its top (NaN with none), its window's length, and homeScaleOfPay() as the month ended. */
@@ -131,7 +136,7 @@ public class Village1900Check {
         out.printf("   population at month %d: 1900 %d, today %d%n", MONTHS,
                 y1900.g.getPopulationManager().getPopulation(), today.g.getPopulationManager().getPopulation());
 
-        rent(y1900, today);
+        rent(y1900, today, play("village1900-schoolless", false, false, false, FoundingSchools.NONE));
         skills(y1900, today);
         stall(y1900, today);
 
@@ -151,7 +156,7 @@ public class Village1900Check {
 
     /* ---------------------------------------------------------------- 2 */
 
-    static void rent(Seen y1900, Seen today) {
+    static void rent(Seen y1900, Seen today, Seen schoolless) {
         out.println("\n--- 2. the rent: 1901's wages pay for today's homes ---");
         double target = ham.citybuildersim.sectors.RealEstate.TARGET_RENT_BURDEN;
         Migration m1900 = y1900.g.getMigration(), mToday = today.g.getMigration();
@@ -176,8 +181,16 @@ public class Village1900Check {
                 alone1900, aloneToday, shared1900[0], shared1900[1], sharedToday[0], sharedToday[1]);
         check("the 1900 village's homes ask a household alone over " + DEAR_RENT + " times TARGET_RENT_BURDEN of its households' take-home in rent",
                 alone1900 > DEAR_RENT * target, String.format("%.3f", alone1900));
-        check("today's twin's homes ask a household alone under " + DEAR_RENT + " times TARGET_RENT_BURDEN, the line the 1900 village's are over",
-                aloneToday < DEAR_RENT * target, String.format("%.3f", aloneToday));
+        // The line is the one drawn for a town without the founding schools (EDU2; REV-EDU2 P1-4). Their full-time students earn nothing and are
+        // housed, so the homes ask more of the take-home that is left, as today's do: 59% of college-student renters were cost-burdened in
+        // 2017, 13 points over the other renters (Harvard's JCHS on the ACS, "Are Cost Burdens High in Small, University-Dominated Metros?").
+        double aloneSchoolless = schoolless.g.getSectors().realEstate().housingMarket().aloneBurden(schoolless.g, schoolless.g.getHouseholds().getDisposableIncome());
+        check("a twin of today's without the founding schools: its homes ask a household alone under " + DEAR_RENT + " times TARGET_RENT_BURDEN, the line the 1900 village's are over",
+                aloneSchoolless < DEAR_RENT * target, String.format("%.3f", aloneSchoolless));
+        double students = today.g.getPopulationManager().getStudyingTotal();
+        check("...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's",
+                students > 0 && schoolless.g.getPopulationManager().getStudyingTotal() == 0 && aloneToday > aloneSchoolless && aloneToday < alone1900,
+                String.format("%.3f with %.0f students, against %.3f and %.3f", aloneToday, students, aloneSchoolless, alone1900));
         check("today's twin's homes ask under " + DEAR_RENT + " times TARGET_RENT_BURDEN, the line the 1900 village's are over",
                 bToday < DEAR_RENT * target, String.format("%.3f", bToday));
         check("so the 1900 village doubles up: a larger share of its households pay half shares, two households to a door, than today's twin's",
@@ -293,13 +306,17 @@ public class Village1900Check {
                 stalled.g.getBuildingManager().getTemplateByName(HOUSE)));
         double target = ham.citybuildersim.sectors.RealEstate.TARGET_RENT_BURDEN;
         double bHome = home.g.getMigration().getRentBurden(), bStalled = stalled.g.getMigration().getRentBurden();
-        out.printf("   at month %d: rent asked as a share of take-home %.3f (stalled %.3f, today %.3f; paid %.3f), pull %.3f, %d people (stalled %d), arrivals in the last %d months %.1f%n",
+        out.printf("   at month %d: rent asked as a share of take-home %.3f (stalled %.3f, today %.3f; paid %.3f), pull %.3f, %d people (stalled %d), arrivals in the last %d months %.1f, in the last %d %.1f (stalled %.1f)%n",
                 MONTHS, bHome, bStalled, today.g.getMigration().getRentBurden(), home.g.getHouseholds().getRentBurden(), home.g.getMigration().getLastAffordabilityPull(),
-                home.g.getPopulationManager().getPopulation(), stalled.g.getPopulationManager().getPopulation(), QUIET_MONTHS, home.arrivalsLate);
+                home.g.getPopulationManager().getPopulation(), stalled.g.getPopulationManager().getPopulation(), QUIET_MONTHS, home.arrivalsLate,
+                GROWTH_MONTHS, home.arrivalsGrowing, stalled.arrivalsGrowing);
         check("the 1900 home's homes ask at most " + DEAR_RENT + " times TARGET_RENT_BURDEN, under the stalled village's",
                 bHome <= DEAR_RENT * target && bHome < bStalled, String.format("%.3f against %.3f", bHome, bStalled));
-        check("and it draws more arrivals at the end of the five years than the stalled village",
-                home.arrivalsLate > stalled.arrivalsLate, String.format("%.1f against %.1f (today's twin %.1f)", home.arrivalsLate, stalled.arrivalsLate, today.arrivalsLate));
+        // Over two years and not the last five months (EDU2): the village grows by rounds of homes and posts and draws next to nobody while it waits
+        // for the next (2, 2, 2, 2 and 0 people in months 54-58, then 28), so five months read where in a round month 60 falls: of twelve pairs (first
+        // houses 36 to 46, with the founding schools and without) the five have the home's village ahead in ten, and the two years in all twelve.
+        check("and it draws more arrivals over the last two of the five years than the stalled village",
+                home.arrivalsGrowing > stalled.arrivalsGrowing, String.format("%.1f against %.1f (today's twin %.1f)", home.arrivalsGrowing, stalled.arrivalsGrowing, today.arrivalsGrowing));
     }
 
     /* ---------------------------------------------------------------- 6 */
@@ -311,11 +328,38 @@ public class Village1900Check {
         out.printf("   five years' apprentices %.2f (the coming of age at the trade share %.2f, the share %.5f); diploma workers at month %d: %.1f (stalled %.1f)%n",
                 taught.apprentices, taught.apprenticesExpected, ArrivalMix.tradeShareAt(MONTHS), MONTHS, wTaught, wStalled);
         check("the young learn trades in the 1900 village", taught.apprentices > 0, String.format("%.3f", taught.apprentices));
-        check("as many as came of age times the year's trade share, there being no school",
+        check("as many as came of age times the year's trade share, there being no high school",
                 Math.abs(taught.apprentices - taught.apprenticesExpected) <= 1e-9 * Math.max(1, taught.apprenticesExpected),
                 String.format("%.9f against %.9f", taught.apprentices, taught.apprenticesExpected));
-        check("so the village holds more diploma workers than the stalled one", wTaught > wStalled,
-                String.format("%.2f against %.2f", wTaught, wStalled));
+        /*
+         * HO1 (2026-12-01): beside ITSELF without them, not beside the stalled village. Two villages founded two ways are two cities (712 people and 544 at month 60
+         * here), and five years' apprentices are 4.1 of 64 diploma workers: what came in somebody's head is fifteen times it, and the stalled village's 68.1 were
+         * no reading of the switch. The village is saved at its last month and its next is played twice from the save, the apprentices on and off.
+         */
+        Game[] next = new Game[2];
+        boolean was = PopulationManager.APPRENTICES_1900;
+        boolean[] kept = { false };
+        try {
+            quietly(() -> {
+                kept[0] = taught.g.saveGame(10, "apprentices").ok;
+                for (int i = 0; kept[0] && i < next.length; i++) {
+                    next[i] = new Game(taught.g.getGameFiles());
+                    next[i].loadGameSave(10);
+                    PopulationManager.APPRENTICES_1900 = i == 0;
+                    next[i].simulateMonths(1);
+                }
+            });
+        } finally {
+            PopulationManager.APPRENTICES_1900 = was;
+        }
+        check("fixture: the village's next month is played twice from one save, the apprentices on and off", kept[0] && next[1] != null
+                && next[0].getLoadFailure() == null && next[1].getLoadFailure() == null && next[0].getMonth() == taught.g.getMonth() + 1 && next[1].getMonth() == next[0].getMonth());
+        if (next[1] == null) return;
+        double learnt = next[0].getPopulationManager().getLastApprentices();
+        double with = next[0].getPopulationManager().getSkilledHeads()[diploma], without = next[1].getPopulationManager().getSkilledHeads()[diploma];
+        check("so the village holds more diploma-holders than it would without them: that month's apprentices, every one",
+                learnt > 0 && next[1].getPopulationManager().getLastApprentices() == 0 && Math.abs(with - without - learnt) <= 1e-9 * with,
+                String.format("%.6f against %.6f, %.6f learnt", with, without, learnt));
         check("and the stalled village, the switch off, made none", stalled.apprentices == 0, String.format("%.3f", stalled.apprentices));
     }
 
@@ -407,6 +451,11 @@ public class Village1900Check {
      * are set for the city's play and put back after it.
      */
     static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices) {
+        return play(label, the1900Way, home, apprentices, null);
+    }
+
+    /** ...and with the founding schools given, or its founding's own where none is (EDU2). */
+    static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices, FoundingSchools schools) {
         Seen seen = new Seen(the1900Way);
         PrintStream real = System.out, report = LongPlaytest.out;
         System.setOut(QUIET);
@@ -420,6 +469,7 @@ public class Village1900Check {
             Game g = new Game(GameFiles.scratch(label), founding);
             seen.g = g;
             g.run();
+            if (schools != null) g.getBuildingManager().setFoundingSchools(schools);
             g.getDebtManager().setAutopilot(LongPlaytest.AUTOPILOT);
             g.setRolloverMode(LongPlaytest.ROLLOVER);
             g.getCityMap();
@@ -487,6 +537,7 @@ public class Village1900Check {
                             - Math.max(0, g.getEducation().getNewDiplomas()));
             if (g.getMonth() == GATE_MONTH) weigh(seen);
             if (g.getMonth() > MONTHS - QUIET_MONTHS) seen.arrivalsLate += g.getMigration().getLastArrivals();
+            if (g.getMonth() > MONTHS - GROWTH_MONTHS) seen.arrivalsGrowing += g.getMigration().getLastArrivals();
         }
     }
 

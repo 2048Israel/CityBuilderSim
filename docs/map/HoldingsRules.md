@@ -1,6 +1,6 @@
 # HoldingsRules.java - 97 lines · 14 methods · 5 constants · model
 
-`ham/citybuildersim/HoldingsRules.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HoldingsRules.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The central bank's saved rules for its holdings of the city's paper: how
 > fast the book moves toward the holdings dial, how it shrinks, its share of
@@ -16,7 +16,7 @@
 
 **Uses:** [DecisionLog](DecisionLog.md) (3)
 
-**Used by (6):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [CentralBank](CentralBank.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [Game](Game.md), [HoldingsRulesPane](HoldingsRulesPane.md), [PolicyScreen](PolicyScreen.md)
+**Used by (7):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [CentralBank](CentralBank.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [Game](Game.md), [HoldingsRulesPane](HoldingsRulesPane.md), [IssueCapCheck](IssueCapCheck.md), [PolicyScreen](PolicyScreen.md)
 
 ## Enum constants
 

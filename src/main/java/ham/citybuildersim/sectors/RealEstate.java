@@ -122,6 +122,29 @@ import java.util.Map;
 public final class RealEstate extends Sector {
     private final ham.citybuildersim.HousingMarket housingMarket=new ham.citybuildersim.HousingMarket();
     public ham.citybuildersim.HousingMarket housingMarket() { return housingMarket; }
+    /** RES4: the parking pools beside the housing market: one per housing recipe, struck once a month after the homes clear. */
+    private final ham.citybuildersim.Parking parking = new ham.citybuildersim.Parking();
+    public ham.citybuildersim.Parking parking() { return parking; }
+    /** HO1: the market for the homes households own, beside the housing market and the parking pools; the wiring slice runs its month. */
+    private final ham.citybuildersim.HomeMarket homeMarket = new ham.citybuildersim.HomeMarket();
+    public ham.citybuildersim.HomeMarket homeMarket() { return homeMarket; }
+    /**
+     * RES4: the common account's share of the facility's carry, paid to its manager at cost (spec section 9). Booked as upkeep
+     * sold, as HL1's is, so the audit stays whole between the presses: the cash left the common account (counted in this
+     * pool, MoneyAudit.pools()) and reaches the till at bank().
+     *
+     * HO1 (REV-HO1 6): WHAT OF IT IS ITS OWN SALE. The owners' fee to their corporation is exempt (Excise Tax Act, Schedule V, Part I,
+     * section 13) and taxed nowhere here; what the corporation's manager bills the corporation is not. `service` is the manager's own
+     * people's work, a taxable supply like any other (billed with the tax passed on: EconomyManager.managementBill()); the rest is the
+     * builders', the utilities' and the treasury's bills it paid as the owners' agent and is paid back to the dollar, each of them taxed
+     * where its supplier sold it (an agent's disbursement is no consideration of the agent's own: CRA P-182R, P-209R).
+     */
+    public void parkingRecovered(double amount, double service) { bookUpkeepSold(amount, amount - service); }
+    /**
+     * HO1: what the owners pay it for their homes' private costs (HouseholdBalance's owner bills) and what a forced sale's proceeds pay of a
+     * seller's cost claims: at cost (markup 0), booked as upkeep sold like the parking's, its own people's work in it (service) as its sale.
+     */
+    public void homeCostsRecovered(double amount, double service) { bookUpkeepSold(amount, amount - service); }
 
     /** What share of a working household's income rent should take. The affordability yardstick. */
     public static final double TARGET_RENT_BURDEN = .30;
@@ -337,6 +360,44 @@ public final class RealEstate extends Sector {
     /** The interest of the homes still standing: all of it but the closed homes' share (RN1). */
     public double carriedInterest() { return getInterestExpense() * (1 - strandedDebtShare); }
 
+    /**
+     * HOMES SOLD TO HOUSEHOLDS, with their mortgage prepaid at the sale (HO1). A sale (HousingInventory.transfer() from REAL_ESTATE)
+     * takes the places out of ownedCapacity(), and the monthly count (EconomyManager.repriceHousingCosts()) would move the closed
+     * homes' share by them, as if they had been closed and their debt left on the company - which is right while the debt stays, and
+     * wrong once it was paid: the share is a share of what is STILL owed. So the caller, having prepaid, says what it sold and what
+     * was owed either side of the prepayment (BusinessDebtManager.getPrincipal()); the standing homes keep the debt they carried
+     * (their share of the debt before, by places), and what is owed past that is the closed homes' - the sold homes' debt
+     * left unpaid is stranded, as a closed home's is, and the prepaid part is not. The count it moves is the sold places only: any
+     * other change since the last count (a home finished, a home closed) is still the next monthly count's to move. Nothing owed
+     * after it leaves nothing stranded. A sale with no prepayment needs no call: the monthly count reaches the same share.
+     *
+     * @param capacitySold places that left the owned capacity (HousingInventory.ownedCapacity() before less after)
+     * @param debtBefore   what the company owed before the prepayment
+     * @param debtAfter    what it owes after it
+     */
+    public void homesSold(double capacitySold, double debtBefore, double debtAfter) {
+        homesSold(capacitySold, ownedCapacity > 0 ? capacitySold / ownedCapacity : 0, debtBefore, debtAfter);
+    }
+
+    /** ...where the titles sold were `collateral` of the capital the debt is secured on (HomeMarket: a title's capital, its facility share in it, over the projects' whole), and not their share of the places. */
+    public void homesSold(double capacitySold, double collateral, double debtBefore, double debtAfter) {
+        double before = ownedCapacity;
+        if (!(capacitySold > 0) || !(before > 0)) return;
+        double after = Math.max(0, before - Math.min(capacitySold, before));
+        if (!(debtAfter > 0)) strandedDebtShare = 0;
+        else if (debtBefore > 0) {
+            double carried = (1 - strandedDebtShare) * debtBefore * (1 - Math.min(1, Math.max(0, collateral)));
+            strandedDebtShare = Math.min(1, Math.max(0, 1 - carried / debtAfter));
+        }
+        ownedCapacity = after;
+    }
+
+    /*
+     * Real Estate holds every home it has and never retires one for money (HO1; the brief, item 10: "stop residential financial
+     * demolition immediately"; spec-real-estate 10: "hold unsold structures and their carrying bills"). There is no switch: the rule
+     * is the law of the city, in mayRetire(), limitSpareRetirement() and noRetirementReason(), and in EconomyManager.mayRetireForMoney().
+     */
+
     public void setSegments(long studioHomes, long familyHomes,
                             double studioSeekers, double familySeekers,
                             double studioSeekerHeads, double familySeekerHeads) {
@@ -370,6 +431,13 @@ public final class RealEstate extends Sector {
     public double getFamilyCostPerCapacity() { return familyCostPerCapacity; }
     /** The last inventory count used to allocate the debt; the live inventory is BuildingManager.getHousingInventory(). */
     public double getOwnedHousingCapacity()  { return ownedCapacity; }
+    /**
+     * The places the HOUSEHOLDS, estates and leavers hold, which Real Estate still operates and does not own (HO1): told with the
+     * count of what it owns (EconomyManager.repriceHousingCosts()), 0 while no home is sold. Not saved: the count sets it.
+     */
+    private double heldElsewhereCapacity;
+    public void setHeldElsewhereCapacity(double capacity) { this.heldElsewhereCapacity = Double.isFinite(capacity) ? Math.max(0, capacity) : 0; }
+    public double getHeldElsewhereCapacity() { return heldElsewhereCapacity; }
     public long getStudioHomes()              { return studioHomes; }
     public long getFamilyHomes()              { return familyHomes; }
     public double getStudioSeekers()         { return studioSeekers; }
@@ -431,7 +499,11 @@ public final class RealEstate extends Sector {
      */
     public double rentBreakEven() {
         if (ownedCapacity <= 0) return 0;
-        double carry = getMaintenanceExpense() + getPropertyTaxExpense() + carriedInterest() + getPayroll();
+        // HO1: the repairs and the staff of a home an owner holds are reimbursed at cost (HomeMarket), so the floor counts only the share of
+        // them that falls on the homes Real Estate owns; with no home held elsewhere it is the old sum, to the bit.
+        double carry = heldElsewhereCapacity > 0
+                ? (getMaintenanceExpense() + getPayroll()) * (ownedCapacity / (ownedCapacity + heldElsewhereCapacity)) + getPropertyTaxExpense() + carriedInterest()
+                : getMaintenanceExpense() + getPropertyTaxExpense() + carriedInterest() + getPayroll();
         return carry > 0 ? carry / ownedCapacity : 0;
     }
 
@@ -543,7 +615,8 @@ public final class RealEstate extends Sector {
      * no drift; a rent at nothing still steps linearly.
      */
     public void repriceRent() {
-        if(housingMarket.active()) { housingMarket.reprice(expectedMonthly); return; }
+        // RES4: the pools' asks follow the same expected monthly as the rents.
+        if(housingMarket.active()) { housingMarket.reprice(expectedMonthly); parking.reprice(expectedMonthly); return; }
         double target = rentTarget();
         if (target > 0) {
             lastRentTarget = target;
@@ -604,6 +677,8 @@ public final class RealEstate extends Sector {
                         .mapToDouble(ham.citybuildersim.HousingChoice.Lease::bill).sum();
                 bookSale(m.record(key(),Trade.HOUSEHOLDS,c.occupied,value/c.occupied));
             }
+            // RES4: only Real Estate's share of the bays let is its revenue; the common share is paid into the common account at settlement.
+            bookParkingLet(parking.realEstateReceipts());
             housingMarket.sold();return;
         }
         if (income <= 0) return;
@@ -703,7 +778,7 @@ public final class RealEstate extends Sector {
                     : String.format("housing ahead of jobs (%,d now, %,d coming)", totalJobs, jobsComing));
         }
 
-        var typedForecast=housingMarket.active()?housingMarket.forecast(game):null;
+        var typedForecast=forecast();
         BuildingsTemplate best = null;
         double bestScore = 0, bestDoors = 0;
         String blocked = null;
@@ -891,6 +966,11 @@ public final class RealEstate extends Sector {
         return Math.max(0, here + coming);
     }
 
+    /** The housing forecast the landlords weigh a home on now (KT3), built at this call: what one reading of the city hands every home it weighs; null off the typed market, where a weighing reads none. */
+    public ham.citybuildersim.HousingMarket.Forecast forecast() {
+        return housingMarket.active() ? housingMarket.forecast(game) : null;
+    }
+
     /** The price the segment this template belongs to is charging. */
     public double priceForSegment(BuildingsTemplate t) {
         if(housingMarket.active())return housingMarket.meanPerCapacity(t);
@@ -906,8 +986,19 @@ public final class RealEstate extends Sector {
      */
     @Override
     public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+        return estimatedMonthlyProfit(u, plans, null);
+    }
+
+    /**
+     * ...on a housing forecast in hand (KT3), or on one of its own with none given. WHY: a forecast is the planner's read of
+     * every household, vacant door and funded site (HousingMarket.forecast()), some 2 ms at 30,000 people, and one home's
+     * income on it a tenth of that; a page that weighs all fourteen homes built 42 to 84 of them, one to each question.
+     * Whoever weighs several in one reading of the city builds one (forecast()) and hands it to each. It is nobody's to
+     * keep: the next draw, or the next line of the month, builds its own.
+     */
+    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans, ham.citybuildersim.HousingMarket.Forecast forecast) {
         BuildingsTemplate t = u == null ? null : u.template();
-        if(t!=null&&housingMarket.active())return housingMarket.candidateIncome(game,t,1);
+        if(t!=null&&housingMarket.active())return forecast!=null?forecast.income(t,1):housingMarket.candidateIncome(game,t,1);
         int units = t.getDwellings() > 0 ? t.getDwellings() : Math.max(1, t.getCapacity() / 4);
         FamilyModel families = plans.families();
         if (families == null) return t.getCapacity() * rentPrice;
@@ -954,6 +1045,8 @@ public final class RealEstate extends Sector {
      */
     @Override
     public boolean mayRetire(BuildingsTemplate t) {
+        // ...never a home (HO1): held with their carrying bills, not demolished for money.
+        if(t!=null&&t.getHousingRecipe()!=null)return false;
         if(housingMarket.active()&&t!=null&&t.getHousingRecipe()!=null){
             var standing=buildings.getStack(t);
             if(standing==null||standing.getQuantity()==0)return false;
@@ -973,6 +1066,7 @@ public final class RealEstate extends Sector {
 
     /** Every class of a retired structure must come from actual vacant RE titles. */
     @Override public long limitSpareRetirement(BuildingsTemplate t,long quantity,double keepAtLeast){
+        if(t!=null&&t.getHousingRecipe()!=null)return 0;
         if(!housingMarket.active()||t==null||t.getHousingRecipe()==null)return quantity;
         var inventory=buildings.getHousingInventory();long allowed=quantity;
         for(var d:t.getHousingRecipe().mix()){
@@ -984,8 +1078,8 @@ public final class RealEstate extends Sector {
 
     @Override
     public String noRetirementReason(boolean distress) {
-        return distress ? "overdrawn, but every door it owns is wanted"
-                        : "losing money, but every door it owns is wanted";
+        // HO1: every home it has is held (the law, not a switch), so no rule's reason for refusing a retirement is any other.
+        return "its homes are held, not demolished for money";
     }
 
     /** People, not doors: the measure the spare-capacity rule counts in. */
@@ -1112,6 +1206,8 @@ public final class RealEstate extends Sector {
     @Override
     protected void resetExtras() {
         housingMarket.reset();
+        parking.reset();                                                  // RES4: a new city has no bays let
+        homeMarket.reset();                                               // HO1: a new city has sold no home
         rentPrice = rentFor(wageAnchor);
         studioRentPrice = rentPrice;
         lastRentTarget = lastStudioTarget = 0;
@@ -1131,6 +1227,8 @@ public final class RealEstate extends Sector {
     @Override
     protected void redenominateExtras(double scale) {
         housingMarket.redenominate(scale);
+        parking.redenominate(scale);                                      // RES4: the asks, carries and common cash are money
+        homeMarket.redenominate(scale);                                   // HO1: the quotes, the carrying charges, the cohorts and the accounts are money
         rentPrice *= scale;
         studioRentPrice *= scale;
         lastRentTarget *= scale;

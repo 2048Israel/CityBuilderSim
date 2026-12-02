@@ -1,6 +1,6 @@
 # Rankings.java - 736 lines · 39 methods · 11 constants · model
 
-`ham/citybuildersim/Rankings.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Rankings.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The Rankings board as the screen draws it: a measure's table of ranked places, the active city among
 > the real world's 196 nations and 62 city regions or among the nations of its own world, in the money
@@ -24,7 +24,7 @@
 > each its own world pivoted by its own rate, parity and founding rate, and by its own price level or the active
 > city's (Prices, D2): the toggle's reason to exist.
 
-**Uses:** [WorldMeasures](WorldMeasures.md) (53), [Nations](Nations.md) (21), [CityMeasures](CityMeasures.md) (18), [RealDollar](RealDollar.md) (10), [World](World.md) (7), [CityCalendar](CityCalendar.md) (5), [Money](Money.md) (4), [AgeBand](AgeBand.md) (3), [ForeignAccounts](ForeignAccounts.md) (2), [HistorySave](HistorySave.md) (2), [Game](Game.md) (1), [LandManager](LandManager.md) (1)
+**Uses:** [WorldMeasures](WorldMeasures.md) (53), [Settings](Settings.md) (32), [Nations](Nations.md) (21), [CityMeasures](CityMeasures.md) (18), [RealDollar](RealDollar.md) (10), [World](World.md) (7), [CityCalendar](CityCalendar.md) (5), [Money](Money.md) (4), [AgeBand](AgeBand.md) (3), [ForeignAccounts](ForeignAccounts.md) (2), [HistorySave](HistorySave.md) (2), [Game](Game.md) (1), [LandManager](LandManager.md) (1)
 
 **Used by (6):** [KeptBench](KeptBench.md), [PriceLevelCheck](PriceLevelCheck.md), [RankingsCheck](RankingsCheck.md), [RankingsScreen](RankingsScreen.md), [RealDollar](RealDollar.md), [SavedCities](SavedCities.md)
 

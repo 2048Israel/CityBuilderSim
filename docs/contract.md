@@ -101,8 +101,8 @@ own words, and it is the requirement.
   mails `jerus` and runs here ("notify me then run on laptop"). Its runs are in
   `~/cbs/runs` there, copied home at the end; `--reuse` and a ship file's
   gate-run name the box's run, as `gate: run` prints it. `tools/nightly.sh` too
-  runs there, the box held whole, its verdict copied home (GB2). What the box
-  is and what it measured, alone and 8 or 16 jobs at once: `docs/gatebox.md`.
+  runs there, its verdict copied home (GB2), and builders' checks while it is
+  free (GB7, section 4). What the box is and what it measured: `docs/gatebox.md`.
 - **Still his to decide** (`docs/queue/WC1.md`), unanswered: what the
   orchestrator becomes once MemWatch dispatches; who keeps the gate day to day;
   which of the standing rules stay as they are (he said in the MemWatch session
@@ -190,21 +190,27 @@ own words, and it is the requirement.
   CU2, 2026-11-16). One Sonnet subagent per session at a time (2026-10-21: the
   commit charge reached 43 of 54 GB and a suite died with CreateProcess error
   1450).
-- **Checks while building:** `./batch-check.sh --fast` and the harnesses you
-  name (`./batch-check.sh Name ...`), one at a time; `AllChecks -f` gives a red
-  harness's assertions, never a full rerun to find one. Never a baseline suite
-  of main: main's last gate gives its reds (BP1: a fresh baseline suite repeats
-  the recorded gate). While a gate or a dry run is on the machine, run no JVM
-  beyond `--fast` (FB8's gate timed out under builders' long runs, 2026-11-17
-  23:01). Builders' runs time soft; speed is judged nightly on main
-  (`tools/nightly.sh`; 2026-11-11: "Judge it nightly").
+- **Checks while building:** `./batch-check.sh --fast`, and the harnesses you
+  name (`./batch-check.sh Name ...`, long ones too) or `--pick`: on the gate box
+  while it is free (GB7), else here, one harness at a time under 85% committed
+  and none beside a gate or dry run (FB8's timed out under builders' long runs,
+  2026-11-17); with `--here`, keep that yourself. `AllChecks -f` gives a red
+  harness's assertions, never a full rerun to find one, nor a baseline suite of
+  main, whose last gate gives its reds (BP1). Builders' runs time soft; speed is
+  judged nightly on main (`tools/nightly.sh`; 2026-11-11: "Judge it nightly").
+  To look at the gate box: `bash tools/check-box.sh --status` (what runs there,
+  since when, what is reserved; opens nothing). `gate.sh` and `gate-box.sh` take a
+  batch's id first and refuse any other word (GB8: `--help` and `status` each opened
+  a run there, 2026-11-30).
 - **The ensemble** (`tools/ensemble/ensemble.sh <label>`) runs once on the
   final model only when the default trace moves beyond runtime, against the
   newest `docs/ensemble/` baseline, never a rerun of main; its `baseline.md`,
   naming its data files (EN2), is committed as `docs/ensemble/<id>.md` before
   any dry run. Only M1 (the money audit) and F1 (findings) stop a ship; the
   other scores go in the notes beside the baseline (EI1, HW1's T2 stop). An
-  unchanged trace is said in the notes. It runs on the gate box first
+  unchanged trace is said in the notes. A lag in the people against the
+  baseline is judged by `tools/ensemble/README.md`, "Reading a lag", before
+  any mechanism is hunted. It runs on the gate box first
   (Jerus, 2026-11-20, "Gatebox first": gates and the nightly always come
   first on the box, and an ensemble never holds a ship up for long; it goes
   to the box unless two or more heavy jobs, gate, nightly or ensemble, are
@@ -307,7 +313,7 @@ own words, and it is the requirement.
   --dry-run`, 5.5), the data files named, the run's logs kept in its run
   directory; it publishes only on green (the merge, the records from the ship file, the version, the
   tag, one atomic push), posting its steps to MemWatch and mailing the batch a
-  publication or a stop (BW1). What it checks follows the diff (2026-11-11: "Yes,
+  stop (BW1; a publication is its state line alone, GB8). What it checks follows the diff (2026-11-11: "Yes,
   make it the rule"): only `.md` outside `docs/ensemble/`, `--fast` alone; no
   game code (scripts, docs, tools, harness-only repairs), the compile, the
   picked harnesses, the maps, Stale and the changed scripts' self-tests; game

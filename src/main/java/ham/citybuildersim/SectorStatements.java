@@ -164,8 +164,14 @@ public final class SectorStatements {
             return l == null ? List.of() : l;
         }
 
-        /** The largest figure the statement shows, either month or any column: what its units are chosen by (D2). */
+        /** The largest figure the statement shows, either month, any column or a note that opens under it: what its units are chosen by (D2). */
         public double largest() {
+            double most = largest(rows);
+            for (List<Row> note : notes.values()) most = Math.max(most, largest(note));
+            return most;
+        }
+
+        private static double largest(List<Row> rows) {
             double most = 0;
             for (Row r : rows) {
                 if (!r.shown() || r.kind() == Kind.HEAD) continue;
@@ -178,15 +184,13 @@ public final class SectorStatements {
     }
 
     /**
-     * D2: a statement is in $ thousands - the model's own unit - until its
-     * largest figure passes seven digits, and then in $ millions, so the
-     * landlords' $1.2B a month does not run to ten. In the model's thousands.
+     * The one unit a statement is printed in (D2, and UX8): what its largest
+     * figure of either month needs, from dollars to trillions, so the
+     * landlords' $1.2B a month does not run to ten digits and a village's
+     * clinic does not read 0.0.
      */
-    public static final double THOUSANDS_UNTIL = 10_000_000;
-
-    /** Whether a statement is printed in millions (D2). */
-    public static boolean inMillions(Table t) {
-        return t.largest() >= THOUSANDS_UNTIL;
+    public static Formats.Unit unit(Table t) {
+        return Formats.Unit.ofRows(t.largest());
     }
 
     /**
@@ -561,7 +565,7 @@ public final class SectorStatements {
             CASH_COUPONS = "cash.coupons", CASH_SUBSIDY = "cash.subsidy", CASH_ARREARS = "cash.arrears",
             CASH_STOLEN = "cash.stolen", FROM_OPERATING = "fromOperating", INVESTING_HEAD = "investingHead",
             PREMISES = "premises", SALVAGE = "salvage", BONDS_BOUGHT = "bondsBought",
-            SENT_ABROAD = "sentAbroad", FROM_INVESTING = "fromInvesting", FINANCING_HEAD = "financingHead",
+            SENT_ABROAD = "sentAbroad", HOMES_SOLD = "homesSold", HOMES_BOUGHT = "homesBought", FROM_INVESTING = "fromInvesting", FINANCING_HEAD = "financingHead",
             BORROWED = "borrowed", REPAID = "repaid", BONDS_ISSUED = "bondsIssued", BONDS_REPAID = "bondsRepaid",
             SHARES_ISSUED = "sharesIssued", DIVIDENDS = "dividends", BOUGHT_BACK = "boughtBack",
             CASH_FORGIVEN = "cash.forgiven", FROM_FINANCING = "fromFinancing", NET_CHANGE = "netChange",
@@ -603,6 +607,9 @@ public final class SectorStatements {
                 -now.bondsBought(), -then.bondsBought(), 0);
         b.line(SENT_ABROAD, now.investedAbroad() >= 0 ? "Sent abroad" : "Brought home from abroad",
                 -now.investedAbroad(), -then.investedAbroad(), 0);
+        // ...and Real Estate's homes (HO1): what the households paid it for the ones it sold them (the mortgages that paid off are in "Loans repaid"), and what it paid the sellers who must sell for the ones it bought. The homes leave and join its sheet at their book; the gain is in its equity and in no income line.
+        b.line(HOMES_SOLD, "Homes sold", now.homesSold(), then.homesSold(), 0);
+        b.line(HOMES_BOUGHT, "Homes bought", -now.homesBought(), -then.homesBought(), 0);
         b.groupTotal(FROM_INVESTING, "NET CASH FROM INVESTING");
 
         b.head(FINANCING_HEAD, "Cash flows from financing").group();

@@ -1,6 +1,6 @@
-# RealEstate.java - 1,145 lines · 100 methods · 10 constants · sectors
+# RealEstate.java - 1,243 lines · 110 methods · 10 constants · sectors
 
-`ham/citybuildersim/sectors/RealEstate.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/RealEstate.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The landlords. Own every home in the city and let them by the month.
 > 
@@ -64,218 +64,231 @@
 > rentBreakEven() - is what the EXISTING stock costs to hold this month, per
 > ... (39 more lines in the source)
 
-**Uses:** [BusinessInvestment](BusinessInvestment.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (10), [FamilyModel](FamilyModel.md) (9), [HousingInventory](HousingInventory.md) (6), [Game](Game.md) (5), [Trade](Trade.md) (4), [HousingMarket](HousingMarket.md) (3), [PayTier](PayTier.md) (3), [Good](Good.md) (2), [Retail](Retail.md) (2), [MoneyAudit](MoneyAudit.md) (2), [SectorStatements](SectorStatements.md) (2), [Formats](Formats.md) (2), [Sector](Sector.md) (1), [BuildingType](BuildingType.md) (1), [Markets](Markets.md) (1), [GoodsMarket](GoodsMarket.md) (1), [HousingChoice](HousingChoice.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [NewUnit](NewUnit.md) (1)
+**Uses:** [BusinessInvestment](BusinessInvestment.md) (12), [BuildingsTemplate](BuildingsTemplate.md) (10), [FamilyModel](FamilyModel.md) (9), [HousingInventory](HousingInventory.md) (6), [HousingMarket](HousingMarket.md) (5), [Game](Game.md) (5), [Trade](Trade.md) (4), [Parking](Parking.md) (3), [HomeMarket](HomeMarket.md) (3), [PayTier](PayTier.md) (3), [Good](Good.md) (2), [Retail](Retail.md) (2), [MoneyAudit](MoneyAudit.md) (2), [NewUnit](NewUnit.md) (2), [SectorStatements](SectorStatements.md) (2), [Formats](Formats.md) (2), [Sector](Sector.md) (1), [BuildingType](BuildingType.md) (1), [Markets](Markets.md) (1), [GoodsMarket](GoodsMarket.md) (1), [HousingChoice](HousingChoice.md) (1), [BuildingsStacks](BuildingsStacks.md) (1)
 
-**Used by (26):** [BuildingsTemplate](BuildingsTemplate.md), [BusinessInvestment](BusinessInvestment.md), [DiscoveryCheck](DiscoveryCheck.md), [EconomyManager](EconomyManager.md), [Game](Game.md), [HouseholdCheck](HouseholdCheck.md), [HousingCheck](HousingCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [InvestCheck](InvestCheck.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [Migration](Migration.md), [MortgageCheck](MortgageCheck.md), [NewGameCheck](NewGameCheck.md), [PolicyScreen](PolicyScreen.md), [PopulationCheck](PopulationCheck.md), [ReadPathCheck](ReadPathCheck.md), [ReloadCheck](ReloadCheck.md), [RoadCheck](RoadCheck.md), [SectorFlow](SectorFlow.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md), [StaffingDrawCheck](StaffingDrawCheck.md), [Village1900Check](Village1900Check.md), [WageLadderCheck](WageLadderCheck.md)
+**Used by (30):** [BuildingsTemplate](BuildingsTemplate.md), [BusinessInvestment](BusinessInvestment.md), [DiscoveryCheck](DiscoveryCheck.md), [EconomyManager](EconomyManager.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdCheck](HouseholdCheck.md), [HousingCheck](HousingCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [InvestCheck](InvestCheck.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [Migration](Migration.md), [MortgageCheck](MortgageCheck.md), [NewGameCheck](NewGameCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [PolicyScreen](PolicyScreen.md), [PopulationCheck](PopulationCheck.md), [ReadPathCheck](ReadPathCheck.md), [ReloadCheck](ReloadCheck.md), [RoadCheck](RoadCheck.md), [SectorFlow](SectorFlow.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md), [StaffingDrawCheck](StaffingDrawCheck.md), [Village1900Check](Village1900Check.md), [WageLadderCheck](WageLadderCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 181 | · the prices |
-| 210 | · the doors |
-| 264 | INPUTS FROM THE CITY, set each month by EconomyManager and Game |
-| 360 | · readers |
-| 405 | THE PRICE |
-| 590 | THE SALE, at the bottom of the month |
-| 632 | PLANNING - off jobs, and off the segment that is short |
-| 995 | THE SCREEN |
-| 1070 | SAVE, RESET, THE REFORM |
+| 204 | · the prices |
+| 233 | · the doors |
+| 287 | INPUTS FROM THE CITY, set each month by EconomyManager and Game |
+| 421 | · readers |
+| 473 | THE PRICE |
+| 663 | THE SALE, at the bottom of the month |
+| 707 | PLANNING - off jobs, and off the segment that is short |
+| 1089 | THE SCREEN |
+| 1164 | SAVE, RESET, THE REFORM |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 127 | `RealEstate.TARGET_RENT_BURDEN` | `.30` | What share of a working household's income rent should take. |
-| 130 | `RealEstate.REFERENCE_EARNERS` | `2` | The household the yardstick is struck against: a couple both working... |
-| 133 | `RealEstate.REFERENCE_HOME_CAPACITY` | `4` | ...in a home for four. |
-| 141 | `RealEstate.LANDLORD_YIELD` | `.058` | What a landlord wants back each year for what the building cost. |
-| 164 | `RealEstate.MAINTENANCE_PER_YEAR` | `.01` | Repairs: one percent a year of what a building cost to put up, placed as a real order with the builders in the building's own inputs. |
-| 167 | `RealEstate.SCARCITY_ELASTICITY` | `1.0` | How hard rent answers a shortage of front doors. |
-| 170 | `RealEstate.GLUT_PRESSURE` | `1.0` | Households a door below which a segment is in glut and its rent is not lifted to cover the carry, an empty flat being the landlord's loss (Jerus, 2026-10-31, RN1). |
-| 173 | `RealEstate.LEASE_MONTHS` | `12` | The lease, in months, which is also the lag. |
-| 176 | `RealEstate.BUILD_MARGIN` | `.33` | The margin a new building has to clear over its own costs to be worth putting up. |
-| 179 | `RealEstate.MIN_HOMES_FOR_A_MARKET` | `10` | Below this many front doors the ratio stops meaning anything. |
+| 150 | `RealEstate.TARGET_RENT_BURDEN` | `.30` | What share of a working household's income rent should take. |
+| 153 | `RealEstate.REFERENCE_EARNERS` | `2` | The household the yardstick is struck against: a couple both working... |
+| 156 | `RealEstate.REFERENCE_HOME_CAPACITY` | `4` | ...in a home for four. |
+| 164 | `RealEstate.LANDLORD_YIELD` | `.058` | What a landlord wants back each year for what the building cost. |
+| 187 | `RealEstate.MAINTENANCE_PER_YEAR` | `.01` | Repairs: one percent a year of what a building cost to put up, placed as a real order with the builders in the building's own inputs. |
+| 190 | `RealEstate.SCARCITY_ELASTICITY` | `1.0` | How hard rent answers a shortage of front doors. |
+| 193 | `RealEstate.GLUT_PRESSURE` | `1.0` | Households a door below which a segment is in glut and its rent is not lifted to cover the carry, an empty flat being the landlord's loss (Jerus, 2026-10-31, RN1). |
+| 196 | `RealEstate.LEASE_MONTHS` | `12` | The lease, in months, which is also the lag. |
+| 199 | `RealEstate.BUILD_MARGIN` | `.33` | The margin a new building has to clear over its own costs to be worth putting up. |
+| 202 | `RealEstate.MIN_HOMES_FOR_A_MARKET` | `10` | Below this many front doors the ratio stops meaning anything. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 123 | `private final ham.citybuildersim.HousingMarket housingMarket` |  |
-| 184 | `private double rentPrice` | Rent per person of dwelling capacity, family doors. |
-| 187 | `private double studioRentPrice` | The studio price, per person of capacity. |
-| 193 | `private double wageAnchor` | The unskilled wage the founding rent is struck on (R0d): PayTier's in every city but one founded the 1900 way, which opens on 1901's (WageLadder.anchor()). |
-| 207 | `private double lastRentTarget` |  |
-| 208 | `private double lastStudioTarget` |  |
-| 212 | `private long homes` |  |
-| 213 | `private double occupiedHomes` |  |
-| 215 | `private long household` | Household CAPACITY - the people the residential buildings hold. |
-| 216 | `private long population` |  |
-| 217 | `private double householdCount` |  |
-| 218 | `private double marginalHousingCost` |  |
-| 221 | `private double structurePerCapacity` | What supplying one more person of capacity costs, land included - the cheapest home. |
-| 222 | `private double landPerCapacity` |  |
-| 224 | `private double studioCostPerCapacity` | ...and per segment, off the cheapest building that segment can supply. |
-| 225 | `private double familyCostPerCapacity` |  |
-| 229 | `private double ownedCapacity` | Last counted RE-owned places, from HousingInventory including sites, excluding the founding endowment. |
-| 231 | `private double loadedCapacity` | ...the count a save held, waiting for the load's rebuild to have counted (RN2): see restoreLoadedCapacity(); NaN when none waits (a count of none is a count: REV-FB16). |
-| 238 | `private double strandedDebtShare` | The share, in [0,1], of the company's debt whose homes are gone (RN1, 2026-11-09): Game.retire sells the land back and leaves the mortgage on the company, so what is left of the debt is the closed homes' and not the s... |
-| 240 | `private long studioHomes, familyHomes` |  |
-| 241 | `private double studioSeekers, familySeekers` |  |
-| 242 | `private double studioSeekerHeads, familySeekerHeads` |  |
-| 245 | `private double studioRentWeight, familyRentWeight` | What the households behind the doors add up to, per segment. |
-| 247 | `private double rBilledStudioWeight, rBilledFamilyWeight` | The weights the month's rent was actually billed on. |
-| 249 | `private double rRentIncome` |  |
-| 529 | `private double expectedMonthly` | Expected inflation a month, which each rent drifts at between leases (0.7.43): told by Game before the month's sale; never saved. |
+| 126 | `private final ham.citybuildersim.Parking parking` | RES4: the parking pools beside the housing market: one per housing recipe, struck once a month after the homes clear. |
+| 129 | `private final ham.citybuildersim.HomeMarket homeMarket` | HO1: the market for the homes households own, beside the housing market and the parking pools; the wiring slice runs its month. |
+| 207 | `private double rentPrice` | Rent per person of dwelling capacity, family doors. |
+| 210 | `private double studioRentPrice` | The studio price, per person of capacity. |
+| 216 | `private double wageAnchor` | The unskilled wage the founding rent is struck on (R0d): PayTier's in every city but one founded the 1900 way, which opens on 1901's (WageLadder.anchor()). |
+| 230 | `private double lastRentTarget` |  |
+| 231 | `private double lastStudioTarget` |  |
+| 235 | `private long homes` |  |
+| 236 | `private double occupiedHomes` |  |
+| 238 | `private long household` | Household CAPACITY - the people the residential buildings hold. |
+| 239 | `private long population` |  |
+| 240 | `private double householdCount` |  |
+| 241 | `private double marginalHousingCost` |  |
+| 244 | `private double structurePerCapacity` | What supplying one more person of capacity costs, land included - the cheapest home. |
+| 245 | `private double landPerCapacity` |  |
+| 247 | `private double studioCostPerCapacity` | ...and per segment, off the cheapest building that segment can supply. |
+| 248 | `private double familyCostPerCapacity` |  |
+| 252 | `private double ownedCapacity` | Last counted RE-owned places, from HousingInventory including sites, excluding the founding endowment. |
+| 254 | `private double loadedCapacity` | ...the count a save held, waiting for the load's rebuild to have counted (RN2): see restoreLoadedCapacity(); NaN when none waits (a count of none is a count: REV-FB16). |
+| 261 | `private double strandedDebtShare` | The share, in [0,1], of the company's debt whose homes are gone (RN1, 2026-11-09): Game.retire sells the land back and leaves the mortgage on the company, so what is left of the debt is the closed homes' and not the s... |
+| 263 | `private long studioHomes, familyHomes` |  |
+| 264 | `private double studioSeekers, familySeekers` |  |
+| 265 | `private double studioSeekerHeads, familySeekerHeads` |  |
+| 268 | `private double studioRentWeight, familyRentWeight` | What the households behind the doors add up to, per segment. |
+| 270 | `private double rBilledStudioWeight, rBilledFamilyWeight` | The weights the month's rent was actually billed on. |
+| 272 | `private double rRentIncome` |  |
+| 438 | `private double heldElsewhereCapacity` | The places the HOUSEHOLDS, estates and leavers hold, which Real Estate still operates and does not own (HO1): told with the count of what it owns (EconomyManager.repriceHousingCosts()), 0 while no home is sold. |
+| 601 | `private double expectedMonthly` | Expected inflation a month, which each rent drifts at between leases (0.7.43): told by Game before the month's sale; never saved. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 122 | 1024 | **type** `public final class RealEstate extends Sector` | The landlords. |
+| 122 | 1122 | **type** `public final class RealEstate extends Sector` | The landlords. |
 | 124 | 1 | `public ham.citybuildersim.HousingMarket housingMarket()` |  |
+| 127 | 1 | `public ham.citybuildersim.Parking parking()` |  |
+| 130 | 1 | `public ham.citybuildersim.HomeMarket homeMarket()` |  |
+| 142 | 1 | `public void parkingRecovered(double amount, double service)` | RES4: the common account's share of the facility's carry, paid to its manager at cost (spec section 9). |
+| 147 | 1 | `public void homeCostsRecovered(double amount, double service)` | HO1: what the owners pay it for their homes' private costs (HouseholdBalance's owner bills) and what a forced sale's proceeds pay of a seller's cost claims: at cost (markup 0), booked as upkeep sold like the parking's... |
 
-### the prices (lines 181-209)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 196 | 3 | `public void setWageAnchor(double anchor)` | Takes the founding wage a reset seeds the rent from (R0d); the standing rents are left where they are, as a load restores them. |
-| 201 | 5 | `public void foundOn(double anchor)` | A city founded on a wage (R0d): the anchor, and both rents at the rent for it, as a fresh sector opens at PayTier's. |
-
-### the doors (lines 210-263)
+### the prices (lines 204-232)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 251 | 7 | `public RealEstate()` |  |
-| 260 | 3 | `public static double rentFor(double unskilledWage)` | Rent per person of capacity at a given unskilled wage: the founding value and the yardstick. |
+| 219 | 3 | `public void setWageAnchor(double anchor)` | Takes the founding wage a reset seeds the rent from (R0d); the standing rents are left where they are, as a load restores them. |
+| 224 | 5 | `public void foundOn(double anchor)` | A city founded on a wage (R0d): the anchor, and both rents at the rent for it, as a fresh sector opens at PayTier's. |
 
-### INPUTS FROM THE CITY, set each month by EconomyManager and Game (lines 264-359)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 268 | 1 | `public void setHomes(long homes)` |  |
-| 276 | 5 | `public void setOccupiedHomes(double occupied)` | How many doors have somebody behind them. |
-| 282 | 1 | `public void setHousehold(long capacity)` |  |
-| 283 | 1 | `public void setPopulation(long population)` |  |
-| 284 | 1 | `public void setHouseholdCount(double count)` |  |
-| 285 | 1 | `public void setMarginalHousingCost(double perCapacity)` |  |
-| 287 | 4 | `public void setHousingCosts(double structurePerCapacity, double landPerCapacity)` |  |
-| 292 | 4 | `public void setSegmentHousingCosts(double studioPerCapacity, double familyPerCapacity)` |  |
-| 308 | 11 | `public void setOwnedHousingCapacity(double capacity)` | Told by the economy each month. |
-| 329 | 4 | `public void restoreLoadedCapacity()` | The count the save held put back, once the load's rebuild has counted (RN2, 2026-11-22; Game.rebuildSimulationState(), after the economy's updateEcon()). |
-| 335 | 1 | `public double strandedDebtShare()` | The share of the debt whose homes are closed (RN1): see setOwnedHousingCapacity(). |
-| 338 | 1 | `public double carriedInterest()` | The interest of the homes still standing: all of it but the closed homes' share (RN1). |
-| 340 | 10 | `public void setSegments(long studioHomes, long familyHomes, double studioSeekers, double familySeekers, double studioSeekerHead...` |  |
-| 352 | 4 | `public void setRentWeight(double studio, double family)` | Both halves, from FamilyModel.house(). |
-| 358 | 1 | `public void setRentWeight(double weight)` | The old single-weight setter: everything in the family half. |
-
-### readers (lines 360-404)
+### the doors (lines 233-286)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 362 | 1 | `public long getHomes()` |  |
-| 363 | 1 | `public double getOccupiedHomes()` |  |
-| 364 | 1 | `public long getHousehold()` |  |
-| 365 | 1 | `public double getHouseholdCount()` |  |
-| 366 | 1 | `public double getMarginalHousingCost()` |  |
-| 367 | 1 | `public double getStructurePerCapacity()` |  |
-| 368 | 1 | `public double getLandPerCapacity()` |  |
-| 369 | 1 | `public double getStudioCostPerCapacity()` |  |
-| 370 | 1 | `public double getFamilyCostPerCapacity()` |  |
-| 372 | 1 | `public double getOwnedHousingCapacity()` | The last inventory count used to allocate the debt; the live inventory is BuildingManager.getHousingInventory(). |
-| 373 | 1 | `public long getStudioHomes()` |  |
-| 374 | 1 | `public long getFamilyHomes()` |  |
-| 375 | 1 | `public double getStudioSeekers()` |  |
-| 376 | 1 | `public double getFamilySeekers()` |  |
-| 377 | 1 | `public double getStudioSeekerHeads()` |  |
-| 378 | 1 | `public double getFamilySeekerHeads()` |  |
-| 379 | 1 | `public double getRentWeight()` |  |
-| 380 | 1 | `public double getStudioRentWeight()` |  |
-| 381 | 1 | `public double getFamilyRentWeight()` |  |
-| 382 | 1 | `public double getBilledRentWeight()` |  |
-| 383 | 1 | `public double getBilledStudioWeight()` |  |
-| 384 | 1 | `public double getBilledFamilyWeight()` |  |
-| 385 | 1 | `public double getRentPrice()` |  |
-| 386 | 1 | `public double getStudioRentPrice()` |  |
-| 387 | 1 | `public double getRentTarget()` |  |
-| 388 | 1 | `public double getStudioRentTarget()` |  |
-| 390 | 1 | `public double getRentIncomeBilled()` | Rent billed in the month last sold - the figure the households were charged. |
-| 392 | 1 | `public void setRentPrice(double price)` |  |
-| 393 | 1 | `public void setStudioRentPrice(double price)` |  |
-| 396 | 1 | `public double averageHomeSize()` | Capacity per front door, averaged over whatever the city has built. |
-| 399 | 5 | `public double averageHouseholdSize(boolean family)` | Average household size in one segment. |
+| 274 | 7 | `public RealEstate()` |  |
+| 283 | 3 | `public static double rentFor(double unskilledWage)` | Rent per person of capacity at a given unskilled wage: the founding value and the yardstick. |
 
-### THE PRICE (lines 405-589)
+### INPUTS FROM THE CITY, set each month by EconomyManager and Game (lines 287-420)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 432 | 5 | `public double rentBreakEven()` | What the standing stock costs to hold this month, per person of capacity - this month's actual maintenance, property tax and interest over the capacity they are spread across. |
-| 439 | 5 | `public double rentRequired()` | What a landlord WANTS on a new building, before scarcity: the yield on what the cheapest home costs. |
-| 446 | 5 | `public double rentRequired(boolean family)` | The same required return, on the cheapest home THIS segment can supply. |
-| 453 | 4 | `public double rentFloor()` | The floor under rent: the measured break-even, or the required return while there is nothing to measure. |
-| 459 | 4 | `public double housingPressure()` | Households per front door: above one is a shortage, below one a glut. |
-| 464 | 4 | `private double segmentPressure(long doors, double seekers)` |  |
-| 469 | 1 | `public double studioPressure()` |  |
-| 470 | 1 | `public double familyPressure()` |  |
-| 472 | 1 | `public double rentScarcityMultiple()` |  |
-| 474 | 4 | `public double scarcityMultipleOf(double pressure)` |  |
-| 479 | 1 | `public double rentTarget()` |  |
-| 480 | 1 | `public double studioRentTarget()` |  |
-| 495 | 7 | `private double targetFor(double pressure, boolean family)` | One segment's target: what its own next building costs, times how tight that segment is, lifted so the COMPANY still covers its carry. |
-| 504 | 4 | `public boolean glutWaivesLift(boolean family)` | Whether this leg is in glut with a carry lift waiting that its glut has waived (RN1). |
-| 516 | 11 | `private double carryLift()` | How far short of the carry the two legs come, struck on their own costs, weighted by what is actually billed. |
-| 532 | 3 | `public void setExpectedMonthly(double monthly)` | Told by Game each month (Expectations.monthlyExpected()); anything not finite is ignored. |
-| 545 | 15 | `public void repriceRent()` | Moves each rent a lease-length closer to what its market says it should be - in logs since 0.7.43, and drifting with expected inflation as it goes: the one form every seller in the city prices by (Retail.stickyPrice()... |
-| 562 | 6 | `public double getAverageRentPaid()` | CPI rent level: like-for-like paid class prices, chained on the preceding month's occupied doors. |
-| 570 | 6 | `public double blendedRentTarget()` | Where that average is heading - the invariant HousingCheck asserts the break-even against. |
-| 582 | 7 | `public double getRentIncome()` | The month's rent, billed off the actual match: each segment's weight at its own price. |
+| 291 | 1 | `public void setHomes(long homes)` |  |
+| 299 | 5 | `public void setOccupiedHomes(double occupied)` | How many doors have somebody behind them. |
+| 305 | 1 | `public void setHousehold(long capacity)` |  |
+| 306 | 1 | `public void setPopulation(long population)` |  |
+| 307 | 1 | `public void setHouseholdCount(double count)` |  |
+| 308 | 1 | `public void setMarginalHousingCost(double perCapacity)` |  |
+| 310 | 4 | `public void setHousingCosts(double structurePerCapacity, double landPerCapacity)` |  |
+| 315 | 4 | `public void setSegmentHousingCosts(double studioPerCapacity, double familyPerCapacity)` |  |
+| 331 | 11 | `public void setOwnedHousingCapacity(double capacity)` | Told by the economy each month. |
+| 352 | 4 | `public void restoreLoadedCapacity()` | The count the save held put back, once the load's rebuild has counted (RN2, 2026-11-22; Game.rebuildSimulationState(), after the economy's updateEcon()). |
+| 358 | 1 | `public double strandedDebtShare()` | The share of the debt whose homes are closed (RN1): see setOwnedHousingCapacity(). |
+| 361 | 1 | `public double carriedInterest()` | The interest of the homes still standing: all of it but the closed homes' share (RN1). |
+| 378 | 3 | `public void homesSold(double capacitySold, double debtBefore, double debtAfter)` | HOMES SOLD TO HOUSEHOLDS, with their mortgage prepaid at the sale (HO1). |
+| 383 | 11 | `public void homesSold(double capacitySold, double collateral, double debtBefore, double debtAfter)` | ...where the titles sold were `collateral` of the capital the debt is secured on (HomeMarket: a title's capital, its facility share in it, over the projects' whole), and not their share of the places. |
+| 401 | 10 | `public void setSegments(long studioHomes, long familyHomes, double studioSeekers, double familySeekers, double studioSeekerHead...` | Real Estate holds every home it has and never retires one for money (HO1; the brief, item 10: "stop residential financial demolition immediately"; spec-real-estate 10: "hold unsold structures and their carrying bills"). |
+| 413 | 4 | `public void setRentWeight(double studio, double family)` | Both halves, from FamilyModel.house(). |
+| 419 | 1 | `public void setRentWeight(double weight)` | The old single-weight setter: everything in the family half. |
 
-### THE SALE, at the bottom of the month (lines 590-631)
+### readers (lines 421-472)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 595 | 23 | `public void sellOwnPriced(Markets markets, Game game)` |  |
-| 624 | 3 | `public void endOfMonth(Game game)` | Rent walks here, and only here: moving a lagged price one step toward its target IS a month passing, and the load path must not do it. |
-| 630 | 1 | `public double getInventoryValue()` | The landlords hold no stock: a home is not a unit in a warehouse. |
+| 423 | 1 | `public long getHomes()` |  |
+| 424 | 1 | `public double getOccupiedHomes()` |  |
+| 425 | 1 | `public long getHousehold()` |  |
+| 426 | 1 | `public double getHouseholdCount()` |  |
+| 427 | 1 | `public double getMarginalHousingCost()` |  |
+| 428 | 1 | `public double getStructurePerCapacity()` |  |
+| 429 | 1 | `public double getLandPerCapacity()` |  |
+| 430 | 1 | `public double getStudioCostPerCapacity()` |  |
+| 431 | 1 | `public double getFamilyCostPerCapacity()` |  |
+| 433 | 1 | `public double getOwnedHousingCapacity()` | The last inventory count used to allocate the debt; the live inventory is BuildingManager.getHousingInventory(). |
+| 439 | 1 | `public void setHeldElsewhereCapacity(double capacity)` |  |
+| 440 | 1 | `public double getHeldElsewhereCapacity()` |  |
+| 441 | 1 | `public long getStudioHomes()` |  |
+| 442 | 1 | `public long getFamilyHomes()` |  |
+| 443 | 1 | `public double getStudioSeekers()` |  |
+| 444 | 1 | `public double getFamilySeekers()` |  |
+| 445 | 1 | `public double getStudioSeekerHeads()` |  |
+| 446 | 1 | `public double getFamilySeekerHeads()` |  |
+| 447 | 1 | `public double getRentWeight()` |  |
+| 448 | 1 | `public double getStudioRentWeight()` |  |
+| 449 | 1 | `public double getFamilyRentWeight()` |  |
+| 450 | 1 | `public double getBilledRentWeight()` |  |
+| 451 | 1 | `public double getBilledStudioWeight()` |  |
+| 452 | 1 | `public double getBilledFamilyWeight()` |  |
+| 453 | 1 | `public double getRentPrice()` |  |
+| 454 | 1 | `public double getStudioRentPrice()` |  |
+| 455 | 1 | `public double getRentTarget()` |  |
+| 456 | 1 | `public double getStudioRentTarget()` |  |
+| 458 | 1 | `public double getRentIncomeBilled()` | Rent billed in the month last sold - the figure the households were charged. |
+| 460 | 1 | `public void setRentPrice(double price)` |  |
+| 461 | 1 | `public void setStudioRentPrice(double price)` |  |
+| 464 | 1 | `public double averageHomeSize()` | Capacity per front door, averaged over whatever the city has built. |
+| 467 | 5 | `public double averageHouseholdSize(boolean family)` | Average household size in one segment. |
 
-### PLANNING - off jobs, and off the segment that is short (lines 632-994)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 642 | 1 | `public boolean ordersOnlyWhatItCanStaff()` | False (HD1): the landlords build homes before anyone can staff them. |
-| 645 | 155 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` |  |
-| 802 | 3 | `public double doorShortfall(boolean family)` | Households in one segment with no door of their own, or fewer than none. |
-| 812 | 3 | `private double doorsWanted(boolean family)` | The same shortfall as a planner reads it: less the doors of that segment already on the landlords' sites (0.7.17) - see plan(), "AND SO DO THE HOMES ON SITE". |
-| 817 | 12 | `private double doorsOnSite(boolean family)` | Doors of one segment on the landlords' sites. |
-| 831 | 3 | `private double capacityOnSite()` | People of capacity on the landlords' sites. |
-| 839 | 4 | `public double monthsOfWorkOnSite()` | Months of the builders' site output the landlords' sites owe (0.7.17), for the investor page. |
-| 845 | 4 | `private boolean hasDoorsToSpare(BuildingsTemplate t)` | Whether the segment this template belongs to has spare doors. |
-| 856 | 7 | `public double latentHeadShortfall()` | The head shortage plan() would see if it were asked right now - for the credit check, and the harnesses. |
-| 871 | 7 | `private double fillableDoors(BuildingsTemplate t, double headShortfall)` | How many of this template's doors the city would actually put somebody in: a studio only a studio-seeker; a family unit a family first and then a studio-seeker the studios have no room for. |
-| 885 | 8 | `private double doorsNeeded(boolean family, double headShortfall)` | Doors one segment is short: households here with nowhere, plus the ones the job market is about to bring, at the segment's own household size. |
-| 895 | 4 | `public double priceForSegment(BuildingsTemplate t)` | The price the segment this template belongs to is charging. |
-| 908 | 10 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What the city's households would pay for it, not what it would collect if it were full. |
-| 921 | 3 | `public double[] retirementDemandAndCapacity(Game game)` | Housing: demand is people actually living in it. |
-| 956 | 17 | `public boolean mayRetire(BuildingsTemplate t)` | A residential holding is only sheddable if ITS OWN segment has doors to spare - AND NOBODY IN THE CITY IS SHARING A DOOR THEY DID NOT CHOOSE. |
-| 975 | 9 | `public long limitSpareRetirement(BuildingsTemplate t, long quantity, double keepAtLeast)` | Every class of a retired structure must come from actual vacant RE titles. |
-| 986 | 4 | `public String noRetirementReason(boolean distress)` |  |
-| 993 | 1 | `public double unitsOf(BuildingsTemplate t)` | People, not doors: the measure the spare-capacity rule counts in. |
-
-### THE SCREEN (lines 995-1069)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1001 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a landlord, whose middle line is its net operating income, before its mortgages. |
-| 1004 | 1 | `public String inputLabel()` |  |
-| 1007 | 1 | `public boolean hasPlantBlock()` |  |
-| 1010 | 59 | `public List<Line> ownLines(Game game)` |  |
-
-### SAVE, RESET, THE REFORM (lines 1070-1145)
+### THE PRICE (lines 473-662)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1075 | 16 | `protected void saveExtras(Map<String, Double> extras)` |  |
-| 1093 | 18 | `protected void restoreExtras(Map<String, Double> extras)` |  |
-| 1113 | 16 | `protected void resetExtras()` |  |
-| 1132 | 13 | `protected void redenominateExtras(double scale)` | The prices and the per-capacity costs are money; the doors, the weights and the rates are not. |
+| 500 | 9 | `public double rentBreakEven()` | What the standing stock costs to hold this month, per person of capacity - this month's actual maintenance, property tax and interest over the capacity they are spread across. |
+| 511 | 5 | `public double rentRequired()` | What a landlord WANTS on a new building, before scarcity: the yield on what the cheapest home costs. |
+| 518 | 5 | `public double rentRequired(boolean family)` | The same required return, on the cheapest home THIS segment can supply. |
+| 525 | 4 | `public double rentFloor()` | The floor under rent: the measured break-even, or the required return while there is nothing to measure. |
+| 531 | 4 | `public double housingPressure()` | Households per front door: above one is a shortage, below one a glut. |
+| 536 | 4 | `private double segmentPressure(long doors, double seekers)` |  |
+| 541 | 1 | `public double studioPressure()` |  |
+| 542 | 1 | `public double familyPressure()` |  |
+| 544 | 1 | `public double rentScarcityMultiple()` |  |
+| 546 | 4 | `public double scarcityMultipleOf(double pressure)` |  |
+| 551 | 1 | `public double rentTarget()` |  |
+| 552 | 1 | `public double studioRentTarget()` |  |
+| 567 | 7 | `private double targetFor(double pressure, boolean family)` | One segment's target: what its own next building costs, times how tight that segment is, lifted so the COMPANY still covers its carry. |
+| 576 | 4 | `public boolean glutWaivesLift(boolean family)` | Whether this leg is in glut with a carry lift waiting that its glut has waived (RN1). |
+| 588 | 11 | `private double carryLift()` | How far short of the carry the two legs come, struck on their own costs, weighted by what is actually billed. |
+| 604 | 3 | `public void setExpectedMonthly(double monthly)` | Told by Game each month (Expectations.monthlyExpected()); anything not finite is ignored. |
+| 617 | 16 | `public void repriceRent()` | Moves each rent a lease-length closer to what its market says it should be - in logs since 0.7.43, and drifting with expected inflation as it goes: the one form every seller in the city prices by (Retail.stickyPrice()... |
+| 635 | 6 | `public double getAverageRentPaid()` | CPI rent level: like-for-like paid class prices, chained on the preceding month's occupied doors. |
+| 643 | 6 | `public double blendedRentTarget()` | Where that average is heading - the invariant HousingCheck asserts the break-even against. |
+| 655 | 7 | `public double getRentIncome()` | The month's rent, billed off the actual match: each segment's weight at its own price. |
+
+### THE SALE, at the bottom of the month (lines 663-706)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 668 | 25 | `public void sellOwnPriced(Markets markets, Game game)` |  |
+| 699 | 3 | `public void endOfMonth(Game game)` | Rent walks here, and only here: moving a lagged price one step toward its target IS a month passing, and the load path must not do it. |
+| 705 | 1 | `public double getInventoryValue()` | The landlords hold no stock: a home is not a unit in a warehouse. |
+
+### PLANNING - off jobs, and off the segment that is short (lines 707-1088)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 717 | 1 | `public boolean ordersOnlyWhatItCanStaff()` | False (HD1): the landlords build homes before anyone can staff them. |
+| 720 | 155 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` |  |
+| 877 | 3 | `public double doorShortfall(boolean family)` | Households in one segment with no door of their own, or fewer than none. |
+| 887 | 3 | `private double doorsWanted(boolean family)` | The same shortfall as a planner reads it: less the doors of that segment already on the landlords' sites (0.7.17) - see plan(), "AND SO DO THE HOMES ON SITE". |
+| 892 | 12 | `private double doorsOnSite(boolean family)` | Doors of one segment on the landlords' sites. |
+| 906 | 3 | `private double capacityOnSite()` | People of capacity on the landlords' sites. |
+| 914 | 4 | `public double monthsOfWorkOnSite()` | Months of the builders' site output the landlords' sites owe (0.7.17), for the investor page. |
+| 920 | 4 | `private boolean hasDoorsToSpare(BuildingsTemplate t)` | Whether the segment this template belongs to has spare doors. |
+| 931 | 7 | `public double latentHeadShortfall()` | The head shortage plan() would see if it were asked right now - for the credit check, and the harnesses. |
+| 946 | 7 | `private double fillableDoors(BuildingsTemplate t, double headShortfall)` | How many of this template's doors the city would actually put somebody in: a studio only a studio-seeker; a family unit a family first and then a studio-seeker the studios have no room for. |
+| 960 | 8 | `private double doorsNeeded(boolean family, double headShortfall)` | Doors one segment is short: households here with nowhere, plus the ones the job market is about to bring, at the segment's own household size. |
+| 970 | 3 | `public ham.citybuildersim.HousingMarket.Forecast forecast()` | The housing forecast the landlords weigh a home on now (KT3), built at this call: what one reading of the city hands every home it weighs; null off the typed market, where a weighing reads none. |
+| 975 | 4 | `public double priceForSegment(BuildingsTemplate t)` | The price the segment this template belongs to is charging. |
+| 988 | 3 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What the city's households would pay for it, not what it would collect if it were full. |
+| 999 | 10 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans, ham.citybuildersim.HousingMarket.Forecast forecast)` | ...on a housing forecast in hand (KT3), or on one of its own with none given. |
+| 1012 | 3 | `public double[] retirementDemandAndCapacity(Game game)` | Housing: demand is people actually living in it. |
+| 1047 | 19 | `public boolean mayRetire(BuildingsTemplate t)` | A residential holding is only sheddable if ITS OWN segment has doors to spare - AND NOBODY IN THE CITY IS SHARING A DOOR THEY DID NOT CHOOSE. |
+| 1068 | 10 | `public long limitSpareRetirement(BuildingsTemplate t, long quantity, double keepAtLeast)` | Every class of a retired structure must come from actual vacant RE titles. |
+| 1080 | 4 | `public String noRetirementReason(boolean distress)` |  |
+| 1087 | 1 | `public double unitsOf(BuildingsTemplate t)` | People, not doors: the measure the spare-capacity rule counts in. |
+
+### THE SCREEN (lines 1089-1163)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1095 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a landlord, whose middle line is its net operating income, before its mortgages. |
+| 1098 | 1 | `public String inputLabel()` |  |
+| 1101 | 1 | `public boolean hasPlantBlock()` |  |
+| 1104 | 59 | `public List<Line> ownLines(Game game)` |  |
+
+### SAVE, RESET, THE REFORM (lines 1164-1243)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1169 | 16 | `protected void saveExtras(Map<String, Double> extras)` |  |
+| 1187 | 18 | `protected void restoreExtras(Map<String, Double> extras)` |  |
+| 1207 | 18 | `protected void resetExtras()` |  |
+| 1228 | 15 | `protected void redenominateExtras(double scale)` | The prices and the per-capacity costs are money; the doors, the weights and the rates are not. |
 

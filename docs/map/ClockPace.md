@@ -1,6 +1,6 @@
 # ClockPace.java - 311 lines · 19 methods · 7 constants · model
 
-`ham/citybuildersim/ClockPace.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ClockPace.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The clock's pace (UP2): how much of each frame the months may take, how often the screen is
 > redrawn and what the redraw cost, and what speed the city is really running at.
@@ -24,7 +24,7 @@
 > the clock's own redraw made, which is counted by what the redraw cost, so a redraw that keeps
 > stalling the city shows).
 
-**Used by (4):** [ClockCheck](ClockCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [UserInterface](UserInterface.md)
+**Used by (5):** [ClockCheck](ClockCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [NewGameCheck](NewGameCheck.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

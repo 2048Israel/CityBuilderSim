@@ -17,10 +17,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * The Credits page's sections: the Earth data's attribution, the nations' attribution, the fonts'
- * and libraries' notices with their licences, the Java runtime's legal folder, Microsoft's runtime
+ * The Credits page's sections: the Earth data's attribution, the nations' attribution, the fonts',
+ * icons' and libraries' notices with their licences, the Java runtime's legal folder, Microsoft's runtime
  * libraries' terms and where the source code is, each read as the exe ships it, and the text of each
- * cut into paragraphs for the screen to draw (CR1, CR1-L, CR1-J). No JavaFX; the page is
+ * cut into paragraphs for the screen to draw (CR1, CR1-L, CR1-J, CRL1). No JavaFX; the page is
  * UserInterface.showCreditsMenu(), which computes nothing of its own.
  *
  * WHY THIS EXISTS. The two attribution files (tools/earth/ATTRIBUTION-2.txt, tools/world/ATTRIBUTION.txt)
@@ -28,7 +28,9 @@ import java.util.stream.Stream;
  * from, CC BY and the SIL Open Font License among them, ask that the credit reach the player, not
  * only a file beside the exe. The page reads the same files the exe ships (pom.xml puts them in the
  * jar as credits/, the fonts' licence is already in fonts/). The libraries' jars omit legal files,
- * so tools/credits holds their upstream release texts, pinned to the dependencies (CR1-L). The Java
+ * so tools/credits holds their upstream release texts, pinned to the dependencies (CR1-L), and beside
+ * them Lucide's licence, whose outlines ui.Icons draws; no jar of Lucide's ships, so nothing else names
+ * it, and until CRL1 the page did not. The Java
  * runtime's notices are not copied into the jar: they are read from the runtime the game runs on,
  * which in the exe is the runtime Build EXE.bat linked, so the page cannot drift from it (CR1-J).
  * There is one source of each text and a page that drifts from the file is not possible.
@@ -52,6 +54,12 @@ public final class Credits {
 
     /** The fonts' licence in full, the SIL Open Font License 1.1 with IBM's copyright line, as it sits beside the fonts. */
     public static final String FONTS = "/fonts/OFL.txt";
+
+    /**
+     * Lucide's licence in full, as its repository states it: the ISC License, then the MIT License of the
+     * outlines it has from Feather. Both ask that their copyright line and notice be in every copy (CRL1).
+     */
+    public static final String LUCIDE = "/credits/lucide/LICENSE";
 
     /** Gson's Apache 2.0 licence, copied from its upstream release because its jar omits it. */
     public static final String GSON = "/credits/gson/LICENSE";
@@ -77,7 +85,7 @@ public final class Credits {
     /** The folder beside the exe that holds the complete corresponding source archives and their README. */
     public static final String SOURCE_FOLDER = "source";
 
-    /** The folder beside the exe that holds a copy of tools/credits, the libraries' and Microsoft's texts. */
+    /** The folder beside the exe that holds a copy of tools/credits, the icons', the libraries' and Microsoft's texts. */
     public static final String LEGAL_FOLDER = "legal";
 
     /** The runtime's legal folder as the exe ships it, beside the exe; the page reads it from java.home. */
@@ -86,6 +94,11 @@ public final class Credits {
     /** The line above the fonts' licence: what the type is, whose, and the licence it is used under. */
     public static final String FONT_NOTICE = "The type is IBM Plex Sans and IBM Plex Mono, Copyright © 2017 IBM Corp., "
             + "with Reserved Font Name \"Plex\", used under the SIL Open Font License, Version 1.1, which follows in full.";
+
+    /** The line above Lucide's licence: which icons are Lucide's, whose they are, and the licences they are used under. */
+    public static final String LUCIDE_NOTICE = "Many of the game's icons are outlines from Lucide (lucide.dev), Copyright (c) 2026 Lucide Icons "
+            + "and Contributors, used under the ISC License. Some of those are Feather's, Copyright (c) 2013-present Cole Bemis, used under "
+            + "the MIT License. Both licences follow in full.";
 
     /** The line above Microsoft's notice and terms. */
     public static final String MICROSOFT_LEAD = "Microsoft's C and C++ runtime libraries, which the Java runtime and OpenJFX's "
@@ -102,7 +115,7 @@ public final class Credits {
 
     /** The page's first section: whose the game is, and that the works below are their authors'. */
     public static final String GAME_NOTICE = GameVersion.NAME + " is " + COPYRIGHT + ". The game's own code, rules, "
-            + "tables, art and words are Jerus's. The data, type, libraries and runtime in the sections below are their "
+            + "tables, art and words are Jerus's. The data, type, icons, libraries and runtime in the sections below are their "
             + "authors' and are used under the licences shown with them.";
 
     /** The page's sections, in order, loaded once; later menu visits do no archive or disk I/O. */
@@ -133,6 +146,7 @@ public final class Credits {
         out.add(new Section("The Earth", EARTH, "data/earth-2-ATTRIBUTION.txt", null, reader.apply(EARTH)));
         out.add(new Section("The nations", NATIONS, "data/world-ATTRIBUTION.txt", null, reader.apply(NATIONS)));
         out.add(new Section("The fonts", FONTS, null, FONT_NOTICE, reader.apply(FONTS)));
+        out.add(new Section("The icons", LUCIDE, LEGAL_FOLDER + "/lucide/LICENSE", LUCIDE_NOTICE, reader.apply(LUCIDE)));
         out.add(new Section("Gson", GSON, null,
                 "Gson, used under the Apache License, Version 2.0, which follows in full.", reader.apply(GSON)));
         out.add(new Section("OpenJFX", OPENJFX, null,

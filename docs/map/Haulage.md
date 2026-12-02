@@ -1,6 +1,6 @@
 # Haulage.java - 1,561 lines · 99 methods · 24 constants · sectors
 
-`ham/citybuildersim/sectors/Haulage.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/Haulage.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Freight's Haulage division: the trucks that carry the city leg of every bulk
 > tonne (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 2,
@@ -56,9 +56,9 @@
 > left. A giant works' arrival shortens its own sector, not the town's. Each
 > sector's share and its standing demand are saved with the rest.
 
-**Uses:** [Good](Good.md) (57), [Sector](Sector.md) (16), [Freight](Freight.md) (14), [Traffic](Traffic.md) (10), [BuildingsTemplate](BuildingsTemplate.md) (10), [InfrastructureManager](InfrastructureManager.md) (8), [Markets](Markets.md) (7), [Sectors](Sectors.md) (5), [GoodsMarket](GoodsMarket.md) (4), [BuildingManager](BuildingManager.md) (3), [JobType](JobType.md) (3), [PriceLevel](PriceLevel.md) (2)
+**Uses:** [Good](Good.md) (57), [Sector](Sector.md) (16), [Freight](Freight.md) (14), [Traffic](Traffic.md) (10), [BuildingsTemplate](BuildingsTemplate.md) (9), [InfrastructureManager](InfrastructureManager.md) (8), [Markets](Markets.md) (7), [Sectors](Sectors.md) (5), [GoodsMarket](GoodsMarket.md) (4), [BuildingManager](BuildingManager.md) (3), [JobType](JobType.md) (3), [PriceLevel](PriceLevel.md) (2)
 
-**Used by (30):** [BondCheck](BondCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [FoodProcessingCheck](FoodProcessingCheck.md), [Forms1900Check](Forms1900Check.md), [Freight](Freight.md), [FreightView](FreightView.md), [FreightViewCheck](FreightViewCheck.md), [HaulageCheck](HaulageCheck.md), [HealthCheck](HealthCheck.md), [HomeRailCheck](HomeRailCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [LandlordPortCheck](LandlordPortCheck.md), [LongPlaytest](LongPlaytest.md), [MapCheck](MapCheck.md), [MaterialsCheck](MaterialsCheck.md), [ProcessingSector](ProcessingSector.md), [RailCheck](RailCheck.md), [RefineryView](RefineryView.md), [ScaleCheck](ScaleCheck.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [TradeBand](TradeBand.md), [TradeBandCheck](TradeBandCheck.md), [TruckRouteCheck](TruckRouteCheck.md), [TruckSchedule](TruckSchedule.md)
+**Used by (31):** [BondCheck](BondCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [CityNeeds](CityNeeds.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [FoodProcessingCheck](FoodProcessingCheck.md), [Forms1900Check](Forms1900Check.md), [Freight](Freight.md), [FreightView](FreightView.md), [FreightViewCheck](FreightViewCheck.md), [HaulageCheck](HaulageCheck.md), [HealthCheck](HealthCheck.md), [HomeRailCheck](HomeRailCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [LandlordPortCheck](LandlordPortCheck.md), [LongPlaytest](LongPlaytest.md), [MapCheck](MapCheck.md), [MaterialsCheck](MaterialsCheck.md), [ProcessingSector](ProcessingSector.md), [RailCheck](RailCheck.md), [RefineryView](RefineryView.md), [ScaleCheck](ScaleCheck.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [TradeBand](TradeBand.md), [TradeBandCheck](TradeBandCheck.md), [TruckRouteCheck](TruckRouteCheck.md), [TruckSchedule](TruckSchedule.md)
 
 ## Sections
 

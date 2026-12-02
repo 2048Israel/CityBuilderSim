@@ -1,6 +1,6 @@
 # DebtStatistics.java - 252 lines · 21 methods · 2 constants · model
 
-`ham/citybuildersim/DebtStatistics.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DebtStatistics.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Household debt as the statistics offices print it, read from the cells (HC2).
 > WHY: the average across everyone hides both debt-free families and struggling holders.
@@ -9,7 +9,7 @@
 
 **Uses:** [Household](Household.md) (6), [CellSpread](CellSpread.md) (6), [HouseholdBalance](HouseholdBalance.md) (4), [PayTier](PayTier.md) (4), [FamilyStructure](FamilyStructure.md) (2), [Bank](Bank.md) (2), [WorkingHousehold](WorkingHousehold.md) (1), [AdultStage](AdultStage.md) (1)
 
-**Used by (7):** [CardCheck](CardCheck.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [HistorySave](HistorySave.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [MoneyWordsCheck](MoneyWordsCheck.md), [ReadPathCheck](ReadPathCheck.md)
+**Used by (8):** [CardCheck](CardCheck.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [HistorySave](HistorySave.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [MoneyWordsCheck](MoneyWordsCheck.md), [PanelBench](PanelBench.md), [ReadPathCheck](ReadPathCheck.md)
 
 ## Enum constants
 

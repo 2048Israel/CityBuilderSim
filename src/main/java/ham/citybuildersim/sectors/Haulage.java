@@ -621,7 +621,7 @@ public final class Haulage {
         fleetOwed -= recover;
         // ...its payroll share of the payroll of the posts Freight owns, not of the dockers' (FR3: Freight.haulagePayroll()).
         double running = freight.haulagePayroll()
-                + freight.haulageShareOf(BuildingsTemplate::getElectricityConsumption) * freight.getElectricityCost()
+                + freight.haulageShareOf(freight::powerBought) * freight.getElectricityCost()
                 + freight.haulageShareOf(BuildingsTemplate::getWaterConsumption) * freight.getWaterCost()
                 + freight.haulageShareOf(BuildingsTemplate::getCashCost)
                         * (freight.getMaintenanceExpense() + freight.getPropertyTaxExpense())

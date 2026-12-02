@@ -439,6 +439,9 @@ public class OutwardInvestment {
 
     public void setPaperDesk(PaperDesk desk) { this.paperDesk = desk; }
 
+    /** The desk it sells to, for a harness that watches every leg the desk buys. */
+    PaperDesk paperDesk() { return paperDesk; }
+
     /**
      * What a dollar of face of the businesses' paper is worth this month (the
      * businesses' book at the curve over its face, DebtManager.firmBookRatio())
@@ -730,22 +733,6 @@ public class OutwardInvestment {
         paperYield = carriesPaper ? saved[at + sectors.length + 1] : 0;
         lifetimePaperBought = carriesPaper ? saved[at + sectors.length + 2] : 0;
         lifetimePaperSold = carriesPaper ? saved[at + sectors.length + 3] : 0;
-    }
-
-    public void reset() {
-        for (String s : Sectors.KEYS) {
-            usd.put(s, 0.0);
-            moved.put(s, 0.0);
-            interest.put(s, 0.0);
-            paper.put(s, 0.0);
-        }
-        lastRate = ForeignAccounts.OPENING_RATE;
-        spread = targetShare = 0;
-        lifetimeOut = lifetimeHome = lifetimeInterest = peakUsd = 0;
-        paperRatio = 1;
-        paperYield = 0;
-        lifetimePaperBought = lifetimePaperSold = 0;
-        startMonth();
     }
 
     /**

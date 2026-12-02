@@ -1,0 +1,201 @@
+package ham.citybuildersim.ui;
+
+import ham.citybuildersim.BuildAdvice;
+import ham.citybuildersim.CareType;
+import ham.citybuildersim.CityNeeds;
+import ham.citybuildersim.EducationType;
+import java.util.ArrayList;
+import java.util.List;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Arc;
+
+/**
+ * The needs sidebar in the real window, with the handles NeedsBarCheck reads and presses (UX4): FrameBench's window, the
+ * sidebar's rows as they are drawn, and the other screens' rings of the same needs.
+ *
+ * <p>WHY. NeedsBar, BuildScreen and ServicesScreen are the interface's own; the harness is the model's package.
+ */
+public final class NeedsBench {
+
+    private final FrameBench f;
+
+    public NeedsBench(FrameBench window) { this.f = window; }
+
+    public static double barWidth() { return NeedsBar.WIDTH; }
+    public static double off() { return NeedsBar.OFF; }
+    public static double ringSide() { return NeedsBar.RING; }
+
+    /** A verdict's colour as a ring is stroked with it. */
+    public static String colour(int level) { return Color.web(BuildScreen.verdict(level)).toString(); }
+
+    /* ----- the bar ----- */
+
+    /** One circle as it is drawn: its row's node, the row's and the ring's boxes in the scene, how much of the ring is drawn, its colour, its word, its figure and its hover, and whether either of them is cut. */
+    public record Drawn(CityNeeds.Circle circle, int node, double[] row, double[] ring, double arc, String colour,
+                        String word, String figure, String tip, boolean cut) { }
+
+    /** The sidebar's box in the scene, or null while it is not shown. */
+    public double[] bar() throws Exception { return f.read(() -> FrameBench.box(f.ui.frame.needs.box)); }
+
+    /** The circles it was last drawn from. */
+    public List<CityNeeds.Ring> rings() throws Exception { return f.read(() -> List.copyOf(f.ui.frame.needs.rings())); }
+
+    /** The circle lit, or null. */
+    public CityNeeds.Circle lit() throws Exception { return f.read(() -> f.ui.frame.needs.lit()); }
+
+    /** The circles drawn lit: their row's ground and the bar at its edge. */
+    public List<CityNeeds.Circle> drawnLit() throws Exception {
+        return f.read(() -> {
+            List<CityNeeds.Circle> out = new ArrayList<>();
+            f.ui.frame.needs.rows.forEach((c, row) -> {
+                if (row.getStyle().contains(Palette.CONTROL) && row.getStyle().contains(Palette.ACCENT)) out.add(c);
+            });
+            return out;
+        });
+    }
+
+    /** The rows as drawn, in the bar's order. */
+    public List<Drawn> drawn() throws Exception {
+        return f.read(() -> {
+            List<Drawn> out = new ArrayList<>();
+            NeedsBar bar = f.ui.frame.needs;
+            for (CityNeeds.Circle c : CityNeeds.Circle.values()) {
+                Region row = bar.rows.get(c);
+                if (row == null || !bar.box.getChildren().contains(row)) continue;
+                Arc[] arc = new Arc[1];
+                List<String> words = new ArrayList<>();
+                boolean[] cut = {false};
+                FrameBench.walk(row, n -> {
+                    if (n instanceof Arc a) arc[0] = a;
+                    if (n instanceof Label l && !l.getText().isEmpty()) {
+                        words.add(l.getText());
+                        cut[0] |= l.prefWidth(-1) > l.getWidth() + 1;
+                    }
+                });
+                Node ring = row.getChildrenUnmodifiable().get(0);
+                javafx.scene.control.Tooltip tip = Kept.tipOf(row);
+                out.add(new Drawn(c, System.identityHashCode(row), FrameBench.box(row), FrameBench.box(ring),
+                        arc[0] == null ? 0 : arc[0].getLength() / -360, arc[0] == null ? "" : arc[0].getStroke().toString(),
+                        words.isEmpty() ? null : words.get(0), words.size() < 2 ? null : words.get(1),
+                        tip == null ? null : tip.getText(), cut[0]));
+            }
+            return out;
+        });
+    }
+
+    /** The longest figure in the bar's own face: {how wide CityNeeds.FIGURE characters are, how wide a row's words may be, the face's size}. */
+    public double[] longest() throws Exception {
+        return f.read(() -> {
+            Label[] last = new Label[1];
+            FrameBench.walk(f.ui.frame.needs.rows.get(CityNeeds.Circle.STREETS), n -> { if (n instanceof Label l && !l.getText().isEmpty()) last[0] = l; });
+            javafx.scene.text.Text t = new javafx.scene.text.Text("0".repeat(CityNeeds.FIGURE));
+            t.setFont(last[0].getFont());
+            return new double[] {t.getLayoutBounds().getWidth(), ((Region) last[0].getParent()).getWidth(), last[0].getFont().getSize()};
+        });
+    }
+
+    /** What the land office's head takes of the ground while it is out: {down, in from the side}. */
+    public double[] headRoom() throws Exception { return f.read(() -> new double[] {map().headRoom(), map().sideRoom()}); }
+
+    private MapView map() { return f.ui.landScreen.mapView(); }
+
+    /** The map's picture: the canvas, with its key and its three cards over it - the key (0), the buying card (1), a nation's (2) and the hover's (3) - in the scene; null where not shown. */
+    public double[] over(int which) throws Exception {
+        return f.read(() -> {
+            return FrameBench.box(map().overCanvas().get(which));
+        });
+    }
+
+    /** The pointer moved over the map, so many px left of its right edge and down the picture at such a part of its height. */
+    public void point(double fromRight, double part) throws Exception {
+        f.act(() -> {
+            javafx.scene.canvas.Canvas c = (javafx.scene.canvas.Canvas) f.canvas();
+            double x = c.getWidth() - fromRight, y = c.getHeight() * part;
+            javafx.event.Event.fireEvent(c, new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_MOVED, x, y, x, y,
+                    javafx.scene.input.MouseButton.NONE, 0, false, false, false, false, false, false, false, false, false, true, null));
+        });
+    }
+
+    /** The land office's "Select every offer", pressed: how many offers its card then holds. */
+    public void pickEvery() throws Exception { f.act(() -> map().selectAll()); }
+
+    /** A circle clicked as the mouse does. */
+    public void click(CityNeeds.Circle c) throws Exception { f.act(() -> FrameBench.click(f.ui.frame.needs.rows.get(c))); }
+
+    /** The page the click should open: the door's name. */
+    public String door(CityNeeds.Circle c) throws Exception {
+        return f.read(() -> {
+            for (CityNeeds.Ring r : f.ui.frame.needs.rings()) if (r.circle() == c) return NeedsBar.pageWords(r);
+            return null;
+        });
+    }
+
+    /** The page on show, as a door's name: its path's crumbs, a ring of Build's and a screen's own first page left out. */
+    public String page() throws Exception {
+        return f.read(() -> {
+            StringBuilder s = new StringBuilder();
+            for (Frame.Crumb c : f.ui.frame.path()) s.append(s.length() == 0 ? "" : " › ").append(c.words());
+            return s.toString();
+        });
+    }
+
+    /** The ring the Build category last opened is on, or null for one with no rings. */
+    public BuildAdvice.Measure measure() throws Exception {
+        return f.read(() -> {
+            BuildAdvice.Category c = BuildAdvice.category(f.ui.buildScreen.buildCategory);
+            List<BuildAdvice.Measure> measures = c == null ? List.of() : BuildAdvice.measuresOf(c.name());
+            return measures.isEmpty() ? null : f.ui.buildScreen.measureOn(c, measures, all());
+        });
+    }
+
+    /* ----- the same needs on the other screens ----- */
+
+    /** A ring of another screen: its figure, how much of it is drawn, its colour and the words under it. */
+    public record Seen(String figure, double arc, String colour, String words) { }
+
+    private List<CityNeeds.Need> all() { return CityNeeds.measure(f.ui.game, SummaryScreen.WORDS); }
+
+    /** Build's ring of a measure. */
+    public Seen build(BuildAdvice.Measure m) throws Exception {
+        return f.read(() -> {
+            BuildScreen.RingWords w = f.ui.buildScreen.ringWords(m, all());
+            return new Seen(w.figure(), w.arc(), Color.web(w.tone()).toString(), w.shortLine());
+        });
+    }
+
+    /** The need a Build category's tile shows, or null while it shows its tick. */
+    public CityNeeds.Need tile(String category) throws Exception { return f.read(() -> BuildScreen.tileNeed(category, all())); }
+
+    /** Services' ring of a care; of NONE, death care's. */
+    public Seen care(CareType care) throws Exception {
+        return f.read(() -> {
+            ServicesScreen.CareWords w = care == CareType.NONE ? f.ui.servicesScreen.deathWords(all())
+                    : f.ui.servicesScreen.careWords(care, all());
+            return new Seen(w.ring(), w.arc(), Color.web(w.tone()).toString(), w.caption());
+        });
+    }
+
+    /** Services' ring of a school. */
+    public Seen school(EducationType t) throws Exception {
+        return f.read(() -> {
+            ServicesScreen.SchoolNode w = f.ui.servicesScreen.schoolNode(t, all());
+            return new Seen(w.ring(), w.arc(), Color.web(w.ringTone()).toString(), w.line1() + " " + w.line2());
+        });
+    }
+
+    /** Services' figure of a utility, "power" or "water" (a bar, with no ring of its own: its arc is NaN). */
+    public Seen utility(String key) throws Exception {
+        return f.read(() -> {
+            for (ServicesScreen.UtilityRow w : f.ui.servicesScreen.utilityRows(all())) {
+                if (w.key().equals(key)) return new Seen(w.figure(), Double.NaN, Color.web(w.tone()).toString(), w.figureWords());
+            }
+            return null;
+        });
+    }
+
+    /** The need a Services system's dot shows. */
+    public CityNeeds.Need system(String area) throws Exception { return f.read(() -> ServicesScreen.areaWorst(area, all())); }
+}

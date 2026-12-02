@@ -9,6 +9,19 @@ adds its line here, not in `CLAUDE.md`.
 
 
     src/main/java/ham/citybuildersim/
+        Alerts.java                every open condition the game warns of, one entry a kind (38), its state, figure and steps, the page that mends it, and what the player has put away: measure() reads the city, takeMonth() moves the standings, view() is the row (UX3)
+        AlertsCheck.java           one mark a kind, bad before warnings, eight then +N, a dismissed alert out while its figure holds and back a step worse or twelve months on, gone when its condition clears, the dismissed set through a save, and each kind caused on a founded city (UX3)
+        NeedsBarCheck.java         the needs sidebar (UX4): every kind's verdict from nothing met to three times over (its ring, colour and word agreeing, never "served" under a short ring nor red from 100%), the eleven circles on a town and on caused needs, and in the real window at 1,920 and 1,536 the bar's rows, hovers, clicks and lit circle, clear of the zoom, the map's key and its cards, the same need on Build and Services, and still through a month
+        BooksPanelCheck.java       Sectors and Government in the panel (UX10): the list's order, red and fold, every Government headline the sum of the rows under it, a deficit never green, the strip's GDP to Output, one banner and one way to Investors, and nothing past its card, cut or over another on any page of either, folds open, in the real window (ui.BooksBench)
+        PanelPagesCheck.java       People, Household money, Services, Infrastructure and the land office in the panel (UX9): every page of the four tabs in the real window, nothing past its side, cut or under its size, then each page's figures against the model's, the books whole, a page with nothing built one line, one build action, the alarms in the first row, and a click on an offer on the map (ui.PanelBench)
+        FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
+        Borrowing.java             the model behind the borrow screen (UX15): the ask, what is on offer and why not, the presets, the terms and moneys with their rates, the one quote (Game's), what it does to the city (its debt, debt to GDP, rate, rating and cash the moment after), and the one door that books the quote shown and nothing else
+        BorrowCheck.java           that model: every option's quote Game's own, what it says the quote does what the books say after, every option issued to the cent, a stale quote booking nothing, each preset its getter's, what is not on offer saying why, the months after closing in the money audit
+        BorrowScreenCheck.java     the borrow screen in the real window: every tile, term and money pressed on the page (panel and wide) and the ticket and quoted line for line as Game quotes it, the button booking what is shown, the doors between the two, a quote that moved refused, where each stands at three window sizes
+        FinancesPanelCheck.java    Finances' pages in the panel and the wide sheet (UX11), in the real window: every page's headline figures against the getter and the row each must equal, the tables' rows and totals, the fund's chart against the return over it, debt service's one measure, the rates' names, settings as settings, the doors first, a table not written for
+        MapBuildings.java          what the map says of a building and which buildings a page lights (UX5): whose a kind is, a card's figures, the sets - a sector's works, a system's kinds, a need's, one kind's - off the model's getters, read-only
+        MapHooksCheck.java         the map's hooks (UX5): whose each kind is, the card's figures against the getters, what stands where against the painter plot for plot, a click on every kind the window's map draws (ui.MapBench), the card's closing, a set lit and nothing else, the pages' and the needs' sets, the key's fold
+        OpeningPoliciesCheck.java  the opening policies (FO2): the popup on a founding by Found and by Enter, its cards the PROMISES pages' word for word, promises set and started against the same set on the pages, a skip against newGame() save for save, nothing of the last city, a save before the first press, still at 1,536 and 1,920, in the real window (ui.OpeningBench)
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
         TownGridCheck.java         power for a small town: the POWER row at the lesser of plants and wires, the 5 MW unit ordered as a town grows past 10 MW, the grid units' posts at the load, the months on the way at the site's pace, and the money audit over them (ASH1)
@@ -16,6 +29,8 @@ adds its line here, not in `CLAUDE.md`.
         WaterPowerCheck.java       the water priced at its margin works' power, its bills once and its save, PW1-L's licence power and PW1-G's recipe surplus (PW1-W)
         PowerPlantsCheck.java      the oil, diesel, turbine, biomass and solar rows and the refigured coal and wind: the study's figures, the sun's hours, each fuel bought once, the cooling gate, the build-time floor and each row from its year (PW2)
         PowerPlanCheck.java        the power planner: the south's season and the sun by place and rack, the credit falling with its share, the firm supply, the reserve test by slice, wind never passing it, the spread and an order's ground assembled (PW3)
+        PowerDraw.java             a building's power draw at an activity (PL1): the standing share of each sector's draw that no output moves (MECS 2022, CBECS 2018, the DOE's mining study, ACEEE) and the rest in proportion to what it makes; the activity is Sector.settleActivity()'s
+        PowerDrawCheck.java        PL1: one works staffed then idle to 1e-9 (its draw, the load, the bill), a refinery's units and a coal preparation plant, a works' surplus and its high voltage share, staffing, a brownout, the planned load, the electrolysers' saving, every held figure against its bare reading over played months, the save
         CityBuilderSim.java        launcher (deliberately not an Application subclass; stays here for the jar's main class)
         Game.java                  the month, the seam every system meets at; over 17,000 lines, 45 banner sections
         Motoring.java, LuxuryCounter.java, Offending.java, CityBasket.java
@@ -32,6 +47,9 @@ adds its line here, not in `CLAUDE.md`.
                                    Copper Refining's Scrap Copper Refineries buy the same way at 70% of
                                    COPPER_SCRAP's export price before they bid for scrap -
                                    CopperRefiningCheck and LongPlaytest hold it
+        OutlivesTheCity.java       the annotation a field of Game carries when the next city finds it (NGR1, 2026-11-30):
+                                   every other field is put back by Game.forgetTheCity() as a city is founded or loaded, and
+                                   NewGameCheck 17-18 hold it
         SimulationEngine.java      the order the month runs in (200 lines - read it whole)
         Sector.java / Sectors.java the template every business extends, and the registry
         CopperBufferCheck.java     CPB1's empty-yard refinery regression: no feed for an undemanded
@@ -43,6 +61,9 @@ adds its line here, not in `CLAUDE.md`.
         GroundInputCheck.java      NG1: a works the ground limits buys the inputs of what its ground
                                    gives - iron diesel, coal diesel, leach acid, a gold mill's acid and
                                    diesel - none on worked-out ground, ample ground kept to the bit, held vans in HELD
+        MarketClearCheck.java      MKR1: a market whose offers cover the bids fills each whole and imports
+                                   nothing to the bit - a bid whose old share x * fill / bid is a step low, the
+                                   city's, a sector's, the lone seller's, two sellers'; the short fill pro rata
         HousingDoorCheck.java      HN1's landlords at the lender's door: the ensemble's AUTO2 seed 12
                                    played to m500, no landlord whose till buys one of the homes the
                                    plan passed held with none, and LongPlaytest's homeless watch
@@ -62,6 +83,15 @@ adds its line here, not in `CLAUDE.md`.
                                    placements before soft preferences, equivalent ties split pro rata
         HousingMarket.java         one monthly quote and clearing, explicit emergency sharing, class asks
                                    and actual trades, saved flows, and one-count attainable builder income
+        HomeLoan.java              HO1's mortgage policy and the region kernel: down payments, the financed premium,
+                                   GDS/TDS/stress and the full cash test, and the closed-form shares of a cell each
+                                   home's thresholds admit (income and savings independent, the approximation)
+        HomeMarket.java            HO1's one month of buying and selling homes: charges, quotes and V_L, seller
+                                   cohorts (estate, outbound, default) in lots, the closing in aggregate, the common
+                                   accounts' ownership shares, and what is saved; no person, home or loan has a record
+        HomeContracts.java         the owners' loans by contract: one month's loans of a kind, rate and amortization, what a
+                                   dollar first lent on each owes and pays; held by every position that carries it, saved
+        HomeMarketCheck.java       HO1: sections 1-42, from the annuity to sixty-six months of a trading city's books
         HousingChoiceCheck.java, HousingMarketCheck.java
                                    caused choice, rent, budget, construction and native continuation proofs;
                                    actual historical/present-day catalogue report and integrated profiles
@@ -144,6 +174,8 @@ adds its line here, not in `CLAUDE.md`.
                                    its own rule (the households, the firms, the world, the bank), the one
                                    clearing yield, capped or Fill it; the tally of the sales booked (D33);
                                    a cap as the save keeps it (docs/studies/spec-city-debt.md 4; AuctionCheck)
+        IssueCapCheck.java         ASH4-A: one issue of the city's paper takes at most a quarter of the households' spare (Auction.MAX_SPARE_IN_ONE_ISSUE) - each cell's payment through the production sale and settle, the rest to the other bidders and the short sale as before, a small issue to the bit as on main, the bidders read bare after every writer, and the cap counted in a played city
+        HeldQuotesCheck.java       AP10: the auctions, bidders and orders one reading of the advice holds (WorksValue, THE QUOTES HELD FOR ONE READING) are the bare ones to the bit and go at its end; a households' cap that cannot bind reads no table (Auction.Dearest)
         YieldCurve.java            the city's curve (0.8.15, batch CD1; docs/studies/spec-city-debt.md 3): a
                                    discount factor for every month to fifty years, the forward the dial the
                                    market expects plus the credit spreads, compounded, with the term
@@ -179,7 +211,13 @@ adds its line here, not in `CLAUDE.md`.
                                    the builders expand at, and the city could staff, is built off the top
                                    of the builders' whole month, with that death care beside it at one
                                    priority (BuildingManager, THE BUILDERS' OWN DEPOTS FIRST;
-                                   BuildersFirstCheck holds it on a fixture that causes the stall)
+                                   BuildersFirstCheck holds it on a fixture that causes the stall); and
+                                   since SW2 (2026-11-30), while water is short and the player has set no
+                                   order, the city's water works that would cover it come next, out of the
+                                   city's share (BuildingManager, THE WATER WORKS FIRST WHILE WATER IS
+                                   SHORT; WaterFirstCheck holds it on a town it keeps short)
+        WaterSettled.java          the city's water as its last month settled it (SW2): what that rule reads, struck
+                                   once the month's services settle, saved, and moved by nothing else
         BuildersShort.java         the builders short (FC1, 2026-11-02): the premium every order's work pays as the
                                    queue outgrows what the repairs leave the sites, and the foreign contractor that
                                    takes the orders at twice the price once they leave none, builds the builders'
@@ -218,10 +256,13 @@ adds its line here, not in `CLAUDE.md`.
                                    holds it
         CityNeeds.java             NEEDS YOU, measured (0.7.24): everything with a lever against its own line,
                                    in the panel's order - moved out of ui/SummaryScreen whole, so the left
-                                   panel, the header's "Needs you" chip and the Build overview read one list;
+                                   panel, the header's "Needs you" chip (both gone with UX3: the alert row reads it
+                                   through Alerts) and the Build overview read one list;
                                    and SERVED (0.7.41), the one verdict every service gauge is read by -
                                    supply over demand, its lines turned over; since 0.7.106 a care row's
-                                   supply the staffed beds less the priced out
+                                   supply the staffed beds less the priced out; since UX4 every kind's
+                                   (met()), the eleven circles of the needs sidebar (rings()) and the one need
+                                   that speaks for a group (least())
         BuildAdvice.java           the Build tab's categories and measures, each measure's figure before and
                                    after an order by the model's own arithmetic, and the rule behind the
                                    overview's WHAT WOULD HELP MOST (0.7.24; since 0.7.51 priced with its
@@ -262,7 +303,9 @@ adds its line here, not in `CLAUDE.md`.
                                    it stands on its typed field, how its sector's planner weighs it on its
                                    whole cost with its lorries (the investors' "this one:" its gate), its
                                    own power, the old metal a yard buys, who here buys what it makes, a
-                                   crew's E - and the nine industries' pages' chain (chainLines()); pure -
+                                   crew's E - and the nine industries' pages' chain (chainLines()); since
+                                   UX7 its group's supply, what is on site by who pays, whether the city
+                                   needs or can staff one, and the most per $ of those that pay; pure -
                                    BuildCardCheck holds it
         SectorFlow.java            one business's month as a flow (0.7.30): each good in and out, its units off
                                    the production rows and its money off the statement, the plant's six
@@ -366,6 +409,14 @@ adds its line here, not in `CLAUDE.md`.
                                    the playtest's way for five years - the rent over its target at 1901's
                                    wages, the diploma posts beyond the workers, the exporters' staffing
                                    gate, nobody arriving, and the treasury owing nothing
+        FoundingSchools.java       the schools and the faculty a city is founded with (EDU2, 2026-11-30;
+                                   docs/queue/EDU2-notes.md): none, 1900's or today's, an endowment as the
+                                   founding care is, sized by Education's THE FOUNDING SCHOOLS dials, read
+                                   by BuildingManager's places and Game.foundingFaculty(), saved by name
+        FoundingSchoolsCheck.java  each preset both ways against a twin without them, the endowments, a
+                                   school built beside them, what they teach and charge, the faculty's
+                                   posts, the save and an older one, and the first university not listed
+                                   for them
         Equipment.java             a piece of equipment a template carries (R1, 2026-11-05; research-design
                                    2.1-2.2): its id, since (a year, or a catalogue code: since R2 known
                                    from its entry's month in research.json),
@@ -836,14 +887,21 @@ adds its line here, not in `CLAUDE.md`.
                                    and MARGIN round them, owned ground with nothing built on it left out
                                    - at the least whole number of plots a pixel that holds it, its pixels
                                    the far nodes (MapTiles.nodePixels()) from the district pictures, and
-                                   what a click opens the expanded map on; pure - ui/MiniMap draws it,
-                                   MapCheck 12 holds it
+                                   what a click opens the expanded map on; pure - ui/MiniMap drew it until UX2
+                                   took the stamp away, and its frame still opens the map on the built-up
+                                   ground (UserInterface.openMapOn(), Infrastructure's map links); MapCheck 12 holds it
         DepositMarks.java          the deposits the land office's map marks zoomed far out (batch LM1,
                                    2026-11-11; Jerus: "super hard to find resources"): each resource's
                                    mark, the deposits found for a box twice the view and kept until it
                                    leaves it, thinned to the one with most sites in each ICON_PX square,
                                    none past ICON_CELLS_MOST cells across; pure - ui/MapView draws the
-                                   icons, MapCheck LM1 holds it
+                                   icons, MapCheck LM1 holds it; since MWT1 (2026-11-30) the world's part
+                                   is read by the map's worker and drawn when it is there (Away, Near)
+        EarthMemory.java           what the Earth's data and worlds keep in memory, looked up with no lock,
+                                   and the ceiling that none of their locks is held under (MWT1)
+        MapWaitCheck.java, ui/MapWaitBench.java
+                                   the map never waits for the Earth's picture (MWT1): reads held as
+                                   long as the check needs, the order of events judged and no time
         CityRuns.java              the city's highways and railway (0.7.89): laid city-wide, month by
                                    month, on corridors from the founding site's lines - straight by
                                    preference, never moved, the newest end taken first - with the
@@ -955,11 +1013,20 @@ adds its line here, not in `CLAUDE.md`.
                                    share), StatementView.java (0.7.74: SectorStatements' rows set as an
                                    accountant sets them, and the Summary | Statement switch the sector pages
                                    and the bank's share), Ladder.java (every dial, since 0.7.6), Palette.java (the colours, and
-                                   its nested Fonts, which loads IBM Plex since 0.7.21), Icons.java, and
+                                   its nested Fonts, which loads IBM Plex since 0.7.21), Icons.java (the outlines),
+                                   BuildingLook.java (UX6: a building's icon and colour, asked in one place; UX1's families), and
+                                   the Build tab's (UX7, 2026-12-01): BuildTiles.java (a category's page without drawing it - families,
+                                   groups, a tile a building with the city's count told from the market's, marks, filters, sorts;
+                                   BuildCardCheck 16), BuildPanel.java (the page in the panel: the categories, the tiles, the one card
+                                   at the foot), BuildCatalogue.java (the page opened wide: every kind in one sortable table) and
+                                   PlaceGhost.java (the kind being placed over the map: "fits" or why not, a click orders one), and
                                    FoundingScreen.java (New city's page, 0.7.10, one panel since 0.7.21, two
                                    columns on the real Earth since 0.7.121 - its globe and the founding card,
                                    EarthSite's, the globe the map's own since 0.7.135 (GlobeFrame,
-                                   GlobePicture); the record it fills is Founding.java), and ConstructionScreen.java (the Build
+                                   GlobePicture); the record it fills is Founding.java), and OpeningPolicies.java
+                                   (FO2: the popup after it, the PROMISES pages' own cards staged before the
+                                   first month, Start or Skip) with OpeningBench.java (the real window from its
+                                   main menu for OpeningPoliciesCheck), and ConstructionScreen.java (the Build
                                    tab's construction page, 0.7.22), and TimeChart.java (City History's
                                    charts, 0.7.23: pan, zoom, ranges, an overview, named crises, the
                                    decision flags, full screen), and FundScreen.java (the city's fund as a
@@ -984,11 +1051,50 @@ adds its line here, not in `CLAUDE.md`.
                                    and ZoningScreen.java (Policy's fifth
                                    area, Zoning, 0.7.109: PolicyScreen dispatches the area to it and keeps
                                    the staged set and the tray), and ResearchScreen.java (Policy's sixth,
-                                   Research, R5: the Found page, its timeline a picture of kept dots; R3b: the Overview and Funding pages, the hub's sixth card), and MiniMap.java (the minimap, 0.7.134: a
-                                   stamp of the city at the rail's foot above Menu, its preview on hover,
-                                   the land office's map over the window on a click; MiniMapFrame's
-                                   arithmetic; since 0.8.27, batch UP3, the stamp and the preview from
-                                   kept nodes, a picture begun at most every STAMP_EVERY_MS), and
+                                   Research, R5: the Found page, its timeline a picture of kept dots; R3b: the Overview and Funding pages, the hub's sixth card), and Frame.java (UX2, 2026-11-29: the window's frame - the city's map as the ground under
+                                   every page, the 560 px panel beside the rail, the wide sheet over the dimmed map, the path
+                                   line on top, Esc and the number keys, the zoom in the map's gutter; the rail's minimap,
+                                   0.7.134 to UX2, went with it, MiniMapFrame's arithmetic staying for the map) with
+                                   FrameBench.java (the real window at 1920x1080 for FrameCheck, the frame read and pressed
+                                   from outside), and MapCards.java (UX5: the clicked building's card and the lit set's legend over
+                                   the ground, the pages' sets, "On the map") with MapLit.java (the set drawn over the map's own
+                                   picture: outlines, tiles past 4,000 boxes, districts far out) and MapBench.java (the map clicked
+                                   and read in FrameBench's window for MapHooksCheck, UiSteadyCheck and the pictures), and NeedsBar.java (UX4, 2026-11-30: the needs sidebar at the window's right
+                                   edge - eleven circles, words and figures, CityNeeds.rings(), each need's one verdict as
+                                   Build's and the Services rings read it - the circles alone in the gutter under the wide
+                                   sheet) with NeedsBench.java (its handles, and the other screens' rings, for
+                                   NeedsBarCheck), and HeadlineRow.java and HeadlineTile.java (UX2: the strip's
+                                   figures, out of UserInterface; a figure's line yields to the tooltip when the
+                                   row lacks the room, as at the laptop's 1,536 window), and AlertRow.java (UX3: a
+                                   mark per open warning under the strip, red before amber, eight and then "+N", its
+                                   card under the pointer; beside the panel, or in the wide sheet's path line) with
+                                   AlertsScreen.java (the panel a mark opens: one alert with its figure, its two years
+                                   against its steps, what to do and "Dismiss until it worsens"; the open, the dismissed
+                                   and the history lists), and PanelPieces.java (UX9: a panel page's tabs, figures, rows and
+                                   "open wide" line, one drawing of each; the pages of People, Household money, Services,
+                                   Infrastructure, Freight and the land office have a form each for the panel in their own
+                                   screens' classes, beside the wide one) with PanelBench.java (the four tabs in the real window
+                                   for PanelPagesCheck), and SectorPanel.java and GovernmentPanel.java
+                                   (UX10, 2026-12-01: the Sectors tab's list and a business's head and balance sheet, and the
+                                   Government tab's figures, walk and lists, in the panel; every card else is SectorScreen's
+                                   and GovernmentScreen's own at the panel's width, StatementView.narrow() and narrowNow()
+                                   saying which) with BooksBench.java (the two tabs in the real window for BooksPanelCheck:
+                                   their words, doors, and what runs out, is cut or is written over), and
+                                   BorrowScreen.java (UX15: Finances > Borrow, one amount, one term, one click - the
+                                   presets, the terms as bars, every kind by its icon, home or abroad and the money,
+                                   the rarer settings under More; its quote docked over the map beside the panel, or the
+                                   wide page's second column) with BorrowTicket.java (the same ask and quote as one strip
+                                   over the map: what the console's Borrow opens, UserInterface.openBorrowTicket()) and
+                                   BorrowBench.java (both in the real window, read and pressed, for BorrowScreenCheck),
+                                   and FinanceFigures.java (UX11: each Finances page's headline figures, once, with the getter
+                                   behind each, drawn by the panel and the wide sheet alike), FinancesPanel.java (a Finances
+                                   page's frame in the panel: the figures in a row, its pages, what is behind Wide),
+                                   SheetTable.java (the wide sheet's table: a first column that stays, columns in groups,
+                                   shaded rows, a totals row, rows that are doors), FinanceSheets.java (the tables of it
+                                   Finances has: the bonds, the fund's holdings and activity, a line's months),
+                                   Settings.java (a setting as a list of rows with a mark, never chips that look like tabs)
+                                   and FinancesBench.java (the pages in FrameBench's window, for FinancesPanelCheck),
+                                   and
                                    CapChips.java (0.8.17, batch CD2: the highest yield a
                                    sale takes as three chips and a yield box - fair plus a point, a yield
                                    named, or Fill it - one for each cap: Borrow's, the rollover's,
@@ -1013,7 +1119,7 @@ adds its line here, not in `CLAUDE.md`.
                                    MapView.islandChips(); public so tools/ChipRender draws the same plate
                                    over a hatch for review), and ToastRoom.java (TS1: the page's foot
                                    takes a bottom padding as tall as the toasts while one shows and gives
-                                   it back, the scroller keeping its pixel offset; ToastCheck lays the
+                                   it back, the place held in pixels (Kept.Places); ToastCheck lays the
                                    same nodes out on a scene of its own). The model never imports it.
         *Check.java                144 harnesses, each a main() with static helpers
         HouseholdFlowCheck.java    HS1's money follows people: each flow's stocks to the cent, the estates, the leavers, a real run
@@ -1023,7 +1129,8 @@ adds its line here, not in `CLAUDE.md`.
                                    fonts' OFL notice read from the jar, as the exe ships them, and cut into paragraphs for the
                                    screen (UserInterface.showCreditsMenu(), from the title screen and the Esc menu); no JavaFX
                                    (CR1-L: Gson and OpenJFX; CR1-J: the Java runtime's runtime/legal read from the image it runs on,
-                                   Microsoft's Visual C++ runtime terms, and source/README.txt for the two source archives beside the exe)
+                                   Microsoft's Visual C++ runtime terms, and source/README.txt for the two source archives beside the exe; CRL1: Lucide's
+                                   licence, the icons')
         CreditsCheck.java          the page held to the files: every ATTRIBUTION copy in Build EXE.bat is a section whose text is
                                    the file exactly, the fonts' notice over OFL.txt in full, a missing file named beside the exe,
                                    the paragraphs losing no line, and both files saying "Credits page"
@@ -1043,6 +1150,11 @@ adds its line here, not in `CLAUDE.md`.
                                    value times the D$'s move from the rate it was last valued at, booked at the reprice below the
                                    operating lines, taken out of the bridge as not cash and out of the cash rules, saved and
                                    reloaded; the D$ made to fall and rise 10% by ForeignAccounts.pinRate() before the press
+        BondPremiumCheck.java      the bank's purchased bond premiums carried (BPM1): a line reopened at a premium past the
+                                   bank's own discount carried at cost, no capital loss, the yield lot by lot by the interest
+                                   method, maturity, the call (to the first call, whole when callable), the buyback and the
+                                   central bank's sale, the four desks at cost, the bridge and audit to the cent, a save, the
+                                   held pair, and CBK3's ZERO_HOT seed 4 replayed on the ensemble's founding
         DebtMoneysCheck.java       the city's paper in any of the eight moneys (batch CD8): a euro bond and a yen bill each priced
                                    on its money's curve (its bank's policy rate, the country premium, the term premium), kept in
                                    its own money and read in D$ at the month's rate, its coupons paid, revalued, bought back,
@@ -1063,7 +1175,7 @@ adds its line here, not in `CLAUDE.md`.
                                    and on a played town; the default run's defence never reaches the bound
         AllChecks.java             the runner; its HARNESSES list is the registry - a harness not in it does not run;
                                    since TM1 it hands -Dcbs.timing to each harness and --timing runs the timing ones;
-                                   since SP1 three at a time (PARALLEL), each JVM under -Xmx HEAP_MB
+                                   since SP1 three at a time (PARALLEL), each JVM under -Xmx HEAP_MB, ended at once when it runs out (KTO1)
         Timing.java                the one helper every timing assertion goes through (TM1, 2026-10-18): under
                                    -Dcbs.timing=soft a figure over its budget says SOFT and is not counted, so
                                    two batches' suites check side by side; TimingCheck holds it
@@ -1117,7 +1229,7 @@ adds its line here, not in `CLAUDE.md`.
                                          tools/world/measures.py and read by WorldMeasures; and land-2024.json,
                                          each nation's land a hectare (WN5), made by tools.LandTable from
                                          tools/world/land.tsv and read by LandFactors
-    tools/credits/                       the libraries' notices the jar carries under credits/ (CR1-L), Microsoft's VC++ and SDK terms
+    tools/credits/                       the libraries' notices the jar carries under credits/ (CR1-L), Lucide's licence (CRL1), Microsoft's VC++ and SDK terms
                                          and our notice (CR1-J), sources.properties their provenance, source-archives.properties
                                          the OpenJFX, Temurin and temurin-build archives pinned by version and SHA-256 (CR1-J)
     tools/earth/                         E0's pipeline that bakes earth-1.bin (Python, outside the game; the file
@@ -1176,6 +1288,13 @@ adds its line here, not in `CLAUDE.md`.
                                          origin has its ship file (--ship, the orchestrator's: GP1, 2026-10-27),
                                          or a line of a file matches (--line); --for MIN gives up after so long
                                          (BP1, 2026-10-24)
+    tools/check-box.sh                   batch-check.sh's suite, pick or names on the gate box while it is free: the tree
+                                         as it stands goes there, the verdict and logs come home; a job that comes stops
+                                         it; --reserve and --release keep new ones off (GB7, 2026-11-29); --status says what runs there (GB8)
+    tools/check-box-selftest.sh          every way in, on a faked box and here: one verdict; the box's order, its failures
+                                         and what a stopped run leaves; run on both machines after a change (GB7)
+    tools/gate-id.sh                     the first word of a call to gate.sh or gate-box.sh: a batch's id (its branch on origin,
+                                         or its ship file) or the usage and no run opened here or there (GB8, 2026-11-30)
     tools/bus.sh                         the one way to MemWatch's bus: cbs-bus ($CBS_BUS, else MemWatch's own),
                                          nothing where there is none, exit 0 always (BW1, 2026-11-18)
     tools/ship-selftest.sh               ship.sh run against a throwaway local origin with a stub batch-check.sh, so
@@ -1203,3 +1322,8 @@ same model through Kept and Ladder on Policy and the central bank page.
 `BankRulesCheck.java` causes collateral and stable-funding limits, tighter
 credit controls, missing-key defaults and actual save/load round trips; its
 optional evidence mode plays only a fresh copy of the supplied autosave.
+Its sections 3f to 3h (WM1) reprice the window's collateral after its last settle
+by a peg's break, the dollar debt's revaluation and a rate rise, and show the
+playtest's audit judging the window under the settle that struck it and the
+margin call at the settle that makes it (`LongPlaytest.WindowWatch`, read through
+`CentralBank.windowProbeForTest`), and flagging one lent past it or never made.

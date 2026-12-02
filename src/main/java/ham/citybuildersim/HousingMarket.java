@@ -181,6 +181,8 @@ public final class HousingMarket {
         if(!active())return null;
         var inventory=game.getBuildingManager().getHousingInventory();double family=0,compact=0,homes=0,children=0,adults=0;
         Map<String,Boolean> familyCells=new HashMap<>();for(var d:demand)familyCells.put(d.key(),d.children()>0);
+        // HO1: the households that own their home live in it, a door of their own that is no slot and none of Real Estate's stock: housed, in their own class, where the cap below counts doors.
+        double housedOwners=0;for(var stock:inventory.stock())housedOwners+=inventory.occupied(stock.key(),HousingInventory.Owner.HOUSEHOLD);
         for(var stock:inventory.stock()){
             var c=classes.get(stock.key());if(c==null||!c.available)continue;
             double owned=inventory.owned(c.key(),HousingInventory.Owner.REAL_ESTATE);homes+=owned;
@@ -212,7 +214,7 @@ public final class HousingMarket {
         double seeking=demand.stream().mapToDouble(HousingChoice.Demand::count).sum();
         // The approach ramp measures physical crowding; affordability already has its own migration pull.
         // Counting only paid leases here would freeze an empty founding city's workers out of its vacant homes.
-        return new FamilyModel.Room(family,compact,0,seeking,Math.min(homes,legacy.withADoor),arrivalProjection?(arrivalsNeedFamily?1:0):incoming>0?parents/incoming:legacy.withDependants,
+        return new FamilyModel.Room(family,compact,0,seeking,Math.min(homes+housedOwners,legacy.withADoor),arrivalProjection?(arrivalsNeedFamily?1:0):incoming>0?parents/incoming:legacy.withDependants,
                 arrivalProjection?1:incoming>0?heads/incoming:legacy.peoplePerHousehold);
     }
     public double price(HousingInventory.Key key) { ClassState c=classes.get(key);return c==null?0:c.ask; }
@@ -237,6 +239,9 @@ public final class HousingMarket {
         double totalBasis=0;
         Map<Integer,Double> carry=new HashMap<>();
         Set<HousingInventory.Key> opening=new HashSet<>();
+        // RES4: the forms with a structure standing, the ones Parking holds a pool for (Parking.allocate() on the same stock rows).
+        Set<Integer> standing=new HashSet<>();
+        for(var s:bm.getHousingInventory().stock())if(s.structures()>0)standing.add(s.key().recipe());
         for(BuildingsTemplate t:bm.getTemplates()){
             if(!re.key().equals(t.getSector()))continue;
             // The capital a landlord's gross yield is struck on is the home's market value, the base its repairs and property
@@ -246,9 +251,14 @@ public final class HousingMarket {
             double land=em.housingLandValue(t);
             double full=structure+land;
             // Whole-project utilities and payroll belong here once, alongside the repair/property carry.
-            carry.put(t.getId(),em.housingCarry(t));
-            HousingRecipe r=t.getHousingRecipe();if(r==null)continue;
+            // RES4: a standing form's homes carry (1 - phi) of the project's carry and its parking pool the phi share, so homes
+            // plus facility reconcile to the project once; phi is struck on the same structure and land as Parking.month(). An
+            // unbuilt form has no pool and no lease income (none imaginary, RES4.md), so its homes carry the whole project and a
+            // block let in full at its own quote still clears its hurdle (RES3c, unbuiltQuote()).
             HousingForms.Form f=HousingForms.of(t.getId());
+            double phi=f==null||!standing.contains(t.getId())?0:Parking.capital(f,Math.max(0,structure),Math.max(0,land)).phi();
+            carry.put(t.getId(),em.housingCarry(t)*(1-phi));
+            HousingRecipe r=t.getHousingRecipe();if(r==null)continue;
             for(var d:r.mix()){
                 var key=new HousingInventory.Key(t.getId(),d.id());
                 ClassState c=classes.get(key);boolean initial=c==null;
@@ -770,22 +780,32 @@ public final class HousingMarket {
             expanded+=n-l.count();
         }
         if(!(expanded>0))return false;
-        if(expanded-result.crowded()>FamilyModel.packingRounding(expanded))throw new IllegalStateException("Normal completion exceeds paid crowding");
-        double crowded=Math.max(0,result.crowded()-expanded);
-        if(hosted-crowded>FamilyModel.packingRounding(hosted))throw new IllegalStateException("Normal completion erases hosted provenance");
+        double crowded=stillCrowded(result.crowded(),expanded,hosted,"Normal completion");
         Map<String,Double> oldBudgets=new HashMap<>();for(var shift:sharing)oldBudgets.put(shift.target(),shift.targetBudget());
         result=HousingChoice.summarize(demand,offers,all,result.kept(),result.suitable()+expanded,crowded,oldBudgets);
         return true;
     }
 
 
+    /**
+     * The households crowded still, once `moved` of them have a whole door: the crowded less the moved, never less than the hosted (guests pay no half and stay with
+     * their hosts). Both totals are sums of the same leases' shares in different orders, so where every paid half moves their difference can stand a rounding under
+     * the hosted (KeptCheck's city on HO1's path stopped its month at one). A lease itself gives up no more than its own paid halves and keeps its guests to the bit.
+     * The rounding is of the totals' size, what they were summed at; past it a guest, or somebody in no crowd, was moved, and the month stops (HO1, 2026-12-01).
+     */
+    static double stillCrowded(double crowded,double moved,double hosted,String pass){
+        double left=crowded-moved;
+        if(hosted-left>FamilyModel.packingRounding(crowded))
+            throw new IllegalStateException(pass+" erases emergency provenance: crowded "+crowded+", moved "+moved+", hosted "+hosted);
+        return hosted-left>FamilyModel.packingRounding(hosted)?hosted:Math.max(0,left);
+    }
+
     private record Pool(Household source,HousingChoice.Demand original,HousingChoice.Demand target) { }
     /** New normal contracts follow every mover and same-class completion, without releasing old claims. */
     private boolean completePaidExcess(int currentMonth){
         var completed=HousingChoice.completePaidExcess(demand,offers,result.leases(),currentMonth);
         if(!(completed.moved()>0))return false;
-        double crowded=result.crowded()-completed.moved();
-        if(crowded<0||hosted-crowded>FamilyModel.packingRounding(hosted))throw new IllegalStateException("Paid excess erases emergency provenance");
+        double crowded=stillCrowded(result.crowded(),completed.moved(),hosted,"Paid excess");
         Map<String,Double> oldBudgets=new HashMap<>();for(var shift:sharing)oldBudgets.put(shift.target(),shift.targetBudget());
         result=HousingChoice.summarize(demand,offers,completed.leases(),result.kept(),result.suitable()+completed.moved(),crowded,oldBudgets);
         return true;
@@ -886,8 +906,11 @@ public final class HousingMarket {
     }
     /** Forecast only: one disjoint source per current household and per incoming worker cohort. */
     public double candidateIncome(Game game,BuildingsTemplate t,long quantity){return forecast(game).income(t,quantity);}
+    /** How many forecasts have been built (KT3): a harness's count, so that a reading of many homes can be shown to build one. */
+    static long forecasts;
     /** One planner read reserves standing homes and funded sites once for every alternative. */
     public Forecast forecast(Game game){
+        forecasts++;
         if(game==null)return new Forecast(null,List.of());
         // These are the closing household quantities and budgets attached to the
         // held contracts. Undoing five-to-one formation here drops its funded bill.

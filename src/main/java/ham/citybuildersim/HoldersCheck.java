@@ -433,7 +433,7 @@ public class HoldersCheck {
         double deciding = 0;     // what the households who decide what to do with their money hold
         for (Household c : hb.cells()) if (c.households() >= .5 && c.canInvest()) deciding += c.totalPaper();
         double bankBook = bank.getCityBook(), bankCash = bank.getCash(), bankGains = bank.getPaperGains();
-        double unearnedPerFace = bond.getDiscountLeft() / bond.getOustandingPrincipal();
+        double bankUnearned = bank.getUnearnedDiscount();
         double raised = hb.sellPaperForSpread(0, bank.depositRate());     // the spread made to vanish
         double sold = heldBefore - hb.totalPaper();
         out.printf("   they sold $%,.2fk of face for $%,.2fk%n", sold, raised);
@@ -444,9 +444,12 @@ public class HoldersCheck {
         close("...into their savings", savings(city) - savingsBefore, raised, 1e-9);
         close("the bank paid it", bankCash - bank.getCash(), raised, 1e-9);
         close("...its book rose by the face", bank.getCityBook() - bankBook, sold, 1e-9);
-        close("...and it booked the gain against what it carries the paper at",
-                bank.getPaperGains() - bankGains, sold - sold * unearnedPerFace - raised, 1e-9);
-        assertTrue("...a gain", bank.getPaperGains() - bankGains > 0);
+        // BPM1: the bank buys at its cost: a discount is a yield adjustment from the date of purchase (the OCC's Bank Accounting
+        // Advisory Series, 1A question 16), so the day it buys books nothing, and the face less the price is earned over the life.
+        close("...and it booked nothing the day it bought: the paper at what it paid (BPM1)", bank.getPaperGains() - bankGains, 0, 1e-9);
+        close("...its unearned discount rose by the face less the price, to be earned over the paper's life",
+                bank.getUnearnedDiscount() - bankUnearned, sold - raised, 1e-9);
+        assertTrue("...a discount: it bought under face", sold - raised > 0);
         assertTrue("the two books still agree", booksAgree(city));
         play(city);
 
@@ -750,16 +753,17 @@ public class HoldersCheck {
         DebtManager ledger = city.getDebtManager();
         Bank bank = city.getBank();
         CentralBank cb = city.getCentralBank();
-        // One and seven tenths of what the households can pay (CD2, D32): they bid a fifth of the issue for
-        // each point over the deposit rate and are limited by their purse, not by half the issue as they
-        // were, so they take their whole purse - about 59% of this issue - and the bank the rest.
+        // One and seven tenths of what the households can pay into one issue (CD2, D32; ASH4-A): they bid a fifth of the issue for
+        // each point over the deposit rate and are limited by the share of their purse one issue takes (Auction.MAX_SPARE_IN_ONE_ISSUE),
+        // not by half the issue as they were, so they take that share - about 59% of this issue - and the bank the rest.
         // The purse is set by hand (setSpare), the businesses' tills emptied so none of them bids, and the deposit rate named: what the
         // households hold is the purse, not what the 60 months left them, and the bank holds the rest.
         final double savers = .005;
         setSpare(hb);
         for (String key : Sectors.KEYS) city.getEconomyManager().setSectorCash(key, 0);
         double purse = hb.spareForPaper();
-        double ask = Math.max(100 * PriceLevel.FACTOR, purse * 1.7);
+        double inOneIssue = purse * Auction.MAX_SPARE_IN_ONE_ISSUE;
+        double ask = Math.max(100 * PriceLevel.FACTOR, inOneIssue * 1.7);
         quietly(() -> {
             bank.setDepositRate(savers);
             city.handleLongBondLogic(ask, 20, 100 * PriceLevel.FACTOR);
@@ -776,11 +780,11 @@ public class HoldersCheck {
         assertTrue("fixture: one twenty-year bond, the households holding part and the bank the rest",
                 bond.householdPrincipal() > 0 && bond.bankPrincipal() > 0);
         // The mix is the purse's and the dial's rule, each from both sides against the model's own constants: the households' bid at the
-        // issue's yield (HOUSEHOLD_PAPER_APPETITE per unit over the deposit rate) is wider than their purse, so the purse binds; the ask is
-        // 1.7 purses, so the households hold 1/1.7 of the cash raised, more than half; and the bank, under half, is cleared by two of the
-        // central bank's steps (QE_SPEED of the whole term paper each, the dial being the whole of it).
-        assertTrue("fixture: the households' bid at the issue's yield is wider than their purse, so the purse binds",
-                HouseholdBalance.HOUSEHOLD_PAPER_APPETITE * (bond.getIssueYield() - savers) * face > purse);
+        // issue's yield (HOUSEHOLD_PAPER_APPETITE per unit over the deposit rate) is wider than the share of their purse one issue takes,
+        // so that share binds; the ask is 1.7 of it, so the households hold 1/1.7 of the cash raised, more than half; and the bank, under
+        // half, is cleared by two of the central bank's steps (QE_SPEED of the whole term paper each, the dial being the whole of it).
+        assertTrue("fixture: the households' bid at the issue's yield is wider than the share of their purse one issue takes, so it binds",
+                HouseholdBalance.HOUSEHOLD_PAPER_APPETITE * (bond.getIssueYield() - savers) * face > inOneIssue);
         assertTrue("fixture: ...the households the larger part, the bank under half the issue, so the bank's paper clears in two steps",
                 bond.householdPrincipal() > bond.bankPrincipal() && bond.bankPrincipal() < face / 2
                         && bond.bankPrincipal() < 2 * cb.stepFor(ledger.termPrincipal()));
@@ -1165,11 +1169,8 @@ public class HoldersCheck {
         double[] h0 = holdings(city);
         double total0 = outward.totalPaper();
         double soldFace = total0 * OutwardInvestment.HOME_SPEED;
-        double unearned = 0;
-        for (Debt d : ledger.getDebt()) {
-            if (d.firmPrincipal() > 0) unearned += d.unaccretedOn(Debt.Holder.FIRMS, soldFace * d.firmPrincipal() / ledger.firmPrincipal());
-        }
         double bankCash = bank.getCash(), bankBook = bank.getCityBook(), bankGains = bank.getPaperGains();
+        double bankUnearned = bank.getUnearnedDiscount();
         double soldBefore = outward.getLifetimePaperSold();
         outward.takeMonth(bank.depositRate(), DebtManager.WORLD_BASE_RATE, fx.getRate(), econ);
         double[] h1 = holdings(city);
@@ -1179,8 +1180,10 @@ public class HoldersCheck {
         near("...to the desk at the month's ratio: the cash it paid", bankCash - bank.getCash(), soldFace * ratio);
         near("...and the sectors' record of what they were paid is the same", outward.getLifetimePaperSold() - soldBefore, soldFace * ratio);
         near("...its book rose by the face", bank.getCityBook() - bankBook, soldFace);
-        near("...and it booked the gain against what it carries the paper at, the unearned discount riding on it",
-                bank.getPaperGains() - bankGains, (soldFace - unearned) - soldFace * ratio);
+        // BPM1: at its cost, as the households' (section 4): nothing the day it buys, the face less the price earned over the life.
+        near("...and it booked nothing the day it bought: the paper at what it paid (BPM1)", bank.getPaperGains() - bankGains, 0);
+        near("...its unearned discount rose by the face less the price", bank.getUnearnedDiscount() - bankUnearned,
+                soldFace - soldFace * ratio);
         assertTrue("the two books still agree", firmsAgree(city));
 
         // A borrower: its target is nothing, so it sells whatever the spread, and the sectors that owe nothing do not.
@@ -1873,6 +1876,15 @@ public class HoldersCheck {
      * discount than that bill cannot go under.
      */
     static Reopening reopeningFixture(String label, boolean restrikeOff, double firstSaleRise, double firstSaleShare, double billFloors) throws Exception {
+        return reopeningFixture(label, restrikeOff, firstSaleRise, firstSaleShare, billFloors, 20, false);
+    }
+
+    /**
+     * BPM1: ...its line of this many years, sold callable if asked (BondPremiumCheck: a two-year line to see a premium carried to its
+     * maturity, a callable ten-year to see one carried to its first call). Twenty years and not callable is every section here's.
+     */
+    static Reopening reopeningFixture(String label, boolean restrikeOff, double firstSaleRise, double firstSaleShare, double billFloors,
+                                      int years, boolean callable) throws Exception {
         GameFiles files = GameFiles.scratch(label);
         Game city = ShortSellingCheck.lineOff(new Game(files));
         city.quietTheWorldForTheD();   // EP1: the constant world rate, see main()
@@ -1920,9 +1932,9 @@ public class HoldersCheck {
         city.getCentralBank().setTargetShare(0);
         setSpare(city.getHouseholdBalance());
         final double ask1 = firstSaleSize(city, firstSaleShare, billFloors);
-        splitTheSale(city, ask1, 20);
+        splitTheSale(city, ask1, years);
         java.util.List<Debt> had = new java.util.ArrayList<>(ledger.getDebt());
-        quietly(() -> city.handleLongBondLogic(ask1, 20, 100 * PriceLevel.FACTOR));
+        quietly(() -> city.handleLongBondLogic(ask1, years, 100 * PriceLevel.FACTOR, Auction.Cap.DEFAULT, callable));
         Debt line = newPiece(ledger, had);
         double splitStart = city.getBank().equitySplitResidual();
         Edge[] firstSettle = line == null ? null : watchSettle(city, line);   // BK2: the first settle's two edges, for section 15
@@ -2178,6 +2190,11 @@ public class HoldersCheck {
 
     /** The reopening of 13a, done the same way to the city and to its twin: the policy rate taken back down by PREMIUM_RISE (to its floor, at most) and the same line sold again between the presses, at a premium. */
     static Premium reopenAtAPremium(Game city, Debt line) {
+        return reopenAtAPremium(city, line, 20, false);
+    }
+
+    /** BPM1: ...the line of this many years, callable if it is (reopeningFixture()'s seven-argument form). */
+    static Premium reopenAtAPremium(Game city, Debt line, int years, boolean callable) {
         DebtManager ledger = city.getDebtManager();
         double discountBefore = line.getDiscountLeft();
         int sales = line.getSales().size();
@@ -2186,11 +2203,11 @@ public class HoldersCheck {
         // FS14: the premium sale's split caused as the first's was: the purse by hand, the deposit rate by the dial that sets what the households bid.
         setSpare(city.getHouseholdBalance());
         final double ask2 = Math.max(100 * PriceLevel.FACTOR, city.getHouseholdBalance().spareForPaper() * .2);
-        splitTheSale(city, ask2, 20);
-        DebtQuote quote = city.quoteLongBond(ask2, 20, 100 * PriceLevel.FACTOR);
+        splitTheSale(city, ask2, years);
+        DebtQuote quote = city.quoteLongBond(ask2, years, 100 * PriceLevel.FACTOR, Auction.Cap.DEFAULT, callable);
         int pieces = ledger.getDebt().size();
-        quietly(() -> city.handleLongBondLogic(ask2, 20, 100 * PriceLevel.FACTOR));
-        boolean same = ledger.getDebt().size() == pieces && ledger.benchmarkLine(20) == line && line.getSales().size() == sales + 1;
+        quietly(() -> city.handleLongBondLogic(ask2, years, 100 * PriceLevel.FACTOR, Auction.Cap.DEFAULT, callable));
+        boolean same = ledger.getDebt().size() == pieces && ledger.benchmarkLine(years, callable) == line && line.getSales().size() == sales + 1;
         Debt.Sale sale = line.getSales().get(line.getSales().size() - 1);
         return new Premium(same, sale.getFace(), sale.getProceeds(), discountBefore, line.getDiscountLeft(), !quote.isEmpty());
     }
@@ -2294,7 +2311,12 @@ public class HoldersCheck {
                 + " in the month", apart.isEmpty());
     }
 
-    /** BK2b: the bank's premium exceeds its own discount; the clamp's loss belongs to retained, outside income. */
+    /**
+     * BK2b: the bank's premium exceeds its own discount. Until BPM1 the clamp's loss went to retained, outside income; since BPM1 the
+     * bank carries the premium (its own discount below nothing, amortised over the life: the OCC's Bank Accounting Advisory Series,
+     * 1A question 16), so nothing is re-struck and the twin that books no re-strike is the city, bit for bit. BondPremiumCheck section 1
+     * is this reopening's whole proof: the cash, the face, the coupon, the yield and the carrying amount either side of the settle.
+     */
     static void thePremiumPastOwnDiscount() throws Exception {
         out.println("   -- 13a extra. a small first sale, then a premium beyond the bank's own discount");
         Reopening fix = reopeningFixture("holderscheck-premium-past-own", false, PREMIUM_RISE, .001);
@@ -2321,22 +2343,21 @@ public class HoldersCheck {
                 premium, own, shortfall, bank.getDiscountRestruck());
         assertTrue("fixture: the bank bought face and paid a premium larger than its positive own discount",
                 face > 0 && own > 0 && shortfall > MoneyAudit.CENT);
-        close("the settle exhausts the bank's own discount on this line", after.discountOf(Debt.Holder.BANK), 0, 0);
-        close("the premium beyond its own discount is booked as discountRestruck",
-                bank.getDiscountRestruck(), -shortfall, movementTolerance(bank));
-        close("...and the equity movement names exactly that re-strike",
-                bank.equityMovement().discountRestruck(), -shortfall, movementTolerance(bank));
-        close("the re-strike goes to retained earnings against the twin that books none",
-                bank.retainedEarnings() - twinBank.retainedEarnings(), -shortfall, splitTolerance(bank));
+        close("the settle takes the bank's own discount on this line below nothing by the premium past it: the premium carried (BPM1)",
+                after.discountOf(Debt.Holder.BANK), -shortfall, movementTolerance(bank));
+        close("nothing is re-struck: what it paid over face is its cost, not its loss",
+                bank.getDiscountRestruck(), 0, movementTolerance(bank));
+        close("...and the equity movement names no re-strike", bank.equityMovement().discountRestruck(), 0, movementTolerance(bank));
+        close("retained earnings are the twin's, which books no re-strike: neither lost the premium",
+                bank.retainedEarnings() - twinBank.retainedEarnings(), 0, splitTolerance(bank));
         close("the bank's carried unearned discount agrees with the holders' book",
                 bank.getUnearnedDiscount(), city.getDebtManager().bankUnearnedDiscount(), movementTolerance(bank));
-        close("the equity movement closes with the premium loss named", bank.equityMovement().residual(), 0, movementTolerance(bank));
+        close("the equity movement closes with no premium loss in it", bank.equityMovement().residual(), 0, movementTolerance(bank));
         assertTrue("the bank's equity split is known", bank.knowsEquitySplit());
         close("paid-in capital, retained earnings and preferred foot to equity", bank.equitySplitResidual(), 0, splitTolerance(bank));
-        close("the twin's movement exposes precisely the unbooked premium loss",
-                twinBank.equityMovement().residual(), -shortfall, movementTolerance(twinBank));
-        close("the twin's split exposes precisely the missing retained loss",
-                twinBank.equitySplitResidual(), shortfall, splitTolerance(twinBank));
+        close("the twin's movement closes too: with nothing to re-strike, the switch that books none changes nothing",
+                twinBank.equityMovement().residual(), 0, movementTolerance(twinBank));
+        close("...and the twin's split foots", twinBank.equitySplitResidual(), 0, splitTolerance(twinBank));
         assertTrue("income, tax, dividends, paper gains, treasury cash and equity agree with the twin bit for bit",
                 firstDifference(cityFigures(city), cityFigures(twin)).isEmpty());
         assertTrue("the premium city's audit closes", Math.abs(audit.residual) <= MoneyAudit.tolerance(audit.moved()));
@@ -2390,8 +2411,12 @@ public class HoldersCheck {
         assertTrue("fixture: ...and the households' own discount is not the line's pool per face: far over what the movement's tolerance would pass",
                 Math.abs(handed - pooledHanded) > 100 * tolerance);
         assertTrue("fixture: ...and the two books of the households' paper still agree", booksAgree(city) && booksAgree(twin));
-        closeRel("the book's figure for the bank rose by exactly the households' own discount on the face the desk bought",
-                bookRose, handed, 1e-9);
+        // BPM1: the desk takes the face at its cost, so the book's figure rises by the face less what the bank paid (Debt.sell()),
+        // not by the households' own discount: theirs leaves with their face.
+        // ...to the face's rounding: at a ratio of one the two are both rounding (-2.8e-15 against -1.1e-14 on the first run), which a
+        // relative reading cannot pass.
+        close("the book's figure for the bank rose by exactly the face the desk bought less what it paid: its own, at cost (BPM1)",
+                bookRose, sold - raised, 1e-9 * Math.max(1, sold));
         closeRel("...and the households' own discount per face of what they keep did not move",
                 perFace(line, Debt.Holder.HOUSEHOLDS), hhPerFace, 1e-12);
 
@@ -2400,7 +2425,7 @@ public class HoldersCheck {
         Bank.EquityMovement now = bank.equityMovement();
         double splitNow = bank.equitySplitResidual();
         close("the bank's unearned discount is the book's", after.carried(), after.book(), 1e-9);
-        close("...nothing is re-struck: the desk was handed the households' own discount, and the book's figure rose by that",
+        close("...nothing is re-struck: the desk took the face at its cost, and the carried and book figures rose by that alike",
                 after.restruck() - going.restruck(), 0, tolerance);
         close("...its equity's movement leaves nothing unexplained", now.residual(), 0, tolerance);
         close("...and its equity's two parts and the preferred add up to its equity", bank.equitySplitResidual(), splitGoingIn, splitTol);
@@ -2846,16 +2871,30 @@ public class HoldersCheck {
         int left = line.getRemainingMonths();
         assertTrue("fixture: months are left past the last, and nothing is unsettled: the old pool's step is its discount over the months left",
                 left > 1 && line.unsettledDiscount() == 0);
-        double step = line.accrete(), fell = 0;
+        // BPM1: the bank's by the interest method, struck here through the treasury's own solver (Debt.effectiveRateOf()) on the
+        // bank's slice of the schedule owed: what it carries the slice at times the yield that prices the slice at that, less its coupon.
+        double heldFace = line.bankPrincipalPaid(), carrying = heldFace - ownBefore[BANK.ordinal()];
+        double share = heldFace / line.getOustandingPrincipal();
+        double[] slice = line.scheduleOwed();
+        for (int i = 0; i < slice.length; i++) slice[i] *= share;
+        double interestStep = carrying * Debt.effectiveRateOf(slice, carrying) / 12 - line.couponOwed() * share;
+        assertTrue("fixture: the bank holds settled face of the line, carried at more than nothing, and the line is not callable",
+                heldFace > 0 && carrying > 0 && !(line instanceof LongTermBond b && b.isCallable()));
+        double step = line.accrete(), fell = 0, othersPool = pool - ownBefore[BANK.ordinal()];
         double[] ownAfter = owned(line);
         for (Debt.Holder h : Debt.Holder.values()) {
             int i = h.ordinal();
-            closeRel(h + ": its own discount fell by its own over the months left", ownBefore[i] - ownAfter[i], ownBefore[i] / left, 1e-12);
+            if (h == BANK) {
+                closeRel("BANK: its own discount fell by the interest method's step, not by its own over the months left (BPM1)",
+                        ownBefore[i] - ownAfter[i], interestStep, 1e-9);
+            } else {
+                closeRel(h + ": its own discount fell by its own over the months left", ownBefore[i] - ownAfter[i], ownBefore[i] / left, 1e-12);
+            }
             fell += ownBefore[i] - ownAfter[i];
         }
-        closeRel("the step the line returns is the bank's: the one income books", step, ownBefore[BANK.ordinal()] / left, 1e-12);
-        closeRel("...and the five steps add up to the old pool's step: its discount left over the months left, the city's accretion unchanged",
-                fell, pool / left, 1e-12);
+        closeRel("the step the line returns is the bank's: the one income books", step, interestStep, 1e-9);
+        closeRel("...and the five steps add up to the bank's and the other four's pool over the months left",
+                fell, interestStep + othersPool / left, 1e-9);
 
         /* ---- principal repaid, a buyback of part, a redenomination: on a piece built by hand ---- */
         out.println("   -- a piece sold for 900 of its 1,000, every holder at a price of its own: principal repaid, part bought back, redenominated");

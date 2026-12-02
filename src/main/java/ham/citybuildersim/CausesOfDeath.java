@@ -521,9 +521,9 @@ public class CausesOfDeath {
      * whose condition was sized on those deaths and that a 1900 city's do not
      * give (R0b call 7, R0's call 18's class); the game never sets it, and it
      * is not saved, so a fixture that loads a held-off city into a NEW Game
-     * holds it off again. On the same Game it outlives a load (R0g: this
-     * object is a final field of the Game, and the Game gives a load's new
-     * Health the influenza's hold again). Game.holdCausesOfDeathOff() also
+     * holds it off again. On the same Game it outlives a load (R0g: the
+     * Game gives the next city's causes the hold again, and its new Health
+     * the influenza's; Game.forgetTheCity()). Game.holdCausesOfDeathOff() also
      * holds off the influenza's sick.
      */
     private boolean heldOff;
@@ -550,7 +550,7 @@ public class CausesOfDeath {
      * @param people            the people in each band, in band order
      * @param mortalityFactor   Healthcare.mortalityFactors(): the swing this month
      * @param pipedWater        the share of the people with piped water
-     * @param hungry            the share who go short of food
+     * @param hungry            the share who go short of food (0 where the last sale measured nobody: no death from it)
      * @param generalCoverage   general care's coverage
      * @param outbreakSeverity  Health's outbreakSeverity this month
      * @param lastBirths        the births last month, a count
@@ -677,6 +677,39 @@ public class CausesOfDeath {
 
     /** The dead of one cause since the city began. */
     public double getTotalDeaths(Cause cause) { return cause == null ? 0 : totals[cause.ordinal()]; }
+
+    /* ---------------- what belongs to the era (UX9, 2026-12-01) ---------------- */
+
+    /** The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. */
+    public static final double KILLED = .5;
+
+    /** Whether a cause can kill in this game month: its history's factor is above nought, the influenza only in its months. */
+    public static boolean canKill(Cause cause, int month) {
+        if (cause == null) return false;
+        return cause == Cause.INFLUENZA ? influenzaShare(month) > 0 : history(cause, month) > 0;
+    }
+
+    /** Whether a cause has killed in the last twelve months. */
+    public boolean hasKilled(Cause cause) { return getYearDeaths(cause) >= KILLED; }
+
+    /**
+     * The causes that belong to this game month's era, in the enum's order: those that have killed in the last twelve
+     * months, and those that can kill now. A cause neither killing nor able to (the 1900s' at 2100, the influenza in
+     * 1909) is not one of the city's causes of death.
+     */
+    public List<Cause> belonging(int month) {
+        List<Cause> out = new java.util.ArrayList<>();
+        for (Cause c : CAUSES) if (hasKilled(c) || canKill(c, month)) out.add(c);
+        return out;
+    }
+
+    /** The causes that killed in the last twelve months, the one that killed most first. */
+    public List<Cause> killers() {
+        List<Cause> out = new java.util.ArrayList<>();
+        for (Cause c : CAUSES) if (hasKilled(c)) out.add(c);
+        out.sort((a, b) -> Double.compare(getYearDeaths(b), getYearDeaths(a)));
+        return out;
+    }
 
     /** The people sick of TB for a year or more, as of the last rates() call. */
     public double getTbSick() { return lastTbSick; }

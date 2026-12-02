@@ -1,6 +1,6 @@
 # BusinessLoan.java - 72 lines · 7 methods · 0 constants · model
 
-`ham/citybuildersim/BusinessLoan.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BusinessLoan.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > A fixed-term business loan: interest-only each month, principal repaid in full
 > at maturity.
@@ -22,7 +22,7 @@
 
 **Uses:** [BusinessDebt](BusinessDebt.md) (1)
 
-**Used by (8):** [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BondCheck](BondCheck.md), [BusinessDebtManager](BusinessDebtManager.md), [CreditCheck](CreditCheck.md), [Game](Game.md), [InterimLoan](InterimLoan.md), [MortgageCheck](MortgageCheck.md)
+**Used by (9):** [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BondCheck](BondCheck.md), [BusinessDebtManager](BusinessDebtManager.md), [CreditCheck](CreditCheck.md), [Game](Game.md), [HomeMarketCheck](HomeMarketCheck.md), [InterimLoan](InterimLoan.md), [MortgageCheck](MortgageCheck.md)
 
 ## Fields (state)
 

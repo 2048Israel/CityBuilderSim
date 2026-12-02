@@ -1,6 +1,6 @@
 # AuctionTally.java - 145 lines · 11 methods · 1 constants · model
 
-`ham/citybuildersim/AuctionTally.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AuctionTally.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The city's auctions counted: how many sales the treasury has booked, what
 > they sold and what they asked, how often the stop sat more than a point over
@@ -25,7 +25,7 @@
 
 **Uses:** [Auction](Auction.md) (7)
 
-**Used by (4):** [AuctionCheck](AuctionCheck.md), [DebtManager](DebtManager.md), [LongPlaytest](LongPlaytest.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (5):** [AuctionCheck](AuctionCheck.md), [DebtManager](DebtManager.md), [IssueCapCheck](IssueCapCheck.md), [LongPlaytest](LongPlaytest.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 

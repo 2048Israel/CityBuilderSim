@@ -364,6 +364,20 @@ public final class BuildAdvice {
         return found;
     }
 
+    /**
+     * The row a measure's ring shows (UX4): of those that judge it the one
+     * that speaks for them, as the sidebar's circle, the tile and the Services
+     * system read theirs (CityNeeds.least()) - for death care the plots' once
+     * a full cemetery leaves the dead waiting too, where needFor(), which the
+     * advice and the auto-builder order by, keeps the dead's.
+     */
+    public static CityNeeds.Need rowOf(List<CityNeeds.Need> all, Measure m) {
+        return CityNeeds.least(all, n -> {
+            Measure of = measureOf(n);
+            return of != null && (of.equals(m) || m.kind() == Kind.DEATH && of.kind() == Kind.PLOTS);
+        });
+    }
+
     /* =====================================================================
        STAFFED CAPACITY
 
@@ -464,9 +478,8 @@ public final class BuildAdvice {
                  * offered desalination; a desalination plant adds its own
                  * where the city owns sea, and nothing where it cannot stand.
                  */
-                double treats = u.getProduction1() * staffing(u, fill);
-                if (t.isSeaWater()) return game.hasCoastFor(t, 1) ? treats : 0;
-                return Math.min(treats, game.getServicesManager().getUtilitiesHandler().getFreshHeadroom());
+                double treats = treats(game, u);
+                return t.isSeaWater() ? treats : Math.min(treats, game.getServicesManager().getUtilitiesHandler().getFreshHeadroom());
             }
             case ROADS: {
                 Map<BuildingsTemplate, Long> base = onSite(game, m);
@@ -487,6 +500,12 @@ public final class BuildAdvice {
             default:
                 return t.getCapacity() * staffing(u, fill);
         }
+    }
+
+    /** What one new water works treats at today's staffing before the fresh water's limit: nothing for a desalination plant where the city owns no coast. */
+    static double treats(Game game, NewUnit u) {
+        if (u.template().isSeaWater() && !game.hasCoastFor(u.template(), 1)) return 0;
+        return u.getProduction1() * staffing(u, game.getPopulationManager().getJobFillRate());
     }
 
     /** The same, fully staffed: what the building is built for. */
@@ -547,12 +566,15 @@ public final class BuildAdvice {
         return out;
     }
 
+    /** Whether a works on site is one whose opening a measure waits for: the highways share the streets' map (onSite()) and wait for a highway alone (HW1, SW1). */
+    static boolean waitsFor(Measure m, BuildingsTemplate t) { return m.kind() != Kind.HIGHWAYS || t.isHighway(); }
+
     /** First pending unit's quoted opening at the current shares, including preparation owed before it (HW1). */
     public static double firstCompletion(Game game, Measure m, Map<BuildingsTemplate, Long> site) {
         double first = Double.POSITIVE_INFINITY;
         for (Map.Entry<BuildingsTemplate, Long> e : site.entrySet()) {
             BuildingsTemplate t = e.getKey();
-            if (e.getValue() <= 0 || m.kind() == Kind.HIGHWAYS && !t.isHighway()) continue;
+            if (e.getValue() <= 0 || !waitsFor(m, t)) continue;
             BuildingsStacks stack = game.getBuildingManager().getStack(t);
             if (stack == null || stack.getUnderConstruction() <= 0) continue;
             double lead = game.getBuildingManager().siteUnitMonths(t, 1, game.getBuildingOutputAtEveryPost());
@@ -702,20 +724,28 @@ public final class BuildAdvice {
     /** The variable rows' share of the city's energy with these added: the wind and solar farms' average kW (the sun's at the city's place) over the city's draw; 0 drawing nothing. */
     public static double variableShare(Game game, Map<BuildingsTemplate, Long> added) {
         UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
-        double draw = u.getConsumption();
+        double draw = u.getPlannedConsumption();
         if (!(draw > 0)) return 0;
-        BuildingManager bm = game.getBuildingManager();
-        double sun = PowerDispatch.solarYear(u.latitude(), u.trackers()), kw = 0;
-        // ...the standing stacks, not the catalogue: a plant off the menu still stands and still generates.
-        for (BuildingsStacks stack : bm.getStacksView()) {
-            BuildingsTemplate t = stack.getBuilding();
-            if (t.isWind() || t.isSolar()) kw += stack.getQuantity() * t.getProduction1() * (t.isSolar() ? sun : 1);
-        }
+        double sun = PowerDispatch.solarYear(u.latitude(), u.trackers());
+        // AP10: inside one reading of the advice, the standing ones it has summed already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(game);
+        double kw = held == null ? standingVariableKw(game, sun)
+                : held.figure(WorksValue.Figure.STANDING_VARIABLE_KW, () -> standingVariableKw(game, sun));
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
             BuildingsTemplate t = e.getKey();
             if (t.isWind() || t.isSolar()) kw += e.getValue() * adding(game, t, e.getValue()).getProduction1() * (t.isSolar() ? sun : 1);
         }
         return Math.max(0, kw) / draw;
+    }
+
+    /** The variable supply that stands, an hour's kW (the sun's by its year): the standing stacks, not the catalogue, since a plant off the menu still stands and still generates. */
+    private static double standingVariableKw(Game game, double sun) {
+        double kw = 0;
+        for (BuildingsStacks stack : game.getBuildingManager().getStacksView()) {
+            BuildingsTemplate t = stack.getBuilding();
+            if (t.isWind() || t.isSolar()) kw += stack.getQuantity() * t.getProduction1() * (t.isSolar() ? sun : 1);
+        }
+        return kw;
     }
 
     /** A plant's firm kW over its production1 at this share of the city's energy from the variable rows: a wind farm's and a solar farm's credit at the city's place and rack (PowerDispatch), every other row's 1. */
@@ -738,7 +768,7 @@ public final class BuildAdvice {
         UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
         BuildingManager bm = game.getBuildingManager();
         double[] fill = game.getPopulationManager().getJobFillRate();
-        double demand = p.scale() * u.getConsumption() + WorksValue.pendingPowerLoad(game, p.months());
+        double demand = p.scale() * u.getPlannedConsumption() + WorksValue.pendingPowerLoad(game, p.months());
         double share = variableShare(game, added), firm = Math.max(0, u.getWorksPower());
         // ...each standing stack (not the catalogue's templates: a plant off the menu still stands), at its own posts' fill.
         for (BuildingsStacks stack : bm.getStacksView()) {
@@ -800,7 +830,7 @@ public final class BuildAdvice {
         BuildingManager bm = game.getBuildingManager();
         UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
         long nSub = bm.getQuantity(Substations.ID), nDist = bm.getQuantity(Substations.DISTRIBUTION_ID);
-        double draw = p.scale() * u.getConsumption() + WorksValue.pendingPowerLoad(game, p.months());
+        double draw = p.scale() * u.getPlannedConsumption() + WorksValue.pendingPowerLoad(game, p.months());
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
             if (e.getKey().getId() == Substations.ID) nSub += e.getValue();
             if (e.getKey().getId() == Substations.DISTRIBUTION_ID) nDist += e.getValue();
@@ -955,6 +985,8 @@ public final class BuildAdvice {
     public static double served(Game game, Measure m, Map<BuildingsTemplate, Long> added) {
         if (!isServed(m)) return Double.NaN;
         double[] sd = supplyDemand(game, m, added);
+        // A care's places serve the people who can pay (UX4): the row's own rule, so a card's "now" and "after" are the ring's.
+        if (m.kind() == Kind.CARE) sd[0] = CityNeeds.treats(sd[0], sd[1], game.getHealthcare().getPricedOut(m.care()));
         return CityNeeds.servedShare(sd[0], sd[1]);
     }
 
@@ -962,7 +994,7 @@ public final class BuildAdvice {
      * ...and CityNeeds' one verdict on it (0.7.41): the lines of the NEEDS
      * YOU row that watches the measure. Transit has no line, and a school
      * above the ladder NEEDS YOU would not list has no row - fewer than a
-     * class it would get and hire, or with no seats yet fewer than a first
+     * class it would get and hire, or with no school of its kind yet fewer than a first
      * school needs (CityNeeds.listsSchool(), 0.7.51): no verdict. Null for a
      * measure not served.
      */
@@ -970,7 +1002,8 @@ public final class BuildAdvice {
         if (!isServed(m)) return null;
         double share = served(game, m, added);
         switch (m.kind()) {
-            case POWER:   return CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, share);
+            // The wires' ring on the power's own lines (UX4; unjudged until then): CityNeeds' POWER is the lesser of the two (powerPeak()).
+            case POWER: case GRID: return CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, share);
             case WATER:   return CityNeeds.verdict(CityNeeds.Kind.WATER, CareType.NONE, share);
             case ROADS:   return CityNeeds.verdict(CityNeeds.Kind.ROADS, CareType.NONE, share);
             case HIGHWAYS: return CityNeeds.highwayVerdict(share, figure(game, m, added));
@@ -982,6 +1015,25 @@ public final class BuildAdvice {
                 return CityNeeds.verdict(CityNeeds.Kind.HIGHER_SCHOOL, CareType.NONE, share);
             default:      return CityNeeds.unjudged(share);
         }
+    }
+
+    /**
+     * A measure's verdict as every ring shows it (UX4): the NEEDS YOU row's own
+     * (CityNeeds' Need.met()) where one watches the measure, so Build's ring,
+     * the Services ring and the sidebar's circle are one reading; else the
+     * lines on what it serves (verdict()), which is null for a measure that is
+     * neither (a port's berths). The basic ladder's bottleneck is read at the
+     * month's coverage, held to 100%: from there its figure is what the seats
+     * would take, as the other stages' is, in the row's verdict.
+     */
+    public static CityNeeds.Served shown(Game game, Measure m, List<CityNeeds.Need> all) {
+        CityNeeds.Need n = rowOf(all, m);
+        CityNeeds.Served met = n == null ? null : n.met();
+        if (met == null) return verdict(game, m, Map.of());
+        if (n.kind() == CityNeeds.Kind.BASIC_SCHOOLS && met.share() >= 1) {
+            return new CityNeeds.Served(Math.max(1, served(game, m, Map.of())), met.level(), met.word());
+        }
+        return met;
     }
 
     /** A served measure's two lines in served terms (0.7.41), {off NEEDS YOU's list past this, red at or under this}; null for transit, for the highways (their verdict is the row's own level: CityNeeds.highwayVerdict()) and a measure not served. */
@@ -1652,10 +1704,13 @@ public final class BuildAdvice {
     public static Suggestion suggestFor(Game game, CityNeeds.Need need, Measure m, double cashLeft, double landLeft,
                                         double slack, java.util.Set<BuildingsTemplate> skip, boolean noPaving, boolean maintain,
                                         Ahead atLeast) {
+        // ...and its auctions, bidders and orders quoted once each and held to its end (AP10; WorksValue.quotesHeldWhile()).
         if (m.kind() != Kind.POWER)
-            return NewUnit.heldWhile(game, () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, atLeast));
+            return WorksValue.quotesHeldWhile(game, () -> NewUnit.heldWhile(game,
+                    () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, atLeast)));
         try (WorksValue.Scope held = WorksValue.hold(game)) {
-            return NewUnit.heldWhile(game, () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, null));
+            return WorksValue.quotesHeldWhile(game, () -> NewUnit.heldWhile(game,
+                    () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, null)));
         }
     }
 

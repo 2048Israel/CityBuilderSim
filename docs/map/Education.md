@@ -1,6 +1,6 @@
-# Education.java - 1,098 lines · 63 methods · 7 constants · model
+# Education.java - 1,196 lines · 65 methods · 21 constants · model
 
-`ham/citybuildersim/Education.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Education.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Who the city teaches, what it costs, and why anybody bothers.
 > 
@@ -62,9 +62,9 @@
 > many diplomas as the high school can seat, and the People screen can say
 > which stage is the bottleneck.
 
-**Uses:** [EducationType](EducationType.md) (78), [WageBand](WageBand.md) (14), [LabourMarket](LabourMarket.md) (13), [PopulationCohorts](PopulationCohorts.md) (6), [TaxPolicy](TaxPolicy.md) (5), [AdultStage](AdultStage.md) (5), [DecisionLog](DecisionLog.md) (5), [AgeBand](AgeBand.md) (5), [PopulationManager](PopulationManager.md) (4), [JobType](JobType.md) (3), [SchoolingLadder](SchoolingLadder.md) (2), [PriceLevel](PriceLevel.md) (1), [PayTier](PayTier.md) (1)
+**Uses:** [EducationType](EducationType.md) (79), [WageBand](WageBand.md) (14), [LabourMarket](LabourMarket.md) (13), [PopulationCohorts](PopulationCohorts.md) (9), [AgeBand](AgeBand.md) (8), [FoundingSchools](FoundingSchools.md) (6), [TaxPolicy](TaxPolicy.md) (5), [AdultStage](AdultStage.md) (5), [DecisionLog](DecisionLog.md) (5), [JobType](JobType.md) (4), [PopulationManager](PopulationManager.md) (4), [SchoolingLadder](SchoolingLadder.md) (2), [PriceLevel](PriceLevel.md) (1), [Healthcare](Healthcare.md) (1), [PayTier](PayTier.md) (1)
 
-**Used by (20):** [AutoBuildCheck](AutoBuildCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [CityNeeds](CityNeeds.md), [EducationCheck](EducationCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [HistorySave](HistorySave.md), [LongPlaytest](LongPlaytest.md), [MoneyAudit](MoneyAudit.md), [PolicyScreen](PolicyScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [SchoolingLadder](SchoolingLadder.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [ServicesScreen](ServicesScreen.md), [SummaryScreen](SummaryScreen.md), [Village1900Check](Village1900Check.md)
+**Used by (23):** [AutoBuildCheck](AutoBuildCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [CityNeeds](CityNeeds.md), [EducationCheck](EducationCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [FoundingSchools](FoundingSchools.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [HistorySave](HistorySave.md), [LongPlaytest](LongPlaytest.md), [MoneyAudit](MoneyAudit.md), [PanelPagesCheck](PanelPagesCheck.md), [PolicyScreen](PolicyScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [SchoolingLadder](SchoolingLadder.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [ServicesScreen](ServicesScreen.md), [SummaryScreen](SummaryScreen.md), [Village1900Check](Village1900Check.md)
 
 ## Sections
 
@@ -72,14 +72,15 @@
 |---:|---|
 | 98 | THE DIAL |
 | 115 | WHAT A COURSE COSTS, IN TODAY'S MONEY |
-| 280 | THE CURVE |
-| 323 | STATE |
-| 412 | THE MONTH |
-| 485 | · · the basic ladder |
-| 553 | · · adult study |
-| 767 | READING |
-| 899 | WHAT THE SCREEN NEEDS TO EXPLAIN AN EMPTY SCHOOL |
-| 976 | SAVE AND RESTORE |
+| 280 | THE FOUNDING SCHOOLS (EDU2; FoundingSchools, the endowment) |
+| 378 | THE CURVE |
+| 421 | STATE |
+| 510 | THE MONTH |
+| 583 | · · the basic ladder |
+| 651 | · · adult study |
+| 865 | READING |
+| 997 | WHAT THE SCREEN NEEDS TO EXPLAIN AN EMPTY SCHOOL |
+| 1074 | SAVE AND RESTORE |
 
 ## Constants
 
@@ -87,11 +88,25 @@
 |---:|---|---|---|
 | 111 | `Education.DEFAULT_SUBSIDY` | `.60` | What share of tuition the city pays. |
 | 278 | `Education.MAX_BURDEN` | `.60` | The share of a month's wage above which nobody enrols. |
-| 291 | `Education.RETURN_ELASTICITY` | `1.3` | How hard the pay gap pulls people into a classroom. |
-| 294 | `Education.MAX_PARTICIPATION` | `.90` | However good the return, this share of the eligible is the most that go. |
-| 312 | `Education.ENROLMENT_RATE` | `1 / 60.0` | What fraction of the willing eligible pool starts a course in any month. |
-| 321 | `Education.ELEMENTARY_SHARE` | `4 / 7.0` | Ages 6-10 out of the CHILD band's 6-13. |
-| 1028 | `Education.MONTH_FIELDS` | `4` | Scalars appended to the state array on 2026-09-09. |
+| 309 | `Education.FOUNDING_ELEMENTARY` | `1` | Of today's elementary children, the share at school: all of them. |
+| 312 | `Education.FOUNDING_MIDDLE` | `1` | Of today's middle-school children, the share at school: all of them. |
+| 315 | `Education.FOUNDING_HIGH` | `.958` | Of today's teens, the share at high school: 95.8%, 16.7 million of the 17.4 million aged 14-17 (NCES Digest 2022, table 201.20, fall 2021). |
+| 318 | `Education.FOUNDING_COLLEGE` | `.0050` | Of today's people, the share studying full time at a two-year college: .50%, 1,643,235 of 331.9 million (NCES Digest 2022, table 303.60, fall 2021; 4,682,596 are enrolled). |
+| 321 | `Education.FOUNDING_UNIVERSITY` | `.0237` | Of today's people, the share studying full time for a first degree at a four-year institution: 2.37%, 7,856,529 of 331.9 million (NCES Digest 2022, table 303.60, fall 2021; of 13,977,255 enrolled, 2,909,295 study part... |
+| 324 | `Education.FOUNDING_ELEMENTARY_1900` | `.719` | Of 1900's elementary children, the share at school: 71.9% of those aged 5-17 were enrolled in 1899-1900 (NCES Digest 2007, table 32), at 248,279 common schools (table 83). |
+| 327 | `Education.FOUNDING_MIDDLE_1900` | `.719` | Of 1900's children of the middle grades, the share at school: the same 71.9%, the common school's upper grades teaching them (a junior high of its own came in 1909). |
+| 330 | `Education.FOUNDING_HIGH_1900` | `0` | Of 1900's teens, the share with a high school place: none until a stage teaches a share of its age (EDU3), one in ten having gone (10.2%, NCES Digest 2022, table 201.20). |
+| 333 | `Education.FOUNDING_COLLEGE_1900` | `0` | Of 1900's people, the share with a college place in their town: none; the country's 977 colleges were one for 78,000 people (NCES Digest 2007, table 178). |
+| 336 | `Education.FOUNDING_UNIVERSITY_1900` | `0` | Of 1900's people, the share with a university place in their town: none, as for a college. |
+| 339 | `Education.FOUNDING_SCIENCE` | `2` | The scientists (UNIV_SCIENCE: engineering and medicine, a half each) of today's founding faculty: two, so that each field has one (a University's 44 for 2,000 places would give the founding's 28 less than one). |
+| 342 | `Education.FOUNDING_POLICY` | `2` | The policy staff (UNIV_POLICY: business and law, a half each) of today's founding faculty: two, so that each field has one. |
+| 345 | `Education.FOUNDING_SCIENCE_1900` | `2` | The scientists of a 1900 town's faculty: two, an experimental farm's (the Dominion's at Indian Head stood by a town of 768 in 1901 under one superintendent; the second est.). |
+| 348 | `Education.FOUNDING_POLICY_1900` | `0` | The policy staff of a 1900 town's faculty: none; no small town then had a school of business or of law. |
+| 389 | `Education.RETURN_ELASTICITY` | `1.3` | How hard the pay gap pulls people into a classroom. |
+| 392 | `Education.MAX_PARTICIPATION` | `.90` | However good the return, this share of the eligible is the most that go. |
+| 410 | `Education.ENROLMENT_RATE` | `1 / 60.0` | What fraction of the willing eligible pool starts a course in any month. |
+| 419 | `Education.ELEMENTARY_SHARE` | `4 / 7.0` | Ages 6-10 out of the CHILD band's 6-13. |
+| 1126 | `Education.MONTH_FIELDS` | `4` | Scalars appended to the state array on 2026-09-09. |
 
 ## Fields (state)
 
@@ -104,27 +119,27 @@
 | 113 | `private double tuitionSubsidy` |  |
 | 158 | `private final double[] tuition` |  |
 | 174 | `private final double[] tuitionScales` | The player's multiplier on the tuition table, one per school kind by EducationType ordinal (0.7.6), told to the schools by Game every month from TaxPolicy and after a load - a policy, so it is saved there and not here. |
-| 327 | `private final double[] graduates` |  |
-| 328 | `private final double[] licences` |  |
-| 329 | `private final double[] coverage` |  |
-| 330 | `private final double[] enrolled` |  |
-| 332 | `private double tuitionCollected` |  |
-| 333 | `private double citySubsidyPaid` |  |
-| 334 | `private double payroll` |  |
-| 335 | `private double upkeep` |  |
-| 347 | `private final double[] feesOf` | THE MONTH BY SCHOOL KIND (0.7.6), for the Schools page's row per kind: the tuition collected from each kind's students - tuitionCollected, split by what was taught, added to by the same line in charge() - and what eac... |
-| 348 | `private final double[] costOf` |  |
-| 358 | `private double finished` | Adults who came out of a course this month, every course counted once: the gross flow out of the student body, where graduates[] is the net movement between bands. |
-| 370 | `private double diplomasThisMonth` | The diplomas the school leavers took this month, gross (0.7.28): the first half of the DIPLOMA movement in graduates[], before the diploma-holders who finished college or university are taken off it (both take diploma... |
-| 381 | `private final double[] everGraduated` | Everyone the city has ever put through school, by band. |
-| 401 | `private final double[][] inFlight` | THE PIPELINE (2026-09-06). |
-| 404 | `private final double[] studying` | Adults currently studying full time, by the band they came FROM. |
+| 425 | `private final double[] graduates` |  |
+| 426 | `private final double[] licences` |  |
+| 427 | `private final double[] coverage` |  |
+| 428 | `private final double[] enrolled` |  |
+| 430 | `private double tuitionCollected` |  |
+| 431 | `private double citySubsidyPaid` |  |
+| 432 | `private double payroll` |  |
+| 433 | `private double upkeep` |  |
+| 445 | `private final double[] feesOf` | THE MONTH BY SCHOOL KIND (0.7.6), for the Schools page's row per kind: the tuition collected from each kind's students - tuitionCollected, split by what was taught, added to by the same line in charge() - and what eac... |
+| 446 | `private final double[] costOf` |  |
+| 456 | `private double finished` | Adults who came out of a course this month, every course counted once: the gross flow out of the student body, where graduates[] is the net movement between bands. |
+| 468 | `private double diplomasThisMonth` | The diplomas the school leavers took this month, gross (0.7.28): the first half of the DIPLOMA movement in graduates[], before the diploma-holders who finished college or university are taken off it (both take diploma... |
+| 479 | `private final double[] everGraduated` | Everyone the city has ever put through school, by band. |
+| 499 | `private final double[][] inFlight` | THE PIPELINE (2026-09-06). |
+| 502 | `private final double[] studying` | Adults currently studying full time, by the band they came FROM. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 64 | 1035 | **type** `public class Education` | Who the city teaches, what it costs, and why anybody bothers. |
+| 64 | 1133 | **type** `public class Education` | Who the city teaches, what it costs, and why anybody bothers. |
 | 72 | 6 | `public void setStudyFinance(TaxPolicy tax, java.util.function.DoubleSupplier policyRate, PopulationCohorts stages)` | Game binds these live owners when it constructs Education, including on a load. |
 | 80 | 1 | `public void setStudyStages(PopulationCohorts stages)` | Both HS2 adult stages may study; their remaining working lives differ. |
 | 83 | 4 | `public SchoolingLadder.View schoolingLadder(LabourMarket market, AdultStage stage)` | The same pure comparison the ladder page draws, for one adult stage. |
@@ -150,79 +165,86 @@
 | 243 | 3 | `public static double foundingTuition(EducationType type)` | Tuition per student per month, before any subsidy. |
 | 248 | 14 | `static double todaysTuition(EducationType type)` | The table as it is written, founding thousands a month at today's (2025's) price level; foundingTuition() prices it at the founding's (times PriceLevel.FACTOR, EP1). |
 
-### THE CURVE (lines 280-322)
-
-### STATE (lines 323-411)
+### THE FOUNDING SCHOOLS (EDU2; FoundingSchools, the endowment) (lines 280-377)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 406 | 5 | `{ ... }` |  |
+| 351 | 15 | `static double foundingPlaces(FoundingSchools schools, EducationType type)` | One endowment's founding places at a level; BuildingManager reads it times the endowments the city holds (FW9). |
+| 368 | 9 | `static double foundingStaff(FoundingSchools schools, JobType type)` | One endowment's founding faculty of a university-band kind. |
 
-### THE MONTH (lines 412-766)
+### THE CURVE (lines 378-420)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 425 | 5 | `public void advanceMonth(double[] places, PopulationCohorts pyramid, PopulationManager people, LabourMarket market, double staf...` | Teaches everybody who can, will, and can afford to go. |
-| 436 | 135 | `public void advanceMonth(double[] places, PopulationCohorts pyramid, PopulationManager people, LabourMarket market, double staf...` | month, so the students in flight thin at the same rate as the workforce they came from |
-| 573 | 4 | `static double diplomas(double teens, double basic, double afford)` | The school leavers' diplomas a month: the teens ageing out, at the ladder's coverage, who could afford the high school's fees. |
-| 585 | 4 | `public double schoolLeavers(PopulationCohorts pyramid, LabourMarket market)` | The diplomas a month the high schools hand out at the ladder's saved coverage (0.7.51): advanceMonth()'s arithmetic (diplomas()) on these teens and these wages - on saved state, where getNewDiplomas() is this month's ... |
-| 591 | 7 | `private void refreshStudying()` | Recounts who is in a lecture theatre, by the band they came from. |
-| 600 | 5 | `public double studentBody(EducationType type)` | Everybody part way through this course. |
-| 614 | 1 | `public double[] getStudying()` | Adults out of the labour supply this month because they are studying, by the band they hold NOW (the one they enrolled from). |
-| 624 | 56 | `private void study(EducationType type, double[] places, double[] workforceByBand, LabourMarket market, PopulationManager people)` | One course, for adults who already have what it asks for. |
-| 689 | 5 | `private double participation(EducationType type, LabourMarket market, WageBand from)` | What share of the eligible actually enrol: the return, times the money. |
-| 704 | 14 | `private double returnOn(EducationType type, LabourMarket market, WageBand from)` | How much better off somebody is for having done it. |
-| 720 | 8 | `private double bandWage(LabourMarket market, WageBand band)` | The best-paid job in a band, which is what a student is aiming at. |
-| 738 | 11 | `private double affordability(EducationType type, LabourMarket market, WageBand from)` | What share of people could pay the un-subsidised part out of a month's pay. |
-| 751 | 6 | `private void charge(EducationType type, double students)` | Bills the month's tuition, split between the household and the treasury. |
-| 758 | 4 | `private static double cover(double have, double need)` |  |
-| 763 | 3 | `private static double clamp(double v)` |  |
-
-### READING (lines 767-898)
+### STATE (lines 421-509)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 775 | 1 | `public double[] getGraduates()` | The month's movement between bands: positive where people arrived, negative where they left. |
-| 784 | 5 | `public double gainedThisMonth()` | People who gained a qualification this month, at every level (A6, 0.7.46): the positive half of getGraduates(), the sum everGraduated accrues. |
-| 791 | 1 | `public double[] getLicences()` | People who became able to hold a gated job this month. |
-| 794 | 1 | `public double getNewDiplomas()` | The school leavers' diplomas this month, gross (0.7.28) - see diplomasThisMonth; NaN until a month has run since the founding or a load. |
-| 796 | 1 | `public double getCoverage(EducationType type)` |  |
-| 797 | 1 | `public double getEnrolled(EducationType type)` |  |
-| 798 | 1 | `public double getTuitionSubsidy()` |  |
-| 800 | 7 | `public void setTuitionSubsidy(double value)` |  |
-| 838 | 1 | `public double getGrossCost()` | What leaves the treasury: staff and buildings. |
-| 839 | 1 | `public double getPayroll()` |  |
-| 840 | 1 | `public double getUpkeep()` |  |
-| 843 | 1 | `public double getSubsidy()` | Fees the city waived. |
-| 846 | 1 | `public double getFees()` | ...and what comes back from the households. |
-| 847 | 1 | `public double getNetCost()` |  |
-| 849 | 4 | `public double getCostRecovery()` |  |
-| 860 | 1 | `public double getCostOf(EducationType type)` | What one kind's standing buildings cost the treasury this month: staffed payroll plus upkeep (0.7.6). |
-| 863 | 1 | `public double getFeesOf(EducationType type)` | The tuition households paid for one kind this month (0.7.6); across the kinds, getFees(). |
-| 872 | 4 | `public void setCostOf(EducationType type, double payroll, double upkeep)` | Hands in one kind's cost for the month: its staffed payroll plus its upkeep, off BuildingManager.getSchoolPayroll() and getSchoolUpkeep(). |
-| 885 | 8 | `public double billedAt(java.util.function.ToDoubleFunction<EducationType> scaleOf)` | What this month's students would be billed at another set of scales, before the subsidy (0.7.6): each kind's enrolled at the founding fee in today's money times the scale asked for it. |
-| 894 | 1 | `public double[] getEverGraduated()` |  |
-| 897 | 1 | `public double getFinished()` | Adults who finished a course this month - the gross flow out of getStudying(). |
+| 504 | 5 | `{ ... }` |  |
 
-### WHAT THE SCREEN NEEDS TO EXPLAIN AN EMPTY SCHOOL (lines 899-975)
+### THE MONTH (lines 510-864)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 911 | 3 | `public double[] cohortsInFlight(EducationType type)` | Everybody part way through this course, cohort by cohort, nearest first. |
-| 916 | 3 | `public double outOfPocket(EducationType type)` | What a household actually pays for a seat, after the subsidy. |
-| 921 | 3 | `public double studyReturn(EducationType type, LabourMarket market)` | How much better off somebody is for doing it - 0 means not worth it. |
-| 926 | 4 | `public double studyReturn(EducationType type, LabourMarket market, AdultStage stage)` | One stage's after-cost gain through the original return curve, with the original cap. |
-| 932 | 3 | `public double studyAffordability(EducationType type, LabourMarket market)` | What share of the eligible could pay the un-subsidised part. |
-| 937 | 3 | `public double willingShare(EducationType type, LabourMarket market)` | The two above, multiplied and capped: who actually enrols. |
-| 947 | 9 | `public double eligibleFor(EducationType type, PopulationManager people)` | The pool this course draws on, before anything else is applied. |
-| 963 | 8 | `public EducationType basicBottleneck()` | Which stage of the basic ladder is holding the rest up. |
-| 972 | 3 | `public double basicCoverage()` |  |
+| 523 | 5 | `public void advanceMonth(double[] places, PopulationCohorts pyramid, PopulationManager people, LabourMarket market, double staf...` | Teaches everybody who can, will, and can afford to go. |
+| 534 | 135 | `public void advanceMonth(double[] places, PopulationCohorts pyramid, PopulationManager people, LabourMarket market, double staf...` | month, so the students in flight thin at the same rate as the workforce they came from |
+| 671 | 4 | `static double diplomas(double teens, double basic, double afford)` | The school leavers' diplomas a month: the teens ageing out, at the ladder's coverage, who could afford the high school's fees. |
+| 683 | 4 | `public double schoolLeavers(PopulationCohorts pyramid, LabourMarket market)` | The diplomas a month the high schools hand out at the ladder's saved coverage (0.7.51): advanceMonth()'s arithmetic (diplomas()) on these teens and these wages - on saved state, where getNewDiplomas() is this month's ... |
+| 689 | 7 | `private void refreshStudying()` | Recounts who is in a lecture theatre, by the band they came from. |
+| 698 | 5 | `public double studentBody(EducationType type)` | Everybody part way through this course. |
+| 712 | 1 | `public double[] getStudying()` | Adults out of the labour supply this month because they are studying, by the band they hold NOW (the one they enrolled from). |
+| 722 | 56 | `private void study(EducationType type, double[] places, double[] workforceByBand, LabourMarket market, PopulationManager people)` | One course, for adults who already have what it asks for. |
+| 787 | 5 | `private double participation(EducationType type, LabourMarket market, WageBand from)` | What share of the eligible actually enrol: the return, times the money. |
+| 802 | 14 | `private double returnOn(EducationType type, LabourMarket market, WageBand from)` | How much better off somebody is for having done it. |
+| 818 | 8 | `private double bandWage(LabourMarket market, WageBand band)` | The best-paid job in a band, which is what a student is aiming at. |
+| 836 | 11 | `private double affordability(EducationType type, LabourMarket market, WageBand from)` | What share of people could pay the un-subsidised part out of a month's pay. |
+| 849 | 6 | `private void charge(EducationType type, double students)` | Bills the month's tuition, split between the household and the treasury. |
+| 856 | 4 | `private static double cover(double have, double need)` |  |
+| 861 | 3 | `private static double clamp(double v)` |  |
 
-### SAVE AND RESTORE (lines 976-1098)
+### READING (lines 865-996)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 985 | 41 | `public double[] getState()` |  |
-| 1036 | 49 | `public void restore(double[] saved)` | Refused whole on a length mismatch, never padded. |
-| 1087 | 10 | `public void redenominate(double scale)` | Tuition and this month's bill, in the new unit. |
+| 873 | 1 | `public double[] getGraduates()` | The month's movement between bands: positive where people arrived, negative where they left. |
+| 882 | 5 | `public double gainedThisMonth()` | People who gained a qualification this month, at every level (A6, 0.7.46): the positive half of getGraduates(), the sum everGraduated accrues. |
+| 889 | 1 | `public double[] getLicences()` | People who became able to hold a gated job this month. |
+| 892 | 1 | `public double getNewDiplomas()` | The school leavers' diplomas this month, gross (0.7.28) - see diplomasThisMonth; NaN until a month has run since the founding or a load. |
+| 894 | 1 | `public double getCoverage(EducationType type)` |  |
+| 895 | 1 | `public double getEnrolled(EducationType type)` |  |
+| 896 | 1 | `public double getTuitionSubsidy()` |  |
+| 898 | 7 | `public void setTuitionSubsidy(double value)` |  |
+| 936 | 1 | `public double getGrossCost()` | What leaves the treasury: staff and buildings. |
+| 937 | 1 | `public double getPayroll()` |  |
+| 938 | 1 | `public double getUpkeep()` |  |
+| 941 | 1 | `public double getSubsidy()` | Fees the city waived. |
+| 944 | 1 | `public double getFees()` | ...and what comes back from the households. |
+| 945 | 1 | `public double getNetCost()` |  |
+| 947 | 4 | `public double getCostRecovery()` |  |
+| 958 | 1 | `public double getCostOf(EducationType type)` | What one kind's standing buildings cost the treasury this month: staffed payroll plus upkeep (0.7.6). |
+| 961 | 1 | `public double getFeesOf(EducationType type)` | The tuition households paid for one kind this month (0.7.6); across the kinds, getFees(). |
+| 970 | 4 | `public void setCostOf(EducationType type, double payroll, double upkeep)` | Hands in one kind's cost for the month: its staffed payroll plus its upkeep, off BuildingManager.getSchoolPayroll() and getSchoolUpkeep(). |
+| 983 | 8 | `public double billedAt(java.util.function.ToDoubleFunction<EducationType> scaleOf)` | What this month's students would be billed at another set of scales, before the subsidy (0.7.6): each kind's enrolled at the founding fee in today's money times the scale asked for it. |
+| 992 | 1 | `public double[] getEverGraduated()` |  |
+| 995 | 1 | `public double getFinished()` | Adults who finished a course this month - the gross flow out of getStudying(). |
+
+### WHAT THE SCREEN NEEDS TO EXPLAIN AN EMPTY SCHOOL (lines 997-1073)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1009 | 3 | `public double[] cohortsInFlight(EducationType type)` | Everybody part way through this course, cohort by cohort, nearest first. |
+| 1014 | 3 | `public double outOfPocket(EducationType type)` | What a household actually pays for a seat, after the subsidy. |
+| 1019 | 3 | `public double studyReturn(EducationType type, LabourMarket market)` | How much better off somebody is for doing it - 0 means not worth it. |
+| 1024 | 4 | `public double studyReturn(EducationType type, LabourMarket market, AdultStage stage)` | One stage's after-cost gain through the original return curve, with the original cap. |
+| 1030 | 3 | `public double studyAffordability(EducationType type, LabourMarket market)` | What share of the eligible could pay the un-subsidised part. |
+| 1035 | 3 | `public double willingShare(EducationType type, LabourMarket market)` | The two above, multiplied and capped: who actually enrols. |
+| 1045 | 9 | `public double eligibleFor(EducationType type, PopulationManager people)` | The pool this course draws on, before anything else is applied. |
+| 1061 | 8 | `public EducationType basicBottleneck()` | Which stage of the basic ladder is holding the rest up. |
+| 1070 | 3 | `public double basicCoverage()` |  |
+
+### SAVE AND RESTORE (lines 1074-1196)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1083 | 41 | `public double[] getState()` |  |
+| 1134 | 49 | `public void restore(double[] saved)` | Refused whole on a length mismatch, never padded. |
+| 1185 | 10 | `public void redenominate(double scale)` | Tuition and this month's bill, in the new unit. |
 

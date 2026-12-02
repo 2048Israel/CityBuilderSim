@@ -121,8 +121,9 @@ import java.util.Set;
  *     when the advice's road is a paving), its ground first through the
  *     land office's (Game.buyLandParcel()), in its log with why, and the
  *     game's log. What held a service back - the builders, no ground to be
- *     had, the payback, the limit, or nothing the city could build - is the
- *     inbox's notice (Inbox, "autobuild"), a line a service - the payback's
+ *     had, the payback, the limit, the works already on site that are to
+ *     cover it, or nothing the city could build (WHY NOTHING IS ORDERED) - is
+ *     the inbox's notice (Inbox, "autobuild"), a line a service - the payback's
  *     with its figure (paybackWords()); the ground it
  *     bought, and why, another ("autobuild-land").
  *
@@ -246,7 +247,7 @@ public final class AutoBuilder {
         this.on = on;
         if (!on) {
             // Off, it orders nothing: its open asks are withdrawn, and what they raised stays (D30).
-            for (OpenAsk a : new ArrayList<>(asks)) withdrawAsk(a, "automatic building was turned off", null);
+            for (OpenAsk a : new ArrayList<>(asks)) withdrawAsk(a, "automatic building was turned off", decisions, false);
             held.clear();
             paybackHolds.clear();
             fundingHolds.clear();
@@ -872,7 +873,7 @@ public final class AutoBuilder {
         WAITING,
         /** The builders have no site output, or no ground is to be had for one (since 0.7.77 it buys the rest), or none would pay back (since 0.7.104; the budget could not run one until then), or the limit - over it, the cash - would not pay for one, of any building in the advice's ranking (the ground and the money walked since 0.7.101). */
         HELD,
-        /** No building the city could staff moves it (the advice offers nothing). */
+        /** The advice offers nothing and nothing on site covers it: no building the city could order or staff moves it, or no order is due yet (nothingWords() says which, SW1). */
         NOTHING
     }
 
@@ -1920,8 +1921,12 @@ public final class AutoBuilder {
                 Outcome outcome = BuildAdvice.maintained(game, m, site, BuildAdvice.opening(game, 0, slack))
                         ? Outcome.AHEAD : Outcome.NOTHING;
                 steps.add(new Step(m, outcome, null, 0, 0, Cut.NONE, 0, 0));
-                // ...said in the inbox while the measure is short of its margin.
-                if (!atTarget(game, m)) held.add(nothingWords(game, m));
+                // ...said in the inbox while the measure is short of its margin: the works on site that are to cover it, or why nothing
+                // does (SW1; WHY NOTHING IS ORDERED). Once: the wires a plant takes with it are the grid's own step's to say (wiresCarry()).
+                if (wiresAt == null && !atTarget(game, m)) {
+                    held.add(outcome == Outcome.AHEAD && !awaited(m, site).isEmpty()
+                            ? onSiteWords(game, m, site) : nothingWords(game, m));
+                }
                 return;
             }
             BuildingsTemplate t = s.template();
@@ -2258,10 +2263,9 @@ public final class AutoBuilder {
         double bondMoney = from == null ? raised : raised + from.raised;
         steps.add(new Step(m, Outcome.ORDERED, name, wanted, n, cut, cost, bondMoney, landShort, List.copyOf(got), landCost,
                 weighed));
-        Currency w = Currency.writing();
         GameLog.note(String.format("Automatic building: %d %s for %s, %s%s. %s", n, name,
-                m.label().toLowerCase(), w.write(String.format("%,.0fk", cost)), bondMoney > 0 ? String.format(" (%s of it on a %d-year bond)",
-                        w.write(String.format("%,.0fk", bondMoney)), Game.BUILD_BOND_YEARS) : "", why));
+                m.label().toLowerCase(), Formats.INSTANCE.paid(cost, n), bondMoney > 0 ? String.format(" (%s of it on a %d-year bond)",
+                        money(bondMoney), Game.BUILD_BOND_YEARS) : "", why));
         return true;
     }
 
@@ -2399,10 +2403,8 @@ public final class AutoBuilder {
             return;
         }
         String crossing = l.kind() == BuildAdvice.LinkKind.BRIDGE ? " (" + BridgeView.lengthWords(l.survey().lengthM()) + ")" : "";
-        Currency w = Currency.writing();
-        String line = String.format("Automatic building: %s to link %s%s, %s%s. %s", building, l.name(), crossing,
-                w.write(String.format("%,.0fk", cost)),
-                raised > 0 ? String.format(" (%s of it on a %d-year bond)", w.write(String.format("%,.0fk", raised)), Game.BUILD_BOND_YEARS) : "", why);
+        String line = String.format("Automatic building: %s to link %s%s, %s%s. %s", building, l.name(), crossing, Formats.INSTANCE.amount(cost),
+                raised > 0 ? String.format(" (%s of it on a %d-year bond)", money(raised), Game.BUILD_BOND_YEARS) : "", why);
         linkSteps.add(new LinkStep(game.getMonth(), l.landmass(), l.kind(), Outcome.ORDERED, building, cost, line));
         GameLog.note(line);
     }
@@ -2734,7 +2736,7 @@ public final class AutoBuilder {
         if (!Double.isFinite(after)) return "the cash over a month's tax is short of " + one + " and the city has no GDP"
                 + " recorded to borrow against.";
         return String.format("borrowing %s for %s would take the city's debt to %s of a year's GDP, past your"
-                + " limit of %s.", Currency.writing().write(String.format("%,.0fk", gap)), one, gdpShare(after), gdpShare(debtLimit));
+                + " limit of %s.", money(gap), one, gdpShare(after), gdpShare(debtLimit));
     }
 
     /** Why the cash pays for no first of a kind (0.7.101): built from the cash alone, and the cash over a month's tax short of one and its ground. */
@@ -2764,16 +2766,91 @@ public final class AutoBuilder {
                 + money(p.runs()) + " it runs at.";
     }
 
-    /** Why nothing the city could build moves a measure short of its margin: water past the fresh water it owns with no sea, or no building it could staff. */
-    static String nothingWords(Game game, BuildAdvice.Measure m) {
-        if (m.kind() == BuildAdvice.Kind.WATER
-                && !(game.getServicesManager().getUtilitiesHandler().getFreshHeadroom() > 0)
-                && game.getLandManager().getSeaKm2() <= 0) {
-            return m.label() + ": " + reading(game, m, new LinkedHashMap<>()) + "; the fresh water the city owns is"
-                    + " all treated and it owns no sea. Buy land with a lake, a river or coast.";
+    /* =====================================================================
+       WHY NOTHING IS ORDERED (SW1, 2026-11-30)
+
+       A measure short of its margin for which the pass orders nothing has a line in the inbox, and the line says why.
+
+       WHY. Until SW1 every such line read "no building the city could staff would move it now", whatever the reason. OA1 found the
+       line on the water of the ensemble's ZERO_HOT seed 6 for 24 months, at 39% to 44% served with $1M in the treasury, and took it
+       at its word: the staffing test refusing every water card. It refused none. In every month of it a Water Treatment Plant stood
+       on site, ordered the month its demand was warranted, its posts 88% to 99% filled at the city's rates, and the builders took
+       two years over it: the outcome was AHEAD, and AHEAD was given NOTHING's words. On 0.9.229 two ensemble runs and 1,100 months of
+       a third wrote 1,725 of these lines, for fourteen measures, and not one was for want of staff. A city that has a works on site is
+       told which and when; one whose posts nobody is there to fill is told that; and the labour the test reads is the plant's own
+       posts' at the city's fill, as the advice sizes it (BuildAdvice, STAFFED CAPACITY), so a town short of some of its trades is
+       still sold the works for the staff it can get.
+       ===================================================================== */
+
+    /** The works of a measure's site its line names: those its first opening is read from (BuildAdvice.waitsFor(); the highways' site map holds the streets too). */
+    static Map<BuildingsTemplate, Long> awaited(BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site) {
+        Map<BuildingsTemplate, Long> works = new LinkedHashMap<>();
+        for (Map.Entry<BuildingsTemplate, Long> e : site.entrySet())
+            if (e.getValue() > 0 && BuildAdvice.waitsFor(m, e.getKey())) works.put(e.getKey(), e.getValue());
+        return works;
+    }
+
+    /**
+     * What is said of a measure short of its margin that the works on site are to cover (SW1): the works, and when the first of
+     * them opens (BuildAdvice.firstCompletion(), the builders' own quote, as HW1's promise is made).
+     */
+    static String onSiteWords(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site) {
+        StringBuilder works = new StringBuilder();
+        long units = 0;
+        for (Map.Entry<BuildingsTemplate, Long> e : awaited(m, site).entrySet()) {
+            works.append(works.length() > 0 ? ", " : "").append(String.format("%,d ", e.getValue())).append(e.getKey().getName());
+            units += e.getValue();
         }
-        return m.label() + ": " + reading(game, m, new LinkedHashMap<>()) + "; no building the city could staff"
-                + " would move it now.";
+        String them = units == 1 ? "it" : "them";
+        double first = BuildAdvice.firstCompletion(game, m, site);
+        long months = Double.isFinite(first) ? Math.max(1, Math.round(first)) : 0;
+        String opens = months < 1 ? ", with no site output to open " + them + "."
+                : (units == 1 ? ", opening in about " : ", the first opening in about ") + String.format("%,d", months)
+                        + (months == 1 ? " month." : " months.");
+        return m.label() + ": " + reading(game, m, new LinkedHashMap<>()) + "; nothing more is ordered while " + works + " on site "
+                + (units == 1 ? "is" : "are") + " to cover it" + opens;
+    }
+
+    /**
+     * Why nothing is ordered for a measure short of its margin that nothing on site covers (SW1): water past the fresh water the
+     * city owns, with no sea or none it can treat; posts nobody is there to fill; no building that moves it; or no order due yet.
+     */
+    static String nothingWords(Game game, BuildAdvice.Measure m) {
+        String said = m.label() + ": " + reading(game, m, new LinkedHashMap<>()) + "; ";
+        List<BuildingsTemplate> known = game.getBuildingManager().getKnownTemplates();
+        boolean moves = false;
+        BuildingsTemplate unstaffed = null, sea = null;
+        double[] fill = game.getPopulationManager().getJobFillRate();
+        boolean freshSpent = m.kind() == BuildAdvice.Kind.WATER && freshSpent(game);
+        for (BuildingsTemplate t : known) {
+            if (!m.serves(t)) continue;
+            NewUnit u = NewUnit.of(game, t);
+            if (m.kind() == BuildAdvice.Kind.WATER && t.isSeaWater()) sea = t;
+            if (freshSpent && t.isFreshWater()) continue;
+            if (BuildAdvice.unit(game, m, u) > 0) moves = true;
+            else if (unstaffed == null && BuildAdvice.built(game, m, u) > 0 && !(BuildAdvice.staffing(u, fill) > 0)) unstaffed = t;
+        }
+        if (moves) return said + "no order for it is due yet.";
+        if (freshSpent && !(game.getLandManager().getSeaKm2() > 0)) {
+            return said + "the fresh water the city owns is all treated and it owns no sea. Buy land with a lake, a river or coast.";
+        }
+        if (freshSpent && (sea == null || !game.hasCoastFor(sea, 1))) {
+            return said + "the fresh water the city owns is all treated and no works that treats the sea can stand on its shore now."
+                    + " Buy land with a lake or a river.";
+        }
+        if (unstaffed != null) {
+            return said + "no building the city could staff would move it now: nobody is there to fill a post of a "
+                    + unstaffed.getName() + ".";
+        }
+        return said + "no building the city could order would move it now.";
+    }
+
+    /** Whether the fresh water the city owns is all treated (SW1): what is left under the limit is no more than the least a known fresh works draws itself, so one more would add nothing. */
+    private static boolean freshSpent(Game game) {
+        double left = game.getServicesManager().getUtilitiesHandler().getFreshHeadroom(), own = Double.POSITIVE_INFINITY;
+        for (BuildingsTemplate t : game.getBuildingManager().getKnownTemplates())
+            if (t.isFreshWater()) own = Math.min(own, NewUnit.of(game, t).getWaterConsumption());
+        return !(left > (Double.isFinite(own) ? own : 0));
     }
 
     static String cutWords(Cut cut, long wanted, long n) {
@@ -2983,14 +3060,17 @@ public final class AutoBuilder {
     }
 
     /** Takes an ask off the books and says why; what it raised is the treasury's. */
-    private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions) {
+    private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions) { withdrawAsk(a, why, decisions, decisions != null); }
+
+    /** ...its money written in the city's own by the log that is the city's (DecisionLog.amount()), and the withdrawal a decision of its own where it is one. */
+    private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions, boolean decided) {
         asks.remove(a);
         String line = String.format("Automatic building withdrew its ask for %s (%s): %s. %s", a.building(), a.measure(), why,
-                a.raised > 0 ? money(a.raised) + " it raised stays in the treasury: the paper is sold and cannot be unsold."
+                a.raised > 0 ? (decisions == null ? money(a.raised) : decisions.amount(a.raised)) + " it raised stays in the treasury: the paper is sold and cannot be unsold."
                         : "Nothing had been raised, so nothing was borrowed for it.");
         asked.add(line);
         GameLog.note(line);
-        if (decisions != null) decisions.record(DecisionLog.CONSTRUCTION,
+        if (decided) decisions.record(DecisionLog.CONSTRUCTION,
                 "Withdrew automatic building's ask for " + a.building() + " (" + a.measure() + ")");
     }
 

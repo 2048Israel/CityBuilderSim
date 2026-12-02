@@ -1,6 +1,6 @@
-# LicenceFeesCheck.java - 546 lines · 15 methods · 0 constants · harnesses
+# LicenceFeesCheck.java - 550 lines · 15 methods · 0 constants · harnesses
 
-`ham/citybuildersim/LicenceFeesCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LicenceFeesCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Licence fees leave a running firm's money and enter this month's current account.
 > 
@@ -24,7 +24,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 525 | **type** `public final class LicenceFeesCheck` | Licence fees leave a running firm's money and enter this month's current account. |
+| 22 | 529 | **type** `public final class LicenceFeesCheck` | Licence fees leave a running firm's money and enter this month's current account. |
 | 25 | 4 | `static void check(String label, boolean ok)` |  |
 | 30 | 3 | `static boolean near(double a, double b)` |  |
 | 34 | 7 | `static void quietly(Runnable action)` |  |
@@ -34,10 +34,10 @@
 | 134 | 45 | `static void dispatchedGain() throws Exception` |  |
 | 180 | 50 | `static void standingValue() throws Exception` |  |
 | 231 | 47 | `static void planners() throws Exception` |  |
-| 279 | 95 | `static void exhaustedDispatch() throws Exception` |  |
-| 375 | 73 | `static void reviewRegressions() throws Exception` |  |
-| 450 | 14 | `private static boolean standingRoundTrip(Game g)` | A full normal save/load between capture and a standing read; only scratch slot 10. |
-| 466 | 35 | `static boolean saveChecks() throws Exception` | Nonzero statement and history through JSON and scratch slot 10's normal load path. |
-| 503 | 18 | `static boolean readChecks() throws Exception` | Repeated pricing and saved-flow reads leave every fingerprinted money pool unchanged. |
-| 522 | 24 | `public static void main(String[] args) throws Exception` |  |
+| 279 | 99 | `static void exhaustedDispatch() throws Exception` |  |
+| 379 | 73 | `static void reviewRegressions() throws Exception` |  |
+| 454 | 14 | `private static boolean standingRoundTrip(Game g)` | A full normal save/load between capture and a standing read; only scratch slot 10. |
+| 470 | 35 | `static boolean saveChecks() throws Exception` | Nonzero statement and history through JSON and scratch slot 10's normal load path. |
+| 507 | 18 | `static boolean readChecks() throws Exception` | Repeated pricing and saved-flow reads leave every fingerprinted money pool unchanged. |
+| 526 | 24 | `public static void main(String[] args) throws Exception` |  |
 

@@ -1304,6 +1304,14 @@ public class LongPlaytest {
      * depots got over what the crews' rule would have given them.
      */
     static int monthsBuildersFirst = 0, firstBuildersFirst = 0, lastBuildersFirst = 0, monthsBothFirst = 0;
+    /**
+     * THE WATER WORKS FIRST WHILE WATER IS SHORT (SW2; BuildingManager): the
+     * months water was short, those with a works of the city's on site, the
+     * months the advance served works first - the first and the last of them -
+     * and the points they got over what the crews' rule would have given them.
+     */
+    static int monthsWaterShort = 0, monthsWaterShortOnSite = 0, monthsWaterFirst = 0, firstWaterFirst = 0, lastWaterFirst = 0;
+    static double waterFirstPoints = 0;
     static double buildersFirstPoints = 0;
     static double workLostToIllness = 0;
     static int monthsObserved = 0;
@@ -1358,31 +1366,40 @@ public class LongPlaytest {
        months and stay under a bound set on the total. The mean weighs every month alike.
 
        The rule for the bounds: three times the larger of the mean monthly shares the gate's run (2,400 months) and the nightly's
-       (4,000) measured on 2026-11-11, rounded UP to one significant figure; a line that did not fire in either run is held to
-       OWN_BOUND_UNFIRED. A bound is never set from a guess: it is the run's own figure with room for the months the run did not play.
+       (4,000) measured on the city they play, rounded UP to one significant figure, and never past the bound that stood; a line
+       that fired in neither run is held to OWN_BOUND_UNFIRED, or to its own bound where that is the lower. A bound is never set
+       from a guess: it is the run's own figure with room for the months the run did not play.
+
+       SET AGAIN ON THE 1900 CITY (ARL1 for PB1, 2026-11-30; docs/queue/ARL1-notes.md). Until then they were today's city's of
+       2026-11-11, while the gate has played the 1900 city since R1g. There the fees a cell under half a household was billed ran
+       at 524 and 239 parts in a million of what moved in months 1-240 and 241-480, against 96 and 37 on today's: on a settlement
+       code that skipped the cells under HouseholdBalance.EMPTY_CELL. RES3 (0.9.216) settles every cell that holds anybody, so the
+       fees, the incomes and the rents the cells took with them, and the census's two, read nought in the 2,400 months and the
+       4,000 (both below a cent in every month). The measurements below are ARL1's own runs of the 1900 city: on 0.9.235's code
+       for the 4,000 and one of the 2,400s, on 0.9.239's for two more (the gate box's and the laptop's, which part).
 
        HL2 takes the lines to nought and deletes all of this.
        ================================================================== */
 
     /** The part in ten million the identity itself allows (audit()'s 1e-7 of what moved), the bound of a line that fired in neither run it was set from. */
     static final double OWN_BOUND_UNFIRED = 1e-7;
-    /** Unfunded: a mean monthly share of 2.77e-3 of what moved in the gate's run (2,400 months; 1.66e-3 in the nightly's 4,000), three times the larger rounded up. */
+    /** Unfunded: a mean monthly share of 6.18e-3 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.239's code on the gate box, 5.24e-3 on the laptop, 4.49e-3 on 0.9.235's; 4.07e-3 in the nightly's 4,000 on 0.9.235's); three times the larger rounded up is 2e-2, so the bound that stood is kept. */
     static final double OWN_BOUND_UNFUNDED = 9e-3;
-    /** UnsettledIncome: a mean monthly share of 1.53e-3 of what moved in the gate's run (2,400 months; 9.19e-4 in the nightly's 4,000), three times the larger rounded up. */
-    static final double OWN_BOUND_UNSETTLED_INCOME = 5e-3;
-    /** UnsettledRent: a mean monthly share of 1.45e-4 of what moved in the gate's run (2,400 months; 8.69e-5 in the nightly's 4,000), three times the larger rounded up. */
-    static final double OWN_BOUND_UNSETTLED_RENT = 5e-4;
-    /** UnsettledFees: a mean monthly share of 7.77e-6 of what moved in the gate's run (2,400 months; 4.67e-6 in the nightly's 4,000), three times the larger rounded up. */
-    static final double OWN_BOUND_UNSETTLED_FEES = 3e-5;
-    /** UnsettledShopping: a mean monthly share of 2.06e-5 of what moved in the gate's run (2,400 months; 1.24e-5 in the nightly's 4,000), three times the larger rounded up. */
+    /** UnsettledIncome: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 3.6e-17 of what moved in the gate's run of the 1900 city (2,400 months; 3.4e-17 in the nightly's 4,000). */
+    static final double OWN_BOUND_UNSETTLED_INCOME = OWN_BOUND_UNFIRED;
+    /** UnsettledRent: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: nought of what moved in the gate's run of the 1900 city (2,400 months) and in the nightly's 4,000. */
+    static final double OWN_BOUND_UNSETTLED_RENT = OWN_BOUND_UNFIRED;
+    /** UnsettledFees: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 4.9e-18 of what moved in the gate's run of the 1900 city (2,400 months; 5.2e-18 in the nightly's 4,000). */
+    static final double OWN_BOUND_UNSETTLED_FEES = OWN_BOUND_UNFIRED;
+    /** UnsettledShopping: a mean monthly share of 2.18e-5 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.239's code on the laptop, 2.08e-5 on the gate box, 1.75e-5 on 0.9.235's; 1.08e-5 in the nightly's 4,000 on 0.9.235's), three times the larger rounded up, the bound that stood. */
     static final double OWN_BOUND_UNSETTLED_SHOPPING = 7e-5;
-    /** CensusStranded: a mean monthly share of 6.21e-8 of what moved in the gate's run (2,400 months; 3.73e-8 in the nightly's 4,000), three times the larger rounded up. */
-    static final double OWN_BOUND_CENSUS_STRANDED = 2e-7;
-    /** CensusCreated: a mean monthly share of 2.16e-8 of what moved in the gate's run (2,400 months; 1.29e-8 in the nightly's 4,000), three times the larger rounded up. */
+    /** CensusStranded: fired in neither run, so held to OWN_BOUND_UNFIRED: nought of what moved in the gate's run of the 1900 city (2,400 months) and in the nightly's 4,000. */
+    static final double OWN_BOUND_CENSUS_STRANDED = OWN_BOUND_UNFIRED;
+    /** CensusCreated: fired in neither run (nought of what moved in the gate's run of the 1900 city, 2,400 months, and in the nightly's 4,000); its bound was already below OWN_BOUND_UNFIRED and is kept. */
     static final double OWN_BOUND_CENSUS_CREATED = 7e-8;
-    /** BondFaceOrphaned: fired in neither run (no month over a cent in the gate's 2,400 months or the nightly's 4,000; the mean monthly share 1.4e-17 and 8.4e-18), so held to OWN_BOUND_UNFIRED. */
+    /** BondFaceOrphaned: fired in neither run (no month over a cent in the gate's 2,400 months of the 1900 city or the nightly's 4,000; the mean monthly share 4.0e-17 and 4.3e-17), so held to OWN_BOUND_UNFIRED. */
     static final double OWN_BOUND_BOND_FACE_ORPHANED = OWN_BOUND_UNFIRED;
-    /** PublicWagesRestruck: a mean monthly share of 1.32e-4 of what moved in the gate's run (2,400 months; 7.95e-5 in the nightly's 4,000), three times the larger rounded up. */
+    /** PublicWagesRestruck: a mean monthly share of 1.22e-4 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.235's code, 8.01e-5 on 0.9.239's; 7.63e-5 in the nightly's 4,000), three times the larger rounded up, the bound that stood. */
     static final double OWN_BOUND_PUBLIC_WAGES_RESTRUCK = 4e-4;
     /** The nine bounds on the mean monthly share, in the order of MoneyAudit.OWN_LINES. */
     static final double[] OWN_BOUNDS = {
@@ -1538,11 +1555,202 @@ public class LongPlaytest {
     /** CBK3: count actual posted bids limited by stable cash, once per audited month. */
     static int bankFundingMonths, bankFundingCompletedMonths, deskStableBoundMonths;
 
+    /** WM1: completed months that closed with the window over its collateral as repriced since the settle, and what the settles called, took and left owed. */
+    static int windowRepricedMonths, windowCalls, windowCallsOwed;
+    static double windowCalled, windowCallsPaid, windowCallsLeft;
+
+    /** The findings the window's settles can raise: the cap's (CBK3's own), and WM1's three on the margin call. */
+    static final String WINDOW_LENT_PAST = "the window lent beyond eligible collateral after haircuts",
+            WINDOW_CALL_MISSED = "the window's margin call was neither met nor owed",
+            WINDOW_CALL_SPARED = "the window's margin call was deferred while reserves could pay it",
+            WINDOW_WRITTEN_OFF = "the window's principal moved with no advance and no repayment";
+
+    /* ===== THE WINDOW'S SETTLES, WATCHED (WM1, 2026-11-29)
+     *
+     * Each settle of the window as it is struck, read beside the central bank and not out of it: what stood before it, the cap on
+     * the collateral as it stands that moment (the bank's own books and market, never the lender's capacity, which is what is
+     * being audited), and what it left. auditBankFunding() judges them when the month has closed.
+     *
+     * WHY. The window is held to its collateral when it is struck, and the audit read it at the month's end. What reprices the
+     * collateral between the two (a peg's break, the dollar debt's revaluation, a linker's index, the rate's own history) cuts it
+     * under a loan already made, and the audit said the window had lent past a cap that nothing had been lent past: ASH4's peg
+     * break at m148 ($9,888.30 struck under $19,610.98, $8,974.84 after it), ASH4-A's m2366, BPM1's m286 and m213. A lender marks
+     * its collateral to market and calls the margin, and the game's call is the next month's first settle. So the window is
+     * judged against the cap of the settle that struck it; what is lent outside a settle, against the cap read as it is lent, so a
+     * fall after it is no breach and a fall before it is no cover (REV-WM1); and a margin call at the settle that makes it: what that
+     * leaves lent fits the cap it read; what it asked and could not take is owed (windowDeferred), and only with the reserves spent;
+     * and the principal comes down by money retired, in the settle and since the one before it, never by a figure written off.
+     */
+    static class WindowWatch implements CentralBank.WindowProbe {
+
+        /**
+         * One settle: the month, what stood as it opened, the cap it was struck under, what it left lent and of that what it left
+         * owed past its call, the reserves left; and the principal that moved with no advance and no repayment to show for it, since
+         * it was last read (the settle before it, or the audit between) and in it.
+         */
+        record Settle(int month, double opened, double cap, double closed, double deferred, double reservesLeft,
+                      double driftSince, double driftIn) {
+            /** The margin call: what stood past the collateral. */
+            double shortfall() { return Math.max(0, opened - cap); }
+            /** What the settle took back. */
+            double paid() { return Math.max(0, opened - closed); }
+            /** The funded tranche it left: what is deferred is owed past it. */
+            double window() { return Math.max(0, closed - deferred); }
+            /** A cent, or the rounding of a window past ten billion of today's units (MoneyAudit.tolerance()). */
+            double cent() { return MoneyAudit.tolerance(Math.max(opened, closed)); }
+        }
+
+        /** One advance outside a settle, read as it was posted: the month, what it lent, the principal it left and the cap it was lent under. */
+        record Advance(int month, double lent, double held, double cap) { }
+
+        final Game city;
+        /** The settles since the last audit, in order. */
+        final List<Settle> settles = new ArrayList<>();
+        /** ...and the advances outside one: the model's own lender makes none. */
+        final List<Advance> advances = new ArrayList<>();
+        /** The tranche the last settle or advance left, and the cap it was struck under. */
+        private double struck, struckCap;
+        private boolean settling;
+        private double opened, cap, openedFlow, since, lastHeld, lastFlow;
+        private int lastMonth;
+
+        WindowWatch(Game city) {
+            this.city = city;
+            reread();
+        }
+
+        /** The month's principal lent less repaid, the central bank's own two lines: cleared at the top of a month. */
+        private double flow() { return city.getCentralBank().getAdvancedToBank() - city.getCentralBank().getRepaidByBank(); }
+
+        /** What the principal has moved by since it was last read with no line to show for it: the same month's lines have gone on counting, a new month's began at nothing. */
+        double drift() {
+            return city.getCentralBank().getAdvancesToBank() - lastHeld - (flow() - (city.getMonth() == lastMonth ? lastFlow : 0));
+        }
+
+        /** Reads the principal and its lines as they stand. */
+        void reread() {
+            lastHeld = city.getCentralBank().getAdvancesToBank();
+            lastFlow = flow();
+            lastMonth = city.getMonth();
+        }
+
+        /** What was read has been judged, or is left unjudged: the next audit's begins here. */
+        void forget() {
+            settles.clear();
+            advances.clear();
+            reread();
+        }
+
+        @Override public void settle(boolean closed) {
+            CentralBank cb = city.getCentralBank();
+            settling = !closed;
+            if (settling) {
+                opened = cb.getAdvancesToBank();
+                cap = cap(city.getBank());
+                openedFlow = flow();
+                since = drift();
+                return;
+            }
+            double held = cb.getAdvancesToBank();
+            settles.add(new Settle(city.getMonth(), opened, cap, held, cb.getWindowDeferred(), cb.getReserves(),
+                    since, held - opened - (flow() - openedFlow)));
+            strike(cap);
+            reread();
+        }
+
+        /** A settle's own advance is judged with its settle, on the cap that read as it opened. */
+        @Override public void advanced(double x) {
+            if (settling) return;
+            double under = cap(city.getBank());
+            advances.add(new Advance(city.getMonth(), x, city.getCentralBank().getAdvancesToBank(), under));
+            strike(under);
+        }
+
+        private void strike(double under) {
+            struck = city.getCentralBank().getAdvancesToBank() - city.getCentralBank().getWindowDeferred();
+            struckCap = under;
+        }
+
+        /** Whether the last settle or advance was itself past its cap, which its own judgement has said. */
+        boolean struckPast() { return struck > struckCap + MoneyAudit.CENT; }
+
+        /**
+         * The cap the window answers to: the one it was last struck under while it stands as that left it, and the collateral as it
+         * stands too once it has grown with no advance to show for it, by a cent whatever its size (REV-WM1).
+         */
+        double answersTo(double window, double repriced) {
+            boolean grown = window > struck + MoneyAudit.CENT, writtenUp = drift() > MoneyAudit.CENT;
+            return grown || writtenUp ? Math.min(struckCap, repriced) : struckCap;
+        }
+
+        /** The most the window may lend this bank as it stands: its collateral after haircuts, times its own rule. */
+        static double cap(Bank bank) { return bank.windowCollateral() * bank.rules().get(BankRules.Dial.WINDOW_LIMIT); }
+
+        /** Watches this city's window from here on. run() attaches it before its first month, so no settle of a run goes unread. */
+        static WindowWatch on(Game g) {
+            WindowWatch watch = new WindowWatch(g);
+            g.getCentralBank().windowProbeForTest = watch;
+            return watch;
+        }
+
+        /** The last settle read and not yet audited, or null. */
+        Settle last() { return settles.isEmpty() ? null : settles.get(settles.size() - 1); }
+
+        /** The watch on this city's window, or null where nobody attached one. */
+        static WindowWatch of(Game g) {
+            return g.getCentralBank().windowProbeForTest instanceof WindowWatch watch ? watch : null;
+        }
+    }
+
+    /**
+     * One settle of the window as it was struck (WM1): lent inside its own cap, its margin call met or owed to the cent, the principal
+     * moved by money made or retired alone.
+     */
+    static void auditWindowSettle(WindowWatch.Settle s) {
+        finite(s.month(), "window collateral at a settle", s.cap());
+        boolean over = s.window() > s.cap() + MoneyAudit.CENT;
+        // Over on what already stood is a call not made in full; over on anything it lent is lending.
+        if (over && s.shortfall() > s.cent() && s.closed() <= s.opened() + s.cent()) {
+            flag(s.month(), WINDOW_CALL_MISSED, String.format("opened on $%,.9f, collateral $%,.9f, repaid $%,.9f, owed $%,.9f",
+                    s.opened(), s.cap(), s.paid(), s.deferred()));
+        } else if (over) {
+            flag(s.month(), WINDOW_LENT_PAST, String.format("window $%,.9f, collateral $%,.9f at its settle", s.window(), s.cap()));
+        }
+        if (s.deferred() > s.cent() && s.reservesLeft() > s.cent()) {
+            flag(s.month(), WINDOW_CALL_SPARED, String.format("owed $%,.9f, reserves left $%,.9f", s.deferred(), s.reservesLeft()));
+        }
+        if (Math.abs(s.driftSince()) > s.cent() || Math.abs(s.driftIn()) > s.cent()) {
+            flag(s.month(), WINDOW_WRITTEN_OFF, String.format("$%,.9f since it was last read, $%,.9f in the settle; opened on $%,.9f, closed on $%,.9f",
+                    s.driftSince(), s.driftIn(), s.opened(), s.closed()));
+        }
+        if (s.shortfall() > s.cent()) {
+            windowCalls++;
+            windowCalled += s.shortfall();
+            windowCallsPaid += Math.min(s.shortfall(), s.paid());
+            double left = Math.max(0, s.shortfall() - s.paid());
+            windowCallsLeft += left;
+            if (left > s.cent()) windowCallsOwed++;
+        }
+    }
+
+    /** One advance outside a settle, judged on the cap it was lent under (REV-WM1): the settle that takes it back is no cover for it. */
+    static void auditWindowAdvance(WindowWatch.Advance a) {
+        finite(a.month(), "window collateral at an advance", a.cap());
+        if (a.held() > a.cap() + MoneyAudit.CENT) {
+            flag(a.month(), WINDOW_LENT_PAST, String.format("lent $%,.9f outside a settle, to $%,.9f, collateral $%,.9f",
+                    a.lent(), a.held(), a.cap()));
+        }
+    }
+
     /**
      * The completed month's funding, before the player's next actions.
      * A capital receipt or a tighter dial changes the NEXT rollover's need;
      * it does not cancel an actual advance already owed to maturity. Keep
      * the broad money and late-write audit below after those actions.
+     *
+     * The window is judged against the cap it was last struck under, the month's last settle's or a later advance's own, and each
+     * settle's margin call where it was made (WM1, WindowWatch); grown since with no advance to show for it, against its collateral
+     * as it stands too. A city whose window nobody watched, or that settled none, is judged against its collateral as it stands.
      */
     static void auditBankFunding(Game g) {
         int month = g.getMonth();
@@ -1554,9 +1762,24 @@ public class LongPlaytest {
         // RES3's reserve cap can leave already-issued principal owed after a target falls.
         // That debt is neither forgiven nor a new loan; the current funded tranche must still fit both limits.
         double window = Math.max(0, held - deferred);
-        double collateral = bank.windowCollateral() * bank.rules().get(BankRules.Dial.WINDOW_LIMIT);
+        double repriced = WindowWatch.cap(bank), collateral = repriced;
+        boolean said = false;
+        WindowWatch watch = WindowWatch.of(g);
+        if (watch != null) {
+            if (Math.abs(watch.drift()) > MoneyAudit.tolerance(held)) {
+                flag(month, WINDOW_WRITTEN_OFF, String.format("$%,.9f since the last settle; held $%,.9f", watch.drift(), held));
+            }
+            for (WindowWatch.Advance a : watch.advances) auditWindowAdvance(a);
+            for (WindowWatch.Settle s : watch.settles) auditWindowSettle(s);
+            if (!watch.settles.isEmpty()) {
+                said = watch.struckPast();
+                collateral = watch.answersTo(window, repriced);
+                if (window > repriced + MoneyAudit.CENT) windowRepricedMonths++;
+            }
+            watch.forget();
+        }
         double nonDeskFunding = Math.max(0, bank.wholesaleFunding() - Math.max(0, bank.getSecurities()));
-        finite(month, "window collateral", collateral);
+        finite(month, "window collateral", repriced);
         finite(month, "window principal", held);
         finite(month, "deferred window principal", deferred);
         finite(month, "unpaid window interest", cb.getWindowInterestDue());
@@ -1564,8 +1787,9 @@ public class LongPlaytest {
             flag(month, "deferred window principal exceeds the debt still owed",
                     String.format("held $%,.9f, deferred $%,.9f", held, deferred));
         }
-        if (window > collateral + MoneyAudit.CENT) {
-            flag(month, "the window lent beyond eligible collateral after haircuts",
+        // Grown since its last settle, or past one nobody watched: the settle's own breach, or an advance's, is said above, once.
+        if (!said && window > collateral + MoneyAudit.CENT) {
+            flag(month, WINDOW_LENT_PAST,
                     String.format("window $%,.9f, collateral $%,.9f", window, collateral));
         }
         if (window > nonDeskFunding + MoneyAudit.CENT) {
@@ -2052,6 +2276,22 @@ public class LongPlaytest {
             for (String k : applied.buildersFirst) {
                 if (applied.shareOf(k) > applied.ruleOf(k)) buildersFirstPoints += applied.shareOf(k) - applied.ruleOf(k);
             }
+        }
+        // ...and the months water was short, and those its works went first (SW2).
+        if (g.getServicesManager().getUtilitiesHandler().getWaterServed() < 1) {
+            monthsWaterShort++;
+            boolean site = false;
+            for (String k : g.getBuildingManager().citySiteKeys()) {
+                int id = ConstructionControl.templateIdOf(k);
+                site |= id >= 0 && BuildingManager.treatsWater(g.getBuildingManager().getTemplate(id));
+            }
+            if (site) monthsWaterShortOnSite++;
+        }
+        if (applied != null && !applied.waterFirst.isEmpty()) {
+            monthsWaterFirst++;
+            if (firstWaterFirst == 0) firstWaterFirst = g.getMonth();
+            lastWaterFirst = g.getMonth();
+            for (String k : applied.waterFirst.keySet()) waterFirstPoints += Math.max(0, applied.shareOf(k) - applied.ruleOf(k));
         }
         lastSickRate = health.getSickRate();
         if (lastSickRate > worstSickRate) worstSickRate = lastSickRate;
@@ -3714,7 +3954,7 @@ public class LongPlaytest {
         // the rule has the dial (-Dplaytest.autopilot, see AUTOPILOT).
         if (g.getPriceIndex().hasRate() && !holdsPolicyRate(g)
                 && !g.getDebtManager().isAutopilot()) {
-            double advised = market.advisedPolicyRate(g.getPriceIndex().inflation());
+            double advised = market.advisedPolicyRate(g.getPriceIndex().ruleInflation());   // what the screen advises, on the core (ASH2)
             double now = market.getPolicyRate();
             market.setPolicyRate(now + (advised - now) * .25);
         }
@@ -4164,8 +4404,8 @@ public class LongPlaytest {
      *   - ONCE IT CAN PAY FOR IT: out of the cash when the cash covers it, as
      *     the land office's Buy does; short, with the land office's funding
      *     page's bond - BUILD_BOND_YEARS, sized to Game.landCashGap() - when
-     *     the player's own test for borrowing passes (canService(): the
-     *     interest on all it owes with the bond in it within
+     *     the player's own test for borrowing passes (canService(): a year
+     *     of principal and interest on all it owes with the bond in it within
      *     DEBT_SERVICE_LIMIT of the tax take, the test every building it
      *     borrows for passes). Neither, it asks again at the next look: it
      *     waits only until the city can carry the cheapest field standing,
@@ -6092,8 +6332,23 @@ public class LongPlaytest {
      *
      * A debt-service ratio is what a real municipal borrower actually tests, and
      * it self-scales: as the quoted rate rises, the amount that passes falls.
-     * A quarter of revenue going to interest is at the aggressive end of what
-     * real cities carry, which suits an advisor that is supposed to push.
+     *
+     * AND THE PRINCIPAL WITH IT (ARL1, 2026-11-30)
+     *
+     * Until ARL1 the service was the interest alone, on the whole debt at the
+     * rate quoted for the next bond: no principal, and not what the book pays.
+     * A city that had borrowed dear and was now quoted cheap tested at the
+     * cheap rate, and one could owe what it could never repay: FB11's
+     * Rotterdam (today's founding) paid 32-37% of its tax in interest at
+     * m800-1200 under it (docs/queue/FB11-notes.md 8). The test is Ontario's
+     * Annual Repayment Limit now (O. Reg. 403/02): the average annual
+     * principal and interest on all the city owes, the bond asked for in it,
+     * within a quarter of its own-source revenue, which leaves out other
+     * governments' grants. yearOfService() is the book's half; the tax
+     * take (the taxes, the fees, the premiums and the contributions,
+     * EconomyManager.getTaxIncome()) is the revenue, as it was: the land it
+     * sells, its fund's transfer and its central bank's remittance are not in
+     * it. The test player's rule, not the game's: the player borrows as before.
      */
     static final double DEBT_SERVICE_LIMIT = .25;
 
@@ -6133,23 +6388,67 @@ public class LongPlaytest {
                 && abroad.marketRate() < ABROAD_SHARE * g.getDebtManager().quoteRate(needed);
     }
 
+    /** The test's year, in months (ARL1). */
+    static final int SERVICE_YEAR = 12;
+
+    /** The player's test counts principal and the book's own coupons by default (ARL1); -Dplaytest.servicing=interest keeps the rule before it (interestRuleLends()), for the paired traces. */
+    static final boolean SERVICE_PRINCIPAL = !"interest".equalsIgnoreCase(System.getProperty("playtest.servicing", "principal").trim());
+
+    /**
+     * What a year of the city's paper asks (ARL1), in local money: every piece's own coupon, a year of it as next month pays it
+     * (Debt.getMonthlyCoupon()), and its principal level over the term it was sold for, which is an average year of it. A bullet
+     * is counted as the sinking fund a municipality pays into for one, not as nothing until the year it is due; a serial bond
+     * as its slice, which is what it repays each year; a note, whose discount is in its face, as the face it repays inside the
+     * year; a linked bond as its indexed principal. Dollar paper is in local money at today's rate. Reads, and books nothing.
+     */
+    static double yearOfService(Game g) {
+        double year = 0;
+        for (Debt d : g.getDebtManager().getDebt()) {
+            year += d.getMonthlyCoupon() * SERVICE_YEAR
+                    + Math.max(d.getFaceValue(), d.getOustandingPrincipal()) * SERVICE_YEAR / Math.max(SERVICE_YEAR, d.getDuration());
+        }
+        return year;
+    }
+
+    /** ...and what `extra` of new borrowing adds to it: the funding page's BUILD_BOND_YEARS bond at the rate quoted for that term with the loan in it, and its principal level over the term. */
+    static double yearOfServiceOn(Game g, double extra) {
+        return extra * (g.getDebtManager().quoteRate(extra, Game.BUILD_BOND_YEARS * SERVICE_YEAR) + 1.0 / Game.BUILD_BOND_YEARS);
+    }
+
+    /** The rule before ARL1: the interest alone, on the whole debt with the loan in it, at the rate quoted for the loan, within DEBT_SERVICE_LIMIT of the month's revenue. */
+    static boolean interestRuleLends(Game g, double extra, double monthlyRevenue) {
+        DebtManager market = g.getDebtManager();
+        // Quoted WITH the new loan in it, which is the whole point of the repricing: ask what this specific borrowing would cost,
+        // not what the balance sheet happens to look like before the money arrives.
+        return (market.getAllPrincipal() + extra) * market.quoteRate(extra) / SERVICE_YEAR <= monthlyRevenue * DEBT_SERVICE_LIMIT;
+    }
+
+    /** ARL1: what the player's test was asked, what it refused, those of them the interest rule would have lent, and the first of these in words; printed at the end. */
+    static int servicingAsked, servicingRefused, servicingRefusedInterestLent;
+    static String servicingFirstRefused = "none";
+
     static boolean canService(Game g, double extra) {
 
         double monthlyRevenue = Math.max(g.getEconomyManager().getTaxIncome(), 0);
+        servicingAsked++;
         if (monthlyRevenue <= 0) {
+            servicingRefused++;
             return false;   // nothing to service it with
         }
 
-        DebtManager market = g.getDebtManager();
-
-        // Quoted WITH the new loan in it, which is the whole point of the
-        // repricing: ask what this specific borrowing would cost, not what the
-        // balance sheet happens to look like before the money arrives.
-        double rate = market.quoteRate(extra);
-        double projected = market.getAllPrincipal() + extra;
-        double monthlyInterest = projected * rate / 12.0;
-
-        return monthlyInterest <= monthlyRevenue * DEBT_SERVICE_LIMIT;
+        boolean interestLends = interestRuleLends(g, extra, monthlyRevenue);
+        double book = yearOfService(g), added = yearOfServiceOn(g, extra), revenue = monthlyRevenue * SERVICE_YEAR;
+        boolean lends = SERVICE_PRINCIPAL ? book + added <= revenue * DEBT_SERVICE_LIMIT : interestLends;
+        if (!lends) {
+            servicingRefused++;
+            if (interestLends && servicingRefusedInterestLent++ == 0) {
+                servicingFirstRefused = String.format("m%d, a bond for %,.0f: the book's year %,.0f (%.1f%% of the revenue's %,.0f)"
+                        + " and the bond's %,.0f, %.1f%% together; debt %,.0f, %,d people", g.getMonth(), extra, book,
+                        book / revenue * 100, revenue, added, (book + added) / revenue * 100,
+                        g.getDebtManager().getAllPrincipal(), g.getPopulationManager().getPopulation());
+            }
+        }
+        return lends;
     }
 
 
@@ -6347,6 +6646,7 @@ public class LongPlaytest {
     static java.util.function.BiConsumer<Game,Boolean> passiveObserver;
 
     private static void run(Game g, int months, boolean playGovernmentPolicy) {
+        WindowWatch.on(g);
         for (int i = 0; i < months; i++) {
 
             int before = g.getMonth();
@@ -7073,6 +7373,8 @@ public class LongPlaytest {
         landLedgerMonths = landLedgerDiffMonths = landLedgerWorstMonth = 0;
         landLedgerWorstSqFt = 0;
         bankFundingMonths = bankFundingCompletedMonths = deskStableBoundMonths = 0;
+        windowRepricedMonths = windowCalls = windowCallsOwed = 0;
+        windowCalled = windowCallsPaid = windowCallsLeft = 0;
         List<String> log = new ArrayList<>();
         long started = System.currentTimeMillis();
         traceOpen();
@@ -7303,7 +7605,7 @@ public class LongPlaytest {
                 if (stop % 19 == 0) {
                     BuildingsTemplate house = template(g, "House");
                     if (house != null && g.getBuildingManager().getQuantity(house.getId()) > 60) {
-                        g.getBuildingManager().retire(house, 10);
+                        g.homesDestroyed(house, 10);   // HO1: lost where they stand, whoever owned them - a home with a family's title is nobody's to retire
                     }
                 }
 
@@ -7593,6 +7895,9 @@ public class LongPlaytest {
         out.printf("  the builders' depots first: a depot on site and served off the top in %,d months (months %,d to %,d),"
                 + " %,d of them beside death care; %,.0f points over their crews' share%n",
                 monthsBuildersFirst, firstBuildersFirst, lastBuildersFirst, monthsBothFirst, buildersFirstPoints);
+        out.printf("  water works first: water short at the end of %,d months, a works of the city's on site in %,d of them; served first in %,d"
+                + " (months %,d to %,d), %,.0f points over their crews' share%n",
+                monthsWaterShort, monthsWaterShortOnSite, monthsWaterFirst, firstWaterFirst, lastWaterFirst, waterFirstPoints);
         /*
          * THE PRICE OF A PLACE (2026-09-21): the four dials, who is studying,
          * who has graduated, what is owed and what the loans brought in -
@@ -7664,16 +7969,16 @@ public class LongPlaytest {
         WorldEconomy w = g.getWorldEconomy();
         // The rule and the dial, both, when the dial's stop is what binds -
         // the monetary page's reading since 2026-09-21 (DebtManager.ruleRate).
-        double ruleSays = g.getDebtManager().ruleRate(g.getPriceIndex().inflation());
-        double dialStops = g.getDebtManager().advisedPolicyRate(g.getPriceIndex().inflation());
-        out.printf("  monetary policy: rate %.2f%% (%s on %.1f%% inflation);"
+        double ruleSays = g.getDebtManager().ruleRate(g.getPriceIndex().ruleInflation());
+        double dialStops = g.getDebtManager().advisedPolicyRate(g.getPriceIndex().ruleInflation());
+        out.printf("  monetary policy: rate %.2f%% (%s on %.1f%% core inflation);"
                 + " the real rate differential is %+.2f points and holds the D$ %+.1f%%%n",
                 g.getDebtManager().getPolicyRate() * 100,
                 Math.abs(ruleSays - dialStops) > 1e-9
                         ? String.format("the rule would set %.2f%%, the dial stops at %.2f%%",
                                 ruleSays * 100, dialStops * 100)
                         : String.format("the rule advises %.2f%%", dialStops * 100),
-                g.getPriceIndex().inflation() * 100,
+                g.getPriceIndex().ruleInflation() * 100,
                 fx.getRealRateDifferential() * 100, ForeignAccounts.gapLevelFor(fx.getRealRateDifferential()) * 100);
         if (POLICY_RATE != null) {
             out.printf("  ...HELD at %.2f%% from month %d to the end by -Dplaytest.policyRate,"
@@ -8247,6 +8552,10 @@ public class LongPlaytest {
             }
             out.printf("  window collateral and desk funding (CBK3): %d completed months, %d audits; the stable cash budget limited"
                     + " a posted desk bid in %d month(s)%n", bankFundingCompletedMonths, bankFundingMonths, deskStableBoundMonths);
+            // ...and the margin calls a collateral repriced under a window already struck left for the next settle (WM1).
+            out.printf("  the window's margin calls (WM1): %d month(s) closed over the repriced collateral; %d settle(s) called $%,.2fk,"
+                    + " took $%,.2fk of it and left $%,.2fk owed in %d%n", windowRepricedMonths, windowCalls, windowCalled,
+                    windowCallsPaid, windowCallsLeft, windowCallsOwed);
             // ...and what it offered over them at fair value (0.7.12 round 4).
             out.printf("  the desk over its caps: month-ends over BOOK_LIMIT %.1f%%, over POSITION_LIMIT %.1f%%; it offered"
                     + " $%,.0fk over its caps at fair value and sold $%,.0fk of it; its trading result $%,.0fk%n",
@@ -8508,6 +8817,9 @@ public class LongPlaytest {
         out.printf("  ...and funded while a sector waited on ground (FB11): %,d of them and %,d room move(s) on the funding"
                 + " page's bond, %,.0f raised for the ground kept ahead; %,d bond(s) that bought no ground, %,.0f raised by them%n",
                 groundAheadFunded, roomMovesFunded, groundAheadBorrowed, groundBondsUnspent, groundBondsUnspentRaised);
+        out.printf("  ...the test for borrowing (ARL1, %s): asked %,d time(s), refused %,d, %,d of them a bond the interest alone would"
+                + " have lent; the first: %s%n", SERVICE_PRINCIPAL ? "principal and interest" : "interest alone",
+                servicingAsked, servicingRefused, servicingRefusedInterestLent, servicingFirstRefused);
         out.printf("  ...and across the skips (LP-G1): %,d ground look(s) inside a skip; the most months a skip let the"
                 + " ground go unlooked at, %d (the horizon %.0f)%n", groundLooksInSkips, longestGroundGap, BuildAdvice.HORIZON);
         out.printf("  ...the build's bonds (CC1-S): %,d at home, %,d abroad, the dearest abroad %.2f%%%n",
@@ -9417,6 +9729,10 @@ public class LongPlaytest {
 
             Game g = new Game(GameFiles.scratch("moneycheck"));
             g.run();
+            // FOUNDED WITHOUT THE FOUNDING'S SCHOOLS (EDU2, 2026-12-01). Section 13's UnsettledIncome is the month the first college's first intake is paid its
+            // tuition grant with no student household yet counted, and a founded city has students, and so the household, from its first month since EDU2: 0 of 240
+            // months on the bundle. The city with no school of its own is the one whose first intake is the new college's. The founded city's schools are the played run's.
+            g.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
             // THE TREASURY THIS FIXTURE WAS WRITTEN AGAINST (0.7.10): its build list
             // is bought out of cash, and a city founds on D$100M since 0.7.10, not the
             // D$2.5B it assumed - so it is given that, the Wealthy preset's, explicitly.

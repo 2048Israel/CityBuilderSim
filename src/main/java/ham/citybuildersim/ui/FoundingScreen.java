@@ -217,6 +217,7 @@ public final class FoundingScreen {
         path = Nations.DEFAULT_PATH;
         historicalEquipment = true;
         pathSeed = String.valueOf(Founding.rollWorldSeed());
+        startOnGold = false;
         // The Earth, when its data is here (0.7.121): looked for off the screen's thread, the page redrawn when it is known.
         spotLat = spotLon = Double.NaN;
         spotPlace = null;
@@ -909,16 +910,16 @@ public final class FoundingScreen {
         return c != null ? c : new Currency("money", "money", "XXX", Currency.SYMBOL, Currency.SYMBOL);
     }
 
-    /** A card's figures, the treasury (with the money's qualified sign, as the vault is beside it) and the vault, written in the money being chosen. */
+    /** A card's figures, the treasury and the vault, written in the money being chosen. */
     private String cardWords(Founding.Preset p) {
         Currency c = chosenMoney();
-        return Currency.using(c, () -> compact(c.qualify(money(p.cash()))) + " · " + compact(usd(p.reserveUsd())));
+        return Currency.using(c, () -> compact(money(p.cash())) + " · " + compact(usd(p.reserveUsd())));
     }
 
     /** A card's tip: the same figures in full. */
     private String tipWords(Founding.Preset p) {
         Currency c = chosenMoney();
-        return Currency.using(c, () -> "In the treasury " + c.qualify(money(p.cash())) + ", in the vault " + usd(p.reserveUsd()) + ".");
+        return Currency.using(c, () -> "In the treasury " + money(p.cash()) + ", in the vault " + usd(p.reserveUsd()) + ".");
     }
 
     /**
@@ -1043,7 +1044,7 @@ public final class FoundingScreen {
         boolean unnamed = money == null || (!ownCurrency && Founding.cityNameProblem(city) != null);
         currencyLine.setText(unnamed
                 ? (ownCurrency ? "Its money: not named yet · " : "Its money: named after the city, once it has a name · ")
-                : "Its money: the " + money.name() + ", " + money.qualifiedSymbol() + " · ");
+                : "Its money: the " + money.name() + ", " + money.symbol() + " · ");
 
         // ...and every figure written in that money, in the labels the page already holds, so the field being typed in keeps its focus.
         for (java.util.Map.Entry<Founding.Preset, Label> e : cardFigures.entrySet()) e.getValue().setText(cardWords(e.getKey()));

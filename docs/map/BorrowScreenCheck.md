@@ -1,0 +1,135 @@
+# BorrowScreenCheck.java - 711 lines · 27 methods · 4 constants · harnesses
+
+`ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+
+> The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the
+> game's own window (ui/BorrowScreen, ui/BorrowTicket).
+> 
+> WHY (UX15, 2026-12-01). Jerus, 2026-11-29: "a new much better borrow screen, that shows the info, but is also very intuitive and easy
+> to borrow fast, yet all availbe options iwth icons and stuff", and "i love ticket.png image for its wuick borrow". Two surfaces are
+> drawn from one model (Borrowing, BorrowCheck's), and a screen can still be wrong where a model is right: a tile that asks for another
+> term, a line that writes the wrong figure, a button that books what is no longer shown, a ticket that covers what stands beside it.
+> 
+> WHAT THIS HAS TO PROVE, on a trading town three months old in the real window, 1920x1080 where the screen has it (ui.BorrowBench):
+> 
+>   1. EVERY OPTION IS PRESSED AND QUOTED. On each surface, each kind's tile, each term's, Callable, Abroad and each money's chip
+>      pressed ask for what they say; the quote on show is written from Game's own quote for those terms - the rate, what is received,
+>      each month, the interest in all - and from the city's own debt, its debt to GDP, its rate and its rating before and after; and
+>      the figure on every term and money is the quote's for it; and no word is cut short.
+> 
+>   2. THE BUTTON BOOKS WHAT IS SHOWN, on each surface, for every kind, a callable bond and paper abroad spent and held: the cash, the
+>      debt, its share of GDP, the rate, the rating and the pieces are to the cent what the quote said, and the surface says it. The
+>      month after closes in the money audit.
+> 
+>   3. ONE SCREEN, TWO DOORS. The ask on the ticket is the page's and the page's the ticket's, through the ticket's link, the page's
+>      door, Finances' hub's and the method a console calls.
+> 
+>   4. A QUOTE THAT MOVED UNDER THE PRESS is booked at today's where that is no worse within Borrowing.PRESS_TOLERANCE, and says so. Past it
+>      nothing is booked: it says so until the next press, a month or not, shows today's, and the button is off for a beat, so a hand's
+>      second click books no quote unread; the press after it books.
+> 
+>   5. THE AMOUNT: every preset sets the model's figure, what is typed is asked for, what cannot be read is refused and leaves the ask,
+>      and emptied nothing is asked. Typed and not entered when Borrow is pressed, it is asked for and its quote shown, and nothing is booked.
+> 
+>   6. WHAT IS NOT TO BE HAD has no press and says why: the home kinds abroad, the call on a bond too short for one, the window shut, an
+>      ask past every bid, which offers what they cover, and a sale that raises nothing.
+> 
+>   7. WHERE THEY STAND. The quote is docked beside the panel with its button whole in the window, and inside the page when it is wide;
+>      the ticket is inside the stage, clear of the needs bar and of the construction panel, at that size, 1536x864 and 1280x720, with no word
+>      cut short, and the toasts over it. Esc, its mark and a page close it; the menu only hides it.
+> 
+>   8. A DRAW IN THE SAME MONTH sets no style, text, graphic, padding or width again, on the docked quote (the page in the window is
+>      KeptCheck 92's) or on the ticket; and the months the clock lands keep every node of either.
+> 
+>   9. ANOTHER CITY starts with nothing asked and the ticket closed, More as the player left it; a replay's other month of the city keeps
+>      the ask and the ticket.
+> 
+>  10. THE PRESS AT SPEED. The window's own clock at 10x, 20x and 50x, the mouse down on Borrow and up again: no month lands between them,
+>      a press books nothing only where today's quote is past the tolerance of the one drawn, and most book.
+
+**Uses:** [Borrowing](Borrowing.md) (63), [BorrowBench](BorrowBench.md) (49), [BorrowCheck](BorrowCheck.md) (35), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (7), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [Debt](Debt.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1)
+
+## Sections
+
+| line | section |
+|---:|---|
+| 130 | · 1. every option pressed and quoted |
+| 213 | · 2. the button books what is shown |
+| 332 | · the press at speed |
+| 373 | · what stands where |
+
+## Constants
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 65 | `BorrowScreenCheck.FLOOD` | `100_000` | An ask this many times the one that sells whole is past every bid. |
+| 68 | `BorrowScreenCheck.out` | `System.out` |  |
+| 335 | `BorrowScreenCheck.PRESSES` | `6` | Presses a speed is tried with on each surface, and how long the mouse is down for one (ms): longer than a month at the top speed. |
+| 336 | `BorrowScreenCheck.HELD_MS` | `150` |  |
+
+## Fields (state)
+
+| line | field | says |
+|---:|---|---|
+| 67 | `static int fails` |  |
+| 104 | `static Game g` |  |
+| 105 | `static BorrowBench b` |  |
+| 134 | `int options` |  |
+| 135 | `final List<String> wrong` |  |
+
+## Methods, in file order, under their sections
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 62 | 650 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
+| 70 | 4 | `static void check(String label, boolean ok)` |  |
+| 75 | 4 | `static void check(String label, boolean ok, String said)` |  |
+| 80 | 15 | `public static void main(String[] args) throws Exception` |  |
+| 97 | 1 | **type** `interface Work` | What the model prints while a month is played or a sale booked is kept out of the check's. |
+| 97 | 1 | `void run() throws Exception` _(in BorrowScreenCheck.Work)_ |  |
+| 99 | 4 | `static void quietly(Work work) throws Exception` |  |
+| 108 | 4 | `static void ready()` | The bidders handed what fills a sale, and the window abroad open. |
+| 114 | 9 | `static List<List<String>> missing(On on, Borrowing.Ask a, DebtQuote q) throws Exception` | Each surface's lines of one quote that are not on it, as the harness struck the quote: none where it writes the model's figures. |
+| 125 | 4 | `static boolean now(Borrowing.Effect e)` | The effect's before is the city's own getters now. |
+
+### 1. every option pressed and quoted (lines 130-212)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 133 | 6 | **type** `static class Tally` | What went wrong with the options pressed on one surface, the first few. |
+| 136 | 1 | `void note(String what)` _(in BorrowScreenCheck.Tally)_ |  |
+| 137 | 1 | `String first()` _(in BorrowScreenCheck.Tally)_ |  |
+| 141 | 30 | `static void option(On on, Tally t, String kind, String money, int term, boolean callable) throws Exception` | The option on show is the one pressed for, and is written as Game quotes it. |
+| 173 | 39 | `static Tally options(On on) throws Exception` | Every option on one surface: the kinds, their terms and the call at home, then every money's bills and bonds. |
+
+### 2. the button books what is shown (lines 213-331)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 215 | 1 | `static Borrowing.Ask home(String kind, int term, boolean callable)` |  |
+| 216 | 1 | `static Borrowing.Ask abroad(String kind, String money, int term, boolean hold)` |  |
+| 219 | 32 | `static String press(On on, Borrowing.Ask a) throws Exception` | The ask set, read and Borrow pressed: null where the books are what the quote on show said, else what is not. |
+| 253 | 5 | `static boolean pressBooks(On on, DebtQuote q) throws Exception` | Whether Borrow pressed brings in what that quote says. |
+| 259 | 12 | `static void books(On on) throws Exception` |  |
+| 273 | 7 | `static boolean strip(On on, Borrowing.Effect e) throws Exception` | Whether the page's strip writes the city as the quote's effect has it before the sale, says which debt that is, and what it pays already. |
+| 282 | 18 | `static void reopened() throws Exception` | A line reopened is quoted for the months it has left, by name on each surface. |
+| 301 | 7 | `static void month() throws Exception` |  |
+| 310 | 1 | **type** `record Moved(Borrowing.Ask ask, DebtQuote old, DebtQuote now, double cash, double debt, int pieces, boolean...` | A press the city moved under: the ask, the quote pressed and today's, the books at the press, and whether the button was off for the click after it. |
+| 313 | 18 | `static Moved moved(On on, double dial) throws Exception` | A floating-rate note asked for on a surface - its rate follows the dial - the dial moved under the press of it, and the press. |
+
+### the press at speed (lines 332-372)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 339 | 33 | `static void atSpeed(On on, double speed, int book) throws Exception` | Presses at a speed: at least `book` of them must book, and one that does not must have been past the tolerance, as BorrowCheck works it out. |
+
+### what stands where (lines 373-711)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 375 | 3 | `static boolean inside(double[] box, double[] in)` |  |
+| 379 | 3 | `static boolean apart(double[] a, double[] c)` |  |
+| 383 | 1 | `static String box(double[] d)` |  |
+| 385 | 33 | `static void stands(String at) throws Exception` |  |
+| 420 | 291 | `static void run() throws Exception` | Every check, in the order the header lists them. |
+

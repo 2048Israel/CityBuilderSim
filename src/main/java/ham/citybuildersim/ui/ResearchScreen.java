@@ -177,7 +177,8 @@ final class ResearchScreen {
 
     static final String SCHOOLS_INFO = "The kinds of school that host research: the University, hosting every field, and the Institute of technology, "
             + "the Medical, Business and Law schools, each its own. A grant's posts are struck by field and not by school, so a kind carries its share "
-            + "of a field's posts by its share of the field's room.";
+            + "of a field's posts by its share of the field's room. The founding faculty were there before the city: they cost it nothing, and a school "
+            + "adds to them.";
 
     void overviewPage(VBox page) {
         Game g = ui.game;
@@ -447,7 +448,7 @@ final class ResearchScreen {
         Research research = ui.game.getResearch();
         double was = research.grant(f);
         if (research.setGrant(f, v) && v != was) {
-            ui.game.getDecisions().record(DecisionLog.PROMISE, fieldName(f) + " research grant to " + DecisionLog.money(v) + " a month");
+            ui.game.getDecisions().record(DecisionLog.PROMISE, fieldName(f) + " research grant to " + ui.game.getDecisions().amount(v) + " a month");
         }
     }
 
@@ -456,7 +457,7 @@ final class ResearchScreen {
         Research research = ui.game.getResearch();
         double was = research.prize(f);
         if (research.setPrize(f, v) && v != was) {
-            ui.game.getDecisions().record(DecisionLog.PROMISE, fieldName(f) + " research prize to " + DecisionLog.money(v) + " a find");
+            ui.game.getDecisions().record(DecisionLog.PROMISE, fieldName(f) + " research prize to " + ui.game.getDecisions().amount(v) + " a find");
         }
     }
 

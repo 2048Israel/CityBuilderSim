@@ -1002,7 +1002,7 @@ public final class PowerPlanCheck {
 
         out.println("--- 8a (v', v''). the slow row on its last on-time month: a faster row meeting the gap at its opening for less waits it; the slow row the cheaper orders ---");
         // (v') the seasonal peak crosses its line between the last two whole dispatch months. A quote of 352.2 opens
-        // in month 353, so 352 must still be covered for coal to be on time. The original slow-.5 crossing is kept below
+        // in month 353, so 352 must still be covered for coal to be on time. A crossing a month earlier is kept below
         // as the late control: it made month 352 short while calling a month-353 commissioning on time.
         // The diesels close coal's gap at its opening for less by the screening curve, the rule's (c): they order at their own last
         // on-time month instead, and nothing orders now.
@@ -1050,19 +1050,21 @@ public final class PowerPlanCheck {
         check("the slow row on its last on-time month and the cheaper: it orders (" + named(s) + ")",
                 s != null && s.template() == coal && s.count() == 1 && BuildAdvice.RESERVE_ORDERS.get() == r0 + 1);
 
-        // Preserve the original fractional scenario, with the very same cheaper-coal fuel control: its real monthly
-        // deadline is already missed. A faster row still meets it later; this must not order the late coal plant.
-        drawRatio(g, completion(g, slow - .5), 1 / SEASONAL);
+        // The late control of (v'), with the very same cheaper-coal fuel: the crossing half a month before the last on-time whole
+        // month, so its real monthly deadline is already missed. A faster row still meets it later; this must not order the late coal
+        // plant. Until MKR2 it was put at slow - .5, which is inside that month only for a quote whose part of a month is under a half
+        // (349.33, 2026-11-30's main; 347.93 put it after month 347, and nothing was late).
+        drawRatio(g, completion(g, slowMonth - 1.5), 1 / SEASONAL);
         n = BuildAdvice.count(g, POWER, site, Map.of(diesel, 1L), pSlow, BuildAdvice.MOST, true)[0];
         cheap = BuildAdvice.screening(g, coal, 1, site, pSlow, land);
         dear = BuildAdvice.screening(g, diesel, Math.max(1, n), site, pSlow, land);
-        check("fixture: original slow-.5 crossing is already short in the whole month before coal, while faster completion is covered and coal stays cheaper",
+        check("fixture: the crossing half a month before the last on-time month is already short in the whole month before coal, while faster completion is covered and coal stays cheaper",
                 BuildAdvice.seasonalShort(g, POWER, WorksValue.openBy(g, site, slowMonth - 1), slowMonth - 1)
                         && !BuildAdvice.seasonalShort(g, POWER, WorksValue.openBy(g, site, fastMonth), fastMonth) && cheap < dear);
         r0 = BuildAdvice.RESERVE_ORDERS.get();
         s0 = BuildAdvice.SPREAD_ORDERS.get();
         s = suggest(g);
-        check("original fractional crossing: the slower cheaper row is monthly late and waits for the faster row (" + named(s) + ")",
+        check("the late crossing: the slower cheaper row is monthly late and waits for the faster row (" + named(s) + ")",
                 s == null && BuildAdvice.RESERVE_ORDERS.get() == r0 && BuildAdvice.SPREAD_ORDERS.get() == s0);
 
         out.println("--- 8a (viii, ix). a faster firm row the calendar brings onto the menu in time is weighed by its arrival and its lead ---");

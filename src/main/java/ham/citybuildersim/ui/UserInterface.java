@@ -30,8 +30,8 @@ import javafx.stage.Stage;
 
 /**
  * The window: the stage and its theme, the header - the clock and the speed,
- * the money block, five headline tiles, the "Needs you" chip, the rating and
- * the inbox - the rail down the left, the City overview's drawer and the
+ * the money block, five headline tiles, the rating and the inbox - the rail
+ * down the left, the alert row (UX3; AlertRow) and the
  * construction panel with its tab (0.7.24), the main menu over its backdrop,
  * the save and settings dialogs, the time-skip dialog, and the scroller every
  * screen draws into. Everything a tab SHOWS is a class of
@@ -71,11 +71,14 @@ public class UserInterface extends Application {
     final FinancesScreen   financesScreen   = new FinancesScreen(this);
     final BankScreen       bankScreen       = new BankScreen(this);
     final TradeScreen      tradeScreen      = new TradeScreen(this);
+    /** The alerts' page (UX3): what a mark of the alert row opens, beside the map. */
+    final AlertsScreen     alertsScreen     = new AlertsScreen(this);
     final PolicyScreen     policyScreen     = new PolicyScreen(this);
     final HistoryScreen    historyScreen    = new HistoryScreen(this);
     final RankingsScreen   rankingsScreen   = new RankingsScreen(this);   // the Rankings tab (LB2), after History
     final SummaryScreen    summaryScreen    = new SummaryScreen(this);   // the left panel's content, not a tab
     final FoundingScreen   foundingScreen   = new FoundingScreen(this);  // New city's screen (0.7.10; Start New Game's until 0.7.21)
+    final OpeningPolicies  openingPolicies  = new OpeningPolicies(this); // ...and the popup after it: the promises before the first month (FO2)
     final ConstructionScreen constructionScreen = new ConstructionScreen(this);  // the construction page (0.7.22), the Build tab's
 
     /* ---------------------------------------------------------------------
@@ -185,16 +188,16 @@ public class UserInterface extends Application {
 
     /** The navigation rail down the window's left edge (0.7.21; it was the panel's right edge); see start(). */
     VBox tabRail;
-    /** The minimap at the rail's foot (0.7.134); see THE RAIL. Made the first time the rail is. */
-    private MiniMap miniMap;
-    /** The middle of the window, with the City overview's drawer and the construction panel (both since 0.7.24), the inbox's list and the toasts on top of it. */
+    /** The middle of the window, with the construction panel (0.7.24), the inbox's list and the toasts on top of it. */
     private StackPane stagePane;
+    /** The frame (UX2): the map as the stage's ground, the page over it in the panel or the wide sheet, the path line, the zoom (Frame). */
+    Frame frame;
     /** The inbox's list, dropped down at the stage's top right while it is open (its envelope is the header's since 0.7.21). */
     VBox inboxCorner;
     /** The toasts, stacked at the stage's bottom right (0.7.20); see TOASTS. */
-    private VBox toastStack;
+    VBox toastStack;
     /** What gives the toasts' corner up on the page while one shows (TS1); see ToastRoom. */
-    private ToastRoom toastRoom;
+    ToastRoom toastRoom;
     /** The whole window, with a dialog laid over it when one is open (0.7.20). Not private: KeptBench gives the chart's full screen a stack to go in. */
     StackPane windowStack;
     /** The dialog that is up - Quit's, or since 0.7.22 a confirmation (confirm()) - or null. */
@@ -212,13 +215,9 @@ public class UserInterface extends Application {
     /** The construction panel: over the stage's right edge while open, folded to constructionTab otherwise (0.7.24). */
     VBox constructionPanel;
     /** The slim tab on the stage's right edge the construction panel folds to (0.7.24); made once, its parts kept since UP7 (tabPool). */
-    VBox constructionTab;
-    /** The City overview's content, drawn by SummaryScreen. */
+    HBox constructionTab;
+    /** The City overview's content, drawn by SummaryScreen: on no window since UX3 took its drawer out, made by KeptBench until UX4's sidebar takes its rows. */
     VBox cityPanel;
-    /** The drawer the City overview opens in, over the stage's left (0.7.24); see THE FRAME FOLDS AWAY. */
-    private VBox drawer;
-    /** Whether the drawer is open. Not saved: the pin is (GamePrefs.isDrawerPinned()). */
-    boolean drawerOpen;
 
     /* =====================================================================
        THE RECEIPT INDICATOR
@@ -420,24 +419,12 @@ public class UserInterface extends Application {
     Kept.Pool headerPool = new Kept.Pool();
     Kept.Pool inboxPool = new Kept.Pool();
     Kept.Pool railPool = new Kept.Pool();
-    /** The city panel's nodes (SummaryScreen.refreshCityPanel()), the construction panel's, and the inbox's list's. */
+    /** The city panel's nodes (SummaryScreen.refreshCityPanel(); KeptBench's since UX3), the construction panel's, and the inbox's list's. */
     Kept.Pool cityPool = new Kept.Pool();
     Kept.Pool sitesPool = new Kept.Pool();
     Kept.Pool listPool = new Kept.Pool();
-    /** The drawer's pinned bar (drawerBar) and the construction tab's parts (constructionTab), kept since UP7: placeFrame() draws both at every redraw. */
-    Kept.Pool barPool = new Kept.Pool();
+    /** The construction tab's parts (constructionTab), kept since UP7: placeFrame() draws them at every redraw. */
     Kept.Pool tabPool = new Kept.Pool();
-
-    /** The minimap's node in the rail, or null before the rail is first drawn (KeptBench keeps it off the picture). */
-    javafx.scene.Node miniMapNode() {
-        return miniMap == null ? null : miniMap.node();
-    }
-
-    void stopMiniMapPumpForBench() {
-        if (miniMap != null) miniMap.stopPumpForBench();
-    }
-
-    boolean miniMapPumpRunningForBench() { return miniMap != null && miniMap.pumpRunningForBench(); }
 
     /** Every kept node of the chrome let go: the next draw of the header, the envelope and the rail makes them all new. */
     void forgetChrome() {
@@ -447,7 +434,6 @@ public class UserInterface extends Application {
         cityPool.forget();
         sitesPool.forget();
         listPool.forget();
-        barPool.forget();
         tabPool.forget();
     }
 
@@ -561,6 +547,13 @@ public class UserInterface extends Application {
     private boolean letGo;
     /** The scene property that says a button is down (0.7.40), for what waits on a timer outside this class (TimeChart's settle). */
     static final String PRESS_HELD = "UserInterface.pressHeld";
+    /** Whether the button that is down went down on something the clock waits for (HOLDS_CLOCK): no month lands until it comes up. */
+    private boolean clockHeld;
+    /**
+     * The property on a node whose press books the figures on it (UX15: Borrow): no month lands between the press and the release, as none
+     * does under a confirmation (0.7.22). A month turned under one press of Borrow in four at 10x, and under every one at 50x.
+     */
+    static final String HOLDS_CLOCK = "UserInterface.holdsClock";
 
     /** The date line, kept so a day can be repainted without a whole redraw. */
     private Label dayLabel;
@@ -608,21 +601,9 @@ public class UserInterface extends Application {
         // on the stage's right edge and opens over the stage (THE FRAME FOLDS AWAY).
         this.constructionPanel = constructionPanelBox();
 
-        // City overview down the left. Same reasoning as the construction panel:
-        // it lives outside rootMenu so the menu system can't clear it away.
-        this.cityPanel = cityPanelBox();
-        // A drawer since 0.7.24: the header's "Needs you" chip opens it over
-        // the left of the stage. See THE FRAME FOLDS AWAY.
-        this.drawerBar = drawerBarBox();
-        this.drawer = new VBox(0, drawerBar, cityPanel);
-        this.drawer.setMaxWidth(Region.USE_PREF_SIZE);
-        this.drawer.setStyle("-fx-background-color: " + Palette.PANEL + ";"
-                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 1 0 0;"
-                + " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 16, 0, 3, 0);");
-
         /*
          * The header across the top - the clock, the money block, five
-         * headline tiles, the "Needs you" chip, the rating and the inbox
+         * headline tiles, the rating and the inbox
          * (0.7.21, 0.7.24; see THE HEADER). The next debt maturities ran
          * across the bottom until 0.7.24; they are NEXT DUE, beside the
          * ladder at the top of the Finances hub, now
@@ -788,18 +769,20 @@ public class UserInterface extends Application {
            ===================================================================== */
         this.stagePane = new StackPane();
         this.stagePane.setStyle("-fx-background-color: " + STAGE + ";");
-        this.stagePane.getChildren().add(menuScroller);
+        // THE MAP IS THE GROUND (UX2; Frame): the land office's map at the bottom of the stage, the map dimmed under the
+        // wide sheet, the sheet - the path line over the page's scroller - the zoom in the map's gutter and the needs
+        // sidebar (UX4) at its right; the overlays
+        // below go over all of it, as they went over the page.
+        this.frame = new Frame(this, menuScroller);
+        this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
+                frame.borrowDock, frame.ticket.box);
 
         /*
-         * THE DRAWER AND THE PANEL, over the stage (0.7.24): the City overview
-         * at the left, opened by the header's chip, and the construction panel
-         * at the right, opened by its tab. Each takes the stage's height and
-         * no more width than its own; under the inbox's list and the toasts.
+         * THE PANEL, over the stage (0.7.24): the construction panel at the
+         * right, opened by its tab. It takes the stage's height and no more
+         * width than its own; under the inbox's list and the toasts. (The City
+         * overview's drawer stood at the left until UX3.)
          */
-        StackPane.setAlignment(drawer, Pos.TOP_LEFT);
-        drawer.setMaxHeight(Double.MAX_VALUE);
-        showIf(drawer, false);
-        this.stagePane.getChildren().add(drawer);
         StackPane.setAlignment(constructionPanel, Pos.TOP_RIGHT);
         constructionPanel.setMaxHeight(Double.MAX_VALUE);
         showIf(constructionPanel, false);
@@ -824,12 +807,17 @@ public class UserInterface extends Application {
         this.toastStack.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         this.toastStack.setPickOnBounds(false);
         StackPane.setAlignment(toastStack, Pos.BOTTOM_RIGHT);
-        StackPane.setMargin(toastStack, new javafx.geometry.Insets(0, 24, 16, 0));
+        // Left of the map's zoom since UX2, which stands in the gutter at the stage's bottom right (Frame).
+        StackPane.setMargin(toastStack, new javafx.geometry.Insets(0, Frame.GUTTER + 8, 16, 0));
         this.stagePane.getChildren().add(toastStack);
+        // The card under a mark the pointer is on (UX3), over all of it.
+        this.stagePane.getChildren().add(frame.alerts.tip);
         // ...and the page gives the corner up while a toast stands in it (TS1; see ToastRoom). It is told where
-        // the page will be, which the rebuild restores the player's place from (pageScrollAt); the scroller keeps
-        // the pixel offset itself.
-        this.toastRoom = new ToastRoom(menuScroller, rootMenu, toastStack, at -> pageScrollAt = at);
+        // the page will be, which the rebuild restores the player's place from (pageScrollAt), and while one is in
+        // flight (settlingScroll) it holds no place of its own.
+        this.toastRoom = new ToastRoom(menuScroller, rootMenu, toastStack, at -> pageScrollAt = at, () -> settlingScroll);
+        // The panel's page ends at the map's left edge, and the toasts stand over the map (UX9).
+        this.toastRoom.beside(this::narrowNow);
 
         /* =====================================================================
            AND THE TIME CONTROLS DID NOT FLOAT, WHICH WAS A CORRECTION.
@@ -845,6 +833,10 @@ public class UserInterface extends Application {
            ===================================================================== */
         VBox stageColumn = new VBox(stagePane);
         VBox.setVgrow(stagePane, Priority.ALWAYS);
+        // The stage asks for no height of its own (UX2): the column grows it to the window's foot,
+        // so a page's height no longer reaches the stage, which at 125% snapped one physical pixel
+        // short or long as the page changed (FrameCheck 11).
+        stagePane.setPrefHeight(0);
         stageColumn.setStyle("-fx-background-color: " + STAGE + ";");
 
         /* =====================================================================
@@ -882,7 +874,6 @@ public class UserInterface extends Application {
                 + " -fx-background: " + STAGE + ";");
         root.setCenter(stageColumn);
         root.setLeft(tabRail);
-        root.setRight(constructionTab);
         root.setTop(header);
         // A stack over the whole window, so a dialog can be laid over all of it
         // and take every click while it is up (0.7.20; see showQuitDialog) -
@@ -994,6 +985,12 @@ public class UserInterface extends Application {
             // A replay's keys (TR1; ReplayMode.key()): taken, and consumed, before the clock's Space and the ladder's arrows.
             if (replayKey(e, typing)) { e.consume(); return; }
 
+            // THE OPENING POLICIES (FO2): Enter starts, Esc skips, and P opens no menu over them.
+            if (openingPolicies.key(e.getCode())) {
+                e.consume();
+                return;
+            }
+
             /*
              * THE MAP'S CARD TAKES ESC, ENTER AND CTRL+A (0.7.137, batch M6;
              * docs/studies/spec-earth.md 3): while the land office's map is
@@ -1025,20 +1022,37 @@ public class UserInterface extends Application {
             }
 
             /*
-             * ESC PUTS AWAY THE INBOX'S LIST, THEN THE DRAWER (0.7.24), one
-             * a press, before it is the menu: each is over the page, and Esc
-             * is how anything over the page goes away. The list stayed down
-             * through the main menu until this, a fix.
+             * ESC PUTS AWAY THE INBOX'S LIST (0.7.24; the drawer too until
+             * UX3), before it is the frame's or the menu: it is over the page,
+             * and Esc is how anything over the page goes away. The list stayed
+             * down through the main menu until this, a fix.
              */
-            if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE && (inboxOpen || drawerOpen)
-                    && !isGameMenu(currentScreen)) {
-                if (inboxOpen) {
-                    inboxOpen = false;
-                    refreshInbox();
-                } else {
-                    drawerOpen = false;
-                    placeFrame();
-                }
+            if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE && inboxOpen && !isGameMenu(currentScreen)) {
+                inboxOpen = false;
+                refreshInbox();
+                e.consume();
+                return;
+            }
+
+            /*
+             * ...THEN THE FRAME'S (UX2; Frame.escape()): the wide sheet folds, the panel steps up a level and at its
+             * top closes onto the map, the land office's map head goes back to the office. On the map alone it is the
+             * menu's, as it always was.
+             */
+            if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE && frame != null && frame.escape()) {
+                hideTooltips();
+                e.consume();
+                return;
+            }
+
+            /*
+             * 1 TO 9 AND 0 PRESS THE FIRST TEN RAIL BUTTONS (UX2), in the city and not while typing - except 0 while
+             * the land office's map head is up, where it is still the map's Fit (MapView).
+             */
+            if (!typing && frame != null && cityOpen && !isGameMenu(currentScreen) && !e.isShortcutDown() && !e.isAltDown()
+                    && !((e.getCode() == javafx.scene.input.KeyCode.DIGIT0 || e.getCode() == javafx.scene.input.KeyCode.NUMPAD0)
+                        && panKeys != null && panKeys.landTools())
+                    && frame.railKey(e.getCode())) {
                 e.consume();
                 return;
             }
@@ -1062,7 +1076,10 @@ public class UserInterface extends Application {
                  * main menu from anywhere, and the main menu is where this
                  * screen came from.
                  */
-                if (foundingScreen.foundIfReady()) e.consume();
+                if (foundingScreen.foundIfReady()) {
+                    openingPolicies.heldEnter();        // (FO2) this Enter, still down, starts nothing on the popup it opened
+                    e.consume();
+                }
             } else if (!typing && e.getCode() == javafx.scene.input.KeyCode.SPACE
                     && !isGameMenu(currentScreen)) {
                 /*
@@ -1149,20 +1166,14 @@ public class UserInterface extends Application {
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_RELEASED, e -> {
             // A pan key let go (0.7.135): heard even while typing, so none is left held.
             if (panKeys != null && panKeys.panKey(e.getCode(), false)) e.consume();
+            openingPolicies.released(e.getCode());
         });
 
-        /*
-         * A CLICK OUTSIDE THE DRAWER CLOSES IT (0.7.24), unless it is pinned:
-         * a filter, so it sees the press before whatever was pressed, and
-         * lets it through - the click still does what it was aimed at. The
-         * chip is its own door and is left to its own handler.
-         */
-        scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
-            if (!drawerOpen || (prefs != null && prefs.isDrawerPinned())) return;
-            if (e.getTarget() instanceof javafx.scene.Node n
-                    && (inside(n, drawer) || (needsChipNode != null && inside(n, needsChipNode)))) return;
-            drawerOpen = false;
-            placeFrame();
+        // THE SCROLL UNDER A CRUMB (UX2; Frame.file()): the page's place filed at every press and Esc, before the click's hand
+        // moves the page - some pages' chips put theirs at the top before the page changes (FinancesScreen.toTop()).
+        scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> { if (frame != null) frame.file(); });
+        scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+            if (frame != null && e.getCode() == javafx.scene.input.KeyCode.ESCAPE) frame.file();
         });
         holdPresses();
 
@@ -1195,18 +1206,23 @@ public class UserInterface extends Application {
        built as any other, and each redraw of it after that runs the same
        drawing code over the nodes it made last time (Kept), so what changes
        is set on the page on show and nothing is torn down. The scroll stays
-       where it was because the content was never replaced; the hold, the
-       settle and the clamp below are for the pages that are.
+       where it was because the content was never replaced, and since UX2 (F3)
+       to the pixel: every scroller on the page is held in pixels across the
+       draw (Kept.Places), not as the fraction its vvalue is. The hold, the
+       settle and the clamp below are for the pages that are replaced.
        ===================================================================== */
 
     /**
      * Draws a kept screen: its page code run as a Kept draw from the screen's pool - over last
      * time's nodes when the same screen is redrawn, afresh on arrival (the rail's own tab, pressed,
-     * arrives afresh: it goes to the top). The page reaches the window through setPage().
+     * arrives afresh: it goes to the top). The page reaches the window through setPage(). A kept
+     * draw puts every scroller on the page back at the pixel it stood at (Kept.Places, UX2's F3).
      */
     void keepMenu(String screen, Runnable again, Kept.Pool pool, Runnable page) {
         boolean kept = pool.holds() && screen.equals(currentScreen) && !railJump;
         if (!kept) pool.forget();
+        Kept.Places places = kept ? Kept.Places.of(menuScroller, rootMenu) : null;
+        if (!kept) Kept.Places.letGo();
         // A node on the page that had the focus loses it, as it did when the page was rebuilt under
         // it: a chip clicked keeps no focus ring, and the keys go where they went (the window's).
         // Kept (KP2): except a field the player is typing in - a kept field keeps its focus, and its
@@ -1227,6 +1243,7 @@ public class UserInterface extends Application {
         } finally {
             tearingDown = false;
         }
+        if (places != null) places.hold(scene);
     }
 
     /** The page's top nodes put in the menu column: left alone when they are already the ones there (a kept redraw). */
@@ -1297,18 +1314,15 @@ public class UserInterface extends Application {
         // An (i)'s popover belongs to the page it was opened on (0.7.21).
         if (!sameScreen) Pieces.closePopover();
         /*
-         * ...AND SO DO THE INBOX'S LIST AND THE DRAWER (0.7.24, a fix). The
-         * list stayed down across screens and through the main menu - seen
-         * in the 0.7.23 walkthrough - because nothing but the envelope ever
-         * put it away. A real screen change puts it away now, as the main menu
-         * (a screen change too) and Esc do; the City overview's drawer goes
-         * the same way unless the player has pinned it.
+         * ...AND SO DOES THE INBOX'S LIST (0.7.24, a fix). It stayed down
+         * across screens and through the main menu - seen in the 0.7.23
+         * walkthrough - because nothing but the envelope ever put it away. A
+         * real screen change puts it away now, as the main menu (a screen
+         * change too) and Esc do.
          */
-        if (!sameScreen) {
-            inboxOpen = false;
-            if (prefs == null || !prefs.isDrawerPinned()) drawerOpen = false;
-        }
+        if (!sameScreen) inboxOpen = false;
         currentScreen = screen;
+        if (!sameScreen) landScreen.officeLeft();
 
         /*
          * HOW TO DRAW THIS SCREEN AGAIN.
@@ -1401,9 +1415,8 @@ public class UserInterface extends Application {
         // is open (0.7.22): on a cold start there is nothing of a city to
         // show around them. See menuPage().
         boolean overBackdrop = !cityOpen && coldMenu(screen);
-        showTitleLayer("showMainMenu".equals(screen) || FoundingScreen.SCREEN.equals(screen) || overBackdrop,
-                FoundingScreen.SCREEN.equals(screen) || overBackdrop);
-        summaryScreen.refreshCityPanel();
+        boolean founding = FoundingScreen.SCREEN.equals(screen) || OpeningPolicies.SCREEN.equals(screen);
+        showTitleLayer("showMainMenu".equals(screen) || founding || overBackdrop, founding || overBackdrop, keepPage);
         refreshConstructionPanel();
         refreshHeader();
         refreshTabRail();
@@ -1519,7 +1532,7 @@ public class UserInterface extends Application {
 
     /** The screens isGameMenu() names, in one list so a check can walk them (TR2's review: ReplayCheck kept a copy of it). */
     static final List<String> GAME_MENUS = List.of("showMainMenu", "showSavingMenu", "showSaveSlotConfirm",
-            "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, ReplayMode.LIST);
+            "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, OpeningPolicies.SCREEN, ReplayMode.LIST);
 
     /**
      * Where a scroller inside the CURRENT screen was left, by name.
@@ -1994,7 +2007,7 @@ public class UserInterface extends Application {
     static final double STRIP_INFLATION_OVER_TARGET = .05;
 
     /** Deflation past this reads red, whatever the target: prices collapsing. The lower half of the 10% alarm the strip had until 0.7.15; Jerus ruled on the upper half only. */
-    static final double STRIP_DEFLATION_ALARM = .10;
+    static final double STRIP_DEFLATION_ALARM = Alerts.DEFLATION;
 
     /*
      * The rate line's colour has no thresholds of its own since 0.7.35: it
@@ -2019,15 +2032,14 @@ public class UserInterface extends Application {
     /** ...and its height, the label's row (0.7.24; it was 30). */
     static final double SPARK_HEIGHT = 16;
 
-    /** Narrower than this and a tile draws no sparkline: a line the width of a word says nothing. */
-    static final double SPARK_MIN = 30;
-
     /** The size of a tile's figure (0.7.24: 15, so the money block and five tiles fit a 1,280 window whole; it was 17). */
     static final double TILE_FIGURE = 15;
     /** The size of a tile's label, and of the money block's. */
     static final double TILE_LABEL = 10.5;
     /** The size of a tile's change line (0.7.24; it was 11). */
     static final double TILE_CHANGE = 10.5;
+    /** The gap between a figure and its change line beside it, in the strip (UX2). */
+    static final double TILE_GAP = 6;
 
     /** The month's figure in the clock, kept so it pops when a month lands. */
     private Label monthFigure;
@@ -2064,7 +2076,7 @@ public class UserInterface extends Application {
      *
      * WIDER THAN IT WAS, because health went in it: 250 was set when every row here was a label and a
      * short number, and at 250 health's rows wrapped or got cut by shorten(). DARK, and the same dark as
-     * the top strip: it is an instrument cluster (a drawer the header's chip opens since 0.7.24), and
+     * the top strip: it is an instrument cluster (a drawer the header's chip opened from 0.7.24 to UX3), and
      * the thing it most needs to do is let a figure that has gone wrong catch the eye of somebody who is
      * looking at something else.
      */
@@ -2091,7 +2103,7 @@ public class UserInterface extends Application {
         box.setPrefHeight(Palette.HEADER);
         box.setMinHeight(Palette.HEADER);
         box.setStyle(
-                "-fx-padding: 10 14 10 14; -fx-background-color: " + Palette.PANEL + ";"
+                "-fx-padding: 5 12 5 12; -fx-background-color: " + Palette.PANEL + ";"
                 + " -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 1 0;");
         return box;
     }
@@ -2127,7 +2139,7 @@ public class UserInterface extends Application {
 
     /**
      * The header, drawn kept (UP2): the clock, the money block, the five tiles, the
-     * "Needs you" chip, the rating and the inbox.
+     * rating and the inbox.
      * Every redraw calls it, so it reads the month that has just landed; its nodes are the
      * ones the last draw made, with this month's figures set on them (headerPool).
      */
@@ -2142,10 +2154,8 @@ public class UserInterface extends Application {
         HeadlineRow tiles = Kept.scope("tiles", () -> {
             HeadlineRow row = Kept.of(HeadlineRow.class, HeadlineRow::new);
             row.setGap(Palette.GAP);
-            // The series are the last months only (sparkSeries()), so the axis is cut to the same months in each tile.
-            List<Integer> axis = game.getHistorySave().getMonth();
             List<javafx.scene.Node> made = new ArrayList<>();
-            for (Headline h : headlines()) made.add(headlineTile(h, axis));
+            for (Headline h : headlines()) made.add(headlineTile(h));
             Kept.set(row.getChildren(), made);
             HBox.setHgrow(row, Priority.ALWAYS);
             return row;
@@ -2172,13 +2182,13 @@ public class UserInterface extends Application {
     /**
      * One tile, as the header draws it.
      *
-     * @param area   its area's colour: the label and the sparkline
+     * @param area   its area's colour: the label (and its sparkline, until UX2)
      * @param tip    what the tooltip says, short; the long text is `more`
      * @param more   the (i)'s popover, or null for a tile with none
      * @param keys   the lines City History draws when the tile is clicked
      */
     record Headline(String label, String area, String value, String valueTone,
-                            String[] change, String changeTone, double[] series,
+                            String[] change, String changeTone,
                             String tip, String more, String[] keys) { }
 
     /**
@@ -2247,7 +2257,7 @@ public class UserInterface extends Application {
         }
         peopleTip.append("\n").append(click);
         out.add(new Headline("POPULATION", Palette.PEOPLE, formatter.format(population), Palette.TEXT_HEAD,
-                netLine, netTone, sparkSeries(h, "population"),
+                netLine, netTone,
                 peopleTip.toString(), null, new String[] {"population"}));
 
         /* ------------- GDP, annualised from month 1, and real growth ------------- */
@@ -2272,16 +2282,16 @@ public class UserInterface extends Application {
                     arrow + " " + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", ""));
             gdpTone = grew > 0 ? Palette.GOOD : Palette.BAD;
         }
-        out.add(new Headline("GDP", Palette.BUSINESS, money(annualGdp(na)) + " / yr", Palette.TEXT_HEAD,
-                gdpLine, gdpTone, sparkSeries(h, "gdp"),
+        out.add(new Headline(GDP, Palette.BUSINESS, money(annualGdp(na)) + " / yr", Palette.TEXT_HEAD,
+                gdpLine, gdpTone,
                 String.format("What the city made in a year: the last twelve months of output%s.%n"
                         + "Under it, real growth: the last twelve months against the twelve before,"
-                        + " with prices taken out%s.%nThe sparkline is the month's output. %s%s",
+                        + " with prices taken out%s.%nClick for what it is made of: Government's Output page.%s",
                         recorded > 0 && recorded < 12
                                 ? ", scaled up from the " + recorded + " month" + (recorded == 1 ? "" : "s")
                                   + " recorded so far, since the city has not lived a year"
                                 : "",
-                        Double.isNaN(grew) ? " - it needs two years of output" : "", click,
+                        Double.isNaN(grew) ? " - it needs two years of output" : "",
                         // D29 (WN6): the same output in the real 2015 US$ the nations' are counted in, where the city has nations to compare with.
                         realGdpLine()),
                 null, new String[] {"gdp"}));
@@ -2328,7 +2338,6 @@ public class UserInterface extends Application {
          */
         out.add(new Headline("INFLATION", Palette.MONEY, inflValue,
                 prices.hasRate() ? inflTone : Palette.TEXT_HEAD, anchorLine(game), anchorTone(game),
-                sparkSeries(h, "priceIndex"),
                 inflationTip(game, prices.hasRate() ? inflLine[0] : null),
                 inflationMore(game),
                 new String[] {"inflation", "priceIndex"}));
@@ -2346,7 +2355,6 @@ public class UserInterface extends Application {
                 : words("healthy slack", "slack");
         out.add(new Headline("OUT OF WORK", Palette.PEOPLE,
                 String.format("%.1f%%", unsigned0(jobless * 100, 1)), workTone, workLine, workTone,
-                sparkSeries(h, "unemployment"),
                 String.format("%s people out of work%s.%nGreen from %.0f%% to %.0f%%; amber under %.0f%% - nobody"
                         + " spare, so new jobs go unfilled - and over %.0f%%; red over %.0f%%.%nPast %.0f%% out of"
                         + " work fewer people move here for work, past %.0f%% nobody does, and the jobless over"
@@ -2368,11 +2376,11 @@ public class UserInterface extends Application {
         DebtManager market = game.getDebtManager();
         ForeignAccounts fx = game.getForeignAccounts();
         double rate = fx.getRate();
-        String here = game.getCurrency().qualifiedSymbol();
-        String perDollar = game.getCurrency().writeQualified(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate));
-        out.add(new Headline("RATE · " + here, Palette.MONEY, pct2(market.getPolicyRate()), Palette.TEXT_HEAD,
+        String here = game.getCurrency().symbol();
+        String perDollar = game.getCurrency().write(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate));
+        out.add(new Headline("POLICY RATE · " + here, Palette.MONEY, pct2(market.getPolicyRate()), Palette.TEXT_HEAD,
                 words(perDollar + " per " + Currency.FOREIGN_SYMBOL, perDollar + "/" + Currency.FOREIGN_SYMBOL),
-                rateColour(fx), sparkSeries(h, "policyRate"),
+                rateColour(fx),
                 String.format("The central bank's policy rate - your dial on the Policy tab - and what a"
                         + " US dollar costs in %s.%n%s, and the city borrows at %s.%n"
                         + "Click for both lines in City History.",
@@ -2461,7 +2469,7 @@ public class UserInterface extends Application {
         boolean banked = game.hasTreasuryMonth();
         double moved = banked ? game.getTreasuryChange() : Double.NaN;
 
-        Region coin = iconSquare(Icons.COIN, Palette.MONEY, 36, 20);
+        Region coin = iconSquare(Icons.COIN, Palette.MONEY, 30, 17);
 
         Label label = Kept.label("TREASURY");
         label.setStyle(Fonts.sansSemiBold() + " -fx-font-size: " + TILE_LABEL + "px; -fx-text-fill: " + Palette.MONEY + ";");
@@ -2474,14 +2482,15 @@ public class UserInterface extends Application {
                 + " -fx-text-fill: " + (cash < 0 ? Palette.BAD : Palette.TEXT_HEAD) + ";");
         figure.setMinWidth(Region.USE_PREF_SIZE);
 
-        Label month = Kept.label(signedTight(income, false) + " earned a month");
-        month.setStyle(Fonts.sansSemiBold() + " -fx-font-size: 11.5px; -fx-text-fill: "
+        Label month = Kept.label(signedTight(income, false) + " a month");
+        month.setStyle(Fonts.sansSemiBold() + " -fx-font-size: " + TILE_CHANGE + "px; -fx-text-fill: "
                 + (Money.nothing(income) ? Palette.TEXT_MUTED : income > 0 ? Palette.GOOD : Palette.BAD) + ";");
         month.setMinWidth(Region.USE_PREF_SIZE);
 
-        // Packed close: the 28 px figure's own line height carries the air, and the
-        // block stays inside the header's 64 px between its paddings.
-        VBox words = Kept.column(-4, labelRow, figure, month);
+        // Two rows in the strip (UX2): the label, then the cash with the month's earnings beside it, as the tiles have it.
+        HBox cashRow = Kept.row(TILE_GAP, figure, month);
+        cashRow.setAlignment(Pos.BASELINE_LEFT);
+        VBox words = Kept.column(-1, labelRow, cashRow);
         words.setAlignment(Pos.CENTER_LEFT);
         words.setMinWidth(Region.USE_PREF_SIZE);
 
@@ -2507,8 +2516,8 @@ public class UserInterface extends Application {
         return block;
     }
 
-    /** The cash in the money block: the mockups' 28 px. */
-    static final double MONEY_FIGURE = 28;
+    /** The cash in the money block: 17 px in the 52 px strip (UX2; the mockups' 28 px in the 84 px header until then), a size over the tiles' figures. */
+    static final double MONEY_FIGURE = 17;
 
     // The icon in a tinted square beside a heading is Pieces.iconSquare() since 0.7.26.
 
@@ -2543,13 +2552,13 @@ public class UserInterface extends Application {
                         + " outside it, priced as the central bank's window money.")
                 : bankFailed ? String.format("%nThe bank has failed: it may lend nothing until it is"
                         + " recapitalised or earns its way back.") : "",
-                Currency.FOREIGN_SYMBOL, city.writeQualified(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate)),
+                Currency.FOREIGN_SYMBOL, city.write(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate)),
                 oneLocal >= 1
-                        ? city.writeQualified("1") + " = " + Currency.FOREIGN_SYMBOL + String.format("%,.2f", oneLocal)
+                        ? city.write("1") + " = " + Currency.FOREIGN_SYMBOL + String.format("%,.2f", oneLocal)
                         : oneLocal * 100 >= .01
-                        ? city.writeQualified("1") + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", oneLocal * 100)
-                        : Currency.FOREIGN_CENT_SYMBOL + "1 = " + city.writeQualified(String.format("%,.0f", 1 / (oneLocal * 100))),
-                city.writeQualified(String.format("%.2f", fx.getParity())),
+                        ? city.write("1") + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", oneLocal * 100)
+                        : Currency.FOREIGN_CENT_SYMBOL + "1 = " + city.write(String.format("%,.0f", 1 / (oneLocal * 100))),
+                city.write(String.format("%.2f", fx.getParity())),
                 Math.abs(fx.deviationFromParity()) * 100 < .5 ? "at parity"
                         : String.format("%.0f%% %s than it", Math.abs(fx.deviationFromParity()) * 100,
                                 fx.deviationFromParity() > 0 ? "weaker" : "stronger"));
@@ -2563,24 +2572,38 @@ public class UserInterface extends Application {
      * ever cut: each is held at its own width, and the tile's least width is
      * the widest of them, its change line in its shortest wording.
      */
-    private Region headlineTile(Headline t, List<Integer> axis) {
+    private Region headlineTile(Headline t) {
         return Kept.scope(t.label(), () -> {
             HeadlineTile tile = Kept.of(HeadlineTile.class, HeadlineTile::new);
             // The (i) is made through Kept, in a scope of its own: a tile with none leaves its nodes out of the pool.
             javafx.scene.Node info = t.more() == null ? null : Kept.scope("info", () -> infoButton(t.more(), false));
-            tile.set(t, axis, info);
-            // 6 and 10 (0.7.24; 8 and 12 until then): the five, the money block and the clock in 1,280 px.
-            String rest = "-fx-padding: 6 10 6 10; -fx-background-color: " + Palette.RAISED + ";"
+            tile.set(t, info);
+            // 3 and 10 (UX2; 6 and 10 from 0.7.24, 8 and 12 until then): two rows in the 52 px strip.
+            String rest = "-fx-padding: 3 10 3 10; -fx-background-color: " + Palette.RAISED + ";"
                     + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1; -fx-cursor: hand;";
             // The look the pointer calls for: a kept tile is not entered afresh when it is drawn again under the pointer.
             tile.setStyle(rest + " -fx-border-color: " + (tile.isHover() ? t.area() : Palette.EDGE) + ";");
             Kept.give(tile.onMouseEnteredProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + t.area() + ";"));
             Kept.give(tile.onMouseExitedProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + Palette.EDGE + ";"));
-            Kept.tip(tile, t.tip(), 300);
-            Kept.give(tile.onMouseClickedProperty(), e -> openHistory(t.keys()));
+            // The line opens the tooltip (UX2): a row too narrow for every line leaves some out (HeadlineRow), and its words are here.
+            Kept.tip(tile, t.change().length == 0 ? t.tip() : t.change()[0] + "\n" + t.tip(), 300);
+            Kept.give(tile.onMouseClickedProperty(), e -> openHeadline(t));
             return tile;
         });
     }
+
+    /** What a tile's click opens: GDP its own page, Government's Output - which has its "Over the years" door to the line (UX10; GDP had no way in but that tab's fourth chip) - and the others their line in City History. */
+    private void openHeadline(Headline t) {
+        if (!GDP.equals(t.label())) {
+            openHistory(t.keys());
+            return;
+        }
+        railJump = true;            // clearMenu: arriving, not redrawing - the page opens at its top
+        governmentScreen.open("Output", null);
+    }
+
+    /** The tile of the city's output. */
+    static final String GDP = "GDP";
 
     /**
      * Opens City History with these lines picked: the tiles' click. The
@@ -2594,216 +2617,6 @@ public class UserInterface extends Application {
     private void openHistory(String[] keys) {
         railJump = true;            // clearMenu: arriving, not redrawing - the page opens at its top
         historyScreen.openOn(keys);
-    }
-
-    /**
-     * The tiles, side by side: equal shares of the row, except that a tile
-     * never gets less than its least width - its figure until 0.7.24, the
-     * widest of its label, its figure and its shortest change line since
-     * (HeadlineTile) - and the rest share what is left. An HBox gives its
-     * spare room equally from each child's preferred width, which leaves
-     * tiles of five different widths; this is the mockups' "flex: 1 1 0"
-     * with a floor.
-     */
-    private static final class HeadlineRow extends javafx.scene.layout.Pane {
-        private double gap;
-        HeadlineRow() { }
-        HeadlineRow(double gap) { this.gap = gap; }
-
-        /** The gap between the tiles, set at every draw: the layout is asked for only when it moved. */
-        void setGap(double gap) {
-            if (this.gap == gap) return;
-            this.gap = gap;
-            requestLayout();
-        }
-
-        @Override protected double computeMinWidth(double height) {
-            double sum = 0;
-            for (javafx.scene.Node n : getManagedChildren()) sum += n.minWidth(-1);
-            return snappedLeftInset() + sum + gap * Math.max(0, getManagedChildren().size() - 1) + snappedRightInset();
-        }
-
-        @Override protected double computePrefWidth(double height) {
-            double sum = 0;
-            for (javafx.scene.Node n : getManagedChildren()) sum += n.prefWidth(-1);
-            return snappedLeftInset() + sum + gap * Math.max(0, getManagedChildren().size() - 1) + snappedRightInset();
-        }
-
-        @Override protected double computePrefHeight(double width) {
-            double tall = 0;
-            for (javafx.scene.Node n : getManagedChildren()) tall = Math.max(tall, n.prefHeight(-1));
-            return snappedTopInset() + tall + snappedBottomInset();
-        }
-
-        @Override protected void layoutChildren() {
-            List<javafx.scene.Node> tiles = getManagedChildren();
-            int n = tiles.size();
-            if (n == 0) return;
-            double x = snappedLeftInset(), y = snappedTopInset();
-            double room = getWidth() - x - snappedRightInset() - gap * (n - 1);
-            double h = getHeight() - y - snappedBottomInset();
-            // Floors first: any tile whose least width is more than an equal
-            // share takes it, and the others share the rest.
-            double[] width = new double[n];
-            boolean[] fixed = new boolean[n];
-            boolean changed = true;
-            while (changed) {
-                changed = false;
-                double left = room;
-                int free = 0;
-                for (int i = 0; i < n; i++) { if (fixed[i]) left -= width[i]; else free++; }
-                double share = free == 0 ? 0 : left / free;
-                for (int i = 0; i < n; i++) {
-                    if (fixed[i]) continue;
-                    double floor = tiles.get(i).minWidth(-1);
-                    if (floor > share) { width[i] = floor; fixed[i] = true; changed = true; }
-                    else width[i] = share;
-                }
-            }
-            for (int i = 0; i < n; i++) {
-                tiles.get(i).resizeRelocate(snapPositionX(x), y, snapSizeX(width[i]), h);
-                x += width[i] + gap;
-            }
-        }
-    }
-
-    /**
-     * One tile's inside (0.7.24): the label at the top left and the
-     * sparkline at the top right in what the label leaves, up to SPARK_WIDTH
-     * - none at all under SPARK_MIN; the figure under them; and the change
-     * line across the whole width, the longest of its wordings that fits.
-     * The least width is the widest of the label, the figure and the
-     * shortest wording, so none of the three is ever cut; HeadlineRow gives
-     * every tile at least that.
-     */
-    static final class HeadlineTile extends Region {
-        private final Label label = new Label();
-        private final HBox labelRow = new HBox(4, label);
-        private final Label figure = new Label();
-        private final List<Label> changes = new ArrayList<>();
-        private final Sparkline spark = new Sparkline();
-        /** The (i) in the label's row, or null for a tile with none. */
-        private javafx.scene.Node info;
-
-        /**
-         * A tile's parts, made once (UP2): the picture is told its figures by set() at every draw, as the
-         * People page's Mirror is, and its parts are its own (made with new, never through Kept).
-         */
-        HeadlineTile() {
-            label.setMinWidth(Region.USE_PREF_SIZE);
-            labelRow.setAlignment(Pos.CENTER_LEFT);
-            labelRow.setMinWidth(Region.USE_PREF_SIZE);
-            // The figure is the one thing a tile never cuts.
-            figure.setMinWidth(Region.USE_PREF_SIZE);
-            getChildren().addAll(labelRow, spark, figure);
-        }
-
-        /**
-         * The tile told what it shows: its label, figure and change wordings set (a label whose words
-         * are the same is not laid out again), the sparkline given the series, the (i) put in or taken
-         * out of the label's row. Layout is asked for by the parts that moved and by nothing else.
-         *
-         * @param axis the months the history records, whose last ones the series is of
-         * @param more the tile's (i), made by the caller through Kept, or null
-         */
-        void set(Headline t, List<Integer> axis, javafx.scene.Node more) {
-            label.setText(t.label());
-            label.setStyle(Fonts.sansSemiBold() + " -fx-font-size: " + TILE_LABEL + "px;"
-                    + " -fx-text-fill: " + t.area() + ";");
-            if (more != info) {
-                if (info != null) labelRow.getChildren().remove(info);
-                if (more != null) labelRow.getChildren().add(more);
-                info = more;
-            }
-            figure.setText(t.value());
-            figure.setStyle(Fonts.monoSemiBold() + " -fx-font-size: " + TILE_FIGURE + "px;"
-                    + " -fx-text-fill: " + t.valueTone() + ";");
-            String[] wordings = t.change();
-            while (changes.size() < wordings.length) {
-                Label c = new Label();
-                c.setMinWidth(Region.USE_PREF_SIZE);
-                changes.add(c);
-                getChildren().add(c);
-            }
-            while (changes.size() > wordings.length) getChildren().remove(changes.remove(changes.size() - 1));
-            for (int i = 0; i < wordings.length; i++) {
-                Label c = changes.get(i);
-                c.setText(wordings[i]);
-                c.setStyle("-fx-font-size: " + TILE_CHANGE + "px; -fx-text-fill: " + t.changeTone() + ";");
-            }
-            // The series is the last months only (sparkSeries()), so the axis is cut to the same months.
-            spark.set(t.series(), axis.subList(Math.max(0, axis.size() - t.series().length), axis.size()), t.area());
-        }
-
-        private double shortest() {
-            double least = 0;
-            for (int i = 0; i < changes.size(); i++) {
-                double wide = changes.get(i).prefWidth(-1);
-                least = i == 0 ? wide : Math.min(least, wide);
-            }
-            return least;
-        }
-
-        private double changeHeight() {
-            return changes.isEmpty() ? 0 : changes.get(0).prefHeight(-1);
-        }
-
-        @Override protected double computeMinWidth(double height) {
-            return snappedLeftInset() + Math.max(labelRow.prefWidth(-1), Math.max(figure.prefWidth(-1), shortest()))
-                    + snappedRightInset();
-        }
-
-        @Override protected double computePrefWidth(double height) {
-            double longest = changes.isEmpty() ? 0 : changes.get(0).prefWidth(-1);
-            return snappedLeftInset() + Math.max(labelRow.prefWidth(-1) + Palette.GAP + SPARK_WIDTH,
-                    Math.max(figure.prefWidth(-1), longest)) + snappedRightInset();
-        }
-
-        @Override protected double computeMinHeight(double width) {
-            return computePrefHeight(width);
-        }
-
-        @Override protected double computePrefHeight(double width) {
-            return snappedTopInset() + Math.max(labelRow.prefHeight(-1), SPARK_HEIGHT) + figure.prefHeight(-1)
-                    + changeHeight() + snappedBottomInset();
-        }
-
-        @Override protected void layoutChildren() {
-            double x = snappedLeftInset(), y = snappedTopInset();
-            double w = getWidth() - x - snappedRightInset();
-            double top = Math.max(labelRow.prefHeight(-1), SPARK_HEIGHT);
-            double labelWide = labelRow.prefWidth(-1);
-            labelRow.resizeRelocate(x, y + (top - labelRow.prefHeight(-1)) / 2, labelWide, labelRow.prefHeight(-1));
-            double sparkWide = Math.min(SPARK_WIDTH, w - labelWide - Palette.GAP);
-            boolean drawn = sparkWide >= SPARK_MIN;
-            Kept.give(spark.visibleProperty(), drawn);
-            if (drawn) {
-                spark.resizeRelocate(snapPositionX(x + w - sparkWide), snapPositionY(y + (top - SPARK_HEIGHT) / 2),
-                        snapSizeX(sparkWide), SPARK_HEIGHT);
-            } else {
-                // FB2 (KS1-UI): a line not drawn stands where a tile built new leaves it, at the corner with no size (see the wordings below).
-                spark.resizeRelocate(0, 0, 0, 0);
-            }
-            double fh = figure.prefHeight(-1);
-            figure.resizeRelocate(x, y + top, Math.max(w, figure.prefWidth(-1)), fh);
-            // The longest wording that fits; the shortest if none does (the tile's least width is that).
-            Label shown = null;
-            for (Label c : changes) {
-                if (c.prefWidth(-1) <= w + .5) { shown = c; break; }
-            }
-            if (shown == null && !changes.isEmpty()) {
-                shown = changes.get(0);
-                for (Label c : changes) if (c.prefWidth(-1) < shown.prefWidth(-1)) shown = c;
-            }
-            for (Label c : changes) {
-                Kept.give(c.visibleProperty(), c == shown);
-                if (c == shown) c.resizeRelocate(x, y + top + fh, Math.max(w, c.prefWidth(-1)), c.prefHeight(-1));
-                // FB2 (KS1-UI): a wording not shown stands where a tile built new leaves it - at the corner, no size - not where it was last
-                // laid out: a wording shown last month and hidden this one kept its 145 x 14 at (11, 44), and the kept header was not the new one's
-                // in 18 states of KeptCheck's section 98 (the RATE tile's "D$1,000,000,000.00 per US$" at the rate's ceiling).
-                else c.resizeRelocate(0, 0, 0, 0);
-            }
-        }
     }
 
     /**
@@ -2951,11 +2764,12 @@ public class UserInterface extends Application {
         glyph.setFill(javafx.scene.paint.Color.web(Palette.ON_FILL));
         Button play = Kept.of(Button.class, Button::new);
         play.setGraphic(glyph);
-        play.setMinSize(44, 44);
-        Pieces.prefSize(play, 44, 44);
-        play.setMaxSize(44, 44);
+        // 36 in the 52 px strip (UX2; 44 in the 84 px header until then).
+        play.setMinSize(36, 36);
+        Pieces.prefSize(play, 36, 36);
+        play.setMaxSize(36, 36);
         play.setPadding(javafx.geometry.Insets.EMPTY);
-        play.setStyle("-fx-background-color: " + Palette.GOOD + "; -fx-background-radius: 22;"
+        play.setStyle("-fx-background-color: " + Palette.GOOD + "; -fx-background-radius: 18;"
                 + " -fx-border-color: transparent; -fx-padding: 0; -fx-cursor: hand;");
         // Its tooltip through Kept, installed once and its words set at each draw (they follow the clock).
         Kept.tip(play, clockRunning ? "Pause  (Space)" : "Run the clock  (Space)", 250);
@@ -3018,7 +2832,8 @@ public class UserInterface extends Application {
         if (inCity && pausedBecause != null && !clockRunning) {
             final String because = pausedBecause;
             // In a scope of its own: a line that comes and goes does not shift the nodes after it.
-            words.getChildren().add(Kept.scope("why", () -> {
+            // Beside the month and the speed since UX2: the strip has two rows, not three.
+            second.getChildren().add(Kept.scope("why", () -> {
                 Label why = Kept.label(because);
                 why.setStyle("-fx-font-size: 11px; -fx-text-fill: " + Palette.WARN + ";");
                 why.setMaxWidth(DATE_WIDTH + 40);
@@ -3059,7 +2874,7 @@ public class UserInterface extends Application {
         return arrow;
     }
 
-    /** The "Needs you" chip, the credit rating's chip and the inbox's envelope, at the header's right. */
+    /** The credit rating's chip and the inbox's envelope, at the header's right ("Needs you" stood by them from 0.7.24 until the alert row, UX3). */
     private HBox ratingAndInbox(boolean inCity) {
         // The rating, which the rate curve already knew; a letter is how a
         // borrower actually experiences its own credit.
@@ -3076,16 +2891,46 @@ public class UserInterface extends Application {
         refreshInboxButton();
         Kept.give(inboxHolder.visibleProperty(), inCity);
 
-        // "Needs you" and its count by the rating and the envelope since 0.7.24: the drawer's door.
-        Region needs = Kept.scope("needs", this::needsChip);
-        Kept.give(needs.visibleProperty(), inCity);
+        // BUILDING (UX2): the construction panel's door, the stage's right-edge tab until then - the box made once
+        // (constructionTabBox()), drawn by refreshConstructionTab(). A bench that draws it on a scene of its own keeps it there.
+        List<javafx.scene.Node> kids = new ArrayList<>();
+        if (constructionTab != null && !(constructionTab.getScene() != null && constructionTab.getScene().getRoot() == constructionTab)) {
+            kids.add(constructionTab);
+        }
+        kids.add(chip);
+        kids.add(inboxHolder);
+        // MENU, at the strip's end since UX2 (the rail's foot from 0.7.21): it leaves the city rather than moving round in it.
+        Label menu = Kept.scope("menu", () -> menuButton());
+        kids.add(menu);
 
-        HBox box = Kept.row(10, needs, chip, inboxHolder);
+        HBox box = Kept.row(10);
+        Kept.set(box.getChildren(), kids);
         box.setAlignment(Pos.CENTER_LEFT);
         box.setMinWidth(Region.USE_PREF_SIZE);
         box.setStyle("-fx-padding: 0 0 0 14; -fx-border-color: " + Palette.EDGE + ";"
                 + " -fx-border-width: 0 0 0 1;");
         return box;
+    }
+
+    /**
+     * The strip's Menu (UX2; the rail's foot from 0.7.21, where it replaced the gear): the game menu, lit while it is open. Marked
+     * for Follow (TR2): Menu leaves the city, and the ghost never clicks it.
+     */
+    private Label menuButton() {
+        Label b = Kept.label("Menu", Pieces.icon(Icons.MENU, Palette.TEXT_HEAD, 16));
+        b.setGraphicTextGap(6);
+        b.setMinWidth(Region.USE_PREF_SIZE);
+        boolean on = "showMainMenu".equals(currentScreen);
+        String rest = Fonts.sansSemiBold() + " -fx-font-size: 12px; -fx-text-fill: " + Palette.TEXT + ";"
+                + " -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-width: 1; -fx-border-color: " + Palette.EDGE + ";"
+                + " -fx-padding: 4 10 4 8; -fx-cursor: hand; -fx-background-color: ";
+        b.setStyle(rest + (on || b.isHover() ? Palette.RAISED : Palette.CONTROL) + ";");
+        Kept.give(b.onMouseEnteredProperty(), e -> b.setStyle(rest + Palette.RAISED + ";"));
+        Kept.give(b.onMouseExitedProperty(), e -> b.setStyle(rest + (on ? Palette.RAISED : Palette.CONTROL) + ";"));
+        Kept.tip(b, "The game menu: save, load, settings, quit  (P, or Esc on the map)", 300);
+        Kept.give(b.onMouseClickedProperty(), e -> showMainMenu());
+        b.getProperties().put(FollowRules.DROP, Boolean.TRUE);
+        return b;
     }
 
     /** A rating's verdict: investment grade is good, BB and B a watch, below that bad. */
@@ -3136,7 +2981,7 @@ public class UserInterface extends Application {
                         + " is that share the target, the rest recent prices.",
                 rate1(e.getExpectedInflation()), trust(e.getCredibility())));
         s.append(String.format("%nPrices are %s the city's first basket, chained; the sparkline is that price level.",
-                String.format(index < 100 ? "×%.2f" : "×%,.0f", index)));
+                Formats.factor(index)));
         s.append("\nClick for both lines in City History.");
         return s.toString();
     }
@@ -3237,8 +3082,9 @@ public class UserInterface extends Application {
 
        ONE LAYER, TWO SCREENS. The layer (titleLayer) sits in windowStack over
        the whole window - the rail, the panels and the header under it - and
-       clearMenu() shows it for this screen and the founding screen
-       (FoundingScreen, dimmed) and takes it away for every other - but for
+       clearMenu() shows it for this screen, the founding screen
+       (FoundingScreen, dimmed) and the opening policies over the same dimmed
+       backdrop (OpeningPolicies, FO2) and takes it away for every other - but for
        the menu's own Load, Save and Settings only in a city: with no city
        open they draw on it too since 0.7.22, a panel over the dimmed
        backdrop (COLD-START SETTINGS, LOAD AND SAVE GO OVER THE BACKDROP).
@@ -3248,7 +3094,7 @@ public class UserInterface extends Application {
        the way back to it.
        ===================================================================== */
 
-    /** The layer the main menu and the founding screen draw on - and, with no city open, Settings, Load and Save (0.7.22): the backdrop, a dimmer, and what the screen puts on it. */
+    /** The layer the main menu, the founding screen and the opening policies (FO2) draw on - and, with no city open, Settings, Load and Save (0.7.22): the backdrop, a dimmer, and what the screen puts on it. */
     private StackPane titleLayer;
     private javafx.scene.canvas.Canvas backdrop;
     private Region titleDim;
@@ -3269,7 +3115,7 @@ public class UserInterface extends Application {
      * The title layer shown or taken away, and emptied for the screen about
      * to draw on it. Called by clearMenu() on every screen change.
      */
-    private void showTitleLayer(boolean show, boolean dim) {
+    private void showTitleLayer(boolean show, boolean dim, boolean keep) {
         if (windowStack == null) return;
         if (!show) {
             if (titleLayer != null) windowStack.getChildren().remove(titleLayer);
@@ -3302,7 +3148,8 @@ public class UserInterface extends Application {
             titleLayer.setStyle("-fx-background-color: " + Palette.STAGE + ";");
         }
         Kept.give(titleDim.visibleProperty(), dim);
-        titleContent.getChildren().clear();
+        // A kept screen's redraw (the opening policies', FO2) sets its nodes on the ones on show.
+        if (!keep) titleContent.getChildren().clear();
         if (!windowStack.getChildren().contains(titleLayer)) {
             // Over the window, under a dialog that might already be up.
             windowStack.getChildren().add(1, titleLayer);
@@ -3838,7 +3685,7 @@ public class UserInterface extends Application {
         return row;
     }
 
-    private void showSavingMenu() {
+    void showSavingMenu() {
         // UP6: the slots as on disk, the player's last Save included, as the Load menu waits; so a Save asked for again waits for the one before.
         game.awaitSaves();
         clearMenu("showSavingMenu", () -> showSavingMenu());
@@ -3958,6 +3805,7 @@ public class UserInterface extends Application {
         }
 
         // A load replaces the city - Continue's autosave on a cold start included.
+        leaveTheLastCity();
         anotherCity();
         // ...and what it was already saying before the save is not toasted again (PT1).
         game.getInbox().markAllToasted(toasted);
@@ -3971,7 +3819,7 @@ public class UserInterface extends Application {
      * what they are doing can do something on - and because the rail is on
      * screen from here, every other screen is one click away rather than three.
      */
-    private void openCity() {
+    void openCity() {   // package-private since FO2: the opening policies' Start and Skip
         /*
          * THE CITY'S NAME IN THE WINDOW'S TITLE (0.7.10), beside the build -
          * set here because this is where every city opens, founded or loaded.
@@ -3980,7 +3828,9 @@ public class UserInterface extends Application {
          */
         stage.setTitle(game.getCityName() + " - " + GameVersion.title());
         replayRetitle();        // (TR1) "Replay - ..." while a replay is on
-        buildScreen.showBuildMenu();
+        // THE CITY OPENS ON ITS MAP (UX2): the ground, no page over it; the rail opens one.
+        if (frame != null) frame.showGround();
+        else buildScreen.showBuildMenu();
     }
 
     /**
@@ -4003,10 +3853,16 @@ public class UserInterface extends Application {
         // A new city or a load opens Build on its Overview (0.7.24), every ring on its worst.
         buildScreen.buildCategory = BuildScreen.BUILD_HOME;
         buildScreen.measurePicked.clear();
+        // (UX7) Nor is a kind of the last city's being placed - but in a replay's other month of the same one, whose own kind it is then (PlaceGhost.kind(); NGR1, below).
+        if (!replayMonth) buildScreen.placing.stop();
         // ...and the land office forgets what it last showed: nothing on a new shelf is NEW (0.7.26).
-        if (!replayKeepsMap()) landScreen.forget();     // (TR1) a replay's load keeps the map that is over the window, and its view
-        // ...and the minimap what it drew (0.7.134).
-        if (miniMap != null) miniMap.forget();
+        boolean keepsMap = replayKeepsMap();
+        if (!keepsMap) landScreen.forget();     // (TR1) a replay's load keeps the map that is over the window, and its view
+        else if (replayMonth) landScreen.mapView().replayMonth();
+        // ...and the frame the scrolls the path's levels were left at, and its Wide (UX2, REV-UX2).
+        if (frame != null) frame.forget(replayMonth && keepsMap);
+        // ...and the alerts' page: nothing of the last city's open (UX3).
+        alertsScreen.forget();
         // ...and People: no month has just landed on it (0.7.27).
         peopleScreen.forget();
         // ...and City History (KP1): its kept page is the last city's.
@@ -4033,12 +3889,56 @@ public class UserInterface extends Application {
         forgetChrome();
     }
 
-    /** The founding screen's last step: found the city as chosen, and open it. */
+    /* ===== WHAT THE WINDOW MAY KEEP OF A CITY (NGR1, 2026-11-30) =============
+     *
+     * The player's own settings of the window outlive a city: the speed, the
+     * scrolls, the page and fold each tab was left on, a chart's range and its
+     * hidden lines, a list's filter and its words, the pinned places and cards.
+     *
+     * What was half made of the last city, or read off it, does not: a fund's
+     * ticket, an order's count, the borrow page's ask and its cap, a staged
+     * dial, a pick to demolish, a nation or a bond open by its number, a chart
+     * dragged to the last city's months, an export's report, and the clock. A
+     * city opened in a window that has shown another opens as it does in a new
+     * one: paused, on its first day. NewGameCheck's section on the window holds
+     * every one of the screens' own fields to being put back here, or named
+     * there as the window's.
+     *
+     * NOT a replay's loads: those follow one city from month to month, and what
+     * its player had half made in one month is what the next's clicks are made
+     * on. So this is apart from anotherCity(), which they do run.
+     * ====================================================================== */
+
+    /** The player has opened another city - a founding, or a load that went through: nothing half made of the last one is this one's. Before anotherCity(). */
+    private void leaveTheLastCity() {
+        clockRunning = false;
+        pausedBecause = null;
+        pausedOnKey = "";
+        clockAt = -1;
+        pace.stopped();
+        receiptSeen = 0;
+        inboxExpanded = "";
+        landScreen.leaveCity();
+        peopleScreen.leaveCity();
+        historyScreen.leaveCity();
+        servicesScreen.leaveCity();
+        buildScreen.leaveCity();
+        constructionScreen.leaveCity();
+        sectorScreen.leaveCity();
+        bankScreen.leaveCity();
+        financesScreen.leaveCity();
+        tradeScreen.leaveCity();
+        policyScreen.leaveCity();
+        openingPolicies.leaveCity();
+    }
+
+    /** The founding screen's last step: found the city as chosen, and offer its opening policies (FO2), whose Start or Skip opens it. */
     void foundCity(Founding choices) {
         game.newGame(choices);
         Currency.use(game.getCurrency());   // FM1: the founded city's sign
+        leaveTheLastCity();
         anotherCity();
-        openCity();
+        openingPolicies.show();
     }
 
     /* ===== THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) ================
@@ -4348,7 +4248,7 @@ public class UserInterface extends Application {
     }
 
     /** Every tooltip showing, put away - so one is not left hanging over the menu Esc opens. */
-    private static void hideTooltips() {
+    static void hideTooltips() {
         for (javafx.stage.Window w : new ArrayList<>(javafx.stage.Window.getWindows())) {
             if (w instanceof Tooltip tip && tip.isShowing()) tip.hide();
         }
@@ -4425,7 +4325,7 @@ public class UserInterface extends Application {
          */
 
         column.getChildren().add(statementHead("Keys"));
-        column.getChildren().add(statementLine("Esc  ·  P", "the game menu (Esc first closes full-screen chart, inbox, City overview)"));
+        column.getChildren().add(statementLine("Esc  ·  P", "the game menu (Esc first closes full-screen chart, inbox, page)"));
         column.getChildren().add(statementLine("F11", "the window's full screen on and off"));
         // ...and the four the list never carried (0.7.5): a shortcut nothing
         // announces is a shortcut for people who already know the game.
@@ -4444,7 +4344,7 @@ public class UserInterface extends Application {
     /* ----- the Credits page (CR1, 2026-11-09) ----- */
 
     /**
-     * The Credits page: the data's, fonts' and libraries' notices and licences in full,
+     * The Credits page: the data's, fonts', icons' and libraries' notices and licences in full,
      * each as Credits reads it from the jar (the game is sold, and those licences ask that the
      * credit reach the player). Drawn like Settings, and scrolled the same way: long legal texts, so
      * it must scroll in the Esc menu (the column in the page) and over the title backdrop (the panel
@@ -4461,7 +4361,7 @@ public class UserInterface extends Application {
         column.setMaxWidth(Region.USE_PREF_SIZE);
 
         column.getChildren().add(statementNote(
-                "The data the city's world is made from, the type it is set in, the libraries and the Java runtime it uses, "
+                "The data the city's world is made from, the type it is set in, the icons it draws, the libraries and the Java runtime it uses, "
                 + "and where their source code is. Their licences and notices are shown in full."));
         for (Credits.Section s : Credits.sections()) {
             column.getChildren().add(statementHead(s.title()));
@@ -5117,16 +5017,12 @@ public class UserInterface extends Application {
        overview at the left, Under construction at the right and NEXT DUE
        along the foot - left the page about 55% of the window. Now:
 
-         THE CITY OVERVIEW IS A DRAWER. The header's chip, "Needs you" and
-           the count NEEDS YOU lists (CityNeeds, the panel's own list), amber
-           or red by the worst of them as the panel colours them, "Nothing
-           needs you" when there is none, opens the panel over the left of
-           the stage - its Summary/Dashboard switch and every section as they
-           were, opened on Summary's NEEDS YOU whatever mode is stored, since
-           the chip counts that list (openOnNeeds(), after the PC check). It
-           closes on the chip, its x or Esc, and on a click outside it or a
-           change of screen unless it is pinned; the pin is kept
-           (GamePrefs.isDrawerPinned()).
+         THE CITY OVERVIEW WAS A DRAWER until UX3: the header's chip, "Needs
+           you" and the count NEEDS YOU lists, opened the panel over the left
+           of the stage. The chip and the drawer went with the alert row
+           (AlertRow): what bites is its marks, and the sidebar of needs is
+           UX4's, which takes the panel's rows (SummaryScreen, drawn by no
+           window meanwhile).
          UNDER CONSTRUCTION IS A TAB, 44 px down the stage's right edge: a
            crane, the count of sites (the panel's own "N site(s)"), and the
            words down it. A click opens the panel as it was, over the stage;
@@ -5137,179 +5033,56 @@ public class UserInterface extends Application {
            0.7.32), and its red maturity a NEEDS YOU row, FALLS DUE.
 
        The stage gains the width: at 1,389 px it was about 743 px wide and is
-       about 1,269 now, with the drawer and the tab closed.
+       about 1,269 now, with the tab closed.
        ===================================================================== */
 
-    /** The chip, kept so a click outside the drawer can repaint it without rebuilding the header under the pointer. */
-    private Region needsChipNode;
-    private Runnable restyleNeedsChip;
-
-    /**
-     * The drawer's own bar: the pin and the close, refilled as the pin
-     * changes. Made in start() by drawerBarBox(), not here: a harness
-     * constructs this window without the toolkit (BuildMenuCheck), and a
-     * node cannot be made without it. Package-private since UP7: KeptBench
-     * makes it as start() does.
-     */
-    HBox drawerBar;
-
-    /** "Needs you" and the count, or "Nothing needs you": the drawer's door. */
-    private Region needsChip() {
-        List<CityNeeds.Need> biting = CityNeeds.biting(CityNeeds.measure(game, SummaryScreen.WORDS));
-        int n = biting.size();
-        int worst = n == 0 ? 0 : biting.get(0).level();
-        // The panel's own colours: a red row is past its line, an amber one near it.
-        String tone = worst >= 2 ? Palette.BAD : worst == 1 ? Palette.WARN : Palette.GOOD;
-
-        HBox chip = Kept.row(6);
-        chip.setAlignment(Pos.CENTER_LEFT);
-        chip.setMinWidth(Region.USE_PREF_SIZE);
-        // The chip is one or the other, each in a scope of its own: the nodes of the one it is not are let go.
-        List<javafx.scene.Node> parts = Kept.scope(n == 0 ? "clear" : "biting", () -> {
-            if (n == 0) {
-                Label none = Kept.label("Nothing needs you");
-                none.setStyle(Palette.words(12, Palette.TEXT_LABEL));
-                none.setMinWidth(Region.USE_PREF_SIZE);
-                return List.<javafx.scene.Node>of(Pieces.icon(Icons.TICK, tone, 14), none);
-            }
-            Label words = Kept.label("Needs you");
-            words.setStyle(Palette.words(12, Palette.TEXT_HEAD));
-            words.setMinWidth(Region.USE_PREF_SIZE);
-            Label count = Kept.label(String.valueOf(n));
-            count.setStyle(Fonts.monoSemiBold() + " -fx-font-size: 11px; -fx-text-fill: " + Palette.ON_FILL + ";"
-                    + " -fx-background-color: " + tone + "; -fx-background-radius: 9; -fx-padding: 0 6 0 6;");
-            count.setMinSize(18, 18);
-            count.setAlignment(Pos.CENTER);
-            return List.<javafx.scene.Node>of(Pieces.icon(Icons.ALERT, tone, 15), words, count);
-        });
-        chip.getChildren().setAll(parts);
-        String rest = "-fx-padding: 6 10 6 10; -fx-background-radius: 8; -fx-border-radius: 8; -fx-cursor: hand;";
-        restyleNeedsChip = () -> chip.setStyle(rest + " -fx-background-color: "
-                + (drawerOpen ? Palette.PINNED : Palette.RAISED) + "; -fx-border-color: "
-                + (drawerOpen ? Palette.ACCENT : Palette.EDGE) + ";");
-        restyleNeedsChip.run();
-
-        StringBuilder said = new StringBuilder(n == 0 ? "Nothing is near a limit." : "NEEDS YOU:");
-        for (int i = 0; i < Math.min(n, 8); i++) {
-            said.append("\n").append(biting.get(i).label().toLowerCase()).append(" · ").append(biting.get(i).reading());
-        }
-        if (n > 8) said.append("\n...and ").append(n - 8).append(" more");
-        said.append("\nClick for the City overview.");
-        Kept.tip(chip, said.toString(), 300);
-        Kept.give(chip.onMouseClickedProperty(), e -> {
-            mapAwayFromHeader();
-            drawerOpen = !drawerOpen;
-            if (drawerOpen) openOnNeeds();
-            placeFrame();
-        });
-        needsChipNode = chip;
-        return chip;
+    /** The borrow ticket opened over the map (UX15; BorrowTicket): the one method a console's Borrow calls, and Finances' "Quick borrow". */
+    public void openBorrowTicket() {
+        if (frame != null) frame.ticket.open();
     }
 
-    /**
-     * The drawer as the chip opens it: on NEEDS YOU, the list the chip
-     * counts - Summary whatever mode is stored (SummaryScreen.needsView, the
-     * stored mode untouched), at the top of its scroller, where NEEDS YOU is
-     * under the vitals and any alerts. Found on the PC: on Dashboard the chip
-     * opened a panel with no NEEDS YOU in it.
-     */
-    private void openOnNeeds() {
-        summaryScreen.needsView = true;
-        panelScrollAt.put("city", 0.0);
-        panelScrollAt.remove("city:bottom");
-        // The drawer is kept since UP2, and a kept scroller keeps its own place: the 0 above is put back only on a
-        // new one (keptScroller()), so the chip lets the city panel go and this one draw makes it new, at the top.
-        cityPool.forget();
-        summaryScreen.refreshCityPanel();
+    /** The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out; nothing for none. */
+    void toastsOver(double tall) {
+        if (toastStack == null) return;
+        javafx.geometry.Insets m = new javafx.geometry.Insets(0, Frame.GUTTER + 8, 16 + tall, 0);
+        if (!m.equals(StackPane.getMargin(toastStack))) StackPane.setMargin(toastStack, m);
     }
 
-    /**
-     * The drawer's bar, empty and styled: the pin and the close go in it (refreshDrawerBar()).
-     *
-     * MADE ONCE, WITH ITS LOOK, like the construction panel's box (constructionPanelBox()): the bar was handed its
-     * alignment and its style again at every redraw along with its children, and a box that holds still has
-     * nothing to set. Its parts are the draw's (UP7).
-     */
-    static HBox drawerBarBox() {
-        HBox box = new HBox(6);
-        box.setAlignment(Pos.CENTER_RIGHT);
-        box.setStyle("-fx-padding: 8 10 0 12; -fx-background-color: " + Palette.PANEL + ";");
-        return box;
+    /** How far over the stage's foot the toasts stand lifted (BorrowBench). */
+    double toastsLifted() {
+        javafx.geometry.Insets m = toastStack == null ? null : StackPane.getMargin(toastStack);
+        return m == null ? 0 : m.getBottom() - 16;
     }
 
-    /**
-     * The drawer's bar, drawn kept (UP7; barPool): pin it open across screens, or close it. The pin and the
-     * close are the labels the last draw made, with this state set on them.
-     *
-     * WHY. placeFrame() calls it at every redraw, so every month made both labels, both icons and both Tooltips
-     * new, and installed a tooltip on a node that was thrown away the month after; a bar whose only state is the
-     * pin has nothing to rebuild. The click handlers are set at every draw, on a node that has none handed back.
-     */
-    void refreshDrawerBar() {
-        if (drawerBar == null) return;
-        if (barPool.holds()) dropFocusIn(drawerBar);
-        Kept.draw(barPool, this::drawDrawerBar);
-    }
-
-    private void drawDrawerBar() {
-        boolean pinned = prefs != null && prefs.isDrawerPinned();
-        // The icons are handed to the labels where these are made: a kept label is not stripped of its graphic and given it back.
-        Label pin = Kept.label(pinned ? "Pinned" : "Pin", Pieces.icon(Icons.PIN, pinned ? Palette.ACCENT : Palette.TEXT_LABEL, 14));
-        pin.setGraphicTextGap(5);
-        pin.setStyle(Palette.words(Palette.SIZE_LABEL, pinned ? Palette.ACCENT : Palette.TEXT_LABEL)
-                + " -fx-cursor: hand; -fx-padding: 2 6 2 6;");
-        Kept.tip(pin, pinned ? "Pinned: it stays open across screens. Click to unpin." : "Keep it open across screens", 1000);
-        Kept.give(pin.onMouseClickedProperty(), e -> {
-            if (prefs == null) return;
-            prefs.setDrawerPinned(!prefs.isDrawerPinned());
-            prefs.save(game.getGameFiles());
-            refreshDrawerBar();
-        });
-        Label close = Kept.label("", Pieces.icon(Icons.CLOSE, Palette.TEXT_LABEL, 14));
-        close.setStyle("-fx-cursor: hand; -fx-padding: 2 2 2 4;");
-        Kept.tip(close, "Close  (Esc)", 1000);
-        Kept.give(close.onMouseClickedProperty(), e -> {
-            drawerOpen = false;
-            placeFrame();
-        });
-        Kept.set(drawerBar.getChildren(), List.of(pin, close));
-    }
-
-    /** The drawer, the construction panel and its tab, shown as the player left them - and none of it on the menus. */
+    /** The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. */
     private void placeFrame() {
-        if (drawer == null) return;
+        if (frame == null) return;
         boolean inCity = !isGameMenu(currentScreen);
-        refreshDrawerBar();
-        showIf(drawer, inCity && drawerOpen);
-        if (restyleNeedsChip != null) restyleNeedsChip.run();
         boolean open = prefs != null && prefs.isConstructionOpen();
         showIf(constructionPanel, inCity && open);
         refreshConstructionTab(inCity, open);
+        // ...and the frame for the screen on show (UX2): the sheet as the panel, wide, or away, the map under it, the alert row over it.
+        frame.place();
     }
 
-    /** Whether a node is this one or inside it. */
-    private static boolean inside(javafx.scene.Node node, javafx.scene.Node in) {
-        for (javafx.scene.Node n = node; n != null; n = n.getParent()) if (n == in) return true;
-        return false;
-    }
+    /** Whether the page on show is drawn in its narrow form, in the panel beside the map (UX10; Frame.inPanel()); a window with no frame, a bench's, draws the form its bench asks for. */
+    boolean narrowNow() { return frame == null ? benchNarrow : frame.inPanel(); }
 
-    /** How wide the construction panel's tab is. */
-    static final double CONSTRUCTION_TAB = 44;
+    /** The form a window with no frame draws its pages in (KeptBench). */
+    boolean benchNarrow;
 
     /**
-     * The tab, empty and sized: the panel's fold on the stage's right edge, 44 wide and its parts from the top
-     * (refreshConstructionTab()).
+     * The building chip, empty: the construction panel's door in the strip (UX2; the panel's fold on the stage's right
+     * edge, 44 wide, until then), its parts in a row (refreshConstructionTab()).
      *
      * MADE ONCE, WITH ITS WIDTHS AND ITS ALIGNMENT: they were set again at every redraw along with the children
      * (UP7), and a box that holds still has nothing to set. Its look, which follows the panel and the pointer,
      * is the draw's.
      */
-    static VBox constructionTabBox() {
-        VBox box = new VBox(8);
-        box.setPrefWidth(CONSTRUCTION_TAB);
-        box.setMinWidth(CONSTRUCTION_TAB);
-        box.setMaxWidth(CONSTRUCTION_TAB);
-        box.setAlignment(Pos.TOP_CENTER);
+    static HBox constructionTabBox() {
+        HBox box = new HBox(6);
+        box.setMinWidth(Region.USE_PREF_SIZE);
+        box.setAlignment(Pos.CENTER_LEFT);
         return box;
     }
 
@@ -5330,14 +5103,16 @@ public class UserInterface extends Application {
 
     private void drawConstructionTab(boolean inCity, boolean open) {
         showIf(constructionTab, inCity);
-        String rest = "-fx-padding: 10 0 10 0; -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 0 1;"
-                + " -fx-cursor: hand; -fx-background-color: ";
-        constructionTab.setStyle(rest + (open || constructionTab.isHover() ? Palette.RAISED : Palette.PANEL) + ";");
+        // A chip in the strip since UX2 (the stage's right-edge tab, 44 wide, until then): lit while the panel is open.
+        String rest = "-fx-padding: 4 9 4 8; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-width: 1;"
+                + " -fx-border-color: " + Palette.EDGE + "; -fx-cursor: hand; -fx-background-color: ";
+        constructionTab.setStyle(rest + (open || constructionTab.isHover() ? Palette.RAISED : Palette.CONTROL) + ";");
         Kept.give(constructionTab.onMouseEnteredProperty(), e -> constructionTab.setStyle(rest + Palette.RAISED + ";"));
-        Kept.give(constructionTab.onMouseExitedProperty(), e -> constructionTab.setStyle(rest + (open ? Palette.RAISED : Palette.PANEL) + ";"));
+        Kept.give(constructionTab.onMouseExitedProperty(), e -> constructionTab.setStyle(rest + (open ? Palette.RAISED : Palette.CONTROL) + ";"));
 
-        Label chevron = Kept.label(open ? "›" : "‹");
-        chevron.setStyle(Palette.words(14, Palette.TEXT_LABEL));
+        Label words = Kept.label("Building");
+        words.setStyle(Fonts.sansSemiBold() + " -fx-font-size: 12px; -fx-text-fill: " + Palette.TEXT + ";");
+        words.setMinWidth(Region.USE_PREF_SIZE);
 
         // The panel's own count: the kinds of building on site ("N site(s)").
         int sites = game.getBuildingManager().getUnderConstruction();
@@ -5348,13 +5123,7 @@ public class UserInterface extends Application {
         count.setMinSize(20, 18);
         count.setAlignment(Pos.CENTER);
 
-        Label words = Kept.label("UNDER CONSTRUCTION");
-        words.setStyle(Fonts.sansSemiBold() + " -fx-font-size: 10.5px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
-        words.setRotate(90);
-        javafx.scene.Group down = Kept.group();
-        Kept.children(down, words);
-
-        Kept.set(constructionTab.getChildren(), List.of(chevron, Pieces.icon(Icons.CRANE, Palette.BUILDING, 20), count, down));
+        Kept.set(constructionTab.getChildren(), List.of(Pieces.icon(Icons.CRANE, Palette.BUILDING, 16), words, count));
         Kept.tip(constructionTab, sites == 0 ? "Under construction: nothing on site. Click to " + (open ? "fold the panel." : "open the panel.")
                 : "Under construction: " + sites + " site" + (sites == 1 ? "" : "s") + ". Click to "
                         + (open ? "fold the panel." : "open the panel."), 300);
@@ -5753,8 +5522,10 @@ public class UserInterface extends Application {
        titled Sector economy, Trade & the world and City History, whose full
        names are the tooltips. At the foot, Menu: the game menu, which the
        gear there opened and which was all it did; Settings is on it. Above
-       Menu since 0.7.134 (batch MM2) the minimap (MiniMap): a stamp of the
-       city, its preview on hover, the land office's map on a click.
+       Menu from 0.7.134 (batch MM2) the minimap: a stamp of the city, its
+       preview on hover, the land office's map on a click. Since UX2 the rail
+       is the destinations alone: the map is the stage's ground under every
+       page (Frame), so the stamp went, and Menu is the strip's, at its right.
        ===================================================================== */
 
     /** The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). */
@@ -5967,6 +5738,8 @@ public class UserInterface extends Application {
                 return "bank";
             case "showForeignMenu":
                 return "trade";
+            case AlertsScreen.SCREEN:
+                return "alerts";     // on no rail tab (UX3): a mark of the row opens it
             case "showPolicyMenu":
                 return "policy";
             case "showHistoryMenu":
@@ -5987,9 +5760,6 @@ public class UserInterface extends Application {
 
         if (tabRail == null) return;
         showIf(tabRail, !isGameMenu(currentScreen));
-        // The minimap stays in the rail while its buttons are made again (0.7.134): taken out and put back, its preview
-        // would close every month a page is redrawn under the pointer.
-        if (miniMap == null) miniMap = new MiniMap(this);
         if (railPool.holds()) dropFocusIn(tabRail);
         Kept.draw(railPool, this::drawTabRail);
     }
@@ -5997,40 +5767,14 @@ public class UserInterface extends Application {
     private void drawTabRail() {
         String active = tabFor(currentScreen);
 
-        List<javafx.scene.Node> above = new ArrayList<>();
+        List<javafx.scene.Node> buttons = new ArrayList<>();
         for (Tab tab : tabs()) {
             final Tab t = tab;
-            above.add(Kept.scope(t.key(), () -> railButton(t.svg(), t.label(), t.name(), areaOf(t.key()),
-                    t.key().equals(active), () -> goHome(t))));
+            buttons.add(Kept.scope(t.key(), () -> railButton(t.svg(), t.label(), t.name(), areaOf(t.key()),
+                    t.key().equals(active), () -> railPress(t.key()))));
         }
-
-        // Menu sits apart from the destinations because it is not one - it
-        // leaves the city rather than moving around inside it. It replaced
-        // the gear (0.7.21), which only ever opened this same menu.
-        Region gap = Kept.scope("gap", () -> {
-            Region g = Kept.region();
-            g.setMinHeight(0);
-            VBox.setVgrow(g, Priority.ALWAYS);
-            return g;
-        });
-        above.add(gap);
-        VBox menu = Kept.scope("menu", () -> railButton(Icons.MENU, "Menu", "The game menu: save, load, settings, quit  (Esc)",
-                Palette.TEXT_HEAD, "showMainMenu".equals(currentScreen), this::showMainMenu));
-        menu.getProperties().put(FollowRules.DROP, Boolean.TRUE);       // (TR2) Menu leaves the city: the ghost never clicks it
-
-        // THE MINIMAP (0.7.134, batch MM2; docs/studies/spec-globe.md 8.3): a stamp of the city above Menu, its preview on
-        // hover, the land office's map over the window on a click (MiniMap; openMapOn()).
-        List<javafx.scene.Node> want = new ArrayList<>(above);
-        want.add(miniMap.node());
-        want.add(menu);
-        javafx.collections.ObservableList<javafx.scene.Node> rail = tabRail.getChildren();
-        if (Kept.same(rail, want)) return;
-        // Changed (the first draw, a tab shown or hidden, a city opened): the minimap node stays where it is while the
-        // buttons about it are put in, as they were before the rail was kept.
-        rail.retainAll(miniMap.node());
-        rail.addAll(0, above);
-        if (!rail.contains(miniMap.node())) rail.add(miniMap.node());
-        rail.add(menu);
+        // The destinations alone since UX2: Menu is the strip's (menuButton()), and the minimap went with the map under every page.
+        Kept.set(tabRail.getChildren(), buttons);
     }
 
     /**
@@ -6328,16 +6072,38 @@ public class UserInterface extends Application {
                 + " -fx-text-fill: " + Palette.TEXT_MUTED + "; -fx-padding: 0 0 4 2;");
         list.getChildren().add(heading);
 
-        if (game.getInbox().size() == 0) {
+        List<Notice> letters = game.getInbox().lettersNewestFirst();
+        List<Inbox.AlertStory> stories = game.getInbox().storiesNewestFirst();
+        if (letters.isEmpty()) {
             list.getChildren().add(Kept.scope("none", () -> {
-                Label none = Kept.label("Nothing has gone wrong yet.");
+                Label none = Kept.label(stories.isEmpty() ? "Nothing has gone wrong yet." : "No letters.");
                 none.setStyle("-fx-font-size: 12px; -fx-text-fill: " + Palette.TEXT_FAINT + "; -fx-padding: 2 0 2 2;");
                 return none;
             }));
         }
 
-        for (Notice notice : game.getInbox().newestFirst()) {
+        for (Notice notice : letters) {
             list.getChildren().add(Kept.scope("notice:" + notice.getKey(), () -> noticeRow(notice)));
+        }
+
+        /*
+         * ...AND THE ALERTS' HISTORY (UX3). A condition the game warns of is a
+         * mark of the alert row and no line of this list: what the inbox keeps
+         * of it is its story - opened, dismissed, back a step worse, settled -
+         * so "what was that mark three months ago" has the answer a notice had.
+         */
+        if (!stories.isEmpty()) {
+            list.getChildren().add(Kept.scope("stories", () -> {
+                Label head = Kept.label("ALERTS");
+                head.setStyle("-fx-font-size: 11px; -fx-font-weight: bold;"
+                        + " -fx-text-fill: " + Palette.TEXT_MUTED + "; -fx-padding: 8 0 4 2;");
+                return head;
+            }));
+            for (int i = 0; i < Math.min(AlertsScreen.STORIES, stories.size()); i++) {
+                Inbox.AlertStory story = stories.get(i);
+                list.getChildren().add(Kept.scope("story:" + story.kind() + "@" + story.month(0),
+                        () -> AlertsScreen.storyRow(story, () -> openStory(story))));
+            }
         }
 
         javafx.scene.control.ScrollPane scroller = Kept.of(javafx.scene.control.ScrollPane.class,
@@ -6364,8 +6130,10 @@ public class UserInterface extends Application {
 
     private void drawInboxButton() {
         Inbox inbox = game.getInbox();
-        Notice urgent = inbox.urgent();
-        int unread = inbox.unread();
+        // The letters' alone since the alert row (UX3): an alert's notices are its mark's.
+        Notice urgent = inbox.urgentLetter();
+        int unread = inbox.unreadLetters();
+        int letters = inbox.lettersNewestFirst().size();
 
         javafx.scene.shape.SVGPath mark = Kept.of(javafx.scene.shape.SVGPath.class, javafx.scene.shape.SVGPath::new);
         mark.setContent(Icons.MAIL);
@@ -6409,8 +6177,8 @@ public class UserInterface extends Application {
             inboxOpen = !inboxOpen;
             refreshInbox();
         });
-        Kept.tip(envelope, inbox.size() == 0 ? "The inbox: nothing to report"
-                : "The inbox: " + inbox.size() + (unread > 0 ? ", " + unread + " unread" : ""), 1000);
+        Kept.tip(envelope, letters == 0 ? "The inbox: no letters"
+                : "The inbox: " + letters + (letters == 1 ? " letter" : " letters") + (unread > 0 ? ", " + unread + " unread" : ""), 1000);
         Kept.set(inboxHolder.getChildren(), List.of(envelope));
     }
 
@@ -6494,6 +6262,13 @@ public class UserInterface extends Application {
         return row;
     }
 
+    /** An alert's story pressed in the list: the alert's own page, the list put away. */
+    private void openStory(Inbox.AlertStory story) {
+        inboxOpen = false;
+        for (Alerts.Kind k : Alerts.Kind.values()) if (k.name().equals(story.kind())) alertsScreen.open(k);
+        refreshInbox();
+    }
+
     private String dealLabel(String key) {
         // The ground no port links (ET5): one notice for each landmass, "island:" and its id, so no exact key names it.
         if (LandmassView.noticeId(key) >= 0) {
@@ -6531,13 +6306,7 @@ public class UserInterface extends Application {
         // city owns no shore on it and a terminal cannot stand there yet, the Land office, where the sea in front of it is bought.
         int island = LandmassView.noticeId(notice.getKey());
         if (island >= 0) {
-            // ...or, where the rule would link the island by a bridge (FB13, AL1-W), or one is on site to it, the bridge's card.
-            BuildAdvice.Link link = BuildAdvice.islandLink(game, island);
-            switch (LandmassView.noticeDoor(game.getLandManager().getLandmasses(), island, link)) {
-                case BRIDGE -> buildScreen.openBridgeCardFor(island, link);
-                case PORT -> buildScreen.openPortCardFor(island);
-                case LAND_OFFICE -> landScreen.showLandMenu();
-            }
+            openLandmass(island);
             return;
         }
         switch (notice.getKey()) {
@@ -6587,6 +6356,71 @@ public class UserInterface extends Application {
         }
     }
 
+    /** The card that would link a landmass: its bridge's or its port's, or the land office where the shore must be bought first. */
+    void openLandmass(int island) {
+        // ...or, where the rule would link the island by a bridge (FB13, AL1-W), or one is on site to it, the bridge's card.
+        BuildAdvice.Link link = BuildAdvice.islandLink(game, island);
+        switch (LandmassView.noticeDoor(game.getLandManager().getLandmasses(), island, link)) {
+            case BRIDGE -> buildScreen.openBridgeCardFor(island, link);
+            case PORT -> buildScreen.openPortCardFor(island);
+            case LAND_OFFICE -> landScreen.showLandMenu();
+        }
+    }
+
+    /* =====================================================================
+       AN ALERT DISMISSED (UX3)
+
+       A right click on a mark, or the button on its page: the mark goes at
+       once, its story says so, and a short toast says when it is back and
+       takes it back.
+       ===================================================================== */
+
+    /** The alert row. */
+    AlertRow alertRow() { return frame.alerts; }
+
+    /** Puts an alert away until it worsens a step or for a year (Alerts.dismiss()), with the toast that takes it back. */
+    void dismissAlert(Alerts.Kind kind) {
+        Alerts.Alert was = game.getAlerts().view(game).of(kind);
+        if (was == null || was.standing().isDismissed()) return;
+        game.getAlerts().dismiss(game, kind);
+        toastDismissed(was);
+        redraw();
+    }
+
+    /** ...and back on the row. */
+    void undismissAlert(Alerts.Kind kind) {
+        game.getAlerts().undo(game, kind);
+        toastStack.getChildren().removeIf(n -> n.getUserData() == kind);
+        redraw();
+    }
+
+    /** "Dismissed · Streets jammed · Undo", and when it is back. */
+    private void toastDismissed(Alerts.Alert a) {
+        if (toastStack == null) return;
+        Label what = new Label("Dismissed · " + a.title());
+        what.setWrapText(true);
+        what.setStyle(Palette.words(13, Palette.TEXT));
+        Label when = new Label(AlertsScreen.backWhen(a, game.getMonth()));
+        when.setWrapText(true);
+        when.setStyle(Palette.words(11, Palette.TEXT_MUTED));
+        VBox words = new VBox(2, what, when);
+        HBox.setHgrow(words, Priority.ALWAYS);
+        Label undo = new Label("Undo");
+        undo.setMinWidth(Region.USE_PREF_SIZE);
+        undo.setStyle(Palette.strong(13, Palette.ACCENT) + " -fx-cursor: hand; -fx-padding: 2 4 2 8;");
+        HBox toast = new HBox(8, words, undo);
+        toast.setAlignment(Pos.CENTER_LEFT);
+        toast.setMaxWidth(TOAST_WIDTH);
+        toast.setStyle(TOAST_LOOK);
+        toast.setUserData(a.kind());
+        toastStack.getChildren().removeIf(n -> n.getUserData() == a.kind());
+        Game city = game;
+        undo.setOnMouseClicked(e -> { if (city == game) undismissAlert(a.kind()); });
+        toastLives(toast, DISMISSED_SECONDS);
+        toastStack.getChildren().add(toast);
+        while (toastStack.getChildren().size() > TOAST_MAX) toastStack.getChildren().remove(0);
+    }
+
     /* =====================================================================
        TOASTS (0.7.20)
 
@@ -6595,14 +6429,18 @@ public class UserInterface extends Application {
        "[!] Crime is running above Canada's" sat over the stats strip on every
        tab and hid the People page's "Off sick" card.
 
-       Now each one is a toast: stacked in the stage's bottom-right corner,
-       clear of the strips and the inbox (above the clock until 0.7.21, when
-       the clock went to the header); three at most, a newer one
-       pushing the oldest out; each fades after TOAST_SECONDS, and holds while
-       the pointer is on it. A click opens the inbox at that notice, as the
-       old line did. The envelope - the header's, since 0.7.21 - still goes
-       red, with its count, for as long as anything urgent is unread - a toast
-       is the interruption, not the record.
+       So each became a toast: stacked in the stage's bottom-right corner,
+       clear of the strips and the inbox; three at most, a newer one pushing
+       the oldest out; each fades after TOAST_SECONDS, and holds while the
+       pointer is on it.
+
+       The "[!]" cards went with the alert row (UX3): a condition is a mark,
+       and its notice toasts no more. What is toasted is short and plain: a
+       new letter the clock stops for - a rescue, an offer - and "Dismissed",
+       with its Undo. A click on a letter's opens the inbox at it, as the old
+       line did. The envelope still goes red, with its count, for as long as a
+       letter that stands is unread - a toast is the interruption, not the
+       record.
 
        A notice is toasted once, by its key and the month it was raised
        (Inbox.toToast()); the set is emptied when another city is founded or
@@ -6627,10 +6465,18 @@ public class UserInterface extends Application {
     /** How wide a toast's text wraps. */
     static final double TOAST_WIDTH = 340;
 
+    /** How long "Dismissed" stays, with its Undo, in seconds. */
+    static final double DISMISSED_SECONDS = 6;
+
+    /** A toast's look: the panels' ground and edge, quiet beside the marks. */
+    private static final String TOAST_LOOK = "-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;"
+            + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 6; -fx-padding: 8 12 8 12;"
+            + " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 2);";
+
     /** The notices already toasted, as key@raised. */
     private final java.util.Set<String> toasted = new java.util.HashSet<>();
 
-    /** New urgent notices become toasts; read or settled ones leave the stack. */
+    /** New urgent letters become toasts (an alert's notices are its mark's, UX3); read or settled ones leave the stack. */
     private void refreshToasts() {
         if (toastStack == null) return;
         showIf(toastStack, !isGameMenu(currentScreen));
@@ -6638,33 +6484,22 @@ public class UserInterface extends Application {
         toastStack.getChildren().removeIf(n ->
                 n.getUserData() instanceof Notice was && !was.isUrgent());
         for (Notice notice : game.getInbox().toToast(toasted)) {   // oldest first: the newest lands lowest, in the corner
-            toastStack.getChildren().add(toast(notice));
+            if (Alerts.isLetter(notice)) toastStack.getChildren().add(toast(notice));
         }
         while (toastStack.getChildren().size() > TOAST_MAX) toastStack.getChildren().remove(0);
     }
 
-    /** One toast: the notice's title, a timer, and a door to the inbox. */
-    private Label toast(Notice notice) {
-        Label toast = new Label("[!]  " + notice.getTitle());
+    /** The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). */
+    static final String TOAST_LIFE = "cbs.toast.life";
+
+    /** One letter's toast: its title, a timer, and a door to the inbox. */
+    Label toast(Notice notice) {
+        Label toast = new Label(notice.getTitle());
         toast.setUserData(notice);
         toast.setWrapText(true);
         toast.setMaxWidth(TOAST_WIDTH);
-        toast.setStyle("-fx-font-size: 12.5px; -fx-font-weight: bold;"
-                + " -fx-text-fill: " + Palette.BAD_TEXT + "; -fx-background-color: " + Palette.ALERT_GROUND_LOUD + ";"
-                + " -fx-background-radius: 4; -fx-border-color: " + Palette.ALERT_EDGE + ";"
-                + " -fx-border-radius: 4; -fx-padding: 7 10 7 10; -fx-cursor: hand;"
-                + " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 2);");
-
-        javafx.animation.FadeTransition fade = new javafx.animation.FadeTransition(Duration.millis(700), toast);
-        fade.setFromValue(1);
-        fade.setToValue(0);
-        javafx.animation.SequentialTransition life = new javafx.animation.SequentialTransition(
-                new javafx.animation.PauseTransition(Duration.seconds(TOAST_SECONDS)), fade);
-        life.setOnFinished(e -> toastStack.getChildren().remove(toast));
-        // Held while the pointer is on it, so it cannot fade under a click.
-        Kept.give(toast.onMouseEnteredProperty(), e -> { life.stop(); Kept.give(toast.opacityProperty(), 1); });
-        Kept.give(toast.onMouseExitedProperty(), e -> life.playFromStart());
-
+        toast.setStyle(Palette.strong(13, Palette.TEXT) + TOAST_LOOK + " -fx-cursor: hand;");
+        javafx.animation.Animation life = toastLives(toast, TOAST_SECONDS);
         Kept.give(toast.onMouseClickedProperty(), e -> {
             life.stop();
             toastStack.getChildren().remove(toast);
@@ -6673,8 +6508,22 @@ public class UserInterface extends Application {
             inboxOpen = true;
             refreshInbox();
         });
-        life.play();
         return toast;
+    }
+
+    /** A toast's life started: it stays, fades and leaves the stack; held while the pointer is on it, so it cannot fade under a click. */
+    private javafx.animation.Animation toastLives(Region toast, double seconds) {
+        javafx.animation.FadeTransition fade = new javafx.animation.FadeTransition(Duration.millis(700), toast);
+        fade.setFromValue(1);
+        fade.setToValue(0);
+        javafx.animation.SequentialTransition life = new javafx.animation.SequentialTransition(
+                new javafx.animation.PauseTransition(Duration.seconds(seconds)), fade);
+        life.setOnFinished(e -> toastStack.getChildren().remove(toast));
+        toast.getProperties().put(TOAST_LIFE, life);
+        Kept.give(toast.onMouseEnteredProperty(), e -> { life.stop(); Kept.give(toast.opacityProperty(), 1); });
+        Kept.give(toast.onMouseExitedProperty(), e -> life.playFromStart());
+        life.play();
+        return life;
     }
 
     /* =====================================================================
@@ -6722,8 +6571,8 @@ public class UserInterface extends Application {
                 letGo = false;
 
                 // ...and while a dialog is up (0.7.22): a confirmation's figures
-                // are the ones its action will meet.
-                if (!clockRunning || game == null || isGameMenu(currentScreen) || quitDialog != null || replayOn()) {    // (TR1) a replay's clock never runs
+                // are the ones its action will meet. A press of Borrow the same (UX15).
+                if (!clockRunning || game == null || isGameMenu(currentScreen) || quitDialog != null || clockHeld || replayOn()) {    // (TR1) a replay's clock never runs
                     pace.idle(dt);
                     // A month landed and its redraw was throttled away; the
                     // clock has since stopped, so nothing else will draw it.
@@ -6771,6 +6620,7 @@ public class UserInterface extends Application {
     private void holdPresses() {
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
             buttonsDown.add(e.getButton());
+            clockHeld |= holdsClock(e.getTarget());
             setPressHeld(true);
         });
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, e -> {
@@ -6790,10 +6640,19 @@ public class UserInterface extends Application {
         if (pressHeld) setPressHeld(false);
     }
 
+    /** Whether what is pressed, or what it stands on, is something the clock waits for (HOLDS_CLOCK). */
+    private static boolean holdsClock(Object target) {
+        for (javafx.scene.Node n = target instanceof javafx.scene.Node at ? at : null; n != null; n = n.getParent()) {
+            if (n.hasProperties() && Boolean.TRUE.equals(n.getProperties().get(HOLDS_CLOCK))) return true;
+        }
+        return false;
+    }
+
     /** Holds the redraw, or lets it go - and says so on the scene, for TimeChart. */
     private void setPressHeld(boolean held) {
         if (pressHeld && !held) letGo = true;
         pressHeld = held;
+        if (!held) clockHeld = false;
         scene.getProperties().put(PRESS_HELD, held);
     }
 
@@ -6913,8 +6772,21 @@ public class UserInterface extends Application {
     /** The map W, A, S and D pan while it is over the window (0.7.135, batch E9): MapView's expand() sets it, its collapse() clears it. */
     private MapView panKeys;
 
-    /** ...set, or cleared with null. */
-    void panKeysTo(MapView map) { panKeys = map; }
+    /** ...set, or cleared with null: the map that had them lets go of any key held, whose key-up it would no longer hear (REV-UX2). */
+    void panKeysTo(MapView map) {
+        if (panKeys != null && panKeys != map) panKeys.releaseKeys();
+        panKeys = map;
+    }
+
+    /** The land office's map with its own head on the ground (the map over the window until UX2), or null: what a replay moves and Follow opens and closes. */
+    private MapView landMap() {
+        return panKeys != null && panKeys.landTools() ? panKeys : null;
+    }
+
+    /** The plain ground where it is in front of the page or beside the panel, or null: where a click opens a building's card (UX5). */
+    private MapView groundMap() {
+        return panKeys != null && !panKeys.landTools() ? panKeys : null;
+    }
 
     /**
      * Lays the chart's pane over the whole window. `leave` is the screen's
@@ -6983,7 +6855,7 @@ public class UserInterface extends Application {
     }
 
     /**
-     * A header control that opens a panel under the pane (the Needs-you chip's drawer, the inbox's list) takes
+     * A header control that opens a panel under the pane (the inbox's list) takes
      * the map away first (MS1), as another screen's coming does (clearMenu()): the panel would open hidden
      * under it. The controls that open a screen - a tile's History, the money block's Finances - come through
      * clearMenu() and need no call.
@@ -7202,11 +7074,12 @@ public class UserInterface extends Application {
 
     /**
      * Whether Esc would open the game menu now (TR2: Follow drops it then). The key handler gives Esc to the quit dialog, the full
-     * chart, then the inbox's list and the drawer; the expanded map's card also takes the first Esc, and this cannot see the card,
+     * chart, then the inbox's list; the expanded map's card also takes the first Esc, and this cannot see the card,
      * so with the map up it says yes: a dropped Esc that only closed a card costs the ghost one key.
      */
     boolean escapeOpensMenu() {
-        return quitDialog == null && chartFull == null && !((inboxOpen || drawerOpen) && !isGameMenu(currentScreen));
+        return quitDialog == null && chartFull == null && !(inboxOpen && !isGameMenu(currentScreen))
+                && (frame == null || !frame.escapeTakes());      // (UX2) the frame's Esc comes first
     }
 
     /** Whether P (not typing) would open the game menu now: it does whenever no dialog is up, and it leaves the full chart on the way. */
@@ -7239,9 +7112,22 @@ public class UserInterface extends Application {
         if (replayOn()) stage.setTitle(replayMode.title());
     }
 
-    /** Whether a load in a replay leaves alone the land office's map that is over the window: its view is the next shot's start. */
+    /** Whether a load in a replay leaves alone the map and its view: the land office's is the next shot's start, and the plain ground's (UX5) the one the sitting's next click is in. */
     private boolean replayKeepsMap() {
-        return replayOn() && panKeys != null;
+        return replayOn() && (landMap() != null || replayMonth && landScreen.mapView().grounded());
+    }
+
+    /** Set while a replay's other month of the city on show is put on (replayAnotherMonth()). */
+    private boolean replayMonth;
+
+    /** Another month of the replay's city on screen, loaded whole: as replayAnotherCity(), and the plain ground keeps its view, its card and its lit set, under a page too, as the sitting it replays did from month to month (UX5). */
+    void replayAnotherMonth() {
+        replayMonth = true;
+        try {
+            replayAnotherCity();
+        } finally {
+            replayMonth = false;
+        }
     }
 
     /** The land office's map redrawn from the copy's new map (a quick step swapped it). */
@@ -7249,9 +7135,33 @@ public class UserInterface extends Application {
         landScreen.replayMapChanged();
     }
 
-    /** The expanded map's view for the input log, or null (MapView.replayView()). */
-    double[] expandedMapView() {
-        return panKeys == null ? null : panKeys.replayView();
+    /** The view the input log keeps, {globe, a, b, scale, roll, plain} (MapView.replayView()): the land office's map's, else the plain ground's where that is in front of the page or beside the panel (UX5), else null. */
+    double[] loggedMapView() {
+        MapView m = landMap(), g = groundMap();
+        double[] v = m != null ? m.replayView() : g != null ? g.replayView() : null;
+        if (v == null) return null;
+        double[] out = java.util.Arrays.copyOf(v, v.length + 1);
+        out[v.length] = m == null ? 1 : 0;
+        return out;
+    }
+
+    /** The plain ground's view as the map reads it, or null while it is not in front. */
+    double[] replayGroundView() {
+        MapView g = groundMap();
+        return g == null ? null : g.replayView();
+    }
+
+    /** Whether Follow holds the plain ground in front to the view its log has (ReplayMode.holdsGround()): the input re-enacted on it moves no view. */
+    boolean replayHoldsGround() {
+        return groundMap() != null && replayMode != null && replayMode.holdsGround();
+    }
+
+    /** A logged view put on the plain ground: false, and nothing done, while it is not in front. */
+    boolean replaySetGroundView(CameraPath.View view) {
+        MapView g = groundMap();
+        if (g == null || g.replayView() == null) return false;
+        g.replayShowView(view);
+        return true;
     }
 
     /** The replay's camera (MapView.replayCamera()), or null when no replay is on. */
@@ -7261,38 +7171,44 @@ public class UserInterface extends Application {
 
     /** The expanded map's view as a camera view (month 0), or null when it is not over the window (MapView.cameraView()). */
     CameraPath.View expandedMapCameraView() {
-        return panKeys == null ? null : panKeys.cameraView();
+        MapView m = landMap();
+        return m == null ? null : m.cameraView();
     }
 
     /** ...and the widest view the camera flies out to (MapView.cameraWhole()). */
     CameraPath.View expandedMapWhole() {
-        return panKeys == null ? null : panKeys.cameraWhole();
+        MapView m = landMap();
+        return m == null ? null : m.cameraWhole();
     }
 
     /** The expanded map's frames asked for (the camera has a move to make). */
     void replayWake() {
-        if (panKeys != null) panKeys.replayChanged();
+        MapView m = landMap();
+        if (m != null) m.replayChanged();
     }
 
     /** A cancelled camera move releases its store now, even when Ready has stopped the map's frames (CM1b). */
     void replayCancelMove(ReplayCamera camera) {
-        if (panKeys != null) panKeys.cancelMove(camera);
+        MapView m = landMap();
+        if (m != null) m.cancelMove(camera);
     }
 
     /** The land office's map over the window on the city, as Expand opens it (the replay's M key). */
     void replayOpenMap() { openMapOn(null); }
 
     /** Whether the land office's map is over the window (TR2: Follow opens, closes and moves it as the log says). */
-    boolean replayMapOpen() { return panKeys != null; }
+    boolean replayMapOpen() { return landMap() != null; }
 
     /** The expanded map closed, the office drawn again, as Esc does it; nothing when it is not over the window. */
     void replayCloseMap() {
-        if (panKeys != null) panKeys.collapse(true);
+        MapView m = landMap();
+        if (m != null) m.collapse(true);
     }
 
     /** A logged view put on the expanded map, as the camera puts a view (MapView.replayShowView()); nothing when the map is not over the window or is on the other kind of ground. */
     void replaySetMapView(CameraPath.View view) {
-        if (panKeys != null) panKeys.replayShowView(view);
+        MapView m = landMap();
+        if (m != null) m.replayShowView(view);
     }
 
     /** The rail tab a screen belongs to ("land", "bank"...), or "" for a screen that is on no tab (the game menus, the funding pages...). */
@@ -7318,6 +7234,19 @@ public class UserInterface extends Application {
         List<String> keys = new ArrayList<>();
         for (Tab t : tabs()) keys.add(t.key());
         return keys;
+    }
+
+    /**
+     * A rail button pressed (UX2): its page again closes onto the map; any other opens it, the land office's map head
+     * put away first. The walk's pressRail() below opens without the toggle.
+     */
+    void railPress(String key) {
+        if (frame != null && frame.closes(key)) {
+            frame.showGround();
+            return;
+        }
+        if (frame != null) frame.leaveMapTools();
+        pressRail(key);
     }
 
     /** The rail button with this key pressed, as the player's click does (goHome); false for a key the rail has not (UX1). */
@@ -7356,7 +7285,7 @@ public class UserInterface extends Application {
 
     /**
      * The copy takes prefs of its own (TR2-G): the player's values, in a copy that never writes (GamePrefs.copyForReplay), so a
-     * click in the copy on the drawer's pin, the construction tab, a map toggle or the Reports' pins changes the copy's and no
+     * click in the copy on the construction tab, a map toggle or the Reports' pins changes the copy's and no
      * more, in memory and on disk. One seam, at the replay's entry, in place of a guard in each handler that writes a pref.
      * The player's F11 on the window in a replay is not remembered for the same reason (the window is the film's there).
      */
@@ -7435,8 +7364,7 @@ public class UserInterface extends Application {
             if (!cinematicKeepsChrome) {       // the kept form took nothing off
                 root.setTop(header);
                 root.setLeft(tabRail);
-                root.setRight(constructionTab);
-                stagePane.getChildren().addAll(drawer, constructionPanel, inboxCorner, toastStack);
+                stagePane.getChildren().addAll(constructionPanel, inboxCorner, toastStack, frame.alerts.tip);
                 liftChartPane(false);
             }
             Kept.give(scene.cursorProperty(), null);
@@ -7451,14 +7379,16 @@ public class UserInterface extends Application {
             if (!keepChrome) {
                 root.setTop(null);
                 root.setLeft(null);
-                root.setRight(null);
-                stagePane.getChildren().removeAll(drawer, constructionPanel, inboxCorner, toastStack);
+                stagePane.getChildren().removeAll(constructionPanel, inboxCorner, toastStack, frame.alerts.tip);
             }
             Kept.give(scene.cursorProperty(), javafx.scene.Cursor.NONE);
             if (!keepChrome) liftChartPane(true);
         }
         // The expanded map keeps its own chrome in the kept form too: its canvas is then the size the player's clicks were made on.
-        if (panKeys != null) panKeys.setCinematic(on && !keepChrome);
+        // ...and the map on the ground, plain or with the land office's head (UX2).
+        MapView m = game == null ? null : landScreen.mapView();
+        if (m != null && m.grounded()) m.setCinematic(on && !keepChrome);
+        if (frame != null) frame.cinematic(on && !keepChrome);
     }
 
     /** A pane laid under the header while cinematic mode is on (showChartFullScreen()) starts at the window's top. */

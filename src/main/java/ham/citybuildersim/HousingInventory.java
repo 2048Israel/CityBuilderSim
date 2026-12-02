@@ -62,10 +62,29 @@ public final class HousingInventory {
         return List.copyOf(result);
     }
 
+    /** One class of stock(), the first of its key, without the list of the others. */
     private Stock stock(Key key) {
-        return stock().stream().filter(s -> s.key().equals(key)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unknown housing class " + key));
+        if (key != null) {
+            // where the building last stood in the list is looked at first, and the list is searched only if it is another there now
+            List<BuildingsStacks> all = stacks.get();
+            int id = key.recipe(), at = id >= 0 && id < place.length ? place[id] : -1;
+            if (at < 0 || at >= all.size() || all.get(at).getBuilding().getId() != id) {
+                at = -1;
+                for (int i = 0; i < all.size() && at < 0; i++) if (all.get(i).getBuilding().getId() == id) at = i;
+                if (at >= 0 && id >= 0 && id < PLACES) {
+                    if (id >= place.length) place = java.util.Arrays.copyOf(place, id + 1);
+                    place[id] = at;
+                }
+            }
+            HousingRecipe r = at < 0 ? null : all.get(at).getBuilding().getHousingRecipe();
+            if (r != null) for (HousingRecipe.Dwelling d : r.mix()) if (d.id().equals(key.dwelling()))
+                return new Stock(key, r, d, all.get(at).getQuantity(), all.get(at).getUnderConstruction());
+        }
+        throw new IllegalArgumentException("Unknown housing class " + key);
     }
+    /** Where each building stood in the list of stacks when it was last looked for (0 until then: checked at every use), for ids under PLACES. */
+    private int[] place = new int[0];
+    private static final int PLACES = 1 << 16;
     private Holding held(Key key, Owner owner) {
         Map<Owner, Holding> row = holdings.get(key);
         return row == null ? null : row.get(owner);
@@ -81,11 +100,12 @@ public final class HousingInventory {
 
     public double owned(Key key, Owner owner) {
         if (owner == null) throw new IllegalArgumentException("Missing owner");
-        double homes = stock(key).homes();
         if (owner != Owner.REAL_ESTATE) {
             Holding h = held(key, owner);
+            if (h == null) stock(key);                                        // ...which refuses a class that is none
             return h == null ? 0 : h.owned;
         }
+        double homes = stock(key).homes();
         for (Owner o : Owner.values()) if (o != Owner.REAL_ESTATE) {
             Holding h = held(key, o);
             if (h != null) homes -= h.owned;
@@ -152,7 +172,7 @@ public final class HousingInventory {
         if (amount > own || (h != null && (h.listedOccupied > amount || h.listedVacant > own - amount)))
             throw new IllegalArgumentException("Occupancy conflicts with stock/listings");
         writable(key, owner).occupied = amount;
-        coalesce();
+        coalesce(key);
     }
     public void list(Key key, Owner owner, double vacant, double occupied) {
         quantity(vacant); quantity(occupied);
@@ -160,7 +180,7 @@ public final class HousingInventory {
             throw new IllegalArgumentException("Listing exceeds existing stock");
         Holding h = writable(key, owner);
         h.listedVacant = vacant; h.listedOccupied = occupied;
-        coalesce();
+        coalesce(key);
     }
 
     /** Atomic title transfer, retaining the stated occupied quantity; no money or physical work. */
@@ -178,7 +198,7 @@ public final class HousingInventory {
         // Accepted quantities leave the seller's offered subset; a buyer does not inherit an offer.
         a.listedOccupied = Math.max(0, a.listedOccupied - occupied);
         a.listedVacant = Math.max(0, a.listedVacant - (amount - occupied));
-        coalesce();
+        coalesce(key);
     }
 
     /** Fixed title weights partition actual project books/collateral for a later funded sale. */
@@ -247,6 +267,39 @@ public final class HousingInventory {
         }
         return true;
     }
+    /** How many of a stack's structures may physically go: those Real Estate's own titles still make whole, all of them where it holds no homes. */
+    long removable(BuildingsStacks stack) {
+        long n = stack.getQuantity();
+        HousingRecipe r = stack.getBuilding().getHousingRecipe();
+        if (r != null) for (HousingRecipe.Dwelling d : r.mix()) n = Math.min(n, (long) Math.floor(
+                owned(new Key(stack.getBuilding().getId(), d.id()), Owner.REAL_ESTATE) / d.count()));
+        while (n > 0 && !mayRemove(stack, n)) n--;
+        return Math.max(0, n);
+    }
+    /**
+     * The titles of structures about to be lost, whoever holds them (HO1; Game.homesDestroyed()): every holder's homes of the template
+     * fall in the share that goes of the `exposed` structures (those no demolition is ordered for), the occupied and the listed with
+     * them, and Real Estate's are what is left over.
+     */
+    void destroy(BuildingsStacks stack, long structures, long exposed) {
+        HousingRecipe r = stack.getBuilding().getHousingRecipe();
+        long left = Math.max(0, exposed - Math.max(0, structures));
+        if (r == null || left >= exposed) return;
+        double keep = (double) left / exposed;
+        for (HousingRecipe.Dwelling d : r.mix()) {
+            Map<Owner, Holding> row = holdings.get(new Key(stack.getBuilding().getId(), d.id()));
+            if (row == null) continue;
+            double room = left * (double) d.count();          // the titles left are never more than the homes left, to the last bit
+            for (Holding h : row.values()) if (h.owner != Owner.REAL_ESTATE) {
+                h.owned = Math.min(room, h.owned * keep);
+                room -= h.owned;
+                h.occupied = Math.min(h.owned, h.occupied * keep);
+                h.listedOccupied = Math.min(h.occupied, h.listedOccupied * keep);
+                h.listedVacant = Math.min(h.owned - h.occupied, h.listedVacant * keep);
+            }
+        }
+        coalesce();
+    }
     void physicalChanged(BuildingsStacks stack) {
         if (stack.getBuilding().getHousingRecipe() == null) return;
         for (HousingRecipe.Dwelling d : stack.getBuilding().getHousingRecipe().mix()) {
@@ -259,12 +312,24 @@ public final class HousingInventory {
             h.listedVacant = Math.min(h.listedVacant, vacant(key, Owner.REAL_ESTATE));
         }
         coalesce();
+        onPhysicalChange.accept(stack.getBuilding().getId());
     }
 
+    /** Told the recipe whose standing structures have just changed (HO1): what is common to them is shared by the titles over what stands now (HomeMarket.physicalChanged()). */
+    private java.util.function.IntConsumer onPhysicalChange = recipe -> { };
+    void onPhysicalChange(java.util.function.IntConsumer told) { onPhysicalChange = told == null ? recipe -> { } : told; }
+
+    private static boolean nothing(Holding h) { return h.owned == 0 && h.occupied == 0 && h.listedVacant == 0 && h.listedOccupied == 0; }
     private void coalesce() {
-        for (Map<Owner, Holding> row : holdings.values()) row.values().removeIf(h ->
-                h.owned == 0 && h.occupied == 0 && h.listedVacant == 0 && h.listedOccupied == 0);
+        for (Map<Owner, Holding> row : holdings.values()) row.values().removeIf(HousingInventory::nothing);
         holdings.values().removeIf(Map::isEmpty);
+    }
+    /** ...the class that was written: every other is as its own last write left it. */
+    private void coalesce(Key key) {
+        Map<Owner, Holding> row = holdings.get(key);
+        if (row == null) return;
+        row.values().removeIf(HousingInventory::nothing);
+        if (row.isEmpty()) holdings.remove(key);
     }
     /** A new city clears assignments together with the physical stacks. */
     void clear() { holdings.clear(); }

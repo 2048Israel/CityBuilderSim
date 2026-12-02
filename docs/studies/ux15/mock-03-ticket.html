@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX15 mockup 3: alternative B, a ticket over the map</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/borrow.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/borrow.js"></script><script src="lib/figures.js"></script>
+<style>
+.ticket { position: absolute; left: 290px; width: 1340px; bottom: 120px; z-index: 16; background: rgba(16, 25, 36, .975); border: 1px solid var(--control-edge);
+  border-radius: 14px; box-shadow: 0 12px 36px rgba(0,0,0,.6); display: grid; grid-template-columns: 400px 1fr 360px; }
+.ticket > div { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ticket > div + div { border-left: 1px solid var(--edge); }
+.ibtn { width: 52px; height: 52px; border-radius: 10px; background: var(--raised); border: 1px solid var(--edge); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; font-size: 9.5px; color: var(--soft); }
+.ibtn.on { background: #13263d; border: 1.5px solid var(--money); color: var(--money-light); font-weight: 600; }
+.tchips { display: flex; gap: 5px; }
+.tchips span { flex: 1; height: 44px; border-radius: 8px; background: var(--control); border: 1px solid var(--control-edge); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font-size: 12px; }
+.tchips span small { font-family: PlexMono; font-size: 10.5px; color: var(--soft); }
+.tchips span.on { background: #13263d; border: 1.5px solid var(--money); color: var(--money-light); font-weight: 600; }
+.tchips span.on small { color: var(--money-light); }
+.tchips span.off { opacity: .35; }
+</style></head>
+<body><script>
+frame({});
+const q = Q.SERIAL10;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s1" class="ticket">
+  <div>
+    <div class="row"><b style="font-size:15px">Borrow</b><span class="small">the ticket</span><span style="flex:1"></span><span class="link">the whole page ›</span></div>
+    <div class="amount"><div class="box" style="height:50px"><span class="cur">D$</span><span class="v" style="font-size:26px">${P.askShort}</span><span class="hint">lots of<br>${P.lot}</span></div></div>
+    <div class="chips">${pchip("a month's spending", 'on', 'ZAP', P.monthOfSpending)}${pchip('the minimum', '', 'ZAP', P.minimum)}${pchip('a year of tax', '', 'ZAP', P.yearOfTax)}
+      ${pchip('cover the gap', 'spent', null, 'none')}</div>
+  </div>
+  <div>
+    <div class="h">What kind <span>hover names it; the line under says what it means</span></div>
+    <div class="row" style="gap:7px">
+      <div class="ibtn">${icon('BILL', 20, '#9fb0c3')}Bill</div><div class="ibtn">${icon('BOND', 20, '#9fb0c3')}Bond</div><div class="ibtn on">${icon('SERIAL', 20, M)}Amortizing</div>
+      <div class="ibtn">${icon('FLOAT', 20, '#9fb0c3')}Floating</div><div class="ibtn">${icon('LINKED', 20, '#9fb0c3')}Linked</div>
+      <span style="width:1px;height:40px;background:var(--edge);margin:0 4px"></span>
+      <div class="ibtn" style="opacity:.4">${icon('CALL', 20, '#9fb0c3')}Callable</div>
+      <span style="width:1px;height:40px;background:var(--edge);margin:0 4px"></span>
+      <div class="ibtn on">${icon('HOME', 20, M)}D$</div><div class="ibtn">${icon('GLOBE', 20, '#9fb0c3')}Abroad</div></div>
+    <div class="small">Amortizing: repaid in yearly slices on one coupon, 5 to 30 years. Callable is for a bond of ten years or more.</div>
+    <div class="h" style="margin-top:2px">For how long <span>fair yield with this ask on the books</span></div>
+    <div class="tchips">${P.serialTerms.map(([y, r]) => `<span class="${y === 10 ? 'on' : ''}">${y} y<small>${r.toFixed(2)}%</small></span>`).join('')}</div>
+  </div>
+  <div id="s2" style="background:rgba(21,33,48,.6);border-radius:0 14px 14px 0">
+    <div class="row"><span class="live" style="width:7px;height:7px;border-radius:50%;background:var(--good)"></span><b style="font-size:12px;letter-spacing:.06em">THE QUOTE</b></div>
+    <div class="row" style="align-items:baseline;gap:8px"><span class="mono" style="font-size:30px;font-weight:500">${q.stop}</span><span class="small">a year · you receive <b class="mono" style="color:#e6edf3">${q.cash}</b></span></div>
+    <div class="small" style="line-height:1.55">each month <b class="mono" style="color:#e6edf3">${q.monthly}</b> at first, falling as the slices are repaid<br>
+      interest in all <b class="mono" style="color:#e6edf3">${q.total}</b> over ${q.years} years<br>
+      years of tax <b class="mono" style="color:#e6edf3">${P.debtYears} → ${q.debtYearsAfter}</b> · rating <b class="good">${P.rating} → ${q.ratingAfter}</b></div>
+    <div class="go" style="margin:2px 0 0">${icon('BANKNOTE', 18, '#fff')} Borrow ${q.cash}</div>
+  </div>
+</div>
+
+<div class="console" style="width:1150px">
+  <div class="wing">
+    <div class="qt">${icon('HOMES', 20, '#f17cb0')}</div><div class="qt">${icon('SHOPS', 20, '#a78bfa')}</div><div class="qt">${icon('HEALTH', 20, '#2ec4b6')}</div>
+    <div class="qt">${icon('EDUCATION', 20, '#2ec4b6')}</div><div class="small" style="opacity:.6">quick build (UX14's)</div></div>
+  <div class="handle">${icon('DOWN', 13, '#9fb0c3')}</div>
+  <div class="wing" style="justify-content:flex-end;gap:6px">
+    <div class="cfig"><span class="k">Cash</span><span class="v">${P.cash}</span></div>
+    <div class="cfig"><span class="k">Debt</span><span class="v">${P.owed}</span><span class="s">${P.debtYears} yrs of tax</span></div>
+    <div class="cfig"><span class="k">Rate</span><span class="v">${P.rateNow}</span><span class="s">${P.rating}</span></div>
+    <span class="cbtn lit" style="margin-left:8px">${icon('BANKNOTE', 14, M)} Borrow</span><span class="cbtn" style="opacity:.5">${icon('CALL', 13)} Buy back</span></div>
+</div>
+
+${note(290, 470, '<b>1 · A ticket, not a page.</b> The console’s Borrow (UX14) opens one strip over the map: the amount and its presets, the kind as nine icons, the term, the quote and the button, in one line of sight. Finances › Borrow opens the same ticket above the page’s statements.')}
+${note(990, 470, '<b>2 · Fastest, and the least said.</b> The quote is four lines: no who-buys-it, no curve, no highest yield; those stay on the whole page, one link away. Every option is still an icon here.')}
+${note(290, 70, `<b>UX15 mockup 3 · alternative B: the ticket.</b> The playtest city at month 2,406: ${P.askLong} amortizing over ten years, quoted by DebtManager.`, 'pick')}
+`);
+document.fonts.ready.then(() => { ringAt('#s1', 1, 7); ringAt('#s2', 2, 2, 'left'); });
+</script></body></html>

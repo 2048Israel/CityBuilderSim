@@ -884,7 +884,7 @@ public final class Freight extends Sector {
      */
     private double monthlyCost(double fuelBill) {
         return railPayroll()
-                + (1 - haulageShareOf(BuildingsTemplate::getElectricityConsumption)) * getElectricityCost()
+                + (1 - haulageShareOf(this::powerBought)) * getElectricityCost()
                 + (1 - haulageShareOf(BuildingsTemplate::getWaterConsumption)) * getWaterCost()
                 + (1 - haulageShareOf(BuildingsTemplate::getCashCost)) * getMaintenanceExpense()
                 + (1 - haulageShareOf(BuildingsTemplate::getCashCost)) * getPropertyTaxExpense()
@@ -2014,8 +2014,8 @@ public final class Freight extends Sector {
         lines.add(Line.of("Charged", String.format("%.0f%% of the lorry rate", quote * 100),
                 quote < .5 ? Line.Tone.GOOD : quote > .85 ? Line.Tone.WARN : Line.Tone.NONE));
         lines.add(Line.of("A lorry charges", f.amount(lorryRatePerTonne()) + " a tonne"));
-        lines.add(Line.of("Rail freight billed", f.amount(rHaulage)));
-        lines.add(Line.of("Rail fuel", f.amount(rFuel), Line.Tone.MUTED));
+        lines.add(Line.of("Rail freight billed", f.sum(rHaulage)));
+        lines.add(Line.of("Rail fuel", f.sum(rFuel), Line.Tone.MUTED));
 
         if (rCapacity <= 0) {
             lines.add(Line.note("There is no railway. Everything the city trades goes by "
@@ -2051,8 +2051,8 @@ public final class Freight extends Sector {
         lines.add(Line.of("Carried", String.format("%s of %s tonnes of city legs", f.count(h.getCarried()),
                 f.count(h.getTonnes()))));
         lines.add(Line.of("A tonne's city leg", f.amount(h.getQuote()) + (h.isQuoteKnown() ? "" : " (estimated)")));
-        lines.add(Line.of("Haulage billed", f.amount(h.getBill())));
-        lines.add(Line.of("Diesel", f.amount(h.getDiesel()), Line.Tone.MUTED));
+        lines.add(Line.of("Haulage billed", f.sum(h.getBill())));
+        lines.add(Line.of("Diesel", f.sum(h.getDiesel()), Line.Tone.MUTED));
         if (h.getShare() < 1) {
             lines.add(Line.note(String.format("The trucks carry %.0f%% of the city's bulk; each industry keeps what its "
                     + "trucks carried last month, and the newest demand, a works just opened, runs slower for the rest, "
@@ -2075,8 +2075,8 @@ public final class Freight extends Sector {
                     + f.count(berths[kind.ordinal()]) + " the berths could"));
             lines.add(Line.of(kind.label() + ", a tonne", pd.isQuoteKnown(kind)
                     ? f.amount(pd.getQuote(kind)) : "not yet struck"));
-            lines.add(Line.of(kind.label() + ", handling billed", f.amount(pd.getBilled(kind))));
-            lines.add(Line.of(kind.label() + ", port dues paid", f.amount(pd.getDues(kind)), Line.Tone.MUTED));
+            lines.add(Line.of(kind.label() + ", handling billed", f.sum(pd.getBilled(kind))));
+            lines.add(Line.of(kind.label() + ", port dues paid", f.sum(pd.getDues(kind)), Line.Tone.MUTED));
         }
         return lines;
     }
@@ -2183,10 +2183,15 @@ public final class Freight extends Sector {
         portDivision.restore(extras);
     }
 
-    @Override
-    protected void resetExtras() {
+    /** No month has been hauled: no fleet frozen for an invoice (a founding's, HBS1). */
+    public void forgetRailService() {
         railSteamForInvoice = Double.NaN;
         railPatentForInvoice = null;
+    }
+
+    @Override
+    protected void resetExtras() {
+        forgetRailService();
         quote = OPENING_QUOTE;
         fleetKnown = false;
         java.util.Arrays.fill(carried, 0);

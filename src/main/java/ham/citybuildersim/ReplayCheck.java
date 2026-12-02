@@ -84,7 +84,7 @@ import ham.citybuildersim.ui.ReplayMoveProbe;
  *      back on fires it, a key still down when Follow stops is released once, and the game menus are the model's own list;
  *  11. replay's copy leaves the player's prefs alone (TR2-G): a copy of the prefs holds the player's values, changes to it leave
  *      his in memory as they were, and its save writes to no folder and says no; in the real window (skipped where JavaFX cannot
- *      start) a click on the drawer's pin and on the construction tab outside the copy changes the player's prefs and saves them,
+ *      start) a click on the construction tab outside the copy changes the player's prefs and saves them,
  *      in the copy changes the copy's only (his prefs in memory and his file unchanged after a prefs save too, and no prefs file
  *      in the copy's folder), and after leaving the replay the first prefs save is his own values and his clicks save again.
  */
@@ -507,6 +507,10 @@ public class ReplayCheck {
             {InputLog.Event.screen(7 * gap + 1, "Budget")},
             {InputLog.Event.mapView(8 * gap, true, 6.25, -75.5, 0.0123456789, 1.5)},
             {InputLog.Event.mapView(8 * gap + 1, false, 1234.5678, -987.125, 3.0, 0.0)},
+            {InputLog.Event.mapView(8 * gap + 2, true, true, 59.9139, 10.7522, 0.0625, 0.25)},       // UX5: the plain ground's, on Earth...
+            {InputLog.Event.mapView(8 * gap + 3, false, true, 1 / 3.0, -2 / 3.0, 8.0, 0.0)},         // ...and on a generated world
+            {InputLog.Event.card(8 * gap + 4, new CityMap.Standing(212, 4_294_967_299L, -7, 12, 1))},  // UX5: a building's card...
+            {InputLog.Event.card(8 * gap + 5, null)},                                                  // ...and none
             {InputLog.Event.clock(9 * gap, 3, true)},
             {InputLog.Event.clock(9 * gap + 1, 0, false)},
             {InputLog.Event.month(10 * gap, 482)},
@@ -514,7 +518,9 @@ public class ReplayCheck {
             {InputLog.Event.move(7_200_000, 0.1f, -0.1f)},                                  // kept: two hours on, a long step in time
         };
         // Which of them the writer keeps: the moves and drags inside the gap of the last one kept are the two dropped.
-        boolean[] kept2 = {true, false, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true};
+        boolean[] kept2 = new boolean[script.length];
+        Arrays.fill(kept2, true);
+        kept2[1] = kept2[3] = false;
         for (int i = 0; i < script.length; i++) {
             all.add(script[i][0]);
             if (kept2[i]) expected.add(script[i][0]);
@@ -526,7 +532,7 @@ public class ReplayCheck {
         log.close();
         List<InputLog.Event> got = InputLog.read(log.path());
         helper("every kind written through the writer, from two threads, and closed: read back event for event"
-                + (got.equals(expected) ? "" : " - got " + got.size() + " of " + expected.size()), got.equals(expected) && expected.size() == 18);
+                + (got.equals(expected) ? "" : " - got " + got.size() + " of " + expected.size()), got.equals(expected) && expected.size() == script.length - 2);
         boolean kinds = true;
         for (InputLog.Kind k : InputLog.Kind.values()) kinds &= got.stream().anyMatch(e -> e.kind() == k);
         helper("...and the sitting has every kind in it", kinds);
@@ -534,6 +540,10 @@ public class ReplayCheck {
                 got.stream().filter(e -> e.kind() == InputLog.Kind.MOVE || e.kind() == InputLog.Kind.DRAG).count() == 5
                         && all.size() - expected.size() == 2);
         helper("...the header names the sitting's start", InputLog.startOf(log.path()) == sat);
+        // UX5: the plain ground is a bit beside the globe's, so a land office's view is written as it was (codes 0 and 1), and read as it was.
+        helper("...a land office's view has the code it had before UX5, 0 or 1, and the plain ground's a bit of its own",
+                InputLog.Event.mapView(0, false, 1, 2, 3, 0).code() == 0 && InputLog.Event.mapView(0, true, 1, 2, 3, 0).code() == 1
+                        && InputLog.Event.mapView(0, false, true, 1, 2, 3, 0).code() == InputLog.PLAIN && InputLog.Event.mapView(0, true, true, 1, 2, 3, 0).code() == (InputLog.PLAIN | 1));
 
         InputLog.Writer earlier = InputLog.open(logs, id, sat - 5_000);
         earlier.add(InputLog.Event.month(0, 1));
@@ -732,6 +742,17 @@ public class ReplayCheck {
         helper("a held key's velocity rises toward its target and, let go, falls to nothing, no step jumping more than MOST_DT_S / SMOOTH_S of the target",
                 rises && falls && reached > 0.99 * target && reached < target && lastV < 0.01 * target
                         && biggest <= CameraPath.MOST_DT_S / CameraPath.SMOOTH_S * target + 1e-9);
+        CameraPath.Smooth put = new CameraPath.Smooth();
+        put.wheel(300, 200, 5);
+        put.keys(600, 0);
+        for (int i = 0; i < 3; i++) put.step(1.0 / 60);
+        put.keys(0, 0);
+        boolean going = put.moving();
+        put.settle();
+        boolean rests = !put.moving() && put.step(1.0 / 60).none();
+        put.drift(CameraPath.DRIFT_STEP_PX, 0, 0);
+        put.settle();
+        helper("a view put on whole lets go of what was still to ease, the wheel's zoom and the keys' velocity, and keeps the drift", going && rests && put.drifting() && put.step(1.0 / 60).dx() != 0);
         CameraPath.Smooth slow = new CameraPath.Smooth(), quick = new CameraPath.Smooth();
         for (CameraPath.Smooth s : new CameraPath.Smooth[] {slow, quick}) {
             s.wheel(1, 2, 3);
@@ -1496,6 +1517,17 @@ public class ReplayCheck {
         helper("...a moment that is not in the timeline has no state, no month", tl.stateAt(null).screen() == null && !tl.stateAt(null).mouseKnown()
                 && tl.monthAt(new InputTimeline.Moment(9, 0, 0)) == -1);
 
+        // The plain ground's view and the card on it (UX5): apart from the land office's, which an old log's are all.
+        CityMap.Standing school = new CityMap.Standing(4, 10, 20, 2, 3);
+        InputTimeline ground = InputTimeline.of(List.of(new InputTimeline.Sitting(5_000, List.of(InputLog.Event.month(0, 100), InputLog.Event.mapView(100, false, true, 5, 6, 8, 0),
+                InputLog.Event.card(200, school), InputLog.Event.mapView(300, false, 7, 8, 2, 0), InputLog.Event.mapView(400, false, true, 9, 9, 4, 0), InputLog.Event.card(500, null)))), months(100, 100));
+        InputTimeline.State on = ground.stateAt(ground.momentAt(0, 250)), office = ground.stateAt(ground.momentAt(0, 350)), off = ground.stateAt(ground.momentAt(0, 600));
+        helper("stateAt on the plain ground: its view, no land office's map, and the card open on it (UX5)", !on.mapOpen() && on.ground() != null && on.ground().a() == 5
+                && on.ground().scale() == 8 && on.ground().plain() && school.equals(on.card()));
+        helper("...the land office's map opened over it is the map open, and no ground", office.mapOpen() && office.ground() == null && office.mapView().a() == 7 && !office.mapView().plain());
+        helper("...and back on the ground, its card closed", !off.mapOpen() && off.ground() != null && off.ground().a() == 9 && off.card() == null);
+        helper("...a log from before UX5 has no ground and no card", inMonth.ground() == null && inMonth.card() == null && later.ground() == null && beforeAny.card() == null);
+
         // The input events are the player's; the markers are not.
         boolean inputs = true;
         for (InputLog.Kind k : InputLog.Kind.values()) {
@@ -1503,7 +1535,7 @@ public class ReplayCheck {
                     || k == InputLog.Kind.WHEEL || k == InputLog.Kind.KEY_DOWN || k == InputLog.Kind.KEY_UP;
             inputs &= InputTimeline.isInput(k) == input;
         }
-        helper("the input events are MOVE, DRAG, PRESS, RELEASE, WHEEL and the keys; WINDOW, SCREEN, MAP_VIEW, CLOCK and MONTH are markers", inputs);
+        helper("the input events are MOVE, DRAG, PRESS, RELEASE, WHEEL and the keys; WINDOW, SCREEN, MAP_VIEW, CLOCK, MONTH and CARD are markers", inputs);
 
         // Playing across the rewind: the older sitting up to 149, the newer from its marker for 150.
         Tape across = new Tape(null);
@@ -1786,7 +1818,7 @@ public class ReplayCheck {
         GameFiles files = GameFiles.scratch("replayprefs");
         GamePrefs mine = new GamePrefs();
         mine.setFullScreen(false);
-        mine.setDrawerPinned(true);
+        mine.setPanelDashboard(true);
         mine.setPinnedLeft("population");
         mine.setTrucksOnMap(false);
         helper("the player's prefs are saved to the scratch folder first", mine.save(files));
@@ -1795,12 +1827,12 @@ public class ReplayCheck {
         GamePrefs copy = mine.copyForReplay();
         helper("a replay's copy of the prefs holds the player's values and is marked a copy, which his are not",
                 gson.toJson(copy).equals(gson.toJson(mine)) && copy.isDetached() && !mine.isDetached() && !gson.toJson(copy).contains("detached"));
-        copy.setDrawerPinned(false);
+        copy.setPanelDashboard(false);
         copy.setConstructionOpen(true);
         copy.setPinnedLeft("realGdp");
         copy.setTrucksOnMap(true);
         helper("changing the copy leaves the player's prefs in memory as they were",
-                mine.isDrawerPinned() && !mine.isConstructionOpen() && "population".equals(mine.getPinnedLeft()) && !mine.isTrucksOnMap());
+                mine.isPanelDashboard() && !mine.isConstructionOpen() && "population".equals(mine.getPinnedLeft()) && !mine.isTrucksOnMap());
         GameFiles other = GameFiles.scratch("replayprefs-other");
         helper("the copy's save says no and writes nothing, to the player's folder or to any other",
                 !copy.save(files) && !copy.save(other) && Arrays.equals(disk, bytesOrNull(file)) && !Files.exists(other.getDirectory().resolve(GamePrefs.FILE)));

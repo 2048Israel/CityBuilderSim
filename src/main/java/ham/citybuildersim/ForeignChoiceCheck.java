@@ -78,9 +78,25 @@ import static ham.citybuildersim.ConstructionTrapCheck.template;
  *  10. THE PAYMENT'S TWO REFUSALS, BOTH SIDES EACH: a business that must borrow its extra moves when the bank lends it (its debt up by the
  *      shortfall, its cash what the loan and the extra leave) and stays, nothing booked, when the bank will not (its borrowing barred); the
  *      city moves when its treasury holds the card's extra and is refused, nothing booked, when it holds less (it cannot borrow).
+ *  11. A SHARE OF A CONTRACT (FC3): on a site his pooled book claims over nine tenths of, the points handed take their share of the payer's
+ *      contract - value, units, allowance and points - and the rest stays at home with the claim, so no month the home crews draw its material
+ *      has nothing to earn and the contract holds something while points are owed; over the site's life, the home crews last, the book earns
+ *      what was paid to the cent on both parts, the material drawn is the material owed, the builders' book keeps with the sites', the
+ *      accounts' construction is the builders' work, GDP the sum of its sides and the year's of its months, and no month's is negative.
+ *  12. ...handed a SECOND time when the first is built, by the city's card, with an order placed between them.
+ *  13. ...schools of it DEMOLISHED while the record stands, and the site CANCELLED when its part abroad is built: the refund is what the
+ *      contract held after the month's work. With a record standing a cancel is refused (section 12).
+ *  14. ...finished by THE CREWS ABROAD, the home part built first: the home contract ends with it, and the rest is what they owe.
+ *  15. ...its payer FAILING in the middle: the site's book, paid before, is earned as ever.
+ *  16. ...SAVED AND LOADED in the middle, played on to the end as its live twin to the bit; and the shape a save from before FC3 has, the
+ *      contract whole abroad and the record owing a part, which reads as it was and keeps its totals.
+ *  17. THE PREMIUM EARNED AHEAD LEAVES THE ALLOWANCE (BuildingsStacks.earnAhead()): both sides of the ceiling, what the home contracts hold past
+ *      the material still to be drawn, and a site his dear points drain, which earns its allowance to the end.
+ *  18. TWO PAYERS OF UNEQUAL MATERIAL on a shared claimed site (REV-FC3): the record draws the units the payer's contract moved - the yard's
+ *      deliveries make one payer's units a point another's - so each part's dues are for the units it drew, and the other contract is untouched.
  *
  * Every fixture causes its condition: the orders placed, the standing roads, the exchange rate, the payer's cash, the paving ordered, the
- * borrowing ban on the credit record, the treasury's cash.
+ * borrowing ban on the credit record, the treasury's cash, the sites' month an order is quoted on, the hole a payer's till is put in, the yard's stock.
  */
 public class ForeignChoiceCheck {
 
@@ -183,6 +199,14 @@ public class ForeignChoiceCheck {
         theEndlessWait(root);
         thePaving(root);
         thePayment(root);
+        theClaimedSite(root);
+        theSecondHandover(root);
+        theCancelled(root);
+        theCrewsAbroadLast(root);
+        theFailingPayer(root);
+        theLoads(root);
+        theEarlyPremium(root);
+        theUnequalPayers(root);
         out.println("\n--- the audit ---");
         audited("in every month here");
 
@@ -356,6 +380,9 @@ public class ForeignChoiceCheck {
         month(g);
         if (cityHouses > 0 && !ForeignCrewsCheck.cityOrders(g, house, cityHouses)) throw new IllegalStateException("the city's Houses could not be ordered");
         for (int k = 0; k < played; k++) month(g);
+        // HO1 (2026-12-01): ...and on until a building of the site is part built. Three months end between two buildings on HO1's path: 486 stand, all 1,630 points on
+        // site are owed, and a figure read off the site is the one read off what is owed.
+        for (int k = 0; played > 0 && k < MOST_MONTHS && !(bm.getStack(house).owedPoints() < bm.getStack(house).pointsOnSite()); k++) month(g);
         double months = Math.max(SEARCH_FROM, Math.ceil(bm.monthsQueued()));
         while (true) {
             roads(g, roadsFor(g, months));
@@ -451,6 +478,9 @@ public class ForeignChoiceCheck {
 
     /* ============================ 3. A HALF-BUILT SITE ============================ */
 
+    /** A half-built site's figures differ by a point of work at the least (work is done in whole points); half a point is read as rounding, so 1,629 owed of 1,630 on site is told apart and a figure read off the site is not. */
+    static final double A_POINT = 1, HALF_TICK = .5;
+
     /**
      * One half-built site handed over: the terms read before it (its payer's share of the points owed less FC2's pooled claim, not its points on
      * site; the extra struck on them), the handover made by {@code hand}, and the stack and the record after it. {@code claimed}: FC2 holds a claim on it.
@@ -471,8 +501,8 @@ public class ForeignChoiceCheck {
         if (terms == null) return;
         double share = s.homePointsShare(payer);
         near("the points handed are the payer's share of the points owed at home: what is owed less FC2's claim on his book", terms.points(), share * (s.owedPoints() - claim), 1e-12);
-        check("...not its points on site", Math.abs(terms.points() - s.pointsOnSite()) > 1, String.format("%,.1f against %,.1f on site", terms.points(), s.pointsOnSite()));
-        if (claimed) check("...nor the points owed with the claim in them", Math.abs(terms.points() - s.owedPoints()) > 1, String.format("%,.1f against %,.1f owed", terms.points(), s.owedPoints()));
+        check("...not its points on site", Math.abs(terms.points() - s.pointsOnSite()) >= A_POINT - HALF_TICK, String.format("%,.1f against %,.1f on site", terms.points(), s.pointsOnSite()));
+        if (claimed) check("...nor the points owed with the claim in them", Math.abs(terms.points() - s.owedPoints()) >= A_POINT - HALF_TICK, String.format("%,.1f against %,.1f owed", terms.points(), s.owedPoints()));
         BuildingManager.ForeignTerms ft = bm.foreignTerms();
         double excess = BuildersShort.excessAt(ft.firstShare(), ft.month() + bm.getControl().abroadMonth() + terms.pace(), ft.output());
         near("the crews' excess is struck at their month with this work in it", terms.excess(), excess, 1e-12);
@@ -480,7 +510,7 @@ public class ForeignChoiceCheck {
                 terms.points() * bm.basePricePerPoint() * Math.max(0, excess - bm.scarcityPremium()), 1e-12);
         near("the pace is those points over the threshold's months, the depot and the build-time cap (BuildersShort.sitePace)", terms.pace(),
                 BuildersShort.sitePace(terms.points(), bm.thresholdMonths(), bm.largestDepotPoints(), BuildingManager.monthCap(t, s.pointsOnSite())), 1e-12);
-        near("the units of material are the part's share of those still owed", terms.materials(), s.getMaterialsOwed() * terms.points() / s.owedPoints(), 1e-12);
+        near("the units of material are the contract's, by the part the points are of its own (FC3)", terms.materials(), contractOf(s, payer).getUnits() * terms.points() / (s.homePointsShare(payer) * s.owedPoints()), 1e-12);
         double under = s.getUnderConstruction(), progress = s.getConstructionProgress(), standing = s.getQuantity();
         if (hand == null) return;   // the terms alone: with FC2's book busy the home wait counts his crews, and the card is not open
         hand.run();
@@ -1194,5 +1224,515 @@ public class ForeignChoiceCheck {
         exact("...the builders' unearned revenue unchanged", under.getSectors().construction().getUnearnedRevenue(), unearnedU);
         exact("...the stack's contract value unchanged", su.getContractValue(), valueU);
         check("...and the card is open still, at the same extra", under.abroadPreview(ck).open() && under.abroadPreview(ck).extra() == cardU.extra());
+    }
+
+    /* ============================ 11 - 17. A SHARE OF A CONTRACT (FC3) ============================ */
+
+    /** Section 11's site: the city's Middle Schools, about 100,000 points, and the points of it the city's crews can be quoted: the rest is past the threshold, on FC2's pooled book. */
+    static final long CLAIMED_SITE_SCHOOLS = 48;
+    static final double CLAIMED_HOME_POINTS = 5300;
+
+    /** The least of the site's points his book claims there: the share the Pulp Mill of docs/queue/FC3.md had, 85,064 of 90,400. */
+    static final double CLAIMED_SHARE = 0.94;
+
+    /** The most months such a site is played to its end, and the months played before a save in the middle of a handover. */
+    static final int CLAIMED_MOST_MONTHS = 120, CLAIMED_BEFORE_THE_SAVE = 5;
+
+    /** Section 12's schools ordered on the site when the first handover is built: with his book all the queue there is, they go on at home whole. */
+    static final long SECOND_SCHOOLS = 2;
+
+    /** Section 14's site output: enough that the city's crews build the home part while the crews abroad are still on theirs. */
+    static final int FAST_HOME_MONTH = 20_000;
+
+    /** Section 15's landlords' Houses, past the threshold by most of them, and the hole their till is put in, in the cost of all of them. */
+    static final int FAILING_HOUSES = 1500;
+    static final double FAILING_SHORT_OF_COST = 2;
+
+    /** Section 18's city Houses, and the part of their material its yard holds when they are ordered: the landlords', ordered with the yard empty, draw all of theirs. */
+    static final int UNEQUAL_CITY_HOUSES = 600;
+    static final double UNEQUAL_YARD = 0.9;
+    /** The least the two splits of the units part by, of the wider: a fixture whose payers were alike would not tell them. */
+    static final double UNEQUAL_APART = 0.1;
+
+    /** Section 17's contractor: the sites' month, the points of it that are his, and his price in the site's own rate. */
+    static final int SITES_MONTH = 4500, HIS_MONTH = 4250;
+    static final double HIS_DEAR_PRICE = 4;
+
+    /** A cent, in the city's money (thousands). */
+    static final double A_CENT = 1e-5;
+
+    /**
+     * A calm city whose landlords' Houses are built, its sites' month cut by standing roads to CLAIMED_HOME_POINTS over the threshold's months, and the city's
+     * schools ordered: their points past the threshold are on FC2's pooled book, and what is left at home is what there is to hand.
+     */
+    static Game claimedSite(Path root, String name) {
+        Game g = emptyOfHouses(root, name);
+        leaveAtHome(g, CLAIMED_HOME_POINTS);
+        if (!ForeignCrewsCheck.cityOrders(g, template(g, SCHOOL), CLAIMED_SITE_SCHOOLS)) throw new IllegalStateException("the city's schools could not be ordered");
+        g.setCashForTest(g.getCash() + 1e9);
+        return g;
+    }
+
+    /** The calm city with the landlords' Houses built: nothing on site. */
+    static Game emptyOfHouses(Path root, String name) {
+        Game g = calm(root, name);
+        BuildingsStacks houses = g.getBuildingManager().getStack(template(g, HOUSE));
+        for (int k = 0; k < MOST_MONTHS && houses.getUnderConstruction() > 0; k++) month(g);
+        if (houses.getUnderConstruction() > 0) throw new IllegalStateException("the landlords' Houses did not finish in " + MOST_MONTHS + " months");
+        return g;
+    }
+
+    /** Standing roads until the sites' month is at most {@code points} over the threshold's months: the points an order is quoted at home. */
+    static void leaveAtHome(Game g, double points) {
+        double room = g.getConstructionOutputAtEveryPost() - g.getMaintenancePoints() - points / g.getBuildingManager().thresholdMonths();
+        roads(g, (int) Math.max(0, Math.ceil(room / ConstructionTrapCheck.perRoad(g))));
+    }
+
+    /** One site's life from the handover on, read after each month: what it drew and earned on both books, and what FC3's fault would show. */
+    static final class Life {
+        final Game g;
+        final BuildingManager bm;
+        final BuildingsStacks s;
+        final String key;
+        final Construction c;
+        /** What the site's payers have paid that was not earned, and the material owed, at the start and as more is ordered or paid. */
+        double paid, units;
+        double revenue, drawn, dues, recognised, accounts, refunded;
+        int months, played, unpaidDraws, emptyContracts, negativeGdp, firstUnpaid = -1, firstEmpty = -1;
+        double worstBooks, worstContracts, worstGdp, worstLedger, worstUnits, worstDraw, unpaidUnits, leastGdp = Double.POSITIVE_INFINITY;
+        boolean annual = true;
+        final List<Double> gdps = new ArrayList<>();
+
+        Life(Game g, BuildingsTemplate t) {
+            this.g = g;
+            bm = g.getBuildingManager();
+            s = bm.getStack(t);
+            key = ConstructionControl.keyOf(t);
+            c = g.getSectors().construction();
+            paid = s.getContractValue();
+            units = s.getMaterialsOwed();
+        }
+
+        /** The builders' book against the sites': unearned revenue less what every site's contracts hold. */
+        double apart() { return c.getUnearnedRevenue() - ForeignCrewsCheck.held(bm); }
+
+        /** A month of the city's, audited, read. */
+        void played() {
+            double apart = apart(), work = c.getRecognisedThisMonth() + c.getFittingThisMonth();
+            month(g);
+            read();
+            played++;
+            worstBooks = Math.max(worstBooks, Math.abs(apart() - apart));
+            // The accounts' construction is the work the builders recognised the month before (Game.nextMonth()'s top), and GDP the sum of its sides.
+            NationalAccounts na = g.getEconomyManager().getNationalAccounts();
+            worstLedger = Math.max(worstLedger, Math.abs(na.getInvestmentConstruction() - work));
+            recognised += c.getRecognisedThisMonth() - c.getEscalationThisMonth();
+            double gdp = g.getEconomyManager().getMonthGdp();
+            worstGdp = Math.max(worstGdp, Math.abs(na.getConsumption() + na.getInvestment() + na.getGovernment() + na.getNetExports() - gdp));
+            gdps.add(gdp);
+            if (gdps.size() >= 12) {
+                double sum = 0;
+                for (int k = gdps.size() - 12; k < gdps.size(); k++) sum += gdps.get(k);
+                annual &= Math.abs(sum - na.getAnnualGdp()) <= 1e-9 * Math.max(1, Math.abs(sum));
+            }
+            leastGdp = Math.min(leastGdp, gdp);
+            if (gdp < 0) negativeGdp++;
+        }
+
+        /** A month of the sites' alone, at this output: the manager's own advance, with no city's month round it. */
+        void advanced(int output) {
+            quietly(() -> bm.advanceConstruction(output));
+            read();
+        }
+
+        void read() {
+            months++;
+            revenue += s.getRevenueDue();
+            drawn += s.getMaterialsDue();
+            for (BuildingsStacks.Due d : s.getDues()) dues += d.revenue;
+            double contracts = 0;
+            for (BuildingsStacks.Contract k : s.getContracts()) contracts += k.getValue();
+            for (BuildingsStacks.Contract k : s.getAbroadContracts()) contracts += k.getValue();
+            worstContracts = Math.max(worstContracts, Math.abs(contracts - s.getContractValue()));
+            // The units: what the contracts still hold is what the site still draws, and each part's dues are for what that part drew.
+            double held = 0, drewHome = 0, drewAbroad = 0;
+            for (BuildingsStacks.Contract k : s.getContracts()) held += k.getUnits();
+            for (BuildingsStacks.Contract k : s.getAbroadContracts()) held += k.getUnits();
+            for (BuildingsStacks.Due d : s.getDues()) {
+                if (d.abroad) drewAbroad += d.units;
+                else drewHome += d.units;
+            }
+            worstUnits = Math.max(worstUnits, Math.abs(held - s.getMaterialsOwed()));
+            worstDraw = Math.max(worstDraw, Math.max(Math.abs(drewAbroad - s.getLastAbroadMaterials()), Math.abs(drewHome - (s.getMaterialsDue() - s.getLastAbroadMaterials()))));
+            if (s.getMaterialsDue() > 0 && !(s.getRevenueDue() > 0)) {
+                unpaidDraws++;
+                unpaidUnits += s.getMaterialsDue();
+                if (firstUnpaid < 0) firstUnpaid = months;
+            }
+            if (s.owedPoints() > 0 && s.getUnderConstruction() > 0 && !(s.getContractValue() > 0)) {
+                emptyContracts++;
+                if (firstEmpty < 0) firstEmpty = months;
+            }
+        }
+
+        boolean done() { return s.getUnderConstruction() == 0; }
+
+        /** More on the site since: an order's contract and material, or what a payer paid over. */
+        void more(double value, double material) { paid += value; units += material; }
+
+        /** What holds of every site's life to its end, or to a cancel: the money and the material of it. */
+        void holds(String who, boolean inTheCity) {
+            out.printf(Locale.ROOT, "  %s: %d months; earned %,.6f of %,.6f paid (the payers' dues %,.6f; refunded %,.6f); drew %,.6f of %,.6f units; the least GDP %,.2f; the builders' book off the sites' by %.3g, the contracts off the stack's by %.3g%n",
+                    who, months, revenue, paid, dues, refunded, drawn, units, leastGdp, worstBooks, worstContracts);
+            check(who + ": the site is done, nothing left on it", s.getUnderConstruction() == 0 && s.getContractValue() <= (refunded > 0 ? A_CENT : 0) && s.getContracts().isEmpty() && s.getAbroadContracts().isEmpty()
+                    && s.getMaterialsOwed() == 0);
+            check("...over its life the sites' book earned what its payers paid, to the cent", Math.abs(revenue + refunded - paid) < A_CENT, String.format("%,.9f against %,.9f", revenue + refunded, paid));
+            check("...and the payers' dues the same", Math.abs(dues + refunded - paid) < A_CENT, String.format("%,.9f", dues + refunded));
+            check("...each month its payers' contracts held what the stack did", worstContracts < A_CENT, String.format("%.3g", worstContracts));
+            near("...the material it drew is the material it owed", drawn, units, 1e-9);
+            if (!inTheCity) return;
+            check("...the builders' book (unearned revenue) kept with the sites' every month, to the cent", worstBooks < A_CENT, String.format("%.3g", worstBooks));
+            check("...the accounts' construction each month is the work the builders recognised the month before", worstLedger < A_CENT, String.format("%.3g", worstLedger));
+            check("...GDP is the sum of its sides every month, and the year's the sum of its twelve months", worstGdp < A_CENT && annual, String.format("%.3g", worstGdp));
+        }
+
+        /** FC3's two: no month draws material with nothing to earn, and the contract holds something while points are owed. */
+        void earnsAsItDraws(String who) {
+            check(who + ": no month draws material with no revenue against it while points are owed", unpaidDraws == 0,
+                    unpaidDraws + " months, " + String.format("%,.0f", unpaidUnits) + " units" + (firstUnpaid < 0 ? "" : ", from month " + firstUnpaid));
+            check("...each part's dues are for the units that part drew, and the contracts' units are the site's still to draw, every month", worstDraw < 1e-6 && worstUnits < 1e-6,
+                    String.format("%.3g and %.3g units off", worstDraw, worstUnits));
+            check("...and the contract holds something while points are owed", emptyContracts == 0, emptyContracts + " months" + (firstEmpty < 0 ? "" : ", from month " + firstEmpty));
+        }
+    }
+
+    /** The handover of a payer's share of a claimed site, and what it must leave: the part of the contract the points handed are of its own, and the rest at home. */
+    static ConstructionControl.Abroad handShare(Life l, BuildingsTemplate t, String payer, boolean byCard) {
+        BuildingsStacks s = l.s;
+        BuildingManager.AbroadTerms terms = l.bm.abroadTermsOf(t, payer, l.g.orderWaitOutput());
+        BuildingsStacks.Contract home = contractOf(s, payer);
+        check("fixture: terms to hand the payer's share of the site stand", terms != null && home != null);
+        if (terms == null || home == null) return null;
+        Snap before = Snap.of(home);
+        double recovered = home.getRecovered(), held = s.getContractValue(), owed = s.owedPoints(), claim = l.bm.abroadOwedOf(t), units = s.getMaterialsOwed();
+        double own = s.homePointsShare(payer) * owed;
+        out.printf(Locale.ROOT, "  %,.0f points owed, %,.0f of them on his book (%.1f%%); %,.0f handed at %,.1f a month, %,.1f months against %,.1f at home; the contract %,.4f for %,.1f units and %,.0f points%n",
+                owed, claim, 100 * claim / owed, terms.points(), terms.pace(), terms.monthsAbroad(), terms.monthsHome(), before.value(), before.units(), before.points());
+        check("fixture: his book claims some of the site, so a part of the payer's share is handed and a part stays", claim > 0 && terms.points() > 0 && terms.points() < own * (1 - 1e-6));
+        near("fixture: the contract's points are the payer's own points of what the site owes", before.points(), own, 1e-9);
+        double paid = 0;
+        ConstructionControl.Abroad rec;
+        if (byCard) {
+            String[] why = new String[1];
+            quietly(() -> why[0] = l.g.handSiteAbroad(l.key));
+            check("fixture: the city's card hands the site", why[0] == null, String.valueOf(why[0]));
+            rec = l.bm.getControl().abroadOf(l.key);
+            if (rec != null) paid = rec.paid;
+        } else {
+            rec = l.bm.handSiteAbroad(terms, l.g.getMonth(), 0, 0, 0);
+        }
+        check("the record stands and owes the points handed", rec != null && near2(rec.owed, terms.points(), 1e-12));
+        if (rec == null) return null;
+        l.more(paid, 0);
+        double f = terms.points() / before.points();
+        BuildingsStacks.Contract kept = contractOf(s, payer), moved = abroadContractOf(s, payer);
+        check("the payer has a contract at home still, and one abroad", kept != null && moved != null);
+        if (kept == null || moved == null) return rec;
+        near("...the one at home keeps 1 less the points handed over its own points of its value", kept.getValue(), before.value() * (1 - f), 1e-9);
+        near("...of its units", kept.getUnits(), before.units() * (1 - f), 1e-9);
+        near("...of its allowance", kept.getAllowance(), before.allowance() * (1 - f), 1e-9);
+        near("...and of its points: the ones his book claims", kept.getPoints(), before.points() - terms.points(), 1e-9);
+        near("...the one abroad is the rest of its value, and what was paid over", moved.getValue(), before.value() * f + paid, 1e-9);
+        near("...of its units, allowance and points", moved.getUnits() + moved.getAllowance() + moved.getPoints(), (before.units() + before.allowance() + before.points()) * f, 1e-9);
+        check("...nothing made or lost by the move: the two hold what the one did and the payment, and the stack's book with them",
+                Math.abs(kept.getValue() + moved.getValue() - before.value() - paid) < A_CENT && Math.abs(kept.getUnits() + moved.getUnits() - before.units()) < 1e-6
+                        && Math.abs(kept.getAllowance() + moved.getAllowance() - before.allowance()) < A_CENT && Math.abs(kept.getPoints() + moved.getPoints() - before.points()) < 1e-6
+                        && Math.abs(s.getContractValue() - held - paid) < A_CENT);
+        exact("...the share of the tax its payer gets back is the same on both", moved.getRecovered() + kept.getRecovered(), 2 * recovered);
+        exact("...and the material the record draws is the units its contract moved, to the bit", rec.materials, moved.getUnits());
+        near("...which the terms quoted", terms.materials(), rec.materials, 1e-12);
+        return rec;
+    }
+
+    static void theClaimedSite(Path root) {
+        out.println("\n--- 11. a site his book claims most of: the points handed take their share of the contract, and the home crews earn the rest as they draw its material (FC3) ---");
+        Game g = claimedSite(root, "claimed");
+        BuildingsTemplate school = template(g, SCHOOL);
+        Life l = new Life(g, school);
+        check("fixture: one payer's contract, the city's, on a site of about 100,000 points", l.s.getContracts().size() == 1 && Math.abs(l.s.owedPoints() - 100_000) < 5_000, String.format("%,.0f", l.s.owedPoints()));
+        check("fixture: his book claims over " + (int) (100 * CLAIMED_SHARE) + "% of it", l.bm.abroadOwedOf(school) > CLAIMED_SHARE * l.s.owedPoints());
+        ConstructionControl.Abroad rec = handShare(l, school, "City", false);
+        if (rec == null) return;
+        int ended = -1;
+        double homeApplied = 0;
+        while (!l.done() && l.months < CLAIMED_MOST_MONTHS) {
+            l.played();
+            if (l.months == 1) homeApplied = l.s.getLastApplied() - l.s.getLastAbroadApplied();
+            if (ended < 0 && l.bm.getControl().abroadOf(l.key) == null) ended = l.months;
+        }
+        out.printf(Locale.ROOT, "  the first month: %,.0f points by the city's crews and his book's, %,.0f by the crews abroad; the part abroad was built in month %d, the site in month %d%n",
+                homeApplied, rec.pace, ended, l.months);
+        check("fixture: the home crews and his book build most of the site, and go on for months when the part abroad is built", homeApplied > 5 * rec.pace && ended > 0 && l.months > ended + 12);
+        l.earnsAsItDraws("the claimed site");
+        check("...and no month's GDP is under nothing (before FC3 the least was -1,123.76)", l.negativeGdp == 0, l.negativeGdp + " months, the least " + String.format("%,.2f", l.leastGdp));
+        l.holds("the claimed site, the home crews last", true);
+        check("...the builders recognised it all, the material's escalation apart", Math.abs(l.recognised - l.paid) < l.played * A_CENT, String.format("%,.6f against %,.6f", l.recognised, l.paid));
+    }
+
+    static void theSecondHandover(Path root) {
+        out.println("\n--- 12. a second handover on the same site, with an order placed between them, by the city's card ---");
+        Game g = claimedSite(root, "second");
+        BuildingsTemplate school = template(g, SCHOOL);
+        Life l = new Life(g, school);
+        ConstructionControl.Abroad first = handShare(l, school, "City", true);
+        if (first == null) return;
+        check("a site with work abroad is not cancelled: refused, and nothing marked", !g.cancelSite(l.key, true) && !l.bm.getControl().isCancelling(l.key));
+        while (l.bm.getControl().abroadOf(l.key) != null && l.months < CLAIMED_MOST_MONTHS) l.played();
+        check("fixture: the part abroad is built and the site is not", !l.done() && !l.s.hasAbroad() && contractOf(l.s, "City") != null, "month " + l.months);
+        if (contractOf(l.s, "City") == null) return;
+        near("...and the city's contract holds the points the site owes still", contractOf(l.s, "City").getPoints(), l.s.owedPoints(), 1e-9);
+        double value = l.s.getContractValue(), units = l.s.getMaterialsOwed(), book = l.bm.foreignBookPoints();
+        if (!ForeignCrewsCheck.cityOrders(g, school, SECOND_SCHOOLS)) { check("fixture: the second schools could be ordered", false); return; }
+        l.more(l.s.getContractValue() - value, l.s.getMaterialsOwed() - units);
+        check("fixture: the second order went on at home: his book is what it was, and claims less than the site owes", l.bm.foreignBookPoints() == book && l.bm.abroadOwedOf(school) < l.s.owedPoints(),
+                String.format("%,.0f of %,.0f owed", l.bm.abroadOwedOf(school), l.s.owedPoints()));
+        ConstructionControl.Abroad second = handShare(l, school, "City", true);
+        if (second == null) return;
+        check("...a record of its own", second != first);
+        check("...the crews' excess was paid for over the two handovers", first.paid + second.paid > 0, String.format("%,.4f and %,.4f", first.paid, second.paid));
+        while (!l.done() && l.months < 2 * CLAIMED_MOST_MONTHS) l.played();
+        l.earnsAsItDraws("the site handed twice");
+        l.holds("the site handed twice", true);
+    }
+
+    static void theCancelled(Path root) {
+        out.println("\n--- 13. schools of the site demolished while the record stands, and the site cancelled when its part abroad is built ---");
+        Game g = claimedSite(root, "cancelled");
+        BuildingsTemplate school = template(g, SCHOOL);
+        Life l = new Life(g, school);
+        if (handShare(l, school, "City", false) == null) return;
+        // A DEMOLITION: a school that has opened, pulled down beside the site it came off, while the crews abroad are on it.
+        while (l.s.getQuantity() < 2 && l.months < CLAIMED_MOST_MONTHS) l.played();
+        check("fixture: schools of the site stand and its part abroad is building", l.s.getQuantity() >= 2 && l.s.hasAbroad() && l.bm.getControl().abroadOf(l.key) != null);
+        double value = l.s.getContractValue(), left = l.s.getMaterialsOwed(), onSite = l.s.getUnderConstruction();
+        boolean[] down = new boolean[1];
+        quietly(() -> down[0] = g.demolish(school, 1));
+        check("fixture: a standing school is put down for demolition", down[0], String.valueOf(g.getLastHandRefusal()));
+        check("...the site's contract, material and buildings are what they were", l.s.getContractValue() == value && l.s.getMaterialsOwed() == left && l.s.getUnderConstruction() == onSite);
+        int withIt = 0;
+        while (!l.bm.getControl().demolitions().isEmpty() && l.months < CLAIMED_MOST_MONTHS) {
+            month(g);       // ...the builders' book holds the demolition's price beside the sites' contracts until it is done: the two are compared once it is
+            l.read();
+            withIt++;
+        }
+        check("fixture: the demolition was on site for months of the handover and is done", withIt > 0 && l.bm.getControl().demolitions().isEmpty(), withIt + " months");
+        while (l.bm.getControl().abroadOf(l.key) != null && l.months < CLAIMED_MOST_MONTHS) l.played();
+        check("fixture: the part abroad is built and the site is not", !l.done() && !l.s.hasAbroad());
+        // THE CANCEL.
+        check("the site is the city's own again, and is put down to be cancelled", l.s.isCitysOwn() && g.cancelSite(l.key, true));
+        l.played();
+        ConstructionControl.Shell shell = null;
+        for (ConstructionControl.Shell x : l.bm.getControl().shells()) if (x.templateId == school.getId()) shell = x;
+        check("the month's end stops it: a shell stands", shell != null && l.done());
+        if (shell == null) return;
+        l.refunded = shell.refunded;
+        l.units -= shell.materialsOwed;
+        check("...the city is refunded what its contract held after the month's work, something", shell.refunded > 0 && Math.abs(l.revenue + shell.refunded - l.paid) < A_CENT,
+                String.format("%,.6f", shell.refunded));
+        l.earnsAsItDraws("the site cancelled");
+        l.holds("the site cancelled", true);
+    }
+
+    static void theCrewsAbroadLast(Path root) {
+        out.println("\n--- 14. the crews abroad last: the home part is built first, and the site is finished by them ---");
+        Game g = claimedSite(root, "abroad-last");
+        BuildingsTemplate school = template(g, SCHOOL);
+        Life l = new Life(g, school);
+        ConstructionControl.Abroad rec = handShare(l, school, "City", false);
+        if (rec == null) return;
+        int homeDone = -1;
+        while (!l.done() && l.months < CLAIMED_MOST_MONTHS) {
+            l.advanced(FAST_HOME_MONTH);
+            BuildingsStacks.Contract abroad = abroadContractOf(l.s, "City");
+            if (homeDone < 0 && contractOf(l.s, "City") == null && abroad != null) {
+                homeDone = l.months;
+                near("the home contract is earned whole with its part: what the stack holds is the one abroad", l.s.getContractValue(), abroad.getValue(), 1e-9);
+                near("...and its points are what the crews abroad owe", abroad.getPoints(), rec.owed, 1e-9);
+            }
+        }
+        check("fixture: the home part was built months before the site, which the crews abroad finished", homeDone > 0 && l.months > homeDone + 2 && l.s.getLastAbroadApplied() > 0, "month " + homeDone + " and " + l.months);
+        l.earnsAsItDraws("the site the crews abroad finish");
+        l.holds("the site the crews abroad finish", false);
+        check("...the record ended with it", l.bm.getControl().abroadOf(l.key) == null);
+    }
+
+    static void theFailingPayer(Path root) {
+        out.println("\n--- 15. a payer that fails in the middle of its handover ---");
+        Game g = emptyOfHouses(root, "failing");
+        leaveAtHome(g, CLAIMED_HOME_POINTS);
+        BuildingsTemplate house = template(g, HOUSE);
+        boolean[] ordered = new boolean[1];
+        quietly(() -> {
+            double price = g.quoteBuild(house, FAILING_HOUSES).total, land = FAILING_HOUSES * (double) house.getLandSqFt();
+            if (g.getLandManager().getAvailableSqFt() < land) g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 2 * land);
+            g.getEconomyManager().setSectorCash(RE, g.getEconomyManager().getSectorCash(RE) + 2 * price);
+            ordered[0] = g.buildFor(g.getSectorInvestor(RE), house, FAILING_HOUSES);
+        });
+        check("fixture: the landlords' Houses are ordered past the threshold", ordered[0] && g.getBuildingManager().abroadOwedOf(house) > 0);
+        if (!ordered[0]) return;
+        Life l = new Life(g, house);
+        if (handShare(l, house, RE, false) == null) return;
+        for (int k = 0; k < BEFORE_THE_SAVE; k++) l.played();
+        check("fixture: the part abroad is half built", l.bm.getControl().abroadOf(l.key) != null && !l.done());
+        EconomyManager em = g.getEconomyManager();
+        BusinessDebtManager credit = em.getBusinessDebtManager();
+        int failures = credit.getRestructureCount(RE);
+        double forgiven = em.getOverdraftForgivenTotal(RE);
+        em.setSectorCash(RE, -FAILING_SHORT_OF_COST * g.getBusinessInvestment().getCostOf(house, 1) * FAILING_HOUSES);
+        boolean failed = false;
+        while (!l.done() && l.months < 2 * CLAIMED_MOST_MONTHS) {
+            l.played();
+            failed |= credit.getRestructureCount(RE) > failures || em.getOverdraftForgivenTotal(RE) > forgiven;
+        }
+        out.printf(Locale.ROOT, "  the landlords' defaults %d to %d; bills written off %,.2f%n", failures, credit.getRestructureCount(RE), em.getOverdraftForgivenTotal(RE) - forgiven);
+        check("fixture: the landlords failed while the site was on: a default on their record, or bills written off", failed);
+        l.earnsAsItDraws("the failed payer's site");
+        l.holds("the failed payer's site", true);
+    }
+
+    /** The loaded city's site against the live one's, month by month to the end: what it drew, earned and holds, to the bit. */
+    static void playOn(String who, Life live, Life back, double earnedBefore, double drawnBefore) {
+        boolean same = true, records = true;
+        String first = "";
+        while (!live.done() && live.months < 2 * CLAIMED_MOST_MONTHS) {
+            live.played();
+            back.played();
+            ConstructionControl.Abroad l = live.bm.getControl().abroadOf(live.key), r = back.bm.getControl().abroadOf(back.key);
+            boolean now = live.s.getRevenueDue() == back.s.getRevenueDue() && live.s.getMaterialsDue() == back.s.getMaterialsDue() && live.s.getContractValue() == back.s.getContractValue()
+                    && live.s.owedPoints() == back.s.owedPoints() && sameContracts(live.s.getContracts(), back.s.getContracts()) && sameContracts(live.s.getAbroadContracts(), back.s.getAbroadContracts());
+            if (first.isEmpty() && !now) first = String.format("month %d: revenue %s/%s, held %s/%s", live.months, live.s.getRevenueDue(), back.s.getRevenueDue(), live.s.getContractValue(), back.s.getContractValue());
+            same &= now;
+            records &= (l == null) == (r == null) && (l == null || differ(l, r).isEmpty());
+        }
+        check(who + ": every month to the end the site earns, draws, owes and holds what its live twin's does, contract by contract, to the bit", same, first);
+        check("...its record the same until it ends in both", records);
+        back.revenue += earnedBefore;
+        back.dues += earnedBefore;
+        back.drawn += drawnBefore;
+        back.paid = live.paid;
+        back.units = live.units;
+    }
+
+    static void theLoads(Path root) {
+        out.println("\n--- 16. a save and load in the middle of a handover: the two contracts as they were, played on to the end as the live twin; and a save from before FC3, the contract moved whole ---");
+        for (boolean before : new boolean[] { false, true }) {
+            String name = before ? "loaded-before" : "loaded";
+            Game g = claimedSite(root, name);
+            BuildingsTemplate school = template(g, SCHOOL);
+            Life live = new Life(g, school);
+            if (handShare(live, school, "City", false) == null) return;
+            if (before) {
+                // THE SHAPE A SAVE FROM BEFORE FC3 HAS: the payer's contract abroad whole, its record owing the points handed.
+                live.s.handAbroad("City", live.s.owedPoints());
+                check("fixture: the contract abroad is the payer's whole, none at home, the record owing the points handed: the shape the handover saved before FC3",
+                        contractOf(live.s, "City") == null && near2(abroadContractOf(live.s, "City").getValue(), live.paid, 1e-9) && live.bm.getControl().abroadOf(live.key).owed < 0.1 * live.s.owedPoints());
+            }
+            for (int k = 0; k < CLAIMED_BEFORE_THE_SAVE; k++) live.played();
+            check("fixture: the record stands, half built", live.bm.getControl().abroadOf(live.key) != null && live.bm.getControl().abroadOf(live.key).owed < live.bm.getControl().abroadOf(live.key).points);
+            String[] why = new String[1];
+            Game back = savedAndLoaded(root, name, g, "a share of a contract", why);
+            check("the city saves and loads", back != null, String.valueOf(why[0]));
+            if (back == null) return;
+            Life loaded = new Life(back, template(back, SCHOOL));
+            check("...the contracts at home and abroad as they were, to the bit", sameContracts(live.s.getContracts(), loaded.s.getContracts()) && sameContracts(live.s.getAbroadContracts(), loaded.s.getAbroadContracts())
+                    && loaded.s.getContracts().size() == (before ? 0 : 1) && loaded.s.getAbroadContracts().size() == 1);
+            exact("...the stack's contract value", loaded.s.getContractValue(), live.s.getContractValue());
+            exact("...its material owed", loaded.s.getMaterialsOwed(), live.s.getMaterialsOwed());
+            ConstructionControl.Abroad got = loaded.bm.getControl().abroadOf(loaded.key);
+            List<String> d = got == null ? List.of("none") : differ(live.bm.getControl().abroadOf(live.key), got);
+            check("...and the record, every field", d.isEmpty(), String.valueOf(d));
+            String who = before ? "a save from before FC3" : "the loaded city";
+            playOn(who, live, loaded, live.revenue, live.drawn);
+            if (!before) loaded.earnsAsItDraws(who);
+            loaded.holds(who, true);
+        }
+    }
+
+    static void theEarlyPremium(Path root) {
+        out.println("\n--- 17. his premium earned ahead leaves a site the allowance for the material it has still to draw (BuildingsStacks.earnAhead()) ---");
+        // The stack alone, both sides of the ceiling.
+        Game a = claimedSite(root, "ahead");
+        BuildingsStacks s = a.getBuildingManager().getStack(template(a, SCHOOL));
+        BuildingsStacks.Contract c = contractOf(s, "City");
+        double value = c.getValue(), allowance = c.getAllowance(), units = c.getUnits(), points = c.getPoints(), spare = value - allowance;
+        check("fixture: the contract holds an allowance for its material and more than it", allowance > 0 && spare > 0, String.format("%,.4f of %,.4f", allowance, value));
+        near("what may be earned ahead is what the contracts hold past their allowance", s.getHomeSpare(), spare, 1e-12);
+        near("under the ceiling all of the amount is earned", s.earnAhead(spare / 2), spare / 2, 1e-12);
+        near("...off the contract", c.getValue(), value - spare / 2, 1e-12);
+        near("over it, what is left past the allowance", s.earnAhead(spare), spare / 2, 1e-9);
+        exact("...and the contract holds its allowance", c.getValue(), allowance);
+        near("...the stack's book with it", s.getContractValue(), allowance, 1e-9);
+        check("...its allowance, units and points untouched", c.getAllowance() == allowance && c.getUnits() == units && c.getPoints() == points);
+        check("at the ceiling nothing is earned ahead", s.earnAhead(1) == 0 && s.getHomeSpare() == 0);
+        // The month's own: his crews build most of it, dear, so the premium outruns the contract.
+        Game g = claimedSite(root, "dear");
+        BuildingsTemplate school = template(g, SCHOOL);
+        Life l = new Life(g, school);
+        c = contractOf(l.s, "City");
+        double dear = HIS_DEAR_PRICE * c.getValue() / c.getPoints();
+        int ceiling = -1;
+        boolean kept = true, allowanceEarned = true;
+        while (!l.done() && l.months < CLAIMED_MOST_MONTHS) {
+            double allowance0 = c.getAllowance(), owed0 = l.s.owedPoints();
+            quietly(() -> l.bm.advanceConstruction(SITES_MONTH, HIS_MONTH, dear));
+            l.read();
+            if (ceiling < 0 && l.bm.getForeignEarned() < HIS_MONTH * dear * (1 - 1e-9)) ceiling = l.months;
+            if (l.done()) break;
+            kept &= c.getValue() >= c.getAllowance() * (1 - 1e-12);
+            allowanceEarned &= l.s.getRevenueDue() >= allowance0 * l.s.getLastApplied() / owed0 * (1 - 1e-9);
+        }
+        out.printf(Locale.ROOT, "  his points at %,.4f against the site's %,.4f; the contract's ceiling met in month %d of %d%n", dear, dear / HIS_DEAR_PRICE, ceiling, l.months);
+        check("fixture: his premium met the contract's ceiling with months of the site to go", ceiling > 0 && l.months > ceiling + 5);
+        check("the contract always holds the allowance for the material it has still to draw", kept);
+        check("...and each month earns at least the allowance for what it drew", allowanceEarned);
+        l.earnsAsItDraws("the site his premium drained");
+        l.holds("the site his premium drained", false);
+    }
+
+    static void theUnequalPayers(Path root) {
+        out.println("\n--- 18. two payers with unequal material on a shared, claimed site: the record draws what the payer's contract moved, not its points' share of the site's (REV-FC3) ---");
+        for (String payer : new String[] { "City", RE }) {
+            Game g = emptyOfHouses(root, "unequal-" + payer.replace(' ', '-'));
+            leaveAtHome(g, CLAIMED_HOME_POINTS);
+            BuildingManager bm = g.getBuildingManager();
+            BuildingsTemplate house = template(g, HOUSE);
+            boolean[] ordered = new boolean[1];
+            quietly(() -> {
+                double price = g.quoteBuild(house, FAILING_HOUSES).total, land = FAILING_HOUSES * (double) house.getLandSqFt();
+                if (g.getLandManager().getAvailableSqFt() < land) g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 2 * land);
+                g.getEconomyManager().setSectorCash(RE, g.getEconomyManager().getSectorCash(RE) + 2 * price);
+                bm.setConstructionMaterials(0);
+                ordered[0] = g.buildFor(g.getSectorInvestor(RE), house, FAILING_HOUSES);
+                bm.setConstructionMaterials(Math.round(UNEQUAL_YARD * house.getConstructionMaterials() * UNEQUAL_CITY_HOUSES));
+            });
+            check("fixture: the landlords' Houses are ordered, the yard empty, and the city's after with the yard holding most of theirs",
+                    ordered[0] && ForeignCrewsCheck.cityOrders(g, house, UNEQUAL_CITY_HOUSES) && bm.getStack(house).getContracts().size() == 2);
+            Life l = new Life(g, house);
+            BuildingsStacks.Contract c = contractOf(l.s, payer), other = contractOf(l.s, payer.equals("City") ? RE : "City");
+            if (c == null || other == null) return;
+            double unitsPerPoint = c.getUnits() / c.getPoints(), theirs = other.getUnits() / other.getPoints();
+            Snap kept = Snap.of(other);
+            BuildingManager.AbroadTerms terms = bm.abroadTermsOf(house, payer, g.orderWaitOutput());
+            double byPoints = terms == null ? 0 : l.s.getMaterialsOwed() * terms.points() / l.s.owedPoints();
+            out.printf(Locale.ROOT, "  %s: %.4f units a point against %.4f of the other payer's; handing %,.0f points moves %,.1f units, by its points' share of the site's %,.1f%n",
+                    payer, unitsPerPoint, theirs, terms == null ? 0 : terms.points(), terms == null ? 0 : terms.materials(), byPoints);
+            check("fixture: the two payers draw unlike units a point, so the split by points is another figure than the contract's", terms != null
+                    && Math.abs(terms.materials() - byPoints) > UNEQUAL_APART * Math.max(terms.materials(), byPoints));
+            if (terms == null || handShare(l, house, payer, false) == null) return;
+            check("...the other payer's contract is untouched", kept.same(Snap.of(other)));
+            while (!l.done() && l.months < 2 * CLAIMED_MOST_MONTHS) l.played();
+            l.earnsAsItDraws("the share of " + payer + " of a shared site");
+            l.holds("the share of " + payer + " of a shared site", true);
+        }
     }
 }

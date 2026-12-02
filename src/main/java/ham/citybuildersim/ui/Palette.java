@@ -335,6 +335,48 @@ public final class Palette {
     }
 
     /* =====================================================================
+       THE BUILDINGS' COLOURS (UX6, 2026-11-30)
+
+       Which family a building belongs to, and which kind of its group: a hue
+       per family and five steps of it, darkest first, that a group's kinds
+       take in their order (BuildingLook, which says which family is whose).
+       The city's five categories take the people teal and the market's eight
+       the business violet, as their screens do; Industry's groups split into
+       five families (UX7's headings), and each has a hue of its own: straw,
+       steel, copper, green and petrol, mockup 9's, less saturated, so that a
+       verdict stays the loudest colour on a row. The third step is the
+       family's own colour, which a heading or a kind alone in its group takes.
+
+       ALWAYS BESIDE AN ICON OR A NAME, NEVER THE NEWS. A hue says which
+       family; the icon says which building; the verdicts alone say how it is
+       going. Every step is 4:1 or better on RAISED and on PANEL (WCAG's
+       ratio: the chart lines' rule), the five middle steps are told apart by
+       eye from each other and from the teal and the violet, and no step is
+       within reach of GOOD, WARN or BAD: BuildingDataCheck measures all three.
+       ===================================================================== */
+
+    /** What people eat, the mills' and the food processors': straw, darkest first. */
+    public static final String[] FOOD_STEPS = {"#978640", "#aa9853", "#bdaa65", "#d0be78", "#e4d18a"};
+
+    /** Iron, copper and gold, from the mine to the mill: steel, darkest first. */
+    public static final String[] METAL_STEPS = {"#6e88ac", "#809abf", "#92add2", "#a5c0e6", "#b8d3fa"};
+
+    /** Fabrication and machinery: copper, darkest first. */
+    public static final String[] MAKING_STEPS = {"#bb714a", "#ce835b", "#e3956d", "#f7a880", "#ffc1a2"};
+
+    /** What the city is built from, stone to the builders: green, darkest first. */
+    public static final String[] MATERIAL_STEPS = {"#68945c", "#7aa76d", "#8cba7f", "#9ecd92", "#b1e1a4"};
+
+    /** Coal and oil, from the mine and the well to the tank: petrol, darkest first. */
+    public static final String[] ENERGY_STEPS = {"#2c94b0", "#43a6c3", "#58bad6", "#6ccdea", "#80e1fe"};
+
+    /** The city's own buildings: the people area's teal between its chart steps, darkest first. */
+    public static final String[] PEOPLE_STEPS = {PEOPLE_DARK, "#26ada0", PEOPLE, "#69d3c8", PEOPLE_LIGHT};
+
+    /** The market's other buildings: the business area's violet between its chart steps, darkest first. */
+    public static final String[] BUSINESS_STEPS = {BUSINESS_DARK, "#967af1", BUSINESS, "#bda9fc", BUSINESS_LIGHT};
+
+    /* =====================================================================
        THE CHART RAMPS
 
        SEQUENTIAL, NOT CATEGORICAL, and that is a decision rather than a
@@ -485,8 +527,8 @@ public final class Palette {
     /** The navigation rail, at the window's left edge: an icon over its name (0.7.21). */
     public static final double RAIL = 76;
 
-    /** The header across the top: the clock, the money block, five headline tiles, the "Needs you" chip, the rating and the inbox (0.7.21; the money block and the chip 0.7.24). */
-    public static final double HEADER = 84;
+    /** The strip across the top (UX2; the 84 px header until then): the clock, the six figures, the "Needs you" chip, building, the rating, the inbox and Menu in one band. */
+    public static final double HEADER = 52;
 
     /** The city panel, not counting the rail: the drawer over the stage's left since 0.7.24. */
     public static final double CITY_PANEL = 290;

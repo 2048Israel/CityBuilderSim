@@ -1,6 +1,6 @@
 # GovernmentView.java - 242 lines · 32 methods · 10 constants · model
 
-`ham/citybuildersim/GovernmentView.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GovernmentView.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > What the government owns net of its paper, in years of its revenue, and
 > the existing levers that can give an excess back (GV1, spec-wealth 3.2).
@@ -11,7 +11,7 @@
 
 **Uses:** [Debt](Debt.md) (9), [Game](Game.md) (8), [TaxPolicy](TaxPolicy.md) (3), [PolicyPreview](PolicyPreview.md) (3), [HistorySave](HistorySave.md) (1), [EconomyManager](EconomyManager.md) (1), [Buyback](Buyback.md) (1)
 
-**Used by (6):** [GovernmentPlayer](GovernmentPlayer.md), [GovernmentPlayerCheck](GovernmentPlayerCheck.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentViewCheck](GovernmentViewCheck.md), [Inbox](Inbox.md), [InboxCheck](InboxCheck.md)
+**Used by (8):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [GovernmentPlayer](GovernmentPlayer.md), [GovernmentPlayerCheck](GovernmentPlayerCheck.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentViewCheck](GovernmentViewCheck.md), [Inbox](Inbox.md), [InboxCheck](InboxCheck.md)
 
 ## Enum constants
 

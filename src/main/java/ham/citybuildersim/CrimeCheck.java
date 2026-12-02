@@ -252,8 +252,19 @@ public class CrimeCheck {
                     b.addStack(b.getTemplateByName("Police Station"), 1, true);
                     b.addStack(b.getTemplateByName("Jail"), 1, true);
                 }
+                // The last month's classes are caused to move the pool by whole people (EDU2; REV-EDU2): at the dearest price nobody is in the
+                // founding schools' places, and in the last month they are offered at the dials the city came with and 34 enrol. Those 34 come
+                // out of the pool only where there is one, and this town has more posts than people, so newcomers come looking in that month too.
+                double subsidy = g.getEducation().getTuitionSubsidy(), scale = g.getEconomyManager().getTaxPolicy().getTuitionScale();
+                g.getEducation().setTuitionSubsidy(0);
+                g.getEconomyManager().getTaxPolicy().setTuitionScale(TaxPolicy.MAX_TUITION_SCALE);
                 for (int m = 0; m < 72; m++) {
                     if (g == policed) prisonersBefore[0] = g.getCrime().prisoners();
+                    if (m == 71) {
+                        if (g == policed) g.getCohorts().migrate(2500);
+                        g.getEducation().setTuitionSubsidy(subsidy);
+                        g.getEconomyManager().getTaxPolicy().setTuitionScale(scale);
+                    }
                     g.simulateMonths(1);
                     worstAudit[0] = Math.max(worstAudit[0], g.getLastMoneyAudit().relative());
                     for (SectorBooks.SectorMonth s : g.getSectorBooks().thisMonth()) {
@@ -331,8 +342,15 @@ public class CrimeCheck {
         check("the prisoners are out of the labour force",
                 pm.getLabourForce(), pm.getWorkforce() - pm.getStudyingTotal() - cp.prisoners() - pm.getOwners(), 1e-9);
         check("...the whole of them", pm.getImprisoned(), cp.prisoners(), 1e-12);
-        check("the pool is still the labour market's", policed.getUnemployment().getPool(), pm.getUnemployed(), 1e-6);
+        // THE POOL IS THE LABOUR MARKET'S AT THE MONTH'S STRIKE (EDU2), which is before the month's classes: the students who enrolled after it
+        // are out of the labour force at the month's end and were in the pool, those who finished the other way. The families hold the
+        // students as the strike had them (setSeekers()).
         FamilyModel f = policed.getFamilies();
+        double enrolled = pm.getStudyingTotal() - f.getSeekers(FamilyModel.Seeker.STUDENT);
+        assertTrue("fixture: the town has the out of work, and the month's classes moved the pool by whole people", pm.getUnemployed() > 0
+                && Math.round(pm.getLabourForce() + enrolled - pm.getJobsFilled()) != Math.round(pm.getLabourForce() - pm.getJobsFilled()));
+        check("the pool is still the labour market's: the unemployed as the month's end has them, and the students enrolled since the strike",
+                policed.getUnemployment().getPool(), Math.round(pm.getLabourForce() + enrolled - pm.getJobsFilled()), 1e-6);
         double inFamilies = 0;
         for (FamilyStructure s : FamilyStructure.values()) inFamilies += f.totalOf(s) * s.membersOf(AgeBand.ADULT);
         check("the families hold the adults outside nothing: not the pool, the students or the prisoners",

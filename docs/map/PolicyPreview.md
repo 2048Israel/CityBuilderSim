@@ -1,6 +1,6 @@
-# PolicyPreview.java - 672 lines · 55 methods · 0 constants · model
+# PolicyPreview.java - 673 lines · 55 methods · 0 constants · model
 
-`ham/citybuildersim/PolicyPreview.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PolicyPreview.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > What a staged set of the Policy tab's dials would do, by the model's own
 > arithmetic (0.7.36): the tax take under another policy, line by line, and
@@ -56,133 +56,133 @@
 
 **Uses:** [Game](Game.md) (41), [TaxPolicy](TaxPolicy.md) (17), [TreasuryFund](TreasuryFund.md) (10), [WageBand](WageBand.md) (8), [EconomyManager](EconomyManager.md) (8), [Ports](Ports.md) (6), [Sectors](Sectors.md) (6), [Zoning](Zoning.md) (5), [DebtManager](DebtManager.md) (5), [Freight](Freight.md) (4), [JobType](JobType.md) (4), [Sector](Sector.md) (3), [Healthcare](Healthcare.md) (3), [LandManager](LandManager.md) (3), [HouseholdBalance](HouseholdBalance.md) (2), [Retail](Retail.md) (2), [PortDivision](PortDivision.md) (2), [LabourMarket](LabourMarket.md) (2), [BuildingType](BuildingType.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [Unemployment](Unemployment.md) (1), [Research](Research.md) (1), [EducationType](EducationType.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1), [Resource](Resource.md) (1), [PriceIndex](PriceIndex.md) (1)
 
-**Used by (18):** [CentralBankCheck](CentralBankCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [FloorView](FloorView.md), [FundCheck](FundCheck.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [GroceryCheck](GroceryCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
+**Used by (20):** [BankStanceCheck](BankStanceCheck.md), [CentralBankCheck](CentralBankCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [FloorView](FloorView.md), [FundCheck](FundCheck.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [GroceryCheck](GroceryCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 64 | THE TAX TAKE UNDER A POLICY (M2) |
-| 118 | THE BUDGET (M8) |
-| 173 | THE FUEL DUTY (0.7.103, batch P4; Jerus's A7) |
-| 204 | THE PORT DUES (FR4; the dial is FR3's) |
-| 279 | THE POLICY RATE, THE FLOOR AND THE PENSIONER |
-| 389 | THE PROMISES, THE CLINIC AND THE SCHOOLS |
-| 535 | THE FUND'S WITHDRAWAL (0.7.48, C2) |
-| 580 | ZONING (0.7.107, batch Z1; the project's spec-zoning.md 4) |
-| 650 | THE RULE'S STRICTNESS (0.7.52) |
+| 119 | THE BUDGET (M8) |
+| 174 | THE FUEL DUTY (0.7.103, batch P4; Jerus's A7) |
+| 205 | THE PORT DUES (FR4; the dial is FR3's) |
+| 280 | THE POLICY RATE, THE FLOOR AND THE PENSIONER |
+| 390 | THE PROMISES, THE CLINIC AND THE SCHOOLS |
+| 536 | THE FUND'S WITHDRAWAL (0.7.48, C2) |
+| 581 | ZONING (0.7.107, batch Z1; the project's spec-zoning.md 4) |
+| 651 | THE RULE'S STRICTNESS (0.7.52) |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 613 | **type** `public final class PolicyPreview` | What a staged set of the Policy tab's dials would do, by the model's own arithmetic (0.7.36): the tax take under another policy, line by line, and THE BUDGET before and after it - advice, not a model change. |
+| 60 | 614 | **type** `public final class PolicyPreview` | What a staged set of the Policy tab's dials would do, by the model's own arithmetic (0.7.36): the tax take under another policy, line by line, and THE BUDGET before and after it - advice, not a model change. |
 | 62 | 1 | `private PolicyPreview()` |  |
 
-### THE TAX TAKE UNDER A POLICY (M2) (lines 64-117)
+### THE TAX TAKE UNDER A POLICY (M2) (lines 64-118)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 74 | 28 | **type** `public record TaxTake(Map<String, Double> profit, Map<String, Double> sales, Map<String, Double> property, ...` | The tax a month every line would raise under one policy, struck on this month's books: profit, sales and property by sector key, wage by band, and the bank's profit tax at the policy's retail rate (next month's bill -... |
+| 74 | 29 | **type** `public record TaxTake(Map<String, Double> profit, Map<String, Double> sales, Map<String, Double> property, ...` | The tax a month every line would raise under one policy, struck on this month's books: profit, sales and property by sector key, wage by band, the bank's profit tax at the policy's retail rate (next month's bill - Ban... |
 | 78 | 1 | `public double profit(String key)` _(in PolicyPreview.TaxTake)_ | One sector's line of a kind, 0 for a sector the map does not hold. |
 | 79 | 1 | `public double sales(String key)` _(in PolicyPreview.TaxTake)_ |  |
 | 80 | 1 | `public double property(String key)` _(in PolicyPreview.TaxTake)_ |  |
 | 81 | 1 | `public double wage(WageBand band)` _(in PolicyPreview.TaxTake)_ |  |
 | 84 | 1 | `public double profitTotal()` _(in PolicyPreview.TaxTake)_ | Every sector's profit tax and the bank's: the Profit page's head, which NationalAccounts' business line includes the bank in (the spec's B5). |
 | 85 | 1 | `public double salesTotal()` _(in PolicyPreview.TaxTake)_ |  |
-| 86 | 1 | `public double propertyTotal()` _(in PolicyPreview.TaxTake)_ |  |
-| 87 | 5 | `public double wageTotal()` _(in PolicyPreview.TaxTake)_ |  |
-| 94 | 1 | `public double total()` _(in PolicyPreview.TaxTake)_ | The four taxes together. |
-| 96 | 5 | `private static double sum(Map<String, Double> m)` _(in PolicyPreview.TaxTake)_ |  |
-| 104 | 13 | `public static TaxTake taxTake(Game g, TaxPolicy p)` | The tax take under `p`: every sector's three lines, every band's wage tax and the bank's, each its owner's read. |
+| 87 | 1 | `public double propertyTotal()` _(in PolicyPreview.TaxTake)_ | Every sector's and the owners' of homes, which the budget's property tax has too (NationalAccounts.getPropertyTax()); the buyers' closing tax is a price's, at no dial's rate. |
+| 88 | 5 | `public double wageTotal()` _(in PolicyPreview.TaxTake)_ |  |
+| 95 | 1 | `public double total()` _(in PolicyPreview.TaxTake)_ | The four taxes together. |
+| 97 | 5 | `private static double sum(Map<String, Double> m)` _(in PolicyPreview.TaxTake)_ |  |
+| 105 | 13 | `public static TaxTake taxTake(Game g, TaxPolicy p)` | The tax take under `p`: every sector's three lines, every band's wage tax and the bank's, each its owner's read. |
 
-### THE BUDGET (M8) (lines 118-172)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 123 | 3 | **type** `public record Budget(double before, double after)` | THE BUDGET a month, before and after: last month's balance, and the same plus what the staged set would change. |
-| 124 | 1 | `public double change()` _(in PolicyPreview.Budget)_ |  |
-| 144 | 28 | `public static double change(Game g, TaxPolicy live, TaxPolicy after, double shareNow, double shareThen)` | What a staged set would change in the budget a month: every line it reaches, its read under `after` less the same read under `live`, revenue up and spending down. |
-
-### THE FUEL DUTY (0.7.103, batch P4; Jerus's A7) (lines 173-203)
+### THE BUDGET (M8) (lines 119-173)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 178 | 4 | `public static double fuelLitres(Game g)` | The litres the drivers bought at the pump last month, at the stations and past them: what a duty is struck on (sectors.Retail). |
-| 191 | 4 | `public static double fuelDutyAt(Game g, TaxPolicy p)` | What the fuel duty would raise a month under a policy: the month's litres at the pump at its duty a litre as charged (TaxPolicy .chargedFuelDuty()) - at the city's own dial what the month took, to the bit (EconomyMana... |
-| 197 | 6 | `public static double pumpPriceAt(Game g, TaxPolicy p)` | ...and a litre at the pump under it: the sign's price today without the city's duty, and the policy's on top. |
+| 124 | 3 | **type** `public record Budget(double before, double after)` | THE BUDGET a month, before and after: last month's balance, and the same plus what the staged set would change. |
+| 125 | 1 | `public double change()` _(in PolicyPreview.Budget)_ |  |
+| 145 | 28 | `public static double change(Game g, TaxPolicy live, TaxPolicy after, double shareNow, double shareThen)` | What a staged set would change in the budget a month: every line it reaches, its read under `after` less the same read under `live`, revenue up and spending down. |
 
-### THE PORT DUES (FR4; the dial is FR3's) (lines 204-278)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 209 | 7 | `public static double portTonnes(Game g)` | The tonnes that crossed the city's berths last month and were billed, all kinds: what the dues are struck on (sectors.PortDivision). |
-| 228 | 11 | `public static double portDuesAt(Game g, TaxPolicy p)` | What the port dues would raise a month under a policy: the month's tonnes across the berths, kind by kind, at the kind's default due a tonne (the dial not in it, as the month was billed) times the policy's dial - the ... |
-| 246 | 6 | `public static double handlingQuoteAt(Game g, Ports.Cargo kind, TaxPolicy p)` | ...and what a tonne of a kind pays to cross a berth under it: the crew's quote in force and the kind's due at the policy's dial (PortDivision .getQuote()'s own sum, so at the city's dial it is the quote to the bit); n... |
-| 254 | 4 | `public static boolean hasBerth(Game g, Ports.Cargo kind)` | Whether a kind has a berth to charge on: the division billed it a default due last month (PortDivision.getDuesRate()). |
-| 260 | 6 | `public static Budget budget(Game g, TaxPolicy after, double shareThen)` | THE BUDGET under `after` with the city's share of tuition at `shareThen`: last month's balance, and that plus change(). |
-| 268 | 4 | `public static double tuitionPaid(Game g, TaxPolicy p, double share)` | What households would pay for tuition a month at a policy's scales and a share the city waives: Education.billedAt() less the waiver. |
-| 274 | 4 | `public static double tuitionWaived(Game g, TaxPolicy p, double share)` | ...and what the city would waive of it. |
-
-### THE POLICY RATE, THE FLOOR AND THE PENSIONER (lines 279-388)
+### THE FUEL DUTY (0.7.103, batch P4; Jerus's A7) (lines 174-204)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 284 | 3 | `public static double realDepositRateAt(Game g, double policy)` | What savers would earn after inflation next month at this dial (M7): the bank's own choice at it, less the inflation savers expect - Game.realDepositRate()'s rule since 0.7.42, so at the dial in force it parts from th... |
-| 289 | 3 | `public static double spendFactorAt(Game g, double policy)` | ...and the share of their spending above a basket a head the households would plan at it: HouseholdBalance.spendFactor() on that. |
-| 300 | 1 | **type** `public record FloorMove(double workers, double payNow, double payThen, double billNow, double billThen)` | What a real floor at `floor` does to the wages, once they have walked there (about a year at ADJUST_RATE), WG1: the floor lifts only the wages under it (LabourMarket.targetWageAt() has it only in its max()), so it mov... |
-| 303 | 7 | `private static double[] targetsAt(Game g, double floor)` | Every job's target wage at a real floor, by JobType ordinal: LabourMarket.targetWageAt(), the figure the wages walk to. |
-| 312 | 3 | `static boolean floorMoves(double now, double then)` | Whether a job's target at a staged floor (`then`) parts from its target at the floor in force (`now`) by over 1e-9, relative: the one rule floorMoveAt() counts a job as moved by, and FloorView marks it by (WS1). |
-| 317 | 18 | `public static FloorMove floorMoveAt(Game g, double floor)` | The floor's own move at a staged real floor: see FloorMove. |
-| 337 | 4 | `public static double wageBillMoveAt(Game g, double floor)` | The city's whole wage bill once wages have walked to a real floor at `floor`, over what it is at the floor in force: FloorMove.billThen() over billNow(), 1 when there is no bill. |
-| 346 | 6 | `public static double floorJobCover(Game g)` | What a full-time job at the floor takes home over what living alone costs (WG1): the cash floor less the payslip's share at the lowest band (the wage tax and the three premiums, TaxPolicy.payslipShare()) over Househol... |
-| 358 | 3 | `public static double cityPayroll(Game g)` | What the city's own staff - teachers, doctors and nurses, and the research posts its grants buy (R3b: city-paid jobs, EconomyManager.getResearchPayroll()) - cost a month at today's wages: the figure cityPayrollAt() mo... |
-| 369 | 5 | `public static double cityPayrollAt(Game g, double floor)` | What the city's own staff - teachers, doctors and nurses, and the research posts its grants buy (R3b) - would cost a month once wages have walked to a real floor at `floor` (WG1): cityPayroll() plus what the staff's p... |
-| 376 | 12 | `private static double staffPay(Game g, double[] wage)` | The city's staff's pay a month at `wage` a job type: the schools', the care's and the research posts', today's posts, at the fills the month's own sums use. |
+| 179 | 4 | `public static double fuelLitres(Game g)` | The litres the drivers bought at the pump last month, at the stations and past them: what a duty is struck on (sectors.Retail). |
+| 192 | 4 | `public static double fuelDutyAt(Game g, TaxPolicy p)` | What the fuel duty would raise a month under a policy: the month's litres at the pump at its duty a litre as charged (TaxPolicy .chargedFuelDuty()) - at the city's own dial what the month took, to the bit (EconomyMana... |
+| 198 | 6 | `public static double pumpPriceAt(Game g, TaxPolicy p)` | ...and a litre at the pump under it: the sign's price today without the city's duty, and the policy's on top. |
 
-### THE PROMISES, THE CLINIC AND THE SCHOOLS (lines 389-534)
+### THE PORT DUES (FR4; the dial is FR3's) (lines 205-279)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 403 | 4 | **type** `public record Promises(double pensionGap, double eiPastPremiums, double subsidies, double grants, double fo...` | What the promises cost the treasury in a month, net of what they collect: the pension's gap, the sectors kept alive, EI past its premiums, the students' grants and - since 0.7.43 - the food vouchers paid at the month'... |
-| 405 | 1 | `public double total()` _(in PolicyPreview.Promises)_ |  |
-| 409 | 5 | `public static Promises promises(Game g)` | ...this month's. |
-| 428 | 3 | `public static double foodAssistanceAt(Game g, double share)` | What the food vouchers would have cost at the last sale at a dial of the caller's (0.7.43): each eligible household's voucher at that share of its baskets at the price that sale charged, up to the baskets it got - Hou... |
-| 433 | 3 | `public static double foodAssistanceHouseholds(Game g)` | ...and the households a voucher would go to at that price, at any dial over 0. |
-| 438 | 3 | `public static double foodAssistanceHouseholdsAt(Game g, double share)` | ...the same at a dial of the caller's (0.7.45): none at 0, every eligible household at any dial over it. |
-| 443 | 3 | `public static double foodAssistanceBasketsAt(Game g, double share)` | ...and the baskets the vouchers would have paid for at it (0.7.45): foodAssistanceAt() over the price. |
-| 448 | 3 | `public static double lastSalePrice(Game g)` | The price a basket was charged at the last sale, which the vouchers were struck at (Retail.getChargedPrice()). |
-| 453 | 5 | `public static double careTreasuryShare(Game g)` | What the treasury paid towards care this month: the service's cost less the fees it collected, the funerals' and the health premium (the Health page's "the treasury's share"). |
-| 464 | 5 | `public static double careTreasuryShareAt(Game g, double feeScale, double premiumRate)` | ...at a fee scale and a premium of the caller's, with every patient paying (the spec's B13: the fees at full on both sides of a move, so the move is the dial's and not who was priced out this month). |
-| 477 | 7 | `public static double schoolBurden(Game g, EducationType kind, double scale, double share)` | What a place on a course costs a family as a share of a month's wage at a tuition scale and a city share of the caller's: the fee at the scale, less the share, over the best wage somebody who could take the course ear... |
-| 486 | 5 | `public static double farmlandOnRoll(Game g, TaxPolicy p)` | The fields' ground on the property roll under a policy (the farmland relief, T15): today's land price on the share the policy assesses. |
-| 493 | 6 | `public static double farmlandForgone(Game g, TaxPolicy p)` | ...and the tax a month the relief forgoes on the rest of it, at the fields' own monthly rate. |
-| 501 | 4 | `public static double eiTreasuryAt(Game g, double premiumRate, double benefitRate)` | What EI and the grants take from the treasury a month at a premium and a benefit rate of the caller's: the pool's bill at the rate and the grants, less the premiums off the wage bill. |
-| 507 | 4 | `public static double pensionGapUnder(Game g, TaxPolicy p)` | The pension's gap under a policy: the pensions at its rate less the contributions at its rate off the wage bill - getPensionShortfall()'s rule (M3, M4). |
-| 513 | 5 | `public static double pensionCoverageUnder(Game g, TaxPolicy p)` | ...and what the contributions cover of the pensions under it - getPensionCoverage()'s rule; 1 with nothing owed. |
-| 529 | 5 | `public static double pensionerHasUnder(Game g, TaxPolicy after)` | What one pensioner household would have to spend under `after` (M11): the retired row, whose income is the pension bill, with the bill moved by what the dial's move would change it by at today's seniors - HouseholdBal... |
+| 210 | 7 | `public static double portTonnes(Game g)` | The tonnes that crossed the city's berths last month and were billed, all kinds: what the dues are struck on (sectors.PortDivision). |
+| 229 | 11 | `public static double portDuesAt(Game g, TaxPolicy p)` | What the port dues would raise a month under a policy: the month's tonnes across the berths, kind by kind, at the kind's default due a tonne (the dial not in it, as the month was billed) times the policy's dial - the ... |
+| 247 | 6 | `public static double handlingQuoteAt(Game g, Ports.Cargo kind, TaxPolicy p)` | ...and what a tonne of a kind pays to cross a berth under it: the crew's quote in force and the kind's due at the policy's dial (PortDivision .getQuote()'s own sum, so at the city's dial it is the quote to the bit); n... |
+| 255 | 4 | `public static boolean hasBerth(Game g, Ports.Cargo kind)` | Whether a kind has a berth to charge on: the division billed it a default due last month (PortDivision.getDuesRate()). |
+| 261 | 6 | `public static Budget budget(Game g, TaxPolicy after, double shareThen)` | THE BUDGET under `after` with the city's share of tuition at `shareThen`: last month's balance, and that plus change(). |
+| 269 | 4 | `public static double tuitionPaid(Game g, TaxPolicy p, double share)` | What households would pay for tuition a month at a policy's scales and a share the city waives: Education.billedAt() less the waiver. |
+| 275 | 4 | `public static double tuitionWaived(Game g, TaxPolicy p, double share)` | ...and what the city would waive of it. |
 
-### THE FUND'S WITHDRAWAL (0.7.48, C2) (lines 535-579)
+### THE POLICY RATE, THE FLOOR AND THE PENSIONER (lines 280-389)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 546 | 1 | **type** `public record Withdrawal(double due, double fromCash, double toSell, double unpaid, double yearOn)` | What the fund's withdrawal would pay the treasury next month at a dial of the caller's, on the fund as it stands: the due; what its cash would pay of it; the rest - over the default sold from its market book (toSell),... |
-| 561 | 18 | `public static Withdrawal fundWithdrawalAt(Game g, double rate)` | ...struck as TreasuryFund.payTransfer() strikes it: the due at the rate's whole steps on Game.fundValue() and the idle cash (Game.fundIdleCash(), RB1) - TreasuryFund.dueAt(), which is Game.fundTransferDue() at the dia... |
+| 285 | 3 | `public static double realDepositRateAt(Game g, double policy)` | What savers would earn after inflation next month at this dial (M7): the bank's own choice at it, less the inflation savers expect - Game.realDepositRate()'s rule since 0.7.42, so at the dial in force it parts from th... |
+| 290 | 3 | `public static double spendFactorAt(Game g, double policy)` | ...and the share of their spending above a basket a head the households would plan at it: HouseholdBalance.spendFactor() on that. |
+| 301 | 1 | **type** `public record FloorMove(double workers, double payNow, double payThen, double billNow, double billThen)` | What a real floor at `floor` does to the wages, once they have walked there (about a year at ADJUST_RATE), WG1: the floor lifts only the wages under it (LabourMarket.targetWageAt() has it only in its max()), so it mov... |
+| 304 | 7 | `private static double[] targetsAt(Game g, double floor)` | Every job's target wage at a real floor, by JobType ordinal: LabourMarket.targetWageAt(), the figure the wages walk to. |
+| 313 | 3 | `static boolean floorMoves(double now, double then)` | Whether a job's target at a staged floor (`then`) parts from its target at the floor in force (`now`) by over 1e-9, relative: the one rule floorMoveAt() counts a job as moved by, and FloorView marks it by (WS1). |
+| 318 | 18 | `public static FloorMove floorMoveAt(Game g, double floor)` | The floor's own move at a staged real floor: see FloorMove. |
+| 338 | 4 | `public static double wageBillMoveAt(Game g, double floor)` | The city's whole wage bill once wages have walked to a real floor at `floor`, over what it is at the floor in force: FloorMove.billThen() over billNow(), 1 when there is no bill. |
+| 347 | 6 | `public static double floorJobCover(Game g)` | What a full-time job at the floor takes home over what living alone costs (WG1): the cash floor less the payslip's share at the lowest band (the wage tax and the three premiums, TaxPolicy.payslipShare()) over Househol... |
+| 359 | 3 | `public static double cityPayroll(Game g)` | What the city's own staff - teachers, doctors and nurses, and the research posts its grants buy (R3b: city-paid jobs, EconomyManager.getResearchPayroll()) - cost a month at today's wages: the figure cityPayrollAt() mo... |
+| 370 | 5 | `public static double cityPayrollAt(Game g, double floor)` | What the city's own staff - teachers, doctors and nurses, and the research posts its grants buy (R3b) - would cost a month once wages have walked to a real floor at `floor` (WG1): cityPayroll() plus what the staff's p... |
+| 377 | 12 | `private static double staffPay(Game g, double[] wage)` | The city's staff's pay a month at `wage` a job type: the schools', the care's and the research posts', today's posts, at the fills the month's own sums use. |
 
-### ZONING (0.7.107, batch Z1; the project's spec-zoning.md 4) (lines 580-649)
+### THE PROMISES, THE CLINIC AND THE SCHOOLS (lines 390-535)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 604 | 2 | **type** `public record ZoneAt(String sector, double sizeSqFt, double usedSqFt, double heldSqFt, double priceShare, d...` | One zone under a zoning, on the land as it stands: its size and what its sector has built in it, square feet; what it holds of the free ground; its price share; the held ground at the going price; the price given up s... |
-| 608 | 14 | `public static ZoneAt zoneAt(Game g, Zoning z, String sector)` | ...struck from LandManager.heldUnder() and the roll's rule: the relief is the zone's built ground (never more than the sector stands on) at the roll's price less the zone's, on the share the roll carries, at the secto... |
-| 624 | 6 | `public static double zoningTaxChange(Game g, Zoning after)` | What a staged zoning would change in the property tax a month: every zone's relief at the city's own zoning less at the staged one's. |
-| 638 | 2 | **type** `public record ForestAt(double protectedSqFt, double workingSqFt, double openSqFt, double freeForAnyone, dou...` | The forest law under a zoning, on the land as it stands: the protected, working and open forest and the ground free for anyone, square feet; the wood it keeps standing for ever and the wood that may be cut, cubic metr... |
-| 642 | 7 | `public static ForestAt forestAt(Game g, Zoning z)` | ...struck by LandManager.groundUnder(). |
+| 404 | 4 | **type** `public record Promises(double pensionGap, double eiPastPremiums, double subsidies, double grants, double fo...` | What the promises cost the treasury in a month, net of what they collect: the pension's gap, the sectors kept alive, EI past its premiums, the students' grants and - since 0.7.43 - the food vouchers paid at the month'... |
+| 406 | 1 | `public double total()` _(in PolicyPreview.Promises)_ |  |
+| 410 | 5 | `public static Promises promises(Game g)` | ...this month's. |
+| 429 | 3 | `public static double foodAssistanceAt(Game g, double share)` | What the food vouchers would have cost at the last sale at a dial of the caller's (0.7.43): each eligible household's voucher at that share of its baskets at the price that sale charged, up to the baskets it got - Hou... |
+| 434 | 3 | `public static double foodAssistanceHouseholds(Game g)` | ...and the households a voucher would go to at that price, at any dial over 0. |
+| 439 | 3 | `public static double foodAssistanceHouseholdsAt(Game g, double share)` | ...the same at a dial of the caller's (0.7.45): none at 0, every eligible household at any dial over it. |
+| 444 | 3 | `public static double foodAssistanceBasketsAt(Game g, double share)` | ...and the baskets the vouchers would have paid for at it (0.7.45): foodAssistanceAt() over the price. |
+| 449 | 3 | `public static double lastSalePrice(Game g)` | The price a basket was charged at the last sale, which the vouchers were struck at (Retail.getChargedPrice()). |
+| 454 | 5 | `public static double careTreasuryShare(Game g)` | What the treasury paid towards care this month: the service's cost less the fees it collected, the funerals' and the health premium (the Health page's "the treasury's share"). |
+| 465 | 5 | `public static double careTreasuryShareAt(Game g, double feeScale, double premiumRate)` | ...at a fee scale and a premium of the caller's, with every patient paying (the spec's B13: the fees at full on both sides of a move, so the move is the dial's and not who was priced out this month). |
+| 478 | 7 | `public static double schoolBurden(Game g, EducationType kind, double scale, double share)` | What a place on a course costs a family as a share of a month's wage at a tuition scale and a city share of the caller's: the fee at the scale, less the share, over the best wage somebody who could take the course ear... |
+| 487 | 5 | `public static double farmlandOnRoll(Game g, TaxPolicy p)` | The fields' ground on the property roll under a policy (the farmland relief, T15): today's land price on the share the policy assesses. |
+| 494 | 6 | `public static double farmlandForgone(Game g, TaxPolicy p)` | ...and the tax a month the relief forgoes on the rest of it, at the fields' own monthly rate. |
+| 502 | 4 | `public static double eiTreasuryAt(Game g, double premiumRate, double benefitRate)` | What EI and the grants take from the treasury a month at a premium and a benefit rate of the caller's: the pool's bill at the rate and the grants, less the premiums off the wage bill. |
+| 508 | 4 | `public static double pensionGapUnder(Game g, TaxPolicy p)` | The pension's gap under a policy: the pensions at its rate less the contributions at its rate off the wage bill - getPensionShortfall()'s rule (M3, M4). |
+| 514 | 5 | `public static double pensionCoverageUnder(Game g, TaxPolicy p)` | ...and what the contributions cover of the pensions under it - getPensionCoverage()'s rule; 1 with nothing owed. |
+| 530 | 5 | `public static double pensionerHasUnder(Game g, TaxPolicy after)` | What one pensioner household would have to spend under `after` (M11): the retired row, whose income is the pension bill, with the bill moved by what the dial's move would change it by at today's seniors - HouseholdBal... |
 
-### THE RULE'S STRICTNESS (0.7.52) (lines 650-672)
+### THE FUND'S WITHDRAWAL (0.7.48, C2) (lines 536-580)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 662 | 1 | **type** `public record RuleAt(DebtManager.Strictness step, String aims, double onTarget, double advised)` | What the rule would do at one step of the strictness dial, at the city's target: the step; what it aims at, in words (DebtManager.aimWords(): "aims under 2.0%, at 1.0%", "acts only past 4.0% (or under 2.0%)"); the rat... |
-| 665 | 7 | `public static RuleAt ruleAt(Game g, DebtManager.Strictness step)` | ...struck by DebtManager.ruleRate() and advisedPolicyRate() at that step; at the step in force, the rule's own to the bit. |
+| 547 | 1 | **type** `public record Withdrawal(double due, double fromCash, double toSell, double unpaid, double yearOn)` | What the fund's withdrawal would pay the treasury next month at a dial of the caller's, on the fund as it stands: the due; what its cash would pay of it; the rest - over the default sold from its market book (toSell),... |
+| 562 | 18 | `public static Withdrawal fundWithdrawalAt(Game g, double rate)` | ...struck as TreasuryFund.payTransfer() strikes it: the due at the rate's whole steps on Game.fundValue() and the idle cash (Game.fundIdleCash(), RB1) - TreasuryFund.dueAt(), which is Game.fundTransferDue() at the dia... |
+
+### ZONING (0.7.107, batch Z1; the project's spec-zoning.md 4) (lines 581-650)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 605 | 2 | **type** `public record ZoneAt(String sector, double sizeSqFt, double usedSqFt, double heldSqFt, double priceShare, d...` | One zone under a zoning, on the land as it stands: its size and what its sector has built in it, square feet; what it holds of the free ground; its price share; the held ground at the going price; the price given up s... |
+| 609 | 14 | `public static ZoneAt zoneAt(Game g, Zoning z, String sector)` | ...struck from LandManager.heldUnder() and the roll's rule: the relief is the zone's built ground (never more than the sector stands on) at the roll's price less the zone's, on the share the roll carries, at the secto... |
+| 625 | 6 | `public static double zoningTaxChange(Game g, Zoning after)` | What a staged zoning would change in the property tax a month: every zone's relief at the city's own zoning less at the staged one's. |
+| 639 | 2 | **type** `public record ForestAt(double protectedSqFt, double workingSqFt, double openSqFt, double freeForAnyone, dou...` | The forest law under a zoning, on the land as it stands: the protected, working and open forest and the ground free for anyone, square feet; the wood it keeps standing for ever and the wood that may be cut, cubic metr... |
+| 643 | 7 | `public static ForestAt forestAt(Game g, Zoning z)` | ...struck by LandManager.groundUnder(). |
+
+### THE RULE'S STRICTNESS (0.7.52) (lines 651-673)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 663 | 1 | **type** `public record RuleAt(DebtManager.Strictness step, String aims, double onTarget, double advised)` | What the rule would do at one step of the strictness dial, at the city's target: the step; what it aims at, in words (DebtManager.aimWords(): "aims under 2.0%, at 1.0%", "acts only past 4.0% (or under 2.0%)"); the rat... |
+| 666 | 7 | `public static RuleAt ruleAt(Game g, DebtManager.Strictness step)` | ...struck by DebtManager.ruleRate() and advisedPolicyRate() at that step; at the step in force, the rule's own to the bit. |
 

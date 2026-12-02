@@ -1,11 +1,11 @@
-# CreditsCheck.java - 462 lines · 10 methods · 0 constants · harnesses
+# CreditsCheck.java - 502 lines · 11 methods · 0 constants · harnesses
 
-`ham/citybuildersim/CreditsCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CreditsCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The Credits page shows every attribution file the exe ships, in full, and the fonts' notice and
-> licence, the libraries' licences and notices, the Java runtime's legal folder, Microsoft's terms for
+> licence, the icons', the libraries' licences and notices, the Java runtime's legal folder, Microsoft's terms for
 > its runtime files and where the source is, and says where a file is when this build lacks it
-> (CR1, CR1-L, CR1-J).
+> (CR1, CR1-L, CR1-J, CRL1).
 > 
 > WHY THIS EXISTS. The game is sold, and the licences of its data (CC BY among them) and of its
 > type (the SIL Open Font License) ask that the credit reach the player. The page reads the files
@@ -42,28 +42,32 @@
 >  10. WHERE THE SOURCE IS. The section is the README the pins make, naming each archive.
 >  11. THE GAME'S OWN COPYRIGHT FIRST (the CR1-J review). Microsoft's Distributable Code terms ask
 >      for the program's copyright notice: the page opens with it, and the exe carries the same.
+>  12. THE ICONS' NOTICE AND LICENCES (CRL1). ui/Icons draws Lucide's outlines, so the page carries
+>      Lucide's LICENSE in full, its pinned release's: the ISC License and Feather's MIT License, each
+>      with its copyright line and its notice; the exe ships it too, and Icons points at it.
 
-**Uses:** [Credits](Credits.md) (110), [GameVersion](GameVersion.md) (3), [TempDirs](TempDirs.md) (2), [Packaging](Packaging.md) (2)
+**Uses:** [Credits](Credits.md) (128), [GameVersion](GameVersion.md) (3), [Packaging](Packaging.md) (3), [TempDirs](TempDirs.md) (2)
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 68 | `private static int fails` |  |
+| 71 | `private static int fails` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 66 | 397 | **type** `public class CreditsCheck` | The Credits page shows every attribution file the exe ships, in full, and the fonts' notice and licence, the libraries' licences and notices, the Java runtime's legal folder, Microsoft's terms for its runtime files an... |
-| 70 | 4 | `static void check(String label, boolean ok, String detail)` |  |
-| 75 | 3 | `static String read(Path p) throws IOException` |  |
-| 80 | 5 | `static List<String> lines(String text)` | The text's non-blank lines, in order, with any \r gone. |
-| 87 | 60 | `static void libraryNotices(List<Credits.Section> sections, boolean inRepository) throws Exception` | The release copies reach the page unchanged, and a dependency upgrade cannot silently keep old notices. |
-| 149 | 12 | `static void dependencyNotices() throws IOException` | The audited jars omit legal files; a new NOTICE or licence must be taken from the jar, not ignored. |
-| 163 | 3 | `static Credits.Section section(List<Credits.Section> sections, String title)` | A section by title, or null. |
-| 168 | 62 | `static void runtimeNotices(List<Credits.Section> sections) throws IOException` | The runtime's notices are its own legal folder's, every file in full, every "Please see" inside it (CR1-J). |
-| 232 | 89 | `static void microsoftAndSource(List<Credits.Section> sections, boolean inRepository) throws IOException` | Microsoft's notice and terms, and where the source is, as the jar and the pins hold them (CR1-J). |
-| 322 | 7 | `static byte[] sha256(byte[] bytes)` |  |
-| 330 | 132 | `public static void main(String[] args) throws Exception` |  |
+| 69 | 434 | **type** `public class CreditsCheck` | The Credits page shows every attribution file the exe ships, in full, and the fonts' notice and licence, the icons', the libraries' licences and notices, the Java runtime's legal folder, Microsoft's terms for its runt... |
+| 73 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 78 | 3 | `static String read(Path p) throws IOException` |  |
+| 83 | 5 | `static List<String> lines(String text)` | The text's non-blank lines, in order, with any \r gone. |
+| 90 | 60 | `static void libraryNotices(List<Credits.Section> sections, boolean inRepository) throws Exception` | The release copies reach the page unchanged, and a dependency upgrade cannot silently keep old notices. |
+| 152 | 34 | `static void iconsNotice(List<Credits.Section> sections, boolean inRepository) throws IOException` | Lucide's outlines are in ui/Icons, so Lucide's licence and Feather's are on the page and beside the exe (CRL1). |
+| 188 | 12 | `static void dependencyNotices() throws IOException` | The audited jars omit legal files; a new NOTICE or licence must be taken from the jar, not ignored. |
+| 202 | 3 | `static Credits.Section section(List<Credits.Section> sections, String title)` | A section by title, or null. |
+| 207 | 62 | `static void runtimeNotices(List<Credits.Section> sections) throws IOException` | The runtime's notices are its own legal folder's, every file in full, every "Please see" inside it (CR1-J). |
+| 271 | 89 | `static void microsoftAndSource(List<Credits.Section> sections, boolean inRepository) throws IOException` | Microsoft's notice and terms, and where the source is, as the jar and the pins hold them (CR1-J). |
+| 361 | 7 | `static byte[] sha256(byte[] bytes)` |  |
+| 369 | 133 | `public static void main(String[] args) throws Exception` |  |
 

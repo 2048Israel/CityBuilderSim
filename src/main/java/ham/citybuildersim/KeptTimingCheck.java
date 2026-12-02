@@ -2,8 +2,12 @@ package ham.citybuildersim;
 
 import ham.citybuildersim.ui.KeptBench;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 import static ham.citybuildersim.KeptCheck.fx;
 import static ham.citybuildersim.KeptCheck.median;
@@ -29,7 +33,8 @@ import static ham.citybuildersim.KeptCheck.month;
  *  20. the kept City History month is within KEPT_HISTORY_MS;
  *  24, 28, 32. the kept month on Infrastructure (with transit on it, KeptCheck.ensureTransit()), on Services and on the land office
  *      is within KEPT_INFRASTRUCTURE_MS, KEPT_SERVICES_MS and KEPT_LAND_MS;
- *  39, 43. on Build, the Overview and a city category with two orders dialled up and a card pinned, within KEPT_BUILD_MS, and on the
+ *  39, 43. on Build, the Overview and a city category with two orders dialled up and a card pinned, within KEPT_BUILD_MS, Industry's
+ *      every tile and, wide, its every row within KEPT_BUILD_MARKET_MS, and on the
  *      construction page with KeptCheck.SITE_ROWS sites held on, within KEPT_CONSTRUCTION_MS;
  *  52. on the Sectors list within KEPT_SECTORS_MS and on the three business pages that weigh most within KEPT_SECTOR_MS, the plants
  *      held and a works standing (KeptCheck.ensureWorks());
@@ -107,6 +112,15 @@ public final class KeptTimingCheck {
      * months built new 11.6 to 23.7 and 15.0 to 30.0 ms).
      */
     static final double KEPT_BUILD_MS = 12;
+
+    /**
+     * The budget for the kept Build month on a market category's whole page, Industry's every tile in the panel and every row wide (UX7): the
+     * heavier, wide, is 3.2 times the Overview's month in the same run and every tile 2.3 times (the PC under other builders, no quiet run to be had:
+     * 74.7 and 54.0 ms against the Overview's 23.6), so 14 to 19 ms on KEPT_BUILD_MS's quiet Overview, twice that rounded up. Most of the month
+     * is the investors' estimate of each kind (BuildCard.investors()), which the page before UX7 made each month too: its Industry page cost
+     * 314 to 338 ms a kept month on the same PC.
+     */
+    static final double KEPT_BUILD_MARKET_MS = 40;
 
     /**
      * The budget for the kept construction page's month - its draw, then the pulse's CSS and layout, on the Sites tab with the city's
@@ -241,18 +255,53 @@ public final class KeptTimingCheck {
      */
     static final int WARM_MONTHS = KeptCheck.MONTHS;
 
-    /** A redraw and its passes, which may throw as the bench's draws do. */
+    /** The months timed, kept and then built new, whose medians are a line's figures; the fund's two list pages', FUND_SAMPLES. */
+    static final int SAMPLES = 9, FUND_SAMPLES = 5;
+
+    /** The most of a section's pages built new that may still be held when it ends: the last one drawn, and what the toolkit keeps of it. */
+    static final int FRESH_HELD = 3;
+
+    /** How long the count waits for those pages to be let go (seconds; patience, not a budget: no figure is judged by it): a figure still counting up or a bar still growing holds its page to its end (SectorScreen.SWEEP_MILLIS, the longest of them, 0.7 s), and the pages are drawn faster than that. */
+    static final int HELD_SECONDS = 5;
+
+    /** A page's redraw and its passes, and what they cost (ms); it may throw as the bench's draws do. */
     interface Redraw {
-        void run() throws Exception;
+        double run() throws Exception;
     }
 
-    /** WARM_MONTHS months on the toolkit's thread, nothing timed: each the page's kept redraw, its CSS and layout passed, then the page built new and the kept one put back, as a correctness section compares them. */
-    private static void warm(Game g, Redraw kept, Redraw fresh) throws Exception {
+    /**
+     * What a month on a page costs, kept and built new: WARM_MONTHS months with nothing timed, each the page's kept redraw, its CSS and layout passed,
+     * then the page built new and the kept one put back, as a correctness section compares them; then the medians of `samples` kept months and of
+     * `samples` months built new, as the redraw was before the page was kept.
+     *
+     * A MONTH IS A CALL OF ITS OWN ON THE TOOLKIT'S THREAD (FAR1), as the clock's is in the game. WHY: a new page's scroller is put back by a call the
+     * toolkit runs after the one on now (UserInterface.restoreScroll()), and that call holds the page until it has run. The months were one call a
+     * section, so its thirty and more new pages were all held to its end, 30.8 MB each on the fund's Activity, and the nightly of 2026-11-30 ran out of
+     * its 2 GB there and judged no page after it.
+     */
+    private static double[] cost(Game g, int samples, Redraw kept, Redraw fresh) throws Exception {
         for (int i = 0; i < WARM_MONTHS; i++) {
-            month(g);
-            kept.run();
-            fresh.run();
+            fx(() -> {
+                month(g);
+                kept.run();
+                fresh.run();
+                return null;
+            });
         }
+        List<Double> keptMs = new ArrayList<>(), freshMs = new ArrayList<>();
+        for (int i = 0; i < samples; i++) {
+            keptMs.add(fx(() -> {
+                month(g);
+                return kept.run();
+            }));
+        }
+        for (int i = 0; i < samples; i++) {
+            freshMs.add(fx(() -> {
+                month(g);
+                return fresh.run();
+            }));
+        }
+        return new double[]{median(keptMs), median(freshMs)};
     }
 
     /** One timed line: the figure against its budget through Timing, printed with its verdict, counted when it fails. */
@@ -265,76 +314,53 @@ public final class KeptTimingCheck {
     /** Section 5: what the kept People month costs, against the same month built new. */
     static void peopleCost(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 5: what the kept month costs ---");
-        double[] cost = fx(() -> {
+        fx(() -> {
             bench.drawKept();
             for (int i = 0; i < 3; i++) bench.passes();
-            warm(g, () -> {
-                bench.drawKept();
-                bench.passes();
-            }, () -> {
-                bench.showFresh();
-                bench.restoreKept();
-            });
-            List<Double> kept = new ArrayList<>(), fresh = new ArrayList<>();
-            for (int i = 0; i < 9; i++) {
-                month(g);
-                double draw = bench.drawKept();
-                double[] p = bench.passes();
-                kept.add(draw + p[0] + p[1]);
-            }
-            // The same month built new: a page made from nothing in the column, as the redraw was before UP4.
-            for (int i = 0; i < 9; i++) {
-                month(g);
-                double[] f = bench.showFresh();
-                fresh.add(f[0] + f[1] + f[2]);
-                bench.restoreKept();
-            }
-            return new double[]{median(kept), median(fresh)};
+            return null;
         });
-        System.out.printf("  the page's month (its draw, CSS and layout), median of 9: kept %.1f ms, built new %.1f ms%n", cost[0], cost[1]);
+        double[] cost = cost(g, SAMPLES, () -> {
+            double draw = bench.drawKept();
+            double[] p = bench.passes();
+            return draw + p[0] + p[1];
+        }, () -> {
+            double[] f = bench.showFresh();
+            bench.restoreKept();
+            return f[0] + f[1] + f[2];
+        });
+        System.out.printf("  the page's month (its draw, CSS and layout), median of %d: kept %.1f ms, built new %.1f ms%n", SAMPLES, cost[0], cost[1]);
         timed(cost[0], KEPT_MONTH_MS, "the kept month is within KEPT_MONTH_MS (" + KEPT_MONTH_MS + " ms)");
     }
 
     /** Section 10: what the kept chrome's month costs (the header and the rail), with the clock running at the third rung on the People tab. */
     static void chromeCost(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 10: what the kept chrome costs ---");
-        double[] cost = fx(() -> {
+        fx(() -> {
             bench.clock(true, null);
             bench.speed(3);
             bench.screen(KeptCheck.CHROME_SCREENS[0]);
             bench.drawChromeKept();
             bench.chromePasses();
-            warm(g, () -> {
-                bench.drawChromeKept();
-                bench.chromePasses();
-            }, () -> {
-                bench.showFreshChrome();
-                bench.restoreKeptChrome();
-            });
-            List<Double> kept = new ArrayList<>(), fresh = new ArrayList<>();
-            for (int i = 0; i < 9; i++) {
-                month(g);
-                double draw = bench.drawChromeKept();
-                double[] p = bench.chromePasses();
-                kept.add(draw + p[0] + p[1]);
-            }
-            // The same month built new: every node made again in the header and the rail, as the redraw was before UP2.
-            for (int i = 0; i < 9; i++) {
-                month(g);
-                double[] f = bench.showFreshChrome();
-                fresh.add(f[0] + f[1] + f[2]);
-                bench.restoreKeptChrome();
-            }
-            return new double[]{median(kept), median(fresh)};
+            return null;
         });
-        System.out.printf("  the chrome's month (its draw, CSS and layout), median of 9: kept %.1f ms, built new %.1f ms%n", cost[0], cost[1]);
+        // Built new: every node made again in the header and the rail, as the redraw was before UP2.
+        double[] cost = cost(g, SAMPLES, () -> {
+            double draw = bench.drawChromeKept();
+            double[] p = bench.chromePasses();
+            return draw + p[0] + p[1];
+        }, () -> {
+            double[] f = bench.showFreshChrome();
+            bench.restoreKeptChrome();
+            return f[0] + f[1] + f[2];
+        });
+        System.out.printf("  the chrome's month (its draw, CSS and layout), median of %d: kept %.1f ms, built new %.1f ms%n", SAMPLES, cost[0], cost[1]);
         timed(cost[0], KEPT_CHROME_MS, "the kept chrome's month is within KEPT_CHROME_MS (" + KEPT_CHROME_MS + " ms)");
     }
 
     /** Section 13: what the whole chrome costs kept, the header, the rail and the three panels, the city panel on its dashboard with its economy section open. */
     static void wholeChromeCost(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 13: what the whole chrome costs, kept ---");
-        double[] cost = fx(() -> {
+        fx(() -> {
             bench.cityMode(true, false);
             bench.sectionsAll(false);
             bench.section("econ", true);
@@ -346,71 +372,44 @@ public final class KeptTimingCheck {
             bench.drawPanelsKept();
             bench.chromePasses();
             bench.panelPasses();
-            warm(g, () -> {
-                bench.drawChromeKept();
-                bench.drawPanelsKept();
-                bench.chromePasses();
-                bench.panelPasses();
-            }, () -> {
-                bench.showFreshChrome();
-                bench.showFreshPanels();
-                bench.restoreKeptChrome();
-                bench.restoreKeptPanels();
-            });
-            List<Double> kept = new ArrayList<>(), fresh = new ArrayList<>();
-            for (int i = 0; i < 9; i++) {
-                month(g);
-                double draw = bench.drawChromeKept() + bench.drawPanelsKept();
-                double[] c = bench.chromePasses(), p = bench.panelPasses();
-                kept.add(draw + c[0] + c[1] + p[0] + p[1]);
-            }
-            // The same month built new: every node of the header, the rail and the three panels made again.
-            for (int i = 0; i < 9; i++) {
-                month(g);
-                double[] a = bench.showFreshChrome(), b = bench.showFreshPanels();
-                fresh.add(a[0] + a[1] + a[2] + b[0] + b[1] + b[2]);
-                bench.restoreKeptChrome();
-                bench.restoreKeptPanels();
-            }
-            return new double[]{median(kept), median(fresh)};
+            return null;
         });
-        System.out.printf("  the whole chrome's month (its draws, CSS and layout), median of 9: kept %.1f ms, built new %.1f ms%n", cost[0], cost[1]);
+        // Built new: every node of the header, the rail and the three panels made again.
+        double[] cost = cost(g, SAMPLES, () -> {
+            double draw = bench.drawChromeKept() + bench.drawPanelsKept();
+            double[] c = bench.chromePasses(), p = bench.panelPasses();
+            return draw + c[0] + c[1] + p[0] + p[1];
+        }, () -> {
+            double[] a = bench.showFreshChrome(), b = bench.showFreshPanels();
+            bench.restoreKeptChrome();
+            bench.restoreKeptPanels();
+            return a[0] + a[1] + a[2] + b[0] + b[1] + b[2];
+        });
+        System.out.printf("  the whole chrome's month (its draws, CSS and layout), median of %d: kept %.1f ms, built new %.1f ms%n", SAMPLES, cost[0], cost[1]);
         timed(cost[0], KEPT_ALL_CHROME_MS, "the whole kept chrome's month is within KEPT_ALL_CHROME_MS (" + KEPT_ALL_CHROME_MS + " ms)");
     }
 
     /** Section 20: what the kept City History month costs, against the same month built new. */
     static void historyCost(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 20: what the kept City History month costs ---");
-        double[] cost = fx(() -> {
+        fx(() -> {
             // The page as it opens: the first preset, the default range, nothing folded open.
             bench.historyPreset(0);
             bench.historyRange(ham.citybuildersim.ChartModel.DEFAULT_RANGE);
             bench.drawHistoryKept();
             for (int i = 0; i < 3; i++) bench.passes();
-            warm(g, () -> {
-                bench.drawHistoryKept();
-                bench.passes();
-            }, () -> {
-                bench.showFreshHistory();
-                bench.restoreKeptHistory();
-            });
-            List<Double> kept = new ArrayList<>(), fresh = new ArrayList<>();
-            for (int i = 0; i < 9; i++) {
-                month(g);
-                double draw = bench.drawHistoryKept();
-                double[] p = bench.passes();
-                kept.add(draw + p[0] + p[1]);
-            }
-            // The same month built new: a page made from nothing in the column, as the redraw was before KP1.
-            for (int i = 0; i < 9; i++) {
-                month(g);
-                double[] f = bench.showFreshHistory();
-                fresh.add(f[0] + f[1] + f[2]);
-                bench.restoreKeptHistory();
-            }
-            return new double[]{median(kept), median(fresh)};
+            return null;
         });
-        System.out.printf("  the page's month (its draw, CSS and layout), median of 9: kept %.1f ms, built new %.1f ms%n", cost[0], cost[1]);
+        double[] cost = cost(g, SAMPLES, () -> {
+            double draw = bench.drawHistoryKept();
+            double[] p = bench.passes();
+            return draw + p[0] + p[1];
+        }, () -> {
+            double[] f = bench.showFreshHistory();
+            bench.restoreKeptHistory();
+            return f[0] + f[1] + f[2];
+        });
+        System.out.printf("  the page's month (its draw, CSS and layout), median of %d: kept %.1f ms, built new %.1f ms%n", SAMPLES, cost[0], cost[1]);
         timed(cost[0], KEPT_HISTORY_MS, "the kept City History month is within KEPT_HISTORY_MS (" + KEPT_HISTORY_MS + " ms)");
     }
 
@@ -423,7 +422,8 @@ public final class KeptTimingCheck {
     }
 
     /**
-     * Sections 39 and 43: the kept month on Build's Overview and on a city category with two orders dialled up and a card pinned, and on
+     * Sections 39 and 43: the kept month on Build's Overview and on a city category with two orders dialled up and one's card and details open
+     * (UX7), in the panel they stand in, on Industry's every tile and, wide, its every row, and on
      * the construction page's Sites tab, with SITE_ROWS sites held on through the months as KeptCheck's 36 to 43 hold them.
      */
     static void kp3Cost(Game g, KeptBench bench) throws Exception {
@@ -433,21 +433,26 @@ public final class KeptTimingCheck {
         KeptCheck.keepSites(g);
         final String cat = BuildAdvice.HEALTHCARE;
         KeptBench.Page probe = fx(() -> bench.build("probe", cat, java.util.Map.of()));
+        fx(() -> { bench.narrow(true); return null; });
         List<String> names = fx(() -> {
             bench.home(probe);
             bench.drawKept(probe);
             bench.passes();
             return bench.buildCardNames();
         });
-        check("a city category has cards to dial an order on (" + names.size() + ")", names.size() >= 2);
+        check("a city category has tiles to order from (" + names.size() + ")", names.size() >= 2);
         if (names.size() >= 2) {
             final String first = names.get(0), second = names.get(1);
             KeptBench.Page overview = fx(() -> bench.build("the Build Overview", BuildAdvice.OVERVIEW, java.util.Map.of()));
-            KeptBench.Page ordered = fx(() -> bench.build("Build, " + cat + ", orders dialled up, a card pinned", cat,
+            KeptBench.Page ordered = fx(() -> bench.build("Build, " + cat + ", orders dialled up, a card and its details open", cat,
                     java.util.Map.of(first, 3L, second, 2L), java.util.Set.of(first)));
             pageCost(g, bench, overview, 39, KEPT_BUILD_MS, "KEPT_BUILD_MS");
             pageCost(g, bench, ordered, 39, KEPT_BUILD_MS, "KEPT_BUILD_MS");
         }
+        KeptBench.Page industry = fx(() -> bench.build("Build, " + BuildAdvice.INDUSTRY + ", every family open", BuildAdvice.INDUSTRY, java.util.Map.of()));
+        pageCost(g, bench, industry, 39, KEPT_BUILD_MARKET_MS, "KEPT_BUILD_MARKET_MS");
+        fx(() -> { bench.narrow(false); return null; });
+        pageCost(g, bench, fx(() -> bench.build("Build, " + BuildAdvice.INDUSTRY + ", wide", BuildAdvice.INDUSTRY, java.util.Map.of())), 39, KEPT_BUILD_MARKET_MS, "KEPT_BUILD_MARKET_MS");
         pageCost(g, bench, fx(bench::construction), 43, KEPT_CONSTRUCTION_MS, "KEPT_CONSTRUCTION_MS");
         KeptCheck.stopSites();
     }
@@ -586,7 +591,7 @@ public final class KeptTimingCheck {
         });
         KeptBench.Page heavy = heaviest(bench, "the fund", fundPages);
         for (KeptBench.Page p : List.of(fundPages.get(1), fundPages.get(2))) {
-            pageCost(g, bench, p, 68, KEPT_FUND_MS, "KEPT_FUND_MS", 5);
+            pageCost(g, bench, p, 68, KEPT_FUND_MS, "KEPT_FUND_MS", FUND_SAMPLES);
         }
         check("the fund's heaviest page is Search or Activity, the two costed (" + heavy.name() + ")", heavy == fundPages.get(1) || heavy == fundPages.get(2));
         fx(() -> {
@@ -641,42 +646,58 @@ public final class KeptTimingCheck {
         });
     }
 
+    /** How many of the pages are still held, the collector run over them: those with a top node of their own that is (a node a page shares with one before it, the window's and no draw's, is counted once). */
+    private static int held(List<List<WeakReference<Object>>> pages) {
+        System.gc();
+        Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        int held = 0;
+        for (List<WeakReference<Object>> page : pages) {
+            boolean one = false;
+            for (WeakReference<Object> top : page) {
+                Object node = top.get();
+                one |= node != null && seen.add(node);
+            }
+            if (one) held++;
+        }
+        return held;
+    }
+
     /** Section n: what the kept month on the page's home costs, against the same month built new. */
     static void pageCost(Game g, KeptBench bench, KeptBench.Page page, int n, double budget, String dial) throws Exception {
-        pageCost(g, bench, page, n, budget, dial, 9);
+        pageCost(g, bench, page, n, budget, dial, SAMPLES);
     }
 
     /** ...the median of `samples` months, also used to calibrate the fund's two list pages. */
     static void pageCost(Game g, KeptBench bench, KeptBench.Page page, int n, double budget, String dial, int samples) throws Exception {
         System.out.println("\n--- " + n + ": what the kept month on " + page.name() + " costs ---");
-        double[] cost = fx(() -> {
+        fx(() -> {
             bench.home(page);
             bench.drawKept(page);
             for (int i = 0; i < 3; i++) bench.passes();
-            warm(g, () -> {
-                bench.drawKept(page);
-                bench.passes();
-            }, () -> {
-                bench.showFresh(page);
-                bench.restoreKeptPage();
-            });
-            List<Double> kept = new ArrayList<>(), fresh = new ArrayList<>();
-            for (int i = 0; i < samples; i++) {
-                month(g);
-                double draw = bench.drawKept(page);
-                double[] p = bench.passes();
-                kept.add(draw + p[0] + p[1]);
-            }
-            // The same month built new: a page made from nothing in the column, as the redraw was before KP2.
-            for (int i = 0; i < samples; i++) {
-                month(g);
-                double[] f = bench.showFresh(page);
-                fresh.add(f[0] + f[1] + f[2]);
-                bench.restoreKeptPage();
-            }
-            return new double[]{median(kept), median(fresh)};
+            return null;
+        });
+        List<List<WeakReference<Object>>> freshPages = new ArrayList<>();
+        double[] cost = cost(g, samples, () -> {
+            double draw = bench.drawKept(page);
+            double[] p = bench.passes();
+            return draw + p[0] + p[1];
+        }, () -> {
+            double[] f = bench.showFresh(page);
+            List<WeakReference<Object>> tops = new ArrayList<>();
+            for (Object top : bench.pageTop()) tops.add(new WeakReference<>(top));
+            freshPages.add(tops);
+            bench.restoreKeptPage();
+            return f[0] + f[1] + f[2];
         });
         System.out.printf("  the page's month (its draw, CSS and layout), median of %d: kept %.1f ms, built new %.1f ms%n", samples, cost[0], cost[1]);
+        long left = System.nanoTime(), counted = left, until = left + HELD_SECONDS * 1_000_000_000L;
+        int held = fx(() -> held(freshPages));
+        while (held > FRESH_HELD && counted < until) {
+            Thread.sleep(100);
+            held = fx(() -> held(freshPages));
+            counted = System.nanoTime();
+        }
+        check(String.format("...and its %d pages built new were let go as it went (%d held, %.1f s after)", WARM_MONTHS + samples, held, (counted - left) / 1e9), held <= FRESH_HELD);
         timed(cost[0], budget, "the kept month on " + page.name() + " is within " + dial + " (" + budget + " ms)");
     }
 }

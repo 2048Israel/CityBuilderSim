@@ -1,6 +1,6 @@
 # CellSpread.java - 64 lines · 7 methods · 4 constants · model
 
-`ham/citybuildersim/CellSpread.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CellSpread.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Closed forms for the amounts among a cell's holders (HC1).
 > WHY: a cell average cannot say who has a thin buffer or a large balance.
@@ -8,7 +8,7 @@
 
 **Uses:** [BusinessDebtManager](BusinessDebtManager.md) (4)
 
-**Used by (6):** [CardCheck](CardCheck.md), [DebtStatistics](DebtStatistics.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [HealthCheck](HealthCheck.md), [Household](Household.md), [OutsideCheck](OutsideCheck.md)
+**Used by (9):** [CardCheck](CardCheck.md), [DebtStatistics](DebtStatistics.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [HealthCheck](HealthCheck.md), [HomeLoan](HomeLoan.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [Household](Household.md), [OutsideCheck](OutsideCheck.md)
 
 ## Constants
 

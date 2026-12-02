@@ -1,6 +1,6 @@
-# HomeFuel.java - 171 lines · 20 methods · 2 constants · model
+# HomeFuel.java - 162 lines · 19 methods · 2 constants · model
 
-`ham/citybuildersim/HomeFuel.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HomeFuel.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The homes' lamp oil and coal: what the households that light with a lamp and heat with a stove ask of the shops each month, as two shares of the homes.
 > 
@@ -57,7 +57,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 134 | **type** `public final class HomeFuel` | The homes' lamp oil and coal: what the households that light with a lamp and heat with a stove ask of the shops each month, as two shares of the homes. |
+| 38 | 125 | **type** `public final class HomeFuel` | The homes' lamp oil and coal: what the households that light with a lamp and heat with a stove ask of the shops each month, as two shares of the homes. |
 | 64 | 3 | `public void setLampShare(double s)` | Sets the lamp share, clamped to [0, 1] (not a number reads 0). |
 | 69 | 3 | `public void setCoalShare(double s)` | Sets the coal share, clamped to [0, 1] (not a number reads 0). |
 | 73 | 1 | `public double getLampShare()` |  |
@@ -73,9 +73,8 @@
 | 121 | 1 | `public double getBill()` | ...what the households were charged for both: the shop's two sales' values. |
 | 124 | 1 | `public double getCost()` | ...what Retail paid for them at wholesale, the city's refiners and mines and the world together. |
 | 127 | 1 | `public double getImported()` | ...and of that cost what Retail paid the world: its import. |
-| 133 | 4 | `void reset()` | Both shares and the held sale back to 0, as a new city has them (Game.buildWorld()): this object outlives the city, and a share the last city (founded the 1900 way, R0e) set must not burn lamp oil in the next, nor its... |
-| 143 | 3 | `double[] heldSale()` | The held sale as six numbers {homes, litres, tonnes, bill, cost, imported}, a fresh array, for the save: null when no sale is held (hasSale() false), so a month that struck nothing writes nothing. |
-| 151 | 9 | `void restoreSale(double[] v)` | Puts back a sale from heldSale(), as a load does. |
-| 161 | 3 | `private static double finite(double d)` |  |
-| 166 | 5 | `void redenominate(double scale)` | The held sale, divided into the new unit in a currency reform (Game.redenominate()), as the drivers' fuel is. |
+| 134 | 3 | `double[] heldSale()` | The held sale as six numbers {homes, litres, tonnes, bill, cost, imported}, a fresh array, for the save: null when no sale is held (hasSale() false), so a month that struck nothing writes nothing. |
+| 142 | 9 | `void restoreSale(double[] v)` | Puts back a sale from heldSale(), as a load does. |
+| 152 | 3 | `private static double finite(double d)` |  |
+| 157 | 5 | `void redenominate(double scale)` | The held sale, divided into the new unit in a currency reform (Game.redenominate()), as the drivers' fuel is. |
 

@@ -1,6 +1,6 @@
 # RefineryViewCheck.java - 632 lines · 23 methods · 6 constants · harnesses
 
-`ham/citybuildersim/RefineryViewCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/RefineryViewCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The refinery's pictogram (0.7.95, batch O11; docs/studies/spec-oil.md 2.12):
 > RefineryView's figures and its picture, held to the model's own reads in
@@ -51,7 +51,7 @@
 
 **Uses:** [RefineryView](RefineryView.md) (126), [Good](Good.md) (24), [Game](Game.md) (16), [Refining](Refining.md) (11), [RefineryFlow](RefineryFlow.md) (10), [GameFiles](GameFiles.md) (6), [Sector](Sector.md) (6), [BuildingManager](BuildingManager.md) (4), [Deposit](Deposit.md) (4), [Sectors](Sectors.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [SpreadPlanner](SpreadPlanner.md) (2), [Freight](Freight.md) (2), [Founding](Founding.md) (1), [LandManager](LandManager.md) (1), [Resource](Resource.md) (1), [LongPlaytest](LongPlaytest.md) (1), [Oil](Oil.md) (1), [Trade](Trade.md) (1), [Retail](Retail.md) (1)
 
-**Used by (2):** [KeptCheck](KeptCheck.md), [OilViewCheck](OilViewCheck.md)
+**Used by (3):** [KeptCheck](KeptCheck.md), [OilViewCheck](OilViewCheck.md), [PowerDrawCheck](PowerDrawCheck.md)
 
 ## Sections
 

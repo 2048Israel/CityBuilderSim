@@ -1,11 +1,14 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Founding;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.GameFiles;
 import ham.citybuildersim.GamePrefs;
 import ham.citybuildersim.LongPlaytest;
 import ham.citybuildersim.MiniMapFrame;
 import ham.citybuildersim.Sector;
+import ham.citybuildersim.SocialSecurity;
+import ham.citybuildersim.Unemployment;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -44,7 +47,8 @@ import java.util.concurrent.Callable;
  *        -Dcbs.earth=C:/.../data/earth-2.bin -Dcbs.world=C:/.../data/world-1.bin \
  *        ham.citybuildersim.ui.PagePictures FOLDER SLOT MONTHS OUT [PREFIX...]
  * </pre>
- * FOLDER "playtest" grows the playtest's city to month SLOT instead (openPlaytest), then plays MONTHS more.
+ * FOLDER "playtest" grows the playtest's city to month SLOT instead (openPlaytest), then plays MONTHS more;
+ * "founding" (FO2) founds a city through the window and leaves its opening policies up (with SLOT and MONTHS 0).
  * Otherwise FOLDER holds a copy of slot-NN.json, slot-NN-history.json and slot-NN-map.bin (copied there by hand, never
  * the saves folder itself); the tool copies them again into a {@link GameFiles#scratch} folder and loads that,
  * so neither the player's slots nor FOLDER is written. It plays MONTHS months (0 for the city as saved),
@@ -57,28 +61,44 @@ public final class PagePictures {
 
     private PagePictures() { }
 
-    /** The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief). */
-    static final int WIDTH = 1920, HEIGHT = 1080;
+    /** The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief), or the laptop's by -Dpictures.width and -Dpictures.height (UX3). */
+    static final int WIDTH = Integer.getInteger("pictures.width", 1920), HEIGHT = Integer.getInteger("pictures.height", 1080);
 
     /** How long a page is left after it opens before it is drawn: the layout's pulses, and any fade (ms). */
     static final int SETTLE_MS = 400;
 
-    /** ...and a page with the map on it: MapView paints its tiles a few a frame, from the middle out (ms). */
+    /** ...and a page with the map on it - the city's since UX2, its map the ground - : MapView paints its tiles a few a frame, from the middle out (ms). */
     static final int MAP_SETTLE_MS = 4000;
+
+    /**
+     * ...and then, at most, until the map's work is done (ms): its one worker idle and no frame drawn, MAP_STILL_POLLS
+     * looks running. WHY (UX2, 2026-11-29): the playtest's city at month 2,400 draws its plans on the worker for longer than
+     * MAP_SETTLE_MS, so its map pictures showed holes of bare grid, main's land office map among them.
+     */
+    static final int MAP_WAIT_MS = 180_000;
+
+    /** How often the map's work is looked at while a picture waits for it (ms). */
+    static final int MAP_POLL_MS = 250;
+
+    /** The looks in a row that find the map's worker idle and its frames unmoved before its picture is drawn. */
+    static final int MAP_STILL_POLLS = 4;
 
     /** One page of the walk: its file name and the hand that opens it, run on the FX thread. */
     public record Page(String name, Runnable open) { }
 
     /**
-     * Every rail page and its sub-pages, in rail order: the city as it lands, the map over the window, then
+     * Every rail page and its sub-pages, in rail order: the city as it lands - its map, the ground, since UX2 - the land
+     * office's map with its head (over the window until UX2), then
      * each rail tab's home and the sub-pages its chips open. Each opener lands the page as the player's
      * click does (pressRail, then the screen's own open method), so the pages are the window's, not copies.
      */
     public static List<Page> pages(UserInterface ui, Game g) {
         List<Page> out = new ArrayList<>();
-        out.add(new Page("city", () -> ui.pressRail("build")));
-        out.add(new Page("city-drawer", () -> { ui.pressRail("build"); ui.drawerOpen = true; ui.redraw(); }));
-        out.add(new Page("city-inbox", () -> { ui.drawerOpen = false; ui.inboxOpen = true; ui.redraw(); }));
+        // (UX2) the city opens on its map, no page over it (Frame.showGround()), and the inbox lies over the map; (UX3) the first mark of the alert row opened, and the whole list "+N" opens.
+        out.add(new Page("city", () -> ui.frame.showGround()));
+        out.add(new Page("city-alert", () -> { ui.frame.showGround(); ui.alertsScreen.openFirst(); }));
+        out.add(new Page("city-alerts", () -> { ui.frame.showGround(); ui.alertsScreen.openList(); }));
+        out.add(new Page("city-inbox", () -> { ui.frame.showGround(); ui.inboxOpen = true; ui.redraw(); }));
         out.add(new Page("map", () -> { ui.inboxOpen = false; ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
 
         for (String c : KeptBench.buildPages()) {
@@ -91,6 +111,9 @@ public final class PagePictures {
             out.add(new Page("construction-" + slug(t), () -> { ui.pressRail("build"); ui.constructionScreen.showTab(t); }));
         }
         out.add(new Page("land", () -> ui.pressRail("land")));
+        // The funding page for the best five (the office itself where the city can pay them) and the page for when the city fell short (UX9).
+        out.add(new Page("land-funding", () -> { ui.pressRail("land"); ui.landScreen.showLandFunding(g.nextLandParcels(5)); }));
+        out.add(new Page("land-short", () -> { ui.pressRail("land"); ui.landScreen.showFellShort("bond", 2, 5); }));
         out.add(new Page("people", () -> ui.pressRail("population")));
         out.add(new Page("people-household", () -> { ui.pressRail("population"); ui.peopleScreen.showHouseholdMenu(); }));
         for (String[] sp : KeptBench.servicesPages()) {
@@ -118,7 +141,16 @@ public final class PagePictures {
                         () -> { ui.pressRail("finances"); ui.financesScreen.open(a, p, null); }));
             }
         }
-        out.add(new Page("bank", () -> ui.pressRail("bank")));
+        // (UX15) the borrow screen on an ask - a month's spending, its preset pressed - in the panel with its quote docked, with More open, wide, and the ticket over the map.
+        out.add(new Page("finances-borrow-asked", () -> { borrowAsked(ui, false); ui.financesScreen.open("Borrow", "At home", null); }));
+        out.add(new Page("finances-borrow-more", () -> { borrowAsked(ui, true); ui.financesScreen.open("Borrow", "At home", null); }));
+        out.add(new Page("finances-borrow-wide", () -> { borrowAsked(ui, true); ui.financesScreen.open("Borrow", "At home", null); ui.frame.widen(true); }));
+        out.add(new Page("finances-borrow-abroad-asked", () -> {
+            borrowAsked(ui, false);
+            ui.financesScreen.open("Borrow", "Abroad", null);
+        }));
+        out.add(new Page("finances-borrow-ticket", () -> { borrowAsked(ui, false); ui.openBorrowTicket(); }));
+        out.add(new Page("bank", () -> { borrowNothing(ui.financesScreen); ui.pressRail("bank"); }));
         out.add(new Page("bank-commercial", () -> { ui.pressRail("bank"); ui.bankScreen.openOverview(); }));
         for (String p : KeptBench.bankPages()) {
             out.add(new Page("bank-commercial-" + slug(p), () -> { ui.pressRail("bank"); ui.bankScreen.openPage(p); }));
@@ -137,13 +169,73 @@ public final class PagePictures {
         }
         out.add(new Page("history", () -> ui.pressRail("reports")));
         out.add(new Page("rankings", () -> ui.pressRail("rankings")));
+        // (UX11) What opens under Finances' areas: a line of the book, closing one, a security of the fund.
+        out.add(new Page("finances-line", () -> { ui.pressRail("finances"); if (!g.getDebtManager().getDebt().isEmpty()) ui.financesScreen.openLine(longest(g)); }));
+        out.add(new Page("finances-close", () -> { ui.pressRail("finances"); if (!g.getDebtManager().getDebt().isEmpty()) ui.financesScreen.openClose(longest(g)); }));
+        out.add(new Page("finances-security", () -> {
+            ui.pressRail("finances");
+            ui.financesScreen.open(FundScreen.AREA, "Portfolio", null);
+            List<FundScreen.Holding> held = FundScreen.holdings(g);
+            if (!held.isEmpty()) ui.financesScreen.fundScreen.openSecurity(held.get(0).key());
+        }));
+        // (UX10) The pages drawn in the panel, again with Wide pressed: both forms are the window's. They stand here so no other page's number moves.
+        for (Page p : List.copyOf(out)) {
+            if (PANEL_PAGES.stream().anyMatch(t -> p.name().equals(t) || p.name().startsWith(t + "-")) && !p.name().startsWith("finances-borrow")) {
+                out.add(new Page(p.name() + "-wide", () -> { p.open().run(); ui.frame.widen(true); }));
+            }
+        }
         // The map alone, the whole window, as Follow's cinematic mode draws it (no header, rail or legend): the ground the mockups are drawn on.
         out.add(new Page("map-ground", () -> { ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); ui.replayCinematic(true); }));
+        // (UX5) The map's hooks: a building's card open on the ground, a business's works lit from its books, and lit beside them in the panel.
+        out.add(new Page("map-card", () -> MapBench.pictureCard(ui, g)));
+        out.add(new Page("map-lit", () -> MapBench.pictureLit(ui, g)));
+        out.add(new Page("map-panel", () -> MapBench.picturePanel(ui, g)));
+        // The opening policies (FO2), a founding's popup: last, so that no other page's number moves with them.
+        for (String p : OpeningPolicies.PAGES) {
+            out.add(new Page("opening-" + slug(p), () -> { ui.replayCinematic(false); ui.openingPolicies.show(); ui.openingPolicies.open(p); }));
+        }
+        out.add(new Page("opening-staged", () -> {
+            ui.openingPolicies.show();
+            ui.policyScreen.stage("contrib", SocialSecurity.DEFAULT_CONTRIBUTION_RATE);
+            ui.policyScreen.stage("pension", SocialSecurity.DEFAULT_PENSION_REPLACEMENT);
+            ui.policyScreen.stage("eiPremium", Unemployment.DEFAULT_PREMIUM_RATE);
+            ui.policyScreen.stage("eiBenefit", Unemployment.DEFAULT_BENEFIT_RATE);
+            ui.policyScreen.stage("foodAssistance", .5);
+            ui.policyScreen.stage(PolicyScreen.subsidyKey(g.getSectors().all().get(0)), 1);
+            ui.redraw();
+        }));
         for (int i = 0; i < out.size(); i++) {
             Page p = out.get(i);
             out.set(i, new Page(String.format("%03d-%s", i, p.name()), p.open()));
         }
         return out;
+    }
+
+    /** The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. */
+    static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government", "finances");
+
+    /** The line of the city's paper with the longest to run: the one a page of its own says most of. */
+    private static ham.citybuildersim.Debt longest(Game g) {
+        ham.citybuildersim.Debt longest = null;
+        for (ham.citybuildersim.Debt d : g.getDebtManager().getDebt()) if (longest == null || d.getMaturityMonth() > longest.getMaturityMonth()) longest = d;
+        return longest;
+    }
+
+    /** The borrow screen at its opening choices, nothing asked and More folded. */
+    private static void borrowNothing(FinancesScreen fin) {
+        fin.borrowScreen.leaveCity();
+        fin.borrowMore = false;
+    }
+
+    /** The borrow screen at its opening choices but for a month's spending asked, More open or folded. */
+    private static void borrowAsked(UserInterface ui, boolean more) {
+        ui.pressRail("finances");
+        FinancesScreen fin = ui.financesScreen;
+        borrowNothing(fin);
+        fin.borrowMore = more;
+        for (ham.citybuildersim.Borrowing.Preset p : ham.citybuildersim.Borrowing.presets(ui.game, fin.borrowScreen.ask())) {
+            if ("month".equals(p.key())) fin.borrowScreen.press(p);
+        }
     }
 
     /** A Policy area's pages, in its chip strip's order. */
@@ -242,6 +334,15 @@ public final class PagePictures {
         openWindow();
     }
 
+    /** ...or, with FOLDER "founding" (FO2), no city: the window founds one on the defaults, as Found does, and its opening policies come up. */
+    static void openFounding() throws Exception {
+        GameFiles files = GameFiles.scratch("pictures");
+        prefsFor(files);
+        fx(() -> { g = new Game(files); return null; });
+        openWindow(false);
+        fx(() -> { ui.foundCity(Founding.defaults()); return null; });
+    }
+
     /** The window reads its preferences from the city's folder: not full-screen. */
     private static void prefsFor(GameFiles files) {
         GamePrefs prefs = GamePrefs.load(files);
@@ -252,6 +353,11 @@ public final class PagePictures {
 
     /** The game's own window on the city {@link #g}, at 1920x1080. */
     private static void openWindow() throws Exception {
+        openWindow(true);
+    }
+
+    /** ...or at its main menu, with no city open. */
+    private static void openWindow(boolean city) throws Exception {
         fx(() -> {
             ui = new UserInterface(g);
             stage = new Stage();
@@ -261,15 +367,36 @@ public final class PagePictures {
             stage.setMaximized(false);
             stage.setWidth(WIDTH);
             stage.setHeight(HEIGHT);
-            call(ui, "anotherCity");
-            call(ui, "openCity");
+            if (city) {
+                call(ui, "anotherCity");
+                call(ui, "openCity");
+            }
             return null;
         });
     }
 
+    /** Waits, up to MAP_WAIT_MS, for the map's work to be done: MapView.WORKER with nothing queued or running, and the map's frame
+     *  count unmoved (a plan or a node come back is drawn the frame after), MAP_STILL_POLLS looks in a row. */
+    private static void settleMap() throws Exception {
+        long until = System.currentTimeMillis() + MAP_WAIT_MS, last = Long.MIN_VALUE;
+        int still = 0;
+        while (still < MAP_STILL_POLLS && System.currentTimeMillis() < until) {
+            Thread.sleep(MAP_POLL_MS);
+            long frames = fx(() -> ui.landScreen.mapView() == null ? -1L : ui.landScreen.mapView().framesDrawn());
+            boolean idle = MapView.WORKER.getQueue().isEmpty() && MapView.WORKER.getActiveCount() == 0;
+            still = idle && frames == last ? still + 1 : 0;
+            last = frames;
+        }
+    }
+
     /** The window as it shows now, as a PNG; and, where the page's own scroller holds more, its whole content. */
     static void shoot(String name, File dir) throws Exception {
-        Thread.sleep(name.contains("map") || name.contains("land") ? MAP_SETTLE_MS : SETTLE_MS);
+        // The city's pages by the name past its number ("000-city"): UX2's startsWith("city") on the whole name never held, so
+        // the ground was drawn SETTLE_MS after the load, a tile or two of its map painted (the desk chat, 2026-11-29).
+        String bare = name.substring(name.indexOf('-') + 1);
+        boolean map = bare.startsWith("city") || bare.contains("map") || bare.contains("land");
+        Thread.sleep(map ? MAP_SETTLE_MS : SETTLE_MS);
+        if (map) settleMap();
         fx(() -> {
             Scene sc = scene(ui);
             sc.getRoot().applyCss();
@@ -283,18 +410,24 @@ public final class PagePictures {
         });
     }
 
-    /** The largest scroller on show: the page's own. */
+    /** The largest scroller on show: the page's own. On show is every ancestor shown too (UX2: the sheet hides the page's scroller on the map). */
     static ScrollPane pageScroller(Node root) {
         List<ScrollPane> all = new ArrayList<>();
         collect(root, all);
         ScrollPane best = null;
         double area = 0;
         for (ScrollPane sp : all) {
-            if (!sp.isVisible() || sp.getContent() == null || sp.getScene() == null) continue;
+            if (!shown(sp) || sp.getContent() == null || sp.getScene() == null) continue;
             double a = sp.getWidth() * sp.getHeight();
             if (a > area) { area = a; best = sp; }
         }
         return best;
+    }
+
+    /** Whether a node and every node above it are visible: what the window draws. */
+    static boolean shown(Node n) {
+        for (Node at = n; at != null; at = at.getParent()) if (!at.isVisible()) return false;
+        return true;
     }
 
     static void collect(Node n, List<ScrollPane> out) {
@@ -322,14 +455,16 @@ public final class PagePictures {
             System.exit(1);
         }
         boolean playtest = args[0].equals("playtest");
-        Path folder = playtest ? null : Path.of(args[0]);
-        int slot = playtest ? 0 : Integer.parseInt(args[1]);
+        boolean founding = args[0].equals("founding");
+        Path folder = playtest || founding ? null : Path.of(args[0]);
+        int slot = playtest || founding ? 0 : Integer.parseInt(args[1]);
         int months = Integer.parseInt(args[2]);
         File dir = new File(args[3]);
         dir.mkdirs();
         List<String> only = List.of(args).subList(4, args.length);
         try {
             if (playtest) openPlaytest(Integer.parseInt(args[1]));
+            else if (founding) openFounding();
             else openCopy(folder, slot);
             System.out.println("loaded month " + fx(() -> g.getMonth()));
             for (int i = 0; i < months; i++) fx(() -> { g.toggleNextMonth(); return null; });

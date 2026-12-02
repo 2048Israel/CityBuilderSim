@@ -2197,6 +2197,20 @@ public class ForeignAccounts {
     /** ...and the mark a figure in it is written with ("€"), in the vault's order: the same marks the trade screen prints (CD8: the decision log names the money a piece is sold in by it); gold's is ISO's code with a space, as the franc's. */
     public static final String[] MONEY_MARK = {"US$", "€", "¥", "£", "CN¥", "C$", "A$", "CHF ", "XAU "};
 
+    /**
+     * The mark a page writes money k with (UX8): MONEY_MARK's, unless that is the
+     * very sign the city writes its own money with (a Guilder signed "€"), when it
+     * is the money's code ("EUR 2.6M"), and its name where the sign is the code.
+     */
+    public static String markOf(int k) { return markOf(k, Currency.writing()); }
+
+    /** ...as a city of this money writes it: what a line the city keeps is marked with, whichever city the window shows. */
+    public static String markOf(int k, Currency ours) {
+        String mark = MONEY_MARK[k], own = ours.symbol();
+        if (!mark.trim().equals(own)) return mark;
+        return codeOf(k).equals(own) ? MONEY_NAME[k].replaceFirst("^the ", "") + " " : codeOf(k) + " ";
+    }
+
     /** Which of the vault's moneys a code is (the eight, "XAU" the ninth), or -1 for a code that is none of them (or null). */
     public static int moneyIndex(String code) { return code == null ? -1 : CODES.indexOf(code); }
 
@@ -3101,6 +3115,18 @@ public class ForeignAccounts {
         landUsdOpen = landVaultUsdOpen = landLocalOpen = landVaultLocalOpen = 0;
     }
 
+    /** The month in progress, for the save (LPM1): a plot bought by hand before a press is struck after a load as it would have been. */
+    double[] landMonthForSave() { return new double[] { landUsdOpen, landVaultUsdOpen, landLocalOpen, landVaultLocalOpen }; }
+
+    /** ...and back; a save from before it has no month in progress. */
+    void restoreLandMonth(double[] saved) {
+        if (saved == null || saved.length < 4) return;
+        landUsdOpen = Math.max(0, saved[0]);
+        landVaultUsdOpen = Math.max(0, saved[1]);
+        landLocalOpen = Math.max(0, saved[2]);
+        landVaultLocalOpen = Math.max(0, saved[3]);
+    }
+
     /** Dollars paid for land in the month last struck, both ways. */
     public double getLandUsdThisMonth()          { return landUsd; }
     /** ...of which out of the vault. */
@@ -3237,6 +3263,9 @@ public class ForeignAccounts {
 
     /** True once the month's flows are the month's - a month taken since the founding, or a load of a save that carried them - and not nothing. */
     public boolean isMonthCounted() { return monthCounted; }
+
+    /** No month has been counted: a city still in its founding month (HBS1), whatever flows its save wrote. */
+    void forgetMonth() { monthCounted = false; }
 
     /** Exports less imports since founding: the record on trade alone, without the income or the capital. */
     public double getLifetimeTradeBalance() { return lifetimeExports - lifetimeImports; }
@@ -3410,10 +3439,9 @@ public class ForeignAccounts {
                  * struck - both ways, and out of the vault - and the same
                  * since founding. The month is the one the Exchange page and
                  * the Government tab show between two presses. The month in
-                 * progress is NOT carried: the budget's own land line
-                 * (LandManager's month) is cleared on load, and the dollars
-                 * follow it so the two cannot disagree. An older save reads
-                 * as land never bought in dollars.
+                 * progress is the save's landMonth (LPM1), with the budget's own
+                 * land line (LandManager's month), so the two cannot disagree.
+                 * An older save reads as land never bought in dollars.
                  */
                 landUsd, landVaultUsd, landUsdLifetime, landVaultUsdLifetime,
                 // ...and the vault's part at its local price, slot 35, and

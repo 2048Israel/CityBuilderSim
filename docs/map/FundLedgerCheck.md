@@ -1,6 +1,6 @@
-# FundLedgerCheck.java - 1,186 lines · 28 methods · 2 constants · harnesses
+# FundLedgerCheck.java - 1,253 lines · 30 methods · 2 constants · harnesses
 
-`ham/citybuildersim/FundLedgerCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FundLedgerCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Proves the city's fund's cost basis (FundLedger, 0.7.39): average cost, what sales, maturities, write-downs and a rescue realize, income apart, through a split, a reform and a save, and that the ledger and the fund's own counters tell one story over a played run. Not part of the game.
 > 
@@ -25,7 +25,9 @@
 >   3. Bonds: a coupon is income, not cost; a default at
 >      BusinessDebtManager.BOND_LOSS_GIVEN_DEFAULT realizes that share of the
 >      cost; a write-down that keeps the whole face realizes nothing; a
->      maturity realizes the face less the cost.
+>      maturity realizes the face less the cost. A lot written to dust keeps
+>      the month it closed in at its issuer's later defaults, with every
+>      money figure and no row; bought again, it is written down as any other.
 >   4. A split at Exchange.SPLIT_AT: the cost stands and the average a share
 >      falls by the factor. A reform: every money figure in the ledger by
 >      the reform's scale, share counts not.
@@ -60,7 +62,7 @@
 > desk's inventory handed away before the sections that play a step on a rule's bid (handCopy()), the seller
 > on every book, the split's trigger sized from the wage at the month it is traded.
 
-**Uses:** [Exchange](Exchange.md) (68), [FundLedger](FundLedger.md) (66), [OrderBook](OrderBook.md) (65), [TreasuryFund](TreasuryFund.md) (44), [Equity](Equity.md) (41), [Game](Game.md) (39), [FundView](FundView.md) (16), [BondMarket](BondMarket.md) (12), [Household](Household.md) (8), [FundCheck](FundCheck.md) (5), [ShortSellingCheck](ShortSellingCheck.md) (4), [CorporateBond](CorporateBond.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [GameFiles](GameFiles.md) (2), [Bank](Bank.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [EconomyManager](EconomyManager.md) (1)
+**Uses:** [FundLedger](FundLedger.md) (72), [Exchange](Exchange.md) (68), [OrderBook](OrderBook.md) (67), [TreasuryFund](TreasuryFund.md) (46), [Equity](Equity.md) (41), [Game](Game.md) (39), [BondMarket](BondMarket.md) (18), [FundView](FundView.md) (16), [Household](Household.md) (8), [FundCheck](FundCheck.md) (5), [CorporateBond](CorporateBond.md) (5), [ShortSellingCheck](ShortSellingCheck.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (2), [GameFiles](GameFiles.md) (2), [Bank](Bank.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [EconomyManager](EconomyManager.md) (1), [Sectors](Sectors.md) (1)
 
 **Used by (2):** [CapitalGainsCheck](CapitalGainsCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md)
 
@@ -68,99 +70,107 @@
 
 | line | section |
 |---:|---|
-| 161 | · the city |
-| 236 | 1. average cost |
-| 288 | 2. the books |
-| 387 | 3. bonds |
-| 547 | 4. a split, and a reform |
-| 603 | 5. the save |
-| 771 | 6 and 7. the identity, and by kind |
-| 854 | 8. the hand |
+| 163 | · the city |
+| 239 | 1. average cost |
+| 291 | 2. the books |
+| 390 | 3. bonds |
+| 550 | 3b. a closed lot keeps its month |
+| 614 | 4. a split, and a reform |
+| 670 | 5. the save |
+| 838 | 6 and 7. the identity, and by kind |
+| 921 | 8. the hand |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 106 | `FundLedgerCheck.FOUNDING_MONTHS` | `72` | The months the fixture town is played before it is saved: a stage of the founding, never a month picked because the town's path passes at it (PK1). |
-| 112 | `FundLedgerCheck.HOUSEHOLD_HOLDING` | `2 * TreasuryFund.OWNERSHIP_LIMIT` | The share of the company the sections trade in, and of the bank, that the base hands the households: twice the fund's cap on a company, so the households can sell the fund the whole of the room under it (section 8's f... |
+| 108 | `FundLedgerCheck.FOUNDING_MONTHS` | `72` | The months the fixture town is played before it is saved: a stage of the founding, never a month picked because the town's path passes at it (PK1). |
+| 114 | `FundLedgerCheck.HOUSEHOLD_HOLDING` | `2 * TreasuryFund.OWNERSHIP_LIMIT` | The share of the company the sections trade in, and of the bank, that the base hands the households: twice the fund's cap on a company, so the households can sell the fund the whole of the room under it (section 8's f... |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 70 | `static int fails` |  |
-| 71 | `static PrintStream out` |  |
-| 72 | `static PrintStream quiet` |  |
-| 103 | `static GameFiles files` |  |
-| 109 | `static Game.BuildResult bankBuilt` | What the founding's order for the bank answered: the fixture fails if it was not a built bank. |
+| 72 | `static int fails` |  |
+| 73 | `static PrintStream out` |  |
+| 74 | `static PrintStream quiet` |  |
+| 105 | `static GameFiles files` |  |
+| 111 | `static Game.BuildResult bankBuilt` | What the founding's order for the bank answered: the fixture fails if it was not a built bank. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 68 | 1119 | **type** `public class FundLedgerCheck` | Proves the city's fund's cost basis (FundLedger, 0.7.39): average cost, what sales, maturities, write-downs and a rescue realize, income apart, through a split, a reform and a save, and that the ledger and the fund's ... |
-| 74 | 4 | `static void check(String label, boolean ok)` |  |
-| 79 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
-| 89 | 4 | `static void quietly(Runnable r)` |  |
-| 94 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
-| 101 | 1 | `static void play(Game g)` |  |
-| 120 | 9 | `static Game copy()` | A copy of the fixture city, loaded from its save: every section starts from the same city, and the holding the sections sell from is CAUSED (FS13, 2026-11-20; PK1) and not what the founding's months left: the househol... |
-| 135 | 5 | `static Game handCopy()` | A copy whose desk holds nothing, for the sections that play a step on the rule's bid (section 8): a rule's bid at the desk's ask is met by the desk's inventory first, so a bid the section sizes rests only where the de... |
-| 142 | 8 | `static Household holder(Game g, int c)` | The household cell holding the most of a company's shares: a seller the fixture can cause on the book (copy() hands the households their holding of the company and the bank). |
-| 151 | 5 | `static double filled(List<OrderBook.Fill> fills)` |  |
-| 157 | 61 | `public static void main(String[] args)` |  |
-| 225 | 10 | `static int heldCompany(Game g)` | THE COMPANY THE SECTIONS TRADE IN (FS13, 2026-11-20; PK1): the listed company, the bank apart, with the largest market cap (Exchange.marketCap()) - the model's own measure of the town's companies and not what the hous... |
+| 70 | 1184 | **type** `public class FundLedgerCheck` | Proves the city's fund's cost basis (FundLedger, 0.7.39): average cost, what sales, maturities, write-downs and a rescue realize, income apart, through a split, a reform and a save, and that the ledger and the fund's ... |
+| 76 | 4 | `static void check(String label, boolean ok)` |  |
+| 81 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
+| 91 | 4 | `static void quietly(Runnable r)` |  |
+| 96 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
+| 103 | 1 | `static void play(Game g)` |  |
+| 122 | 9 | `static Game copy()` | A copy of the fixture city, loaded from its save: every section starts from the same city, and the holding the sections sell from is CAUSED (FS13, 2026-11-20; PK1) and not what the founding's months left: the househol... |
+| 137 | 5 | `static Game handCopy()` | A copy whose desk holds nothing, for the sections that play a step on the rule's bid (section 8): a rule's bid at the desk's ask is met by the desk's inventory first, so a bid the section sizes rests only where the de... |
+| 144 | 8 | `static Household holder(Game g, int c)` | The household cell holding the most of a company's shares: a seller the fixture can cause on the book (copy() hands the households their holding of the company and the bank). |
+| 153 | 5 | `static double filled(List<OrderBook.Fill> fills)` |  |
+| 159 | 62 | `public static void main(String[] args)` |  |
+| 228 | 10 | `static int heldCompany(Game g)` | THE COMPANY THE SECTIONS TRADE IN (FS13, 2026-11-20; PK1): the listed company, the bank apart, with the largest market cap (Exchange.marketCap()) - the model's own measure of the town's companies and not what the hous... |
 
-### 1. average cost (lines 236-287)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 238 | 49 | `static void averageCost()` |  |
-
-### 2. the books (lines 288-386)
+### 1. average cost (lines 239-290)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 290 | 96 | `static void theBooks()` |  |
+| 241 | 49 | `static void averageCost()` |  |
 
-### 3. bonds (lines 387-546)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 389 | 14 | `static BondMarket.Readings readings(int month)` |  |
-| 404 | 142 | `static void bonds()` |  |
-
-### 4. a split, and a reform (lines 547-602)
+### 2. the books (lines 291-389)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 549 | 53 | `static void splitAndReform()` |  |
+| 293 | 96 | `static void theBooks()` |  |
 
-### 5. the save (lines 603-770)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 605 | 58 | `static void theSave()` |  |
-| 676 | 94 | `static void olderSaveWithARescueBook()` | AN OLDER SAVE WITH A RESCUE BOOK (0.7.39, after its docs pass): the path a city that resolved its bank before 0.7.39 takes at its first load - Jerus's long city, if it has. |
-
-### 6 and 7. the identity, and by kind (lines 771-853)
+### 3. bonds (lines 390-549)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 773 | 10 | **type** `record Snap(double mv, double acb, double realized, double bought, double sold, double principal, double re...` |  |
-| 775 | 7 | `static Snap of(Game g)` _(in FundLedgerCheck.Snap)_ |  |
-| 785 | 5 | `static double residual(Snap s0, Snap s)` | The identity's residual between two snapshots: realized + the change in unrealized, less the change in value + proceeds - purchases - rescues. |
-| 791 | 62 | `static void theIdentity()` |  |
+| 392 | 14 | `static BondMarket.Readings readings(int month)` |  |
+| 407 | 142 | `static void bonds()` |  |
 
-### 8. the hand (lines 854-1186)
+### 3b. a closed lot keeps its month (lines 550-613)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 856 | 63 | `static void theHand()` |  |
-| 921 | 8 | `static Game fundAtTheCap(int c)` | A city whose fund holds the cap of company c and has a buy of the hand's for it waiting for the next step. |
-| 937 | 13 | `static int companyAtTheCap(int c0)` | The company a fund at the cap is still at the cap of when the step is over: section 8's, or the first other whose step leaves the fund's holding alone, or -1 where none does (FS13). |
-| 952 | 7 | `static double capsOf(Game g)` | The market caps of every company with shares and a fair value, on a city. |
-| 961 | 10 | `static double ruleAloneFor(int c)` | What the rule alone bids for company c at the step, given money for about a hundredth of the market and four orders' worth of 4% of c (theCapCountsEveryBuy()'s twin): its shares resting on c's book. |
-| 983 | 181 | `static void theCapCountsEveryBuy(int c0)` | THE CAP COUNTS EVERY BUY OF THE FUND'S ON THE COMPANY (0.7.39, closed after its docs pass): what it holds, its own bids on the book - the rule's and the hand's - and the hand's buys still waiting, as if every one fill... |
-| 1166 | 20 | `static boolean fillTheFundsBids(Game g, int c)` | Every bid of the fund's on a company's book filled, at its price: the others' bids withdrawn, households selling into the fund's. |
+| 553 | 3 | `static List<Double> moneyOf(FundLedger.Lot l)` | A lot's money, to be compared to the bit. |
+| 562 | 51 | `static void closedKeepsItsMonth()` | A LOT WRITTEN OFF KEEPS THE MONTH IT CLOSED IN (OX2, REV-OX2's third look). |
+
+### 4. a split, and a reform (lines 614-669)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 616 | 53 | `static void splitAndReform()` |  |
+
+### 5. the save (lines 670-837)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 672 | 58 | `static void theSave()` |  |
+| 743 | 94 | `static void olderSaveWithARescueBook()` | AN OLDER SAVE WITH A RESCUE BOOK (0.7.39, after its docs pass): the path a city that resolved its bank before 0.7.39 takes at its first load - Jerus's long city, if it has. |
+
+### 6 and 7. the identity, and by kind (lines 838-920)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 840 | 10 | **type** `record Snap(double mv, double acb, double realized, double bought, double sold, double principal, double re...` |  |
+| 842 | 7 | `static Snap of(Game g)` _(in FundLedgerCheck.Snap)_ |  |
+| 852 | 5 | `static double residual(Snap s0, Snap s)` | The identity's residual between two snapshots: realized + the change in unrealized, less the change in value + proceeds - purchases - rescues. |
+| 858 | 62 | `static void theIdentity()` |  |
+
+### 8. the hand (lines 921-1253)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 923 | 63 | `static void theHand()` |  |
+| 988 | 8 | `static Game fundAtTheCap(int c)` | A city whose fund holds the cap of company c and has a buy of the hand's for it waiting for the next step. |
+| 1004 | 13 | `static int companyAtTheCap(int c0)` | The company a fund at the cap is still at the cap of when the step is over: section 8's, or the first other whose step leaves the fund's holding alone, or -1 where none does (FS13). |
+| 1019 | 7 | `static double capsOf(Game g)` | The market caps of every company with shares and a fair value, on a city. |
+| 1028 | 10 | `static double ruleAloneFor(int c)` | What the rule alone bids for company c at the step, given money for about a hundredth of the market and four orders' worth of 4% of c (theCapCountsEveryBuy()'s twin): its shares resting on c's book. |
+| 1050 | 181 | `static void theCapCountsEveryBuy(int c0)` | THE CAP COUNTS EVERY BUY OF THE FUND'S ON THE COMPANY (0.7.39, closed after its docs pass): what it holds, its own bids on the book - the rule's and the hand's - and the hand's buys still waiting, as if every one fill... |
+| 1233 | 20 | `static boolean fillTheFundsBids(Game g, int c)` | Every bid of the fund's on a company's book filled, at its price: the others' bids withdrawn, households selling into the fund's. |
 

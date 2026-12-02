@@ -1,6 +1,6 @@
 # QuarryingCheck.java - 639 lines · 13 methods · 18 constants · harnesses
 
-`ham/citybuildersim/QuarryingCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/QuarryingCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > Quarrying, checked (0.7.131, batch I7; docs/studies/spec-materials.md 2.1,
 > 2.3, 2.4, 2.10, 4 and 5's I7 row; the study's - materials-chains-research.md
@@ -66,7 +66,7 @@
 
 **Uses:** [Good](Good.md) (135), [Quarrying](Quarrying.md) (34), [Sectors](Sectors.md) (15), [Deposit](Deposit.md) (13), [BuildingManager](BuildingManager.md) (13), [PriceLevel](PriceLevel.md) (11), [Game](Game.md) (10), [LandManager](LandManager.md) (10), [BuildingsTemplate](BuildingsTemplate.md) (9), [World](World.md) (9), [Equity](Equity.md) (7), [MoneyAudit](MoneyAudit.md) (6), [CityLand](CityLand.md) (5), [Sector](Sector.md) (4), [LandCheck](LandCheck.md) (4), [SpreadPlanner](SpreadPlanner.md) (4), [Resource](Resource.md) (3), [Markets](Markets.md) (3), [GoodsMarket](GoodsMarket.md) (3), [MaterialsCheck](MaterialsCheck.md) (3), [Traffic](Traffic.md) (3), [Ports](Ports.md) (3), [PriceLevelCheck](PriceLevelCheck.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [CementConcrete](CementConcrete.md) (2), [BuildingType](BuildingType.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [LandMarket](LandMarket.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [JobType](JobType.md) (2)... and 6 more
 
-**Used by (1):** [CementConcreteCheck](CementConcreteCheck.md)
+**Used by (2):** [CementConcreteCheck](CementConcreteCheck.md), [PowerDrawCheck](PowerDrawCheck.md)
 
 ## Sections
 

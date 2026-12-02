@@ -49,6 +49,11 @@ import javafx.scene.text.Text;
  *   3. HS3's household page names both adult stages and their own ledgers, two former tiers and an owner family; caused estates,
  *      actual profitable fills and dividends show the public model's figures, kept equal to built new and through a real redraw.
  *
+ *   5. One way on every page (UX8): the city's sign is the one its figures carry, never the qualified one ("D$"); the minus is
+ *      before the sign; no figure is longer than its unit needs ("$14,155,161.0k") nor in a unit past T, and what is written
+ *      with every dollar from $10,000 to $1M is the price of one thing (pricesOfOne()) and no total; and the dollar's sign,
+ *      "US$", is on the pages where two moneys meet (MEETS) and on no other.
+ *
  * The city is the playtest's village founded by hand with the money (LongPlaytest.founding() and its first builds) and played
  * MONTHS months, no more: the pages need figures, not a history.
  */
@@ -328,6 +333,118 @@ public class MoneyWordsCheck {
         else check("no string of any page holds a \"$\" that is not a foreign mark's", true);
         fx(() -> { householdMoney(); return null; });
         buildersShortTyped();
+        oneWay(dollars, dollarPages, krona, kronaPages);
+    }
+
+    /**
+     * The pages on which a foreign sign may stand, by how their names start: what the city sells and buys abroad and for how
+     * much, the rate, the reserves, what it owes abroad, the ground bought with it (Build's "Buy the best" among them), and the
+     * header's output in real US$, to compare with the nations. Everywhere else the only money is the city's.
+     */
+    static final String[] MEETS = {"Trade, ", "the land office", "Build, ", "Finances, ", "Policy, Money", "the header and the rail"};
+
+    /** 5. One way on every page, in each city. */
+    static void oneWay(Game dollars, Map<String, Set<String>> dollarPages, Game krona, Map<String, Set<String>> kronaPages) {
+        System.out.println("\n--- 5. one way on every page: the city's one sign, the minus before it, its unit, and a foreign sign only where two moneys meet ---");
+        String qualified = dollars.getCurrency().qualifiedSymbol();
+        check("fixture: the \"$\" city's money has a qualified sign of its own, \"" + qualified + "\"", !qualified.equals("$"));
+        none("the \"$\" city writes its money \"$\" on every page, never \"" + qualified + "\"", dollarPages, java.util.regex.Pattern.compile("(?<![A-Za-z])" + java.util.regex.Pattern.quote(qualified)));
+        none("the minus is before the sign, and a true one: no \"$-5\", no \"$−5\", no \"-$5\"", dollarPages,
+                java.util.regex.Pattern.compile("\\$ ?[-−][0-9]|(?<![0-9A-Za-z)])-(US)?\\$[0-9]"));
+        none("...on the Krona's: no \"-5 kr\" with a hyphen for a minus", kronaPages, java.util.regex.Pattern.compile("(?<![0-9A-Za-z),.])-[0-9][0-9,.]*[kMBT]? kr(?![a-z])"));
+        none("no figure is in a unit past T, nor four digits of a unit under it: no \"$2.2Q\", \"$14,155,161.0k\", \"$4000B\"", dollarPages,
+                java.util.regex.Pattern.compile("\\$[0-9,.]+Q|\\$[0-9]{1,3}(,[0-9]{3})+(\\.[0-9]+)?[kMB]|\\$[0-9]{4,}(\\.[0-9]+)?[kMBT]"));
+        // A price of one is whole to a million (Formats.PRICE_WHOLE_UNTIL); a total, and any figure that is not one of those, scales.
+        java.util.regex.Pattern whole = java.util.regex.Pattern.compile("(?<!US)\\$[0-9]{2,3}(,[0-9]{3})+(?![0-9,.]*[kMBT])");
+        Set<String> prices = pricesOfOne(dollars), seen = new java.util.TreeSet<>();
+        Map<String, Set<String>> rest = new LinkedHashMap<>();
+        for (Map.Entry<String, Set<String>> page : dollarPages.entrySet()) {
+            Set<String> left = new LinkedHashSet<>();
+            for (String s : page.getValue()) {
+                java.util.regex.Matcher m = whole.matcher(s);
+                StringBuilder other = new StringBuilder();
+                while (m.find()) if (prices.contains(m.group())) { seen.add(m.group()); m.appendReplacement(other, "(a price)"); }
+                left.add(m.appendTail(other).toString());
+            }
+            rest.put(page.getKey(), left);
+        }
+        check("fixture: prices of one thing from $10,000 to $1M are on the pages, every dollar of each: " + String.join(", ", seen), seen.size() >= 15, seen.size() + " of them");
+        none("...nor any other figure in text of ten thousand dollars with every digit: no total of \"$948,454\"", rest, whole);
+        rounded("the \"$\" city's", dollarPages);
+        rounded("the Krona's", kronaPages);
+        java.util.TreeMap<String, String> stray = new java.util.TreeMap<>();
+        int meets = 0;
+        for (Map.Entry<String, Set<String>> page : dollarPages.entrySet()) {
+            boolean may = false;
+            for (String m : MEETS) may |= page.getKey().startsWith(m);
+            for (String s : page.getValue()) {
+                if (!s.contains(Currency.FOREIGN_SYMBOL)) continue;
+                if (may) meets++;
+                else stray.putIfAbsent(page.getKey(), showing(s, s.indexOf(Currency.FOREIGN_SYMBOL)));
+            }
+        }
+        check("fixture: the pages where two moneys meet show \"" + Currency.FOREIGN_SYMBOL + "\"", meets >= 40, String.valueOf(meets));
+        for (Map.Entry<String, String> e : stray.entrySet()) System.out.println("        " + e.getKey() + ": \"" + e.getValue() + "\"");
+        check("...and no other page does", stray.isEmpty(), stray.isEmpty() ? null : stray.size() + " pages");
+    }
+
+    /**
+     * REV-UX8: each entry of a table in one unit is rounded by itself, so its sum's last digit may be off by it, as in any
+     * published statement: a page with such a head ("$ millions") says "rounded" beside one.
+     */
+    static void rounded(String whose, Map<String, Set<String>> pages) {
+        java.util.regex.Pattern head = java.util.regex.Pattern.compile("(?i)([$]|\\bkr) (thousands|millions|billions|trillions)\\b|· in ([$]|kr)(?=,|$)"),
+                says = java.util.regex.Pattern.compile("(?i)([$]|\\bkr)( thousands| millions| billions| trillions)?, rounded|worth rounded");
+        List<String> silent = new ArrayList<>();
+        List<String> headed = new ArrayList<>();
+        for (Map.Entry<String, Set<String>> page : pages.entrySet()) {
+            boolean has = false, said = false;
+            for (String s : page.getValue()) { has |= head.matcher(s).find(); said |= says.matcher(s).find(); }
+            if (has) headed.add(page.getKey());
+            if (has && !said) silent.add(page.getKey());
+        }
+        check("fixture: " + whose + " pages head their tables with a unit", headed.size() >= 4, headed.size() + " pages: " + String.join("; ", headed));
+        check("...and each such page says its figures are rounded", silent.isEmpty(), silent.isEmpty() ? null : String.join("; ", silent));
+    }
+
+    /** What one of a thing costs in this city, as a page writes it: a building all in and its sticker, a plot on offer and a km² of its dry ground, a road paved, a unit of each good. */
+    static Set<String> pricesOfOne(Game g) {
+        Set<String> all = new java.util.HashSet<>();
+        java.util.function.DoubleConsumer price = v -> all.add(ham.citybuildersim.ui.Money.unitPrice(v));
+        Currency was = Currency.writing();
+        Currency.use(g.getCurrency());
+        try {
+            for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+                BuildCard.Figures f = BuildCard.of(g, t, null);
+                if (f == null) continue;
+                price.accept(f.price());
+                price.accept(f.sticker());
+            }
+            price.accept(g.quotePave(1).total);
+            for (Good good : Good.values()) if (good.traded()) price.accept(g.getMarkets().get(good).getLocalPrice());
+            double rate = g.getForeignAccounts().getRate();
+            for (LandParcel p : g.landShelf()) {
+                price.accept(p.localPrice(rate));
+                if (p.getDryKm2() > 0) price.accept(p.getPriceUsd() / p.getDryKm2() * rate);
+            }
+        } finally {
+            Currency.use(was);
+        }
+        return all;
+    }
+
+    /** Whether no string of any page holds the pattern; the first few that do are printed. */
+    static void none(String label, Map<String, Set<String>> pages, java.util.regex.Pattern p) {
+        Set<String> found = new LinkedHashSet<>();
+        for (Map.Entry<String, Set<String>> page : pages.entrySet()) {
+            for (String s : page.getValue()) {
+                java.util.regex.Matcher m = p.matcher(s);
+                if (m.find()) found.add(page.getKey() + ": \"" + showing(s, m.start()) + "\"");
+            }
+        }
+        int n = 0;
+        for (String f : found) if (n++ < PRINTED) System.out.println("        " + f);
+        check(label, found.isEmpty(), found.isEmpty() ? null : found.size() + " strings");
     }
 
     /**
@@ -445,7 +562,7 @@ public class MoneyWordsCheck {
             check("the stage's statement count is its model census", g.getHouseholds().statementFor(families,
                     FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage).households() == families.get(FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage));
             check("the stage's open ledger shows its own savings", lineShows(bench, "Put by",
-                    ham.citybuildersim.ui.Money.tightMoney(bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage).savings() * 1000, false)));
+                    ham.citybuildersim.ui.Money.tightMoney(bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage).savings() * 1000)));
         }
         check("both former tiers are named on the page", words.contains(college.label()) && words.contains(elite.label()));
         check("the owner family has its own line", words.contains(bal.owners().label()) && bench.householdCells().contains("OUT:" + bal.owners().key()));
@@ -465,12 +582,12 @@ public class MoneyWordsCheck {
             bench.householdCell("OUT:" + own.key());
             bench.drawKept(page);
             check("the open ledger shows the model's savings for " + own.label(), lineShows(bench, "Put by",
-                    ham.citybuildersim.ui.Money.tightMoney(own.savings() * 1000, false)));
+                    ham.citybuildersim.ui.Money.tightMoney(own.savings() * 1000)));
         }
         String[] labels = {"Estate cash passed to heirs", "Estate debt repaid", "Estate debt written off", "Tax on realised gains", "Tax on dividends"};
         double[] amounts = {bal.getEstatePassed(), bal.getEstateRepaid(), bal.getEstateWrittenOff(), bal.getCapitalGainsTax(), bal.getDividendTax()};
         for (int i = 0; i < labels.length; i++) {
-            String amount = ham.citybuildersim.ui.Money.tightMoney(amounts[i] * 1000, false);
+            String amount = ham.citybuildersim.ui.Money.tightMoney(amounts[i] * 1000);
             check("the page shows the model's " + labels[i], lineShows(bench, labels[i], amount), amount);
         }
         check("the fixture records a yearly debt survey", !g.getHistorySave().getDebtSurveys().isEmpty());
@@ -485,7 +602,7 @@ public class MoneyWordsCheck {
             Set<String> debtWords = pageWords(bench);
             check("debt table names the kinds and the holder median, " + (adult ? "adult" : "household"),
                     debtWords.contains("Credit cards") && debtWords.contains("Median")
-                    && debtWords.contains(ham.citybuildersim.ui.Money.tightMoney(card.medianAmongHolders() * 1000, false)));
+                    && debtWords.contains(ham.citybuildersim.ui.Money.tightMoney(card.medianAmongHolders() * 1000)));
             check("debt burden uses the selected tier and stage's model", lineShows(bench, "Debt / assets",
                     String.format(java.util.Locale.ROOT, "%.2f%%", 100 * survey.debtToAssets())));
         }
@@ -515,15 +632,30 @@ public class MoneyWordsCheck {
         ScrollPane scroll = bench.householdScroller();
         scroll.setVvalue(.43);
         Set<Node> nodes = bench.nodesOnPage();
+        // The nodes of each estate and tax line, by its label: a line with nothing in it is named in one line since UX9, not a row of nothing.
+        java.util.Map<String, Set<Node>> lineNodes = new java.util.HashMap<>();
+        for (Node n : nodes) if (n instanceof Labeled l && java.util.Arrays.asList(labels).contains(l.getText())) {
+            Set<Node> row = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+            under(n.getParent(), row);
+            lineNodes.computeIfAbsent(l.getText(), k -> java.util.Collections.newSetFromMap(new IdentityHashMap<>())).addAll(row);
+        }
         // A second census consumes the next month's zero death input and resets that month's estate disclosures.
         bal.setFlows(0, 0, 0, 0, 0, 0, 0);
         bal.censusOnly(families);
         bench.showHousehold();
         bench.passes();
         check("the real redraw keeps the same scroller and its position", scroll == bench.householdScroller() && scroll.getVvalue() == .43);
-        check("the redraw updates the estate line to the new month's model", bal.getEstatePassed() == 0
-                && lineShows(bench, labels[0], ham.citybuildersim.ui.Money.tightMoney(0, false)));
-        check("the redraw retains the month's disclosure nodes", bench.nodesOnPage().containsAll(nodes));
+        boolean named = false;
+        for (String w : pageWords(bench)) named |= w.startsWith("Nothing this month: ") && w.contains("estate cash passed to heirs");
+        check("the redraw updates the estate line to the new month's model: with nothing in it, out of the rows and named in the one line",
+                bal.getEstatePassed() == 0 && named && !pageWords(bench).contains(labels[0]));
+        amounts = new double[] {bal.getEstatePassed(), bal.getEstateRepaid(), bal.getEstateWrittenOff(), bal.getCapitalGainsTax(), bal.getDividendTax()};
+        Set<Node> gone = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        gone.addAll(nodes);
+        gone.removeAll(bench.nodesOnPage());
+        int inLines = gone.size();
+        for (int i = 0; i < labels.length; i++) if (amounts[i] == 0) gone.removeAll(lineNodes.getOrDefault(labels[i], Set.of()));
+        check("the redraw retains the month's disclosure nodes, but for the rows of the lines with nothing in them now (" + inLines + " nodes)", gone.isEmpty(), gone.toString());
         bench.release();
     }
 
@@ -531,6 +663,12 @@ public class MoneyWordsCheck {
         Set<String> out = new LinkedHashSet<>();
         for (Node n : bench.pageTop()) words(n, out, new IdentityHashMap<>());
         return out;
+    }
+
+    /** A node and everything under it. */
+    static void under(Node n, Set<Node> out) {
+        if (n == null || !out.add(n)) return;
+        if (n instanceof javafx.scene.Parent p) for (Node c : p.getChildrenUnmodifiable()) under(c, out);
     }
 
     static boolean lineShows(KeptBench bench, String label, String amount) {

@@ -297,20 +297,30 @@ public final class Pieces {
      * its lines had to be counted by whoever wrote it.
      */
     public static VBox alert(String heading, String body) {
+        return alert(heading, body, Palette.BAD, Palette.BAD_TEXT, Palette.ALERT_GROUND, Palette.ALERT_EDGE);
+    }
+
+    /** ...in the colour of what it says: a warning's is not an emergency's (UX9). */
+    public static VBox alert(String heading, String body, String tone) {
+        return Palette.BAD.equals(tone) ? alert(heading, body)
+                : alert(heading, body, tone, Palette.TEXT, tint(tone, .12), tint(tone, .55));
+    }
+
+    private static VBox alert(String heading, String body, String tone, String text, String ground, String edge) {
         Label head = Kept.label(heading.toUpperCase());
-        head.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.BAD)
+        head.setStyle(Palette.words(Palette.SIZE_LABEL, tone)
                 + " -fx-font-weight: bold;");
 
         Label says = Kept.label(body);
         says.setWrapText(true);
         says.setMaxWidth(STATEMENT - 30);
-        says.setStyle(Palette.words(Palette.SIZE_BODY, Palette.BAD_TEXT));
+        says.setStyle(Palette.words(Palette.SIZE_BODY, text));
 
         VBox box = Kept.column(4, head, says);
         box.setMaxWidth(STATEMENT);
         box.setPrefWidth(STATEMENT);
         box.setStyle("-fx-padding: 10 12 10 12;"
-                + Palette.block(Palette.ALERT_GROUND, Palette.ALERT_EDGE));
+                + Palette.block(ground, edge));
         return box;
     }
 
@@ -552,7 +562,8 @@ public final class Pieces {
                                   java.util.function.DoubleFunction<String> figure) {
         return Kept.scope("trendChart", () -> {
 
-            final double WIDE = STATEMENT - 40;
+            // ...in the panel a card's room, less the stroke a line has past the plot's edge (UX10).
+            final double WIDE = StatementView.narrow() ? PanelPieces.CARD_WIDE - 6 : STATEMENT - 40;
             final double TALL = 130;
 
             /* --------------------- where the recording starts ---------------------
@@ -768,6 +779,11 @@ public final class Pieces {
 
     /** ...the swatch outlined when `ghost` (KP2b: set so where it is made, not made solid and set again). */
     public static HBox keySwatch(String colour, String name, boolean ghost) {
+        return keySwatch(colour, name, ghost, Palette.SIZE_CAPTION);
+    }
+
+    /** ...with its words in a size of the caller's (UX9: the panel's keys are label size). */
+    public static HBox keySwatch(String colour, String name, boolean ghost, int size) {
         Region dot = Kept.region();
         dot.setMinSize(10, 10);
         Pieces.prefSize(dot, 10, 10);
@@ -775,7 +791,7 @@ public final class Pieces {
         dot.setStyle(ghost ? "-fx-background-color: " + colour + "33; -fx-border-color: " + colour + "; -fx-border-width: 1;"
                 : "-fx-background-color: " + colour + "; -fx-background-radius: 2;");
         Label text = Kept.label(name);
-        text.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        text.setStyle(Palette.words(size, Palette.TEXT_MUTED));
         HBox row = Kept.row(5, dot, text);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
@@ -793,10 +809,15 @@ public final class Pieces {
 
     /** ...with a graphic of the caller's own before the words, handed over where the chip is made (KP2b: Kept.label(text) clears one, and set after it is a second write). */
     public static Label stepChip(String text, Runnable act, boolean quiet, boolean picked, javafx.scene.Node graphic) {
+        return stepChip(text, act, quiet, picked, graphic, Palette.SIZE_CAPTION);
+    }
+
+    /** ...in a size of the caller's (UX9: Household money's chips are label size). */
+    public static Label stepChip(String text, Runnable act, boolean quiet, boolean picked, javafx.scene.Node graphic, int size) {
         Label chip = graphic == null ? Kept.label(text) : Kept.label(text, graphic);
         chip.setStyle("-fx-padding: 4 10 4 10; -fx-cursor: hand;"
                 + Palette.block(quiet ? Palette.PANEL : Palette.CONTROL)
-                + Palette.words(Palette.SIZE_CAPTION,
+                + Palette.words(size,
                         quiet ? Palette.TEXT_LABEL : Palette.TEXT_BODY)
                 + (picked ? " -fx-border-color: " + Palette.ACCENT + "; -fx-border-width: 0 0 2 0;" : ""));
         Kept.give(chip.onMouseClickedProperty(), e -> act.run());
@@ -858,10 +879,7 @@ public final class Pieces {
      * wrong by a factor of eight.
      */
     public static double annualGdp(NationalAccounts na) {
-        int months = na.getMonthsRecorded();
-        if (months <= 0) return 0;
-        if (months >= 12) return na.getAnnualGdp();
-        return na.getAnnualGdp() / months * 12;
+        return na.getAnnualisedGdp();
     }
 
     /**
@@ -1046,11 +1064,19 @@ public final class Pieces {
         if (popover != null) popover.hide();
     }
 
+    /** The letters a payer's note has in its own column; a longer one stands under the payer's name. */
+    static final int PAYER_NOTE = 12;
+
+    /** ...and the room it has there (px). */
+    static final double PAYER_NOTED = 240;
+
     /** One payer inside an opened line: who, how much, at what rate. */
     public static HBox payerRow(String who, double amount, double total, String rate) {
         // Kept (KP6): a payer's row is a scope of its own (its caller keys it by who), so a line opened with more or fewer payers
         // than last month hands no other row's labels to this one.
-        return Kept.scope("payerRow", () -> {
+        // ...a note too long for its column stands under the payer's name (UX10: "left the tr…"), a row of its own kind.
+        boolean under = rate != null && rate.length() > PAYER_NOTE;
+        return Kept.scope(under ? "payerRow:noted" : "payerRow", () -> {
 
             Label name = Kept.label(who);
             name.setPrefWidth(150);
@@ -1078,13 +1104,22 @@ public final class Pieces {
             share.setAlignment(Pos.CENTER_RIGHT);
             share.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
 
-            Label at = Kept.label(rate == null ? "" : rate);
+            Label at = Kept.label(rate == null || under ? "" : rate);
             at.setPrefWidth(80);
             at.setMinWidth(80);
             at.setAlignment(Pos.CENTER_RIGHT);
             at.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_SPENT));
 
-            HBox row = Kept.row(Palette.GAP_TIGHT, name, gap, money, share, at);
+            HBox row = Kept.row(Palette.GAP_TIGHT, under ? Kept.scope("noted", () -> {
+                Label note = Kept.label(rate);
+                note.setWrapText(true);
+                note.setMaxWidth(PAYER_NOTED);
+                note.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_SPENT));
+                name.setMaxWidth(PAYER_NOTED);
+                VBox two = Kept.column(0, name, note);
+                two.setMinWidth(0);
+                return two;
+            }) : name, gap, money, share, at);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setMaxWidth(STATEMENT - 22);
             row.setStyle("-fx-padding: 2 0 2 0;");
@@ -1519,8 +1554,15 @@ public final class Pieces {
      */
     public static SegmentBar segmentBar(List<Segment> parts, double scale, List<Tick> ticks,
                                         double width, double band) {
+        return segmentBar(parts, scale, ticks, width, band, Palette.SIZE_CAPTION);
+    }
+
+    /** ...with its segments' numbers and its ticks' names in a size of the caller's (UX9: no type under 10 px on the land office's bar). */
+    public static SegmentBar segmentBar(List<Segment> parts, double scale, List<Tick> ticks,
+                                        double width, double band, int caption) {
         // Kept: a bar on a kept page is told its figures by set(); anywhere else this is a new bar, as it was.
         SegmentBar bar = Kept.of(SegmentBar.class, SegmentBar::new);
+        bar.caption = caption;
         bar.set(parts, scale, ticks, width, band);
         return bar;
     }
@@ -1536,6 +1578,8 @@ public final class Pieces {
         private List<Tick> ticks = List.of();
         private double scale, band;
         private boolean told;
+        /** The size of the numbers on its segments and the names under its ticks: a caption, or what captions() sets before the first set(). */
+        private int caption = Palette.SIZE_CAPTION;
         private final Region track = new Region();
         private final List<Region> drawn = new java.util.ArrayList<>(), stripes = new java.util.ArrayList<>();
         private final List<Label> labels = new java.util.ArrayList<>(), names = new java.util.ArrayList<>();
@@ -1598,7 +1642,7 @@ public final class Pieces {
                     Kept.give(stripe.mouseTransparentProperty(), true);
                     Label label = new Label();
                     Kept.give(label.mouseTransparentProperty(), true);
-                    label.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_HEAD));
+                    label.setStyle(Palette.figure(caption, Palette.TEXT_HEAD));
                     drawn.add(r);
                     stripes.add(stripe);
                     labels.add(label);
@@ -1610,7 +1654,7 @@ public final class Pieces {
                 for (int i = 0; i < newTicks.size(); i++) {
                     Region m = new Region();
                     Label name = new Label();
-                    name.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+                    name.setStyle(Palette.words(caption, Palette.TEXT_MUTED));
                     marks.add(m);
                     names.add(name);
                     markTips.add(null);
@@ -2191,8 +2235,15 @@ public final class Pieces {
      */
     public static Waterfall waterfall(List<Step> steps, java.util.function.DoubleFunction<String> figure,
                                       double width, double height) {
+        return waterfall(steps, figure, width, height, Palette.SIZE_CAPTION);
+    }
+
+    /** ...with its figures and names at a size of the caller's (UX9: Household money's month is label size). */
+    public static Waterfall waterfall(List<Step> steps, java.util.function.DoubleFunction<String> figure,
+                                      double width, double height, int size) {
         // Kept: a waterfall on a kept page is told its steps by set(); anywhere else this is a new one, as it was.
         Waterfall fall = Kept.of(Waterfall.class, Waterfall::new);
+        fall.size = size;
         fall.set(steps, figure, width, height);
         return fall;
     }
@@ -2205,6 +2256,8 @@ public final class Pieces {
      */
     public static final class Waterfall extends javafx.scene.layout.Pane {
         private List<Step> steps = List.of();
+        /** The size of the figures and names, as waterfall() was told (the caption's unless a page asks for more). */
+        private int size = Palette.SIZE_CAPTION;
         private double[] from = new double[0], to = new double[0];
         private double low, high;
         private final List<StepColumn> columns = new java.util.ArrayList<>();
@@ -2247,7 +2300,7 @@ public final class Pieces {
             }
 
             /** The step's bars, words and click set again. */
-            void fill(Step s, List<Slice> slices, java.util.function.DoubleFunction<String> written) {
+            void fill(Step s, List<Slice> slices, java.util.function.DoubleFunction<String> written, int size) {
                 for (int k = 0; k < bars.size(); k++) {
                     Slice p = slices.get(k);
                     Region r = bars.get(k);
@@ -2266,11 +2319,14 @@ public final class Pieces {
                     }
                 }
                 figure.setText(written.apply(s.amount()));
-                figure.setStyle(Palette.figure(Palette.SIZE_CAPTION, s.total() ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
+                figure.setStyle(Palette.figure(size, s.total() ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
                 name.setText(s.name());
-                name.setStyle(Palette.words(Palette.SIZE_CAPTION, s.total() ? Palette.TEXT_LABEL : Palette.TEXT_MUTED));
+                name.setStyle(Palette.words(size, s.total() ? Palette.TEXT_LABEL : Palette.TEXT_MUTED));
             }
         }
+
+        /** The steps it draws now: what a page's probe reads to see which columns stand. */
+        public List<Step> steps() { return steps; }
 
         /** Its zero line and its listener, made once in its life; the columns come with set(). */
         Waterfall() {
@@ -2319,7 +2375,7 @@ public final class Pieces {
                     columns.set(i, new StepColumn(shape, slices.size(), s.icon()));
                     built = true;
                 }
-                columns.get(i).fill(s, slices, written);
+                columns.get(i).fill(s, slices, written, size);
             }
             while (columns.size() > n) {
                 columns.remove(columns.size() - 1);
@@ -2349,6 +2405,7 @@ public final class Pieces {
             key.add((double) n);
             key.add(low);
             key.add(high);
+            key.add((double) size);
             StringBuilder text = new StringBuilder();
             for (int i = 0; i < n; i++) {
                 key.add(from[i]);
@@ -3761,6 +3818,9 @@ public final class Pieces {
         });
     }
 
+    /** What a letter of a fact's label takes, what one of its figure takes, and what the two have of a line in the panel (UX10): past it the figure stands under its label. */
+    static final double FACT_WORD = 6.4, FACT_FIGURE = 7.7, FACT_LINE = 430;
+
     /**
      * A fact grid: a sector's lines as figures. A HEAD is a small heading; a
      * LINE is its label at the left, wrapping, and its figure at the right in
@@ -3817,6 +3877,30 @@ public final class Pieces {
                             group = Kept.scope(groupKey, () -> Kept.column(2));
                             groups.add(group);
                         }
+                        // ...a figure too long for its label's line in the panel stands under it (UX10).
+                        boolean under = StatementView.narrow() && l.label().length() * FACT_WORD + l.value().length() * FACT_FIGURE > FACT_LINE;
+                        if (under) {
+                            HBox over = Kept.scope(groupKey + "/over:" + l.label(), () -> {
+                                Label what = Kept.label(l.label());
+                                what.setWrapText(true);
+                                what.setMinWidth(0);
+                                what.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+                                HBox r = Kept.row(Palette.GAP_TIGHT, what);
+                                r.setAlignment(Pos.CENTER_LEFT);
+                                return r;
+                            });
+                            group.getChildren().addAll(over, Kept.scope(groupKey + "/under:" + l.label(), () -> {
+                                Label figure = Kept.label(l.value());
+                                figure.setWrapText(true);
+                                figure.setMaxWidth(Double.MAX_VALUE);
+                                String colour = tone == null ? null : tone.apply(l.tone());
+                                figure.setStyle(Palette.figure(Palette.SIZE_LABEL + 1, colour == null ? Palette.TEXT_HEAD : colour)
+                                        + " -fx-padding: 0 0 2 0; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 0 0 1 0;");
+                                return figure;
+                            }));
+                            last = over;
+                            continue;
+                        }
                         HBox row = Kept.scope(groupKey + "/line:" + l.label(), () -> {
                             Label what = Kept.label(l.label());
                             what.setWrapText(true);
@@ -3842,9 +3926,10 @@ public final class Pieces {
                     }
                 }
             }
-            javafx.scene.layout.GridPane grid = equalColumns(Math.max(1, columns), 24);
-            int[] used = new int[Math.max(1, columns)];
-            VBox[] col = new VBox[Math.max(1, columns)];
+            int across = StatementView.narrow() ? 1 : Math.max(1, columns);
+            javafx.scene.layout.GridPane grid = equalColumns(across, 24);
+            int[] used = new int[across];
+            VBox[] col = new VBox[across];
             for (int c = 0; c < col.length; c++) {
                 col[c] = Kept.scope("column:" + c, () -> Kept.column(Palette.GAP_LOOSE));
                 grid.add(col[c], c, 0);
@@ -6643,6 +6728,28 @@ public final class Pieces {
         return box;
     }
 
+    /**
+     * A row that is pressed made one the keyboard presses too (UX11): Tab reaches it, Enter does `go`, and a ring is round it while it has the focus;
+     * a null `go` is no door. Space is the clock's in a city (UserInterface), so a row answers Enter alone. The ring is a border drawn outside the
+     * row's own box, so it moves nothing; its listener is added once. To be called at every draw of the row, with a null `go` for one that is no door
+     * now: Kept.resetOmitted() clears neither onKeyPressed nor focusTraversable, so a kept row keeps what its last call gave it.
+     */
+    static void keyed(Region row, Runnable go) {
+        row.setFocusTraversable(go != null);
+        Kept.give(row.onKeyPressedProperty(), go == null ? null : e -> {
+            if (e.getCode() != javafx.scene.input.KeyCode.ENTER) return;
+            e.consume();
+            go.run();
+        });
+        if (row.getProperties().putIfAbsent(KEYED, Boolean.TRUE) == null)
+            row.focusedProperty().addListener((o, was, now) -> row.setBorder(now ? FOCUS_RING : null));
+    }
+
+    /** The key in a row's properties for its focus ring's listener being on it, and the ring. */
+    static final String KEYED = "pieces.keyed";
+    private static final javafx.scene.layout.Border FOCUS_RING = new javafx.scene.layout.Border(new javafx.scene.layout.BorderStroke(javafx.scene.paint.Color.web(Palette.ACCENT),
+            javafx.scene.layout.BorderStrokeStyle.SOLID, new javafx.scene.layout.CornerRadii(6), new javafx.scene.layout.BorderWidths(1), new javafx.geometry.Insets(-1)));
+
     /** The key under which a search box carries the consumer of what is typed in it, for the listener added once to call. */
     private static final String TYPED = "pieces.typed";
 
@@ -6710,14 +6817,61 @@ public final class Pieces {
             + "shops handed over every basket asked for at the price: their money ran out first. The rest went short "
             + "because the shelves did.";
 
-    public static Hunger hunger(Game g) {
-        HouseholdBalance hb = g.getHouseholdBalance();
+    public static Hunger hunger(Game g) { return hunger(g.getHouseholdBalance()); }
+
+    public static Hunger hunger(HouseholdBalance hb) {
         double rate = hb.getHungerRate(), priced = hb.getHungerPricedOut(), shortOf = hb.getHungerShortOfStock();
-        String figure = rate > 0 ? smallShare(rate) + " of people ate less than a basket" : "nobody ate less than a basket";
-        String sentence = rate > 0 ? "A voucher reaches the first. It cannot put a basket on an empty shelf."
-                : "Everybody was handed a basket a head or ate out.";
+        // Nobody measured is not "nobody went short" (REV-MKR2): the first month, or a city of newcomers alone. And who came
+        // since the sale is nobody's share: the words are of the people measured, and say how many are not.
+        boolean measured = hb.isHungerMeasured();
+        String rest = CityNeeds.unmeasured(hb);
+        boolean whole = rest.isEmpty();
+        String figure = !measured ? "no sale measured yet"
+                : rate > 0 ? smallShare(rate) + (whole ? " of people" : " of the people measured") + " ate less than a basket"
+                : whole ? "nobody ate less than a basket" : "nobody measured ate less than a basket";
+        String sentence = !measured ? "Nobody here was in the city at the last sale."
+                : (rate > 0 ? "A voucher reaches the first. It cannot put a basket on an empty shelf."
+                : whole ? "Everybody was handed a basket a head or ate out." : "Everybody measured was handed a basket a head or ate out.")
+                  + (whole ? "" : " Of the people here, " + rest + ".");
         return new Hunger(rate, priced, shortOf, figure, "can't afford one, " + smallShare(priced),
                 "the shelves ran short, " + smallShare(shortOf), shortOf > priced, sentence, HUNGER_INFO);
+    }
+
+    /** GOING SHORT's note where the last sale measured nobody who is here (HouseholdBalance.isHungerMeasured()): a first month, or newcomers alone. */
+    public static final String HUNGER_UNMEASURED = "nobody here at the last sale";
+
+    /** GOING SHORT's figure: the share of the people measured, or none where nobody was. */
+    public static String goingShortFigure(HouseholdBalance bal) {
+        return bal.isHungerMeasured() ? String.format("%.1f%%", bal.getHungerRate() * 100) : "—";
+    }
+
+    /**
+     * GOING SHORT's note: which of the two hungers it is (0.7.27). The share
+     * is mostly empty shelves in an old city and the page never said so -
+     * HouseholdBalance.getHungryAtFullShelves() is the money half, and the
+     * share the shops handed over (getDeliveredShare()) says the rest. Since
+     * 0.7.43 that share is of the baskets asked for at the price, not of what
+     * the households planned (the UI spec's B4). Where nobody was measured it
+     * says so, and not that everybody can eat; where some were not, it is of
+     * the rest and says how many (REV-MKR2).
+     */
+    public static String goingShortNote(HouseholdBalance bal) {
+        if (!bal.isHungerMeasured()) return HUNGER_UNMEASURED;
+        String rest = CityNeeds.unmeasured(bal);
+        return rest.isEmpty() ? goingShortOf(bal, "everybody can eat") : goingShortOf(bal, "everybody measured can eat") + " · " + rest;
+    }
+
+    private static String goingShortOf(HouseholdBalance bal, String nobody) {
+        if (bal.getHungryPeople() < .5) return nobody;
+        double money = Math.min(bal.getHungryPeople(), bal.getHungryAtFullShelves());
+        double handed = bal.getDeliveredShare();
+        // Full shelves and nobody short of money, and still hungry: a save from before the split was
+        // kept, read before its first month. The old words until the month runs.
+        if (handed >= 1 && money <= 0) return "eating less than a full basket";
+        String shelves = String.format("the shops handed over %s of what was asked", PeopleScreen.shareWords(handed));
+        if (handed >= .995) return flowText(money) + " can't afford a basket";
+        if (money < .5) return shelves;
+        return flowText(money) + " can't afford a basket · " + shelves;
     }
 
     /** A share of the people, to one place, two under a tenth of a point: "26.8%", "0.04%", "none". */
@@ -6737,7 +6891,8 @@ public final class Pieces {
                     new Segment(h.pricedOut(), Palette.PEOPLE, false, null, null, h.pricedOutWords(), null),
                     new Segment(h.shortOfStock(), Palette.PEOPLE_LIGHT, false, null, null, h.shortWords(), null));
             javafx.scene.layout.FlowPane key = PolicyScreen.flowOf(14, 4,
-                    keySwatch(Palette.PEOPLE, h.pricedOutWords()), keySwatch(Palette.PEOPLE_LIGHT, h.shortWords()));
+                    keySwatch(Palette.PEOPLE, h.pricedOutWords(), false, Palette.SIZE_LABEL),
+                    keySwatch(Palette.PEOPLE_LIGHT, h.shortWords(), false, Palette.SIZE_LABEL));
             VBox c = PolicyScreen.card(PolicyScreen.cardHead(Icons.FOOD, Palette.PEOPLE, "WHO GOES WITHOUT", h.info(), null),
                     PolicyScreen.figure(h.figure(), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
                     segmentBar(halves, 1, List.of(), 0, 12), key,

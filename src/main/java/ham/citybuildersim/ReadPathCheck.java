@@ -773,6 +773,7 @@ public class ReadPathCheck {
         }
         bk.getShortfallThisMonth(); bk.getShortfallLifetime(); bk.isInResolution(); bk.resolutionExitEquity();
         bk.preferredOutstanding(); bk.getPreferred(); bk.getPreferredArrears(); bk.inConsentPeriod();
+        bk.onCapitalPlan(); bk.isUnderMinimum(); bk.adequateCapitalMonths();
         bk.wantsPreferred(); bk.preferredOfferSize(); bk.preferredOfferCapped(); bk.preferredOfferShortOfTarget();
         bk.warrantSharesOut(); bk.warrantValue(1, .3, .02); bk.getPreferredIn(); bk.getPreferredRedeemedThisMonth();
         bk.getPreferredDividendsThisMonth(); bk.getPreferredAccruedThisMonth(); bk.getOwnersWipedThisMonth();
@@ -1194,7 +1195,7 @@ public class ReadPathCheck {
         Currency money = g.getCurrency();
         money.describe();
         money.rateUnit();
-        money.qualified("1");
+        money.write("1");
         for (Founding.Preset p : Founding.Preset.values()) {
             if (p != Founding.Preset.CUSTOM) g.whatItBuys(p.cash(), p.reserveUsd());
         }
@@ -1242,6 +1243,7 @@ public class ReadPathCheck {
             SectorFlow.plant(sec);
             BuildCard.SectorInvestors si = BuildCard.sectorInvestors(g, sec);
             BuildCard.wordKind(si.word(), si.theirs(), si.landBlocked());
+            BuildCard.sectorBuildings(g, sec);
             BuildCard.groupOf(g, sec);
             BuildCard.categoryOf(g, sec);
             BuildCard.noteOf(g, sec);
@@ -1292,15 +1294,25 @@ public class ReadPathCheck {
         // ...and the overview's suggestions added up (0.7.38)
         BuildAdvice.quoteTotal(BuildAdvice.suggest(g));
         // ...and every gauge as served, with its one verdict (0.7.41): the owners' getters, each row's,
-        // each measure's now and with what is on site, each suggestion's after, the tile's unlisted row
+        // each measure's now and with what is on site, each suggestion's after, the tile's need
         s.getUtilitiesHandler().getPowerServed();
         s.getUtilitiesHandler().getWaterServed();
         g.getInfrastructureManager().getServed();
         g.getInfrastructureManager().getTransitServed();
         InfrastructureManager.throughputAtServed(g.getInfrastructureManager().getServed());
         java.util.List<CityNeeds.Need> served = CityNeeds.measure(g, CityNeeds.PLAIN);
-        for (CityNeeds.Need n : served) { n.served(); n.verdictLevel(); }
-        for (CityNeeds.Go go : CityNeeds.Go.values()) CityNeeds.worstUnlisted(served, go);
+        for (CityNeeds.Need n : served) {
+            n.served();
+            n.verdictLevel();
+            CityNeeds.Served met = n.met();   // UX4: every kind's verdict, as the rings and the sidebar draw it
+            if (met != null) { met.words(); met.opens(); met.figure(); met.arc(); }
+        }
+        for (CityNeeds.Go go : CityNeeds.Go.values()) CityNeeds.least(served, n -> n.go() == go);
+        // ...and the needs sidebar's circles (UX4), with the rows that are not NEEDS YOU's
+        CityNeeds.homes(g, CityNeeds.PLAIN);
+        CityNeeds.jobs(g);
+        CityNeeds.freight(g);
+        CityNeeds.rings(g, served, CityNeeds.PLAIN);
         for (CareType care : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
             CityNeeds.careServed(g, care, g.getCohorts(), g.getPopulationManager().getJobFillRate());
         }
@@ -1309,6 +1321,7 @@ public class ReadPathCheck {
             for (BuildAdvice.Measure m : BuildAdvice.measuresOf(category)) {
                 BuildAdvice.verdict(g, m, Map.of());
                 BuildAdvice.verdict(g, m, BuildAdvice.onSite(g, m));
+                BuildAdvice.shown(g, m, served);
                 BuildAdvice.servedLines(m);
             }
         }

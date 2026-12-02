@@ -1,6 +1,6 @@
 # CityShore.java - 655 lines · 42 methods · 17 constants · model
 
-`ham/citybuildersim/CityShore.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CityShore.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The city's works on its shore as the map draws them: each sea terminal's box on owned dry ground at the water with its quay run straight out over owned sea, and each tank farm's box at the water, laid city-wide in the order the city builds them - never moved, the newest of a type taken first - what CityMap fixes in its districts' plans, the tile painter draws and the boats come alongside; kept in the map's sidecar.
 > 
@@ -66,7 +66,7 @@
 
 **Uses:** [World](World.md) (4), [BoatSchedule](BoatSchedule.md) (3), [BuildingVisual](BuildingVisual.md) (1), [Ports](Ports.md) (1)
 
-**Used by (18):** [BoatSchedule](BoatSchedule.md), [CityMap](CityMap.md), [HarbourRenders](HarbourRenders.md), [HarbourYard](HarbourYard.md), [InfrastructureScreen](InfrastructureScreen.md), [IslandRailCheck](IslandRailCheck.md), [LandmassCheck](LandmassCheck.md), [MapCheck](MapCheck.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [PortCheck](PortCheck.md), [QuayCrane](QuayCrane.md), [QuayCraneCheck](QuayCraneCheck.md), [QuayRail](QuayRail.md), [QuayRailCheck](QuayRailCheck.md), [RailDrawCheck](RailDrawCheck.md), [SeaRoutes](SeaRoutes.md), [TruckRouteCheck](TruckRouteCheck.md)
+**Used by (19):** [BoatSchedule](BoatSchedule.md), [CityMap](CityMap.md), [HarbourRenders](HarbourRenders.md), [HarbourYard](HarbourYard.md), [InfrastructureScreen](InfrastructureScreen.md), [IslandRailCheck](IslandRailCheck.md), [LandmassCheck](LandmassCheck.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [PortCheck](PortCheck.md), [QuayCrane](QuayCrane.md), [QuayCraneCheck](QuayCraneCheck.md), [QuayRail](QuayRail.md), [QuayRailCheck](QuayRailCheck.md), [RailDrawCheck](RailDrawCheck.md), [SeaRoutes](SeaRoutes.md), [TruckRouteCheck](TruckRouteCheck.md)
 
 ## Sections
 

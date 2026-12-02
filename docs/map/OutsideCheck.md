@@ -1,6 +1,6 @@
-# OutsideCheck.java - 806 lines · 5 methods · 6 constants · harnesses
+# OutsideCheck.java - 901 lines · 5 methods · 9 constants · harnesses
 
-`ham/citybuildersim/OutsideCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OutsideCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The people outside the families: the out of work, the students, the
 > unhoused and the orphans (2026-09-11).
@@ -18,21 +18,22 @@
 > hand, and the college town is put through a university with its students
 > seeded (EducationCheck.seeded()) for a few months.
 
-**Uses:** [AgeBand](AgeBand.md) (44), [FamilyModel](FamilyModel.md) (18), [FamilyStructure](FamilyStructure.md) (17), [Unemployment](Unemployment.md) (15), [HouseholdBalance](HouseholdBalance.md) (13), [PayTier](PayTier.md) (11), [PopulationCohorts](PopulationCohorts.md) (11), [HouseholdAccounts](HouseholdAccounts.md) (10), [UnemployedHousehold](UnemployedHousehold.md) (8), [Game](Game.md) (7), [EducationCheck](EducationCheck.md) (7), [PriceLevel](PriceLevel.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (5), [StudentHousehold](StudentHousehold.md) (5), [Bank](Bank.md) (5), [CellSpread](CellSpread.md) (4), [Health](Health.md) (4), [EducationType](EducationType.md) (4), [JobType](JobType.md) (3), [OrphanHousehold](OrphanHousehold.md) (3), [GameFiles](GameFiles.md) (3), [MoneyAudit](MoneyAudit.md) (3), [PopulationManager](PopulationManager.md) (2), [WageBand](WageBand.md) (2), [Household](Household.md) (2), [EconomyManager](EconomyManager.md) (2), [Sectors](Sectors.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Healthcare](Healthcare.md) (1), [Founding](Founding.md) (1)... and 2 more
+**Uses:** [AgeBand](AgeBand.md) (45), [Unemployment](Unemployment.md) (30), [FamilyModel](FamilyModel.md) (19), [FamilyStructure](FamilyStructure.md) (17), [HouseholdBalance](HouseholdBalance.md) (13), [PayTier](PayTier.md) (11), [PopulationCohorts](PopulationCohorts.md) (11), [HouseholdAccounts](HouseholdAccounts.md) (10), [PriceLevel](PriceLevel.md) (8), [UnemployedHousehold](UnemployedHousehold.md) (8), [Game](Game.md) (7), [EducationCheck](EducationCheck.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (5), [StudentHousehold](StudentHousehold.md) (5), [Bank](Bank.md) (5), [CellSpread](CellSpread.md) (4), [Health](Health.md) (4), [EducationType](EducationType.md) (4), [PopulationManager](PopulationManager.md) (3), [JobType](JobType.md) (3), [OrphanHousehold](OrphanHousehold.md) (3), [GameFiles](GameFiles.md) (3), [MoneyAudit](MoneyAudit.md) (3), [WageBand](WageBand.md) (2), [Household](Household.md) (2), [EconomyManager](EconomyManager.md) (2), [Sectors](Sectors.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Healthcare](Healthcare.md) (1), [Founding](Founding.md) (1)... and 2 more
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 74 | · 1. a student is not unemployed |
-| 94 | · 2. the families are the people who work |
-| 131 | · 3. the out of work share doors with their own kind |
-| 177 | · 3b. the children go where their parent goes |
-| 264 | · 4. EI, on the inflow |
-| 347 | · 5. the books |
-| 476 | · 6. health |
-| 501 | · 7. a real city: the treasury and the books agree |
-| 653 | · 8. a city with a college: the students' money, and a save |
+| 79 | · 1. a student is not unemployed |
+| 99 | · 2. the families are the people who work |
+| 136 | · 3. the out of work share doors with their own kind |
+| 182 | · 3b. the children go where their parent goes |
+| 269 | · 4. EI, on the inflow |
+| 352 | · 4b. a residue is nobody (PH1) |
+| 435 | · 5. the books |
+| 564 | · 6. health |
+| 589 | · 7. a real city: the treasury and the books agree |
+| 748 | · 8. a city with a college: the students' money, and a save |
 
 ## Constants
 
@@ -44,6 +45,9 @@
 | 60 | `OutsideCheck.COLLEGE_MONTHS` | `5` | Months the college town is read over once its students are put in (FS16): the first finishers graduate in the first, are carried to the working families in the second and repay from the third, and the last finish in t... |
 | 63 | `OutsideCheck.CITY_MONTHS` | `6` | Months the EI city is lived before its adults are handed over (FS16): enough for the buildings put up at once to be crewed, where it was played fifty-nine. |
 | 66 | `OutsideCheck.OVERSUPPLY` | `1.5` | The adults the EI city is handed, as a multiple of the posts it offers (FS16): half as many again, so every post is filled and a pool is left over. |
+| 69 | `OutsideCheck.RESIDUE_POSTS` | `2_000` | Posts of the town the residues are read in (PH1), and how many seeded towns: hundreds of months, of which some are a last digit off their flows. |
+| 70 | `OutsideCheck.RESIDUE_TOWNS` | `40` |  |
+| 71 | `OutsideCheck.RESIDUE_SEED` | `11` |  |
 
 ## Fields (state)
 
@@ -55,10 +59,10 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 785 | **type** `public class OutsideCheck` | The people outside the families: the out of work, the students, the unhoused and the orphans (2026-09-11). |
+| 22 | 880 | **type** `public class OutsideCheck` | The people outside the families: the out of work, the students, the unhoused and the orphans (2026-09-11). |
 | 26 | 5 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 32 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 37 | 5 | `static void quietly(Runnable work)` |  |
 | 43 | 6 | `static BuildingsTemplate t(Game g, String name)` |  |
-| 68 | 738 | `public static void main(String[] args)` |  |
+| 73 | 828 | `public static void main(String[] args)` |  |
 

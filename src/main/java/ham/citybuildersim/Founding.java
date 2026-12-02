@@ -501,17 +501,10 @@ public final class Founding {
         return null;
     }
 
-    /** Thousands as millions for a sentence: whole above ten, with decimals below, so a 1900-priced bound (EP1: D$0.16M) does not read $0M. */
-    private static String millions(double thousands) {
-        double m = thousands / 1000;
-        return m >= 10 || m == 0 ? String.format("%,.0f", m) : m >= 1 ? String.format("%,.1f", m) : String.format("%,.2f", m);
-    }
-
     /** Why a treasury will not do, or null. */
     public static String cashProblem(double cash) {
         if (!Double.isFinite(cash) || cash < MIN_CASH || cash > MAX_CASH) {
-            Currency w = Currency.writing();
-            return String.format("The treasury has to be between %s and %s.", w.write(millions(MIN_CASH) + "M"), w.write(millions(MAX_CASH) + "M"));
+            return String.format("The treasury has to be between %s and %s.", Formats.INSTANCE.sum(MIN_CASH), Formats.INSTANCE.sum(MAX_CASH));
         }
         return null;
     }
@@ -519,7 +512,7 @@ public final class Founding {
     /** Why a vault will not do, or null. */
     public static String reserveProblem(double reserveUsd) {
         if (!Double.isFinite(reserveUsd) || reserveUsd < MIN_RESERVE_USD || reserveUsd > MAX_RESERVE_USD) {
-            return String.format("The vault has to be between US$%sM and US$%sM.", millions(MIN_RESERVE_USD), millions(MAX_RESERVE_USD));
+            return String.format("The vault has to be between %s and %s.", Formats.INSTANCE.usd(MIN_RESERVE_USD), Formats.INSTANCE.usd(MAX_RESERVE_USD));
         }
         return null;
     }
@@ -700,10 +693,10 @@ public final class Founding {
             return "No vault. The central bank has no dollars to steady the currency with until the "
                     + "treasury buys some, and land, which is priced in US dollars, is bought by converting cash.";
         }
-        return String.format("US$%,.0fM in the vault, the central bank's. It sells these dollars to steady "
+        return String.format("%s in the vault, the central bank's. It sells these dollars to steady "
                 + "the currency when a trade deficit pushes it down, and land, which is priced in US dollars, "
                 + "can be paid out of it. The IMF's old rule of thumb is three months of imports.",
-                reserveUsd / 1000);
+                Formats.INSTANCE.usd(reserveUsd));
     }
 
     private static BuildingsTemplate find(List<BuildingsTemplate> catalogue, String name) {

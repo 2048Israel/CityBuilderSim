@@ -293,11 +293,11 @@ final class MapView {
     /** Who hears a click: a side, and an offer's place on it or -1. */
     interface Picker { void picked(int side, int place); }
 
-    /** The one thread the view's arithmetic runs on away from the screen: the first draw of a map, the far nodes' ground, the district plans (0.7.88) and their pictures (0.7.128) - and since 0.7.134 the minimap's (MiniMap), so the map's jobs run on one thread in the order handed out. Low priority; it dies with the window. Built as Executors.newSingleThreadExecutor() builds its own, but a Worker (CM1, FB7): its asked() is the camera tally's count of asks (MoveTally) and the load's. */
+    /** The one thread the view's arithmetic runs on away from the screen: the first draw of a map, the far nodes' ground, the district plans (0.7.88) and their pictures (0.7.128) - and since 0.7.134 the minimap's (MiniMap), so the map's jobs run on one thread in the order handed out. It dies with the window. At NORM_PRIORITY since MWT1 (the least until then): it reads the Earth's ground, and what it holds of the Earth's while it does the screen and the month wait for (EarthMemory). Built as Executors.newSingleThreadExecutor() builds its own, but a Worker (CM1, FB7): its asked() is the camera tally's count of asks (MoveTally) and the load's. */
     static final Worker WORKER = new Worker(new LinkedBlockingQueue<>(), r -> {
         Thread t = new Thread(r, "city-map");
         t.setDaemon(true);
-        t.setPriority(Thread.MIN_PRIORITY);
+        t.setPriority(Thread.NORM_PRIORITY);
         return t;
     });
 
@@ -343,10 +343,24 @@ final class MapView {
     private final Label readout = new Label(), note = new Label();
     private final MapFrame small = new MapFrame(SMALL_W, SMALL_H);
     private MapFrame big;
+    /** The canvas is in the big pane and the big pane is on the frame's ground (UX2): grounded(), with the land office's tools (landTools) or plain. */
     private boolean expanded;
+    /** The land office's tools are on the grounded map: its head, the card, the buy box, the picks and the canvas's focus - what Expand opened until UX2. */
+    private boolean landTools;
+    /** The big view has been opened on the city (openBig()) since the last forget(): the ground keeps its centre and zoom from one page to the next. */
+    private boolean bigOpen;
+    /** The legend out (Frame's legend button): hidden on the ground until it is asked for. */
+    private boolean legendOut;
+    /** The wide sheet is over the map (Frame.place(), cover()): the pump draws nothing from time alone. */
+    private boolean covered;
+    /** The ground's size listeners are in (watchGround(), once). */
+    private boolean groundWatched;
 
     private VBox bigPane;
     private StackPane bigBox;
+    private Region bigHead;
+    private VBox legendBox;
+    private String plainStyle;
     private VBox card;
 
     /* ----------------------------- what it draws from ----------------------------- */
@@ -416,9 +430,8 @@ final class MapView {
     /** The districts whose pictures' jobs are on WORKER (0.7.128), and those the far nodes drawn this frame lacked. */
     private final Set<CityMap.District> picturesAsked = new HashSet<>(), picturesWanted = new java.util.LinkedHashSet<>();
 
-    /** The deposits the far views mark, and the land they were found for. */
-    private List<Deposit> fields = List.of();
-    private long fieldsFor = Long.MIN_VALUE;
+    /** The deposits the middle views dot, and the land they were found for (DepositMarks.Near). */
+    private final DepositMarks.Near nearFields = new DepositMarks.Near();
 
     /** ...and (LM1) those the FAR view's icons are drawn from: found for a box twice the view and kept until the view leaves it (DepositMarks.Search), thinned each frame. */
     private final DepositMarks.Search farFields = new DepositMarks.Search();
@@ -432,6 +445,9 @@ final class MapView {
     private boolean pressed;
     /** The button the press was made with (MS1): only the primary clicks or draws a box; the others pan. */
     private javafx.scene.input.MouseButton pressButton;
+
+    /** The press's own count of a double-click's (UX7): 0 where it has none. */
+    private int pressClicks;
     private double[] hoverAt;
     /** Whether Shift was held when the pointer last moved over the map: the cursor says a press would box from anywhere (MS1). */
     private boolean hoverShift;
@@ -653,6 +669,9 @@ final class MapView {
         if (tradeChip != null && Kept.tipOf(tradeChip) != null) Kept.tipOf(tradeChip).setText(tradeTip());
         backFromFunding = false;
         if (expanded) collapse(false);
+        // (UX2) Off the ground too, and the view not set up: the next Frame.place() grounds it afresh for the new city.
+        if (bigPane != null) ui.frame.liftGround(bigPane);
+        bigOpen = false;
         picks.clear();
         bought = null;
         hideBuyCard();
@@ -664,6 +683,9 @@ final class MapView {
         fittedFor = Long.MIN_VALUE;
         // The island hatch is keyed on the books' version, which restarts at every load (ET5): another city's key can equal this one's.
         islandFor = Long.MIN_VALUE;
+        // ...and so are the globe's numbers, the picked ground's shapes and the box's preview on the land's, which the same ground founded again reads (NGR1).
+        globeLabelsFor = groundShapesFor = Long.MIN_VALUE;
+        previewFor = "";
         draftsFailed = 0;
     }
 
@@ -678,8 +700,7 @@ final class MapView {
         nodesAsked.clear();
         picturesAsked.clear();
         picturesWanted.clear();
-        fields = List.of();
-        fieldsFor = Long.MIN_VALUE;
+        nearFields.forget();
         farFields.forget();
         edge = new double[4][0];
         ownedIn.clear();
@@ -705,6 +726,9 @@ final class MapView {
         this.place = place;
         requestDraw();
     }
+
+    /** The offer lit from its row as it is drawn now, {side, place}; -1 and -1 with none, and wherever the office is not on show. */
+    int[] litOffer() { return landTools || officeShown() ? new int[] { litSide, litPlace } : new int[] { -1, -1 }; }
 
     /** An offer lit from its row in the office (-1 for none). */
     void light(int side, int place) {
@@ -738,9 +762,10 @@ final class MapView {
         more |= hoverQuotes.tick();
         more |= keys();
         boolean camera = replayCamera();     // (TR1) the replay's glide, fly and smooth hand
+        pictureUp();        // after everything that moves the view
         // The head's money and the card caught up with the city (0.7.137): a month, a purchase, the toggle.
         if (expanded) {
-            syncHead();
+            if (landTools) syncHead();
             syncCard();
             syncNationCard();
         }
@@ -749,8 +774,9 @@ final class MapView {
             hover(hoverAt[0], hoverAt[1]);
             hoverAt = null;
         }
-        // The boats (0.7.97), and the trains and trucks: while any is in view the frame goes on, and draws again whenever the clock moves them.
-        if (boatsLive) {
+        // The boats (0.7.97), and the trains and trucks: while any is in view the frame goes on, and draws again whenever the clock moves them -
+        // but not under the wide sheet (UX2, cover()): nothing is drawn from time alone while the map cannot be seen; uncovering draws once.
+        if (boatsLive && !covered) {
             more = true;
             if (boatClock() != drawnClock) dirty = true;
         }
@@ -842,6 +868,7 @@ final class MapView {
             if (v != version) {
                 version = v;
                 dirty = true;
+                tiles.groundAgain();
             }
         }
         size();
@@ -918,6 +945,11 @@ final class MapView {
                 img.version = version;
                 continue;
             }
+            // (MWT1) On Earth its ground is read by WORKER first: it waits as it does for its plans.
+            if (tiles.groundAway(tx, ty)) {
+                askGround(tx, ty);
+                continue;
+            }
             long stamp = tiles.input(tx, ty, in);
             if (img != null && img.stamp == stamp) {
                 img.key = tileKey;
@@ -970,6 +1002,32 @@ final class MapView {
                 });
             });
         }
+    }
+
+    /** An Earth tile's ground read on WORKER (MapTiles' groundAway(), MWT1), kept on the FX thread when it is, and the view drawn again. */
+    private void askGround(long tx, long ty) {
+        if (!tiles.askGround(tx, ty)) return;
+        final MapTiles askedFor = tiles;
+        final World.Key world = shownMap.worldKey();
+        final int moveSerial = move == null ? 0 : move.serial;
+        final long slot = move == null ? 0 : ((long) cacheIndex(picturesFor(frame().level(), MapFrame.tilePx(frame().level(), frame().scale()))) << 58) ^ MapTiles.key(tx, ty);
+        WORKER.submit(() -> {
+            if (tiles != askedFor) return;      // a map a replay has stepped past
+            MapTiles.Ground ground = null;
+            try {
+                ground = MapTiles.ground(world, tx, ty);
+            } catch (RuntimeException | Error e) {        // an Error too: the tile would be asked for, and come back, never
+                System.out.println("A tile's ground could not be read: " + e);
+            }
+            final MapTiles.Ground got = ground;
+            Platform.runLater(() -> {
+                if (got == null && moveSerial != 0 && move != null && move.serial == moveSerial) move.stuckTiles.add(slot);
+                // A replay's step has swapped the map for another of the same world, whose ground is the same.
+                MapTiles now = tiles != null && shownMap.worldKey().equals(world) ? tiles : askedFor;
+                now.keepGround(tx, ty, got);
+                requestDraw();
+            });
+        });
     }
 
     /** The tiles in view, nearest the view's middle first. */
@@ -1186,6 +1244,12 @@ final class MapView {
        ===================================================================== */
 
     private void draw() {
+        drawView();
+        // (UX5) whatever the view drew: what is laid over the plane's buildings leaves with the plane (REV-UX5 6: the globe and a loading move returned before it).
+        if (onDrawn != null) onDrawn.run();
+    }
+
+    private void drawView() {
         labelCall = null;
         hitTol = -1;
         if (drawLoading()) return;      // (CM1) a replay's move being loaded: the words alone
@@ -1228,6 +1292,8 @@ final class MapView {
         planeBorders(gc, f);
         worldLines(gc, f);
         overlays(gc, f);
+        if (expanded && !landTools) lit.draw(gc, f, shownMap);      // (UX5) what a page lit, over the map's own picture
+        if (ghosting() && pointerAt != null) ghost.draw(gc, f, pointerAt[0], pointerAt[1]);      // (UX7) the kind being placed, at the pointer
         tradeArrows(gc);
         drawRings(gc);
         partnerLabel(gc, f);
@@ -1235,6 +1301,215 @@ final class MapView {
         placeBuyCard();
         placeNationCard();
         drawReady();
+    }
+
+    /* =====================================================================
+       THE BUILDINGS (UX5, 2026-11-30; docs/queue/UX5.md)
+
+       The plain ground's two hooks for the pages: a click on it reports the
+       building under it (cardsOn()), and a page lights a set of them
+       (light(), drawn by MapLit). Both are the plain ground's: the land
+       office's clicks are its offers', and its map lights nothing. How the
+       map draws its ground is not touched by either.
+       ===================================================================== */
+
+    private final MapLit lit = new MapLit();
+
+    /** Told the building a click on the plain ground found, null for none (MapCards). */
+    private java.util.function.Consumer<CityMap.Standing> onBuilding;
+
+    /** Run when a frame has been drawn: what stands beside a building follows it (MapCards). */
+    private Runnable onDrawn;
+
+    /** Takes Esc on the plain ground before the frame does, true when it had something to close (MapCards). */
+    private java.util.function.BooleanSupplier onEscape;
+
+    /** The map's cards (MapCards): what a click reports to, what a frame drawn runs, and what Esc closes first. */
+    void cardsOn(java.util.function.Consumer<CityMap.Standing> clicked, Runnable drawn, java.util.function.BooleanSupplier escape) {
+        onBuilding = clicked;
+        onDrawn = drawn;
+        onEscape = escape;
+    }
+
+    /** Lights a set of buildings on the plain ground, or none (null). */
+    void light(MapBuildings.Lit set) {
+        if (lit.set(set)) requestDraw();
+    }
+
+    /** A kind being placed on the plain ground (PlaceGhost, UX7): drawn at the pointer over the map's picture, and told of a click in the map's cards' place. */
+    interface Ghost {
+        void draw(GraphicsContext gc, MapFrame f, double sx, double sy);
+        void click(double sx, double sy);
+    }
+
+    private Ghost ghost;
+
+    /** A kind being placed, or none (null). */
+    void ghost(Ghost g) {
+        if (ghost == g) return;
+        ghost = g;
+        if (g == null) under = null;
+        if (g == null && expanded && !pressed) Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.OPEN_HAND);
+        requestDraw();
+    }
+
+    /** Whether a kind is being placed and drawn at the pointer: on the plain ground alone, and where the plane is drawn - no ghost is over the globe or behind a loading move's words (REV-UX7B). */
+    boolean ghosting() { return ghost != null && expanded && !landTools && planeFrame() != null; }
+
+    /** The keys are the map's: a page's field lets them go (UX7: Esc stops what is being placed, as its tag says). */
+    void takeKeys() { canvas.requestFocus(); }
+
+    /** A box of the window's, in the map's own pixels: what stands over it, for the tag of a kind being placed (UX7). */
+    javafx.geometry.Bounds overMap(javafx.geometry.Bounds scene) { return canvas.sceneToLocal(scene); }
+
+    /** What under() says where a tile's plans are not drawn, or its ground is not in hand. */
+    static final String BEING_DRAWN = "the map is being drawn";
+
+    /**
+     * What under() read last: the plots of a box, the plot it was asked at, the tiles by the keys their inputs had (MapTiles.tileKey(): equal
+     * keys, equal inputs), and what it says. One is kept: a frame drawn for a boat or a train asks of the plots the last one did.
+     */
+    private record Under(MapTiles tiles, long x0, long y0, long x1, long y1, long px, long py, long[] keys, String says) { }
+
+    private Under under;
+
+    /**
+     * Why a building does not stand on the plots of a box, as the map has them, or null where it does: ground that is not the city's, water,
+     * ground too steep to build on (World.buildable()), then what stands there - at (px, py) first, by its name; a street or a track. L0 alone
+     * draws plots one by one.
+     *
+     * Read off the tiles as they are painted, with the ground they keep: a tile whose plans are not drawn, or whose ground on Earth is
+     * not in hand, is asked of WORKER and answered BEING_DRAWN - nothing of the planet is read here (MWT1). Of plans being drawn again, as an
+     * order just placed has them, the plots last read at the same point are answered while the picture is still theirs.
+     */
+    String under(long x0, long y0, long x1, long y1, long px, long py) {
+        if (tiles == null) return BEING_DRAWN;
+        long ax = Math.floorDiv(x0, (long) World.TILE), bx = Math.floorDiv(x1 - 1, (long) World.TILE);
+        long ay = Math.floorDiv(y0, (long) World.TILE), by = Math.floorDiv(y1 - 1, (long) World.TILE);
+        long[] keys = new long[(int) ((bx - ax + 1) * (by - ay + 1))];
+        boolean away = false, again = false;
+        int n = 0;
+        for (long ty = ay; ty <= by; ty++) for (long tx = ax; tx <= bx; tx++, n++) {
+            if (tiles.groundAway(tx, ty)) {
+                askGround(tx, ty);
+                away = true;
+            } else if (!tiles.ready(tx, ty)) {
+                ask(tx, ty);
+                again = true;
+            } else keys[n] = tiles.tileKey(tx, ty);
+        }
+        if (away) return BEING_DRAWN;
+        Under u = under;
+        boolean here = u != null && u.tiles == tiles && u.x0 == x0 && u.y0 == y0 && u.x1 == x1 && u.y1 == y1 && u.px == px && u.py == py;
+        if (again) return here ? u.says : BEING_DRAWN;
+        if (!here || !java.util.Arrays.equals(u.keys, keys)) {
+            under = u = new Under(tiles, x0, y0, x1, y1, px, py, keys, readUnder(x0, y0, x1, y1, px, py));
+        }
+        return u.says;
+    }
+
+    private String readUnder(long x0, long y0, long x1, long y1, long px, long py) {
+        boolean others = false, wet = false, steep = false;
+        String at = null, other = null;
+        for (long ty = Math.floorDiv(y0, (long) World.TILE); ty <= Math.floorDiv(y1 - 1, (long) World.TILE); ty++) {
+            for (long tx = Math.floorDiv(x0, (long) World.TILE); tx <= Math.floorDiv(x1 - 1, (long) World.TILE); tx++) {
+                long stamp = tiles.input(tx, ty, in);
+                TilePainter.Painted painted = tiles.painted(tx, ty, in, stamp);
+                TilePainter.Input pin = tiles.paintedInput(tx, ty) == null ? in : tiles.paintedInput(tx, ty);
+                long top = ty * World.TILE, left = tx * World.TILE;
+                for (long y = Math.max(y0, top); y < Math.min(y1, top + World.TILE); y++) {
+                    for (long x = Math.max(x0, left); x < Math.min(x1, left + World.TILE); x++) {
+                        int plot = (int) ((y - top) * World.TILE + (x - left));
+                        if (!pin.owned[plot]) others = true;
+                        else if (!World.dry(pin.terrain[plot])) wet = true;
+                        else if (!World.buildable(pin.terrain[plot], pin.relief[plot])) steep = true;
+                        boolean here = x == px && y == py;
+                        if (!here && other != null) continue;
+                        String what = standsOn(pin, painted, plot);
+                        if (what == null) continue;
+                        if (here) at = what;
+                        else other = what;
+                    }
+                }
+            }
+        }
+        String what = at != null ? at : other;
+        return others ? PlaceGhost.NOT_OURS : wet ? PlaceGhost.WATER : steep ? PlaceGhost.STEEP : what == null ? null : what + " is there";
+    }
+
+    /** What stands on a plot as the map draws it: a building by its name, or the kind of a street or a track; null for bare ground. */
+    private String standsOn(TilePainter.Input pin, TilePainter.Painted painted, int plot) {
+        int type = LandMap.buildingAt(pin, painted, plot);
+        if (type >= 0) return nameOf(type);
+        String what = LandMap.plotWords(pin, painted, plot, this::nameOf);
+        // The kind alone: a street's width and role are its hover's.
+        return what == null ? null : what.split(",|:| ·", 2)[0];
+    }
+
+    /** The view on a plot of the plane at a scale, on the globe too. */
+    void lookAt(double x, double y, double scale) {
+        if (!expanded || big == null) return;
+        big.set(x, y, scale);
+        if (globe != null) {
+            globe.fromPlane(big.centreX(), big.centreY(), big.scale());
+            follow();
+        }
+        requestDraw();
+    }
+
+    /** The key's head, which folds it (the checks press it). */
+    javafx.scene.Node legendHead() { return legendHead; }
+
+    /** The building whose card is open, outlined; null for none. */
+    void markBuilding(CityMap.Standing s) {
+        if (lit.mark(s)) requestDraw();
+    }
+
+    /** What is lit and what the last frame drew of it (MapCards, the checks). */
+    MapLit lit() { return lit; }
+
+    /** The view's frame where the plane is drawn - where a building has a place on the screen - or null on the globe and behind a loading move's words. */
+    MapFrame planeFrame() { return onGlobe() || loading() ? null : frame(); }
+
+    /**
+     * The building under a point of the plain ground as the map draws it - off the painter's own plots, so it is the one the
+     * hover names - or null: none there, a scale its buildings are not drawn one by one at (L0 alone draws them so: from L1 out a
+     * block of plots is the colour most of them have, REV-UX5 5), or its tile not painted yet.
+     */
+    CityMap.Standing buildingAt(double sx, double sy) {
+        if (!expanded || tiles == null || shownMap == null || onGlobe()) return null;
+        MapFrame f = frame();
+        if (f.level() != MapFrame.L0) return null;
+        long x = (long) Math.floor(f.plotX(sx)), y = (long) Math.floor(f.plotY(sy));
+        long tx = Math.floorDiv(x, World.TILE), ty = Math.floorDiv(y, World.TILE);
+        if (!tiles.ready(tx, ty)) return null;
+        long stamp = tiles.input(tx, ty, in);
+        TilePainter.Painted painted = tiles.painted(tx, ty, in, stamp);
+        TilePainter.Input pin = tiles.paintedInput(tx, ty);
+        int plot = (int) ((y - ty * World.TILE) * World.TILE + (x - tx * World.TILE));
+        int type = LandMap.buildingAt(pin == null ? in : pin, painted, plot);
+        if (type < 0) type = atSeaAt(painted.sea[plot] & TilePainter.SEA_WORK);
+        if (type < 0) return null;
+        CityMap.Standing s = shownMap.standingAt(type, x, y);
+        return s != null ? s : new CityMap.Standing(type, x, y, 1, 1);
+    }
+
+    /** The kind that a plot's work at sea is: a platform's jacket, or one of its wells; -1 for the rest. */
+    private int atSeaAt(int work) {
+        if (work != TilePainter.JACKET && work != TilePainter.WELL) return -1;
+        for (BuildingsTemplate t : ui.game.getBuildingManager().getTemplates()) {
+            if (work == TilePainter.JACKET ? t.isPlatform() : t.isPlatformWell()) return t.getId();
+        }
+        return -1;
+    }
+
+    /** Whether a building the map drew still stands where it was: true while the map, or the plans about it, are being drawn. */
+    boolean stillStands(CityMap.Standing s) {
+        if (shownMap == null || tiles == null) return true;
+        if (!tiles.ready(Math.floorDiv(s.x(), World.TILE), Math.floorDiv(s.y(), World.TILE))) return true;
+        BuildingVisual.Type[] types = shownMap.types();
+        if (s.type() >= types.length || types[s.type()] == null || !types[s.type()].drawn()) return ui.game.getBuildingManager().getQuantity(s.type()) > 0;
+        return shownMap.standingAt(s.type(), s.x(), s.y()) != null;
     }
 
     /* =====================================================================
@@ -1975,7 +2250,9 @@ final class MapView {
         List<LandParcel> listing = market.getListing();
         double ax = Math.floorMod((long) Math.floor(f.screenX(0)), 8), ay = Math.floorMod((long) Math.floor(f.screenY(0)), 8);
         ImagePattern pattern = new ImagePattern(hatch.getImage(), ax, ay, 8, 8, false);
-        List<Integer> chosen = expanded ? picks.live(g) : List.of();
+        List<Integer> chosen = landTools ? picks.live(g) : List.of();      // (UX2) the card's picks: with the land office's tools only
+        boolean officePick = landTools || officeShown();
+        int[] row = litOffer();
         // Where a block is under BLOCK_LINES_FROM px the far views draw an offer's outline and its flat tint and no hatch (BL1),
         // which would only smear over blocks that small.
         boolean flatOnly = f.scale() * (1L << market.getLevel()) < MapFrame.BLOCK_LINES_FROM;
@@ -1984,9 +2261,9 @@ final class MapView {
             double[] box = f.onScreen(p.getX0(), p.getY0(), p.getX1(), p.getY1());
             if (box == null) continue;
             boolean mine = p.getSide() == side;
-            boolean lit = (p.getSide() == overSide && p.getPlace() == overPlace) || (p.getSide() == litSide && p.getPlace() == litPlace);
+            boolean lit = (p.getSide() == overSide && p.getPlace() == overPlace) || (p.getSide() == row[0] && p.getPlace() == row[1]);
             // The office's pick, and on the expanded map the card's (0.7.137): edged solid.
-            boolean picked = (p.getSide() == side && p.getPlace() == place) || chosen.contains(p.getId());
+            boolean picked = (officePick && p.getSide() == side && p.getPlace() == place) || chosen.contains(p.getId());
             // Its free ground: the box, less the city's own ground in it, filled even-odd.
             gc.setFillRule(FillRule.EVEN_ODD);
             gc.beginPath();
@@ -2013,7 +2290,7 @@ final class MapView {
             if (runs != null) edgeRuns(gc, f, runs, picked ? 2 : 1, !picked, Color.web(OFFER_EDGE, mine || lit ? 0.95 : 0.4));
         }
         gc.setFillRule(FillRule.NON_ZERO);
-        if (expanded) {
+        if (landTools) {
             pickedGround(gc, f);
             boxPreview(gc, f);
         }
@@ -2030,7 +2307,7 @@ final class MapView {
             gc.fill();
         }
         // The ground just bought, outlined while its receipt stands (BL1): the picked ground's own edge, now the city's.
-        if (expanded && receiptShown && bought != null && bought.edge() != null) {
+        if (landTools && receiptShown && bought != null && bought.edge() != null) {
             edgeRuns(gc, f, bought.edge(), 2, false, Color.web(OFFER_EDGE, 0.95));
         }
         double[] c = LandMap.centre(land);
@@ -2387,22 +2664,22 @@ final class MapView {
         gc.setFont(Palette.Fonts.monoFont(Palette.SIZE_BODY));
     }
 
+    /** The dots' deposits found, if they are not in hand, or asked for (DepositMarks.Near): whether those in hand are this city's as it stands. */
+    private boolean dotsFound(CityLand land, LandMarket market) {
+        long key = landKey(land, market);
+        if (nearFields.holds(land, key)) return true;
+        double r = LandMap.offersReach(land, market) + 1;
+        double ox = land.siteX() + 0.5, oy = land.siteY() + 0.5;
+        double cells = Math.pow(Math.ceil(2 * r / World.CELL) + 1, 2);
+        if (cells > FIELD_CELLS_MOST) nearFields.none(land, key);
+        else nearFields.find(land, key, ox - r, oy - r, ox + r, oy + r, FIELDS_MOST, this::readAway);
+        return nearFields.holds(land, key);
+    }
+
     /** The fields in and about the city's land and offers, each a dot in its resource's colour, sized by its sites - the far views' deposits (spec-land 2.6). */
     private void deposits(GraphicsContext gc, MapFrame f, CityLand land, LandMarket market) {
-        long key = landKey(land, market);
-        if (key != fieldsFor) {
-            fieldsFor = key;
-            double r = LandMap.offersReach(land, market) + 1;
-            double ox = land.siteX() + 0.5, oy = land.siteY() + 0.5;
-            List<Deposit> all = new ArrayList<>();
-            double cells = Math.pow(Math.ceil(2 * r / World.CELL) + 1, 2);
-            for (Resource res : Resource.values()) {
-                if (!res.inFields() || all.size() >= FIELDS_MOST || cells > FIELD_CELLS_MOST) continue;
-                all.addAll(LandMap.fieldsIn(land, res, ox - r, oy - r, ox + r, oy + r, FIELDS_MOST - all.size()));
-            }
-            fields = all;
-        }
-        for (Deposit d : fields) {
+        dotsFound(land, market);
+        for (Deposit d : nearFields.found()) {
             double x = f.screenX(d.x() + 0.5), y = f.screenY(d.y() + 0.5);
             if (x < -10 || y < -10 || x > f.width() + 10 || y > f.height() + 10) continue;
             double r = Math.max(2.5, Math.min(6, 1.2 * Math.sqrt(d.sites())));
@@ -2412,6 +2689,21 @@ final class MapView {
             gc.setLineWidth(1);
             gc.strokeOval(x - r, y - r, 2 * r, 2 * r);
         }
+    }
+
+    /** The world's part of a search for deposits (DepositMarks.Away) read on WORKER, then kept on the FX thread and the view drawn again (MWT1): the drawing waits for no disk. */
+    private void readAway(Runnable world, Runnable back) {
+        WORKER.submit(() -> {
+            try {
+                world.run();
+            } catch (RuntimeException | Error e) {        // an Error too: the cells are in hand, or given up
+                System.out.println("The deposits could not be read: " + e);
+            }
+            Platform.runLater(() -> {
+                back.run();
+                requestDraw();
+            });
+        });
     }
 
     /** What the land's deposits are found again by (deposits(), depositIcons()): its purchases, its stamp and the next offer's number - any of which moving makes the fields in and about it a new list. */
@@ -2425,11 +2717,11 @@ final class MapView {
     /**
      * (LM1) The far view's deposits: an icon DepositMarks.ICON_PX across at each deposit in view's centre plot, in its resource's colour, edged dark like the
      * dots, with its mark in the caption font - dark on a light colour, white on a dark one (DepositMarks.darkInk()). The deposits are found for a
-     * box twice the view's (farFields) and thinned to one an ICON_PX square, the one with the most sites, here every frame; none past
+     * box twice the view's (farFields), the world read for it on WORKER (readAway(): the last found are drawn until it is), and thinned to one an ICON_PX square, the one with the most sites, here every frame; none past
      * DepositMarks.ICON_CELLS_MOST cells across.
      */
     private void depositIcons(GraphicsContext gc, MapFrame f, CityLand land, LandMarket market) {
-        List<Deposit> shown = DepositMarks.thin(farFields.forView(land, landKey(land, market), f), f);
+        List<Deposit> shown = DepositMarks.thin(farFields.forView(land, landKey(land, market), f, this::readAway), f);
         if (shown.isEmpty()) return;
         double r = DepositMarks.ICON_PX / 2.0;
         gc.setFont(Palette.Fonts.monoFont(Palette.SIZE_CAPTION));
@@ -2540,6 +2832,8 @@ final class MapView {
         globe = null;
         globeKey = null;
         globeData = null;
+        pictureAsked = false;
+        openedKm = 0;
         reachFor = Long.MIN_VALUE;
         charts.clear();
         chartsAsked.clear();
@@ -2565,8 +2859,47 @@ final class MapView {
         chartNodesFor = null;
     }
 
-    /** The globe made for the city's world while the map is over the window on Earth (none on a generated world), its reach found again when the land or the offers move, and the planet's picture asked for. */
+    /** The planet's picture is asked for this many notches of the wheel before the plane hands over to the globe: 4, about two and a half times closer in than the handoff. */
+    static final int PICTURE_NOTCHES = 4;
+
+    /** The plane's scale, km a pixel, from which the picture is asked for: PICTURE_NOTCHES notches under GlobeFrame.HANDOFF_KM. */
+    static final double PICTURE_KM = GlobeFrame.HANDOFF_KM / Math.pow(GlobeFrame.ZOOM_STEP, PICTURE_NOTCHES);
+
+    /**
+     * The planet's picture asked for, once a globe, when the view comes near needing it (MWT1): on the globe, or within PICTURE_NOTCHES
+     * notches of it and further out than the map opened. WHY NOT AS THE CITY OPENS, as globeUp() did: the map is the main view (UX2), so
+     * every city opened with the whole planet being read on every core for a picture most sessions never look at, and the clock running
+     * over it - and a city that has grown large opens within the notches. A view that gets to the globe before the picture is made draws
+     * DRAWING_EARTH, as it always did.
+     */
+    private void pictureUp() {
+        if (pictureAsked || globe == null || globeData == null || !expanded) return;
+        if (globe.tier() == GlobeFrame.PLANE && globe.kmPx() < Math.max(PICTURE_KM, openedKm * ZOOMED_OUT)) return;
+        pictureAsked = true;
+        GlobePicture.prepare(globeData, () -> Platform.runLater(() -> {
+            inputs++;
+            requestDraw();
+        }));
+    }
+
+    /** How much over the scale the map opened at is zoomed out (pictureUp()): 1.01, a rounding's worth and under the least notch. */
+    private static final double ZOOMED_OUT = 1.01;
+
+    /** Km a pixel where the plane's view was last opened (globeOpens()). */
+    private double openedKm;
+
+    /** The globe's view the plane's, as the map opens; where the player has not zoomed out from, the planet's picture is not asked for (pictureUp()). */
+    private void globeOpens() {
+        globe.fromPlane(big.centreX(), big.centreY(), big.scale());
+        openedKm = globe.kmPx();
+    }
+
+    /** Whether this globe's picture has been asked for (pictureUp()). */
+    private boolean pictureAsked;
+
+    /** The globe made for the city's world while the map is over the window on Earth (none on a generated world), and its reach found again when the land or the offers move. */
     private void globeUp(CityLand land, LandMarket market, long landKey) {
+        GlobePicture.inPlay();
         World.Key key = land.key();
         if (!key.earth()) {
             if (globe != null) resetGlobe();
@@ -2578,11 +2911,7 @@ final class MapView {
             globe = new GlobeFrame(big.width(), big.height(), key.lat(), key.lon());
             globeKey = key;
             globeData = GlobePicture.dataOf(key);
-            globe.fromPlane(big.centreX(), big.centreY(), big.scale());
-            GlobePicture.prepare(globeData, () -> Platform.runLater(() -> {
-                inputs++;
-                requestDraw();
-            }));
+            globeOpens();
         }
         if (landKey != reachFor) {
             reachFor = landKey;
@@ -3061,7 +3390,9 @@ final class MapView {
         ImagePattern pattern = new ImagePattern(hatch.getImage(), 0, 0, 8, 8, false);
         gc.setFont(Palette.Fonts.monoFont(Palette.SIZE_BODY));
         gc.setFillRule(FillRule.NON_ZERO);
-        List<Integer> chosen = picks.live(ui.game);
+        List<Integer> chosen = landTools ? picks.live(ui.game) : List.of();
+        boolean officePick = landTools || officeShown();
+        int[] row = litOffer();
         if (globeLabelsFor != shapesFor) {
             globeLabelsFor = shapesFor;
             globeLabelAt.clear();
@@ -3074,8 +3405,8 @@ final class MapView {
             double by0 = Math.min(Math.min(q[1][0], q[1][1]), Math.min(q[1][2], q[1][3])), by1 = Math.max(Math.max(q[1][0], q[1][1]), Math.max(q[1][2], q[1][3]));
             if (bx1 < 0 || by1 < 0 || bx0 > globe.width() || by0 > globe.height()) continue;
             boolean mine = p.getSide() == side;
-            boolean lit = (p.getSide() == overSide && p.getPlace() == overPlace) || (p.getSide() == litSide && p.getPlace() == litPlace);
-            boolean picked = (p.getSide() == side && p.getPlace() == place) || chosen.contains(p.getId());
+            boolean lit = (p.getSide() == overSide && p.getPlace() == overPlace) || (p.getSide() == row[0] && p.getPlace() == row[1]);
+            boolean picked = (officePick && p.getSide() == side && p.getPlace() == place) || chosen.contains(p.getId());
             double plotPx = plotPx(p.getX0(), p.getY0(), blockPlots);
             // Its free ground, every cell of it through the camera as one shape; where a block is under BLOCK_LINES_FROM px, no hatch.
             if (cellsPath(gc, freeCells.getOrDefault(p.getId(), List.of()))) {
@@ -3364,7 +3695,7 @@ final class MapView {
         }
         if (!picks.pickable(g, key)) return null;
         quoteUsed = true;
-        return hoverQuotes.words(key, ui.landScreen::inToggle);
+        return hoverQuotes.words(key, ui.landScreen::priceInToggle);
     }
 
     /* ----- the hover's quote lifecycle (WN5d) ----- */
@@ -3472,6 +3803,7 @@ final class MapView {
             hoverQuotes.leave();
             showIf(readout, false);
             if (card != null) Kept.give(card.visibleProperty(), false);
+            if (ghost != null) requestDraw();      // (UX7) its ghost leaves with the pointer
             if (overSide >= 0) {
                 overSide = overPlace = -1;
                 requestDraw();
@@ -3487,6 +3819,7 @@ final class MapView {
             hoverQuotes.leave();
             pointerAt = null;       // a press pans or boxes: no boat is named under it (WN7)
             pressButton = e.getButton();
+            pressClicks = e.getClickCount();
             pressX = lastX = boxX = e.getX();
             pressY = lastY = boxY = e.getY();
             moved = 0;
@@ -3530,7 +3863,9 @@ final class MapView {
             pointerAt = hoverAt;
             hoverShift = e.isShiftDown();
             if (box) boxed(pressX, pressY, e.getX(), e.getY());
-            else if (click) click(e.getX(), e.getY(), e.isShiftDown());
+            // (UX7) A double-click's second click is no press where a click orders (the house's rule, Pieces' cards): by the press's own count,
+            // since a sitting followed lets go with none (Reenactor.release()).
+            else if (click && !(ghost != null && pressClicks > 1)) click(e.getX(), e.getY(), e.isShiftDown());
             else requestDraw();
         });
         Kept.give(canvas.onScrollProperty(), e -> {
@@ -3630,6 +3965,18 @@ final class MapView {
      * closes the card, and shift there does nothing.
      */
     private void click(double sx, double sy, boolean shift) {
+        // (UX2) The plain ground picks nothing: its click is not the land office's, whose picks, cards and side the click would move.
+        // (UX5) It reports the building clicked, or none.
+        if (expanded && !landTools) {
+            if (ghost != null) {                         // (UX7) a kind being placed takes it, where it is drawn
+                if (ghosting()) ghost.click(sx, sy);
+                return;
+            }
+            // (UX9) With the office drawn in the panel beside it, a click on an offer picks it there: its row lights and its side shows.
+            if (officeShown() && offersDrawn() && pickOffer(plotAt(sx, sy))) return;
+            if (onBuilding != null) onBuilding.accept(buildingAt(sx, sy));
+            return;
+        }
         // A nation's dot, or its land where the city's plane is not drawn (WN2): its card, and nothing else.
         if (!shift && nationClick(sx, sy)) return;
         Game g = ui.game;
@@ -3701,6 +4048,14 @@ final class MapView {
     /** What the pointer is over: the offer it lights, and the words - one line on the small map, a card on the expanded one. */
     private void hover(double sx, double sy) {
         quoteUsed = false;
+        // (UX7) A kind being placed has its own tag, which says what is under it: no hover card over it.
+        if (ghosting()) {
+            hoverQuotes.leave();
+            Kept.give(card.visibleProperty(), false);
+            if (!pressed) Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.CROSSHAIR);
+            dirty = true;
+            return;
+        }
         try { hoverHere(sx, sy); }
         finally { if (!quoteUsed) hoverQuotes.leave(); }
     }
@@ -3725,8 +4080,8 @@ final class MapView {
         // The crosshair where a press would box (LandMap.pressBoxes(): an offer's free ground, a block picked or one that may be).
         cursorFor(canPick() && picks.pressBoxes(g, x, y, false));
         String what = null;
-        if (tiles != null && f.level() == MapFrame.L0 && tiles.ready(Math.floorDiv(x, World.TILE), Math.floorDiv(y, World.TILE))) {
-            long tx = Math.floorDiv(x, World.TILE), ty = Math.floorDiv(y, World.TILE);
+        long tx = Math.floorDiv(x, World.TILE), ty = Math.floorDiv(y, World.TILE);
+        if (tiles != null && f.level() == MapFrame.L0 && tiles.ready(tx, ty) && !tiles.groundAway(tx, ty)) {
             long stamp = tiles.input(tx, ty, in);
             TilePainter.Painted painted = tiles.painted(tx, ty, in, stamp);
             TilePainter.Input pin = tiles.paintedInput(tx, ty);
@@ -3745,6 +4100,8 @@ final class MapView {
         List<String> lines = new ArrayList<>();
         if (what != null) lines.add(what);
         lines.addAll(LandMap.hoverWords(land, market, ui.game.getLandManager().getLandmasses(), x, y, CARD_FIELDS));
+        // (UX5) ...and over a building on the plain ground, what a click does.
+        if (!landTools && what != null && buildingAt(sx, sy) != null) lines.add(NationsMap.CLICK_FOR_CARD);
         // ...and over an offer, how to buy it (0.7.137, board 4); over ground that is no offer's but may be picked, or is, the
         // ground's own words (BL1).
         if (os >= 0 && canPick()) lines.add(CLICK_TO_BUY);
@@ -3777,6 +4134,7 @@ final class MapView {
 
     /** The expanded map's hover card: its lines, the first bold, by the pointer and inside the view - the hint last (CLICK_TO_BUY, CLICK_TO_PICK, CLICK_TO_DROP, and a nation's NationsMap.CLICK_FOR_CARD) in the accent's light blue. */
     private void showCard(List<String> lines, double sx, double sy, double vw, double vh) {
+        vw = Math.min(vw, cardsWidth());
         if (lines.isEmpty()) {
             Kept.give(card.visibleProperty(), false);
             return;
@@ -3793,7 +4151,8 @@ final class MapView {
         card.autosize();
         double cw = card.prefWidth(-1), ch = card.prefHeight(-1);
         double left = sx + 14, top = sy + 14;
-        if (left + cw > vw - 10) left = Math.max(10, sx - cw - 14);
+        // ...left of the pointer past the edge, and clear of the needs sidebar from the strip at its right too (UX4).
+        if (left + cw > vw - 10) left = Math.max(10, Math.min(sx - cw - 14, vw - cw - 10));
         if (top + ch > vh - 10) top = Math.max(10, vh - ch - 10);
         card.setTranslateX(left);
         card.setTranslateY(top);
@@ -3853,10 +4212,11 @@ final class MapView {
     /** The box's fill (B7), the offers' pink at this alpha: 0.12 (star M6) - under the lit offer's 0.34 and the picked one's 0.22 (overlays()), so the offers under the box read through it. */
     static final double BOX_FILL_ALPHA = 0.12;
 
-    /** Whether the offers are drawn to be picked where the expanded map looks (star M6): on the plane at every scale, and on Earth in the globe's GROUND tier, where globeOffers() draws them - not its PICTURE tier, which draws none. */
-    private boolean canPick() {
-        return expanded && (globe == null || globe.tier() != GlobeFrame.PICTURE);
-    }
+    /** Whether the offers are drawn to be picked where the expanded map looks (star M6; with the land office's tools only, UX2: the plain ground picks nothing): on the plane at every scale, and on Earth in the globe's GROUND tier, where globeOffers() draws them - not its PICTURE tier, which draws none. */
+    private boolean canPick() { return expanded && landTools && offersDrawn(); }
+
+    /** Whether the offers are drawn where the map is now: not on the globe's picture, whose plots are under a pixel. */
+    private boolean offersDrawn() { return globe == null || globe.tier() != GlobeFrame.PICTURE; }
 
     /** A plot of the city's plane on the screen, as the expanded map draws it now: through the globe's camera, or the plane's frame. */
     private LandMap.ToScreen toScreen() {
@@ -3914,7 +4274,7 @@ final class MapView {
 
     /** "Select every offer" in the head, or Ctrl+A (B7): every offer listed onto the card, the office's best first, the card beside the best (star M6). */
     void selectAll() {
-        if (!expanded) return;
+        if (!landTools) return;
         Game g = ui.game;
         List<LandParcel> shelf = g.landShelf();
         if (shelf.isEmpty()) return;
@@ -4008,7 +4368,7 @@ final class MapView {
     /** The card beside its box of plots as the view moves (each draw): at its right, else at its left, its top level with the box's, inside the view. */
     private void placeBuyCard() {
         if (buyBox == null || !buyBox.isVisible()) return;
-        double vw = canvas.getWidth(), vh = canvas.getHeight();
+        double vw = cardsWidth(), vh = canvas.getHeight();
         double cw = buyBox.getWidth(), ch = buyBox.getHeight();
         double[] s = cardAt == null ? null : screenBox(cardAt);
         double left = vw - cw - CARD_MARGIN, top = CARD_MARGIN;
@@ -4120,9 +4480,11 @@ final class MapView {
         bought = boughtOf(ids);
         backFromFunding = true;
         ui.landScreen.buyOrFund(ids);
-        if (expanded) {
+        if (landTools && officeShown()) {
             backFromFunding = false;
             showBought();
+        } else if (landTools) {
+            toPage();
         }
     }
 
@@ -4131,9 +4493,11 @@ final class MapView {
         bought = boughtOf(ids);
         backFromFunding = true;
         issue.run();
-        if (expanded) {
+        if (landTools && officeShown()) {
             backFromFunding = false;
             showBought();
+        } else if (landTools) {
+            toPage();
         }
     }
 
@@ -4142,11 +4506,46 @@ final class MapView {
         bought = boughtOf(ids);
         backFromFunding = true;
         ui.landScreen.showLandFunding(ids);
-        if (expanded) {
+        if (landTools && officeShown()) {
             // Nothing to fund after all: the office stayed under the map.
             backFromFunding = false;
             bought = null;
+        } else if (landTools) {
+            toPage();
         }
+    }
+
+    /**
+     * (UX9) An offer picked from the plain ground while the land office is drawn in the panel: the side and the place its row lights,
+     * the office told. False where the plot is no offer's - a building of the city's, or bare ground - which is the ground's own click;
+     * the offers lie outside the city's land, so LandMap.pick() saying OFFER is all there is to ask.
+     */
+    private boolean pickOffer(long[] at) {
+        if (at == null) return false;
+        Game g = ui.game;
+        LandMap.Pick p = LandMap.pick(g.getCityLand(), g.getLandManager().getMarket(), at[0], at[1]);
+        if (p.owner() != LandMap.OFFER) return false;
+        side = p.side();
+        place = p.place();
+        picker.picked(side, place);
+        requestDraw();
+        return true;
+    }
+
+    /** A click on a plot as the plain ground takes it beside the panel's office (PanelPagesCheck: the screen point of a plot is the map's own): true when it picked an offer. */
+    boolean clickOnPlot(long x, long y) {
+        return expanded && !landTools && officeShown() && offersDrawn() && pickOffer(new long[] { x, y });
+    }
+
+    /** Whether the land office's own page is on show - under the map's tools, which the office is drawn again beneath when something is bought; the funding page and what it falls short with are the sheet's. */
+    private boolean officeShown() {
+        return "showLandMenu".equals(ui.currentScreen);
+    }
+
+    /** (UX2) The funding page, or what it fell short with, is on show: the land tools off, the map staying on the ground under the sheet, the picks kept for the purchase (backFromFunding; back() brings the tools again). */
+    private void toPage() {
+        plainGround();
+        ui.frame.place();
     }
 
     /** "Open in the land office": the map put away on the offer's row, the office's side and pick. */
@@ -4165,7 +4564,7 @@ final class MapView {
      * any other way, the map stays put away and the purchase is forgotten.
      */
     void back(boolean fromFunding) {
-        if (!backFromFunding || expanded) return;
+        if (!backFromFunding || landTools) return;
         backFromFunding = false;
         if (!fromFunding) {
             bought = null;
@@ -4213,7 +4612,8 @@ final class MapView {
      * offer (B7). True when it took the key.
      */
     boolean cardKey(javafx.scene.input.KeyEvent e) {
-        if (!expanded) return false;
+        // (UX5) The plain ground's: the building's card, or a set lit by hand, closes before the frame's own Esc.
+        if (!landTools) return e.getCode() == KeyCode.ESCAPE && onEscape != null && onEscape.getAsBoolean();
         KeyCode k = e.getCode();
         // A nation's card first (WN2): there is only ever one card, so this and the buying card's rule never both apply.
         if (k == KeyCode.ESCAPE && nationBox != null && nationBox.isVisible()) {
@@ -4299,7 +4699,7 @@ final class MapView {
     /** ...and the Trade routes chip's (WN3). */
     static String tradeTip() {
         return "This month's trade as routes from the city: violet what we sell, sand what we buy, the width by money, none for a partner under "
-                + Currency.writing().writeQualified("0.3M") + " a month at 2025's prices (the same trade in the money of the day)."
+                + Currency.writing().write("0.3M") + " a month at 2025's prices (the same trade in the money of the day)."
                 + " Partners the same way share a lane. On a generated world, the biggest partners as arrows at the map's edge.";
     }
 
@@ -5086,7 +5486,7 @@ final class MapView {
     /** The card beside the point clicked, as the buying card stands beside its offer: CARD_GAP off it, at its right else its left, level with it and CARD_MARGIN at least inside the view. */
     private void placeNationCard() {
         if (nationBox == null || !nationBox.isVisible()) return;
-        double vw = canvas.getWidth(), vh = canvas.getHeight();
+        double vw = cardsWidth(), vh = canvas.getHeight();
         double cw = nationBox.getWidth(), ch = nationBox.getHeight();
         double left = nationX + CARD_GAP;
         if (left + cw > vw - CARD_MARGIN) left = nationX - CARD_GAP - cw;
@@ -5118,36 +5518,179 @@ final class MapView {
 
     /* =====================================================================
        EXPAND: THE MAP OVER THE WHOLE WINDOW
+
+       Since UX2 the big map is the ground of the window (Frame.ground, at
+       the stage's bottom) under every page: ground() lays it there plain,
+       expand() with the land office's tools (the head, the card, the buy
+       box, the picks), plainGround() takes the tools off and collapse()
+       puts the canvas back in the office's hero. Frame.place() moves it
+       between the three at every draw.
        ===================================================================== */
 
     void expand() { expand(false); }
 
-    /** ...or (0.7.137, B5) back at the view it left - the funding page done - when `keepView` and it has been over the window before. */
+    /**
+     * ...or (0.7.137, B5) back at the view it left - the funding page done - when `keepView` and it has been on the ground before.
+     * Onto the frame's ground with the land office's tools (UX2): its head, the card and the picks, the keys and the focus; the
+     * view is kept when the map was on the ground already, else opened afresh on the city as it always was.
+     */
     private void expand(boolean keepView) {
-        if (expanded) return;
-        // Over the window afresh, no picks stand and no purchase waits: the ones a funding page that was left by another way kept
+        if (landTools) return;
+        // On the ground afresh, no picks stand and no purchase waits: the ones a funding page that was left by another way kept
         // for its purchase (collapse()) are let go (BL1).
         if (!keepView) {
             backFromFunding = false;
             picks.clear();
         }
         if (bigPane == null) buildPane();
+        boolean was = expanded;
+        if (!was) {
+            putOnGround();
+            if (!keepView) bigOpen = false;       // today's Expand: opened afresh on the city, unless back from the funding page
+        }
+        landTools = true;
+        layMode();
+        headFor = null;
+        syncHead();
+        setCinematic(ui.cinematicHidesChrome());     // (TR1) a replay's cinematic mode that is on holds for a map expanded in it (TR2: not the form Follow keeps)
+        Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.OPEN_HAND);
+        fitPane();
+        if (!bigOpen) openBig();
+        else requestDraw();
+        canvas.requestFocus();
+        // The frame hides the page under the map and points the keys at it.
+        ui.frame.place();
+    }
+
+    /** The canvas is in the big pane on the frame's ground, the land office's hero left without it. */
+    boolean grounded() { return expanded; }
+
+    /** The map is grounded with the land office's tools on (what Expand opened until UX2): the head, the card, the buy box, the picks, the canvas's focus. */
+    boolean landTools() { return expanded && landTools; }
+
+    /** How much of the ground's top the land office's map head takes while it is out: the alert row stands under it (UX3), and the needs sidebar (UX4). */
+    double headRoom() { return landTools() ? PANE_TOP + PANE_HEAD : 0; }
+
+    /** ...and of its left, the pane's inset: the row stands on the pane; and of its right, where the sidebar does. */
+    double sideRoom() { return landTools() ? PANE_SIDE : 0; }
+
+    /** How much of the picture's right the needs sidebar covers (UX4): the hover's, an offer's and a nation's card stand clear of it. */
+    private double besideRight;
+
+    /** ...as the sidebar stands now (NeedsBar.place()). */
+    void besideRight(double px) {
+        if (besideRight == px) return;
+        besideRight = px;
+        requestDraw();
+    }
+
+    /** The width the cards stand in: the canvas's, less what the sidebar covers. */
+    double cardsWidth() { return canvas.getWidth() - besideRight; }
+
+    /**
+     * The map as the ground of the window (UX2): the canvas in the big pane and the pane on the frame's ground, plain - no head, no
+     * cards, no padding, no picks, no focus taken. The view it had stays when it was set up; the first time, or after forget(), it is
+     * opened on the city as Expand opens it. Cheap when it is on the ground already.
+     */
+    void ground() {
+        if (expanded) return;
+        if (bigPane == null) buildPane();
+        putOnGround();
+        landTools = false;
+        layMode();
+        hideBuyCard();
+        hideNationCard();
+        Kept.give(card.visibleProperty(), false);
+        setCinematic(ui.cinematicHidesChrome());
+        Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.OPEN_HAND);
+        fitPane();
+        if (!bigOpen) openBig();
+        else requestDraw();
+    }
+
+    /**
+     * The land office's tools off, the map staying on the ground (UX2): the picks dropped unless the funding page has them
+     * (collapse() has the same rule), the cards and the head put away, the padding gone. Frame.place() points the keys.
+     */
+    void plainGround() {
+        if (!expanded || !landTools) return;
+        landTools = false;
+        boxing = false;
+        if (!backFromFunding) picks.clear();
+        if (!backFromFunding) bought = null;
+        hideBuyCard();
+        hideNationCard();
+        Kept.give(card.visibleProperty(), false);
+        layMode();
+        fitPane();
+        requestDraw();
+    }
+
+    /** What stands over the canvas of the expanded map besides the map's own cards (MapCards): the key, the buying card, a nation's and the hover's. */
+    List<javafx.scene.Node> overCanvas() { return List.of(legendBox, buyBox, nationBox, card); }
+
+    /** The canvas into the big pane and the big pane onto the ground: what both expand() and ground() begin with. */
+    private void putOnGround() {
+        watchGround();
         expanded = true;
         smallBox.getChildren().remove(canvas);
         bigBox.getChildren().add(0, canvas);
         showIf(readout, false);
-        headFor = null;
-        syncHead();
-        // Under the window's header, which stays in view and says the clock (MS1): the head here has no clock line.
-        ui.showChartFullScreen(bigPane, null, this::collapse, true);
-        ui.panKeysTo(this);
-        setCinematic(ui.cinematicHidesChrome());     // (TR1) a replay's cinematic mode that is on holds for a map expanded in it (TR2: not the form Follow keeps)
-        Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.OPEN_HAND);
-        boolean before = big != null;
-        fitPane();
-        if (keepView && before) requestDraw();
-        else openBig();
-        canvas.requestFocus();
+        ui.frame.layGround(bigPane);
+    }
+
+    /** The ground's size moves the canvas: a listener on it, put in once. */
+    private void watchGround() {
+        if (groundWatched) return;
+        groundWatched = true;
+        ui.frame.ground.widthProperty().addListener((o, was, now) -> fitPane());
+        ui.frame.ground.heightProperty().addListener((o, was, now) -> fitPane());
+    }
+
+    /**
+     * The big pane laid for the mode it is in: with the land office's tools its head, its padding and the picture's rounded
+     * corners; plain, the picture alone to the ground's edge, which clips it. Cinematic mode drops the tools' chrome in either, and
+     * the legend is out only when Frame's button said so.
+     */
+    private void layMode() {
+        if (bigPane == null) return;
+        boolean chrome = landTools && !cinematic;
+        showIf(bigHead, chrome);
+        bigPane.setStyle(chrome ? paddedStyle : plainStyle);
+        if (!chrome) bigBox.setClip(null);
+        else if (bigBox.getClip() == null) clip(bigBox);
+        Kept.give(card.opacityProperty(), cinematic ? 0 : 1);
+        layLegend();
+    }
+
+    /** The legend shown while it is asked for and the replay is not filming the picture alone. */
+    private void layLegend() {
+        if (legendBox != null) showIf(legendBox, legendOut && !cinematic);
+    }
+
+    /** Whether the legend is out (Frame's legend button). */
+    boolean legendShown() { return legendOut; }
+
+    /** The legend out or put away: hidden on the ground by default, plain and with the land office's tools alike. */
+    void legendShown(boolean out) {
+        if (legendOut == out) return;
+        legendOut = out;
+        layLegend();
+        requestDraw();
+    }
+
+    /** The wide sheet is over the map (Frame.place()): while covered no frame is drawn from time alone, input that still reaches the canvas draws as ever; uncovered, it draws once. */
+    void cover(boolean covered) {
+        if (this.covered == covered) return;
+        this.covered = covered;
+        if (!covered) requestDraw();
+    }
+
+    /** One zoom step about the canvas's centre, as the + and - keys take it (Frame's buttons). */
+    void zoomStep(int dir) {
+        if (!expanded || big == null) return;
+        zoomBig(big.width() / 2, big.height() / 2, dir);
+        requestDraw();
     }
 
     /**
@@ -5161,20 +5704,22 @@ final class MapView {
         if (big != null && box != null) {
             MiniMapFrame.open(big, box);
             if (globe != null) {
-                globe.fromPlane(big.centreX(), big.centreY(), big.scale());
+                globeOpens();
                 follow();
             }
             requestDraw();
         }
     }
 
-    /** Esc, the button, or another screen: the canvas back in the office, and the office drawn again when asked - the card's picks dropped (0.7.137), and its purchase forgotten unless the funding page has it (B5). */
+    /** Esc, the button, or the frame (UX2: Frame.place() on the office's page): the land tools off, the pane off the ground and the canvas back in the office, and the office drawn again when asked - the card's picks dropped (0.7.137), and its purchase forgotten unless the funding page has it (B5). */
     void collapse(boolean redraw) {
         hoverQuotes.leave();
         if (!expanded) return;
         ReplayCamera cam = ui.replayCamera();
         if (cam != null) cam.mapGone();
         expanded = false;
+        landTools = false;
+        covered = false;
         ui.panKeysTo(null);
         keyW = keyA = keyS = keyD = false;
         keyNanos = 0;
@@ -5186,7 +5731,7 @@ final class MapView {
         if (!backFromFunding) bought = null;
         hideBuyCard();
         hideNationCard();
-        ui.closeChartFullScreen();
+        ui.frame.liftGround(bigPane);
         if (card != null) Kept.give(card.visibleProperty(), false);
         Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.DEFAULT);
         bigBox.getChildren().remove(canvas);
@@ -5256,8 +5801,10 @@ final class MapView {
         Kept.give(card.managedProperty(), false);
         Kept.give(card.visibleProperty(), false);
         VBox legend = legend();
+        legendBox = legend;
         StackPane.setAlignment(legend, Pos.BOTTOM_RIGHT);
-        StackPane.setMargin(legend, new Insets(Palette.GAP));
+        // (UX2) Left of the zoom column, which stands in the frame's gutter at the ground's right edge.
+        StackPane.setMargin(legend, new Insets(Palette.GAP, Frame.GUTTER + Palette.GAP, Palette.GAP, Palette.GAP));
         // The buying card (0.7.137): laid out by hand beside its offer, under the hover card, never managed either.
         buyBox = new VBox();
         Kept.give(buyBox.managedProperty(), false);
@@ -5266,26 +5813,33 @@ final class MapView {
         nationBox = new VBox(NATION_CARD_GAP);
         Kept.give(nationBox.managedProperty(), false);
         Kept.give(nationBox.visibleProperty(), false);
-        bigBox = new StackPane(legend, buyBox, nationBox, card);
+        bigBox = new StackPane(legend, ui.frame.cards.legend, buyBox, nationBox, ui.frame.cards.card, card);
+        StackPane.setAlignment(ui.frame.cards.legend, Pos.TOP_LEFT);
+        StackPane.setAlignment(ui.frame.cards.card, Pos.TOP_LEFT);
         StackPane.setAlignment(card, Pos.TOP_LEFT);
         StackPane.setAlignment(buyBox, Pos.TOP_LEFT);
         StackPane.setAlignment(nationBox, Pos.TOP_LEFT);
         bigBox.setStyle("-fx-background-color: " + Palette.STAGE + ";");
         clip(bigBox);
+        bigHead = head;
         bigPane = new VBox(Palette.GAP, head, bigBox);
-        bigPane.setStyle("-fx-background-color: " + Palette.STAGE + "; -fx-padding: " + PANE_TOP + " " + PANE_SIDE + " "
-                + PANE_BOTTOM + " " + PANE_SIDE + ";");
-        bigPane.widthProperty().addListener((o, was, now) -> fitPane());
-        bigPane.heightProperty().addListener((o, was, now) -> fitPane());
+        plainStyle = "-fx-background-color: " + Palette.STAGE + ";";
+        paddedStyle = plainStyle + " -fx-padding: " + PANE_TOP + " " + PANE_SIDE + " " + PANE_BOTTOM + " " + PANE_SIDE + ";";
+        bigPane.setStyle(paddedStyle);
+        // (UX2) The pane's size is the ground's, which fitPane() reads and watchGround() listens to: no size listener on the pane.
+        layLegend();
     }
 
 
-    /** The canvas sized to the pane: the window's width, and its height under the header (MS1: the pane lies below it, ui.chartFullTop()), inside the padding and under the head (City History's rule, read off the window). */
+    /**
+     * The canvas sized to the pane, which fills the frame's ground (UX2): the ground's own size - not the window's less the header -
+     * inside the padding and under the head with the land office's tools, and the whole ground plain (City History's rule, read
+     * off the ground). Run again when the ground resizes (watchGround()).
+     */
     private void fitPane() {
         if (!expanded) return;
-        javafx.scene.Scene window = bigPane.getScene();
-        double w = (window != null ? window.getWidth() : bigPane.getWidth()) - 2 * padded(PANE_SIDE);     // (TR1) padded(): none in cinematic mode
-        double h = (window != null ? window.getHeight() - ui.chartFullTop() : bigPane.getHeight()) - padded(PANE_TOP) - padded(PANE_BOTTOM) - padded(PANE_HEAD);
+        double w = ui.frame.ground.getWidth() - 2 * padded(PANE_SIDE);     // (TR1) padded(): none in cinematic mode, none on the plain ground
+        double h = ui.frame.ground.getHeight() - padded(PANE_TOP) - padded(PANE_BOTTOM) - padded(PANE_HEAD);
         if (w <= 0 || h <= 0) return;
         w = Math.floor(w);
         h = Math.floor(h);
@@ -5301,16 +5855,18 @@ final class MapView {
             globe.resize(w, h);
             follow();
         }
-        requestDraw();
+        if (!bigOpen) openBig();      // sized for the first time, after the ground was laid out
+        else requestDraw();
     }
 
     /** The expanded map on the city, as the small map opens - on Earth too (spec-globe 3.7), the globe's view on the plane's. */
     private void openBig() {
         if (big == null) return;
+        bigOpen = true;
         LandMap.open(big, ui.game.getCityLand(), ui.game.getLandManager().getMarket());
         globeUp(ui.game.getCityLand(), ui.game.getLandManager().getMarket(), fittedFor);
         if (globe != null) {
-            globe.fromPlane(big.centreX(), big.centreY(), big.scale());
+            globeOpens();
             follow();
         }
         requestDraw();
@@ -5398,8 +5954,8 @@ final class MapView {
         showIf(trucksLine, false);
         // The legend folds (WN2; Jerus: "legend should be collapsable"): its head line takes the click, and the body - the entries, the
         // ships' and trucks' lines and the note - stays mouse-transparent as the whole box was, so a drag or a click on the map under
-        // them goes through. The box itself has no background and picks only through its head (setPickOnBounds(false)); the dark ground
-        // is the head's and the body's, so the folded head is a small rounded box of its own.
+        // them goes through. The box itself has no background and picks only through its head (setPickOnBounds(false)). Since UX5 it folds
+        // whole, to the frame's button by the zoom.
         legendBody = new VBox(6, legendGrid, shipsLine, trucksLine, legendNote);
         Kept.give(legendBody.mouseTransparentProperty(), true);
         legendChevron.setMinWidth(Region.USE_PREF_SIZE);
@@ -5410,37 +5966,26 @@ final class MapView {
         legendHead = new HBox(6, legendChevron, legendWord, legendFoldHint);
         legendHead.setAlignment(Pos.CENTER_LEFT);
         Kept.give(legendHead.cursorProperty(), javafx.scene.Cursor.HAND);
+        // (UX5) The head folds it to the frame's button by the zoom, which opens it again: one fold, where UX2 left two.
         Kept.give(legendHead.onMouseClickedProperty(), e -> {
-            ui.prefs.setMapLegendFolded(!ui.prefs.isMapLegendFolded());
-            ui.prefs.save(ui.game.getGameFiles());
-            foldLegend();
+            ui.frame.keyShown(false);
             e.consume();
         });
+        legendHead.setStyle("-fx-background-color: #0b1118d9; -fx-background-radius: 6 6 0 0; -fx-padding: 7 10 0 10;");
+        legendBody.setStyle("-fx-background-color: #0b1118d9; -fx-background-radius: 0 0 6 6; -fx-padding: 7 10 8 10;");
         VBox box = new VBox(legendHead, legendBody);
         box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         box.setPickOnBounds(false);
-        foldLegend();
         return box;
     }
 
     /** The legend's head line, its chevron and its "click to fold" (WN2), and its body. */
     private HBox legendHead;
     private VBox legendBody;
-    private final Label legendChevron = new Label(), legendFoldHint = new Label(LEGEND_FOLD_WORDS);
+    private final Label legendChevron = new Label("▾"), legendFoldHint = new Label(LEGEND_FOLD_WORDS);
 
-    /** The head line's words when the legend is open, after its chevron and "Legend" (the board's .lh). */
+    /** The head line's words after its chevron and "Legend" (the board's .lh). */
     static final String LEGEND_FOLD_WORDS = "· click to fold";
-
-    /** The legend folded or open, as the player left it (GamePrefs.isMapLegendFolded()): the body shown or not, the chevron pointing down or right, and the head's ground rounded all round when it stands alone. */
-    private void foldLegend() {
-        boolean folded = ui.prefs.isMapLegendFolded();
-        legendChevron.setText(folded ? "▸" : "▾");
-        showIf(legendFoldHint, !folded);
-        showIf(legendBody, !folded);
-        legendHead.setStyle("-fx-background-color: #0b1118d9; -fx-background-radius: " + (folded ? "6" : "6 6 0 0") + "; -fx-padding: 7 10 "
-                + (folded ? "8" : "0") + " 10;");
-        legendBody.setStyle("-fx-background-color: #0b1118d9; -fx-background-radius: 0 0 6 6; -fx-padding: 7 10 8 10;");
-    }
 
     /** The legend laid out for a tier (0.7.135, spec-globe 3.7): its entries (legendEntries()), and the ships' line on the plane alone. */
     private void legendFor(int tier) {
@@ -5538,9 +6083,9 @@ final class MapView {
         if (now != javafx.scene.Cursor.NONE) Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.NONE);
     };
 
-    /** A pane measure as it is now: the padding's and the head's room, none in cinematic mode. */
+    /** A pane measure as it is now: the padding's and the head's room, none in cinematic mode and none on the plain ground (UX2). */
     private double padded(double px) {
-        return cinematic ? 0 : px;
+        return cinematic || !landTools ? 0 : px;
     }
 
     /**
@@ -5560,13 +6105,7 @@ final class MapView {
             Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.OPEN_HAND);
         }
         if (bigPane == null || !expanded) return;
-        if (paddedStyle == null) paddedStyle = bigPane.getStyle();
-        showIf(bigPane.getChildren().get(0), !on);
-        if (legendHead != null && legendHead.getParent() != null) showIf(legendHead.getParent(), !on);
-        Kept.give(card.opacityProperty(), on ? 0 : 1);
-        bigPane.setStyle(on ? "-fx-background-color: " + Palette.STAGE + ";" : paddedStyle);
-        // The rounded corners of the picture would show the window's ground at its four corners.
-        if (on) bigBox.setClip(null); else clip(bigBox);
+        layMode();
         if (big != null) fitPane();
     }
 
@@ -5579,6 +6118,13 @@ final class MapView {
         if (!expanded) return null;
         if (globe != null) return new double[] {1, globe.centreLat(), globe.centreLon(), globe.kmPx(), globe.roll()};
         return big == null ? null : new double[] {0, big.centreX(), big.centreY(), big.scale(), 0};
+    }
+
+    /** Another month of a replay's city, loaded whole, with the ground kept (UX5): what is worked out against a version that starts again at every load is worked out again. */
+    void replayMonth() {
+        islandFor = Long.MIN_VALUE;
+        draftsFailed = 0;
+        requestDraw();
     }
 
     /** The city's map is another object (a replay's quick step swapped it): the view draws again, and the frame's keepUp() takes the new map, so a small map in the office and the expanded one both follow. */
@@ -5673,10 +6219,12 @@ final class MapView {
         dirty = true;
     }
 
-    /** A view put on the expanded map by hand (TR2: Follow's logged view), as the camera's is; nothing when the map is not over the window or the view is of the other kind of ground. */
+    /** A view put on the expanded map by hand (TR2: Follow's logged view), as the camera's is, and what the smooth hand had still to ease let go (UX5); nothing when the map is not over the window or the view is of the other kind of ground. */
     void replayShowView(CameraPath.View v) {
         if (!expanded || v == null || (globe == null && big == null)) return;
         applyCameraView(v);
+        ReplayCamera cam = ui.replayCamera();
+        if (cam != null) cam.settle();
     }
 
     /** The smooth hand's step: the zoom about its anchor as the wheel's notch is applied, then the pan as a drag's. */
@@ -5718,7 +6266,8 @@ final class MapView {
         if (dt > CAMERA_PAUSE_S) dt = 0;        // the frames had stopped (the view was idle), or a load held this one up: a pause, not a jump
         javafx.stage.Window win = canvas.getScene() == null ? null : canvas.getScene().getWindow();
         if (win != null && !win.isFocused()) keyW = keyA = keyS = keyD = false;
-        double[] v = MapFrame.keyVelocity(keyW, keyA, keyS, keyD);
+        // (UX5) the plain ground's logged view is the view: a key re-enacted moves nothing of its own.
+        double[] v = ui.replayHoldsGround() ? new double[2] : MapFrame.keyVelocity(keyW, keyA, keyS, keyD);
         if (v[0] != 0 || v[1] != 0 || (pressed && moved >= CLICK_SLOP)) cam.hand();
         cam.smooth().keys(v[0], v[1]);
         cam.smooth().centre(big.width() / 2, big.height() / 2);
@@ -5749,10 +6298,11 @@ final class MapView {
         return shot.more() || move != null;      // (CM1) a move that ended is let go of on the next frame (endMove()): the pump must not stop before it, or the pins stay on an idle view
     }
 
-    /** The wheel's notches in a replay: eased in by the smooth hand about the pointer, and a glide in flight let go. False outside a replay, and the wheel moves the view at once. */
+    /** The wheel's notches in a replay: eased in by the smooth hand about the pointer, and a glide in flight let go; on a plain ground held to its log (UX5) nothing. False outside a replay, and the wheel moves the view at once. */
     private boolean replayWheel(double sx, double sy, double notches) {
         ReplayCamera cam = ui.replayCamera();
         if (cam == null || !expanded || big == null) return false;
+        if (ui.replayHoldsGround()) return true;        // (UX5) the log has the view the turn left
         cam.hand();
         cam.smooth().wheel(sx, sy, notches);
         if (card != null) Kept.give(card.visibleProperty(), false);
@@ -5811,6 +6361,8 @@ final class MapView {
         final Set<Long> stuckNodes = new HashSet<>(), stuckCharts = new HashSet<>();
         final Set<Long> stuckTiles = new HashSet<>();
         final Set<CityMap.District> stuckPictures = new HashSet<>();
+        /** Whether a view was passed whose deposits never came back: no view waits for them after (MWT1). */
+        boolean stuckDeposits;
         /** Month, then (cache index and tile key) to the tile's picture; and (cache index and tile key) to the copies by stamp. */
         final HashMap<Integer, HashMap<Long, TileCopy>> tilesAt = new HashMap<>();
         final HashMap<Long, List<TileCopy>> tileCopies = new HashMap<>();
@@ -5870,6 +6422,8 @@ final class MapView {
             p.pinned = on;
             if (!on) p.trim();
         }
+        farFields.pin(on);
+        nearFields.pin(on);
     }
 
     /**
@@ -5935,7 +6489,7 @@ final class MapView {
                 if (System.nanoTime() > until) break;
                 continue;
             }
-            if (WORKER.getActiveCount() == 0 && WORKER.getQueue().isEmpty()) {
+            if (WORKER.getActiveCount() == 0 && WORKER.getQueue().isEmpty() && !pictureComing()) {
                 long now = System.nanoTime();
                 if (m.idleSince == 0) {
                     m.idleSince = now;
@@ -5958,6 +6512,7 @@ final class MapView {
         m.stuckNodes.addAll(nodesAsked);
         m.stuckCharts.addAll(chartsAsked);
         m.stuckPictures.addAll(picturesAsked);
+        if (!depositsLoaded()) m.stuckDeposits = true;
         m.passing = true;
         try { scanView(m, false, 0); } finally { m.passing = false; }
         m.next++;
@@ -6009,6 +6564,23 @@ final class MapView {
     /** The frames tick() has drawn since this view was made (CM1: ReplayCheck 5d's "the normal game draws its map"). */
     long framesDrawn() { return framesDrawn; }
 
+    /** Whether the map's pump is running, a frame asked for (FrameBench: the map gone idle). */
+    boolean pumping() { return running; }
+
+    /** Whether W, A, S or D is held on the map (FrameBench: the keys handed away). */
+    boolean panHeld() { return keyW || keyA || keyS || keyD; }
+
+    /** A frame asked for though no input came (Frame.place(), REV-UX2): a redraw of the window with the map in sight, a
+     *  month or a building, reaches a map whose pump has stopped with nothing to draw. */
+    void wake() { requestDraw(); }
+
+    /** W, A, S and D let go: the keys handed to the page or to nothing (UserInterface.panKeysTo(), REV-UX2), whose key-ups
+     *  the map no longer hears, as keys() lets them go when the window loses the focus. */
+    void releaseKeys() {
+        keyW = keyA = keyS = keyD = false;
+        keyNanos = 0;
+    }
+
     private long framesDrawn;
 
     /**
@@ -6016,7 +6588,7 @@ final class MapView {
      * those a passed view left stuck), and everything the draw would read is in and current - on the plane at a tile level every tile
      * in view has a picture, at FAR every node has its colours and is not a partial one still waiting for pictures it would be given;
      * on the globe in the GROUND tier the same for the plane's nodes near the city and every chart node in range. The PICTURE tier
-     * lacks nothing.
+     * lacks nothing but the planet's first picture while it is being made; and the deposits a view on the plane draws are in hand (MWT1).
      */
     private boolean loadSettled(MoveLoad m) {
         if (tiles == null) return false;
@@ -6026,7 +6598,26 @@ final class MapView {
             if (!m.stuckPictures.contains(d)) return false;
             m.deficient = true;
         }
-        return scanView(m, false, 0);
+        if (m.stuckDeposits) m.deficient = true;
+        else if (!depositsLoaded()) return false;
+        return !pictureComing() && scanView(m, false, 0);
+    }
+
+    /** Whether the deposits the view as it stands draws are in hand, or the world's cells they are found in; else they are asked of WORKER (MWT1). */
+    private boolean depositsLoaded() {
+        if (onGlobe() || !ui.prefs.isResourcesOnMap()) return true;
+        CityLand land = ui.game.getCityLand();
+        LandMarket market = ui.game.getLandManager().getMarket();
+        int level = frame().level();
+        if (level == MapFrame.L1 || level == MapFrame.L2) return dotsFound(land, market);
+        return level != MapFrame.FAR || farFields.loaded(land, landKey(land, market), frame(), this::readAway);
+    }
+
+    /** Whether the view as it stands is the planet's and the planet's first picture is being made: what a move's load waits for since it is no longer made as the city opens (MWT1). */
+    private boolean pictureComing() {
+        if (!onGlobe()) return false;
+        pictureUp();
+        return globeData != null && GlobePicture.best(globeData) == null && GlobePicture.making(globeData);
     }
 
     /** The cells of the view being loaded, as loadSettled() reads them; with {@code record} (the view settled, a move across months) each is copied into the month's store. */
@@ -6182,7 +6773,7 @@ final class MapView {
      * move's views and what it paints is not for the eye. False (draw as usual) outside a load, and once the load waits for its click.
      */
     private boolean drawLoading() {
-        if (move == null || move.running) return false;
+        if (!loading()) return false;
         ReplayCamera cam = ui.replayCamera();
         GraphicsContext gc = canvas.getGraphicsContext2D();
         gc.setFill(colour(TileRaster.VOID));
@@ -6193,6 +6784,9 @@ final class MapView {
         if (words != null) overWords(gc, words);
         return true;
     }
+
+    /** Whether a replay's move is being loaded, and the canvas holds its words alone. */
+    private boolean loading() { return move != null && !move.running; }
 
     /** The map as usual, and over it the words of a loaded move waiting for its click ("Ready - click to run"). */
     private void drawReady() {

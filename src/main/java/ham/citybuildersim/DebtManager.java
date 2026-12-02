@@ -119,7 +119,146 @@ public class DebtManager {
             decided(DecisionLog.CENTRAL_BANK, on ? "Central bank rate handed to the rule"
                                                  : "Central bank rate taken back by hand");
         }
+        // A hand-over starts the rule's shadow where the dial stands (ASH2): the rule moves on from there.
+        if (on && !autopilot) ruleShadow = Double.NaN;
         this.autopilot = on;
+    }
+
+    /* -----------------------------------------------------------------------
+       THE RULE SMOOTHS (ASH2, 2026-11-28)
+
+       Jerus's Ashbourne findings 7, 14 and 14b. With the rule on the dial the
+       top of every month set the dial to advisedPolicyRate() on the year's
+       inflation, whole: a 1% move in one month's prices moved the dial 1.5
+       points, and moved it back a year later as that month left the window
+       (261 bp in two months, m192-199); a food shock took it from 11.7% to
+       22.4% in six months, and every swing was the bank's, which funds
+       overnight at the rate. The world's banks never did that (PolicyRates:
+       a shadow closing half its gap in RULE_HALF_LIFE months, the rate in
+       whole STEPs toward it), and no real one does: an estimated rule closes
+       about a fifth of its gap a quarter (Clarida, Gali and Gertler 2000,
+       0.79 a quarter, a half-life of 8.8 months; English, Nelson and Sack
+       2003, 0.72-0.78), in quarter points (Bernanke, "Gradualism", 2004).
+
+       So the city's rule runs the world's shadow: each month the rule holds
+       the dial its shadow closes RULE_CLOSE of its gap to the rule's rate,
+       and the dial is the whole RULE_STEP nearest the shadow (plus, under a
+       band's mix, the currency's term, which acts at once). NEAREST, NOT
+       TOWARD: the world's rate moves in whole steps toward its shadow and
+       never past it, and a city's rule that did so stood a step off its own
+       rate for good once on target (3.25% where Standard says 3.00%, the
+       shadow closing on 3.00% and never reaching it); a real bank sets the
+       quarter point nearest where it wants the rate.
+       Every strictness alike: the shadow closes on that strictness's rule.
+       While the rule does not hold the dial (the player's hand, a peg, gold,
+       a band's currency aim) the shadow is the dial less the currency's term
+       that month's regime put in it (followDial(), currencyTermInDial()), so
+       a hand-over never jumps and a band's currency aim handed to the mix
+       counts the gap's term once, today's and in full: the term the dial
+       carried is taken off, not today's. Saved (DataSave.policyRuleShadow); a save
+       from before it starts the shadow at the dial. What the rule reads is
+       the core (PriceIndex.ruleInflation()), so it looks through food.
+       And the market prices it (REV-ASH2, ASH2-A): a market prices the bank's
+       known reaction function (Broadbent, Bank of England, 2022), so while
+       the rule holds the dial the curve's expected path is the rule's own
+       recurrence from its shadow (YieldCurve.ruledPath()); DRIFT_MONTHS is
+       left to a dial in the player's hand. Who holds the dial is read as it
+       stands at each reading of the path (ruleHoldsTheDial(), getRuleShadow(),
+       both in the path caches' keys), not as it stood at the month's strike:
+       a hand taken, or handed back, moves the path at once.
+       ----------------------------------------------------------------------- */
+
+    /** The months for the rule's shadow to close half its gap to the rule's rate: the world's banks' (PolicyRates.RULE_HALF_LIFE; an estimated rule's quarterly smoothing of about 0.8, Clarida, Gali and Gertler 2000). */
+    public static final int RULE_HALF_LIFE = PolicyRates.RULE_HALF_LIFE;
+
+    /** The step the dial moves in under the rule, and the grid it stands on: a quarter point, the world's banks' (PolicyRates.STEP). */
+    public static final double RULE_STEP = PolicyRates.STEP;
+
+    /** The share of its gap to the rule's rate the shadow closes in a month: one less 0.5 to the 1 over RULE_HALF_LIFE. */
+    public static final double RULE_CLOSE = 1 - StrictMath.pow(.5, 1.0 / RULE_HALF_LIFE);
+
+    /** Where the rule has the rate, the shadow the dial stands at the step nearest; NaN before a month of it, after a hand-over and on a save from before ASH2, and then read as the dial. */
+    private double ruleShadow = Double.NaN;
+
+    /** Whether the city lets the inflation rule set the dial under the autopilot (Game.theRuleCanHoldTheDial(): a year of prices, and no peg, no gold under another aim, no band under the currency's); none on a bare manager, which has no prices to read. */
+    private java.util.function.BooleanSupplier ruleSource;
+
+    /** Hands the manager the city's answer to whether the rule can hold the dial (Game, at the build; ASH2). */
+    public void setRuleSource(java.util.function.BooleanSupplier source) { ruleSource = source; }
+
+    /**
+     * Who holds the dial now (REV-ASH2): true while the autopilot is on and the city lets the inflation rule set
+     * the dial (setRuleSource()), so the market prices the rule's own path from its shadow (pathFor(),
+     * expectedPolicyPath(), YieldCurve.ruledPath()); false under the player's hand (takeTheDial(),
+     * setAutopilot(false)), a peg, gold, a band's currency aim, the first year of prices, and on a bare manager.
+     * Read live, never struck: a hand taken or handed back moves the path the moment it does. Pure.
+     */
+    public boolean ruleHoldsTheDial() {
+        java.util.function.BooleanSupplier source = ruleSource;
+        return autopilot && source != null && source.getAsBoolean();
+    }
+
+    /** The rule's shadow (ASH2): where the rule has the rate, which the dial stands at the whole RULE_STEP nearest; the dial itself while the rule does not hold it. */
+    public double getRuleShadow() { return Double.isFinite(ruleShadow) ? ruleShadow : baseRate; }
+
+    /** The shadow as held, for the save (ASH2): NaN after a hand-over not yet ruled, or a save from before, so a reload starts the next ruled month exactly as the unbroken game does. */
+    public double heldRuleShadow() { return ruleShadow; }
+
+    /** The shadow a save carried (ASH2); one that is not a number (a save from before it, or one made after a hand-over before the rule's first month) leaves the shadow at the dial. */
+    public void setRuleShadow(double shadow) { ruleShadow = Double.isFinite(shadow) ? shadow : Double.NaN; }
+
+    /** The rule does not hold the dial this month and nothing of the currency is in it (ASH2): its shadow is the dial. */
+    public void followDial() { followDial(0); }
+
+    /**
+     * The rule does not hold the dial this month (ASH2): its shadow is the dial less the currency's term the
+     * month's regime put in it (currencyTermInDial()), so a hand-over to the rule starts where the dial stands,
+     * and a band's mix after a currency aim adds today's term to a shadow that carries none of the old one.
+     */
+    public void followDial(double term) {
+        ruleShadow = baseRate - term;
+    }
+
+    /**
+     * The currency's term in the dial as the month's regime set it (ASH2): with the autopilot aiming at the
+     * currency or a mix, a band's currencyRate(), a peg's tiedRate() and gold's goldRate() are the anchor's rate
+     * plus CURRENCY_WEIGHT of the gap, and the term is the dial over the anchor's rate, inside the dial's bounds;
+     * nothing otherwise (the player's spread, the gold's defence, the player's own dial). Pure.
+     */
+    public double currencyTermInDial() {
+        boolean gapAim = autopilot && (aim == Aim.CURRENCY || aim == Aim.MIX);
+        return gapAim ? baseRate - Math.max(MIN_POLICY_RATE, Math.min(MAX_POLICY_RATE, tieRate())) : 0;
+    }
+
+    /**
+     * The rule's month (ASH2): the shadow closes RULE_CLOSE of its gap to the
+     * rule's rate at this inflation (advisedPolicyRate(), the city's target
+     * and strictness), and the dial is the whole RULE_STEP nearest the
+     * shadow plus `extra` (the currency's term under a band's mix, 0
+     * otherwise), held inside the dial's bounds - so it moves in whole steps,
+     * after the first month a hand-over from a dial off the grid. Returns the
+     * dial it set.
+     */
+    public double ruleMonth(double inflation, double extra) {
+        ruleShadow = nextShadow(inflation);
+        setPolicyRate(onTheGrid(ruleShadow + extra));
+        return baseRate;
+    }
+
+    /** The dial ruleMonth() would set at this inflation and extra, read without setting it (ASH2): what a harness compares the month with. Pure. */
+    public double ruledDial(double inflation, double extra) {
+        return onTheGrid(nextShadow(inflation) + extra);
+    }
+
+    /** The shadow the rule's month moves to: from the shadow held (the dial, after a hand-over or an old save), RULE_CLOSE of the way to the rule's rate. */
+    private double nextShadow(double inflation) {
+        double shadow = getRuleShadow();
+        return shadow + RULE_CLOSE * (advisedPolicyRate(inflation) - shadow);
+    }
+
+    /** The whole RULE_STEP nearest an aim, inside the dial's bounds. */
+    private static double onTheGrid(double aim) {
+        return Math.rint(Math.max(MIN_POLICY_RATE, Math.min(MAX_POLICY_RATE, aim)) / RULE_STEP) * RULE_STEP;
     }
 
     /* -----------------------------------------------------------------------
@@ -504,6 +643,25 @@ public class DebtManager {
     }
 
     /**
+     * What holding the target takes as a smoothing rule gets there, the advice Expectations measures the lean against (ASH2-H).
+     * While the rule holds the dial it is the Standard rule's advice, closed by the share of the way from neutral to the bank's
+     * own advice that the bank's own shadow has come, held between none and the whole. At Standard that is the shadow itself,
+     * between neutral and the advice. A stricter rule's shadow, closing on more than the Standard asks, is never judged as
+     * under neutral (REV-ASH2: the Standard-less-own offset put Very Strict's first months under it, and the lean read
+     * none), and a looser rule still leans less. With the rule asking neutral, a loose bank inside its band, it is the whole
+     * advice. Under the hand, a peg or a currency aim it is holdingRate() itself. Pure.
+     */
+    public double holdingPath(double inflation) {
+        double whole = holdingRate(inflation);
+        if (!ruleHoldsTheDial()) return whole;
+        double neutral = neutralRate(), own = advisedPolicyRate(inflation), shadow = getRuleShadow();
+        if (own == whole) return Math.max(Math.min(neutral, whole), Math.min(Math.max(neutral, whole), shadow));
+        if (own == neutral) return whole;
+        double closed = Math.max(0, Math.min(1, (shadow - neutral) / (own - neutral)));
+        return neutral + closed * (whole - neutral);
+    }
+
+    /**
      * ...and what it would say at a target of the caller's rather than the
      * dial's (0.7.4): the monetary page's sentence, "at 0% it would set
      * 10.5%", struck from the rule rather than restated by the screen. Moves
@@ -558,8 +716,8 @@ public class DebtManager {
         String target = targetWords(inflationTarget);
         if (strictness != Strictness.STANDARD) return strictReason(inflation, advised, target);
         if (Math.abs(inflation - inflationTarget) < .002) {
-            return String.format("Inflation is %.1f%%, on its %s target. Hold at %.2f%%.",
-                    inflation * 100, target, advised * 100);
+            return String.format("Core inflation, less food, energy and fees, is %.1f%%, on its %s target. Hold at %.2f%%.",
+                    inflation * 100, target, advised * 100) + smoothWords();
         }
         double rule = ruleRate(inflation);
         String says = rule > MAX_POLICY_RATE
@@ -571,23 +729,29 @@ public class DebtManager {
                         rule * 100, MIN_POLICY_RATE * 100)
                 : String.format("the rule says %.2f%%", advised * 100);
         return String.format(
-                "Inflation is %.1f%% against a %s target, so %s "
+                "Core inflation, less food, energy and fees, is %.1f%% against a %s target, so %s "
                 + "- %s a point of inflation by %.1f points of rate, which is what it "
                 + "takes to make money genuinely dearer rather than only nominally.",
                 inflation * 100, target, says,
                 inflation > inflationTarget ? "meeting" : "giving back",
-                TAYLOR_WEIGHT);
+                TAYLOR_WEIGHT) + smoothWords();
+    }
+
+    /** ...and, with the rule on the dial (ASH2), how it gets there: the whole step nearest its shadow, which closes half its gap in RULE_HALF_LIFE months; nothing with the player's hand on it. */
+    private String smoothWords() {
+        return autopilot ? String.format(" The rule moves the dial toward it in steps of %s points, half the way in %d months.",
+                java.math.BigDecimal.valueOf(RULE_STEP * 100).stripTrailingZeros().toPlainString(), RULE_HALF_LIFE) : "";
     }
 
     /** adviceReason() off Standard (0.7.52): what this strictness aims at, and what the rule says against it - a loose bank's band over its aim only (0.7.81), Standard's rule under it. */
     private String strictReason(double inflation, double advised, String target) {
         double aim = strictness.aim(inflationTarget), band = strictness.band();
-        String bank = String.format("Inflation is %.1f%% against a %s target, and a %s bank %s", inflation * 100, target,
+        String bank = String.format("Core inflation, less food, energy and fees, is %.1f%% against a %s target, and a %s bank %s", inflation * 100, target,
                 strictness.words.toLowerCase(Locale.ROOT), aimWords());
         boolean asStandard = band > 0 && inflation < aim;
         if (band > 0 ? !asStandard && inflation <= aim + band : Math.abs(inflation - aim) <= .002) {
             return String.format("%s: %s, so it holds %.2f%%.", bank,
-                    band > 0 ? "this is inside the band it lets be" : "this is on its aim", advised * 100);
+                    band > 0 ? "this is inside the band it lets be" : "this is on its aim", advised * 100) + smoothWords();
         }
         double rule = ruleRate(inflation);
         String says = rule > MAX_POLICY_RATE
@@ -599,7 +763,7 @@ public class DebtManager {
                 inflation > aim ? "meeting" : "giving back",
                 asStandard ? "under the target" : band > 0 ? "past the band" : "off its aim",
                 java.math.BigDecimal.valueOf(asStandard ? TAYLOR_WEIGHT : strictness.weight).stripTrailingZeros().toPlainString(),
-                asStandard ? ", as Standard does" : "");
+                asStandard ? ", as Standard does" : "") + smoothWords();
     }
     private double currentRate = baseRate;
     private double GDP;
@@ -2073,8 +2237,22 @@ public class DebtManager {
      *         here, for that reason.
      */
     private double priceAt(double debt) {
-        return YieldCurve.shortRate(floorRate(), spreadFor(debt, GDP * 12),
+        return rateOwing(debt, 0);
+    }
+
+    /**
+     * The city's rate with this much owed, this much of it paper sold at home today (UX15): updateInterest()'s own arithmetic, with the
+     * floor the central bank's share of all the paper makes once that paper is on the books (floorOwing()). At what the city owes now and
+     * nothing sold it is the rate itself.
+     */
+    public double rateOwing(double debt, double soldAtHome) {
+        return YieldCurve.shortRate(floorOwing(soldAtHome), spreadFor(debt, GDP * 12),
                 spreadFor(debt, monthlyTaxRevenue * 12), ceilingRate());
+    }
+
+    /** The floor with this much more of the city's paper sold at home: floorRate() with nothing sold (UX15). */
+    public double floorOwing(double soldAtHome) {
+        return floorAt(baseRate, centralBankShareWith(soldAtHome));
     }
 
     /* =======================================================================
@@ -2335,12 +2513,12 @@ public class DebtManager {
      * matches itself.
      */
     private static final class PathEntry {
-        final double floor, inflation, expected, target, tie;
+        final double floor, inflation, expected, target, tie, shadow;
         final Strictness strictness;
         final double[] path;
-        PathEntry(double floor, double inflation, double expected, double target, double tie, Strictness strictness, double[] path) {
+        PathEntry(double floor, double inflation, double expected, double target, double tie, double shadow, Strictness strictness, double[] path) {
             this.floor = floor; this.inflation = inflation; this.expected = expected;
-            this.target = target; this.tie = tie; this.strictness = strictness; this.path = path;
+            this.target = target; this.tie = tie; this.shadow = shadow; this.strictness = strictness; this.path = path;
         }
     }
 
@@ -2378,17 +2556,22 @@ public class DebtManager {
         Strictness strict = strictness;
         final boolean tied = isTied();
         final double dial = tied ? getPolicyRate() : Double.NaN;
+        // ASH2 (REV-ASH2): while the rule holds the dial NOW, the rule's own path from its shadow now; NaN under the hand. In the key,
+        // so every writer of the hand or the shadow (setAutopilot(), takeTheDial(), ruleMonth(), followDial(), setRuleShadow(), the
+        // regime and the aim through ruleHoldsTheDial()) raises the path at its next reading.
+        final double shadow = struck && !tied && ruleHoldsTheDial() ? getRuleShadow() : Double.NaN;
         PathEntry e = pathCache;
         if (e != null && same(e.floor, floor) && same(e.inflation, inflation) && same(e.expected, expected)
-                && same(e.target, target) && same(e.tie, dial) && e.strictness == strict) {
+                && same(e.target, target) && same(e.tie, dial) && same(e.shadow, shadow) && e.strictness == strict) {
             return e.path;
         }
         final double now = inflation, settle = expected;
         double[] path = struck
                 ? (tied ? YieldCurve.expectedPath(floor, x -> dial, now, settle)
+                        : !Double.isNaN(shadow) ? YieldCurve.ruledPath(floor, x -> advisedPolicyRate(x), shadow, RULE_CLOSE, now, settle)
                         : YieldCurve.expectedPath(floor, x -> advisedPolicyRate(x), now, settle))
                 : YieldCurve.flatPath(floor);
-        pathCache = new PathEntry(floor, inflation, expected, target, dial, strict, path);
+        pathCache = new PathEntry(floor, inflation, expected, target, dial, shadow, strict, path);
         return path;
     }
 
@@ -2584,16 +2767,21 @@ public class DebtManager {
         Strictness strict = strictness;
         final boolean tied = isTied();
         final double tie = tied ? dial : Double.NaN;
+        // ASH2 (REV-ASH2): while the rule holds the dial NOW, the rule's own path from its shadow now; NaN under the hand. In the key,
+        // so every writer of the hand or the shadow (setAutopilot(), takeTheDial(), ruleMonth(), followDial(), setRuleShadow(), the
+        // regime and the aim through ruleHoldsTheDial()) raises the path at its next reading.
+        final double shadow = struck && !tied && ruleHoldsTheDial() ? getRuleShadow() : Double.NaN;
         PathEntry e = policyPathCache;
         if (e != null && same(e.floor, dial) && same(e.inflation, inflation) && same(e.expected, expected)
-                && same(e.target, target) && same(e.tie, tie) && e.strictness == strict) {
+                && same(e.target, target) && same(e.tie, tie) && same(e.shadow, shadow) && e.strictness == strict) {
             return e.path;
         }
         final double now = inflation, settle = expected;
         double[] path = struck && !tied
-                ? YieldCurve.expectedPath(dial, x -> advisedPolicyRate(x), now, settle)
+                ? (!Double.isNaN(shadow) ? YieldCurve.ruledPath(dial, x -> advisedPolicyRate(x), shadow, RULE_CLOSE, now, settle)
+                        : YieldCurve.expectedPath(dial, x -> advisedPolicyRate(x), now, settle))
                 : YieldCurve.flatPath(dial);
-        policyPathCache = new PathEntry(dial, inflation, expected, target, tie, strict, path);
+        policyPathCache = new PathEntry(dial, inflation, expected, target, tie, shadow, strict, path);
         return path;
     }
 
@@ -2938,7 +3126,12 @@ public class DebtManager {
      * none outstanding.
      */
     public double centralBankShareOfPaper() {
-        double paper = 0, held = 0;
+        return centralBankShareWith(0);
+    }
+
+    /** ...with this much more of the city's own paper sold at home, at face, none of it to the central bank, which never bids (UX15). */
+    private double centralBankShareWith(double soldAtHome) {
+        double paper = Math.max(0, soldAtHome), held = 0;
         for (Debt d : debts) {
             if (d.isForeign()) continue;
             paper += d.getOustandingPrincipal();
@@ -3307,8 +3500,13 @@ public class DebtManager {
      * until 0.7.15.
      */
     private double floorAt(double policy) {
+        return floorAt(policy, centralBankShareOfPaper());
+    }
+
+    /** ...at this share of the city's paper in the central bank's hands. */
+    private double floorAt(double policy, double share) {
         double floor = Math.max(policy, costOfFunds + Bank.MIN_MARGIN);
-        double s = Math.min(1, centralBankShareOfPaper());
+        double s = Math.min(1, share);
         if (s > 0) floor = policy + (1 - s) * (floor - policy);
         return Math.max(MIN_RATE, floor);
     }

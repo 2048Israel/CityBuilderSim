@@ -40,8 +40,18 @@ city's, and only Construction splits them. Every category is a wall of the same 
 ## The stability fault it owns
 
 UX1's F3: on `012-build-industry` a month moves the page's scroller 4056.5 to 4057.1 px of 12,185.6,
-because the place is held as a fraction of a page that grew. The new page holds its pixel; UiSteadyCheck's
-known red `UiSteadyCheck | -build-industry` (UX1's ship file) is this batch's to retire.
+because the place is held as a fraction of a page that grew. **Mended by UX2 (2026-11-29), for every page:** a
+kept draw now holds every scroller on the page in pixels (`Kept.Places`, called from
+`UserInterface.keepMenu`), and FrameCheck 13 causes it. UiSteadyCheck's known red `UiSteadyCheck | -build-industry`
+went with UX2's ship file; this batch's new page needs nothing of its own for F3, only to stay drawn through
+`keepMenu` so the hold reaches it.
+
+## What UX6 left for it
+
+`BuildingLook.of(template)` is a building's icon and colour (`Pieces.icon(look.icon(), look.colour(), px)`
+draws it), and `BuildingLook.Family` the five families: each one's label, its groups by BuildCard's
+headings and its colour. Fold by that list rather than a second one; `BuildingDataCheck` holds every
+Industry group in exactly one of them. `docs/studies/ux6/icons.png` is the sheet.
 
 ## Files
 
