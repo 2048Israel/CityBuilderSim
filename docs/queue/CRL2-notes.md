@@ -60,7 +60,7 @@ CRL1-notes section 4. Decisions taken by the builder are marked ★.
   `floor - 1 == 66` before trying any archived pair, and its exact-below-floor header always read
   format 66. With floor 68, both fail. The actual refusal-without-rewrite assertion passed.
   A helper traced the identical code and archive on main; no loader defect or absent-file exception.
-  The initial red is kept in `target/CRL2-SaveFileCheck-suite.txt`.
+  The initial red is kept in `target/savefloor-red-suite.txt` and `target/savefloor-red-run.txt`.
 
 ### The genuine format-67 boundary ★
 
@@ -78,6 +78,11 @@ reads that pair. ReadPathCheck adds its repeated-read counterpart. The builder r
 every previous archive and refusal invariant remains; no save, conservation or tolerance is weakened.
 The producer's initial argument/shim attempts produced none of the installed bytes; its final direct
 JDK compile and run exited 0. No producer process remains.
+
+On `98623bd29`, the repeated `--fast` and mended `SaveFileCheck` both exit 0, Stale 0 firm. The latter
+now executes the genuine format-62–67 refusals and the exact format-67 boundary. The subsequent
+ReadPath launch was stopped by the owned validation PID tree, before its verdict, to merge DM5's new
+main `222cb4ea1` at this whole step; it will be run fresh on that base. No other session was stopped.
 
 ## Implementation and trace
 
