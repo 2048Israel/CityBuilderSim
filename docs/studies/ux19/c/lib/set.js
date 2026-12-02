@@ -105,3 +105,9 @@ function money(x, cur = '$') {
   const f = (v, u) => (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.0+$/, '') + u;
   return s + cur + (a >= 1e12 ? f(a / 1e12, 'T') : a >= 1e9 ? f(a / 1e9, 'B') : a >= 1e6 ? f(a / 1e6, 'M') : a >= 1e3 ? f(a / 1e3, 'k') : a.toFixed(0));
 }
+
+/** The Bank's switch: the commercial bank, the central bank, and the bond market moved from Finances; `on` is which is shown. */
+function bankSwitch(on = 0, id = 's0') {
+  const P = [['BANK', 'The commercial bank'], ['COLUMNS', 'The central bank'], ['CANDLES', 'The bond market']];
+  return `<div id="${id}" class="seg" style="margin-bottom:-2px">${P.map(([ic, n], i) => `<div class="${i === on ? 'on' : ''}">${icon(ic, 14, i === on ? ML : SOFT)}&nbsp; ${n}</div>`).join('')}</div>`;
+}

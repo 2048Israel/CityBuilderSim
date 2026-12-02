@@ -23,7 +23,7 @@ const RATES = [['What savers get', '-12.00 pts on policy', 0.0, '#2ec4b6'], ['Th
 const rl = ([n, l, r, c, tone]) => `<div class="rl"><span class="${tone || ''}" style="white-space:nowrap">${n} <small style="font-size:9.5px;color:#5f7189">${l}</small></span>
   <div class="bar"><i style="width:${r / 42 * 100}%;background:${c}"></i></div><span class="mono ${tone || ''}">${r.toFixed(2)}%</span></div>`;
 
-const sw = `<div id="s0" class="seg" style="margin-bottom:-2px"><div class="on">${icon('BANK', 14, ML)}&nbsp; The commercial bank</div><div>${icon('LANDMARK' in ICON ? 'LANDMARK' : 'COLUMNS', 14, SOFT)}&nbsp; The central bank</div></div>`;
+const sw = bankSwitch(0);
 
 document.body.insertAdjacentHTML('beforeend', panel(['Bank', 'The commercial bank'], `${sw}
   <div id="s1" class="verdict good">${ring(29 / 40, 62, GOOD, '29.0%', 6)}
@@ -78,7 +78,7 @@ document.body.insertAdjacentHTML('beforeend', `
     <div class="chips">${pchip('Restaurants', 'k', 'FOOD')}${pchip('Cement & Concrete', 'k', 'CUBE')}${pchip('Luxury Retail', 'k', 'LUXURY')}${pchip('Real Estate', 'k', 'HOMES')}${pchip('3 more', 'k')}</div>
   </div></div>
 
-${note(1040, 120, '<b>0 · One Bank, one switch.</b> Today’s first page, a choice between two banks, goes: the tab opens on the commercial bank, and the switch at the top is the central bank.')}
+${note(1040, 120, '<b>0 · One Bank, one switch.</b> Today’s first page, a choice between two banks, goes: the tab opens on the commercial bank, and the switch at the top holds the central bank and the bond market, moved here from Finances.')}
 ${note(1040, 208, '<b>1 · The verdict and its capital on one band:</b> 29.0% of its risk-weighted book, the minimum and the top of its band drawn (UX12’s green over target).')}
 ${note(1040, 296, '<b>2 · Four figures</b>; what it lends says what most of it is: the city’s own paper.')}
 ${note(1040, 368, '<b>3 · What to watch, where the eye goes.</b> Healthy on capital, but its profit this month is marks on shares it holds; its loans lost money against the window. Each line is today’s, coloured as today’s page colours it.')}

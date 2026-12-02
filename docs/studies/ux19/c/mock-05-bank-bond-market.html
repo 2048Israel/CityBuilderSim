@@ -1,9 +1,9 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>UX19C mockup 5: Finances, the bond market, the big city</title>
+<html><head><meta charset="utf-8"><title>UX19C mockup 5: the Bank, the bond market, the big city</title>
 <link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
 <script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
 <body><script>
-frame({ ground: 'city', figures: CITY, on: 'finances', showNeeds: true, needsList: NEEDS_CITY, alerts: MARKS_CITY, groundX: 600 });
+frame({ ground: 'city', figures: CITY, on: 'bank', showNeeds: true, needsList: NEEDS_CITY, alerts: MARKS_CITY, groundX: 600 });
 
 // The four issuers, 178-...-every-issue-wide.png: owed ($ millions), bonds, coupons, first due, holders (households, companies, the world, your fund).
 const ISS = [['SHOPS', 'Retail', '$45.4B', 24, '3.40-6.88%', 'Jul 2100', [17787.8, 11329.7, 3848.4, 12447.2]],
@@ -19,9 +19,9 @@ const issuer = ([ic, n, owed, k, cpn, due, h], first) => `<div class="lrow ${fir
   <div style="display:flex;flex-direction:column;gap:3px;margin-left:6px">${pchip('Its sector', 'k', 'SECTOR')}${pchip('On the map', 'k', 'PIN')}</div></div>`;
 
 const BONDS = [['Restaurants #861', 'Feb 2103', '$8.49B', '6.88%', '113.99', 'on'], ['Retail #874', 'Feb 2110', '$8.22B', '3.40%', '113.50'],
-  ['Retail #879', 'Mar 2110', '$7.11B', '3.40%', '113.57'], ['Luxury Retail #880', 'Mar 2110', '$5.28B', '3.40%', '113.57'], ['Materials #883', 'Apr 2110', '$4.67B', '3.41%', '113.65']];
+  ['Retail #879', 'Mar 2110', '$7.11B', '3.40%', '113.57']];
 
-document.body.insertAdjacentHTML('beforeend', panel(['Finances', 'The bond market'], `
+document.body.insertAdjacentHTML('beforeend', panel(['Bank', 'The bond market'], `${bankSwitch(2)}
   <div id="s1">${head([
     ['Outstanding', '$83.6B', '47 bonds', '', 'CANDLES'],
     ['Of business debt', '50.4%', 'loans and bonds', '', 'PIE'],
@@ -45,7 +45,7 @@ document.body.insertAdjacentHTML('beforeend', panel(['Finances', 'The bond marke
       <div class="seg s" style="width:190px"><div>By business</div><div class="on">By due date</div></div></div>
     <div class="card" style="padding:2px 12px">${BONDS.map(([n, d, o, c, w, on], i) => `<div class="lrow ${i ? '' : 'first'}" style="${on ? 'background:#13263d;margin:0 -12px;padding:7px 14px;box-shadow:inset 3px 0 0 #5aa9ff' : ''}">
       ${icon('BOND', 15, on ? M : SOFT)}<div class="ln">${n} <span class="mini">· ${c} · due ${d}</span></div><div class="lv">${o}<small>${w} per 100</small></div></div>`).join('')}
-      <div class="mini" style="padding:6px 0 8px">and 42 more · the whole table, every column, opens Wide</div></div>
+      <div class="mini" style="padding:6px 0 8px">and 44 more · the whole table, every column, opens Wide</div></div>
   </div>
 
   <div id="s5" class="card" style="padding:8px 12px">
@@ -75,13 +75,13 @@ document.body.insertAdjacentHTML('beforeend', `
     <div class="row" style="gap:6px">${pchip('Restaurants', 'k', 'FOOD')}${pchip('Sold Feb 2093', 'k', 'CALENDAR')}<span style="flex:1"></span><span class="btn">${icon('SAFE', 14, M)} Trade it from the fund</span></div>
   </div></div>
 
-${note(1052, 120, '<b>1 · Four figures, the market in a line each.</b> What is out, its share of what the businesses owe, the coupon by face, and how many issue.')}
+${note(1052, 120, '<b>1 · Moved from Finances to the Bank,</b> a third place on its switch: the businesses’ bonds beside their loans, half of what they owe. Four figures, the market in a line each.')}
 ${note(1052, 206, '<b>2 · Who holds them:</b> one bar; the city’s fund is a holder with its own colour, the same blue it has everywhere in Finances.')}
 ${note(1052, 292, '<b>3 · The issuers, each a row with its sector’s icon</b>, its bonds and their holders. New doors: its sector’s books, and its buildings lit on the map (Sectors’ own, and the map’s light, as Build lights a kind).')}
 ${note(1052, 412, '<b>4 · A bond picked from a list you can search</b>, sorted by business or due date: no more 12 chips out of 47. The name says the number and the year due apart: “#861 · due Feb 2103”.')}
 ${note(1052, 532, '<b>5 · This month in four figures</b>; a default written off is red even at $58.')}
 ${note(1052, 618, '<b>6 · Its book, docked:</b> the four figures, the depth as two colours, who holds it, its sector, and a door to trade it from the fund.')}
-${note(1052, 990, '<b>UX19C mockup 5 · Finances › The bond market (★).</b> The big city, month 2,406, on 0.9.253: 178 and 179 (wide). Drawn on the city: 47 bonds of 4 businesses; the young town has 4 bonds of 3.', 'pick')}
+${note(1052, 990, '<b>UX19C mockup 5 · Bank › The bond market (★), moved from Finances.</b> The big city, month 2,406, on 0.9.253: 178 and 179 (wide). Drawn on the city: 47 bonds of 4 businesses; the young town has 4 bonds of 3.', 'pick')}
 `);
-rings([['#s1', 1, 5], ['#s2', 2], ['#s3', 3], ['#s4', 4], ['#s5', 5], ['#s6', 6, 4]]);
+rings([['#s0', 0, 4, 'left'], ['#s1', 1, 5], ['#s2', 2], ['#s3', 3], ['#s4', 4], ['#s5', 5], ['#s6', 6, 4]]);
 </script></body></html>
