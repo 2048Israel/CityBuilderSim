@@ -486,22 +486,23 @@ public final class NewUnitCheck {
                 first.template() == w && first.newUnit().template() == w && appraisal.template() == w && summary.building().equals(w.getName())
                         && first.newUnit().getJobs(JobType.NO_DIPLOMA) == 100 && w.getJobs(JobType.NO_DIPLOMA) == 100,
                 "posts " + first.newUnit().getJobs(JobType.NO_DIPLOMA));
-        // The Build screen's own card (REV-QN1, D): the Vehicles page drawn kept with two dialled up, its order's Build button
-        // and steps held from this draw and pressed after a month and a changed fitting input, as a player presses the kept page's.
+        // The Build screen's own card (REV-QN1, D): the Vehicles page drawn kept with two dialled up and its tile picked
+        // (UX7), its card's Build button and its count held from this draw and pressed and typed after a month and a changed fitting input, as a player does.
         String down = toolkit();
         final KeptBench bench = down == null ? KeptCheck.fx(() -> new KeptBench(g)) : null;
         final KeptBench.Page page = bench == null ? null : KeptCheck.fx(() -> bench.build("Build, Vehicles, two Vehicle Works dialled",
                 BuildAdvice.VEHICLES, Map.of(w.getName(), 2L)));
         final KeptBench.BuildOrder held = bench == null ? null : KeptCheck.fx(() -> {
             bench.home(page);
+            bench.buildPick(w.getName());
             bench.drawKept(page);
             bench.passes();
             return bench.buildOrder(w.getName());
         });
         if (bench == null) out.println("  (no held order: the JavaFX toolkit cannot start here - " + down + ")");
         else check("fixture: the Vehicles page has the catalogue template's card, two dialled up, and the order bar at the fleet's 200 unskilled posts while machinery is cheap",
-                held != null && held.template() == w && held.button() != null && held.reprice() != null && held.less() != null
-                        && held.more() != null && KeptCheck.fx(() -> bench.buildBarSays(unskilled(200))), held == null ? "no card" : "");
+                held != null && held.template() == w && held.button() != null && held.reprice() != null && held.count() != null
+                        && KeptCheck.fx(() -> bench.buildBarSays(unskilled(200))), held == null ? "no card" : "");
 
         if (bench != null) KeptCheck.fx(() -> { silent(() -> g.simulateMonths(1)); return null; });
         else silent(() -> g.simulateMonths(1));
@@ -518,12 +519,12 @@ public final class NewUnitCheck {
             return bench.buildOrder(w.getName());
         });
         // The redraw makes the card's order afresh (orderControls() under Kept.scope("order")): its reprice is a new one, and the
-        // kept nodes - the Build button, the steps - carry the new closures (Pieces.stepper(), ActionButton.onPress()).
-        if (bench != null) check("a month on, the kept page keeps the Build button and the steps held from the first draw, on the catalogue template's card",
-                kept != null && held != null && kept.button() == held.button() && kept.less() == held.less() && kept.more() == held.more()
+        // kept nodes - the Build button, the count - carry the new closures (ActionButton.onPress(), the count's keys).
+        if (bench != null) check("a month on, the kept page keeps the Build button and the count held from the first draw, on the catalogue template's card",
+                kept != null && held != null && kept.button() == held.button() && kept.count() == held.count()
                         && kept.template() == w,
-                kept == null ? "no card" : "button " + (kept.button() == held.button() ? "kept" : "redrawn") + ", steps "
-                        + (kept.more() == held.more() && kept.less() == held.less() ? "kept" : "redrawn")
+                kept == null ? "no card" : "button " + (kept.button() == held.button() ? "kept" : "redrawn") + ", count "
+                        + (kept.count() == held.count() ? "kept" : "redrawn")
                         + ", reprice " + (kept.reprice() == held.reprice() ? "the same" : "made afresh"));
         boolean flips = rejectRobot(c);
         c.actual = whereItRuns(g, w, () -> ranOf(g, w, true));
@@ -541,24 +542,24 @@ public final class NewUnitCheck {
                 "site output " + g.getBuildingOutputAtEveryPost());
         silent(() -> g.setCashForTest(Founding.WEALTHY_CASH * 100));
         if (bench != null) {
-            // The kept card's steps, pressed between draws as a player presses them: up to three, then back to two; each press
+            // The kept card's count, typed between draws as a player types it: three, then two again; each
             // runs what the last draw set, the card's reprice into the order bar. Then the held Build button, the same node, pressed.
             long actualPosts = c.actual.jobs[NO], fleetPosts = w.getJobs(JobType.NO_DIPLOMA);
             String[] words = {unskilled(3 * actualPosts), unskilled(3 * fleetPosts), unskilled(2 * actualPosts), unskilled(2 * fleetPosts)};
             boolean[] bar = KeptCheck.fx(() -> {
                 boolean[] at = new boolean[6];
-                if (held == null || held.more() == null || held.less() == null) return at;   // no steps found: the check below fails
-                KeptBench.press(held.more());
+                if (held == null || held.count() == null) return at;   // no count found: the check below fails
+                held.count().setText("3");
                 at[0] = bench.buildBarSays(words[0]);
                 at[1] = bench.buildBarSays(words[1]);
                 at[2] = bench.buildDialled(w.getName()) == 3;
-                KeptBench.press(held.less());
+                held.count().setText("2");
                 at[3] = bench.buildBarSays(words[2]);
                 at[4] = bench.buildBarSays(words[3]);
                 at[5] = bench.buildDialled(w.getName()) == 2;
                 return at;
             });
-            check("the kept steps, pressed after the month and the fitting change, reprice the order bar at the actual new plants' posts: 900 at three, 600 back at two, not the fleet's 300 and 200",
+            check("the kept count, typed after the month and the fitting change, reprice the order bar at the actual new plants' posts: 900 at three, 600 back at two, not the fleet's 300 and 200",
                     bar[0] && !bar[1] && bar[2] && bar[3] && !bar[4] && bar[5] && actualPosts == 300,
                     "at three \"" + words[0] + "\" " + bar[0] + ", \"" + words[1] + "\" " + bar[1] + ", dialled 3 " + bar[2]
                             + "; at two \"" + words[2] + "\" " + bar[3] + ", \"" + words[3] + "\" " + bar[4] + ", dialled 2 " + bar[5]);
