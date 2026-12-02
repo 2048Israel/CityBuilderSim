@@ -9,8 +9,9 @@ the three-case baseline range as recorded below. In mail `081331-805`, the
 orchestrator explicitly restates that range as a screen, not a release law:
 **the 80 is the judge**. Fixed values, all conservation/save laws and M1/F1
 hard stops remain unchanged. Code and owning proofs are complete. The
-stranger found one P1 in the wealth-comparison record; its text-only mend
-awaits the orchestrator's read. No ensemble or dry run has run.
+orchestrator cleared the stranger's sole P1 record mend at 5920ef344 as
+the review's SHIP (08:55). The 80 awaits its separate box go; no ensemble
+or dry run has run.
 
 P1 record correction, 08:45: the probe's `nw/gdp` field measures the
 spending rule's wealth base, not aggregate financial net worth. It sums
@@ -1532,6 +1533,46 @@ marker remains; mail mends for the orchestrator's read before the box's 80.
 pass; the latter output is `target/LQ2-P1-known-reds.txt`. The metadata-only
 pick remains **ALL, 293 harnesses**, with money review for TreasuryFund
 (`target/LQ2-P1-pick.txt`). No `--pick` harness run is started.
+
+### Review SHIP and main 0.9.254 integration
+
+The orchestrator clears the P1 mend at `5920ef344` as the review's **SHIP**
+in mail `20261202-085511-224-orchestrator-20a1`. Its separate box go is
+still required for the 80. Mail `20261202-093855-208-orchestrator-e478`
+announces AP12, main 0.9.254 (`026584c4f`), and places LQ2 after HCT1/HT1-H,
+WM2, CRL2 and MWT2. No ensemble or dry run starts from either notice.
+
+Fetch and merge main through publisher records `75302b9c3`. All source
+merges cleanly; regenerate four conflicting generated documents. The
+delegated integration audit finds AP12's BuildingManager change confined
+to `basePricePerPoint()` memoization within a WorksValue reading. The
+luxury templates remain 13/39 and 149/447, with ceiling 2.5. AP12 does not
+touch LuxuryRetail, TreasuryFund, Household, LuxuryProbe or the catalogue.
+Its held advice inputs have no direct LQ2/RB2/OP2 formula intersection.
+The frozen .247 paired studies retain their historical source; this
+integration does not turn them into newest-main experiments or substitute
+for the pending newest-baseline 80.
+
+`--fast` passes, exit 0, compile 94 seconds, maps regenerated, Stale
+0 firm / 223 soft (`target/LQ2-main254-merge-fast.*`). Captured Bash
+37688 closes; memory admission is 52.878%, with each JVM separately
+guarded below 80%. Generated month-order links keep their existing
+Markdown hard-break spaces; the documentation diff check reports those
+when regenerated line numbers change. The two hand-edited records pass
+`git diff --check`.
+
+LuxuryRetailCheck also passes, exit 0, one harness, 30 seconds
+(`target/LQ2-main254-luxury.*`). The box has three checks, so the runner
+uses the laptop at 58% committed; captured Bash 38676 closes. Compile is
+8 seconds, maps regenerate, Stale remains 0 firm / 223 soft. The natural
+first decade records 88 staffed months and 1,505 pieces, startup once,
+88/88 wage bills paid (payroll 94.799279, largest gap 0, no missing
+snapshots), net income 141.159102 and 119 money audits with zero failures.
+No unexpected red is found. ★ This focused rerun covers the shared
+BuildingManager merge; no incoming save field or save-path change calls
+for another SaveFileCheck before the eventual ALL gate. The known-reds
+ship-file validator passes. No ensemble, dry run or `--pick` suite starts;
+the provisional marker remains and the newest-baseline 80 awaits box go.
 
 ## For the manual
 

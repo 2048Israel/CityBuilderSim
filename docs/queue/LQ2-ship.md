@@ -2,8 +2,10 @@
 Acceptance restated by the orchestrator on 2026-12-02, cbs-bus
 081331-805: the three-pair seed range was a screen, not a law; the 80 is
 the judge. Fixed 2.5 / 13 / 149 / 39 / 447, every conservation/save law and
-M1/F1 hard stops remain unchanged. Review, the SHIP-triggered 80 against
-main's newest baseline, and any required dry run are still outstanding.
+M1/F1 hard stops remain unchanged. The orchestrator cleared the P1 record
+mend at 5920ef344 as the review's SHIP (2026-12-02, cbs-bus 085511-224).
+The 80 against main's newest baseline awaits the orchestrator's box go;
+it and any required dry run remain outstanding.
 
 The completed common-window three-case median is VA/GDP 2.721931% and
 jobs/staffed 3.475393%, within 25% of BEA other retail's 3.29% and BLS's
