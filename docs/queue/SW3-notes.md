@@ -514,6 +514,34 @@ matches the existing final-count recheck. These are finite bounds, not a
 worst-case runtime guarantee; no concrete generated pathological runtime
 has been established by this review.
 
+The fuller model-only run (actual source v3, retained label
+`power-wires-model-v2`) finishes normally with batch exit 4 and the
+original assertions unchanged. Its native rule-on result is first plants
+9, first wires 9, idle zero; rule-off remains 2/10 and 8163.809 idle.
+All 122 native audits close (worst 4.96e-08), and the actual nonempty
+promise/save case remains green, reporting 10.59 MW at m24. Nine assertion
+reds remain: the earlier seven timing/oracle/promise expectations plus
+the section-8 premise that even the corrected run opens plants before
+wires and that same premise embedded in its idle assertion. That premise
+requires the failure the model now prevents. Full outputs, native fixture
+44776, launch IDs and the exact frozen source are retained as
+`power-wires-model-v2-*`.
+
+★ Keep the old physical data and restate that test to positive corrected
+commissioning, the rule-off early-opening premise and strict idle
+reduction. The independent frontier must read actual placed unit
+schedules and verify the chosen feasible count, not assume contiguity or
+copy Wires' answer. Promise expectations must follow independently
+commissioned capacity and every protected carry month; positive nonempty
+promise and save coverage stays. A changed WIRES hold is accepted only
+with its independently true wire constraint, while the original builder
+effect is still measured. If an old setup no longer causes second-unit
+slippage, retain its actual effect and add a genuine separate positive
+scenario. No existing load, date, quantity, staffing or cash is retuned.
+The new construction reader guards compare prospective first/last dates,
+old/new combined prefixes and legacy hand readers with actual openings
+for the catalogue and the school-ahead Wind queue.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
