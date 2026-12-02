@@ -4,7 +4,7 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current validation (December 2 restart checkpoint, not ready)
+## Current validation (postboot, not ready)
 
 The complete preference-profile, census/stock residue and stable-room model is
 committed and pushed. Fast checks and HousingChoiceCheck pass; the preserved
@@ -200,7 +200,41 @@ census routing, rather than only the eight largest state changes. Its closure
 formula alone cannot establish physical population conservation. The first
 reader failed with ENOTFOUND and was stopped through MemWatch; its sole
 replacement HCT1-read2 reads the actual receipt and timing mechanism, without
-JVM permission. The production model and harness assertions remain unchanged.
+JVM permission. The production model remained unchanged for that observation.
+
+The exact ledger accounts for all 175 source-cell weights: 44.7642955664 to
+city departures, .2734701126 to estates, .8092514749 to other planned cells,
+128.4116793287 routed against the census, .7413035174 unrouted and zero remaining.
+These financial-route weights are not persistent people. The independent
+physical receipt is PopulationCohorts: the last migration counter is replaced
+after earlier directed leave(), whose actual per-band departures remain in
+getLeft(). ★ Preserve the SAME fixture and twelve plays, replace same-cell
+survival with twelve population closures: opening + births - deaths + final
+migration - directed departures. Use PopulationCheck's existing absolute 1e-6
+bound. Retain remaining-renter credit exclusion and every audit, arrears,
+default-cohort, title and bill law; separately assert actual unhoused/departing
+people and their split at Unemployment.LEAVE_WHEN_BROKE. The full named
+HomeMarketCheck passes, zero firm Stale findings, root PID 13784 (41.05%).
+No fixture input, model law, money/save check or conservation bound is relaxed.
+
+The fixed A/B/B/A timing sequence verifies every cached-main class hash and
+the unchanged snapshot SHA. Every process warms 240 clears and measures 216;
+all 36 round times are retained, and the predeclared pooled median uses all
+18 rounds per model. Main is .783920833ms/clear, final .785308333ms/clear,
+a .1767% difference. Process medians are A1 .935120833, B1 .761925,
+B2 .7882125, A2 .636916667ms/clear. ★ Treat this as observational parity,
+about .79ms per clear: the A1–A2 drift dwarfs the pooled difference. The earlier
+1.306/.853 comparison does not establish a model regression under those loads;
+retain it, and make no implementation change on that evidence. Probe PIDs
+30888, 16204, 29360 and 29704 all exit zero, below 80%, with no heavy job
+running/waiting at each start; root 28688 is reaped. Logs are the four
+`hct1-trace/target/HCT1-paired-{A1,B1,B2,A2}.out.txt` files.
+
+TimingCheck and Village1900Check pass; ScaleCheck passes, all with zero firm
+Stale findings. ★ Carry the five persistent older denomination failures into
+HCT2, not a wider tolerance: the full observation bounds matching response but
+does not identify their nonmatching cause. `tools/batch-id.sh HCT2` passes;
+its brief and publication rows preserve that uncertainty and the strict law.
 
 ## Finding and calls
 

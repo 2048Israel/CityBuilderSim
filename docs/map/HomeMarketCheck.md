@@ -1,4 +1,4 @@
-# HomeMarketCheck.java - 6,981 lines · 219 methods · 21 constants · harnesses
+# HomeMarketCheck.java - 7,002 lines · 219 methods · 21 constants · harnesses
 
 `ham/citybuildersim/HomeMarketCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >  17. ONE CLOSING: titles once, cash conserved to the cent, the premium financed and paid once, Real Estate's debt prepaid first, the
 > ... (50 more lines in the source)
 
-**Uses:** [HomeMarket](HomeMarket.md) (655), [HomeLoan](HomeLoan.md) (251), [HousingInventory](HousingInventory.md) (187), [Household](Household.md) (136), [Game](Game.md) (134), [FamilyStructure](FamilyStructure.md) (120), [PayTier](PayTier.md) (113), [Bank](Bank.md) (94), [HouseholdBalance](HouseholdBalance.md) (83), [HomeContracts](HomeContracts.md) (44), [Parking](Parking.md) (41), [ParkingCheck](ParkingCheck.md) (38), [EconomyManager](EconomyManager.md) (29), [BuildingsTemplate](BuildingsTemplate.md) (27), [HouseholdFlowCheck](HouseholdFlowCheck.md) (24), [MoneyAudit](MoneyAudit.md) (15), [CellSpread](CellSpread.md) (14), [HousingChoice](HousingChoice.md) (12), [SectorStatements](SectorStatements.md) (10), [HousingForms](HousingForms.md) (9), [WorkingHousehold](WorkingHousehold.md) (9), [BusinessDebtManager](BusinessDebtManager.md) (8), [HousingMarket](HousingMarket.md) (8), [BuildingManager](BuildingManager.md) (7), [NationalAccounts](NationalAccounts.md) (6), [FamilyModel](FamilyModel.md) (5), [RealEstate](RealEstate.md) (5), [HousingRecipe](HousingRecipe.md) (4), [UnemployedHousehold](UnemployedHousehold.md) (4), [RetiredHousehold](RetiredHousehold.md) (4)... and 19 more
+**Uses:** [HomeMarket](HomeMarket.md) (655), [HomeLoan](HomeLoan.md) (251), [HousingInventory](HousingInventory.md) (187), [Household](Household.md) (136), [Game](Game.md) (134), [FamilyStructure](FamilyStructure.md) (120), [PayTier](PayTier.md) (113), [Bank](Bank.md) (94), [HouseholdBalance](HouseholdBalance.md) (83), [HomeContracts](HomeContracts.md) (44), [Parking](Parking.md) (41), [ParkingCheck](ParkingCheck.md) (38), [EconomyManager](EconomyManager.md) (29), [BuildingsTemplate](BuildingsTemplate.md) (27), [HouseholdFlowCheck](HouseholdFlowCheck.md) (24), [MoneyAudit](MoneyAudit.md) (15), [CellSpread](CellSpread.md) (14), [HousingChoice](HousingChoice.md) (12), [SectorStatements](SectorStatements.md) (10), [HousingForms](HousingForms.md) (9), [WorkingHousehold](WorkingHousehold.md) (9), [BusinessDebtManager](BusinessDebtManager.md) (8), [HousingMarket](HousingMarket.md) (8), [BuildingManager](BuildingManager.md) (7), [NationalAccounts](NationalAccounts.md) (6), [FamilyModel](FamilyModel.md) (5), [RealEstate](RealEstate.md) (5), [HousingRecipe](HousingRecipe.md) (4), [UnemployedHousehold](UnemployedHousehold.md) (4), [RetiredHousehold](RetiredHousehold.md) (4)... and 21 more
 
 **Used by (1):** [SaveFileCheck](SaveFileCheck.md)
 
@@ -88,18 +88,18 @@
 | 2868 | 15 to 20: the market for the homes households own (slice 4b1) |
 | 4057 | 21 to 25: the households' search for a home (slice 4b2) |
 | 4730 | 26: the month, live (slice 4c1) |
-| 5095 | 27 and 28: the owners in the renters' clearing, and the city that crosses a save |
-| 5323 | 29: the market's cost |
-| 5574 | 30: the quote waits at the lender's value |
-| 5830 | 31: the books explain the homes' cash |
-| 5900 | 32: a home waiting for a buyer still owes its loan, and a bill paid on for an owner pays no sales tax twice |
-| 5946 | 33: a home a family owns is not the landlords' to sell to the city, and no demolition takes it |
-| 6001 | 34 |
-| 6054 | 35 |
-| 6135 | 36 |
-| 6259 | 37 |
-| 6353 | 38 |
-| 6453 | 42: the cheap search is the search (AP11, in HO1) |
+| 5116 | 27 and 28: the owners in the renters' clearing, and the city that crosses a save |
+| 5344 | 29: the market's cost |
+| 5595 | 30: the quote waits at the lender's value |
+| 5851 | 31: the books explain the homes' cash |
+| 5921 | 32: a home waiting for a buyer still owes its loan, and a bill paid on for an owner pays no sales tax twice |
+| 5967 | 33: a home a family owns is not the landlords' to sell to the city, and no demolition takes it |
+| 6022 | 34 |
+| 6075 | 35 |
+| 6156 | 36 |
+| 6280 | 37 |
+| 6374 | 38 |
+| 6474 | 42: the cheap search is the search (AP11, in HO1) |
 
 ## Constants
 
@@ -125,7 +125,7 @@
 | 2870 | `HomeMarketCheck.RE_OWNER` | `HousingInventory.Owner.REAL_ESTATE, HH_OWNER = HousingInventory.Owner.HOUSEHOLD` |  |
 | 2871 | `HomeMarketCheck.LANDLORD_YIELD` | `ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD` |  |
 | 3858 | `HomeMarketCheck.GSON` | `new com.google.gson.Gson()` | ---- 20 ---- |
-| 6513 | `HomeMarketCheck.SINGLES` | `40, COUPLES_ = 10` |  |
+| 6534 | `HomeMarketCheck.SINGLES` | `40, COUPLES_ = 10` |  |
 
 ## Fields (state)
 
@@ -136,14 +136,14 @@
 | 4750 | `static double budgetGap, homeRevenue, homeClaimed, billsTax, forcedTax, closingTax, homePremiums` | What of the owners' money the budget's lines have not, over the months asked; and what they had. |
 | 4767 | `static double bridgeGap, earnedGap` |  |
 | 4768 | `static boolean homeLineOnBridge` |  |
-| 5097 | `static String richCell` |  |
-| 5098 | `static double cheapestQuote` |  |
+| 5118 | `static String richCell` |  |
+| 5119 | `static double cheapestQuote` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 135 | 6847 | **type** `public class HomeMarketCheck` | Owning a home: the underwriting of a household mortgage, and the sharing of a market's homes among the households that can afford more than one (HO1). |
+| 135 | 6868 | **type** `public class HomeMarketCheck` | Owning a home: the underwriting of a household mortgage, and the sharing of a market's homes among the households that can afford more than one (HO1). |
 | 147 | 5 | `static void check(String label, boolean ok)` |  |
 | 153 | 7 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 161 | 4 | `static void section(String title)` |  |
@@ -351,7 +351,7 @@
 | 4684 | 39 | `static void considered(Game g, HomeMarket hm, List<Key> keys, Buyer rich)` | A group weighs at most MAX_CONSIDERED offers and its cheapest REAL one is always among them: nineteen offers, six classes at three prices each (a tenth of the class's capital apart, so MAX_LOTS or fewer a class) and o... |
 | 4725 | 4 | `static List<HomeMarket.Listing> listingsOf(Game g, List<Key> keys, double scale)` | Three listings of the classes: two vacant (the second a tenth dearer) and the third class's tenants' homes, scarce enough to be rationed, `scale` times as many. |
 
-### 26: the month, live (slice 4c1) (lines 4730-5094)
+### 26: the month, live (slice 4c1) (lines 4730-5115)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -362,116 +362,116 @@
 | 4780 | 99 | `static void soldShort(Game g, HomeMarket hm, Household source, Household buyer, Key key, HomeKey uninsuredKey, HomeKey insuredK...` | Spare homes sold for less than is owed on them: their sellers' to pay, then to owe; no insurer's, no write-off. |
 | 4881 | 7 | `static void spareOf(HouseholdBalance b, Household cell, HomeKey key, HomePosition p, double households)` | What `households` of a cell hold is spare, as the month's moves say it (HouseholdBalance's capture, private to them). |
 | 4890 | 5 | `static Household biggestOwners(Game g)` | The cell whose households own the most homes. |
-| 4896 | 198 | `static void liveMonths()` |  |
+| 4896 | 219 | `static void liveMonths()` |  |
 
-### 27 and 28: the owners in the renters' clearing, and the city that crosses a save (lines 5095-5322)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5101 | 19 | `static Game ownerVillage(String label)` | The live village at the start of sections 27 and 28: the quotes lifted so Real Estate lists, one rich working cell, and nobody buying yet. |
-| 5122 | 14 | `static Game reloaded(Game g, String why)` | The city saved into its own scratch files (slot 10, never a player's) and loaded into a new game, quietly: a load rebuilds and trades nothing. |
-| 5138 | 1 | **type** `record Month(double leased, double rent, double occupied, double owners, double ownersHere, double vacant, ...` | One month's figures of a cell's rentals and of the city's homes. |
-| 5140 | 9 | `static Month figuresOf(Game g, String cell)` |  |
-| 5151 | 13 | `static double titleBreach(Game g, double gap)` | The titles' invariants of a month: Real Estate's occupied never past what it owns, the households' homes lived in (to the gap), and nobody in an estate's or a leaver's. |
-| 5165 | 106 | `static void ownersAndTheClearing()` |  |
-| 5272 | 1 | `static String jsonOf(Object o)` |  |
-| 5274 | 48 | `static void saveAndLoadLive()` |  |
-
-### 29: the market's cost (lines 5323-5573)
+### 27 and 28: the owners in the renters' clearing, and the city that crosses a save (lines 5116-5343)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5326 | 1 | `static int lotBound()` | The most cohort lots a class may list: every seller kind at every step of the asking age. |
-| 5333 | 34 | `static Game costCity(String label)` | The live village (buyers on) with a market's worth of cohorts the fixture CAUSES: in two classes, estates of three cells, defaults of three cells and two leavers' rows, aged 1, 2, 2 / 4, 5, 8 / 13, 40 so that cohorts ... |
-| 5369 | 18 | `static com.google.gson.JsonElement ledger(Game g)` | Every figure the closings move, as one saved-form tree: the market, the positions, the titles, the cash and the debts. |
-| 5389 | 23 | `static String differs(com.google.gson.JsonElement a, com.google.gson.JsonElement b, String path)` | The first place two figure trees differ by more than a rounding (a billionth of the figure, a cent's worth at ten million), or null. |
-| 5414 | 1 | **type** `interface Tweak` | What a month's asks do to the twin that closes them: made to both twins after the asks are struck and before anything closes. |
-| 5414 | 1 | `void apply(Game g, List<HomeMarket.Listing> listings, List<HomeMarket.Purchase> asks)` _(in HomeMarketCheck.Tweak)_ |  |
-| 5416 | 8 | `static boolean sameAsks(List<HomeMarket.Purchase> a, List<HomeMarket.Purchase> b)` |  |
-| 5430 | 26 | `static int agree(String what, Game g0, Tweak tweak)` | One month's closings both ways on twins of the same saved city: the asks (the same on both) closed in AGGREGATE by closeMonth on one twin and one by one through close() on the other, after `tweak` has been made to bot... |
-| 5457 | 116 | `static void marketCost()` |  |
+| 5122 | 19 | `static Game ownerVillage(String label)` | The live village at the start of sections 27 and 28: the quotes lifted so Real Estate lists, one rich working cell, and nobody buying yet. |
+| 5143 | 14 | `static Game reloaded(Game g, String why)` | The city saved into its own scratch files (slot 10, never a player's) and loaded into a new game, quietly: a load rebuilds and trades nothing. |
+| 5159 | 1 | **type** `record Month(double leased, double rent, double occupied, double owners, double ownersHere, double vacant, ...` | One month's figures of a cell's rentals and of the city's homes. |
+| 5161 | 9 | `static Month figuresOf(Game g, String cell)` |  |
+| 5172 | 13 | `static double titleBreach(Game g, double gap)` | The titles' invariants of a month: Real Estate's occupied never past what it owns, the households' homes lived in (to the gap), and nobody in an estate's or a leaver's. |
+| 5186 | 106 | `static void ownersAndTheClearing()` |  |
+| 5293 | 1 | `static String jsonOf(Object o)` |  |
+| 5295 | 48 | `static void saveAndLoadLive()` |  |
 
-### 30: the quote waits at the lender's value (lines 5574-5829)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5577 | 5 | `static void setQuote(HomeMarket hm, Key k, double quote)` | One class's quote put (through the saved row, as a load puts it), the rest of the market as it was. |
-| 5584 | 5 | `static void setEmpty(HomeMarket hm, Key k, double empty)` | One class's year's mean of empty homes put (through the saved row, as a load puts it), the rest of the market as it was. |
-| 5591 | 8 | `static void setQuotes(Game g, HomeMarket hm, double times)` | Every class's quote put at `times` of its V_L (a class whose V_L is nothing is left). |
-| 5601 | 6 | `static HousingInventory.Stock pickOwned(Game g, int skip)` | A freehold class standing, of a recipe but `skip`, that Real Estate owns at least a home of (let or not: the lean city has every home let). |
-| 5609 | 7 | `static Game leanCity(String label)` | The lean city of section 16: wages and utilities at nothing, the policy rate neutral, every standing class let to its last home. |
-| 5617 | 212 | `static void quoteWaits()` |  |
-
-### 31: the books explain the homes' cash (lines 5830-5899)
+### 29: the market's cost (lines 5344-5594)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5833 | 5 | `static String unexplained(Game g)` | The first sector whose cash flow statement does not explain its till this month (to the audit's tolerance), or null. |
-| 5839 | 60 | `static void homesInTheBooks()` |  |
+| 5347 | 1 | `static int lotBound()` | The most cohort lots a class may list: every seller kind at every step of the asking age. |
+| 5354 | 34 | `static Game costCity(String label)` | The live village (buyers on) with a market's worth of cohorts the fixture CAUSES: in two classes, estates of three cells, defaults of three cells and two leavers' rows, aged 1, 2, 2 / 4, 5, 8 / 13, 40 so that cohorts ... |
+| 5390 | 18 | `static com.google.gson.JsonElement ledger(Game g)` | Every figure the closings move, as one saved-form tree: the market, the positions, the titles, the cash and the debts. |
+| 5410 | 23 | `static String differs(com.google.gson.JsonElement a, com.google.gson.JsonElement b, String path)` | The first place two figure trees differ by more than a rounding (a billionth of the figure, a cent's worth at ten million), or null. |
+| 5435 | 1 | **type** `interface Tweak` | What a month's asks do to the twin that closes them: made to both twins after the asks are struck and before anything closes. |
+| 5435 | 1 | `void apply(Game g, List<HomeMarket.Listing> listings, List<HomeMarket.Purchase> asks)` _(in HomeMarketCheck.Tweak)_ |  |
+| 5437 | 8 | `static boolean sameAsks(List<HomeMarket.Purchase> a, List<HomeMarket.Purchase> b)` |  |
+| 5451 | 26 | `static int agree(String what, Game g0, Tweak tweak)` | One month's closings both ways on twins of the same saved city: the asks (the same on both) closed in AGGREGATE by closeMonth on one twin and one by one through close() on the other, after `tweak` has been made to bot... |
+| 5478 | 116 | `static void marketCost()` |  |
 
-### 32: a home waiting for a buyer still owes its loan, and a bill paid on for an owner pays no sales tax twice (lines 5900-5945)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5902 | 43 | `static void loansWaitingForABuyer()` |  |
-
-### 33: a home a family owns is not the landlords' to sell to the city, and no demolition takes it (lines 5946-6000)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5948 | 52 | `static void notTheLandlordsToSell()` |  |
-
-### 34 (lines 6001-6053)
+### 30: the quote waits at the lender's value (lines 5595-5850)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6003 | 50 | `static void aMonthOnce()` |  |
+| 5598 | 5 | `static void setQuote(HomeMarket hm, Key k, double quote)` | One class's quote put (through the saved row, as a load puts it), the rest of the market as it was. |
+| 5605 | 5 | `static void setEmpty(HomeMarket hm, Key k, double empty)` | One class's year's mean of empty homes put (through the saved row, as a load puts it), the rest of the market as it was. |
+| 5612 | 8 | `static void setQuotes(Game g, HomeMarket hm, double times)` | Every class's quote put at `times` of its V_L (a class whose V_L is nothing is left). |
+| 5622 | 6 | `static HousingInventory.Stock pickOwned(Game g, int skip)` | A freehold class standing, of a recipe but `skip`, that Real Estate owns at least a home of (let or not: the lean city has every home let). |
+| 5630 | 7 | `static Game leanCity(String label)` | The lean city of section 16: wages and utilities at nothing, the policy rate neutral, every standing class let to its last home. |
+| 5638 | 212 | `static void quoteWaits()` |  |
 
-### 35 (lines 6054-6134)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6057 | 9 | `static void fundedTo(Bank b, double wanted)` | A bank whose funding room is `wanted`, its book all insured home loans (which weigh nothing) and nine tenths of it capital: nothing but the funding is near. |
-| 6067 | 67 | `static void oneRoom()` |  |
-
-### 36 (lines 6135-6258)
+### 31: the books explain the homes' cash (lines 5851-5920)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6138 | 6 | `static void poolState(Game g, int recipe, java.util.function.Consumer<Parking.PoolState> set)` | Sets a pool's saved figures. |
-| 6146 | 8 | `static HousingInventory.Stock pickFacility(Game g, double homes)` | A common class with homes to sell and a parking facility that costs something to run. |
-| 6155 | 103 | `static void theFacilitysOwners()` |  |
+| 5854 | 5 | `static String unexplained(Game g)` | The first sector whose cash flow statement does not explain its till this month (to the audit's tolerance), or null. |
+| 5860 | 60 | `static void homesInTheBooks()` |  |
 
-### 37 (lines 6259-6352)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6261 | 91 | `static void aTitlesCapital()` |  |
-
-### 38 (lines 6353-6452)
+### 32: a home waiting for a buyer still owes its loan, and a bill paid on for an owner pays no sales tax twice (lines 5921-5966)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6356 | 5 | **type** `record Sold(double all, double agent)` | What Real Estate's month so far says it sold as upkeep, and what of it as an agent. |
-| 6357 | 1 | `static Sold of(Game g)` _(in HomeMarketCheck.Sold)_ |  |
-| 6358 | 1 | `Sold since(Sold o)` _(in HomeMarketCheck.Sold)_ |  |
-| 6359 | 1 | `double own()` _(in HomeMarketCheck.Sold)_ |  |
-| 6362 | 71 | `static void theManagersService()` |  |
-| 6435 | 6 | `static double conveyed(HousingInventory inv, BuildingsTemplate t)` | The homes of a kind of building that somebody other than Real Estate holds the title to. |
-| 6443 | 9 | `static boolean identical(Object live, Object loaded)` | Two saved forms the same to the bit; where they differ, the first place is printed (what a load did not carry). |
+| 5923 | 43 | `static void loansWaitingForABuyer()` |  |
 
-### 42: the cheap search is the search (AP11, in HO1) (lines 6453-6981)
+### 33: a home a family owns is not the landlords' to sell to the city, and no demolition takes it (lines 5967-6021)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6456 | 27 | `static Map<List<Integer>, Double> regionsSlowly(Buyer b, List<Offer> offers, double rate)` | A cell's regions as they are said: every cut of savings by every cut of income, an offer bought at the largest tier whose savings the band reaches if its income is reached too; by tiers, the shares added up. |
-| 6485 | 8 | `static HomePosition full(java.util.Random x, int n)` | A position with everything in it, its loans on some of `n` contracts of a kind. |
-| 6495 | 5 | `static boolean sameClose(HomePosition a, HomePosition b, boolean loans)` | Whether two positions are the same to the arithmetic's rounding, and their loans. |
-| 6502 | 10 | `static boolean arraysAgree(HomeContracts h)` | Whether what a kind's contracts stand at in the arrays is what each of them stands at. |
-| 6516 | 10 | `static Town weddingTown(double s)` | Singles who all own, half of whom marry into a couples' cell of half the households they were: the couples then hold five homes for every four of them. |
-| 6528 | 52 | `static void oneHomeAHousehold()` | ---- 43 ---- |
-| 6582 | 10 | `static Town flatTown(double singles, double flats, double couples)` | Singles of one stage and tier, two in five of them owners (and some who owe on a home lost), and the flatshares made of them; married couples beside. |
-| 6594 | 67 | `static void flatshares()` | ---- 43, the flatshares ---- |
-| 6662 | 5 | `static List<HomeFlow> concat(List<HomeFlow> a, List<HomeFlow> b)` |  |
-| 6668 | 313 | `static void theCheapSearch()` |  |
+| 5969 | 52 | `static void notTheLandlordsToSell()` |  |
+
+### 34 (lines 6022-6074)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6024 | 50 | `static void aMonthOnce()` |  |
+
+### 35 (lines 6075-6155)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6078 | 9 | `static void fundedTo(Bank b, double wanted)` | A bank whose funding room is `wanted`, its book all insured home loans (which weigh nothing) and nine tenths of it capital: nothing but the funding is near. |
+| 6088 | 67 | `static void oneRoom()` |  |
+
+### 36 (lines 6156-6279)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6159 | 6 | `static void poolState(Game g, int recipe, java.util.function.Consumer<Parking.PoolState> set)` | Sets a pool's saved figures. |
+| 6167 | 8 | `static HousingInventory.Stock pickFacility(Game g, double homes)` | A common class with homes to sell and a parking facility that costs something to run. |
+| 6176 | 103 | `static void theFacilitysOwners()` |  |
+
+### 37 (lines 6280-6373)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6282 | 91 | `static void aTitlesCapital()` |  |
+
+### 38 (lines 6374-6473)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6377 | 5 | **type** `record Sold(double all, double agent)` | What Real Estate's month so far says it sold as upkeep, and what of it as an agent. |
+| 6378 | 1 | `static Sold of(Game g)` _(in HomeMarketCheck.Sold)_ |  |
+| 6379 | 1 | `Sold since(Sold o)` _(in HomeMarketCheck.Sold)_ |  |
+| 6380 | 1 | `double own()` _(in HomeMarketCheck.Sold)_ |  |
+| 6383 | 71 | `static void theManagersService()` |  |
+| 6456 | 6 | `static double conveyed(HousingInventory inv, BuildingsTemplate t)` | The homes of a kind of building that somebody other than Real Estate holds the title to. |
+| 6464 | 9 | `static boolean identical(Object live, Object loaded)` | Two saved forms the same to the bit; where they differ, the first place is printed (what a load did not carry). |
+
+### 42: the cheap search is the search (AP11, in HO1) (lines 6474-7002)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6477 | 27 | `static Map<List<Integer>, Double> regionsSlowly(Buyer b, List<Offer> offers, double rate)` | A cell's regions as they are said: every cut of savings by every cut of income, an offer bought at the largest tier whose savings the band reaches if its income is reached too; by tiers, the shares added up. |
+| 6506 | 8 | `static HomePosition full(java.util.Random x, int n)` | A position with everything in it, its loans on some of `n` contracts of a kind. |
+| 6516 | 5 | `static boolean sameClose(HomePosition a, HomePosition b, boolean loans)` | Whether two positions are the same to the arithmetic's rounding, and their loans. |
+| 6523 | 10 | `static boolean arraysAgree(HomeContracts h)` | Whether what a kind's contracts stand at in the arrays is what each of them stands at. |
+| 6537 | 10 | `static Town weddingTown(double s)` | Singles who all own, half of whom marry into a couples' cell of half the households they were: the couples then hold five homes for every four of them. |
+| 6549 | 52 | `static void oneHomeAHousehold()` | ---- 43 ---- |
+| 6603 | 10 | `static Town flatTown(double singles, double flats, double couples)` | Singles of one stage and tier, two in five of them owners (and some who owe on a home lost), and the flatshares made of them; married couples beside. |
+| 6615 | 67 | `static void flatshares()` | ---- 43, the flatshares ---- |
+| 6683 | 5 | `static List<HomeFlow> concat(List<HomeFlow> a, List<HomeFlow> b)` |  |
+| 6689 | 313 | `static void theCheapSearch()` |  |
 
