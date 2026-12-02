@@ -78,6 +78,26 @@ not a new execution of the full earlier53-name pick. The provisional marker
 stays for REV-HCT1; stranger SHIP, the80-game ensemble and publication remain
 pending. No dry-run or ensemble acceptance is claimed from these named runs.
 
+The final committed pick against main2323 is53 of293, not ALL. Its exact
+automatic review line is `review not needed - no money, saves or threading
+in the diff`; the orchestrator's stranger review of this P1 proof is still
+required. The provisional ship file parses through `tools/known-reds.sh`.
+The branch diff against origin/main passes `git diff --check`; the five
+whitespace lines seen while committing the regenerated index are inherited
+generator output already on main, not new branch whitespace.
+
+### Offline checkpoint, December2 at16:17
+
+The orchestrator orders the laptop stopped until21:30. Code and all records
+are committed/pushed provisionally, and the completed fast plus six named
+results above are the current verdict. All owned runs are reaped and
+HCT1-native is idle; no process needs termination and no new JVM starts.
+Next: receive REV-HCT1's judgement on the native proof/phase-red combination.
+If it requests mends, address those first. After SHIP, wait for the
+orchestrator's post21:30 box go for the80 against `docs/ensemble/0.9.247.md`,
+merging main before it as required. The marker stays provisional; no ensemble,
+dry run, marker drop or ready mail is authorized by this offline checkpoint.
+
 ## Previous validation (main 0.9.255, native proof preparation)
 
 At13:00 REV-HCT1 accepts the source repair on `d192f95c6` and finds no
