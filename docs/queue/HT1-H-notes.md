@@ -1349,6 +1349,18 @@ result and controller receipts pending. Its optional blocked Where wrapper
 terminal, ZERO of four pending JVMs started above80. All other lookups ended
 before proof dispatch. No mended/retired count or whole harness-code commit.
 
+One observer wrapper is active, session24233: outer controllerWindows41660,
+launcherWindows18004, controllerBash1253176/Windows35416, timeout1253187/
+Windows3856 (14400s). Fresharchive `kept-search-observer/proof-1/` holds
+source/db694env/runner7c94 hashes and process/source/command receipts.
+Maven first waits above80, then admits78.5140% (PID1255219) and compiles
+successfully; reported554s includes admission waiting. Selector now waits
+for box or strict<80 laptop, reporting DM5/nightly/SFP1 reservation and
+laptop83.0767%. Native count stillZERO at02:46; no stale suite/log result.
+No second controller/call. Once complete section63 diagnostics arrive the
+helper may analyze those observations once while later native sections
+finish, with no full-verdict claim/source/input change until terminal.
+
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
 Named BankCheck also selects CentralBankCheck and YoungBankCheck by
