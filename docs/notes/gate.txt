@@ -1,8 +1,8 @@
-# gate of Merge batch/HO1: owning a home (Jerus: "Real Estate does it", "One 5% share, +2 points", "Like the Fed paper"; RES1 completion delegated 2026-11-21): typed aggregate homes, funded real sales, mortgages and owner bills, retained tenants, persistent common costs and safe life-event carry. Design greenlighted; execution after HT1, HS3, HC1 and RES2/RES3/RES4, 0.9.247
-# date: 2026-12-01
+# gate of Merge batch/UX11: after UX2, UX8 and ASH3: Finances in the panel and the wide sheet, the hub's doors at its top, the wide tables laid properly, figures that agree, 0.9.248
+# date: 2026-12-02
 # earth-2.bin: named
 # nightly: 2026-12-01 03:23 0.9.240 f29334077 4,000 months: RED, exit 1 in 610 s: FAIL a building on the map moved 3 time(s), months 3989-3991; nightly tier OK; observations: 9 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-01-f29334077-p9LOnKvK
-# suite: 291 harnesses run in 2850s: 275 passed, 16 failed
+# suite: 279 harnesses run in 2671s: 264 passed, 15 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -66,13 +66,13 @@ PlanCheck | 2 FAILED
 CarCheck | exit 1
 CarCheck | the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at FAIL  4800 trials, no edge found
 CarCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 7.7 minutes; its output: /tmp/citybuildersim-tmp/1466412/copperrefiningcheck-rodmills4066785837686059884/seed1.log
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.7 minutes
-CopperRefiningCheck | 2 FAILED
 LongPlaytest | exit 1
 LongPlaytest | FAIL a building on the map moved                        2 time(s), months 1802-1804
 LongPlaytest | FAIL industry stands farther out than the homes         1 time(s), months 2400-2400
 GroundSkipCheck | exit 1
 GroundSkipCheck | ...and places nothing: the landlords are still held for land FAIL
 GroundSkipCheck | 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 7.7 minutes; its output: /tmp/citybuildersim-tmp/1466412/copperrefiningcheck-rodmills4066785837686059884/seed1.log
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.7 minutes
+CopperRefiningCheck | 2 FAILED

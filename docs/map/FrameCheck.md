@@ -1,4 +1,4 @@
-# FrameCheck.java - 837 lines · 18 methods · 16 constants · harnesses
+# FrameCheck.java - 838 lines · 18 methods · 16 constants · harnesses
 
 `ham/citybuildersim/FrameCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -100,7 +100,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 86 | 752 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
+| 86 | 753 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
 | 91 | 4 | `static void check(String label, boolean ok)` |  |
 | 96 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 140 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -111,13 +111,13 @@
 | 180 | 5 | `static boolean same(double[] a, double[] b)` |  |
 | 186 | 498 | `static void run() throws Exception` |  |
 | 695 | 3 | `static List<String> kinds(List<String> marks)` |  |
-| 699 | 107 | `static void alertRow(Game g, FrameBench b, double[] win, double railRight, double stripFoot) throws Exception` |  |
-| 808 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
-| 808 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
-| 810 | 9 | `static void quietly(Step step) throws Exception` |  |
-| 820 | 1 | `static String px(double[] at)` |  |
-| 823 | 8 | `static String words(FrameBench.Press how)` | How the thumb is taken hold of, in the labels' words. |
-| 832 | 1 | `static String at(double[] at)` |  |
-| 834 | 1 | `static String run(double[] at)` |  |
-| 836 | 1 | `static String view(double[] at)` |  |
+| 699 | 108 | `static void alertRow(Game g, FrameBench b, double[] win, double railRight, double stripFoot) throws Exception` |  |
+| 809 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
+| 809 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
+| 811 | 9 | `static void quietly(Step step) throws Exception` |  |
+| 821 | 1 | `static String px(double[] at)` |  |
+| 824 | 8 | `static String words(FrameBench.Press how)` | How the thumb is taken hold of, in the labels' words. |
+| 833 | 1 | `static String at(double[] at)` |  |
+| 835 | 1 | `static String run(double[] at)` |  |
+| 837 | 1 | `static String view(double[] at)` |  |
 
