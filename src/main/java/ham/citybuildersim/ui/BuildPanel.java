@@ -758,11 +758,19 @@ final class BuildPanel {
         square.setStyle("-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1.5; -fx-background-color: "
                 + tint(look.colour(), t.none() ? .05 : .16) + "; -fx-border-style: " + (t.none() ? "segments(4, 3)" : "solid")
                 + "; -fx-border-color: " + tint(look.colour(), .7) + ";");
-        HBox counts = Kept.row(3);
-        counts.setAlignment(Pos.BOTTOM_LEFT);
-        if (t.onSite().citys() > 0) counts.getChildren().add(coming(t.onSite().citys(), Palette.BUILDING));
-        if (t.onSite().markets() > 0) counts.getChildren().add(coming(t.onSite().markets(), Palette.BUSINESS));
-        if (!t.none()) counts.getChildren().add(count(t.figures().owned(), t.citys() ? Palette.BUILDING : Palette.BUSINESS));
+        if (t.loses() || t.best()) square.getChildren().add(Kept.scope("mark", () -> {
+            Region m = t.loses() ? mark(TRIANGLE, Palette.WARN, 8, 7) : mark(STAR, Palette.GOOD, 9, 9);
+            StackPane.setAlignment(m, Pos.TOP_RIGHT);
+            return m;
+        }));
+        HBox counts = Kept.scope("counts", () -> {
+            HBox row = Kept.row(3);
+            row.setAlignment(Pos.BOTTOM_LEFT);
+            if (t.onSite().citys() > 0) row.getChildren().add(coming(t.onSite().citys(), Palette.BUILDING));
+            if (t.onSite().markets() > 0) row.getChildren().add(coming(t.onSite().markets(), Palette.BUSINESS));
+            if (!t.none()) row.getChildren().add(count(t.figures().owned(), t.citys() ? Palette.BUILDING : Palette.BUSINESS));
+            return row;
+        });
         square.getChildren().add(counts);
         Label name = Kept.label(t.name());
         name.setWrapText(true);
