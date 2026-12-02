@@ -4,7 +4,7 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current validation (main 0.9.253, not ready)
+## Current validation (main 0.9.254, not ready)
 
 The model is fixed: both matching passes use physical attributes and eligible
 preference profiles; emergency passes and outcome reporting ignore only
@@ -19,7 +19,7 @@ native billings; every save tolerance, bit law and continuation check stays
 hard. Its earlier failed dust premise and the caused repair are recorded below.
 The repaired played-city
 checks keep their original inputs and strengthen the actual conservation laws.
-All twelve required denomination rows pass. The five older decade failures
+All twelve required denomination rows pass. The seven older decade failures
 remain strict and are carried to HCT2; the exact rent-floor line belongs to
 RTS1 by the orchestrator's decision, and the book-node finding to queued KBQ1.
 The controlled timing measurement is about .79ms per clearing on both models;
@@ -32,7 +32,9 @@ DenominationCheck and MonetaryCheck
 finish with known findings only on main252. Its KeptCheck run is stopped only
 to merge main253 safely before rebuilding; its partial log is not a verdict.
 Fast passes on main253 and the shorter picked checks completed serially.
-The combined pick awaits the explicit AP12 box release. The local ship file remains
+The fresh combined pick completes on the box with exit4; its actual failing
+assertions are under the helper's read-only review before any further change.
+The local ship file remains
 unpublished and provisional; no mends, stranger SHIP, ensemble or readiness
 request has been made. The stranger's SHIP and 80-game ensemble remain owed;
 there is no dry run for this non-ALL pick.
@@ -97,7 +99,7 @@ divided by incoming quantity L1 plus packing bound is .192; six used-order
 differences are forecasts, maximum local ratio .0302. Eight unmatched graph
 calls carry no flow. Three one-twin lease keys contain only 1e-17–9e-16 HH.
 The 1,253 non-trace lines are byte-identical to the anchored run, including the
-five remaining decade reds. This does not identify their nonmatching cause.
+five remaining decade reds. This does not identify their remaining cause.
 
 It does expose 40 returned Results whose unaffordable/noSuitable split differs
 despite zero lease/flow gap; the two classifications' sum agrees to 1.9e-10.
@@ -269,7 +271,7 @@ running/waiting at each start; root 28688 is reaped. Logs are the four
 TimingCheck and Village1900Check pass; ScaleCheck passes, all with zero firm
 Stale findings. ★ Carry the five persistent older denomination failures into
 HCT2, not a wider tolerance: the full observation bounds matching response but
-does not identify their nonmatching cause. `tools/batch-id.sh HCT2` passes;
+does not identify their remaining cause. `tools/batch-id.sh HCT2` passes;
 its brief and publication rows preserve that uncertainty and the strict law.
 
 The orchestrator assigns the exact single-town grocery-floor effect line to
@@ -429,6 +431,55 @@ ship's known-red rows validate with `tools/known-reds.sh`; no own-exemption
 row survives. The fresh combined pick still awaits the orchestrator's
 explicit release after AP12, whose gate owns the box. No box JVM is started
 against that reservation and no readiness is claimed from these partial runs.
+★ State the observation's limit explicitly in HCT2 and the ship records:
+bounded local flow gaps do not rule out accumulated matching rounding.
+The residual source is unlocated; the legacy failures are reproduced before
+HCT1, and their original strict threshold remains in force.
+
+AP12 ships 0.9.254 (`026584c4f`); the orchestrator releases the box at 09:38
+for HCT1 and HT1-Hc2 together. Fetch includes the later records commit
+`75302b9c3`; merge `593ed6eb3` takes main for four generated-index conflicts,
+with no production source conflict. The merged pick remains 53 of 293.
+The captured root27660/Bash57233 call has a 7200-second timeout and native
+80% admission before each local JVM. Its local compile passes in95s; the box
+accepts the check by09:45 and compiles in14s. The uploaded merged model is
+fixed while this full pick runs. The caller completes at10:05 with exit4,
+box1176s, regenerated maps and zero firm Stale findings (223 soft). All logs
+are frozen in `target/HCT1-final-pick-main254-kept/checks`, with `caller.txt`
+beside them, before another call. Root27660 is reaped. The helper reads the
+actual assertions before any diagnosis or source change. This is neither a
+dry run nor an ensemble, and no readiness or stranger SHIP is claimed.
+The helper confirms all53 requested harnesses finish, plus two selector-added
+harnesses (DebtExchangeCheck and KeptTimingCheck), both green:55 total in1154s,
+50 exit0 and five failed harnesses. There is no missing/bailed/timeout process.
+All12 required denomination labels occur once and print OK: card gaps
+1.3e-15/1.4e-16/1.3e-15; second-year output/annual/rent/currency/bank
+3e-16/2e-16/2e-15/6e-16/1e-16; moved-price card gaps
+5.7e-16/1.2e-16/1.4e-16/1.8e-16. All53 include actual green
+HousingChoice/HousingMarket/HomeMarket/Parking/SaveFile/LongPlaytest; LongPlaytest
+takes481.8s and SaveFile80.5s. Fresh FRW1 has all39 labels once and green,
+the same m23 one-ULP bits, both readers' exact aggregates and m24/m25 audits;
+fresh raw SHA256 `d0acb5dd1cbe82a9ccd59c2eb451b7fe4b88e479d31dc796eea5c58d388f1d5a`.
+
+All seven older decade lines fail on this final box run: output9.88e-7,
+annual4.35e-7, rent4.87e-8, price1.58e-6, currency4.20e-6,
+treasury7.65e-9, bank2.38e-7; the separate to-the-person line passes and
+till/debt gaps are0. ★ Restore rent and treasury's strict known rows under
+HCT2 rather than shipping their earlier laptop greens as a universal verdict.
+Main and host both changed; these receipts do not isolate that difference's
+cause. All seven are pre-existing main findings, with initial sizes and the
+local graph bounds preserved; no cause outside matching is asserted.
+
+The only additional new assertion is KeptCheck section57, `Profit: the redraw
+and the next equal a page built new`; the printed kept/fresh styles include
+an apparent signed-zero translation difference, not yet a proven sole cause.
+The exact KBQ1 book-node assertion persists. HousingDoor's MC1, Monetary's
+RTS1 and Fund's limit-post findings are globally known. The helper traces the
+Profit mismatch before root assigns ownership or changes any source. Kept is
+also in HT1-H's active scope; no shared parent source is edited.
+Main254's explicit `--fast` then passes (root35212, native admission41.33%,
+compile5s, maps regenerated, Stale0firm/223soft). The guard edits restore;
+the root is reaped. The helper reads the frozen picked logs independently.
 
 ## Finding and calls
 
