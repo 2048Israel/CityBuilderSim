@@ -541,6 +541,58 @@ protected restart window. This is an outer research-run deadline, not a
 change to any check or simulated horizon. The original seed-1 run completed
 within its original two-hour deadline.
 
+### Measurement audit and the main-equivalent control
+
+The delegated source audit finds no monthly/annual/currency-unit conversion
+or successful-primary sampling-phase drift between .139 `c471e961f` and
+`052f72ed5`. `report.py` is byte-unchanged; Probe's only source repair is the
+obsolete lockout-field adapter. NationalAccounts still returns monthly GDP;
+SectorMonth still supplies booked monthly revenue, inputs, utilities and
+payroll. Workers and staffed posts are current counts, summed consistently
+across each complete year. Financial wealth is averaged before dividing by
+annual GDP. No formula rescale is justified.
+
+The study's wealth is **financial** net worth: savings, converted foreign
+cash, paper and bonds, less debt. It excludes housing equity. Wages and
+transfers disposable income is also not comprehensive investment income.
+The pre-existing seam between booked prior pending sales and live counter
+spending/staffing remains; it is not new in LQ2. The old hook could sample a
+refused step; the repaired hook samples each actual advance once. Historical
+refusal incidence is unknown, so it is not claimed as a discrepancy's cause.
+
+The background model has changed. GDP import accounting includes the PW1
+utility fuel/upkeep change `1395e06c5`, R2c-P public IP `f40c29bc3`, and
+HL1-F's bank-upkeep correction `7f625bf63`. HO1 `49492ec38` adds the home
+market between cars and luxuries, changing household financial stocks and
+choices. These source changes establish a different background, not their
+individual contributions to the forecast miss. The matched control is still
+needed for that comparison.
+
+★ The initially prepared **LQ2-off** arm retains RB2 and therefore cannot
+establish main's seed spread. Preserve it as an optional retail-only causal
+diagnostic. Prepare a separate **main-equivalent** arm with both LQ2 and RB2
+off on the same 0.9.247/HO1 background. Its additional experimental change
+makes `valueAfterToRaise(value)` return `value`: all four settlement/preview
+call sites use that helper, so this restores main's gross-value rule while
+retaining RB1's idle-cash reservation and every other settlement operation.
+OP2 remains behavior-equivalent, as its isolated full trace already proves.
+This is a same-background semantic baseline, not literal old .245 binaries.
+
+Both prepared arms have byte-identical base classes, observer, dependencies
+and baked data. Their zero-fuzz scratch patch checks pass. An unchanged-line
+SectorScreen hunk includes its unchanged source in the official PATCH
+compile, because its bytecode embeds the ceiling: the old value must be
+re-inlined as 4.0. No assertion is rewritten and no control JVM has started.
+The main-equivalent patch SHA-256 is
+`96cfacb2ef07fb6ec1abeff686dd9aea25672fa4a83efb6f6fdedbf6afd9c7d6`;
+prepared manifest SHA-256 is
+`39dcf8f4bd9fe63cf96e0152914dd5df22886b4ae2c2b6437b3722eb4896680c`.
+Both are in the detached control worktree's ignored
+`target/lq2-main-equivalent-inputs/`. The original retail-only arm is
+unchanged. Three main-equivalent cases and the three treatments provide the
+contemporary bundle difference and seed spread; extra separation is used
+only if needed. All simulated horizons and checks stay intact.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
