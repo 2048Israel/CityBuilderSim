@@ -126,8 +126,9 @@ the queued fix. No new queue row or other batch's fix is built here.
 
 The first wrapper verdict is exit 4; the retained log, judged with the validated combined record
 (`CBS_REJUDGE=1`, `CBS_KNOWN_REDS=target/CRL2-known-reds.txt`), is **known red only, exit 3**.
-Logs: `target/CRL2-KeptCheck.txt`, `target/CRL2-KeptCheck-suite.txt`, and
-`target/CRL2-KeptCheck-judge.txt`. No rerun was used to hunt its assertion and no check was loosened.
+The pre-boot run, suite and judgment are preserved under `target/preboot-kept/` as
+`CRL2-KeptCheck.txt`, `CRL2-KeptCheck-suite.txt` and `CRL2-KeptCheck-judge.txt`.
+No rerun was used to hunt its assertion and no check was loosened.
 
 The final OECD credit points directly to the MIN2AVE Data Explorer flow, rather than the generic
 median-wage indicator landing page. Its stated mean measure, 2025 evidence and numerical inputs
@@ -140,6 +141,13 @@ Stale 0 firm. The pick is ALL (292 harnesses), so the full-suite dry run awaits 
 and the orchestrator's go; no dry-run directory or full EXE build is claimed. No ensemble is due:
 the default trace cannot reach the removed preset. The provisional ship file remains marked until
 that process completes. Its changelog is versioned; it adds no queued rows or manual work.
+
+### After the boot
+
+The orchestrator asked to inherit main `e7c11341a` (0.9.251, UX17/EIF1/EDL1) after the restart.
+Windows reports boot at 05:01:04. Merge `286b0b4a4` keeps main's VERSION and CRL2's format/floor 68;
+only five generated indexes conflicted. The rebuilt fast pass is green, Stale 0 firm. All seven
+named checks are being refreshed against this combined tree; the box was free at admission.
 
 ## Implementation and trace
 
