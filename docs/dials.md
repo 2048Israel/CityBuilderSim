@@ -9789,9 +9789,9 @@ Generated 2026-12-02 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1042 | `ParkingCheck.REPORT` | `java.nio.file.Path.of("target", "RES4-parking-report.md")` | Where the measurements are written. |
 | 1044 | `ParkingCheck.QUIET` | `new PrintStream(new OutputStream() { @ Override public void write(int b) { } @ Override...` | A stream the game's own monthly reports are written to, so the log keeps the harness's lines. |
 | 1049 | `ParkingCheck.FIGURES` | `new ArrayList<>()` | Every figure the measurements print, to be asserted finite. |
-| 1677 | `ParkingCheck.BANK_CAPITAL` | `400_000` | The capital the village's bank is given in trustDeposits(): enough, placed at the policy rate, that its margin pays the deposit rate it chooses. |
-| 1746 | `ParkingCheck.POOL_EXTENSIVE` | `java.util.Set.of("structures", "supply", "included", "privateBays", "privateUsed", "inc...` | The pool figures that grow with the city (bays, bills, cash, cars): ScaleCheck.scale() multiplies them by K. |
-| 1750 | `ParkingCheck.POOL_INTENSIVE` | `java.util.Set.of("recipe", "ask", "anchor", "commonShare", "billedShare")` | ...and the ones that are a price, a share or a name, which it leaves. |
+| 1736 | `ParkingCheck.BANK_CAPITAL` | `400_000` | The capital the village's bank is given in trustDeposits(): enough, placed at the policy rate, that its margin pays the deposit rate it chooses. |
+| 1805 | `ParkingCheck.POOL_EXTENSIVE` | `java.util.Set.of("structures", "supply", "included", "privateBays", "privateUsed", "inc...` | The pool figures that grow with the city (bays, bills, cash, cars): ScaleCheck.scale() multiplies them by K. |
+| 1809 | `ParkingCheck.POOL_INTENSIVE` | `java.util.Set.of("recipe", "ask", "anchor", "commonShare", "billedShare")` | ...and the ones that are a price, a share or a name, which it leaves. |
 
 ### PartnerCallsCheck.java ([map](map/PartnerCallsCheck.md))
 

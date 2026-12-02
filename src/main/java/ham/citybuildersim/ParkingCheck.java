@@ -1343,29 +1343,88 @@ public class ParkingCheck {
         for (int i = 0; i < 4; i++) play(g, ALL_CARS);
         int id = form("C08").id();
         Parking.Pool p = par.pool(id);
-        check("fixture: the households' cars pass the pool's lettable bays (demand " + p.demand() + " against " + p.lettable() + ")", p.demand() > p.lettable());
+        List<Parking.Need> rawNeeds = List.copyOf(par.lastNeeds());
+        double rawDemand = rawNeeds.stream().filter(n -> n.home().recipe() == id).mapToDouble(Parking.Need::bays).sum();
+        check("fixture: the actual raw bay need passes the pool's lettable bays (" + rawDemand + " against " + p.lettable() + ")", rawDemand > p.lettable());
+        close("raw need is funded demand plus priced-out and no-supply need", rawNeeds.stream().mapToDouble(Parking.Need::bays).sum(),
+                par.pools().stream().mapToDouble(Parking.Pool::demand).sum() + par.pricedOut() + par.noSupply(), 1e-9);
         // The parking month struck again on a copy of the pools, so the city's own books (Real Estate's booking, the households' bills) are untouched.
         Parking again = new Parking();
         again.restore(par.forSave());
         double before = carsOf(g);
         again.month(g, HouseholdBalance.HousingRoute.NONE);
         double after = carsOf(g);
-        check("the parking month deletes no car: the households' cars were " + before + " and are " + after + " (the shortage struck again: "
-                + again.fullPool() + " cars on a full pool)", before > 0 && Double.compare(before, after) == 0 && again.fullPool() > 0);
+        check("the parking month deletes no car: the households' cars were " + before + " and are " + after,
+                before > 0 && Double.compare(before, after) == 0);
+        Parking.Need excluded = again.lastNeeds().stream().filter(n -> n.home().recipe() == id && n.bays() > 0
+                && Double.isFinite(n.slack()) && n.slack() < again.pool(id).ask()).findFirst().orElse(null);
+        check("budget exclusion actually reaches a car-owning cohort: " + (excluded == null ? "none" : excluded.cell() + " slack " + excluded.slack())
+                + " against bay fee " + again.pool(id).ask() + ", priced out " + again.pricedOut(), again.pricedOut() > 0 && excluded != null);
         double unserved = par.unservedByCell().values().stream().mapToDouble(Double::doubleValue).sum();
         double reasons = par.fullPool() + par.pricedOut() + par.noSupply();
         check("cars with no bay are counted: unserved " + unserved + " > 0", unserved > 0);
         close("...and split into its reasons: fullPool " + par.fullPool() + " + pricedOut " + par.pricedOut() + " + noSupply " + par.noSupply(), reasons, unserved, 1e-9);
-        check("...the shortage is the full pool's: fullPool " + par.fullPool() + " > 0", par.fullPool() > 0);
+        check("...the played city actually has cars priced out (" + par.pricedOut() + ")", par.pricedOut() > 0);
         boolean within = true;
         for (Parking.Pool q : par.pools()) within &= q.leased() <= q.lettable() + MoneyAudit.tolerance(q.lettable());
         check("every pool lets no more than its lettable bays (C08: " + par.pool(id).leased() + " of " + par.pool(id).lettable() + ")", within);
         check("the pool's own unserved is what its households could not park (" + par.pool(id).unserved() + ")", par.pool(id).unserved() > 0);
         System.out.printf("   cars %.1f; noHome %.2f outside %.2f; fullPool %.2f pricedOut %.2f noSupply %.2f; C08 let %.2f of %.2f, demand %.2f%n",
                 after, par.noHome(), par.outside(), par.fullPool(), par.pricedOut(), par.noSupply(), p.leased(), p.lettable(), par.pool(id).demand());
+        fundedShortage(g, par, rawNeeds, id);
         play(g, ALL_CARS);
         identity("the month after", par.pool(id));
         audits(g);
+    }
+
+    /** A separate funding counterfactual on copies; no original city budget, car or book is changed. */
+    static void fundedShortage(Game g, Parking live, List<Parking.Need> rawNeeds, int recipe) {
+        var bm = g.getBuildingManager();
+        var em = g.getEconomyManager();
+        Parking.State saved = live.forSave();
+        double carsBefore = carsOf(g);
+        Parking control = new Parking(), funded = new Parking();
+        control.restore(saved); funded.restore(saved);
+        List<Parking.Need> fundedNeeds = new ArrayList<>();
+        for (Parking.Need n : rawNeeds) {
+            Parking.Pool pool = funded.pool(n.home().recipe());
+            double slack = n.slack();
+            if (pool != null && pool.lettable() > 0) {
+                double cost = n.households() > 0 ? n.bays() * pool.ask() / n.households() : 0;
+                slack = cost + pool.ask(); // Actual per-household bay cost, plus one bay of headroom.
+            }
+            fundedNeeds.add(new Parking.Need(n.cell(), n.home(), n.households(), n.cars(), n.privateUsed(),
+                    n.includedUsed(), n.optional(), n.extra(), slack));
+        }
+        IntFunction<Parking.Capital> capitals = id -> {
+            HousingForms.Form f = HousingForms.of(id);
+            BuildingsTemplate t = bm.getTemplate(id);
+            return f == null || t == null ? null : Parking.capital(f,
+                    Math.max(0, em.housingStructureValue(t)), Math.max(0, em.housingLandValue(t)));
+        };
+        IntToDoubleFunction carry = id -> bm.getTemplate(id) == null ? 0 : em.housingCarry(bm.getTemplate(id));
+        IntFunction<Parking.CommonCost> common = id -> {
+            if (bm.getTemplate(id) == null) return null;
+            EconomyManager.CarryParts parts = em.housingCarryParts(bm.getTemplate(id));
+            double service = em.managementBill(parts.payroll());
+            return new Parking.CommonCost(parts.repairs() + parts.power() + parts.water() + service, service);
+        };
+        // Both copies start from the same actual pools, stock and incumbents. Only the second input's slack differs.
+        var stock = bm.getHousingInventory().stock();
+        var incumbents = live.leases();
+        control.allocate(stock, capitals, carry, common, rawNeeds, incumbents, g.getMonth());
+        funded.allocate(stock, capitals, carry, common, fundedNeeds, incumbents, g.getMonth());
+        Parking.Pool pool = funded.pool(recipe);
+        double raw = rawNeeds.stream().filter(n -> n.home().recipe() == recipe).mapToDouble(Parking.Need::bays).sum();
+        check("copied actual budgets reach exclusion before the funding counterfactual", control.pricedOut() > 0);
+        close("funding the copy preserves the actual raw C08 bay need", pool.demand(), raw, 1e-9);
+        check("the separately funded shortage fills the pool and counts its unserved cars", funded.pricedOut() == 0 && funded.fullPool() > 0
+                && pool.leased() <= pool.lettable() && pool.lettable() - pool.leased() <= FamilyModel.packingRounding(pool.lettable()));
+        close("...its unchanged raw need is leased or still unserved", pool.leased() + pool.unserved(), raw, 1e-9);
+        close("...funding changes no no-supply need", funded.noSupply(), control.noSupply(), 1e-9);
+        identity("separately funded C08 copy", pool);
+        check("both copied allocations leave the original cars, parking books and raw budgets unchanged",
+                Double.compare(carsBefore, carsOf(g)) == 0 && sameBits(saved, live.forSave()) && rawNeeds.equals(live.lastNeeds()));
     }
 
     // ---------------------------------------------------------------- 14

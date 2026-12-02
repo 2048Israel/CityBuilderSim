@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**292 harness files, 35,705 labelled assertions.** AllChecks runs 292 of them.
+**292 harness files, 35,714 labelled assertions.** AllChecks runs 292 of them.
 
 ## Which harnesses read which class
 
@@ -121,7 +121,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [EarthProj](map/EarthProj.md) | EarthCheck, EarthDepositsCheck, EarthTerrainCheck, GlobeCheck, LandNationsCheck, LandmassCheck, MapCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [EarthSite](map/EarthSite.md) | BridgeCheck, CopperRefiningCheck, DeterminismCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NewGameCheck, PartnersCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SlopeCheck |
 | [EarthTerrain](map/EarthTerrain.md) | BridgeCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandmassCheck, MapCheck, MapWaitCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, SlopeCheck |
-| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HoldersCheck, HomeMarketCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, PassThroughCheck, PlaytestFixCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
+| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HoldersCheck, HomeMarketCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlaytestFixCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
 | [Education](map/Education.md) | AutoBuildCheck, BuildAdviceCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, LongPlaytest, PanelPagesCheck, PriceLevelCheck, SchoolingLadderCheck, SchoolingPageCheck, Village1900Check |
 | [EducationType](map/EducationType.md) | AlertsCheck, AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, DiscoveryCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, KeptCheck, LongPlaytest, NeedsBarCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, PriceLevelCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, Village1900Check |
 | [Equipment](map/Equipment.md) | BooksPanelCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, ScaleCheck |
@@ -31986,7 +31986,7 @@ _(no printed sections or labelled assertions found)_
   - L2295 land: the alarm that it waits is amber, as its mark is
   - L2296 land: ...and the figure that counts it, its row and its card's mark
 
-## ParkingCheck.java - 261 labelled assertions
+## ParkingCheck.java - 270 labelled assertions
 
 > The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on
 > a synthetic fixture built from the recipes; no Game).
@@ -32193,76 +32193,85 @@ _(no printed sections or labelled assertions found)_
   - L1329 no lease is left past the trimmed lettable (
   - L1331 after the trim
   - L1341 fixture: 4 C08 stand and no other housing does
-  - L1346 fixture: the households' cars pass the pool's lettable bays (demand
-  - L1353 the parking month deletes no car: the households' cars were
-  - L1357 cars with no bay are counted: unserved
-  - L1358 ...and split into its reasons: fullPool
-  - L1359 ...the shortage is the full pool's: fullPool
-  - L1362 every pool lets no more than its lettable bays (C08:
-  - L1363 the pool's own unserved is what its households could not park (
-  - L1367 the month after
-  - L1377 fixture: 8 C07 stand
-  - L1386 fixture: the L homes carry included rights (
-  - L1392 a part of the title moved between owners:
-  - L1394 the included rights moved with the titles exactly: real estate
-  - L1398 ...the owners' rights still sum to the structures' (
-  - L1401 the pool's I is unchanged by the transfer, struck again the next month (
-  - L1402 the month after the transfer
-  - L1403 ...and the rights the owners hold still sum to I (
-  - L1457 every form that lets bays was built and measured (
-  - L1466 fixture: 5 C08 and 4 C07 stand
-  - L1470 fixture: the households own no car yet and no bay is let (cars
-  - L1472 the early city saves natively (slot 12)
-  - L1478 fixture: bays are let (
-  - L1482 the city saves natively (slot 10)
-  - L1488 the loaded city's parking is the saved city's, every figure
-  - L1489 ...and its lease cohorts, bills and common account read the same
-  - L1493 both advance one month: the leases are equal to the bit
-  - L1494 ...the whole of the parking state is, to the bit and as saved text
-  - L1495 ...Real Estate's parkingLet is (
-  - L1496 ...the households' parking bill is (
-  - L1503 the save carries the parking by name
-  - L1513 an old save (no parking key) loads with no leases, no receipts and no bill for any cell
-  - L1516 ...its next month strikes the leases afresh (
-  - L1517 the old save's month, pool
-  - L1521 ...and the month after bills what it struck: the households pay the bays and Real Estate books its share
-  - L1522 ...Real Estate's parkingLet is the struck share
-  - L1523 the old save's second month, pool
-  - L1550 fixture: 3 C08 and 4 C07 stand at once
-  - L1562 fixture: a cell the family matrix does not hold leases bays and is billed (
-  - L1567 fixture: the pool bills at its half share, the share its transfer struck (
-  - L1568 fixture: the cell's bill stands in the month before (
-  - L1623 fixture: two pools hold cash (30 and 10) and none has been paid interest
-  - L1625 interest of 2 on 40 is credited whole
-  - L1626 ...to the first pool, 30 of the 40
-  - L1627 ...and to the second, 10 of the 40
-  - L1628 ...each account's cash grew by its share
-  - L1629 ...a pool with no cash earned none
-  - L1631 ...and the accounts hold the 40 and the interest
-  - L1632 ...the model's total is the pools' sum
-  - L1634 the interest is in the snapshot: the first pool's saved figure is its share
-  - L1636 a month in which the bank pays nothing resets every pool's figure and moves no cash
-  - L1638 ...as does a negative figure, which no account is charged
-  - L1640 no account holds cash: the interest has nowhere to go, nothing is credited and none is recorded
-  - L1645 ...nor where every account is empty (the figure of a month before is cleared)
-  - L1693 fixture: 6 C08 and 3 C07 stand
-  - L1699 fixture: both pools are held wholly in common
-  - L1739 not vacuous: the accounts held cash in
-  - L1767 fixture: 5 C08 and 4 C07 stand
-  - L1779 fixture: bays are let (
-  - L1781 the city saves natively (slot 10)
-  - L1793 the copy at K =
-  - L1798 every pool figure is classed here as K times or the city's own, so a figure added to the model fails until ScaleCheck.scale() is told
-  - L1808 each pool's figures are K times (bays, bills, cash, interest, cars) or the city's own (ask, anchor, shares, recipe)
-  - L1816 each lease is the same cohort with its bays and bill K times (
-  - L1823 ...and each pool's receipts are exactly its scaled leases' bills, the figure a load holds them to
-  - L1826 the cars unserved by cell are K times (
-  - L1827 ...and the cars counted by reason, and the weight the next car's fee is struck over
-  - L1830 ...while the next car's fee and the month are the city's own
-  - L1831 the parking the households were billed in the month is K times
-  - L1856 fixture: 4 C08 and 6 C07 stand, and the auto-builder is on with Real Estate's investment free
-  - L1933 the city ran 36 months with the auto-builder on and its pools stand (
-  - L1950 every figure measured is finite (
+  - L1348 fixture: the actual raw bay need passes the pool's lettable bays (
+  - L1349 raw need is funded demand plus priced-out and no-supply need
+  - L1357 the parking month deletes no car: the households' cars were
+  - L1361 budget exclusion actually reaches a car-owning cohort:
+  - L1365 cars with no bay are counted: unserved
+  - L1366 ...and split into its reasons: fullPool
+  - L1367 ...the played city actually has cars priced out (
+  - L1370 every pool lets no more than its lettable bays (C08:
+  - L1371 the pool's own unserved is what its households could not park (
+  - L1376 the month after
+  - L1419 copied actual budgets reach exclusion before the funding counterfactual
+  - L1420 funding the copy preserves the actual raw C08 bay need
+  - L1421 the separately funded shortage fills the pool and counts its unserved cars
+  - L1423 ...its unchanged raw need is leased or still unserved
+  - L1424 ...funding changes no no-supply need
+  - L1425 separately funded C08 copy
+  - L1426 both copied allocations leave the original cars, parking books and raw budgets unchanged
+  - L1436 fixture: 8 C07 stand
+  - L1445 fixture: the L homes carry included rights (
+  - L1451 a part of the title moved between owners:
+  - L1453 the included rights moved with the titles exactly: real estate
+  - L1457 ...the owners' rights still sum to the structures' (
+  - L1460 the pool's I is unchanged by the transfer, struck again the next month (
+  - L1461 the month after the transfer
+  - L1462 ...and the rights the owners hold still sum to I (
+  - L1516 every form that lets bays was built and measured (
+  - L1525 fixture: 5 C08 and 4 C07 stand
+  - L1529 fixture: the households own no car yet and no bay is let (cars
+  - L1531 the early city saves natively (slot 12)
+  - L1537 fixture: bays are let (
+  - L1541 the city saves natively (slot 10)
+  - L1547 the loaded city's parking is the saved city's, every figure
+  - L1548 ...and its lease cohorts, bills and common account read the same
+  - L1552 both advance one month: the leases are equal to the bit
+  - L1553 ...the whole of the parking state is, to the bit and as saved text
+  - L1554 ...Real Estate's parkingLet is (
+  - L1555 ...the households' parking bill is (
+  - L1562 the save carries the parking by name
+  - L1572 an old save (no parking key) loads with no leases, no receipts and no bill for any cell
+  - L1575 ...its next month strikes the leases afresh (
+  - L1576 the old save's month, pool
+  - L1580 ...and the month after bills what it struck: the households pay the bays and Real Estate books its share
+  - L1581 ...Real Estate's parkingLet is the struck share
+  - L1582 the old save's second month, pool
+  - L1609 fixture: 3 C08 and 4 C07 stand at once
+  - L1621 fixture: a cell the family matrix does not hold leases bays and is billed (
+  - L1626 fixture: the pool bills at its half share, the share its transfer struck (
+  - L1627 fixture: the cell's bill stands in the month before (
+  - L1682 fixture: two pools hold cash (30 and 10) and none has been paid interest
+  - L1684 interest of 2 on 40 is credited whole
+  - L1685 ...to the first pool, 30 of the 40
+  - L1686 ...and to the second, 10 of the 40
+  - L1687 ...each account's cash grew by its share
+  - L1688 ...a pool with no cash earned none
+  - L1690 ...and the accounts hold the 40 and the interest
+  - L1691 ...the model's total is the pools' sum
+  - L1693 the interest is in the snapshot: the first pool's saved figure is its share
+  - L1695 a month in which the bank pays nothing resets every pool's figure and moves no cash
+  - L1697 ...as does a negative figure, which no account is charged
+  - L1699 no account holds cash: the interest has nowhere to go, nothing is credited and none is recorded
+  - L1704 ...nor where every account is empty (the figure of a month before is cleared)
+  - L1752 fixture: 6 C08 and 3 C07 stand
+  - L1758 fixture: both pools are held wholly in common
+  - L1798 not vacuous: the accounts held cash in
+  - L1826 fixture: 5 C08 and 4 C07 stand
+  - L1838 fixture: bays are let (
+  - L1840 the city saves natively (slot 10)
+  - L1852 the copy at K =
+  - L1857 every pool figure is classed here as K times or the city's own, so a figure added to the model fails until ScaleCheck.scale() is told
+  - L1867 each pool's figures are K times (bays, bills, cash, interest, cars) or the city's own (ask, anchor, shares, recipe)
+  - L1875 each lease is the same cohort with its bays and bill K times (
+  - L1882 ...and each pool's receipts are exactly its scaled leases' bills, the figure a load holds them to
+  - L1885 the cars unserved by cell are K times (
+  - L1886 ...and the cars counted by reason, and the weight the next car's fee is struck over
+  - L1889 ...while the next car's fee and the month are the city's own
+  - L1890 the parking the households were billed in the month is K times
+  - L1915 fixture: 4 C08 and 6 C07 stand, and the auto-builder is on with Real Estate's investment free
+  - L1992 the city ran 36 months with the auto-builder on and its pools stand (
+  - L2009 every figure measured is finite (
 
 ## PartnerCallsCheck.java - 90 labelled assertions
 

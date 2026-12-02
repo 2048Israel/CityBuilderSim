@@ -6,6 +6,11 @@ MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
 ## Current validation (postboot, not ready)
 
+Latest: the game model is fixed; LongPlaytest, SaveFileCheck and both repaired
+played-city harnesses pass. The original city inputs and all money/save laws
+remain unchanged. Final main-0.9.252 merge, fast check and pick follow below;
+the older chronology records intermediate failures, not the current verdict.
+
 The complete preference-profile, census/stock residue and stable-room model is
 committed and pushed. Fast checks and HousingChoiceCheck pass; the preserved
 monthly-input clearing measurement before the later classification mend is
@@ -269,6 +274,22 @@ overclaims exactly explain the attempted partition difference; whether their
 projection/phase meaning is valid remains unproved. No zero-assignment law or
 tolerance is introduced in HCT1. Its exact car-stock conservation remains hard.
 `tools/batch-id.sh PKC1` passes and its queued publication row precedes UI.
+
+LongPlaytest passes on the fixed model, root PID 20956, harness JVM 31760,
+started 06:10:40 at 53.60% committed; the full caller finishes about 06:42,
+zero firm Stale findings, admission scripts restored. It is not killed or
+rerun to find an assertion. The source remains fixed throughout that run.
+
+★ Apply the Parking harness law to the unchanged original city, after reading
+its actual budget receipt. Raw need, not funded demand, is the pressure
+premise. Exact actual-car before/after conservation stands separately from
+whether the last pool is full; finite-budget exclusion is explicitly asserted.
+Two copies retain actual pool/stock/incumbents/needs; only the funded copy's
+slack covers its model-quoted per-household cost plus one bay of headroom.
+Its full pool, zero price exclusion, raw-demand closure and unchanged original
+cars/books/budgets are asserted, with every original unserved/supply/money
+law kept. The full ParkingCheck passes on gatebox (25s round trip), root PID
+31200 (46.60%), zero firm Stale findings. The observer never enters production.
 
 ## Finding and calls
 
