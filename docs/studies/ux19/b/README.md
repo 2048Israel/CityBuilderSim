@@ -209,8 +209,8 @@ What changes:
 
 The charts on these screens (Roads' "Over the years", a sector's history,
 the share's history from Investors) take UX23's chart: an exact window, any
-number of lines, and nothing flattened. They are drawn as today, and UX21
-comes after UX23's chart part.
+number of lines, and nothing flattened. They are drawn as today. UX21 may come
+before UX23's chart part, keeping them as they are, or after it.
 
 ## The new icons
 
