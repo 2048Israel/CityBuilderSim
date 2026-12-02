@@ -189,6 +189,7 @@ public final class ConsoleBench {
                     checks.that("1536 on the map: all five default debt figures, including " + FinanceFigures.YOUR_RATE
                                     + ", are visible, fit inside the right wing and do not overlap",
                             bench.read(() -> laptopFigures(console(bench))));
+                    picture(bench, "-laptop");
                 }
                 if (width == 1536 && panel) picture(bench, "-panel");
             }
