@@ -1217,6 +1217,37 @@ RED control; delegate its incoming source account, then validate the
 combined tree appropriately. The prepared-site mend itself stays the
 same two lines.
 
+Merge `79947de16` brings in SFP1 0.9.253, main `1ab71eed3`. All production
+merges automatically; five generated-document conflicts retain ours until
+regeneration. The delegated source account finds SectorFlow.of adds an
+observed output from existing Statement.powerSold to a local list. Its
+only production caller is SectorScreen; the other production changes are
+presentation and VERSION. There is no simulation, deciding, quote,
+payment, saved-schema or observer change, and no intersection with the
+P1 prefix/Wires/planner path. Root verifies the model and both new owners
+remain byte-identical to the fully tested mend. Thus the eight P1/core
+results above still apply to unchanged mechanics; they are not claimed
+to cover SFP1's new harness assertions.
+
+Those incoming assertions receive a separate merged-source named call:
+SaveFileCheck and SectorFlowCheck both pass, zero failures, in 260 seconds
+after a 76-second compile, actual source `79947de16`. The script chooses
+the laptop (57% committed) because AP12 holds the box; the parent admission
+is 57.9094%. Output and both logs are `target/sw3/review11-merged-checks*`.
+The full new save/continue and paid/unpaid-flow assertions remain intact.
+
+The final merged `--fast` also exits 0: compile eight seconds, maps
+regenerated and Stale zero firm findings (223 soft), admitted at 51.9880%.
+Its kept output/source/head records are `target/sw3/review11-final-fast*`.
+Five generated documents are committed verbatim. All helper and parent
+jobs end normally. No publisher-owned record or VERSION differs from
+main. Final pick: ALL 293 harnesses, BuildingManager 141 readers; review
+line `not needed - no money, saves or threading in the diff`. The explicit
+same-stranger delta review remains required. Ten named checks have fresh
+results in this mend's sequence: three direct owners, five coupled checks
+and two merged-source integration checks, with their provenance above.
+The marker remains provisional; no 80 or dry run has started.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
