@@ -127,8 +127,12 @@ Monetary is also terminal: two actual asking-rent greens await the final
 pick's third; the paid-rent sign belongs to existing RTS1, no law change.
 Full proof is below. Interface-only UX11 `73ec4f53b` is now merged with
 indexes regenerated and fast exit 0; own eight harnesses preserved exactly,
-registry still 69 keys. No helper/check is active. Next
-`price-current-baselines-brief.md`,
+registry still 69 keys. The `price_current` helper IS ACTIVE under
+`price-current-baselines-brief.md`: run 1 native/wrapper 0/0 is archived;
+run 2's controller 1116787/timeout 1116796, tool session66281 waits at
+strict below-80% local compile admission, run 3 sequential/unstarted.
+Do not duplicate this active wrapper. All 11 keys stay OPEN until the three
+executions/replacement controls finish. Next after Price is whole:
 `kept-current-baselines-brief.md` and `bank-current-baselines-brief.md`
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
@@ -1044,6 +1048,32 @@ all tracked source hashes match. Shared stages pass. All owned jobs terminal;
 the early scoped-read controller was stopped by its own captured PID before
 JVM admission. No harness, model, law or registry edit on this branch.
 
+### PriceLevelCheck — first current run complete, confirmations pending
+
+Source `b11e24a42`, main `73ec4f53b`; first named gatebox run native 0
+(236.6s), wrapper 0, all shared stages green, clean tree. Full 42 child
+digests were copied read-only before TempDirs' terminal cleanup and match
+the native C/Q/S completeness counts. Seven unchanged laws actually execute
+green once: built onset m28 has 8 same-level/9 across-level pairs, compares
+0..27; h.sickRate index 3 is 0.0815 at both levels (R/R), h.unhoused 0/0
+(R/R), 27 history entries compared. The 1900 onset is m40, 10 same/11 across,
+prefix 0..39; m17 diesel is 36.32916843245105 at both levels (R/R).
+Both real-series aggregates are green; missing FAIL-only text is not the
+basis for these counts. The separate played prefix for kind tests is 0..19.
+
+HO1 already repaired the four rare-nonzero kind premises in `59b50af11`:
+Digest.history probes independent ones(h) snapshots rather than classifying
+from whether 120 played values contain a nonzero. The four current replacement
+controls are N/N, with zero full-120 and 19-entry compared played histories.
+The old rare-event premise did NOT execute and is not counted green; these
+are main-superseded candidates, awaiting three replacement-control runs.
+All 11 keys remain OPEN at this checkpoint, no source or assertion edit.
+Evidence: `target/ht1-h/resume-baselines/PriceLevelCheck/run-1/`, particularly
+`evaluations.json`, raw digests, source/commit hashes and native receipts.
+First session24445 is terminal. Sequential runs 2/3 are still owned/active:
+controller1116787, timeout1116796, session66281; fresh under-80 admission is
+waiting (reported lows82.1%, latest84.83%), no additional JVM/probe started.
+
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
 Named BankCheck also selects CentralBankCheck and YoungBankCheck by
@@ -1088,6 +1118,10 @@ Controller Bash 1107630, timeout 1107655, Maven 1107817, Maps 1109000 and
 Stale 1109210 are terminal historical IDs (tool session59600 ended 0).
 Commit resolved merge/indexes together, then recompute the committed pick;
 no precommit transient ALL is used. No ensemble, version or dry run.
+The committed merge is `b11e24a42`, pushed. Its pick is 59 of 292, review
+floor "not needed - no money, saves or threading in the diff"; the explicit
+stranger review is still owed. PriceLevel is not in that pick and therefore
+needs all three unchanged baseline executions before any retirement.
 
 ### HO1 / interface main integration — 0.9.247
 
