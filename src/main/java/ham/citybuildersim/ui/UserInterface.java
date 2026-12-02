@@ -3040,7 +3040,7 @@ public class UserInterface extends Application {
      * target read the strip's quiet grey until 0.7.21, and reads good now,
      * as the mockups' "on the 2% target" does.
      */
-    private static String inflationColour(double inflation, double target) {
+    static String inflationColour(double inflation, double target) {
         if (Math.abs(inflation - target) <= STRIP_INFLATION_QUIET) return Palette.GOOD;
         if (inflation - target > STRIP_INFLATION_OVER_TARGET) return Palette.BAD;
         if (inflation < -STRIP_DEFLATION_ALARM) return Palette.BAD;
