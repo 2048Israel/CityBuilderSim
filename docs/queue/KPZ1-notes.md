@@ -148,8 +148,10 @@ paint (12,828 and 1,320 pixels).
   (0.0778 to 0.0742 px, the grid): the proofs move no played month, and the
   8 are this PC's city (HT1-H's PassThroughCheck notes: the box's and the
   laptop's played cities part), green in HT1-H's 0.9.254 box control (6801
-  OK, PAPER 6/6). FPA1's panel line OK in both. ★ No row for them: main's
-  red on this PC, not a moved city; the box's pick is the verdict.
+  OK, PAPER 6/6). FPA1's panel line OK in both. ★ The ship file names the
+  8 as main's (the orchestrator, 12-02), seven rows (the PAPER line is red
+  twice) under HT1-H2, the queued row that carries HT1-H's played-city
+  premises; the box's dry run of the pick is the verdict.
 - `./batch-check.sh --fast` on the merge of 0.9.255: exit 0, maps
   regenerated, Stale 0 firm / 223 soft; SectorFlowCheck green.
 
