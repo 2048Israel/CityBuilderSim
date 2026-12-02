@@ -36,9 +36,9 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — successor checkpoint, integrated 0.9.250, 2026-12-02
+### What is next — successor checkpoint, integrated 0.9.251, 2026-12-02
 
-Current integrated main is `222cb4ea1` (0.9.250, DM5 map plan).
+Current integrated main is `e7c11341a` (0.9.251, UX17/EIF1/EDL1).
 Bank/economy cores remain HO1 `3f045f47b` (0.9.247); the earlier
 successor integration `67858c6ca` was `0b0ed123e` (0.9.245).
 The first retirement checkpoint was pushed at `587005e56`; latest notes
@@ -1541,6 +1541,30 @@ One wrapper is launched: controller Bash1206519/Windows42048, timeout14400s
 child1206561/Windows31604, session68350. Immutable source/hash/runner/PID
 receipts are under `resume-baselines/KeptCheck/current80-baseline/`. This
 one call is now terminal; its complete native1 result is recorded above.
+
+### UX17 after-boot main integration — 0.9.251
+
+Boot verified05:01:04; first counter25.04%. Read/done starter mail
+20261202-044919-021-orchestrator-3538. Preserve exactd29 source and patch,
+restore ONLY its6 owned WIP paths (Kept+generated), and mergee7c11341a into
+9d95db11f. Upstream Kept is byte-identical; no three-way source conflict.
+Three generated conflicts take main, then regenerate. Source review proves
+all8 completed harnesses and committedKept unchanged, factories unchanged,
+all69 registry keys exact (no new/removal). Native EI cap extraction keeps
+identical arithmetic. CityNeeds planning uses unchanged level/value inputs;
+changed verdict/met readings affect presentation. Alerts monthly saved
+standing/story semantics change, schema/saveformat67 and execution order do
+not. No default-trace equivalence verdict is inferred from source review.
+Report `target/ht1-h/merge251-review.txt`; no own model change or ensemble.
+
+Merged --fast TERMINAL0: compile121s, Maps regenerated, Stale0 firm/223
+soft, expected63changes/31generated merge tree. Admissions Maven31.7632%,
+Maps44.5144%, Stale46.2572%. Controller1389/timeout1403/session22238 and
+Maven1444/Maps2371/Stale2461 ended. Receipts `merge251-fast.log/.exit`,
+commits and copied stages under target/ht1-h. Commit integration/indexes/
+notes, recompute committed pick, then restore exactd29 and TOUCH timestamp
+for genuine recompile (old backup timestamp must not reuse f04 classes).
+Proceed to first native candidate proof; no unmodified baseline repeat.
 
 ### DM5 map-plan main integration — 0.9.250
 

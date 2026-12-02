@@ -246,6 +246,9 @@ public final class MapBench {
         Event.fireEvent(c, mouse(type, at.getX(), at.getY(), type != MouseEvent.MOUSE_RELEASED));
     }
 
+    /** The window given the focus, as its peer tells it, whatever else the machine has in front: a window without it lets every key go (EDL1). */
+    public void focus() throws Exception { act(() -> frame.focus(true)); }
+
     /** A key held for a time (ms), as the keyboard does. */
     public void hold(javafx.scene.input.KeyCode key, long ms) throws Exception {
         key(javafx.scene.input.KeyEvent.KEY_PRESSED, key);
@@ -483,6 +486,26 @@ public final class MapBench {
             return ui.replayMode().following();
         })) Thread.sleep(FOLLOW_LOOK_MS);
         return out;
+    }
+
+    /** The ground's view as the log takes it: {1, latitude, longitude, km a pixel, roll} on the globe, {0, x, y, scale, 0} on the plane. */
+    public double[] logged() throws Exception { return fx(() -> map().replayView()); }
+
+    /** A recording entered in the window and followed from a month by the replay's own clock until its log ends: every view of logged() the ground had on the way, in turn. */
+    public List<double[]> followGround(Path folder, int month) throws Exception {
+        List<double[]> had = new ArrayList<>();
+        act(() -> ui.replayMode().enterFolder(folder));
+        act(() -> {
+            ui.replayMode().showMonth(month);
+            ui.replayMode().setFollow(true);
+        });
+        long until = System.currentTimeMillis() + WORK_WAIT_MS;
+        while (System.currentTimeMillis() < until && fx(() -> {
+            double[] view = map().replayView();
+            if (view != null && (had.isEmpty() || !java.util.Arrays.equals(had.get(had.size() - 1), view))) had.add(view);
+            return ui.replayMode().following();
+        })) Thread.sleep(FOLLOW_LOOK_MS);
+        return had;
     }
 
     /** A recording followed from a month until the copy has a card open that is neither none nor {@code but}, stopped there, mid-month, and joined again: the card at the stop and the one as it was joined. */
