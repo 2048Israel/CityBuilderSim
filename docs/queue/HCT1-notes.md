@@ -14,7 +14,13 @@ positive-residue conditions; the corrected owning harnesses pass. REV-HCT1
 has since found an untested sharing-transaction boundary, described below;
 readiness is withdrawn until it is caused and mended.
 
-Fast, HousingChoiceCheck, LongPlaytest, HomeMarketCheck and ParkingCheck pass,
+The P1 candidate is now applied and fast passes, but no named harness has
+executed on that candidate yet. The required split-host regression is proven
+red on7f6; the additional clamp/mixed controls have compiled but remain unrun.
+Both box and laptop admission are blocked by other gates. The old55-harness
+receipt below belongs to the pre-P1 model and is not a verdict on this mend.
+
+Before P1, fast, HousingChoiceCheck, LongPlaytest, HomeMarketCheck and ParkingCheck pass,
 with zero firm Stale findings. Main253 SaveFileCheck passes after the same
 native fixture reaches its observed one-ULP dust at m23 through four fixed
 native billings; every save tolerance, bit law and continuation check stays
@@ -82,6 +88,49 @@ are exact. Frozen evidence: `target/HCT1-P1-red-7f6-kept/HousingChoiceCheck.log`
 and `caller.txt`. The caller reports NEW14 lines (HCC exit1/12 assertions/
 FAILED metadata), maps regenerate, Stale remains0firm/223soft, admission edits
 restore and root is reaped. No model change precedes this red receipt.
+
+Main's HT1-H harness-only update29b348201 merges as077d12788 at the next
+whole step; only three generated indexes conflict and take main pending
+regeneration. HousingChoice, HousingMarket and FamilyModel remain identical
+to7f6 for the red proof. Fund's inherited owner moves toHT1-H2; the new P1
+has no exemption.
+
+★ Use two accepted placement stages within HousingMarket, not a new
+FamilyModel preflight API, duplicated clamp or serialization clone. First
+accept normal flows through the existing mutator and scale those claims
+before they can host. Build rooms only from that committed host book. Then
+accept sheltered flows before deriving their host debits, sponsorship and
+hosted count. Allocated positive flow from a real retained node is not a
+subtraction residue; input/proposal/missing/room residue guards stay hard.
+Accumulate one final Sharing transfer per source from both accepted stages,
+preserving its original count/budget receipt. Controlled clamp and mixed-stage
+regressions are required before accepting the model patch.
+
+The reviewed candidate uses the same two matches. `acceptSharing` accepts
+positive allocated flow through the existing FamilyModel mutator, scales its
+leases/funding/bills/households consistently, and accumulates actual groups.
+Normal accepted leases alone form hosts. Sheltered accepted edges alone form
+taken, the host debit, sponsorship and hosted. Final source/target counts and
+budgets use one aggregate Sharing record; no normal lease is rescaled by a
+later guest clamp. The original input residue checks and full save validator
+are unchanged; no FamilyModel, HousingChoice or save-format change is added.
+
+The additional HCC controls cover a proposed normal host clipped within the
+existing availability tolerance, a clipped sponsored guest, and one pool
+with normal plus hosted contracts. They retain exact physical/funding,
+hosting, census and single-transfer controls plus production JSON restoration.
+Their old-model call (root17084) compiles90s, then starts NO harness: WM2's
+box reservation and a laptop gate both block admission. To avoid changing
+model identity under that waiter, only its verified Bash child7564 and own
+descendant8272 are ended; the parent wrapper restores its admission files
+and is reaped. This is a resource wait, not a hung harness or a red verdict.
+
+Candidate `--fast` (root27872, admitted45.07%) compiles77s and exits0;
+maps regenerate, Stale0firm/223soft, guard edits restore, root reaped.
+At11:49 production `check-box.sh --admit` still refuses because a laptop
+gate/dry run is active, while box status names WM2's dry run/reservation.
+No gate process is ended and no `--here` bypass is used. Named tests and
+the same stranger's delta review remain required before mends acceptance.
 
 ## Build record
 
@@ -923,3 +972,4 @@ so the laptop runs this one harness, admitted below 80%.
 A reform changes the money unit only. Households keep the same priority for
 homes and the same share of a rationed home. A rounding residue is no additional
 household, door, group or guest. No manual files are changed in this batch.
+Hosts give up space only for guests whose placement is actually accepted.

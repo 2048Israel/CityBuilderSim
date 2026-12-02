@@ -307,6 +307,89 @@ public final class HousingChoiceCheck {
         } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
     }
 
+    /** Runs the sharing phase from a validated book and publishes its unchanged output by clear()'s own steps. */
+    static HousingMarket sharingPhase(Game game,List<HousingChoice.Demand> demands,List<HousingChoice.Offer> offers,
+                                      List<HousingChoice.Lease> leases) throws ReflectiveOperationException {
+        var state=new HousingMarket.State();state.demand=List.copyOf(demands);state.leases=List.copyOf(leases);
+        for(var o:offers){var c=new HousingMarket.ClassState();c.recipe=o.key().recipe();c.dwelling=o.key().dwelling();
+            c.capacity=o.capacity();c.available=true;c.ask=o.rent();c.homes=o.count();
+            c.occupied=c.demand=leases.stream().filter(l->l.home().equals(o.key())).mapToDouble(HousingChoice.Lease::count).sum();state.classes.add(c);}
+        double source=demands.stream().mapToDouble(HousingChoice.Demand::count).sum();
+        state.suitable=leases.stream().mapToDouble(HousingChoice.Lease::households).sum();state.noSuitable=state.unplaced=source-state.suitable;
+        var market=new HousingMarket();market.restore(state);
+        var field=HousingMarket.class.getDeclaredField("offers");field.setAccessible(true);field.set(market,offers);
+        var method=HousingMarket.class.getDeclaredMethod("emergencySharing",Game.class,double.class);method.setAccessible(true);method.invoke(market,game,source);
+        field=HousingMarket.class.getDeclaredField("leases");field.setAccessible(true);field.set(market,market.result().leases());market.strikePriceDemand(offers);
+        return market;
+    }
+
+    static void sharingBook(String label,HousingMarket market,List<HousingChoice.Offer> offers) {
+        var leases=market.result().leases();
+        for(var o:offers){double physical=leases.stream().filter(l->l.home().equals(o.key())).mapToDouble(HousingChoice.Lease::count).sum();
+            double funded=leases.stream().filter(l->l.home().equals(o.key())).mapToDouble(l->l.funding().doors()).sum();
+            check(label+": the actual physical shares stay within "+o.key().dwelling(),physical<=o.count());
+            check(label+": the actual funding reconciles at stock precision for "+o.key().dwelling(),Math.abs(physical-funded)<=FamilyModel.packingRounding(o.count()));}
+        double sponsored=leases.stream().mapToDouble(l->l.funding().sponsored()).sum();
+        check(label+": hosting and sponsored contracts agree exactly",market.hosted()==sponsored);
+        check(label+": no temporary pool is saved",leases.stream().noneMatch(l->l.cell().endsWith("#pool")));
+        var json=new com.google.gson.Gson();String saved=json.toJson(market.forSave());boolean restored=true;String refusal="";
+        try{var copy=new HousingMarket();copy.restore(json.fromJson(saved,HousingMarket.State.class));restored=saved.equals(json.toJson(copy.forSave()));}
+        catch(IllegalArgumentException expected){restored=false;refusal=" ("+expected.getMessage()+")";}
+        check(label+": unchanged strict save guards and JSON round-trip accept the actual book"+refusal,restored);
+    }
+
+    /** The existing census clamp is exercised within its own tolerance, before normal hosts or guest donations are committed. */
+    static void emergencySharingControls() {
+        System.out.println("--- accepted normal hosts, clipped guests and mixed sharing contracts (HCT1 P1 controls) ---");
+        try {
+            for(boolean normalHost:new boolean[]{true,false}) {
+                Game game=new Game(GameFiles.scratch("hct1-sharing-clipped-"+normalHost));
+                String student=game.getHouseholdBalance().cells().stream().filter(c->c instanceof StudentHousehold).findFirst().orElseThrow().key();
+                String poor=game.getHouseholdBalance().cells().stream().filter(c->c instanceof UnemployedHousehold u
+                        &&u.status()==UnemployedHousehold.Status.OFF_EI).findFirst().orElseThrow().key();
+                // The sharing cap proposes one group; its five-person move is only one ULP above the real availability.
+                double singles=5/FamilyModel.MAX_SHARING,requested=singles*FamilyModel.MAX_SHARING/5;
+                double available=Math.nextDown(5d),accepted=available/5;
+                check("fixture: the one-group move clips within the existing availability bound without an overshoot exception",
+                        requested==1&&5*requested>available&&5*requested<=available+FamilyModel.packingRounding(available)&&accepted<requested);
+                game.getFamilies().setSeekers(normalHost?512:0,available);
+                var home=o("clipped-host",1,normalHost?12:6,100,1,0,false,10);
+                var demands=new ArrayList<>(List.of(d(student,singles,1,0,0,normalHost?10:0)));
+                if(normalHost)demands.add(d(poor,512,1,0,0,0));else demands.add(d("existing-host",1,1,0,0,10));
+                List<HousingChoice.Lease> held=normalHost?List.of():List.of(new HousingChoice.Lease("existing-host",home.key(),1,10));
+                var market=sharingPhase(game,demands,List.of(home),held);var leases=market.result().leases();
+                check("the clipped source moves exactly its available people",game.getFamilies().getSeekersSharing(FamilyModel.Seeker.STUDENT)==available);
+                check("the clipped pool retains exactly its accepted households",leases.stream().filter(l->l.cell().equals(student+"#sharing")).mapToDouble(HousingChoice.Lease::households).sum()==accepted);
+                if(normalHost){
+                    check("the proposed normal host funds only its accepted normal lease",leases.stream().filter(l->l.cell().equals(student+"#sharing")).mapToDouble(l->l.funding().full()).sum()==accepted);
+                    check("the poorer pool receives exactly the accepted proposed host's room",leases.stream().filter(l->l.cell().equals(poor+"#sharing")).mapToDouble(l->l.funding().sponsored()).sum()==accepted);
+                    check("the hosted poorer pool moves only the people its accepted room holds",game.getFamilies().getSeekersSharing(FamilyModel.Seeker.UNEMPLOYED)==5*accepted);
+                } else check("the original host gives up only the accepted clipped guest's half share",leases.stream().filter(l->l.cell().equals("existing-host")).mapToDouble(HousingChoice.Lease::count).sum()==1-accepted/2);
+                check("clipping preserves the exact funded physical occupancy",market.occupied()==(normalHost?accepted:1)
+                        &&market.occupied()==leases.stream().mapToDouble(l->l.funding().doors()).sum());
+                sharingBook(normalHost?"clipped proposed host":"clipped hosted guest",market,List.of(home));
+            }
+            Game game=new Game(GameFiles.scratch("hct1-sharing-mixed"));double available=Math.nextDown(15d);game.getFamilies().setSeekers(0,available);
+            String student=game.getHouseholdBalance().cells().stream().filter(c->c instanceof StudentHousehold).findFirst().orElseThrow().key();
+            var paid=o("mixed-paid",1,12,70,1,0,false,10);var host=o("mixed-host",1,12,70,1,0,false,10);
+            var market=sharingPhase(game,List.of(d("existing-host",1,1,0,0,10),d(student,15/FamilyModel.MAX_SHARING,1,0,0,10)),List.of(paid,host),
+                    List.of(new HousingChoice.Lease("existing-host",host.key(),1,10)));
+            var leases=market.result().leases();var shifts=market.forSave().sharing;double groups=available/5,guests=groups-1;
+            check("fixture: the same pool has both a paid normal contract and a sponsored contract",
+                    leases.stream().filter(l->l.cell().equals(student+"#sharing")).mapToDouble(l->l.funding().full()).sum()==1
+                    &&leases.stream().filter(l->l.cell().equals(student+"#sharing")).mapToDouble(l->l.funding().sponsored()).sum()==guests);
+            check("fixture: the mixed pool's remaining two groups clip within the existing availability bound",
+                    10>available-5&&10<=available-5+FamilyModel.packingRounding(available-5)&&guests<2);
+            check("the mixed pool has one final transfer carrying both actual stages",shifts.size()==1&&shifts.getFirst().groups()==groups
+                    &&shifts.getFirst().sourceCount()==15/FamilyModel.MAX_SHARING&&shifts.getFirst().targetCount()==0);
+            check("the mixed pool moves each person once",game.getFamilies().getSeekersSharing(FamilyModel.Seeker.STUDENT)==available);
+            check("the mixed pool updates its final count and pooled budget once",market.forSave().demand.stream()
+                    .anyMatch(d->d.key().equals(student+"#sharing")&&d.count()==groups&&d.budget()==50));
+            check("the mixed pool preserves exact physical stock and original plus new bills",market.occupied()==2&&market.receipts()==20);
+            sharingBook("mixed normal and hosted pool",market,List.of(paid,host));
+        } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
+    }
+
     static HousingChoice.Result doubleGuests(Game game,List<HousingChoice.Demand> demands,List<HousingChoice.Offer> offers,
                                              List<HousingChoice.Lease> leases,double source) throws ReflectiveOperationException {
         var market=new HousingMarket();
@@ -476,6 +559,7 @@ public final class HousingChoiceCheck {
         residualOutcomes();
         emergencyRounding();
         emergencySharingCommit();
+        emergencySharingControls();
         hostRoomRounding();
         groupingBoundaries();
         tenureFollowsThePeople();

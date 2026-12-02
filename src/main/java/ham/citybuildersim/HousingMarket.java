@@ -823,6 +823,19 @@ public final class HousingMarket {
     private static HousingChoice.Demand with(HousingChoice.Demand d,double count,double budget){
         return new HousingChoice.Demand(d.key(),count,d.size(),d.children(),d.retired(),d.tier(),d.young(),budget);
     }
+    /** Accept only actually placed groups, before their leases can fund host room or consume a host's share. */
+    private static List<HousingChoice.Lease> acceptSharing(Game game,List<HousingChoice.Lease> placed,Map<String,Pool> pools,Map<String,Double> accepted){
+        Map<String,Double> factors=new HashMap<>();
+        for(var entry:pools.entrySet()){
+            String key=entry.getKey();double q=placed.stream().filter(l->l.cell().equals(key)).mapToDouble(HousingChoice.Lease::households).sum();
+            // q is allocated flow, not a new subtraction residue: its input already passed the source bound.
+            if(!(q>0))continue;double actual=game.getFamilies().shareForTypedHousing(entry.getValue().source(),q);
+            if(!(actual>0))continue;accepted.merge(key,actual,Double::sum);factors.put(key,actual/q);
+        }
+        List<HousingChoice.Lease> out=new ArrayList<>();
+        for(var l:placed){Double factor=factors.get(l.cell());if(factor!=null)out.add(l.scale(factor));}
+        return out;
+    }
     /** Normal placements and their valid incumbents are settled before this emergency phase. */
     private void emergencySharing(Game game,double source){
         Map<String,HousingChoice.Demand> cells=new LinkedHashMap<>();for(var d:demand)cells.put(d.key(),d);
@@ -846,9 +859,12 @@ public final class HousingMarket {
         for(var o:offers){double n=Math.max(0,o.count()-used.getOrDefault(o.key(),0.0));
             if(n>FamilyModel.packingRounding(o.count()))free.add(new HousingChoice.Offer(o.key(),n,o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring()));}
         var placed=HousingChoice.clear(proposed,free,List.of(),game.getMonth());
-        List<HousingChoice.Lease> all=new ArrayList<>(result.leases());all.addAll(placed.leases());
+        Map<String,Double> accepted=new HashMap<>();
+        var normalLeases=acceptSharing(game,placed.leases(),pools,accepted);
+        // Only accepted normal groups can host another pool; later sponsored acceptance never rescales these hosts.
+        List<HousingChoice.Lease> all=new ArrayList<>(result.leases());all.addAll(normalLeases);
         List<HousingChoice.Demand> missing=new ArrayList<>();
-        for(var d:proposed){double n=d.count()-placed.leases().stream().filter(l->l.cell().equals(d.key())).mapToDouble(HousingChoice.Lease::households).sum();
+        for(var d:proposed){double n=d.count()-normalLeases.stream().filter(l->l.cell().equals(d.key())).mapToDouble(HousingChoice.Lease::households).sum();
             if(n>FamilyModel.packingRounding(source/5))missing.add(with(d,n,d.budget()));}
         // Host places by the host's size: a group shelters only beside a host the census line still fits.
         var sizes=sizes();for(var d:proposed)sizes.put(d.key(),d.size());var homes=homes();var places=hostPlaces(all,sizes);
@@ -873,18 +889,17 @@ public final class HousingMarket {
         if(reserved>0)for(int i=0;i<hosts.size();i++){var o=hosts.get(i);if(forFamilies.test(o))
             hosts.set(i,new HousingChoice.Offer(o.key(),o.count()*(1-reserved/familyHosts),o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),0,0,o.people()));}
         var sheltered=HousingChoice.clear(missing,hosts,List.of(),game.getMonth());
+        var guestLeases=acceptSharing(game,sheltered.leases(),pools,accepted);
         Map<HostKey,Double> taken=new HashMap<>();
-        for(var l:sheltered.leases())taken.merge(nodes.get(l.home()),l.households(),Double::sum);
+        for(var l:guestLeases)taken.merge(nodes.get(l.home()),l.households(),Double::sum);
         giveUp(all,sizes,places,taken);
-        for(var l:sheltered.leases()){all.add(new HousingChoice.Lease(l.cell(),nodes.get(l.home()).home(),l.count()/2,0,l.count(),new HousingChoice.Funding(0,0,l.count())));hosted+=l.households();}
+        for(var l:guestLeases){double n=l.households();all.add(new HousingChoice.Lease(l.cell(),nodes.get(l.home()).home(),n/2,0,n,new HousingChoice.Funding(0,0,n)));hosted+=n;}
         all=bounded(all);
         List<Sharing> transfers=new ArrayList<>();Map<String,Double> oldBudgets=new HashMap<>();
         double normal=result.suitable(),crowded=result.crowded();
         for(var entry:pools.entrySet()){
             String key=entry.getKey();Pool pool=entry.getValue();
-            double q=all.stream().filter(l->l.cell().equals(key)).mapToDouble(HousingChoice.Lease::households).sum();if(!(q>FamilyModel.packingRounding(source/5)))continue;
-            double actual=game.getFamilies().shareForTypedHousing(pool.source(),q);
-            if(!(actual>0))continue;
+            double actual=accepted.getOrDefault(key,0.0);if(!(actual>0))continue;
             var from=cells.get(pool.original().key());var before=cells.getOrDefault(pool.target().key(),pool.target());
             transfers.add(new Sharing(from.key(),before.key(),actual,from.count(),before.count(),from.budget(),before.budget()));
             double count=before.count()+actual;
@@ -892,9 +907,9 @@ public final class HousingMarket {
             cells.put(before.key(),with(before,count,(before.budget()*before.count()+5*from.budget()*actual)/count));
             oldBudgets.put(before.key(),before.budget());
             for(int i=0;i<all.size();i++){var l=all.get(i);if(!l.cell().equals(key))continue;
-                double n=l.households()*actual/q;var o=offers.stream().filter(a->a.key().equals(l.home())).findFirst().orElseThrow();
+                double n=l.households();var o=offers.stream().filter(a->a.key().equals(l.home())).findFirst().orElseThrow();
                 if(o.capacity()>=pool.target().size()&&l.households()==l.count())normal+=n;else crowded+=n;
-                all.set(i,new HousingChoice.Lease(before.key(),l.home(),l.count()*actual/q,l.bill()*actual/q,n,l.funding().scale(actual/q)));
+                all.set(i,new HousingChoice.Lease(before.key(),l.home(),l.count(),l.bill(),n,l.funding()));
             }
         }
         // No proposed-but-unplaced group becomes a household or receives a rental bill.
