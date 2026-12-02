@@ -3,13 +3,13 @@
 Builder: Codex (GPT-6.1-Sol), branch `batch/LQ2`, initially main
 `0b0ed123e` (0.9.245), 2026-12-01.
 
-Status, 2026-12-02: the complete matched three-case experiment passes the
-restated real-world value-added/jobs median test, but **fails the retained
-spending/financial-wealth seed-spread requirement**. Code, conservation,
-save and mutation proofs remain as recorded. Source/ratio diagnosis finds
-no own RB2 integration defect. The locked implementation and retained spread
-condition now need an explicit calibration disposition from the orchestrator;
-there is no mends, provisional ship, ensemble or dry-run claim.
+Status, 2026-12-02: the complete matched experiment passes the real-world
+value-added/jobs median test. Its spending/financial-wealth readings exceed
+the three-case baseline range as recorded below. In mail `081331-805`, the
+orchestrator explicitly restates that range as a screen, not a release law:
+**the 80 is the judge**. Fixed values, all conservation/save laws and M1/F1
+hard stops remain unchanged. Code and owning proofs are complete; prepare
+provisional mends for the stranger's review. No ensemble or dry run has run.
 
 ## Scope and calls
 
@@ -1416,6 +1416,102 @@ ensemble gates on this fixed implementation, with the measured spillover
 retained as a finding; alternatively scope additional cause-isolation work
 before mends. No requirement is silently waived, no queued row is invented,
 and no new run is placed on the box.
+
+### 08:13 disposition: readings retained; the 80 judges
+
+The orchestrator replies in cbs-bus mail
+`20261202-081331-805-orchestrator-1baa`, read/done at 08:16:
+
+> The retained spread over three paired cases was my screen, not a law,
+> and three seeds cannot show a spread has moved. The 80 is the judge.
+
+Keep 2.5 / 13 / 149 / 39 / 447, every conservation/save law and the M1/F1
+hard stops. Record the readings beside real comparators, make the ship
+file and mail mends; the orchestrator orders the stranger's review. Only
+on SHIP run the 80 on the box against main's newest baseline. Run LQ2-only
+and RB2-only paired arms only if that verdict changes past the ensemble's
+own rule. No additional model run is made for this disposition.
+
+★ Adopt that explicit revised acceptance rule. The immutable phase-two
+receipt still says `scientific_requirements_met=false` for the old screen;
+do not rewrite it or pretend the three-case range test passed. It is now
+a recorded reading rather than a stop to provisional review. The first
+80 and its M1/F1 judgment remain outstanding.
+
+#### Real figures beside the readings
+
+The spending line is the households' **gross purchases at the Luxury Retail
+counter**, including the imported goods' cost, not the sector's value added
+and not jewelry alone. The study's broad real comparator is BEA's other
+goods: goods less motor vehicles/parts, food/beverages bought for use off
+premises, gasoline/other energy, pharmaceutical/other medical products and
+tobacco. In the saved 2025 [NIPA 2.4.5U extract](../studies/luxury-budget/real/pce.csv),
+rows 2 minus 4/73/113/121/141 give $2,940.675 billion; [NIPA 1.1.5 GDP](../studies/luxury-budget/real/income.csv)
+is $30,861.292 billion. Their derived share is **9.529% of GDP (9.5% rounded)**,
+in the 2026-10-29 BEA vintage documented in the study's sources. Thus seed
+1's **6.996%** against the three-case baseline maximum **6.431%** is also
+shown against real other goods' **9.5%**, with the category difference
+explicit. Retail VA's 3.29% and jewelry's 0.34% are different comparisons.
+
+For financial net worth use the households' financial assets less **all
+financial liabilities**, excluding directly held houses and other nonfinancial
+assets. Source: Statistics Canada, [National Balance Sheet Accounts, table
+36-10-0580-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610058001),
+household sector at market value, and [GDP table 36-10-0104-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610010401),
+current prices, annual sum of four unadjusted quarterly flows.
+
+| Reference year | Financial assets | Financial liabilities | Net financial assets | Annual nominal GDP | Financial NW / GDP |
+|---|---:|---:|---:|---:|---:|
+| Canada 2022 | C$9,190.499bn | C$2,893.808bn | C$6,296.691bn | C$2,864.159bn | **2.198 years** |
+| Canada 2025 | C$11,797.128bn | C$3,266.384bn | C$8,530.744bn | C$3,247.208bn | **2.627 years** |
+
+The near-two-years comparison is therefore dated: **2.20 in 2022**, the
+retail-margin survey's reference year; the latest complete annual reference
+is **2.63 in 2025**, not a timeless exact 2.0. Put both beside model seed 0
+**2.167 years**, seed 1 and treatment median **1.860**, and baseline maximum
+**1.710**. The older US **5.91** is total household/nonprofit net worth,
+including nonfinancial assets; it is not the financial-only comparator.
+Canada's stock is at year-end while the model uses a monthly-average stock;
+Canadian assets include insurance/pension holdings, so this is context,
+not a newly imposed exact composition-matched target.
+
+The new [derived CSV](../studies/luxury-budget/real/financial-networth-canada.csv)
+and [extractor](../studies/luxury-budget/real/make_canada_financial.py) pin the
+official bulk ZIPs read on 2026-12-02, test assets minus liabilities against
+reported net financial assets, and require all four GDP quarters. Balance
+sheet vintage is 2026-09-11; GDP vintage 2026-11-30. Sources/licence and
+vectors are in the study's source file. No runtime data or constant changes.
+Also correct the remaining CES-source caution to **seasonally adjusted**,
+matching the already verified `S` series; no employment number changes.
+
+#### Which arm the saved evidence identifies
+
+The contemporary 052 paired cases switch **both LQ2 and RB2 off versus
+both on**. They establish the bundle readings above, not separate component
+effects. The retail-OFF/RB2-only kit was only prepared: zero completed raw
+logs, CSVs or results. Initial 154 studies already contain both changes;
+589's empty result is no experiment. Source checkpoints alone do not
+constitute isolated macro runs. OP2's actual isolated pair is byte-identical
+in all eight traces and moves neither line.
+
+The saved historical **LQ2 retail-only** prototype 2 on .139 changes the
+ceiling and the same coverage/stock, with no fund change. Its retained
+`cmp-margin.txt` reports spending 13.6→12.1 / 13.0→15.0 / 19.1→17.6% and
+financial NW/GDP 4.5→3.8 / 4.9→5.1 / 6.6→7.1 years (seed 0 / seed 1 /
+Rotterdam). This shows the margin arm can move **both** paths, with different
+directions by case. The original CSVs/completion logs were not retained;
+these are historical reports, not current 052 contribution estimates.
+
+**LQ2** directly changes the price multiple and counter capacity; **RB2**
+directly changes the fund's withdrawal base and fiscal transfer. FundCheck
+9f measures RB2's corrected due identity, not an isolated spending/wealth
+effect. No executed RB2-only macro pair exists. Therefore the current
+6.996 / 2.167 / 1.860 readings cannot truthfully be assigned uniquely to
+one arm from the available pairs, and cross-version medians are not
+subtracted to manufacture attribution. Record that identification limit
+in the ship file; make no new run. Conditional ensemble arms remain the
+later rule if the 80's verdict changes. The read-only inventory and OP2
+trace recheck leave no job running and change no evidence.
 
 ## For the manual
 

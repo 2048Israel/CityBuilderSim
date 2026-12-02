@@ -1,6 +1,6 @@
 # Sources: real figures for the luxury budget
 
-All read on 2026-11-17. US, annual, nominal dollars unless a row says otherwise. Raw downloads are in `raw/` (untrusted data, never run); each CSV is built by the script named in the last column, run as `python -I <script> <this directory>`. "derived" means a share or ratio computed here from the published numbers, never a published figure.
+Original US figures read on 2026-11-17; the Canadian financial comparison below was added on 2026-12-02. Annual, nominal dollars unless a row says otherwise. Raw downloads are in `raw/` (untrusted data, never run); each CSV is built by the script named in the last column, run as `python -I <script> <this directory>`, except where its instructions specify otherwise. "derived" means a share or ratio computed here from the published numbers, never a published figure.
 
 | what | table | years | URL read | licence read | commercial use |
 |---|---|---|---|---|---|
@@ -31,5 +31,22 @@ All read on 2026-11-17. US, annual, nominal dollars unless a row says otherwise.
 - **CE "apparel and services" is not goods only,** and "entertainment" includes admissions; `cex-quintiles.csv` gives three groupings (broad, goods-ish, narrow), all derived.
 - **Two department-store counts, different populations.** CBP 2023 (NAICS 2017, 452210): 2,434 establishments, 195,673 employees. BLS CES 2025 (NAICS 2022, 4551 "Department stores"): 934 thousand employees on average. A five-fold gap; the likely cause (the CES category holding discount department stores that CBP files under supercenters) was not verified. ARTS department stores (4522, $43.7 billion sales in 2022) sits with CBP's smaller group.
 - **NAICS vintages differ across sources:** BEA by product; ARTS and CBP use NAICS 2017 (jewelry stores 448310 or 44831; department stores 4522 or 452210); CES uses NAICS 2022 (jewelry, luggage and leather goods retailers 4583; department stores 4551). 4583 includes luggage; 44831 does not.
-- **Annual averages for CES are derived** from monthly not-seasonally-adjusted values; BLS's own annual averages could differ in the last digit.
+- **Annual averages for CES are derived** from the saved seasonally adjusted series (the CES `S` prefix); BLS's own annual averages could differ in the last digit.
 - **BEA 2025 values are the latest vintage** (dataset revised 2026-10-29), so 2023 and 2024 differ from earlier-published values.
+
+## Canadian household financial net worth, added 2026-12-02
+
+Source: Statistics Canada, [National Balance Sheet Accounts, table 36-10-0580-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610058001), household sector, market value, and [expenditure-based GDP, table 36-10-0104-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610010401), current prices. Financial assets less **all financial liabilities** are divided by the sum of four unadjusted quarterly GDP flows. This is year-end financial net worth over annual nominal GDP, not total wealth including houses, and not a median household's balance sheet.
+
+`financial-networth-canada.csv` is derived from the official bulk ZIPs read on 2026-12-02:
+
+| Source | Vintage | SHA-256 |
+|---|---|---|
+| [36100580-eng.zip](https://www150.statcan.gc.ca/n1/tbl/csv/36100580-eng.zip) | released 2026-09-11 | f271d808d119cef5393151dd13aae6fda3e528ebc07d9fb0bf8585252b45627c |
+| [36100104-eng.zip](https://www150.statcan.gc.ca/n1/tbl/csv/36100104-eng.zip) | released 2026-11-30 | 1a532fb328b3e91b0a3197ba713455d6a23484219a9fb50e7d203b1498fbae6f |
+
+Household vectors: total financial assets `v62693932`, total financial liabilities `v62693968`, reported net financial assets `v62693931`. GDP is `v62305814`. The extractor checks assets minus liabilities against the independently reported net financial assets and requires all four quarters. Reproduce with `python -I make_canada_financial.py BALANCE_ZIP GDP_ZIP --output OUTPUT_CSV`; the documented ZIP hashes are required so a later revision is not silently substituted.
+
+The derived ratios are **2.198 years in 2022** and **2.627 years in 2025**. The former matches the retail-margin survey's reference year; the latter is the latest complete calendar-year comparison, shown alongside it rather than describing a timeless exact two-year target. The Canadian stock is at year-end; the model's reported stock is an annual monthly average. Canadian financial assets include insurance/pension assets, so the composition is not identical to every model cell's holdings.
+
+Contains information licensed under the [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence). Derived calculations here are not endorsed by Statistics Canada. The [licence FAQ](https://www.statcan.gc.ca/en/terms-conditions/open-licence-faq) permits commercial and non-commercial redistribution with attribution. These data are evidence only; they do not change model constants or runtime inputs.
