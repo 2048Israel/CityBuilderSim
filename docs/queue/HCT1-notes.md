@@ -4,7 +4,7 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current validation (main 0.9.254, not ready)
+## Current validation and readiness handoff (main 0.9.254)
 
 The model is fixed: both matching passes use physical attributes and eligible
 preference profiles; emergency passes and outcome reporting ignore only
@@ -26,18 +26,29 @@ The controlled timing measurement is about .79ms per clearing on both models;
 all samples and the much larger between-process drift are recorded below.
 
 The final pick is 53 of 293, not ALL, after the two-line SaveFileCheck fixture
-repair includes its borrowing harnesses. The earlier 20-name box call was
-externally cancelled by SFP1's reservation. Fresh single named
-DenominationCheck and MonetaryCheck
-finish with known findings only on main252. Its KeptCheck run is stopped only
-to merge main253 safely before rebuilding; its partial log is not a verdict.
-Fast passes on main253 and the shorter picked checks completed serially.
-The fresh combined pick completes on the box with exit4; its actual failing
-assertions are under the helper's read-only review before any further change.
-The local ship file remains
-unpublished and provisional; no mends, stranger SHIP, ensemble or readiness
-request has been made. The stranger's SHIP and 80-game ensemble remain owed;
-there is no dry run for this non-ALL pick.
+repair includes its borrowing harnesses. The final box run finishes all53
+requested plus two selector-added harnesses:55 total,50 exit0/five failed,
+last actual caller exit4. That is the recorded verdict, not a claimed rerun3.
+The exact new Profit signature assertion is now owned by live queued KPZ1,
+assigned by the orchestrator at main `b4002327a`; the ship carries that exact
+part, not a class-wide exemption. No shared UI or Kept source was edited.
+The helper reconciles every actual failed assertion in the frozen55-harness
+run against the final live canonical parts:12 failed assertions, all assigned,
+zero unassigned. The new exact Profit line is KPZ1, the seven decade lines
+HCT2, the book-node line KBQ1, the floor line RTS1, the HousingDoor MC1
+fixture FS11, and Fund's limit-post line HT1-H. No retired row is used for
+matching, and neither the original NEW tags nor the exit4 artifact is altered.
+Final canonical SHA256:
+`3e0a55e41860194948fed456f2033ea3635da70c2993bc8311f874dfc2f5d8ef`.
+
+At10:28:59 the orchestrator explicitly directs, "Then go on to ready: mail
+'ready' with the pick's last verdict" (mail20261202-102859-169-orchestrator-8023).
+The readiness handoff follows that latest instruction. Records-only merge
+`74bbe5bd2` changes no Java source from boxed model `593ed6eb3`; fast is green
+and the picked receipts remain valid. The committed pick stays53, not ALL.
+No dry run was performed; the original stranger SHIP and 80-game ensemble
+have NOT run and are explicitly left for the starter's review/box scheduling.
+No ensemble score, baseline comparison or dry-run acceptance is claimed.
 
 ## Build record
 
