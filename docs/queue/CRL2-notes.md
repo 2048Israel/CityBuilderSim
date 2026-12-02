@@ -151,7 +151,23 @@ named checks passed again: Credits 3s, VaultMoneys 7s, SaveFile 236s, ReadPath 8
 Packaging 4s. Each reports one passed, zero failed, no NEW or known reds and no skipped sections.
 The no-world-file SaveFile warning remains its passing negative fixture. They ran on the laptop:
 Credits was too short to transfer, and SFP1's reservation routed the others locally, with 36–44%
-committed at admission. The box had been free at the initial status check. Kept is still running.
+committed at admission. The box had been free at the initial status check.
+
+Kept completed at 06:00, in 2,331.4s (suite 2,332s): **exit 3, exactly one known red, zero NEW**.
+The same issuer-growth premise stayed at 1,152 over m2535–2537. Trade sections 72–74 completed all
+397 assertions in 177s, including every surviving reserve choice and restoring the mix. KRT1 found
+zero persistent layout differences; KBP1 found zero repeated content blocks. No skips, timeout or
+exception stack was identified; only the JavaFX unnamed-module startup warning remains. Stale is
+0 firm/223 soft. The current run and suite replaced their preboot paths; the preserved preboot copies
+remain under `target/preboot-kept/`. This run's ordinary wrapper recognized the ship record directly;
+no retained-log rejudgment or rerun was needed. The owned validation wrapper ended with exit 0.
+
+Fetched main again and merged `76d154f91` as `642b32a7f`: only KBQ1's queue row and brief were added,
+with no source or generated-index change. The validated known-red record exits 0. The refreshed pick
+is **ALL, 292 harnesses**, because Bank.java has 57 readers (46 changed files against that main).
+Its review line remains `needed - money: Bank.java; saves: +SAVE_FORMAT, +OLDEST_LOADABLE_FORMAT`.
+The provisional marker stays in place. No helper or owned job remains running; the ALL dry run is
+the only remaining check and awaits the scheduled box go.
 
 ### Stranger's review
 
