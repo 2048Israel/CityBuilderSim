@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**293 harness files, 35,894 labelled assertions.** AllChecks runs 293 of them.
+**293 harness files, 35,909 labelled assertions.** AllChecks runs 293 of them.
 
 ## Which harnesses read which class
 
@@ -231,7 +231,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [IslandChip](map/IslandChip.md) | **none** |
 | [IslandRailRenders](map/IslandRailRenders.md) | **none** |
 | [JavaScan](map/JavaScan.md) | **none** |
-| [JobType](map/JobType.md) | AgricultureCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DriverlessTruckCheck, ER1Check, EducationCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FittingCheck, FoodProcessingCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HomeMarketCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MiningCheck, ModernRowsCheck, NewUnitCheck, OilCheck, OutsideCheck, OwnerCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, ResearchPreviewCheck, RestaurantsCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, YoungBankCheck |
+| [JobType](map/JobType.md) | AgricultureCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DriverlessTruckCheck, ER1Check, EducationCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FittingCheck, FoodProcessingCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HomeMarketCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MiningCheck, ModernRowsCheck, NewUnitCheck, OilCheck, OutsideCheck, OwnerCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, ResearchPreviewCheck, RestaurantsCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, YoungBankCheck |
 | [Kept](map/Kept.md) | **none** |
 | [KeptBench](map/KeptBench.md) | CurrencyCheck, FormatsCheck, KeptCheck, KeptTimingCheck, MoneyPagesCheck, MoneyWordsCheck, NewUnitCheck, ShortSellingCheck, StepsCheck |
 | [KnownReds](map/KnownReds.md) | KnownRedsCheck |
@@ -378,7 +378,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SchoolingProbe](map/SchoolingProbe.md) | SchoolingPageCheck |
 | [SeaLanes](map/SeaLanes.md) | MapCheck |
 | [SeaRoutes](map/SeaRoutes.md) | GatewayCheck, MapCheck, PartnerCallsCheck |
-| [Sector](map/Sector.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BooksCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, CallCheck, CapitalFlowCheck, CarCheck, CardCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, DistressBleedCheck, DriverlessTruckCheck, EquipmentCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HomeMarketCheck, HomeRailCheck, HousingCheck, HungerCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, ParkingCheck, PassThroughCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RestaurantsCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TruckRouteCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck |
+| [Sector](map/Sector.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BooksCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, CallCheck, CapitalFlowCheck, CarCheck, CardCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, DistressBleedCheck, DriverlessTruckCheck, EquipmentCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HomeMarketCheck, HomeRailCheck, HousingCheck, HungerCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, ParkingCheck, PassThroughCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RestaurantsCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TruckRouteCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck |
 | [SectorBooks](map/SectorBooks.md) | BankCheck, BooksPanelCheck, BusinessServicesCheck, CapitalFlowCheck, CentralBankCheck, CreditCheck, CrimeCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, LandClassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MortgageCheck, OrderDoorCheck, PolicyPreviewCheck, PrizeCheck, ReloadCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, SupplierCreditCheck |
 | [SectorFlow](map/SectorFlow.md) | IndustryViewCheck, KeptCheck, ReadPathCheck, SectorFlowCheck |
 | [SectorPanel](map/SectorPanel.md) | **none** |
@@ -7216,7 +7216,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L670 a wash plant is not a worked-out mine (washed=
   - L671 the thermal type still has coal and its mines may not be sold
 
-## ConstructionControlCheck.java - 185 labelled assertions
+## ConstructionControlCheck.java - 193 labelled assertions
 
 > The player's hand on the construction queue (0.7.22): each of
 > ConstructionControl's five rules held to its own arithmetic, in a played
@@ -7410,25 +7410,33 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L915 a before-site batch's LAST unit actually opens in its prospective quoted month
   - L917 ...and the isolated site actually opens in the quoted month
   - L920 fixture: the catalogue has kinds with a build time
-  - L944 fixture: HAND School ahead, full extra batch and crew-dominated last-unit caps
-  - L961 fixture: School really opens before the first Wind
-  - L962 the prospective first prefix keeps all queue-ahead work and opens in its quoted month
-  - L964 the first NEW unit keeps the preceding site and School's full queue-ahead wait
-  - L966 the prospective final prefix actually opens in its quoted month
-  - L969 the legacy existing-prefix reader also keeps School's full queue-ahead wait
-  - L971 the independent legacy baseline keeps the same full queue-ahead wait
-- **L1013 REV-SW3 physical clock regressions 2,3,5,7,8**
-  - L1022 fixture: two Coal plants are bound by their cap at the game's full-post output
-  - L1025 REV-SW3 2: the visible site pace reads the same whole-site clock
-  - L1026 REV-SW3 2: the visible site pace names its actual opening
-  - L1039 fixture: both Coal equipment items are off, no work was done, and restart retained their real points
-  - L1045 REV-SW3 3: an untouched equipment shell has its resumed site's full build time
-  - L1046 REV-SW3 3: the shell's pre-resume quote names its physical opening
-  - L1056 fixture: crews bind before the first Coal opens and the cap binds after it
-  - L1059 SW5 queued characterization: two Coal quote 1.5 leads but open in 1.75 leads
-  - L1070 SW6 queued characterization: the inherited remaining-site cap outlasts one plant's lead
-  - L1079 fixture: only the city owns this Coal site's entire foreign offer
-  - L1083 SW7 queued characterization: the city is offered 1 lead abroad against 1.5 at home
+  - L937 prepared prefix fixture: one Wind owes exactly its own points in preparation, with no competing work or binding cap
+  - L949 prepared prefix fixture: placement keeps the signed preparation and adds exactly one full Wind
+  - L960 prepared FIRST prefix includes all existing preparation in the independent placed clock
+  - L961 prepared LAST prefix includes all existing preparation in the independent placed clock
+  - L962 prepared FIRST independent placed clock is observed in native construction
+  - L963 prepared LAST independent placed clock is observed in native construction
+  - L965 prepared FIRST prospective prefix opens in its quoted month
+  - L966 prepared LAST prospective prefix opens in its quoted month
+  - L988 fixture: HAND School ahead, full extra batch and crew-dominated last-unit caps
+  - L1005 fixture: School really opens before the first Wind
+  - L1006 the prospective first prefix keeps all queue-ahead work and opens in its quoted month
+  - L1008 the first NEW unit keeps the preceding site and School's full queue-ahead wait
+  - L1010 the prospective final prefix actually opens in its quoted month
+  - L1013 the legacy existing-prefix reader also keeps School's full queue-ahead wait
+  - L1015 the independent legacy baseline keeps the same full queue-ahead wait
+- **L1057 REV-SW3 physical clock regressions 2,3,5,7,8**
+  - L1066 fixture: two Coal plants are bound by their cap at the game's full-post output
+  - L1069 REV-SW3 2: the visible site pace reads the same whole-site clock
+  - L1070 REV-SW3 2: the visible site pace names its actual opening
+  - L1083 fixture: both Coal equipment items are off, no work was done, and restart retained their real points
+  - L1089 REV-SW3 3: an untouched equipment shell has its resumed site's full build time
+  - L1090 REV-SW3 3: the shell's pre-resume quote names its physical opening
+  - L1100 fixture: crews bind before the first Coal opens and the cap binds after it
+  - L1103 SW5 queued characterization: two Coal quote 1.5 leads but open in 1.75 leads
+  - L1114 SW6 queued characterization: the inherited remaining-site cap outlasts one plant's lead
+  - L1123 fixture: only the city owns this Coal site's entire foreign offer
+  - L1127 SW7 queued characterization: the city is offered 1 lead abroad against 1.5 at home
 
 ## ConstructionTrapCheck.java - 288 labelled assertions
 
@@ -34820,7 +34828,7 @@ _(no printed sections or labelled assertions found)_
   - L372 power row/tariff/history observations survive the actual save/load, ending-state changes and older incomplete books
   - L373 the saved closing dispatch feeds the next native month without being rebuilt from ending state
 
-## PowerWiresCheck.java - 123 labelled assertions
+## PowerWiresCheck.java - 130 labelled assertions
 
 > The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G).
 > 
@@ -34978,6 +34986,14 @@ _(no printed sections or labelled assertions found)_
   - L2224 a same-template batch reads zero OLD capacity from the cancelled site
   - L2225 its future capacity contains only actually quoted NEW slots, with no cancelled old unit relabelled
   - L2227 the cancellation capacity read changes no real cash, principal, physical progress or cancellation decision
+- **L2234 6 (e) a prepared power site's full real quote keeps its actual prefix dates**
+  - L2256 prepared: fixture: a real positive same-template Small Steam card, one old unit and signed preparation owed
+  - L2266 prepared: fixture: actual positive Game crew output is below the least old/new single-unit cap
+  - L2268 prepared: fixture: the independent queue places the ACTUAL full quote and preserves all old and new preparation
+  - L2295 the real full quote's wire reader agrees with EVERY independently placed prefix date
+  - L2296 wire eligibility credits exactly the independently placed capacity before and at EVERY opening
+  - L2305 prepared: the independent full quote's FIRST and LAST dates are observed in native construction
+  - L2308 reading the prepared quote changes no real cash, principal, physical progress or pending count
 
 ## PriceLevelCheck.java - 105 labelled assertions
 

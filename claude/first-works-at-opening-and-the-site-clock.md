@@ -54,6 +54,8 @@ accelerated by the new order before any new unit opens. The independent
 preceding schedule supplies any exemption; accelerated capacity cannot
 exempt itself. Each final count is checked at every month it can change
 capacity, and the promise keeps every dated carry the paid batch uses.
+Preparation already owed by the existing site stays in each crew-work
+prefix when more units are ordered; it is not treated as completed work.
 Counts need not be feasible in one contiguous range when they change the
 crews' shares, so the cut selects the greatest feasible count explicitly.
 

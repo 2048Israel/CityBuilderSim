@@ -1,4 +1,4 @@
-# ConstructionControlCheck.java - 1,089 lines · 26 methods · 1 constants · harnesses
+# ConstructionControlCheck.java - 1,133 lines · 27 methods · 1 constants · harnesses
 
 `ham/citybuildersim/ConstructionControlCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -61,7 +61,7 @@
 > 
 > Every fixture causes its condition.
 
-**Uses:** [ConstructionControl](ConstructionControl.md) (68), [Game](Game.md) (35), [BuildingManager](BuildingManager.md) (31), [BuildingsTemplate](BuildingsTemplate.md) (18), [BuildingsStacks](BuildingsStacks.md) (14), [JobType](JobType.md) (6), [GameFiles](GameFiles.md) (5), [Sector](Sector.md) (3), [TaxPolicy](TaxPolicy.md) (3), [Good](Good.md) (3), [GameVersion](GameVersion.md) (3), [Sectors](Sectors.md) (2), [MoneyAudit](MoneyAudit.md) (2), [TempDirs](TempDirs.md) (2), [Construction](Construction.md) (2), [Notice](Notice.md) (2), [Observation](Observation.md) (2), [BuildCard](BuildCard.md) (2), [Fitout](Fitout.md) (2), [Founding](Founding.md) (1), [PopulationManager](PopulationManager.md) (1), [TreasuryJournal](TreasuryJournal.md) (1), [SaveFileCheck](SaveFileCheck.md) (1), [Equipment](Equipment.md) (1)
+**Uses:** [ConstructionControl](ConstructionControl.md) (68), [BuildingManager](BuildingManager.md) (36), [Game](Game.md) (35), [BuildingsTemplate](BuildingsTemplate.md) (19), [BuildingsStacks](BuildingsStacks.md) (15), [JobType](JobType.md) (6), [GameFiles](GameFiles.md) (5), [Sector](Sector.md) (3), [TaxPolicy](TaxPolicy.md) (3), [Good](Good.md) (3), [GameVersion](GameVersion.md) (3), [Sectors](Sectors.md) (2), [MoneyAudit](MoneyAudit.md) (2), [TempDirs](TempDirs.md) (2), [Construction](Construction.md) (2), [Notice](Notice.md) (2), [Observation](Observation.md) (2), [BuildCard](BuildCard.md) (2), [Fitout](Fitout.md) (2), [Founding](Founding.md) (1), [PopulationManager](PopulationManager.md) (1), [TreasuryJournal](TreasuryJournal.md) (1), [SaveFileCheck](SaveFileCheck.md) (1), [Equipment](Equipment.md) (1)
 
 **Used by (1):** [WaterFirstCheck](WaterFirstCheck.md)
 
@@ -100,7 +100,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 75 | 1015 | **type** `public class ConstructionControlCheck` | The player's hand on the construction queue (0.7.22): each of ConstructionControl's five rules held to its own arithmetic, in a played city. |
+| 75 | 1059 | **type** `public class ConstructionControlCheck` | The player's hand on the construction queue (0.7.22): each of ConstructionControl's five rules held to its own arithmetic, in a played city. |
 | 81 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 86 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 92 | 5 | `static void bits(String label, double actual, double expected)` |  |
@@ -166,15 +166,16 @@
 |---:|---:|---|---|
 | 659 | 89 | `static void saveAndLoad(Path root) throws Exception` |  |
 
-### 10. ONE WAIT, AND THE ORDER'S LIFE (lines 749-1089)
+### 10. ONE WAIT, AND THE ORDER'S LIFE (lines 749-1133)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 751 | 119 | `static void oneWaitAndTheOrder(Path root)` |  |
-| 872 | 52 | `static void siteClockFloor() throws Exception` | Every catalogue kind with a build time keeps it in a restart and after another order (SW4). |
-| 926 | 49 | `static void prospectiveQueueReader(boolean oldSite)` | The hand keeps School's whole wait ahead of every prefix, before a site and before adding to an existing one. |
-| 976 | 3 | `static String fmt(double thousands)` |  |
-| 981 | 9 | `static Game reviewClockTown(Path root, String name)` | A scratch city for clock readings, with no monthly simulation or competing orders. |
-| 992 | 18 | `static int reviewOpen(BuildingManager bm, BuildingsTemplate t, int output)` | Advance the real construction model, without changing the month's output or the physical fixture. |
-| 1012 | 76 | `static void reviewClocks(Path root)` | REV-SW3: the visible pace, a real equipment shell, and the three separately queued physical findings. |
+| 872 | 53 | `static void siteClockFloor() throws Exception` | Every catalogue kind with a build time keeps it in a restart and after another order (SW4). |
+| 927 | 41 | `static void preparedProspectiveQueueReader()` | Preparation already owed belongs to every prefix of an appended batch (REV-SW3B 11). |
+| 970 | 49 | `static void prospectiveQueueReader(boolean oldSite)` | The hand keeps School's whole wait ahead of every prefix, before a site and before adding to an existing one. |
+| 1020 | 3 | `static String fmt(double thousands)` |  |
+| 1025 | 9 | `static Game reviewClockTown(Path root, String name)` | A scratch city for clock readings, with no monthly simulation or competing orders. |
+| 1036 | 18 | `static int reviewOpen(BuildingManager bm, BuildingsTemplate t, int output)` | Advance the real construction model, without changing the month's output or the physical fixture. |
+| 1056 | 76 | `static void reviewClocks(Path root)` | REV-SW3: the visible pace, a real equipment shell, and the three separately queued physical findings. |
 

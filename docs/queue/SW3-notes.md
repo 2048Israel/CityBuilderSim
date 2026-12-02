@@ -1199,6 +1199,24 @@ new saved state or money path is introduced; the direct full PowerWires
 save/conservation laws remain intact. The 80 and gate stay on hold for the
 same stranger's delta verdict.
 
+On mend commit `348b6edd5`, the five coupled named checks also pass,
+batch exit 0: AutoBuildCheck, AskProceedsCheck, HeldQuotesCheck,
+WorksFinanceCheck and BuildAdviceCheck; five passed, zero failed, in
+331 seconds after a 78-second compile. AP12 holds the box, so canonical
+fallback runs on the laptop at 51% committed, serially. The immediately
+preceding parent reading is 45.7678%. The final pre-merge fast check exits
+0 (compile eight seconds, maps regenerated, Stale zero firm/223 soft),
+admitted at 58.1605%. Both parent jobs end normally. Logs and frozen
+source/head records are `target/sw3/review11-coupled*` and
+`target/sw3/review11-fast*`. These eight fresh named passes are distinct
+from the earlier 17-check baseline.
+
+Main has advanced to SFP1 0.9.253 (`1ab71eed3`) while this validation runs.
+★ Merge it before the handoff, after retaining the requested exact-df5
+RED control; delegate its incoming source account, then validate the
+combined tree appropriately. The prepared-site mend itself stays the
+same two lines.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
