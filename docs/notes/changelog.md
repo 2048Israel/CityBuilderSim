@@ -18,6 +18,18 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.255 — WM2, the same-month margin call — 2026-12-02, ready, see docs/queue/WM2-notes.md
+The central bank calls a shortfall caused by foreign collateral repricing in
+the month it happens, after the currency, price index and expectations have
+been handed on. A third window settle repays what reserves can meet and leaves
+the rest owed. Both money audits are struck again; every gross and net foreign
+flow stays the same to the bit, while the repayment is recorded as domestic
+money destroyed. The regression causes a peg break and foreign debt revaluation,
+with full and short reserves, and retains the later callable-history control.
+Native reload continuations matched to the cent within ReloadCheck's tolerance;
+the save format is unchanged.
+The 80-run ensemble passed all 10 hard money and findings criteria.
+
 ### HT1-H — Harness fixtures that cause their condition — 2026-12-02, ready, see docs/queue/HT1-H-notes.md
 Cause premises through native fixtures in FundCheck, PlanCheck, CurrencyCheck,
 EducationCheck, BondCheck, TownGridCheck, InvestCheck, CarCheck and KeptCheck.
