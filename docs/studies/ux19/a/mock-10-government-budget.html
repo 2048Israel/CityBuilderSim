@@ -41,6 +41,7 @@ const spend = `
     ${line('HEALTH', 'Healthcare', 'fees cover 4%', '$9,107', .117, '2.53%', OUT[4], lk('set it'), .346)}
     ${line('CANE', 'Pensions', '236 seniors', '$5,706', .073, '1.59%', OUT[5], lk('set it'), .346)}
     ${line('BRIEFCASE', 'EI', 'the out of work', '$3,887', .050, '1.08%', OUT[6], lk('set it'), .346)}</div>`, MO)}
+  <div class="line" id="g7">${icon('ROADS', 14, '#9fb0c3')}<span style="flex:1">Roads, transit and ports together, Infrastructure’s own cost: <b>−$24.0k</b> a month</span>${lk('Infrastructure')}</div>
   ${grp('BOND', 'The debt', '<span class="link">every piece, Finances ›</span>', `
     ${st([['owed, all of it term loans', '$6.55M'], ['coupons this month', '$26.2k'], ['the discount wearing off', '$721'], ['interest on the city’s paper', '$26.9k']])}`, MO, 'g6')}
   <div class="fold">${icon('DOWN', 14, '#9fb0c3')}<b>Nothing this month</b> from 13: student grants, police and prisons, buildings, transit…</div>
@@ -56,7 +57,7 @@ document.body.insertAdjacentHTML('beforeend',
   note(1228, 466, '<b>4 · The year says what the month hides.</b> $77.7k paid out this month, but $4.0M over twelve months against $1.68M taken in.') +
   note(1228, 556, '<b>5 · The alarm that is spending’s own.</b> Pensions paid wholly from revenue, opening Policy’s pensions.') +
   note(1228, 640, '<b>6 · Every line an icon, a bar in the spending amber and its way to change it:</b> Finances for interest, Build for repairs, “set it” for what Policy holds. Two figures per row, the share of the budget and of GDP, small under the money.') +
-  note(1228, 772, '<b>7 · The debt as a statement</b> that adds up: coupons and the discount make the interest line.') +
+  note(1228, 772, '<b>7 · The debt as a statement</b> that adds up: coupons and the discount make the interest line. Above it, Infrastructure’s all-together cost (its Books tab goes, UX19B), one line that opens Infrastructure.') +
   note(1228, 960, '<b>UX19A mockup 10 · Government’s Revenue and Spending (A ★).</b> The young town, July 1909, month 115: its four tax dials in their rows, and spending at 2.4 times its revenue over the year.', 'pick')
 );
 document.fonts.ready.then(() => { ringAt('#g1', 1); ringAt('#g3', 2); ringAt('#g4', 3); ringAt('.pane.float .hero', 4); ringAt('.pane.float .alarm', 5); ringAt('#g5', 6); ringAt('#g6', 7); });

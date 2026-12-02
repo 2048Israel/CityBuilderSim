@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 8: Services, Safety, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'services', showNeeds: true, needsList: NEEDS_CITY, needsOn: 'Safety', groundX: 520, alerts: ALERTS_CITY, alertsLeft: 652 });
+
+const R = '#f85149', A = '#e3b341', B = '#5aa9ff', V = '#a78bfa', S = '#c9a96e';
+const tabs = ptabs([['HEALTH', 'Health', '2% · least', false, R], ['EDUCATION', 'Education', 'none', false, R], ['UTILITIES', 'Utilities', 'power 13%', false, R], ['SAFETY', 'Safety', '2 unheld', true, A]]);
+
+const body = `
+  ${hero('Crime', '22', 'a month', '537 a year per 100,000, a tenth of Canada’s, and 18 down on last month. Crowding makes 15.6 of the 22: no more police would take any of it off.',
+    [['Police cover', '100%', '218 on shift'], ['Taken off', '97%', 'of 657'], ['In prison', '0', '2 let go', 'warn'], ['The bill', '−$594M', 'a month']])}
+
+  <div class="alarms" id="a1">
+    ${alarm('warn', 'CELL', '2', 'caught this month, and let go: no prison stands', 'nothing is spent on prisons, so nobody caught is held', ['Build a prison', 'build', 'BUILD'])}
+    ${alarm('info', 'HOUSE_TWO', '15.6', 'of the 22 crimes come from crowding', '5,262 households are doubled up: homes take this off, police cannot', ['Build homes', 'build', 'BUILD'])}
+  </div>
+
+  ${grp('ALERT', 'Where the crime comes from', '21.7 a month', `<div class="card" style="padding:9px 12px" id="g1">
+    ${stack([[15.6, S], [3.6, V], [1.2, '#7d6bd6'], [1.2, B]], 14)}
+    <div style="margin-top:4px">${key([['crowded <b>15.6</b>', S], ['out of work, on EI <b>3.6</b>', V], ['EI run out 1.2', '#7d6bd6'], ['no reason 1.2', B]])}</div>
+    <div class="small" style="margin-top:5px">none from having no home, from short money or from too few police</div></div>`, P)}
+
+  ${grp('SAFETY', 'The police', '100% of full cover', `${rows([
+    r('STAFF', 'On shift', 'the tick: full cover, 174', track(218 / 244, P, 174 / 244), '218', '', '', P),
+    r('SAFETY', 'The stations hold', '', track(1, PL), '244', '', '', P)])}
+    <div class="row" style="gap:8px;margin-top:2px" id="g2">${cp('no police: <b>657.3</b> a month')}${cp('these police: <b>21.7</b>', 'good')}<span style="flex:1"></span>
+      ${bfi('A station', '21.7 → 21.7')}${NEW()}</div>`, P)}
+
+  ${grp('GAVEL', 'What it did, this month', '<span class="link">since the founding: 48,867 crimes, 14 killed, $695M stolen</span>', `
+    ${tiles([['ALERT', 'Violent', '5.4', '0.01% of the city injured, off work', '', '#ff8a80'], ['DEATH', 'Killed', 'under 1', 'among next month’s adult deaths'], ['SAFE', 'Property', '16.2', '$1.3M from households, $1.3M from firms']])}
+    <div class="row" style="gap:6px;margin-top:6px">${cp('<b>2</b> caught and sentenced, 9.0% of crimes')}${cp('<b>0</b> held', 'warn')}</div>`, P, 'g3')}
+
+  <div class="line" id="g4">${icon('BANKNOTE', 14, P)}<span style="flex:1">The bill <b>−$594M</b> a month, police and prisons, no fees; $404k less than last month</span>${lk('The books, wide')}</div>
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['Services', 'Safety'], tabs, body }) +
+  note(660, 120, '<b>1 · One page.</b> Today Safety is four tabs: Overview, Police, Prisons (one sentence: “No prison stands”) and Books. Police and Prisons fold into this page; the bill is its last line, the books open wide.') +
+  note(660, 236, '<b>2 · The head is the crime, and what makes it.</b> 22 a month, a tenth of Canada’s; crowding is 15.6 of it. Police cover, what they take off, the prison and the bill beside it.') +
+  note(660, 338, '<b>3 · Two alarms, each with its mend.</b> The 2 caught and let go for want of a prison; and the crowding, whose mend is homes (People’s 5,262 doubled up), not police.') +
+  note(660, 456, '<b>4 · Where it comes from, one bar:</b> the reasons as today’s page has them, the ones at nothing said in a line.') +
+  note(660, 548, '<b>5 · The police, with the forecast on the Build.</b> “A station: 21.7 → 21.7” says before it is ordered that one more takes nothing off (today a sentence on the Police tab, worked out in the screen: it moves to the model). New.') +
+  note(660, 680, '<b>6 · What it did,</b> three tiles; the totals since the founding in the group’s line.') +
+  note(660, 960, '<b>UX19A mockup 8 · Services › Safety, recommended (★).</b> The big city, month 2,406, where Safety reads “2 unheld”: crime at a tenth of Canada’s, and the prison missing.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('.ptabs', 1); ringAt('.pane .hero', 2); ringAt('#a1', 3); ringAt('#g1', 4); ringAt('#g2', 5); ringAt('#g3', 6); });
+</script></body></html>
