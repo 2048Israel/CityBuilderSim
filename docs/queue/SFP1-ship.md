@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — SFP1, the sector flow counts the power sold (with FRW1 and AU1) — 2026-12-02, ready, see docs/queue/SFP1-notes.md
 The sector's output flow includes power sold to the grid, so its revenue agrees with the income statement, including after a load.
