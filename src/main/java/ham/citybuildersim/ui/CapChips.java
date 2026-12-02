@@ -10,6 +10,7 @@ import javafx.scene.Node;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import static ham.citybuildersim.ui.Pieces.*;
 
 /**
@@ -86,7 +87,12 @@ final class CapChips {
      * this sale's own fair, so a yield under it can be said to read as fair
      * (a rollover or a builder sells several papers, and has no one fair).
      */
-    List<Node> controls(String title, String info, double fair, boolean exact) {
+    List<Node> controls(String title, String info, double fair, boolean exact) { return drawn(title, info, fair, exact, false); }
+
+    /** ...drawn as a setting, one switch of joined cells, not as chips that read as a page's tabs (UX11: the rollover's on Finances). */
+    List<Node> setting(String title, String info, double fair, boolean exact) { return drawn(title, info, fair, exact, true); }
+
+    private List<Node> drawn(String title, String info, double fair, boolean exact, boolean cells) {
         final double seed = fair + Auction.MAX_TAIL;
         Auction.Cap now = cap.get();
         String[] names = names();
@@ -100,8 +106,8 @@ final class CapChips {
         // only where it differs and never while it has the focus (searchBox, Kept.text), its action set at every draw,
         // its focus listener added once and reading the box and these fields when it fires. Outside a draw all of it is
         // new, as it was.
-        FlowPane chips = Kept.scope("chips", () -> {
-            FlowPane strip = chipStrip(names, current, Palette.SIZE_LABEL, pick -> {
+        Region chips = Kept.scope("chips", () -> {
+            java.util.function.Consumer<String> picked = pick -> {
                 typed = null;
                 refused = null;
                 field = null;
@@ -109,7 +115,9 @@ final class CapChips {
                 else if (pick.equals(names[2])) setCap.accept(Auction.Cap.FILL);
                 else if (cap.get().mode() != Auction.Mode.YIELD) setCap.accept(Auction.Cap.at(seed));
                 redraw.run();
-            });
+            };
+            if (cells) return Settings.cells(names, current, picked);
+            FlowPane strip = chipStrip(names, current, Palette.SIZE_LABEL, picked);
             strip.setAlignment(Pos.CENTER_LEFT);
             return strip;
         });
