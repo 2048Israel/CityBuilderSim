@@ -1,6 +1,6 @@
 # UX12 - the Bank, the central bank and Trade in the panel: notes
 
-Built 2026-12-01 on `batch/UX12`, cut from 0.9.244 (f8cbfa658), main merged at 0.9.245 (EDU2 with BKH1) and 0.9.246 (UX9 with UX10). The brief is
+Built 2026-12-01 on `batch/UX12`, cut from 0.9.244 (f8cbfa658), main merged at 0.9.245 (EDU2 with BKH1), 0.9.246 (UX9 with UX10), 0.9.247 (HO1) and 0.9.248 (UX11). The brief is
 `docs/queue/UX12.md`; the account it answers is `docs/studies/ux1/audit-4-bank-trade.md`. No month moves: nothing in the model is
 changed, the screens read its getters and press its own setters, so no ensemble is owed. `★` is a design choice Jerus may overturn.
 
@@ -106,6 +106,8 @@ alert's two reasons, and Trade's gauge's red: REV-UX12A 6), and the line says wh
   laptop, also ReplayCheck, NeedsBarCheck and BuildMenuCheck OK. NewGameCheck 19 asked for `UserInterface.benchNarrow`, named as UX10 does.
 - **The merge with 0.9.246**: `Frame.NARROW` and `PagePictures.PANEL_PAGES` are the union, and the shared pieces are main's byte for byte (this
   branch adds nothing to them); `MoneyBench` opens wide by `Frame.widen(true)`.
+- **The merges with 0.9.247 and 0.9.248**: HO1's lines have their places (section 6); UX11's Finances joins `Frame.NARROW`, `PANEL_PAGES`
+  and `AllChecks.DISPLAY` beside this branch's, and its `KeptBench`, `Pieces`, `SheetTable` and the header's "POLICY RATE" are main's as they are.
 
 ## 6. Calls
 
