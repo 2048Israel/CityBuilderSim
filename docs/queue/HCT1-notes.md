@@ -273,6 +273,33 @@ on the box while UX7's gate runs; its exit-9 laptop fallback is declined.
 The old cash trace and timing numbers above remain evidence of their named
 earlier model, not attribution or timing of this changed model.
 
+The adjacency-width strategy has a caused unit boundary too. With widest 2,
+budgets/asks A=1 and B=1+2/1e9 lie inside the same band at units 1, 10, 100 and
+1000, but outside it at 1e6. The full named DenominationCheck, with its new
+actual-clear 48-rotation fixture, is red by 1 household for demand priority and
+.5 door for offered allocation. Exact affordability, positive incumbent bits
+and census guards stay green. It exits 4 (two new assertions plus the seven
+older rows); log `hct1-trace/target/HCT1-denom-active-node80.txt`, parent PID
+17132/Bash 1176462. Compilation's 452 seconds include memory admission waits.
+The temporary 80% runner edits are restored; no monetary/check law was changed.
+
+★ Replace approximate monetary identities with the allocator's actual ordinal
+choices: physical attributes, exact eligible edges and the complete preference
+order including ties. `score` includes cost/budget, so physical attributes and
+affordability alone are insufficient. The graph uses score only for ordering
+row edges; its completion cost counts loss of normal placements, not utility
+magnitude. A group's representative must preserve every member's choices and
+preferences. Original score, affordability, bills and retained claims stay as
+they are; no second numeric monetary cutoff will be added to move this defect.
+
+Main 0.9.249 (`62a04e49b`, UX7) is merged at `e193675d9`, source unaffected;
+generated indexes will be regenerated. The orchestrator reserves the box for
+SFP1 until about 23:20. One named laptop check at a time uses temporary stricter
+admission guards: Get-Counter below 80% before Maven and every top-level Java,
+plus the same bound before AllChecks starts each child. These edits are confined
+to the helper checkout and restored in `finally`; original bytes and owned PID
+recovery are also saved in its `target/HCT1-admission-*` files. None is shipped.
+
 ## For the manual
 
 A reform changes the money unit only. Households keep the same priority for
