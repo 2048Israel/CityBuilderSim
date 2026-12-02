@@ -321,6 +321,29 @@ public final class FundView {
         return new RangeReturn(gain, base > 0 ? gain / base : Double.NaN, from, to, recordedFrom);
     }
 
+    /** What the fund's worth did between the two ends of a window (UX11): worth `start` at the first, plus what was put in, less what was taken out, plus what it made, is `end`. */
+    public record RangeWalk(int fromMonth, int toMonth, double start, double putIn, double takenOut, double made, double end) { }
+
+    /**
+     * The walk between the ends of the window a return was struck over: the same months and the same flows as rangeReturn()'s, so its `made` is that
+     * return's gain and the four add up. Null where the return was not recorded.
+     */
+    public static RangeWalk rangeWalk(HistorySave h, RangeReturn r) {
+        if (!r.recorded()) return null;
+        List<Integer> axis = h.getMonth();
+        double[] v = h.aligned("fundValue"), in = h.aligned("fundPutIn"), out = h.aligned("fundTakenOut");
+        int i0 = axis.indexOf(r.fromMonth()), i1 = axis.indexOf(r.toMonth());
+        if (i0 < 0 || i1 < 0) return null;
+        double putIn = 0, takenOut = 0;
+        for (int i = i0 + 1; i <= i1; i++) {
+            double a = in[i] - in[i - 1], b = out[i] - out[i - 1];
+            if (Double.isNaN(a - b)) continue;
+            putIn += a;
+            takenOut += b;
+        }
+        return new RangeWalk(r.fromMonth(), r.toMonth(), v[i0], putIn, takenOut, r.gain(), v[i1]);
+    }
+
     /** The fund's net put in, month by month - what went in less what came out, cumulative (HistorySave's fundPutIn less fundTakenOut) - for the Portfolio chart's second line; NaN where not recorded. */
     public static double[] netPutIn(HistorySave h) {
         double[] in = h.aligned("fundPutIn"), out = h.aligned("fundTakenOut");
