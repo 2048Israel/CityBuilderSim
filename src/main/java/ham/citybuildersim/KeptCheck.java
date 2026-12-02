@@ -6427,6 +6427,139 @@ public class KeptCheck {
         return new AuctionTelling(Auction.run(ask, bidders, cap), bidders, money);
     }
 
+    /** AU1 N2: one of AuctionChart's static constants (SAMPLES, PATH_GRID, FACE_AT_TOP), read off the class. */
+    static double auctionChartConstant(String name) throws ReflectiveOperationException {
+        java.lang.reflect.Field field = Class.forName("ham.citybuildersim.ui.FinancesScreen$AuctionChart").getDeclaredField(name);
+        field.setAccessible(true);
+        return ((Number) field.get(null)).doubleValue();
+    }
+
+    /** AU1 N2: every coordinate the kept chart's prepared drawing hands a shape (a Stroke's ends, a Band's and the Total's points, the stop dot's centre); the Words' layout is no shape's and is left out. */
+    @SuppressWarnings("unchecked")
+    static List<Double> auctionPathCoordinates(Pane chart) throws ReflectiveOperationException {
+        List<Double> out = new ArrayList<>();
+        for (Object ink : (List<?>) healthcareField(healthcareField(chart, "picture"), "ink")) {
+            switch (ink.getClass().getSimpleName()) {
+                case "Stroke" -> { for (String f : new String[] { "x1", "y1", "x2", "y2" }) out.add((Double) healthcareField(ink, f)); }
+                case "Band", "Total" -> out.addAll((List<Double>) healthcareField(ink, "points"));
+                case "StopDot" -> { out.add((Double) healthcareField(ink, "x")); out.add((Double) healthcareField(ink, "y")); }
+                default -> { }
+            }
+        }
+        return out;
+    }
+
+    /** AU1 N2: the y of every vertex along each band's top edge in the kept chart's prepared drawing, the foot's band first (a Band's points run its top edge, then the edge under it back). */
+    @SuppressWarnings("unchecked")
+    static List<List<Double>> auctionBandTops(Pane chart) throws ReflectiveOperationException {
+        List<List<Double>> out = new ArrayList<>();
+        for (Object ink : (List<?>) healthcareField(healthcareField(chart, "picture"), "ink")) {
+            if (!ink.getClass().getSimpleName().equals("Band")) continue;
+            List<Double> points = (List<Double>) healthcareField(ink, "points"), edge = new ArrayList<>();
+            for (int i = 1; i < points.size() / 2; i += 2) edge.add(points.get(i));
+            out.add(edge);
+        }
+        return out;
+    }
+
+    /** AU1 N2: one of AuctionChart's static methods (yieldRange, heightOf), called by name on these arguments. */
+    static Object auctionChartCall(String name, Object... args) throws ReflectiveOperationException {
+        for (java.lang.reflect.Method method : Class.forName("ham.citybuildersim.ui.FinancesScreen$AuctionChart").getDeclaredMethods()) {
+            if (!method.getName().equals(name) || method.getParameterCount() != args.length) continue;
+            method.setAccessible(true);
+            return method.invoke(null, args);
+        }
+        throw new NoSuchMethodException(name);
+    }
+
+    /**
+     * AU1 N2: each band's top edge at the chart's even sample yields (SAMPLES + 1 of them across the axis), before any projection
+     * to a shape peer's precision: what no prepared drawing can say once it has been put on a grid. The axis (yieldRange) and the
+     * heights (heightOf) are the chart's own; what is here is the even samples and the stacking of the auction's four bids, which
+     * the caller holds to the prepared drawing's own vertices.
+     */
+    static double[][] auctionRawTops(AuctionTelling t) throws ReflectiveOperationException {
+        int samples = (int) auctionChartConstant("SAMPLES");
+        Auction.Ask ask = t.sale().ask();
+        double[] range = (double[]) auctionChartCall("yieldRange", t.sale());
+        double[][] out = new double[4][samples + 1];
+        for (int i = 0; i <= samples; i++) {
+            Auction.Fill bids = Auction.bidsAt(range[0] + (range[1] - range[0]) * i / samples, t.bidders(), ask);
+            double[] cum = new double[4];
+            cum[0] = bids.households();
+            cum[1] = cum[0] + bids.firms();
+            cum[2] = cum[1] + bids.world();
+            cum[3] = cum[2] + bids.bank();
+            for (int k = 0; k < 4; k++) out[k][i] = (double) auctionChartCall("heightOf", cum[k], ask.face());
+        }
+        return out;
+    }
+
+    /** AU1 N2: the kept chart's prepared drawing keeps every shape coordinate on the grid of 1/PATH_GRID pixel, each exactly the float the shape peer draws. */
+    static boolean auctionOnGrid(Pane chart) throws ReflectiveOperationException {
+        double grid = auctionChartConstant("PATH_GRID");
+        for (double v : auctionPathCoordinates(chart)) if (v * grid != Math.rint(v * grid) || v != (double) (float) v) return false;
+        return true;
+    }
+
+    /**
+     * AU1 N2 (FPA1's review of SFP1/AU1): in a played city the face moved 9 in 4,313,910,641 from one month to the next with every
+     * raster identical, and a band standing at mid-height moves a vertex's y by about 1e-7 pixel, which crosses a float rounding
+     * boundary at some vertices: the Reading differed and the chart painted again to the same picture. The fixture causes it: a face
+     * of that size, the four bidders each a fraction of it so the bands stand between the foot and the top, and that dust.
+     */
+    static void auctionMidHeightDust(KeptBench bench, java.util.function.DoubleFunction<String> money) throws Exception {
+        double face = 4_313_910_641.0, dustFace = face * (1 + 9.0 / face);
+        Auction.Ask ask = new Auction.Ask(Auction.Kind.BOND, 120, face, .04, Double.NaN, .001);
+        // The households' spare 10 billion (a quarter of it in one issue), the firms' idle 20 billion, a month of output 8 billion, the bank's room 3 billion.
+        Auction.Bidders bidders = new Auction.Bidders(.02, .03, .005, 1e10, 2e10, 0, 0, false, 8e9, 3e9, .003031);
+        Auction.Cap cap = Auction.Cap.at(.05);
+        AuctionTelling base = auctionTelling(ask, bidders, cap, money);
+        AuctionTelling dust = auctionTelling(auctionWith(ask, "face", dustFace), bidders, cap, money);
+        check("AU1 N2 fixture: the steady sale sells the whole face above fair, at a stop inside the yield axis", !base.sale().shortSale()
+                && base.sale().sold() == face && base.sale().stop() > ask.fair() && base.sale().stop() < base.sale().ceiling());
+        double ulps = (dustFace - face) / Math.ulp(face);
+        check("AU1 N2 fixture: the dust moves the face by more than a million ulps of it", ulps > 1e6);
+        AuctionProbe mid = new AuctionProbe(bench, base);
+        mid.tell(base);
+        double top = (double) auctionChartCall("heightOf", auctionChartConstant("FACE_AT_TOP") * face, face), foot = (double) auctionChartCall("heightOf", 0.0, face);
+        List<List<Double>> tops = auctionBandTops(mid.kept);
+        int standing = 0;
+        for (List<Double> edge : tops) for (double y : edge) if (y > top + 1 && y < foot - 1) standing++;
+        check("AU1 N2 fixture: a band's top edge has vertices strictly between the foot and the top, a pixel clear of both", standing > 0);
+        double[][] rawBase = auctionRawTops(base), rawDust = auctionRawTops(dust);
+        boolean agrees = true;
+        for (int k = 0; k < 4; k++) for (double raw : rawBase[k]) {
+            boolean found = false;
+            for (double y : tops.get(k)) found |= Math.abs(y - raw) < .01;
+            agrees &= found;
+        }
+        check("AU1 N2 fixture: the heights the harness reads from the bids are the prepared drawing's own vertices, to a hundredth of a pixel", agrees);
+        int crossed = 0;
+        String first = null;
+        for (int k = 0; k < 4; k++) for (int i = 0; i < rawBase[k].length; i++) {
+            double y = rawBase[k][i];
+            if (y > top + 1 && y < foot - 1 && (float) y != (float) rawDust[k][i]) {
+                crossed++;
+                if (first == null) first = "band " + k + " sample " + i + ": y " + y + " -> " + rawDust[k][i] + ", float " + (float) y + " -> " + (float) rawDust[k][i]
+                        + " (" + Math.abs((double) (float) rawDust[k][i] - (float) y) + " px)";
+            }
+        }
+        System.out.println("  AU1 N2 fixture: face " + face + " -> " + dustFace + " (" + (dustFace - face) + ", " + ulps + " ulps); " + standing
+                + " mid-height top-edge vertices; " + crossed + " cross a float vertex, the first at " + first);
+        check("AU1 N2 fixture: the dust moves the float projection of a mid-height band vertex", crossed > 0);
+        int positions = -1;
+        String why = null;
+        try { positions = Class.forName("com.sun.marlin.MarlinConst").getField("SUBPIXEL_POSITIONS_X").getInt(null); }
+        catch (ReflectiveOperationException | LinkageError e) { why = e.toString(); }
+        check("AU1 N2 the chart's grid is the positions across a pixel Marlin places an edge at", positions == (int) auctionChartConstant("PATH_GRID"), why);
+        check("AU1 N2 the steady telling's shape coordinates stand on that grid, each exactly a float", auctionOnGrid(mid.kept));
+        auctionMutation(mid, base, "N2 mid-height face dust crossing a float vertex", dust, false, false);
+        check("AU1 N2 the dusted telling's shape coordinates stand on that grid, each exactly a float", auctionOnGrid(mid.kept));
+        auctionMutation(mid, base, "N2 mid-height firm band", auctionTelling(ask, auctionWith(bidders, "firmsIdle", 3e10), cap, money), true, false);
+        auctionMutation(mid, base, "N2 mid-height bank room", auctionTelling(ask, auctionWith(bidders, "bankRoomFace", 3.4e9), cap, money), true, false);
+    }
+
     /** AU1: exact raster controls for drawn/unused fields, real subpixel geometry, current formatters, tooltip-only changes and resizing. */
     static void auctionChartMutations(KeptBench bench) throws Exception {
         System.out.println("\n--- AU1: AuctionChart's consumed figures, tooltip and resize ---");
@@ -6476,6 +6609,7 @@ public class KeptCheck {
                     && oldDot == auctionDot(probe.kept) && !tip.getText().equals(oldTip)
                     && tip.getText().equals(((javafx.scene.control.Tooltip) healthcareField(coverFresh, "stopTip")).getText()));
             auctionMutation(probe, base, "subdisplay tooltip cover", new AuctionTelling(auctionWith(base.sale(), "cover", Math.nextUp(base.sale().cover())), bidders, money), false, false);
+            auctionMidHeightDust(bench, money);
             probe.tell(dust);
             for (double width : new double[]{720.625, 877.3, 420, 1153.75}) {
                 int paints = bench.repaints(probe.kept);
