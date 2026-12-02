@@ -3,7 +3,8 @@
 Requirements: the KPZ1, KBQ1 and FPA1 rows in `QUEUE.md`, `docs/queue/KBQ1.md`,
 `docs/queue/FPA1.md` (with its N1 and N2), HCT1's notes (origin/batch/HCT1,
 `docs/queue/HCT1-notes.md`, the Profit pair and section 58) and SFP1's notes.
-Cut from origin/main `4900d053f`; merged main `29b348201` (HT1-H, 0.9.254).
+Cut from origin/main `4900d053f`; merged main `29b348201` (HT1-H, 0.9.254) and
+`77376cddf` (WM2, 0.9.255).
 Interface only: no model, save or month-order line changes, so no trace moves
 and no ensemble is owed.
 
@@ -135,8 +136,22 @@ paint (12,828 and 1,320 pixels).
   main, 19/19 mended; FPA1/KBQ1 9 red of 28 on main, 28/28 mended; AU1 3 red
   of 145 on the float path, 145/145 on the grid; SFP1's output rows 4/4 with
   the new caption.
-- `./batch-check.sh --fast` on the merge of 0.9.254: exit 0, maps regenerated,
-  Stale 0 firm / 223 soft.
+- KeptCheck whole on the laptop (the box held by WM2's and CRL2's dry runs).
+  Before the mends, on `4900d053f` with the proofs: the 9 caused reds above,
+  and the played city's section 58 (m6176) drew the empty book without the
+  pin, so FPA1's panel line passed there: the caused proof carries it. Mended,
+  on 0.9.254: 8 FAILs, all played-city fixtures (PAPER 0 of 6 at m6138 and
+  m6296, the native Term and Linked through m6228 and m6286, the lasting
+  line). Control, main `77376cddf` (0.9.255) on the laptop, `--here`: the
+  same 8, word for word. The two logs past the played city are equal, object
+  identities aside, but for AU1's N2 lines and the subpixel fixture's dot
+  (0.0778 to 0.0742 px, the grid): the proofs move no played month, and the
+  8 are this PC's city (HT1-H's PassThroughCheck notes: the box's and the
+  laptop's played cities part), green in HT1-H's 0.9.254 box control (6801
+  OK, PAPER 6/6). FPA1's panel line OK in both. ★ No row for them: main's
+  red on this PC, not a moved city; the box's pick is the verdict.
+- `./batch-check.sh --fast` on the merge of 0.9.255: exit 0, maps
+  regenerated, Stale 0 firm / 223 soft; SectorFlowCheck green.
 
 ## For the manual
 
