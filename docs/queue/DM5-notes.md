@@ -134,7 +134,11 @@ city builds on the ground it has.
 2. Main's plan under the new watch: run in the 12-01 and 11-29 cities, red in both (Checks).
 3. "None is moved twice" is the district's: said so here and in the changelog.
 4. Where the boxes sent on land: said above (the chain, then the band's packing at the edge; not measured).
-5. m3012 stays open, as said under Checks; the next nightly decides. The 2,400 months' new lines: FIN2400.
+5. m3012 stays open, as said under Checks; the next nightly decides. The suite's 2,400 months on the mended tree (box, d9250e05f):
+   "of 5,267,243 box(es) compared 0 moved outside the spill's districts ... and 0 inside them"; "...moved off a mine's ground (DM5,
+   counted apart): 82 box(es) left a district in a month pair because a mine or a well born in that month took the ground they stood
+   on; 0 of them were built on a resource's field again"; 17 off a run; the one red CL7's "industry stands farther out" at m2400.
+   With LongPlaytest, MapCheck and PlanCheck: exit 3, main's known reds only (PlanCheck's (g) and (2)).
 
 ## For the gate (the orchestrator's)
 
