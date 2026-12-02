@@ -45,6 +45,9 @@ scratch at m1204 (601,930 people), m2404 and m838 (50,062 people, the "50,000" c
   against the branch's on it, the laptop): m2404 (4.8 million people) stepped 2 months then 24, and m838 4 then 60, each saved at its end;
   of the five files of each save, the history, its `.bak`, the slot's `.bak` and the trace are the same byte for byte, and the slot's JSON,
   read field by field, differs in `savedAt` alone.
+  On the gate box, every timing run below saved its city at its end: before against after (m1204's first pair, m838 360 months, m838's
+  60 months, the JFR's before against m1204's first after) and before against before, after against after: the history, its `.bak`, the
+  slot's `.bak` and the trace the same byte for byte in every pair, the slot's JSON different in `savedAt` alone (read key by key).
 - **The 4,000-month playtest** (`LongPlaytest -Dplaytest.months=4000` with its trace, 4,005 months, main's 3f045f47b against the branch on
   it): the eight trace CSVs (bank, bonds, borrow, build, house, labour, month, pop; 17.1 MB) the same byte for byte, the printed report
   the same but for its clock times (both red on main's own known `LongPlaytest | industry stands farther out than the homes` at m4000, CL7's).
@@ -55,25 +58,35 @@ scratch at m1204 (601,930 people), m2404 and m838 (50,062 people, the "50,000" c
 
 ## 4. Its figure
 
-Before is main 0.9.247 (3f045f47b), after this branch on it (the five classes it changes are the same on 0.9.249); on the gate box, each
-run alone, with the box checked free (no gate, dry run, check or reservation) straight before it, before and after alternated. m1204: 4
-months to warm, 120 timed (mean 585,371 people); m838: 4 to warm, 360 timed (50,062 people at the start, a mean of 180,558: a growing city).
+Before is main 0.9.247 (3f045f47b), after this branch on it (the five classes it changes are the same on 0.9.251); on the gate box, each
+run alone, with the box checked free (no gate, dry run, check or reservation) straight before it, before and after alternated. Four
+rounds: 12-01 19:18 to 20:20; 12-02 02:00 to 02:06 (`boxrun2.sh`); 12-02 05:03 to 05:07, after the boot (`boxrest.sh`, `boxafter4.sh`,
+the box's load 0.9 to 2.6). m1204: 4 months to warm, 120 timed (a mean of 585,371 people); m838 growing: 4 to warm, 360 timed (50,062
+people at the start, a mean of 180,558); m838 at 50,000: 24 to warm, 60 timed (a mean of 70,413).
 
 | city | before: ms a month (cpu) | after | months a second |
 |---|---|---|---|
-| m1204, 602,000 people | 84.4 (83.2), 84.6 (83.4) | 67.4 (66.6) | 11.86, 11.82 -> 14.84 (+25%) |
-| m838, 50,000 and growing | 56.0 (55.2) | 55.7 (54.7) | 17.86 -> 17.97 (no change past noise) |
+| m1204, 602,000 people | 84.4 (83.2), 84.6 (83.4), 82.5 (81.5), 83.7 (82.6) | 67.4 (66.6), 78.6 (77.4)*, 68.4 (67.7), 67.8 (66.9) | median 11.90 -> 14.68 (**+23%**) |
+| m838 at 50,000 (60 months) | 41.6 (41.1), 42.3 (41.8), 41.8 (41.3) | 37.8 (37.4), 38.6 (38.2), 38.0 (37.5) | 23.9 -> 26.2 (**+10%**) |
+| m838 growing to 180,000 (360 months) | 56.0 (55.2), 61.9 (60.8), 50.0 (49.4) | 55.7 (54.7), 52.3 (51.6), 47.3 (46.7) | median 17.9 -> 19.1 (+7%); faster in each pair |
 
-Since, `boxrun2.sh` (12-02, ending 02:00 to 02:06, the box checked free before each): m1204 after 78.6 (77.4), straight after the
-box's last job ended (its load 9.9 over the five minutes before); m838 before 61.9 (60.8), after 52.3 (51.6). OWED: the third pairs
-and a fourth at m1204, and 24+60 months at m838 itself (`boxrest.sh`, `q50-*`): the nightly, SFP1's reservation and UX17's gate held
-the box from 02:06 past 04:40, and the laptop restarts at 05:00, so they run after the boot.
+\* straight after a job on the box ended (its load 9.9 over the five minutes before); m838's second pair both at a load of about 6
+(7.5 over five minutes); the other runs at 0.9 to 5.3. With the JFR on (the profile settings), m1204 86.8 -> 68.6 ms and m838 growing
+51.8 -> 48.4.
 
-**JFR shares** (laptop, beside other builders, 120 months from m1204, before -> after): the pass 38.1% -> 20.3%, `supplyDemand` 14.5 ->
-5.5 (`powerSupplyDemand` 10.0 -> 2.0), `runningChange` 9.0 -> 3.2, `getJobFillRate` 4.5 -> under 1 (out of the top). The laptop's month
-659.8 -> 534.1 ms (1.52 -> 1.87 months a second), beside other builders: indicative only. What is left of the pass is AP10's quotes
-(`Reading.once` 4.5%, `abroadOfOrder` 4.1%, the price of a point's `pricePerPointOf` 3.0%, the road's `outputRestored` 2.1%).
-OWED: the box's JFR at m1204 and m838 (`boxafter.sh`).
+**JFR shares** (the box, 12-02 05:06, `-XX:StartFlightRecording=settings=profile`, of the month's samples, before -> after):
+
+| | m1204, 120 months | m838 growing, 360 months |
+|---|---|---|
+| the pass (`AutoBuilder.pass`) | 37.3% -> 16.9% | 17.3% -> 11.0% |
+| `BuildAdvice.supplyDemand` | 17.7 -> 6.5 (`powerSupplyDemand` 10.9 -> 3.7) | 6.7 -> 3.6 |
+| `BuildAdvice.runningChange` | 8.5 -> 2.7 | 1.7 -> 1.2 |
+| `PopulationManager.getJobFillRate` | 5.7 -> under 0.8 (out of the top 200) | 2.3 -> under 0.8 |
+| a road's restored output (`WorksValue.outputRestored`) | 4.0 -> 1.9 | 4.5 -> 2.0 |
+
+What is left of the pass at m1204 is AP10's quotes and the price of a point: `pricePerPointOf` 3.1%, `abroadOfOrder` 3.1%,
+`Reading.once` 2.9%. The laptop's JFR (0.9.246, beside other builders, m1204) said the same: the pass 38.1% -> 20.3%, `supplyDemand`
+14.5 -> 5.5, `runningChange` 9.0 -> 3.2, the fill rate 4.5 -> under 1; its month 659.8 -> 534.1 ms, indicative only.
 
 ## 5. The harness: HeldQuotesCheck, sections 7 to 9
 
@@ -137,11 +150,13 @@ Nothing. A played city's months run faster; no rule, figure or screen changed.
   without AP12, has the same line and the same figures (`$8.1731 per US$`, 1152), while on the box this branch has `1061 to 1063` and OK,
   as main's HO1 and UX11 gates. So KeptCheck's played city is not the same on the laptop as on the box since 0.9.247 (at 0.9.246 both had
   945 to 947: SFP1's and DM5's laptop runs, UX9's gate). Said to the orchestrator; not built here.
-- **Compile, maps, Stale, tree** on the 0.9.250 merge (debb4052c; DM5 brought the map's plan only, none of this batch's five classes):
+- **Compile, maps, Stale, tree** on the 0.9.251 merge (b43784416; UX17 with EIF1 and EDL1, none of this batch's classes):
+  `batch-check.sh --fast` compile OK, Stale 0 firm (223 soft), the maps committed (72fcc8c18). On the 0.9.250 merge (debb4052c; DM5 brought the map's plan only, none of this batch's five classes):
   the five classes it changed compiled, Stale 0 firm (223 soft), the maps committed (6570204c1). On the 0.9.249 merge: compile OK, Stale 0 firm (223 soft), the maps committed (162db0c2e); on the 0.9.248 merge compile OK,
   Stale 0 firm (220 soft), the maps committed.
 - **Timing harnesses**: `batch-check.sh --timing` is the box's at the ship; no budget raised. `sh tools/pick.sh origin/main HEAD` says ALL
   (`BuildingManager.java`), so a dry run is owed.
 
-Logs and probes: `C:/Users/Jerus/AppData/Local/Temp/ap12-scratch` (drivers in `src/`, `mut.py`, `mutbox.py`, `mut-*.txt`, `boxrun.txt`,
-`boxafter.txt`, `trace/`, `jfr/`, `played/`).
+Logs and probes: `C:/Users/Jerus/AppData/Local/Temp/ap12-scratch` (drivers in `src/`, `mut.py`, `mut-*.txt`, the box's runs
+`boxrun*.sh`, `boxrest.sh` and `boxafter4.sh` with `boxrun.txt` and `boxafter.txt`, `lap.txt`, `trace/`, `jfr/` with each JFR's
+`-incl.txt`, `played/`).
