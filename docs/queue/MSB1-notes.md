@@ -143,3 +143,11 @@ Nothing.
 
 Nothing a player reads changes. Where two fields lie on each other, the map now draws one site, outline and count for a box both reach,
 where it drew two on top of each other. The manual is not this batch's.
+
+## Where it stands (16:20 12-02; the laptop went offline until 21:30)
+
+- Done and committed: the mend, MapCheck 27, MapHooksCheck 15's line, the maps, these notes and the provisional ship file. `--fast` green.
+- The pick (34 harnesses, laptop, one at a time) was stopped at 14 of 34 for the laptop's shutdown; no FAIL in the 14 logs it wrote.
+- Next step: merge origin/main (0.9.256, CRL2), `./batch-check.sh --fast`, then `./batch-check.sh --pick` again (on the box when the
+  orchestrator says box runs may go), fill section 5's pick line, push, mail "MSB1 mends at <commit>" with the review line
+  (not needed) and the pick's 34 harnesses, and end the turn.
