@@ -81,8 +81,7 @@ const after = `
     ${rung('BRIEFCASE', 'Business school', '24 months', '$2.92M', 5100, 4020, '$4.02M', '4 posts · 4 holders', '14')}
     ${rung('ATOM', 'Institute of technology', '48 months', '$5.84M', 5080, 3680, '$3.68M', '0 posts · 0 holders', '11', 'no posts here')}</div>
     <div class="row" style="gap:10px;margin-top:4px">${key([['what it pays a month, after the course’s cost', P], ['what the course costs of it', '#2a5a55']])}<span style="flex:1"></span><span class="small">money at 3% a year</span></div>`, P)}
-  <div class="line" id="f3">${icon('SLIDERS', 14, P)}<span style="flex:1">The city pays <b>60%</b> of every seat, one dial for every course</span>
-    <span class="seg2" style="--c:${P}"><div>${icon('MINUS', 11)}</div><div class="on" style="font-family:PlexMono;color:#e6edf3;min-width:48px;text-align:center">60%</div><div>${icon('PLUS', 11)}</div></span>${NEW()}</div>
+  <div class="line" id="f3">${icon('SLIDERS', 14, P)}<span style="flex:1">The city pays <b>60%</b> of every seat, one share for every course</span>${lk('Policy › Promises')}</div>
 `;
 
 document.body.insertAdjacentHTML('beforeend',
@@ -94,7 +93,7 @@ document.body.insertAdjacentHTML('beforeend',
   note(1228, 306, '<b>3 · The ladder as steps,</b> a ring each, left to right to the diplomas, the narrowest stage red. The seat’s price and who pays it under it.') +
   note(1228, 404, '<b>4 · After school ranked by who would come,</b> each with its posts and its Build: today these are six cards in three groups saying “not built” six times.') +
   note(1228, 500, '<b>5 · The money says which way it runs.</b> Today the tile reads “The bill $360k/mo” and the Books “Net cost to the city $360k”: it is tuition in, and the founding schools cost nothing.') +
-  note(1228, 610, '<b>6 · After school is the ladder of qualifications.</b> Policy › Wages › The ladder moves here (it sets nothing; it says whether a course is worth taking, which is where the schools are), and College, University and Professions join it on one page. Each step: what it pays, what is left after the course’s cost, posts and holders, and for what is not built who would come and its Build. New: the subsidy dial in the page (today “Set the subsidy ›” leaves for Policy).') +
+  note(1228, 610, '<b>6 · After school is the ladder of qualifications.</b> Policy › Wages › The ladder moves here (it sets nothing; it says whether a course is worth taking, which is where the schools are), and College, University and Professions join it on one page. Each step: what it pays, what is left after the course’s cost, posts and holders, and for what is not built who would come and its Build. The seat share, 60%, is shown here and set on Policy › Promises, its one home (UX19D), beside health’s fees.') +
   note(1228, 960, '<b>UX19A mockup 6 · Services › Education, recommended (★).</b> The big city, month 2,406, where Schools reads “none”: the young town’s ladder is served 100% and has nothing to say.', 'pick')
 );
 document.fonts.ready.then(() => { ringAt('.pane .hero', 1); ringAt('#a1', 2); ringAt('#g1', 3); ringAt('#g2', 4); ringAt('#g3', 5); ringAt('#p2', 6, 2); });
