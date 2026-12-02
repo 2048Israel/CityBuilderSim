@@ -1134,10 +1134,41 @@ inner tracked85 acceptance has no printed exact reading. Old controller
 historical IDs. No second call after the private box-only guard decision.
 Read-only comparison with latest main62a: Kept Build coverage changed, but
 note/search methods and the registry69/11Kept keys did not. The new growth
-line is not registered there. Merge latest main before fresh implementation.
+line is not registered there. Latest main is now merged at29df28d39, with
+notes-only movement to13d169fa6; current unmodified UX7 baseline is pending
+normal box admission. No tracked Kept source edit has been made.
 A detached, clean mutation worktree is prepared under
 `target/ht1-h/kept-mutation-worktree` at29441a091; update its base after the
 next merge before using it. No fault/model/source change exists there yet.
+
+### Pending Kept Stage A — approved input, not a mend/proof
+
+★ Optional same-month baseline Hand belongs only to the note Choice; all
+other choices keep their old baseline. Select/close/draw/layout/settle the
+real current note before the existing strict opening law. This repairs the
+tested phase without changing its bound or later month.
+
+Source tracing corrects the first Search proposal: a nonempty issuer query
+uses each live issue once, and adds its closed lot only after the issue
+disappears. Maturity alone replaces one hit and cannot cause growth. ★ Prefer
+a fresh scratch probe city: native treasury transfer, normal-term issue at
+real quote, funded native purchase with seller face/cash counterpart, fixed
+118-month setup, actually funded long-list issues, then one replacement
+issue inside the unchanged3-month watch and natural maturity. Select that
+caused issuer explicitly. Existing lots/ACB/contracts are untouched; no
+invented cash, short term, played-city search or widened watch. The exact
+native proceeds credit must match Game's actual issuance caller once.
+The absent-closed-lot fault should then expose the old growth law: the new
+live hit and disappeared old live hit net0. This is still a plan to prove.
+
+Target-only candidate `target/ht1-h/kept-mend-a/proposed.diff` compiles in
+isolated scratch classes, admission78.55%, after an81.75% decline with ZERO
+javac executions. Tracked source stays unmodified for the baseline. Box status
+reports duplicated AP12/DM5 entries; ★ allow one normal named-wrapper attempt
+so supported selector/flock decides real admission, without manual reservation
+or status workaround. Its old read-only waiter must end first. If it falls
+back and private guard declines, archive ZERO native executions and wait for
+meaningful availability change. No pass, mutant or retirement is claimed.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
