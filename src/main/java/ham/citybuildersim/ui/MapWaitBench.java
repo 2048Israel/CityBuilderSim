@@ -250,4 +250,174 @@ public final class MapWaitBench {
 
     /** The window closed. */
     public void close() throws Exception { fx(() -> { stage.hide(); return null; }); }
+
+    public static List<long[]> offerTypes(ham.citybuildersim.CityLand land, List<ham.citybuildersim.LandParcel> parcels) {
+        List<long[]> types = new ArrayList<>();
+        for (ham.citybuildersim.Resource r : ham.citybuildersim.Resource.values()) types.add(LandScreen.typesOn(land, parcels, r));
+        return types;
+    }
+
+    public String ghostProbe() throws Exception {
+        return fx(() -> {
+            MapFrame f = (MapFrame) get(map(), "big");
+            MapTiles t = (MapTiles) get(map(), "tiles");
+            long x = (long) Math.floor(f.plotX(f.width() / 2)), y = (long) Math.floor(f.plotY(f.height() / 2));
+            ((java.util.Map<?, ?>) get(t, "terrain")).clear();
+            return map().under(x, y, x + 2, y + 2, x, y);
+        });
+    }
+
+    /** The handoff itself, with the reading and returning queues driven independently. */
+    public static java.util.Map<String, Boolean> readLifecycle() throws Exception {
+        java.util.Map<String, Boolean> checks = new java.util.LinkedHashMap<>();
+        java.util.Deque<Runnable> work = new java.util.concurrent.ConcurrentLinkedDeque<>();
+        java.util.Deque<Runnable> back = new java.util.concurrent.ConcurrentLinkedDeque<>();
+        java.util.concurrent.atomic.AtomicInteger prepared = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger read = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger ready = new java.util.concurrent.atomic.AtomicInteger();
+        MapRead<Integer> answer = new MapRead<>(work::add, back::add, ready::incrementAndGet);
+        java.util.concurrent.CountDownLatch in = new java.util.concurrent.CountDownLatch(1), go = new java.util.concurrent.CountDownLatch(1);
+        Object first = fx(() -> answer.get("city A / plot A", () -> {
+            if (!Platform.isFxApplicationThread()) throw new AssertionError("copy made off FX");
+            prepared.incrementAndGet();
+            return () -> {
+                if (Platform.isFxApplicationThread()) throw new AssertionError("read on FX");
+                read.incrementAndGet();
+                in.countDown();
+                try { go.await(ANSWERS_S, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                return 1;
+            };
+        }));
+        checks.put("a cold input returns no partial answer", first == null && fx(answer::pending));
+        Thread old = new Thread(work.removeFirst(), "held map input");
+        old.start();
+        try {
+            checks.put("fixture: an old input is in its worker's read", in.await(ANSWERS_S, TimeUnit.SECONDS));
+            fx(() -> answer.get("city A / plot B", () -> { prepared.incrementAndGet(); return () -> { read.incrementAndGet(); return 2; }; }));
+            go.countDown();
+            old.join(ANSWERS_S * 1000L);
+            runRead(work.removeFirst());
+            fx(() -> { back.removeLast().run(); return null; });
+            Integer current = fx(() -> answer.get("city A / plot B", () -> { throw new AssertionError("prepared again"); }));
+            fx(() -> { back.removeFirst().run(); return null; });
+            checks.put("a later answer cannot replace the newer pointer's answer", current != null && current == 2 && (Integer) get(answer, "answer") == 2 && ready.get() == 1);
+            checks.put("one request per current key, copied on FX and read on a worker", prepared.get() == 2 && read.get() == 2 && !fx(answer::pending));
+            fx(() -> answer.get("city B / plot B", () -> () -> 3));
+            checks.put("a new city drops the old answer before its own read", get(answer, "answer") == null && fx(answer::pending));
+            fx(() -> { answer.forget(); return null; });
+            runRead(work.removeFirst());
+            checks.put("an input forgotten before its read starts is skipped", back.isEmpty() && get(answer, "answer") == null && !fx(answer::pending));
+            checks.put("forgetting is not an interrupt of a reader", !old.isInterrupted());
+        } finally {
+            go.countDown();
+            old.join(ANSWERS_S * 1000L);
+        }
+        for (boolean error : new boolean[] {false, true}) {
+            fx(() -> answer.get(error ? "error" : "exception", () -> () -> { if (error) throw new StackOverflowError("a check's"); throw new IllegalStateException("a check's"); }));
+            runRead(work.removeFirst());
+            fx(() -> { back.removeFirst().run(); return null; });
+            fx(() -> answer.get(error ? "error" : "exception", () -> { throw new AssertionError("failed input retried every frame"); }));
+            checks.put("a read's " + (error ? "Error" : "exception") + " completes empty and is not retried each frame", !fx(answer::pending) && work.isEmpty() && get(answer, "answer") == null);
+        }
+        fx(() -> { answer.forget(); return null; });
+        fx(() -> answer.get("exception", () -> () -> 4));
+        runRead(work.removeFirst());
+        fx(() -> { back.removeFirst().run(); return null; });
+        checks.put("forgetting permits a failed input to be tried again", (Integer) get(answer, "answer") == 4 && !fx(answer::pending));
+        // A running job is forgotten too, as when the pointer leaves: its later publication must do nothing.
+        fx(() -> answer.get("left", () -> () -> 5));
+        runRead(work.removeFirst());
+        int before = ready.get();
+        fx(() -> { answer.forget(); back.removeFirst().run(); return null; });
+        checks.put("a late answer after the pointer leaves neither installs nor wakes it", get(answer, "answer") == null && ready.get() == before && !fx(answer::pending));
+        return checks;
+    }
+
+    private static void runRead(Runnable job) throws Exception {
+        Thread worker = new Thread(job, "map input check");
+        worker.start();
+        worker.join(ANSWERS_S * 1000L);
+        if (worker.isAlive()) throw new AssertionError("map input check did not finish");
+    }
+
+    /** Cold MWT2 input memories, with the world's file not read by this setup. */
+    public void coldReads() throws Exception {
+        fx(() -> {
+            for (String name : List.of("pointerRead", "globeRead", "offerRead", "islandRead")) ((MapRead<?>) get(map(), name)).forget();
+            var reader = MapView.class.getDeclaredField("landReads");
+            reader.setAccessible(true);
+            reader.set(map(), new ham.citybuildersim.LandReads(g.getCityLand().key()));
+            var key = MapView.class.getDeclaredField("readsWorld");
+            key.setAccessible(true);
+            key.set(map(), g.getCityLand().key());
+            return null;
+        });
+    }
+
+    private javafx.scene.canvas.Canvas canvas() throws Exception { return (javafx.scene.canvas.Canvas) get(map(), "canvas"); }
+
+    private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y) {
+        return new javafx.scene.input.MouseEvent(type, x, y, x, y, javafx.scene.input.MouseButton.NONE, 0,
+                false, false, false, false, false, false, false, false, false, false, null);
+    }
+
+    public void hoverPlot(long x, long y) throws Exception {
+        fx(() -> {
+            MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            canvas().getOnMouseMoved().handle(mouse(javafx.scene.input.MouseEvent.MOUSE_MOVED, f.screenX(x + 0.5), f.screenY(y + 0.5)));
+            call("tick", new Class<?>[] {});
+            return null;
+        });
+    }
+
+    public void exitPointer() throws Exception {
+        fx(() -> { canvas().getOnMouseExited().handle(mouse(javafx.scene.input.MouseEvent.MOUSE_EXITED, 0, 0)); return null; });
+    }
+
+    public boolean hoverVisible() throws Exception { return fx(() -> ((javafx.scene.Node) get(map(), "card")).isVisible()); }
+
+    public List<String> hoverLines() throws Exception {
+        return fx(() -> {
+            List<String> words = new ArrayList<>();
+            for (javafx.scene.Node node : ((javafx.scene.layout.VBox) get(map(), "card")).getChildren()) words.add(((javafx.scene.control.Label) node).getText());
+            return words;
+        });
+    }
+
+    public Object pointAnswer() throws Exception { return fx(() -> get(get(map(), "pointerRead"), "answer")); }
+
+    public void showOffer(int id) throws Exception {
+        fx(() -> {
+            ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).only(g, id);
+            call("showBuyCard", new Class<?>[] {});
+            return null;
+        });
+    }
+
+    public void closeOffer() throws Exception { fx(() -> { call("hideBuyCard", new Class<?>[] {}); return null; }); }
+    public boolean offerVisible() throws Exception { return fx(() -> ((javafx.scene.Node) get(map(), "buyBox")).isVisible()); }
+    @SuppressWarnings("unchecked") public List<double[]> rings() throws Exception { return fx(() -> List.copyOf((List<double[]>) get(map(), "rings"))); }
+    public boolean readPending(String name) throws Exception { return fx(() -> ((MapRead<?>) get(map(), name)).pending()); }
+
+    public void hatch() throws Exception {
+        fx(() -> {
+            MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            call("islandHatch", new Class<?>[] {javafx.scene.canvas.GraphicsContext.class, MapFrame.class, Game.class, ham.citybuildersim.CityLand.class},
+                    canvas().getGraphicsContext2D(), f, g, g.getCityLand());
+            return null;
+        });
+    }
+
+    @SuppressWarnings("unchecked") public List<long[]> hatchRuns() throws Exception { return fx(() -> List.copyOf((List<long[]>) get(map(), "islandRuns"))); }
+
+    public void hoverFarGlobe() throws Exception {
+        fx(() -> {
+            GlobeFrame globe = globe();
+            globe.set(0, 0, GlobeFrame.PICTURE_FROM_KM);
+            double x = globe.width() / 2, y = globe.height() / 2;
+            canvas().getOnMouseMoved().handle(mouse(javafx.scene.input.MouseEvent.MOUSE_MOVED, x, y));
+            call("hover", new Class<?>[] {double.class, double.class}, x, y);
+            return null;
+        });
+    }
 }
