@@ -28,8 +28,7 @@ document.body.insertAdjacentHTML('beforeend', `
   <div class="body" style="gap:10px">
     <div id="s1">${modes('roads', [
       ['roads', 'ROADS', 'Roads', '43%', 'flow · 48% served', 'bad'], ['transit', 'TRAM', 'Transit', 'none', 'nobody rides', 'none'],
-      ['freight', 'LORRY', 'Freight', '2,917 t', 'a month, all by lorry', ''], ['ports', 'ANCHOR', 'Ports', 'none', 'no sea terminal', 'none'],
-      ['books', 'PAPER', 'Books', '−$24.0k', 'a month', '']])}</div>
+      ['freight', 'LORRY', 'Freight', '2,917 t', 'a month, all by lorry', ''], ['ports', 'ANCHOR', 'Ports', 'none', 'no sea terminal', 'none']])}</div>
 
     <div id="s2" class="alarm">${sq('ROADS', '#ff8a80', 40, 21, '#4a2123')}
       <div style="min-width:0"><div class="t">Every shop, plant and site works at 43% of its output</div>
@@ -51,6 +50,9 @@ document.body.insertAdjacentHTML('beforeend', `
       <div class="choice off">${sq('LOCOMOTIVE', '#9fb0c3', 34, 18)}<div style="flex:1;min-width:0"><div class="ct">A railway for the bulk</div>
         <div class="cs">2,917 t a month; Freight lays a first depot at 30,000. Not yet.</div></div><span class="small">Freight ›</span></div></div>
 
+    <div class="row" style="gap:10px;padding:7px 12px;border-radius:9px;background:var(--raised);border:1px solid var(--edge)">
+      ${icon('PAPER', 15, '#9fb0c3')}<div style="flex:1;font-size:11.5px"><b>What the roads cost the city</b> · their upkeep, nothing back</div>
+      <span class="mono bad">−$24.0k</span><span class="link">Spending ›</span></div>
     <div id="s6" class="row" style="gap:8px"><span class="toggle on"><span class="sw"></span>${icon('MAP', 14, '#9fb0c3')} Traffic on the map</span>
       <span style="flex:1"></span><span class="link" style="margin-right:22px">Over the years ›</span></div>
   </div></div>
@@ -67,7 +69,7 @@ document.body.insertAdjacentHTML('beforeend', `
 `);
 pins([['s1', 1], ['s2', 2], ['s3', 3], ['s4', 4], ['s5', 5], ['s6', 6], ['s7', 7]]);
 document.body.insertAdjacentHTML('beforeend',
-  note(1500, 540, '<b>1 · The four modes are the tabs, each with its figure.</b> Roads 43% in red, Transit and Ports grey "none", Freight\'s tonnes, the Books\' net. The five-tile strip that sat on every page, and the third row of tabs, go.') +
+  note(1500, 540, '<b>1 · The four modes are the tabs, each with its figure.</b> Roads 43% in red, Transit and Ports grey "none", Freight\'s tonnes. The five-tile strip that sat on every page goes, and so does the Books tab: each mode says its own cost (the line above the toggle), Government › Spending the four together (UX19A).') +
   note(1500, 660, '<b>2 · The consequence first.</b> "Every shop works at 43%" was a 10 px grey line; it is the page\'s alarm, with the trips against the room.') +
   note(1500, 750, '<b>3 · One curve, with the month on it.</b> Two tile strips said 48% and 43% twice; the dot says both, on the model\'s own line (flow is 90% of served, never under 35%).') +
   note(1500, 822, '<b>4 · What is on it, as one bar.</b> Three cards of rings at 43% each, and five trip rows of words, become a bar and a line.') +
