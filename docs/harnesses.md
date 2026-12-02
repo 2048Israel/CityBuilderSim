@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**292 harness files, 35,596 labelled assertions.** AllChecks runs 292 of them.
+**292 harness files, 35,637 labelled assertions.** AllChecks runs 292 of them.
 
 ## Which harnesses read which class
 
@@ -165,8 +165,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FundLedger](map/FundLedger.md) | CapitalGainsCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
 | [FundScreen](map/FundScreen.md) | **none** |
 | [FundView](map/FundView.md) | FinancesPanelCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, PriceLevelCheck, ReadPathCheck, ShortSellingCheck |
-| [Game](map/Game.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Game](map/Game.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [GameLog](map/GameLog.md) | RobustnessCheck |
 | [GamePrefs](map/GamePrefs.md) | BooksPanelCheck, BorrowScreenCheck, FinancesPanelCheck, FrameCheck, MapCheck, MapHooksCheck, NeedsBarCheck, OpeningPoliciesCheck, PanelPagesCheck, ReplayCheck, TruckRouteCheck, UiSteadyCheck |
 | [GameVersion](map/GameVersion.md) | BankRulesCheck, BridgeCheck, CapitalGainsCheck, CardCheck, ChartCheck, ConstructionControlCheck, CreditsCheck, EarthDepositsCheck, EarthTerrainCheck, EnsembleCheck, GoldMiningCheck, KeptCheck, LandmassCheck, MaterialsCheck, ModernEngineeringCheck, RankingsCheck, ReplayCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, SectorStatementCheck, WellCheck |
@@ -208,7 +208,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [HouseholdDebtPanel](map/HouseholdDebtPanel.md) | **none** |
 | [HousingChoice](map/HousingChoice.md) | DenominationCheck, HomeMarketCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, LongPlaytest, MonetaryCheck, ParkingCheck, Village1900Check |
 | [HousingForms](map/HousingForms.md) | BuildingDataCheck, DenominationCheck, HomeMarketCheck, HousingMarketCheck, MonetaryCheck, ParkingCheck, ResearchCheck |
-| [HousingInventory](map/HousingInventory.md) | BuildCardCheck, HomeMarketCheck, HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, InvestCheck, MonetaryCheck, ParkingCheck, ReadPathCheck, SaveFileCheck |
+| [HousingInventory](map/HousingInventory.md) | BuildCardCheck, DenominationCheck, HomeMarketCheck, HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, InvestCheck, MonetaryCheck, ParkingCheck, ReadPathCheck, SaveFileCheck |
 | [HousingMarket](map/HousingMarket.md) | BuildCardCheck, CreditCrunchCheck, HomeMarketCheck, HousingChoiceCheck, HousingMarketCheck, KeptCheck, MonetaryCheck, ParkingCheck, PopulationCheck, Village1900Check |
 | [HousingRecipe](map/HousingRecipe.md) | BuildCardCheck, BuildingDataCheck, HomeMarketCheck, HousingInventoryCheck, HousingMarketCheck, ParkingCheck, SaveFileCheck |
 | [HydroSites](map/HydroSites.md) | ElectrolyserCheck, EquipmentCheck, Forms1900Check, HydroCheck, HydrogenSteelCheck, ModernRowsCheck |
@@ -9889,7 +9889,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L109 tier groups plus the explicitly untiered residents foot to the city
   - L112 aggregate disposable income keeps a negative cell's actual contribution
 
-## DenominationCheck.java - 104 labelled assertions
+## DenominationCheck.java - 118 labelled assertions
 
 > A currency reform is a change of units, and this is how we know.
 > 
@@ -9905,129 +9905,144 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-  - L240 fixture: the treasury funds the driver's fuel buffer
-  - L248 fixture: the funded driver month conserves the money pools
-  - L250 fixture: the funded driver month conserves household money
-- **L266 1. THE UNIT**
-  - L270 a founding city is in founding money
-  - L271 ...and cannot reform, because nothing has inflated
-  - L273 ...nor at nine times
-  - L274 ...and can at ten
-  - L277 lopping two zeros makes a dollar a hundred old ones
-  - L278 ...so a founding price reads as a hundredth
-  - L281 ...and the money gets a new name
-  - L282 ...the city's own money's, renamed
-  - L284 ...and again
-  - L285 the unit compounds
-  - L289 it stops before a double runs out of digits
-- **L292 2. IT IS THE SAME CITY**
-- **L298 a reformed city is the same city**
-  - L303 fixture: the two cities really are identical to start with
-  - L315 fixture: a seller and buyer actually traded a financed used car
-  - L327 the reform goes through
-  - L329 cash divided
-  - L330 the exchange rate divided
-  - L333 the shelf price divided
-  - L335 rent divided
-  - L338 the used-car market has a positive mark to divide
-  - L339 used-car trade count is unchanged
-  - L340 used-car offered count is unchanged
-  - L341 used-car spending divided
-  - L342 used-car credit divided
-  - L343 used-car asset mark divided
-  - L344 the minimum wage divided
-  - L347 a House costs a hundredth as many dollars
-- **L350 ...AND THE SHARE DESK'S ROOM DOES NOT DIVIDE, WHICH IS THE POINT**
-  - L382 the desk's room in
-  - L447 fixture: there was a per-good breakdown to divide (
-  - L465 the price index did not move
-  - L467 nor the rent burden
-  - L470 nor the cost of living
-  - L473 nor the population
-- **L476 3. AND IT STAYS THE SAME CITY**
-- **L534 ...and the month after the reform is the same month**
-- **L542 ...and the same city a year later**
-- **L546 ...and the same city a decade later**
-- **L588 3a. POSITIONS HAVE FINANCIAL OWNERS**
-- **L598 no raw stock without a financial owner, reformed or not**
-  - L599 right after the reform, no absent household holds a position
-  - L602 fixture: the census left cells under half a household
-  - L603 ...and after no month did an absent household hold a position
-- **L605 4. AND NO MONEY WAS MADE OR LOST**
-- **L610 and the books still balance**
-  - L618 a reformed city conserves money like any other
-- **L620 5. AND IT SURVIVES A SAVE**
-  - L643 the unit came back
-  - L644 ...and the money with it
-  - L645 ...and the rent it was charging
-  - L646 ...and a House still costs what it cost
-- **L649 6. AND THE TRAMS (B6, 0.7.47)**
-- **L661 a reform and the buses**
-  - L665 fixture: two bus towns, identical, with riders and a transit bill and fares
-  - L668 fixture: the bus towns' builders raised the list of 400 houses they were given
-  - L679 fixture: the bus town's drivers burn fuel, struck, billed and paid
-  - L681 fixture: the reform by a thousand goes through
-  - L682 a reform scales the month's transit bill and fares
-  - L685 a reform divides the fuel struck and the fuel paid
-  - L689 ...and the fare dial's cap is the founding cap in the new unit
-  - L697 after a reform the riders are what the same real fare drew
-  - L710 no working row's income after fixed bills goes negative across a reform
-- **L713 7. THE TRADE BY PARTNER (DZ1, 2026-11-02)**
-- **L810 the trade by partner: its history's grid follows the unit**
-  - L817 fixture: the twelve months tallied are one calendar year and the next month is another's
-  - L830 fixture: the turn sent a year of four cells (two goods, two nations) to the history, off the grid
-  - L832 fixture: the month and the year held had trade with no partner to divide
-  - L842 a reformed record's history is the plain record's, divided: every cell's value out and in
-  - L844 ...and its units are the plain record's, exactly
-  - L863 a reform in mid-year divides the month held, with its trade that had no partner
-  - L871 ...and the year held: its exports and imports to date are the plain record's, divided
-  - L876 ...and the year it sends to the history is the plain record's, divided
-  - L883 fixture: the year is in the history before the reform
-  - L885 a reform divides the years already finished: their cells are the plain record's, divided
-  - L887 ...with the same year and the same units
-  - L895 fixture: the save's copy holds the finished year
-  - L896 a reform divides the save's trade by partner: its cells are the plain record's, divided
-- **L907 the lanes' floor in real terms: the price index and the currency's unit (TP1)**
-  - L909 at the founding's prices and money the floor is the board's D$0.3M priced at the founding's
-  - L910 prices twice as high double it
-  - L911 a reform by a hundred divides it by a hundred
-  - L912 ...and a reform with prices doubled is both
-  - L913 an index or a unit that is not a positive number reads 1
-  - L915 the feed with no money to read it from holds partners to the board's figure as written
-  - L924 unit
-  - L926 unit
-  - L927 unit
-  - L933 unit
-- **L949 the trade by partner: a city on the world fixture, reformed in mid-year**
-  - L951 fixture: the twelve-nation world file is beside the classes
-  - L1074 fixture: both cities have a world market and a trade by partner that has seen a year turn
-  - L1076 fixture: the two cities are the same city before the reform
-  - L1078 fixture: the year behind them has trade (
-  - L1085 fixture: the reform falls in mid-year, not in a January (
-  - L1091 fixture: the year held has trade by then, and so has the month
-  - L1094 fixture: the two cities are still the same city
-  - L1096 the reform took: a hundred old dollars to the new one
-  - L1103 a reform in mid-year divides the month and the year held, by nation and with no partner
-  - L1104 ...and leaves their tonnes and units as they were
-  - L1106 ...and divides the years already finished (
-  - L1107 ...and leaves their units as they were
-  - L1110 fixture: the save's copy holds the finished year in both cities
-  - L1111 ...and the save's copy of them is divided too
-  - L1118 both cities finished a second year, in
-  - L1122 fixture: the year just finished has trade (
-  - L1136 the year finished on the new grid is the plain one's, divided
-  - L1137 ...and its units are the plain one's
-  - L1138 ...and so is every year behind it, the save's copy too
-  - L1214 fixture: both cities are at the same month (
-  - L1224 fixture: the plain city has sold and bought this year (D$
-  - L1233 the plain city's floor is the board's in its prices (index
-  - L1234 the reformed city's is the same, in its money (unit
-  - L1249 fixture: every partner with trade stands apart from the place the lanes are drawn from (Halifax)
-  - L1254 fixture: the plain city's month has a partner with a lane and an arrow (
-  - L1257 the
-  - L1260 ...and the same arrows, in the same order (
-  - L1263 the fault: the floor a reform left undivided (D$
-  - L1268 the price index has moved (
+  - L248 fixture: the treasury funds the driver's fuel buffer
+  - L256 fixture: the funded driver month conserves the money pools
+  - L258 fixture: the funded driver month conserves household money
+- **L276 1. THE UNIT**
+  - L280 a founding city is in founding money
+  - L281 ...and cannot reform, because nothing has inflated
+  - L283 ...nor at nine times
+  - L284 ...and can at ten
+  - L287 lopping two zeros makes a dollar a hundred old ones
+  - L288 ...so a founding price reads as a hundredth
+  - L291 ...and the money gets a new name
+  - L292 ...the city's own money's, renamed
+  - L294 ...and again
+  - L295 the unit compounds
+  - L299 it stops before a double runs out of digits
+- **L302 2. IT IS THE SAME CITY**
+- **L308 a reformed city is the same city**
+  - L313 fixture: the two cities really are identical to start with
+  - L325 fixture: a seller and buyer actually traded a financed used car
+  - L337 the reform goes through
+  - L339 cash divided
+  - L340 the exchange rate divided
+  - L343 the shelf price divided
+  - L345 rent divided
+  - L348 the used-car market has a positive mark to divide
+  - L349 used-car trade count is unchanged
+  - L350 used-car offered count is unchanged
+  - L351 used-car spending divided
+  - L352 used-car credit divided
+  - L353 used-car asset mark divided
+  - L354 the minimum wage divided
+  - L357 a House costs a hundredth as many dollars
+- **L360 ...AND THE SHARE DESK'S ROOM DOES NOT DIVIDE, WHICH IS THE POINT**
+  - L392 the desk's room in
+  - L457 fixture: there was a per-good breakdown to divide (
+  - L475 the price index did not move
+  - L477 nor the rent burden
+  - L480 nor the cost of living
+  - L483 nor the population
+- **L486 3. AND IT STAYS THE SAME CITY**
+- **L544 ...and the month after the reform is the same month**
+- **L552 ...and the same city a year later**
+- **L556 ...and the same city a decade later**
+- **L598 3a. POSITIONS HAVE FINANCIAL OWNERS**
+- **L608 no raw stock without a financial owner, reformed or not**
+  - L609 right after the reform, no absent household holds a position
+  - L612 fixture: the census left cells under half a household
+  - L613 ...and after no month did an absent household hold a position
+- **L615 4. AND NO MONEY WAS MADE OR LOST**
+- **L620 and the books still balance**
+  - L628 a reformed city conserves money like any other
+- **L630 5. AND IT SURVIVES A SAVE**
+  - L653 the unit came back
+  - L654 ...and the money with it
+  - L655 ...and the rent it was charging
+  - L656 ...and a House still costs what it cost
+- **L659 6. AND THE TRAMS (B6, 0.7.47)**
+- **L671 a reform and the buses**
+  - L675 fixture: two bus towns, identical, with riders and a transit bill and fares
+  - L678 fixture: the bus towns' builders raised the list of 400 houses they were given
+  - L689 fixture: the bus town's drivers burn fuel, struck, billed and paid
+  - L691 fixture: the reform by a thousand goes through
+  - L692 a reform scales the month's transit bill and fares
+  - L695 a reform divides the fuel struck and the fuel paid
+  - L699 ...and the fare dial's cap is the founding cap in the new unit
+  - L707 after a reform the riders are what the same real fare drew
+  - L720 no working row's income after fixed bills goes negative across a reform
+- **L723 7. THE TRADE BY PARTNER (DZ1, 2026-11-02)**
+- **L820 the trade by partner: its history's grid follows the unit**
+  - L827 fixture: the twelve months tallied are one calendar year and the next month is another's
+  - L840 fixture: the turn sent a year of four cells (two goods, two nations) to the history, off the grid
+  - L842 fixture: the month and the year held had trade with no partner to divide
+  - L852 a reformed record's history is the plain record's, divided: every cell's value out and in
+  - L854 ...and its units are the plain record's, exactly
+  - L873 a reform in mid-year divides the month held, with its trade that had no partner
+  - L881 ...and the year held: its exports and imports to date are the plain record's, divided
+  - L886 ...and the year it sends to the history is the plain record's, divided
+  - L893 fixture: the year is in the history before the reform
+  - L895 a reform divides the years already finished: their cells are the plain record's, divided
+  - L897 ...with the same year and the same units
+  - L905 fixture: the save's copy holds the finished year
+  - L906 a reform divides the save's trade by partner: its cells are the plain record's, divided
+- **L917 the lanes' floor in real terms: the price index and the currency's unit (TP1)**
+  - L919 at the founding's prices and money the floor is the board's D$0.3M priced at the founding's
+  - L920 prices twice as high double it
+  - L921 a reform by a hundred divides it by a hundred
+  - L922 ...and a reform with prices doubled is both
+  - L923 an index or a unit that is not a positive number reads 1
+  - L925 the feed with no money to read it from holds partners to the board's figure as written
+  - L934 unit
+  - L936 unit
+  - L937 unit
+  - L943 unit
+- **L959 the trade by partner: a city on the world fixture, reformed in mid-year**
+  - L961 fixture: the twelve-nation world file is beside the classes
+  - L1084 fixture: both cities have a world market and a trade by partner that has seen a year turn
+  - L1086 fixture: the two cities are the same city before the reform
+  - L1088 fixture: the year behind them has trade (
+  - L1095 fixture: the reform falls in mid-year, not in a January (
+  - L1101 fixture: the year held has trade by then, and so has the month
+  - L1104 fixture: the two cities are still the same city
+  - L1106 the reform took: a hundred old dollars to the new one
+  - L1113 a reform in mid-year divides the month and the year held, by nation and with no partner
+  - L1114 ...and leaves their tonnes and units as they were
+  - L1116 ...and divides the years already finished (
+  - L1117 ...and leaves their units as they were
+  - L1120 fixture: the save's copy holds the finished year in both cities
+  - L1121 ...and the save's copy of them is divided too
+  - L1128 both cities finished a second year, in
+  - L1132 fixture: the year just finished has trade (
+  - L1146 the year finished on the new grid is the plain one's, divided
+  - L1147 ...and its units are the plain one's
+  - L1148 ...and so is every year behind it, the save's copy too
+  - L1224 fixture: both cities are at the same month (
+  - L1234 fixture: the plain city has sold and bought this year (D$
+  - L1243 the plain city's floor is the board's in its prices (index
+  - L1244 the reformed city's is the same, in its money (unit
+  - L1259 fixture: every partner with trade stands apart from the place the lanes are drawn from (Halifax)
+  - L1264 fixture: the plain city's month has a partner with a lane and an arrow (
+  - L1267 the
+  - L1270 ...and the same arrows, in the same order (
+  - L1273 the fault: the floor a reform left undivided (D$
+  - L1278 the price index has moved (
+  - L1344 adjacent budget bands keep real served order at every money unit
+  - L1345 adjacent paid-offer bands keep allocation at every money unit
+  - L1346 unit-edge fixture preserves the adjacent hard budget boundary
+  - L1347 unit-edge fixture retains positive incumbent household and bill bits
+  - L1348 unit-edge fixture keeps normal source households accounted for
+- **L1353 housing's served order is independent of its money unit (HCT1)**
+  - L1423 equivalent budget sums share normal homes in every unit and month
+  - L1424 the completion pass shares emergency homes in every unit and month
+  - L1425 equivalent rents and recurring costs share offered homes in every unit
+  - L1426 grouping retains every actual lease's rent in its original unit
+  - L1427 an incompatible ask cannot split equivalent child families
+  - L1428 an incompatible family's budget cannot split equivalent studios
+  - L1429 equivalent budget sums share homes across the money-key boundary
+  - L1430 equivalent rent sums share homes across the money-key boundary
+  - L1431 equivalent recurring sums share homes across the money-key boundary
 
 ## DeskCheck.java - 242 labelled assertions
 
@@ -21134,7 +21149,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L1124 an exact packing leaves nobody doubled up**
   - L1140 ...and the match places them all: nobody doubled up (
 
-## HousingChoiceCheck.java - 93 labelled assertions
+## HousingChoiceCheck.java - 120 labelled assertions
 
 > Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing.
 > WHY (RES3): neither a pooled price nor a catalogue table proves who obtains an actual home.
@@ -21197,52 +21212,83 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L189 ...its bill still due at the class's quote: the landlord carries the arrears
   - L190 a household that can be evicted and cannot pay keeps no door
   - L192 ...nor does a sitter past the census line
-- **L202 suitable placements before preferences; studios cannot take children**
-  - L206 all compatible households placed
-  - L206 child family receives family door
-  - L208 compact surplus does not erase family shortage
-  - L208 children never assigned a studio
-- **L210 full recurring budgets and premium vacancy**
-  - L215 ordinary home reserved for affordable household
-  - L216 wealthy family chooses space, finish and garden
-  - L217 unoccupied premium homes generate no bill
-  - L218 unaffordable vacancy has a reason
-  - L220 all recurring obligations count before a preference
-- **L222 retired accessibility and retained incumbents**
-  - L225 known accessibility wins for retired household
-  - L227 valid affordable incumbent remains
-  - L227 soft preference does not force a move
-  - L230 unaffordable incumbent can move
-- **L232 rationed fractional demand and genuinely equivalent ties**
-  - L235 equivalent demand split pro rata
-  - L235 larger equivalent demand gets its share
-  - L236 equivalent offers split pro rata
-  - L238 reversing input order changes no lease
-  - L240 budgets give no priority on a genuinely free offer
-  - L241 otherwise equivalent free guests split pro rata
-  - L243 partial placement is conserved
-  - L243 remaining demand counted once
-  - L245 count scaling creates no additional assignment rows
-  - L246 scaled equivalent allocation is still pro rata
-  - L250 decimal pro-rata quantities never exceed four physical homes
-  - L252 decimal allocations and residual demand conserve the source
-  - L258 incomparable ties rotate across months without enum entitlement
-- **L260 emergency crowding is explicit, suitable placements happen first**
-  - L261 smaller family home is emergency crowding
-  - L261 crowding still occupies one real door
-  - L262 emergency never bypasses adults-only rule
-  - L265 fixture adult softly prefers the family space
-  - L267 residual emergency reassignment preserves one normal placement
-  - L268 residual emergency reassignment places the large family
-  - L269 soft adult preference cannot strand a compatible family
-  - L270 adult moves to the compact normal door
-  - L271 large family uses the undersized family door explicitly
-  - L273 emergency reassignment is independent of input order
-  - L276 emergency does not evict a valid incumbent
-  - L277 incumbent's family door stays occupied by that incumbent
-  - L278 blocked family is counted when an incumbent cannot move
-  - L283 an incumbent's one-ULP remainder creates no extra normal mover
-  - L284 rounding residual eligibility never invents an incumbent or a door
+- **L197 a rounding residue is nobody in an emergency (HCT1)**
+  - L212 free guests retain one household between them
+  - L213 a paid residue creates no extra rent
+  - L214 a vacant share beyond packing rounding remains a real paid offer
+  - L216 emergency rounding keeps the resident's household and rent to the bit
+  - L218 emergency leases never consume more doors than stand
+  - L219 every guest is placed or remains counted
+  - L221 one ULP of a paid door cannot change either free guest's share
+  - L239 a census residue is no new guest in any later doubling
+  - L240 a residual guest's key cannot reorder the real waiting cells
+  - L241 a guest beyond the original census's packing bound is retained
+- **L261 grouping money never crosses a hard budget boundary (HCT1)**
+  - L266 an adjacent affordable ask keeps its full eligible demand
+  - L267 an adjacent unaffordable ask is never funded
+  - L269 an adjacent budget below the ask gets no lease
+  - L270 the adjacent budget that can pay keeps the home
+- **L286 host-room dust and incompatible alternatives confer no priority (HCT1)**
+  - L299 host-room completion stays within the three actual doors
+  - L300 all four households remain in the host-room book
+  - L302 a census-sized host residue shelters no new guest
+  - L303 the small host keeps its existing household and rent to the bit
+  - L304 host dust cannot reorder the real alternatives
+  - L305 an incompatible host cannot rename the real alternatives
+- **L310 a normal residual is nobody in the clearing graph (HCT1)**
+  - L314 fixture: the extra is positive and below the full normal census packing bound
+  - L336 a normal residual key cannot change either real group's served household bits
+  - L337 an existing positive tiny claim keeps its household and rent bits
+  - L338 the normal clearing still accounts for the original census
+  - L345 fixture: the funded buyer shares equivalent paid offers before the ghost
+  - L356 a below-census budget ghost cannot partition the real buyer's equivalent paid offers
+  - L357 the paid-offer census still accounts for its positive ghost input
+- **L372 suitable placements before preferences; studios cannot take children**
+  - L376 all compatible households placed
+  - L376 child family receives family door
+  - L378 compact surplus does not erase family shortage
+  - L378 children never assigned a studio
+- **L380 full recurring budgets and premium vacancy**
+  - L385 ordinary home reserved for affordable household
+  - L386 wealthy family chooses space, finish and garden
+  - L387 unoccupied premium homes generate no bill
+  - L388 unaffordable vacancy has a reason
+  - L390 all recurring obligations count before a preference
+- **L392 retired accessibility and retained incumbents**
+  - L395 known accessibility wins for retired household
+  - L397 valid affordable incumbent remains
+  - L397 soft preference does not force a move
+  - L400 unaffordable incumbent can move
+- **L402 rationed fractional demand and genuinely equivalent ties**
+  - L405 equivalent demand split pro rata
+  - L405 larger equivalent demand gets its share
+  - L406 equivalent offers split pro rata
+  - L408 reversing input order changes no lease
+  - L410 budgets give no priority on a genuinely free offer
+  - L411 otherwise equivalent free guests split pro rata
+  - L413 partial placement is conserved
+  - L413 remaining demand counted once
+  - L415 count scaling creates no additional assignment rows
+  - L416 scaled equivalent allocation is still pro rata
+  - L420 decimal pro-rata quantities never exceed four physical homes
+  - L422 decimal allocations and residual demand conserve the source
+  - L428 incomparable ties rotate across months without enum entitlement
+- **L430 emergency crowding is explicit, suitable placements happen first**
+  - L431 smaller family home is emergency crowding
+  - L431 crowding still occupies one real door
+  - L432 emergency never bypasses adults-only rule
+  - L435 fixture adult softly prefers the family space
+  - L437 residual emergency reassignment preserves one normal placement
+  - L438 residual emergency reassignment places the large family
+  - L439 soft adult preference cannot strand a compatible family
+  - L440 adult moves to the compact normal door
+  - L441 large family uses the undersized family door explicitly
+  - L443 emergency reassignment is independent of input order
+  - L446 emergency does not evict a valid incumbent
+  - L447 incumbent's family door stays occupied by that incumbent
+  - L448 blocked family is counted when an incumbent cannot move
+  - L453 an incumbent's one-ULP remainder creates no extra normal mover
+  - L454 rounding residual eligibility never invents an incumbent or a door
 
 ## HousingDoorCheck.java - 20 labelled assertions
 

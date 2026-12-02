@@ -62,6 +62,8 @@ import java.nio.file.Path;
 public class DenominationCheck {
 
     static int fails = 0;
+    /** Retain the exact inputs that exposed the former monetary-key cutoff. */
+    private static final long FORMER_HOUSING_MONEY_GROUP_STEPS = 1_000_000_000L;
     static PrintStream out;
     static PrintStream quiet;
     /** Optional readers used only by the bounded held-stock finding. */
@@ -1298,7 +1300,7 @@ public class DenominationCheck {
         return result.leases().stream().filter(l->l.cell().equals(cell)&&(home==null||l.home().dwelling().equals(home))).mapToDouble(HousingChoice.Lease::households).sum();
     }
     static void housingOrderBandUnitEdges(){
-        double steps=HousingChoice.MONEY_GROUP_STEPS,a=1,b=1+2/steps;
+        double steps=FORMER_HOUSING_MONEY_GROUP_STEPS,a=1,b=1+2/steps;
         double[] units={1,10,100,1000,1e6};
         double[] budgetGap=new double[units.length],offerGap=new double[units.length];
         boolean budgetsSafe=true,claimsKept=true,booksKept=true;
@@ -1335,7 +1337,7 @@ public class DenominationCheck {
                 booksKept&=Math.abs(currentBudget.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+currentBudget.unplaced()-3)<=1e-12;
             }
         }
-        out.println("MODEL steps="+(long)steps+" A="+a+" B="+b+" rotations=48");
+        out.println("REGRESSION former money-band steps="+(long)steps+" A="+a+" B="+b+" rotations=48");
         for(int k=0;k<units.length;k++)out.println("unit="+units[k]+" maxBudgetServedGap="+budgetGap[k]+" maxPaidOfferGap="+offerGap[k]);
         out.println("budget witness "+budgetWitness);out.println("paid-offer witness "+offerWitness);
         double maxBudget=0,maxOffer=0;for(double gap:budgetGap)maxBudget=Math.max(maxBudget,gap);for(double gap:offerGap)maxOffer=Math.max(maxOffer,gap);
@@ -1399,7 +1401,7 @@ public class DenominationCheck {
                     studios.leases().stream().filter(l->l.home().dwelling().equals(homeKey)).mapToDouble(HousingChoice.Lease::count).sum()-.5));
 
             // Equal sums can lie on a grouping grid's boundary too; its origin cannot give either a priority.
-            double boundary=1+1.0/HousingChoice.MONEY_GROUP_STEPS;
+            double boundary=1+1.0/FORMER_HOUSING_MONEY_GROUP_STEPS;
             var atBoundary=HousingChoice.clear(java.util.List.of(
                     new HousingChoice.Demand("edge-a",1,1,0,false,0,false,Math.nextDown(boundary)/factor),
                     new HousingChoice.Demand("edge-b",1,1,0,false,0,false,Math.nextUp(boundary)/factor),

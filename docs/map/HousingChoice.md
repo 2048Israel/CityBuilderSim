@@ -1,4 +1,4 @@
-# HousingChoice.java - 488 lines · 36 methods · 13 constants · model
+# HousingChoice.java - 495 lines · 37 methods · 12 constants · model
 
 `ham/citybuildersim/HousingChoice.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -6,7 +6,7 @@
 > WHY (RES3): size-only packing hid premium vacancy and let an enum's first cell
 > win a rationed home. Residual paths maximize suitable placements before preferences.
 
-**Uses:** [FamilyModel](FamilyModel.md) (19), [HousingInventory](HousingInventory.md) (16)
+**Uses:** [FamilyModel](FamilyModel.md) (18), [HousingInventory](HousingInventory.md) (16)
 
 **Used by (15):** [DenominationCheck](DenominationCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [LongPlaytest](LongPlaytest.md), [MonetaryCheck](MonetaryCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [RealEstate](RealEstate.md), [Village1900Check](Village1900Check.md)
 
@@ -26,71 +26,72 @@
 | 36 | `HousingChoice.PERSONS_PER_ROOM` | `2` | The census line: the census of England and Wales called a home overcrowded past two persons a room (1891, and so to 1931), its rooms its bedrooms and a kitchen. |
 | 40 | `HousingChoice.QUALITY_PER_TIER` | `.20` | Each tier's extra preference for finish quality. |
 | 42 | `HousingChoice.GARDEN_AREA` | `100` | Outdoor square metres at which the family garden term saturates. |
-| 44 | `HousingChoice.MONEY_GROUP_STEPS` | `1_000_000_000L` | Adjacent money amounts within a billionth of the clearing's widest share a grouping identity, independently of unit. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 481 | `final int to, cost` |  |
-| 481 | `double left` |  |
-| 481 | `Edge reverse` |  |
+| 488 | `final int to, cost` |  |
+| 488 | `double left` |  |
+| 488 | `Edge reverse` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 10 | 479 | **type** `public final class HousingChoice` | A bounded household-cell to dwelling-class allocation, retaining valid leases first. |
+| 10 | 486 | **type** `public final class HousingChoice` | A bounded household-cell to dwelling-class allocation, retaining valid leases first. |
 | 11 | 1 | `private HousingChoice()` |  |
 | 38 | 1 | `public static int line(int bedrooms)` | The most people a door of so many bedrooms holds at the census line (H55 4, D90 6, H120 8). |
-| 45 | 5 | **type** `public record Demand(String key, double count, int size, int children, boolean retired, int tier, boolean y...` |  |
-| 47 | 1 | `{ ... }` _(in HousingChoice.Demand)_ |  |
-| 48 | 1 | `double targetArea()` _(in HousingChoice.Demand)_ |  |
-| 51 | 14 | **type** `public record Offer(HousingInventory.Key key, double count, int capacity, int bedrooms, double area, double...` | people is the most one household placed here may bring: a whole door's census line, or the line less who shares it. |
-| 54 | 5 | `{ ... }` _(in HousingChoice.Offer)_ |  |
-| 60 | 4 | `public Offer(HousingInventory.Key key, double count, int capacity, int bedrooms, double area, double quality, double garden, bo...` _(in HousingChoice.Offer)_ | A whole door, open to a household up to its census line. |
-| 66 | 7 | **type** `public record Funding(double full, double half, double sponsored)` | Contract quantities, independent of donated physical room and the cell's preference vector. |
-| 67 | 1 | `{ ... }` _(in HousingChoice.Funding)_ |  |
-| 68 | 1 | `public double households()` _(in HousingChoice.Funding)_ |  |
-| 69 | 1 | `public double doors()` _(in HousingChoice.Funding)_ |  |
-| 70 | 1 | `public Funding scale(double factor)` _(in HousingChoice.Funding)_ |  |
-| 71 | 1 | `public Funding plus(Funding other)` _(in HousingChoice.Funding)_ |  |
-| 74 | 12 | **type** `public record Lease(String cell, HousingInventory.Key home, double count, double bill, double households, F...` | count is occupied door-equivalents; funding preserves the actual contracts through coalescence and saves. |
-| 75 | 1 | `public Lease(String cell, HousingInventory.Key home, double count, double bill)` _(in HousingChoice.Lease)_ |  |
-| 76 | 7 | `{ ... }` _(in HousingChoice.Lease)_ |  |
-| 83 | 1 | `public Lease scale(double factor)` _(in HousingChoice.Lease)_ |  |
-| 84 | 1 | `public Lease plus(Lease other)` _(in HousingChoice.Lease)_ |  |
-| 86 | 2 | **type** `public record Result(List<Lease> leases, double kept, double suitable, double crowded, double unaffordable,...` |  |
-| 88 | 1 | `private static void quantity(double v)` |  |
-| 90 | 4 | `public static boolean suitable(Demand d, Offer o, boolean emergency)` | Crowding may pass the door's built capacity, never the census line its people bound carries. |
-| 95 | 1 | `public static boolean halves(Demand d, Offer o)` | Two of this household to a share stay within the door's census line. |
-| 96 | 1 | `public static boolean affordable(Demand d, Offer o)` |  |
-| 97 | 8 | `public static double score(Demand d, Offer o)` |  |
-| 106 | 3 | `public static Result clear(List<Demand> demands, List<Offer> offers, List<Lease> incumbents, int month)` | Equivalent nodes share their allocation pro rata; input order confers no priority. |
-| 110 | 3 | `public static Result clear(List<Demand> demands, List<Offer> offers, List<Lease> incumbents, int month, boolean emergency)` | Planning can reserve suitable homes without assuming emergency crowding in a new project. |
-| 114 | 51 | `public static Result clear(List<Demand> demands, List<Offer> offers, List<Lease> incumbents, int month, boolean emergency, Set<...` | sitting: the cells whose incumbents keep their doors whatever their budget, until they can be evicted (tenure). |
-| 170 | 40 | `private static Result retainAndClear(List<Demand> demands, List<Offer> offers, List<Lease> incumbents, int month, boolean emerg...` | Existing funded door shares precede new movers; their household quantity is not a whole-door quantity. |
-| 214 | 1 | **type** `private record Down(List<Lease> kept, double vacated, double vacatedExtra, double doors, double extra)` | What moveDown() left: the leases kept, with the movers' new ones; the doors the movers left and the households of theirs past those doors (two to a share); the doors they took and the households past those. |
-| 226 | 46 | `private static Down moveDown(Map<String, Demand> cells, Map<HousingInventory.Key, Offer> homes, List<Offer> offers, List<Lease>...` | MOVING DOWN (RES3c, 2026-11-26). |
-| 273 | 1 | **type** `private record DemandSignature(int size, int children, boolean retired, int tier, boolean young, long budge...` |  |
-| 274 | 1 | **type** `record Completion(List<Lease> leases, double moved)` |  |
-| 275 | 1 | **type** `private record ContractKey(String cell, HousingInventory.Key home)` |  |
-| 276 | 5 | `static List<Lease> coalesce(List<Lease> leases)` |  |
-| 282 | 58 | `static Completion completePaidExcess(List<Demand> demand, List<Offer> offers, List<Lease> old, int month)` | After all movers, keep old claims exact and move only paid-half excess to unused normal doors. |
-| 341 | 15 | `public static Result summarize(List<Demand> demand, List<Offer> offers, List<Lease> leases, double kept, double normal, double ...` | Books the outcome of internal emergency phases without clearing or pricing again. |
-| 356 | 1 | **type** `private record OfferSignature(int capacity, int bedrooms, double area, double quality, double garden, boole...` |  |
-| 358 | 14 | **type** `private record Grouping(double widest, double[] amounts, long[] bands, List<Demand> ds, List<Offer> os, dou...` | Only keys are rounded. |
-| 359 | 1 | `long money(double value)` _(in HousingChoice.Grouping)_ |  |
-| 360 | 1 | `boolean demandActive(int i)` _(in HousingChoice.Grouping)_ |  |
-| 361 | 5 | `DemandSignature demand(Demand d, boolean free)` _(in HousingChoice.Grouping)_ |  |
-| 366 | 5 | `OfferSignature offer(Offer o)` _(in HousingChoice.Grouping)_ |  |
-| 373 | 12 | `private static Grouping grouping(List<Demand> ds, List<Offer> os, double[] demand, double[] supply, boolean emergency)` | The same scale in allocation and completion; only live opposite nodes supply the hard boundaries. |
-| 386 | 1 | `private static double residual(double left, double source)` | A subtraction residue is measured against its original source, before it can create a graph node. |
-| 387 | 34 | `private static double allocate(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, int month, boolean ...` |  |
-| 427 | 54 | `private static double completeEmergency(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, double[][]...` | Complete the maximum normal matching through its residual paths. |
-| 481 | 1 | **type** `private static final class Edge` |  |
-| 481 | 1 | `Edge(int to, double left, int cost)` _(in HousingChoice.Edge)_ |  |
-| 482 | 4 | `private static long rotatedKey(String key, int month)` |  |
-| 486 | 1 | `private static Edge edge(List<List<Edge>> g, int u, int v, double cap)` |  |
-| 487 | 1 | `private static Edge costEdge(List<List<Edge>> g, int u, int v, double cap, int cost)` |  |
+| 43 | 5 | **type** `public record Demand(String key, double count, int size, int children, boolean retired, int tier, boolean y...` |  |
+| 45 | 1 | `{ ... }` _(in HousingChoice.Demand)_ |  |
+| 46 | 1 | `double targetArea()` _(in HousingChoice.Demand)_ |  |
+| 49 | 14 | **type** `public record Offer(HousingInventory.Key key, double count, int capacity, int bedrooms, double area, double...` | people is the most one household placed here may bring: a whole door's census line, or the line less who shares it. |
+| 52 | 5 | `{ ... }` _(in HousingChoice.Offer)_ |  |
+| 58 | 4 | `public Offer(HousingInventory.Key key, double count, int capacity, int bedrooms, double area, double quality, double garden, bo...` _(in HousingChoice.Offer)_ | A whole door, open to a household up to its census line. |
+| 64 | 7 | **type** `public record Funding(double full, double half, double sponsored)` | Contract quantities, independent of donated physical room and the cell's preference vector. |
+| 65 | 1 | `{ ... }` _(in HousingChoice.Funding)_ |  |
+| 66 | 1 | `public double households()` _(in HousingChoice.Funding)_ |  |
+| 67 | 1 | `public double doors()` _(in HousingChoice.Funding)_ |  |
+| 68 | 1 | `public Funding scale(double factor)` _(in HousingChoice.Funding)_ |  |
+| 69 | 1 | `public Funding plus(Funding other)` _(in HousingChoice.Funding)_ |  |
+| 72 | 12 | **type** `public record Lease(String cell, HousingInventory.Key home, double count, double bill, double households, F...` | count is occupied door-equivalents; funding preserves the actual contracts through coalescence and saves. |
+| 73 | 1 | `public Lease(String cell, HousingInventory.Key home, double count, double bill)` _(in HousingChoice.Lease)_ |  |
+| 74 | 7 | `{ ... }` _(in HousingChoice.Lease)_ |  |
+| 81 | 1 | `public Lease scale(double factor)` _(in HousingChoice.Lease)_ |  |
+| 82 | 1 | `public Lease plus(Lease other)` _(in HousingChoice.Lease)_ |  |
+| 84 | 2 | **type** `public record Result(List<Lease> leases, double kept, double suitable, double crowded, double unaffordable,...` |  |
+| 86 | 1 | `private static void quantity(double v)` |  |
+| 88 | 4 | `public static boolean suitable(Demand d, Offer o, boolean emergency)` | Crowding may pass the door's built capacity, never the census line its people bound carries. |
+| 93 | 1 | `public static boolean halves(Demand d, Offer o)` | Two of this household to a share stay within the door's census line. |
+| 94 | 1 | `public static boolean affordable(Demand d, Offer o)` |  |
+| 95 | 8 | `public static double score(Demand d, Offer o)` |  |
+| 104 | 3 | `public static Result clear(List<Demand> demands, List<Offer> offers, List<Lease> incumbents, int month)` | Equivalent nodes share their allocation pro rata; input order confers no priority. |
+| 108 | 3 | `public static Result clear(List<Demand> demands, List<Offer> offers, List<Lease> incumbents, int month, boolean emergency)` | Planning can reserve suitable homes without assuming emergency crowding in a new project. |
+| 112 | 51 | `public static Result clear(List<Demand> demands, List<Offer> offers, List<Lease> incumbents, int month, boolean emergency, Set<...` | sitting: the cells whose incumbents keep their doors whatever their budget, until they can be evicted (tenure). |
+| 168 | 40 | `private static Result retainAndClear(List<Demand> demands, List<Offer> offers, List<Lease> incumbents, int month, boolean emerg...` | Existing funded door shares precede new movers; their household quantity is not a whole-door quantity. |
+| 212 | 1 | **type** `private record Down(List<Lease> kept, double vacated, double vacatedExtra, double doors, double extra)` | What moveDown() left: the leases kept, with the movers' new ones; the doors the movers left and the households of theirs past those doors (two to a share); the doors they took and the households past those. |
+| 224 | 46 | `private static Down moveDown(Map<String, Demand> cells, Map<HousingInventory.Key, Offer> homes, List<Offer> offers, List<Lease>...` | MOVING DOWN (RES3c, 2026-11-26). |
+| 272 | 4 | **type** `private record PreferenceKey(int[] ranks)` | Preference arrays are built once before pooling; -1 denotes an unavailable edge. |
+| 273 | 1 | `public boolean equals(Object other)` _(in HousingChoice.PreferenceKey)_ |  |
+| 274 | 1 | `public int hashCode()` _(in HousingChoice.PreferenceKey)_ |  |
+| 276 | 1 | **type** `private record DemandSignature(int size, int children, boolean retired, int tier, boolean young, Preference...` |  |
+| 277 | 1 | **type** `record Completion(List<Lease> leases, double moved)` |  |
+| 278 | 1 | **type** `private record ContractKey(String cell, HousingInventory.Key home)` |  |
+| 279 | 5 | `static List<Lease> coalesce(List<Lease> leases)` |  |
+| 285 | 58 | `static Completion completePaidExcess(List<Demand> demand, List<Offer> offers, List<Lease> old, int month)` | After all movers, keep old claims exact and move only paid-half excess to unused normal doors. |
+| 344 | 15 | `public static Result summarize(List<Demand> demand, List<Offer> offers, List<Lease> leases, double kept, double normal, double ...` | Books the outcome of internal emergency phases without clearing or pricing again. |
+| 359 | 1 | **type** `private record OfferSignature(int capacity, int bedrooms, double area, double quality, double garden, boole...` |  |
+| 361 | 12 | **type** `private record Grouping(List<Demand> ds, List<Offer> os, int[][] preferences, double[] activeDemand, double...` | Physical attributes and the complete eligible preference order define a group's actual choices. |
+| 362 | 1 | `boolean demandActive(int i)` _(in HousingChoice.Grouping)_ |  |
+| 363 | 4 | `DemandSignature demand(int i)` _(in HousingChoice.Grouping)_ |  |
+| 367 | 5 | `OfferSignature offer(int j)` _(in HousingChoice.Grouping)_ |  |
+| 374 | 21 | `private static Grouping grouping(List<Demand> ds, List<Offer> os, double[] demand, double[] supply, boolean emergency)` | Ordinal utility, including ties and exact affordability, is independent of a nominal money key. |
+| 396 | 1 | `private static double residual(double left, double source)` | A subtraction residue is measured against its original source, before it can create a graph node. |
+| 397 | 33 | `private static double allocate(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, int month, boolean ...` |  |
+| 436 | 52 | `private static double completeEmergency(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, double[][]...` | Complete the maximum normal matching through its residual paths. |
+| 488 | 1 | **type** `private static final class Edge` |  |
+| 488 | 1 | `Edge(int to, double left, int cost)` _(in HousingChoice.Edge)_ |  |
+| 489 | 4 | `private static long rotatedKey(String key, int month)` |  |
+| 493 | 1 | `private static Edge edge(List<List<Edge>> g, int u, int v, double cap)` |  |
+| 494 | 1 | `private static Edge costEdge(List<List<Edge>> g, int u, int v, double cap, int cost)` |  |
 

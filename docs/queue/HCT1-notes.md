@@ -16,13 +16,13 @@ rotated cell key determines its position. A final-bit split can therefore move
 an entire group. The emergency doubling still includes a vacant paid half where
 `n > 0`, even when the vacancy is a subtraction residue.
 
-- ★ Use one common money scale for both matching passes: the widest budget,
-  rent or recurring cost in that clearing. Group adjacent catalog amounts within
-  its billionth, so changing the unit cannot split an equivalent amount at a
-  fixed grid's origin.
-  These are grouping keys only: actual budgets, asks, bills and quantities stay
-  as supplied. Preserve each member's exact hard affordability adjacency when
-  grouping, so a rounded key cannot fund a home the household cannot pay for.
+- ★ Both matching passes group by physical attributes, exact eligible edges
+  and the complete ordinal preference profile, including ties. Demand keys use
+  a row and offer keys a column of the same profile. The graph consumes utility
+  only as an ordering, so these are the actual equivalent choices. Nominal money
+  is no longer an identity. A common monetary scale was tried and rejected:
+  the caused 48-rotation fixture below exposes its own unit-dependent boundary.
+  Actual score, budgets, asks, bills and quantities remain unchanged.
 - ★ Emergency graph membership uses `FamilyModel.packingRounding` against the
   original source quantity, including the five-to-one group's source and later
   doubling guests. A subtraction residue represents nobody; retaining it as a
@@ -296,9 +296,18 @@ Main 0.9.249 (`62a04e49b`, UX7) is merged at `e193675d9`, source unaffected;
 generated indexes will be regenerated. The orchestrator reserves the box for
 SFP1 until about 23:20. One named laptop check at a time uses temporary stricter
 admission guards: Get-Counter below 80% before Maven and every top-level Java,
-plus the same bound before AllChecks starts each child. These edits are confined
-to the helper checkout and restored in `finally`; original bytes and owned PID
+plus the same bound before AllChecks starts each child. These temporary edits
+are restored in `finally` in the checkout running each check; original bytes and owned PID
 recovery are also saved in its `target/HCT1-admission-*` files. None is shipped.
+
+The preference-profile model's fast check passes (compile 83 seconds, maps
+regenerated, Stale zero firm findings, 223 soft). Its full HousingChoiceCheck
+passes, including the new normal-demand, paid-door, host-room and later-guest
+sections. The named DenominationCheck completes with three direct failures:
+the incompatible-family studio, rent-sum and recurring-sum cases each move .5
+door. Exact raw score ties are themselves unstable in the last bit after a unit
+change; the profile must resolve utility arithmetic's rounding too. Five older
+decade assertions remain red. This intermediate candidate is not ready.
 
 ## For the manual
 
