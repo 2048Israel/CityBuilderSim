@@ -529,6 +529,24 @@ assertions remain pending. Root's original selected call is still active
 and its outer deadline remains 22:09; audit actual completed coverage if
 that deadline cuts it, rather than claim an incomplete suite green.
 
+At 21:50:47 UX7's gate preempted UI attempt 01. The boxed caller returned
+9, with no local harness launched; its fallback text is an announcement,
+not evidence that a laptop JVM ran. The supported worker exits before
+returning native logs on preemption and deletes that remote run, so none
+of the 17 native outcomes can be certified. All AU/SFP/Partners outcomes
+from this attempt remain unknown. Source hashes are unchanged and local
+fast remains 0. The helper reaped every owned job and preserved the attempt
+and `NO-NATIVE-RESULTS.txt`; it did not silently replay or mark it green.
+
+★ Retry the unproven work in smaller boxed calls to retain completed
+evidence between preemptions. The original native call still runs under
+80 and reaches its existing outer deadline at 22:09. A bounded audit will
+identify actual fresh complete/unrun names and source applicability before
+the remaining calls are chosen. One scheduling-block mail asks the
+orchestrator for an unpreempted window after UX7; without it, normal boxed
+availability waits/retries continue. No local harness, law weakening,
+timer change, source mend or readiness claim is used to resolve this.
+
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
