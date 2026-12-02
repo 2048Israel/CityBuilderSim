@@ -4,7 +4,81 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current validation (main 0.9.255, native proof still required)
+## Current validation (main 0.9.256, six named checks complete)
+
+CRL2 main `2323f9252` (0.9.256) is merged at `769539226` before either
+comparison. SAVE_FORMAT and OLDEST_LOADABLE_FORMAT remain main's68; HCT1
+adds no saved field. Two generated-index conflicts use HCT1's versions and
+the named checks regenerate them. The old comparison is the same merged
+tree and permanent HousingChoiceCheck, with only HousingMarket replaced by
+the exact unobserved7f6 blob. Its private check routing alone temporarily
+disables the under-five-second laptop optimization for the explicitly
+reserved box; memory/reservation/gate guards remain and routing restores.
+
+**Actual old result:21 existing phase assertions red,2023 native assertions
+green.** Twelve reds are the exact rejected split-host control; nine are the
+additional35 normal-host/clipped-guest/mixed-stage controls. All other old
+sections pass. **Actual repaired result:16/16 exact phase,35/35 additional
+controls and2023/2023 native assertions green, with zero failures anywhere.**
+Both runs write fresh native format68 scratch saves, load them through the
+catalogue-aware Game path, and continue the same live/loaded city. This is
+not a native old-red proof: the478-month search found zero rejected pools;
+the nearest q was1003.9002699440202 and5028.993112971267 times the bound.
+The old-red proof remains at phase level, and the native section proves
+that the real city carries on. REV-HCT1 judges that combination.
+
+All six repaired named calls finish on the reserved box: HousingChoice0,
+Denomination3 (only known reds), HousingMarket0, HomeMarket0, SaveFile0 and
+Parking0. The five-call controller's actual combined exit is3, with each
+completed caller frozen separately; no NEW failure or exception occurs.
+HousingMarket has1816passes (8.8s), Home1468checks (11.1s), Save2101passes
+(53.9s), Parking614passes (8.5s); Denomination has1192passes and seven known
+failures (23.0s). The explicit final fast passes, compile6s,
+Stale0firm/223soft, root28432 reaped0; all temporary tool edits restore.
+
+All12 mandatory denomination labels appear once and pass: card3 gaps
+1.0e-15/1.4e-16/1.0e-15; second-year output/annual/rent/FX/bank
+1e-16/2e-16/2e-15/6e-16/1e-16; moved-price4 gaps
+4.5e-16/1.3e-16/1.6e-16/3.5e-16. The seven older decade gaps repeat on
+main256 at1.77e-8/2.76e-8/2.47e-9/3.69e-8/2.89e-7/4.49e-7/8.24e-8
+(output/annual/rent/price/FX/treasury/bank), still red against unchanged1e-9;
+HCT2 keeps their exact rows. People/till/debt pass. SaveFile's39 FRW1
+assertions remain green, including actual one-ULP m23 dust, both readers'
+five exact aggregates, and m24/m25 continuation audits. Format/floor68's
+new tests pass too. No conservation, money or save guard changes in this delta.
+
+Both native runs produce month4 groups .0698544393038251 and
+.03709219791670606 in newly created sponsored targets:12completed houses,
+28sites, physical12/funded12.000000000000004, hosted5.248501151376094/
+sponsored5.248501151376093, exact census17.248501151376097 and rent
+.6684978610841754. After native load, saved contracts/titles/positions,
+family/cohort/balance/afterFixed arrays agree. Month5 live and loaded have
+physical/funded15.999999999999996, census22.99115828501367 versus
+22.99115828501368 and rent.9009728593408249; hard packing/cent laws and
+both audits pass, post-audit drift0. Actual next-month owner bills, paid,
+unpaid and all per-cell bill caches agree too.
+
+The old receipt is `target/HCT1-native-old-main256-kept`; repaired receipts
+are frozen per named call under `target/HCT1-native-named-main256-kept`.
+The source pair is merged `769539226` and main `2323f9252`; the HM old/new
+SHA256 values are `ddac57a2ffc2deb127c30bcd3e783187ffa7021086ba43c1e29ff65b15466436`
+and `ceb14181c09b64e1b966e66413eb2682fd90dfeb452f156664079fbce259bc9e`.
+The kept v4 diagnostic saves predate CRL2's floor raise; they are evidence
+of their named earlier model, not format68 replay inputs.
+
+The first comparison wrapper failed before any JVM because its generated
+launcher used the parent rather than the selected worktree's path; absolute
+paths correct that. An early attempt to freeze HCC's log also refuses before
+its caller-exit line exists; it is frozen after actual exit0. Neither changes
+the source, an assertion, or the actual box harness result. The remaining
+five checks run sequentially in one controller and freeze each only after
+its completed call. No helper starts a JVM or changes these results.
+This is the explicitly authorized named validation of the proof delta,
+not a new execution of the full earlier53-name pick. The provisional marker
+stays for REV-HCT1; stranger SHIP, the80-game ensemble and publication remain
+pending. No dry-run or ensemble acceptance is claimed from these named runs.
+
+## Previous validation (main 0.9.255, native proof preparation)
 
 At13:00 REV-HCT1 accepts the source repair on `d192f95c6` and finds no
 further source defect, but returns MENDS for one proof P1. The strict phase
