@@ -7,7 +7,7 @@ Requirement: QUEUE WM2 and WM1 notes, sections 1–8.
 
 The Eurosystem revalues collateral daily; when the value after haircuts no
 longer covers outstanding credit, it calls the margin that day. Civic Ledger's
-monthly step should therefore call a fall in month m during month m.
+monthly foreign settle should therefore call a foreign reprice in month m during m.
 Sources: [ECB collateral manual, sections 11.1–11.4](https://www.ecb.europa.eu/pub/pdf/other/ecb.collateralmanagementeurosystemcreditoperations_202603.en.pdf),
 [monetary-policy guideline, Article 140](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014O0060-20250616).
 The model already permits an unpayable call to remain owed; this batch changes
@@ -21,16 +21,42 @@ bit equality concerns every foreign/city-edge component: a window repayment
 is domestic monetary destruction, so its MONEY line must change, while it
 cannot change what the currency read as the month's balance of payments.
 
-The independent mechanism trace is delegated to WM2-mechanism in a detached
-worktree. Builder keeps placement, diff review, records, checks and commits.
+★ Place the extra settle after `handOnExpectations()`: foreign revaluation and
+solvency, then the CPI's first-rate flip and the expectation-driven curve, have
+all run. Keep `bank.settleForeignFunding()` out of it: it would create a new
+foreign borrowing after the currency consumed its audit. No second interest
+bill and no second call to `foreign.takeMonth()`.
+
+★ Preserve the separate callable-history control. `recordMonth()` later adds
+the rate's rounded point to history and can move a callable's collateral.
+WM2's queued scope is the foreign settle; this distinct later reprice remains
+judged under WM1's own-settle law and called at the next settle. No history
+preview or ordering change is introduced or claimed by this batch.
+
+★ Retain `ownersWipedAbroadThisMonth` until both strikes have read it. Clearing
+it after the first would lose a resolution's foreign valuation in the second.
+
+The mechanism trace was delegated to a foreground helper after the MemWatch
+request stayed queued; the request later started, and that helper was narrowed
+to a read-only diff/fixture review. Neither ran a JVM. Builder keeps placement,
+diff review, records, checks and commits.
 
 ## Checks
 
-Initial `--fast` and main reproduction are in progress. No conservation,
-money, save, or Kept assertion is weakened. Data paths point to main's
+Initial `--fast`: exit 0, compile 78 s, maps, Stale and tree green.
+Main model `62a04e49b`, regression harness `1efffdca0`: all old BankRulesCheck
+assertions green, exactly the three new WM2 timing assertions red. In the
+unchanged peg fixture, month **6** closes after two settles with principal
+**1037.849299754513**, repriced cap **389.766393787152**, deferred **0**.
+Month **7** first opens on that principal against **384.958503477494** and
+repays **652.890796277019**, deferring **0**. One month-6 measure:
+**0.113485 s**. The runner used the laptop (box occupied by DM5), 76% committed;
+logs `target/WM2-main-red.txt`, `target/checks/BankRulesCheck.log`.
+
+No conservation, money, save, or Kept assertion is weakened. Data paths point to main's
 earth-2.bin and world-1.bin; fixtures use scratch folders.
 
 ## For the manual
 
-The central bank calls a shortfall in eligible collateral in the month the
-collateral falls. If reserves cannot repay it, the unpaid amount remains owed.
+The central bank calls a shortfall caused by the month's foreign repricing in
+that month. If reserves cannot repay it, the unpaid amount remains owed.

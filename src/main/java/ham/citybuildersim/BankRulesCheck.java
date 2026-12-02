@@ -10,8 +10,8 @@ import java.nio.file.Path;
  * WHY (CBK3): a capital-only equity desk could be financed without limit at
  * the window. Numbered sections cause collateral, funding and credit limits;
  * the optional evidence run plays a second copy of the supplied autosave.
- * Sections 3f to 3h (WM1): a collateral repriced after the month's last settle
- * is no loan past it, and the next settle proves the call was met or owed.
+ * Sections 3f to 3i (WM1/WM2): a collateral reprice is no unlawful loan;
+ * foreign repricing is called that month, with each call proved met or owed.
  */
 public final class BankRulesCheck {
     static int fails;
@@ -869,7 +869,7 @@ public final class BankRulesCheck {
         out.printf("   %s, m%d: struck at $%,.6fk under $%,.6fk, the collateral $%,.6fk at the close%n",
                 name, g.getMonth(), struck.closed(), struck.cap(), repriced);
         check(name + ": fixture: the month settled twice, the last time at the cap, with nothing owed past it",
-                watch.settles.size() == 2 && window > 0 && struck.closed() == window && struck.cap() == window && struck.deferred() == 0);
+                  watch.settles.size() == 3 && window > 0 && struck.closed() == window && struck.cap() == window && struck.deferred() == 0);
         check(name + ": fixture: it happened after that settle, and the window now stands over the cap", r.happened().getAsBoolean()
                 && window > repriced + MoneyAudit.CENT);
         r.undo().run();
@@ -890,7 +890,7 @@ public final class BankRulesCheck {
         out.printf("   ...m%d: opened on $%,.6fk under $%,.6fk, repaid $%,.6fk, owed $%,.6fk, reserves left $%,.6fk%n",
                 g.getMonth(), call.opened(), call.cap(), call.paid(), call.deferred(), call.reservesLeft());
         check(name + ": fixture: the next month's first settle opens on that window, the collateral still short of it",
-                watch.settles.size() == 2 && call.opened() == window && call.shortfall() > MoneyAudit.CENT && cb.getWindowInterestDue() == 0);
+                  watch.settles.size() == 3 && call.opened() == window && call.shortfall() > MoneyAudit.CENT && cb.getWindowInterestDue() == 0);
         check(name + ": what it repaid or left owed is the shortfall, to the cent",
                 Math.abs(call.paid() + call.deferred() - call.shortfall()) <= MoneyAudit.CENT);
         check(name + ": ...and what it leaves lent fits the new cap", call.window() <= call.cap() + MoneyAudit.CENT);
@@ -900,21 +900,19 @@ public final class BankRulesCheck {
         int calls = LongPlaytest.windowCalls, owed = LongPlaytest.windowCallsOwed;
         double called = LongPlaytest.windowCalled, paid = LongPlaytest.windowCallsPaid, left = LongPlaytest.windowCallsLeft;
         LongPlaytest.WindowWatch.Settle later = watch.last();
-        double laterShort = later.shortfall() > later.cent() ? later.shortfall() : 0;
+        double totalShort = watch.settles.stream().filter(s -> s.shortfall() > s.cent()).mapToDouble(s -> s.shortfall()).sum();
+        long totalCalls = watch.settles.stream().filter(s -> s.shortfall() > s.cent()).count();
         check(name + ": the audit proves the call and flags nothing", auditOf(g).isEmpty());
         check(name + ": ...and counts it: called, repaid and left owed",
-                LongPlaytest.windowCalls == calls + (laterShort > 0 ? 2 : 1) && (LongPlaytest.windowCallsOwed > owed) == (reservesLeft < 1)
-                        && Math.abs(LongPlaytest.windowCalled - called - call.shortfall() - laterShort) <= MoneyAudit.CENT
+                  LongPlaytest.windowCalls == calls + totalCalls && (LongPlaytest.windowCallsOwed > owed) == (reservesLeft < 1)
+                          && Math.abs(LongPlaytest.windowCalled - called - totalShort) <= MoneyAudit.CENT
                         && Math.abs(LongPlaytest.windowCalled - called - (LongPlaytest.windowCallsPaid - paid)
                         - (LongPlaytest.windowCallsLeft - left)) <= MoneyAudit.CENT);
         g.settleProbeForTest = null;
     }
 
     static void repricedWindowLaw() {
-        out.println("--- 3f. a collateral repriced after the month's last settle: judged at its settle, called at the next ---");
-        repricedThenCalled(pegBreak("wm1-peg"), 1);
-        repricedThenCalled(pegBreak("wm1-peg-owed"), .4);
-        repricedThenCalled(dollarsRevalued("wm1-dollars"), 1);
+        out.println("--- 3f. the history's later callable reprice: judged at its settle, called at the next ---");
         repricedThenCalled(rateRise("wm1-rate"), 1);
     }
 
@@ -1202,32 +1200,104 @@ public final class BankRulesCheck {
         r.city().settleProbeForTest = null;
     }
 
-    /** WM2: the very month the peg breaks must make its collateral call. */
-    static void sameMonthCallLaw() {
-        out.println("--- 3i. the same-month margin call (WM2) ---");
-        Repricing r = pegBreak("wm2-same-month");
+    /** Reads the audit the currency consumed, at the opening of the third settle. */
+    static final class SameMonthWatch extends LongPlaytest.WindowWatch {
+        final Game city;
+        MoneyAudit.Result beforeCall;
+        MoneyAudit.Households householdsBeforeCall;
+        int opened;
+
+        SameMonthWatch(Game city) { super(city); this.city = city; }
+
+        @Override public void settle(boolean closed) {
+            if (!closed && ++opened == 3) {
+                beforeCall = city.getLastMoneyAudit();
+                householdsBeforeCall = city.getLastHouseholdsAudit();
+            }
+            super.settle(closed);
+        }
+    }
+
+    /** Every foreign component, including both gross sides: net equality cannot hide a new edge flow. */
+    static double[] cityEdge(MoneyAudit.Result a) {
+        return new double[] { a.tradeIn, a.tradeOut, a.incomeIn, a.incomeOut, a.financialIn, a.financialOut,
+                a.valuationIn, a.valuationOut, a.reserveIn, a.reserveOut, a.tradeBalance(), a.incomeBalance(),
+                a.currentAccount(), a.financialAccount(), a.valuationChange(), a.foreignBalance(),
+                a.foreignIn(), a.foreignOut(), a.reserveChange() };
+    }
+
+    /** The fall is caused by the same WM1 fixtures; no cap or collateral is mocked. */
+    static void sameMonthRepriced(Repricing r, boolean shortReserves) {
         Game g = r.city();
-        LongPlaytest.WindowWatch watch = LongPlaytest.WindowWatch.of(g);
+        CentralBank cb = g.getCentralBank();
+        Bank b = g.getBank();
+        SameMonthWatch watch = new SameMonthWatch(g);
+        cb.windowProbeForTest = watch;
+        // Spend reserves between presses, as WM1's owed-call fixture did.
+        // The next month opens on this genuine shortage, without an unbooked
+        // reserve mutation between its two audit strikes.
+        if (shortReserves) cb.chargeAdvances(cb.getReserves() - .1 * cb.getAdvancesToBank());
         r.cause().run();
         long began = System.nanoTime();
         month(g);
         double seconds = (System.nanoTime() - began) / 1e9;
         int fell = g.getMonth();
-        double held = g.getCentralBank().getAdvancesToBank();
-        double cap = g.getBank().windowCreditLimit();
-        out.printf("   m%d: %d settles, held %.12f, cap %.12f, deferred %.12f; month %.6fs%n",
-                fell, watch.settles.size(), held, cap, g.getCentralBank().getWindowDeferred(), seconds);
-        check("WM2 fixture: the vault broke the peg in this month", r.happened().getAsBoolean());
+        double held = cb.getAdvancesToBank(), cap = b.windowCreditLimit();
+        String name = r.name() + (shortReserves ? ", reserves short" : "");
+        out.printf("   %s, m%d: %d settles, held %.12f, cap %.12f, deferred %.12f; month %.6fs%n",
+                name, fell, watch.settles.size(), held, cap, cb.getWindowDeferred(), seconds);
+        check(name + ": fixture: the foreign reprice happened in this month", r.happened().getAsBoolean());
         check("WM2: the reprice has a third settle in the same month", watch.settles.size() == 3);
         check("WM2: the month's funded window fits its repriced collateral",
-                held - g.getCentralBank().getWindowDeferred() <= cap + MoneyAudit.CENT);
+                held - cb.getWindowDeferred() <= cap + MoneyAudit.CENT);
+        if (watch.settles.size() == 3) {
+            var struck = watch.settles.get(1);
+            var call = watch.last();
+            out.printf("   called in m%d: opened %.12f, cap %.12f, repaid %.12f, owed %.12f%n",
+                    fell, call.opened(), call.cap(), call.paid(), call.deferred());
+            check(name + ": fixture: the second settle lent at its cap, before this fall",
+                    struck.closed() > 0 && sameBits(struck.closed(), struck.cap()) && struck.deferred() == 0
+                            && call.shortfall() > MoneyAudit.CENT);
+            r.undo().run();
+            double without = b.windowCreditLimit();
+            r.redo().run();
+            check(name + ": undone alone, the cause restores the earlier cap to the bit",
+                    sameBits(without, struck.cap()) && sameBits(b.windowCreditLimit(), cap));
+            check(name + ": the same-month shortfall is met or owed to the cent",
+                    Math.abs(call.paid() + call.deferred() - call.shortfall()) <= MoneyAudit.CENT);
+            check(name + ": reserves pay what they can, and the remainder stays owed",
+                    shortReserves ? call.paid() > 0 && call.deferred() > MoneyAudit.CENT && call.reservesLeft() == 0
+                            : call.paid() > 0 && call.deferred() == 0);
+            MoneyAudit.Result after = g.getLastMoneyAudit();
+            check(name + ": the second strike crosses no city edge, every gross and net figure to the bit",
+                    watch.beforeCall != null && java.util.Arrays.equals(cityEdge(watch.beforeCall), cityEdge(after)));
+            check(name + ": the second strike records the repayment as domestic money destroyed",
+                    watch.beforeCall != after && Math.abs(after.moneyOut - watch.beforeCall.moneyOut - call.paid()) <= MoneyAudit.CENT
+                            && sameBits(after.moneyIn, watch.beforeCall.moneyIn));
+            check(name + ": households' two sides are unchanged to the bit",
+                    sameBits(after.toHouseholds, watch.beforeCall.toHouseholds)
+                            && sameBits(after.fromHouseholds, watch.beforeCall.fromHouseholds)
+                            && sameBits(g.getLastHouseholdsAudit().residual, watch.householdsBeforeCall.residual));
+            check(name + ": money, bank and central bank conserve to the cent",
+                    Math.abs(after.residual) <= MoneyAudit.CENT && Math.abs(b.sheetResidual()) <= MoneyAudit.CENT
+                            && Math.abs(cb.totalAssets() - cb.totalLiabilities() - cb.sheet(CentralBank.Sheet.EQUITY)) <= MoneyAudit.CENT);
+            check(name + ": every observed settle is lawful", auditOf(g).isEmpty());
+        }
         month(g);
         var next = watch.settles.get(0);
         out.printf("   m%d: next opening %.12f, cap %.12f, repaid %.12f, owed %.12f%n",
                 g.getMonth(), next.opened(), next.cap(), next.paid(), next.deferred());
-        check("WM2: the next month does not first call last month's excess",
-                next.opened() <= next.cap() + MoneyAudit.CENT);
+        check("WM2: the next month opens on the window this month's call left",
+                sameBits(next.opened(), held));
+        check(name + ": both months' money is exact", moneyExact(g));
         g.settleProbeForTest = null;
+    }
+
+    static void sameMonthCallLaw() {
+        out.println("--- 3i. the same-month margin call (WM2) ---");
+        sameMonthRepriced(pegBreak("wm2-same-month"), false);
+        sameMonthRepriced(pegBreak("wm2-same-month-owed"), true);
+        sameMonthRepriced(dollarsRevalued("wm2-same-month-dollars"), false);
     }
 
     public static void main(String[] args) throws Exception {
