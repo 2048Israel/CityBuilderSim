@@ -219,6 +219,16 @@ public final class HousingChoiceCheck {
                 near("every guest is placed or remains counted",placed.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+placed.unplaced(),3+occupied);
             }
             near("one ULP of a paid door cannot change either free guest's share",gap,0);
+            double cityStock=Math.scalb(1d,20),cityOccupied=Math.nextDown(cityStock);
+            var cityHome=new HousingChoice.Offer(new HousingInventory.Key(900,"city-full"),cityStock,4,1,70,1,0,false,10,0);
+            var cityClaim=new HousingChoice.Lease("city-resident",cityHome.key(),cityOccupied,10*cityOccupied);
+            var cityDemands=List.of(d("city-resident",cityOccupied,4,0,0,10),d("city-guest",4,1,0,0,10));
+            var cityResult=doubleGuests(game,cityDemands,List.of(cityHome),List.of(cityClaim),cityOccupied+4);
+            check("a metropolis's positive paid vacancy is inside its original stock's packing bound",
+                    cityStock>cityOccupied&&cityStock-cityOccupied<=FamilyModel.packingRounding(cityStock));
+            check("a paid stock residue creates exactly no new guest lease",cityResult.leases().stream().noneMatch(l->l.cell().equals("city-guest")));
+            check("the scaled incumbent keeps its household and rent bits",cityResult.leases().stream()
+                    .anyMatch(l->l.cell().equals("city-resident")&&l.households()==cityOccupied&&l.bill()==10*cityOccupied));
             var host=o("host",1,2,40,1,0,false,10);
             var lease=List.of(new HousingChoice.Lease("host",host.key(),1,10));
             var original=List.of(d("host",1,1,0,0,10),d("family",1,1,0,0,0),d("rival",1,1,0,1,0));

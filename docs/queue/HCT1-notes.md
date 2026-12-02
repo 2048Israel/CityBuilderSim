@@ -35,6 +35,33 @@ the bounded observed full DenominationCheck starts in the helper checkout with
 64.91% committed, parent PID 4524/Bash 1227891. No outside cause is claimed until
 that actual run is read.
 
+The actual observer's 1,253 non-trace lines match the anchored parent log
+byte for byte. It stops at m151 on a 1.586e-12 emergency-sharing flow difference
+which exactly equals the incoming need difference: an observation false positive,
+not matching amplification. Through that point used graph/order differences
+are not seen; unused forecast dust nodes alone do not establish a cause. A
+second diagnostic now covers the complete comparison, pairs by call site,
+bounds flow changes by incoming quantity differences, and captures returned
+metrics and lease presence. Its production source strips exactly to b824fbf37.
+
+Current selected results: HousingChoiceCheck and PriceLevelCheck green;
+MonetaryCheck has one rent-led single-city floor-transmission pin (pooled law,
+sign, physical-shortage and timing laws green); KeptCheck has one unchanged
+book-panel draw creating a node. Neither has an exemption yet. The remaining
+sequence stops at that boundary for the extended diagnosis.
+
+The first reader's workspace-routing network failure required stopping that
+owned session through MemWatch's PID-checked stop. Its sole replacement is a
+read-only Opus/xhigh helper in hct1-read, with no JVM permission. No model or
+check law is changed by either observer.
+
+The additional paid-door fixture uses 2^20 doors and nextDown occupancy: the
+positive vacancy is within packingRounding(original stock), but large enough
+not to be concealed by a tiny-flow cutoff. Full HousingChoiceCheck passes,
+including exact absence of a new guest lease and exact incumbent HH/rent bits.
+Its reported 719-second compile includes memory admission waiting; the run
+eventually starts at 75%. The old-n-only mutation is prepared separately.
+
 ## Finding and calls
 
 Reality first: a currency reform changes the unit on the money axis. It changes
