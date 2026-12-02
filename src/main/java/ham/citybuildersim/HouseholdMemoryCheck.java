@@ -104,6 +104,8 @@ public class HouseholdMemoryCheck {
                     : share > 0 ? Math.max(0, pool[b]) / share : 0;
         }
         FamilyModel f = new FamilyModel();
+        // The memory's builder places the pool's children first since ORB1 (FamilyModel.placePool()), so its answer is built so too.
+        f.placePoolFirst(true);
         f.rebuild(staged(kids[0], kids[1], kids[2], Math.max(0, pool[3]), g == AdultStage.YOUNG ? Math.max(0, pool[3]) : 0), jobs);
         return f;
     }

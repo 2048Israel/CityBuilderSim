@@ -728,8 +728,8 @@ public class OutsideCheck {
             HouseholdAccounts books = g.getHouseholds();
             check("the closing month pays the EI of the pool it opened with",
                     e.getEiBenefits(), beforeClosing, 1e-9);
-            check("...and the out of work are credited that figure, the same month",
-                    books.getRowBenefits(HouseholdAccounts.UNEMPLOYED), e.getEiBenefits(), 1e-9);
+            check("...and the out of work are credited that figure, the same month (on their own row and at their families' tables)",
+                    outOfWorkCredited(books), e.getEiBenefits(), 1e-9);
             double struck = u.getBenefitsPaid();
             assertTrue("fixture: the closing moved the bill, so a month's lag would show",
                     struck > beforeClosing + 1e-6);
@@ -739,7 +739,7 @@ public class OutsideCheck {
             check("the month after pays the bill the closing struck",
                     e.getEiBenefits(), struck, 1e-9);
             check("...and the out of work are credited it in the month it is paid",
-                    books.getRowBenefits(HouseholdAccounts.UNEMPLOYED), struck, 1e-9);
+                    outOfWorkCredited(books), struck, 1e-9);
             MoneyAudit.Result r = g.getLastMoneyAudit();
             assertTrue("and both months pass the money audit",
                     closed.relative() < 1e-6 && r.relative() < 1e-6);
@@ -897,5 +897,15 @@ public class OutsideCheck {
         System.out.println();
         System.out.println(fails == 0 ? "The people outside the families are on the books." : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /**
+     * What the out of work were credited in the month: the out-of-work row's EI, and since HF1 the EI of those at a family's table, on
+     * their family's tier row (HouseholdAccounts: every tier row's benefit is that EI and nothing else).
+     */
+    static double outOfWorkCredited(HouseholdAccounts books) {
+        double credited = books.getRowBenefits(HouseholdAccounts.UNEMPLOYED);
+        for (PayTier tier : PayTier.values()) credited += books.getRowBenefits(tier.ordinal());
+        return credited;
     }
 }
