@@ -409,9 +409,16 @@ cash 2436.459384 to 511.012303. It borrows nothing more and principal stays
 1949.488311. All existing owner checks and the independent monetary
 assertions pass. Maps regenerate; Stale is zero firm / 219 soft. The
 complete output is archived in `target/sw3/reviewfinal-AskProceedsCheck/`.
-The helper's isolated removal of only the new final-round call now checks
-that this guard is independently red; it leaves the initial release stage
-and its funding rules intact.
+The helper's isolated removal of only the new final-round call compiles
+(119 s), exits 4 and reproduces exactly the two ordering/release reds.
+All eight setup and three monetary assertions remain green. The initial
+release stage and its funding rules stay intact; the only model mutation
+is that final-round call. It is restored afterward with the tracked helper
+tree clean at `c6846d8ef`, and every helper job ends. Exact diff, compile,
+suite and assertion outputs plus `funding-guard-proof.json` are retained
+under `SW3-verify/target/sw3-verify/funding-guard-*`. The already-open call
+finishes under the orchestrator's explicit allowance; later local JVM
+starts use the stricter under-80 admission rule.
 
 The same serial sequence passes full AutoBuildCheck (413 s on the laptop,
 including an admission hold) and HeldQuotesCheck (the box, back in 34 s).
@@ -432,7 +439,10 @@ The wrapper for future calls is replaced atomically, preserving the open
 old script's contents rather than editing its live inode. All model
 source remains committed and no other session's process is stopped.
 UX11 ships interface-only as main `73ec4f53b`, 0.9.248; it has no trace
-change and is merged at the next safe boundary, after this sequence ends.
+change. Merge `4596ab33a` brings it in after this sequence ends. Production
+merges automatically; only the generated harness table and map index
+conflict, temporarily retaining ours until regeneration below the memory
+limit. The merged simulation model is still `c6846d8ef`.
 
 ★ Keep the actual advance and the player's order unchanged. The three
 broader defects are explicit Queued rows in the ship file, each with a
