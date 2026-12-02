@@ -905,6 +905,58 @@ completion requirement changes, and an incomplete timed-out run cannot
 be accepted. This may finish the short control before the planned restart;
 it does not manufacture the missing full three-case baseline spread.
 
+### DM5 integration and the first control's pre-fix finding
+
+DM5 ships as main `222cb4ea1`, 0.9.250, during the first baseline. Its
+changes are the map plan and layout watch; no money-model source changes.
+Merge it at the completed baseline step: no code conflicts, the two
+generated indexes regenerated, and `--fast` exits 0. Kept integration log:
+`target/LQ2-dm5-merge-fast.*`. Its admission wrappers wait above 80%; the
+bounded controller prevents a check from extending into the restart.
+
+The scientific arms retain the same frozen 052 / .247 snapshot, which
+predates the map fix. This preserves their controlled comparison. Their
+native map findings are not erased, and shipped DM5 is **not** named as a
+current queued fix or shipping waiver. The provisional ship template drops
+that open row and names the historical context instead.
+
+The first main-equivalent seed-1 control closes at month 2,405, native **1**.
+Its entire raw output has one failure family: four moved-building findings,
+months 603–2396, 17 boxes outside spill districts. The worst is 14 Duplex
+boxes of 763 at month 603, district (-4,1), with drawn and counted totals
+unchanged. All 2,404 money audits, six reload comparisons and 79 terminal
+money/save assertions pass; there is no count mismatch, dropped box, other
+failure family or exception. Layout compares 31,737,976 boxes in 48 pairs,
+taking 1,755.5 seconds of the 3,175-second primary run.
+
+All ten CSVs are complete: 200 annual rows, 24,349 unique cell rows, every
+annual sample count and six cell aggregates reconciled, seven monthly
+series of 2,404 consecutive rows, and 29 ordered borrow events. HN1 prints
+0.000 throughout, with no finding. The separate people stock ends at
+236,215, peak 284,492 at month 2400; cumulative eviction shares/departures
+are 1,073,538 / 268,385, retaining their distinct stock/flow definitions.
+Raw SHA-256 is
+`564fe8d9f0f5032ef892c29d77b918f40a4f694e6086d9ad8084dfd04f8c106c`.
+
+★ Classify this old-source run in its explicit historical context, without
+claiming a current gate pass. The genuine 052 combined registry and queue
+are archived with the full raw/native/frame and classifier binary. The
+registry is byte-identical to that source's record, SHA-256
+`a0748cb8f67d93a5af3aaa8fc700caea448e2bdb9dc936bc88c709ce2eb706f2`.
+The common judge actually returns 3 with no new reds **as of that source**;
+the current branch includes the shipped fix. A separate, exact-data
+scientific allowance may measure this complete pre-DM5 known-fixed dataset
+only after all final guards and rejection controls pass. The original
+native-zero control utility correctly refuses native 1 and remains
+unchanged. No conservation/save check, raw status or gate verdict changes.
+Detailed diagnosis is `target/LQ2-B1-closed-diagnosis.json`; economic
+acceptance and the paired differences are still being verified.
+
+The orchestrator's 03:05 instruction makes the restart sharp at 05:00,
+holds new turns from 04:30, and forbids runs extending beyond 04:50.
+Owned controllers stop by 04:45. Commit/push every completed step; the
+remaining long control resumes after boot rather than crossing that window.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
