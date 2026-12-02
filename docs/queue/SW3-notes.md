@@ -1444,8 +1444,8 @@ clock proofs remain relevant, while these checks execute the changed
 money-audit and funding sequence. Also repeat the bounded passive
 OFF/ON pair on this merged model: the unchanged source/lifecycle proof
 survives, but previous byte identity names the earlier source only.
-That pair is still pending at this integration checkpoint; it is not
-an ensemble and will not substitute for the requested 80.
+The fresh bounded pair below completes that check; it is not
+an ensemble and does not substitute for the requested 80.
 
 The newest published ensemble baseline is now
 `docs/ensemble/0.9.255.md` (WM2), with earth-2/world-1 on the box. The
@@ -1456,6 +1456,45 @@ exits 0, pick is ALL 293 (BuildingManager 141 readers), and the current
 scratch publication places SW5-SW7 at 133-135 before UI at 137
 (`target/sw3/queued-preview-wm2-prepared.md`). Own exemptions remain
 empty and the provisional marker remains.
+### Fresh WM2 observation proof
+
+Both bounded named calls exit 0 on the same Windows platform and merged
+model `9d11f2d6f` (production inherited from Main `b7c721154`). The
+unchanged fixture plays ZERO_HOT seed 9 to month 24 with both optional
+flags off, then both on. The source/head, command, admission and PID
+records are `target/sw3/wm2-passive-{off,on}*`; the preserved fixture
+source is `target/sw3/Sw3InitialTelemetryCheck-final-source.java`.
+Compilation takes 102/11 seconds, with fresh parent counters
+55.4254%/61.7905%, retaining native admission and the stricter below-80
+hook for each JVM. No two own calls run together.
+
+Both executions retain 23 scored and audited rows at literal months
+2-24, all clean, and 23 before/23 after callbacks with the sentinel's
+identity restored. ON adds the one unplayed month-1 row with its audit
+explicitly unavailable, and 46 water observations (before 1-23, after
+2-24) with the real schema and boolean warrant. The scored CSV and
+retirement-event streams are each byte-identical, Files.mismatch -1,
+without normalization. Their SHA256 values are respectively
+`a5ede84eea4aa5773f469227d4ec6815b07e8423670227c5721abb89899138c6`
+and `f0730856909944bf3a0dec4e8622ab59ab5edc83884199b1ed7bdcdc266b04cc`.
+The raw OFF files are `target/sw3/wm2-passive-off.csv` and its
+`.retirements.tsv`; the four raw ON files and the named harness log are
+in `target/sw3/wm2-passive-on/`. The native output series is
+`target/checks/initial-telemetry/final-wm2-9d11f2d6f-20261202/`.
+This is fresh bounded identity evidence, not a claim that WM2 or SW3
+leaves the default trace unchanged, nor a substitute for the 80.
+
+AllChecks is restored hash-for-hash from its pre-proof backup. The
+owned temporary source/map are removed; the temporary generated-doc
+diff is archived as `target/sw3/wm2-passive-generated-docs.patch` and
+restored to the already committed WM2 indexes. No assertion, fixture
+input, tolerance, conservation law or save check changes. The final
+cleanup fast check exits 0: compile 115 seconds, Stale zero firm/223
+soft, tree zero changed; fresh counter 60.9226%. Its raw compile and
+source/head records are `target/sw3/wm2-final-fast*`. All parent and
+helper jobs have ended. Own code remains the reviewed SHIP source,
+with Main inheritance and validation records following it. The
+provisional marker remains, and the explicit 80 box go is still pending.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
