@@ -1,0 +1,80 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 4: a sector's page, The month (the young town's food mills, A ★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN19, on: 'sectors', showNeeds: true, needsList: NEEDS_TOWN19, alerts: MARKS_TOWN19, groundX: 400 });
+toneStrip();
+const FC = FAM.food[1];
+const gate = (ic, w, v, share, bind = '') => `<div class="gate-t ${bind}">${icon(ic, 15, bind ? '#e3b341' : '#9fb0c3')}<div class="v ${bind ? 'warn' : ''}">${v}</div>
+  <div class="w">${w}</div><div class="bar"><i style="width:${share * 100}%;background:${bind ? '#e3b341' : '#3fb950'}"></i></div></div>`;
+const fl = (n, v, s, share, c) => `<div class="fl"><div class="r"><span>${n}</span><span>${v}</span></div><div class="bar"><i style="width:${Math.max(2, share * 100)}%;background:${c}"></i></div><div class="s">${s}</div></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Sectors', 'Industry'])}
+  <div class="body" style="gap:10px">
+    <div id="s1" class="shead">${sq('MILL', FC, 42, 22)}
+      <div style="flex:1"><div class="nm">Industry <span style="font-weight:400;color:var(--soft);font-size:13px">· food mills</span></div>
+        <div class="sub"><span style="color:${FC}">■</span> Food, as on Build · bakers of bread and bakery goods</div></div>
+      ${go('Build', 'BUILD', BD)}</div>
+    <div id="s2" class="ptabs"><div class="on">${icon('OVERVIEW', 14)} The month</div><div>${icon('PAPER', 14)} The books</div><div>${icon('POPULATION', 14)} Investors</div></div>
+    <div id="s3">${figs([
+      ['Kept', '$36.9k', 'after tax<br><span class="good">+$1.8k</span> on last month'],
+      ['Margin', '51.8%', 'of what it takes'],
+      ['Cash', '$172k', '150 days of its costs'],
+      ['Owes', 'nothing', 'it may borrow at 12.81%', BZ, '']])}</div>
+    <div class="word" style="--c:#5f7189">${icon('TICK', 14, '#9fb0c3')}<b style="color:#9fb0c3">enough</b><span class="small" style="font-size:12px">its investors hold: output is ahead of demand</span></div>
+
+    <div id="s4" class="card">
+      <div class="h" style="margin-bottom:8px">The month: in, the plant, out <span>each good's price and its share of the month</span></div>
+      <div class="flow">
+        <div class="col"><div class="hd">In <b>$19.4k</b></div>
+          ${fl('Crops', '$19.0k', '762 t · 5% from the city', .98, '#bdaa65')}
+          ${fl('Vans and trucks', '$187', 'under 1 van; 8 on hand', .02, '#9fb0c3')}
+          ${fl('Haulage', '$173', 'a service', .02, '#9fb0c3')}
+          ${fl('Diesel', '$32', '800 litres', .01, '#9fb0c3')}</div>
+        <div style="text-align:center">${ring(.40, 92, '#e3b341', '40%', 8)}
+          <div class="small" style="margin-top:4px">3 Bakeries<br>of what they could make</div></div>
+        <div class="col"><div class="hd">Out <b>$71.2k</b></div>
+          ${fl('Bakery goods', '$35.7k', '121 t of 300 t · $0.202, costs $0.0711', .403, FC)}
+          ${fl('Bread', '$35.5k', '280 t of 696 t · $0.0848, costs $0.0297', .403, FC)}
+          <div class="small" style="margin-top:8px;font-size:10.5px">the bar: what it made of what it could</div></div></div>
+      <div style="margin-top:10px;display:flex;height:10px;border-radius:5px;overflow:hidden">
+        <i style="width:27.2%;background:#bdaa65"></i><i style="width:8.4%;background:#2ec4b6"></i><i style="width:1.7%;background:#5aa9ff"></i>
+        <i style="width:2.0%;background:#9fb0c3"></i><i style="width:9.1%;background:#5f7189"></i><i style="width:51.8%;background:#3fb950"></i></div>
+      <div class="small" style="margin-top:4px;font-size:10.5px">of each dollar: bought in 27¢ · wages 8¢ · power, water, repairs 2¢ · property tax 2¢ · business tax 9¢ · <b class="good">kept 52¢</b></div></div>
+
+    <div id="s5" class="card">
+      <div class="h" style="margin-bottom:8px">What holds the plant <span>posts 157 of 162 filled</span></div>
+      <div class="gates">${gate('STAFF', 'staffed', '97%', .97)}${gate('UTILITIES', 'power', '100%', 1)}${gate('DROP', 'water', '100%', 1)}
+        ${gate('ROADS', 'roads', '43%', .43, 'bind')}${gate('HEART_PULSE', 'well', '97%', .97)}${gate('LORRY', 'freight', '100%', 1)}</div>
+      <div class="row" style="margin-top:9px"><span class="small" style="flex:1;color:#d8cfb0">${icon('ROADS', 12, '#e3b341')} Roads bind: the plant makes 40% of what it could, and the roads let 43% of its trips through.</span>${go('Roads', 'ROADS')}</div></div>
+
+    <div id="s6" class="card" style="padding:8px 12px">
+      <div class="h" style="margin-bottom:6px">Its buildings <span>lit on the map; a row opens its card</span></div>
+      <div class="kv"><span>${icon('CROISSANT', 12, FC)} Bakery · 3 standing</span><span>value added $32.0k/mo</span></div>
+      <div class="kv"><span>${icon('MILL', 12, '#5f7189')} Industrial Bakery · none</span><span style="color:var(--soft)">value added $29.2k/mo</span></div>
+      <div class="row" style="margin-top:6px"><span class="small" style="flex:1">${icon('LORRY', 12, '#9fb0c3')} Its tonnes: 1,478 t of crops in, by world lorry; 791 t of bread and bakery goods out</span><span class="link">Wide ›</span></div></div>
+  </div></div>
+
+<div class="lit" style="left:1045px;top:392px;width:24px;height:23px"></div>
+<div class="lit" style="left:1212px;top:530px;width:22px;height:22px"></div>
+<div class="lit" style="left:1376px;top:474px;width:13px;height:24px"></div>
+<div id="s7" class="mapcard" style="left:1180px;top:368px;width:250px">
+  <div class="h2">${sq('CROISSANT', FC, 24, 14)} Bakery<span style="flex:1"></span><span class="small">1 of 3</span></div>
+  <div class="kv" style="margin-top:6px"><span>makes</span><span>bread, bakery goods</span></div>
+  <div class="kv"><span>held by</span><span class="warn">roads 43%</span></div>
+  <div class="link" style="margin-top:5px">Industry's books ›</div></div>
+`);
+pins([['s1', 1, -64], ['s2', 2], ['s3', 3], ['s4', 4], ['s5', 5], ['s6', 6], ['s7', 7]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1500, 540, '<b>1 · Who it is.</b> Its own icon and family, the colour Build gives it, and the one way to its buildings on Build.') +
+  note(1500, 612, '<b>2 · Three pages, not five.</b> The month; The books (income, balance sheet, cash and debt, mockup 5); Investors (mockup 6). The status banner and the three links to Investors go.') +
+  note(1500, 708, '<b>3 · Four figures.</b> "Running at" moves to the plant below, where its cause is; Cash says how many days it lasts; Owes says what borrowing would cost.') +
+  note(1500, 790, '<b>4 · The month as one flow.</b> What came in, the plant\'s ring, what went out, each bar its true size (a $32 line is a sliver, never full width), then where each dollar went.') +
+  note(1500, 896, '<b>5 · The six gates as tiles, the one that binds lit</b>, with the way to it.') +
+  note(660, 870, '<b>6 · Its buildings, lit on the map.</b> The tonnes\' legs are a wide table, one line here.') +
+  note(660, 952, '<b>7 · A building\'s card on the map</b> says what holds it.') +
+  note(660, 1012, '<b>UX19B mockup 4 · A sector, The month (A ★).</b> The young town\'s food mills ("Industry"), month 115.', 'pick'));
+</script></body></html>

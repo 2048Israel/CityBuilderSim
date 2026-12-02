@@ -115,3 +115,14 @@ const NEEDS_CITY19 = [
   ['Services', [['Power', .13, 'BAD', '13% · short'], ['Water', .9, 'WARN', '115% · tight'], ['Health', .02, 'BAD', '2% · short'], ['Schools', 0, 'BAD', 'none'], ['Safety', .9, 'GOOD', '2 unheld']]],
   ['Ground', [['Streets', .8, 'BAD', '80% · short'], ['Freight', .2, 'BAD', '20% · short'], ['Land', 1, 'GOOD', '1.4 km²']]]];
 const MARKS_CITY19 = [['POLICY', 'bad', 1], ['ROADS', 'bad', 1], ['SECTOR', 'bad', 1], ['TRADE', 'bad', 1], ['UTILITIES', 'bad', 1], ['FLASK', 'bad', 1], ['FOOD', 'bad', 1], ['LORRY', 'bad', 1], '<div class="mark more">+9</div>'];
+
+/** Infrastructure's head: a card per mode that is also its tab, each with its one figure and its state; Books the fifth. cells: [key, icon, word, figure, sub, tone]. */
+function modes(on, cells) {
+  return `<div class="modes">${cells.map(([k, ic, w, v, s, t]) => `<div class="mode ${k === on ? 'on' : ''} ${t}">
+    <div class="mh">${icon(ic, 15, t === 'bad' ? '#ff8a80' : t === 'warn' ? '#e3b341' : t === 'none' ? '#5f7189' : '#f9bcd7')}<span>${w}</span></div>
+    <div class="mv">${v}</div><div class="ms">${s}</div></div>`).join('')}</div>`;
+}
+/** A way to change what the page measures: its icon, what it is, what it would do, and where it is done. */
+function choice(ic, color, t, s, btn) {
+  return `<div class="choice">${sq(ic, color, 34, 18)}<div style="flex:1;min-width:0"><div class="ct">${t}</div><div class="cs">${s}</div></div>${btn}</div>`;
+}
