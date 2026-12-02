@@ -154,7 +154,7 @@ EP1 will bake history from 1900 (`docs/studies/spec-1900-start.md`). The verdict
 | IMF data (CPI, exchange rates, IFS discount rates, also through FRED) | the IMF's terms | https://www.imf.org/en/About/copyright-and-terms | **no** | evidence only |
 | WDI's FP.CPI.TOTL, PA.NUS.FCRF from 1960 | the IMF's | as above | **no** | the Bank's own series (population, GDP) are yes |
 | Statistics Canada, table 18-10-0005-01 | Statistics Canada Open Licence; may be sold | https://www.statcan.gc.ca/en/terms-conditions/open-licence | yes | its own source line |
-| Historical Statistics of Canada (11-516-X) | none stated; a joint work, partly reprinted | https://www150.statcan.gc.ca/n1/pub/11-516-x/11-516-x1983001-eng.htm | **unclear: no** | Canada 1900-1913 by the gap rule |
+| Historical Statistics of Canada (11-516-X) | Statistics Canada Open Licence for the specific government tables audited in section 7; not a blanket licence for every contributor's work | https://www.statcan.gc.ca/en/terms-conditions/open-licence-faq | yes for those tables (CRL2, read 2026-12-02); other material still needs its own source check | Adapted from Statistics Canada, product, table and reference date; no endorsement. The old LC1 gap-rule decision is historical, not the ruling for the audited tables. |
 | BLS CPI-U, PPI; BEA deflator; EIA; USGS DS140; Federal Reserve Board (H.10, Banking and Monetary Statistics) | US public domain | https://www.bls.gov/opub/copyright-information.htm , https://www.bea.gov/help/faq/145 , https://www.federalreserve.gov/disclaimer.htm | yes | cite each as the source |
 | BEA, GDP by Industry: components of value added by industry as a percentage of value added, 1997-2025 (read 2026-11-08, through DBnomics' copy) | US public domain | https://www.bea.gov/help/faq/145 , https://www.bea.gov/resources/guide-interactive-gdp-industry-accounts-tables | yes | LS1's evidence, not shipped: "Source: U.S. Bureau of Economic Analysis"; no BEA logo |
 | BEA, GDP by Industry: composition of gross output by industry (gross output, value added, compensation, intermediate inputs), 1997-2025 (read 2026-11-08, through DBnomics' copy) | US public domain | https://www.bea.gov/help/faq/145 , https://www.bea.gov/resources/guide-interactive-gdp-industry-accounts-tables | yes | LS1's evidence, not shipped: "Source: U.S. Bureau of Economic Analysis"; no BEA logo |
@@ -215,3 +215,39 @@ Single figures, each a fact (the rule above; the study's section 2): the game st
 | Stover, R.L. (2010), Desalination and Water Treatment 13:33-41, doi:10.5004/dwt.2010.1064, pp38-39 | the publisher's copyright; a figure quoted is a fact | https://www.deswater.com/DWT_articles/TDWT_I_13_01-03_tfja/TDWT_A_10513367/TDWT_A_10513367_O.pdf | figure fact | Las Palmas III's SWRO process 3.49 to 2.68 kWh/m3 after the PX retrofit; the game applies the ratio to the RO step alone. |
 | US DOE, Seawater Desalination Bandwidth Study (Oct 2017), pp16, 24 | a US government work | https://www.energy.gov/sites/default/files/2017/12/f46/Seawater_desalination_bandwidth_study_2017.pdf | yes | The RO step with energy recovery, 2.7 kWh/m3 (Carlsbad), as the part of the plant's 3.449 kWh/m3 the step applies to. |
 | Lemes et al. (2013), Desalination and Water Treatment 51:749-758, doi:10.1080/19443994.2012.699342, abstract | CC BY-NC-ND 4.0 | https://doi.org/10.1080/19443994.2012.699342 | evidence only | The cross-check only (Las Palmas III whole plant 5.18 to 4.15 kWh/m3); no number of it is in the game. |
+
+## 7. CRL2: the data credits left open (read 2026-12-02)
+
+These rulings concern the copies and uses named below, not permission to redistribute whole books,
+reports, illustrations or other providers' data. Each quoted fragment is from the publisher's own
+terms, at the linked URL, read 2026-12-02.
+
+### Historical Statistics, the Year Books and the 1901 census
+
+The [Statistics Canada Open Licence FAQ](https://www.statcan.gc.ca/en/terms-conditions/open-licence-faq),
+question 3, expressly covers information "regardless of medium, format or reference year". Question 6
+excludes third-party rights and says third-party material is clearly identified. The
+[licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence) permits selling value-added
+products and requires an adapted-source notice and no implied endorsement. This settles the old
+11-516-X conflict by table, rather than treating the age or joint authorship of the volume as a ban.
+
+| tables used | publisher's source notes checked | ruling and scope |
+|---|---|---|
+| A248-253, household size; A351-368, immigration occupations | [Section A](https://www150.statcan.gc.ca/n1/pub/11-516-x/sectiona/4147436-eng.htm): censuses; Department of Manpower and Immigration; the preceding edition's series | yes: the published government statistics, not the chapter's prose |
+| B35-50, deaths by cause; B51-58, infant deaths; B285-297, hospital stay | [Section B](https://www150.statcan.gc.ca/n1/pub/11-516-x/sectionb/4147437-eng.htm): Statistics Canada Vital Statistics and Hospital Statistics | yes: these statistical series, not other contributors' health material |
+| M428-445, domestic disappearance of food | [Section M](https://www150.statcan.gc.ca/n1/pub/11-516-x/sectionm/4057754-eng.htm): Statistics Canada, Agriculture Division | yes: the department's food-balance estimates, adapted to a game basket |
+| Q97-101, electricity customers | [Section Q](https://www150.statcan.gc.ca/n1/pub/11-516-x/sectionq/4057756-eng.htm): the Electric Power Statistics series and its predecessors | yes: these government statistics; the separately identified Canadian Petroleum Association series Q55-74 are not covered by this ruling |
+| T147-194, motor registrations | [Section T](https://www150.statcan.gc.ca/n1/pub/11-516-x/sectiont/4147444-eng.htm): Statistics Canada motor-vehicle publications; 1903 Ontario registrations | yes for the Statistics Canada compilation used here; not a licence for unrelated transport material |
+| Canada Year Books 1907, 1913 and 1975, and Census of Canada 1901 wage statistics | the Year Books and census are government publications on Statistics Canada's site; the game uses their statistical tables, not separately credited illustrations or prose | yes under the same reference-year rule; the actual tables and transformations are named in the attribution file |
+
+This is a bounded reading of the publisher's scope statement and table notes. It does not convert
+every source cited anywhere in 11-516-X to an open licence, nor change LC1's decision about what its
+historical pipeline actually shipped.
+
+### Currency data
+
+| source and terms | publisher's words | ruling for this sold game |
+|---|---|---|
+| IMF COFER; [IMF Copyright and Usage](https://www.imf.org/en/About/copyright-and-terms), Special Terms for Statistical Data | "For any potential commercial reuse of IMF Data, email copyright@imf.org to request permission." | no without permission. The same section allows extraction and describes resale of standalone data, but its express commercial-permission condition remains. Neither free access nor a credit is permission; no yes is inferred. |
+| ECB euro foreign exchange reference rates; [copyright](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html), copyright conditions 1-3; [ESCB reuse policy](https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html) | "the ECB must be cited as the source"; "If the information is modified by the user" | yes with the source and transformations stated. The copyright conditions require buyers to be told before payment and whenever they access the information that it is free on the ECB site. Derived game cross-rates must be labelled as the game's calculations, not published ECB statistics. No right to third-party data is inferred. |
+| Bank of Canada card lending rate; [Terms of Use](https://www.bankofcanada.ca/terms/), sections 1.1-1.3 | "You must attribute the Bank of Canada as the source of the content, and indicate if changes were made." | yes with attribution, changes and no endorsement. A prospective purchaser must be told before distribution or sale that the content came from the Bank's website and is available there free of charge. Third-party content is excluded. |
