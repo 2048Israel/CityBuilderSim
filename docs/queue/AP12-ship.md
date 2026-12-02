@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — AP12, a played city's month, its three dearest reads — 2026-12-02, ready, see docs/queue/AP12-notes.md
 The test player's city at month 1204 (602,000 people) spent a third of its month in three reads of the advice, each the city's own
