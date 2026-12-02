@@ -437,10 +437,10 @@ to its complete raw records and actual common-judge exit 3; it is not used
 for the restored fully fitted study, whose analysis requires native 0.
 The checked-in report formulas and harness assertions are unchanged.
 
-At 20:19 the orchestrator tightens laptop admission to **under 80% committed
-memory**, replacing 85% until further notice. All owned java/javac/Maven
-admission wrappers are changed to 80%. The already running fully fitted
-seed-1 probe may finish; no further laptop JVM is started above the new
+The orchestrator's 20:19 mail tightens laptop admission to **under 80%
+committed memory**, replacing 85% until further notice. On receipt, all owned
+java/javac/Maven admission wrappers are changed to 80%. The fully fitted
+seed-1 probe is already running at receipt and may finish; no further laptop JVM is started above the new
 limit. Its snapshot is `052f72ed5` on merged 0.9.247. Long pauses are checked
 against its captured process's advancing CPU time, without disabling
 layout windows, money audits or save/reload checks.
@@ -635,6 +635,64 @@ Main 0.9.249 / UX7 `62a04e49b` is fetched. Per the orchestrator's 22:34
 instruction, merge it at the next completed study step; the active frozen
 run is unchanged. The box is reserved for SFP1 until about 23:20, and the
 under-80% laptop admission rule still applies.
+
+### Verified benchmark sources and housing measures
+
+The pinned real-data extracts, read for the original study on 2026-11-17,
+give the following source line for the restated criterion:
+
+- BEA GDP by industry, 4A0, 2023–25: the retained
+  [value-added extract](../studies/labour-share/bea-va-gross-output.csv),
+  rows 47 and 96, sums 2,899.4 billion of other-retail value added and
+  88,068.2 billion for all industries. Their ratio is **3.292221%**, rounded
+  to the instructed **3.29%**. The extractor `labour-share/bea.py` records
+  the DBnomics GDPbyIndustry-25 lineage; the
+  [BEA industry-account guide](https://www.bea.gov/resources/guide-interactive-gdp-industry-accounts-tables)
+  supplies the primary definitions. These are the retained extract's
+  values, not a claim to have downloaded a later revision.
+- BLS CES, 2025: the retained
+  [employment extract](../studies/luxury-budget/real/employment.csv),
+  rows 2, 4, 9 and 28–31, gives
+  `(15441.5 - 2049.8 - 3254.0 - 3238.6) / 158438.9 * 100` =
+  **4.354423%**, rounded to the instructed **4.35%**. This is retail less
+  441, 445 and 455, 6,899.1 thousand jobs, over total nonfarm. Its annual
+  values are means of twelve seasonally adjusted monthly observations.
+  The [BLS series format](https://www.bls.gov/help/hlpforma.htm#CE) and
+  [seasonal-code table](https://download.bls.gov/pub/time.series/ce/ce.seasonal)
+  identify the CES prefix's `S`; the original API/table references remain
+  in `real/sources.md`. Model staffed posts are the study's nonfarm-job
+  proxy, rather than an assertion of identical industry populations.
+
+The source notes and extraction script had incorrectly labeled those CES
+series NSA. Correct only the labels, including seventeen CSV note cells:
+all other columns in all 32 rows, including the header, are identical.
+Their verification SHA-256 is
+`8ab39a78483e454e8dc03ccba692e64b092a44ceb3af523a8b95a6b2298f4c94`.
+No series, value, averaging operation, benchmark or model changes. Supporting
+measurement code is now 35 added / 25 removed lines; the additional CSV and
+source-label metadata is 18/18. The original monthly downloads are not
+retained in the checked trees; do not claim a fresh reconstruction of them.
+
+The same-seed historical comparison is anchored by
+`docs/studies/luxury-budget/out/cmp-margin.txt`, rows 7–12. Published .139
+prototype 2 has value added 6.7%, jobs 5.4%, spend 15.0% of GDP and financial
+wealth 5.1 years of GDP; current fully fitted seed 1 has 3.013204%,
+3.988933%, 6.996093% and 1.859572 years. Its value-added and job medians are
+8.413263% and 8.300386% below the real benchmarks, inside the new bounds.
+The source audit names the changed background without allocating those
+differences to individual commits. No new .139 JVM is needed to cite the
+published comparison, and its discarded raw output is not reconstructed.
+
+For the specified HN1 placement class, all 2,404 closed seed-1 build-trace
+rows print `stillUnplaced=0.000`; the finding's threshold is greater than
+one. There is no `households with no home` failure. This rules out that
+printed threshold-crossing spell, not mathematical sub-millihousehold zero.
+The final summary also records a **different** unhoused/evicted people
+measure: 27,551 at the end, peak 311,110 at month 2,043. It must not be
+silently described as no homelessness, or mislabeled as an HN1 placement
+finding. The existing eight trace schemas do not contain its monthly
+chronology. The helper traces its source meaning and mechanism separately;
+the matched baselines will preserve the same built-in summary for comparison.
 
 ## For the manual
 
