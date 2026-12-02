@@ -143,6 +143,45 @@ the outer runner judged the entire harness known-red-only. Full log
 The runner used the laptop at 81% committed because the box had the nightly,
 UX17 gate and SFP1 reservation; GB7 made the choice under its 85% admission rule.
 
+HA1's concluding money fixtures report **all checks passed**, 79 OK assertions
+and no new red. Pooled worst residuals print ±0.00 in the founding, stress,
+restructuring, maximum-pay and utility cases. The 240-month households run
+prints −0.000000; the 24-payroll-press fixture reports 7.019e−11. Old-steel and
+old-copper carrier fixtures close every tested month (worst 0.000000).
+Main's `gate.txt` records the same industry-finding label/month; it is evidence
+of the existing class, not of identical distances or an identical main trace.
+
+**SaveFileCheck, SaveSlotCheck, ReloadCheck and ReplayCheck all passed, exit 0.**
+The standard builder runner reported one SaveSlotCheck timing assertion SOFT,
+not counted; that is its existing loaded-builder timing mode, not a changed
+save assertion or threshold. The named runs remained serial on the laptop
+while the box's gate was busy. Full copied logs and each runner's output are
+`target/WM2-<Harness>.log` and `target/WM2-<Harness>.txt`.
+ReloadCheck's live/reloaded continuation at m1230 matched **836,783 history
+numbers across 358 series**, and **197,991 saved numbers to the cent**. Its
+immediate post-autosave market state matched 69 figures. SaveFileCheck's
+omitted-key loads and unchanged obsolete-format refusals passed; ReplayCheck
+reported 0 failures, kept recording/save folders unchanged, and retained the
+player's preferences. ReloadCheck printed a trailing scratch-folder autosave
+warning after “All checks passed”; the outer runner still exited 0.
+
+ForeignCheck was **not started**: its conservative unmeasured estimate crossed
+the 04:50 restart boundary by the time the selected save checks completed.
+It remains in the required ALL dry run. No skipped or incomplete test is
+reported green. All owned check jobs and read-only helpers finished before
+the provisional review handoff.
+
+## Review, ensemble and dry run
+
+Pick against main `222cb4ea1`: **ALL 292**, `Game.java` has 248 readers. The
+picker's filename floor says `review not needed - no money, saves or threading
+in the diff`; **a stranger's money review is requested anyway** for the changed
+settlement/audit order in Game.nextMonth. A provisional ship marker is retained.
+On the stranger's SHIP, merge current main and run the required 80 on the box
+against `docs/ensemble/0.9.247.md`; then ask the orchestrator for the ALL dry run.
+Neither an ensemble nor a dry run has been started without that handoff/go.
+`tools/ensemble/README.md`'s “Reading a lag” was read before any lag diagnosis.
+
 ## For the manual
 
 The central bank calls a shortfall caused by the month's foreign repricing in
