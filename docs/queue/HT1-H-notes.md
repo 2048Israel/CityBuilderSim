@@ -115,8 +115,7 @@ All former PIDs/sessions in `resume-baselines/housing-current-run-*/` are
 ended historical IDs, not processes to stop. Report and six-key counts:
 `resume-baselines/housing-current-report.md` / `housing-current-target-summary.tsv`.
 Native admission waited above85%; these waits were not reds or hangs.
-OrderDoor's current red diagnosis is recorded below; record Holders next,
-then a focused current-HO1
+The two current red diagnoses are recorded below. Next a focused current-HO1
 Car validation before `monetary-current-brief.md`, `price-current-baselines-brief.md`,
 `kept-current-baselines-brief.md` and `bank-current-baselines-brief.md`
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
@@ -914,6 +913,39 @@ Current evidence: `target/ht1-h/resume-baselines/OrderDoorCheck/run-2/`
 and `housing-current-report.md`; run 1 is the historical 0b-model case.
 Source hashes unchanged; grouped wrapper 4 is the own-owner veto discussed
 above, shared stages pass, every owned job terminal. No registry change.
+
+### HoldersCheck — four current HO1 reds, no causing mend
+
+One unchanged current run on model `3f045f47b`, source `070019d40`/notes
+`1ea5ce977`, exits 4 at the same four owned premises. At m62, printed
+household/bank/total face is 170.04/122.44/292.48. Desk inflows m63–65
+are 0.194107236354/0.207882462241/0.146557656716; departures m63–66
+are 0.0818573613806/0.0610778120057/0.0520532443857/0.0957848127136.
+Bank face m63–66 is 49.5057311234/0.188728232498/0.134077268630/0.
+It clears only at m66, when the central bank already holds 100%, consuming
+both the intended household-only step and middle-save holding. All 136
+audited months close and all other native assertions pass.
+
+Source permits paper sales after spread-based savings draws for a positive
+spending gap; this run does not instrument each cell's actual attribution.
+★ Keep four rows open, no model bug or new supported input claimed. Do not
+repeat either failed historical native-policy/opening-census candidate or
+add a hook while the mechanism remains untraced. No assertion, tolerance,
+holding, cash or save comparison changes. Evidence:
+`target/ht1-h/resume-baselines/HoldersCheck/run-2/` and
+`housing-current-report.md`; run 1 and both failed candidates use old 0b.
+All owned jobs terminal; no registry edit or mended-line claim.
+
+The baseline judge's NEW classification is deliberate: `record_reds` calls
+known-reds.sh with ID HT1-H; put() prefixes remaining own-owner rows `! `.
+KnownReds.matches rejects them, and fresh() lets that veto override even
+historical exact gate matches. All five OrderDoor/Holders parts match the
+actual lines literally; five assertions plus four tally/exit lines produce
+nine NEW lines and wrapper 4. A genuinely queued successor in the ship file
+replaces the same (harness, part) key with its other owner and removes that
+veto through the normal publication path. This is not an assertion waiver.
+Exact source/config/match receipts are in `housing-current-run-1/`, including
+`owner-veto-literal-receipt.tsv` (five True/True matches). No extra probe ran.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
