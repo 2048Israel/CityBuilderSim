@@ -115,8 +115,9 @@ All former PIDs/sessions in `resume-baselines/housing-current-run-*/` are
 ended historical IDs, not processes to stop. Report and six-key counts:
 `resume-baselines/housing-current-report.md` / `housing-current-target-summary.tsv`.
 Native admission waited above85%; these waits were not reds or hangs.
-The two current red diagnoses are recorded below. Next a focused current-HO1
-Car validation before `monetary-current-brief.md`, `price-current-baselines-brief.md`,
+The two current red diagnoses are recorded below. Focused current-HO1 Car
+validation is complete, native/wrapper 0/0, no source change. Next
+`monetary-current-brief.md`, `price-current-baselines-brief.md`,
 `kept-current-baselines-brief.md` and `bank-current-baselines-brief.md`
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 59-check pick: use that final run as their third current green execution,
@@ -946,6 +947,27 @@ replaces the same (harness, part) key with its other owner and removes that
 veto through the normal publication path. This is not an assertion waiver.
 Exact source/config/match receipts are in `housing-current-run-1/`, including
 `owner-veto-literal-receipt.tsv` (five True/True matches). No extra probe ran.
+
+### CarCheck — current HO1 validation, source unchanged
+
+The completed fixture's focused current-model run is native 0 (20.0s),
+wrapper 0 on admitted laptop, source `e66f8eb5b`, model/main `3f045f47b`.
+SHA256 remains `ffb5b9294efd190bd28024da72841a796f87c13814e82a6ff67c49e2c5a5bd2c`;
+CarCheck/AllChecks before/after hashes match, tracked tree unchanged.
+Import-only maker capacity/pipeline/stock and unfunded opening demand are
+all zero. The old edge guard has 1024 households, three cars wanted at
+shelf 0.2829, 1601 trials, size 0.98999999999999990 and strike
+0.99000000000000000. One drawn is placed; held/spent/imported are −0.99,
+0.99 and 0.99, credit zero. CI1 also remains green: 64 cars, three price
+steps, paid/declared 63.360000000000020 versus product 63.360000000000014,
+maker stock zero. No assertion or input change for this validation.
+
+Compile 19s, actual local Java admission 83.2823%; Maps/Stale/tree pass,
+0 firm/219 soft. Evidence: `target/ht1-h/car/ho1-current-1/`, actual child
+exit in `checks/times.tsv`, full fresh log/source/commit/PID receipts.
+Controller Bash 1088536, timeout 1088568 and guarded Java 1089289 are all
+ended historical IDs. Earlier mutation proofs remain historical; this one
+current native pass does not replace the pending final picked validation.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
