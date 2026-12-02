@@ -4,7 +4,52 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current validation (main 0.9.254, provisional after review P1)
+## Current validation (main 0.9.255, provisional delta review)
+
+The P1 mend accepts normal groups before their leases can supply host rooms,
+then accepts sponsored edges before committing the same host debit, lease and
+hosted count. It preserves one aggregate Sharing transfer per pool. No
+FamilyModel, HousingChoice, save schema or conservation guard is changed by
+this delta. The same stranger's review is still required; the marker stays.
+
+The original7f6 model fails the caused split-host regression in both orders,
+including actual production save refusal. On merged model `cf627919f`, main
+`b7c721154` (WM2 0.9.255), all16 split-host assertions and all35 additional
+clipped-normal-host, clipped-guest and mixed-stage assertions print OK. Both
+funding/physical exact controls, census/sponsorship, one aggregate transfer,
+unchanged save guards and exact JSON round-trips pass. No premise is skipped.
+
+The reserved box run executes all six requested harnesses: HousingChoiceCheck0,
+HousingMarketCheck0, HomeMarketCheck0 (1468 checks), SaveFileCheck0 and
+ParkingCheck0; DenominationCheck has only its seven strict known decade reds.
+Actual caller exit3; native suite68s, box84s. The final explicit fast also
+exits0 (compile5s), regenerated maps, Stale0firm/223soft; root31356 is reaped
+and temporary admission files restore. Frozen named evidence is
+`target/HCT1-P1-named-main255-kept/checks` and its adjacent `caller.txt`.
+The source did not change during or after these checks; only records follow.
+
+All12 mandatory denomination labels occur exactly once and print OK: card3
+gaps1.0e-15/1.4e-16/1.0e-15; second-year output/annual/rent/FX/bank
+1e-16/2e-16/2e-15/6e-16/1e-16; moved-price4
+4.5e-16/1.3e-16/1.6e-16/3.5e-16. All seven older decade lines still fail
+at unchanged1e-9: output1.77e-8, annual2.76e-8, rent2.47e-9, price3.69e-8,
+FX2.89e-7, treasury4.49e-7, bank8.24e-8. People passes to the person;
+till/debt gaps are0. Both P1 and WM2 changed since the previous box receipt;
+these sizes do not isolate a cause. HCT2 retains the seven actual red rows.
+
+Fresh FRW1 has all39 literal assertions OK: typed and direct readers' five
+exact aggregates, native dust and both m24/m25 continuation audits. The actual
+m23 family bits `408c9d886f4813de` exceed subtraction `408c9d886f4813dd`
+by one ULP. Fresh SaveFile log SHA256:
+`64ccb72321f1a32bc96231450022ba0f5b5c5625b7bfde961bb84a34b462fadf`.
+There are zero new assertions across these six logs; no P1 exemption exists.
+
+This is the requested named validation, not a new execution of the full
+53-name pick; the earlier55-harness receipt belongs to the pre-P1 model.
+No stranger SHIP, 80-game ensemble or dry-run acceptance is claimed. No box
+reservation is released by HCT1; the orchestrator owns that handoff.
+
+## Earlier validation and P1 preparation (main 0.9.254)
 
 Both matching passes use physical attributes and eligible
 preference profiles; emergency passes and outcome reporting ignore only
