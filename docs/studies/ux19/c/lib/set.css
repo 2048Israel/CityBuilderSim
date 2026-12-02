@@ -139,3 +139,4 @@
 .door.c .dv { font-size: 15.5px; }
 .gauge .ln.l b, .gauge .ln.l em { left: 0; transform: none; }
 .gauge .ln.r b, .gauge .ln.r em { left: auto; right: 0; transform: none; }
+.soft { color: var(--soft); }
