@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — HCT1, homes keep their served order through a currency reform — 2026-12-02, ready, see docs/queue/HCT1-notes.md
 Both matching passes group households and homes by their eligible choices and
