@@ -14,7 +14,6 @@ import javafx.util.Duration;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import static ham.citybuildersim.ui.Money.*;
 import static ham.citybuildersim.ui.Statement.*;
@@ -22,36 +21,39 @@ import static ham.citybuildersim.ui.Pieces.*;
 import static ham.citybuildersim.ui.Levers.*;
 
 /**
- * The build tab: the Overview it opens on and the city's five categories
- * opened on their needs (both 0.7.24), the market's nine in their groups
- * (0.7.25), the strip of categories, the constraints bar that says what
- * stops a build, the line that says who builds these, and every building as
- * the one card (0.7.25) - its head, hero, bars, investors' line, needs,
- * order line and stats - with the stat card's own vocabulary for what a
- * building does and what care it gives.
+ * The build tab: the Overview it opens on and the fourteen categories' pages
+ * (A CATEGORY'S PAGE, UX7: a tile a building, BuildPanel's, and the card of
+ * the one picked at the foot - its figures, how it is ordered and what its (i)
+ * opens), with the card's own vocabulary for what a building does and what
+ * care it gives.
  *
  * Split out of UserInterface on 2026-09-18, the shell's members reached
  * through ui: BUILD: THE CATEGORY SCREEN IS GONE TOO, THE HALF OF THE
  * CATALOGUE THAT BUILDS ITSELF, THE BUILD MENU, ONE BUILDING, AS A CARD and
  * THE STAT CARD came over then; THE OVERVIEW and A CITY CATEGORY, OPENED ON
- * ITS NEEDS joined them in 0.7.24, and A MARKET CATEGORY, IN ITS GROUPS in
- * 0.7.25, when ONE BUILDING, AS A CARD became the one card for every
- * building. The shell still reads
+ * ITS NEEDS joined them in 0.7.24, and since UX7 (2026-12-01) every category
+ * is the one page, with one card. The shell still reads
  * which category is open (buildCategory) for the rail and the scroll memory,
  * and the inbox and the panels send the player into a category through
  * openCategory(), which lands in handleAllBuildingMenus(). BuildMenuCheck
- * reads the three card methods, and since 0.7.24 the pages through the
+ * reads whatItDoes() and its kin, and since 0.7.24 the pages through the
  * window's buildPages() and buildOpensOn().
  * Since 0.7.5 the shell's key filter also calls buildPending() and
  * clearPending(): Enter, and Backspace or Delete, on the page showing.
  */
 public final class BuildScreen {
 
+    /** The screen's name, the Overview's and every category's. */
+    static final String SCREEN = "handleAllBuildingMenus";
+
     /** The window this screen draws into: its game, its root, its clearMenu(). */
     private final UserInterface ui;
 
     BuildScreen(UserInterface ui) {
         this.ui = ui;
+        this.panel = new BuildPanel(ui, this);
+        this.catalogue = new BuildCatalogue(ui, this);
+        this.placing = new PlaceGhost(ui, this);
         this.autoChips = new CapChips(() -> ui.game.getAutoBuilder().getCap(),
                 cap -> ui.game.getAutoBuilder().setCap(cap, ui.game.getDecisions()), this::showOverview, ui::redrawSoon);
         this.fundChips = new CapChips(this::fundingCap, cap -> fundCap = cap,
@@ -96,10 +98,15 @@ public final class BuildScreen {
         newSeen.clear();
     }
 
-    /** Another city opened (UserInterface.leaveTheLastCity()): nothing dialled up, and the funding page's cap the new city's builder's. */
+    /** Another city opened (UserInterface.leaveTheLastCity()): nothing typed, picked, filtered or being placed, and the funding page's cap the new city's builder's. */
     void leaveCity() {
         orderQty.clear();
         paveQty = 0;
+        panel.leaveCity();
+        placing.stop();
+        chosenReprice = null;
+        chosenCount = null;
+        chosenName = null;
         fundCap = null;
         fundChips.leaveCity();
         autoChips.leaveCity();
@@ -113,7 +120,7 @@ public final class BuildScreen {
      */
     private void keepBuild(String page, Runnable again, Runnable draw) {
         arrival(page);
-        ui.keepMenu("handleAllBuildingMenus", again, pool, draw);
+        ui.keepMenu(SCREEN, again, pool, draw);
     }
 
     /** Another page than the one the pool last drew forgets the pool (the arrival keepBuild() makes of it), and the page is noted as the one drawn. */
@@ -135,7 +142,7 @@ public final class BuildScreen {
             return this::drawOverview;
         }
         onPage(c.name(), c.types());
-        return c.cityBuilds() ? () -> drawCityCategory(c) : () -> drawMarketCategory(c);
+        return () -> drawCategory(c);
     }
 
     /** Which page the Build tab is on, for the rail and the keyboard: what every show method sets first. */
@@ -304,47 +311,77 @@ public final class BuildScreen {
             showOverview();
             return;
         }
+        leaves(c);
         measurePicked.remove(c.name());
-        handleAllBuildingMenus(c.name(), c.types());
+        showCategory(c);
+    }
+
+    /** Another category than the one on show: the tile picked on that one is put away, and what was being placed. */
+    private void leaves(BuildAdvice.Category next) {
+        if (next.name().equals(buildCategory)) return;
+        panel.picked = null;
+        placing.stop();
     }
 
     /**
-     * A category opened on one building's card (PT1): the Bank page's "Build a Commercial Bank" landed at the top of
-     * Shops while the bank's card is the last on the page, two scrolls down. Opened as openCategory() opens it, then
-     * the page is scrolled so the card sits at the top, once the page has been laid out (the clock's settle in
+     * A category opened on one building (PT1): the Bank page's "Build a Commercial Bank" landed at the top of Shops
+     * while the bank's card was the last on the page, two scrolls down. Opened as openCategory() opens it with the
+     * building picked - its card at the foot, its tile on show whatever was folded or filtered - and the tiles are
+     * scrolled so its tile sits at the top, once the page has been laid out (the clock's settle in
      * UserInterface.clearMenu() queues its own run first, so this one runs after it and the position it leaves is the
-     * one the monthly redraws keep). Kept (KP3): a category already on show is redrawn over its own nodes, where no settle runs
-     * and no position is clamped, and the card (the kept one, which card() files in landCard as it does a new one) is brought to
-     * the top by this same call, which lays the page out itself. A building no card on the page is named for leaves the page where it opened.
+     * one the monthly redraws keep). A building no tile on the page is named for leaves the page where it opened.
      */
     void openOnBuilding(String category, String buildingName) {
+        BuildAdvice.Category c = BuildAdvice.category(category);
+        if (c == null) {
+            showOverview();
+            return;
+        }
+        leaves(c);
+        measurePicked.remove(c.name());
+        for (BuildingsTemplate t : BuildAdvice.templatesOf(c, ui.game.getBuildingManager())) {
+            if (!t.getName().equals(buildingName)) continue;
+            panel.reveal(t);
+            for (BuildAdvice.Measure m : BuildAdvice.measuresOf(c.name())) if (m.serves(t)) measurePicked.putIfAbsent(c.name(), m);
+        }
         landOn = buildingName;
+        land(() -> showCategory(c));
+    }
+
+    /** A page opened on a tile or on a ring's group (landOn, landRing): drawn, then its scroller brought to it, once it has been laid out. */
+    private void land(Runnable draw) {
         landCard = null;
         try {
-            openCategory(category);
+            draw.run();
         } finally {
             landOn = null;
+            landRing = null;
         }
-        StackPane target = landCard;
+        Region target = landCard;
         landCard = null;
         if (target != null) javafx.application.Platform.runLater(() -> bringToTop(target));
     }
 
-    /** The building openOnBuilding() is landing on while the page is drawn, and its card once card() has made it. */
+    /** The building openOnBuilding() is landing on, or the ring openOn() is, while the page is drawn; and its node once the page has made it (landed()). */
     private String landOn;
-    private StackPane landCard;
+    private BuildAdvice.Measure landRing;
+    private Region landCard;
 
-    /** The page brought to a card: the menu's scroller set so the card sits near the top (LandScreen's way). */
-    private void bringToTop(javafx.scene.Node target) {
-        javafx.scene.control.ScrollPane scroller = ui.menuScroller;
-        if (scroller == null || target.getScene() == null || scroller.getContent() == null) return;
+    /** Pixels of the page kept over the tile or the group it lands on: the group's name and its supply line. */
+    private static final double LAND_ABOVE = 56;
+
+    /** A node brought to the top of the scroller it is in: the page's tiles', or the menu's (LandScreen's way). */
+    private void bringToTop(Region target) {
+        javafx.scene.Parent up = target.getParent();
+        while (up != null && !(up instanceof javafx.scene.control.ScrollPane)) up = up.getParent();
+        if (!(up instanceof javafx.scene.control.ScrollPane scroller) || target.getScene() == null || scroller.getContent() == null) return;
         scroller.applyCss();
         scroller.layout();
         javafx.scene.Node content = scroller.getContent();
         javafx.geometry.Bounds at = content.sceneToLocal(target.localToScene(target.getBoundsInLocal()));
         double span = content.getBoundsInLocal().getHeight() - scroller.getViewportBounds().getHeight();
         if (at == null || span <= 0) return;
-        scroller.setVvalue(Math.max(0, Math.min(1, (at.getMinY() - 12) / span)));
+        scroller.setVvalue(Math.max(0, Math.min(1, (at.getMinY() - LAND_ABOVE) / span)));
     }
 
     /**
@@ -359,8 +396,12 @@ public final class BuildScreen {
             showOverview();
             return;
         }
-        measurePicked.put(c.name(), m.kind() == BuildAdvice.Kind.PLOTS ? BuildAdvice.Measure.of(BuildAdvice.Kind.DEATH) : m);
-        showCityCategory(c);
+        leaves(c);
+        BuildAdvice.Measure on = m.kind() == BuildAdvice.Kind.PLOTS ? BuildAdvice.Measure.of(BuildAdvice.Kind.DEATH) : m;
+        measurePicked.put(c.name(), on);
+        panel.unfilter();       // ...the ring's group on show whatever another page was narrowed to
+        landRing = on;
+        land(() -> showCategory(c));
     }
 
     /**
@@ -380,97 +421,6 @@ public final class BuildScreen {
         }
     }
 
-    /**
-     * The strip itself.
-     *
-     * A FlowPane rather than an HBox, because seven categories at this width fit
-     * on one line on a maximised window and wrap rather than clip on a small
-     * one - and the one thing this strip must never do is hide a category.
-     *
-     * A DOT, NOT AN ORANGE WORD (0.7.21). The investors' categories were
-     * written in amber, which said "investors build these too" to nobody: amber
-     * is a verdict colour, and nothing on the page said what it meant here.
-     * Each tab carries a small dot now - blue for the city's own, violet
-     * (the business colour) for what investors build too - and the key sits at
-     * the right of the page's title (keyLine()). The open tab is raised, with
-     * the building colour's underline.
-     */
-    /*
-     * SINCE 0.7.24 it shows on a category page only, not on the Overview,
-     * and reads "‹ Overview", then the city's five with their blue dots, a
-     * rule, then the market's nine with their violet ones, left-aligned under
-     * the page's head as the round-2 mockups draw it.
-     */
-    javafx.scene.layout.FlowPane buildStrip(String current) {
-
-        // Kept (KP3): every node through Kept; the tabs are a scope each, keyed by the category.
-        javafx.scene.layout.FlowPane strip = Kept.flow(6, 6);
-        strip.setAlignment(Pos.CENTER_LEFT);
-        wrapToScroller(strip);
-        strip.setStyle("-fx-padding: 0 18 4 18;");
-
-        strip.getChildren().add(Kept.scope("overview", () -> {
-            Button overview = Kept.of(Button.class, Button::new);
-            overview.setText("‹ Overview");
-            overview.setGraphic(icon(Icons.OVERVIEW, Palette.TEXT_LABEL, 13));
-            overview.setGraphicTextGap(6);
-            overview.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_LABEL)
-                    + " -fx-background-color: transparent; -fx-border-color: transparent;"
-                    + " -fx-padding: 6 10 6 6; -fx-cursor: hand;");
-            Kept.tip(overview, "The city's job, what would help most, and what the market builds", 1000);
-            Kept.give(overview.onActionProperty(), e -> showOverview());
-            return overview;
-        }));
-
-        // R5: the buildings that show NEW, once for the strip (none in a city founded the default way): a category holding one carries a dot.
-        List<BuildingsTemplate> showing = shownNew();
-        boolean ruled = false;
-        for (BuildCategory category : buildCategories()) {
-            boolean on = category.name().equals(current);
-            if (investorBuilt(category.types()) && !ruled) {
-                // The rule between the city's five and the market's nine.
-                strip.getChildren().add(Kept.scope("rule", () -> {
-                    Region rule = Kept.region();
-                    rule.setMinSize(1, 18);
-                    Pieces.prefSize(rule, 1, 18);
-                    rule.setMaxSize(1, 18);
-                    rule.setStyle("-fx-background-color: " + Palette.EDGE + ";");
-                    return rule;
-                }));
-                ruled = true;
-            }
-            /*
-             * THE DOT SAYS WHO BUILDS IT, open or not - a legend that only
-             * appears once you are inside is a legend that never answers
-             * "which of these do I actually have to do".
-             */
-            boolean theirs = investorBuilt(category.types());
-            List<BuildingsTemplate> fresh = newOnPage(showing, category.name());
-            strip.getChildren().add(Kept.scope(category.name(), () -> {
-                Button tab = Kept.of(Button.class, Button::new);
-                tab.setText(category.name());
-                // ...the who-builds dot alone, or (R5) beside the discovery's, each in its own scope: a dot that comes and goes takes its own nodes.
-                tab.setGraphic(fresh.isEmpty() ? whoDot(theirs) : Kept.scope("marks", () -> {
-                    HBox both = Kept.row(4, whoDot(theirs), newDot());
-                    both.setAlignment(Pos.CENTER_LEFT);
-                    return both;
-                }));
-                tab.setGraphicTextGap(6);
-                tab.setStyle(Palette.words(Palette.SIZE_BODY, on ? Palette.TEXT_HEAD : Palette.TEXT_LABEL)
-                        + " -fx-background-color: " + (on ? Palette.PINNED : "transparent") + ";"
-                        + " -fx-background-radius: " + Palette.RADIUS + ";"
-                        + " -fx-border-color: " + (on ? Palette.BUILDING : "transparent") + ";"
-                        + " -fx-border-width: 0 0 2 0; -fx-padding: 6 10 6 10; -fx-cursor: hand;");
-                Kept.tip(tab, (theirs
-                        ? "Investors build these themselves. You can build them too."
-                        : "Nobody builds these but the city.") + (fresh.isEmpty() ? "" : newWords(fresh)), 250);
-                Kept.give(tab.onActionProperty(), e -> openCategory(category.name()));
-                return tab;
-            }));
-        }
-        return strip;
-    }
-
     /** The key in a kept flow's properties for the scroller its wrap length is bound to (wrapToScroller()). */
     private static final String WRAPPED_TO_SCROLLER = "build.scroller";
 
@@ -487,8 +437,8 @@ public final class BuildScreen {
         flow.getProperties().put(WRAPPED_TO_SCROLLER, scroller);
     }
 
-    /** The colour of "only the city builds these": the money blue - the city's own account. */
-    static final String CITY_DOT = Palette.MONEY;
+    /** The colour of "only the city builds these": the building pink, as a tile's count of the city's own (UX7; the money blue until then). */
+    static final String CITY_DOT = Palette.BUILDING;
 
     /** The colour of "investors build these too": the business violet. */
     static final String INVESTOR_DOT = Palette.BUSINESS;
@@ -568,143 +518,33 @@ public final class BuildScreen {
     /* =====================================================================
        THE BUILD MENU
 
-       The catalogue screen itself: where a page's name lands
-       (handleAllBuildingMenus()), the constraints bar across the top and the
-       line that says who builds these. The 0.7.21 page's grid of tiles was
-       drawn here too; since 0.7.24 and 0.7.25 the pages are drawn under THE
-       OVERVIEW and the two CATEGORY banners below, on the card of ONE
-       BUILDING, AS A CARD. It sat inside BORROW, where it landed when the
-       build menu was rewritten around the debt screen's tiles; it is its own
-       section since 2026-09-18 so that the interface split can file it with
-       the cards, not the loans.
+       Where a page's name lands (handleAllBuildingMenus()). The 0.7.21 page's
+       grid of tiles was drawn here; since UX7 a category is drawn under A
+       CATEGORY'S PAGE. It sat inside BORROW, where it landed when the build
+       menu was rewritten around the debt screen's tiles; it is its own section
+       since 2026-09-18 so that the interface split can file it with the cards,
+       not the loans.
        ===================================================================== */
 
     /**
-     * A Build page by its name: the Overview, one of the city's five opened
-     * on its needs (showCityCategory()), or one of the market's nine in its
-     * groups (showMarketCategory(), 0.7.25). Every way into Build lands here - the strip, the
-     * inbox, NEEDS YOU, a refusal's Back, an order placed - and a label from
-     * before 0.7.24 lands where it always did, under its new name.
+     * A Build page by its name: the Overview, or a category's
+     * (showCategory()). Every way into Build lands here - the categories'
+     * buttons, the inbox, NEEDS YOU, a refusal's Back, an order placed - and a
+     * label from before 0.7.24 lands where it always did, under its new name;
+     * a name that is no category lands on the Overview rather than on an
+     * empty page.
      */
     void handleAllBuildingMenus(String asked, EnumSet<BuildingType> categories) {
-        if (asked == null || BuildAdvice.OVERVIEW.equals(asked)) {
-            showOverview();
-            return;
-        }
-        BuildAdvice.Category known = BuildAdvice.category(asked);
-        if (known != null && known.cityBuilds()) {
-            showCityCategory(known);
-            return;
-        }
-        if (known == null) {
-            // A name that is no category - nothing passes one since 0.7.24 -
-            // lands on the Overview rather than on an empty page.
-            showOverview();
-            return;
-        }
-        showMarketCategory(known);
-    }
-
-    /**
-     * One line under the strip saying whether this is your job.
-     *
-     * Deliberately not a warning and not a disclaimer in the legal sense - a
-     * player who wants to build flats should build flats, and the model lets
-     * them for good reasons. What it must not do is let somebody spend forty
-     * million on housing that was already coming, without ever having been told
-     * that it was coming.
-     *
-     * The private line says - behind its (i), since 0.7.21 - what building
-     * one anyway actually DOES, because
-     * "you don't need to" on its own reads as "don't", and that is not true
-     * either: an investor who is broke, cautious or short of land will not move
-     * on a shortage the city can see, and paying for the first block out of the
-     * treasury is a real and sometimes correct policy.
-     *
-     * ONE SHORT LINE AND AN (i) (0.7.21). It was a paragraph, in amber; the
-     * paragraph is the (i)'s now, in the mockups' words (TextLayers.dc.html),
-     * and the line is grey - it is not a warning.
-     */
-    HBox whoBuildsThis(String menuTitle, EnumSet<BuildingType> categories) {
-
-        boolean theirs = investorBuilt(categories);
-
-        // Freight's page (FR4, board 4) says whose: the Freight sector's investors build the rail and the Truck Depot, and the city may too.
-        boolean freight = categories.equals(EnumSet.of(BuildingType.RAIL, BuildingType.HAULAGE));
-        HBox note = theirs
-                ? infoLine(freight ? "Freight's investors build these. You can build them too."
-                                : "Investors build these on their own. Building one yourself is optional.",
-                        "Investors put these up whenever they pay. Building one yourself spends the "
-                        + "city's cash and land on a business someone else runs and keeps the earnings "
-                        + "from. Worth it when investors are too broke, too cautious or short of land.",
-                        true, Palette.SIZE_BODY, Palette.TEXT_LABEL, Palette.BUILD_ROW + 120)
-                : infoLine("Only the city builds these.",
-                        "Nobody builds these but the city. However badly they are needed, no "
-                        + "investor will put one up.",
-                        false, Palette.SIZE_BODY, Palette.TEXT_LABEL, Palette.BUILD_ROW + 120);
-        note.setStyle("-fx-padding: 6 0 2 0;");
-        return note;
-    }
-
-    /**
-     * WHAT STOPS A BUILD, across the top, above the categories.
-     *
-     * Four figures, and the reason they are here is that until now a player
-     * found out about three of them by being REFUSED. The screen said cash and
-     * materials; it never said how much ground was left, what importing a
-     * material costs today, or how fast the city can build - so "no land" and
-     * "that will take nine years" were both surprises delivered after the
-     * decision.
-     *
-     * They colour when they are about to bite, and that is the whole point: a
-     * bar of four grey numbers is a bar nobody reads, and a red one on a city
-     * with no ground free is the warning that used to arrive as a rejection.
-     * (Red from 95% of the land used until 0.7.26, which a city sits at for
-     * centuries with nothing wrong; the free ground's own line since.)
-     */
-    HBox constraintsBar() {
-
-        LandManager land = ui.game.getLandManager();
-        BuildingManager buildings = ui.game.getBuildingManager();
-
-        double free = land.getAvailableSqFt();
-        double used = land.getUtilisation();
-        double materials = ui.game.getConstructionMaterials();
-        double price = buildings.getConstructionMaterialPrice();
-        int output = ui.game.getConstructionOutput();
-        int sites = buildings.getUnderConstruction();
-
-        HBox bar = Kept.row(0);
-        bar.setAlignment(Pos.CENTER);
-        bar.setMaxWidth(Region.USE_PREF_SIZE);
-        bar.setStyle("-fx-padding: 8 6 8 6;" + Palette.block(Palette.PANEL));
-
-        VBox lastCell = limitCell("BUILDERS", formatter.format(output) + " pts",
-                sites == 0 ? "a month, nothing queued"
-                           : "a month, " + sites + " site" + (sites == 1 ? "" : "s") + " running",
-                output <= 0 ? Palette.BAD : Palette.TEXT_HEAD);
-        lastCell.setStyle("-fx-padding: 0 14 0 14;");
-
-        bar.getChildren().addAll(
-                limitCell("MATERIALS", formatter.format(materials),
-                        "in the yard",
-                        materials <= 0 ? Palette.WARN : Palette.TEXT_HEAD),
-                limitCell("PER UNIT", unitPrice(price),
-                        "to import more", Palette.TEXT_HEAD),
-                // Coloured by NEEDS YOU's GROUND row since 0.7.26 (CityNeeds.ground(): a
-                // block free or less amber, none red), not by the share used, which a city
-                // sits at 95-100% of for centuries with nothing wrong - it read 51.0M sq ft
-                // free in red. The land office and the left panel take the same row.
-                landFreeCell(free, used),
-                lastCell);
-        return bar;
+        BuildAdvice.Category known = asked == null || BuildAdvice.OVERVIEW.equals(asked) ? null : BuildAdvice.category(asked);
+        if (known == null) showOverview();
+        else showCategory(known);
     }
 
     /* ----------------------------- THE BUILD SHORTCUT (0.7.61, spec-land star 14) -----------------------------
      *
-     * LAND FREE says the ground free in km2 (sq ft until 0.7.61; under a
-     * hundredth of one in m2 since 0.7.68, LandManager.areaWords()) and gains
-     * "Buy the best: North 3 · 3.4 km² · US$12.1M ›" (the offer's place
+     * The foot of a category's page says the ground free (a cell of the
+     * constraints bar's until UX7; under a hundredth of a km2 in m2 since
+     * 0.7.68, LandManager.areaWords()) and has "Buy the best: North 3 · 3.4 km² · US$12.1M ›" (the offer's place
      * since 0.7.69, as the land office's rows and the refusal pages name it;
      * "Buy the best land · ..." until then), and the refusal pages each
      * gain a Buy for what they are short of - each Game.bestOffer() of its
@@ -721,58 +561,7 @@ public final class BuildScreen {
      * sized to that offer.
      * ------------------------------------------------------------------------------------------------------- */
 
-    /** LAND FREE's width with its shortcut under it: the cell's own 190 and room for the shortcut's words on one line. */
-    static final double LAND_FREE_CELL = 236;
-
-    /**
-     * LAND FREE: the ground free in km2, the share used, a door to the land
-     * office, and the shortcut to buy the best land - and with a zone
-     * standing (0.7.109, batch Z2), "free for anyone" in its note and a door
-     * under it to what the zones hold: "zoned for Iron Mining 1.6 km² ›".
-     */
-    VBox landFreeCell(double free, double used) {
-        String zoned = zonedWords();
-        VBox cell = limitCell("LAND FREE", LandManager.areaWords(free),
-                (zoned == null ? "" : "free for anyone · ") + String.format("%.0f%% of the city used", used * 100),
-                groundTone(CityNeeds.ground(ui.game, SummaryScreen.WORDS).level()),
-                "Go to the land office and buy more", () -> ui.landScreen.showLandMenu());
-        // Kept (KP3): the zoned door and the shortcut come and go, so each is a scope of its own.
-        if (zoned != null) {
-            cell.getChildren().add(Kept.scope("zoned", () -> {
-                Label door = Kept.label(zoned);
-                door.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.ACCENT) + " -fx-cursor: hand; -fx-padding: 2 0 0 0;");
-                door.setMaxWidth(LAND_FREE_CELL - 28);
-                List<Zoning.Zone> zones = ui.game.getZoning().zones();
-                String page = zones.size() == 1 ? ZoningScreen.zonePage(zones.get(0).sector()) : ZoningScreen.THE_GROUND;
-                Kept.give(door.onMouseClickedProperty(), e -> {
-                    e.consume();
-                    ui.policyScreen.open(PolicyScreen.ZONING, page);
-                });
-                Kept.tip(door, "Ground the zones hold for their sectors: no other business may take it.\n"
-                        + "Click for Policy › Zoning.", 250);
-                return door;
-            }));
-            cell.setPrefWidth(LAND_FREE_CELL);
-        }
-        LandParcel best = ui.game.bestOffer(Game.LandNeed.room());
-        if (best == null) return cell;
-        boolean funding = ui.game.landNeedsFunding(List.of(best.getId()));
-        cell.getChildren().add(Kept.scope("best", () -> {
-            Label shortcut = Kept.label(bestLandWords(best));
-            shortcut.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.BUILDING) + " -fx-cursor: hand; -fx-padding: 2 0 0 0;");
-            shortcut.setMaxWidth(LAND_FREE_CELL - 28);
-            Kept.give(shortcut.onMouseClickedProperty(), e -> {
-                e.consume();
-                buyBestLand(best, this::showBuildMenu);
-            });
-            Kept.tip(shortcut, bestLandTip(best, funding), 250);
-            return shortcut;
-        }));
-        cell.setPrefWidth(LAND_FREE_CELL);
-        return cell;
-    }
-
-    /** LAND FREE's zoned line (0.7.109): "zoned for Iron Mining 1.6 km² ›" for one zone, "zoned for 3 industries 4.0 km² ›" for more - what they hold, free for them alone; null with no zone. */
+    /** The ground free's zoned line (0.7.109): "zoned for Iron Mining 1.6 km² ›" for one zone, "zoned for 3 industries 4.0 km² ›" for more - what they hold, free for them alone; null with no zone. */
     String zonedWords() {
         List<Zoning.Zone> zones = ui.game.getZoning().zones();
         if (zones.isEmpty()) return null;
@@ -814,179 +603,30 @@ public final class BuildScreen {
         return b;
     }
 
-    /** LAND FREE's colour: the GROUND row's verdict, amber or red, and the strip's plain figure while it is fine. */
+    /** The ground free's colour: the GROUND row's verdict, amber or red, and a plain figure while it is fine. */
     static String groundTone(int level) {
         return level >= 2 ? Palette.BAD : level == 1 ? Palette.WARN : Palette.TEXT_HEAD;
     }
 
     /* =====================================================================
-       ONE BUILDING, AS A CARD.
+       WHAT IS ON THE CARD, AND WHAT IS ORDERED.
 
-       The row this replaces said a name and a price. Everything else about a
-       building - what it costs to RUN, how much ground it eats, how long it
-       takes, and how many the city already has - was either behind a hover or
-       nowhere at all. So a player comparing two kinds of housing was comparing
-       the one number that matters least: a General Hospital's upkeep is a
-       rounding error against 363 salaries, and the buy price hides that
-       completely.
-
-       HOW MANY YOU ALREADY OWN is the line I would keep if I could keep only
-       one. The decision on this screen is almost never "what is a house" - it
-       is "do I need ANOTHER house", and the stock is the whole of that
-       question. It was on the city panel and not here.
-
-       THE CARD FLIPS RATHER THAN FLOATING. Hovering the i covers this card with
-       its own stat block; clicking pins it there. Pinned cards stay pinned while
-       you open others, so two buildings can be compared side by side - which a
-       tooltip, by construction, can never do.
-
-       ONE CARD FOR ALL 73 (0.7.25). Jerus, after seeing 0.7.24: "also the
-       build card for every building, i think the card itself needs a
-       redesign dont you think?" The market's nine had kept the 0.7.21 card
-       - a name, two prices, the land and the running cost, a stepper - while
-       the city's five had one that said what a building gives and set it
-       beside its neighbours, and had lost the (i), the running cost and +100
-       on the way. Every building has the one card now (the project's design
-       note for 0.7.25), NEED_CARD wide and as tall as what it says:
-         the head - an icon square in who-builds-it's colour, the name (faint
-           when one costs more than the cash), "you have N" and what is on
-           site with its wait, a link to the site;
-         the tags - the best of its group on each bar;
-         the hero - what it gives the city, in its own verb and unit, and a
-           detail line under it;
-         the price - all in, green or red against the cash, the sticker smaller;
-         two bars - money per unit of the hero, and the category's scarce
-           resource: land on the market's cards, the posts the city cannot
-           fill on the city's, the posts it could not staff on an office's -
-           scaled within its group, with no track in a group of one;
-         the investors' line, on the market's cards - the Truck Depot's in Freight's
-           own words (depotWords(), FR4);
-         a sea terminal's payback line (paybackLine(), FR4), the advice's own read;
-         what it needs - its posts, the staffing, the land and how much of
-           what is free, what it costs to run;
-         the stepper and Build, and the quote with its verdict, which warns
-           of the deposit and the licence before the click, in buildStack()'s
-           order - Build the card's width since 0.7.34, its label the order
-           (orderPress()).
-       The figures are BuildCard's, which BuildCardCheck holds; this keeps the
-       words and the layout. The (i) and its cover, the stepper, the reprice
-       in place, the keyboard and placing the order are the 0.7.21 card's
-       (the order placed as a run of one since 0.7.40, placeRun()).
+       The row the first card replaced said a name and a price; everything else
+       about a building - what it costs to RUN, how much ground it eats, how
+       long it takes, how many stand - was behind a hover or nowhere at all.
+       Jerus, after seeing 0.7.24: "also the build card for every building, i
+       think the card itself needs a redesign dont you think?" Every building
+       had the one card from 0.7.25, all of them on the page at once; since UX7
+       the page has a tile for each and one card, the picked one's (A CATEGORY'S
+       PAGE). The figures are BuildCard's, which BuildCardCheck holds; this
+       keeps the words and the layout.
        ===================================================================== */
 
-    /** Which cards are showing their stats, by building name. */
+    /** Which buildings' cards show what their (i) opens, by name. */
     final java.util.Set<String> pinnedStats = new java.util.HashSet<>();
 
-    /** How many of each the player has dialled up, by building name. */
+    /** How many of each the player has typed, by building name; nothing typed has no entry. */
     final java.util.Map<String, Long> orderQty = new java.util.HashMap<>();
-
-    /**
-     * One building as a card, on a city category's page (its picked ring's
-     * group) or a market category's (its owning sector's group).
-     *
-     * @param f     its figures (BuildCard.of())
-     * @param group what it is compared within: its bars' scale and its tags
-     * @param c     the category whose page it is on
-     * @param m     the picked ring on a city page; null on a market page
-     * @param homes the housing forecast the page's homes are weighed on, one to a draw (BuildCard.homes(), KT3); null on a page with none
-     */
-    StackPane card(BuildCard.Figures f, BuildCard.Group group, BuildAdvice.Category c, BuildAdvice.Measure m, HousingMarket.Forecast homes) {
-        // Kept (KP3): a card is a scope keyed by its building, so a card that appears on a page does not shift its
-        // neighbours onto each other's nodes; each part that comes and goes inside it is a scope of its own.
-        return Kept.scope("card:" + f.template().getName(), () -> cardOf(f, group, c, m, homes));
-    }
-
-    /** ...the card's body, drawn inside its scope. */
-    private StackPane cardOf(BuildCard.Figures f, BuildCard.Group group, BuildAdvice.Category c, BuildAdvice.Measure m, HousingMarket.Forecast homes) {
-        BuildingsTemplate template = f.template();
-        String key = template.getName();
-        boolean afford = f.price() <= ui.game.getCash();
-        // R5: a building the city came to know after the founding says so (NEW, where it came from), and a lab says what a lab is for.
-        boolean showNew = seeNew(template);
-        ResearchView.Origin origin = ResearchView.origin(ui.game, template);
-
-        VBox face = Kept.column(6);
-        face.setStyle("-fx-padding: 10 12 10 12;");
-        face.getChildren().add(Kept.scope("head", () -> cardHead(f, Icons.ofCategory(c.name()), f.market() ? INVESTOR_DOT : CITY_DOT, afford, showNew)));
-        if (origin != null) face.getChildren().add(Kept.scope("origin", () -> originLine(origin)));
-        // ...and (FB13, R5-L) what its patent costs: the licence line of mockup 5, from the model's own reading of the discovery.
-        ResearchView.Licence licence = ResearchView.licence(ui.game, template);
-        if (licence != null) face.getChildren().add(Kept.scope("licence", () -> licenceLine(licence)));
-        if (ResearchView.isLab(template)) face.getChildren().add(Kept.scope("lab", this::labLine));
-        javafx.scene.layout.FlowPane tags = Kept.scope("tags", () -> cardTags(f, group));
-        if (!tags.getChildren().isEmpty()) face.getChildren().add(tags);
-        face.getChildren().addAll(Kept.scope("hero", () -> heroRow(f)), Kept.scope("price", () -> priceRow(f, afford)));
-        // ...and (FC1), while the builders are short, why the work costs more than it did.
-        Label buildersShort = Kept.scope("builders short", () -> shortLine(template));
-        if (buildersShort != null) face.getChildren().add(buildersShort);
-        face.getChildren().addAll(Kept.scope("bars", () -> cardBars(f, group, m)));
-        // ...a sea terminal's payback, which ports never had (FR4; the advice's own read, BuildAdvice.berthPayback()).
-        if (f.kind() == BuildCard.Kind.BERTHS) {
-            face.getChildren().add(Kept.scope("payback", () -> paybackLine(BuildCard.payback(ui.game, template))));
-        }
-        // ...and (ET5), once the city owns shore on more than one landmass, where it stands: a chip for each, and what that links.
-        Runnable[] repriced = new Runnable[1];
-        if (f.kind() == BuildCard.Kind.BERTHS) {
-            VBox where = Kept.scope("port", () -> portChooser(template, () -> { if (repriced[0] != null) repriced[0].run(); }));
-            if (where != null) face.getChildren().add(where);
-        }
-        // ...weighed once (KT3), for its line here and for the estimate on its stat card.
-        BuildCard.Investors inv = f.market() ? BuildCard.investors(ui.game, template, homes) : null;
-        if (inv != null) face.getChildren().add(Kept.scope("investors", () -> investorsLine(template, inv)));
-        // ...and a materials building's own lines (0.7.142, batch I13): where it stands, how its sector weighs it, its power,
-        // its old metal and who buys what it makes (THE MATERIALS' LINES).
-        if (BuildCard.materials(ui.game, template)) face.getChildren().add(Kept.scope("materials", () -> materialsBlock(template)));
-        // ...and a hydro station's river (HY1): the slots free of the city's, and the best site's width and head.
-        BuildCard.Hydro river = BuildCard.hydro(ui.game, template);
-        if (river != null) {
-            face.getChildren().add(Kept.scope("river", () -> {
-                String[] words = hydroWords(river);
-                Label line = Kept.label(words[0]);
-                line.setWrapText(true);
-                line.setMinHeight(Region.USE_PREF_SIZE);
-                line.setStyle(wordsAt(9.5, words[1]));
-                return line;
-            }));
-        }
-        // ...and a long bridge's crossing (ET6): where it goes (a chip for each landmass), and what the survey finds - the length and
-        // the depth, what the span and the landings cost, or why there is no way across.
-        if (template.isBridge()) {
-            VBox crossing = Kept.scope("crossing", () -> bridgeBlock(template, () -> { if (repriced[0] != null) repriced[0].run(); }));
-            if (crossing != null) face.getChildren().add(crossing);
-        }
-        face.getChildren().add(Kept.scope("needs", () -> needsLine(f)));
-
-        StackPane card = Kept.stack();
-        // The border turns the building colour while an order is pending, and the discovery's violet while the building is NEW (R5) and none is.
-        Runnable dress = () -> card.setStyle("-fx-background-color: " + Palette.RAISED + ";"
-                + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: "
-                + (orderQty.getOrDefault(key, 0L) > 0 ? Palette.BUILDING : showNew ? Palette.DISCOVERY : Palette.EDGE) + ";");
-        Order order = Kept.scope("order", () -> orderControls(template, key, c.name(), c.types(), dress));
-        repriced[0] = order.reprice();
-        face.getChildren().addAll(order.steps(), order.build(), order.quoted());
-        // ...and on the Gravel Road's, paving them (0.7.70; ConstructionControl, F).
-        if (m != null && m.kind() == BuildAdvice.Kind.ROADS && ConstructionControl.paves(template) && f.owned() > 0) {
-            VBox pave = Kept.scope("paving", () -> pavingBlock(template, c.name(), c.types()));
-            if (pave != null) face.getChildren().add(pave);
-        }
-
-        VBox cover = Kept.scope("cover", () -> statCover(template, f, inv));
-        Label info = Kept.scope("info", () -> infoDot(key, cover));
-        // A pointer left over the (i) across a redraw has kept the cover open, but sends no mouse-entered to a kept node.
-        Kept.give(cover.visibleProperty(), pinnedStats.contains(key) || info.isHover());
-        card.getChildren().addAll(face, cover, info);
-        StackPane.setAlignment(info, Pos.TOP_RIGHT);
-        StackPane.setMargin(info, new javafx.geometry.Insets(8, 8, 0, 0));
-        card.setPrefWidth(NEED_CARD);
-        card.setMinWidth(NEED_CARD);
-        card.setMaxWidth(NEED_CARD);
-        card.setMaxHeight(Region.USE_PREF_SIZE);
-
-        pageCards.add(new PageCard(template, order.reprice()));
-        order.reprice().run();
-        if (key.equals(landOn)) landCard = card;
-        return card;
-    }
 
     /* ----- NEW, WHERE IT CAME FROM, AND WHAT A LAB IS FOR (R5, slice B2; research-design 5.5, mockup 5) ----- */
 
@@ -1024,7 +664,7 @@ public final class BuildScreen {
     }
 
     /** The ones of a list that are on a category's page. */
-    private static List<BuildingsTemplate> newOnPage(List<BuildingsTemplate> shown, String category) {
+    static List<BuildingsTemplate> newOnPage(List<BuildingsTemplate> shown, String category) {
         List<BuildingsTemplate> out = new ArrayList<>();
         for (BuildingsTemplate t : shown) {
             BuildAdvice.Category c = BuildAdvice.categoryOf(t);
@@ -1096,7 +736,7 @@ public final class BuildScreen {
      * A category page's strip on what is new in it (mockup 5): "New: the Pelletising Plant (from abroad, June 1955) · the Wind Farm (found here,
      * June 1979)", for the buildings of the page that show NEW; null when none does, so a played city's page is as it was.
      */
-    private HBox newStrip(BuildAdvice.Category c) {
+    HBox newStrip(BuildAdvice.Category c) {
         List<BuildingsTemplate> here = newOnPage(shownNew(), c.name());
         if (here.isEmpty()) return null;
         List<String> parts = new ArrayList<>();
@@ -1118,14 +758,14 @@ public final class BuildScreen {
     }
 
     /** The chip's tooltip after its own words, for a category with something new on it: a line "New here: the Wind Farm, the Electric Arc Furnace". */
-    private static String newWords(List<BuildingsTemplate> fresh) {
+    static String newWords(List<BuildingsTemplate> fresh) {
         List<String> names = new ArrayList<>();
         for (BuildingsTemplate t : fresh) names.add("the " + t.getName());
         return "\nNew here: " + String.join(", ", names);
     }
 
     /** A category chip's mark of something new in it: a violet dot a little larger than the who-builds dot, ringed so the two are told apart. */
-    private static Region newDot() {
+    static Region newDot() {
         Region dot = Kept.region();
         dot.setMinSize(8, 8);
         Pieces.prefSize(dot, 8, 8);
@@ -1281,121 +921,8 @@ public final class BuildScreen {
         return line;
     }
 
-    /**
-     * The head: an icon square in who-builds-it's colour - the strip's dots,
-     * blue for the city's five, violet for the market's nine - the name, faint
-     * when one costs more than the cash, "you have N" or "none built", and
-     * what is on site for anyone's order with its wait (0.7.20), a link to the
-     * site on the construction page (0.7.22). Room is left at the right for
-     * the (i), which sits over the card. A building that shows NEW (R5) has
-     * the chip after its name, in the discovery's violet.
-     */
-    HBox cardHead(BuildCard.Figures f, String svg, String dot, boolean afford, boolean showNew) {
-        BuildingsTemplate t = f.template();
-        long owned = f.owned();
-        Label name = Kept.label(t.getName());
-        name.setWrapText(true);
-        name.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, afford ? Palette.TEXT_HEAD : Palette.TEXT_FAINT));
-        javafx.scene.text.Text have = textRun(owned > 0 ? "you have " + formatter.format(owned) : "none built",
-                null, Palette.SIZE_LABEL, owned > 0 ? Palette.ACCENT : Palette.TEXT_LABEL);
-        long onSite = f.onSite();
-        javafx.scene.text.TextFlow haveLine = Kept.of(javafx.scene.text.TextFlow.class, javafx.scene.text.TextFlow::new);
-        if (onSite > 0) {
-            javafx.scene.text.Text coming = textRun(" · " + formatter.format(onSite) + " on site · "
-                    + atTodaysQueue(f.siteMonths()), null, Palette.SIZE_LABEL, Palette.BUILDING);
-            coming.setUnderline(true);
-            Kept.give(coming.cursorProperty(), javafx.scene.Cursor.HAND);
-            Kept.give(coming.onMouseClickedProperty(), e -> ui.constructionScreen.showSite(ConstructionControl.keyOf(t)));
-            Kept.set(haveLine.getChildren(), List.of(have, coming));
-        } else {
-            Kept.set(haveLine.getChildren(), List.of(have));
-        }
-        haveLine.setMinWidth(0);
-        // ...the chip beside the name only where there is one: a card with none is the card it was (the name straight in the column).
-        javafx.scene.Node title = name;
-        if (showNew) {
-            title = Kept.scope("title", () -> {
-                HBox row = Kept.row(6, name, Kept.scope("new", () -> tag("NEW", Palette.DISCOVERY)));
-                row.setAlignment(Pos.CENTER_LEFT);
-                return row;
-            });
-        }
-        VBox who = Kept.column(1, title, haveLine);
-        HBox.setHgrow(who, Priority.ALWAYS);
-        who.setMinWidth(0);
-        who.setPadding(new javafx.geometry.Insets(0, 20, 0, 0));
-        HBox top = Kept.row(10, iconSquare(svg, dot, 34, 18), who);
-        top.setAlignment(Pos.TOP_LEFT);
-        return top;
-    }
-
-    /**
-     * The tags: the best of the group on each bar (BuildCard.Group.best1()
-     * and best2()), in a flow so two never cut each other.
-     */
-    javafx.scene.layout.FlowPane cardTags(BuildCard.Figures f, BuildCard.Group group) {
-        javafx.scene.layout.FlowPane tags = Kept.flow(6, 4);
-        tags.setPrefWrapLength(NEED_CARD - 24);
-        // Kept (KP3): a tag is a scope keyed by its words, so one that comes or goes shifts none of the others.
-        for (String words : tagWords(f, group)) tags.getChildren().add(Kept.scope(words, () -> tag(words, Palette.GOOD)));
-        return tags;
-    }
-
-    /** A road card's first tag (0.7.70): the cheapest a trip off the road over its life, its ground in it - BuildCard.ROAD_PER, shortened. */
-    static final String ROAD_TAG = "cheapest per trip over its life";
-
     /** ...and what its land bar is per: a trip it takes off the road (BuildAdvice.unit()). */
     static final String ROAD_OFF = "trip off the road";
-
-    /** The tags' words, for the bars the card is the best of: "cheapest per resident", "adds the most per $". */
-    static List<String> tagWords(BuildCard.Figures f, BuildCard.Group group) {
-        String one, two;
-        switch (f.kind()) {
-            // A road's (0.7.70): its cost over its life with its ground, and its ground, a trip it takes off the road.
-            case CITY:   one = f.bar2Kind() == BuildCard.Bar2.LAND ? ROAD_TAG : "cheapest per " + f.perTag();
-                         two = f.bar2Kind() == BuildCard.Bar2.LAND ? "least land per " + f.perTag()
-                                 : "fewest unfilled posts per " + f.perTag(); break;
-            case MAKER:  one = "adds the most per " + Money.sign(); two = "adds the most per m²"; break;
-            case OFFICE: one = "exports the most per " + Money.sign(); two = "easiest to staff"; break;
-            default:     one = "cheapest per " + f.perTag(); two = "least land per " + f.perTag();
-        }
-        List<String> out = new ArrayList<>();
-        if (group.best1(f)) out.add(one);
-        if (group.best2(f)) out.add(two);
-        return out;
-    }
-
-    /**
-     * The hero: what the building gives the city, in its own verb, a big
-     * figure and its unit - "houses 252 residents", "makes 1,200 t of steel a
-     * month", "puts 87 officers on the street · 120 fully staffed" - and a
-     * smaller line under it (heroDetail()).
-     */
-    VBox heroRow(BuildCard.Figures f) {
-        // A power plant's figure is kilowatts, written scaled with its unit (0.7.28).
-        boolean kw = BuildCard.KILOWATTS.equals(f.words());
-        List<javafx.scene.Node> runs = new ArrayList<>(List.of(
-                textRun(f.verb(), null, Palette.SIZE_LABEL, Palette.TEXT_MUTED),
-                textRun(kw ? power(f.figure()) : shortOrWhole(f.figure()), Palette.Fonts.monoSemiBold(), Palette.SIZE_SECTION + 2, Palette.TEXT_HEAD),
-                textRun(kw ? "" : f.words(), null, Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
-        if (f.kind() == BuildCard.Kind.CITY && f.unit() < f.built() - .5) {
-            runs.add(textRun(" · " + (kw ? power(f.built()) : shortOrWhole(f.built())) + " fully staffed", null,
-                    Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        }
-        javafx.scene.text.TextFlow line = flow(runs.toArray(new javafx.scene.Node[0]));
-        VBox hero = Kept.column(2, line);
-        String detail = heroDetail(f);
-        // Kept (KP3): the smaller line comes and goes, so it is a scope of its own.
-        if (!detail.isEmpty()) {
-            hero.getChildren().add(Kept.scope("detail", () -> {
-                Label more = Kept.label(detail);
-                more.setWrapText(true);
-                more.setStyle(wordsAt(9.5, Palette.TEXT_MUTED));
-                return more;
-            }));
-        }
-        return hero;
-    }
 
     /**
      * The hero's smaller line, by kind: a home's doors and who may live
@@ -1559,20 +1086,6 @@ public final class BuildScreen {
         return String.join(", ", out.subList(0, out.size() - 1)) + " and " + out.get(out.size() - 1);
     }
 
-    /** The price all in, green when the cash covers it and red when it does not, with the sticker smaller. */
-    HBox priceRow(BuildCard.Figures f, boolean afford) {
-        Label price = Kept.label(unitPrice(f.price()));
-        price.setStyle(Palette.figure(Palette.SIZE_SECTION, afford ? Palette.GOOD : Palette.BAD));
-        price.setMinWidth(Region.USE_PREF_SIZE);
-        Label allIn = Kept.label(" all in · sticker " + unitPrice(f.sticker()));
-        allIn.setStyle(wordsAt(9.5, Palette.TEXT_MUTED));
-        allIn.setWrapText(true);
-        allIn.setMinWidth(0);
-        HBox row = Kept.row(0, price, allIn);
-        row.setAlignment(Pos.BASELINE_LEFT);
-        return row;
-    }
-
     /**
      * The builders' two offers (FC1; FC2), a small line under the price row: the city's builders' premium on the work
      * and the months queued at home, and the foreign crews' excess and the months past which the queue is theirs - in
@@ -1702,7 +1215,6 @@ public final class BuildScreen {
      * the tooltip carries the whole word and the investors' estimate.
      */
     HBox investorsLine(BuildingsTemplate t, BuildCard.Investors inv) {
-        String word = inv.word();
         String[] said = investorsWords(inv);
         // ...the Truck Depot's line is Freight's own (FR4): "Freight would build one: 18 trucks over its depots' room".
         BuildCard.Depot depot = BuildCard.depot(ui.game, t);
@@ -1720,13 +1232,18 @@ public final class BuildScreen {
         HBox row = Kept.row(5, icon(Icons.SECTOR, Palette.BUSINESS, 12), line);
         row.setAlignment(Pos.TOP_LEFT);
         row.setStyle("-fx-cursor: hand;");
-        Tooltip tip = Kept.tip(row, (word.isEmpty() ? "Nothing recorded since the city was loaded or founded: a month has to run."
-                : word) + "\nInvestors' estimate: " + money(inv.estimate()) + " a month to its owner."
+        investorsTip(row, inv);
+        Kept.give(row.onMouseClickedProperty(), e -> ui.sectorScreen.openSectorBooks(inv.owner(), "Investors"));
+        return row;
+    }
+
+    /** The investors' whole word for the month and their estimate of one, over a line about them. */
+    private static void investorsTip(javafx.scene.Node over, BuildCard.Investors inv) {
+        Tooltip tip = Kept.tip(over, (inv.word().isEmpty() ? "Nothing recorded since the city was loaded or founded: a month has to run."
+                : inv.word()) + "\nInvestors' estimate: " + money(inv.estimate()) + " a month to its owner."
                 + "\nClick for " + inv.owner().key() + "'s Investors page.", 300);
         tip.setWrapText(true);
         tip.setMaxWidth(420);
-        Kept.give(row.onMouseClickedProperty(), e -> ui.sectorScreen.openSectorBooks(inv.owner(), "Investors"));
-        return row;
     }
 
     /**
@@ -2288,124 +1805,6 @@ public final class BuildScreen {
         return line.toString();
     }
 
-    /** A card's order line: the stepper, Build under it (0.7.34), the quote under that, and how they reprice in place. */
-    record Order(HBox steps, Pieces.ActionButton build, Label quoted, Runnable reprice) { }
-
-    /**
-     * The count's leading unit and its tenth in both directions, then ↺,
-     * Build and its quote. Every step is at least one (SZ1).
-     *
-     * BUILD ASKS TO BE PRESSED (0.7.34). Jerus: "everywhere you have build,
-     * like the build button, it should be more intuitive aka like an actual
-     * button that is basically asking to be pressed, cause currently its a
-     * tiny text". It was a small grey button beside "+100", disabled at 0.
-     * It is Pieces' action button now, the card's width under the stepper,
-     * and says the order: "Build 3 · $37.5M", on credit, or why it cannot
-     * go ahead (orderPress()). At 0 it is still a button - "Build", "choose
-     * how many" - and a press sets the count to one and prices it; it never
-     * orders from 0, and the second click of a double-click is no press
-     * (Pieces.ActionButton), so a double-click on it cannot become an order.
-     * A press with a count places the order - since 0.7.40 a run of one
-     * (placeRun()), taken off the card once it is placed: the refusals'
-     * pages are the same doors, and short of cash the funding page, Build ›
-     * Funding (showBuildFunding()), where the credit page was.
-     *
-     * REPRICED IN PLACE, not by redrawing the screen. Every press used to be
-     * a screen change; here it is a few labels. That matters for more than
-     * speed - a rebuild would throw away every pinned stat card and put the
-     * page back at the top, so comparing two buildings while pricing an order
-     * would be impossible. The figures come from Game.quoteBuild(), the
-     * method that CHARGES, through BuildCard.verdict(), so the card cannot
-     * quote a price the city then declines to honour.
-     *
-     * @param after run after every reprice: the card's border
-     */
-    Order orderControls(BuildingsTemplate template, String key, String page, EnumSet<BuildingType> types, Runnable after) {
-        Label quoted = Kept.label(" ");
-        quoted.setWrapText(true);
-        quoted.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-        Pieces.ActionButton build = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, orderPress(null, 0), null);
-        /*
-         * The reset button is built below but referenced above, because
-         * reprice is what decides whether it is in the row. One-element arrays:
-         * a lambda can only close over something final.
-         */
-        final javafx.scene.Node[] resetHolder = new javafx.scene.Node[1];
-        final HBox[] stepsHolder = new HBox[1];
-        final Pieces.CountSteps[] controls = new Pieces.CountSteps[1];
-        Runnable reprice = () -> {
-            long n = orderQty.getOrDefault(key, 0L);
-            controls[0].refresh().run();
-            // Kept (KP3): the ↺ is in the row only while there is an order to clear. A button hidden with showIf() keeps the
-            // place it last stood, which a button never shown has not (KeptCheck 38 saw it at 250,0 on a kept card, 0,0 on a new one).
-            List<javafx.scene.Node> row = stepsHolder[0].getChildren();
-            if (n > 0) {
-                if (!row.contains(resetHolder[0])) row.add(resetHolder[0]);
-            } else {
-                row.remove(resetHolder[0]);
-            }
-            showPendingHint();
-            if (n <= 0) {
-                build.show(orderPress(null, 0));
-                quoted.setText(" ");
-                quoted.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-            } else {
-                BuildCard.Verdict v = BuildCard.verdict(ui.game, template, n);
-                build.show(orderPress(v, n, template));
-                String[] said = quoteVerdict(v, template);
-                // The city's rebate is the tax coming home (revised 0.7.19; EconomyManager,
-                // THE REBATES ON A NEW HOME, AND THE CITY'S): the builders remit it to the
-                // treasury as they bill the work.
-                String prep = prepWords(v.quote());
-                String works = worksWords(v.quote());
-                String span = bridgeSpanWords(v.quote());
-                String deep = deepWaterWords(v.quote());
-                quoted.setText(money(v.quote().total) + " with " + money(v.quote().salesTax)
-                        + " sales tax, back to the treasury as it is built  ·  " + said[0]
-                        + (prep == null ? "" : "\n" + prep)
-                        + (works == null ? "" : "\n" + works)
-                        + (span == null ? "" : "\n" + span)
-                        + (deep == null ? "" : "\n" + deep));
-                quoted.setStyle(Palette.words(Palette.SIZE_CAPTION, said[1]));
-            }
-            // Kept (KP3): a card drawn inside a kept draw leaves the order bar to the page, which refills it once, last; a
-            // stepper pressed between draws reprices into it here, with plain new nodes, as it always did.
-            if (!Kept.drawing()) refreshOrderBar();
-            after.run();
-        };
-        controls[0] = Pieces.countSteps(() -> orderQty.getOrDefault(key, 0L), n -> orderQty.put(key, n), reprice);
-        /*
-         * AND A WAY BACK TO ZERO: with a large step on the card, overshooting is one
-         * click away. Hidden until there is something to clear.
-         */
-        Button reset = stepper("↺", 24, () -> {
-            orderQty.remove(key);
-            reprice.run();
-        });
-        Kept.tip(reset, "Back to none", 300);
-        resetHolder[0] = reset;
-        build.onPress(() -> {
-            long n = orderQty.getOrDefault(key, 0L);
-            // From none, a press chooses one and prices it; it never orders.
-            if (n <= 0) {
-                orderQty.put(key, 1L);
-                reprice.run();
-                return;
-            }
-            // A run of one, off this card once placed (0.7.40): refused or not yet funded, it stays on it.
-            placeRun(runOf(template, n), new RunFrom(page, types, true));
-        });
-        // The shortcut, said on the button it stands in for.
-        Kept.tip(build, "Enter builds every pending order on this page; Backspace clears them", 300);
-        Region spread = Kept.region();
-        HBox.setHgrow(spread, Priority.ALWAYS);
-        HBox steps = controls[0].row();
-        steps.getChildren().add(spread);
-        steps.setAlignment(Pos.CENTER_LEFT);
-        stepsHolder[0] = steps;
-        return new Order(steps, build, quoted, reprice);
-    }
-
     /**
      * The quote's line for a foothill site (ET2; Game.BuildQuote's prepSqFt, prepPoints, prepCost): "Preparing 743 m² of
      * foothill: 3.1 points of builders' work, $82.4k" - the ground the order has to cut pads in before its first
@@ -2516,154 +1915,6 @@ public final class BuildScreen {
 
     // The stepper's buttons are Pieces.stepper() since 0.7.26, which the land office draws too.
 
-    /** The (i): hover shows the stat cover over the whole card, a click keeps it there (the dot turns blue), a second puts it away. */
-    Label infoDot(String key, VBox cover) {
-        Label info = Kept.label("i");
-        info.setAlignment(Pos.CENTER);
-        info.setMinSize(18, 18);
-        Pieces.prefSize(info, 18, 18);
-        info.setMaxSize(18, 18);
-        Runnable dress = () -> info.setStyle("-fx-background-radius: 50%;"
-                + " -fx-background-color: "
-                + (pinnedStats.contains(key) ? Palette.ACCENT_FILL : Palette.CONTROL) + ";"
-                + " -fx-text-fill: " + Palette.TEXT_BODY + "; -fx-font-size: 10px;"
-                + " -fx-font-weight: bold; -fx-font-family: 'Georgia'; -fx-cursor: hand;");
-        dress.run();
-        Kept.give(info.onMouseEnteredProperty(), e -> Kept.give(cover.visibleProperty(), true));
-        Kept.give(info.onMouseExitedProperty(), e -> Kept.give(cover.visibleProperty(), pinnedStats.contains(key)));
-        Kept.give(info.onMouseClickedProperty(), e -> {
-            if (!pinnedStats.remove(key)) pinnedStats.add(key);
-            dress.run();
-            Kept.give(cover.visibleProperty(), true);
-        });
-        Kept.tip(info, "Hover to read, click to keep it open", 400);
-        return info;
-    }
-
-    /**
-     * The stat cover, as tall as the card it covers: what the building does
-     * in sentences (whatItDoes(), which BuildMenuCheck holds for every one,
-     * 133 since 0.7.138), the
-     * figures the face does not say - materials, build points, road load,
-     * electricity, water, the wage bill and the job mix - and on a market
-     * card the investors' estimate of what one would make its owner.
-     * Scrollable, so a building with a long staff list loses nothing.
-     *
-     * SIZED BY THE CARD, NOT BY ITSELF (0.7.25): the 0.7.21 tile was a fixed
-     * 232 px and its cover was too; a card is as tall as what it says now, so
-     * the cover asks for no height of its own and the card's stack stretches
-     * it over the face.
-     */
-    VBox statCover(BuildingsTemplate t, BuildCard.Figures f, BuildCard.Investors inv) {
-
-        // Kept (KP3): the sentences, the figures, the wages and the investors' estimate are a scope each (the sentences
-        // vary in number, the wages and the estimate come and go), and a figure is a scope keyed by its label.
-        VBox body = Kept.column(1);
-        body.setStyle("-fx-padding: 8 10 8 10;");
-
-        Label title = Kept.label(t.getName().toUpperCase());
-        title.setWrapText(true);
-        title.setMaxWidth(NEED_CARD - 46);
-        title.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.ACCENT) + " -fx-font-weight: bold;");
-        body.getChildren().add(title);
-
-        List<String> does = whatItDoes(t, f.newUnit());
-        body.getChildren().addAll(Kept.scope("does", () -> {
-            List<javafx.scene.Node> lines = new ArrayList<>();
-            for (String line : does) {
-                Label l = Kept.label(line);
-                l.setWrapText(true);
-                l.setMaxWidth(NEED_CARD - 28);
-                l.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_BODY)
-                        + " -fx-padding: 3 0 0 0;");
-                lines.add(l);
-            }
-            return lines;
-        }));
-
-        /*
-         * WHAT THE FACE DOES NOT ALREADY SAY. The cash cost, the land and the
-         * upkeep are on the card underneath it - so covering the card with
-         * them would tell the player three things they had just read. A cover
-         * that repeats the face is a cover that wastes the space it took.
-         */
-        body.getChildren().addAll(Kept.scope("figures", () -> List.<javafx.scene.Node>of(cardGap(),
-                statPair("Materials", formatter.format(t.getConstructionMaterials())),
-                statPair("Build points", formatter.format(t.getConstructionPoints())),
-                statPair("Road load", formatter.format(t.getRoadLoad())),
-                statPair("Electricity", power(f.newUnit().getElectricityConsumption())),
-                statPair("Water", formatter.format(f.newUnit().getWaterConsumption())))));
-
-        double[] wages = ui.game.getPopulationManager().getWagesPerType();
-        StringBuilder mix = new StringBuilder();
-        double bill = 0;
-        int staff = 0;
-        for (JobType job : JobType.values()) {
-            int n = f.newUnit().getJobs(job);
-            if (n == 0) continue;
-            staff += n;
-            if (wages != null && job.ordinal() < wages.length) bill += n * wages[job.ordinal()];
-            if (mix.length() > 0) mix.append(", ");
-            mix.append(n).append(" ").append(jobLabel(job));
-        }
-        if (staff > 0) {
-            final double wageBill = bill;
-            body.getChildren().addAll(Kept.scope("wages", () -> {
-                Label who = Kept.label(mix.toString());
-                who.setWrapText(true);
-                who.setMaxWidth(NEED_CARD - 28);
-                who.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
-                return List.<javafx.scene.Node>of(cardGap(), statPair("Wages", money(wageBill) + "/mo"), who);
-            }));
-        }
-
-        // ...and on a market card, what the investors reckon one would make
-        // its owner a month (BusinessInvestment.estimatedMonthlyProfit()):
-        // after its wages, so it can be a loss where the value added is not.
-        if (inv != null) {
-            body.getChildren().addAll(Kept.scope("estimate", () -> {
-                Label est = Kept.label("Investors' estimate: " + money(inv.estimate())
-                        + " a month to its owner.");
-                est.setWrapText(true);
-                est.setMaxWidth(NEED_CARD - 28);
-                est.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_BODY));
-                return List.<javafx.scene.Node>of(cardGap(), est);
-            }));
-        }
-
-        javafx.scene.control.ScrollPane scroller = Kept.of(javafx.scene.control.ScrollPane.class,
-                javafx.scene.control.ScrollPane::new);
-        if (scroller.getContent() != body) scroller.setContent(body);
-        scroller.setFitToWidth(true);
-        scroller.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
-        scroller.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
-        scroller.setMinHeight(0);
-        VBox.setVgrow(scroller, Priority.ALWAYS);
-
-        VBox cover = Kept.column(0, scroller);
-        cover.setMinSize(0, 0);
-        Pieces.prefSize(cover, NEED_CARD, 0);
-        cover.setMaxSize(NEED_CARD, Double.MAX_VALUE);
-        cover.setStyle(Palette.block(Palette.FIELD, Palette.ACCENT) + " -fx-background-radius: 8; -fx-border-radius: 8;");
-        return cover;
-    }
-
-    /** A label and a figure, on one line, inside a stat cover. */
-    HBox statPair(String label, String value) {
-        // Kept (KP3): a stat row is a scope keyed by its label.
-        return Kept.scope(label, () -> {
-            Label what = Kept.label(label);
-            what.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
-            Region gap = Kept.region();
-            HBox.setHgrow(gap, Priority.ALWAYS);
-            Label figure = Kept.label(value);
-            figure.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_BODY));
-            HBox row = Kept.row(6, what, gap, figure);
-            row.setAlignment(Pos.CENTER_LEFT);
-            return row;
-        });
-    }
-
     /**
      * Placing the order, and everything the city can say back.
      *
@@ -2697,15 +1948,16 @@ public final class BuildScreen {
      * They act on the page the player is LOOKING AT and on nothing else:
      * orderQty is kept by name across every category, so a hundred flats
      * dialled up on Homes and left there are not built by an Enter
-     * pressed on Healthcare. Each card files itself in pageCards as it is
-     * drawn, so the page's order is the order it is laid out in - under its
-     * group headings, not the catalogue's.
+     * pressed on Healthcare. Each tile files itself in pageCards as it is
+     * drawn, and the page then has every kind of it there, in the game's order
+     * under its group headings (filed()) - one whose tile a fold or a filter
+     * hides too: its count is an order of the page as main's card's was.
      */
 
     /** One card on the page showing now: what it builds, and how it reprices itself in place. */
     record PageCard(BuildingsTemplate template, Runnable reprice) { }
 
-    /** The cards on the category page showing now, in the order they are laid out; each draw starts it again. */
+    /** The kinds of the category page showing now, in its whole order (filed()); each draw starts it again. */
     final List<PageCard> pageCards = new ArrayList<>();
 
     /** Which page those are on, so an order placed from the keyboard comes back to it. */
@@ -2740,10 +1992,9 @@ public final class BuildScreen {
     }
 
     /**
-     * Every quantity on the page back to none - the ↺ on every card at once,
-     * and like it, each card repriced in place rather than the page redrawn
-     * (see REPRICED IN PLACE, in orderControls()). True when something pending
-     * was cleared.
+     * Every quantity on the page back to none, each repriced in place rather
+     * than the page redrawn (see REPRICED IN PLACE, in orderControls()). True
+     * when something pending was cleared.
      */
     boolean clearPending() {
         boolean cleared = false;
@@ -2753,13 +2004,15 @@ public final class BuildScreen {
             if (n > 0) cleared = true;
             card.reprice().run();
         }
+        // The field on the foot's card says none typed too.
+        if (cleared && chosenCount != null) chosenCount.run();
         return cleared;
     }
 
     /**
-     * The caption under the grid, shown while any card on the page has a
-     * quantity - and its line kept while it is not (0.7.20): it was taken out
-     * of the layout, so pressing "+" made the page a line taller and moved it.
+     * The keys' caption, shown at the foot while anything on the page is typed: the foot grows into the tiles' scroller, so
+     * the tiles over it keep their place and it takes no line while there is nothing to say (it kept one from 0.7.20, when
+     * it was under the cards and coming and going moved them).
      */
     void showPendingHint() {
         boolean any = false;
@@ -2769,9 +2022,7 @@ public final class BuildScreen {
                 break;
             }
         }
-        if (pendingHint == null) return;
-        Kept.give(pendingHint.managedProperty(), true);
-        Kept.give(pendingHint.visibleProperty(), any);
+        if (pendingHint != null) showIf(pendingHint, any);
     }
 
 
@@ -2812,6 +2063,10 @@ public final class BuildScreen {
 
     /** The Build tab's front page. */
     void showOverview() {
+        if (!BuildAdvice.OVERVIEW.equals(buildCategory)) {
+            panel.picked = null;
+            placing.stop();
+        }
         autoChips.noteFocus();
         onPage(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class));
         // Kept (KP3): a redraw of the Overview (a month landing, a dial moved, the switch) is drawn over last time's nodes;
@@ -2835,6 +2090,11 @@ public final class BuildScreen {
 
                 List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
                 List<BuildAdvice.Suggestion> advice = BuildAdvice.suggest(ui.game, all);
+                if (ui.narrowNow()) {
+                    panel.lay(Kept.scope("panel head", () -> panel.head(BuildAdvice.OVERVIEW, null, null, all, true)),
+                            null, Kept.scope("panel", () -> overviewPanel(all, advice)), null);
+                    return;
+                }
 
                 VBox page = widePage();
                 page.getChildren().add(Kept.scope("head", () -> {
@@ -2852,15 +2112,134 @@ public final class BuildScreen {
                 page.getChildren().addAll(Kept.scope("link", this::linkSection));
                 page.getChildren().addAll(
                         Kept.scope("auto head", () -> sectionHead("AUTOMATIC BUILDING", AUTO_INFO, hint(autoHint(ui.game.getAutoBuilder())))),
-                        Kept.scope("auto", this::autoRow));
+                        Kept.scope("auto", () -> autoRow(false)));
                 // THE OPEN ASKS (CD2, D30): only while some order waits for its money - with none, nothing, not an empty card.
-                page.getChildren().addAll(Kept.scope("asks", this::autoAsks));
+                page.getChildren().addAll(Kept.scope("asks", () -> autoAsks(false)));
                 page.getChildren().addAll(
                         Kept.scope("market head", () -> sectionHead("THE MARKET BUILDS THESE", hint("investors decide; you can add"))),
                         Kept.scope("market", this::marketRow));
                 ui.setPage(page);
             });
         }
+    }
+
+    /**
+     * The Overview in the panel (UX7): the city's job a line each, what would help most a line each with its Build, the island to link, and
+     * automatic building; whose the rest is the head's two sets say. Wide, it is the page as it was, with every card whole.
+     */
+    private VBox overviewPanel(List<CityNeeds.Need> all, List<BuildAdvice.Suggestion> advice) {
+        VBox page = Kept.column(6);
+        page.setFillWidth(true);
+        page.setMinWidth(BuildPanel.INNER);
+        page.setMaxWidth(BuildPanel.INNER);
+        page.getChildren().add(Kept.scope("job head", () -> sectionHead(BuildPanel.CITYS_JOB, null)));
+        for (BuildAdvice.Category c : BuildAdvice.categories()) {
+            if (c.cityBuilds()) page.getChildren().add(Kept.scope("job:" + c.name(), () -> jobLine(c, all)));
+        }
+        page.getChildren().add(Kept.scope("advice head", () -> sectionHead("WHAT WOULD HELP MOST", null)));
+        if (advice.isEmpty()) page.getChildren().add(Kept.scope("advice", () -> adviceRow(advice)));
+        for (BuildAdvice.Suggestion s : advice) page.getChildren().add(Kept.scope(List.of("advice", s.measure(), suggestionName(s)), () -> suggestionLine(s)));
+        if (!BuildAdvice.builds(advice).isEmpty()) page.getChildren().add(Kept.scope("total", () -> adviceTotal(advice)));
+        page.getChildren().addAll(Kept.scope("link", this::linkSection));
+        page.getChildren().addAll(
+                Kept.scope("auto head", () -> sectionHead("AUTOMATIC BUILDING", AUTO_INFO, hint(autoHint(ui.game.getAutoBuilder())))),
+                Kept.scope("auto", () -> autoRow(true)));
+        page.getChildren().addAll(Kept.scope("asks", () -> autoAsks(true)));
+        return page;
+    }
+
+    /** One of the city's five as a line (the panel's Overview): its worst need as a small ring, its caption, and what is on site. */
+    private HBox jobLine(BuildAdvice.Category c, List<CityNeeds.Need> all) {
+        CityNeeds.Need worst = tileNeed(c.name(), all);
+        String tone = verdict(worst == null ? 0 : worst.verdictLevel());
+        Shown s = worst == null ? fine(c.name(), all) : shown(worst);
+        Label name = Kept.label(c.name());
+        name.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        name.setMinWidth(100);
+        Label caption = Kept.label(s.caption());
+        caption.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_LABEL));
+        caption.setMinWidth(0);
+        HBox.setHgrow(caption, Priority.ALWAYS);
+        caption.setMaxWidth(Double.MAX_VALUE);
+        Label figure = Kept.label(s.figure());
+        figure.setStyle(Palette.figure(Palette.SIZE_HEADING, tone));
+        figure.setMinWidth(Region.USE_PREF_SIZE);
+        long onSite = onSiteIn(c);
+        HBox row = Kept.row(9, iconSquare(Icons.ofCategory(c.name()), tone, 28, 15), name, caption);
+        if (onSite > 0) row.getChildren().add(Kept.scope("on site", () -> onSiteLine(onSite, "")));
+        row.getChildren().addAll(figure, bar(s.arc(), tone, 44, 5));
+        row.setAlignment(Pos.CENTER_LEFT);
+        String rest = "-fx-padding: 5 9 5 7; -fx-background-radius: 7; -fx-border-radius: 7; -fx-cursor: hand; -fx-border-color: " + Palette.EDGE + "; -fx-background-color: ";
+        row.setStyle(rest + (row.isHover() ? Palette.HOVER : Palette.RAISED) + ";");
+        Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(rest + Palette.HOVER + ";"));
+        Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(rest + Palette.RAISED + ";"));
+        Kept.tip(row, s.detail().isEmpty() ? c.name() : s.detail(), 300);
+        Kept.give(row.onMouseClickedProperty(), e -> openCategory(c.name()));
+        return row;
+    }
+
+    /** One suggested order as a line (the panel's Overview): the building's icon, how many, what it moves and by how much, its price and its Build; the rest of its card's words are its tooltip, and a click shows it on its page. */
+    private HBox suggestionLine(BuildAdvice.Suggestion s) {
+        CityNeeds.Need need = s.need();
+        CityNeeds.Served afterServed = BuildAdvice.verdictAfter(ui.game, s);
+        String now = afterServed != null ? CityNeeds.servedPct(need.served().share()) : figureText(s.measure(), s.before());
+        BuildingLook.Look look = BuildingLook.of(s.template());
+        Label name = Kept.label(formatter.format(s.count()) + " × " + suggestionName(s));
+        name.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        name.setMinWidth(0);
+        Label before = Kept.label(need.label().charAt(0) + need.label().substring(1).toLowerCase() + " " + now);
+        before.setStyle(Palette.words(Palette.SIZE_LABEL, verdict(need.verdictLevel())));
+        before.setMinWidth(0);
+        Label after = Kept.label("→ " + (afterServed != null ? CityNeeds.servedPct(afterServed.share()) : figureText(s.measure(), s.after())));
+        after.setStyle(Palette.words(Palette.SIZE_LABEL, afterServed != null ? servedTone(afterServed)
+                : BuildAdvice.clear(s.measure(), s.after()) ? Palette.GOOD : Palette.WARN));
+        after.setMinWidth(Region.USE_PREF_SIZE);
+        HBox moves = Kept.row(4, before, after);
+        VBox words = Kept.column(1, name, moves);
+        CardWords cw = cardWords(s);
+        // AUTOMATIC BUILDING'S VERDICT (PT1-M3), the model's line, as on the whole card.
+        if (cw.heldBack() != null) {
+            words.getChildren().add(Kept.scope("held back", () -> {
+                Label held = Kept.label(cw.heldBack());
+                held.setWrapText(true);
+                held.setMinWidth(0);
+                held.setStyle(wordsAt(9.5, Palette.WARN));
+                return held;
+            }));
+        }
+        words.setMinWidth(0);
+        HBox.setHgrow(words, Priority.ALWAYS);
+        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_INLINE, suggestionPress(s), () -> placeSuggestion(s));
+        order.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = Kept.row(9, iconSquare(look.icon(), look.colour(), 30, 17), words, order);
+        row.setAlignment(Pos.CENTER_LEFT);
+        String rest = "-fx-padding: 6 8 6 8; -fx-background-radius: 7; -fx-border-radius: 7; -fx-cursor: hand; -fx-border-color: " + Palette.EDGE + "; -fx-background-color: ";
+        row.setStyle(rest + (row.isHover() ? Palette.HOVER : Palette.RAISED) + ";");
+        Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(rest + Palette.HOVER + ";"));
+        Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(rest + Palette.RAISED + ";"));
+        Tooltip tip = Kept.tip(row, cw.does() + "\n" + cw.sized() + "\n" + cw.land() + "\nA click shows it on its page, with "
+                + formatter.format(s.count()) + " typed.", 400);
+        tip.setWrapText(true);
+        tip.setMaxWidth(420);
+        Kept.give(row.onMouseClickedProperty(), e -> showSuggestion(s));
+        return row;
+    }
+
+    /** A suggestion's Show: its category, on the ring it serves, its building picked and its count typed. */
+    private void showSuggestion(BuildAdvice.Suggestion s) {
+        // A paving's count on the Gravel Road card's own stepper (0.7.70), not as a build order.
+        if (s.paving()) paveQty = s.count();
+        else orderQty.put(s.template().getName(), s.count());
+        BuildAdvice.Category c = BuildAdvice.category(s.measure().category());
+        measurePicked.put(c.name(), showOn(s));
+        panel.reveal(s.template());
+        handleAllBuildingMenus(c.name(), c.types());
+    }
+
+    /** A suggestion's Build: placed, or paved. */
+    private void placeSuggestion(BuildAdvice.Suggestion s) {
+        if (!s.paving()) placeOrder(s.template(), s.count(), BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class));
+        else if (ui.game.paveRoads(s.count())) showOverview();
     }
 
     /** The one line: whose job the city's works are. */
@@ -3353,20 +2732,9 @@ public final class BuildScreen {
         Region spread = Kept.region();
         HBox.setHgrow(spread, Priority.ALWAYS);
         // A door to the category (0.7.34: a pill), and the order itself as the card's button under it.
-        HBox show = doorPill("Show", Icons.BUILD, Palette.BUILDING, () -> {
-            // A paving's count on the Gravel Road card's own stepper (0.7.70), not as a build order.
-            if (s.paving()) paveQty = s.count();
-            else orderQty.put(s.template().getName(), s.count());
-            BuildAdvice.Category c = BuildAdvice.category(s.measure().category());
-            measurePicked.put(c.name(), showOn(s));
-            handleAllBuildingMenus(c.name(), c.types());
-        });
-        Kept.tip(show, "Open " + s.measure().category() + " with " + formatter.format(s.count()) + " dialled up", 1000);
-        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, suggestionPress(s),
-                () -> {
-                    if (!s.paving()) placeOrder(s.template(), s.count(), BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class));
-                    else if (ui.game.paveRoads(s.count())) showOverview();
-                });
+        HBox show = doorPill("Show", Icons.BUILD, Palette.BUILDING, () -> showSuggestion(s));
+        Kept.tip(show, "Open " + s.measure().category() + " with " + formatter.format(s.count()) + " typed", 1000);
+        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, suggestionPress(s), () -> placeSuggestion(s));
         Kept.tip(order, s.paving()
                 ? "Paves " + formatter.format(s.count()) + " " + ConstructionControl.PAVE_FROM + "s, as the Gravel Road card's Pave would"
                 : s.needsCredit()
@@ -3500,9 +2868,17 @@ public final class BuildScreen {
         return ab.isOn() ? "on: it builds the city's works every month" : "off: you build them";
     }
 
-    /** The two dials and what it has done, a card each. */
-    javafx.scene.layout.GridPane autoRow() {
+    /** The two dials and what it has done, a card each: abreast, or in the panel one over another, what it has done first. */
+    javafx.scene.layout.Pane autoRow(boolean narrow) {
         AutoBuilder ab = ui.game.getAutoBuilder();
+        if (narrow) {
+            return Kept.scope("panel", () -> {
+                VBox column = Kept.column(8, Kept.scope("status", () -> autoStatusCard(ab)), Kept.scope("margin", () -> autoMarginCard(ab)),
+                        Kept.scope("limit", () -> autoLimitCard(ab)));
+                column.setFillWidth(true);
+                return column;
+            });
+        }
         javafx.scene.layout.GridPane grid = equalColumns(3, 10);
         // Kept (KP3): a card is a scope each, so the dials and the chips are the ones the last draw made.
         grid.add(Kept.scope("margin", () -> autoMarginCard(ab)), 0, 0);
@@ -3703,7 +3079,7 @@ public final class BuildScreen {
      * raised so far, what is still to raise, the months open - with Withdraw.
      * Nothing, not an empty card, when there are none.
      */
-    List<javafx.scene.Node> autoAsks() {
+    List<javafx.scene.Node> autoAsks(boolean narrow) {
         AutoBuilder ab = ui.game.getAutoBuilder();
         List<javafx.scene.Node> out = new ArrayList<>();
         List<AutoBuilder.OpenAsk> asks = ab.asks();
@@ -3737,10 +3113,21 @@ public final class BuildScreen {
                 Kept.tip(withdraw, "Stop asking for this one. What it raised stays in the treasury: the paper is "
                         + "sold and cannot be unsold.", 300);
                 Kept.give(withdraw.onActionProperty(), e -> { ui.game.getAutoBuilder().withdraw(index, ui.game.getDecisions()); showOverview(); });
+                String box = "-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";"
+                        + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";";
+                // In the panel its figures are under it.
+                if (narrow) {
+                    return Kept.<Region>scope("panel", () -> {
+                        HBox top = Kept.row(10, name, withdraw);
+                        top.setAlignment(Pos.CENTER_LEFT);
+                        VBox tall = Kept.column(6, top, figures);
+                        tall.setStyle(box);
+                        return tall;
+                    });
+                }
                 HBox row = Kept.row(16, name, figures, withdraw);
                 row.setAlignment(Pos.CENTER_LEFT);
-                row.setStyle("-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";"
-                        + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
+                row.setStyle(box);
                 return row;
             }));
         }
@@ -3922,50 +3309,28 @@ public final class BuildScreen {
     /* =====================================================================
        A CITY CATEGORY, OPENED ON ITS NEEDS (0.7.24)
 
-       Healthcare as the round-2 mockups draw it (BuildHealthB), and the same
-       shape for Utilities, Infrastructure, Education and Safety: a ring per
-       measure the category serves (BuildAdvice.measuresOf()) - its figure,
-       how far short in people or places, and what is on site with its wait
-       - the worst picked first, a click on another showing its buildings;
-       then the buildings that serve the picked measure as cards, each with
-       what it does at today's staffing in the measure's own verb ("seats",
-       "puts N officers on the street" - BuildCard.doesWords()), what the city has and
-       has on site, the all-in price with the sticker smaller, a bar for the
-       cost per unit served and one for the posts the city likely cannot fill
-       per 10,000 served (none for a building with no posts), a tag on the
-       cheapest per unit and on the fewest unfilled posts, its staff and land,
-       and the stepper and Build as before, with every warning the card gave
-       (land, the bill, the queue's months, what is on site). With a stepper
-       above zero, an order bar at the foot: the order, its price against the
-       cash, the measure now, when what is on site opens and with the order,
-       what it needs, and one Build for all of it - Enter's own path.
+       A measure a group (BuildAdvice.measuresOf()): its figure, how far short
+       in people or places, and what is on site with its wait, at the head of
+       the buildings that serve it - a ring each until UX7, the picked one's
+       buildings alone under them. The worst is picked first, and a click on
+       another's head, or on a tile of it, picks that one: the order bar's
+       measure, and the sidebar's lit circle (NeedsBar). With anything typed,
+       the order bar at the foot: the order, its price against the cash, the
+       measure now, when what is on site opens and with the order, what it
+       needs, and one Build for all of it - Enter's own path.
 
-       Since 0.7.25 every card is the one card (ONE BUILDING, AS A CARD),
-       its figures BuildCard's, and the market's nine are drawn the same way
-       in their groups (A MARKET CATEGORY, IN ITS GROUPS). The city's cards
-       got back what 0.7.24 had dropped - the (i) and its cover, "runs $X/mo",
-       +100 and the share of the land free - and a ring with one building
-       draws its bars' figures with no track.
-
-       INFRASTRUCTURE'S PORTS AND RESERVE (FR4, 2026-10-19; spec-freight 5).
-       The page opens on its three rings and shows the picked one's cards, as
-       the others do; the sea terminals and the Strategic Reserve have no
-       ring (BuildAdvice.measuresOf() is what it was), so BuildCard.groups()
-       gives them as two groups after the ring's, PORTS and RESERVE, which
-       stay on the page whichever ring is picked, each under the market's
-       group heading. The strip's dot says "only the city builds these" for
-       the tab - it is derived from the category's types (investorBuilt()),
-       which hold INFRASTRUCTURE and PORTS - and Industry's says "investors"
-       now that the ports have left it.
+       INFRASTRUCTURE'S PORTS AND RESERVE (FR4, 2026-10-19; spec-freight 5),
+       and its long bridges (ET6), serve no measure (BuildAdvice.measuresOf()
+       is what it was): groups of their own after the rings' (BuildCard.ringless()).
        ===================================================================== */
 
     /** Which ring each city category has picked, by name; none picks its worst. Forgotten on arriving (openCategory()). */
     final java.util.Map<String, BuildAdvice.Measure> measurePicked = new java.util.HashMap<>();
 
-    /** A card's width, on every Build page since 0.7.25 (a city category's only, in 0.7.24). */
+    /** A card's width: its bars' in the card's details, and the stopped pages' blocks. */
     static final double NEED_CARD = 300;
 
-    /** The order bar, refilled in place as a stepper moves. */
+    /** The order bar, refilled in place as what is typed changes. */
     private VBox orderBar;
 
     /** The measure the order bar reads, the picked one; null on a market page (orderMarket). */
@@ -4006,112 +3371,6 @@ public final class BuildScreen {
         return s == null ? -1 : s.level();
     }
 
-    /** A city category's page. */
-    void showCityCategory(BuildAdvice.Category c) {
-        onPage(c.name(), c.types());
-        // Kept (KP3): a redraw of this category (a month landing, a ring picked, a stepper's page) is drawn over last time's
-        // nodes; another page is an arrival (keepBuild()).
-        keepBuild(c.name(), () -> showCityCategory(c), () -> drawCityCategory(c));
-    }
-
-    /**
-     * A city category's page itself, put in the window through setPage(): what keepMenu runs as a kept draw from the
-     * pool, and what KeptBench runs kept and built new for KeptCheck. The ring it opens on is the one picked
-     * (measurePicked), else the worst. Kept (KP3): every section is a scope of its own, each ring one keyed by its
-     * measure, each group of cards one keyed by its title and each card one keyed by its building (card()); the page
-     * remakes what the keyboard reads (pageCards, pendingHint) and refills the order bar once, after the last card.
-     */
-    void drawCityCategory(BuildAdvice.Category c) {
-        Kept.scope("city:" + c.name(), () -> {
-            pageCards.clear();
-            pendingHint = Kept.scope("hint", this::pendingHintLabel);
-
-            List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
-            List<BuildAdvice.Measure> measures = BuildAdvice.measuresOf(c.name());
-            final BuildAdvice.Measure on = measureOn(c, measures, all);
-            orderMeasure = on;
-            orderMarket = false;
-
-            VBox page = widePage();
-            HBox head = Kept.scope("head", () -> categoryHead(c));
-            javafx.scene.layout.FlowPane strip = Kept.scope("strip", () -> categoryStrip(c));
-
-            // The rings: one per measure; Education's nine smaller, in one row.
-            boolean small = measures.size() > 4;
-            javafx.scene.layout.GridPane rings = Kept.scope("rings", () -> {
-                javafx.scene.layout.GridPane grid = equalColumns(measures.size(), small ? 6 : 10);
-                for (int i = 0; i < measures.size(); i++) {
-                    BuildAdvice.Measure ring = measures.get(i);
-                    boolean isPicked = ring.equals(on);
-                    grid.add(Kept.scope(ring, () -> measureCard(c, ring, all, isPicked, small)), i, 0);
-                }
-                return grid;
-            });
-
-            // The picked measure's buildings, as BuildCard groups them: one group,
-            // the ring's, its bars scaled and tagged within it (0.7.25).
-            List<BuildCard.Group> groups = BuildCard.groups(ui.game, c.name(), on);
-            BuildCard.Group group = groups.get(0);
-            List<BuildingsTemplate> shown = new ArrayList<>();
-            for (BuildCard.Figures f : group.cards()) shown.add(f.template());
-            double[] fill = ui.game.getPopulationManager().getJobFillRate();
-            // The order bar first: each card reprices into it as it is drawn (between draws; in one the page refills it once, below).
-            orderBar = Kept.scope("order bar", () -> Kept.column(0));
-            javafx.scene.layout.FlowPane cards = Kept.scope("cards", () -> {
-                javafx.scene.layout.FlowPane flow = cardsFlow();
-                for (BuildCard.Figures f : group.cards()) flow.getChildren().add(card(f, group, c, on, null));
-                return flow;
-            });
-
-            // ...then the groups after the ring's (FR4): Infrastructure's Ports and Reserve, which have no ring, each under the
-            // market's group heading, on the page whichever ring is picked.
-            List<javafx.scene.Node> beyond = new ArrayList<>();
-            for (BuildCard.Group extra : groups.subList(1, groups.size())) {
-                beyond.addAll(Kept.scope("group:" + extra.title(), () -> {
-                    javafx.scene.layout.FlowPane more = cardsFlow();
-                    for (BuildCard.Figures f : extra.cards()) more.getChildren().add(card(f, extra, c, null, null));
-                    return List.<javafx.scene.Node>of(groupHead(extra), more);
-                }));
-            }
-
-            // The four limits every category page has shown (constraintsBar()):
-            // the materials in the yard, their import price, the land free and the
-            // builders - the states a card's warnings come from.
-            HBox limits = Kept.scope("limits", this::constraintsBar);
-
-            // ...and at the heading's right, the way to the why (0.7.28): the Services page behind this ring -
-            // for the road and transit, Infrastructure's, said for what it shows (0.7.29). A road has no
-            // posts, so its "these need no staff" gives way to the door.
-            HBox headRight = Kept.scope("head right", () -> {
-                HBox right = Kept.row(Palette.GAP_LOOSE);
-                if (BuildAdvice.roadKind(on)) {
-                    right.getChildren().add(Kept.scope("door", () -> door("what is on the road: Infrastructure", Palette.PEOPLE, () -> why(on))));
-                } else if (on.kind() == BuildAdvice.Kind.TRANSIT) {
-                    right.getChildren().addAll(Kept.scope("note", () -> scarceNote(shown, fill)),
-                            Kept.scope("door", () -> door("who rides: Infrastructure", Palette.PEOPLE, () -> why(on))));
-                } else {
-                    right.getChildren().addAll(Kept.scope("note", () -> scarceNote(shown, fill)),
-                            Kept.scope("door", () -> door("why", Palette.PEOPLE, () -> why(on))));
-                }
-                right.setAlignment(Pos.CENTER_RIGHT);
-                return right;
-            });
-            // ...and (R5) under the head, what is new on the page: a scope of its own that is null where nothing is.
-            HBox fresh = Kept.scope("new strip", () -> newStrip(c));
-            page.getChildren().addAll(head, strip);
-            if (fresh != null) page.getChildren().add(fresh);
-            page.getChildren().addAll(limits, rings,
-                    Kept.scope("ring head", () -> sectionHead(on.label().toUpperCase() + " · " + measureSubtitle(on), headRight)),
-                    cards);
-            page.getChildren().addAll(beyond);
-            page.getChildren().addAll(orderBar, pendingHint);
-            showPendingHint();
-            // ONCE, after the last card (inside a draw a card's reprice leaves the bar to the page).
-            Kept.scope("order", this::refreshOrderBar);
-            ui.setPage(page);
-        });
-    }
-
     /** A few words on what a measure is for, beside its heading. */
     String measureSubtitle(BuildAdvice.Measure m) {
         switch (m.kind()) {
@@ -4134,14 +3393,14 @@ public final class BuildScreen {
         }
     }
 
-    /** At the heading's right: which of these buildings' staff the city fills worst. */
-    Label scarceNote(List<BuildingsTemplate> shown, double[] fill) {
-        Label note = Kept.label(scarceWords(shown, fill));
-        note.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        return note;
+    /** What its kinds' posts are short of, for a ring's group. */
+    String scarceOf(BuildTiles.Cluster k) {
+        List<BuildingsTemplate> kinds = new ArrayList<>();
+        for (BuildCard.Figures f : k.group().cards()) kinds.add(f.template());
+        return scarceWords(kinds, ui.game.getPopulationManager().getJobFillRate());
     }
 
-    /** ...its words, worked out without the label (0.7.28: the Services care heading says them too). */
+    /** The scarcest post of some kinds, in words (0.7.28: the Services care heading says them too). */
     String scarceWords(List<BuildingsTemplate> shown, double[] fill) {
         JobType worst = null;
         double at = 2;
@@ -4334,57 +3593,6 @@ public final class BuildScreen {
         return new RingWords(figure, arc, tone, shortLine, onSite, units, need);
     }
 
-    /** One ring: its figure, how far short, and what is on site with its wait; a click picks it. */
-    HBox measureCard(BuildAdvice.Category c, BuildAdvice.Measure m, List<CityNeeds.Need> all, boolean picked, boolean small) {
-        RingWords w = ringWords(m, all);
-        String figure = w.figure(), tone = w.tone(), shortLine = w.shortLine(), onSite = w.onSite();
-        double arc = w.arc();
-        long units = w.units();
-        CityNeeds.Need need = w.need();
-
-        String tip = m.label() + ": " + shortLine + (need != null ? "\nNEEDS YOU: " + need.label().toLowerCase()
-                + " · " + need.reading() : "") + "\nClick for its buildings.";
-        if (!small) {
-            // The card is Pieces.ringCard() since 0.7.27, which the People page's care row draws too.
-            return ringCard(figure, arc, tone, m.label(), null, shortLine, onSite,
-                    units > 0 ? Palette.BUILDING : Palette.TEXT_MUTED, 56, picked, null, () -> {
-                        measurePicked.put(c.name(), m);
-                        showCityCategory(c);
-                    }, tip);
-        }
-        // Nine in a row: the ring above its words. (Kept, KP3: only this form is made here, so its words are not built
-        // in a box first and moved into another, as the unkept page's code did.)
-        Label name = Kept.label(m.label());
-        name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
-        name.setWrapText(true);
-        Label sl = Kept.label(shortLine);
-        sl.setWrapText(true);
-        sl.setStyle(wordsAt(9, Palette.TEXT_LABEL));
-        Label os = Kept.label(onSite);
-        os.setWrapText(true);
-        os.setStyle(Palette.words(Palette.SIZE_CAPTION, units > 0 ? Palette.BUILDING : Palette.TEXT_MUTED));
-        double size = 42;
-        VBox stacked = Kept.column(4, ring(arc, tone, size, 5, figure, 10.5), name, sl, os);
-        stacked.setAlignment(Pos.TOP_LEFT);
-        HBox card = Kept.row(0, stacked);
-        card.setAlignment(Pos.CENTER_LEFT);
-        card.setMaxWidth(Double.MAX_VALUE);
-        String rest = "-fx-padding: 8 8 8 8; -fx-background-radius: 8; -fx-border-radius: 8;"
-                + " -fx-cursor: hand; -fx-background-color: " + (picked ? Palette.PINNED : Palette.RAISED) + "; -fx-border-color: ";
-        String edge = picked ? Palette.BUILDING : Palette.EDGE;
-        String over = picked ? Palette.BUILDING : Palette.ACCENT;
-        // The look the pointer calls for is chosen from isHover(), where it is set (a kept card sends no mouse-entered to a pointer that has not moved).
-        card.setStyle(rest + (card.isHover() ? over : edge) + ";");
-        Kept.give(card.onMouseEnteredProperty(), e -> card.setStyle(rest + over + ";"));
-        Kept.give(card.onMouseExitedProperty(), e -> card.setStyle(rest + edge + ";"));
-        Kept.tip(card, tip, 300);
-        Kept.give(card.onMouseClickedProperty(), e -> {
-            measurePicked.put(c.name(), m);
-            showCityCategory(c);
-        });
-        return card;
-    }
-
     /** Words at a size between Palette's steps (0.7.24's cards and rings), in a colour. */
     static String wordsAt(double size, String colour) {
         return "-fx-font-size: " + size + "px; -fx-text-fill: " + colour + ";";
@@ -4482,7 +3690,7 @@ public final class BuildScreen {
         for (BuildingsTemplate t : order.keySet()) if (BuildCard.kindOf(t) == BuildCard.Kind.CITY) inARing = true;
         if (!inARing) m = null;
 
-        int units = 0;
+        long units = 0;
         StringBuilder names = new StringBuilder();
         for (java.util.Map.Entry<BuildingsTemplate, Long> e : order.entrySet()) {
             units += e.getValue();
@@ -4491,7 +3699,7 @@ public final class BuildScreen {
         }
         double total = BuildAdvice.quoteTotal(game, order);
         Label what = Kept.label(names.toString());
-        what.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
+        what.setStyle(Palette.strong(Palette.SIZE_HEADING + (ui.narrowNow() ? 0 : 1), Palette.TEXT_HEAD));
         what.setWrapText(true);
         Label price = Kept.label(money(total) + " all in, of your " + money(game.getCash()));
         price.setStyle(Palette.figure(Palette.SIZE_LABEL, total > game.getCash() ? Palette.WARN : Palette.TEXT_LABEL));
@@ -4510,9 +3718,16 @@ public final class BuildScreen {
         wants.setWrapText(true);
         wants.setStyle(wordsAt(9.5,
                 land > game.getLandManager().getAvailableSqFt() ? Palette.BAD : Palette.TEXT_MUTED));
+        // In the panel the foot's card says its own order: the bar is for an order of more kinds than that, or of another's.
+        boolean narrow = ui.narrowNow();
+        if (narrow && m == null && order.size() == 1 && order.keySet().iterator().next().getName().equals(chosenName)) {
+            showIf(orderBar, false);
+            orderBar.resizeRelocate(0, 0, 0, 0);
+            return;
+        }
         VBox left = Kept.column(2, what, price, wants);
-        left.setPrefWidth(300);
-        left.setMinWidth(220);
+        left.setPrefWidth(narrow ? 10 : 300);
+        left.setMinWidth(narrow ? 0 : 220);
 
         // The cards' button (0.7.34), saying the whole order: on credit when it is more than the cash,
         // where the funding page opens for the whole run (0.7.40; for the first order short of it before).
@@ -4521,69 +3736,90 @@ public final class BuildScreen {
         go.setMinWidth(Region.USE_PREF_SIZE);
         Kept.tip(go, "Places every order on this page, as each card's Build would (Enter does the same)", 1000);
 
-        // A market page (0.7.25): the order and Build, no measure between them. (Each bar is a scope of its own, so
-        // the market's and a ring's never hand each other a node; `left` is set on both sides of the difference.)
-        if (m == null) {
+        // A market page (0.7.25): the order and Build, no measure between them; in the panel every page, the measure's line under
+        // them. (Each bar is a scope of its own, so the market's and a ring's never hand each other a node; `left` is set on both
+        // sides of the difference.)
+        if (m == null || narrow) {
             HBox.setHgrow(left, Priority.ALWAYS);
             left.setMaxWidth(Double.MAX_VALUE);
+        } else {
+            HBox.setHgrow(left, null);
+            left.setMaxWidth(Region.USE_COMPUTED_SIZE);
+        }
+        final BuildAdvice.Measure ring = m;
+        final long ordered = units;
+        if (narrow) {
+            orderBar.getChildren().add(Kept.scope("panel bar", () -> {
+                HBox top = Kept.row(10, left, go);
+                top.setAlignment(Pos.CENTER_LEFT);
+                VBox bar = Kept.column(6, top);
+                if (ring != null) bar.getChildren().add(Kept.scope("measure", () -> orderMeasured(ring, order, ordered, true)));
+                return orderBox(bar, "8 10 8 10");
+            }));
+        } else if (ring == null) {
             orderBar.getChildren().add(Kept.scope("market bar", () -> {
                 HBox bar = Kept.row(18, left, go);
                 bar.setAlignment(Pos.CENTER_LEFT);
-                bar.setStyle("-fx-padding: 12 14 12 14; -fx-background-color: " + Palette.RAISED + ";"
-                        + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.BUILDING + ";");
-                VBox.setMargin(bar, new javafx.geometry.Insets(4, 0, 0, 0));
-                return bar;
+                return orderBox(bar, "12 14 12 14");
             }));
-            return;
+        } else {
+            orderBar.getChildren().add(Kept.scope("ring bar", () -> {
+                VBox middle = orderMeasured(ring, order, ordered, false);
+                HBox.setHgrow(middle, Priority.ALWAYS);
+                HBox bar = Kept.row(18, left, middle, go);
+                bar.setAlignment(Pos.CENTER_LEFT);
+                return orderBox(bar, "12 14 12 14");
+            }));
         }
-        HBox.setHgrow(left, null);
-        left.setMaxWidth(Region.USE_COMPUTED_SIZE);
-        final BuildAdvice.Measure ring = m;
-        final int ordered = units;
-        orderBar.getChildren().add(Kept.scope("ring bar", () -> {
-            java.util.Map<BuildingsTemplate, Long> site = BuildAdvice.onSite(game, ring);
-            java.util.Map<BuildingsTemplate, Long> withOrder = BuildAdvice.plus(site, order);
-            // The bar is the words' own share (UX4): a care's places serve the people who can pay.
-            double now = served01(ring, java.util.Map.of());
-            double whenOpen = served01(ring, site);
-            double with = served01(ring, withOrder);
-            Label measure = Kept.label(ring.label().toLowerCase());
-            measure.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            long onSiteUnits = BuildAdvice.units(site);
-            // SERVED (0.7.41): a served measure's three figures are what it serves, "served 92% now · ...", and
-            // they turn green when the order leaves it enough (the one verdict) - not merely off NEEDS YOU's list.
-            CityNeeds.Served withServed = BuildAdvice.verdict(game, ring, withOrder);
-            Label figures = Kept.label((withServed != null ? CityNeeds.SERVED + " " : "")
-                    + gaugeText(ring, java.util.Map.of()) + " now · "
-                    + (onSiteUnits > 0 ? gaugeText(ring, site) + " when the "
-                            + formatter.format(onSiteUnits) + " on site open · " : "")
-                    + gaugeText(ring, withOrder) + " with " + (ordered == 1 ? "this" : "these"));
-            figures.setStyle(Palette.figure(Palette.SIZE_LABEL, (withServed != null ? withServed.enough()
-                    : BuildAdvice.clear(ring, BuildAdvice.figure(game, ring, withOrder))) ? Palette.GOOD : Palette.TEXT_HEAD));
-            Region gap = Kept.region();
-            HBox.setHgrow(gap, Priority.ALWAYS);
-            HBox labels = Kept.row(6, measure, gap, figures);
-            labels.setAlignment(Pos.CENTER_LEFT);
-            // The stacked bar is the house's segment bar (0.7.40): a Pane that lays its parts out at the width
-            // it is given, its minimum nothing. It was an HBox of three Regions whose minimum widths were bound
-            // to a share of the HBox's own width, so rounding up made them add to more than it - the bar
-            // widened, the shares followed, and the order bar crept right while nothing moved (Jerus).
-            SegmentBar stacked = segmentBar(List.of(Segment.of(Math.max(0, Math.min(1, now)), Palette.MONEY),
-                    Segment.of(Math.max(0, Math.min(1, whenOpen - now)), Palette.BUILDING_DARK),
-                    Segment.of(Math.max(0, Math.min(1, with - Math.max(now, whenOpen))), Palette.BUILDING)),
-                    1, List.of(), 0, 10);
-            HBox key = Kept.row(Palette.GAP_LOOSE, keySwatch(Palette.MONEY, withServed != null ? "served" : "covered"),
-                    keySwatch(Palette.BUILDING_DARK, "on site"), keySwatch(Palette.BUILDING, "this order"));
-            VBox middle = Kept.column(4, labels, stacked, key);
-            HBox.setHgrow(middle, Priority.ALWAYS);
+    }
 
-            HBox bar = Kept.row(18, left, middle, go);
-            bar.setAlignment(Pos.CENTER_LEFT);
-            bar.setStyle("-fx-padding: 12 14 12 14; -fx-background-color: " + Palette.RAISED + ";"
-                    + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.BUILDING + ";");
-            VBox.setMargin(bar, new javafx.geometry.Insets(4, 0, 0, 0));
-            return bar;
-        }));
+    /** The order bar's box. */
+    private static <R extends Region> R orderBox(R bar, String padding) {
+        bar.setStyle("-fx-padding: " + padding + "; -fx-background-color: " + Palette.RAISED + ";"
+                + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.BUILDING + ";");
+        return bar;
+    }
+
+    /** The order bar's middle: the measure now, when what is on site opens and with the order, in figures and as a stacked bar. */
+    private VBox orderMeasured(BuildAdvice.Measure ring, java.util.Map<BuildingsTemplate, Long> order, long ordered, boolean narrow) {
+        Game game = ui.game;
+        java.util.Map<BuildingsTemplate, Long> site = BuildAdvice.onSite(game, ring);
+        java.util.Map<BuildingsTemplate, Long> withOrder = BuildAdvice.plus(site, order);
+        // The bar is the words' own share (UX4): a care's places serve the people who can pay.
+        double now = served01(ring, java.util.Map.of());
+        double whenOpen = served01(ring, site);
+        double with = served01(ring, withOrder);
+        Label measure = Kept.label(ring.label().toLowerCase());
+        measure.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        measure.setMinWidth(0);
+        long onSiteUnits = BuildAdvice.units(site);
+        // SERVED (0.7.41): a served measure's three figures are what it serves, "served 92% now · ...", and
+        // they turn green when the order leaves it enough (the one verdict) - not merely off NEEDS YOU's list.
+        CityNeeds.Served withServed = BuildAdvice.verdict(game, ring, withOrder);
+        Label figures = Kept.label((withServed != null ? CityNeeds.SERVED + " " : "")
+                + gaugeText(ring, java.util.Map.of()) + " now · "
+                + (onSiteUnits > 0 ? gaugeText(ring, site) + " when the "
+                        + formatter.format(onSiteUnits) + " on site open · " : "")
+                + gaugeText(ring, withOrder) + " with " + (ordered == 1 ? "this" : "these"));
+        figures.setStyle(Palette.figure(Palette.SIZE_LABEL, (withServed != null ? withServed.enough()
+                : BuildAdvice.clear(ring, BuildAdvice.figure(game, ring, withOrder))) ? Palette.GOOD : Palette.TEXT_HEAD));
+        figures.setMinWidth(Region.USE_PREF_SIZE);
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox labels = Kept.row(6, measure, gap, figures);
+        labels.setAlignment(Pos.CENTER_LEFT);
+        // The stacked bar is the house's segment bar (0.7.40): a Pane that lays its parts out at the width
+        // it is given, its minimum nothing. It was an HBox of three Regions whose minimum widths were bound
+        // to a share of the HBox's own width, so rounding up made them add to more than it - the bar
+        // widened, the shares followed, and the order bar crept right while nothing moved (Jerus).
+        SegmentBar stacked = segmentBar(List.of(Segment.of(Math.max(0, Math.min(1, now)), Palette.MONEY),
+                Segment.of(Math.max(0, Math.min(1, whenOpen - now)), Palette.BUILDING_DARK),
+                Segment.of(Math.max(0, Math.min(1, with - Math.max(now, whenOpen))), Palette.BUILDING)),
+                1, List.of(), 0, narrow ? 6 : 10);
+        if (narrow) return Kept.column(3, labels, stacked);
+        HBox key = Kept.row(Palette.GAP_LOOSE, keySwatch(Palette.MONEY, withServed != null ? "served" : "covered"),
+                keySwatch(Palette.BUILDING_DARK, "on site"), keySwatch(Palette.BUILDING, "this order"));
+        return Kept.column(4, labels, stacked, key);
     }
 
     /** The order bar's share of a measure, 0 to 1: what it serves, or its cover where it is not served. */
@@ -4593,152 +3829,781 @@ public final class BuildScreen {
     }
 
     /** The order bar's Build (0.7.34): "Build 5 · $X" with the order's total, or "Build 5 on credit · $X" past the cash. */
-    Pieces.Press orderBarPress(int units, double total, double cash) {
+    Pieces.Press orderBarPress(long units, double total, double cash) {
         String words = "Build " + formatter.format(units) + (total > cash ? " on credit · " : " · ") + paid(total, units);
         return new Pieces.Press(total > cash ? Pieces.Look.CREDIT : Pieces.Look.GO, words, null);
     }
 
     /* =====================================================================
-       A MARKET CATEGORY, IN ITS GROUPS (0.7.25)
+       A CATEGORY'S PAGE (UX7, 2026-12-01; UX1's P4 A, its mockups 9 and 10)
 
-       The nine investors build - Homes, Shops, Industry, Offices, Farms,
-       Rail, Vehicles, Luxury shops, Restaurants - on the one card the city's
-       five have (ONE BUILDING, AS A CARD), and under their owning sectors
-       rather than in one grid: Industry is seven groups (food mills, food
-       processing, steel, fabrication and machinery, iron, building
-       materials, builders) and Shops two (the groceries and the bank's
-       branches), so a card's bars and tags compare it with the buildings it
-       competes with, not with everything on the page. Jerus asked it of the
-       healthcare list when it was one column of buttons - "group it further
-       cause its hard to know whats for what" - and the old page grouped
-       care and the schools for it, until 0.7.24 opened the city's five on
-       their needs; the market's groups are the same answer. Each group's
-       heading says what it is for and, at its right where there is one, the
-       sector's own figure the group answers to (BuildCard.Note).
-
-       The page keeps what the 0.7.21 page had: the head and the strip, the
-       limits (constraintsBar()), whose job these are (whoBuildsThis() and its
-       (i)), the receipt and the keys' caption - and gains the order bar's
-       left half and its Build: what the steppers add up to, its price
-       against the cash, the posts and the land. No measure in the middle:
-       nothing on a market page is judged against a need.
+       One page for the city's five categories and the market's nine, which
+       had a page of cards each in two shapes (0.7.24's rings over their
+       cards, 0.7.25's groups): Industry's was 63 cards, fourteen screens
+       tall, every figure of every building on its face. The figures are the
+       same (BuildCard's); a building is a tile now, and the one picked has
+       its card at the page's foot.
+         BuildPanel     the head - the categories, the filters, the sort - the
+                        tiles under their groups and families, the foot's box
+         chosen()       the foot's card, below: what its building gives and
+                        what the city used, its price, its price in months of
+                        what it adds, its staff, the warning where its owner
+                        would lose on it, and how it is ordered
+         BuildCatalogue what Wide opens: every kind of the category in a table
+         PlaceGhost     the kind being placed on the map
+       What each is worked out from is BuildTiles', once a draw. What the
+       city's category opens on, the rings' words and the order bar are as
+       they were.
        ===================================================================== */
+
+    /** The page's head, its tiles and its foot's box; the catalogue Wide opens; the kind being placed on the map. */
+    final BuildPanel panel;
+    final BuildCatalogue catalogue;
+    final PlaceGhost placing;
+
+    /** How the foot's card reprices in place, and whose it is; null with no card. */
+    private Runnable chosenReprice, chosenCount;
+    private String chosenName;
+
+    /** A category's page, drawn over its last draw's nodes (KP3); another page is an arrival (keepBuild()). */
+    private void showCategory(BuildAdvice.Category c) {
+        onPage(c.name(), c.types());
+        keepBuild(c.name(), () -> showCategory(c), () -> drawCategory(c));
+    }
+
+    /** A city category's page. */
+    void showCityCategory(BuildAdvice.Category c) { showCategory(c); }
+
+    /** The kind picked on the category on show, or null: none, one of another's, or the Overview. */
+    String pickedOnPage() {
+        if (panel.picked == null || !SCREEN.equals(ui.currentScreen)) return null;
+        BuildingsTemplate t = ui.game.getBuildingManager().getTemplateByName(panel.picked);
+        BuildAdvice.Category c = t == null ? null : BuildAdvice.categoryOf(t);
+        return c != null && c.name().equals(buildCategory) ? panel.picked : null;
+    }
+
+    /** The page on show drawn again: a filter, a tile or a family pressed. */
+    void again() { handleAllBuildingMenus(pageTitle, pageCategories); }
+
+    /**
+     * A category's page itself, put in the window through BuildPanel.lay(): what keepMenu runs as a kept draw from the pool, and what
+     * KeptBench runs kept and built new for KeptCheck. Every tile is a scope keyed by its building, every group one keyed by its title;
+     * the page remakes what the keyboard reads (pageCards, pendingHint) and refills the order bar once, after the last tile. What is new on
+     * it is said over the tiles in the panel (BuildPanel.tiles()) and over the sheet, which the catalogue's two tables fill, wide.
+     */
+    void drawCategory(BuildAdvice.Category c) {
+        Kept.scope("category:" + c.name(), () -> {
+            boolean narrow = ui.narrowNow();
+            pageCards.clear();
+            panel.forgetHeads();
+            chosenReprice = null;
+            chosenCount = null;
+            chosenName = null;
+            pendingHint = Kept.scope("hint", this::pendingHintLabel);
+
+            List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
+            BuildAdvice.Measure on = c.cityBuilds() ? measureOn(c, BuildAdvice.measuresOf(c.name()), all) : null;
+            orderMeasure = on;
+            orderMarket = on == null;
+            BuildTiles.Page whole = BuildTiles.of(ui.game, c, all);
+            BuildTiles.Page shown = whole.shown(panel.show, panel.mine && !c.cityBuilds(), panel.sort.on(narrow, !c.cityBuilds()), narrow ? "" : panel.find);
+
+            // The order bar first: each tile reprices into it as it is drawn (between draws; in one the page refills it once, below).
+            orderBar = Kept.scope("order bar", () -> Kept.column(0));
+            VBox head = Kept.scope(narrow ? "head" : "wide head", () -> panel.head(c.name(), c, whole, all, narrow));
+            Region body = narrow ? Kept.scope("tiles", () -> panel.tiles(c, whole, shown, all, on))
+                    : Kept.scope("sheet", () -> catalogue.sheet(c, whole, shown, all));
+            filed(whole);
+            Region fresh = narrow ? null : Kept.scope("new strip", () -> newStrip(c));
+            BuildTiles.Tile tile = panel.picked == null ? null : whole.tile(panel.picked);
+            VBox foot = Kept.scope("foot", () -> foot(c, whole, tile, narrow));
+            showPendingHint();
+            // ONCE, after the last tile.
+            Kept.scope("order", this::refreshOrderBar);
+            panel.lay(head, fresh, body, foot);
+        });
+    }
+
+    /** The foot: the card of the tile picked, else what a tile is for and what limits a build; under it the order bar while anything on the page is ordered. */
+    private VBox foot(BuildAdvice.Category c, BuildTiles.Page page, BuildTiles.Tile tile, boolean narrow) {
+        Region top = tile == null ? Kept.scope("idle", () -> idle(narrow))
+                : Kept.scope("chosen:" + tile.name() + (narrow ? "" : ":wide"), () -> chosen(c, page.clusterOf(tile), tile, narrow));
+        return panel.foot(top, orderBar, pendingHint);
+    }
+
+    /** A tile or a row drawn, filed for the keyboard and the order bar: its own reprice, then the foot's card's while it is its, then the bar. */
+    void file(BuildingsTemplate t, Runnable own) {
+        Runnable reprice = () -> {
+            own.run();
+            if (chosenReprice != null && t.getName().equals(chosenName)) chosenReprice.run();
+            else if (!Kept.drawing()) ordered();
+        };
+        pageCards.add(new PageCard(t, reprice));
+        reprice.run();
+    }
+
+    /** Every kind of the page filed in its whole order, whatever is drawn: one no tile is drawn of says its count in its folded family's header, if that is where it is. */
+    private void filed(BuildTiles.Page whole) {
+        java.util.Map<String, PageCard> drawn = new java.util.HashMap<>();
+        for (PageCard card : pageCards) drawn.put(card.template().getName(), card);
+        pageCards.clear();
+        for (BuildTiles.Tile t : whole.tiles()) {
+            PageCard card = drawn.get(t.name());
+            if (card != null) pageCards.add(card);
+            else file(t.template(), () -> panel.typedIn(BuildingLook.family(t.template())));
+        }
+    }
+
+    /** What is ordered changed: the keys' caption and the order bar said again. */
+    private void ordered() {
+        showPendingHint();
+        refreshOrderBar();
+    }
+
+    /** The count of a kind set by the foot's field: its tile's corner, its card, the bar. */
+    private void count(String name, long n) {
+        if (n > 0) orderQty.put(name, n);
+        else orderQty.remove(name);
+        for (PageCard card : pageCards) {
+            if (!card.template().getName().equals(name)) continue;
+            card.reprice().run();
+            return;
+        }
+    }
+
+    /** A building or a ring the page was opened on (openOnBuilding(), openOn()) is brought to the top once it is laid. */
+    void landed(Object key, Region node) {
+        if (key != null && (key.equals(landOn) || key.equals(landRing))) landCard = node;
+    }
+
+    /** A tile picked: while a kind is being placed, the ghost is of the one picked. */
+    void repick(BuildingsTemplate t) {
+        if (placing.on()) placing.start(t);
+    }
+
+    /** At the head's right: automatic building while it is on, what is on site (the way to the construction page: Sites, Timeline, Demolish), the receipts. */
+    HBox ways(String current) {
+        HBox row = Kept.row(6);
+        row.setAlignment(Pos.CENTER_RIGHT);
+        row.getChildren().add(Kept.scope("receipt", () -> receiptCorner(pageTitle, pageCategories)));
+        if (ui.game.getAutoBuilder().isOn() && !BuildAdvice.OVERVIEW.equals(current)) {
+            row.getChildren().add(Kept.scope("auto", () -> {
+                Label chip = stepChip("auto ›", this::showOverview, true);
+                chip.setStyle(chip.getStyle() + " -fx-text-fill: " + Palette.GOOD + ";");
+                Kept.tip(chip, AUTO_CHIP, 300);
+                return chip;
+            }));
+        }
+        int sites = ui.game.getBuildingManager().getUnderConstruction();
+        row.getChildren().add(Kept.scope("sites", () -> {
+            Label chip = stepChip(sites == 0 ? "Sites ›" : formatter.format(sites) + (sites == 1 ? " site ›" : " sites ›"),
+                    () -> ui.constructionScreen.show(), true);
+            Kept.tip(chip, "Construction: what is on site, its timeline, and what may be demolished", 300);
+            return chip;
+        }));
+        return row;
+    }
+
+    /** With no tile picked: what a click does, and the four limits every order meets - the ground, the yard, the import price, the builders. */
+    private VBox idle(boolean narrow) {
+        Label say = Kept.label("Pick a building for its price, its staff and what its owner would make.");
+        say.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        LandManager land = ui.game.getLandManager();
+        int level = CityNeeds.ground(ui.game, SummaryScreen.WORDS).level();
+        double yard = ui.game.getConstructionMaterials();
+        int points = ui.game.getConstructionOutput();
+        javafx.scene.layout.FlowPane limits = Kept.flow(16, 4);
+        limits.setAlignment(Pos.CENTER_LEFT);
+        limits.setPrefWrapLength(narrow ? BuildPanel.INNER : 1200);
+        limits.getChildren().add(Kept.scope("land", () -> {
+            HBox l = limit("Ground free", LandManager.areaWords(land.getAvailableSqFt()), groundTone(level));
+            l.setStyle("-fx-cursor: hand;");
+            Kept.tip(l, "Go to the land office and buy more", 300);
+            Kept.give(l.onMouseClickedProperty(), e -> ui.landScreen.showLandMenu());
+            return l;
+        }));
+        String zoned = zonedWords();
+        if (zoned != null) {
+            limits.getChildren().add(Kept.scope("zoned", () -> {
+                Label door = Kept.label(zoned);
+                door.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.ACCENT) + " -fx-cursor: hand;");
+                List<Zoning.Zone> zones = ui.game.getZoning().zones();
+                String at = zones.size() == 1 ? ZoningScreen.zonePage(zones.get(0).sector()) : ZoningScreen.THE_GROUND;
+                Kept.give(door.onMouseClickedProperty(), e -> ui.policyScreen.open(PolicyScreen.ZONING, at));
+                Kept.tip(door, "Ground the zones hold for their sectors: no other business may take it.\nClick for Policy › Zoning.", 250);
+                return door;
+            }));
+        }
+        limits.getChildren().addAll(
+                Kept.scope("yard", () -> limit("Materials", formatter.format(yard) + " in the yard", yard <= 0 ? Palette.WARN : Palette.TEXT_HEAD)),
+                Kept.scope("import", () -> limit("to import", unitPrice(ui.game.getBuildingManager().getConstructionMaterialPrice()), Palette.TEXT_HEAD)),
+                Kept.scope("builders", () -> limit("Builders", formatter.format(points) + " pts a month", points <= 0 ? Palette.BAD : Palette.TEXT_HEAD)));
+        LandParcel best = ui.game.bestOffer(Game.LandNeed.room());
+        if (best != null) {
+            boolean funding = ui.game.landNeedsFunding(List.of(best.getId()));
+            limits.getChildren().add(Kept.scope("best", () -> {
+                Label shortcut = Kept.label(bestLandWords(best));
+                shortcut.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.BUILDING) + " -fx-cursor: hand;");
+                Kept.give(shortcut.onMouseClickedProperty(), e -> buyBestLand(best, this::showBuildMenu));
+                Kept.tip(shortcut, bestLandTip(best, funding), 250);
+                return shortcut;
+            }));
+        }
+        return Kept.column(4, say, limits);
+    }
+
+    /** The yard, the import price and the builders in words: the idle foot's limits, for the card's price. */
+    private String limitsWords() {
+        return "Materials: " + formatter.format(ui.game.getConstructionMaterials()) + " in the yard, " + unitPrice(ui.game.getBuildingManager().getConstructionMaterialPrice())
+                + " to import.\nBuilders: " + formatter.format(ui.game.getConstructionOutput()) + " pts a month.";
+    }
+
+    private static HBox limit(String what, String figure, String tone) {
+        Label l = Kept.label(what);
+        l.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        Label f = Kept.label(figure);
+        f.setStyle(Palette.figure(Palette.SIZE_LABEL, tone));
+        HBox row = Kept.row(4, l, f);
+        row.setAlignment(Pos.BASELINE_LEFT);
+        return row;
+    }
+
+    /* ----- THE CARD AT THE FOOT (UX7) ----- */
+
+    /** What the foot's card says between its figures and its buttons before it scrolls. */
+    static final double MORE_MOST = 190;
+
+    /** The map's button on the card. */
+    static final String PLACE = "Place on the map";
+
+    /** A scroller as tall as what it holds, to a most. */
+    private static final class Fitted extends javafx.scene.control.ScrollPane {
+        private double most;
+        @Override public javafx.geometry.Orientation getContentBias() { return javafx.geometry.Orientation.HORIZONTAL; }
+        @Override protected double computePrefHeight(double width) {
+            javafx.scene.Node content = getContent();
+            return content == null ? 0 : Math.min(most, content.prefHeight(width < 0 ? -1 : width - 2) + 2);
+        }
+    }
+
+    /**
+     * The card of the tile picked: its head, its four figures, what the city used of what it makes, the warning where its owner would lose,
+     * what comes with it - where it came from, where a port or a bridge stands, a gravel road's paving - what the (i) opens, and how it is
+     * ordered: on the map, or on the best plot (the map's own choice), one or as many as are typed.
+     */
+    private VBox chosen(BuildAdvice.Category c, BuildTiles.Cluster k, BuildTiles.Tile tile, boolean narrow) {
+        BuildCard.Figures f = tile.figures();
+        BuildingsTemplate template = tile.template();
+        BuildAdvice.Measure m = k.measure();
+        Runnable[] repriced = new Runnable[1];
+        Runnable after = () -> { if (repriced[0] != null) repriced[0].run(); };
+
+        VBox said = Kept.column(6, Kept.scope("who", () -> chosenHead(c, k, tile)));
+        List<javafx.scene.Node> figures = new ArrayList<>();
+        figures.add(Kept.scope("figures", () -> chosenFigures(k, tile, narrow)));
+        HBox used = Kept.scope("used", () -> chosenUsed(k, tile));
+        if (used != null) figures.add(used);
+        if (tile.loses()) figures.add(Kept.scope("loses", () -> losesLine(tile)));
+
+        VBox more = Kept.scope("more", () -> {
+            VBox column = Kept.column(5);
+            ResearchView.Origin origin = ResearchView.origin(ui.game, template);
+            if (origin != null) column.getChildren().add(Kept.scope("origin", () -> originLine(origin)));
+            // ...and (FB13, R5-L) what its patent costs: the licence line of mockup 5, from the model's own reading of the discovery.
+            ResearchView.Licence licence = ResearchView.licence(ui.game, template);
+            if (licence != null) column.getChildren().add(Kept.scope("licence", () -> licenceLine(licence)));
+            if (ResearchView.isLab(template)) column.getChildren().add(Kept.scope("lab", this::labLine));
+            // ...a sea terminal's payback, which ports never had (FR4; the advice's own read, BuildAdvice.berthPayback()), and (ET5), once
+            // the city owns shore on more than one landmass, where it stands.
+            if (f.kind() == BuildCard.Kind.BERTHS) {
+                column.getChildren().add(Kept.scope("payback", () -> paybackLine(BuildCard.payback(ui.game, template))));
+                VBox where = Kept.scope("port", () -> portChooser(template, after));
+                if (where != null) column.getChildren().add(where);
+            }
+            // ...a long bridge's crossing (ET6): where it goes, and what the survey finds.
+            if (template.isBridge()) {
+                VBox crossing = Kept.scope("crossing", () -> bridgeBlock(template, after));
+                if (crossing != null) column.getChildren().add(crossing);
+            }
+            // ...a hydro station's river (HY1): the slots free of the city's, and the best site's width and head.
+            BuildCard.Hydro river = BuildCard.hydro(ui.game, template);
+            if (river != null) {
+                column.getChildren().add(Kept.scope("river", () -> {
+                    String[] words = hydroWords(river);
+                    Label line = Kept.label(words[0]);
+                    line.setWrapText(true);
+                    line.setMinHeight(Region.USE_PREF_SIZE);
+                    line.setStyle(wordsAt(9.5, words[1]));
+                    return line;
+                }));
+            }
+            // ...(FC1), while the builders are short, why the work costs more than it did.
+            Label builders = Kept.scope("builders short", () -> shortLine(template));
+            if (builders != null && (dearBuilders(template) || pinnedStats.contains(tile.name()))) column.getChildren().add(builders);
+            // ...and on the Gravel Road's, paving them (0.7.70; ConstructionControl, F).
+            if (m != null && m.kind() == BuildAdvice.Kind.ROADS && ConstructionControl.paves(template) && f.owned() > 0) {
+                VBox pave = Kept.scope("paving", () -> pavingBlock(template, c.name(), c.types()));
+                if (pave != null) column.getChildren().add(pave);
+            }
+            if (pinnedStats.contains(tile.name())) column.getChildren().addAll(Kept.scope("details", () -> details(k, tile)));
+            column.setMinHeight(Region.USE_PREF_SIZE);
+            return column;
+        });
+        Fitted scroller = null;
+        if (!more.getChildren().isEmpty()) {
+            scroller = Kept.scope("more scroller", () -> {
+                Fitted s = Kept.of(Fitted.class, Fitted::new);
+                if (s.getContent() != more) s.setContent(more);
+                s.most = MORE_MOST;
+                s.setFitToWidth(true);
+                s.setMinHeight(0);
+                s.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+                s.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+                return s;
+            });
+        }
+        Order order = Kept.scope("order", () -> orderControls(template, tile.name(), c.name(), c.types()));
+        repriced[0] = order.reprice();
+        chosenName = tile.name();
+        chosenReprice = order.reprice();
+        chosenCount = () -> order.count().clear();
+        order.reprice().run();
+
+        if (narrow) {
+            VBox card = said;
+            card.getChildren().addAll(figures);
+            if (scroller != null) card.getChildren().add(scroller);
+            card.getChildren().addAll(order.row(), order.quoted());
+            card.setFillWidth(true);
+            return card;
+        }
+        // Over the map there is the width for a row: who it is, its figures, how it is ordered.
+        final Fitted below = scroller;
+        return Kept.scope("wide", () -> {
+            VBox middle = Kept.column(5);
+            middle.getChildren().addAll(figures);
+            HBox.setHgrow(middle, Priority.ALWAYS);
+            middle.setMinWidth(0);
+            VBox right = Kept.column(4, order.row(), order.quoted());
+            right.setPrefWidth(470);
+            right.setMinWidth(440);
+            said.setPrefWidth(400);
+            said.setMinWidth(300);
+            HBox row = Kept.row(18, said, middle, right);
+            row.setAlignment(Pos.TOP_LEFT);
+            VBox card = Kept.column(6, row);
+            if (below != null) card.getChildren().add(below);
+            card.setFillWidth(true);
+            return card;
+        });
+    }
+
+    /** Whether an order placed now pays more for the builders' work, or sends some of it abroad: what the builders' line is on the card for, rather than behind its (i). */
+    private boolean dearBuilders(BuildingsTemplate t) {
+        BuildingManager.OrderAbroad abroad = ui.game.abroadOfOrder(t, 1);
+        return Math.round(ui.game.getBuildingManager().scarcityPremium() * 100) > 0 || abroad != null && abroad.buildings() > 0;
+    }
+
+    /** The card's head: the building's own icon and colour, its name, whose it is and what is on site of it, the way to its page, the (i) and the ×. */
+    private HBox chosenHead(BuildAdvice.Category c, BuildTiles.Cluster k, BuildTiles.Tile tile) {
+        BuildCard.Figures f = tile.figures();
+        BuildingsTemplate t = tile.template();
+        BuildingLook.Look look = BuildingLook.of(t);
+        Label name = Kept.label(t.getName());
+        name.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, f.price() <= ui.game.getCash() ? Palette.TEXT_HEAD : Palette.TEXT_FAINT));
+        name.setMinWidth(0);
+        HBox title = Kept.row(6, name);
+        title.setAlignment(Pos.CENTER_LEFT);
+        if (showsNew(t)) title.getChildren().add(Kept.scope("new", () -> tag("NEW", Palette.DISCOVERY)));
+        Label crumbs = Kept.label(BuildingLook.family(t).label().equalsIgnoreCase(k.title()) || BuildingLook.family(t) == BuildingLook.Family.CITY
+                ? k.title() : BuildingLook.family(t).label() + " · " + k.title());
+        crumbs.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        crumbs.setMinWidth(0);
+        title.getChildren().add(crumbs);
+
+        String whose = tile.citys() ? Palette.BUILDING : Palette.BUSINESS;
+        javafx.scene.text.Text have = textRun(tile.none() ? "none standing" : formatter.format(f.owned()) + (tile.citys() ? " the city's" : " the market's"),
+                null, Palette.SIZE_LABEL, tile.none() ? Palette.TEXT_LABEL : whose);
+        javafx.scene.text.TextFlow line = Kept.of(javafx.scene.text.TextFlow.class, javafx.scene.text.TextFlow::new);
+        if (tile.onSite().all() > 0) {
+            javafx.scene.text.Text coming = textRun(" · " + BuildPanel.siteWords(tile) + " · " + atTodaysQueue(f.siteMonths()),
+                    null, Palette.SIZE_LABEL, tile.onSite().citys() > 0 ? Palette.BUILDING : Palette.BUSINESS);
+            coming.setUnderline(true);
+            Kept.give(coming.cursorProperty(), javafx.scene.Cursor.HAND);
+            Kept.give(coming.onMouseClickedProperty(), e -> ui.constructionScreen.showSite(ConstructionControl.keyOf(t)));
+            Kept.set(line.getChildren(), List.of(have, coming));
+        } else {
+            Kept.set(line.getChildren(), List.of(have));
+        }
+        line.setMinWidth(0);
+        VBox who = Kept.column(1, title, line);
+        HBox.setHgrow(who, Priority.ALWAYS);
+        who.setMinWidth(0);
+        HBox top = Kept.row(8, iconSquare(look.icon(), look.colour(), 36, 20), who);
+        top.setAlignment(Pos.CENTER_LEFT);
+        Sector owner = tile.investors() == null ? null : tile.investors().owner();
+        if (owner != null) {
+            top.getChildren().add(Kept.scope("page", () -> {
+                Label page = stepChip(owner.key() + " ›", () -> ui.sectorScreen.openSectorBooks(owner, SectorScreen.SECTOR_HOME), true);
+                Kept.tip(page, "Its owner's page", 300);
+                return page;
+            }));
+        } else if (k.measure() != null) {
+            top.getChildren().add(Kept.scope("why", () -> stepChip("why ›", () -> why(k.measure()), true)));
+        }
+        top.getChildren().addAll(Kept.scope("info", () -> infoDot(tile.name())), Kept.scope("close", () -> {
+            Label x = Kept.label("×");
+            x.setAlignment(Pos.CENTER);
+            x.setMinSize(18, 18);
+            x.setStyle(Palette.words(15, Palette.TEXT_MUTED) + " -fx-cursor: hand;");
+            Kept.tip(x, "Put the card away", 300);
+            Kept.give(x.onMouseClickedProperty(), e -> {
+                panel.picked = null;
+                placing.stop();
+                again();
+            });
+            return x;
+        }));
+        return top;
+    }
+
+    /** The (i): a click opens what the card leaves out (details()), a second puts it away. */
+    Label infoDot(String key) {
+        Label info = Kept.label("i");
+        info.setAlignment(Pos.CENTER);
+        info.setMinSize(18, 18);
+        Pieces.prefSize(info, 18, 18);
+        info.setMaxSize(18, 18);
+        info.setStyle("-fx-background-radius: 50%; -fx-background-color: "
+                + (pinnedStats.contains(key) ? Palette.ACCENT_FILL : Palette.CONTROL) + ";"
+                + " -fx-text-fill: " + Palette.TEXT_BODY + "; -fx-font-size: 10px;"
+                + " -fx-font-weight: bold; -fx-font-family: 'Georgia'; -fx-cursor: hand;");
+        Kept.give(info.onMouseClickedProperty(), e -> {
+            if (!pinnedStats.remove(key)) pinnedStats.add(key);
+            again();
+        });
+        Kept.tip(info, "What it does, what it needs and how it compares", 400);
+        return info;
+    }
+
+    /** The card's four figures: what it gives, its price all in, its price in months of what it adds (or per unit of what it gives), its staff. */
+    private javafx.scene.layout.GridPane chosenFigures(BuildTiles.Cluster k, BuildTiles.Tile tile, boolean narrow) {
+        BuildCard.Figures f = tile.figures();
+        javafx.scene.layout.GridPane grid = equalColumns(4, 10);
+        // A power plant's figure is kilowatts, written scaled with its unit (0.7.28).
+        boolean kw = BuildCard.KILOWATTS.equals(f.words());
+        String gives = kw ? "" : f.words().trim();
+        if (f.kind() == BuildCard.Kind.CITY && f.unit() < f.built() - .5) {
+            gives += (gives.isEmpty() ? "" : " · ") + (kw ? power(f.built()) : shortOrWhole(f.built())) + " fully staffed";
+        }
+        final String unit = gives;
+        grid.add(Kept.scope("gives", () -> figure(f.verb().trim(), kw ? power(f.figure()) : shortOrWhole(f.figure()), Palette.TEXT_HEAD, unit, Palette.TEXT_MUTED, null)), 0, 0);
+        boolean afford = f.price() <= ui.game.getCash();
+        double ground = tile.template().getLandSqFt();
+        grid.add(Kept.scope("price", () -> {
+            VBox box = figure("all in", unitPrice(f.price()), afford ? Palette.GOOD : Palette.BAD,
+                    "sticker " + unitPrice(f.sticker()) + (ground > 0 ? " · " + LandManager.areaWords(ground) : ""), Palette.TEXT_MUTED, null);
+            Kept.tip(box, (ground > 0 ? "It stands on " + LandManager.areaWords(ground) + " of the " + LandManager.areaWords(ui.game.getLandManager().getAvailableSqFt()) + " free.\n" : "") + limitsWords(), 300);
+            return box;
+        }), 1, 0);
+        String[] bars = barWords(f, k.measure());
+        String of = f.kind() == BuildCard.Kind.OFFICE ? "of its exports" : "of what it adds";
+        grid.add(Kept.scope("months", () -> {
+            VBox box = f.inMonths() ? figure("its price", bars[1], Palette.TEXT_HEAD, of, Palette.TEXT_MUTED, tile.best() ? "star" : null)
+                    : figure("its cost", bars[1], Palette.TEXT_HEAD, bars[0].replaceFirst("^cost ", ""), Palette.TEXT_MUTED, tile.best() ? "star" : null);
+            Kept.tip(box, bars[0] + (tile.best() ? "\n★ The most per " + Money.sign() + " of its group" + (tile.citys() ? "." : ", of those that pay.") : ""), 300);
+            return box;
+        }), 2, 0);
+        long posts = tile.posts();
+        grid.add(Kept.scope("staff", () -> {
+            VBox box = figure("staff", posts == 0 ? "none" : formatter.format(posts), tile.staffed() ? Palette.TEXT_HEAD : Palette.WARN,
+                    posts == 0 ? "needs no staff" : tile.staffed() ? staffWords(f, narrow ? 2 : 4) : "the city cannot staff it", tile.staffed() ? Palette.TEXT_MUTED : Palette.WARN, null);
+            Kept.tip(box, needsWords(f), 300);
+            return box;
+        }), 3, 0);
+        return grid;
+    }
+
+    /** One of the card's figures: its caption, the figure, and what it is of. */
+    private static VBox figure(String caption, String value, String tone, String of, String ofTone, String star) {
+        Label head = Kept.label(caption.toUpperCase());
+        head.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        head.setMinWidth(0);
+        Label v = Kept.label(value);
+        v.setStyle(Palette.figure(Palette.SIZE_HEADING + 1, tone));
+        v.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = Kept.row(4);
+        row.setAlignment(Pos.CENTER_LEFT);
+        if (star != null) row.getChildren().add(Kept.scope("star", () -> BuildPanel.mark(BuildPanel.STAR, Palette.GOOD, 11, 11)));
+        row.getChildren().add(v);
+        Label under = Kept.label(of);
+        under.setWrapText(true);
+        under.setMinWidth(0);
+        under.setStyle(wordsAt(9.5, ofTone));
+        VBox box = Kept.column(0, head, row, under);
+        box.setMinWidth(0);
+        return box;
+    }
+
+    /** The posts by kind, the most first, the rest counted: "40 unskilled, 5 skilled +2". */
+    private String staffWords(BuildCard.Figures f, int most) {
+        List<JobType> jobs = new ArrayList<>();
+        for (JobType j : JobType.values()) if (f.newUnit().getJobs(j) > 0) jobs.add(j);
+        jobs.sort(java.util.Comparator.comparingInt(j -> -f.newUnit().getJobs(j)));
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < Math.min(most, jobs.size()); i++) {
+            int n = f.newUnit().getJobs(jobs.get(i));
+            s.append(i == 0 ? "" : ", ").append(formatter.format(n)).append(' ').append(n == 1 ? jobLabel(jobs.get(i)) : jobPlural(jobs.get(i)));
+        }
+        return jobs.size() > most ? s + " +" + (jobs.size() - most) : s.toString();
+    }
+
+    /** What the city used of what it makes, against what is made here: a maker's own good, else its group's pair; null where there is none (a city building's is its ring's, over its tiles). */
+    private HBox chosenUsed(BuildTiles.Cluster k, BuildTiles.Tile tile) {
+        if (k.measure() != null) return null;
+        BuildCard.Supply own = BuildCard.supplyOf(ui.game, tile.figures());
+        BuildTiles.Cluster of = own == null ? k : new BuildTiles.Cluster(k.group(), null, -1, own, k.tiles());
+        return of.supply() == null ? null : panel.supplyLine(of, "", true);
+    }
+
+    /** The warning: what its owner would lose on one a month, by the investors' own estimate - and that what the city builds of a market kind is its owner's, loss and all. */
+    private HBox losesLine(BuildTiles.Tile tile) {
+        double loss = -tile.investors().estimate();
+        Label words = Kept.label((loss > 0 ? "Its owner would lose " + money(loss) + " a month on one" : "Its owner would make nothing on one")
+                + " at today's prices; one you build is its owner's too.");
+        words.setWrapText(true);
+        words.setMinWidth(0);
+        words.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.WARN));
+        HBox row = Kept.row(7, BuildPanel.mark(BuildPanel.TRIANGLE, Palette.WARN, 10, 9), words);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 4 8 4 8; -fx-background-radius: 6; -fx-cursor: hand; -fx-background-color: " + Pieces.tint(Palette.WARN, .12) + ";");
+        investorsTip(row, tile.investors());
+        Kept.give(row.onMouseClickedProperty(), e -> ui.sectorScreen.openSectorBooks(tile.investors().owner(), "Investors"));
+        return row;
+    }
+
+    /** What the (i) opens: the rest of what it gives, its two bars, what it needs, the investors' line, the materials' lines, what it does in sentences, and the figures a card leaves out. */
+    private List<javafx.scene.Node> details(BuildTiles.Cluster k, BuildTiles.Tile tile) {
+        BuildCard.Figures f = tile.figures();
+        BuildingsTemplate t = tile.template();
+        List<javafx.scene.Node> out = new ArrayList<>();
+        String detail = heroDetail(f);
+        // Kept (KP3): each line that comes and goes is a scope of its own.
+        if (!detail.isEmpty()) {
+            out.add(Kept.scope("detail", () -> {
+                Label more = Kept.label(detail);
+                more.setWrapText(true);
+                more.setMinHeight(Region.USE_PREF_SIZE);
+                more.setStyle(wordsAt(9.5, Palette.TEXT_LABEL));
+                return more;
+            }));
+        }
+        out.addAll(Kept.scope("bars", () -> cardBars(f, k.group(), k.measure())));
+        out.add(Kept.scope("needs", () -> needsLine(f)));
+        if (tile.investors() != null) out.add(Kept.scope("investors", () -> investorsLine(t, tile.investors())));
+        // ...a materials building's own lines (0.7.142, batch I13): where it stands, how its sector weighs it, its power, its old
+        // metal and who buys what it makes (THE MATERIALS' LINES).
+        if (BuildCard.materials(ui.game, t)) out.add(Kept.scope("materials", () -> materialsBlock(t)));
+        List<String> does = whatItDoes(t, f.newUnit());
+        out.addAll(Kept.scope("does", () -> {
+            List<javafx.scene.Node> lines = new ArrayList<>();
+            for (String line : does) {
+                Label l = Kept.label(line);
+                l.setWrapText(true);
+                l.setMinHeight(Region.USE_PREF_SIZE);
+                l.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_BODY) + " -fx-padding: 3 0 0 0;");
+                lines.add(l);
+            }
+            return lines;
+        }));
+        double[] wages = ui.game.getPopulationManager().getWagesPerType();
+        double bill = 0;
+        for (JobType job : JobType.values()) {
+            int n = f.newUnit().getJobs(job);
+            if (n > 0 && wages != null && job.ordinal() < wages.length) bill += n * wages[job.ordinal()];
+        }
+        final double wageBill = bill;
+        out.addAll(Kept.scope("figures", () -> {
+            List<javafx.scene.Node> rows = new ArrayList<>(List.of(cardGap(),
+                    statPair("Materials", formatter.format(t.getConstructionMaterials())),
+                    statPair("Build points", formatter.format(t.getConstructionPoints())),
+                    statPair("Road load", formatter.format(t.getRoadLoad())),
+                    statPair("Electricity", power(f.newUnit().getElectricityConsumption())),
+                    statPair("Water", formatter.format(f.newUnit().getWaterConsumption()))));
+            if (tile.posts() > 0) rows.add(statPair("Wages", money(wageBill) + "/mo"));
+            if (tile.investors() != null) rows.add(statPair("Investors' estimate, to its owner", money(tile.investors().estimate()) + "/mo"));
+            return rows;
+        }));
+        return out;
+    }
+
+    /** A label and a figure, on one line. */
+    HBox statPair(String label, String value) {
+        // Kept (KP3): a stat row is a scope keyed by its label.
+        return Kept.scope(label, () -> {
+            Label what = Kept.label(label);
+            what.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
+            Region gap = Kept.region();
+            HBox.setHgrow(gap, Priority.ALWAYS);
+            Label figure = Kept.label(value);
+            figure.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_BODY));
+            HBox row = Kept.row(6, what, gap, figure);
+            row.setAlignment(Pos.CENTER_LEFT);
+            return row;
+        });
+    }
+
+    /* ----- HOW IT IS ORDERED (UX7) ----- */
+
+    /** The card's order line: the map's button, how many, Build on the best plot (or why not, and what would mend it), the quote under it, and how they reprice in place. */
+    record Order(HBox row, Pieces.ActionButton place, Pieces.ActionButton build, javafx.scene.control.TextField count, Label quoted, Runnable reprice) { }
+
+    /**
+     * How the card's building is ordered: PLACE ON THE MAP (PlaceGhost), or at once on the best plot - where the map itself would put it - one, or as
+     * many as are typed beside it. No stepper: the count was four buttons, a figure and a reset on every card.
+     *
+     * BUILD ASKS TO BE PRESSED (0.7.34). Jerus: "everywhere you have build, like the build button, it should be more intuitive aka like an actual
+     * button that is basically asking to be pressed". The order is said on it - "Build 3 · $37.5M", on credit, or why it cannot go ahead
+     * (orderPress()). Its first press orders one now with none typed (it set the count to one until UX7, when the count was on every card and a
+     * press from 0 could be a slip; the one card is the one chosen, and a double-click's second click is no press).
+     *
+     * A press places the order - since 0.7.40 a run of one (placeRun()): the refusals' pages are the same doors, and short of cash the funding
+     * page, Build › Funding (showBuildFunding()).
+     *
+     * REPRICED IN PLACE, not by redrawing the screen: the figures come from Game.quoteBuild(), the method that CHARGES, through BuildCard.verdict(),
+     * so the card cannot quote a price the city then declines to honour. What is typed is the order the page's Enter builds and the order bar
+     * adds up (orderQty); nothing typed is no order, and the buttons order one.
+     */
+    Order orderControls(BuildingsTemplate template, String key, String page, EnumSet<BuildingType> types) {
+        Label quoted = Kept.label(" ");
+        quoted.setWrapText(true);
+        quoted.setMinHeight(Region.USE_PREF_SIZE);
+        quoted.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        Pieces.ActionButton place = Kept.scope("place", () -> actionButton(Icons.PIN, Palette.BUILDING, ACTION_TALL, placePress(template), null));
+        Pieces.ActionButton build = Kept.scope("build", () -> actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, orderPress(null, 0), null));
+        for (Pieces.ActionButton b : new Pieces.ActionButton[] { place, build }) {
+            b.setMaxWidth(Double.MAX_VALUE);
+            b.setPrefWidth(10);
+            HBox.setHgrow(b, Priority.ALWAYS);
+        }
+        javafx.scene.control.TextField count = Kept.scope("count", () -> countField(key));
+        HBox row = Kept.row(8, place, count, build);
+        row.setAlignment(Pos.CENTER_LEFT);
+        Runnable reprice = () -> {
+            long typed = orderQty.getOrDefault(key, 0L), n = Math.max(1, typed);
+            BuildCard.Verdict v = BuildCard.verdict(ui.game, template, n);
+            Pieces.Press press = orderPress(v, n, template);
+            boolean held = press.look() == Pieces.Look.HELD;
+            // Beside the map's button it is the quieter of the two, and says which plot it is; held, it is the row's and says why.
+            build.show(held ? press : new Pieces.Press(press.look() == Pieces.Look.GO ? Pieces.Look.CHOOSE : press.look(), press.main(), BEST_PLOT));
+            place.show(placePress(template));
+            List<javafx.scene.Node> kids = new ArrayList<>(held ? List.of(count, build) : List.of(place, count, build));
+            LandParcel best = v.kind() == BuildCard.VerdictKind.NO_LAND ? ui.game.bestOffer(Game.LandNeed.room()) : null;
+            if (best != null) kids.add(bestLandButton(best, "Buy " + best.where(), LandMap.area(best.getKm2()) + " · " + usdPrice(best.getPriceUsd()), this::again));
+            if (!row.getChildren().equals(kids)) row.getChildren().setAll(kids);
+            String[] said = quoteVerdict(v, template);
+            // The city's rebate is the tax coming home (revised 0.7.19; EconomyManager, THE REBATES ON A NEW HOME, AND THE CITY'S): the
+            // builders remit it to the treasury as they bill the work.
+            String prep = prepWords(v.quote());
+            String works = worksWords(v.quote());
+            String span = bridgeSpanWords(v.quote());
+            String deep = deepWaterWords(v.quote());
+            quoted.setText(money(v.quote().total) + " with " + money(v.quote().salesTax)
+                    + " sales tax, back to the treasury as it is built  ·  " + said[0]
+                    + (prep == null ? "" : "\n" + prep)
+                    + (works == null ? "" : "\n" + works)
+                    + (span == null ? "" : "\n" + span)
+                    + (deep == null ? "" : "\n" + deep));
+            quoted.setStyle(Palette.words(Palette.SIZE_CAPTION, said[1]));
+            // Kept (KP3): a card drawn inside a kept draw leaves the order bar to the page, which refills it once, last.
+            if (!Kept.drawing()) ordered();
+        };
+        build.onPress(() -> {
+            long n = Math.max(1, orderQty.getOrDefault(key, 0L));
+            // A run of one, its count taken off the card once placed (0.7.40): refused or not yet funded, it stays on it.
+            placeRun(runOf(template, n), new RunFrom(page, types, true));
+        });
+        place.onPress(() -> {
+            if (placing.on(template)) placing.stop();
+            else placing.start(template);
+            again();
+        });
+        // The shortcut, said on the button it stands in for.
+        Kept.tip(build, "Where the map itself would put it. Enter builds every count typed on this page; Backspace clears them", 300);
+        Kept.tip(place, "The map comes forward with every " + template.getName() + " lit, and says under the pointer whether one fits there", 300);
+        return new Order(row, place, build, count, quoted, reprice);
+    }
+
+    /** Build's second line beside the map's button. */
+    static final String BEST_PLOT = "on the best plot";
+
+    /** The map's button: what a press starts, or that it is started. A pure read. */
+    Pieces.Press placePress(BuildingsTemplate t) {
+        return placing.on(t) ? new Pieces.Press(Pieces.Look.CREDIT, "Placing on the map", "a click where it fits · Esc stops")
+                : new Pieces.Press(Pieces.Look.GO, PLACE, "one a click, where it fits");
+    }
+
+    /** How many: empty is one. Typed as a number, in short too ("2k"); the arrows step it by its leading digit's unit (MagnitudeSteps). */
+    private javafx.scene.control.TextField countField(String key) {
+        javafx.scene.control.TextField field = Kept.of(javafx.scene.control.TextField.class, javafx.scene.control.TextField::new);
+        long n = orderQty.getOrDefault(key, 0L);
+        String text = n > 0 ? Long.toString(n) : "";
+        Kept.text(field, text);
+        field.setPromptText("1");
+        field.setMinWidth(58);
+        field.setPrefWidth(58);
+        field.setMaxWidth(58);
+        field.setMinHeight(ACTION_TALL);
+        field.setAlignment(Pos.CENTER);
+        field.setFocusTraversable(false);
+        field.setStyle(Palette.Fonts.monoSemiBold() + " -fx-font-size: 13px; -fx-text-fill: " + Palette.TEXT_HEAD + "; -fx-prompt-text-fill: " + Palette.TEXT_MUTED
+                + "; -fx-background-color: " + Palette.FIELD + "; -fx-border-color: " + Palette.CONTROL_EDGE + "; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 0 4 0 4;");
+        Kept.tip(field, "How many: empty is one", 300);
+        // Kept: the field is the one the last draw made, so its listener goes on once; its scope is this building's alone.
+        if (Kept.isNew(field)) {
+            field.textProperty().addListener((o, was, now) -> {
+                if (!Kept.drawing()) count(key, countTyped(now));
+            });
+        }
+        // An order placed, cleared or stepped while the field has the focus: a kept draw never sets a field under the typing (Kept.text).
+        if (field.isFocused() && countTyped(field.getText()) != n) {
+            field.setText(text);
+            field.positionCaret(text.length());
+        }
+        Kept.give(field.onActionProperty(), e -> {
+            if (ui.rootMenu != null) ui.rootMenu.requestFocus();
+            buildPending();
+        });
+        Kept.give(field.onKeyPressedProperty(), e -> {
+            int way = e.getCode() == javafx.scene.input.KeyCode.UP ? 1 : e.getCode() == javafx.scene.input.KeyCode.DOWN ? -1 : 0;
+            if (way == 0) return;
+            long at = Math.max(0, countTyped(field.getText())), next = Math.min(COUNT_MOST, ham.citybuildersim.MagnitudeSteps.count(at, way * ham.citybuildersim.MagnitudeSteps.of(at, 1)[0]));
+            field.setText(next > 0 ? Long.toString(next) : "");
+            field.positionCaret(field.getText().length());
+            e.consume();
+        });
+        return field;
+    }
+
+    /** The most a count may be: a billion of a kind, past anything a city has ground for, so a page's counts add up. */
+    static final long COUNT_MOST = 1_000_000_000L;
+
+    /** What is typed in the count: a whole number, with a thousand's comma or "k" and "m" for thousands and millions, COUNT_MOST at most; 0 for nothing and for anything else. */
+    static long countTyped(String typed) {
+        String s = typed == null ? "" : typed.replace(",", "").replace(" ", "").toLowerCase();
+        if (!s.matches("[0-9]{1,15}(\\.[0-9]{1,6})?[km]?")) return 0;
+        double by = s.endsWith("k") ? 1e3 : s.endsWith("m") ? 1e6 : 1;
+        return (long) Math.min(COUNT_MOST, Math.floor(Double.parseDouble(by > 1 ? s.substring(0, s.length() - 1) : s) * by + 1e-6));
+    }
 
     /** Whether the order bar is a market page's, which has no measure to draw. */
     private boolean orderMarket;
 
-    /** A market category's page. */
-    void showMarketCategory(BuildAdvice.Category c) {
-        /*
-         * WHICH CATEGORY THIS IS, remembered for the Build tab - set here
-         * rather than only in the strip's own handler, because the inbox's
-         * "go and build" lands here directly too.
-         */
-        onPage(c.name(), c.types());
-        // Kept (KP3): a redraw of this category is drawn over last time's nodes; another page is an arrival (keepBuild()).
-        keepBuild(c.name(), () -> showMarketCategory(c), () -> drawMarketCategory(c));
-    }
-
-    /**
-     * A market category's page itself, put in the window through setPage(): what keepMenu runs as a kept draw from
-     * the pool, and what KeptBench runs kept and built new for KeptCheck. Kept (KP3): every section is a scope of its
-     * own, each group of cards a scope keyed by its title and each card one keyed by its building (card()); the page
-     * remakes what the keyboard reads (pageCards, pendingHint) and refills the order bar once, after the last card.
-     */
-    void drawMarketCategory(BuildAdvice.Category c) {
-        Kept.scope("market:" + c.name(), () -> {
-            /*
-             * AND WHICH CARDS ARE ON IT, for the keyboard (see "the keyboard",
-             * after placeOrder). Started again before a card is drawn, so each
-             * card files itself in the order it is laid out.
-             */
-            pageCards.clear();
-            pendingHint = Kept.scope("hint", this::pendingHintLabel);
-            orderMeasure = null;
-            orderMarket = true;
-
-            VBox page = widePage();
-            HBox head = Kept.scope("head", () -> categoryHead(c));
-            javafx.scene.layout.FlowPane strip = Kept.scope("strip", () -> categoryStrip(c));
-            HBox who = Kept.scope("who", () -> whoBuildsThis(c.name(), c.types()));
-            // ...and (R5) under the head, what is new on the page: a scope of its own that is null where nothing is.
-            HBox fresh = Kept.scope("new strip", () -> newStrip(c));
-            page.getChildren().addAll(head, strip);
-            if (fresh != null) page.getChildren().add(fresh);
-            page.getChildren().addAll(Kept.scope("limits", this::constraintsBar), who);
-
-            // The order bar first: each card reprices into it as it is drawn.
-            orderBar = Kept.scope("order bar", () -> Kept.column(0));
-            List<BuildCard.Group> groups = BuildCard.groups(ui.game, c.name(), null);
-            HousingMarket.Forecast homes = BuildCard.homes(ui.game, groups);
-            for (BuildCard.Group group : groups) {
-                page.getChildren().addAll(Kept.scope("group:" + group.title(), () -> {
-                    javafx.scene.layout.FlowPane cards = cardsFlow();
-                    for (BuildCard.Figures f : group.cards()) cards.getChildren().add(card(f, group, c, null, homes));
-                    return List.<javafx.scene.Node>of(groupHead(group), cards);
-                }));
-            }
-
-            page.getChildren().addAll(orderBar, pendingHint);
-            showPendingHint();
-            // ONCE, after the last card (inside a draw a card's reprice leaves the bar to the page).
-            Kept.scope("order", this::refreshOrderBar);
-            ui.setPage(page);
-        });
-    }
-
-    /** A category page's head: the title, the dots' key, the way to the construction page; the Overview's padding. */
-    private HBox categoryHead(BuildAdvice.Category c) {
-        HBox head = buildHead(c.name(), c.types());
-        head.setStyle("-fx-padding: 0 0 4 0;");
-        return head;
-    }
-
-    /** A category page's strip of categories, without the padding the Overview's has. */
-    private javafx.scene.layout.FlowPane categoryStrip(BuildAdvice.Category c) {
-        javafx.scene.layout.FlowPane strip = buildStrip(c.name());
-        strip.setStyle("-fx-padding: 0;");
-        return strip;
-    }
-
-    /** A row of cards, wrapping at the page's width: kept, so its wrap length is bound once for the scroller (wrapToScroller()). */
-    private javafx.scene.layout.FlowPane cardsFlow() {
-        javafx.scene.layout.FlowPane cards = Kept.flow(TILE_GAP, TILE_GAP);
-        cards.setAlignment(Pos.TOP_LEFT);
-        wrapToScroller(cards);
-        return cards;
-    }
-
     /** The caption under the grid that says the two keys, made for the page's scope. */
     private Label pendingHintLabel() {
         Label hint = Kept.label("↵ builds what is pending · ⌫ clears it");
-        hint.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED) + " -fx-padding: 6 0 0 0;");
+        hint.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         return hint;
-    }
-
-    /**
-     * A market group's heading - "FOOD MILLS · bread and bakery goods from
-     * crops", or "STEEL · from iron ore" where the goods would repeat the
-     * name - and at its right the sector's figure the group answers to, both
-     * wrapping rather than cutting.
-     */
-    HBox groupHead(BuildCard.Group group) {
-        String about = groupSubtitle(group);
-        Label head = Kept.label(group.title().toUpperCase() + (about.isEmpty() ? "" : " · " + about));
-        head.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
-        head.setWrapText(true);
-        head.setMinWidth(0);
-        Label note = Kept.label(groupNote(group.note()));
-        note.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        note.setWrapText(true);
-        note.setMinWidth(0);
-        note.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
-        Region gap = Kept.region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox row = Kept.row(Palette.GAP, head, gap, note);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setStyle("-fx-padding: 6 0 0 0;");
-        return row;
     }
 
     /**
@@ -6330,6 +6195,11 @@ public final class BuildScreen {
      * drawn again.
      */
     boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
+        return placeRun(run, from, () -> handleAllBuildingMenus(from.title(), from.categories()));
+    }
+
+    /** ...drawing what is given once it is placed, in the place of the page it was ordered from (PlaceGhost's order from the bare ground): a refusal and a gap in the money have their own pages either way. */
+    boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, Runnable then) {
         if (run.isEmpty()) return false;
         Game g = ui.game;
         int ahead = g.buildRunAhead(run);
@@ -6339,7 +6209,7 @@ public final class BuildScreen {
             showBuildFunding(run, from);
             return false;
         }
-        return goAhead(run, from, null);
+        return goAhead(run, from, null, then);
     }
 
     /**
@@ -6360,9 +6230,13 @@ public final class BuildScreen {
      * @param paper the loan just issued for the run, in words ("20-year bond"), or null for none
      */
     private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper) {
+        return goAhead(run, from, paper, () -> handleAllBuildingMenus(from.title(), from.categories()));
+    }
+
+    private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper, Runnable then) {
         Placed p = placeInTurn(run, from);
         if (p.stop() == Game.BuildResult.SUCCESS) {
-            handleAllBuildingMenus(from.title(), from.categories());
+            then.run();
             return true;
         }
         BuildingsTemplate t = p.left().keySet().iterator().next();
