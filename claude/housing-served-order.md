@@ -13,5 +13,10 @@ half-door. Existing households and their claims remain in the book. Temporary
 host rooms take their identity from the actual home and host kind, so another
 incompatible room cannot rename the alternatives and change their served order.
 
+The same bound applies when reporting why a household remains unplaced. A
+vacancy residue is no available door, so it cannot turn a shortage into an
+affordability finding. Resolved vacant stock still counts; the actual leases,
+bills and total unplaced households are unchanged.
+
 The caused checks, measured denominations and remaining findings are recorded
 in [the batch notes](../docs/queue/HCT1-notes.md).

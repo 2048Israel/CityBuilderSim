@@ -144,11 +144,13 @@ public final class HousingChoice {
             }}
         for(int i=0;i<h;i++){double sum=Arrays.stream(x[i]).sum();need[i]=Math.max(0,ds.get(i).count()-sum);
             if(need[i]<=FamilyModel.packingRounding(ds.get(i).count()))need[i]=0;}
+        boolean[] available=new boolean[t];
+        for(int j=0;j<t;j++)available[j]=free[j]>FamilyModel.packingRounding(os.get(j).count());
         double poor=0,noSuitable=0,left=0; List<Lease> leases=new ArrayList<>();
         for(int i=0;i<h;i++){
             left+=need[i]; boolean compatible=false,canPay=false;
             for(int j=0;j<t;j++){
-                if(free[j]>0&&suitable(ds.get(i),os.get(j),false)){compatible=true;canPay|=affordable(ds.get(i),os.get(j));}
+                if(available[j]&&suitable(ds.get(i),os.get(j),false)){compatible=true;canPay|=affordable(ds.get(i),os.get(j));}
                 if(x[i][j]>0)leases.add(new Lease(ds.get(i).key(),os.get(j).key(),x[i][j],x[i][j]*os.get(j).rent()));
             }
             if(compatible&&!canPay)poor+=need[i];else noSuitable+=need[i];
@@ -344,12 +346,14 @@ public final class HousingChoice {
     public static Result summarize(List<Demand> demand,List<Offer> offers,List<Lease> leases,double kept,double normal,double crowded,
                                    Map<String,Double> remainingBudgets){
         Map<HousingInventory.Key,Double> used=new HashMap<>();for(var l:leases)used.merge(l.home(),l.count(),Double::sum);
+        // The subtraction can leave a residue: it is no available door, just as in allocation.
+        List<Offer> available=offers.stream().filter(o->o.count()-used.getOrDefault(o.key(),0.0)>FamilyModel.packingRounding(o.count())).toList();
         double poor=0,shortage=0,left=0;
         for(var d:demand){double taken=leases.stream().filter(l->l.cell().equals(d.key())).mapToDouble(Lease::households).sum();
             double missing=Math.max(0,d.count()-taken);if(missing<=FamilyModel.packingRounding(d.count()))continue;
             Demand budget=new Demand(d.key(),d.count(),d.size(),d.children(),d.retired(),d.tier(),d.young(),remainingBudgets.getOrDefault(d.key(),d.budget()));
             boolean compatible=false,affordable=false;
-            for(var o:offers)if(o.count()>used.getOrDefault(o.key(),0.0)&&suitable(budget,o,false)){compatible=true;affordable|=affordable(budget,o);}
+            for(var o:available)if(suitable(budget,o,false)){compatible=true;affordable|=affordable(budget,o);}
             left+=missing;if(compatible&&!affordable)poor+=missing;else shortage+=missing;
         }
         double source=demand.stream().mapToDouble(Demand::count).sum();

@@ -4,11 +4,12 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current validation (de1bd2f23, not ready)
+## Current validation (December 2 restart checkpoint, not ready)
 
 The complete preference-profile, census/stock residue and stable-room model is
 committed and pushed. Fast checks and HousingChoiceCheck pass; the preserved
-monthly-input clearing measurement is .811379 ms versus main's .853183 ms.
+monthly-input clearing measurement before the later classification mend is
+.811379 ms versus main's .853183 ms. Its final timing remains to be measured.
 All twelve required world-city denomination rows and every direct key/unit
 fixture pass. Of the seven older decade rows, rent and treasury are green;
 output 4.18e-7, annual output 3.00e-8, price level 1.33e-9, currency 5.06e-8
@@ -18,8 +19,17 @@ The committed pick is 19 of 292 (listed by `sh tools/pick.sh origin/main HEAD`),
 review line `not needed - no money, saves or threading in the diff`; the brief
 still requires the stranger's SHIP. Remaining selected checks and the bounded
 first-divergence diagnostic are pending. The extended diagnostic's two observed
-sources independently strip exactly to b824fbf37; its box-only call is waiting
-for admission. Its copy and manifest remain confined to the helper checkout.
+sources independently strip exactly to b824fbf37. After the box-only queue
+remained unadmitted, its owned PID 38100/tree was stopped and reaped.
+The reader also found an exit-2 shell fragment in that obsolete queue while
+the temporary admission script was being rewritten; it is no model result.
+Both rewritten scripts pass bash syntax checking. The normal
+one-name DenominationCheck caller completed on the laptop, admitted at 75%
+(root 37932, stricter 80% guard), with known reds only and zero firm Stale
+findings. Its temporary admission scripts are restored. The reader is parsing
+the complete actual trace, `hct1-read/target/checks/DenominationCheck.log`;
+`hct1-read/target/HCT1-graph2-named.txt` is its batch summary.
+Its copy and manifest remain confined to the helper checkout.
 No ship file or ensemble
 has been published/run, and there is no dry run for this non-ALL pick.
 
@@ -45,6 +55,24 @@ second diagnostic now covers the complete comparison, pairs by call site,
 bounds flow changes by incoming quantity differences, and captures returned
 metrics and lease presence. Its production source strips exactly to b824fbf37.
 
+The complete second observation covers m121–221, 100 month rows, 6,812 graph
+pairs and 4,079 returned Result pairs. There is no STOP: the largest flow gap
+divided by incoming quantity L1 plus packing bound is .192; six used-order
+differences are forecasts, maximum local ratio .0302. Eight unmatched graph
+calls carry no flow. Three one-twin lease keys contain only 1e-17–9e-16 HH.
+The 1,253 non-trace lines are byte-identical to the anchored run, including the
+five remaining decade reds. This does not identify their nonmatching cause.
+
+It does expose 40 returned Results whose unaffordable/noSuitable split differs
+despite zero lease/flow gap; the two classifications' sum agrees to 1.9e-10.
+At m140, about 654 HH change class. The strict free-door tests in clear and
+summarize admit a subtraction residue; readers of this split save, validate or
+audit it, rather than making a subsequent matching decision. ★ A residue is
+also nobody when classifying an unplaced household: cause both paths in a new
+HousingChoiceCheck section, then require free stock beyond its original
+offer's packingRounding. Preserve every raw lease, bill and unplaced total.
+This mend and its red-before-green proof are still pending.
+
 Current selected results: HousingChoiceCheck and PriceLevelCheck green;
 MonetaryCheck has one rent-led single-city floor-transmission pin (pooled law,
 sign, physical-shortage and timing laws green); KeptCheck has one unchanged
@@ -54,8 +82,32 @@ main 222cb4ea1 (DM5, 0.9.250), HousingMarketCheck, HousingCheck, HouseholdCheck
 and CreditCrunchCheck pass; HousingDoorCheck exits 3 with known findings only.
 HomeMarketCheck exits 4: its defaulted-cell conservation fixture reports 175
 households before and zero after. This new red is being diagnosed by the reader;
-no moved-city or outside-batch exemption is assumed. The remaining short named
-checks continue one at a time, with a hard 04:45 deadline before the 05:00 boot.
+no moved-city or outside-batch exemption is assumed. ExchangeCheck and
+BuildCardCheck then pass. ParkingCheck exits 4: the shortage premise has demand
+122.04654337742323 against 128 bays, so shortage and fullPool are zero; the actual
+car total is exactly 480.6628849086435 before and after. Its composite assertion
+also expects the absent shortage. No premise is moved. The sequence stops after
+ParkingCheck, restores its temporary admission scripts and exits 4.
+
+The HomeMarket reader identifies a changed selected cell: biggestOwners now
+chooses UNEMPLOYED:OFF_EI instead of COUPLE_TEEN:SKILLED near a .254/.256
+owner-household tie. The unemployed cell empties at m48, when DEFAULT cohorts
+first appear. Existing logs contain neither its household outflows nor city
+totals, so they do not establish whether the 175 departed, transferred or were
+lost. All twelve money audits, arrears, bills, defaults and title agreement pass.
+The isolated HomeMarket observer's 28 added print-only lines independently
+strip exactly to 1c58275db, with no other changed source. Its named call starts
+at 69.45% committed, root PID 34640, with the same strict 80% admission and
+04:45 deadline. Its model and assertions remain unchanged. The full run
+completes with the same single failure; all non-observer lines equal the parent
+apart from one wall-clock timestamp. At m48, selected-cell HH fall 171 to zero,
+UNEMPLOYED:UNHOUSED gains 127, the other seven largest gains total about 17,
+and city HH fall 28.30. The observation prints only the eight largest changes:
+it does not close all 175 to the bit. The income-less cell's savings were zeroed
+by the fixture, affecting its renters as well as its .254 owner households.
+Exact flow closure remains required; this approximate receipt grants no waiver.
+PopulationCheck then passes. TimingCheck, Village1900Check, ScaleCheck and
+LongPlaytest remain unrun on this candidate. No readiness claim is made.
 
 The first reader's workspace-routing network failure required stopping that
 owned session through MemWatch's PID-checked stop. Its sole replacement is a
@@ -86,7 +138,9 @@ Both mutation calls have finished and restored their admission scripts.
 ★ KBQ1 records the real unchanged-draw book finding separately. There is no
 evidence for naming its exact node or rate feedback yet; the missing receipt is
 the first task. FS5H is not a class-wide exemption and does not cover this line.
-Its publication row is prepared for the ship file, before the UI group.
+The orchestrator accepted publication of its row before `### UI` after UX17's
+active gate and the restart (mail 20261202-042339-898-orchestrator-c4e5).
+It is therefore excluded from HCT1's ship file to avoid duplicate publication.
 
 The Monetary finding is rent-led: fixed weights .22/.73/.05, +.568497 points
 at grocery floors against the 1-point pin, rent growth 14.27% versus 13.58%;
@@ -100,6 +154,22 @@ identifies tenure as a transmission channel. This supports investigating the
 changed rent-led pin under the live RTS1 town/pooled/shortage question; it does
 not prove this model's quantitative magnitude correct or waive a check.
 No fixture, response bound, conservation or save assertion is changed here.
+
+## Restart checkpoint
+
+The new residualOutcomes section is actually red on the unchanged model:
+only `summary vacancy residue gives the actual unplaced reason` fails.
+Its exact HH/door/bill, all ten unplaced HH, and four-packing genuine-vacancy
+guards pass. Log `target/HCT1-outcome-before.txt`, root PID 33568. The initial
+two-site packing mend passes the full HousingChoiceCheck assertions in
+`target/HCT1-outcome-after.txt`, root PID 33972. No lease or budget changes.
+★ Compute available stock once per offer, outside the household loop: a local
+boolean array in clear and a filtered offer list in summarize. This keeps the
+same packing comparison without repeating it for every household. Its final
+named rerun is `target/HCT1-outcome-final.txt`, root PID 23784, admitted at
+64.67%, with a hard 04:49 timeout. No later job is started before the restart.
+Final fast/Denomination reruns, final clearing timing, outstanding selected
+checks and the household/Parking receipts still precede readiness.
 
 ## Finding and calls
 
