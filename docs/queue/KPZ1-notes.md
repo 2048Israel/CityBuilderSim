@@ -4,7 +4,7 @@ Requirements: the KPZ1, KBQ1 and FPA1 rows in `QUEUE.md`, `docs/queue/KBQ1.md`,
 `docs/queue/FPA1.md` (with its N1 and N2), HCT1's notes (origin/batch/HCT1,
 `docs/queue/HCT1-notes.md`, the Profit pair and section 58) and SFP1's notes.
 Cut from origin/main `4900d053f`; merged main `29b348201` (HT1-H, 0.9.254) and
-`77376cddf` (WM2, 0.9.255).
+`77376cddf` (WM2, 0.9.255) and `2323f9252` (CRL2, 0.9.256).
 Interface only: no model, save or month-order line changes, so no trace moves
 and no ensemble is owed.
 
@@ -152,7 +152,7 @@ paint (12,828 and 1,320 pixels).
   8 as main's (the orchestrator, 12-02), seven rows (the PAPER line is red
   twice) under HT1-H2, the queued row that carries HT1-H's played-city
   premises; the box's dry run of the pick is the verdict.
-- `./batch-check.sh --fast` on the merge of 0.9.255: exit 0, maps
+- `./batch-check.sh --fast` on the merges of 0.9.255 and 0.9.256: exit 0, maps
   regenerated, Stale 0 firm / 223 soft; SectorFlowCheck green.
 
 ## For the manual
