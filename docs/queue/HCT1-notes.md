@@ -4,6 +4,33 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
+## Current validation (4442d2273, not ready)
+
+The complete preference-profile, census/stock residue and stable-room model is
+committed and pushed. Fast checks and HousingChoiceCheck pass; the preserved
+monthly-input clearing measurement is .811379 ms versus main's .853183 ms.
+All twelve required world-city denomination rows and every direct key/unit
+fixture pass. Of the seven older decade rows, rent and treasury are green;
+output 4.18e-7, annual output 3.00e-8, price level 1.33e-9, currency 5.06e-8
+and bank 1.21e-7 remain red. No outside-batch exemption is yet claimed.
+
+The committed pick is 19 of 292 (listed by `sh tools/pick.sh origin/main HEAD`),
+review line `not needed - no money, saves or threading in the diff`; the brief
+still requires the stranger's SHIP. Remaining selected checks and the bounded
+first-divergence diagnostic are pending. The diagnostic's five helper sources
+independently strip exactly to 4442d2273; it has not run yet. Its observed copy
+and manifest remain confined to the helper checkout. No ship file or ensemble
+has been published/run, and there is no dry run for this non-ALL pick.
+
+The unchanged bridge, nonfinite-area and two-budget fixtures now also assert
+their premises through the model's score, affordability, BUDGET_WEIGHT and
+packingRounding, so a future constant change cannot silently stop causing the
+condition. Their named rerun is held before compilation by the 80% guard
+(committed memory above 82% from approximately 23:33 onward). No new JVM is
+started while it waits. The selected sequence is asked to stop after that one
+harness, allowing the bounded observed DenominationCheck to run next; no other
+selected harness has started in that sequence yet.
+
 ## Finding and calls
 
 Reality first: a currency reform changes the unit on the money axis. It changes

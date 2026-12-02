@@ -269,25 +269,34 @@ public final class HousingChoiceCheck {
         check("an adjacent budget below the ask gets no lease",count(result,"low",null)==0);
         near("the adjacent budget that can pay keeps the home",count(result,"high",null),1);
 
-        double bridgeGap=0,worstExtreme=0;boolean budgetPreferences=true;
+        double bridgeGap=0,worstExtreme=0;boolean budgetPreferences=true,bridgeCaused=true,extremeCaused=true,preferencesCaused=true;
         for(int month=0;month<48;month++){
             var buyer=d("buyer",1,1,0,0,1);
             var first=o("first",1,1,50,1,0,false,.5);
             var last=o("last",1,1,50,1,0,false,.500000000003);
             var bridge=o("bridge",Math.ulp(1d),1,50,1,0,false,.5000000000015);
+            double firstScore=HousingChoice.score(buyer,first),lastScore=HousingChoice.score(buyer,last),bridgeScore=HousingChoice.score(buyer,bridge);
+            double arithmetic=FamilyModel.packingRounding(2*HousingChoice.BUDGET_WEIGHT);
+            bridgeCaused&=firstScore-lastScore>arithmetic&&firstScore-bridgeScore<arithmetic&&bridgeScore-lastScore<arithmetic;
             var endpoints=HousingChoice.clear(List.of(buyer),List.of(first,last),List.of(),month);
             var bridged=HousingChoice.clear(List.of(buyer),List.of(first,bridge,last),List.of(),month);
             bridgeGap=Math.max(bridgeGap,Math.abs(count(endpoints,"buyer","first")-count(bridged,"buyer","first")));
             var extreme=o("extreme",1,1,Double.MIN_VALUE,1,0,false,.5);
+            extremeCaused&=Double.isFinite(firstScore)&&HousingChoice.score(buyer,extreme)==Double.NEGATIVE_INFINITY;
             var finite=HousingChoice.clear(List.of(buyer),List.of(first,extreme),List.of(),month);
             worstExtreme=Math.max(worstExtreme,count(finite,"buyer","extreme"));
             var low=d("low",1,1,0,0,1);var high=d("high",1,1,0,0,10);
             var free=o("free",1,1,50,1,0,false,0);var premium=o("premium",1,1,50,1.1,0,false,1);
+            preferencesCaused&=HousingChoice.affordable(low,premium)&&HousingChoice.score(low,free)>HousingChoice.score(low,premium)
+                    &&HousingChoice.score(high,premium)>HousingChoice.score(high,free);
             var preferences=HousingChoice.clear(List.of(low,high),List.of(free,premium),List.of(),month);
             budgetPreferences&=count(preferences,"low","free")==1&&count(preferences,"high","premium")==1;
         }
+        check("bridge endpoints differ beyond the arithmetic bound while each adjacent gap is inside",bridgeCaused);
         check("a negligible bridge cannot erase the endpoints' strict preference",bridgeGap<=FamilyModel.packingRounding(1));
+        check("the accepted tiny area actually causes a nonfinite penalty",extremeCaused);
         check("an infinite area penalty never ties a finite alternative",worstExtreme==0);
+        check("both budgets can pay but actually prefer different homes",preferencesCaused);
         check("different budget sensitivities retain their different preferred homes",budgetPreferences);
     }
 
