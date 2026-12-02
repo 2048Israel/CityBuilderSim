@@ -118,6 +118,16 @@ adjacency for the current pass (including emergency completion). This preserves
 every genuine exact budget boundary and prevents an impossible placement from
 creating a new priority class. Actual budgets and bills remain unchanged.
 
+The added host-room section is red on the old room builder: a census-sized host
+residue receives a guest, and both that residue and a genuinely incompatible
+host can change another allocation by .5 door. All prior household, rent,
+funding and stock checks pass, as do the fixture's exact small-host claim and
+its four-household/three-door accounting. ★ Skip new free-host offers at the
+original census resolution (fifths for sharing groups), and name temporary
+rooms by actual home and host size/paid-half kind. Their identity must not be
+their position in a list: a new unfit node can renumber every later tie key.
+Existing leases, household quantities, funding and bills are retained as held.
+
 Monthly clearing timing before (read-only `HCT1-perf`, main `3f045f47b`):
 24 exact post-month inputs from DenominationCheck's city, months 121–144
 (its 120-month warmup begins at month 1), including original leases and sitting

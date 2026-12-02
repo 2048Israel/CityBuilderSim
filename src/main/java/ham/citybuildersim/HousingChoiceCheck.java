@@ -270,8 +270,45 @@ public final class HousingChoiceCheck {
         near("the adjacent budget that can pay keeps the home",count(result,"high",null),1);
     }
 
+    static HousingChoice.Result hostBook(Game game,int key,double tiny,boolean unfitAlternative) throws ReflectiveOperationException {
+        var a=new HousingChoice.Offer(new HousingInventory.Key(900,"host-a-"+key),1,6,2,70,1,0,false,10,0);
+        var b=new HousingChoice.Offer(new HousingInventory.Key(900,"host-b-"+key),1,6,2,70,1,100,false,10,0);
+        var other=new HousingChoice.Offer(new HousingInventory.Key(900,"aaa-other"),1,6,2,70,1,0,false,10,0);
+        var cells=List.of(d("host-a",1,1,0,0,10),d("host-b",1,1,0,0,10),
+                d("resident",1-tiny,unfitAlternative?5:6,0,0,10),d("tiny-host",tiny,1,0,0,10),d("guest",1,2,0,0,0));
+        var leases=new ArrayList<>(List.of(new HousingChoice.Lease("host-a",a.key(),1,10),
+                new HousingChoice.Lease("host-b",b.key(),1,10),new HousingChoice.Lease("resident",other.key(),1-tiny,10*(1-tiny))));
+        if(tiny>0)leases.add(new HousingChoice.Lease("tiny-host",other.key(),tiny,10*tiny));
+        return doubleGuests(game,cells,List.of(a,b,other),leases,4);
+    }
+
+    static void hostRoomRounding() {
+        System.out.println("--- host-room dust and incompatible alternatives confer no priority (HCT1) ---");
+        try {
+            Game game=new Game(GameFiles.scratch("hct1-host-room-rounding"));
+            double tiny=FamilyModel.packingRounding(4)/64,dustGap=0,alternativeGap=0;
+            boolean noDustGuest=true,keptClaim=true;
+            for(int i=0;i<48;i++) {
+                var before=hostBook(game,i,0,false);
+                var after=hostBook(game,i,tiny,false);
+                var unfit=hostBook(game,i,0,true);
+                dustGap=Math.max(dustGap,Math.abs(count(before,"guest","host-a-"+i)-count(after,"guest","host-a-"+i)));
+                alternativeGap=Math.max(alternativeGap,Math.abs(count(before,"guest","host-a-"+i)-count(unfit,"guest","host-a-"+i)));
+                noDustGuest&=count(after,"guest","aaa-other")==0;
+                keptClaim&=after.leases().stream().anyMatch(l->l.cell().equals("tiny-host")&&l.households()==tiny&&l.bill()==10*tiny);
+                check("host-room completion stays within the three actual doors",count(after,null,null)<=3);
+                near("all four households remain in the host-room book",after.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+after.unplaced(),4);
+            }
+            check("a census-sized host residue shelters no new guest",noDustGuest);
+            check("the small host keeps its existing household and rent to the bit",keptClaim);
+            near("host dust cannot reorder the real alternatives",dustGap,0);
+            near("an incompatible host cannot rename the real alternatives",alternativeGap,0);
+        } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
+    }
+
     public static void main(String[] args){
         emergencyRounding();
+        hostRoomRounding();
         groupingBoundaries();
         tenureFollowsThePeople();
         mixedContracts();
