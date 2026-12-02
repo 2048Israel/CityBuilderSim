@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### HT1-H — Harness fixtures that cause their condition — 2026-12-02, ready, see docs/queue/HT1-H-notes.md
 Cause premises through native fixtures in FundCheck, PlanCheck, CurrencyCheck,
