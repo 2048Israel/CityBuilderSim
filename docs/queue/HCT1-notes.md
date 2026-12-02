@@ -62,6 +62,34 @@ including exact absence of a new guest lease and exact incumbent HH/rent bits.
 Its reported 719-second compile includes memory admission waiting; the run
 eventually starts at 75%. The old-n-only mutation is prepared separately.
 
+That final old-n-only mutation completes with exactly two intended assertion
+failures: the original .25 guest-share gap and the scaled residue's new guest
+lease. Every other HousingChoice assertion passes. Its full call exits 4 after
+maps and zero firm Stale findings; original admission scripts are restored.
+Kept run: `hct1-ncheck/target/HCT1-final-old-n.txt`, root PID 12420, model code
+b824fbf37 with only the paid-half condition changed to `n > 0` and the stronger
+current harness. The next isolated key mutation adds nominal budget, rent and
+recurring doubles back to the two signatures, preserving all current guards,
+profiles and graph code. Both calls have a 04:45 deadline before the restart.
+
+★ KBQ1 records the real unchanged-draw book finding separately. There is no
+evidence for naming its exact node or rate feedback yet; the missing receipt is
+the first task. FS5H is not a class-wide exemption and does not cover this line.
+Its publication row is prepared for the ship file, before the UI group.
+
+The Monetary finding is rent-led: fixed weights .22/.73/.05, +.568497 points
+at grocery floors against the 1-point pin, rent growth 14.27% versus 13.58%;
+the 16-town pooled floor effect is +1.213 points and passes. The physical
+shortage and +2.997492 adverse offset remain explicitly asserted. Reality does
+not make a universal single-town CPI response follow from tightening alone:
+[Dias and Duarte (2019)](https://www.federalreserve.gov/econres/ifdp/monetary-policy-housing-rents-and-inflation.htm?category=11)
+find opposing shelter/other-component responses, and their
+[2022 model](https://www.federalreserve.gov/econres/ifdp/monetary-policy-and-homeownership-empirical-evidence-theory-policy-implications.htm)
+identifies tenure as a transmission channel. This supports investigating the
+changed rent-led pin under the live RTS1 town/pooled/shortage question; it does
+not prove this model's quantitative magnitude correct or waive a check.
+No fixture, response bound, conservation or save assertion is changed here.
+
 ## Finding and calls
 
 Reality first: a currency reform changes the unit on the money axis. It changes
