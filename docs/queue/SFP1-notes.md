@@ -503,6 +503,32 @@ first JVM and for a free box slot; no native UI call or local harness has
 been started. Normal batch-check compile/maps/Stale remain owed; an
 inspected internal offload path was not invoked or approved as an exception.
 
+The isolated 0.9.248 local `--fast` completed 0 at 21:35:51: compile,
+regenerated maps, Stale zero firm / 220 soft, and endings pass. All six
+local JVM starts (both Maven phases' probe/main, Maps and Stale) have exact
+below-80 admissions and ended 0; compile's actual main-JVM runtime was
+about 102 seconds, while its displayed 991 seconds includes guard waits.
+The original successful local compile/admission evidence is preserved
+separately from returned box artifacts in the UI evidence directory.
+
+★ Overlap the independently ready remote suite with guarded local metadata
+after the local compile passed, using the existing check-box caller entry.
+It packs the same uncommitted overlay and still runs remote compile,
+classpath, all selected native harnesses and common judge; no check is
+waived and local fast remained owed until its 0 above. No custom SSH,
+new local harness, source assertion change or model change was used. Exact
+normal record/environment prerequisites preserve SFP1 ownership. The
+availability waiter observed YES at 21:39:58 and started the 16-query /
+17-native UI group on gatebox, owned timeout 29448 / MSYS 1147052, attached
+through helper session 9018. Remote compile passed in 11 seconds. Attempt
+01, all 796 source-input hashes, commands and judge input are retained in
+`.claude/worktrees/SFP1-ui248/target/SFP1-ui248-evidence/box-attempt-01/`.
+The detached caller's label is `check`; no random remote directory ID is
+exposed or invented. At 21:50 its native verdict and all AU/Partners/control
+assertions remain pending. Root's original selected call is still active
+and its outer deadline remains 22:09; audit actual completed coverage if
+that deadline cuts it, rather than claim an incomplete suite green.
+
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
