@@ -458,11 +458,18 @@ final class MapView {
     private final MapRead<List<String>> globeRead = new MapRead<>(WORKER, Platform::runLater, this::pointerReady);
     private final MapRead<LandReads.Offers> offerRead = new MapRead<>(WORKER, Platform::runLater, this::requestDraw);
     private final MapRead<LandMap.Islands> islandRead = new MapRead<>(WORKER, Platform::runLater, this::requestDraw);
+    /** The land office's rows: their answer draws the office again while it is the page on show. */
+    private final MapRead<List<java.util.Map<Resource, long[]>>> rowRead = new MapRead<>(WORKER, Platform::runLater, this::rowsReady);
+
+    private void rowsReady() {
+        if ("showLandMenu".equals(ui.currentScreen)) ui.landScreen.showLandMenu();
+    }
 
     private record ReadKey(Game game, CityLand land, long stamp, int month, Object at) { }
     private record Plot(long x, long y) { }
     private record GlobePoint(double lat, double lon, byte drawn) { }
     private record OfferRead(int listing, List<Integer> ids) { }
+    private record RowRead(int listing, List<Integer> ids) { }
     private record IslandRead(Game game, World.Key world, long stamp, Set<Integer> unlinked) { }
 
     private ReadKey readKey(Object at) {
@@ -4436,6 +4443,24 @@ final class MapView {
             List<LandParcel> parcels = List.copyOf(listed(ids));
             LandReads reader = landReads(land);
             return () -> reader.offers(copy, parcels);
+        });
+    }
+
+    /**
+     * The office's rows' sites by type, one map per offer in their order, or null while the worker reads them (MWT2): every
+     * redraw that draws an offer row - a click on the map, the panel's, the wide page's, the one after a purchase - takes them
+     * here, so none reads the Earth's file on the screen's thread. A generated world reads no file and answers at once.
+     */
+    List<java.util.Map<Resource, long[]>> rowTypes(List<LandParcel> offers) {
+        CityLand land = ui.game.getCityLand();
+        List<LandParcel> parcels = List.copyOf(offers);
+        if (!land.key().earth()) return landReads(land).types(land, parcels);
+        List<Integer> ids = new ArrayList<>();
+        for (LandParcel p : parcels) ids.add(p.getId());
+        return rowRead.get(readKey(new RowRead(ui.game.getLandManager().getMarket().getNextOfferId(), List.copyOf(ids))), () -> {
+            CityLand copy = land.copy();
+            LandReads reader = landReads(land);
+            return () -> reader.types(copy, parcels);
         });
     }
 

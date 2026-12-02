@@ -101,6 +101,22 @@ public final class LandReads {
         return new Offers(List.copyOf(rings), java.util.Collections.unmodifiableMap(types));
     }
 
+    /** Each offer's sites by type, one map per offer in the order given: the land office's rows (MWT2), CityLand.sitesOnByType()'s count on this world. */
+    public List<java.util.Map<Resource, long[]>> types(CityLand land, List<LandParcel> parcels) {
+        World world = world();
+        List<java.util.Map<Resource, long[]>> out = new ArrayList<>();
+        for (LandParcel p : parcels) {
+            EnumMap<Resource, long[]> one = new EnumMap<>(Resource.class);
+            for (Resource r : Resource.values()) {
+                long[] sites = new long[r.typesOf().size()];
+                if (sites.length > 0) land.fieldsOnByType(world, p.getX0(), p.getY0(), p.getX1(), p.getY1(), r, sites, new double[sites.length]);
+                one.put(r, sites);
+            }
+            out.add(java.util.Collections.unmodifiableMap(one));
+        }
+        return List.copyOf(out);
+    }
+
     /** The hatch's geometry. The linked ids were copied on the screen's thread with the land. */
     public LandMap.Islands islands(CityLand land, Set<Integer> unlinked) { return LandMap.unlinkedOn(world(), land, unlinked); }
 }

@@ -253,7 +253,15 @@ public final class MapWaitBench {
 
     public static List<long[]> offerTypes(ham.citybuildersim.CityLand land, List<ham.citybuildersim.LandParcel> parcels) {
         List<long[]> types = new ArrayList<>();
-        for (ham.citybuildersim.Resource r : ham.citybuildersim.Resource.values()) types.add(LandScreen.typesOn(land, parcels, r));
+        // The office's old synchronous count (LandScreen.typesOn() until MWT2c2), kept here as the reference: CityLand.sitesOnByType() summed.
+        for (ham.citybuildersim.Resource r : ham.citybuildersim.Resource.values()) {
+            long[] sum = new long[r.typesOf().size()];
+            for (ham.citybuildersim.LandParcel p : parcels) {
+                long[] one = land.sitesOnByType(p, r);
+                for (int i = 0; i < sum.length; i++) sum[i] += one[i];
+            }
+            types.add(sum);
+        }
         return types;
     }
 
@@ -456,7 +464,8 @@ public final class MapWaitBench {
         });
     }
     public boolean fundingOnly(int id) throws Exception {
-        return fx(() -> { LandScreen.MapCard card = ui.landScreen.mapCard(List.of(id)); return card != null && card.funding() && card.loans().isEmpty(); });
+        return fx(() -> { // No types: the fixture asks only the card's funding and loans, and reads no field here.
+            LandScreen.MapCard card = ui.landScreen.mapCard(List.of(id), java.util.Map.of()); return card != null && card.funding() && card.loans().isEmpty(); });
     }
     public boolean fundingFor(List<Integer> ids) throws Exception {
         return fx(() -> "showLandFunding".equals(ui.currentScreen) && (Boolean) get(map(), "backFromFunding")
