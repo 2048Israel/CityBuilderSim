@@ -1846,6 +1846,29 @@ public class FundCheck {
 
     /* ================= 10. the hand ================= */
 
+    /** A fixed issuer with opening capital, listed natively before the hand's interval (FS13H). */
+    static Game handCity(String label) {
+        Game g = ShortSellingCheck.lineOff(new Game(GameFiles.scratch("fundcheck-hand-" + label)));
+        quietly(g::run);
+        double openingIssuerCash = 50_000 * PriceLevel.FACTOR;
+        double raised = g.getEquity().offer(0, openingIssuerCash, 0, g.getHouseholdBalance(), DebtManager.WORLD_BASE_RATE);
+        Sector issuer = g.getSectors().byKey(Equity.COMPANIES[0]);
+        issuer.setCash(issuer.getCash() + raised);
+        close("fixture: the hand's Retail issuer raises its declared opening cash through its first offering", raised, openingIssuerCash, 0);
+        close("fixture: the native offering issues exactly the shares its capital paid for",
+                g.getEquity().getShares(0) * g.getEquity().foundingPrice(), raised, 1e-9);
+        check("fixture: the world actually holds the new issue, and the fund holds none",
+                g.getEquity().getForeignShares(0) == g.getEquity().getShares(0) && g.getEquity().getCityShares(0) == 0);
+        quietly(() -> g.fundPayIn(2 * TreasuryFund.OWNERSHIP_LIMIT * openingIssuerCash));
+        check("fixture: the hand keeps the ordinary default withdrawal rule", g.getFund().getWithdrawalSteps() == TreasuryFund.DEFAULT_WITHDRAWAL_STEPS);
+        check("fixture: the hand's opening month closes its audit", play(g));
+        check("fixture: the fixed issuer is listed, live and leaves room for both hand tickets",
+                g.getEquity().getShares(0) > 0 && !g.getExchange().atFloor(0)
+                        && g.getExchange().fundRoom(g.getEquity(), g.getFund(), 0)
+                                > 2 * 100 * PriceLevel.FACTOR / (g.getExchange().fair(0) * .9));
+        return g;
+    }
+
     static void theHand() {
         out.println("\n--- 10. the hand: its orders at fair value, and pay-in and draw-out off the surplus ---");
         Game a = copy(), b = copy();
@@ -1893,26 +1916,65 @@ public class FundCheck {
         check("...and the journal names it", journalHas(a, "Paid into the fund", -x));
         double drawn = a.fundDrawOut(1_000 * PriceLevel.FACTOR);
         check("a draw-out moves what the fund's cash holds back", drawn == 1_000 * PriceLevel.FACTOR);
-        a.fundBuyShares(0, 100 * PriceLevel.FACTOR);
-        check("the hand's order waits for the step", a.getFund().getHandOrders().size() == 1);
-        play(a);
-        check("...and is posted at it, at fair value", a.getFund().getHandOrders().isEmpty()
-                && a.getExchange().bookOf(0).bids().stream().filter(o -> o.who().equals(Exchange.FUND_HAND))
-                        .allMatch(o -> Math.abs(o.price() - a.getExchange().fair(0)) < 1e-12));
+        // The played town's Retail may be at its cap or at the floor. The hand needs a live issuer with room;
+        // cause that opening state separately, keeping the played twins' money and tax laws above (FS13H).
+        Game hand = handCity("orders");
+        hand.fundBuyShares(0, 100 * PriceLevel.FACTOR);
+        check("the hand's order waits for the step", hand.getFund().getHandOrders().size() == 1);
+        check("the hand's fair-value step closes its audit", play(hand));
+        check("...and is posted at it, at fair value", hand.getFund().getHandOrders().isEmpty()
+                && hand.getFund().getPosted().size() == 1
+                && hand.getExchange().bookOf(0).bids().stream().anyMatch(o -> o.who().equals(Exchange.FUND_HAND))
+                && hand.getExchange().bookOf(0).bids().stream().filter(o -> o.who().equals(Exchange.FUND_HAND))
+                        .allMatch(o -> Math.abs(o.price() - hand.getExchange().fair(0)) < 1e-12));
         // 0.7.39 (the project's spec-fund-0739.md, D2 and D3): a price the player names, and an order cancelled before the step.
-        double limit = a.getExchange().fair(0) * .9;
-        a.fundBuyShares(0, 100 * PriceLevel.FACTOR, limit);
-        a.fundBuyShares(0, 100 * PriceLevel.FACTOR);
+        double limit = hand.getExchange().fair(0) * .9;
+        check("fixture: the live issuer still has room and cash for the limit and cancellation tickets",
+                !hand.getExchange().atFloor(0)
+                        && hand.getExchange().fundRoom(hand.getEquity(), hand.getFund(), 0) > 2 * 100 * PriceLevel.FACTOR / limit
+                        && hand.getFund().getCash() > 2 * 100 * PriceLevel.FACTOR);
+        hand.fundBuyShares(0, 100 * PriceLevel.FACTOR, limit);
+        hand.fundBuyShares(0, 100 * PriceLevel.FACTOR);
         check("fixture: two orders wait for the step, one at a price the player named",
-                a.getFund().getHandOrders().size() == 2 && a.getFund().getHandOrders().get(0).limit() == limit);
-        check("...and the second can be cancelled", a.fundCancelOrder(1) && a.getFund().getHandOrders().size() == 1);
-        play(a);
-        check("a limit posts at its limit", a.getFund().getPosted().size() == 1
-                && a.getFund().getPosted().get(0).price() == limit
-                && a.getExchange().bookOf(0).bids().stream().filter(o -> o.who().equals(Exchange.FUND_HAND))
+                hand.getFund().getHandOrders().size() == 2 && hand.getFund().getHandOrders().get(0).limit() == limit);
+        check("...and the second can be cancelled", hand.fundCancelOrder(1) && hand.getFund().getHandOrders().size() == 1);
+        check("the hand's limit step closes its audit", play(hand));
+        check("a limit posts at its limit", hand.getFund().getPosted().size() == 1
+                && hand.getFund().getPosted().get(0).price() == limit
+                && hand.getExchange().bookOf(0).bids().stream().anyMatch(o -> o.who().equals(Exchange.FUND_HAND))
+                && hand.getExchange().bookOf(0).bids().stream().filter(o -> o.who().equals(Exchange.FUND_HAND))
                         .allMatch(o -> o.price() == limit));
-        check("a cancelled order never reaches the step", a.getFund().getHandOrders().isEmpty()
-                && a.getFund().getPosted().stream().noneMatch(o -> o.limit() == 0));
+        check("a cancelled order never reaches the step", hand.getFund().getHandOrders().isEmpty()
+                && hand.getFund().getPosted().stream().noneMatch(o -> o.limit() == 0));
+
+        Game capped = handCity("cap");
+        Exchange ex = capped.getExchange();
+        TreasuryFund fund = capped.getFund();
+        double cap = TreasuryFund.OWNERSHIP_LIMIT * capped.getEquity().getShares(0), price = ex.fair(0);
+        double cashBefore = fund.getCash(), worldBefore = capped.getEquity().getForeignShares(0);
+        check("fixture: the fresh fund holds none of the control before its cap purchases", capped.getEquity().getCityMarketShares(0) == 0);
+        // Only opening orders on this fresh fixture's book are withdrawn; no holding or cost basis is removed.
+        ex.bookOf(0).withdrawAll();
+        // The actual world holding, and the fund's cash and ledger, all go through the clearing.
+        ex.tradeForCheck(0, Exchange.WORLD, OrderBook.Side.SELL, price, cap);
+        ex.tradeForCheck(0, Exchange.FUND_HAND, OrderBook.Side.BUY, price, cap);
+        close("fixture: native purchases put the control exactly at its ownership cap", capped.getEquity().getCityMarketShares(0), cap, 1e-9);
+        close("the cap purchases debit actual fund cash", cashBefore - fund.getCash(), cap * price, 1e-9);
+        close("the cap purchases take actual world holdings", worldBefore - capped.getEquity().getForeignShares(0), cap, 1e-9);
+        FundLedger.Lot lot = fund.getLedger().lot(FundLedger.shareKey(Equity.COMPANIES[0]));
+        check("the cap purchases carry their actual cost into the fund ledger", lot != null && Math.abs(lot.acb() - cap * price) < 1e-9);
+        check("fixture: the live control has no ownership room", !ex.atFloor(0) && ex.fundRoom(capped.getEquity(), fund, 0) <= OrderBook.DUST);
+        double bought = fund.getSharesBought();
+        capped.fundBuyShares(0, 100 * PriceLevel.FACTOR, price * .9);
+        check("the no-room control's step closes its audit", play(capped));
+        check("a hand buy with no room is rejected, with its cap reason in the ledger", fund.getPosted().isEmpty()
+                && ex.bookOf(0).bids().stream().noneMatch(o -> o.who().equals(Exchange.FUND_HAND))
+                && fund.getLedger().getActivity().stream().anyMatch(row -> row.month() == capped.getMonth()
+                        && row.hand() && row.buy() && row.kind().equals(FundLedger.LAPSED)
+                        && FundLedger.shareKey(Equity.COMPANIES[0]).equals(row.key()) && row.limit() == price * .9
+                        && ("no room under the " + Math.round(TreasuryFund.OWNERSHIP_LIMIT * 100) + "% cap").equals(row.note())));
+        close("the rejected ticket buys no shares", fund.getSharesBought(), bought, 0);
+        close("the rejected ticket leaves the control's actual holding at the cap", capped.getEquity().getCityMarketShares(0), cap, 1e-9);
     }
 
     /* ================= 11. the save ================= */

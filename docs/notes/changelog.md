@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### HT1-H — Harness fixtures that cause their condition — 2026-12-02, ready, see docs/queue/HT1-H-notes.md
+Cause premises through native fixtures in FundCheck, PlanCheck, CurrencyCheck,
+EducationCheck, BondCheck, TownGridCheck, InvestCheck, CarCheck and KeptCheck.
+Measure Kept's note in one month, grow Search with a funded issue, and sell
+paper that lasts through the panel's watches. Preserve the existing money,
+save and numerical laws, with production mutations proving repaired guards.
+Retire exemptions with per-line executions or main's reviewed replacements;
+transfer unfinished premises to HT1-H2 and the paid-rent sign to RTS1.
+Harnesses only, no model or version change; publish --no-tag.
+
 ### 0.9.254 — AP12, a played city's month, its three dearest reads — 2026-12-02, ready, see docs/queue/AP12-notes.md
 The test player's city at month 1204 (602,000 people) spent a third of its month in three reads of the advice, each the city's own
 parts found again inside one reading: what power has and needs (`BuildAdvice.supplyDemand`, 14.5%: every stack walked for the plants,

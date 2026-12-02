@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 18: the Bank's sheet as a Sankey, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.memo { font-size: 10.5px; color: var(--soft); display: flex; gap: 6px; align-items: flex-start; margin-top: 4px; line-height: 1.35; }
+.memo b { color: var(--text); font-weight: 500; font-family: PlexMono; }
+.read { font-size: 10.5px; color: var(--soft); line-height: 1.4; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'bank', showNeeds: true, needsList: NEEDS_CITY, alerts: MARKS_CITY, groundX: 600 });
+
+// What it shows: where the commercial bank's money comes from and where it is, its sheet as one flow.
+// Every band is a line or a total of SectorStatements.bankSheet(bank), the playtest's city at month 2,406 on 0.9.253, read on
+// scratch (mockup 16's figures), in $ billions. Nothing is worked out but the widths: the bank's node is TOTAL ASSETS, the loans'
+// node is "Loans and advances, gross", and each foots to its bands.
+const NOW = { fund: 103.507, abroad: 43.3950, equity: 10.5346, allow: 2.15137, net: 156.556, desk: 0.881087,
+  fam: 76.3490, mort: 47.4474, biz: 26.1072, interim: 8.80364, gross: 158.707, assets: 157.437 };
+const AGO = { fund: 21.9114, abroad: 74.1623, equity: 9.57499, allow: 2.08966, net: 104.662, desk: 0.986288,
+  fam: 71.8168, mort: 25.6075, biz: 0, interim: 9.32766, gross: 106.752, assets: 105.649 };
+const B$ = v => '$' + v.toFixed(1) + 'B';
+
+function bankFlow(F, { id, w, h, x, lw, short = false, bottom = 4 }) {
+  const n = [
+    { k: 'fund', col: 0, c: M, ic: short ? null : 'BANK', label: short ? 'Funding at home' : 'Net funding outside settled wholesale', lw },
+    { k: 'abroad', col: 0, c: '#8b6fe0', ic: short ? null : 'GLOBE', label: 'Deposits from abroad', lw },
+    { k: 'equity', col: 0, c: PE, ic: short ? null : 'PIE', label: short ? 'Equity' : 'Its equity', sub: short ? '' : 'paid in $35.6B, less $25.1B lost', lw },
+    { k: 'allow', col: 0, closing: true, label: short ? 'Allowance' : 'Allowance for bad loans', lw, dy: short ? 9 : 20 },
+    { k: 'bank', col: 1, c: '#c9d6e3', side: 'c', label: short ? '' : 'The bank', fig: B$(F.assets), dy: -40 },
+    { k: 'loans', col: 2, c: ML, side: 'c', label: short ? '' : 'Loans, gross', fig: B$(F.gross), dy: 40 },
+    { k: 'desk', col: 2, c: WARN, side: 'r', label: short ? 'Desk' : 'The desk’s shares', dy: short ? 10 : 14, lw: short ? 40 : 78 },
+    { k: 'fam', col: 3, c: PE, ic: short ? null : 'POPULATION', label: short ? 'Families' : 'Lent to the families', lw },
+    { k: 'mort', col: 3, c: AREA.building, ic: short ? null : 'HOMES', label: short ? 'Mortgages' : 'The landlords’ insured mortgages', lw },
+    { k: 'biz', col: 3, c: B, ic: short ? null : 'SECTOR', label: short ? 'Businesses' : 'To the businesses', lw },
+    { k: 'interim', col: 3, c: BL, ic: short ? null : 'CALENDAR', label: short ? 'Interim' : 'Interim financing', lw }];
+  const l = [
+    { f: 'fund', t: 'bank', v: F.fund }, { f: 'abroad', t: 'bank', v: F.abroad }, { f: 'equity', t: 'bank', v: F.equity },
+    { f: 'bank', t: 'loans', v: F.net }, { f: 'allow', t: 'loans', v: F.allow }, { f: 'bank', t: 'desk', v: F.desk },
+    { f: 'loans', t: 'fam', v: F.fam }, { f: 'loans', t: 'mort', v: F.mort }, { f: 'loans', t: 'biz', v: F.biz }, { f: 'loans', t: 'interim', v: F.interim }]
+    .filter(k => k.v > 0);
+  const used = new Set(l.flatMap(k => [k.f, k.t]));
+  return sankey({ id, w, h, bottom, colX: x, nodes: n.filter(k => used.has(k.k)), links: l, fmt: B$, lw,
+    cols: short ? [] : [[x[0] + 10, 'where it comes from', 'right'], [x[1] + 5, 'the bank', 'center'], [x[3], 'what it holds', 'left']] });
+}
+
+document.body.insertAdjacentHTML('beforeend', panel(['Bank', 'The commercial bank', 'Its books'], `
+  <div id="s1" class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+    <div class="seg s" style="width:190px"><div class="on">${icon('PIE', 13, M)}&nbsp; Picture</div><div>${icon('REPORTS', 13, SOFT)}&nbsp; Statement</div></div>
+    ${pchip('Profit')}${pchip('The sheet', 'on')}${pchip('Capital & owners')}<span style="flex:1"></span>${pchip('this month', 'on')}${pchip('a year ago')}</div>
+
+  <div id="s2" class="card" style="padding:10px 10px 8px">
+    <div class="sec" style="margin-bottom:4px">Where its money comes from, and where it is <span>as June 2100 closed · to scale</span></div>
+    ${bankFlow(NOW, { id: 'big', w: 508, h: 392, x: [106, 198, 290, 380], lw: 104, bottom: 34 })}
+    <div id="s4" class="memo" style="margin-top:6px">${icon('LAYERS', 13, SOFT)}<span>Beside the sheet, not on it: the deposits it holds for others, the families’ <b>$9.25T</b> and the businesses’ tills <b>$345B</b>,
+      61× the sheet. A memorandum, so not a band: the drawer draws only what adds up.</span></div>
+  </div>
+
+  <div id="s3" class="read">Each band is a line of the statement of financial position, and each node foots: what comes in is what goes out, to the cent.
+    Tap a band for its line in the Statement view; a kind of loan opens Lending at it.</div>
+`));
+
+// A year ago, docked: the same drawing off the statement's other column.
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s5" class="dock" style="left:652px;top:118px;width:340px">
+  <div class="dh">${icon('CALENDAR', 16, M)} A YEAR AGO <span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="dbody" style="gap:6px">
+    <div class="sec" style="margin:0">As June 2099 closed <span>to its own scale</span></div>
+    ${bankFlow(AGO, { id: 'ago', w: 310, h: 210, x: [80, 132, 184, 234], lw: 72, short: true, bottom: 22 })}
+    ${qrow('The bank', B$(AGO.assets), 'now ' + B$(NOW.assets))}
+    ${qrow('Funded from abroad', B$(AGO.abroad), 'now ' + B$(NOW.abroad))}
+    ${qrow('Funded at home', B$(AGO.fund), 'now ' + B$(NOW.fund))}
+    ${qrow('Lent to the businesses', '$0', 'now ' + B$(NOW.biz))}
+  </div></div>
+
+${note(1012, 120, '<b>1 · Picture | Statement</b>, the switch every bank’s books carry; the chips jump to the profit, the sheet, the capital. The sheet’s picture is this Sankey, in the place of mockup 11’s two bars.')}
+${note(1012, 222, '<b>2 · The sheet as one flow.</b> Left, where its money comes from; the bank at its TOTAL ASSETS, $157.4B; the loans at their gross, $158.7B; right, what it holds. Every band is a line of SectorStatements.bankSheet, every node foots.')}
+${note(1012, 352, '<b>Closing bands, outlined and hatched.</b> The allowance is the gap between what it lent and what the loans are counted at; it enters on the left so nothing is drawn negative. Equity is one band, the statement’s TOTAL EQUITY, its two lines under it.')}
+${note(1012, 482, '<b>3 · Read it</b>: tap a band for its line; a kind of loan opens Lending at it.')}
+${note(1012, 540, '<b>4 · Off the sheet</b>: the families’ deposits are the statement’s memorandum, not a band.')}
+${note(1012, 598, '<b>5 · A year ago</b>, docked, off the statement’s other column, to its own scale: funded from abroad then, at home now.')}
+${note(1012, 990, '<b>UX19C mockup 18 · Bank › Its books, the sheet as a Sankey (★).</b> What it shows: where the commercial bank’s money comes from and where it is. The big city, month 2,406, on 0.9.253: every band a line of bankSheet, read on scratch (mockup 16’s figures). Drawn by UX24’s drawer.', 'pick')}
+`);
+rings([['#s1', 1, 5], ['#s2', 2], ['#s3', 3, 4], ['#s4', 4, 3], ['#s5', 5, 4]]);
+</script></body></html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 17 - Opening policies: one page of promises, by whom, with what the city starts paying</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+body { background: #0a1018; }
+.sky { position: absolute; inset: 0; background: url(pictures/217-opening-staged--young.png) no-repeat 0 0 / 1920px 1080px; }
+.modal { position: absolute; left: 392px; top: 150px; width: 1136px; background: #111b27; border: 1px solid #2a3a50; border-radius: 14px; padding: 26px 26px 24px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6); z-index: 5; display: flex; flex-direction: column; gap: 16px; }
+.modal > * { flex-shrink: 0; }
+.modal h1 { margin: 0; font-size: 26px; font-weight: 600; }
+.sum { display: grid; grid-template-columns: 1.3fr 1fr 1fr; background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; }
+.sum > div { padding: 10px 14px; border-left: 1px solid var(--edge); }
+.sum > div:first-child { border-left: 0; }
+.sum .k { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--soft); }
+.sum .v { font-family: PlexMono; font-size: 20px; margin: 3px 0 2px; }
+.sum .v s { color: var(--spent); text-decoration: none; font-size: 15px; }
+.sum .s { font-size: 11px; color: var(--soft); }
+.stg { color: #79b8ff; }
+.wrow { display: grid; grid-template-columns: 4px 36px 1fr 440px; gap: 0 12px; align-items: center; background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 14px 14px 14px 0; overflow: hidden; }
+.wrow > .edge { align-self: stretch; margin: -14px 0; }
+.wrow.on { border-color: #2b4f78; }
+.wrow .who { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.wrow .who small { display: block; font-weight: 400; font-size: 11.5px; color: var(--soft); margin-top: 2px; }
+.wrow .fx { display: flex; gap: 18px; margin-top: 6px; font-size: 11.5px; color: var(--soft); }
+.wrow .fx b { font-family: PlexMono; font-weight: 500; color: var(--text); font-size: 12.5px; }
+.dls { display: grid; gap: 8px; }
+.dl { display: grid; grid-template-columns: 172px 1fr 64px; gap: 10px; align-items: center; font-size: 11.5px; }
+.dl .nm small { display: block; font-size: 10px; color: var(--spent); }
+.dl .tr { position: relative; height: 4px; border-radius: 2px; background: #243246; }
+.dl .tr .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #2b4f78; }
+.dl .tr .was { position: absolute; top: -5px; width: 2px; height: 14px; background: #9fb0c3; margin-left: -1px; opacity: .8; }
+.dl .tr .kn { position: absolute; top: -6px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid #0f1a26; margin-left: -8px; }
+.dl .v { font-family: PlexMono; font-size: 13px; text-align: right; }
+.prot { display: flex; flex-wrap: wrap; gap: 5px; }
+.prot span { font-size: 11px; padding: 3px 9px; border-radius: 12px; border: 1px solid var(--control-edge); color: var(--soft); }
+.prot span.on { border-color: #3f7fc4; background: #13243a; color: #8fc5ff; }
+.chipz { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chipz .c { height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid #2b4f78; background: #0f1a26; color: #79b8ff; font-size: 11.5px; display: inline-flex; align-items: center; gap: 7px; }
+.foot { display: flex; align-items: center; gap: 10px; }
+.note.w350 { width: 350px; } .note.w340 { width: 340px; }
+.foot .btn2 { height: 44px; padding: 0 22px; border-radius: 9px; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; }
+</style>
+</head><body>
+<div class="sky"></div>
+<script>
+const was = (at) => `<i class="was" style="left:${at}%"></i>`;
+/** One dial in a row: name and range, the track with today's value ticked and the staged knob, the value. */
+const dl = (nm, sub, pos, v, wasAt = null) => `<div class="dl"><div class="nm">${nm}<small>${sub}</small></div><div class="tr"><i class="fill" style="width:${pos}%"></i>${wasAt !== null ? was(wasAt) : ''}<i class="kn" style="left:${pos}%"></i></div><div class="v ${wasAt !== null ? 'stg' : ''}">${v}</div></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="modal">
+  <div><h1>Opening policies</h1><div class="sub" style="font-size:12.5px;margin-top:5px">The promises the city starts with, by whom they are for. Change any before the first month, or start as it stands: every one stays on Policy › Promises.</div></div>
+
+  <div class="sum" id="o1">
+    <div><div class="k">Out of the treasury, a month</div><div class="v"><s>$23.5k →</s> <span class="stg">$18.9k</span></div><div class="s">pensions, EI and food help, less what the premiums raise</div></div>
+    <div><div class="k">Raised for them</div><div class="v"><s>$0 →</s> <span class="stg">$1,477</span></div><div class="s">the pension contribution, against the payroll</div></div>
+    <div><div class="k">A payslip loses</div><div class="v"><s>15.00% →</s> <span class="stg">20.95%</span></div><div class="s">the wage tax and the premiums</div></div>
+  </div>
+
+  <div style="display:grid;gap:8px" id="o2">
+    <div class="wrow on"><div class="edge" style="background:#3f7fc4"></div>${sq('CANE', C.people, 36, 18)}
+      <div><div class="who">Seniors<small>a flat pension, paid to every senior in the city</small></div>
+        <div class="fx"><span>each senior gets <b>$24 → <span class="stg">$11</span></b> a month</span><span>a pensioner household has <b>$32 → <span class="stg">$14</span></b></span></div>
+        <div class="fx" style="margin-top:3px"><span>paid <b>$5,706 → <span class="stg">$2,568</span></b></span><span>collected <b>$0 → <span class="stg">$1,477</span></b></span><span>covered <b class="stg">58%</b></span></div></div>
+      <div class="dls">${dl('What workers pay in', 'of every wage · 0.00% to 20.00%', 29.75, '5.95%', 0)}${dl('What seniors receive', 'of the founding unskilled wage', 45, '45%', 100)}</div></div>
+
+    <div class="wrow"><div class="edge" style="background:#33465f"></div>${sq('BRIEFCASE', C.people, 36, 18)}
+      <div><div class="who">Out of work<small>EI: of the wage a claimant lost, for twelve months, up to the insured $32 a month</small></div>
+        <div class="fx"><span>paid <b>$7,221</b> a month</span><span>a claimant’s cheque <b>$22</b> on average</span><span>raised <b>$0</b></span></div></div>
+      <div class="dls">${dl('What workers pay for EI', 'of every wage · 0.00% to 10.00%', 0, '0.00%')}${dl('What EI replaces', 'of the wage they lost', 95, '95%')}</div></div>
+
+    <div class="wrow"><div class="edge" style="background:#33465f"></div>${sq('FOOD', C.people, 36, 18)}
+      <div><div class="who">The hungry<small>a voucher for households whose baskets take over half of what is left after bills</small></div>
+        <div class="fx"><span><b>716</b> households hold one</span><span><b>1,205</b> baskets paid</span><span><b>$10.6k</b> a month, at the last sale</span></div></div>
+      <div class="dls">${dl('Food assistance', 'of an eligible household’s baskets', 100, '100%')}</div></div>
+
+    <div class="wrow"><div class="edge" style="background:#3f7fc4"></div>${sq('SECTOR', C.business, 36, 18)}
+      <div><div class="who">Sectors<small>a protected sector is topped up to break-even any month it loses money, so it never sells its plants to pay a bill</small></div></div>
+      <div class="prot"><span class="on">${icon('TICK', 11, '#8fc5ff')} Retail</span><span>Real Estate</span><span>Industry</span><span>Construction</span><span>Iron &amp; Steel</span><span>Iron Mining</span><span>Materials</span><span>Business Services</span><span>Manufacturing</span><span>Agriculture</span><span>Food Processing</span><span>Freight</span><span>+ more</span></div></div>
+  </div>
+
+  <div class="chipz" id="o3"><span class="sub">Changed:</span>
+    <span class="c">Pension contribution 0.00% → 5.95% ${icon('CLOSE', 11, '#79b8ff')}</span><span class="c">Pension 100% → 45% ${icon('CLOSE', 11, '#79b8ff')}</span><span class="c">Retail protected ${icon('CLOSE', 11, '#79b8ff')}</span></div>
+  <div class="foot"><span class="sub">Enter starts · Esc starts as it stands</span><div class="grow" style="flex:1"></div>
+    <span class="btn2" style="background:var(--control);border:1px solid var(--control-edge)">Start as it stands</span><span class="btn2" style="background:#2ea043;color:#fff">Start the city</span></div>
+</div>`);
+
+ringAround('o1', 1); ringAround('o2', 2, 4, 'tl'); ringAround('o3', 3);
+document.body.insertAdjacentHTML('beforeend',
+  note(1552, 120, '<b>1 · What the city starts paying, first.</b> As it stands the promises cost the treasury $23.5k a month (pensions $5,706, EI $7,221, food $10.6k) with nothing raised; with the two pension dials changed, $18.9k. Today no card adds them up.', 'w350') +
+  note(1552, 300, '<b>2 · Four tabs become four rows, by whom,</b> as Policy › Promises draws them (mockup 6): each with what it pays, then its dials, today’s value ticked and the change in blue. Sectors is one row of names to tick, not a scrolling grid of cards.', 'w350') +
+  note(1552, 520, '<b>3 · Every change as a chip, and two ways to start.</b> “Skip” and “Nothing is set: starting now is the same as skipping” were one button and a riddle: here it is “Start as it stands”.', 'w350') +
+  note(20, 300, '<b>Found:</b> each of today’s cards counts only its own dial. With both pension dials moved, Pensions says the treasury pays $4,229 on one card and $2,568 on the other; together it is $1,091, and the contributions cover 58% of the pension, not 26%. The card’s headline also keeps 0.00% and 100% while the dial reads 5.95% and 45%.', 'w340') +
+  `<div class="changed" style="left:20px;bottom:auto;top:900px;width:360px"><b>UX19D mockup 17 · Opening policies.</b> What changed: four tabs become one page of who the city looks after, under what it starts paying; every dial shows today’s value and the change; Skip becomes Start as it stands. The young town’s founding, the state of picture 217 with the pensions and Retail changed.</div>`);
+</script>
+</body></html>
