@@ -1364,6 +1364,46 @@ records follow the accepted `62bcd6ecc` own-code review. The prepared
 branch is pushed with its provisional marker. The 80 still waits for
 the orchestrator's explicit box go; no ensemble or dry run has started.
 
+## HT1-H harness-only integration
+
+Main `29b348201` is merged as `fd6fbc221`, untagged at 0.9.254. The
+production/resource/tool/build diff from `b4002327a` is empty; nine harness
+files and the main known-red ownership/records change. Five generated
+conflicts retain ours and are regenerated. The fast check passes, compile
+92 seconds, Stale zero firm/223 soft, admitted at 54.8684%; artifacts are
+`target/sw3/ht1h-merge-fast*`.
+
+The delegated exact-boundary caller scan finds changed scenario/helpers
+local to those nine checks. NewUnitCheck borrows KeptCheck.fx/startJavaFx
+and KeptBench borrows alike, but those bodies are byte-identical. An
+apparent PlanCheck borrower is actually unchanged PowerPlanCheck.dueIn.
+No changed helper is borrowed by the prior SW3 core, Road, Ensemble,
+save/new-unit/read scenarios. Thus the existing model and passive proof
+remain applicable; the new main-only assertions are not misreported as
+rerun by those prior harnesses. RoadCheck's three known rows, including
+the two section-9 FS12 lines, remain byte-identical. HT1-H2 now owns the
+remaining Holders/OrderDoor lines and RTS1 the Monetary rent line; no own
+Road exemption is added.
+
+The revised TownGrid paced-site assertion overlaps the shared display
+floor, so one additional named call is attempted at 43.2085% committed.
+Its compile passes in nine seconds, but its test JVM never starts:
+canonical routing reports WM2 reserving the box and a gate/dry run on the
+laptop, and waits for either. ★ Defer this additional coverage to the
+required ALL dry run, without forcing local admission or rerunning the
+unchanged core. This is an interrupted resource wait, neither red nor
+green and not a completed TownGrid test.
+
+The waiting controller's captured native PIDs are 25500 and 25948, with
+command/creation-time identity checked. Native timeout 25948 maps to
+MSYS PID/group 84359; TERM is sent to that timeout only, allowing its own
+group cleanup. The controller ends and afterward neither its captured
+PIDs nor its MSYS group remains. No process is selected for termination
+by image/name, and no other builder's process is ended. The compile/wait
+log and cancellation census are `target/sw3/ht1h-towngrid*`. No check,
+fixture, numerical tolerance or model source is changed. All own jobs
+and the static helper have ended; the explicit 80 box go is still pending.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
