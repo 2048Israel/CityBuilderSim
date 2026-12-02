@@ -136,7 +136,7 @@
 | 624 | 28 | `private VBox ringHead(BuildAdvice.Category c, BuildTiles.Cluster k, List<CityNeeds.Need> needs, boolean on)` | A city group's head: its measure, what it serves in the verdict's colour, how far short, what is on site, and the way to the why. |
 | 654 | 6 | `Label whyDoor(BuildAdvice.Measure m)` | The way to the why of a ring's reading. |
 | 665 | 85 | `VBox tile(BuildAdvice.Category c, BuildTiles.Cluster k, BuildTiles.Tile t)` | A building's tile: its square with its icon, its counts and its marks, and its name under it. |
-| 752 | 38 | `VBox consoleTile(BuildTiles.Tile t, String why, Runnable place)` | The same tile's compact second door in the console (UX14), without the page's selection/scroll registrations. |
+| 752 | 38 | `VBox consoleTile(BuildTiles.Tile t, String why, Runnable order)` | The same tile's compact second door in the console (UX14), without the page's selection/scroll registrations. |
 | 792 | 7 | `private static Label dialled()` | How many are dialled, as a tile's corner and a folded family's header say it. |
 | 803 | 1 | `void forgetHeads()` |  |
 | 806 | 4 | `void typedIn(BuildingLook.Family f)` | A count typed of a kind with no tile drawn: its family's header says it, if it is folded. |

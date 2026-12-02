@@ -1,4 +1,4 @@
-# FrameBench.java - 992 lines · 120 methods · 1 constants · interface
+# FrameBench.java - 999 lines · 120 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/FrameBench.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -54,7 +54,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 961 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
+| 32 | 968 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
 | 42 | 20 | `public FrameBench(Game g) throws Exception` | The game's window on this city, as it lands after a load. |
 | 64 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 
@@ -166,7 +166,7 @@
 | 814 | 10 | `private void late(boolean month, Runnable change) throws Exception` | The month, or none, and the redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. |
 | 826 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
 
-### the alert row (UX3) (lines 828-992)
+### the alert row (UX3) (lines 828-999)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -196,5 +196,5 @@
 | 962 | 5 | `static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
 | 968 | 4 | `static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
 | 974 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
-| 989 | 3 | `public void shut() throws Exception` | The stage put away. |
+| 989 | 10 | `public void shut() throws Exception` | Dispose this bench's scene: its nodes leave the scene, and the window's pumps let go. |
 

@@ -1,6 +1,6 @@
 # UX14 in the game
 
-The implementation, drawn by `ui/PagePictures.png` through ConsoleBench's named UiSteadyCheck run on 0.9.250.
+The implementation after merging main 0.9.254, drawn by `ui/PagePictures.png` through ConsoleBench's named UiSteadyCheck run.
 The main view is the playtest's young town at month 19. The before view is the same window and city with only
 UX14's console and two added zoom controls temporarily put away; it is a visual comparison, not a claim that
 this picture was rendered by an earlier executable. The actual absence finding was separately red before
@@ -22,6 +22,8 @@ use BorrowCheck's trading-town fixtures, with real issues.
 B's quick-build palette stands beside zoom, including while the shell is folded:
 
 ![](quick-popup.png)
+
+Jerus's December 2 decision applies: a quick tile orders one through the card's Build 1 path, with the map choosing its packed site.
 
 | Lens list | Rollover |
 |---|---|

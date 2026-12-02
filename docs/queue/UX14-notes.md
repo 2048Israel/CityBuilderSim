@@ -4,6 +4,10 @@
 
 Merged origin/main at 62a04e49b (0.9.249) before building. UX2, UX5, UX7 and UX15 are present. The 11-29 study is the mockup step; Jerus's picks in the current brief override its older cash and years-of-revenue figures.
 
+Jerus changed quick build at 08:45 on December 2, through orchestrator mail `20261202-084739-494-orchestrator-042a`: **one click to build**, through the same `placeRun()` path as the card's Build 1. This overrides the earlier ghost requirement. Quick tiles order one immediately; packing chooses its map site. Global removal of the card's placement door and ghost belongs to subsequent UX18. The quick-tile tooltip now says build one.
+
+★ Quick orders use `placeRun(Map.of(template, 1L), RunFrom(Overview, no categories, false), ui::redraw)`. Its funding/refusal and receipt paths remain shared with Build 1, while the successful order redraws the map. The new fixture selects an affordable, placeable real console tile and presses its actual handler and the selected card's actual Build 1 in two legitimate played towns. It compares positive cash expenditure to the cent, one queued city order, the entire construction queues, the map and absence of a ghost. No cash or queue is injected.
+
 The source differs from the older account in two useful ways: UX15 already added `Game.getDebtToGdp()` and `NationalAccounts.getAnnualisedGdp()`, and BuildScreen already holds five player receipts. No duplicate ratio getter or saved purchase history is needed.
 
 ★ Each wing is chosen independently in GamePrefs. Debt and gauges also offer an ordered selection of figures. Missing or invalid settings fall back to A (quick build left, debt right); settings never enter DataSave.
@@ -40,7 +44,7 @@ The new Fill it assertion exposed a bench routing error: the cap control is a Bu
 
 ## Mutation proofs
 
-The four source mutations were run separately through named batch-check calls, then restored byte for byte. Each compiled and exited 4 for the intended NEW assertions; none failed compilation or infrastructure. The kept artifacts are `target/UX14-mutations/`.
+The first four source mutations were run separately through named batch-check calls, then restored byte for byte. Each compiled and exited 4 for the intended NEW assertions; none failed compilation or infrastructure. Those kept artifacts are `target/UX14-mutations/`.
 
 | Mutation | Finding |
 |---|---|
@@ -48,6 +52,16 @@ The four source mutations were run separately through named batch-check calls, t
 | Getter and displayed debt/GDP +0.05 | Section 7: raw and rendered getter assertions fail at months 19 and 20 (four failures). |
 | Borrow opens the page instead of the ticket | Section 8: the ticket-destination assertion fails; dependent missing-ticket/booking failures follow, as expected. |
 | Left preference defaults to debt | FrameCheck's UX14 section: default A and settings-without-console-keys fail (two failures). |
+
+Three further mutations on 0.9.254 strengthen the findings and apply Jerus's December 2 change. Each compiled, exited 4 for its intended assertions, and restored exact source bytes. Both restored focused runs passed (48 seconds); no exceptions, skips or renderer diagnostics were present.
+
+| Mutation | Finding |
+|---|---|
+| Debt/GDP raw reading and text always zero | Four failures: raw/rendered public-getter equality after actual settlement and partial buyback. The real ratios were 0.002094308014708072 and 0.001570731011031054. |
+| Put back the old quick-tile `placing.start(t)` call | Four failures: immediate one order, map/no ghost, cash spent to the cent, and one identical full construction queue. The working control was Gravel Road: each surface paid 203.16361326336482 model units and moved the city's count 0 → 1. |
+| Put back the old `FrameBench.shut()` close-only body | One failure: the closed console's old drawing Scene remains attached. |
+
+Artifacts are `target/UX14-ratio-{always-zero,positive-after}*` and `target/UX14-order-shutdown-{old-quick,old-shutdown,restored}*`. The actual custom Build 1 button uses registered mouse handlers, not its onMouseClicked property. The first comparison found that harness routing mistake; the finder now recognizes ActionButton and sends its real pressed/released/clicked events. No cash, queue or order assertion changed to pass it.
 
 The final instrument wording, populated card, typed controls, compact palettes and wide-page shortcut passed the focused run after the last mends. No timing budget, conservation check or save check was raised or weakened.
 
@@ -95,6 +109,16 @@ The completed source trace also excludes UX14 from the other relevant misses: ch
 
 The completed 0.9.252 `--pick` passed at 08:44: 25 harnesses after expansion, exit 0, zero firm Stale findings. Eleven MapCheck clock assertions remained explicitly soft. The full UiSteady walk now covers 218 pages: zero moved, rebuilt, grew or lost their place, including all console sections. Its scroll and monetary audit residuals matched the earlier full walk. Evidence is `target/UX14-pick-252.txt`, `target/UX14-pick-252-suite.txt` and the 25 preserved logs under `target/UX14-pick-252-checks/`.
 
+That suite took 4,753 seconds; MoneyPagesCheck took 371.0 seconds and PanelPagesCheck 1,081.7. MoneyPages' assertions passed but its renderer emitted 39 D3D texture/NPE diagnostics. Passing comparisons alone do not settle whether pictures failed; KP7's historical notes describe that limitation. An isolated exact-main 53211b7ee laptop control (default D3D, one named MoneyPagesCheck, 60.92% committed at launch) passed 1,192 assertions in 352.1 seconds with zero NPEs. An unchanged UX14 e964e8833 control on the same laptop (48.27% committed) reproduced 39 NPEs in 369.6 seconds, despite all 1,192 assertions passing. The two controls are preserved under `cl-UX14-timing/target/UX14-main252-money-control-*` and `UX14-branch-e964-money-control-*`. No backend or budget was changed.
+
+★ The source trace found `FrameBench.shut()` only closed its Stage while FollowBench keeps JavaFX alive. The old Scene retained its nodes, MapView's pump tests Canvas.scene, and the drawing clock had no disposed-scene guard. Shutdown now replaces the old Scene root with an empty Group, detaches the Scene and closes the Stage; the clock stops when its Stage no longer owns that Scene. This is generic window cleanup, not a page exception, and never calls the autosaving `ui.stop()`. A new assertion requires the old ground's Scene to become null. The combined D3D run must validate this cleanup; the control comparison alone is not claimed as a proved cause.
+
+## Later main merges
+
+Main 1ab71eed3 (SFP1, 0.9.253) merged in ee2160400, with no source conflict. Its AuctionChart changes are below the console finance callbacks; Game, NationalAccounts and FinanceFigures contracts are unchanged. Its issuer-search fixture is byte-for-byte unchanged. The post-merge `--fast` passed (69-second compile, zero firm Stale findings). Main 75302b9c3 (AP12, 0.9.254) then merged in d5d51f4a5. Generated conflicts were selected from main for regeneration. The shutdown assertion's first compile found a private stagePane access; it now reads the public frame ground node. No model method was changed by UX14.
+
+The completed focused 0.9.254 run verifies the new Build 1 action and all money/getter/scroll controls with no renderer diagnostic. It also captured the refreshed eleven implementation pictures through PagePictures; panel, quick palette and populated debt card were visually reviewed. The final post-proof `--fast` passed (73-second compile, zero firm Stale findings). A fresh 23-name pick, expanded to the usual 25, follows on that frozen source with normal full UI coverage and default D3D. Its result, especially MoneyPages' renderer diagnostics, is still pending here; the prior passing assertion suite is not substituted for that renderer verdict.
+
 ★ Review found that the original debt/GDP getter checks used only the debt-free month-19/20 fixture. An always-zero reading could survive. The stronger check uses the real issue after settlement and after its partial buyback, requires a positive public ratio, and compares the raw reading and visible percentage with the getter/Finances formatter. No ratio formula or model balance is copied or adjusted.
 
 At 02:47 Halifax on December 2, checks waited for capacity: committed memory had remained above 80% (83.7% on the last reading), the stricter limit in this batch's “What must hold”; no hand-started JVM or check call was launched above it. The gate box reported gate DM5, the nightly, and SFP1's reservation. The last focused run's money refusal was fixed in source but awaited rerun. No ship file existed at that checkpoint.
@@ -109,6 +133,6 @@ One foreground helper compared the brief against main (15-line report), implemen
 
 ## For the manual
 
-Describe the crowned console, its fold handle and independent wing settings; quick placement and recent orders; debt/GDP, Borrow's ticket, buyback and rollover directly over the map; lenses beside zoom. The manual itself is outside this batch.
+Describe the crowned console, its fold handle and independent wing settings; one-click Build 1 orders and recent orders, with sites chosen by packing; debt/GDP, Borrow's ticket, buyback and rollover directly over the map; lenses beside zoom. The manual itself is outside this batch.
 
 Each wing's ⋯ chooses its contents; debt and gauges also offer figure selection. Preferences follow the application rather than a city save. The debt card distinguishes coupon wording from issue yield, including discount bills, floating margins and real coupons. The implementation pictures are in `docs/studies/ux14/pictures/`.
