@@ -185,6 +185,34 @@ be merged again first if it has moved. No dry run is claimed yet.
 
 ## Implementation and trace
 
+### The reserved dry run
+
+The orchestrator's 12:53 mail `20261202-125341-094-orchestrator-1296` gives the ALL dry-run go and
+reserves the box for CRL2 from 12:55 for 90 minutes. Main is now `b7c721154`, version 0.9.255,
+including UX12, SFP1, AP12, HT1-H and WM2. Main's format/floor is still 67/67; the merged tree keeps
+68/68. The player-facing ship notice and manual handoff now name 0.9.255 as the last format-67 build.
+
+The one source conflict was UX12's extraction of `KeptCheck.tradeVault`. Keep the extraction and put
+CRL2's CHOSEN, MATCH_TRADE and ALL_USD choices into it, so both panel and wide Trade tests visit them.
+The remaining conflicts were generated indexes, taken provisionally from CRL2 for the fast pass to
+regenerate. The helper confirmed no newly introduced production WORLD_MIX/COFER references.
+
+HT1-H replaced the old played-town Search growth premise with an independent early town and a native
+Retail issue during its fixed three-month watch, with inventory and contract assertions. The old
+1,152-to-1,152 premise is gone; remove CRL2's obsolete ship row naming the now-shipped HT1-H. Main has
+no remaining issuer-search known-red row. Its notes assign an unfinished growth finding to the queued
+HT1-H2 if one arises. All original-city UI laws remain upstream. The prior results above remain the
+record of the pre-merge checks; the ALL dry run will exercise this merged fixture.
+
+Merge `ac9f6bef1` contains the combined model and regenerated indexes. Its fast pass exits 0:
+compile 109s, maps regenerated, Stale 0 firm/223 soft. The helper's diff review confirms the only
+Kept delta against main replaces WORLD_MIX with MATCH_TRADE and adds ALL_USD in the shared helper;
+CHOSEN, every other inherited choice, restoration, assertions and tolerances remain. Both panel
+and wide callers use it. The final pick is **ALL, 293 harnesses**, Bank.java 58 readers, with review
+line `needed - money: Bank.java; saves: +SAVE_FORMAT, +OLDEST_LOADABLE_FORMAT`. The ship record
+validates with no batch-specific known-red row. The dry run will use the pushed final tree and
+main `b7c721154`; after it starts only these notes and the ship file may change.
+
 `ForeignAccounts` loses only the prohibited vector, preset and switch arm. The eight-money order and
 all cash arithmetic are held. `TradeScreen` builds its chips from `Mix.values()`, so it drops the choice
 without a UI edit. `GameVersion` raises both format guards; VERSION is left to the publisher.
@@ -214,6 +242,6 @@ The Credits page names the historical basket, arrivals, 1901 wages, mortality an
 the modern calibration sources, and the ECB/Bank of Canada free-at-source notices. The same purchaser
 notice is in the public README; sales listings should retain it before payment. The world's-mix
 reserve preset is removed for lack of commercial data permission; all-US$, match-trade and chosen
-shares remain. Saves from 0.9.251 and older do not open in this build: 0.9.251 still opens its
+shares remain. Saves from 0.9.255 and older do not open in this build: 0.9.255 still opens its
 format-67 cities, and an earlier city's writing build still opens it. The manual itself is outside
 this batch.
