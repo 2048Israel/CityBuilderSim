@@ -232,6 +232,10 @@ Three ways, each on its own:
   `LongPlaytest` (2, above). `AlertsCheck`, `NeedsBarCheck`, `PanelPagesCheck`, `OpeningPoliciesCheck`, `MapHooksCheck`, `InboxCheck`,
   `BuildCardCheck`, `FrameCheck`, `NewGameCheck`, `PolicyPreviewCheck`, `GovernmentViewCheck`, `UiSteadyCheck`, `KeptCheck` green.
 - `OpeningPoliciesCheck` again on the box after the Covered bars (section 8, 16 more lines): green, 356 OK.
+- On the merge with 0.9.249 (573f7dd92): `./batch-check.sh --fast` (compile, maps regenerated, Stale 0 firm, tree), and the five
+  harnesses that own the rows, whole, on the laptop one at a time (the box held by DM5's gate): `AlertsCheck` (with the colleges'
+  fixture), `NeedsBarCheck`, `OpeningPoliciesCheck` (356 OK), `MapHooksCheck` (UX7's 14 and this batch's 15 to 17 together),
+  `PanelPagesCheck` (all four tabs): each exit 0, no FAIL line. The pick on it (42 harnesses) did not reach the box before DM5's gate.
 - No conservation, save or Kept check is loosened; no harness's assertion was changed but by adding to it. No ensemble (the interface).
 
 ## 8. For the manual
