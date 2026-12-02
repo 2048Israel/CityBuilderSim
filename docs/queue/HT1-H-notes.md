@@ -131,13 +131,15 @@ registry still 69 keys. The Price helper and ALL wrappers/capture watchers
 are TERMINAL. Three native/wrapper runs are 0/0, source unchanged; seven
 unchanged keys and four main-repaired kind findings retire below. Source
 head is b11e24a42 with notes-only movement to 956adbdbc, main73ec4f53b.
-The `kept_current` helper IS ACTIVE under `kept-current-baselines-brief.md`:
-run1 admitted at 73.5631% local (normal wrapper finds UX7's box gate), launcher
-1162009/timeout1162060, session28500; native parent34532/Kept31132 captured.
-It may finish. Run2 is held for a normal free-box opportunity after the
-inner85 admission gap below was found; no new local named suite is allowed
-by the private guard. All11 Kept keys remain OPEN. Next after that group:
-`bank-current-baselines-brief.md`
+The Kept helper and ALL jobs are TERMINAL. Run1 native1/wrapper4 has one
+NEW search-growth fixture failure; nine targeted laws are G1, the global
+zero-exit criterion R1, intended same-month note law U1 despite its green
+native label. All11 Kept keys remain OPEN, no run2 started. Actual baseline
+source is main73ec/0.9.248; main has since advanced to UX7 `62a04e49b`.
+Its note/search methods are unchanged but other Kept Build fixtures changed;
+merge it before implementation, and do not call the old run proof of UX7.
+Next use a fresh helper for a Kept same-month-note/search-growth fixture
+bundle, then `bank-current-baselines-brief.md`.
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
 after two earlier greens, and retire none until all three actually pass.
@@ -1088,6 +1090,52 @@ AllChecks admissions recorded below80 (run2 79.5598/79.6873%, run3
 79.6796/76.8182%). The selector's rounded82% message did not bypass the
 separate strict80 guard. All controllers, native children, tool sessions and
 the non-JVM capture watcher are terminal; no tracked source/registry edit.
+
+### KeptCheck — one baseline, two fixture findings, no mend yet
+
+Source `19ee2150b` with notes-only movement to `29441a091`, integrated
+main `73ec4f53b` (UX11). Laptop/D3D native 1 after 2066.5s: 5533 OK/1 FAIL;
+wrapper 4 for the NEW search-growth premise, Maps/Stale/tree pass (0 firm,
+220 soft, no changes). All11 original keys stay OPEN: nine actual G1, broad
+native-zero criterion R1, same-month note law U1. Native labels alone are
+not semantic proof: the note's 362→382 compares the previous choice's
+pre-month page with the open page after month(g), not closed/open this month.
+The bounded fix is a real nonzero note, closed and measured after the month
+lands, then opened without another press, preserving every existing strict
+size, kept/fresh, next-month, reuse and save comparison. No code edited yet.
+
+Positive native coverage: B:3711 lasts113 months; frozen held keys176→76,
+including real held S:Bank:rescue pages (no new rescue-event claim); Portfolio
+fold596→2072, let-go87 settles, watched B:3814 lasts119 months. All six PAPER
+sales, actual funding/proceeds and settle assertions pass. Reuse readings
+87.8/89.3/84.8% exceed unchanged75%; actual Profit policyRow is clickable.
+Heap403.1 of2048MiB (warm404.6, D3DPipeline,26canvases/5targets/0onheap)
+passes unchanged1536 bound at section102 BEFORE UX11 panel coverage; no
+post-panel full-heap measurement is claimed from it.
+
+NEW non-target red: Retail's issuer search remains1152→1152 with120 shown
+over SHOW_MORE_MONTHS=3, m2535–2537. Actual next40, identity, bounded-row and
+kept/fresh comparisons pass. The fixture picks the longest current issuer
+and waits; it causes no held lot to mature in that interval. This is an
+unchanged-main played-city fixture class, not a model bug or fresh FB row.
+If left at cutoff, its one additional known-red row belongs to HT1-H2,
+separately from the original69-key ledger. A candidate cause must ADD a
+legitimate native lot/purchase/settlement with maturity in the window,
+preserving every existing holding/tax basis/contract; no established-lot
+backdate/change or widened three-month window. Root will review that input.
+
+Evidence: `target/ht1-h/resume-baselines/KeptCheck/run-1/`, especially full
+logs, `target-proof-matrix.tsv`, `save-cash-proof-lines.txt`, source/PID and
+terminal receipts. Outer guard73.5631%, AllChecks73.2117%, judge78.7715%;
+inner tracked85 acceptance has no printed exact reading. Old controller
+1162009/timeout1162060/session28500, parent34532/Kept31132 are terminal
+historical IDs. No second call after the private box-only guard decision.
+Read-only comparison with latest main62a: Kept Build coverage changed, but
+note/search methods and the registry69/11Kept keys did not. The new growth
+line is not registered there. Merge latest main before fresh implementation.
+A detached, clean mutation worktree is prepared under
+`target/ht1-h/kept-mutation-worktree` at29441a091; update its base after the
+next merge before using it. No fault/model/source change exists there yet.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
