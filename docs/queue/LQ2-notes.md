@@ -1743,6 +1743,39 @@ launchers and the read-only helper finish. No ensemble, dry run or
 `--pick` suite is started; review SHIP remains recorded and the provisional
 marker remains until the separately ordered box work is complete.
 
+### Laptop shutdown checkpoint, 2026-12-02 16:16
+
+The orchestrator's urgent mail `20261202-161552-024-orchestrator-8758`
+requires an immediate pushed checkpoint and stop before the laptop goes
+offline until 21:30. The completed model/integration state is pushed at
+`638b383d2a3432eafdfa6d7a85b390197fc96745`, with main 0.9.256/CRL2
+`2323f9252` merged. Code and owning proofs are complete; review **SHIP**
+was cleared at `5920ef344`. The current `--fast`, SaveFileCheck and
+CreditsCheck all exited 0; their detailed receipts and retained log paths
+are directly above. The pick remains **ALL, 293 harnesses**, money review
+TreasuryFund (`target/LQ2-main256-pick.txt`). The ship file remains
+**provisional**, confirmed on origin; the tree is clean before this note.
+
+No ensemble or dry run has started. No owned run or helper remains active:
+the latest Bash PIDs 3344, 31336 and 10776 and their launcher sessions
+2046, 3066 and 22723 all closed with exit 0. There is nothing to terminate.
+Saved PID files are historical; do not kill a later process reusing a PID.
+Start no harness, merge or JVM during this shutdown checkpoint. Push this
+notes-only commit, then end the turn; no reply mail is requested.
+
+**Next step after the 21:30 resume:** read the bus and wait for the
+orchestrator's explicit post-21:30 **box go**. Resume itself is not that
+go. Before the authorized 80, fetch and merge main if it moved, then run
+the 80 on the box against its newest baseline. Keep the fixed luxury
+values and all conservation/save laws and M1/F1 hard stops. Isolated
+LQ2-only/RB2-only arms run only if the ensemble verdict changes past its
+own rule. Record/commit the ensemble result and baseline as required;
+then, with the pick ALL, mail `LQ2 dry run?` and wait for a separate go.
+No `--pick` suite may substitute for that dry run. The provisional marker
+is dropped only at the end in its own commit and verified absent on origin.
+The format-67 continuation proof stays historical; accepted format 68 and
+the authentic format-67 refusal are green, with no LQ2 save-field bump.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
