@@ -811,6 +811,64 @@ Unemployment helper preserves its old arithmetic. Visible readings and
 stories can differ; no byte-identical played trace is inferred from this
 source comparison.
 
+The post-boot native diagnostic keeps the original section-3 towns, fixed
+16-month window and all assertions unchanged. In 3a, crew output falls
+from 242 to 56. At m19 the enabled rule has ordered 13 plants: seven stand
+and six remain on site, with 145.097 of 1,614 construction points done.
+The first and last remaining plants quote another 16.255 and 192.713
+months; the two pending grid units quote 92.005 months to their first.
+The actual final offer remains 13,628 against 15,000 kW, and delivered
+shares are .8730 enabled versus .9262 disabled. The protected care centre
+has received 3,324 versus 3,064 points. Those delivery costs remain visible:
+the purported 16-month completion law has no fulfilled completion premise.
+The last plant step is 0/9 BUILDERS, explicitly preserving the wires, with
+59 recorded promise dates. No wrong commissioning window is established
+by this observation.
+
+In 3b the pass at m18 reads 15 MW of carry and crew output 14. It holds
+0/20 plants for WIRES, with 15 standing and two pending (234.384 of 538
+points). At the end of the next month the grid reaches 20 MW and a plant
+opens: 16 stand and one remains, with 1.250 of 269 points done. The struck
+dispatch offered 17,270.885 kW; current-state power is 17,628.485 kW, and
+the fresh card permits four units. Comparing that dispatch to the newly
+commissioned end-state grid conflates phases. Fewer wire-bound months
+(seven versus eight) also cannot establish an adverse effect merely by
+failing equality. The original native output, delivery and care effects
+are retained while the unsupported deadline/phase laws are restated.
+
+★ Limited crews can delay one work while another protected work advances;
+there is no physical promise that every allowed plant finishes within a
+fixed 16-month observation window. [GAO's Schedule Assessment Guide,
+resource assignments and leveling](https://www.gao.gov/assets/gao-16-89g.pdf)
+describes the schedule delays caused by competing finite resources. This
+supports the finite-crews account, not the inherited harmonic site-cap
+artefact left to SW6. The diagnostic's first old-unit drain is interrupted
+by a formatting exception in its added print-only code; it is not a model
+finding or a green run. A corrected section-only diagnostic follows.
+
+The corrected old-unit diagnostic completes normally, with one false
+bounded-horizon premise and no formatting exception. At constant output
+24, the baseline opens its first and second old Small Steam units in
+months 117 and 318, with grid in 296. Adding one unit opens the old units
+in 82 and 198, grid in 303, and the new unit in 364. The required native
+ordering 198 < 303 < 318 < 364 therefore holds with the same fixture data.
+The earlier loop stopped at the quoted 244.209 + 1, before those events.
+
+The added site's weight falls from 150.642617 to 100.428411 to 50.214206;
+its ordinary rule shares fall from 3.304547683 to 2.309007124 to
+1.212846723 points per month as units open. The caps 53.8, 35.8667 and
+17.9333 never bind. Grid's first opening in m303 halves the other weight
+from 943.432321 to 471.716160 and raises the plant's share again. The new
+prospective reader equals the existing held-share reader: both give
+81.40297/162.80594/244.20891 against native 82/198/364. The baseline's last
+held quote is 233.00058 against native 318. This identifies the same
+changing crew-share approximation already assigned to SW5, even without
+a cap-held phase. Its brief now includes this quantified characterization.
+No independent SW3 cap or wire-window defect is established by that gap.
+The new fixture must observe the actual completion events rather than
+use the known optimistic quote as its loop bound. The original native
+ordering and all old/new capacity-window assertions remain its laws.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
