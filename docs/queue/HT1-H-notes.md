@@ -36,10 +36,10 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — successor checkpoint, integrated 0.9.249, 2026-12-01
+### What is next — successor checkpoint, integrated 0.9.250, 2026-12-02
 
-Current integrated main is `62a04e49b` (0.9.249, UX7, interface only).
-The physical model/trace remains HO1 `3f045f47b` (0.9.247); the earlier
+Current integrated main is `222cb4ea1` (0.9.250, DM5 map plan).
+Bank/economy cores remain HO1 `3f045f47b` (0.9.247); the earlier
 successor integration `67858c6ca` was `0b0ed123e` (0.9.245).
 The first retirement checkpoint was pushed at `587005e56`; latest notes
 and retirement commits are in the branch log (Float pushed `dc137eb5f`).
@@ -149,11 +149,14 @@ The fresh `kept_baseline80` is TERMINAL: actual unmodified UX7 native1,
 5608OK/1FAIL, nine targetG/oneR/one semanticU. It reproduces the same Search
 red, no fixture applied. Read its `current80-baseline/report.md` before A2.
 The stronger80 private resource guard is explained under Checks/integration.
-A2 has now applied exactcandidate61a0e922 to normal KeptCheck ONLY; it is
-UNCOMMITTED, awaiting normal/fault proof. One approved private normal proof
-is now TERMINAL native4: note passes its intended phase, Search has three
-new fixture-guard failures plus the old growth failure. Fresh bounded cause
-trace owns the next input/phase proposal; no mended/retired count changes.
+A2's uncommitted61 candidate is TERMINAL native4: note passes intended
+phase, Search has three new guard failures plus old growth failure. Its db
+observer compiles but is CANCELLED_RESOURCE_CALL/ZERO_NATIVE. Exactdb WIP
+is backed up in `normal-kept-observer-premerge250.java`, and Root Kept is
+temporarily restored to its committed f04 for clean DM5 integration. Next
+fresh slice preserves the note phase fix and all OLD search/closed-lot laws,
+replaces the uncommitted maturity prototype with funded early issuance,
+then root review/normal/fault proofs. No mended/retired count changes.
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
 pick: use that final run as their third current green execution,
 after two earlier greens, and retire none until all three actually pass.
@@ -1473,6 +1476,35 @@ One wrapper is launched: controller Bash1206519/Windows42048, timeout14400s
 child1206561/Windows31604, session68350. Immutable source/hash/runner/PID
 receipts are under `resume-baselines/KeptCheck/current80-baseline/`. This
 one call is now terminal; its complete native1 result is recorded above.
+
+### DM5 map-plan main integration — 0.9.250
+
+Starter mail20261202-030857-079-orchestrator-e2e7 (read/done) announces
+222cb4ea1. At a safe boundary all Kept helper/jobs are terminal; save exactdb
+WIP to target backup, restore ONLY our uncommitted Kept file, and merge into
+06b771e40. Four generated conflicts (dials, harnesses, PlanCheck map, map
+README) take main then regenerate. Static review finds seven owned harnesses
+identical in HEAD/index/worktree; PlanCheck keeps native3x3/minimum9 and every
+old assertion, adding DM5 cases. Kept matches committedf04; no unwhole code
+gets indexed/shipped by this merge. Runtime imports are DistrictPlan and
+VERSION's string; LongPlaytest changes layout diagnostics, factories stay.
+No runtime/default-trace verdict is inferred. Save format/oldest67, IDs,
+month order and all69 exact HT1-H registry keys remain; only DM5's own two
+rows retire. Source report: `target/ht1-h/merge250-review.txt`.
+
+Root merged-source --fast TERMINAL0: compile106s, Maps regenerated, Stale0
+firm/223 soft, expected752 changed/742 generated merge tree. Exact direct
+admission Maven77.9500%, Maps79.5989%, Stale79.5325%. Receipts:
+`target/ht1-h/merge250-fast.log`, `.exit`, `merge250-commits.txt` and copied
+compile/maps/stale stages. Controller1264947/timeout1264969/session44375,
+Maven1265026/Maps1265521/Stale1265629 are terminal historical IDs. Commit
+merged source/indexes/notes together; then recompute committed pick and push.
+
+After-boot check order/resource block sent once as
+20261202-031546-910-HT1-Hc2-dab0 under starter's restart instruction: first
+Kept normal, its guarded faults/confirmation, Bank twice including Central/
+Young, then final picked checks (currently59). No full run may start if it
+cannot finish04:50. No ensemble, version or ready claim.
 
 ### UX7 interface main integration — 0.9.249
 

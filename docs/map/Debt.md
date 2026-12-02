@@ -1,6 +1,6 @@
 # Debt.java - 1,554 lines · 125 methods · 8 constants · model
 
-`ham/citybuildersim/Debt.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Debt.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > One piece of city paper.
 > 
