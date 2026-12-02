@@ -1,6 +1,6 @@
 # FinancesScreen.java - 6,640 lines · 300 methods · 112 constants · interface
 
-`ham/citybuildersim/ui/FinancesScreen.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FinancesScreen.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The Finances tab: what the city owes and when it falls due, what its paper
 > costs and who holds it, why its money costs what it does, every piece and
