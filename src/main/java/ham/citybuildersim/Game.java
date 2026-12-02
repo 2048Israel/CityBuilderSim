@@ -4412,9 +4412,10 @@ public class Game {
         }
         rowPeople[HouseholdAccounts.RETIRED] = families.retiredPeople();
         rowHomes[HouseholdAccounts.RETIRED]  = families.retiredHouseholds();
-        // ...and the people outside the families, one to a household.
-        rowPeople[HouseholdAccounts.UNEMPLOYED] = unemployment.getPool();
-        rowHomes[HouseholdAccounts.UNEMPLOYED]  = unemployment.getPool();
+        // ...and the people outside the families, one to a household: of the out of work, those alone and the unhoused (HF1).
+        double outOfWorkOwn = unemployment.getHoused() * outOfWorkAloneShare() + unemployment.getUnhoused();
+        rowPeople[HouseholdAccounts.UNEMPLOYED] = outOfWorkOwn;
+        rowHomes[HouseholdAccounts.UNEMPLOYED]  = outOfWorkOwn;
         rowPeople[HouseholdAccounts.STUDENTS]   = families.getSeekers(FamilyModel.Seeker.STUDENT);
         rowHomes[HouseholdAccounts.STUDENTS]    = families.getSeekers(FamilyModel.Seeker.STUDENT);
         rowPeople[HouseholdAccounts.ORPHANS]    = families.getOrphansTotal();
@@ -4428,6 +4429,10 @@ public class Game {
                 economyManager.getEiBenefits(), economyManager.getStudentGrants(),
                 // ...and the health premium, off the same payslips (2026-09-19).
                 economyManager.getHealthPremiums());
+        // ...and the claimants at a family's table, their EI on its tier's row by the out of work at its tables (HF1).
+        double[] atTables = new double[PayTier.values().length];
+        for (PayTier t : PayTier.values()) atTables[t.ordinal()] = families.outOfWorkAtTableIn(t);
+        households.setOutOfWorkAtTables(1 - outOfWorkAloneShare(), atTables);
         /*
          * ...AND THE FOOD VOUCHERS (0.7.43), by the cells that were paid them
          * at the sale these books settle - a position each cell carries, so a
@@ -4571,6 +4576,10 @@ public class Game {
         double[] doors = rowDoors();
         households.updateByTier(wagePerTier, taxPerTier, rowPeople, rowHomes,
                 householdBalance.plannedShare(), interestPerRow, doors);
+        // The tier rows' EI is the tables' (HF1): the balance pays it to them, and the rest of the row to its earners.
+        double[] tableEi = new double[rowCount];
+        for (PayTier t : PayTier.values()) tableEi[t.ordinal()] = households.getRowBenefits(t.ordinal());
+        householdBalance.setTableBenefits(tableEi);
 
         /* =================== AND THE BALANCE SHEET ===================
          *
@@ -16785,9 +16794,17 @@ public class Game {
         /*
          * ...AND THE EVICTED WHO GIVE UP ON THE CITY LEAVE. Before the
          * workforce is read, so they are not counted as looking for work in a
-         * city they have left. Adults only - see PopulationCohorts.leave().
+         * city they have left. WITH THEIR CHILDREN (DRC1): an evicted household
+         * is an alone out-of-work household (HF1), and its children go with it,
+         * at last month's rate, the one its cell carried them at; before DRC1
+         * the adults went alone, and every eviction made orphans.
          */
-        cohorts.leave(AgeBand.ADULT, unemployment.takeEvicted());
+        double leftBroke = unemployment.takeEvicted();
+        cohorts.leave(AgeBand.ADULT, leftBroke);
+        double[] withThem = families.childrenOfAlone(leftBroke);
+        for (AgeBand band : AgeBand.values()) {
+            if (band != AgeBand.ADULT && withThem[band.ordinal()] > 0) cohorts.leave(band, withThem[band.ordinal()]);
+        }
         // Kept for the skills step below: the graduates die at the rate the
         // adults do, and that rate depends on the clinics.
         lastAdultMortality = AgeBand.monthlyFromAnnual(
@@ -16945,7 +16962,10 @@ public class Game {
          * is why a city that built universities filled its orphan section.
          */
         // ...and the owner families: two adults a company with a family, outside the families too (BO1), the same adults as above.
-        families.rebuild(cohorts, jobsByTier, crime.prisoners(), outOfWork + studying, ownerAdults);
+        // HF1: the housed out of work are built into the families, those alone taken out after; the unhoused stay outside.
+        double housedOutOfWork = Math.max(0, Math.min(outOfWork, unemployment.getHoused()));
+        families.rebuild(cohorts, jobsByTier, crime.prisoners(), outOfWork - housedOutOfWork + studying, ownerAdults,
+                housedOutOfWork);
         families.setSeekers(unemployment.getHoused(), studying);
         // The student body above is last month's education step, and so are
         // the ones who finished: they leave it with their loans at this
@@ -17438,8 +17458,9 @@ public class Game {
     private double outsideHouseholds(Household c) {
         if (c instanceof UnemployedHousehold u) {
             switch (u.status()) {
-                case ON_EI:    return unemployment.onEi();
-                case OFF_EI:   return unemployment.getOffEi();
+                // Of the housed, those who live alone (HF1): the rest are at their family's table.
+                case ON_EI:    return unemployment.onEi() * outOfWorkAloneShare();
+                case OFF_EI:   return unemployment.getOffEi() * outOfWorkAloneShare();
                 case UNHOUSED: return unemployment.getUnhoused();
                 default:       return 0;
             }
@@ -17463,10 +17484,19 @@ public class Game {
      */
     private double outsideDependantsOf(Household c) {
         if (families == null) return 0;
+        // The alone out of work's households carry their own children (HF1); the unhoused and the students the city's rate.
+        if (c instanceof UnemployedHousehold u && u.status() != UnemployedHousehold.Status.UNHOUSED) {
+            return families.dependantsPerAloneHousehold();
+        }
         if (c instanceof UnemployedHousehold || c instanceof StudentHousehold) {
-            return families.dependantsPerOutsideHousehold();
+            return families.dependantsPerAtHomeHousehold();
         }
         return 0;
+    }
+
+    /** Of the housed out of work, the share who live alone, their own households (HF1); every one of them without a family model. */
+    private double outOfWorkAloneShare() {
+        return families == null ? 1 : families.outOfWorkAloneShare();
     }
 
     /** The share of a door's rent one household of a cell pays: see HouseholdBalance.setRentShares(). */

@@ -750,11 +750,16 @@ public class HouseholdBalance {
             fees[r]=accounts.getRowHealthcare(r)+accounts.getRowTuition(r)+accounts.getRowFares(r)
                     +accounts.getRowFuel(r)+accounts.getRowHomeFuel(r);
         }
-        double[] sourceWeight=new double[ROWS],freshWeight=new double[ROWS];
+        // HF1: the earners' and the out of work at the tables' parts of a tier row, as splitIncome() pays them.
+        double[] atTable=atTableOf(families);
+        double[] sourceWeight=new double[ROWS],freshWeight=new double[ROWS],sourceTable=new double[ROWS],freshTable=new double[ROWS];
         for(int i=0;i<cells.length;i++){
             Household c=cells[i];
-            sourceWeight[c.row()]+=c.households()*c.earningWeight();
-            freshWeight[c.row()]+=fresh[i]*c.earningWeight();
+            double earning=c.earningWeight()*(1-atTable[i]),tabled=c.grownUps()*atTable[i];
+            sourceWeight[c.row()]+=c.households()*earning;
+            sourceTable[c.row()]+=c.households()*tabled;
+            freshTable[c.row()]+=fresh[i]*tabled;
+            freshWeight[c.row()]+=fresh[i]*earning;
         }
         double[] bills=splitByPeople(fresh,fees);
         Household[] housingCells=housingCensusCells(families,fresh);
@@ -768,8 +773,11 @@ public class HouseholdBalance {
             double committedRent=Math.min(liveRent,chargedRent.applyAsDouble(c)+boarded.out(c));
             double scheduled=currentIncome.applyAsDouble(c);
             // An opening paid pool cannot concentrate on fewer recipients or fund extra arrivals.
-            double paidIncome=sourceWeight[c.row()]>0?income[c.row()]*c.earningWeight()
-                    /Math.max(sourceWeight[c.row()],freshWeight[c.row()]):0;
+            int r=c.row();
+            double table=sourceTable[r]>0?tableBenefits[r]:0;
+            double paidIncome=(sourceWeight[r]>0?(income[r]-table)*c.earningWeight()*(1-atTable[i])
+                    /Math.max(sourceWeight[r],freshWeight[r]):0)
+                    +(sourceTable[r]>0?table*c.grownUps()*atTable[i]/Math.max(sourceTable[r],freshTable[r]):0);
             double recurringIncome=Double.isFinite(scheduled)?Math.max(0,scheduled):paidIncome;
             // HO1: the renters' fixed bills leave out the owners' (the settlement billed them with the fees): the budget is a renting household's.
             double actualFixed=Math.max(0,live.disposable()-live.afterFixed()-liveRent-ownerBill.getOrDefault(live.key(),0.0));
@@ -1581,7 +1589,7 @@ public class HouseholdBalance {
         }
 
         /* ---- what each cell is handed, per household ---- */
-        double[] disposablePer = splitIncome(fresh, rowDisposable);
+        double[] disposablePer = splitIncome(census, fresh, rowDisposable);
         double[] feesPer = splitByPeople(fresh, rowFees);
         /*
          * ...AND THE TWO TREATMENT BILLS BESIDE THEM (2026-09-19), per
@@ -1778,6 +1786,9 @@ public class HouseholdBalance {
     public interface Census extends ToDoubleBiFunction<FamilyStructure, PayTier> {
         double households(FamilyStructure shape, PayTier tier, AdultStage stage);
 
+        /** The share of a cell's grown-ups out of work at its table (HF1): no earners, and the tier row's EI theirs. None by default. */
+        default double outOfWorkAtTable(FamilyStructure shape) { return 0; }
+
         @Override default double applyAsDouble(FamilyStructure shape, PayTier tier) {
             double sum = 0;
             for (AdultStage g : AdultStage.values()) sum += households(shape, tier, g);
@@ -1884,18 +1895,53 @@ public class HouseholdBalance {
      * HouseholdAccounts.statementFor() shows the player, so the cell's books
      * and the screen's statement agree.
      */
-    private double[] splitIncome(double[] fresh, double[] rowTotal) {
-        double[] rowWeight = new double[ROWS];
+    private double[] splitIncome(ToDoubleBiFunction<FamilyStructure, PayTier> census, double[] fresh, double[] rowTotal) {
+        double[] atTable = atTableOf(census);
+        double[] rowWeight = new double[ROWS], rowTable = new double[ROWS];
         for (int i = 0; i < cells.length; i++) {
-            rowWeight[cells[i].row()] += fresh[i] * cells[i].earningWeight();
+            rowWeight[cells[i].row()] += fresh[i] * cells[i].earningWeight() * (1 - atTable[i]);
+            rowTable[cells[i].row()] += fresh[i] * cells[i].grownUps() * atTable[i];
         }
         double[] per = new double[cells.length];
         for (int i = 0; i < cells.length; i++) {
             Household c = cells[i];
-            per[i] = rowWeight[c.row()] > 0
-                    ? rowTotal[c.row()] * c.earningWeight() / rowWeight[c.row()] : 0;
+            int r = c.row();
+            // HF1: a tier row's EI is its tables' out of work's, the rest its earners'; with nobody at a table, all the earners'.
+            double table = rowTable[r] > 0 ? tableBenefits[r] : 0;
+            per[i] = (rowWeight[r] > 0 ? (rowTotal[r] - table) * c.earningWeight() * (1 - atTable[i]) / rowWeight[r] : 0)
+                    + (rowTable[r] > 0 ? table * c.grownUps() * atTable[i] / rowTable[r] : 0);
         }
         return per;
+    }
+
+    /*
+     * THE OUT OF WORK AT A FAMILY'S TABLE (HF1, FamilyModel's banner on the out of work): a family's adult who
+     * lost a job is no earner at its tier, and the family's income is its earners' wages and that adult's
+     * benefit. The tier rows' benefit is that EI and nothing else (HouseholdAccounts.setOutsideMoney's rows),
+     * told here by Game each month and on the load path; the census says what share of each cell's grown-ups
+     * are at its table. Zero, as before HF1, until told.
+     */
+    private final double[] tableBenefits = new double[ROWS];
+
+    /** The rows' EI at the families' tables (HF1): a tier row's benefit, none on any other row. */
+    public void setTableBenefits(double[] rowBenefits) {
+        java.util.Arrays.fill(tableBenefits, 0);
+        if (rowBenefits == null) return;
+        for (PayTier t : PayTier.values()) {
+            if (t.ordinal() < rowBenefits.length) tableBenefits[t.ordinal()] = Math.max(0, rowBenefits[t.ordinal()]);
+        }
+    }
+
+    /** Each cell's share of its grown-ups out of work at its table, by the census (HF1); none but in a working cell. */
+    private double[] atTableOf(ToDoubleBiFunction<FamilyStructure, PayTier> census) {
+        double[] out = new double[cells.length];
+        if (!(census instanceof Census c)) return out;
+        for (int i = 0; i < cells.length; i++) {
+            if (cells[i] instanceof WorkingHousehold && cells[i].shape() != null) {
+                out[i] = Math.max(0, Math.min(1, c.outOfWorkAtTable(cells[i].shape())));
+            }
+        }
+        return out;
     }
 
     /** A row's fees, per household of each of its cells, by the people in them. */
@@ -5897,7 +5943,7 @@ public class HouseholdBalance {
         }
 
         double[] fresh = takeCensus(census);
-        double[] disposablePer = splitIncome(fresh, rowDisposable);
+        double[] disposablePer = splitIncome(census, fresh, rowDisposable);
         double[] feesPer = splitByPeople(fresh, rowFees);
 
         // Restore the same positive owners and positions the monthly settlement used.

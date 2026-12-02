@@ -102,6 +102,26 @@ public class HouseholdAccounts {
         this.healthPremiums = Math.max(0, healthPremiums);
     }
 
+    /*
+     * THE OUT OF WORK AT A FAMILY'S TABLE (HF1): of the month's EI, the share paid to claimants who
+     * live with another adult, and the out of work at the tables of each tier's households, which that
+     * share is put on the tier rows by. Set beside setOutsideMoney(), every month and on the load path;
+     * zero, as before HF1, until it is set: every claimant on the out-of-work row.
+     */
+    private double eiAtTableShare;
+    private final double[] atTableByTier = new double[PayTier.values().length];
+
+    /** The claimants' share at a family's table, and the out of work at the tables of each tier (HF1). */
+    public void setOutOfWorkAtTables(double claimantShare, double[] outOfWorkByTier) {
+        eiAtTableShare = Math.max(0, Math.min(1, claimantShare));
+        java.util.Arrays.fill(atTableByTier, 0);
+        if (outOfWorkByTier == null) return;
+        for (int t = 0; t < atTableByTier.length && t < outOfWorkByTier.length; t++) atTableByTier[t] = Math.max(0, outOfWorkByTier[t]);
+    }
+
+    /** The out of work at the tables of a tier's households, as last set (HF1). */
+    public double getOutOfWorkAtTable(PayTier tier) { return atTableByTier[tier.ordinal()]; }
+
     public double getEiPremiums()    { return eiPremiums; }
     public double getEiBenefits()    { return eiBenefits; }
     public double getStudentGrants() { return studentGrants; }
@@ -859,7 +879,18 @@ public class HouseholdAccounts {
                     ? healthPremiums * (rowWages[r] / totalWages) : 0;
         }
         rowPensions[RETIRED] = pensions;
-        rowBenefits[UNEMPLOYED] = eiBenefits;
+        /*
+         * ...THE CLAIMANTS AT A FAMILY'S TABLE ON THEIR FAMILY'S ROW (HF1), by the out of work at each tier's
+         * tables: the benefit on that family's ledger, beside its earners' wages. The rest, the alone's, on the
+         * out-of-work row as before. Every tier row's benefit is this EI and nothing else (getRowBenefits()).
+         */
+        double atTables = 0;
+        for (double a : atTableByTier) atTables += a;
+        double tableEi = atTables > 0 ? eiBenefits * eiAtTableShare : 0;
+        for (PayTier tier : PayTier.values()) {
+            rowBenefits[tier.ordinal()] = atTables > 0 ? tableEi * atTableByTier[tier.ordinal()] / atTables : 0;
+        }
+        rowBenefits[UNEMPLOYED] = eiBenefits - tableEi;
         rowBenefits[STUDENTS] = studentGrants;
     }
 
@@ -1000,7 +1031,8 @@ public class HouseholdAccounts {
         double earnersInTier = 0;
         for (FamilyStructure s : FamilyStructure.values()) {
             if (s.isRetired()) continue;
-            earnersInTier += families == null ? 0 : families.get(s, tier) * s.earners();
+            // ...less the out of work at the tables (HF1): they are not earners at the tier.
+            earnersInTier += families == null ? 0 : families.get(s, tier) * s.earners() * (1 - families.outOfWorkAtTable(s));
         }
         return earnersInTier > 0
                 ? rowWages[tier.ordinal()] / earnersInTier : 0;
@@ -1062,10 +1094,14 @@ public class HouseholdAccounts {
                 ? (rowTax[tier.ordinal()] + rowContributions[tier.ordinal()])
                         / rowWages[tier.ordinal()] : 0;
 
-        double wages = shape.earners() * wagePerEarner;
+        // An out-of-work adult at the table is no earner, and brings the benefit (HF1): the row's EI per one of them.
+        double atTable = families == null ? 0 : families.outOfWorkAtTable(shape);
+        double wages = shape.earners() * (1 - atTable) * wagePerEarner;
+        double benefit = atTableByTier[tier.ordinal()] > 0
+                ? shape.earners() * atTable * rowBenefits[tier.ordinal()] / atTableByTier[tier.ordinal()] : 0;
         double pension = (shape.membersOf(AgeBand.SENIOR)
                 + shape.membersOf(AgeBand.ELDER)) * pensionPerSenior;
-        double income = wages + pension;
+        double income = wages + pension + benefit;
         double tax = wages * taxRate;
         double rentDue = rentPerHousehold();
 
@@ -1350,7 +1386,7 @@ public class HouseholdAccounts {
     public double getRowEiPremiums(int row)    { return rowEiPremiums[row]; }
     /** The health premium this row's wages carried (2026-09-19). */
     public double getRowHealthPremiums(int row){ return rowHealthPremiums[row]; }
-    /** EI for the out of work, the grant for the students; zero for every other row. */
+    /** EI for the out of work (on a tier row, the EI of those at its families' tables, HF1), the grant for the students; zero for every other row. */
     public double getRowBenefits(int row)      { return rowBenefits[row]; }
 
     public double getRowDisposable(int row) {

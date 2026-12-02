@@ -275,7 +275,8 @@ public class FamilyModel implements HouseholdBalance.Census {
      * @param students         full-time students
      */
     public void setSeekers(double unemployedHoused, double students) {
-        seekers[Seeker.UNEMPLOYED.ordinal()] = Math.max(0, unemployedHoused);
+        // Of the housed out of work only those who live alone want a door of their own (HF1, outOfWorkAloneShare()).
+        seekers[Seeker.UNEMPLOYED.ordinal()] = Math.max(0, unemployedHoused) * outOfWorkAloneShare();
         seekers[Seeker.STUDENT.ordinal()] = Math.max(0, students);
         java.util.Arrays.fill(seekersSharing, 0);
         java.util.Arrays.fill(seekersDoubled, 0);
@@ -576,7 +577,224 @@ public class FamilyModel implements HouseholdBalance.Census {
      * a city at full employment with no college looks like.
      */
     public double dependantsPerOutsideHousehold() {
-        return atHomeAdults > 0 ? getOutsideDependantsTotal() / atHomeAdults : 0;
+        double households = atHomeAdults + aloneOutOfWork;
+        return households > 0 ? getOutsideDependantsTotal() / households : 0;
+    }
+
+    /* =======================================================================
+       THE OUT OF WORK STAY WHERE THEY LIVE (HF1, 2026-12-02)
+
+       ASH4's finding 16 (docs/queue/ASH4-notes.md): the families were built
+       from the adults who WORK (2026-09-11), so an adult who lost a job left
+       the family in the month it went, took the city's share of the children
+       with him (2026-09-15), and became a one-adult household looking for a
+       door. On AshbourneCheck 4's town 16% of the jobs gone took the families
+       -7.75% and the households looking for a door +4.3% in the one month;
+       Ashbourne lost 176 households for 445 builders laid off.
+
+       A LOST JOB DOES NOT DISSOLVE A HOUSEHOLD. Household formation falls with
+       unemployment over years, mostly through the young forming fewer
+       households of their own, while the households already there stay as
+       they are (Cleveland Fed, Economic Commentary 2012-12; FRBSF Economic
+       Letter 2016-05); a family whose earner is laid off keeps its home, its
+       children and its other earners, and lives on what is left and the
+       benefit.
+
+       SO THE HOUSED OUT OF WORK ARE BUILT INTO THE FAMILIES with everybody
+       else (rebuild()'s `housedOutOfWork`), at the families' own rate, the
+       aggregate having no other: if a tenth of the families' adults are out
+       of work, a tenth of every shape's adults are. Those of them who LIVE
+       ALONE - a single adult, a single parent - are their own household
+       either way, and it is that household which lives on EI, runs out of
+       savings and is evicted (UnemployedHousehold, Unemployment.takeEvicted()):
+       after the build, that share of the one-adult households is taken out,
+       household by household, its children with it (takeOutAlone()). They
+       keep the door they had. The rest are at their family's table: no
+       household moves, nobody looks for a door, and the family's EI is on its
+       own ledger (HouseholdAccounts.setOutsideMoney()).
+
+       THE RECORD IS STRUCK BEFORE THE SPLIT (rebuild()'s end), so next month
+       keeps the same households, the alone out of work's among them, and only
+       a change in who is out of work moves anybody - a job found brings
+       nobody "home" (OX1's bringHome() is the students' and the unhoused's).
+
+       The unhoused out of work (evicted, stayed) and the students are outside
+       before the builder, at the city's rate, as they were: they have no
+       family door, or a course of their own (not this batch's).
+       ======================================================================= */
+
+    /** The out of work who live alone, taken out of the one-adult households this month: the out of work's own households. */
+    private double aloneOutOfWork;
+
+    /** ...the children of those households, by band (single parents'). */
+    private final double[] aloneDependants = new double[AgeBand.values().length];
+
+    /** The housed out of work this month's families were built with. */
+    private double housedOutOfWorkIn;
+
+    /** The out of work who live alone this month: their own households, outside the families. */
+    public double getAloneOutOfWork() { return aloneOutOfWork; }
+
+    /** The housed out of work the families were built with this month (HF1). */
+    public double getHousedOutOfWork() { return housedOutOfWorkIn; }
+
+    /** Children of this band in the alone out of work's households. */
+    public double getAloneDependants(AgeBand band) { return aloneDependants[band.ordinal()]; }
+
+    /**
+     * Of the housed out of work, the share who live alone: their own households, the rest at their
+     * family's table. One when the families were built without them (a caller that hands every out of
+     * work in as `atHomeAdults`, the rule before HF1), so each is a household of their own as then.
+     */
+    public double outOfWorkAloneShare() {
+        return housedOutOfWorkIn > 0 ? Math.min(1, aloneOutOfWork / housedOutOfWorkIn) : 1;
+    }
+
+    /** Dependants per alone out-of-work household (HF1): the single parents' children over those households. */
+    public double dependantsPerAloneHousehold() {
+        double sum = 0;
+        for (double v : aloneDependants) sum += v;
+        return aloneOutOfWork > 0 ? sum / aloneOutOfWork : 0;
+    }
+
+    /** Dependants per household of the adults at home outside the families (the students, the unhoused): the city's rate. */
+    public double dependantsPerAtHomeHousehold() {
+        double sum = 0;
+        for (int b = 0; b < outsideDependants.length; b++) sum += Math.max(0, outsideDependants[b] - aloneDependants[b]);
+        return atHomeAdults > 0 ? sum / atHomeAdults : 0;
+    }
+
+    /**
+     * The children who go with this many alone out-of-work households, by band: their own, at the
+     * households' rate (DRC1: the evicted who leave the city take them). Zero for a band they do not hold.
+     */
+    public double[] childrenOfAlone(double households) {
+        double[] out = new double[AgeBand.values().length];
+        if (!(households > 0) || aloneOutOfWork <= 0) return out;
+        double f = Math.min(1, households / aloneOutOfWork);
+        for (int b = 0; b < out.length; b++) out[b] = aloneDependants[b] * f;
+        return out;
+    }
+
+    /** Every household the city counts (HF1): the families' and the alone out of work's, who keep the door they had. */
+    public double countedHouseholds() {
+        return totalHouseholds() + aloneOutOfWork;
+    }
+
+    /** The adults of the households with more than one (HF1): where the out of work at a family's table live. */
+    private double sharedTableAdults(PayTier only) {
+        double sum = 0;
+        for (FamilyStructure shape : FamilyStructure.values()) {
+            int a = shape.membersOf(AgeBand.ADULT);
+            if (shape.isRetired() || a < 2 || shape == FamilyStructure.SHARED_ADULTS) continue;   // a flatshare is single adults at work (squeeze())
+            int s = shape.ordinal();
+            for (PayTier tier : PayTier.values()) {
+                if (only == null || only == tier) sum += households[s][tier.ordinal()] * a;
+            }
+        }
+        return sum;
+    }
+
+    /** The housed out of work at a family's table this month (HF1): the housed less those alone. */
+    public double getOutOfWorkAtTable() {
+        return Math.max(0, housedOutOfWorkIn - aloneOutOfWork);
+    }
+
+    /**
+     * The share of the adults of a household with more than one who are out of work at its table (HF1):
+     * the housed out of work's share of the families' adults, the same in every such shape and tier, and
+     * none in a single adult's or single parent's, whose out of work are their own households.
+     */
+    public double outOfWorkAtTableShare() {
+        double adults = sharedTableAdults(null);
+        return adults > 0 ? Math.min(1, getOutOfWorkAtTable() / adults) : 0;
+    }
+
+    /** ...of one cell's grown-ups: the share above in a shape of two adults or more, none otherwise. */
+    public double outOfWorkAtTable(FamilyStructure shape) {
+        return !shape.isRetired() && shape.membersOf(AgeBand.ADULT) > 1 && shape != FamilyStructure.SHARED_ADULTS
+                ? outOfWorkAtTableShare() : 0;
+    }
+
+    /** The out of work at the tables of one tier's households (HF1): what that tier's row is paid their EI by. */
+    public double outOfWorkAtTableIn(PayTier tier) {
+        return sharedTableAdults(tier) * outOfWorkAtTableShare();
+    }
+
+    /**
+     * Takes the alone out of work's households out of the one-adult cells (HF1, the banner above):
+     * the housed out of work's share of the families' adults, of every single adult's and single
+     * parent's household, tier by tier and stage by stage alike, with their children.
+     */
+    private void takeOutAlone() {
+        if (housedOutOfWorkIn <= 0) return;
+        double familyAdults = 0;
+        for (FamilyStructure shape : FamilyStructure.values()) {
+            if (shape.isRetired()) continue;
+            int a = shape.membersOf(AgeBand.ADULT);
+            for (double v : households[shape.ordinal()]) familyAdults += v * a;
+        }
+        if (familyAdults <= 0) return;
+        double share = Math.min(1, housedOutOfWorkIn / familyAdults);
+        for (FamilyStructure shape : FamilyStructure.values()) {
+            if (shape.isRetired() || shape.membersOf(AgeBand.ADULT) != 1) continue;
+            int s = shape.ordinal();
+            for (int t = 0; t < PayTier.values().length; t++) {
+                double take = households[s][t] * share;
+                if (take <= 0) continue;
+                households[s][t] -= take;
+                young[s][t] -= young[s][t] * share;
+                aloneOutOfWork += take;
+                for (AgeBand band : AgeBand.values()) {
+                    if (band == AgeBand.ADULT) continue;
+                    aloneDependants[band.ordinal()] += take * shape.membersOf(band);
+                }
+            }
+        }
+        for (int b = 0; b < aloneDependants.length; b++) outsideDependants[b] += aloneDependants[b];
+        outsideAdults += aloneOutOfWork;
+    }
+
+    /* =======================================================================
+       THE POOL'S CHILDREN ARE PLACED WHILE ITS ADULTS LAST (ORB1, 2026-12-02)
+
+       The builder's one pass - every shape half of what it can take, the
+       singles last - leaves part of the pool's children over, and they stood
+       in the orphan section: about one child in seven at the bare model's
+       equilibrium (the class's note), and in a played city 2.5-3% of all its
+       people at every size (OX2's notes), the children of the month's
+       newcomers among them. DeathRecordCheck's town that hired carried up to
+       1.5 more of them than its twin for the months it did.
+
+       A REAL CITY HAS NEXT TO NONE. Children in Canada live with a parent or
+       another relative but for the few in care (the notes give the census's
+       figures); a child of a household that formed this month is in it.
+
+       SO THE POOL IS PLACED AS THE ARRIVALS AND THOSE BACK ARE (OX1, OX2):
+       placeTogether(), the builder's own order and its half a shape, pass
+       after pass, into the shapes that hold a child, until every child is in
+       a household or no shape can be formed of the adults left; the builder
+       then forms the couples and single adults of the rest. What is still
+       over is a child with no adult in its stage to take it: the orphan
+       section, as Jerus named it, at the size the city's own adults leave.
+
+       WITH THE MEMORY ON ONLY, as OX1's and OX2's: a bare model rebuilds
+       everybody from nothing, and its residue is the section the population
+       and housing fixtures were written against (OutsideCheck: "they're the
+       orphans").
+       ======================================================================= */
+
+    private double lastPoolChildren, lastPoolChildrenHome;
+
+    /** The children in the builder's pool this month, both stages (after the arrivals, those back and the kept households). */
+    public double getLastPoolChildren() { return lastPoolChildren; }
+    /** ...of whom this many the builder placed in a household. */
+    public double getLastPoolChildrenHome() { return lastPoolChildrenHome; }
+
+    /** One stage's pool, its children first (ORB1, the banner above). */
+    private static void placePool(FamilyStructure[] order, double[] tierShare, double[] rem, double[][] m) {
+        if (childrenIn(rem) <= 0) return;
+        placeTogether(rem.clone(), order, tierShare, rem, m);
     }
 
     /**
@@ -600,10 +818,23 @@ public class FamilyModel implements HouseholdBalance.Census {
      */
     public void rebuild(PopulationCohorts cohorts, double[] jobsByTier,
                         double awayAdults, double atHomeAdults, double ownerAdults) {
+        rebuild(cohorts, jobsByTier, awayAdults, atHomeAdults, ownerAdults, 0);
+    }
+
+    /**
+     * @param housedOutOfWork the out of work who still have their home (HF1): built into the families with
+     *                        everybody else, and those of them who live alone then taken out of the one-adult
+     *                        households, household by household (the banner on the out of work, below). Not in
+     *                        `atHomeAdults`. Taken after the owners, from what is left of the adults.
+     */
+    public void rebuild(PopulationCohorts cohorts, double[] jobsByTier,
+                        double awayAdults, double atHomeAdults, double ownerAdults, double housedOutOfWork) {
 
         // Last month's adults at home and the children with them, before they are rebuilt: who comes back this month (OX1).
+        // The alone out of work's children are not among them (HF1): their households are kept, not brought home.
         double hadAtHome = this.atHomeAdults;
         double[] hadWithThem = outsideDependants.clone();
+        for (int b = 0; b < hadWithThem.length; b++) hadWithThem[b] = Math.max(0, hadWithThem[b] - aloneDependants[b]);
         double hadInFamilies = adultsFormed();
 
         for (double[] row : households) java.util.Arrays.fill(row, 0);
@@ -614,6 +845,11 @@ public class FamilyModel implements HouseholdBalance.Census {
         stillUnplaced = 0;
         java.util.Arrays.fill(orphans, 0);
         java.util.Arrays.fill(outsideDependants, 0);
+        java.util.Arrays.fill(aloneDependants, 0);
+        aloneOutOfWork = 0;
+        housedOutOfWorkIn = 0;
+        lastPoolChildren = 0;
+        lastPoolChildrenHome = 0;
         java.util.Arrays.fill(unhousedByShape, 0);
         java.util.Arrays.fill(unplacedByShape, 0);
 
@@ -650,6 +886,8 @@ public class FamilyModel implements HouseholdBalance.Census {
         // THE FAMILIES ARE THE PEOPLE WHO WORK, and their dependants. See the
         // note on the people outside the families, above.
         double adults   = allAdults - this.outsideAdults;
+        // ...and the housed out of work among them (HF1): at the table, split out below only where they live alone.
+        housedOutOfWorkIn = Math.max(0, Math.min(Math.max(0, adults), housedOutOfWork));
         double seniors  = cohorts.get(AgeBand.SENIOR);
         double elders   = cohorts.get(AgeBand.ELDER);
 
@@ -772,8 +1010,12 @@ public class FamilyModel implements HouseholdBalance.Census {
             }
         }
 
+        double poolChildren = 0;
+        for (double[] r : rem) poolChildren += childrenIn(r);
         for (AdultStage g : stages) {
             int k = g.ordinal();
+            // The pool's children first, pass after pass, while its adults last (ORB1; the banner on the pool, below).
+            if (keep) placePool(orders[k], tierShare, rem[k], built[k]);
             build(orders[k], tierShare, rem[k], built[k]);
             // ...and what the young's builder leaves of the children is the established's before the orphan section's (below).
             if (g.next() != null) offerChildren(rem[k], rem[g.next().ordinal()]);
@@ -799,6 +1041,11 @@ public class FamilyModel implements HouseholdBalance.Census {
             }
         }
 
+        double poolLeft = 0;
+        for (double[] r : rem) poolLeft += childrenIn(r);
+        lastPoolChildren = poolChildren;
+        lastPoolChildrenHome = Math.max(0, poolChildren - poolLeft);
+
         /* ---- 4. whoever is left over ---- */
         unhoused = 0;
         for (double[] r : rem) unhoused += Math.max(0, r[AgeBand.ADULT.ordinal()]);
@@ -821,7 +1068,9 @@ public class FamilyModel implements HouseholdBalance.Census {
             }
         }
 
+        // The record is the households as formed, the alone out of work's among them (HF1): next month keeps them.
         recordFormed();
+        takeOutAlone();
     }
 
     /* ----- the children one stage cannot place (HS2, 2026-11-19) -----
@@ -2543,7 +2792,7 @@ public class FamilyModel implements HouseholdBalance.Census {
      */
     public double[] toSaveArray() {
         double[] out = new double[households.length * PayTier.values().length + 5 + OUTSIDE_SLOTS
-                + MEMORY_SLOTS + KIN_SLOTS + STAGE_SLOTS];
+                + MEMORY_SLOTS + KIN_SLOTS + STAGE_SLOTS + ALONE_SLOTS];
         int i = 0;
         for (double[] row : households) {
             for (double v : row) out[i++] = v;
@@ -2623,11 +2872,27 @@ public class FamilyModel implements HouseholdBalance.Census {
          */
         for (double[] cells : young) for (double v : cells) out[i++] = v;
         for (double[] cells : formedYoung) for (double v : cells) out[i++] = v;
+        /*
+         * ...AND THE OUT OF WORK'S OWN HOUSEHOLDS, appended by HF1 (SAVE_FORMAT 68): the housed out of
+         * work the families were built with, those of them alone, and their children by band. Derived
+         * every month, and carried for the kin slots' reason: the first frame of a reloaded city, and the
+         * census taken before any rebuild, read the out-of-work cells and their children by them.
+         */
+        out[i++] = housedOutOfWorkIn;
+        out[i++] = aloneOutOfWork;
+        for (double v : aloneDependants) out[i++] = v;
         return out;
     }
 
     /** ...and the young part of the matrix and of the record (HS2): shapes by tiers, twice. */
     private static final int STAGE_SLOTS = 2 * FamilyStructure.values().length * PayTier.values().length;
+
+    /** The out of work's own households (HF1), at a save's own band count: the housed, the alone, their children by band. */
+    static int aloneSlots(int bands) {
+        return 2 + bands;
+    }
+
+    private static final int ALONE_SLOTS = aloneSlots(AgeBand.values().length);
 
     /** The stages' block, at a save's own shape count. */
     static int stageSlots(int shapes) {
@@ -2705,7 +2970,9 @@ public class FamilyModel implements HouseholdBalance.Census {
                 && saved.length != base + 3 && saved.length != base + 3 + outside
                 && saved.length != base + 3 + outside + memory
                 && saved.length != base + 3 + outside + memory + kin
-                && saved.length != base + 3 + outside + memory + kin + stageSlots(shapeNames.length))) {
+                && saved.length != base + 3 + outside + memory + kin + stageSlots(shapeNames.length)
+                && saved.length != base + 3 + outside + memory + kin + stageSlots(shapeNames.length)
+                        + aloneSlots(bandNames.length))) {
             return;   // refused whole, per the standing rule on state arrays
         }
         carriedUnplaced = -1;
@@ -2747,6 +3014,9 @@ public class FamilyModel implements HouseholdBalance.Census {
         lastBackAdults = 0; lastBackChildren = 0; lastBackChildrenHome = 0;
         lastArrivedAdults = 0; lastArrivedChildren = 0; lastArrivedChildrenHome = 0;
         lastAloneAdultsNeeded = 0; lastAloneAdultsLeft = 0; lastAloneAdultsKept = 0;
+        housedOutOfWorkIn = 0; aloneOutOfWork = 0;
+        java.util.Arrays.fill(aloneDependants, 0);
+        lastPoolChildren = 0; lastPoolChildrenHome = 0;
         if (saved.length >= base + 3 + outside) {
             outsideAdults = saved[i++];
             for (int b = 0; b < bandNames.length; b++) {
@@ -2814,6 +3084,16 @@ public class FamilyModel implements HouseholdBalance.Census {
                         }
                     }
                 }
+            }
+        }
+        /* ...and the out of work's own households (HF1), the children by name like the kin slots'. */
+        if (saved.length >= base + 3 + outside + memory + kin + stageSlots(shapeNames.length) + aloneSlots(bandNames.length)) {
+            housedOutOfWorkIn = Math.max(0, saved[i++]);
+            aloneOutOfWork = Math.max(0, saved[i++]);
+            for (int b = 0; b < bandNames.length; b++) {
+                double v = saved[i++];
+                AgeBand target = bandNamed(bandNames[b]);
+                if (target != null) aloneDependants[target.ordinal()] = Math.max(0, v);
             }
         }
     }
@@ -2910,5 +3190,8 @@ public class FamilyModel implements HouseholdBalance.Census {
         lastBackAdults = 0; lastBackChildren = 0; lastBackChildrenHome = 0;
         lastArrivedAdults = 0; lastArrivedChildren = 0; lastArrivedChildrenHome = 0;
         lastAloneAdultsNeeded = 0; lastAloneAdultsLeft = 0; lastAloneAdultsKept = 0;
+        aloneOutOfWork = 0; housedOutOfWorkIn = 0;
+        java.util.Arrays.fill(aloneDependants, 0);
+        lastPoolChildren = 0; lastPoolChildrenHome = 0;
     }
 }
