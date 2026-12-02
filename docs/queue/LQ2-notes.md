@@ -487,6 +487,60 @@ files, probe/runner or Maven dependencies, so the immutable study snapshot
 remains 0.9.247. The compile starts at 79.063% committed memory under the
 new admission rule. Kept integration log: `target/LQ2-ux11-merge-fast.*`.
 
+The seed-1 common judge returns **3, known-only**, with `new-reds.txt` empty.
+Its full raw copy and native result are byte-identical to the originals in
+`target/lq2-luxury-today-052f72ed5/seed1-judge/`. The classifier binary is
+retained there, SHA-256
+`b8a7c8e5b4dc2b685ab1040bde95c9c2e2ede492b4b34cee59db86a427ec6326`.
+A separate ignored analysis utility admits only this exact complete
+known-map dataset, with native 1 explicit. Its 33 negative controls reject
+changed raw/native/frame/judge/adapter/class evidence, new findings, a
+retired owner, incomplete output, timeouts, changed source/resources/CSVs,
+and any allowance for the other two cases. The native-zero-only analysis
+utility is unchanged.
+
+The fully fitted seed-1 common-window medians (181 yearly ratios,
+m240–m2400) are:
+
+| Statistic | Median |
+|---|---:|
+| Luxury value added / GDP | 3.013204% |
+| Luxury workers / staffed posts | 3.988933% |
+| Booked luxury payroll / value added | 27.304163% |
+| Luxury spend / GDP | 6.996093% |
+| Household net worth / GDP | 1.859572 years |
+| Annual mean charged multiple | 1.865358 |
+
+**Both literal section-9.1 bands are missed.** Value added is 1.986796
+percentage points below 5%; workers are 0.011067 points below 4%.
+Rounding the latter to 4.0 would hide its miss. Spend and net worth are also
+below the published .139 main ranges, 13.0–19.1% and 4.5–6.6 years.
+Even interpreting the historical spread as its width does not rescue the
+wealth comparison: the old seed-1 displacement is -3.040428 years against
+a 2.1-year width. Those rounded historical values are not a matched
+0.9.247 control, so none of these comparisons establishes LQ2's cause.
+Kept medians, provenance, controls and comparison are the
+`seed1-known-map-*` / `seed1-today-known-map-provenance.json` files in the
+fully fitted study folder.
+
+★ Keep the specified calibration and the recorded misses. Diagnose with
+an isolated LQ2-off arm on the **same** `052f72ed5` source and compiled
+snapshot, reversing only LQ2's model inputs while retaining RB2, OP2, HO1,
+the observer phase, data, founding mode and all audits/layout/save checks.
+The fresh detached `cl-LQ2-control` worktree is for that experiment, with
+no tracked source changes. Start with the same seed-1/2,400-month case;
+the full current seed spread requires all three matched cases. An old-main
+versus final comparison would also include unrelated model changes. No
+production parameter, acceptance band or harness fixture is retuned.
+
+The fully fitted seed-0/4,000-month treatment starts at 77.562% committed
+memory, with its actual command and Java PID captured. Remaining scientific
+calls allow up to four hours for the retained layout checks, bounded before
+04:45 on December 2; no call starts with less than two hours before that
+protected restart window. This is an outer research-run deadline, not a
+change to any check or simulated horizon. The original seed-1 run completed
+within its original two-hour deadline.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
