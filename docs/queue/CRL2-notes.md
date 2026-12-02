@@ -146,8 +146,26 @@ that process completes. Its changelog is versioned; it adds no queued rows or ma
 
 The orchestrator asked to inherit main `e7c11341a` (0.9.251, UX17/EIF1/EDL1) after the restart.
 Windows reports boot at 05:01:04. Merge `286b0b4a4` keeps main's VERSION and CRL2's format/floor 68;
-only five generated indexes conflicted. The rebuilt fast pass is green, Stale 0 firm. All seven
-named checks are being refreshed against this combined tree; the box was free at admission.
+only five generated indexes conflicted. The rebuilt fast pass is green, Stale 0 firm. The six core
+named checks passed again: Credits 3s, VaultMoneys 7s, SaveFile 236s, ReadPath 89s, InterestAbroad 19s,
+Packaging 4s. Each reports one passed, zero failed, no NEW or known reds and no skipped sections.
+The no-world-file SaveFile warning remains its passing negative fixture. They ran on the laptop:
+Credits was too short to transfer, and SFP1's reservation routed the others locally, with 36–44%
+committed at admission. The box had been free at the initial status check. Kept is still running.
+
+### Stranger's review
+
+The stranger's read-only review returned **SHIP, no blocking findings**, relayed by the orchestrator
+at 05:39 on 2026-12-02 (mail `20261202-053956-360-orchestrator-2c66`). It confirmed the bounded
+licence rulings, source-specific mutation coverage, removal of the prohibited IMF data, unchanged
+default trace, genuine format-67 provenance and unchanged conservation/refusal laws. No ensemble
+is owed. The review ran no JVMs or checks.
+
+The orchestrator upheld the no-conversion format-68 floor and requested a plain player-facing save
+notice. The ship paragraph now says saves from 0.9.251 and older do not open in this build: 0.9.251
+opens its format-67 cities; an earlier city's writing build still opens that city. The ALL dry run
+is queued after SFP1, UX12 and AP12, about 09:00; it awaits the orchestrator's explicit go. Main will
+be merged again first if it has moved. No dry run is claimed yet.
 
 ## Implementation and trace
 
@@ -180,4 +198,6 @@ The Credits page names the historical basket, arrivals, 1901 wages, mortality an
 the modern calibration sources, and the ECB/Bank of Canada free-at-source notices. The same purchaser
 notice is in the public README; sales listings should retain it before payment. The world's-mix
 reserve preset is removed for lack of commercial data permission; all-US$, match-trade and chosen
-shares remain. Format 67 and older saves are refused. The manual itself is outside this batch.
+shares remain. Saves from 0.9.251 and older do not open in this build: 0.9.251 still opens its
+format-67 cities, and an earlier city's writing build still opens it. The manual itself is outside
+this batch.
