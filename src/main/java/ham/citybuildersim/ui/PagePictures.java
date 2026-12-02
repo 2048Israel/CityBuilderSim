@@ -212,7 +212,7 @@ public final class PagePictures {
     }
 
     /** The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. */
-    static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government", "finances");
+    static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government", "finances", "bank", "trade");
 
     /** The line of the city's paper with the longest to run: the one a page of its own says most of. */
     private static ham.citybuildersim.Debt longest(Game g) {

@@ -38,11 +38,11 @@ import static ham.citybuildersim.KeptCheck.month;
  *      construction page with KeptCheck.SITE_ROWS sites held on, within KEPT_CONSTRUCTION_MS;
  *  52. on the Sectors list within KEPT_SECTORS_MS and on the three business pages that weigh most within KEPT_SECTOR_MS, the plants
  *      held and a works standing (KeptCheck.ensureWorks());
- *  68. at MONEY_MONTH: on the heaviest page of the Bank and of Finances, on Borrow with an ask, and on the fund's Search and Activity
+ *  68. at MONEY_MONTH: on the heaviest page of the Bank (wide, and in the panel) and of Finances, on Borrow with an ask, and on the fund's Search and Activity
  *      (the fund filled as KeptCheck's section 61 fills it) within KEPT_BANK_MS, KEPT_FINANCES_MS and KEPT_FUND_MS; and the fund's
  *      heaviest page is one of the two costed;
- *  81. at SCREENS_MONTH: on Government's Overview within KEPT_GOVERNMENT_MS, on Trade's Overview and its heaviest page within
- *      KEPT_TRADE_MS, and on Policy's hub and its dial-heavy pages within KEPT_POLICY_MS;
+ *  81. at SCREENS_MONTH: on Government's Overview within KEPT_GOVERNMENT_MS, on Trade's Overview and its heaviest page, wide and in the
+ *      panel, within KEPT_TRADE_MS, and on Policy's hub and its dial-heavy pages within KEPT_POLICY_MS;
  *  90. on Household money (as it opens and with a cell's books open) within KEPT_HOUSEHOLD_MS and on the Rankings tab (as it opens
  *      and with every measure unfolded) within KEPT_RANKINGS_MS.
  *
@@ -556,6 +556,15 @@ public final class KeptTimingCheck {
         bankPages.add(fx(() -> bench.bank("the Bank's Profit page as a statement", "pages", "Profit", true)));
         bankPages.add(fx(() -> bench.bank("the Bank's Balance sheet as a statement", "pages", "Balance sheet", true)));
         pageCost(g, bench, heaviest(bench, "the Bank", bankPages), 68, KEPT_BANK_MS, "KEPT_BANK_MS");
+        // ...and in the panel (UX12), where each page has a form of its own.
+        fx(() -> { bench.narrow(true); return null; });
+        try {
+            List<KeptBench.Page> panel = new ArrayList<>(List.of(fx(() -> bench.bank("the Bank's Overview in the panel", null, null, false))));
+            for (String p : KeptBench.bankPages()) panel.add(fx(() -> bench.bank("the Bank's " + p + " page in the panel", "pages", p, false)));
+            pageCost(g, bench, heaviest(bench, "the Bank in the panel", panel), 68, KEPT_BANK_MS, "KEPT_BANK_MS");
+        } finally {
+            fx(() -> { bench.narrow(false); return null; });
+        }
 
         KeptBench.Page financesHub = fx(bench::finances);
         List<KeptBench.Page> financePages = new ArrayList<>();
@@ -614,6 +623,17 @@ public final class KeptTimingCheck {
         pageCost(g, bench, tradePages.get(0), 81, KEPT_TRADE_MS, "KEPT_TRADE_MS");
         KeptBench.Page heavy = heaviest(bench, "Trade", tradePages);
         if (heavy != tradePages.get(0)) pageCost(g, bench, heavy, 81, KEPT_TRADE_MS, "KEPT_TRADE_MS");
+        // ...and in the panel (UX12), where each page has a form of its own: the Overview and the heaviest.
+        fx(() -> { bench.narrow(true); return null; });
+        try {
+            List<KeptBench.Page> panel = new ArrayList<>();
+            for (String p : KeptBench.tradePages()) panel.add(fx(() -> bench.trade("Trade's " + p + " page in the panel", p)));
+            pageCost(g, bench, panel.get(0), 81, KEPT_TRADE_MS, "KEPT_TRADE_MS");
+            KeptBench.Page heavyPanel = heaviest(bench, "Trade in the panel", panel);
+            if (heavyPanel != panel.get(0)) pageCost(g, bench, heavyPanel, 81, KEPT_TRADE_MS, "KEPT_TRADE_MS");
+        } finally {
+            fx(() -> { bench.narrow(false); return null; });
+        }
 
         pageCost(g, bench, fx(bench::policy), 81, KEPT_POLICY_MS, "KEPT_POLICY_MS");
         pageCost(g, bench, fx(() -> bench.policy("Policy, Taxes' Profit page", "Taxes", "Profit")), 81, KEPT_POLICY_MS, "KEPT_POLICY_MS");

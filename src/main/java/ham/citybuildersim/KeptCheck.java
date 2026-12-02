@@ -67,13 +67,13 @@ import java.util.concurrent.TimeUnit;
  *  46-49. Sectors: kept pages, signatures, pictures and reshaping of the businesses and statements.
  *  50-51. Industry pictures retain identity, repaint only changed figures, and count up by speed.
  *  53-54. Sectors' controls and hover; the clock redraws the screen shown.
- *  55-57. Bank: kept pages, signatures, pictures, statements, folds and views; KBP1 traced held still.
+ *  55-57. Bank: kept pages, signatures, pictures, statements, folds and views, wide and in the panel; KBP1 traced held still.
  *  58-60. Finances: kept pages, equality and choices; the fixture books every kind of paper.
  *  61-63. Fund: kept pages, equality, portfolios, lots, tickets, search and activity.
  *         A new lot settles through the book; its page and both reviews are watched past settlement.
  *  64-67. Money pictures, count-up, held boxes, hover and tooltips.
  *  69-71. Government: kept pages, equality, folds, lines and policy doors.
- *  72-74. Trade: kept pages, equality, nations, folds, controls and the currency warning's bound.
+ *  72-74. Trade: kept pages, equality, nations, folds, controls and the currency warning's bound; in the panel too (UX12).
  *  75-77. Policy: kept pages, equality and all choices, with a zone caused when needed.
  *  78-80. Policy's held dials, Trade's count-up, and the three screens' hover and tooltip identity.
  *  82-84. Household money: kept pages, pictures, signatures, cells, folds and views.
@@ -89,7 +89,7 @@ import java.util.concurrent.TimeUnit;
  *      with software canvas render targets measured separately, without moving the heap dial.
  * 103. Caused FB2 regressions: buyback resolution, header geometry, bar labels, Partners and Search,
  *      and Government's recurring lines retained after one-off lines fill a parked scope.
- * 104-106. Bank's choice and the central bank's nine pages: kept pages, equality, pictures and reshaping (CBK1).
+ * 104-106. Bank's choice and the central bank's pages: kept pages, equality, pictures and reshaping (CBK1), wide and in the panel.
  * 107. Build's pages wide and their filters, sorts and folds, after every other page (UX7).
  *
  * WHY (FS5): the old header repeated several hundred lines of these methods' premises and labels;
@@ -4280,9 +4280,6 @@ public class KeptCheck {
 
     /* ----- The Bank's choice and the central bank (CBK1) ----- */
 
-    /** The central bank's pages that are longer than the bench's window in this city, so that a player can scroll them (the others fit it). */
-static final List<String> CENTRAL_LONG = List.of("History", "Policy");
-
 /** What the harness calls one of the central bank's pages: its Overview, or "the central bank's Income statement page". */
     static String centralName(String page) {
         return page.equals(KeptBench.centralPages().get(0)) ? "the central bank's " + page : "the central bank's " + page + " page";
@@ -4304,7 +4301,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         };
     }
 
-    /** Sections 104 to 106: the Bank tab's choice of its two banks, and the central bank's nine pages, kept (CBK1). */
+    /** Sections 104 to 106: the Bank tab's choice of its two banks, and the central bank's pages, kept (CBK1). */
     static void central(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== The Bank's choice and the central bank (CBK1) ===");
         // The clock paused, as the Bank's sections have it: a month stepped by hand counts up at any speed, the harder case for a page kept.
@@ -4320,7 +4317,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         pageKeptCaused(g, bench, choicePage, 104);
         pageKeptCaused(g, bench, overview, 104);
 
-        // 105: the choice and each of the nine pages, the kept page against a page built new, and its pixels.
+        // 105: the choice and each of its pages, the kept page against a page built new, and its pixels.
         List<KeptBench.Page> pages = new ArrayList<>();
         pages.add(choicePage);
         for (String chip : chips) pages.add(chip.equals(home) ? overview : fx(() -> bench.central(centralName(chip), chip)));
@@ -4349,6 +4346,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         System.out.println("\n--- 106: a chip of the central bank picked lands at the top of its page ---");
         bankOfferViewportProof();
         List<String> chips = KeptBench.centralPages();
+        // The pages longer than the bench's window in this city, as measured (UX12: a list typed here was of the nine pages as they were laid out).
+        List<String> longer = new ArrayList<>();
         for (String chip : chips) {
             KeptBench.Page page = fx(() -> bench.central(centralName(chip), chip));
             Object[] r = fx(() -> {
@@ -4368,7 +4367,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 bench.passes();
                 // (The scroller keeps the pixel it is at when the content grows or shrinks by a card, so its fraction moves: a reset would be 0.
                 // ASH2: a page that fit its window has no pixel but its top, so when a card lands at its head, as the bank's call for capital
-                // does on every central bank page in the month the bank falls under its minimum, and the page grows past the window, the kept
+                // did on every central bank page until UX12 in the month the bank fell under its minimum, and the page grows past the window, the kept
                 // pixel 0 reads as a fraction of 0. The mirror too: when the cards leave in the month the bank is back over its minimum, a
                 // page that had room comes to fit, and its scroller can stand only at the top (Danzik's bank swings UNDER_MINIMUM <->
                 // REBUILDING m2255-m2260, and the Income statement page goes from 1096 to 469 px; BKH1). Where the page crosses its window's
@@ -4391,9 +4390,10 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             }
             System.out.printf("  %s: %.0f px to scroll; scrolled to %.6f; a month later it stayed: %s (at %.6f, %.0f px to scroll); its own chip: %.2f (the same scroller: %s)%n",
                     page.name(), r[0], r[1], r[2], r[6], r[7], r[4], r[3]);
-            if (CENTRAL_LONG.contains(chip)) {
+            if ((double) r[0] > 0) {
+                longer.add(chip);
                 check(page.name() + " is longer than its window (" + String.format("%.0f", (double) r[0]) + " px to scroll), and its scroller took the player's value (" + r[1] + ")",
-                        (double) r[0] > 0 && (double) r[1] > 0);
+                        (double) r[1] > 0);
             } else {
                 // (The page fits its window: there is no pixel to scroll, but the scroller keeps the value put on it by hand, so the landing is still read on its value.)
                 check(page.name() + " fits its window (" + String.format("%.0f", -(double) r[0]) + " px to spare), and its scroller took the value put on it (" + r[1] + ")", (double) r[1] > 0);
@@ -4405,7 +4405,9 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         }
         // Another page's chip from a scrolled page, the way back to the page left scrolled, the choice and the way in from it: each another scope,
         // on two pages that are longer than their window.
-        final String first = CENTRAL_LONG.get(0), second = CENTRAL_LONG.get(1);
+        check("106 fixture: two of the central bank's pages at least are longer than their window " + longer, longer.size() >= 2);
+        if (longer.size() < 2) return;
+        final String first = longer.get(0), second = longer.get(1);
         KeptBench.Page start = fx(() -> bench.central(centralName(first), first));
         Object[] s = fx(() -> {
             bench.home(start);
@@ -4459,7 +4461,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         try {
             fx(() -> {
                 for (KeptBench b : List.of(on, off)) {
-                    KeptBench.Page page = b.central("held offer income statement", "Income statement");
+                    // UX12: the page that measures the bank's capital, since the central bank's pages carry no card of the commercial bank's.
+                    KeptBench.Page page = b.bank("held offer capital", "page", "Capital & owners", false);
                     b.home(page); b.clock(false, null); b.speed(0); b.showBank(); b.settle();
                 }
                 return null;
@@ -7420,6 +7423,183 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 fx.getRegime() == was && fx.getDealtSinceReprice() == dealtWas && fx.getReservesUsd() == vaultWas);
     }
 
+    /** Trade's pages picked in turn, and the first again. */
+    static List<Choice> tradePicks(List<String> names) {
+        List<Choice> pick = new ArrayList<>();
+        for (String p : names) pick.add(choice(p, tradeOn(p)));
+        pick.add(choice(names.get(0) + " again", tradeOn(names.get(0))));
+        return pick;
+    }
+
+    /** The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). */
+    static final java.util.Set<String> TRADE_FOLDS_IN_PANEL = java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods");
+
+    /** Every page's folds and lines, opened outermost first and closed innermost first; on the wide pages the ones that must add to their page say so. */
+    static List<Choice> tradeFoldWalk(List<String> names, boolean panel) {
+        List<Choice> folds = new ArrayList<>();
+        for (String p : names) {
+            // (The Partners table ranks the nations by what they traded: a month that moves one into or out of it makes its row, and with a few
+            // partners left that is much of the page; its share is printed, and not asserted.)
+            boolean ranked = p.equals(names.get(3));
+            List<String> keys = new ArrayList<>(KeptBench.tradeFolds(p));
+            if (panel) keys.retainAll(TRADE_FOLDS_IN_PANEL);
+            if (panel && keys.isEmpty()) continue;
+            folds.add(new Choice(p + " page", tradeOn(p), false, ranked));
+            for (String key : keys) folds.add(new Choice(p + ": the fold " + key + " opened", tradeFold(key, true), !panel && TRADE_FOLDS_THAT_ADD.contains(key), ranked));
+            List<String> back = new ArrayList<>(keys);
+            Collections.reverse(back);
+            for (String key : back) folds.add(new Choice(p + ": the fold " + key + " closed", tradeFold(key, false), false, ranked));
+        }
+        return folds;
+    }
+
+    /** The Month page on the river and on the steps (and its ledger, wide); What we trade by business and by good. */
+    static List<Choice> tradeToggles(String monthName, String goodsName, boolean panel) {
+        List<Choice> toggles = new ArrayList<>();
+        toggles.add(choice(monthName + " page", tradeOn(monthName)));
+        toggles.add(choice("the river", b -> { b.tradeRiver(true); return null; }));
+        if (!panel) toggles.add(new Choice("the river, the ledger opened", b -> { b.tradeLine("month:ledger", true); return null; }, true));
+        toggles.add(choice("the steps again", b -> { b.tradeRiver(false); return null; }));
+        if (!panel) toggles.add(choice("the ledger closed", tradeFold("month:ledger", false)));
+        toggles.add(choice(goodsName + " page", tradeOn(goodsName)));
+        toggles.add(choice("by business", b -> { b.tradeByBusiness(true); return null; }));
+        toggles.add(choice("by business, every line", tradeFold("goods:all", true)));
+        toggles.add(choice("by good, every line", b -> { b.tradeByBusiness(false); return null; }));
+        toggles.add(choice("by good, the first lines", tradeFold("goods:all", false)));
+        return toggles;
+    }
+
+    /** Partners: the span, the goods, the nations' pages and back to the table. */
+    static List<Choice> tradeTable(String partnersName, List<Integer> partners, List<Good> goods, boolean panel) {
+        List<Choice> table = new ArrayList<>();
+        table.add(choice(partnersName + " page", tradeOn(partnersName)));
+        table.add(choice("the table of the year", b -> { b.tradeSpan(true); return null; }));
+        table.add(choice("the table of the month", b -> { b.tradeSpan(false); return null; }));
+        for (int i = 0; i < Math.min(4, goods.size()); i++) {
+            final Good good = goods.get(i);
+            table.add(choice("the board of " + good, b -> { b.tradeGood(good); return null; }));
+        }
+        table.add(choice("the board, every good open", tradeFold("partners:goods", true)));
+        if (goods.size() > 6) {
+            final Good far = goods.get(goods.size() - 1);
+            table.add(choice("the board of " + far, b -> { b.tradeGood(far); return null; }));
+        }
+        table.add(choice("the board, every good closed", tradeFold("partners:goods", false)));
+        for (int nation : partners) {
+            table.add(choice("nation " + nation + "'s page", tradeNationOn(nation)));
+            if (!panel) {
+                table.add(choice("nation " + nation + ", the rest of its goods", tradeFold(KeptBench.tradeNationFold(nation), true)));
+                table.add(choice("nation " + nation + ", that fold closed", tradeFold(KeptBench.tradeNationFold(nation), false)));
+            }
+            table.add(choice("back to the table", tradeNationOn(0)));
+        }
+        if (partners.size() >= 2) {
+            table.add(choice("nation " + partners.get(0) + "'s page", tradeNationOn(partners.get(0))));
+            table.add(choice("nation " + partners.get(1) + "'s page straight after", tradeNationOn(partners.get(1))));
+            table.add(choice("back to the table", tradeNationOn(0)));
+        }
+        return table;
+    }
+
+    /** The reserves: the exchange's ask, buying and selling, the eight moneys and the mix of the vault, put back at the end. */
+    static List<Choice> tradeVault(Game g, String reservesName) {
+        ForeignAccounts.Mix mix = g.getForeignAccounts().getReserveMix();
+        List<Choice> vault = new ArrayList<>();
+        vault.add(choice(reservesName + " page", tradeOn(reservesName)));
+        vault.add(choice("an ask of 1,000", b -> { b.tradeAsk(1000); return null; }));
+        vault.add(choice("an ask of 100,000", b -> { b.tradeAsk(100_000); return null; }));
+        vault.add(choice("selling", b -> { b.tradeBuying(false); return null; }));
+        vault.add(choice("selling, an ask of 1,000", b -> { b.tradeAsk(1000); return null; }));
+        vault.add(choice("buying again, nothing asked", b -> { b.tradeBuying(true); b.tradeAsk(0); return null; }));
+        vault.add(choice("the chosen mix", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.CHOSEN); return null; }));
+        vault.add(choice("the world's mix", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.WORLD_MIX); return null; }));
+        for (String code : WorldMoneys.EIGHT) {
+            vault.add(choice("buying the " + code + ", an ask of 5,000", b -> { b.tradeBuying(true); b.tradeMoney(code); b.tradeAsk(5000); return null; }));
+            vault.add(choice("selling the " + code + ", an ask of 5,000", b -> { b.tradeBuying(false); b.tradeMoney(code); b.tradeAsk(5000); return null; }));
+        }
+        vault.add(choice("the mix put back, buying with nothing asked", b -> {
+            b.tradeBuying(true);
+            b.tradeMoney(null);
+            b.tradeAsk(0);
+            g.getForeignAccounts().setReserveMix(mix);
+            return null;
+        }));
+        return vault;
+    }
+
+    /**
+     * Sections 55, 57, 72, 74 and 104 to 106 in the panel (UX12): Trade's six pages and a nation's, the Bank and the central bank drawn in their panel
+     * form month after month, reshaped, and drawn wide and back: each redraw equal to a page built new.
+     */
+    static void moneyInThePanel(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== Trade, the Bank and the central bank in the panel (UX12) ===");
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            bench.narrow(true);
+            return null;
+        });
+        try {
+            List<String> names = KeptBench.tradePages();
+            List<Integer> partners = fx(() -> bench.tradePartners(3));
+            List<Good> goods = fx(bench::tradeGoods);
+            check("fixture: there is a nation's page to draw in the panel (" + partners.size() + ")", !partners.isEmpty());
+            List<KeptBench.Page> pages = new ArrayList<>();
+            for (String p : names) pages.add(fx(() -> bench.trade("Trade's " + p + " page in the panel", p)));
+            if (!partners.isEmpty()) pages.add(fx(() -> bench.tradeNation("a nation's page in the panel", partners.get(0))));
+            for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 72);
+
+            KeptBench.Page tab = fx(bench::trade);
+            List<Choice> pick = tradePicks(names);
+            for (String p : names) {
+                pick.add(choice(p + ", wide", b -> { b.tradeOpen(p); b.narrow(false); return null; }));
+                pick.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            }
+            pageReshapedCaused(g, bench, tab, 74, pick);
+            pageReshapedCaused(g, bench, tab, 74, tradeFoldWalk(names, true));
+            pageReshapedCaused(g, bench, tab, 74, tradeToggles(names.get(1), names.get(2), true));
+            List<Choice> table = tradeTable(names.get(3), partners, goods, true);
+            if (!partners.isEmpty()) {
+                table.add(choice("nation " + partners.get(0) + "'s page again", tradeNationOn(partners.get(0))));
+                table.add(choice("...wide", b -> { b.narrow(false); return null; }));
+                table.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+                table.add(choice("back to the table", tradeNationOn(0)));
+            }
+            pageReshapedCaused(g, bench, tab, 74, asActing(table));
+            pageReshapedCaused(g, bench, tab, 74, tradeVault(g, names.get(5)));
+
+            List<KeptBench.Page> bank = new ArrayList<>(List.of(fx(() -> bench.bank("the Bank's Overview in the panel", null, null, false))));
+            for (String p : KeptBench.bankPages()) bank.add(fx(() -> bench.bank("the Bank's " + p + " page in the panel", "pages", p, false)));
+            for (KeptBench.Page p : bank) pageKeptCaused(g, bench, p, 55);
+            List<Choice> books = new ArrayList<>();
+            books.add(choice("the Overview", bankOn(null, false)));
+            for (String p : KeptBench.bankPages()) {
+                books.add(choice(p, bankOn(p, false)));
+                books.add(choice(p + ", wide", b -> { b.narrow(false); return null; }));
+                books.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            }
+            books.add(choice("Profit page", bankOn("Profit", false)));
+            books.add(choice("the waterfall on the last twelve months", b -> { b.bankYear(true); return null; }));
+            books.add(choice("the waterfall on this month again", b -> { b.bankYear(false); return null; }));
+            books.add(choice("the Overview again", bankOn(null, false)));
+            pageReshapedCaused(g, bench, fx(bench::bank), 57, books);
+
+            List<String> chips = KeptBench.centralPages();
+            for (String chip : chips) pageKeptCaused(g, bench, fx(() -> bench.central(centralName(chip) + " in the panel", chip)), 104);
+            List<Choice> sides = new ArrayList<>();
+            sides.add(choice("the choice", bankChoiceOn()));
+            for (String chip : chips) {
+                sides.add(choice(centralName(chip), centralOn(chip)));
+                sides.add(choice(centralName(chip) + ", wide", b -> { b.narrow(false); return null; }));
+                sides.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+            }
+            sides.add(choice("the choice again", bankChoiceOn()));
+            pageReshapedCaused(g, bench, fx(() -> bench.central("the Bank tab's two sides in the panel", null)), 106, sides);
+        } finally {
+            fx(() -> { bench.narrow(false); return null; });
+        }
+    }
+
     /** Sections 72 to 74: Trade & the World kept. */
     static void kp6Trade(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== The Trade tab (KP6) ===");
@@ -7453,90 +7633,18 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
 
         // 74: what reshapes the tab.
         KeptBench.Page tab = fx(bench::trade);
-        List<Choice> pick = new ArrayList<>();
-        for (String p : names) pick.add(choice(p, tradeOn(p)));
-        pick.add(choice(overviewName + " again", tradeOn(overviewName)));
-        pageReshapedCaused(g, bench, tab, 74, pick);
-
-        // Every page's folds and lines, opened outermost first and closed innermost first; the ones that must add to their page say so.
-        List<Choice> folds = new ArrayList<>();
-        for (String p : names) {
-            // (The Partners table ranks the nations by what they traded: a month that moves one into or out of it makes its row, and with a few
-            // partners left that is much of the page; its share is printed, and not asserted.)
-            boolean ranked = p.equals(partnersName);
-            folds.add(new Choice(p + " page", tradeOn(p), false, ranked));
-            List<String> keys = KeptBench.tradeFolds(p);
-            for (String key : keys) folds.add(new Choice(p + ": the fold " + key + " opened", tradeFold(key, true), TRADE_FOLDS_THAT_ADD.contains(key), ranked));
-            List<String> back = new ArrayList<>(keys);
-            Collections.reverse(back);
-            for (String key : back) folds.add(new Choice(p + ": the fold " + key + " closed", tradeFold(key, false), false, ranked));
-        }
-        pageReshapedCaused(g, bench, tab, 74, folds);
+        pageReshapedCaused(g, bench, tab, 74, tradePicks(names));
+        pageReshapedCaused(g, bench, tab, 74, tradeFoldWalk(names, false));
 
         // The Month page on the river and on the steps; What we trade by business and by good.
-        List<Choice> toggles = new ArrayList<>();
-        toggles.add(choice(monthName + " page", tradeOn(monthName)));
-        toggles.add(choice("the river", b -> { b.tradeRiver(true); return null; }));
-        toggles.add(new Choice("the river, the ledger opened", b -> { b.tradeLine("month:ledger", true); return null; }, true));
-        toggles.add(choice("the steps again", b -> { b.tradeRiver(false); return null; }));
-        toggles.add(choice("the ledger closed", tradeFold("month:ledger", false)));
-        toggles.add(choice(goodsName + " page", tradeOn(goodsName)));
-        toggles.add(choice("by business", b -> { b.tradeByBusiness(true); return null; }));
-        toggles.add(choice("by business, every line", tradeFold("goods:all", true)));
-        toggles.add(choice("by good, every line", b -> { b.tradeByBusiness(false); return null; }));
-        toggles.add(choice("by good, the first lines", tradeFold("goods:all", false)));
-        pageReshapedCaused(g, bench, tab, 74, toggles);
+        pageReshapedCaused(g, bench, tab, 74, tradeToggles(monthName, goodsName, false));
 
         // Partners: the span, the goods, the nations' pages and back to the table.
-        List<Choice> table = new ArrayList<>();
-        table.add(choice(partnersName + " page", tradeOn(partnersName)));
-        table.add(choice("the table of the year", b -> { b.tradeSpan(true); return null; }));
-        table.add(choice("the table of the month", b -> { b.tradeSpan(false); return null; }));
-        for (int i = 0; i < Math.min(4, goods.size()); i++) {
-            final Good good = goods.get(i);
-            table.add(choice("the board of " + good, b -> { b.tradeGood(good); return null; }));
-        }
-        table.add(choice("the board, every good open", tradeFold("partners:goods", true)));
-        if (goods.size() > 6) {
-            final Good far = goods.get(goods.size() - 1);
-            table.add(choice("the board of " + far, b -> { b.tradeGood(far); return null; }));
-        }
-        table.add(choice("the board, every good closed", tradeFold("partners:goods", false)));
-        for (int nation : partners) {
-            table.add(choice("nation " + nation + "'s page", tradeNationOn(nation)));
-            table.add(choice("nation " + nation + ", the rest of its goods", tradeFold(KeptBench.tradeNationFold(nation), true)));
-            table.add(choice("nation " + nation + ", that fold closed", tradeFold(KeptBench.tradeNationFold(nation), false)));
-            table.add(choice("back to the table", tradeNationOn(0)));
-        }
-        if (partners.size() >= 2) {
-            table.add(choice("nation " + partners.get(0) + "'s page", tradeNationOn(partners.get(0))));
-            table.add(choice("nation " + partners.get(1) + "'s page straight after", tradeNationOn(partners.get(1))));
-            table.add(choice("back to the table", tradeNationOn(0)));
-        }
         // (The Partners table ranks the nations by what they traded: a month that moves one into or out of it makes its row, and with a few partners left that is much of the page.)
-        pageReshapedCaused(g, bench, tab, 74, asActing(table));
+        pageReshapedCaused(g, bench, tab, 74, asActing(tradeTable(partnersName, partners, goods, false)));
 
         // The reserves: the exchange's ask, buying and selling, the eight moneys and the mix of the vault.
-        List<Choice> vault = new ArrayList<>();
-        vault.add(choice(reservesName + " page", tradeOn(reservesName)));
-        vault.add(choice("an ask of 1,000", b -> { b.tradeAsk(1000); return null; }));
-        vault.add(choice("an ask of 100,000", b -> { b.tradeAsk(100_000); return null; }));
-        vault.add(choice("selling", b -> { b.tradeBuying(false); return null; }));
-        vault.add(choice("selling, an ask of 1,000", b -> { b.tradeAsk(1000); return null; }));
-        vault.add(choice("buying again, nothing asked", b -> { b.tradeBuying(true); b.tradeAsk(0); return null; }));
-        vault.add(choice("the chosen mix", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.CHOSEN); return null; }));
-        vault.add(choice("the world's mix", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.WORLD_MIX); return null; }));
-        for (String code : WorldMoneys.EIGHT) {
-            vault.add(choice("buying the " + code + ", an ask of 5,000", b -> { b.tradeBuying(true); b.tradeMoney(code); b.tradeAsk(5000); return null; }));
-            vault.add(choice("selling the " + code + ", an ask of 5,000", b -> { b.tradeBuying(false); b.tradeMoney(code); b.tradeAsk(5000); return null; }));
-        }
-        vault.add(choice("the mix put back, buying with nothing asked", b -> {
-            b.tradeBuying(true);
-            b.tradeMoney(null);
-            b.tradeAsk(0);
-            g.getForeignAccounts().setReserveMix(mix);
-            return null;
-        }));
+        List<Choice> vault = tradeVault(g, reservesName);
         vault.add(new Choice("the eight over the years opened", tradeFold("reserves:eight", true), true));
         vault.add(choice("the eight over the years closed", tradeFold("reserves:eight", false)));
         pageReshapedCaused(g, bench, tab, 74, vault);
@@ -7911,6 +8019,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         String none, reading0, dragged, kept, differs, dropped, firstHeard;
         boolean sameReading, sameBar, heldPressed, heldStill, heldAfter, same, tray, trayGone, stagedMid, saysDragged, saysHeld, saysCity;
         int heardText, heardStyle, control, arrowsBefore, arrowsDragged, arrowsMid;
+        /** What the thumb's rate would take over the city's, in dollars, each month the thumb was held through (the profit tax's dial alone). */
+        final List<Double> takes = new ArrayList<>();
         double shown, valueNow, thumb, cityAt, cityMid, cityAfter, cityBack, step, min;
         Double stagedAt;
     }
@@ -7974,9 +8084,18 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             r.dragged = KeptBench.readingOf(bar).getText();
             r.arrowsDragged = bench.policyArrows();
             r.saysDragged = says == null || bench.pageSays(says.apply(r.thumb));
-            month(g);
-            bench.showPolicy();
-            bench.passes();
+            // (UX12: the profit tax's card has nothing to say in a month the whole city pays cents of it ($0.19 in one month of this city: both
+            // rates' takes read the same), and KeptCheck's city lands on such a month or not by how many months the sections before it played: the thumb
+            // is held until a month lands in which the thumb's rate takes a dollar more or less than the city's.)
+            do {
+                month(g);
+                bench.showPolicy();
+                bench.passes();
+                if (!"base:profit".equals(key)) break;
+                TaxPolicy live = g.getEconomyManager().getTaxPolicy(), at = live.copy();
+                at.setProfitTaxRate(r.thumb);
+                r.takes.add((PolicyPreview.taxTake(g, at).profitTotal() - PolicyPreview.taxTake(g, live).profitTotal()) * 1000);
+            } while (Math.abs(r.takes.get(r.takes.size() - 1)) < 1 && r.takes.size() < 12);
             r.sameBar = pick.apply(bench.policySliders()) == bar;
             r.kept = KeptBench.readingOf(bar).getText();
             r.shown = KeptBench.shownBy(bar);
@@ -8023,6 +8142,10 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         check("...its value still the thumb's (" + h.valueNow + ")", Math.abs(h.valueNow - h.thumb) < 1e-9);
         check("...the reading the thumb's words (\"" + h.kept + "\", was \"" + h.dragged + "\")", h.kept.equals(h.dragged));
         check("...Ladder.shown() the thumb's value", Math.abs(h.shown - h.thumb) < 1e-9);
+        if (!h.takes.isEmpty()) {
+            System.out.println("  what the thumb's rate takes over the city's, in dollars, each month the thumb was held: " + h.takes);
+            check("fixture: a month in which the two rates' takes are a dollar apart landed on the held thumb (" + h.takes.size() + ")", Math.abs(h.takes.get(h.takes.size() - 1)) >= 1);
+        }
         if (cardEffects) check("...the card's effects drawn at the thumb (" + h.arrowsMid + " moved rows, " + h.arrowsDragged + " while dragged)", h.arrowsMid > 0);
         if (says != null) {
             check("...the line under the dial followed the thumb while it was dragged (it says the held step's words)", h.saysDragged);
@@ -11337,6 +11460,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         screensKP6(g, bench);
         booksInThePanel(g, bench);
         cityInThePanel(g, bench);
+        moneyInThePanel(g, bench);
         screensKP7(g, bench);
         researchFound(g, bench);
         researchFunding(g, bench);

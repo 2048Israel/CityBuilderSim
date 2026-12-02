@@ -293,22 +293,74 @@ current result, not an invented mechanism or a Partners code mend.
 
 ## What is next
 
-Current successor state, 2026-12-02 05:50: the one genuine renamed-label
-KeptCheck and its saved-suite native rejudge are complete, both exit 3 with
-zero NEW. All own jobs have ended. Main 0.9.251 plus records / `76d154f91`
-is merged in the tested working tree; its fast check passes (96-second
-compile, Stale zero firm / 223 soft). The merge and validation records are
-committed/pushed as this whole step, and the orchestrator is mailed
-`SFP1 check done` with its commit.
+Current successor state, 2026-12-02 06:57: final integration is green on main
+`53211b7ee` / 0.9.252 plus records. Fast passes (80-second compile, Stale zero
+firm / 223 soft). Because UX12 changes shared KeptCheck, one post-merge native
+KeptCheck is run: exit 0, 429 seconds, one passed / zero failed. Its genuine
+saved-suite native rejudge also returns 0, zero NEW. AU1 122/122, SFP1 4/4,
+Partners pixels `0 0 0 0 0`; all book comparisons pass. All own jobs have
+ended, and all 808 source hashes and three record hashes retain parity.
 
-Readiness now waits on the orchestrator's revised order, mail
-`20261202-053956-640-orchestrator-684a`: UX12's ALL dry run and gate go first.
-When UX12 ships (estimated 07:15), merge main and run fast, then mail ready.
-If that merge touches none of SFP1's files, no new check is owed. Keep the
-provisional marker until that final integration, then drop it last in its
-own commit and verify it gone on origin. No ensemble or SFP1 dry run.
-Older live states below are historical; the required N3 run is now real
-native evidence, not a relabeling of the earlier saved results.
+The latest go is `20261202-063945-324-orchestrator-07c9`: merge, fast, ready,
+with no new check only if none of our files move. That exception does not
+apply to KeptCheck; its changed fixture is now verified. The integration and
+records are committed/pushed first; the provisional marker is removed last
+in its own commit, verified gone on origin, and readiness is mailed. The
+orchestrator's gate is next. No ensemble, SFP1 dry run or other builder work
+is owed. Older live states below are historical.
+
+### Final UX12 integration, main 0.9.252
+
+UX12 ships as 0.9.252; main `53211b7ee0246d0e7dcad3a54d073c05625223d1`
+includes its records line. The latest go requires merging it and fast before
+ready. Main changes only one of SFP1's six Java files, KeptCheck. Its central
+walk now measures scrollable pages, the held-offer probe moves to commercial
+Capital & owners, trade walks gain vault/door checks, and Money's new panel
+walks substantially change the shared city's timeline. The AU watch, power
+rows/captions, bothForms and its unique N3 label remain intact. Other five
+owned Java files do not move. ★ Run one targeted KeptCheck after this merge,
+not only fast: the changed shared fixture is materially exercised.
+
+Production changes are screen/read/controller composition. SectorStatements'
+bankBalance changes a label with the same FAMILIES figures; numeric writers,
+save paths, month sequence and default numeric trace collection remain
+unchanged. The closed CSV proof extends by source review, not a new numeric
+trace execution. No ensemble is needed. The CLAUDE change updates only its
+interface-file count. No queued N1/N2 mend is made.
+
+Only five generated indexes conflict: dials, harnesses, BuildingManager,
+KeptCheck and the map index. Regenerate them from the merged source; fast
+returns 0 (compile 80 seconds, Stale zero firm / 223 soft). Trim only five
+generated empty-description trailing spaces. The check uses the exact
+uncommitted merge of HEAD `f8f9cb01a` and MERGE_HEAD `53211b7ee`; all source,
+records, index and refs are frozen until its run and saved judge finish.
+
+The sole post-UX12 call starts 06:47:10, native run `check-SFP1.Jh3X4m`.
+Actual snapshot commit `c3be2c6d9d03f3b85d7b99be15a6ad5f1a87a311`, tree
+`33eb16e03ca5f4013259106f8082ecaedb6ae479`, contains all 808 tracked source
+files; remote hashes match, including Kept blob
+`8c296f450ccf31d3d4fc8232918a9fccad7a8d3f`. Native compile passes in ten
+seconds. Kept completes in 429 seconds, exit 0: one passed / zero failed.
+AU1 is 122/122, SFP1 is 4/4, Partners pixels are five zeros. There are no raw
+FAIL lines. The book premise has one piece; the uniquely named panel,
+section 60 and wide comparisons all pass. The FPA1 part matches only its
+single panel label and neither unprefixed/wide label. KBQ1 is absent.
+
+The unchanged native common judge rejudges the genuine new saved suite on
+the box: exit 0, zero NEW. No failure is forced to obtain the earlier expected
+3. All three judge inputs, all 808 after-source hashes and all three record
+hashes retain parity. All caller/judge/launcher jobs end and are reaped,
+and freeze is released. Evidence, original/rejudged suites, control/exclusion
+proof, tree/source manifests, inputs and cleanup are under
+`target/SFP1-evidence/merged-0252/final-kept/`; fast evidence is in the adjacent
+`fast/` folder. Source bytes are unchanged when the merge is committed.
+
+The two reviewed known-red rows remain narrowly scoped historical approvals
+for the still-queued HT1-H premise and FPA1 empty-book ordering. Today's book
+has paper and does not cause the empty-book fault; a shifted played fixture
+is not the caused regression/fix that retires FPA1. Its brief still requires
+that caused empty-book transition and names the new label for retirement.
+These unused approvals do not change today's all-green native verdict.
 
 ### Post-boot main 0.9.251 and completed N3 validation
 
