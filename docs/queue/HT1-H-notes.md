@@ -1161,14 +1161,36 @@ native proceeds credit must match Game's actual issuance caller once.
 The absent-closed-lot fault should then expose the old growth law: the new
 live hit and disappeared old live hit net0. This is still a plan to prove.
 
-Target-only candidate `target/ht1-h/kept-mend-a/proposed.diff` compiles in
-isolated scratch classes, admission78.55%, after an81.75% decline with ZERO
-javac executions. Tracked source stays unmodified for the baseline. Box status
+The first target-only candidate compiles in isolated scratch classes,
+admission78.55%, after an81.75% decline with ZERO javac executions. A later
+new-purchase input reduction (paid/TERM_MONTHS squared rather than paid/4)
+avoids a possible native30% rebalance sale over the setup interval, retaining
+strict survival/fill/ACB guards. This latest `proposed.diff` is UNCOMPILED:
+its fresh compile declined at82.2076%, ZERO javac executions. No inference
+from the older variant's compile is made. Tracked source stays unmodified
+for the baseline. Box status
 reports duplicated AP12/DM5 entries; ★ allow one normal named-wrapper attempt
 so supported selector/flock decides real admission, without manual reservation
 or status workaround. Its old read-only waiter must end first. If it falls
 back and private guard declines, archive ZERO native executions and wait for
-meaningful availability change. No pass, mutant or retirement is claimed.
+meaningful availability change. The one attempt is admitted to the box:
+actualrun HEAD13d169fa6/model62a, compile6s, controller1191783/job1191813/
+session2426; prior waiter1186259/Windows34744/session26672 is terminal with
+ZERO native executions. DM5's gate then PREEMPTS the box child before any
+returned native verdict/log. The fallback at reported80% is privately
+declined: ZERO LOCAL AllChecks-f executions. An admitted judge at79.9546%
+sees only that incomplete suite; its classification is not a law verdict.
+This attempt has an aborted box child, not a completed current baseline or
+zero total native starts. Shared stages/controller are now TERMINAL wrapper1:
+Maps regenerated, Stale0 firm/223 soft. The copied KeptCheck.log predates the
+attempt and is explicitly excluded as stale; all11 current keys are U. All
+helper jobs and waiters are terminal. Handoff and exact freshness/source
+receipts are under `target/ht1-h/kept-mend-a/`; final candidate61a0e9221e3b
+is unapplied/uncompiled, earlier compiled variant4e5a57fc0367 is distinct.
+No per-key counts/heap/native exit can be inferred, no native pass, mutant or
+retirement is claimed. Wait for a supported free-box opportunity/current main,
+then a fresh implementation/proof helper. Root's isolated mutation worktree
+is clean at detachedc960d6b20 with current private env; no fault/code applied.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
