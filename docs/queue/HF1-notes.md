@@ -110,3 +110,30 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - The newcomers' children are placed with their adults: the orphan section holds next to none.
 
 ## Checks
+
+### Each mend red by mutation (each compiled into its own folder ahead of the tree's classes)
+- m1, the out of work outside the build again (`rebuild`'s housed out of work added to the adults at home): AshbourneCheck 4
+  six reds (the households, the doors both months; the adults outside rose by all 400); HouseholdMemoryCheck 8 nine
+  (61.6 no longer fitting, households -92.4, doors +57.6, orphans +4.8 against the twin).
+- m2, Game's children not moved with the broke: DeathRecordCheck 3b two reds (the children who left 0.27 short of their
+  households'; none had children).
+- m3, `placePool()` returning at once: DeathRecordCheck 3c two reds (11.366 orphans over the twin, main's figure to
+  the third place).
+
+### The rows this settles
+- **DRC1** and **ORB1** are settled here, in full: their QUEUE.md rows are this batch's to delete (ship.sh takes out
+  HF1's alone). DeathRecordCheck's pair no longer gives the out of work a year's pay (DRC1's "then the fixture gives
+  that up and reads both towns") and is held to one orphan after the wave as in it (ORB1's "held to one orphan in every
+  month again").
+
+## Calls (★), each taken on its recommendation
+1. ★1 The out of work who live alone stay a household of their own (the `UnemployedHousehold` cells), at the families'
+   one-adult share, so EI, savings and eviction keep their ledger; the rest are their family's. Rec: as built.
+   The other way, every out-of-work adult at a table, would leave nobody to evict.
+2. ★2 The EI of those at a table is put on their tier's row and split by them, not by the row's earners. Rec: as
+   built: exact, and the statement shows it.
+3. ★3 ORB1 with the memory on only, as OX1's and OX2's placements: the bare fresh build keeps its orphans, which its
+   own fixtures read. Rec: as built.
+4. ★4 The young's headship over years not built here: HF2 queued. Rec: queue it; the 1% re-forming stays the pace.
+5. The People screen's households line and RealEstate's count read the counted households; the matrix's own total and
+   average size stay the matrix's. Rec: as built (the brief named those figures).
