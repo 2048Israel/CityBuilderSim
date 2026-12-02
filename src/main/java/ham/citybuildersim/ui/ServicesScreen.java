@@ -357,26 +357,12 @@ final class ServicesScreen {
     }
 
     /**
-     * A system's dot (UX9): the worst row's level, and what the page says that no row lists - Utilities' month that left load
-     * unserved (powerStory()), Safety's crime above Canada's and people caught and not held (CityNeeds.crimeLevel(), notHeldLevel()).
+     * A system's dot: the worst row's verdict, all of it. What the page added to it in UX9 - a month that left load unserved, crime
+     * above Canada's, a person caught and not held - is the rows' own since UX17 (CityNeeds.Need.met()), as the sidebar's circles read.
      */
     int areaLevel(String area, List<CityNeeds.Need> all) {
         CityNeeds.Need worst = areaWorst(area, all);
-        int level = worst == null ? 0 : worst.verdictLevel();
-        switch (area) {
-            case "Utilities": {
-                PowerStory story = powerStory(all);
-                if (story.left()) level = Math.max(level, story.served().level());
-                break;
-            }
-            case "Safety": {
-                Crime crime = ui.game.getCrime();
-                level = Math.max(level, Math.max(CityNeeds.crimeLevel(crime.getRateVsCanada()), CityNeeds.notHeldLevel(crime.getNotHeld())));
-                break;
-            }
-            default: break;
-        }
-        return level;
+        return worst == null ? 0 : worst.verdictLevel();
     }
 
     /**
@@ -421,7 +407,7 @@ final class ServicesScreen {
                         + " -fx-background-radius: " + Palette.RADIUS_TIGHT + ";"
                         + " -fx-border-color: " + (on ? Palette.ACCENT : "transparent") + "; -fx-border-width: 0 0 2 0;");
                 Kept.tip(inside, a.name() + (worst != null && worst.verdictLevel() > 0 ? ": " + worst.label().toLowerCase() + " · " + worst.reading()
-                        : level > 0 ? ": " + areaNotListed(a.name()) : ": nothing near its line")
+                        : ": nothing near its line")
                         + (news ? "\nSomething happened here this month." : ""), 300);
                 Kept.give(inside.onMouseClickedProperty(), e -> open(a.name(), OVERVIEW));
                 return inside;
@@ -578,7 +564,13 @@ final class ServicesScreen {
     /** A share, as Build's rings write it. */
     static String pct(double share) { return BuildScreen.pct(share); }
 
-    /** A row's verdict colour - a served row's the one verdict on what it serves (0.7.41), any other's its level - or the plain figure's where no row judges it. */
+    /** The one verdict on a kind's row (Need.verdictLevel()): 0 with no row of it. */
+    static int verdictOf(List<CityNeeds.Need> all, CityNeeds.Kind kind) {
+        CityNeeds.Need n = need(all, kind, null, null);
+        return n == null ? 0 : n.verdictLevel();
+    }
+
+    /** A row's verdict colour - the one verdict on what it serves (Need.verdictLevel(), UX17), its struck level where it has no share - or the plain figure's where no row judges it. */
     static String tone(CityNeeds.Need n) { return n == null ? Palette.TEXT_HEAD : BuildScreen.verdict(n.verdictLevel()); }
 
     /** The NEEDS YOU row of a kind - for CARE, of a care type; for HIGHER_SCHOOL, of a school - or null. */
@@ -2949,7 +2941,9 @@ final class ServicesScreen {
         for (int i = 0; i < stages.length; i++) {
             EducationType stage = stages[i];
             double[] sd = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.school(stage), java.util.Map.of());
-            String tone = stage == schools.basicBottleneck() ? Palette.WARN : Palette.TEXT_BODY;
+            // UX17: the narrowest stage in its own verdict while it is short, as the ladder above it says; it was amber whatever it served.
+            String tone = stage == schools.basicBottleneck() && basicShort()
+                    ? BuildScreen.servedTone(CityNeeds.verdict(CityNeeds.Kind.BASIC_SCHOOLS, CareType.NONE, schools.getCoverage(stage))) : Palette.TEXT_BODY;
             table.add(gridCell(stage.getLabel(), tone, Palette.SIZE_CAPTION, false), 0, i + 1);
             table.add(gridCell(people(sd[1]), tone, Palette.SIZE_CAPTION, true), 1, i + 1);
             table.add(gridCell(people(built[stage.ordinal()]), tone, Palette.SIZE_CAPTION, true), 2, i + 1);
@@ -3289,23 +3283,19 @@ final class ServicesScreen {
     record PowerStory(CityNeeds.Served served, String words, String note, boolean left, double delivered) { }
 
     PowerStory powerStory(List<CityNeeds.Need> all) {
+        // UX17: the row's own verdict is the smaller of the two (Need.met()), so the circle, the alert and this page are one.
         CityNeeds.Need row = need(all, CityNeeds.Kind.POWER, null, null);
-        CityNeeds.Served peak = met(row);
-        double delivered = ui.game.getServicesManager().getEnergyRatio();
+        CityNeeds.Served shown = met(row);
+        double delivered = row == null ? 1 : row.delivered();
+        if (!(delivered < 1)) return new PowerStory(shown, powerWords(shown, all), powerWords(shown, all), false, 1);
+        CityNeeds.Served peak = CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, CityNeeds.servedShare(row.a(), row.b()));
         String peakWords = powerWords(peak, all);
-        if (!(delivered < 1)) return new PowerStory(peak, peakWords, peakWords, false, 1);
-        CityNeeds.Served shown = CityNeeds.powerDelivered(peak, delivered);
-        String sent = CityNeeds.servedPct(delivered) + " of the month's load delivered";
+        String sent = CityNeeds.servedPct(delivered) + CityNeeds.OF_THE_MONTH;
         boolean byTheMonth = delivered <= peak.share();
         String first = byTheMonth ? shown.words() + " · " + sent : peakWords;
         String other = byTheMonth ? (Double.isFinite(peak.share()) ? CityNeeds.servedPct(peak.share()) + CityNeeds.AT_THE_PEAK_HOUR
                 + (row != null && row.wires() ? CityNeeds.BY_THE_WIRES : "") : null) : sent;
         return new PowerStory(shown, other == null ? first : first + " · " + other, first, true, delivered);
-    }
-
-    /** What a dot says when a system's rows do not: the page's own reason (UX9). */
-    static String areaNotListed(String area) {
-        return "Safety".equals(area) ? "crime above Canada's, or people caught and not held" : "the month left load unserved";
     }
 
     void utilityPage(VBox page, List<CityNeeds.Need> all, List<Event> events) {
@@ -3689,14 +3679,13 @@ final class ServicesScreen {
     List<Kpi> safetyKpis(List<CityNeeds.Need> all) {
         Crime crime = ui.game.getCrime();
         double vs = crime.getRateVsCanada();
-        int notHeld = CityNeeds.notHeldLevel(crime.getNotHeld());
+        // UX17: the two rows' verdicts, which read the crime against Canada's rate and the caught to the whole person (Need.met()).
+        int notHeld = verdictOf(all, CityNeeds.Kind.CELLS);
         String founding = foundingWords();
         List<Kpi> out = new ArrayList<>();
-        // UX9: the crime's colour is the model's own comparison with Canada's rate (CityNeeds.crimeLevel()), not NEEDS YOU's row
-        // alone, which stays green to 1.2 times it.
         out.add(new Kpi("CRIME", people(crime.getRatePer100k()),
                 String.format("a year per 100,000 — %.1fx Canada's", vs),
-                BuildScreen.verdict(CityNeeds.crimeLevel(vs)), "Where the crime comes from",
+                BuildScreen.verdict(verdictOf(all, CityNeeds.Kind.CRIME)), "Where the crime comes from",
                 () -> open("Safety", OVERVIEW), "crimeRate", Money::people));
         out.add(new Kpi("POLICE COVER", pct(crime.getCoverage()),
                 people(policeFigures()[0]) + " officers on shift", Palette.TEXT_HEAD, "The police",
@@ -3786,7 +3775,7 @@ final class ServicesScreen {
         Crime crime = ui.game.getCrime();
         BuildingManager bm = ui.game.getBuildingManager();
         double vs = crime.getRateVsCanada();
-        String tone = BuildScreen.verdict(CityNeeds.crimeLevel(vs));   // UX9: the model's own comparison with Canada's rate
+        String tone = BuildScreen.verdict(verdictOf(all, CityNeeds.Kind.CRIME));
 
         page.getChildren().add(Kept.scope("causes head", () -> sectionHead("WHERE THE CRIME COMES FROM", CAUSES_INFO,
                 hint("police take a share off all of it; only work, homes and money take the reasons away"))));
@@ -3835,7 +3824,7 @@ final class ServicesScreen {
         three.add(Kept.scope("cells", () -> {
             double[] cells = cellFigures();
             // UX9: caught and not held is a warning from one person; with no prison standing there is no bar and one line.
-            int held = CityNeeds.notHeldLevel(crime.getNotHeld());
+            int held = verdictOf(all, CityNeeds.Kind.CELLS);
             VBox c = card(() -> open("Safety", "Prisons"), "The prisons: click for their page.", cardHead(Icons.CELL, "Cells", CAUGHT_INFO, null),
                     Kept.row(8, figure(people(crime.getNotHeld()), 22, held > 0 ? BuildScreen.verdict(held) : Palette.TEXT_HEAD),
                             words("caught, not held", Palette.SIZE_LABEL, Palette.TEXT_LABEL)),
@@ -4755,7 +4744,7 @@ final class ServicesScreen {
         Crime crime = ui.game.getCrime();
         BuildingManager bm = ui.game.getBuildingManager();
         double vs = crime.getRateVsCanada();
-        String tone = BuildScreen.verdict(CityNeeds.crimeLevel(vs));
+        String tone = BuildScreen.verdict(verdictOf(all, CityNeeds.Kind.CRIME));
         page.getChildren().add(Kept.scope("causes head", () -> PanelPieces.heading("WHERE THE CRIME COMES FROM", CAUSES_INFO,
                 "police take a share off all of it; only work, homes and money take the reasons away")));
         page.getChildren().add(Kept.scope("causes", () -> {
@@ -4795,7 +4784,7 @@ final class ServicesScreen {
                     "The prisons: click for their page.", PanelPieces.note(noPrisonWords(), Palette.TEXT_LABEL)));
             double[] cells = cellFigures();
             CityNeeds.Served v = BuildAdvice.shown(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS), all);
-            int level = CityNeeds.notHeldLevel(crime.getNotHeld());
+            int level = verdictOf(all, CityNeeds.Kind.CELLS);
             return PanelPieces.ringRow(PanelPieces.ring(v.arc(), BuildScreen.servedTone(v), CityNeeds.servedPct(v.share())), Icons.CELL, Palette.PEOPLE,
                     "Cells", CAUGHT_INFO, buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS)), () -> open("Safety", "Prisons"),
                     "The prisons: click for their page.",

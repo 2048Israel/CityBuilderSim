@@ -1108,6 +1108,41 @@ There is no provisional ship file or mends claim before the third baseline
 control and its spread verdict. The protected restart window is the next
 external prerequisite; all city simulations have stopped.
 
+### Post-restart integration: main 0.9.251
+
+Windows reports the new boot at 05:01:04; LQ2 resumes at 05:04 and reads
+the orchestrator's instruction to merge main `e7c11341a` (0.9.251,
+UX17 with EIF1 and EDL1). Incoming source merges cleanly. Only generated
+`docs/harnesses.md`, `docs/map/README.md` and `docs/month-order.md` conflict.
+★ Regenerate these from the combined Java source with the owning Maps
+tool. The conflict copies are kept in `target/LQ2-main251-conflicts/`;
+no generated outline is resolved by hand.
+
+The delegated read-only source audit finds no incoming change to the
+luxury study's observer/report/runner/fixture, resource data, LongPlaytest,
+households or sectors. UX17 changes alert/display verdicts; automatic
+construction still reads the unchanged `CityNeeds.biting()` level.
+EIF1 extracts `Unemployment.insuredCapAt()` with exactly the prior
+`max(0, wage) * MAX_INSURABLE_MULTIPLE` arithmetic. EDL1 changes visible
+map-site lookup. There is no LQ2 source-file overlap or economic formula
+change found. This keeps the two immutable matched arms comparable; it
+does not label an old-source experiment a latest-main replay.
+
+Integrated `--fast` is exit 0 (`target/LQ2-main251-merge-fast.*`): compile
+143 seconds, Maps regenerated, Stale 0 firm / 223 soft findings. Captured
+Bash PID 30936 closes; committed memory immediately before launch is
+39.956%, with the per-JVM wrappers still requiring under 80%. All three
+generated conflicts disappear after regeneration. No owning model or
+harness law changes in this integration.
+
+The detached 052 control's full input verifier also exits 0 after boot
+(`target/LQ2-B0-preflight-postboot.txt` in that worktree): original model,
+observer, compiled overlay, dependencies and baked data all match, with
+the existing `proto` overlay present. Completed control outputs are kept.
+The seed-zero baseline is still unstarted while its controller's protected
+window remains closed until 05:30; its original 4,000-month horizon,
+complete checks and four-hour admission/run budget remain intact.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

@@ -2478,7 +2478,7 @@ final class InfrastructureScreen {
         javafx.scene.layout.FlowPane chips = Kept.scope("chips", () -> {
             javafx.scene.layout.FlowPane line = Kept.flow(Palette.GAP_TIGHT, Palette.GAP_TIGHT);
             if (h.shortBy() > 1e-9) {
-                line.getChildren().add(Kept.scope("short", () -> chip(String.format("%,.1f trucks short", h.shortBy()), Palette.WARN)));
+                line.getChildren().add(Kept.scope("short", () -> chip(String.format("%,.1f trucks short", h.shortBy()), haulageShort())));
             }
             if (h.worn() > 1e-9) {
                 line.getChildren().add(Kept.scope("worn", () -> chip(String.format("%,.1f worn out last month", h.worn()), Palette.TEXT_MUTED)));
@@ -2515,6 +2515,12 @@ final class InfrastructureScreen {
         return card;
     }
 
+    /** What short haulage is coloured (UX17): the Freight circle's verdict (ham.citybuildersim.CityNeeds.freight()), amber at least; these two were amber beside a red circle. */
+    private String haulageShort() {
+        ham.citybuildersim.CityNeeds.Need freight = ham.citybuildersim.CityNeeds.freight(ui.game);
+        return BuildScreen.verdict(Math.max(1, freight == null ? 0 : freight.verdictLevel()));
+    }
+
     /** THE BUSINESS: billed against what the rule allows, the diesel, the share of the need its trucks reach, and the door to the books. */
     VBox haulageBusinessCard(ham.citybuildersim.sectors.Freight freight, FreightView.HaulagePage h) {
         VBox card = ServicesScreen.card(cardHead(Icons.COIN, Palette.BUSINESS, "The business", null),
@@ -2522,7 +2528,7 @@ final class InfrastructureScreen {
                         "billed " + money(h.bill()) + " · the rule allows " + money(h.allowed())),
                 words("diesel " + money(h.diesel()) + " a month", Palette.SIZE_LABEL, Palette.TEXT_LABEL),
                 words("its trucks reach " + pct(h.share()) + " of the city leg", Palette.SIZE_LABEL,
-                        h.share() + 1e-9 >= 1 ? Palette.TEXT_LABEL : Palette.WARN));
+                        h.share() + 1e-9 >= 1 ? Palette.TEXT_LABEL : haulageShort()));
         card.getChildren().add(Kept.scope("books", () -> door("its books on Sectors", Palette.BUSINESS,
                 () -> ui.sectorScreen.openSectorBooks(freight, "Income"))));
         return card;
