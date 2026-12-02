@@ -662,6 +662,8 @@ public final class DistrictPlan {
         public boolean combOnly;
         /** A building moved off a run placed as any arrival, at the first place in its band's cells, and not tried first in the cell it stood in (MF1, BUILDINGS MOVE OFF A RUN): PlanCheck's comparison. */
         public boolean moveFirstFit;
+        /** A building a mine took the ground of built again on a resource's field like any arrival, in the way of the mine's next ring, as 0.9.244 placed it (DM5, A MINE'S GROUND LEFT ONCE): PlanCheck's comparison. */
+        public boolean mineMovesToField;
         /** No avenue, no crescent and no curve along a cut (no building kept off the plots their bands reach): every street on the lattice as 0.8.18 laid it (CL4); asPrototype implies it. PlanCheck's comparison, and the fixtures that pin a plan from before the avenues. */
         public boolean latticeOnly;
         /** The hashes, or null for the world's. */
@@ -3166,6 +3168,8 @@ public final class DistrictPlan {
         int nRunHit;
         /** The cell the building being moved off a run stood in, tried first for its new place; -1 for none (placeOne()). */
         int movePrefer = -1;
+        /** Whether the building being placed is one a mine's or a well's ground took the place of: no resource's field is built on for it (placeOne(); DM5). */
+        boolean moveOffField;
         /** The boxes the plan moved off a run and placed again, and those among them with no place, gone on to the next district (DistrictPlan.movedOff, movedOver). */
         int movedOff, movedOver;
 
@@ -3201,6 +3205,14 @@ public final class DistrictPlan {
          * instances, in the order they were placed: the cell each stood in first (movePrefer), then as any arrival; with no place a
          * building goes on to the next district, its pair appended to the overflow log at `month`, the record's (an older month after
          * newer pairs would break the log's order).
+         *
+         * A MINE'S GROUND LEFT ONCE (batch DM5, 2026-12-01). A mine's or a well's ground (the source journal's records, laid by growGround()
+         * just before) moves the boxes it lies across as a run does: they were built on the resource's field last, where nothing else held
+         * them (spec 2.6). Built again on the same field they stood in the way of the mine's next ring, and moved again: in the nightly's
+         * 4,000-month city of 0.9.240, 1,179 buildings had left a mine's ground by m3989 and 198 of them more than once, one four times, and
+         * the thirteen Home Care Services of the nightly's finding went from one ring onto the next. What a mine moves is built again off
+         * the fields, where no mine can take its ground, or goes on to the next district, as the towns on a coalfield are built again
+         * beyond its limits (Morschenich, Keyenberg, Hibbing).
          */
         void moveOff(int month) {
             int n = 0;
@@ -3222,20 +3234,30 @@ public final class DistrictPlan {
                 if (j >= 0) who[j] = id;
             }
             int[] cell = new int[n];
+            boolean[] mined = new boolean[n];
             for (int j = 0; j < n; j++) {
                 if (who[j] < 0) continue;
                 cell[j] = cellOfPlot(placedX[hit[j]], placedY[hit[j]]);
+                mined[j] = !in.mineMovesToField && onMined(hit[j]);
                 vacate(hit[j]);
                 iAt[who[j]] = -1;
             }
             for (int j = 0; j < n; j++) {
                 if (who[j] < 0) continue;
                 movePrefer = cell[j];
+                moveOffField = mined[j];
                 placeInst(who[j], month);
                 movePrefer = -1;
+                moveOffField = false;
                 if (iAt[who[j]] >= 0) movedOff++;
                 else movedOver++;
             }
+        }
+
+        /** Whether placed box k has a plot of a mine's or a well's ground. */
+        boolean onMined(int k) {
+            for (int yy = placedY[k]; yy < placedY[k] + placedH[k]; yy++) for (int xx = placedX[k]; xx < placedX[k] + placedW[k]; xx++) if (site[yy * FRAME + xx] == SITE_MINED) return true;
+            return false;
         }
 
         /* ------------------------------------------------ the growth order (spec 2.4) */
@@ -3703,9 +3725,9 @@ public final class DistrictPlan {
                 if (best >= 0) cellAt = c;
             }
             // FIELDS (spec 2.6): a resource's sites are built on last - by a building nothing else holds, at its turn; in
-            // the band's own cells first, then those it shares.
+            // the band's own cells first, then those it shares. Not by one a mine moved (moveOff(), A MINE'S GROUND LEFT ONCE).
             int nMine = bNMine, nShared = bNShared;
-            for (int m = 0; m < nMine && best < 0; m++) {
+            for (int m = 0; m < nMine && best < 0 && !moveOffField; m++) {
                 int c = mine[m < nMine - nShared ? nShared + m : m - (nMine - nShared)];
                 if (!cellField[c]) continue;
                 best = tryPlace(c, w, h, true);
