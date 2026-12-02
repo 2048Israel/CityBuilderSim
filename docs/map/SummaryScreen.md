@@ -1,6 +1,6 @@
 # SummaryScreen.java - 1,574 lines · 33 methods · 8 constants · interface
 
-`ham/citybuildersim/ui/SummaryScreen.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SummaryScreen.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The left panel's content: the summary and the dashboard - the vitals, the
 > alert block, the six lines that are always worth a glance or the thirteen
@@ -25,7 +25,7 @@
 
 **Uses:** [CityNeeds](CityNeeds.md) (59), [Kept](Kept.md) (48), [Palette](Palette.md) (30), [BuildAdvice](BuildAdvice.md) (11), [ServicesScreen](ServicesScreen.md) (10), [CareType](CareType.md) (9), [BuildScreen](BuildScreen.md) (7), [ForeignAccounts](ForeignAccounts.md) (7), [PolicyScreen](PolicyScreen.md) (5), [Health](Health.md) (5), [LandManager](LandManager.md) (5), [EducationType](EducationType.md) (5), [Crime](Crime.md) (5), [UserInterface](UserInterface.md) (3), [Money](Money.md) (3), [PopulationManager](PopulationManager.md) (3), [PopulationCohorts](PopulationCohorts.md) (3), [Healthcare](Healthcare.md) (3), [WageBand](WageBand.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [EconomyManager](EconomyManager.md) (2), [BuildingManager](BuildingManager.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [LabourMarket](LabourMarket.md) (2), [Currency](Currency.md) (2), [CapitalFlows](CapitalFlows.md) (2), [Pieces](Pieces.md) (1), [FinancesScreen](FinancesScreen.md) (1), [TradeScreen](TradeScreen.md) (1), [Bank](Bank.md) (1)... and 7 more
 
-**Used by (13):** [BankScreen](BankScreen.md), [BuildScreen](BuildScreen.md), [FinancesScreen](FinancesScreen.md), [GovernmentScreen](GovernmentScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [ServicesScreen](ServicesScreen.md), [UserInterface](UserInterface.md)
+**Used by (14):** [BankScreen](BankScreen.md), [BuildScreen](BuildScreen.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [GovernmentScreen](GovernmentScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [ServicesScreen](ServicesScreen.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

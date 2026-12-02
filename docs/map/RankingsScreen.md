@@ -1,6 +1,6 @@
 # RankingsScreen.java - 1,779 lines · 81 methods · 18 constants · interface
 
-`ham/citybuildersim/ui/RankingsScreen.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/RankingsScreen.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The Rankings tab: the active city on a board of the real world's nations and city regions (or of the
 > nations of its own world), measure by measure, in the money and at the prices the player picked, with the
@@ -20,7 +20,7 @@
 > own, Prices open beside them: D2, D3, D5), read off the screen's thread by SavedCities, and the city's rank over the
 > years on its card (D12).
 
-**Uses:** [Palette](Palette.md) (167), [Kept](Kept.md) (124), [Rankings](Rankings.md) (117), [WorldMeasures](WorldMeasures.md) (58), [SavedCities](SavedCities.md) (15), [Money](Money.md) (11), [Pieces](Pieces.md) (11), [CityCalendar](CityCalendar.md) (9), [HistoryScreen](HistoryScreen.md) (9), [Nations](Nations.md) (6), [Icons](Icons.md) (5), [Currency](Currency.md) (3), [UserInterface](UserInterface.md) (2), [Game](Game.md) (2), [GameFiles](GameFiles.md) (1), [GameLog](GameLog.md) (1), [Formats](Formats.md) (1), [CityMeasures](CityMeasures.md) (1)
+**Uses:** [Palette](Palette.md) (167), [Kept](Kept.md) (124), [Rankings](Rankings.md) (117), [WorldMeasures](WorldMeasures.md) (58), [SavedCities](SavedCities.md) (15), [Money](Money.md) (11), [Pieces](Pieces.md) (11), [CityCalendar](CityCalendar.md) (9), [HistoryScreen](HistoryScreen.md) (9), [Nations](Nations.md) (6), [Icons](Icons.md) (5), [Settings](Settings.md) (3), [Currency](Currency.md) (3), [UserInterface](UserInterface.md) (2), [Game](Game.md) (2), [GameFiles](GameFiles.md) (1), [GameLog](GameLog.md) (1), [Formats](Formats.md) (1), [CityMeasures](CityMeasures.md) (1)
 
 **Used by (2):** [KeptBench](KeptBench.md), [UserInterface](UserInterface.md)
 

@@ -1,6 +1,6 @@
 # HousingChoice.java - 485 lines · 35 methods · 13 constants · model
 
-`ham/citybuildersim/HousingChoice.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingChoice.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > A bounded household-cell to dwelling-class allocation, retaining valid leases first.
 > WHY (RES3): size-only packing hid premium vacancy and let an enum's first cell
