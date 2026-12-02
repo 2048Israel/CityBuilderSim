@@ -1,4 +1,4 @@
-# ReadPathCheck.java - 2,577 lines · 19 methods · 0 constants · harnesses
+# ReadPathCheck.java - 2,578 lines · 19 methods · 0 constants · harnesses
 
 `ham/citybuildersim/ReadPathCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -72,7 +72,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 56 | 2522 | **type** `public class ReadPathCheck` | Reading the city must not change the city. |
+| 56 | 2523 | **type** `public class ReadPathCheck` | Reading the city must not change the city. |
 | 62 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 67 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
 | 79 | 195 | `static void bankPrint(Game g, Map<String, Double> into)` | The bank's own fields beside NewGameCheck's (0.7.7): its price is now struck from records it keeps, and a read that struck it again would move the price and nothing in the shared snapshot. |
@@ -85,11 +85,11 @@
 | 2100 | 3 | `static double[] handRelief(double dry)` | A ground by relief given by hand (ET1): of `dry` km2 of dry ground, half flat, three tenths foothill, 15% steep and 5% very steep, and 0.004 km2 of shallow sea (a fiat figure: the fixture's world has no sea) - RELIEF_... |
 | 2112 | 140 | `static void afterALoad(Game g, GameFiles files)` | THE BUILD ADVICE READS SAVED STATE (0.7.51): its new reads - the businesses' growth, the land office's price, the high schools' leavers (not getNewDiplomas(), this month's flow, NaN after a load), the higher schools' ... |
 | 2261 | 64 | `static void onEarth(GameFiles files) throws Exception` | A CITY ON THE REAL EARTH (0.7.121, batch E4): reading its world - the founding card of its own spot, the hover's place and province, the sea's depth (the coast's distance, kept by plot), the founding's problem and rec... |
-| 2333 | 56 | `static void onTheWorldMarket(Path root) throws Exception` | THE WORLD MARKET AND THE TRADE BY PARTNER (WN3): a city on the twelve-nation fixture world file (written beside the saves and named for the length of this section), played through a January, read fifty times over thro... |
-| 2391 | 3 | `static boolean sameFigure(double a, double b)` | Two readings of one figure agree: equal, or both not a number. |
-| 2396 | 55 | `static void readTheWorld(Game g)` | Everything a screen reads of the market, the trade by partner and the band the markets stand at. |
-| 2453 | 18 | `static void exchangePrint(Game g, Map<String, Double> into)` | The exchange's fingerprint (EM2): each company's quote and last trade, the world's short of it and the collateral, who lends it and the month's fees, what the short paid at the dividends; the short's life. |
-| 2473 | 94 | `static void worldPrint(Game g, Map<String, Double> into)` | The world's own fingerprint: the solved year, the prices and scales, the trade by partner's totals, every market's band. |
-| 2568 | 1 | `private static double finiteOrMinusOne(double v)` |  |
-| 2570 | 7 | `static void cleanUp(Path root)` |  |
+| 2333 | 57 | `static void onTheWorldMarket(Path root) throws Exception` | THE WORLD MARKET AND THE TRADE BY PARTNER (WN3): a city on the twelve-nation fixture world file (written beside the saves and named for the length of this section), played through a January, read fifty times over thro... |
+| 2392 | 3 | `static boolean sameFigure(double a, double b)` | Two readings of one figure agree: equal, or both not a number. |
+| 2397 | 55 | `static void readTheWorld(Game g)` | Everything a screen reads of the market, the trade by partner and the band the markets stand at. |
+| 2454 | 18 | `static void exchangePrint(Game g, Map<String, Double> into)` | The exchange's fingerprint (EM2): each company's quote and last trade, the world's short of it and the collateral, who lends it and the month's fees, what the short paid at the dividends; the short's life. |
+| 2474 | 94 | `static void worldPrint(Game g, Map<String, Double> into)` | The world's own fingerprint: the solved year, the prices and scales, the trade by partner's totals, every market's band. |
+| 2569 | 1 | `private static double finiteOrMinusOne(double v)` |  |
+| 2571 | 7 | `static void cleanUp(Path root)` |  |
 

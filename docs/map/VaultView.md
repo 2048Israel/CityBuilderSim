@@ -3,7 +3,7 @@
 `ham/citybuildersim/VaultView.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The vault in eight, and gold (WN6, GD2; docs/studies/spec-nations.md 8, the Trade screen's The reserves with the eight moneys in a table): what the vault holds of
-> each of the eight moneys of the IMF's COFER (WorldMoneys.EIGHT's order) and of gold, the ninth (ForeignAccounts.GOLD, XAU), what each is worth, how each moved
+> each of the eight moneys (WorldMoneys.EIGHT's order) and of gold, the ninth (ForeignAccounts.GOLD, XAU), what each is worth, how each moved
 > against the US$ this month, its central bank's policy rate (gold has none: NaN), and what the city owes in it (gold: nothing, the city's paper is in the eight).
 > A pure model of what a screen draws, built from the game's public getters alone.
 > <p>
@@ -25,7 +25,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 45 | **type** `public record VaultView(List<Row> rows, double worthUsd, double worthD, double dollarsAUsd, double crossUsd...` | The vault in eight, and gold (WN6, GD2; docs/studies/spec-nations.md 8, the Trade screen's The reserves with the eight moneys in a table): what the vault holds of each of the eight moneys of the IMF's COFER (WorldMone... |
+| 22 | 45 | **type** `public record VaultView(List<Row> rows, double worthUsd, double worthD, double dollarsAUsd, double crossUsd...` | The vault in eight, and gold (WN6, GD2; docs/studies/spec-nations.md 8, the Trade screen's The reserves with the eight moneys in a table): what the vault holds of each of the eight moneys (WorldMoneys.EIGHT's order) a... |
 | 26 | 2 | **type** `public record Row(int index, String code, String name, String mark, double held, boolean rated, double usdP...` | One of the nine (the eight, then gold). |
 | 35 | 19 | `public static VaultView of(Game g)` | The vault as the table has it: ForeignAccounts.MONEYS rows, the eight and then gold. |
 | 60 | 6 | `static double move(HistorySave history, String code)` | A money's move against the US$ in the last month: the history's series of its units a US$ (HistorySave.worldRateKey, "fxEUR": a rise is a weaker money), the month before's over this month's, less one - the share more ... |

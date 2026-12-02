@@ -1,4 +1,4 @@
-# InterestAbroadCheck.java - 1,230 lines · 41 methods · 13 constants · harnesses
+# InterestAbroadCheck.java - 1,232 lines · 41 methods · 13 constants · harnesses
 
 `ham/citybuildersim/InterestAbroadCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -105,7 +105,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 1171 | **type** `public class InterestAbroadCheck` | The central banks of the eight moneys the vault holds and the price of money the city reads (batch XR4, interest abroad; spec-exchange-rates 3.8, Jerus's calls 9 and 11): PolicyRates' monthly rate of each bank - the r... |
+| 60 | 1173 | **type** `public class InterestAbroadCheck` | The central banks of the eight moneys the vault holds and the price of money the city reads (batch XR4, interest abroad; spec-exchange-rates 3.8, Jerus's calls 9 and 11): PolicyRates' monthly rate of each bank - the r... |
 | 83 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 89 | 4 | `static void close(String label, double got, double wanted, double tol)` | Two figures that should be one, to a tolerance. |
 | 95 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
@@ -195,7 +195,7 @@
 | 916 | 5 | `static double riskOffAt(double level)` | What a risk-off of this level sends home from a settled hot money at 10,000 GDP. |
 | 922 | 110 | `static void theUnwind()` |  |
 
-### 9. IN A CITY: THE VAULT EARNS, MONEY RUNS HOME, THE AUDIT CLOSES (lines 1033-1230)
+### 9. IN A CITY: THE VAULT EARNS, MONEY RUNS HOME, THE AUDIT CLOSES (lines 1033-1232)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -203,5 +203,5 @@
 | 1061 | 13 | `static double setHotStock(Game g, double stock)` | The city's hot money set by name (CapitalFlows.placeArrivalForTest / setStockForTest, as CurrencyRegimeCheck.placeHotMoney places it) to this stock, and the bank that funds it moved as Game moves it when a month's sto... |
 | 1076 | 6 | `static void calmTheWorld(WorldMoneys w)` | The world calm: its risk-off level put to nothing through its own save array, as a load puts a state back (what the draws left of an earlier one is gone). |
 | 1084 | 11 | `static String playCaptured(Game city)` | One month of a city with what it printed captured. |
-| 1096 | 134 | `static void inACity()` |  |
+| 1096 | 136 | `static void inACity()` |  |
 

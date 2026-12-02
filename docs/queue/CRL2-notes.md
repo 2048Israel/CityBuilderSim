@@ -48,6 +48,13 @@ CRL1-notes section 4. Decisions taken by the builder are marked ★.
   19 explicit failures, no others, batch exit 4. Log kept in the detached `crl2-audit` worktree at
   `target/checks/suite.txt` and `target/CRL2-mutations.txt`. Source audit and log reports are in this
   worktree's `target/audit-report.txt` and `target/fao-proof.txt`.
+- Final model `d48bf810f`: `./batch-check.sh --fast` exit 0 (compile OK, Stale 0 firm), and
+  `./batch-check.sh CreditsCheck` exit 0. The actual jar resources now carry every guarded data entry.
+  Logs: `target/CRL2-final-fast.txt`, `target/CRL2-CreditsCheck.txt` and its `-suite.txt` copy.
+- `sh tools/pick.sh origin/main HEAD`: ALL, 292 harnesses (Bank.java, 57 readers). Review line:
+  `needed - money: Bank.java; saves: +SAVE_FORMAT, +OLDEST_LOADABLE_FORMAT`. Bank's change is a source
+  comment; the reserve policy removal and save ordinal guard still receive the requested stranger's review.
+  No `--pick` run is started for ALL; its full-suite run belongs to the orchestrator-authorized dry run.
 
 ## Implementation and trace
 
