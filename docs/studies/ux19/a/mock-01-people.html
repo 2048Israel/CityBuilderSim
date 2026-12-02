@@ -1,0 +1,82 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 1: People, the young town</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN, on: 'people', showNeeds: true, needsOn: 'Jobs', groundX: 120,
+  alerts: [['ROADS', 'bad', 1], ['POPULATION', 'bad', 1], ['TRADE', 'bad', 1], ['LEAVE', 'bad', 2], ['POLICY', 'warn', 1], ['BANK', 'warn', 1], ['EXCHANGE', 'warn', 1]], alertsLeft: 652 });
+
+const tabs = ptabs([['POPULATION', 'People', '1,888 · ▼ 1', true], ['COIN', 'Household money', 'nobody short']]);
+const band = (ic, n, ages, v, share, col) => r(ic, n, ages, track(share / 0.531, col), v, '', (share * 100).toFixed(1) + '%', col);
+
+const body1 = `
+  ${hero('Living here', '1,888', '▼ 1 this month', 'The city draws <b style="color:#e6edf3">1,858</b>: 30 more live here than it draws, so the town shrinks to meet it.',
+    [['Working age', '1,002', '53%'], ['Households', '496', '2.38 a home'], ['Each 100 working', 'carry 88', ''], ['Live outside a family', '428', '']])}
+
+  <div class="alarms" id="a1">
+    ${alarm('bad', 'BRIEFCASE', '42.2%', 'out of work: 418 with nothing to do', '721 queue for 303 posts that ask no diploma; 169 posts stand empty, wanting a diploma or college', ['Schools', '', 'EDUCATION'])}
+    ${alarm('warn', 'HOMES', '403', 'households doubled up, two to a home', 'no spare home stands and none is on site', ['Build homes', 'build', 'BUILD'])}
+    ${alarm('warn', 'CHILD', '4', 'orphans, fed .93 of a basket', '2 babies and 2 teens, in nobody’s household', ['Who they are', ''])}
+  </div>
+
+  ${grp('POPULATION', 'Who lives here', 'by age · the bar against the adults', rowsT([
+    band('BIRTH', 'Babies', '0–5', '278', .147, PL), band('CHILD', 'Children', '6–12', '236', .125, PL), band('BACKPACK', 'Teens', '13–17', '137', .073, PL),
+    band('BRIEFCASE', 'Adults', '18–69', '1,002', .531, P), band('CANE', 'Seniors', '70–84', '176', .093, '#1f8f86'), band('WHEELCHAIR', 'Elders', '85–120', '60', .032, '#1f8f86')]), P, 'g1')}
+
+  ${grp('ARRIVE', 'This month', seg2(['month', 'year'], 'month'), `
+    ${tiles([['BIRTH', 'Born', '+5', 'babies', '', PL], ['DEATH', 'Died', '−2', 'of age; of typhoid, TB', '', '#9fb0c3'], ['ARRIVE', 'Moved in', '0', 'nobody came', '', '#9fb0c3'],
+             ['LEAVE', 'Moved out', '−3', 'went broke', 'warn', '#e3b341'], ['POPULATION', 'Net', '−1', '1,888 → 1,888', 'sum', '#a9d1ff']])}
+    <div class="chips">${cp('<b>3</b> went broke and left', 'warn')}${cp('nobody moved in: the draw is full')}</div>`, P, 'g2')}
+
+  ${grp('MAGNET', 'Why they come', 'how big a town this good draws', `
+    <div class="rows">
+      ${r('BRIEFCASE', 'Work', 'jobs 742 × 2.12 people · ¾', track(1180 / 1888, P), '1,180', '× rent, crime .97', '', P)}
+      ${r('HOMES', 'Room', 'room for 2,302 · ¼', track(576 / 1888, PL), '576', '× senior care 1.27', '', PL)}
+      ${r('MAGNET', 'The draw', 'against 1,888 living here', track(1858 / 1888, '#2b6f69', 1), '1,858', '30 short of the town', '', '#a9d1ff')}
+    </div>`, P, 'g3')}
+`;
+
+const body2 = `
+  ${grp('HOMES', 'Homes and households', `<span class="link">${icon('PIN', 12, '#5aa9ff')} light the homes on the map</span>${NEW()}`, `
+    ${tiles([['HOMES', 'Homes', '511', 'all lived in'], ['HOUSE_TWO', 'Doubled up', '403', 'two to a home', 'warn', '#e3b341'], ['PLUS', 'Spare', '0', 'none to move to', 'warn', '#e3b341'], ['CRANE', 'On site', '0', 'nothing building']])}
+    <div class="card" style="padding:9px 11px">
+      <div class="row" style="margin-bottom:6px"><span class="small" style="flex:1">496 households: 180 retired, 316 families</span>${lk('every shape, wide')}</div>
+      ${stack([[79, '#1f8f86'], [48, '#2a9d93'], [45, '#36aea4'], [7, '#47bdb3'], [88, PL], [55, '#7fd6ce'], [46, '#6ccbc3'], [38, '#5cc0b8'], [28, '#4fb5ad'], [26, '#45aaa2'], [36, '#3c9f97']], 14)}
+      <div class="chips" style="margin-top:7px">${cp(icon('BIRTH', 12) + '+ baby <b>88</b>')}${cp(icon('CANE', 12) + 'senior alone <b>79</b>')}${cp(icon('STAFF', 12) + 'single adult <b>55</b>')}
+        ${cp('senior couple <b>48</b>')}${cp('+ baby, child <b>46</b>')}${cp('elder alone <b>45</b>')}${cp('+6 more')}</div></div>`, P, 'g4')}
+
+  ${grp('BRIEFCASE', 'Work', 'is there work, and who can do it', `
+    ${tiles([['STAFF', 'Workers', '1,003'], ['BRIEFCASE', 'Posts', '742'], ['TICK', 'In a job', '573'], ['ALERT', 'Unfilled', '169', 'want a diploma', 'warn', '#e3b341'], ['POPULATION', 'Looking', '418', '261 too many', 'bad', '#ff8a80']])}
+    <div class="rows ladder">
+      ${r('', 'No diploma', '', track(303 / 721, P, null, [0, 1, '#3a2a2e']), '303', '721 queue', '<div class="x two">chance 42%<br>pay 0.87×</div>', P)}
+      ${r('', 'Diploma', '', track(252 / 721, P, null, [0, 277 / 721, '#3a2a2e']), '252', '277 queue', '<div class="x two">chance 91%<br>pay 1.36×</div>', P)}
+      ${r('', 'College', '', track(173 / 721, '#e3b341', null, [0, 18 / 721, '#3a2a2e']), '173', '18 queue', '<div class="x two">chance 100%<br>pay 2.97×</div>', P)}
+      ${r('', 'University', '', track(1 / 721, P), '1', '0 queue', '<div class="x two">chance 100%<br>pay 0.77×</div>', P)}
+    </div>
+    ${key([['posts open', P], ['the queue for them', '#3a2a2e'], ['empty for want of the diploma', '#e3b341']])}
+    <div class="chips">${cp('licensed, filled of posts:')}${cp('doctors <b>0 of 8</b>', 'bad')}${cp('lawyers <b>0 of 1</b>', 'bad')}${cp('finance <b>0 of 4</b>', 'bad')}${cp('minimum wage <b>$19.06</b>')}</div>`, P, 'g5')}
+
+  ${grp('FLAG', 'Outside the families', 'nobody’s household, and no wage', `
+    ${tiles([['POPULATION', 'Out of work', '418', '332 on EI · 86 run out', 'bad', '#ff8a80'], ['EDUCATION', 'Students', '0', 'none at college'], ['HOMES', 'No home', '0', 'nobody'],
+             ['CHILD', 'Orphans', '4', '2 babies · 2 teens', 'warn', '#e3b341'], ['CELL', 'In prison', '0', '1 caught, not held']])}
+    <div class="line">${icon('COIN', 15, '#e3b341')}<span style="flex:1">EI paid <b>$3,887</b> this month, $22 a claimant; the premiums, <b>0.00%</b> of wages, cover <b style="color:#e3b341">0%</b> of it</span>${lk('the EI dial')}${NEW()}</div>`, P, 'g6')}
+
+  <div class="fold" id="g7">${icon('HEALTH', 15, P)}<b>Care</b> general 388% · childcare 95% · senior 90% · death 100% <span style="flex:1"></span>${lk('Services › Health')}</div>
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['People'], tabs, body: body1 }) +
+  pane({ x: 652, top: 126, h: 944, path: ['People'], tabs: '', body: body2, float: true, wide: false, id: 'p2', fade: false }) +
+  subcap(652, 103, 'The same page, scrolled down') +
+  note(1228, 112, '<b>1 · The alarms first, each with its way out.</b> The worst three of the town, in its order of harm: the idle (and why: the posts want diplomas), the doubled-up homes, the orphans. Each opens what mends it: Education, Build at Homes, the orphans’ list. A town with none says “Nothing needs you here” in one line.') +
+  note(1228, 260, '<b>2 · One head.</b> The head count, the month’s change and the draw it is moving to; four companions. The seven tiles of today become this and the alarms.') +
+  note(1228, 362, '<b>3 · Every age an icon.</b> The pyramid as six rows, each bar against the adults, children, working age and retired in three shades of the people’s teal.') +
+  note(1228, 462, '<b>4 · The month as five tiles.</b> Born, died, in, out and the net, with why in chips. Month or year stays.') +
+  note(1228, 548, '<b>5 · The draw as three rows.</b> Work and room, each with its multipliers, against the town’s head count: no 9 px formula chips.') +
+  note(1228, 648, '<b>6 · Homes and households.</b> Four tiles and one bar of 496 households by shape, the six largest named; the treemap goes wide. New: light every home on the map.') +
+  note(1228, 750, '<b>7 · Work says why.</b> Open posts against the queue for each rung; the licensed professions’ empty posts red. Out of work and the EI that pays them sit together; new: a link to the EI dial.') +
+  note(1228, 864, '<b>8 · Care is Health’s.</b> Today’s four care cards repeat Services › Health; here one line opens it.') +
+  note(1228, 960, '<b>UX19A mockup 1 · People, recommended (A ★).</b> The young town (slot 1, a copy), July 1909, month 115: where every group has figures. One page in two views: its top, and scrolled.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('#a1', 1); ringAt('.hero', 2); ringAt('#g1', 3); ringAt('#g2', 4); ringAt('#g3', 5); ringAt('#g4', 6); ringAt('#g5', 7); ringAt('#g7', 8); });
+</script></body></html>

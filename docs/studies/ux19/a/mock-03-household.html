@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 3: Household money, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'people', showNeeds: true, needsList: NEEDS_CITY, needsOn: 'Food', groundX: 520, alerts: ALERTS_CITY, alertsLeft: 652 });
+
+const tabs = ptabs([['POPULATION', 'People', '48,409 · ▲ 507'], ['COIN', 'Household money', '59.1% short', true, '#f85149']]);
+const tier = (n, wage, kept, short, sh) => r('', n, wage + ' a wage', track(.38, '#e3b341', 1), kept, 'kept', `<div class="x">${cp(short, sh ? 'bad' : '')}</div>`);
+
+const body1 = `
+  ${hero('Going short', '59.1%', 'ate less than a basket', '24,695 can’t afford one. A full basket costs <b style="color:#ff8a80">$1.53M</b> a month; the commonest household, a single unskilled adult, takes home <b style="color:#e6edf3">$528k</b>.',
+    [['They keep', '37.8%', 'of pay'], ['Rent takes', '24%', 'of pay'], ['Per resident', '$504k', 'a month'], ['In the red', '3 of 82', 'kinds']])}
+
+  ${grp('FOOD', 'Why they go short', '547 not yet measured', `
+    <div class="card" style="padding:10px 12px" id="g1">
+      ${stack([[52.2, '#f85149'], [6.9, '#e3b341'], [40.9, '#3fb950']], 14)}
+      <div style="margin-top:7px">${key([['can’t afford a basket 52.2%', '#f85149'], ['the shelves ran short 6.9%', '#e3b341'], ['ate a basket 40.9%', '#3fb950']])}</div>
+      <div class="row" style="margin-top:9px;gap:6px">${cp('every tier got <b>.38</b> of a basket', 'warn')}${cp('no food voucher reaches them', 'bad')}<span style="flex:1"></span></div>
+      <div class="row" style="margin-top:8px;gap:8px"><span class="go btn">${icon('POLICY', 13, '#9fb0c3')} Food vouchers ›</span><span class="go btn">${icon('SHOPS', 13, '#9fb0c3')} The shops ›</span>
+        <span class="small" style="flex:1;text-align:right">a voucher reaches the first; it cannot fill an empty shelf</span></div></div>`, P)}
+
+  <div class="alarms" id="a1">
+    ${alarm('bad', 'CANE', '$0', 'a pension, a head: the retired run short every month', '5,017 retired households: −$389k a month living alone, −$561k as a couple', ['Pensions', '', 'POLICY'])}
+    ${alarm('warn', 'BRIEFCASE', '3 of 18', 'unskilled kinds end the month in the red', 'every other tier covers its month in money', ['Which', ''])}
+  </div>
+
+  ${grp('STAFF', 'By pay tier: the money and the food', `${seg2(['One household', 'All of them'], 'One household')}`, `<div class="rows" id="g2">
+    <div class="r" style="min-height:20px;padding-top:2px;padding-bottom:2px"><div class="n small">a household</div><div class="b small">the basket it got, against a full one</div><div class="f small">kept</div><div class="x small">kinds short</div></div>
+    ${tier('Unskilled', '$621k', '$310k', '3 of 18', true)}${tier('Skilled', '$962k', '$771k', '0 of 18')}${tier('College', '$2.13M', '$2.35M', '0 of 17')}
+    ${tier('Professional', '$3.67M', '$4.46M', '0 of 15')}${tier('Senior prof.', '$5.06M', '$5.93M', '0 of 1')}${tier('Elite', '$7.84M', '$9.95M', '0 of 13')}</div>
+    <div class="line">${icon('EXPAND', 14, '#5aa9ff')}<span style="flex:1">Every kind by shape, stage and tier: the grid</span>${lk('Open wide')}</div>`, P)}
+
+  ${grp('BANKNOTE', 'The city’s month', 'every household together', `
+    ${stack([[3.62, '#5aa9ff'], [4.92, '#f17cb0'], [6.83, '#2ec4b6'], [0.68, '#a78bfa'], [0.29, '#8b7fd6'], [0.10, '#6b6fb0'], [7.76, '#3fb950']], 14)}
+    <div style="margin-top:2px">${key([['wages <b>$24.1B</b>', '#0b1118'], ['tax $3.62B', '#5aa9ff'], ['rent $4.92B', '#f17cb0'], ['shops $6.83B', '#2ec4b6'], ['fuel, fares, fees', '#a78bfa'], ['saved $7.76B', '#3fb950']])}</div>`, P, 'g3')}
+`;
+
+const body2 = `
+  ${hero('One household’s month', '+$139k', 'left over', '2,474 of them, one person each: 10% of the city’s households, 5.2% of its people',
+    [['Take-home', '$528k', ''], ['A full basket', '$1.53M', '', 'bad']])}
+  ${stack([[93.2, '#5aa9ff'], [212, '#f17cb0'], [27.5, '#a78bfa'], [146, '#2ec4b6'], [139, '#3fb950']], 12)}
+  ${key([['tax', '#5aa9ff'], ['rent', '#f17cb0'], ['fees, fuel, fares', '#a78bfa'], ['the shops', '#2ec4b6'], ['left over', '#3fb950']])}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div>${grp('ARRIVE', 'What comes in', '', st([['one wage', '$621k'], ['wage tax at 15%', '−$93.2k'], ['take-home', '$528k']]))}</div>
+    <div>${grp('LEAVE', 'What the month costs', '', st([['rent', '−$212k'], ['the shopping', '−$146k'], ['fuel to work', '−$17.1k'], ['fares, fees', '−$10.5k'], ['left over', '$139k', 'good']]))}</div></div>
+  ${grp('FOOD', 'The basket, and how it was paid for', '', `
+    ${rows([r('BASKET', 'A full basket', '', track(1, '#f85149'), '$1.53M', '', ''), r('BANKNOTE', 'Take-home', '', track(528 / 1530, '#2ec4b6'), '$528k', '', ''),
+      r('SAFE', 'From savings', '', track(67 / 1530, '#e3b341'), '$67.0k', '', ''), r('COIN', 'Put by', '', track(61.5 / 1530, '#3fb950'), '$61.5k', '', '')])}
+    <div class="small">The basket is three times what the household takes home: it buys what it can and saves the rest.</div>`, P)}
+  <div class="fold">${icon('SAFE', 15, P)}<b>What one of them has</b> put by, owed, shares, abroad <span style="flex:1"></span>${lk('the books')}</div>
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['People', 'Household money'], tabs, body: body1 }) +
+  pane({ x: 652, top: 126, h: 760, path: ['Household money', 'Single adult, unskilled'], tabs: '', body: body2, float: true, wide: false, fade: false, id: 'p2' }) +
+  subcap(652, 103, 'A household picked: its books, one click down') +
+  note(1228, 112, '<b>1 · The head is the hunger, with its reason.</b> 59.1% ate less than a basket; the basket’s price against the commonest take-home says why. Four companions beside it.') +
+  note(1228, 214, '<b>2 · Why they go short, in one bar.</b> Can’t afford it, the shelves ran short, or fed; and the two ways at it: Policy’s food vouchers, Sectors’ shops. Today’s eight-line paragraph of 25 kinds goes.') +
+  note(1228, 334, '<b>3 · The alarms that are money’s.</b> No pension; the unskilled kinds in the red. Each opens its mend.') +
+  note(1228, 420, '<b>4 · Money and food on one row.</b> Each tier’s keep beside the basket it got: the money rises tier by tier, the food stays at .38. Today the money says “all cover their month” 1,700 px above the food that says otherwise.') +
+  note(1228, 556, '<b>5 · The city’s month as one bar</b> from wages to what was saved; the full waterfall goes wide.') +
+  note(1228, 640, '<b>6 · A household’s books beside the page.</b> One click on a tier (or a cell of the wide grid) opens that household: what comes in, what the month costs, and the basket against its take-home.') +
+  note(1228, 960, '<b>UX19A mockup 3 · Household money, recommended (★).</b> The big city (the playtest at month 2,406): where 59.1% go short. The young town has nobody short and draws the same page with “Nobody goes short” in one line.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('.pane .hero', 1); ringAt('#g1', 2); ringAt('#a1', 3); ringAt('#g2', 4); ringAt('#g3', 5); ringAt('#p2', 6, 2); });
+</script></body></html>

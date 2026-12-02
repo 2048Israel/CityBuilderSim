@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 10: Government, Revenue and Spending, the young town</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN, on: 'government', showNeeds: false, groundX: 120,
+  alerts: [['ROADS', 'bad', 1], ['POPULATION', 'bad', 1], ['TRADE', 'bad', 1], ['LEAVE', 'bad', 2], ['POLICY', 'warn', 1], ['BANK', 'warn', 1], ['EXCHANGE', 'warn', 1]], alertsLeft: 652 });
+
+const IN = ['#5aa9ff', '#2f7fd6', '#8cc4ff', '#1f5fa8', '#bcdcff', '#7aa6d6'], OUT = ['#f0883e', '#e3b341', '#f17cb0', '#c9703a', '#d9b26a', '#b98a5e', '#8f7a5a'];
+const dial = (v, on = false) => `<span class="seg2" style="--c:${MO}"><div>${icon('MINUS', 11)}</div><div class="${on ? 'on' : ''}" style="font-family:PlexMono;color:#e6edf3;min-width:62px;text-align:center">${v}</div><div>${icon('PLUS', 11)}</div></span>`;
+const line = (ic, n, ns, v, share, gdp, col, right, max) => `<div class="r">${icon(ic, 15, col)}<div class="n" style="width:112px">${n}${ns ? `<small>${ns}</small>` : ''}</div>
+  <div class="b">${track(share / max, col)}</div><div class="f" style="width:96px">${v}<small style="white-space:nowrap">${(share * 100).toFixed(1)}% · ${gdp} GDP</small></div><div style="flex:none;width:112px;text-align:right">${right}</div></div>`;
+
+const rev = `
+  ${hero('Taken in, this month', '$95.4k', '26.5% of GDP', 'the last twelve months took in <b style="color:#e6edf3">$1.68M</b>, 38.8% of a year’s GDP',
+    [['Largest', 'business', '35.3%'], ['Second', 'remittance', '26.9%']], MO)}
+  ${grp('POLICY', 'Taxes, each with its dial', `${NEW()} a step shows what it would do first`, `<div class="rows" id="g1">
+    ${line('OFFICES', 'Business tax', 'on profit', '$33.7k', .353, '9.36%', IN[0], dial('15.00%', true), .353)}
+    ${line('EXCHANGE', 'Capital gains', 'on what is sold', '$15.3k', .160, '4.25%', IN[2], lk('set it'), .353)}
+    ${line('SHOPS', 'Sales tax', 'at the till', '$9,690', .102, '2.69%', IN[3], dial('15.00%'), .353)}
+    ${line('HOMES', 'Property tax', 'a year, on value', '$6,264', .066, '1.74%', IN[4], dial('1.50%'), .353)}
+    ${line('STAFF', 'Wage tax', 'on pay', '$3,723', .039, '1.03%', IN[5], dial('15.00%'), .353)}</div>
+    <div class="line" id="g2">${icon('SLIDERS', 15, MO)}<span style="flex:1">Every tax at once, or the sectors’ own rates</span>${lk('Policy › Taxes')}</div>`, MO)}
+  ${grp('BANK', 'Not taxes', 'what comes in without a dial here', `<div class="rows">
+    ${line('BANK', 'Central bank', 'its profit, remitted', '$25.6k', .269, '7.12%', IN[1], lk('Bank'), .353)}
+    ${line('UTILITIES', 'Utility income', 'power and water', '$431', .005, '0.12%', '#7aa6d6', lk('Services'), .353)}
+    ${line('HEALTH', 'Healthcare fees', '', '$371', .004, '0.10%', '#7aa6d6', lk('set it'), .353)}
+    ${line('EDUCATION', 'School fees', '', '$297', .003, '0.08%', '#7aa6d6', lk('set it'), .353)}</div>`, MO, 'g3')}
+  <div class="fold" id="g4">${icon('DOWN', 14, '#9fb0c3')}<b>Nothing this month</b> from 14: pension contributions, EI premiums, land sold, transit fares…</div>
+`;
+
+const spend = `
+  ${hero('Paid out, this month', '$77.7k', '21.6% of GDP', 'the last twelve months paid out <b style="color:#ff8a80">$4.0M</b>, 92.5% of a year’s GDP: 2.4 times what came in',
+    [['Interest', '$26.9k', '34.6%'], ['Paid by fees', '4%', 'of care']], MO)}
+  ${alarm('warn', 'CANE', '0%', 'of the pensions paid by contributions', '236 seniors at $24.21 a head: all $5,706 of it from general revenue', ['Pensions', '', 'POLICY'])}
+  ${grp('BANKNOTE', 'Where it goes', '$77.7k', `<div class="rows" id="g5">
+    ${line('BOND', 'Interest', 'on the city’s paper', '$26.9k', .346, '7.48%', OUT[0], lk('Finances'), .346)}
+    ${line('EDUCATION', 'Education', 'fees cover 3%', '$11.1k', .143, '3.09%', OUT[1], lk('set it'), .346)}
+    ${line('FOOD', 'Food assistance', 'vouchers', '$10.6k', .136, '2.94%', OUT[2], lk('set it'), .346)}
+    ${line('WRENCH', 'Repairs', 'what wears out', '$10.4k', .134, '2.89%', OUT[3], lk('Build'), .346)}
+    ${line('HEALTH', 'Healthcare', 'fees cover 4%', '$9,107', .117, '2.53%', OUT[4], lk('set it'), .346)}
+    ${line('CANE', 'Pensions', '236 seniors', '$5,706', .073, '1.59%', OUT[5], lk('set it'), .346)}
+    ${line('BRIEFCASE', 'EI', 'the out of work', '$3,887', .050, '1.08%', OUT[6], lk('set it'), .346)}</div>`, MO)}
+  ${grp('BOND', 'The debt', '<span class="link">every piece, Finances ›</span>', `
+    ${st([['owed, all of it term loans', '$6.55M'], ['coupons this month', '$26.2k'], ['the discount wearing off', '$721'], ['interest on the city’s paper', '$26.9k']])}`, MO, 'g6')}
+  <div class="fold">${icon('DOWN', 14, '#9fb0c3')}<b>Nothing this month</b> from 13: student grants, police and prisons, buildings, transit…</div>
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['Government', 'Revenue'], tabs: ptabs([['GOVERNMENT', 'Overview', '+$34.2k'], ['COIN', 'Revenue', '$95.4k in', true], ['BANKNOTE', 'Spending', '$77.7k out'], ['REPORTS', 'Output', '$4.32M/yr']], MO), body: rev }) +
+  pane({ x: 652, top: 126, h: 944, path: ['Government', 'Spending'], tabs: '', body: spend, float: true, wide: true, fade: false }) +
+  subcap(652, 103, 'Spending, the next tab') +
+  note(1228, 112, '<b>1 · Each tax with its own dial, in the row.</b> The rate in a stepper beside what it brings in, its share and its share of GDP. A step shows what it would do (PolicyPreview’s figures) before it is kept; “Policy › Taxes” keeps every tax at once and the sectors’ own rates. New: today the row says “set it ›” and leaves the page.') +
+  note(1228, 278, '<b>2 · What is not a tax, apart.</b> The central bank’s remittance is the town’s second income: it has no dial here, and opens the Bank.') +
+  note(1228, 380, '<b>3 · Nothing this month, folded.</b> Today the fourteen empty lines are a grey sentence across the page.') +
+  note(1228, 466, '<b>4 · The year says what the month hides.</b> $77.7k paid out this month, but $4.0M over twelve months against $1.68M taken in.') +
+  note(1228, 556, '<b>5 · The alarm that is spending’s own.</b> Pensions paid wholly from revenue, opening Policy’s pensions.') +
+  note(1228, 640, '<b>6 · Every line an icon, a bar in the spending amber and its way to change it:</b> Finances for interest, Build for repairs, “set it” for what Policy holds. Two figures per row, the share of the budget and of GDP, small under the money.') +
+  note(1228, 772, '<b>7 · The debt as a statement</b> that adds up: coupons and the discount make the interest line.') +
+  note(1228, 960, '<b>UX19A mockup 10 · Government’s Revenue and Spending (A ★).</b> The young town, July 1909, month 115: its four tax dials in their rows, and spending at 2.4 times its revenue over the year.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('#g1', 1); ringAt('#g3', 2); ringAt('#g4', 3); ringAt('.pane.float .hero', 4); ringAt('.pane.float .alarm', 5); ringAt('#g5', 6); ringAt('#g6', 7); });
+</script></body></html>

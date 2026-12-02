@@ -1,0 +1,140 @@
+/* UX19A's own pieces over UX1's kit (lib/frame.css): the redone People, Services and Government pages.
+   Everything here is the mockup's drawing of a page in the 560 px panel; nothing is the game's code. */
+
+/* ----- a panel anywhere: the main one beside the rail, or a sub-page drawn beside it for the picture ----- */
+.pane { position: absolute; top: var(--strip); width: 560px; background: rgba(16, 25, 36, .975); border-right: 1px solid var(--edge);
+  box-shadow: 8px 0 24px rgba(0,0,0,.35); z-index: 16; display: flex; flex-direction: column; overflow: hidden; }
+.pane.float { top: 64px; border: 1px solid var(--control-edge); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.pane .body { flex: 1; overflow: hidden; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+.pane .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(transparent, rgba(16,25,36,.98)); pointer-events: none; }
+.caption { position: absolute; z-index: 40; font-size: 12px; font-weight: 700; color: #f4f1e8; letter-spacing: .02em;
+  text-shadow: 0 1px 3px #000; }
+
+/* ----- the page's tabs: an icon and a word each, the open one lit in the area's colour ----- */
+.ptabs { display: flex; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--edge); flex: none; }
+.ptab { flex: 1; height: 50px; border-radius: 9px; background: var(--control); border: 1px solid var(--control-edge); display: flex;
+  align-items: center; gap: 9px; padding: 0 10px; position: relative; }
+.ptab .w { font-size: 12.5px; font-weight: 600; line-height: 1.15; }
+.ptab .w small { display: block; font-family: PlexMono; font-size: 10.5px; font-weight: 400; color: var(--soft); }
+.ptab.on { background: #1d3040; border-color: var(--c, var(--people)); box-shadow: inset 0 -2px 0 var(--c, var(--people)); }
+.ptab .flag { position: absolute; right: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; }
+.stabs { display: flex; gap: 2px; padding: 4px 12px 0; border-bottom: 1px solid var(--edge); flex: none; }
+.stabs div { padding: 6px 9px 7px; font-size: 12px; color: var(--soft); border-bottom: 2px solid transparent; display: flex; gap: 5px; align-items: center; }
+.stabs div.on { color: var(--text); border-bottom-color: var(--c, var(--people)); }
+.stabs .d { width: 6px; height: 6px; border-radius: 50%; }
+
+/* ----- the head: the one figure the page is about, big, and its few companions ----- */
+.hero { display: flex; gap: 14px; align-items: stretch; background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 11px 13px; }
+.hero .main { flex: 1.25; min-width: 0; }
+.hero .k { font-size: 10px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: var(--c, var(--people)); }
+.hero .big { font-family: PlexMono; font-size: 30px; font-weight: 500; line-height: 1.1; margin: 2px 0 1px; }
+.hero .big small { font-family: Plex; font-size: 12px; color: var(--soft); font-weight: 400; margin-left: 6px; }
+.hero .s { font-size: 11.5px; color: var(--soft); line-height: 1.35; }
+.hero .side { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; border-left: 1px solid var(--edge); padding-left: 12px; align-content: center; }
+.hero .side .k { color: var(--soft); font-size: 9.5px; }
+.hero .side .v { font-family: PlexMono; font-size: 14.5px; font-weight: 500; }
+.hero .side .v small { font-family: Plex; font-size: 10.5px; color: var(--spent); margin-left: 4px; font-weight: 400; }
+
+/* ----- an alarm: red or amber, an icon, the figure, one line, one action; first in the page, where the eye lands ----- */
+.alarms { display: flex; flex-direction: column; gap: 6px; }
+.alarm { display: flex; align-items: center; gap: 11px; border-radius: 9px; padding: 8px 11px; border: 1px solid; }
+.alarm.bad { background: #2a1719; border-color: #7d2a2a; }
+.alarm.warn { background: #2a2414; border-color: #6e5a1e; }
+.alarm.info { background: #14263a; border-color: #2b4f78; }
+.alarm .ic { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+.alarm.bad .ic { background: #4a1f22; } .alarm.warn .ic { background: #463a17; } .alarm.info .ic { background: #1d3a5a; }
+.alarm .t { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.3; }
+.alarm .t b { font-family: PlexMono; font-weight: 600; font-size: 14px; margin-right: 4px; }
+.alarm.bad .t b { color: #ff8a80; } .alarm.warn .t b { color: var(--warn); } .alarm.info .t b { color: var(--money-light); }
+.alarm .t small { display: block; color: var(--soft); font-size: 11px; }
+.alarm .go { flex: none; height: 26px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--control-edge); background: var(--control);
+  font-size: 11.5px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.alarm .go.build { border-color: var(--building); color: var(--building-light); }
+.ok { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--soft); padding: 2px 2px; }
+
+/* ----- a group: an icon and a title, its aside at the right, then its card ----- */
+.grp { display: flex; flex-direction: column; gap: 7px; }
+.gh { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: var(--text); }
+.gh .gi { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: color-mix(in srgb, var(--c, var(--people)) 18%, transparent); }
+.gh .a { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--spent); font-size: 11px; display: flex; gap: 8px; align-items: center; }
+.gh .a .link { color: var(--accent); }
+.fold { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 9px; background: var(--raised); border: 1px solid var(--edge); font-size: 12px; color: var(--soft); }
+.fold b { color: var(--text); font-weight: 600; }
+
+/* ----- tiles: an icon over a figure and a word, in a row ----- */
+.tiles4 { display: grid; gap: 6px; }
+.tl { background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 8px 9px; display: flex; flex-direction: column; gap: 2px; position: relative; min-width: 0; }
+.tl .top { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--soft); white-space: nowrap; }
+.tl .v { font-family: PlexMono; font-size: 17px; font-weight: 500; line-height: 1.15; }
+.tl .s { font-size: 10.5px; color: var(--spent); line-height: 1.25; }
+.tl.sum { background: #14263a; border-color: #2b4f78; }
+.tl.bad { border-color: #7d2a2a; } .tl.warn { border-color: #6e5a1e; }
+.tl.on { border-color: var(--c, var(--people)); box-shadow: inset 0 0 0 1px var(--c, var(--people)); }
+
+/* ----- rows: an icon, a name, a bar, a figure; for lists of a few ----- */
+.rows { background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 4px 0; }
+.r { display: flex; align-items: center; gap: 9px; padding: 5px 11px; min-height: 30px; }
+.r + .r { border-top: 1px solid #1c2a3b; }
+.r .n { width: 128px; flex: none; font-size: 12px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r .n small { display: block; font-size: 10px; color: var(--spent); font-family: PlexMono; }
+.r .b { flex: 1; min-width: 0; }
+.r .f { width: 82px; text-align: right; font-family: PlexMono; font-size: 12.5px; font-weight: 500; flex: none; }
+.r .f small { display: block; font-size: 10px; color: var(--spent); font-weight: 400; }
+.r .x { flex: none; font-size: 10.5px; color: var(--soft); width: 64px; text-align: right; }
+.track { height: 8px; border-radius: 4px; background: #22324a; position: relative; overflow: visible; }
+.track > i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.track > .mk { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #e6edf3; border-radius: 1px; }
+.stack { height: 12px; border-radius: 5px; display: flex; overflow: hidden; gap: 2px; background: #22324a; }
+.stack > i { display: block; height: 100%; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 10.5px; color: var(--soft); }
+.key span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+
+/* ----- chips and the build action, drawn one way everywhere ----- */
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.cp { height: 22px; padding: 0 8px; border-radius: 11px; background: var(--control); border: 1px solid var(--control-edge); font-size: 11px;
+  display: inline-flex; align-items: center; gap: 5px; color: var(--soft); white-space: nowrap; }
+.cp b { font-family: PlexMono; color: var(--text); font-weight: 500; }
+.cp.bad { background: #2a1719; border-color: #7d2a2a; color: #ffb4ab; } .cp.warn { background: #2a2414; border-color: #6e5a1e; color: #f0d68a; }
+.cp.good { background: #142a1c; border-color: #2b6a3a; color: #9be9a8; }
+.cp.on { background: #1d3040; border-color: var(--c, var(--people)); color: var(--text); }
+.bfi { height: 26px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--building); color: var(--building-light); font-size: 11.5px;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; background: rgba(241,124,176,.07); flex: none; }
+.bfi small { color: #c98aa8; font-family: PlexMono; font-size: 10.5px; }
+.lk { color: var(--accent); font-size: 11.5px; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.seg2 { display: inline-flex; border: 1px solid var(--control-edge); border-radius: 7px; overflow: hidden; }
+.seg2 div { padding: 3px 9px; font-size: 11px; color: var(--soft); background: var(--control); }
+.seg2 div.on { background: #1d3040; color: var(--text); box-shadow: inset 0 -2px 0 var(--c, var(--people)); }
+
+/* ----- a service card: its ring, its icon and name, the one line, the bar, the action ----- */
+.svc { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 9px 11px; display: flex; gap: 11px; align-items: center; }
+.svc.bad { border-color: #7d2a2a; background: linear-gradient(90deg, #2a1719, var(--raised) 55%); }
+.svc.warn { border-color: #6e5a1e; background: linear-gradient(90deg, #2a2414, var(--raised) 55%); }
+.svc.on { border-color: var(--c, var(--people)); box-shadow: inset 0 0 0 1px var(--c, var(--people)); }
+.svc .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.svc .nm { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.svc .ln { font-size: 11.5px; color: var(--soft); line-height: 1.3; }
+.svc .ln b { font-family: PlexMono; color: var(--text); font-weight: 500; }
+.svc .rt { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+
+/* ----- a small statement: label, figure, and the total ruled off ----- */
+.st { background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 6px 12px; }
+.st .l { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; font-size: 12px; }
+.st .l span:first-child { flex: 1; color: var(--soft); }
+.st .l .m { font-family: PlexMono; font-weight: 500; }
+.st .l.tot { border-top: 1px solid var(--control-edge); margin-top: 3px; padding-top: 6px; font-weight: 600; }
+.st .l.tot span:first-child { color: var(--text); }
+
+/* ----- the mockup's own: a band naming a drawn sub-page ----- */
+.subcap { position: absolute; z-index: 41; background: #f4f1e8; color: #14181d; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 5px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.newtag { display: inline-block; background: #ffe08a; color: #14181d; font-size: 9.5px; font-weight: 700; border-radius: 4px; padding: 0 4px; margin-left: 4px; letter-spacing: .03em; vertical-align: 1px; }
+
+/* ----- tight rows: one line each, the small words inline ----- */
+.rows.tight .r { min-height: 25px; padding: 2px 11px; }
+.rows.tight .r .n small { display: inline; margin-left: 6px; }
+.rows.tight .r .f small { display: none; }
+.r .x.two { line-height: 1.2; font-size: 10px; width: 76px; }
+.line { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--soft); background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 7px 11px; }
+.line b { color: var(--text); font-family: PlexMono; font-weight: 500; }
+.rows.ladder .r .n { width: 84px; }
+.rows.ladder .r .x.two { width: 70px; }
