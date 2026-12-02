@@ -569,6 +569,18 @@ fixture is rerun before that route is mended; no normative red is claimed
 from its invalid predecessor. ★ Reuse the existing quote's prospective
 HAND routing against projected keys, without mutating the actual queue.
 
+The corrected fixture then proves that defect before the route change:
+`clock-reader-routing-red-*` compiles in 86 seconds and exits 4 with three
+normative failures and zero failed fixture premises. School really opens
+at 111; an empty Wind batch first opens at 258 and last at 406, against
+the prospective reader's 207.731078699095 and 415.462157398189. With two
+old plus two new Wind units, the first opens at 258, the first new unit
+at 553 and the last at 701; the existing-site and independent legacy
+readers agree. All eight catalogue FIRST/LAST laws stay green. The
+native child is admitted at 79.607% committed, and this call ends normally
+before the narrow prospective-route mend begins. HEAD, exact source patch
+and source hashes are retained beside its output.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
