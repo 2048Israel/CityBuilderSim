@@ -1320,6 +1320,50 @@ edits. All helper and integration jobs end. Because AP12 changes scoped
 read reuse, repeat the bounded passive OFF/ON byte proof on this merged
 model before the ensemble, with the temporary wrapper removed afterward.
 
+The repeated AP12 passive proof passes both full temporary named calls,
+OFF then ON, on production model `6cb91a184`. Compile is 80 and eight
+seconds, with immediately preceding memory 42.2431% and 41.1249%. Each
+retains 23 scored/audited rows for literal m2–24 and 23 before/23 after
+calls to the previous observer; its identity is restored. ON adds the
+single unplayed m1 row with explicitly unavailable audit and exactly 46
+water phase rows (before m1–23, after m2–24). Scored CSV and retirement
+streams are **byte-identical**, `Files.mismatch == -1`, with SHA-256
+`a5ede84eea4aa5773f469227d4ec6815b07e8423670227c5721abb89899138c6` and
+`f0730856909944bf3a0dec4e8622ab59ab5edc83884199b1ed7bdcdc266b04cc`.
+No normalization is used for these data comparisons. The raw ON streams,
+sidecars and full proof logs are archived as `target/sw3/ap12-passive-on/`;
+OFF CSV/events are `target/sw3/ap12-passive-off.csv*`, with logs/source/head
+records in `ap12-passive-{off,on}*`. The series is
+`target/checks/initial-telemetry/final-ap12-6cb91a184-20261202/`.
+
+Both jobs end normally. The registry backup is restored hash-exactly;
+temporary source/map are deleted, generated-doc changes are archived and
+restored, and no temporary source or registered harness remains. The
+post-cleanup fast check passes, compile 78 seconds, Stale zero firm/223
+soft, admitted at 39.5584%; output/source/head records are
+`target/sw3/ap12-final-fast*`. The tree is clean. This bounded observability
+proof does not substitute for the requested 80.
+
+Main's subsequent records/study commits through `b4002327a` are merged in
+`d8e7c98d7`. The source/resource/tool/build diff from `75302b9c3` is empty:
+only queue records and UX19 study assets change, so the runtime/proof
+evidence above remains applicable. No main model change is silently
+treated as a documentation-only merge.
+
+The records-merge fast check also exits 0, compile 13 seconds, maps
+regenerated, zero firm/223 soft Stale findings, admitted at 47.3763%.
+Its artifact is `target/sw3/ap12-prepared-records-fast*`. The ship-file
+validator exits 0 without a new exemption. Current-records scratch
+publication places SW5–SW7 at 133–135 before `### UI` at 137
+(`target/sw3/queued-preview-ap12-prepared.md`); no publisher-owned file
+is written. Pick remains ALL 293, BuildingManager 141 readers, review
+line `not needed - no money, saves or threading in the diff`.
+All helper and parent jobs have ended, all temporary proof source and
+registry changes are removed, and only Main inheritance and validation
+records follow the accepted `62bcd6ecc` own-code review. The prepared
+branch is pushed with its provisional marker. The 80 still waits for
+the orchestrator's explicit box go; no ensemble or dry run has started.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
