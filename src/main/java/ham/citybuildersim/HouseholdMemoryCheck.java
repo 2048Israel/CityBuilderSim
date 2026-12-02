@@ -216,8 +216,8 @@ public class HouseholdMemoryCheck {
         System.out.printf("   the established's kept households drew %,.2f children of the young's; the young's builder offered them %,.2f%n",
                 drawn, offered);
         // ORB1: the young's builder places its pool's children first while its adults last (FamilyModel.placePool()), and in this month
-        // they last, so it offers the established none (printed above); the offer itself is HouseholdStageCheck's (its section on
-        // FamilyModel.offerChildren()), and the law below builds it whatever it is.
+        // they last, so it offers the established none (printed above); the offer itself is HouseholdStageCheck's (the children the
+        // young cannot place are the established's: a city with no young adults), and the law below builds it whatever it is.
         assertTrue("fixture: and the established's kept households drew on the young's children", drawn > 0);
         double usedSeniors = 0;
         for (FamilyStructure s : FamilyStructure.values()) {

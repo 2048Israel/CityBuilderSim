@@ -1,4 +1,4 @@
-# EducationCheck.java - 1,946 lines · 20 methods · 28 constants · harnesses
+# EducationCheck.java - 1,951 lines · 20 methods · 28 constants · harnesses
 
 `ham/citybuildersim/EducationCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -84,9 +84,9 @@
 | 984 | · 12. THE QUEUE FOR A JOB INCLUDES THE OVERQUALIFIED |
 | 999 | · 13. THE GRANT IS A MENU |
 | 1203 | · 14. THE LOAN'S RATE |
-| 1364 | · 15. THE PRICE OF A PLACE |
-| 1526 | · 16. ALL THREE SURVIVE A SAVE |
-| 1596 | · 17. A PRICE PER SCHOOL (0.7.6) |
+| 1369 | · 15. THE PRICE OF A PLACE |
+| 1531 | · 16. ALL THREE SURVIVE A SAVE |
+| 1601 | · 17. A PRICE PER SCHOOL (0.7.6) |
 
 ## Constants
 
@@ -115,11 +115,11 @@
 | 274 | `EducationCheck.WAIT_POOL_SHARE` | `.5` | The diploma band the wait's town is set to, as a share of its workforce (FS16): a university's pool wide enough that its first month's intake is well over the ten students the section asks for. |
 | 279 | `EducationCheck.PRICE_TOWN_WORKFORCE` | `4_000` | The workforce of the hand-fed poor town the price section reads (FS16): large enough that its pool of diploma-holders is hundreds. |
 | 282 | `EducationCheck.PRICE_TOWN_DIPLOMAS` | `1_500` | The diploma-holders of the hand-fed poor town (FS16): three times its 500 diploma posts, so the diploma wage is a surplus's and sits near the table the fees were struck against. |
-| 1718 | `EducationCheck.QUEUE_WORKFORCE` | `4_000` | The workforce of the qualification-queue markets (HT1-H), held fixed while surplus unskilled workers become university graduates. |
-| 1721 | `EducationCheck.QUEUE_COLLEGE_HEADS` | `500` | The college holders in both qualification-queue markets (HT1-H), fewer than the college posts so their own-band reading is open. |
-| 1724 | `EducationCheck.QUEUE_COLLEGE_POSTS` | `1_000` | The ungated college posts in both qualification-queue markets (HT1-H), well below the queue once surplus graduates compete for them. |
-| 1727 | `EducationCheck.QUEUE_UNIVERSITY_POSTS` | `100` | The ungated university posts in both qualification-queue markets (HT1-H), few enough to leave most of the surplus graduates competing below. |
-| 1730 | `EducationCheck.QUEUE_UNIVERSITY_HEADS` | `2_000` | The university graduates in the surplus qualification market (HT1-H), leaving enough below their level to separate the two readings by over .15. |
+| 1723 | `EducationCheck.QUEUE_WORKFORCE` | `4_000` | The workforce of the qualification-queue markets (HT1-H), held fixed while surplus unskilled workers become university graduates. |
+| 1726 | `EducationCheck.QUEUE_COLLEGE_HEADS` | `500` | The college holders in both qualification-queue markets (HT1-H), fewer than the college posts so their own-band reading is open. |
+| 1729 | `EducationCheck.QUEUE_COLLEGE_POSTS` | `1_000` | The ungated college posts in both qualification-queue markets (HT1-H), well below the queue once surplus graduates compete for them. |
+| 1732 | `EducationCheck.QUEUE_UNIVERSITY_POSTS` | `100` | The ungated university posts in both qualification-queue markets (HT1-H), few enough to leave most of the surplus graduates competing below. |
+| 1735 | `EducationCheck.QUEUE_UNIVERSITY_HEADS` | `2_000` | The university graduates in the surplus qualification market (HT1-H), leaving enough below their level to separate the two readings by over .15. |
 
 ## Fields (state)
 
@@ -131,7 +131,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 1880 | **type** `public class EducationCheck` | Verifies the schools: who gets taught, who is allowed to practise, and what it costs. |
+| 67 | 1885 | **type** `public class EducationCheck` | Verifies the schools: who gets taught, who is allowed to practise, and what it costs. |
 | 75 | 4 | `static void quietly(Runnable work)` |  |
 | 80 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 85 | 6 | `static BuildingsTemplate t(Game g, String name)` |  |
@@ -145,11 +145,11 @@
 | 259 | 7 | `static boolean seeded(Game g, EducationType type, double students, int monthsLeft)` | Students put into a course and into the town's books (FS16): finishing()'s cohort, and then the population manager told who is out of the supply (Education.getStudying()) and the families who the students are (setSeek... |
 | 285 | 7 | `static double[] priceTownHeads()` | The skilled heads of the hand-fed poor town (FS16): PRICE_TOWN_DIPLOMAS diploma-holders and a few above them. |
 | 294 | 11 | `static long[] priceTownPosts()` | The posts of the hand-fed poor town (FS16): 500 for the diploma-holders, and a few labouring and graduate ones. |
-| 306 | 1410 | `public static void main(String[] args) throws Exception` |  |
-| 1733 | 43 | `static void qualificationQueue()` | HT1-H: a queue caused by qualified surplus workers, with the less-qualified surplus beside it as a control. |
-| 1778 | 88 | `static void afterCostReturns()` | WG3: fee and stage changes must reach actual intake through the original curve. |
-| 1868 | 40 | `static void afterCostBinding() throws Exception` | WG3's actual Game binding, through construction, a month and a load, using scratch saves only. |
-| 1909 | 21 | `static void assertStudyBinding(Game game, String path)` |  |
-| 1932 | 6 | `static double journalLine(Game g, String label)` | Last month's journal line by its label, or NaN for none. |
-| 1939 | 7 | `static void cleanUp(Path root)` |  |
+| 306 | 1415 | `public static void main(String[] args) throws Exception` |  |
+| 1738 | 43 | `static void qualificationQueue()` | HT1-H: a queue caused by qualified surplus workers, with the less-qualified surplus beside it as a control. |
+| 1783 | 88 | `static void afterCostReturns()` | WG3: fee and stage changes must reach actual intake through the original curve. |
+| 1873 | 40 | `static void afterCostBinding() throws Exception` | WG3's actual Game binding, through construction, a month and a load, using scratch saves only. |
+| 1914 | 21 | `static void assertStudyBinding(Game game, String path)` |  |
+| 1937 | 6 | `static double journalLine(Game g, String label)` | Last month's journal line by its label, or NaN for none. |
+| 1944 | 7 | `static void cleanUp(Path root)` |  |
 

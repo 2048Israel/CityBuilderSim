@@ -375,16 +375,16 @@ public class DeathRecordCheck {
         return city;
     }
 
-    /**
-     * Every person of the pyramid's working and younger bands is somewhere: in a household of the families, in the orphan section, with an
-     * adult outside the families, or (an adult) outside them or unhoused. Returns the largest gap over the bands, which is zero.
-     */
     /** How far the households of adults alone kept from every adult the families left them, up to what they need, the adults who took in the children left over aside (ORB1). */
     static double aloneKeptShort(FamilyModel f) {
         return Math.abs(f.getLastAloneAdultsKept() + f.getLastAloneAdultsTakingIn()
                 - Math.min(f.getLastAloneAdultsNeeded(), f.getLastAloneAdultsLeft()));
     }
 
+    /**
+     * Every person of the pyramid's working and younger bands is somewhere: in a household of the families, in the orphan section, with an
+     * adult outside the families, or (an adult) outside them or unhoused. Returns the largest gap over the bands, which is zero.
+     */
     static double peopleGap(FamilyModel f, PopulationCohorts city) {
         double gap = 0;
         for (AgeBand band : new AgeBand[] { AgeBand.BABY, AgeBand.CHILD, AgeBand.TEEN, AgeBand.ADULT }) {

@@ -1,4 +1,4 @@
-# HouseholdMemoryCheck.java - 472 lines · 12 methods · 1 constants · harnesses
+# HouseholdMemoryCheck.java - 481 lines · 12 methods · 1 constants · harnesses
 
 `ham/citybuildersim/HouseholdMemoryCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -19,14 +19,14 @@
 | line | section |
 |---:|---|
 | 52 | · the two adult stages (HS2) |
-| 126 | · 1. a bare model does not remember |
-| 140 | · 2. the same city a month later |
-| 155 | · 3. kept, and the rest built from the people left over |
-| 243 | · 4. a child grows up |
-| 282 | · 5. the tiers follow the jobs |
-| 310 | · 6. a save |
-| 353 | · 7. a city |
-| 412 | · 8. a lost job leaves the household standing (HF1, 2026-12-02) |
+| 128 | · 1. a bare model does not remember |
+| 142 | · 2. the same city a month later |
+| 157 | · 3. kept, and the rest built from the people left over |
+| 247 | · 4. a child grows up |
+| 291 | · 5. the tiers follow the jobs |
+| 319 | · 6. a save |
+| 362 | · 7. a city |
+| 421 | · 8. a lost job leaves the household standing (HF1, 2026-12-02) |
 
 ## Constants
 
@@ -44,22 +44,22 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 12 | 461 | **type** `public class HouseholdMemoryCheck` | The households remember: the builder keeps what still fits. |
+| 12 | 470 | **type** `public class HouseholdMemoryCheck` | The households remember: the builder keeps what still fits. |
 | 16 | 5 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 22 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 27 | 5 | `static void quietly(Runnable work)` |  |
 | 34 | 7 | `static PopulationCohorts pyramid(double babies, double children, double teens, double adults, double seniors)` | A pyramid from the five bands this fixture cares about. |
 | 46 | 5 | `static double total(FamilyModel f)` |  |
 
-### the two adult stages (HS2) (lines 52-472)
+### the two adult stages (HS2) (lines 52-481)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 59 | 5 | `static double totalOf(FamilyModel f, FamilyStructure s, AdultStage g)` | A shape's households of one stage, every tier. |
 | 66 | 6 | `static double shareOf(AgeBand b, AdultStage g, PopulationCohorts c)` | Of a band in the families, the share a stage holds: the children by the dials, the adults by the pyramid. |
 | 74 | 13 | `static PopulationCohorts staged(double babies, double children, double teens, double adults, double young)` | A pyramid with its adults' young named: the cohorts' own save, the two stages after its seven scalars. |
-| 98 | 12 | `static FamilyModel builtFor(AdultStage g, double[] pool, double[] jobs)` | The bare builder's answer for one stage's own pool (babies, children, teens, adults): a pyramid whose adults are all that stage's; the other stage has no adults and forms nothing. |
-| 112 | 5 | `static double youngLeftOf(FamilyModel builtYoung, AgeBand band, double pool)` | Of builtFor(YOUNG, pool)'s children of a band, what the young's builder left: its orphans less the established's share, who had no adults to go to. |
-| 118 | 301 | `public static void main(String[] args) throws Exception` |  |
-| 431 | 41 | `static void lostJob(PopulationCohorts city, double[] jobs)` | 8. |
+| 98 | 14 | `static FamilyModel builtFor(AdultStage g, double[] pool, double[] jobs)` | The bare builder's answer for one stage's own pool (babies, children, teens, adults): a pyramid whose adults are all that stage's; the other stage has no adults and forms nothing. |
+| 114 | 5 | `static double youngLeftOf(FamilyModel builtYoung, AgeBand band, double pool)` | Of builtFor(YOUNG, pool)'s children of a band, what the young's builder left: its orphans less the established's share, who had no adults to go to. |
+| 120 | 308 | `public static void main(String[] args) throws Exception` |  |
+| 440 | 41 | `static void lostJob(PopulationCohorts city, double[] jobs)` | 8. |
 

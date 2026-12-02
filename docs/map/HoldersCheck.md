@@ -66,7 +66,7 @@
 
 **Uses:** [Debt](Debt.md) (158), [MoneyAudit](MoneyAudit.md) (70), [Game](Game.md) (67), [Sectors](Sectors.md) (43), [PriceLevel](PriceLevel.md) (35), [Bank](Bank.md) (32), [DebtManager](DebtManager.md) (31), [CapitalFlows](CapitalFlows.md) (22), [LongTermBond](LongTermBond.md) (18), [ShortSellingCheck](ShortSellingCheck.md) (15), [HouseholdBalance](HouseholdBalance.md) (14), [GameFiles](GameFiles.md) (14), [OutwardInvestment](OutwardInvestment.md) (11), [Household](Household.md) (9), [CentralBank](CentralBank.md) (7), [Auction](Auction.md) (7), [Founding](Founding.md) (6), [BusinessDebtManager](BusinessDebtManager.md) (6), [DebtQuote](DebtQuote.md) (5), [Buyback](Buyback.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (2), [WorkingHousehold](WorkingHousehold.md) (2), [EconomyManager](EconomyManager.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [BusinessDebt](BusinessDebt.md) (2), [BuildingManager](BuildingManager.md) (1), [FamilyStructure](FamilyStructure.md) (1), [PayTier](PayTier.md) (1), [SectorBooks](SectorBooks.md) (1), [BondMarket](BondMarket.md) (1)
 
-**Used by (1):** [BondPremiumCheck](BondPremiumCheck.md)
+**Used by (2):** [BondPremiumCheck](BondPremiumCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 

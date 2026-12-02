@@ -1355,7 +1355,7 @@ public class EducationCheck {
                         + ln.getFundTransfer() + ln.getMortgagePremiums() + ln.getTransitFares() + ln.getReserveCrudeSold()
                         + ln.getFuelDuty() + ln.getPortDues()
                         // HF1: ...and the last three of getTotalRevenue()'s lines, the same mend again: on HF1's path the month read
-                        // here has some of them (printed above the line), which main's month happened to have none of.
+                        // here has a capital gains tax (about $44, printed above), which main's month happened to have none of.
                         + ln.getCapitalGainsTax() + ln.getDividendTax() + ln.getUnclaimedReceipts())) < 1e-9);
         assertTrue("...while the journal's line is principal, net of what was lent",
                 lender.getStudentLoansRepaid() == lb.totalStudentRepaid()

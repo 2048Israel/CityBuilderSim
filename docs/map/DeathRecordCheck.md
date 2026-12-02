@@ -1,4 +1,4 @@
-# DeathRecordCheck.java - 867 lines · 22 methods · 5 constants · harnesses
+# DeathRecordCheck.java - 904 lines · 23 methods · 7 constants · harnesses
 
 `ham/citybuildersim/DeathRecordCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -9,26 +9,28 @@
 > graphs only. The months are recorded, the totals derived. Every claim sets
 > its own cause.
 
-**Uses:** [AgeBand](AgeBand.md) (42), [FamilyModel](FamilyModel.md) (23), [PopulationCohorts](PopulationCohorts.md) (21), [Game](Game.md) (18), [PayTier](PayTier.md) (16), [Unemployment](Unemployment.md) (7), [HistorySave](HistorySave.md) (5), [GameFiles](GameFiles.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [FamilyStructure](FamilyStructure.md) (2), [OwnerHousehold](OwnerHousehold.md) (2), [BuildingManager](BuildingManager.md) (1), [UnemployedHousehold](UnemployedHousehold.md) (1), [TempDirs](TempDirs.md) (1)
+**Uses:** [AgeBand](AgeBand.md) (44), [FamilyModel](FamilyModel.md) (27), [PopulationCohorts](PopulationCohorts.md) (21), [Game](Game.md) (18), [PayTier](PayTier.md) (16), [Unemployment](Unemployment.md) (7), [HistorySave](HistorySave.md) (5), [GameFiles](GameFiles.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [FamilyStructure](FamilyStructure.md) (2), [OwnerHousehold](OwnerHousehold.md) (2), [BuildingManager](BuildingManager.md) (1), [UnemployedHousehold](UnemployedHousehold.md) (1), [TempDirs](TempDirs.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 646 | · 1. who among the dead |
-| 676 | · 2. the running total |
-| 686 | · 3. a city whose employer closes |
-| 711 | · CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES. |
+| 667 | · 1. who among the dead |
+| 697 | · 2. the running total |
+| 707 | · 3. a city whose employer closes |
+| 732 | · CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES. |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 362 | `DeathRecordCheck.SETTLE` | `120` | The months sections 5 and 6 settle their bare models for: section 4's 36 leave the orphan section still falling (54 to 4 in the next 50). |
-| 479 | `DeathRecordCheck.RESIDUE_TOWNS` | `60` | The seeded towns section 5b reads the orphan section in, and its seed. |
-| 480 | `DeathRecordCheck.RESIDUE_SEED` | `11` |  |
-| 569 | `DeathRecordCheck.LATER_STARTS` | `{ 44, 48, 50, 54, 56, 60, 62, 66, 68, 72, 76, 80, 84 }` | 7. |
-| 571 | `DeathRecordCheck.LATER_SLOT` | `7` | The scratch slot the later starts' town is saved into and loaded from twice. |
+| 487 | `DeathRecordCheck.ADULTS_GONE` | `.9` | The share of the played city's adults who leave it at once so that it has orphans for the record (HF1), and the months it is read after. |
+| 488 | `DeathRecordCheck.ORPHAN_MONTHS` | `3` |  |
+| 491 | `DeathRecordCheck.RESIDUE_TOWNS` | `60` | The seeded towns section 5b reads the orphan section in, and its seed. |
+| 492 | `DeathRecordCheck.RESIDUE_SEED` | `11` |  |
+| 587 | `DeathRecordCheck.LATER_STARTS` | `{ 44, 48, 50, 54, 56, 60, 62, 66, 68, 72, 76, 80, 84 }` | 7. |
+| 589 | `DeathRecordCheck.LATER_SLOT` | `7` | The scratch slot the later starts' town is saved into and loaded from twice. |
 
 ## Fields (state)
 
@@ -40,7 +42,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 11 | 857 | **type** `public class DeathRecordCheck` | The running totals of the dead, by age and for the orphans and the unhoused. |
+| 11 | 894 | **type** `public class DeathRecordCheck` | The running totals of the dead, by age and for the orphans and the unhoused. |
 | 15 | 5 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 21 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 26 | 5 | `static void quietly(Runnable work)` |  |
@@ -56,11 +58,12 @@
 | 354 | 6 | `static FamilyModel settled(PopulationCohorts city, double[] jobs, double ownerAdults)` | Sections 5 and 6's city: section 4's pyramid and jobs, with the memory on, settled for SETTLE months. |
 | 364 | 7 | `static double[] sectionFourJobs()` |  |
 | 372 | 5 | `static PopulationCohorts sectionFourCity()` |  |
-| 382 | 11 | `static double peopleGap(FamilyModel f, PopulationCohorts city)` | Every person of the pyramid's working and younger bands is somewhere: in a household of the families, in the orphan section, with an adult outside the families, or (an adult) outside them or unhoused. |
-| 402 | 75 | `static void arrivalsComeAsFamilies()` | 5. |
-| 488 | 30 | `static void roundingIsNoOrphan()` | 5b. |
-| 527 | 33 | `static void familiesKeptFirst()` | 6. |
-| 573 | 54 | `static void laterStarts(java.nio.file.Path root) throws java.io.IOException` |  |
-| 629 | 14 | `static Game copyOf(Game g, java.nio.file.Path root, String name) throws java.io.IOException` | The city to the month in its own folders: g saved into LATER_SLOT, its saves copied, and loaded from the copy. |
-| 644 | 223 | `public static void main(String[] args) throws Exception` |  |
+| 379 | 4 | `static double aloneKeptShort(FamilyModel f)` | How far the households of adults alone kept from every adult the families left them, up to what they need, the adults who took in the children left over aside (ORB1). |
+| 388 | 11 | `static double peopleGap(FamilyModel f, PopulationCohorts city)` | Every person of the pyramid's working and younger bands is somewhere: in a household of the families, in the orphan section, with an adult outside the families, or (an adult) outside them or unhoused. |
+| 408 | 77 | `static void arrivalsComeAsFamilies()` | 5. |
+| 500 | 36 | `static void roundingIsNoOrphan()` | 5b. |
+| 545 | 33 | `static void familiesKeptFirst()` | 6. |
+| 591 | 57 | `static void laterStarts(java.nio.file.Path root) throws java.io.IOException` |  |
+| 650 | 14 | `static Game copyOf(Game g, java.nio.file.Path root, String name) throws java.io.IOException` | The city to the month in its own folders: g saved into LATER_SLOT, its saves copied, and loaded from the copy. |
+| 665 | 239 | `public static void main(String[] args) throws Exception` |  |
 
