@@ -440,6 +440,45 @@ Its unchanged complete main control exits 0 on the box (22 s), retained as
 probe of the existing failing SW3 fixtures follows; no load, date, count,
 model line or assertion is changed for that diagnosis.
 
+The initial diagnosis finds a P1 in Wires.dates: its window starts at
+`wait(game, suggestion, count)`, the whole batch's last completion. The
+current advance can open earlier units well before that. Section 8's
+physical premises remain true: SW3 orders seven plants against main's
+zero; the native law-on/off results become identical, first plants at 2
+and wires at 10, with 8163.809 kW-months idle. The current quote exposes
+that missed window; it must not be reverted to conceal it. The initial
+oracle also has disconnected counts (reserve .5 with two grid units:
+one disallowed, 2–17 allowed; reserve 0: one disallowed, 2–9 allowed),
+so its prefix search is not proof of physical safety. Other timing/search
+premises are now false and need classification after the model mend.
+No cancelled-capacity leak is shown: the cancelled case holds zero while
+the no-site case orders a fresh grid and seven plants through the changed
+window. The zero-carry law stays.
+
+★ Mend the wire window against the same prospective batch's per-unit
+commissioning and availability in each month, retaining final-count
+rechecks and every protected carry month. A quote for a separate one-unit
+order would have different crews and is not that batch's first unit.
+★ Add a narrow read-only prospective-unit BuildingManager entry reusing
+its quote/site-prefix/clock arithmetic: siteUnitMonthsAfter needs an
+existing stack, and BuildQuote only exposes the whole completion. Keep
+the old reader's null-stack contract, the actual advance, allocation,
+payments and saved state. The new entry gets actual first/last-opening
+guards in the owning construction section, including a queue-ahead case.
+This addresses wire safety; powerPlan's whole-order economic horizon and
+the wider physical clock defects remain explicitly queued.
+
+The print-only diagnostic fixture completes with all nine reds unchanged
+and all 122 native money audits closing (worst 4.80e-08). For section 8's
+seven-unit batch, the whole quote is 38 months and a different one-unit
+order quotes 15; the placed batch's unit quotes are first 2.320847752 and
+last 38, with the grid's first 21.215447290. Wires reads only 38, 39 and
+40. The saved promise counter-case still has predicted and placed carry
+15000 at deadlines 42/43, so no prospective/placed carry inconsistency
+is established by it. Data and the 33-line read/print-only diagnostic
+patch are retained in `power-wires-probe-owner-early.log` and
+`power-wires-diagnostic.patch` under the helper's artifact directory.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
