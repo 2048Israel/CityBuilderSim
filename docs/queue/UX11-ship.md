@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX11-CmqgaN0h -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX11, Finances in the panel and the wide sheet — 2026-12-01, ready, see docs/queue/UX11-notes.md

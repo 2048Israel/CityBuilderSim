@@ -173,6 +173,14 @@ section 12 opens a row by `requestFocus`, so its "Tab stops at" is `focusTravers
   UiSteadyCheck. 0.9.246, merged after it, changes one source line of that tree: the version.
 - `./batch-check.sh --fast` on the merge of 0.9.246: compile OK, 0 firm findings.
 - The pick is ALL (AllChecks.java is the suite), so the suite itself is the dry run's.
+- The second pass's mends, on the laptop: FinancesPanelCheck all OK (a and b each red with its mend undone).
+- The ALL dry run on 5eb7dfc63 (0.9.247 merged; the gate box, run cbs-gate-UX11-d6UEYJ8d): two reds, both this batch's.
+  NewGameCheck: `FinancesScreen.wasNarrow`, a's new field, was not put back by a new game (now it is). NeedsBarCheck 7 and
+  8: their wide page was Finances, which opens in the panel now; they press Wide on the path first, as FrameCheck does,
+  and what they assert of the wide sheet is unchanged. NeedsBarCheck, NewGameCheck and FinancesPanelCheck OK on the box
+  after.
+- **The ALL dry run on 45aef1a85, the gate box: exit 0** (run `/home/jerus/cbs/runs/cbs-gate-UX11-CmqgaN0h`, the suite in
+  2,693 s, exit 3: known reds only, main's).
 
 ## 7. Slices
 
