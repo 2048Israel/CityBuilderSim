@@ -1404,6 +1404,58 @@ log and cancellation census are `target/sw3/ht1h-towngrid*`. No check,
 fixture, numerical tolerance or model source is changed. All own jobs
 and the static helper have ended; the explicit 80 box go is still pending.
 
+## WM2 integration at 0.9.255
+
+Main `b7c721154` is merged as `d5185e7d3`. Production merges
+without a conflict; five generated indexes are retained for regeneration.
+The incoming production change is confined to Game.nextMonth and Main's
+version. After foreign repricing/solvency, the price index and handed-on
+expectations, WM2 settles the window a third time and strikes both money
+audits again. The foreign-owner wipe declaration now survives both
+strikes and is reset afterward. Interest is not billed again and foreign
+refinancing is not repeated. These are Main's changes, retained intact.
+
+The delegated exact-ref comparison confirms AutoBuilder's pass, native
+construction/fitting, finalUpdateEconomy and settled water all precede
+this late settlement. The quote clocks, signed preparation target,
+site floors, first-works warrant, WorksValue and Wires are untouched.
+The final reserves/window/deferred money and expectation/index state can
+change next month's funding, so an old funding-path verdict is not
+represented as a fresh execution on this merge. No saved field, save
+format, load path, new thread or observer lifecycle changes. BankRules'
+helpers borrowed by SaveFile/CentralBank are byte-identical; new watch
+and reprice fixtures belong to BankRules itself.
+
+The fast check exits 0, compile 115 seconds, maps regenerated, Stale zero
+firm/223 soft. The immediately preceding counter is 51.4356%; artifacts
+`target/sw3/wm2-merge-fast*` preserve the source/head and raw compile.
+The named call exits 0 with all five requested harnesses passing:
+BankRulesCheck, AutoBuildCheck, AskProceedsCheck, WorksFinanceCheck and
+WaterFirstCheck. Compile is nine seconds and Stale remains zero firm/223
+soft. It is routed canonically to the laptop at 53% committed while
+HCT1 reserves the box, one harness at a time; the parent pre-counter is
+57.3332%, and every JVM retains the strict below-80 admission hook.
+Logs, compile, suite, source/head and owned PIDs are in
+`target/sw3/wm2-integration*`.
+
+★ Take the five checks at the actual late-settlement/next-funding
+boundary rather than rerunning the unchanged 17: direct construction
+clock proofs remain relevant, while these checks execute the changed
+money-audit and funding sequence. Also repeat the bounded passive
+OFF/ON pair on this merged model: the unchanged source/lifecycle proof
+survives, but previous byte identity names the earlier source only.
+That pair is still pending at this integration checkpoint; it is not
+an ensemble and will not substitute for the requested 80.
+
+The newest published ensemble baseline is now
+`docs/ensemble/0.9.255.md` (WM2), with earth-2/world-1 on the box. The
+forthcoming 80 compares against it, retaining literal months 1-24 and
+the same run's ZERO_HOT seeds 9 and 15 observations. No 80 or dry run
+has started; the explicit box go remains pending. The ship validator
+exits 0, pick is ALL 293 (BuildingManager 141 readers), and the current
+scratch publication places SW5-SW7 at 133-135 before UI at 137
+(`target/sw3/queued-preview-wm2-prepared.md`). Own exemptions remain
+empty and the provisional marker remains.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
