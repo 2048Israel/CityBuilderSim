@@ -1,0 +1,79 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 8: a sector's books, the Picture view (the young town's food mills, A ★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.vsw { display: flex; background: var(--control); border: 1px solid var(--control-edge); border-radius: 8px; padding: 2px; }
+.vsw div { padding: 4px 12px; border-radius: 6px; font-size: 12px; color: var(--soft); display: flex; align-items: center; gap: 5px; }
+.vsw div.on { background: #33202b; color: var(--text); box-shadow: inset 0 0 0 1px var(--building); }
+.wf { display: grid; grid-template-columns: 128px 1fr 64px; align-items: center; row-gap: 3px; font-size: 11.5px; }
+.wf .lb { color: #c9d4e0; white-space: nowrap; } .wf .lb.sub { font-weight: 600; color: var(--text); }
+.wf .tr { position: relative; height: 13px; }
+.wf .tr i { position: absolute; top: 0; height: 13px; border-radius: 2px; }
+.wf .fg { text-align: right; font-family: PlexMono; font-size: 11px; white-space: nowrap; }
+.sbar { display: flex; height: 16px; border-radius: 4px; overflow: hidden; }
+.sbar i { display: block; height: 100%; }
+.lg { display: flex; flex-wrap: wrap; gap: 3px 11px; font-size: 10.5px; color: var(--soft); margin-top: 4px; }
+.lg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.lg b { color: #c9d4e0; font-weight: 500; font-family: PlexMono; }
+.stl { font-size: 11px; color: var(--accent, #79b8ff); white-space: nowrap; }
+.pr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
+.pr div { background: #ffffff08; border-radius: 6px; padding: 4px 7px; font-size: 10.5px; color: var(--soft); }
+.pr b { display: block; font-family: PlexMono; font-size: 13px; color: var(--text); font-weight: 500; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN19, on: 'sectors', showNeeds: true, needsList: NEEDS_TOWN19, alerts: MARKS_TOWN19, groundX: 400 });
+toneStrip();
+const FC = FAM.food[1];
+
+// The same rows as mockup 7's statements (SectorStatements, the young town's Industry, month 115), drawn: $k.
+const MAX = 71.3, X = v => v / MAX * 100;
+const step = (lb, from, to, c, sub, fg) => `<div class="lb ${sub ? 'sub' : ''}">${lb}</div>
+  <div class="tr"><i style="left:${X(Math.min(from, to))}%;width:${Math.max(.6, X(Math.abs(to - from)))}%;background:${c}"></i></div><div class="fg" style="${sub ? 'font-weight:600' : 'color:#c9d4e0'}">${fg}</div>`;
+const bad = '#e3956d', ok = '#3fb950', sub = '#5aa9ff';
+const wf = [
+  step('Revenue', 0, 71.32, sub, true, '$71.3k'), step('Bought in', 71.32, 51.94, bad, false, '−$19.4k'), step('Gross profit', 0, 51.94, sub, true, '$51.9k'),
+  step('Wages', 51.94, 45.97, bad, false, '−$6.0k'), step('Water and repairs', 45.97, 44.79, bad, false, '−$1.2k'), step('Property tax', 44.79, 43.38, bad, false, '−$1.4k'),
+  step('Operating profit', 0, 43.38, sub, true, '$43.4k'), step('Business tax', 43.38, 36.88, bad, false, '−$6.5k'), step('What it kept', 0, 36.88, ok, true, '$36.9k')].join('');
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Sectors', 'Industry · food mills', 'The books'])}
+  <div class="body" style="gap:8px">
+    <div class="ptabs"><div>${icon('OVERVIEW', 14)} The month</div><div class="on">${icon('PAPER', 14)} The books</div><div>${icon('POPULATION', 14)} Investors</div></div>
+    <div id="s1" class="row" style="gap:8px"><div class="vsw"><div class="on">${icon('OVERVIEW', 13)} Picture</div><div>${icon('PAPER', 13)} Statement</div></div>
+      <span style="flex:1"></span><span class="small">July 1909</span></div>
+
+    <div id="s2" class="card" style="padding:8px 12px">
+      <div class="row" style="margin-bottom:6px"><div class="h" style="flex:1">Profit: where July's dollar went <span>51.8¢ of it kept</span></div><span class="stl">Profit or loss ›</span></div>
+      <div class="wf">${wf}</div>
+      <div class="pr"><div>gross margin<b>72.9%</b></div><div>wages take<b>8.4%</b></div><div>tax it paid<b>15.0%</b></div></div></div>
+
+    <div id="s3" class="card" style="padding:8px 12px">
+      <div class="row" style="margin-bottom:6px"><div class="h" style="flex:1">What it owns, and whose it is <span>$1.38M at the close</span></div><span class="stl">Financial position ›</span></div>
+      <div class="small" style="margin-bottom:2px">owns</div>
+      <div class="sbar"><i style="width:79.2%;background:#a78bfa"></i><i style="width:12.5%;background:#2ec4b6"></i><i style="width:3.9%;background:#5aa9ff"></i><i style="width:2.5%;background:#bdaa65"></i><i style="width:1.8%;background:#e3956d"></i><i style="width:.2%;background:#9fb0c3"></i></div>
+      <div class="lg"><span><i style="background:#a78bfa"></i>buildings <b>$1.09M</b></span><span><i style="background:#2ec4b6"></i>cash <b>$172k</b></span><span><i style="background:#5aa9ff"></i>bonds <b>$53.2k</b></span>
+        <span><i style="background:#bdaa65"></i>land <b>$34.5k</b></span><span><i style="background:#e3956d"></i>stock <b>$24.1k</b></span><span><i style="background:#9fb0c3"></i>abroad <b>$2.1k</b></span></div>
+      <div class="small" style="margin:7px 0 2px">owes, and its owners' part</div>
+      <div class="sbar"><i style="width:100%;background:#3fb950"></i></div>
+      <div class="lg"><span><i style="background:#3fb950"></i>its owners' equity <b>$1.38M</b></span><span>owes nothing</span><span class="good">+$15.5k on June</span></div>
+      <div class="pr"><div>return on equity<b>32.4%</b>a year</div><div>debt to equity<b>0.00</b></div><div>could borrow at<b>12.81%</b></div></div></div>
+
+    <div id="s4" class="card" style="padding:8px 12px">
+      <div class="row" style="margin-bottom:6px"><div class="h" style="flex:1">Cash: where it went <span>$168.2k at the start</span></div><span class="stl">Cash flows ›</span></div>
+      <div class="wf" style="grid-template-columns:128px 1fr 64px">
+        ${(() => { const M = 210, Y = v => v / M * 100, s = (lb, a, b, c, sb, fg) => `<div class="lb ${sb ? 'sub' : ''}">${lb}</div><div class="tr"><i style="left:${Y(Math.min(a, b))}%;width:${Math.max(.6, Y(Math.abs(b - a)))}%;background:${c}"></i></div><div class="fg">${fg}</div>`;
+          return s('At the start', 0, 168.23, '#9fb0c3', true, '$168.2k') + s('From trading', 168.23, 205.47, ok, false, '+$37.2k') + s('Bonds bought', 205.47, 195.43, '#e3b341', false, '−$10.0k')
+            + s('To its owners', 195.43, 171.77, '#e3b341', false, '−$23.7k') + s('At the end', 0, 171.77, '#9fb0c3', true, '$171.8k'); })()}</div>
+      <div class="pr"><div>free cash flow<b>$37.2k</b></div><div>paid to its owners<b>64%</b>of it, dividends $14.0k and shares bought back $9.6k</div><div>cash on hand<b>150 days</b>of its costs</div></div></div>
+  </div></div>
+`);
+pins([['s1', 1], ['s2', 2], ['s3', 3], ['s4', 4]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(660, 120, '<b>1 · The Picture, one click from the Statement</b> (mockup 7). The same rows of SectorStatements, drawn; each card\'s link opens its statement at that line.') +
+  note(660, 214, '<b>2 · Profit as one waterfall,</b> top to bottom: what it took, each cost off it, the three subtotals as full bars, what it kept in green. Today\'s Income tab, its IN SHORT table and its two rows of ratio pills become this card and three figures.') +
+  note(660, 380, '<b>3 · The sheet as two bars,</b> what it owns against whose it is, with the one ratio a player acts on: what borrowing would cost. Today\'s Balance sheet tab, its two tables and its equity steps, are the Statement\'s.') +
+  note(660, 536, '<b>4 · Cash as a bridge,</b> start to end, and the three figures that say whether it could pay its owners more. Today\'s Cash &amp; debt tab; its credit lines, all nothing here, open from "could borrow".') +
+  note(660, 1000, '<b>UX19B mockup 8 · A sector\'s books, the Picture view (A ★).</b> The young town\'s food mills ("Industry"), July 1909, month 115.', 'pick'));
+</script></body></html>

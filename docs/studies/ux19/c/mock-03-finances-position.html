@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 3: Finances, the position, the young town</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'town', figures: TOWN, on: 'finances', showNeeds: true, needsList: NEEDS_TOWN, alerts: MARKS_TOWN });
+
+// The debt-service band, drawn to 50% as today's: comfortable to 12, felt to 25, constrained past it.
+const band = `<div style="position:relative;height:12px;display:flex;gap:2px;margin:22px 0 22px">
+  <i style="flex:12;background:#2c6b39;border-radius:6px 0 0 6px"></i><i style="flex:13;background:#7a6220"></i><i style="flex:25;background:#7a2c28;border-radius:0 6px 6px 0"></i>
+  <span class="me" style="position:absolute;left:calc(54.8% - 2px);top:-5px;width:4px;height:22px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5)"></span>
+  <b class="mono" style="position:absolute;left:54.8%;top:-19px;transform:translateX(-50%);font-size:11px;color:#ff9b94">27.4%</b>
+  <em style="position:absolute;left:24%;bottom:-17px;transform:translateX(-50%);font-size:9.5px;font-style:normal;color:#5f7189">12%</em>
+  <em style="position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-size:9.5px;font-style:normal;color:#5f7189">25%</em>
+  <em style="position:absolute;left:12%;top:-17px;transform:translateX(-50%);font-size:9.5px;font-style:normal;color:#7ee08f">comfortable</em>
+  <em style="position:absolute;left:37%;top:-17px;transform:translateX(-50%);font-size:9.5px;font-style:normal;color:#f0c860">felt</em>
+  <em style="position:absolute;left:80%;top:-17px;transform:translateX(-50%);font-size:9.5px;font-style:normal;color:#ff9b94">constrained</em></div>`;
+
+document.body.insertAdjacentHTML('beforeend', panel(['Finances', 'The position'], `
+  <div id="s1">${head([
+    ['Treasury', '$435k', 'in cash', '', 'COIN'],
+    ['Owed', '$6.55M', 'at face · carried $6.41M', '', 'SCROLL'],
+    ['Net', '-$5.97M', 'cash less what is owed', '', 'SCALES'],
+    ['Debt to GDP', '151.7%', 'of $4.32M a year', '', 'PERCENT']])}</div>
+  <div id="s1b" class="chips" style="margin-top:-4px">${pchip('Debt service', 'on k', 'CALENDAR')}${pchip('Who holds it', 'k', 'PIE')}${pchip('Your rate', 'k', 'PERCENT')}
+    <span style="flex:1"></span>${pchip('Over the years', 'k', 'REPORTS')}</div>
+
+  <div id="s2" class="card" style="border-color:#7a2c28">
+    <div class="sec">${icon('CALENDAR', 14, M)} Debt service <span>what the paper asks, against the take</span><span class="r"><span class="tag bad">constrained</span></span></div>
+    <div class="row" style="align-items:baseline;gap:8px"><span class="mono bad" style="font-size:24px;font-weight:500">27.4%</span>
+      <span class="small">of the next twelve months' take: <b class="mono" style="color:#e6edf3">$314k</b> falls due, against <b class="mono" style="color:#e6edf3">$95.4k</b> a month coming in</span></div>
+    ${band}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 18px">
+      ${lrow([null, M, 'Interest, last month', 'the coupon $26.2k + the discount wearing off $721', '$26.9k'], true)}
+      ${lrow([null, M, 'Principal that fell due', 'none last month', '$0'], true)}
+      ${lrow([null, M, "A month's coupon", '27.4% of a month\'s take, in cash', '$26.1k'])}
+      ${lrow([null, M, 'Abroad, a year', 'of $830k of exports: 0%', '$3,874'])}</div>
+  </div>
+
+  <div id="s3" class="card">
+    <div class="sec">${icon('PIE', 14, M)} Who holds it <span>$6.55M owed</span><span class="r">2.0% abroad</span></div>
+    <div class="wbar" style="height:14px"><i style="flex:45;background:#2ec4b6"></i><i style="flex:53.1;background:#5aa9ff"></i><i style="flex:2;background:#8b6fe0;min-width:5px"></i></div>
+    <div class="key" style="margin-top:7px"><span style="--c:#2ec4b6">households $2.95M · 45.0%</span><span style="--c:#5aa9ff">the bank $3.48M · 53.1%</span><span style="--c:#8b6fe0">abroad $129k · 2.0%</span></div>
+    <div class="mini" style="margin:4px 0 6px">the central bank, the businesses and the world at home hold none</div>
+    ${lrow(['GLOBE', '#8b6fe0', 'The dollar debt', 'US$101k × $1.2775 per US$ · <span class="good">the currency booked +$16.6k last month, a gain</span>', '$129k'], true)}
+    ${lrow(['VAULT', BAD, 'What is behind it', 'reserves held · import cover: none', '<span class="bad">$0</span>', 'The reserves ›'])}
+  </div>
+
+  <div id="s4" class="card">
+    <div class="sec">${icon('PERCENT', 14, M)} Your rate <span>what the city borrows at</span><span class="r">rated AAA</span></div>
+    <div class="row" style="gap:10px;align-items:baseline;font-family:PlexMono">
+      <span style="font-size:24px;font-weight:500">12.41%</span><span class="small" style="font-family:Plex">=</span>
+      <span style="font-size:15px">12.00%</span><span class="small" style="font-family:Plex">the dial</span><span class="small" style="font-family:Plex">+</span>
+      <span style="font-size:15px;color:#d3c5fd">0.41 pts</span><span class="small" style="font-family:Plex">what its debt adds</span></div>
+    ${gauge(.041, '#a78bfa', [[0, '12.00%', 'spotless'], [1, '22.00%', 'hopeless']], .041)}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px">
+      <div><div class="mini">10-YEAR</div><div class="mono" style="font-size:15px">6.97%</div><div class="mini">the zero rate</div></div>
+      <div><div class="mini">REAL 10-YEAR</div><div class="mono" style="font-size:15px">3.69%</div><div class="mini">a new linked bond</div></div>
+      <div><div class="mini">INFLATION PRICED</div><div class="mono" style="font-size:15px">3.65%</div><div class="mini">a year, over ten</div></div></div>
+  </div>
+`));
+
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s5" class="dock" style="left:652px;top:640px;width:380px">
+  <div class="dh">${icon('LAYERS', 16, M)} THE 10-YEAR RATE, TAKEN APART <span style="flex:1"></span><span class="mono" style="font-size:15px;letter-spacing:0">6.97%</span></div>
+  <div class="dbody">
+    <div class="wbar" style="height:16px"><i style="flex:606;background:#e3b341"></i><i style="flex:41;background:#a78bfa"></i><i style="flex:50;background:#5aa9ff"></i></div>
+    <div>
+    ${lrow([null, WARN, 'The dial the market expects', 'averaged over ten years', '6.06%'], true)}
+    ${lrow([null, B, 'What the city\'s debt adds', 'the same 0.41 as your rate\'s', '+0.41 pts'])}
+    ${lrow([null, M, 'The term premium', 'for lending ten years, not one', '+0.50 pts'])}
+    ${lrow([null, SPENT, 'Taken off by the central bank', 'it holds none of the term paper', 'none'])}</div>
+    <div class="mini">Thirty-year money costs 6.50%. What the market expects the dial to do is the central bank's page now (mockup 11).</div>
+  </div></div>
+
+${note(1052, 120, '<b>1 · One page, not four tabs.</b> Debt to GDP joins the head; the four sections are cards, the chips jump to them, and the two charts open Wide.')}
+${note(1052, 212, '<b>2 · Debt service, one measure in every city</b> (UX11’s next twelve months) on its band, the model’s 12% and 25% drawn; last month’s interest a sum you can read.')}
+${note(1052, 314, '<b>3 · Who holds it:</b> one bar, and the holders of nothing folded into a line. The dollar debt as its sum; the reserves behind it in Trade’s red, with its door.')}
+${note(1052, 416, '<b>4 · Your rate is the dial plus what the debt adds:</b> 12.00% + 0.41 = 12.41%, the marker on the credit band from spotless to hopeless.')}
+${note(1052, 518, '<b>5 · Docked, the ten-year taken apart:</b> a stack you can read, each part a figure. The rule and the market’s path for the dial go to the central bank, where the dial is.')}
+${note(1052, 990, '<b>UX19C mockup 3 · Finances › The position (★).</b> The young town, month 115, on 0.9.253: 172-175 (the four tabs, wide). Drawn on the town: its debt is 152% of GDP and its service constrained; the big city owes 5%.', 'pick')}
+`);
+rings([['#s1', 1, 5], ['#s2', 2], ['#s3', 3], ['#s4', 4], ['#s5', 5, 4]]);
+</script></body></html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 10 - Construction: the sites on one time line, and pulling down</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.body > * { flex-shrink: 0; }
+.site { display: grid; grid-template-columns: 26px 1fr 150px 78px; gap: 4px 9px; align-items: center; padding: 6px 10px; border-top: 1px solid #1c2a3b; font-size: 12px; }
+.site:first-of-type { border-top: 0; }
+.site .n { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.site .n .own { font-weight: 400; font-size: 10px; color: var(--soft); border: 1px solid var(--edge); border-radius: 8px; padding: 0 6px; margin-left: 5px; }
+.site .pg { display: flex; align-items: center; gap: 7px; font-size: 10.5px; color: var(--soft); margin-top: 3px; }
+.site .pg .b { width: 92px; height: 5px; border-radius: 3px; background: #243246; position: relative; overflow: hidden; flex: none; }
+.site .pg .b i { position: absolute; left: 0; top: 0; bottom: 0; background: #f17cb0; }
+.site .tl { position: relative; height: 22px; }
+.site .tl .ax { position: absolute; left: 0; right: 0; top: 10px; height: 1px; background: #26364b; }
+.site .tl .bar { position: absolute; left: 0; top: 6px; height: 9px; border-radius: 2px; }
+.site .tl .lb { position: absolute; top: 4px; font-size: 10px; font-family: PlexMono; color: var(--text); white-space: nowrap; }
+.site .po { font-family: PlexMono; text-align: right; font-size: 11.5px; }
+.site .po small { display: block; font-family: Plex; font-size: 10px; color: var(--spent); }
+.site .ex { grid-column: 2 / 5; font-size: 10.5px; color: var(--soft); display: flex; gap: 10px; align-items: center; }
+.site .ex .link { font-size: 10.5px; }
+.axis { display: grid; grid-template-columns: 26px 1fr 150px 78px; gap: 9px; padding: 5px 10px; background: #131f2d; font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--spent); font-weight: 600; }
+.axis .ticks { position: relative; }
+.axis .ticks span { position: absolute; transform: translateX(-50%); letter-spacing: 0; text-transform: none; font-family: PlexMono; font-weight: 400; }
+.qg { position: relative; height: 34px; margin-top: 6px; }
+.qg .tr { position: absolute; left: 0; right: 0; top: 6px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #243246 0 27.3%, #4a3d16 27.3% 63.6%, #4a2422 63.6%); }
+.qg .fl { position: absolute; left: 0; top: 6px; height: 8px; border-radius: 4px; background: #f0c75e; opacity: .85; }
+.qg .mk { position: absolute; top: 1px; width: 2px; height: 18px; background: #fff; margin-left: -1px; }
+.qg .lb { position: absolute; top: 20px; font-size: 9.5px; font-family: PlexMono; color: var(--spent); white-space: nowrap; }
+.pull { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; padding: 5px 10px; border-top: 1px solid #1c2a3b; font-size: 12px; }
+.pull .fg { font-family: PlexMono; color: var(--soft); }
+</style>
+</head><body>
+<script>
+frame({ ground: 'city', figures: CITY, on: '', showNeeds: true, needsList: NEEDS_CITY, alertsLeft: 1125,
+  alerts: [['SCALES', 'bad', 1], ['ROADS', 'bad', 1], ['SECTOR', 'bad', 2], ['TRADE', 'warn', 1], ['POWER_POLE', 'warn', 1], ['FLASK', 'warn', 1], ['FOOD', 'bad', 1], ['CANE', 'bad', 1], '<div class="mark more">+9</div>'] });
+
+const M = 36; // the shared axis: now to three years
+/** One site: its progress and crews, its finish on the shared line (blue the city's, purple investors' and landlords'), paid and owed, and its extras. */
+const site = (ic, n, own, built, pct, crews, mo, paid, owed, city, ex = '') => `<div class="site">${sq(ic, city ? C.money : C.business, 26, 14)}
+  <div><div class="n">${n}<span class="own">${own}</span></div><div class="pg"><span class="b"><i style="width:${pct}%"></i></span>${built} · ${pct}% · crews ${crews}</div></div>
+  <div class="tl"><div class="ax"></div><div class="bar" style="width:${mo / M * 100}%;background:${city ? '#3f7fc4' : '#7c5fc9'}"></div><div class="lb" style="left:calc(${Math.min(mo / M * 100, 78)}% + 4px)">~${mo} mo</div></div>
+  <div class="po">${paid}<small>${owed} owed</small></div>${ex ? `<div class="ex">${ex}</div>` : ''}</div>`;
+const pull = (ic, n, c) => `<div class="pull">${icon(ic, 15, C.soft)}<div>${n}</div><div class="fg">${c}</div></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+${panelOpen(['Construction'], { extraBtn: `<div class="act" style="height:28px;margin-right:6px">${icon('CLOSE', 12, '#ffb4ad')} Pull down</div>` })}
+<div class="body" style="gap:9px">
+  <div class="figs" id="s1">
+    <div><div class="k">Builders</div><div class="v">9,630</div><div class="s">points a month, after repairs</div></div>
+    <div><div class="k">Owed on site</div><div class="v">134,425</div><div class="s">points · 8 sites, 2,232 buildings</div></div>
+    <div><div class="k">The queue</div><div class="v warn">14.0 mo</div><div class="s">at today’s crews</div></div>
+    <div><div class="k">A point costs</div><div class="v warn">+2%</div><div class="s">foreign crews +20%</div></div>
+  </div>
+  <div class="card" id="s2">
+    <div class="h">The queue <span>at home; nothing in the yard, the rest bought as they build at $12.4M a unit</span></div>
+    <div class="qg"><div class="tr"></div><div class="fl" style="width:${14 / 33 * 100}%"></div>
+      <div class="mk" style="left:${14 / 33 * 100}%"></div>
+      <div class="lb" style="left:0">0</div><div class="lb" style="left:${9 / 33 * 100}%;color:#e3b341">9 mo: a point’s price rises</div>
+      <div class="lb" style="left:${14 / 33 * 100 + 8}%;top:-2px;color:#fff;font-weight:600">14.0 now</div>
+      <div class="lb" style="left:${21 / 33 * 100}%;color:#ff8a80">21: foreign crews</div><div class="lb" style="right:0">33</div></div>
+    <div class="sub">The landlords’ sites alone come to about 4.9 months.</div>
+  </div>
+
+  <div class="list" id="s3">
+    <div class="axis"><div></div><div>The city’s own · in order</div><div class="ticks"><span style="left:0">now</span><span style="left:33.3%">+1 yr</span><span style="left:66.7%">+2 yr</span><span style="left:100%">+3</span></div><div style="text-align:right">paid</div></div>
+    ${site('BUS', 'Bus Network', 'City · 1st', '1 of 10 built', 11, '6.5%', 31, '$48.9B', '$43.4B', 1,
+      `<span class="link">Rush</span><span class="link">Foreign crews</span><span>abroad +$3.31B: 11 months sooner, $943M of interest saved</span><span class="link right" style="color:#ffb4ad">Cancel</span>`)}
+    ${site('OIL_STATION', 'Diesel Station', 'City · 2nd', '0 of 1 built', 11, '0.9%', 31, '$8.34B', '$7.39B', 1,
+      `<span class="link">Rush</span><span class="link">Foreign crews</span><span>abroad +$427M: 5 months sooner, $90.3M saved</span><span class="link right" style="color:#ffb4ad">Cancel</span>`)}
+    <div class="axis"><div></div><div>Investors’ and landlords’ · their order</div><div></div><div></div></div>
+    ${site('HOMES', 'Duplex', 'Landlords', '1,173 of 3,144', 37, '60.2%', 8, '$213B', '$134B', 0)}
+    ${site('SHOPS', 'Convenience Store', 'Retail', '72 of 275', 26, '19.1%', 12, '$65.8B', '$48.8B', 0)}
+    ${site('INDUSTRY', 'Fabrication Works', 'Manufacturing', '0 of 5', 12, '7.4%', 32, '$127B', '$114B', 0, `${icon('VESSEL', 12, C.soft)} foreign crews: 4,060 of 6,060 points left at 400 a month, 11 months · paid $798M`)}
+    ${site('LUXURY', 'Boutique', 'Luxury Retail', '17 of 50', 35, '4.3%', 12, '$24.4B', '$16.6B', 0, `${icon('VESSEL', 12, C.soft)} foreign crews: 1,230 of 3,230 left, 4 months · paid $395M`)}
+    ${site('FOOD', 'Diner', 'Restaurants', '8 of 17', 49, '1.5%', 9, '$9.9B', '$5.59B', 0, `${icon('VESSEL', 12, C.soft)} foreign crews: 1,080 of 3,080 left, 3 months · paid $347M`)}
+    ${site('CUBE', 'Construction Materials Plant', 'theirs?', '0 of 1', 14, '0.0%', 18, '$18.6B', '$16.9B', 0, `${icon('VESSEL', 12, C.soft)} foreign crews alone: 7,690 of 8,972 left at 427 a month, 18 months · paid $1.1B`)}
+  </div>
+</div></div>
+
+${panelOpen(['Construction', 'Pull down'], { wide: false, width: 470 }).replace('class="panel"', 'class="panel dock"')}
+<div class="body" style="gap:9px">
+  <div class="card" id="s4" style="display:flex;gap:10px;align-items:center">${sq('MAP', C.building, 38, 18)}
+    <div class="small" style="flex:1"><b style="color:var(--text)">Pick it on the map</b>, or find it here. The map card of any building has Pull down; the city’s own come down, a business’s is bought out first.</div></div>
+  <div style="height:32px;border:1px solid var(--control-edge);border-radius:8px;background:var(--control);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;color:var(--spent)">${icon('INFO', 13, C.spent)} Find a building</div>
+  <div class="list">
+    <div class="li head">The city’s own · 12 kinds</div>
+    ${pull('WATER_TREATMENT' in ICON ? 'WATER_TREATMENT' : 'UTILITIES', 'Water Treatment Plant', 33)}${pull('ROADS', 'Paved Road', 32)}${pull('ROADS', 'Gravel Road', 28)}
+    ${pull('HEALTH', 'Community Health Centre', 15)}${pull('BUS', 'Bus Network', 11)}${pull('HEALTH', 'Walk-in Clinic', 4)}${pull('URN', 'Crematorium', 4)}
+    ${pull('OIL_STATION', 'Diesel Station', 4)}${pull('SAFETY', 'Police Station', 2)}${pull('WIND_TURBINE', 'Wind Farm', 1)}${pull('FLYOVER', 'Elevated Highway', 1)}${pull('CONTAINER', 'General Cargo Terminal', 1)}
+    <div class="li head">Businesses’ and landlords’ · bought out first</div>
+    ${pull('HOMES', 'House', '2,830')}
+    <div class="pull" style="color:var(--spent)"><span></span><div>and every other kind, by count</div><span class="link">all ›</span></div>
+  </div>
+</div></div>`);
+
+ringAround('s1', 1); ringAround('s2', 2); ringAround('s3', 3); ringAround('s4', 4);
+document.body.insertAdjacentHTML('beforeend',
+  note(1130, 130, '<b>1 · The builders on top,</b> four figures. <b>2 · The queue on its own line:</b> past 9 months a point’s price rises, past 21 the foreign crews come in; at 14.0 the city pays +2%. Today it was a bare bar under six cards.') +
+  note(1130, 290, '<b>3 · Sites and Timeline are one list.</b> Each site’s finish is a bar on the same line, now to three years (blue the city’s, purple investors’ and landlords’), beside its progress and its share of the crews. The city’s own come first, in the order they are served; rush, foreign crews and cancel sit on their row.') +
+  note(1130, 480, '<b>Found:</b> today’s Sites tags the Construction Materials Plant “City” while it carries “their order” and no order arrows, and the Timeline draws it purple. It is drawn as theirs with a “?”; the brief asks the model which.') +
+  note(1130, 610, '<b>4 · Demolish becomes Pull down:</b> a button on the path line opening the list docked beside, with the map first (UX18: the map card carries Pull down for any building). The list keeps the counts by kind.') +
+  `<div class="changed far"><b>UX19D mockup 10 · Construction.</b> What changed: Sites and Timeline merge into one list of sites, each with its finish on a shared time line; the queue gets its own gauge; Demolish becomes Pull down, from the map card or a docked list. The big city, month 2,406: 8 sites; the young town has none on site.</div>`);
+</script>
+</body></html>

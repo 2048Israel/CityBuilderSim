@@ -1,0 +1,98 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 3: Sectors, the list as the economy's map of its size (B, alternative)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.tm { position: relative; width: 530px; height: 470px; border-radius: 9px; overflow: hidden; background: #0d1520; border: 1px solid var(--edge); }
+.tm .t { position: absolute; border: 1.5px solid #0d1520; border-radius: 6px; padding: 6px 7px; overflow: hidden; }
+.tm .t .n { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tm .t .v { font-family: PlexMono; font-size: 13px; margin-top: 2px; }
+.tm .t .s { font-size: 10.5px; opacity: .85; margin-top: 1px; white-space: nowrap; }
+.tm .t.lose { box-shadow: inset 0 0 0 2px #f85149; }
+.tm .t.held::after { content: ""; position: absolute; right: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: #e3b341; box-shadow: 0 0 0 2px #0d1520; }
+.tm .t.lose::after { background: #f85149; }
+.tm .t.on { box-shadow: inset 0 0 0 2px #fff; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ figures: CITY19, on: 'sectors', showNeeds: true, needsList: NEEDS_CITY19, alerts: MARKS_CITY19 });
+cityGround(120, 0);
+toneStrip([3]);
+
+// What each took a month (SectorMonth.revenue), and what it kept; the state: lose, held (a gate under half), or neither.
+const S = [
+  ['Manufacturing', 'making', 101.0, '$101.0B', '$48.7B', 'held', 'freight 64%'], ['Construction', 'materials', 38.0, '$38.0B', '$5.22B', 'held', 'power 18%'],
+  ['Retail', 'market', 7.44, '$7.44B', '$798M', 'held', 'power 18%'], ['Real Estate', 'market', 5.56, '$5.56B', '$2.72B', '', '84% let'],
+  ['Automotive', 'market', 5.47, '$5.47B', '$1.57B', '', 'power 80%'], ['Materials', 'materials', 3.83, '$3.83B', '$2.10B', '', 'roads 83%'],
+  ['Business Services', 'market', 2.98, '$2.98B', '−$68.7M', 'lose', 'no practice'], ['Luxury Retail', 'market', 2.22, '$2.22B', '−$319M', 'lose', 'power 18%'],
+  ['Restaurants', 'market', 1.58, '$1.58B', '$374M', 'held', 'power 18%'], ['Industry', 'food', 1.55, '$1.55B', '$580M', '', 'roads 80%'],
+  ['Wood Products', 'materials', .877, '$877M', '$184M', 'held', 'power 18%'], ['Freight', 'market', .554, '$554M', '−$226M', 'lose', 'power 18%'],
+  ['Food Processing', 'food', .439, '$439M', '$161M', '', 'roads 80%'], ['Agriculture', 'market', .058, '$57.9M', '$20.8M', 'held', 'power 18%']];
+
+/** Squarified treemap (Bruls, Huizing, van Wijk) of the values into a w x h box. */
+function squarify(vals, x, y, w, h) {
+  const total = vals.reduce((a, b) => a + b.v, 0), out = [];
+  let items = vals.map(o => ({ ...o, a: o.v / total * w * h })), rect = { x, y, w, h };
+  const worst = (row, len) => { const s = row.reduce((a, b) => a + b.a, 0); let m = 0;
+    row.forEach(r => { m = Math.max(m, (len * len * r.a) / (s * s), (s * s) / (len * len * r.a)); }); return m; };
+  while (items.length) {
+    const len = Math.min(rect.w, rect.h); let row = [items[0]], i = 1;
+    while (i < items.length && worst(row.concat([items[i]]), len) <= worst(row, len)) { row.push(items[i]); i++; }
+    items = items.slice(i);
+    const s = row.reduce((a, b) => a + b.a, 0);
+    if (rect.w >= rect.h) { const cw = s / rect.h; let cy = rect.y; row.forEach(r => { const hh = r.a / cw; out.push({ ...r, x: rect.x, y: cy, w: cw, h: hh }); cy += hh; });
+      rect = { x: rect.x + cw, y: rect.y, w: rect.w - cw, h: rect.h }; }
+    else { const ch = s / rect.w; let cx = rect.x; row.forEach(r => { const ww = r.a / ch; out.push({ ...r, x: cx, y: rect.y, w: ww, h: ch }); cx += ww; });
+      rect = { x: rect.x, y: rect.y + ch, w: rect.w, h: rect.h - ch }; }
+  }
+  return out;
+}
+// The small ones get a floor of area so each can still be pointed at (a sliver of 0.03% is drawn at a corner's size).
+const tiles = squarify(S.map(([n, f, v, rv, k, st, g]) => ({ n, f, v: Math.max(v, 1.1), rv, k, st, g })), 0, 0, 530, 470);
+const tm = tiles.map(t => {
+  const c = FAM[t.f][1], big = t.w > 120 && t.h > 64, mid = t.w > 96 && t.h > 40, dim = !t.g.startsWith('power');
+  return `<div class="t ${t.st} ${t.n === 'Luxury Retail' ? 'on' : ''}" style="left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;background:${c}${t.st === 'lose' ? '30' : '4a'};color:#eef2f6;opacity:${dim ? .32 : 1}">
+    <div class="n">${icon(SIC[t.n], big ? 15 : 13, c)}${mid ? t.n : ''}</div>
+    ${mid ? `<div class="v">${t.rv}</div>` : ''}${big ? `<div class="s">kept <b class="mono" style="color:${t.st === 'lose' ? '#ff8a80' : '#fff'}">${t.k}</b> · ${t.g}</div>` : ''}</div>`;
+}).join('');
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Sectors'])}
+  <div class="body" style="gap:10px">
+    <div id="s1">${figs([
+      ['Took', '$171.5B<small style="font-size:11px;color:var(--soft)">/mo</small>', 'all 25, what they sold'],
+      ['Kept', '$61.9B', '<span class="bad">−$97.5M</span> on last month'],
+      ['Losing', '3', 'of 25 sectors', BZ, 'bad'],
+      ['Workers', '21,899', 'of 22,026 posts']])}</div>
+    <div id="s2" style="display:flex;flex-direction:column;gap:6px">
+      <div class="h">The economy by what it took <span>a tile's size is its sales; a red edge, losing; a dot, held under half</span></div>
+      <div class="tm">${tm}</div></div>
+    <div id="s3" class="row" style="gap:6px;flex-wrap:wrap">
+      <span class="small">What holds them:</span>
+      <span class="pc on">${icon('UTILITIES', 12, '#ff8a80')}<b>power</b> 8</span>
+      <span class="pc">${icon('ROADS', 12, '#e3b341')}<b>roads</b> 3</span>
+      <span class="pc">${icon('LORRY', 12, '#e3b341')}<b>freight</b> 1</span>
+      <span class="pc">${icon('BANK', 12, '#e3b341')}<b>the bank's capital</b> 4</span></div>
+    <div id="s4" class="card" style="border-color:#f8514988">
+      <div class="row">${sq('LUXURY', FAM.market[1], 34, 18)}<div style="flex:1"><div style="font-weight:600;font-size:14px">Luxury Retail</div>
+        <div class="small">958 workers · running at 14% · held by <span class="bad">power 18%</span></div></div>
+        <div style="text-align:right"><div class="mono bad" style="font-size:16px">−$319M</div><div class="small bad">−$37.5M on last month</div></div></div>
+      <div class="small" style="margin-top:8px;color:#f0c4c0">${icon('CRANE', 12, '#f17cb0')} <b style="color:#f17cb0">building</b> built 6 Boutiques of the 100 it asked: the bank is short of capital · 33 on site</div>
+      <div class="row" style="margin-top:8px;gap:6px">${go('Its books', 'SECTOR', BZ)}${go('Power', 'UTILITIES')}</div></div>
+    <div id="s5" class="fold">${icon('SECTOR', 15, '#9fb0c3')}<b>11 with nothing standing</b>
+      <span class="kind" style="color:#e3b341">${icon('PICKAXE', 12, '#e3b341')}ore 7</span>
+      <span class="kind" style="color:#e3b341">${icon('COIN', 12, '#e3b341')}money 3</span>
+      <span class="kind" style="color:#5f7189">${icon('TICK', 12, '#5f7189')}enough 1</span>
+      <span style="flex:1"></span>${icon('DOWN', 15, '#9fb0c3')}</div>
+  </div></div>
+`);
+
+pins([['s1', 1], ['s2', 2], ['s3', 3], ['s4', 4], ['s5', 5]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1440, 520, '<b>1 · What they took and what they kept.</b> The sales are the tiles\' measure, so they lead.') +
+  note(1440, 590, '<b>2 · The economy as a map of its size.</b> Manufacturing\'s $101.0B fills half the box; Agriculture\'s $57.9M is a corner. Colour is the family, a red edge losing, a dot held under half. A tile is a click to its card.') +
+  note(1440, 712, '<b>3 · The gates as filters.</b> Power lights its eight tiles; roads, freight and the bank\'s capital theirs.') +
+  note(1440, 784, '<b>4 · The picked tile\'s card</b>: its figures, the word and the two ways on.') +
+  note(1440, 852, '<b>Why it is the alternative:</b> it shows size at once, and is the faster read of a big economy; but a row list finds a named sector faster, sorts, and draws the young town (where two sectors take 80%) as well as the big city.') +
+  note(660, 1020, '<b>UX19B mockup 3 · Sectors, the list as a treemap (B, alternative).</b> The big city, month 2,406.', 'pick'));
+</script></body></html>

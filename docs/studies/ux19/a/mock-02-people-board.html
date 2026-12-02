@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19A mockup 2: People as a board of cards, the big city (alternative B)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/a.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/a.js"></script>
+<style>
+.board { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bc { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 10px 11px; display: flex; flex-direction: column; gap: 4px; position: relative; min-height: 128px; }
+.bc .t { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; }
+.bc .t .chev { margin-left: auto; }
+.bc .v { font-family: PlexMono; font-size: 21px; font-weight: 500; line-height: 1.1; margin-top: 2px; }
+.bc .v small { font-family: Plex; font-size: 11px; color: var(--soft); font-weight: 400; margin-left: 5px; }
+.bc .s { font-size: 11px; color: var(--soft); line-height: 1.3; }
+.bc .viz { margin-top: auto; }
+.bc.bad { border-color: #7d2a2a; background: linear-gradient(160deg, #2a1719, var(--raised) 60%); }
+.bc.warn { border-color: #6e5a1e; background: linear-gradient(160deg, #2a2414, var(--raised) 60%); }
+.bc.on { border-color: var(--people); box-shadow: inset 0 0 0 1px var(--people); }
+.mini { display: flex; flex-direction: column; gap: 2px; align-items: center; }
+.mini i { display: block; height: 5px; border-radius: 2px; }
+</style></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'people', showNeeds: true, needsList: NEEDS_CITY, needsOn: 'Jobs', groundX: 520, alerts: ALERTS_CITY, alertsLeft: 652 });
+
+const tabs = ptabs([['POPULATION', 'People', '48,409 · ▲ 507', true], ['COIN', 'Household money', '59.1% short', false, '#f85149']]);
+const chev = icon('RIGHT', 14, '#5f7189').replace('class="i"', 'class="i chev"');
+const card = (ic, t, v, vs, s, viz, cls = '', id = '') => `<div class="bc ${cls}" ${id ? `id="${id}"` : ''}><div class="t">${icon(ic, 16, cls === 'bad' ? '#ff8a80' : cls === 'warn' ? '#e3b341' : P)}${t}${chev}</div>
+  <div class="v">${v}<small>${vs}</small></div><div class="s">${s}</div><div class="viz">${viz}</div></div>`;
+const pyr = `<div class="mini">${[[1309, '#1f8f86'], [5351, '#1f8f86'], [29998, P], [3239, PL], [4553, PL], [3977, PL]].map(([n, c]) => `<i style="width:${Math.max(6, n / 29998 * 200)}px;background:${c}"></i>`).join('')}</div>`;
+
+const body = `
+  ${hero('Living here', '48,409', '▲ 507 this month', 'The city draws <b style="color:#e6edf3">60,143</b>: room for 11,734 more, if it can house them.',
+    [['Working age', '29,998', '62%'], ['Households', '22,005', '2.03 a home'], ['Each 100 working', 'carry 61', ''], ['Outside a family', '2,740', '']])}
+  <div class="alarms" id="a1">
+    ${alarm('bad', 'FOOD', '59.1%', 'ate less than a basket', '24,695 can’t afford one; every tier got .38 of a basket', ['Household money', ''])}
+    ${alarm('warn', 'HOUSE_TWO', '5,262', 'households doubled up', '17 homes spare; 3,942 are on site', ['Build homes', 'build', 'BUILD'])}
+  </div>
+  <div class="board" id="b1">
+    ${card('POPULATION', 'Who lives here', '62%', 'of working age', '1,309 elders, 5,351 seniors; 11,769 children and teens', pyr)}
+    ${card('ARRIVE', 'This month', '+507', '47,902 → 48,409', '768 moved in, 262 left; 61 born, 60 died', stack([[61, PL], [768, P], [60, '#5f7189'], [262, '#e3b341']], 8))}
+    ${card('MAGNET', 'Why they come', '60,143', 'drawn', '68% of those it draws can find a home: housing turns them away', track(48409 / 60143, P, 1))}
+    ${card('HOMES', 'Homes', '19,456', 'homes', '5,262 doubled up, 94 flatshares; 3,942 on site', track(19439 / 19456, P, null, [19439 / 19456 * .8, 1, '#c94f86']), 'warn')}
+    ${card('BRIEFCASE', 'Work', '9.2%', 'out of work', '2,724 looking; 24,182 diploma-holders queue for 10,938 posts', track(26959 / 29685, P), 'warn', 'c5')}
+    ${card('FLAG', 'Outside the families', '2,740', 'people', '2,724 out of work, 2,371 on EI; 15 orphans', track(15 / 2740, '#e3b341'))}
+  </div>
+  <div class="fold">${icon('HEALTH', 15, '#ff8a80')}<b>Care</b> childcare 2% · senior 4% · the ground full <span style="flex:1"></span>${lk('Services › Health')}</div>
+`;
+
+const work = `
+  ${hero('Work', '9.2%', 'out of work', '2,724 adults with nowhere to work; 284 posts stand empty', [['Workers', '29,685', ''], ['Posts', '27,243', ''], ['In a job', '26,959', ''], ['Minimum wage', '$588k', 'a month']])}
+  ${grp('EDUCATION', 'The skill ladder', 'posts open against the queue', `<div class="rows ladder">
+    ${r('', 'No diploma', '', track(14352 / 24182, P, null, [0, 17076 / 24182, '#3a2a2e']), '14,352', '17,076 queue', '<div class="x two">chance 84%<br>pay 0.93×</div>')}
+    ${r('', 'Diploma', '', track(10938 / 24182, P, null, [0, 1, '#3a2a2e']), '10,938', '24,182 queue', '<div class="x two">chance 45%<br>pay 0.70×</div>')}
+    ${r('', 'College', '', track(1656 / 24182, P, null, [0, 1407 / 24182, '#3a2a2e']), '1,656', '1,407 queue', '<div class="x two">chance 100%<br>pay 1.11×</div>')}
+    ${r('', 'University', '', track(274 / 24182, P, null, [0, 262 / 24182, '#3a2a2e']), '274', '262 queue', '<div class="x two">chance 100%<br>pay 1.05×</div>')}</div>
+    <div class="chips">${cp('doctors <b>106 of 128</b>', 'warn')}${cp('lawyers <b>0 of 1</b>', 'bad')}${cp('finance <b>4 of 4</b>', 'good')}</div>`, P)}
+  ${grp('POPULATION', 'The pool this month', 'who joined the out of work, and who left', `
+    ${tiles([['ARRIVE', 'In', '391', 'arrived, found no work'], ['LEAVE', 'Out', '364', 'hired from the pool'], ['ALERT', 'EI ran out', '18', 'this month', 'warn', '#e3b341']])}`, P)}
+`;
+
+document.body.insertAdjacentHTML('beforeend',
+  pane({ x: 76, path: ['People'], tabs, body }) +
+  pane({ x: 652, top: 126, h: 700, path: ['People', 'Work'], tabs: '', body: work, float: true, wide: true, fade: false, id: 'p2' }) +
+  subcap(652, 103, 'A card opened: People › Work') +
+  note(1228, 112, '<b>B, the alternative: a board of cards.</b> The same head and alarms as A (mockup 1), then six cards, one per group, each its one figure, its line and a small drawing. A card opens its own page in the panel, deeper on the path.') +
+  note(1228, 238, '<b>For it:</b> the whole of People in one screen, whatever the city’s size; the cards turn amber or red where the group needs you.') +
+  note(1228, 320, '<b>Against it:</b> every group is a click away, and six pages to keep where A keeps one. Two of today’s groups would each lose a picture: the pyramid and the waterfall shrink to a card’s drawing until opened.') +
+  note(1228, 438, '<b>Why A is starred:</b> People is read top to bottom, and A shows it in two screens with every figure in view; the board suits a page with more parts than People has.') +
+  note(1228, 960, '<b>UX19A mockup 2 · People as a board (B, the alternative).</b> The big city, the playtest at month 2,406: 48,409 people, 59.1% short, 5,262 households doubled up.', 'pick')
+);
+document.fonts.ready.then(() => { ringAt('#b1', 1); ringAt('#p2', 2, 2); });
+</script></body></html>
