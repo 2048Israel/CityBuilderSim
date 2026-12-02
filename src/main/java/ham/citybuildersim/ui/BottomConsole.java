@@ -310,7 +310,7 @@ final class BottomConsole {
 
     private void settings(VBox content, boolean left) {
         for (ConsoleWing wing : ConsoleWing.values()) content.getChildren().add(Kept.scope(wing, () -> door((ui.prefs.getConsoleWing(left) == wing ? "✓ " : "") + title(wing), "Show this wing", () -> {
-            ui.prefs.setConsoleWing(left, wing); ui.prefs.save(ui.game.getGameFiles()); draw();
+            ui.prefs.setConsoleWing(left, wing); ui.prefs.save(ui.game.getGameFiles()); ui.redraw();
         })));
         if (ui.prefs.getConsoleWing(left) == ConsoleWing.DEBT || ui.prefs.getConsoleWing(left) == ConsoleWing.GAUGES) {
             content.getChildren().add(words("FIGURES · click to keep or remove", 10, Palette.TEXT_MUTED));
@@ -318,7 +318,7 @@ final class BottomConsole {
             for (ConsoleFigure key : ConsoleFigure.values()) content.getChildren().add(Kept.scope(key, () -> door((chosen.contains(key) ? "✓ " : "") + reading(ui.game, key, ui.financesScreen.soonest()).label(), "Choose this figure", () -> {
                 List<ConsoleFigure> next = new ArrayList<>(ui.prefs.getConsoleFigures(left));
                 if (!next.remove(key)) next.add(key);
-                ui.prefs.setConsoleFigures(left, next); ui.prefs.save(ui.game.getGameFiles()); draw();
+                ui.prefs.setConsoleFigures(left, next); ui.prefs.save(ui.game.getGameFiles()); ui.redraw();
             })));
         }
     }

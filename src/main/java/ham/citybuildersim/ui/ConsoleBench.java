@@ -249,6 +249,8 @@ public final class ConsoleBench {
         picture(bench, "-gauges");
         press(bench, () -> console(bench).wings.getChildren().getFirst(), "⋯");
         press(bench, () -> console(bench).card, BottomConsole.title(ConsoleWing.LENSES));
+        checks.that("choosing B immediately puts quick build beside zoom, without waiting for a month",
+                bench.read(() -> PagePictures.shown(bench.ui().frame.zoom.getChildren().get(4))));
         press(bench, () -> console(bench).card, "×");
         press(bench, () -> console(bench).wings.getChildren().getFirst(), "Water");
         checks.that("B's lenses use the map's public lit set on the ground", bench.read(() -> bench.ui().prefs.getConsoleWing(true) == ConsoleWing.LENSES
