@@ -4,17 +4,39 @@ Started from main `62a04e49b` (0.9.249), on `batch/MWT2`. Requirement: QUEUE's M
 
 ## Findings and reproduction
 
-The production paths remain unchanged while the main reproduction runs. The fixture is MapWaitCheck's Earth file, with its held-read tap; the measurements and fixture months are recorded below when the probe finishes.
+Reproduced before production edits on main `62a04e49b`, using MapWaitCheck's Earth fixture and held-read tap. Rotterdam, seed `LandmassCheck.SEED + 11`, 40 houses, two month toggles: month 3, cash 64,438.04; pointer plot (376827, 376827). A fresh EarthData was installed and World/CityLand memories forgotten before each read. The tap held the first FX file read for 300 ms, then released it independently; seven assertions that input reads no Earth file were red.
 
-The first `./batch-check.sh --fast` passed: compile, generated maps, zero firm stale findings, zero changed tree entries. The helper's baseline probe and the finished checks are still due.
+| Main path | FX file wait (ms) | Entire call (ms) |
+|---|---:|---:|
+| `LandMap.pick`, terrain | 321 | 346 |
+| `plotGroundWords`, relief | 325 | 339 |
+| `fieldsAt`, cold world build | 308 | 1,487 |
+| `earthWords`, place/geology | 309 | 509 |
+| `offerFields`, card rings | 325 | 1,359 |
+| LandScreen's offer-card `typesOn` | 314 | 1,551 |
+| `unlinked`, island hatch | 311 | 354 |
+
+These are controlled waits demonstrating the causal path, not measurements of the laptop's normal disk. The helper's original logs are `../mwt2-trace/target/probe-run.log` and `target/checks/MapWaitCheck.log` there. The build ghost's `MapView.under()` returned “the map is being drawn” in 1 ms, with zero FX reads under the same gate; its ground-reading path is left alone.
+
+The first `./batch-check.sh --fast` passed: compile, generated maps, zero firm stale findings, zero changed tree entries. The implementation's first compile caught a local-variable name clash, corrected. Finished verification is recorded below.
+
+## What changed
+
+`LandReads` reads a pointer's terrain, relief/depth, place/geology, fields and landmass together; it also reads offer rings/type counts and the hatch geometry. Its Earth World and EarthTerrain are made on the worker and belong to that reader. LandMap and CityLand retain their existing arithmetic, with supplied-ground/supplied-world overloads so the screen never has to fall through to a cold shared world. Ownership and the current linked set are composed on the screen from its live records after the complete ground answer arrives.
+
+`ui/MapRead` owns one current request ticket. Copied inputs go to the existing normal-priority `city-map` worker, superseded queued jobs are skipped, and a queued FX callback publishes only the current ticket. An error ends that request without a frame-by-frame retry. Leaving the map or starting a ghost forgets pointer tickets without interrupting a disk read. MapView wakes itself when answers arrive; the offer card's pending state makes its existing synchronization fill the card once. No shared Pieces or Frame method was changed.
+
+No model arithmetic, random draws, stored figures or save format changed; no ensemble is owed. The CityLand overload delegates to exactly the existing count, and Geology's construction and tables are unchanged. Its cache now publishes a complete instance after reading outside the monitor.
 
 ## Calls
 
 - ★ Complete results only: the worker's answers must be accepted for the current point, city, land and listing, and a late answer must wake the view without another pointer event. Leaving the map invalidates the hover.
 - ★ A private world reader: a worker using the model world's synchronized first build could still hold up a month. The pointer's reads will use their own world, copied city land, and no monitor held by that world is shared with the month's world. Shared file tiles retain MWT1's one-reader rule.
+- ★ Geology is built outside its global cache monitor, then published under that monitor. Duplicate pure construction is allowed; the first complete instance wins. The earlier code held that monitor over the cold geology file read, including for an unrelated world. No geology arithmetic changes.
+- ★ Generated worlds keep synchronous input reads; they read no Earth file. Earth hover words are hidden until complete; an offer card says “Reading the ground…” and exposes no incomplete figures or buy action. The hatch is omitted until its current geometry is complete.
 - ★ Keep the ghost's existing painted-tile path if the main probe confirms it does not stall. Its current `under()` already returns “the map is being drawn” while ground or plans are missing.
 - Main comparison and mechanism diagnosis were delegated. A MemWatch helper launch did not start promptly; it was cancelled by mail and replaced with one foreground helper. Helpers own no decisions, records or commits.
 
 ## For the manual
 
-Pending the finished implementation: what a player sees while ground is being read, and how it appears when ready. No manual files are changed here.
+Pointer words appear when the ground has been read; moving elsewhere or leaving the map cannot bring back an old place's words. An offer card says “Reading the ground…” until its fields are ready, then fills itself without another click. The island hatch appears when its ground is ready. The build ghost continues to say “the map is being drawn” for ground that is not yet available. No manual files are changed here.

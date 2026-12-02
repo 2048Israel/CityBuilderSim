@@ -3008,6 +3008,11 @@ final class LandScreen {
 
     /** The card for these picks, or null with none of them listed. */
     MapCard mapCard(List<Integer> picks) {
+        return mapCard(picks, null);
+    }
+
+    /** A map card with the worker's complete field-type counts; the rest reads the current city's records (MWT2). */
+    MapCard mapCard(List<Integer> picks, java.util.Map<Resource, long[]> fieldTypes) {
         Game g = ui.game;
         LandMap.Card c = LandMap.card(g, picks);
         LandMarket market = g.getLandManager().getMarket();
@@ -3057,7 +3062,7 @@ final class LandScreen {
                 one ? row.sizeTip() : sizeWords(c) + (picksIsland.isEmpty() ? "" : "\n" + picksIsland),
                 km2 > 0 ? c.dryKm2() / km2 : 0, km2 > 0 ? c.freshKm2() / km2 : 0, km2 > 0 ? c.seaKm2() / km2 : 0,
                 room(unlinkedPick ? roomSqFt : c.drySqFt()),
-                depositWords(r -> c.sites()[r.ordinal()], r -> c.amounts()[r.ordinal()], r -> typesOn(g.getCityLand(), parcels, r)),
+                depositWords(r -> c.sites()[r.ordinal()], r -> c.amounts()[r.ordinal()], r -> fieldTypes == null ? typesOn(g.getCityLand(), parcels, r) : fieldTypes.get(r)),
                 price, one ? row.priceTone() : g.canAffordLandParcels(c.ids()) ? Palette.TEXT_HEAD : Palette.BAD,
                 other, one ? (NO_DRY.equals(row.perKm2()) ? "—" : row.perKm2()) : c.dryKm2() > 0 ? priceInToggle(c.usd() / c.dryKm2()) : "—",
                 cash, c.funding() ? Palette.BAD : Palette.TEXT_BODY, c.funding(),
@@ -3266,6 +3271,12 @@ final class LandScreen {
         Label coming = Kept.label(LandMap.QUOTING);
         coming.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_BODY));
         box.getChildren().add(coming);
+        return box;
+    }
+
+    /** The offer's card while its fields are being read; no offer figures or action are shown half-read (MWT2). */
+    VBox mapReadingNode(MapView map) {
+        VBox box = mapCardFrame("Reading the ground…", map);
         return box;
     }
 

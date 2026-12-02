@@ -449,6 +449,60 @@ final class MapView {
     /** The press's own count of a double-click's (UX7): 0 where it has none. */
     private int pressClicks;
     private double[] hoverAt;
+
+    /* ----- MWT2: complete Earth reads handed back for the current input ----- */
+
+    private LandReads landReads;
+    private World.Key readsWorld;
+    private final MapRead<LandReads.Point> pointerRead = new MapRead<>(WORKER, Platform::runLater, this::pointerReady);
+    private final MapRead<List<String>> globeRead = new MapRead<>(WORKER, Platform::runLater, this::pointerReady);
+    private final MapRead<LandReads.Offers> offerRead = new MapRead<>(WORKER, Platform::runLater, this::requestDraw);
+    private final MapRead<LandMap.Islands> islandRead = new MapRead<>(WORKER, Platform::runLater, this::requestDraw);
+
+    private record ReadKey(Game game, CityLand land, long stamp, int month, Object at) { }
+    private record Plot(long x, long y) { }
+    private record GlobePoint(double lat, double lon, byte drawn) { }
+    private record OfferRead(int listing, List<Integer> ids) { }
+
+    private ReadKey readKey(Object at) {
+        Game g = ui.game;
+        CityLand land = g.getCityLand();
+        return new ReadKey(g, land, land.stamp(), g.getMonth(), at);
+    }
+
+    private LandReads landReads(CityLand land) {
+        if (!land.key().equals(readsWorld)) {
+            readsWorld = land.key();
+            landReads = new LandReads(readsWorld); // opens nothing: its private world is made on WORKER
+        }
+        return landReads;
+    }
+
+    private LandReads.Point point(CityLand land, long x, long y) {
+        if (!land.key().earth()) return landReads(land).point(land, x, y);
+        return pointerRead.get(readKey(new Plot(x, y)), () -> {
+            CityLand copy = land.copy();
+            LandReads reader = landReads(land);
+            return () -> reader.point(copy, x, y);
+        });
+    }
+
+    private void pointerReady() {
+        if (pointerAt != null) {
+            hoverAt = pointerAt;
+            requestDraw();
+        }
+    }
+
+    private void forgetPointer() {
+        pointerRead.forget();
+        globeRead.forget();
+    }
+
+    private void waitingPointer() {
+        showIf(readout, false);
+        if (card != null) Kept.give(card.visibleProperty(), false);
+    }
     /** Whether Shift was held when the pointer last moved over the map: the cursor says a press would box from anywhere (MS1). */
     private boolean hoverShift;
 
@@ -691,6 +745,12 @@ final class MapView {
 
     private void reset() {
         resetGlobePicture();
+        forgetPointer();
+        offerRead.forget();
+        islandRead.forget();
+        islandRuns = List.of();
+        islandChips = List.of();
+        islandFor = Long.MIN_VALUE;
         hoverQuotes.redraw();
         shownMap = null;
         tiles = null;
@@ -2383,15 +2443,22 @@ final class MapView {
         Landmasses lms = g.getLandManager().getLandmasses();
         if (!lms.anyUnlinked()) {
             islandFor = Long.MIN_VALUE;
+            islandRead.forget();
+            islandRuns = List.of();
+            islandChips = List.of();
             return;
         }
-        World world = World.of(land.key());
         long key = (lms.version() * 31L + land.stamp()) * 31L + land.purchases().size();
-        if (key != islandFor) {
-            islandFor = key;
-            islandRuns = LandMap.unlinkedRuns(lms, world, land);
-            islandChips = LandMap.unlinkedChips(lms, world, land);
-        }
+        LandMap.Islands islands = islandRead.get(readKey(key), () -> {
+            CityLand copy = land.copy();
+            Set<Integer> bad = Set.copyOf(lms.unlinkedIds());
+            LandReads reader = landReads(land);
+            return () -> reader.islands(copy, bad);
+        });
+        if (islands == null) return;
+        islandFor = key;
+        islandRuns = islands.runs();
+        islandChips = islands.chips();
         if (islandRuns.isEmpty()) return;
         double ax = Math.floorMod((long) Math.floor(f.screenX(0)), 8), ay = Math.floorMod((long) Math.floor(f.screenY(0)), 8);
         ImagePattern pattern = new ImagePattern(islandHatch.getImage(), ax, ay, 8, 8, false);
@@ -3629,7 +3696,7 @@ final class MapView {
         double[] xy = new double[2];
         if (globe.planeHolds(sx, sy) && globe.plotAt(sx, sy, xy)) {
             long x = (long) Math.floor(xy[0]), y = (long) Math.floor(xy[1]);
-            LandMap.Pick p = LandMap.pick(land, market, x, y);
+            LandMap.Pick p = LandMap.pick(land, market, x, y, (byte) 0);
             if (p.owner() == LandMap.OFFER) {
                 os = p.side();
                 op = p.place();
@@ -3659,7 +3726,28 @@ final class MapView {
             showCard(dotWords, sx, sy, globe.width(), globe.height());
             return;
         }
-        List<String> lines = new ArrayList<>(LandMap.globeHoverWords(globe, land, market, sx, sy, drawnAt(sx, sy), CARD_FIELDS));
+        List<String> words;
+        if (globe.planeHolds(sx, sy) && globe.plotAt(sx, sy, xy)) {
+            long x = (long) Math.floor(xy[0]), y = (long) Math.floor(xy[1]);
+            LandReads.Point point = point(land, x, y);
+            words = point == null ? null : point.words(land, market, g.getLandManager().getLandmasses(), x, y, CARD_FIELDS);
+        } else {
+            double[] ll = globe.latLonAt(sx, sy);
+            if (ll == null) {
+                waitingPointer();
+                return;
+            }
+            byte drawn = drawnAt(sx, sy);
+            words = globeRead.get(readKey(new GlobePoint(ll[0], ll[1], drawn)), () -> {
+                LandReads reader = landReads(land);
+                return () -> reader.globe(ll[0], ll[1], drawn);
+            });
+        }
+        if (words == null) {
+            waitingPointer();
+            return;
+        }
+        List<String> lines = new ArrayList<>(words);
         // An offer drawn here - the GROUND tier's - is bought with a click (0.7.137).
         if (os >= 0 && canPick()) lines.add(CLICK_TO_BUY);
         if (ground != null) groundInto(lines, ground);
@@ -3792,12 +3880,14 @@ final class MapView {
 
     private void handlers() {
         Kept.give(canvas.onMouseMovedProperty(), e -> {
+            waitingPointer();
             hoverAt = new double[] { e.getX(), e.getY() };
             pointerAt = hoverAt;
             hoverShift = e.isShiftDown();
             requestDraw();
         });
         Kept.give(canvas.onMouseExitedProperty(), e -> {
+            forgetPointer();
             hoverAt = null;
             pointerAt = null;
             hoverQuotes.leave();
@@ -3985,7 +4075,7 @@ final class MapView {
             if (expanded && !shift) closeCard();
             return;
         }
-        LandMap.Pick p = LandMap.pick(g.getCityLand(), g.getLandManager().getMarket(), at[0], at[1]);
+        LandMap.Pick p = LandMap.pick(g.getCityLand(), g.getLandManager().getMarket(), at[0], at[1], (byte) 0);
         boolean offer = p.owner() == LandMap.OFFER;
         if (expanded) {
             if (offer && canPick()) {
@@ -4050,6 +4140,7 @@ final class MapView {
         quoteUsed = false;
         // (UX7) A kind being placed has its own tag, which says what is under it: no hover card over it.
         if (ghosting()) {
+            forgetPointer();
             hoverQuotes.leave();
             Kept.give(card.visibleProperty(), false);
             if (!pressed) Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.CROSSHAIR);
@@ -4070,7 +4161,7 @@ final class MapView {
         CityLand land = g.getCityLand();
         LandMarket market = g.getLandManager().getMarket();
         long x = (long) Math.floor(f.plotX(sx)), y = (long) Math.floor(f.plotY(sy));
-        LandMap.Pick p = LandMap.pick(land, market, x, y);
+        LandMap.Pick p = LandMap.pick(land, market, x, y, (byte) 0);
         int os = p.owner() == LandMap.OFFER ? p.side() : -1, op = p.owner() == LandMap.OFFER ? p.place() : -1;
         if (os != overSide || op != overPlace) {
             overSide = os;
@@ -4079,6 +4170,12 @@ final class MapView {
         }
         // The crosshair where a press would box (LandMap.pressBoxes(): an offer's free ground, a block picked or one that may be).
         cursorFor(canPick() && picks.pressBoxes(g, x, y, false));
+        LandReads.Point ground = point(land, x, y);
+        if (ground == null) {
+            waitingPointer();
+            return;
+        }
+        p = LandMap.pick(land, market, x, y, ground.ground());
         String what = null;
         long tx = Math.floorDiv(x, World.TILE), ty = Math.floorDiv(y, World.TILE);
         if (tiles != null && f.level() == MapFrame.L0 && tiles.ready(tx, ty) && !tiles.groundAway(tx, ty)) {
@@ -4089,8 +4186,8 @@ final class MapView {
             what = LandMap.plotWords(pin == null ? in : pin, painted, plot, this::nameOf);
         }
         if (!expanded) {
-            String island = LandMap.islandWords(land, ui.game.getLandManager().getLandmasses(), p);
-            readout.setText(LandMap.ownerWords(land, p) + " · " + (what != null ? what : LandMap.plotGroundWords(land, p.ground(), x, y))
+            String island = ground.islandWords(ui.game.getLandManager().getLandmasses(), p);
+            readout.setText(LandMap.ownerWords(land, p) + " · " + (what != null ? what : ground.groundWords())
                     + (island == null ? "" : " · " + island));
             showIf(readout, true);
             return;
@@ -4099,15 +4196,15 @@ final class MapView {
         // where it is by the nearest place and its geology, the fields - with at L0 the building or road first.
         List<String> lines = new ArrayList<>();
         if (what != null) lines.add(what);
-        lines.addAll(LandMap.hoverWords(land, market, ui.game.getLandManager().getLandmasses(), x, y, CARD_FIELDS));
+        lines.addAll(ground.words(land, market, ui.game.getLandManager().getLandmasses(), x, y, CARD_FIELDS));
         // (UX5) ...and over a building on the plain ground, what a click does.
         if (!landTools && what != null && buildingAt(sx, sy) != null) lines.add(NationsMap.CLICK_FOR_CARD);
         // ...and over an offer, how to buy it (0.7.137, board 4); over ground that is no offer's but may be picked, or is, the
         // ground's own words (BL1).
         if (os >= 0 && canPick()) lines.add(CLICK_TO_BUY);
         else if (canPick()) {
-            List<String> ground = groundLines(x, y);
-            if (ground != null) groundInto(lines, ground);
+            List<String> pickedGround = groundLines(x, y);
+            if (pickedGround != null) groundInto(lines, pickedGround);
         }
         showCard(lines, sx, sy, f.width(), f.height());
     }
@@ -4301,7 +4398,29 @@ final class MapView {
             layoutBuyCard();
             return;
         }
-        LandScreen.MapCard m = ids.isEmpty() ? null : ui.landScreen.mapCard(ids);
+        if (ids.isEmpty()) {
+            hideBuyCard();
+            return;
+        }
+        CityLand land = ui.game.getCityLand();
+        LandReads.Offers fields = !land.key().earth() ? landReads(land).offers(land, listed(ids))
+                : offerRead.get(readKey(new OfferRead(ui.game.getLandManager().getMarket().getNextOfferId(), List.copyOf(ids))), () -> {
+            CityLand copy = land.copy();
+            List<LandParcel> parcels = List.copyOf(listed(ids));
+            LandReads reader = landReads(land);
+            return () -> reader.offers(copy, parcels);
+        });
+        if (fields == null) {
+            receiptShown = false;
+            cardFor = cardKey(ids);
+            hideNationCard();
+            rings = List.of();
+            buyBox.getChildren().setAll(ui.landScreen.mapReadingNode(this));
+            Kept.give(buyBox.visibleProperty(), true);
+            layoutBuyCard();
+            return;
+        }
+        LandScreen.MapCard m = ui.landScreen.mapCard(ids, fields.types());
         if (m == null) {
             hideBuyCard();
             return;
@@ -4310,14 +4429,7 @@ final class MapView {
         cardFor = cardKey(ids);
         // One card at a time (WN2): a nation's goes when the buying card comes.
         hideNationCard();
-        List<double[]> sites = new ArrayList<>();
-        CityLand land = ui.game.getCityLand();
-        for (LandParcel p : listed(m.ids())) {
-            for (Deposit f : LandMap.offerFields(land, p)) {
-                for (double[] q : LandMap.siteSquares(f)) sites.add(new double[] { q[0], q[1], q[2], q[3], 0xff000000 | f.kind().colour() });
-            }
-        }
-        rings = sites;
+        rings = fields.rings();
         buyBox.getChildren().setAll(ui.landScreen.mapCardNode(m, this));
         Kept.give(buyBox.visibleProperty(), true);
         layoutBuyCard();
@@ -4325,6 +4437,7 @@ final class MapView {
 
     /** The card put away. */
     private void hideBuyCard() {
+        offerRead.forget();
         cardFor = null;
         rings = List.of();
         receiptShown = false;
@@ -4337,7 +4450,7 @@ final class MapView {
     private String cardKey(List<Integer> ids) {
         Game g = ui.game;
         return ids + "|" + picks.pricing() + "|" + g.isLandPaidFromVault() + "|" + g.getCash() + "|" + g.getForeignAccounts().getReservesUsd() + "|"
-                + g.getMonth() + "|" + g.getLandManager().getMarket().getNextOfferId();
+                + g.getMonth() + "|" + g.getLandManager().getMarket().getNextOfferId() + "|" + offerRead.pending();
     }
 
     /** A frame's look at the card (tick()): drawn again when what it says moved - the month dropping the picks, an offer bought elsewhere falling out of them, the cash - and the receipt put away with its month. */
@@ -4523,7 +4636,7 @@ final class MapView {
     private boolean pickOffer(long[] at) {
         if (at == null) return false;
         Game g = ui.game;
-        LandMap.Pick p = LandMap.pick(g.getCityLand(), g.getLandManager().getMarket(), at[0], at[1]);
+        LandMap.Pick p = LandMap.pick(g.getCityLand(), g.getLandManager().getMarket(), at[0], at[1], (byte) 0);
         if (p.owner() != LandMap.OFFER) return false;
         side = p.side();
         place = p.place();

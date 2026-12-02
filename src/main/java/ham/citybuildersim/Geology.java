@@ -961,7 +961,16 @@ public final class Geology {
         int was = EarthMemory.ceiling();
         try {
             synchronized (OF) {
-                return OF.computeIfAbsent(d, Geology::new);
+                Geology got = OF.get(d);
+                if (got != null) return got;
+            }
+            // A cold pointer can read the file here. No other world's month waits for that read (MWT2).
+            Geology made = new Geology(d);
+            synchronized (OF) {
+                Geology got = OF.get(d);
+                if (got != null) return got;
+                OF.put(d, made);
+                return made;
             }
         } finally {
             EarthMemory.backTo(was);
