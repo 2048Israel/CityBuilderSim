@@ -15,7 +15,7 @@ function sankey(o) {
   const k = Math.min(...Object.values(cols).map(c => (H - gap * (c.length - 1) - c.reduce((s, n) => s + (n.dy || 0), 0)) / sum(c.map(n => ({ v: n.val })))));
   Object.entries(cols).forEach(([ci, c]) => {
     const tot = c.reduce((s, n) => s + Math.max(minPx, n.val * k), 0) + gap * (c.length - 1) + c.reduce((s, n) => s + (n.dy || 0), 0);
-    let y = o.align === 'top' ? 0 : (H - tot) / 2;
+    let y = o.align === 'top' ? (o.y0 || 0) : (H - tot) / 2;
     c.forEach(n => { y += n.dy || 0; n.x = o.x[ci]; n.y = y; n.h = Math.max(minPx, n.val * k); y += n.h + gap; });
   });
   // Bands leave a node in the order of their targets and arrive in the order of their sources.
@@ -47,7 +47,10 @@ function sankey(o) {
     g.forEach(n => {
       const side = n.side || 'r';
       let tx, anc, ty = n.ly + 10;
-      if (side === 'l') { tx = n.x - 5; anc = 'end'; } else if (side === 'r') { tx = n.x + nw + 5; anc = 'start'; }
+      // A label pushed off its node is tied to it by a short leader.
+      const off = Math.abs(n.ly + hh(n) / 2 - n.want) > 5, lead = off ? 7 : 0, my = n.ly + 6;
+      if (side === 'l') { tx = n.x - 5 - lead; anc = 'end'; if (off) labels += `<path d="M${n.x - 1} ${n.want}L${n.x - 7} ${my}" stroke="#9fb0c3" stroke-width=".8" fill="none"/>`; }
+      else if (side === 'r') { tx = n.x + nw + 5 + lead; anc = 'start'; if (off) labels += `<path d="M${n.x + nw + 1} ${n.want}L${n.x + nw + 7} ${my}" stroke="#9fb0c3" stroke-width=".8" fill="none"/>`; }
       else { tx = n.x + nw / 2; anc = 'middle'; ty = side === 't' ? n.y - 6 - (n.lines - 1) * 12 : n.y + n.h + 13; }
       labels += `<text x="${tx}" y="${ty}" text-anchor="${anc}" class="skl${n.bold ? ' b' : ''}">${n.label}</text>`;
       if (n.sub) labels += `<text x="${tx}" y="${ty + 12}" text-anchor="${anc}" class="sks">${n.sub}</text>`;
