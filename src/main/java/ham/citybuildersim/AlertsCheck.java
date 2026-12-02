@@ -955,15 +955,26 @@ public class AlertsCheck {
         answers.put(Alerts.Kind.CRIME, "Police Station");
         answers.put(Alerts.Kind.CELLS, "Jail");
         answers.put(Alerts.Kind.HOMES, "House");
+        answers.put(Alerts.Kind.COLLEGES, "Community College");
         for (Map.Entry<Alerts.Kind, String> e : answers.entrySet()) {
             Game g = founded("site-" + e.getKey().name().toLowerCase());
             Alerts.Reading before = cause(g, e.getKey());
             // Short of power by the wires, it is the grid's units that answer it.
             String name = before.need().wires() ? g.getBuildingManager().getTemplate(Substations.DISTRIBUTION_ID).getName() : e.getValue();
             quietly(() -> g.getBuildingManager().addStack(template(g, name), 1, false));
+            // The colleges' mark is of every school above the ladder that is listed (here the university and the medical school too):
+            // each has its own on site, so not one of them is left red on the list.
+            boolean every = e.getKey() == Alerts.Kind.COLLEGES;
+            if (every) for (CityNeeds.Need n : CityNeeds.measure(g, CityNeeds.PLAIN)) {
+                if (n.kind() != CityNeeds.Kind.HIGHER_SCHOOL || n.onSite() > 0) continue;
+                BuildingsTemplate school = g.getBuildingManager().getTemplates().stream().filter(t -> t.getTeaches() == n.school()).findFirst().orElseThrow();
+                quietly(() -> g.getBuildingManager().addStack(school, 1, false));
+            }
             Alerts.Reading on = of(g, e.getKey());
             String a = apart(g);
-            report(e.getKey() + ": red, and red with a " + name + " on site, which eases the list to amber", before.bad() && on.bad() && on.need().onSite() > 0
+            boolean eased = !every || CityNeeds.measure(g, CityNeeds.PLAIN).stream().noneMatch(n -> n.kind() == CityNeeds.Kind.HIGHER_SCHOOL && n.level() >= 2);
+            report(e.getKey() + ": red, and red with a " + name + (every ? " and each other school listed" : "") + " on site, which eases the list to amber",
+                    before.bad() && on.bad() && on.need().onSite() > 0 && eased
                     && on.need().level() == 1 && a == null, "on site " + on.need().onSite() + ", listed at " + on.need().level() + ", " + tone(on.holds(), on.bad()) + (a == null ? "" : "; " + a));
             Alerts put = new Alerts();
             put.take(List.of(on), 1, mail);
