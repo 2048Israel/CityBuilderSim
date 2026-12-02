@@ -18,6 +18,14 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.253 — SFP1, the sector flow counts the power sold (with FRW1 and AU1) — 2026-12-02, ready, see docs/queue/SFP1-notes.md
+The sector's output flow includes power sold to the grid, so its revenue agrees with the income statement, including after a load.
+Its power row has its own caption. A catalogue fixture causes the finished generating works, including the pulp mill, and checks paid
+and unpaid months. The family rent weights already saved by RES3 now have a regression that causes subtraction dust and checks both
+load readers and ordinary continued play to the bit. The auction chart compares and paints the same prepared geometry and displayed
+words, keeping its picture still when only undrawn figures move and repainting when the drawn figures change.
+<!-- FRW1's and AU1's rows go out by the orchestrator's records push. -->
+
 ### 0.9.252 — UX12, the Bank, the central bank and Trade in the panel — 2026-12-01, ready, see docs/queue/UX12-notes.md
 The two banks and Trade open in the panel beside the map, their long tables wide. The central bank's nine tabs are six (Overview, The
 dials, Inflation & trust, Its books, and Holdings and History once they hold something), with six figures at the top of each; a page with

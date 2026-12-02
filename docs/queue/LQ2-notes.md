@@ -6,8 +6,10 @@ Builder: Codex (GPT-6.1-Sol), branch `batch/LQ2`, initially main
 Status, 2026-12-02: the complete matched three-case experiment passes the
 restated real-world value-added/jobs median test, but **fails the retained
 spending/financial-wealth seed-spread requirement**. Code, conservation,
-save and mutation proofs remain as recorded. Source/ratio diagnosis is in
-progress; there is no mends, provisional ship, ensemble or dry-run claim.
+save and mutation proofs remain as recorded. Source/ratio diagnosis finds
+no own RB2 integration defect. The locked implementation and retained spread
+condition now need an explicit calibration disposition from the orchestrator;
+there is no mends, provisional ship, ensemble or dry-run claim.
 
 ## Scope and calls
 
@@ -1326,6 +1328,94 @@ domestic-margin effects separately. They do **not** settle the acceptable
 magnitude of this game's measured spillover or waive the retained spread
 requirement. The pending source/data audit must distinguish accounting
 identities, implementation defects and plausible bundle-level inference.
+
+### Follow-up result: no own RB2 defect; nominal denominator effects
+
+The source and retained runtime-proof audit finds one reduced value base
+per path at all four RB2 call sites. `payTransfer` receives gross value,
+deducts positive carried `toRaise` before clearing it, and treats the cash/
+idle reservation separately as a liquidity constraint. Game's quotes and
+PolicyPreview read the same helper. The annual preview remains the static
+earning-nothing illustration intended by the brief. Replacing only the
+helper body by identity restores the former gross bases at every dynamic
+call site. No extra subtraction or own integration defect is found.
+
+The official ratio is monthly-average household **financial** NW stock
+divided by annual nominal GDP. Exact matched-endpoint log identities over
+the 181 observations give the following geometric changes, treatment
+versus its own baseline:
+
+| Pair | Nominal financial NW | Nominal GDP | Financial NW / GDP | Nominal luxury spending | Retail pieces sold |
+|---|---:|---:|---:|---:|---:|
+| Seed 0 | -35.136079% | -42.978124% | +13.752696% | -38.579298% | +5.145293% |
+| Seed 1 | -38.089375% | -47.233066% | +17.328449% | -40.967712% | +24.013940% |
+| Rotterdam | -70.149294% | -72.602596% | +8.954505% | -71.375267% | +8.326279% |
+
+Financial NW/GDP is higher at 108 / 118 / 105 of the 181 respective
+endpoints; in 65 / 78 / 88 it rises while nominal NW itself falls. The
+ratio pattern therefore does not establish rising nominal household
+wealth. These matched-year geometric summaries are a different statistic
+from the marginal medians above. The logarithmic identity decomposes each
+matched ratio, without dividing unrelated marginal medians.
+
+These are **nominal current-local-unit comparisons**, not real-output or
+real-wealth losses. Sales-weighted unit prices fall, and price indexes,
+exchange rates and populations differ between arms. Year-end price indexes
+are not annual real deflators. The probe has no annual-accumulator rebasing
+hook, but no primary reform call, raw reform marker or large joint index/
+parity reset is found; a direct denomination series was not recorded.
+No evidence here licenses rescaling the ratios or replacing the study's
+observation phase. The measured spread failures remain.
+
+The source candidates are lower retail multiples/counter capacity, the
+wealth/surplus plans and savings/cushion/eligibility gates, and the fund's
+budget transfers. These identify plausible bundle mechanisms, not isolated
+LQ2 or RB2 causes. End-month flags cannot reconstruct purchase-phase gating;
+actual carry/due/late series and import-purchase quantities are unavailable.
+Retail sell-through is not an import-purchase measure. No additional arm
+or simulation is run to fill these gaps without the required later go.
+
+Evidence/handoff: `target/LQ2-B0-phase3-handoff.json`, SHA-256
+`29e5c401e2ef1ca9765263cdcde5afdf052dc87068f9a7491affc0a0a575e68f`,
+binding evidence `61e26e679939aa47cfc5b09138286a212a108a6af7a37f8da112824316348574`
+and addendum `f2171acd6ad6918b3c40033ce163e53a74ae10e54190d56fead5dce6a9d9e048`.
+All 3,277 protected files stay unchanged; five metadata processes close.
+No model run or acceptance change is made.
+
+### Main 0.9.253, final integration checks and disposition
+
+The orchestrator's 07:47 mail announces SFP1 (`361473a75`, publisher records
+`1ab71eed3`), then AP12's ALL dry run/gate and WM2's 80 on the box. Merge
+that main. SaveFileCheck and SectorScreen merge without source conflicts;
+regenerate four conflicting generated documents. `--fast` is exit 0
+(`target/LQ2-main253-merge-fast.*`), compile 80 seconds, Maps regenerated,
+Stale 0 firm / 223 soft; captured Bash 3052 closes, admission memory 42.038%.
+
+SFP1's `SectorFlow.of()` adds an Out presentation row from existing
+`Statement.powerSold`; its actual consumers are UI/checks, with no monthly
+simulation or luxury-probe consumer. The GDP/NW/budget and observation
+sources have no incoming change. This supplies no mechanism invalidating
+the immutable matched experiment and does not itself call for a replay.
+
+Rerun SaveFileCheck because the incoming batch changed the shared harness:
+exit 0 (`target/LQ2-main253-save.*`), one harness, on the laptop because
+AP12 reserves the box. Admission memory is 38.135%, captured Bash 16120;
+the whole check, regeneration and wrapper close. All conservation/save
+assertions are retained. All owned runs and helpers are closed.
+
+★ Keep the exact required implementation and the failed quantitative
+finding intact. Generic accounting definitions cannot determine an
+acceptable magnitude of the game's spillover, and the source audit
+identifies no additional RB2 defect to mend. The 12-01 instruction fixes
+2.5 / 13 / 149 / 39 / 447 while explicitly retaining the spread requirement;
+this builder cannot report mends under that instruction with these results.
+Request the orchestrator's calibration disposition before creating a ship
+file or starting the review/ensemble/dry-run sequence. A possible explicit
+restatement would allow provisional review and the still-required M1/F1
+ensemble gates on this fixed implementation, with the measured spillover
+retained as a finding; alternatively scope additional cause-isolation work
+before mends. No requirement is silently waived, no queued row is invented,
+and no new run is placed on the box.
 
 ## For the manual
 

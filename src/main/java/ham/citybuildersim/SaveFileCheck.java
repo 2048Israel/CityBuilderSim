@@ -179,6 +179,7 @@ public class SaveFileCheck {
 
     public static void main(String[] args) throws Exception {
         outgoingsChecks();
+        rentWeightsCrossASave();
         hungerMeasuredChecks();
         parkingCrossesASave();
         homesCrossASave();
@@ -5386,6 +5387,97 @@ public class SaveFileCheck {
         quietly(() -> old.loadGameSave(11));
         assertTrue("(c) a save without the key loads, and its month's parking bill is none",
                 old.getLoadFailure() == null && old.getMonth() == live.getMonth() && old.getHouseholdBalance().getLastParkingBilled() == 0);
+    }
+
+    /**
+     * FRW1: the independently accumulated rent weights need not subtract exactly.
+     * Since RES3, a native played city uses the typed match, and both loaders
+     * already keep the family weight restored from Real Estate's extras. Cause
+     * carry dust in that real match rather than disabling its saved housing
+     * market to reach the older, untyped load branch.
+     */
+    static void rentWeightsCrossASave() throws Exception {
+        System.out.println("--- FRW1: the native rent aggregates cross a save to the bit ---");
+        Game founding = new Game(GameFiles.scratch("savefile-rent-founding"));
+        quietly(founding::run);
+        assertTrue("FRW1 fixture: before the first press the native market is inactive and rent is zero",
+                !founding.getSectors().realEstate().housingMarket().active() && founding.getFamilies().rentWeight() == 0);
+        assertTrue("FRW1: the native founding saves", quietlyGet(() -> founding.saveGame(10, "founding rent")).ok);
+        Game foundingBack = new Game(founding.getGameFiles());
+        quietly(() -> foundingBack.loadGameSave(10));
+        assertTrue("FRW1: the inactive native founding loads as before",
+                foundingBack.getLoadFailure() == null && foundingBack.getMonth() == founding.getMonth()
+                        && !foundingBack.getSectors().realEstate().housingMarket().active());
+        rentBits("FRW1 founding: ", foundingBack, founding);
+        Game live = quietlyGet(() -> ParkingCheck.city("savefile-rent-weights"));
+        assertTrue("FRW1 fixture: family apartments and studios stand together",
+                quietlyGet(() -> ParkingCheck.build(live, "C08", 1, true)
+                        && ParkingCheck.build(live, "C07", 8, true)));
+        // Fixed fractional cohort mass and this stock split cause rounding carry
+        // in the native family additions before and after the studio billing.
+        live.getCohorts().migrate(451.5);
+        FamilyModel families = live.getFamilies();
+        // The probe village ends at m19; these two native billings cause the m21 carry.
+        quietly(() -> live.simulateMonths(2));
+        double total = families.rentWeight(), studio = families.studioRentWeight(), family = families.familyRentWeight();
+        System.out.printf("   FRW1 m%d: total %.17g [%016x], studio %.17g [%016x], family %.17g [%016x], total-studio %.17g [%016x]%n",
+                live.getMonth(), total, Double.doubleToRawLongBits(total), studio, Double.doubleToRawLongBits(studio),
+                family, Double.doubleToRawLongBits(family), total - studio, Double.doubleToRawLongBits(total - studio));
+        assertTrue("FRW1 fixture: the native typed match really carries subtraction dust",
+                live.getSectors().realEstate().housingMarket().active() && studio > 0 && family > 0
+                        && Double.compare(total - studio, family) != 0);
+        GameFiles files = live.getGameFiles();
+        assertTrue("FRW1: the native city saves", quietlyGet(() -> live.saveGame(10, "rent weights")).ok);
+        var json = com.google.gson.JsonParser.parseString(Files.readString(files.saveFile(10))).getAsJsonObject();
+        bits("FRW1: the file carries the actual total", json.get("rentWeight").getAsDouble(), total);
+        bits("FRW1: the file carries the actual studio half", json.get("rentWeightStudio").getAsDouble(), studio);
+        boolean savedFamily = false;
+        for (var element : json.getAsJsonArray("sectors")) {
+            var sector = element.getAsJsonObject();
+            if (Sectors.REAL_ESTATE.equals(sector.get("key").getAsString())) {
+                bits("FRW1: existing extras carry the exact family half",
+                        sector.getAsJsonObject("extras").get("familyRentWeight").getAsDouble(), family);
+                savedFamily = true;
+            }
+        }
+        assertTrue("FRW1 fixture: Real Estate's saved family key exists", savedFamily);
+        Game back = new Game(files);
+        quietly(() -> back.loadGameSave(10));
+        // The fixture's investment and branch holds are deliberately unsaved (ParkingCheck.reload()).
+        ParkingCheck.hold(back);
+        assertTrue("FRW1: the native typed save loads", back.getLoadFailure() == null && back.getMonth() == live.getMonth());
+        rentBits("FRW1 at load: ", back, live);
+        Game read = new Game(files);
+        quietly(read::run);
+        quietly(() -> read.loadGame(10));
+        assertTrue("FRW1: the direct reader loads", read.getLoadFailure() == null && read.getMonth() == live.getMonth());
+        rentBits("FRW1 direct reader: ", read, live);
+        // The direct reader is an internal load step; loadGameSave rebuilds the runtime for continued play.
+        for (int i = 1; i <= 2; i++) {
+            quietly(() -> live.simulateMonths(1));
+            quietly(() -> back.simulateMonths(1));
+            rentBits("FRW1 month on " + i + ": ", back, live);
+            System.out.printf("   FRW1 continued m%d: total %.17g [%016x], studio %.17g [%016x], family %.17g [%016x]%n",
+                    live.getMonth(), families.rentWeight(), Double.doubleToRawLongBits(families.rentWeight()),
+                    families.studioRentWeight(), Double.doubleToRawLongBits(families.studioRentWeight()),
+                    families.familyRentWeight(), Double.doubleToRawLongBits(families.familyRentWeight()));
+            assertTrue("FRW1 month on " + i + ": both money audits close",
+                    rentAuditCloses(live) && rentAuditCloses(back));
+        }
+    }
+
+    static boolean rentAuditCloses(Game game) {
+        var a = game.getLastMoneyAudit();
+        return Math.abs(a.residual) <= MoneyAudit.tolerance(Math.abs(a.before) + Math.abs(a.after) + a.inflows + a.outflows);
+    }
+
+    /** Each model's own aggregate, without deriving either segment from the other. */
+    static void rentBits(String at, Game back, Game live) {
+        bits(at + "total", back.getFamilies().rentWeight(), live.getFamilies().rentWeight());
+        bits(at + "studio", back.getFamilies().studioRentWeight(), live.getFamilies().studioRentWeight());
+        bits(at + "family", back.getFamilies().familyRentWeight(), live.getFamilies().familyRentWeight());
+        bits(at + "landlords' studio", back.getSectors().realEstate().getStudioRentWeight(), live.getSectors().realEstate().getStudioRentWeight());
+        bits(at + "landlords' family", back.getSectors().realEstate().getFamilyRentWeight(), live.getSectors().realEstate().getFamilyRentWeight());
     }
 
     /**
