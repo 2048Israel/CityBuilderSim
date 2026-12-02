@@ -593,6 +593,49 @@ unchanged. Three main-equivalent cases and the three treatments provide the
 contemporary bundle difference and seed spread; extra separation is used
 only if needed. All simulated horizons and checks stay intact.
 
+### Done restated against the real figures
+
+The acceptance conflict was sent once to the orchestrator at 22:52,
+identifying section 9.1's fixed inputs and missed historical finish bands.
+Reply `20261201-225243-966-orchestrator-43f8` explicitly keeps ceiling 2.5,
+coverage 13/149 and stock 39/447, with **no other model change**. The
+orchestrator restates done to section 4's real other-retail figures: the
+common-window median-year value added and worker shares within about 25%
+of BEA 4A0's **3.29% of GDP** and BLS CES's **4.35% of nonfarm jobs**.
+The strict 25% comparison intervals are 2.4675–4.1125% and
+3.2625–5.4375%. This supersedes the old prototype forecast as the finish
+criterion; no harness, conservation or save assertion is weakened.
+
+| Same seed 1, fully fitted study | Value added / GDP | Workers / staffed posts |
+|---|---:|---:|
+| Published prototype 2 on .139 | 6.7% | 5.4% |
+| Prototype 2's historical forecast band | 5–8% | 4–6% |
+| Current `052f72ed5` on .247 / HO1 | 3.013204% | 3.988933% |
+| Section 4 real other retail | 3.29% | 4.35% |
+
+The current seed-1 medians are about 8.4% and 8.3% below the real figures,
+both inside the restated bounds. The .139 entries are the study's published
+measurements, not a claim to have recovered its discarded raw files. Both
+use its fully fitted seed-1 recipe; the background tree differs. The source
+audit above names the changed GDP import accounting and HO1 household-home
+transactions, while confirming stable measurement units and formulas. The
+old prototype band therefore is not reproduced as if the background were
+unchanged; individual background effects are not inferred from medians.
+
+Source line: `docs/studies/luxury-budget.md`, section 4, value-added and jobs
+rows (BEA GDP by industry 2023–25, 4A0; BLS CES 2025 nonfarm employment).
+The exact requested dated note is added to section 9.1. The helper verifies
+the extracts and primary source references separately. **The remaining
+requirements stand**: spend and financial net worth relative to the
+same-source main-equivalent seed spread, all three scientific cases,
+no-home spells traced, and every original check. Finish that evidence
+before the provisional mends/review handoff.
+
+Main 0.9.249 / UX7 `62a04e49b` is fetched. Per the orchestrator's 22:34
+instruction, merge it at the next completed study step; the active frozen
+run is unchanged. The box is reserved for SFP1 until about 23:20, and the
+under-80% laptop admission rule still applies.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
