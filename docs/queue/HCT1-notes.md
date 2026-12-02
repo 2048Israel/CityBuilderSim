@@ -291,6 +291,13 @@ cars/books/budgets are asserted, with every original unserved/supply/money
 law kept. The full ParkingCheck passes on gatebox (25s round trip), root PID
 31200 (46.60%), zero firm Stale findings. The observer never enters production.
 
+Main 53211b7ee (0.9.252 plus the exact RTS1 ownership row) merges as c337ac6a9;
+only generated indexes/maps conflict, then are regenerated. Final fast passes
+(77s compile, zero firm Stale findings). The pick is 20 of 293, not ALL, with
+review line `not needed - no money, saves or threading in the diff`; the brief
+still requires the stranger's SHIP and the 80-game box ensemble. The ship's
+HCT2/PKC1 rows validate and publish at Queue line 135, before UI line 136.
+
 ## Finding and calls
 
 Reality first: a currency reform changes the unit on the money axis. It changes
