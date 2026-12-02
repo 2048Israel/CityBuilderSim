@@ -32,6 +32,8 @@ The next money fixture correctly refused a quarter of newly issued, unsettled pa
 
 At 02:47 Halifax on December 2, checks wait for capacity: committed memory has remained above 80% (83.7% on the last reading), the stricter limit in this batch's “What must hold”; no new JVM was started above it. The gate box reports gate DM5, the nightly, and SFP1's reservation. The last focused run's money refusal is fixed in source but awaits rerun. No ship file exists and this is not a mends/ready candidate.
 
+Resumed at 03:12 on the orchestrator's main-update mail. Merged origin/main 222cb4ea1 (0.9.250, DM5) cleanly in 7b1a62ffa; only generated documents were dirty, and their prior diff was kept in `target/UX14-pre-DM5-maps.patch` before restoring them for the merge. Committed memory fell to 75.7%; the next focused run started at 77.9%. The map placement correction is on the branch before the remaining checks.
+
 Resume with `cbs.consoleOnly=true` and `cbs.consolePicture=target/UX14-console.png` on named UiSteadyCheck, then the four source mutations in `target/UX14-mutations.ps1` (each restores its bytes in finally), KeptCheck, KeptTimingCheck, `--fast`, and `--pick` only after checking that the pick is still not ALL. Current pick is 22 harnesses and asks for review of UI-wide UserInterface. Generated documents are dirty from the earlier run and must be regenerated on the final restored tree. Keep the chosen pictures under the study only after the final green run. No helper or check is running at this checkpoint.
 
 ## Helpers and review

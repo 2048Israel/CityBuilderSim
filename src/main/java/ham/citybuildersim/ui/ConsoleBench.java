@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Supplier;
+import javafx.event.ActionEvent;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -109,6 +110,21 @@ public final class ConsoleBench {
         click(bench, () -> control(root.get(), text));
     }
 
+    private static void enter(FrameBench bench, Supplier<TextField> field, String text) throws Exception {
+        bench.read(() -> {
+            TextField box = Objects.requireNonNull(field.get(), "the entry is on show");
+            box.requestFocus(); box.setText(text);
+            box.getOnAction().handle(new ActionEvent(box, box));
+            return null;
+        });
+        settle(bench);
+    }
+
+    private static TextField entry(Node root, String prompt) {
+        return nodes(root).stream().filter(n -> n instanceof TextField field && prompt.equals(field.getPromptText()) && PagePictures.shown(n))
+                .map(TextField.class::cast).findFirst().orElse(null);
+    }
+
     private static boolean clear(double[] a, double[] b) {
         return a != null && (b == null || a[0] + a[2] <= b[0] + .5 || b[0] + b[2] <= a[0] + .5
                 || a[1] + a[3] <= b[1] + .5 || b[1] + b[3] <= a[1] + .5);
@@ -192,6 +208,26 @@ public final class ConsoleBench {
         bench.size(1920, 1080);
         bench.read(() -> { console(bench).open(null); return null; });
         settle(bench);
+        List<ConsoleFigure> originalFigures = bench.read(() -> bench.ui().prefs.getConsoleFigures(false));
+        press(bench, () -> console(bench).wings.getChildren().get(1), "⋯");
+        press(bench, () -> console(bench).card, "✓ " + BottomConsole.reading(game, ConsoleFigure.RATING, null).label());
+        checks.that("the actual figure picker removes RATING and a settings reload agrees", bench.read(() -> {
+            List<ConsoleFigure> picked = bench.ui().prefs.getConsoleFigures(false);
+            return !picked.contains(ConsoleFigure.RATING) && GamePrefs.load(game.getGameFiles()).getConsoleFigures(false).equals(picked);
+        }));
+        press(bench, () -> console(bench).card, BottomConsole.reading(game, ConsoleFigure.RATING, null).label());
+        checks.that("the actual figure picker adds RATING and a settings reload agrees", bench.read(() -> {
+            List<ConsoleFigure> picked = bench.ui().prefs.getConsoleFigures(false);
+            return picked.contains(ConsoleFigure.RATING) && GamePrefs.load(game.getGameFiles()).getConsoleFigures(false).equals(picked);
+        }));
+        // Put the original order back too: adding a figure appends it to the player's list.
+        bench.read(() -> {
+            bench.ui().prefs.setConsoleFigures(false, originalFigures);
+            bench.ui().prefs.save(game.getGameFiles());
+            console(bench).draw();
+            return null;
+        });
+        press(bench, () -> console(bench).card, "×");
         press(bench, () -> console(bench).wings.getChildren().getFirst(), "⋯");
         press(bench, () -> console(bench).card, BottomConsole.title(ConsoleWing.GAUGES));
         checks.that("the wing's chooser selects C's gauges", bench.read(() -> bench.ui().prefs.getConsoleWing(true) == ConsoleWing.GAUGES
@@ -338,6 +374,24 @@ public final class ConsoleBench {
                     game.getRolloverMode() == Rollover.Mode.values()[i] && "ground".equals(bench.mode()) && bench.read(() -> console(bench).showingCard()));
         }
         press(bench, () -> console(bench).card, FinancesScreen.ROLLOVER_CHIPS[originalMode.ordinal()]);
+        Auction.Cap originalCap = game.getRolloverCap();
+        try {
+            press(bench, () -> console(bench).card, "Fill it");
+            checks.that("the over-map rollover's Fill it chip sets the existing cap", game.getRolloverCap().mode() == Auction.Mode.FILL && "ground".equals(bench.mode()));
+            press(bench, () -> console(bench).card, console(bench).rollover.names()[0]);
+            checks.that("the over-map rollover's default chip sets fair plus the model's tail",
+                    game.getRolloverCap().mode() == Auction.Cap.DEFAULT.mode() && Double.compare(game.getRolloverCap().value(), Auction.Cap.DEFAULT.value()) == 0
+                            && "ground".equals(bench.mode()));
+            enter(bench, () -> entry(console(bench).card, "type a yield, 4.5"), "4.5");
+            checks.that("Enter on the over-map rollover's yield box sets 4.5% and keeps the map",
+                    game.getRolloverCap().mode() == Auction.Mode.YIELD && Double.compare(game.getRolloverCap().value(), .045) == 0
+                            && "ground".equals(bench.mode()) && bench.read(() -> console(bench).showingCard()));
+            // Clear the field through its own chip before restoring the fixture's cap, so a later blur cannot reapply it.
+            press(bench, () -> console(bench).card, console(bench).rollover.names()[0]);
+        } finally {
+            bench.read(() -> { game.setRolloverCap(originalCap); bench.ui().redraw(); return null; });
+            settle(bench);
+        }
         picture(bench, "-rollover");
         press(bench, () -> console(bench).card, "×");
         checks.that("closing the rollover returns to the same map", "ground".equals(bench.mode()) && !bench.read(() -> console(bench).showingCard()));
@@ -425,6 +479,14 @@ public final class ConsoleBench {
             else bench.read(() -> { bench.ui().financesScreen.openClose(paper); return null; });
             settle(bench);
             Supplier<Node> root = () -> console ? console(bench).card : bench.ui().frame.sheet;
+            if (console) {
+                enter(bench, () -> bench.ui().financesScreen.closeMaxField, "99");
+                checks.that("Enter on the buyback's price limit retains 99 and stays over the map", "ground".equals(bench.mode())
+                        && bench.read(() -> "99".equals(bench.ui().financesScreen.closeMaxText) && console(bench).showingCard()));
+                press(bench, root, "no limit");
+                checks.that("the buyback's no-limit chip clears that price before the quarter is quoted", "ground".equals(bench.mode())
+                        && bench.read(() -> bench.ui().financesScreen.closeMaxText.isBlank()));
+            }
             press(bench, root, "a quarter");
             Buyback.Result buyback = city.quoteBuyback(paper, city.buybackOfferable(paper) / 4, Double.NaN);
             checks.out.println("    " + where + " settled quote: asked " + buyback.asked() + ", offered " + buyback.offeredFace()
@@ -444,7 +506,22 @@ public final class ConsoleBench {
                     cent(before - city.getCash(), buyback.paid()) && cent(faceBefore - paper.getOustandingPrincipal(), buyback.takenFace()));
             if (console) {
                 checks.that("buyback stays over the map", "ground".equals(bench.mode()) && bench.read(() -> console(bench).showingCard()));
+                checks.that("the populated debt card shows this piece's rate, face and due date from the book", bench.read(() -> {
+                    BookDesk.Line line = BookDesk.line(city.getDebtManager(), paper);
+                    List<String> shown = words(console(bench).card);
+                    return shown.contains(FinancesScreen.kindNoun(line.debt()) + " · " + CityCalendar.formatShort(line.debt().getMaturityMonth()))
+                            && shown.contains("Rate " + Money.pct2(line.couponRate()) + " · left " + Money.money(line.face()) + " · " + CityCalendar.until(city.getMonth(), line.debt().getMaturityMonth()));
+                }));
+                checks.that("the populated debt card shows the book's monthly coupon and gain if closed now", bench.read(() -> {
+                    BookDesk.Line line = BookDesk.line(city.getDebtManager(), paper);
+                    return words(console(bench).card).contains("Coupon " + Money.money(line.coupon()) + " / month · if closed now " + Money.signed(line.ifClosedNow(), false));
+                }));
+                fresh(bench, checks, "the populated debt card after a real partial buyback");
                 picture(bench, "-debt-card");
+                press(bench, () -> console(bench).card, "Buy back");
+                checks.that("Buy back on the debt-card piece selects that exact paper over the map", "ground".equals(bench.mode())
+                        && bench.read(() -> bench.ui().financesScreen.closing == paper && console(bench).showingCard()
+                                && bench.ui().financesScreen.closeFaceText.isBlank() && bench.ui().financesScreen.closeMaxText.isBlank()));
                 press(bench, () -> console(bench).card, "×");
                 checks.that("closing the buyback leaves the map on show", "ground".equals(bench.mode()) && !bench.read(() -> console(bench).showingCard()));
             }
