@@ -1,3 +1,4 @@
+<!-- readiness: provisional -->
 ## changelog
 ### {next} — DM5, a building a mine moves is moved once — 2026-12-01, ready, see docs/queue/DM5-notes.md
 The nightly's red ("a building on the map moved", four nights since 11-21; on main's 4,000 months 7 times, 76 boxes) is a mine's

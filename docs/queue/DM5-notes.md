@@ -130,6 +130,10 @@ city builds on the ground it has.
 - **Over 0.9.249 (UX7, faa63a8c8), the last merge:** `--fast` exit 0; LongPlaytest, MapCheck and PlanCheck on the box, exit 3, main's
   known reds only, the 2,400 months' watch as above (0 moved, 82 off a mine's ground, 0 back on a field). The pick is 122 of 292,
   the same names as over 0.9.248 (FinancesPanelCheck exit 0 there). Not ALL: no dry run.
+- **The first gate (cbs-gate-DM5-bCjMPQPN, 2026-12-02):** its suite finished in 3,055 s, exit 3, "known red only"; it stopped at the
+  commit, the box unable to resolve github.com ("ssh: Could not resolve hostname github.com: Temporary failure in name resolution",
+  04:14:48 there, the same hour's network loss that stopped this session), "STOPPED - cannot read origin's batch/DM5 before commit",
+  0 unnamed lines. Nothing in the batch to mend; the marker put back as the gate asks.
 
 ## The review (REV-DM5 on dcc1be488: SHIP, no P1)
 
