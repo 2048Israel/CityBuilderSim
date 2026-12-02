@@ -4,7 +4,9 @@ import ham.citybuildersim.*;
 import ham.citybuildersim.GamePrefs.ConsoleFigure;
 import ham.citybuildersim.GamePrefs.ConsoleWing;
 import java.io.File;
+import java.io.OutputStream;
 import java.io.PrintStream;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +44,7 @@ public final class ConsoleBench {
             picture(bench, "");
             // The baseline still reports the finding, rather than throwing on a missing field.
             if (!present) return checks.fails;
+            beforePicture(bench);
             section(checks, "console layout", () -> layout(bench, checks));
             section(checks, "console figures", () -> figures(game, bench, checks));
             section(checks, "console actions", () -> actions(game, bench, checks));
@@ -177,10 +180,13 @@ public final class ConsoleBench {
         checks.that("the debt card fixture has a real scroll run (" + run + " px)", run > 10);
         bench.read(() -> { console(bench).scroll.setVvalue(.43); return null; });
         settle(bench);
-        double scroll = bench.read(() -> Frame.scrollPx(console(bench).scroll));
+        double[] scroll = bench.read(() -> scrollReading(console(bench)));
         bench.month();
+        double[] after = bench.read(() -> scrollReading(console(bench)));
+        checks.out.printf(Locale.ROOT, "    debt card {px, run, fraction, viewport, body}: before %s; after %s%n",
+                java.util.Arrays.toString(scroll), java.util.Arrays.toString(after));
         checks.that("month " + game.getMonth() + ": the debt card keeps its scroll in pixels",
-                Math.abs(scroll - bench.read(() -> Frame.scrollPx(console(bench).scroll))) <= .5);
+                Math.abs(scroll[0] - after[0]) <= .5);
         fresh(bench, checks, "the open debt card at month " + game.getMonth());
         bench.size(1920, 1080);
         bench.read(() -> { console(bench).open(null); return null; });
@@ -282,6 +288,11 @@ public final class ConsoleBench {
         return words;
     }
 
+    private static double[] scrollReading(BottomConsole console) {
+        return new double[] {Frame.scrollPx(console.scroll), Frame.run(console.scroll), console.scroll.getVvalue(),
+                console.scroll.getViewportBounds().getHeight(), console.body.getLayoutBounds().getHeight()};
+    }
+
     private static List<String> snapshot(Node root) {
         List<String> result = new ArrayList<>();
         FrameBench.walk(root, n -> {
@@ -340,7 +351,26 @@ public final class ConsoleBench {
     private static Game moneyFixture(String label) throws Exception {
         Method fixture = BorrowCheck.class.getDeclaredMethod("town", String.class);
         fixture.setAccessible(true);
-        return (Game) fixture.invoke(null, label);
+        Field[] fields = {BorrowCheck.class.getDeclaredField("out"), BorrowCheck.class.getDeclaredField("quiet"),
+                DebtMoneysCheck.class.getDeclaredField("quiet")};
+        Object[] before = new Object[fields.length];
+        for (int i = 0; i < fields.length; i++) {
+            fields[i].setAccessible(true);
+            before[i] = fields[i].get(null);
+        }
+        PrintStream shown = System.out;
+        // The same setup as BorrowScreenCheck.run(): town() borrows these harnesses' quiet wrappers.
+        try (PrintStream quiet = new PrintStream(OutputStream.nullOutputStream())) {
+            try {
+                fields[0].set(null, shown);
+                fields[1].set(null, quiet);
+                fields[2].set(null, quiet);
+                return (Game) fixture.invoke(null, label);
+            } finally {
+                try { for (int i = 0; i < fields.length; i++) fields[i].set(null, before[i]); }
+                finally { System.setOut(shown); }
+            }
+        }
     }
 
     private record Books(double cash, double debt, double face, double receipt, double buyFace, double buyPaid, double audit) { }
@@ -376,12 +406,29 @@ public final class ConsoleBench {
             bench.open("ground", null, null);
             Debt paper = bench.read(() -> bench.ui().financesScreen.soonest());
             checks.that(where + ": the issue is on the debt book", paper != null);
+            double firstQuarter = city.buybackOfferable(paper) / 4;
+            Buyback.Result unpaid = city.quoteBuyback(paper, firstQuarter, Double.NaN);
+            checks.out.println("    " + where + " before settlement: principal " + paper.getOustandingPrincipal()
+                    + ", unsettled face " + paper.unsettledFace() + ", buyers owe " + paper.getSettleDue()
+                    + ", asked " + unpaid.asked() + ", offered " + unpaid.offeredFace() + ", taken " + unpaid.takenFace() + ", paid " + unpaid.paid());
+            checks.that(where + ": the newly issued piece is unsettled, so a quarter cannot yet be bought back",
+                    paper.unsettledFace() > 0 && unpaid.takenFace() == 0);
+            // Cause the partial-buyback fixture: the buyers actually pay at the next month, as BuybackCheck proves.
+            bench.month();
+            checks.that(where + ": an actual month settles the sale before the partial buyback",
+                    paper.unsettledFace() == 0 && paper.getSettleDue() == 0 && city.getDebtManager().getDebt().contains(paper));
+            MoneyAudit.Result settledAudit = city.getLastMoneyAudit();
+            checks.that(where + ": settlement leaves the money audit exact to the cent (" + (settledAudit == null ? "none" : settledAudit.residual) + ")",
+                    settledAudit != null && Math.abs(settledAudit.residual) <= MoneyAudit.CENT);
             if (console) press(bench, () -> console(bench).wings, "Buy back");
             else bench.read(() -> { bench.ui().financesScreen.openClose(paper); return null; });
             settle(bench);
             Supplier<Node> root = () -> console ? console(bench).card : bench.ui().frame.sheet;
             press(bench, root, "a quarter");
             Buyback.Result buyback = city.quoteBuyback(paper, city.buybackOfferable(paper) / 4, Double.NaN);
+            checks.out.println("    " + where + " settled quote: asked " + buyback.asked() + ", offered " + buyback.offeredFace()
+                    + ", taken " + buyback.takenFace() + ", paid " + buyback.paid() + ", treasury " + city.getCash()
+                    + ", refusal " + bench.read(() -> bench.ui().financesScreen.closeWhyNot(buyback, paper, city.buybackOfferable(paper), city.buybackOfferable(paper) / 4, Double.NaN)));
             checks.that(where + ": the buyback fixture takes paper and can afford it", buyback.takenFace() > 0 && buyback.paid() <= city.getCash());
             double before = city.getCash(), faceBefore = paper.getOustandingPrincipal();
             bench.read(() -> {
@@ -419,5 +466,32 @@ public final class ConsoleBench {
             PagePictures.png(bench.ui().frame.ground.getScene().snapshot(null), file);
             return null;
         });
+    }
+
+    /** The same city's visual before: only UX14's added layers are temporarily put away, no earlier build claimed. */
+    private static void beforePicture(FrameBench bench) throws Exception {
+        if (System.getProperty("cbs.consolePicture") == null) return;
+        List<Node> added = bench.read(() -> List.of(console(bench).box, bench.ui().frame.zoom.getChildren().get(3), bench.ui().frame.zoom.getChildren().get(4)));
+        boolean[][] flags = bench.read(() -> {
+            boolean[][] saved = new boolean[added.size()][2];
+            for (int i = 0; i < added.size(); i++) {
+                Node node = added.get(i);
+                saved[i][0] = node.isVisible(); saved[i][1] = node.isManaged();
+                node.setVisible(false); node.setManaged(false);
+            }
+            return saved;
+        });
+        try {
+            settle(bench);
+            picture(bench, "-before");
+        } finally {
+            bench.read(() -> {
+                for (int i = 0; i < added.size(); i++) {
+                    added.get(i).setVisible(flags[i][0]); added.get(i).setManaged(flags[i][1]);
+                }
+                return null;
+            });
+            settle(bench);
+        }
     }
 }

@@ -14,11 +14,21 @@ The source differs from the older account in two useful ways: UX15 already added
 
 ## Checks
 
+The shell is a separate Frame overlay, with an added lens door and a quick-build door when no wing holds building. Shared Frame integration is additive; BuildPanel has a new `consoleTile` beside its page tile, without the page's selection and scroll registrations. Finances adds surface callbacks to its existing rollover and buyback forms; the original page wrappers keep their destinations. The debt card reads BookDesk's line getters. A retired or replay-replaced line returns to the book rather than leaving an obsolete buyback ticket.
+
+★ Cards stand above the crown and its knob, beside the panel and clear of zoom. The headers share a baseline; narrower wings shed the last figures and tiles. Inflation's semicircle is centred on the player's actual target. Each clock draw rereads the quick-build advice, including policy changes in the same month.
+
 Baseline, before any console integration: the new UiSteadyCheck section on main's young-town fixture is red: `the map has its own bottom console FAIL`. The fixture is month 19, debt/GDP 0, owed 0, monthly GDP 54.066081643366836. Full evidence is `target/UX14-baseline-suite.txt` and `target/checks/UiSteadyCheck.log`. The box held gate DM5, so batch-check selected the laptop at 79% committed. The focused `cbs.consoleOnly` path runs the same console assertions as the full walk. No existing assertion was removed.
 
 The first baseline compile found a private-field access in the new picture helper; it was corrected to use Frame's ground scene. The rerun reproduced console absence. Baseline's sole Stale firm finding is the interface-file count after adding ConsoleBench; the final count will be updated with the implementation.
 
 Preference checks added to FrameCheck cover A, independent wings, restart, invalid settings, replay isolation and scratch-slot-10 city saves with every wing choice. All model JSON fields are compared, excluding only savedAt and mapStamp write metadata. Results pending implementation checks.
+
+The first FrameCheck run passed all of those preference and save assertions. Its three zoom reds were an earlier compiled snapshot that inserted the new controls ahead of the bench's original zoom hands. New controls now append after those hands; no assertion changed.
+
+The first console run found a real scroll defect: preserving the fraction moved the pixel position as content height changed (month 20's run 163.2 px). The card now uses `Kept.Places.across`, the existing scroll hold, and the next focused run passed scroll, fresh equality, every figure and the controls. That first run also exposed uninitialised harness quiet streams when reusing BorrowCheck's fixture; ConsoleBench now initializes and restores them as BorrowScreenCheck does, without changing the town or its bidders.
+
+The next money fixture correctly refused a quarter of newly issued, unsettled paper. `Game.quoteBuybackAtRest` and BuybackCheck require it to go whole before settlement. The fixture now asserts that refusal, plays the actual settlement month, asserts that settlement clears the pending face and due, then requires an affordable, positive partial repurchase. Cent audit assertions cover both settlement and the month after buyback; no bidder balances or conservation law changed.
 
 ## Helpers and review
 

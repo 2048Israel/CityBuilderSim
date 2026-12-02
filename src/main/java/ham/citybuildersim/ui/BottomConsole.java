@@ -60,7 +60,7 @@ final class BottomConsole {
         shell.getChildren().addAll(outline, wings);
         shell.setPickOnBounds(false);
         wings.setManaged(false);
-        wings.setAlignment(Pos.BOTTOM_CENTER);
+        wings.setAlignment(Pos.TOP_CENTER);
         knob = new Label("⌄");
         knob.setAlignment(Pos.CENTER);
         knob.setMinSize(KNOB, KNOB);
@@ -107,11 +107,12 @@ final class BottomConsole {
         double width = folded ? Math.min(168, free) : Math.min(box.getWidth() * SHARE, free);
         double x = left + SIDE + (free - width) / 2, y = box.getHeight() - (folded ? 24 : CROWN);
         shell.resizeRelocate(x, y, width, folded ? 24 : CROWN);
-        outline.setContent("M0," + (folded ? 24 : CROWN) + " L0," + (folded ? 24 : 57)
+        String path = "M0," + (folded ? 24 : CROWN) + " L0," + (folded ? 24 : 57)
                 + " Q0," + (folded ? 0 : 30) + " " + width * .06 + "," + (folded ? 0 : CROWN - END)
                 + " Q" + width * .5 + "," + (folded ? -12 : -24) + " " + width * .94 + "," + (folded ? 0 : CROWN - END)
                 + " Q" + width + "," + (folded ? 0 : 30) + " " + width + "," + (folded ? 24 : 57)
-                + " L" + width + "," + (folded ? 24 : CROWN) + " Z");
+                + " L" + width + "," + (folded ? 24 : CROWN) + " Z";
+        if (!path.equals(outline.getContent())) outline.setContent(path);
         knob.resizeRelocate(x + (width - KNOB) / 2, y - KNOB / 2, KNOB, KNOB);
         wings.setVisible(!folded);
         available = Math.max(0, (width - 100) / 2);
@@ -119,9 +120,9 @@ final class BottomConsole {
         if (Math.abs(lastWidth - width) > .5) { lastWidth = width; draw(); }
         if (surface != null) {
             double cw = Math.min(560, Math.max(220, free));
-            double ch = Math.min(card.prefHeight(cw), Math.max(100, y - ABOVE - 68));
+            double ch = Math.min(card.prefHeight(cw), Math.max(100, y - KNOB / 2 - ABOVE - 68));
             double cx = surface.endsWith("left") ? x : Math.min(x + width - cw, box.getWidth() - Frame.GUTTER - SIDE - cw);
-            card.resizeRelocate(Math.max(left + SIDE, cx), Math.max(60, y - ABOVE - ch), cw, ch);
+            card.resizeRelocate(Math.max(left + SIDE, cx), Math.max(60, y - KNOB / 2 - ABOVE - ch), cw, ch);
         }
     }
 
@@ -159,13 +160,19 @@ final class BottomConsole {
 
     void draw() {
         if (!on || ui.game == null) return;
+        // As on Finances, a piece retired or replaced by a replay's load is no longer a buyback ticket.
+        if (("close".equals(surface) || "buyback".equals(surface)) && (ui.financesScreen.closing == null
+                || !ui.game.getDebtManager().getDebt().contains(ui.financesScreen.closing))) {
+            surface = "debt";
+            cardPool.forget();
+        }
         buildsRead = false;
         Kept.draw(pool, () -> {
             List<Node> drawn = List.of(Kept.scope("left", () -> wing(true)), Kept.scope("right", () -> wing(false)));
             if (!wings.getChildren().equals(drawn)) wings.getChildren().setAll(drawn);
         });
         card.setVisible(surface != null);
-        if (surface != null) Kept.draw(cardPool, this::drawCard);
+        if (surface != null) Kept.Places.across(scroll, () -> Kept.draw(cardPool, this::drawCard));
     }
 
     private VBox wing(boolean left) {
@@ -176,7 +183,11 @@ final class BottomConsole {
         column.setMaxWidth(available);
         HBox head = Kept.row(5, words(title(kind), 9, Palette.TEXT_LABEL));
         Region push = Kept.region(); HBox.setHgrow(push, Priority.ALWAYS);
-        head.getChildren().addAll(push, door("⋯", "Choose this wing and its figures", () -> open(left ? "settings-left" : "settings-right")));
+        Label choose = Kept.label("⋯");
+        choose.setStyle(Palette.words(12, Palette.TEXT_LABEL) + " -fx-padding: 0 4; -fx-cursor: hand;");
+        Kept.tip(choose, "Choose this wing and its figures", 300);
+        Kept.give(choose.onMouseClickedProperty(), e -> { open(left ? "settings-left" : "settings-right"); e.consume(); });
+        head.getChildren().addAll(push, choose);
         column.getChildren().add(head);
         if (kind == ConsoleWing.QUICK_BUILD) column.getChildren().add(Kept.scope("build", this::quick));
         else if (kind == ConsoleWing.LENSES) column.getChildren().add(Kept.scope("lenses", () -> lensButtons(false)));
@@ -257,7 +268,7 @@ final class BottomConsole {
             case RATING -> new Reading("RATED", Double.NaN, "" + g.getCreditRating(), "city credit", 0, 1);
             case NEXT_DUE -> new Reading("NEXT DUE", due == null ? 0 : due.getOustandingPrincipal(), due == null ? "nothing" : Money.money(due.getOustandingPrincipal()), due == null ? "no city debt" : CityCalendar.formatShort(due.getMaturityMonth()), 0, 1);
             case YOUR_RATE -> new Reading(FinanceFigures.YOUR_RATE, g.getInterestRate(), Money.pct2(g.getInterestRate()), "rated " + g.getCreditRating(), 0, .15);
-            case INFLATION -> new Reading("INFLATION", g.getPriceIndex().hasRate() ? g.getPriceIndex().inflation() : Double.NaN, g.getPriceIndex().hasRate() ? Money.pct2(g.getPriceIndex().inflation()) : "—", "target " + Money.pct2(g.getDebtManager().getInflationTarget()), -.08, .12);
+            case INFLATION -> new Reading("INFLATION", g.getPriceIndex().hasRate() ? g.getPriceIndex().inflation() : Double.NaN, g.getPriceIndex().hasRate() ? Money.pct2(g.getPriceIndex().inflation()) : "—", "target " + Money.pct2(g.getDebtManager().getInflationTarget()), g.getDebtManager().getInflationTarget() - .10, g.getDebtManager().getInflationTarget() + .10);
             case UNEMPLOYMENT -> new Reading("OUT OF WORK", g.getPopulationManager().getUnemploymentRate(), Money.pct2(g.getPopulationManager().getUnemploymentRate()), "of the labour force", 0, .30);
             case BUDGET -> new Reading("BUDGET", g.getEconomyManager().getNationalAccounts().getBalance(), Money.signed(g.getEconomyManager().getNationalAccounts().getBalance(), false), "last month's balance", -g.getEconomyManager().getNationalAccounts().getTotalRevenue(), g.getEconomyManager().getNationalAccounts().getTotalRevenue());
             case POLICY_RATE -> new Reading(FinanceFigures.POLICY_RATE, g.getDebtManager().getPolicyRate(), Money.pct2(g.getDebtManager().getPolicyRate()), "the central bank's dial", 0, .15);
