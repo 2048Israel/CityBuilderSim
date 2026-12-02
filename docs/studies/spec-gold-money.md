@@ -129,7 +129,7 @@ His words: "i think we need to add gold, idk why but i feel like that is somethi
   - `usdPer[8]` is the month's `GoldPrice`, handed where the cross rates are (`Game.handTheMoneysToTheVault`, month-order 4).
   - It earns nothing, because `PolicyRates` gives NaN outside 0-7 and NaN earns zero (`FA.earnVaultInterest`).
   - It is revalued as the others are (`setMoneyRates`' `crossUsd`).
-- **The mix.** Gold enters only under `Mix.CHOSEN` and the Gold regime. The COFER mixes stay moneys, as COFER counts no gold.
+- **The mix.** Gold enters only under `Mix.CHOSEN` and the Gold regime. `MATCH_TRADE` stays in the eight trade moneys. CRL2 removes the unlicensed COFER preset; the player can still choose a diversified basket.
   - Trade › The reserves gets a gold chip: buy and sell gold at the month's price with the treasury's money, as dollars are bought today.
   - The vault table gets a gold row in ounces and US$.
 - **Which money pays a deficit.** `vaultRemove` takes the largest holding first. Under the Gold regime it takes gold first (the standard ships gold); otherwise as today.

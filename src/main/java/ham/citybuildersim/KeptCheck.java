@@ -7273,7 +7273,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         vault.add(choice("selling, an ask of 1,000", b -> { b.tradeAsk(1000); return null; }));
         vault.add(choice("buying again, nothing asked", b -> { b.tradeBuying(true); b.tradeAsk(0); return null; }));
         vault.add(choice("the chosen mix", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.CHOSEN); return null; }));
-        vault.add(choice("the world's mix", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.WORLD_MIX); return null; }));
+        vault.add(choice("the trade mix", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.MATCH_TRADE); return null; }));
+        vault.add(choice("all US$", b -> { g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.ALL_USD); return null; }));
         for (String code : WorldMoneys.EIGHT) {
             vault.add(choice("buying the " + code + ", an ask of 5,000", b -> { b.tradeBuying(true); b.tradeMoney(code); b.tradeAsk(5000); return null; }));
             vault.add(choice("selling the " + code + ", an ask of 5,000", b -> { b.tradeBuying(false); b.tradeMoney(code); b.tradeAsk(5000); return null; }));

@@ -5,8 +5,8 @@ import java.nio.file.Path;
 import java.util.Arrays;
 
 /**
- * The vault in eight moneys (batch WN4, slice C; spec-nations 5.2-5.4): ForeignAccounts keeps a balance in each of the eight the IMF's
- * COFER names, takes a dollar in by the reserve mix and gives one up from the largest holding, revalues across the moneys when the
+ * The vault in eight moneys (batch WN4, slice C; spec-nations 5.2-5.4): ForeignAccounts keeps a balance in each of the eight vault
+ * moneys, takes a dollar in by the reserve mix and gives one up from the largest holding, revalues across the moneys when the
  * eight move against each other, and carries all of it in its save - while a city that never touches the mix plays as it did. And, from
  * GD2 (spec-gold-money 4.2), gold the ninth: XAU, at the end of the vault's moneys, which only the player's choice puts anything in.
  *
@@ -19,8 +19,8 @@ import java.util.Arrays;
  *   1. ALL US$ IS THE OLD VAULT: a ForeignAccounts on the default mix, driven through a treasury buy, a defence sale, an edge buy, a
  *      treasury sale, a land payment from the vault, a revaluation and a sale of everything, holds only US$ and its getReservesUsd() is, to
  *      the bit and at every step, what the old field's own expression at that site gives (written here from the old source).
- *   2. A BUY GOES IN BY THE MIX: under WORLD_MIX a purchase puts COFER_SHARES' share of its US$ into each money in its own units; under
- *      CHOSEN the chosen shares; under MATCH_TRADE the trade shares handed; a money with no rate takes nothing and the US$ takes its share;
+ *   2. A BUY GOES IN BY THE MIX: under CHOSEN a purchase puts each chosen share of its US$ into that money in its own units, including
+ *      zero shares; under MATCH_TRADE the trade shares handed; a money with no rate takes nothing and the US$ takes its share;
  *      the strong edge's and a peg's buys go in by the mix; the founders' dollars (bought into "USD") are dollars; a named purchase goes
  *      into the named money only.
  *   3. A SALE COMES FROM THE LARGEST: 50/30/20 in three moneys, a sale of 40 takes 40 from the largest, a sale of 60 all 50 and 10 from the
@@ -33,10 +33,10 @@ import java.util.Arrays;
  *   6. THE SAVE: a vault in four moneys on a CHOSEN mix with a cross move, saved and restored, holds the same to the bit and revalues the
  *      same next month; a save with only slot 22 reads as all US$.
  *   7. IN A CITY (the full file only): the first month hands the eight their rates (US$ per unit is 1 / the moneys' rate) and a city that
- *      never touches the mix holds only US$ with no cross move; a purchase of euros and one by the world's mix put balances where they
+ *      never touches the mix holds only US$ with no cross move; a purchase of euros and one by a chosen mix put balances where they
  *      say; and the month's revaluation in local money is the vault's dollars at the rate's move plus the cross move at the last rate.
  *   8. GOLD, THE NINTH (GD2): a purchase into "XAU" at a handed price holds its US$ over the price, getHoldingUsd is that times the price and
- *      getReservesUsd includes it; WORLD_MIX (COFER counts no gold) and MATCH_TRADE (no nation trades in it) put nothing in it, nor does the
+ *      getReservesUsd includes it; a chosen mix with no gold share and MATCH_TRADE (no nation trades in it) put nothing in it, nor does the
  *      default mix; CHOSEN with a gold share puts that share in it; with no gold price this month a purchase into "XAU" goes to the US$.
  *   9. GOLD EARNS NOTHING: earnVaultInterest with a finite rate at every index, gold's included, leaves its balance as it was, and the
  *      yield is struck on the balances that earned, gold left out.
@@ -74,7 +74,10 @@ public class VaultMoneysCheck {
     static final double OLD_PRICE = GoldPrice.PAR_1900, NEW_PRICE = GoldPrice.PAR_1934;
 
     static final ForeignAccounts.Mix ALL_USD = ForeignAccounts.Mix.ALL_USD, MATCH_TRADE = ForeignAccounts.Mix.MATCH_TRADE,
-            WORLD_MIX = ForeignAccounts.Mix.WORLD_MIX, CHOSEN = ForeignAccounts.Mix.CHOSEN;
+            CHOSEN = ForeignAccounts.Mix.CHOSEN;
+
+    /** Synthetic chosen shares: every one of the eight holds something, and gold holds nothing; these are no world's reserve data. */
+    static final double[] CHOSEN_EIGHT = {.4, .3, .1, .1, .05, .025, .015, .01, 0};
 
     static void assertTrue(String label, boolean ok) {
         if (!ok) fails++;
@@ -104,11 +107,10 @@ public class VaultMoneysCheck {
         return sum;
     }
 
-    /** The sum of the COFER dial, which the mix normalises by. */
-    static double coferTotal() {
-        double sum = 0;
-        for (double v : ForeignAccounts.COFER_SHARES) sum += v;
-        return sum;
+    /** Selects the synthetic all-eight fixture, with no gold share. */
+    static void chooseEight(ForeignAccounts fx) {
+        fx.setChosenShares(CHOSEN_EIGHT);
+        fx.setReserveMix(CHOSEN);
     }
 
     /** The shares of the default mix: all in the US$, the vault's nine long. */
@@ -283,21 +285,21 @@ public class VaultMoneysCheck {
     }
 
     static void aBuyGoesInByTheMix() {
-        out.println("--- 2. a buy goes in by the mix: the world's, the chosen, the trade's; a money with no rate takes nothing ---");
+        out.println("--- 2. a buy goes in by the mix: the chosen and the trade's; a money with no rate takes nothing ---");
         final double usd = 1_000;
-        double total = coferTotal();
 
-        ForeignAccounts world = rated();
-        world.setReserveMix(WORLD_MIX);
-        world.buyReserves(usd);
+        ForeignAccounts mixed = rated();
+        chooseEight(mixed);
+        mixed.buyReserves(usd);
         boolean each = true;
-        for (int k = 0; k < ForeignAccounts.COFER_SHARES.length; k++) {
-            double want = usd * ForeignAccounts.COFER_SHARES[k] / total / R[k];
-            each &= Math.abs(world.getHolding(k) - want) <= 1e-12 * want;
+        for (int k = 0; k < R.length; k++) {
+            double want = usd * CHOSEN_EIGHT[k] / R[k];
+            each &= Math.abs(mixed.getHolding(k) - want) <= 1e-12 * want;
         }
-        assertTrue("under WORLD_MIX a purchase of 1,000 puts COFER_SHARES' share of its US$ into each money, in the money's own units", each);
-        near("...so the vault is worth the 1,000 that was bought", world.getReservesUsd(), usd, 1e-12);
-        near("...and the euro holds 20.6 / " + String.format("%.1f", total * 100) + " of it", world.getHoldingUsd(1), usd * .206 / total, 1e-12);
+        assertTrue("under CHOSEN a purchase of 1,000 puts the synthetic chosen share into each money, in the money's own units", each);
+        near("...so the vault is worth the 1,000 that was bought", mixed.getReservesUsd(), usd, 1e-12);
+        near("...and the euro holds the chosen 30% of it", mixed.getHoldingUsd(1), usd * .3, 1e-12);
+        near("...the synthetic shares in force sum to 1", Arrays.stream(mixed.mixShares()).sum(), 1, 1e-15);
 
         ForeignAccounts chose = rated();
         double[] mine = {.30, .25, 0, .10, .15, 0, .20, 0};
@@ -329,14 +331,15 @@ public class VaultMoneysCheck {
         ForeignAccounts missing = new ForeignAccounts();
         missing.pinRate(1.0);
         missing.setMoneyRates(noYen);
-        missing.setReserveMix(WORLD_MIX);
+        chooseEight(missing);
         missing.buyReserves(usd);
         assertTrue("a yen with no rate holds nothing, whatever the mix says", missing.getHolding(2) == 0 && !missing.hasRate(2) && missing.hasRate(1));
-        near("...and the US$ takes the yen's share: its own and the yen's", missing.getHolding(0), usd * (.567 + .050) / total, 1e-12);
-        near("...the rest as the mix says", missing.getHolding(1), usd * .206 / total / R[1], 1e-12);
+        near("...and the US$ takes the yen's share: its own and the yen's", missing.getHolding(0), usd * (.4 + .1), 1e-12);
+        near("...the rest as the mix says", missing.getHolding(1), usd * .3 / R[1], 1e-12);
         near("...so the shares in force still sum to 1", Arrays.stream(missing.mixShares()).sum(), 1, 1e-15);
+        near("...and the missing rate loses none of the purchase's dollars", missing.getReservesUsd(), usd, 1e-12);
         ForeignAccounts never = new ForeignAccounts();
-        never.setReserveMix(WORLD_MIX);
+        chooseEight(never);
         never.buyReserves(usd);
         same("no rate handed to any money (no world file) buys all US$ under any mix", never.getHolding(0), usd);
         ForeignAccounts lost = rated();
@@ -360,9 +363,9 @@ public class VaultMoneysCheck {
 
         // The founders' dollars are dollars, whatever the mix; a named purchase goes into the named money only.
         ForeignAccounts founders = rated();
-        founders.setReserveMix(WORLD_MIX);
+        chooseEight(founders);
         founders.buyReserves(usd, "USD");
-        same("the founders' dollars, bought into \"USD\", are dollars even under the world's mix", founders.getHolding(0), usd);
+        same("the founders' dollars, bought into \"USD\", are dollars even under a chosen mix", founders.getHolding(0), usd);
         assertTrue("...and nothing else", beyondTheDollar(founders) == 0);
         ForeignAccounts named = rated();
         named.buyReserves(usd, "EUR");
@@ -375,9 +378,9 @@ public class VaultMoneysCheck {
         toYen.buyReserves(usd, "JPY");
         same("a purchase named for a money with no rate this month goes to the US$", toYen.getHolding(0), usd);
         ForeignAccounts unknown = rated();
-        unknown.setReserveMix(WORLD_MIX);
+        chooseEight(unknown);
         unknown.buyReserves(usd, "XYZ");
-        near("...and one named for a code that is none of the eight goes by the mix", unknown.getHolding(1), usd * .206 / total / R[1], 1e-12);
+        near("...and one named for a code that is none of the eight goes by the mix", unknown.getHolding(1), usd * .3 / R[1], 1e-12);
 
         // The strong edge's and a peg's buys go in by the mix as well.
         ForeignAccounts pegged = peg();
@@ -386,14 +389,14 @@ public class VaultMoneysCheck {
         pegged.forgetDealing();
         pegged.repeg(1.6);
         CurrencyRegimeCheck.month(pegged, CurrencyRegimeCheck.TRADE, CurrencyRegimeCheck.TRADE);
-        pegged.setReserveMix(WORLD_MIX);
+        chooseEight(pegged);
         double before = pegged.getReservesUsd();
         pegMonth(pegged, 1.2);
         double edge = pegged.getEdgeBoughtUsd();
         assertTrue("fixture: a surplus month on the peg, the edge bought dollars (" + String.format("%.4f", edge) + ")", edge > 0);
         near("the vault rose by the edge's dollars", pegged.getReservesUsd() - before, edge, 1e-9);
-        near("...the euro's share of them went into euros, in euros", pegged.getHolding(1), edge * .206 / total / R[1], 1e-9);
-        near("...and the yen's likewise", pegged.getHolding(2), edge * .050 / total / R[2], 1e-9);
+        near("...the euro's share of them went into euros, in euros", pegged.getHolding(1), edge * .3 / R[1], 1e-9);
+        near("...and the yen's likewise", pegged.getHolding(2), edge * .1 / R[2], 1e-9);
     }
 
     /* =====================================================================
@@ -729,7 +732,7 @@ public class VaultMoneysCheck {
         // A restore starts from nothing: a vault that held euros comes back without them.
         ForeignAccounts f = rated();
         f.buyReserves(5_000, "EUR");
-        f.setReserveMix(WORLD_MIX);
+        chooseEight(f);
         f.restore(older);
         assertTrue("restoring over a vault that held euros leaves none of them, and the default mix", beyondTheDollar(f) == 0 && f.getReserveMix() == ALL_USD);
         f.reset();
@@ -769,7 +772,7 @@ public class VaultMoneysCheck {
         assertTrue("the city's trade by money was handed (the town traded with partners: " + traded + "), shares summing to 1: " + Arrays.toString(Arrays.stream(shares).map(s -> Math.round(s * 1000) / 1000.0).toArray()),
                 traded && Math.abs(sum - 1) < 1e-12);
 
-        // A named purchase of euros, and one by the world's mix.
+        // A named purchase of euros, and one by the synthetic chosen mix.
         double cash = g.getCash();
         double eurBefore = fx.getHolding(1);
         double spend = Math.min(60_000, cash / 10);
@@ -778,11 +781,11 @@ public class VaultMoneysCheck {
         near("...and puts spend / rate US$ of it in euros, in euros", fx.getHolding(1) - eurBefore, spend / fx.getRate() / fx.getMoneyUsd(1), 1e-9);
         assertTrue("...the other balances unchanged (still only the US$ and the euros; no gold)", fx.getHolding(0) > 0 && fx.getHolding(2) + fx.getHolding(3) + fx.getHolding(4) + fx.getHolding(5)
                 + fx.getHolding(6) + fx.getHolding(7) + fx.getHolding(GOLD) == 0);
-        fx.setReserveMix(WORLD_MIX);
+        chooseEight(fx);
         g.buyForeignCurrency(spend);
         boolean everyOne = true;
         for (int k = 0; k < WorldMoneys.EIGHT.size(); k++) everyOne &= fx.getHolding(k) > 0;
-        assertTrue("a purchase by the world's mix puts something in each of the eight, and nothing in gold, which no COFER mix holds", everyOne && fx.getHolding(GOLD) == 0);
+        assertTrue("a purchase by the synthetic chosen mix puts something in each of the eight, and nothing in gold, whose chosen share is zero", everyOne && fx.getHolding(GOLD) == 0);
         double usdSold = fx.getHoldingUsd(1);
         double sold = g.sellForeignCurrency(1e12, "EUR");
         near("selling the euros by name raises what they fetch, and no other balance is touched", sold, usdSold * fx.getRate(), 1e-9);
@@ -804,15 +807,15 @@ public class VaultMoneysCheck {
        ===================================================================== */
 
     static void goldTheNinth() {
-        out.println("--- 8. gold, the ninth: a purchase into \"XAU\" holds its US$ over the price; the world's mix and the trade's put nothing in it; a chosen share does ---");
+        out.println("--- 8. gold, the ninth: a purchase into \"XAU\" holds its US$ over the price; the trade's mix puts nothing in it; a chosen share does ---");
         final double usd = 1_000, price = OLD_PRICE;
         assertTrue("fixture: the vault keeps " + ForeignAccounts.MONEYS + " moneys, the eight and gold last, gold's code \"XAU\" (ISO 4217's troy ounce)",
                 ForeignAccounts.MONEYS == WorldMoneys.EIGHT.size() + 1 && GOLD == WorldMoneys.EIGHT.size() && ForeignAccounts.CODES.size() == ForeignAccounts.MONEYS
                         && ForeignAccounts.CODES.subList(0, GOLD).equals(WorldMoneys.EIGHT) && "XAU".equals(ForeignAccounts.codeOf(GOLD)) && ForeignAccounts.moneyIndex("XAU") == GOLD
                         && ForeignAccounts.codeOf(-1) == null && ForeignAccounts.codeOf(ForeignAccounts.MONEYS) == null && ForeignAccounts.moneyIndex(null) == -1);
-        assertTrue("...with a name, a plural and a mark of its own (\"XAU \", as the franc's is \"CHF \"), and COFER's shares still the eight's",
+        assertTrue("...with a name, a plural and a mark of its own (\"XAU \", as the franc's is \"CHF \")",
                 ForeignAccounts.MONEY_NAME.length == ForeignAccounts.MONEYS && ForeignAccounts.MONEY_PLURAL.length == ForeignAccounts.MONEYS && ForeignAccounts.MONEY_MARK.length == ForeignAccounts.MONEYS
-                        && "XAU ".equals(ForeignAccounts.MONEY_MARK[GOLD]) && ForeignAccounts.COFER_SHARES.length == WorldMoneys.EIGHT.size());
+                        && "XAU ".equals(ForeignAccounts.MONEY_MARK[GOLD]));
 
         ForeignAccounts fx = ratedWithGold();
         assertTrue("fixture: gold has a rate, its price an ounce, and the vault holds none", fx.hasRate(GOLD) && fx.getMoneyUsd(GOLD) == price && fx.getHolding(GOLD) == 0);
@@ -828,11 +831,11 @@ public class VaultMoneysCheck {
         assertTrue("under the default mix (ALL_USD) a purchase is dollars alone: gold, with a rate, holds nothing", dollars.getReserveMix() == ALL_USD && dollars.hasRate(GOLD)
                 && dollars.getHolding(0) == usd && beyondTheDollar(dollars) == 0 && Arrays.equals(dollars.mixShares(), allUsd()));
 
-        ForeignAccounts world = ratedWithGold();
-        world.setReserveMix(WORLD_MIX);
-        world.buyReserves(usd);
-        assertTrue("under WORLD_MIX a purchase puts nothing in gold, though gold has a rate (COFER counts no gold)", world.hasRate(GOLD) && world.getHolding(GOLD) == 0 && world.mixShares()[GOLD] == 0);
-        near("...the eight take the whole 1,000", world.getReservesUsd(), usd, 1e-12);
+        ForeignAccounts mixed = ratedWithGold();
+        chooseEight(mixed);
+        mixed.buyReserves(usd);
+        assertTrue("under CHOSEN a zero gold share buys no gold, though gold has a rate", mixed.hasRate(GOLD) && mixed.getHolding(GOLD) == 0 && mixed.mixShares()[GOLD] == 0);
+        near("...the eight take the whole 1,000", mixed.getReservesUsd(), usd, 1e-12);
 
         ForeignAccounts trade = ratedWithGold();
         trade.setTradeShares(new double[] {3, 2, 1, 0, 4, 0, 0, 0});

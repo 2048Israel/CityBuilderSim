@@ -30,6 +30,10 @@ import java.util.Set;
  *
  * It copies what it needs from the file and keeps no reference to it; it keeps the Nations (for the price levels, the regimes and the money of
  * a nation's year).
+ *
+ * The rate calibration is informed by ECB euro reference rates; source, the
+ * game's transformations and the free-at-source notice are in
+ * tools/world/ATTRIBUTION.txt (CRL2). Simulated rates are not ECB statistics.
  */
 public final class WorldMoneys {
 
@@ -74,7 +78,7 @@ public final class WorldMoneys {
     public static final Set<String> CURRENCY_BOARDS = Set.of("HKD", "BND", "DJF", "XCD");
 
     /**
-     * The eight moneys the IMF's COFER names, the vault's (spec-nations 5.2), in this order. THE ORDER IS LOAD-BEARING: the vault's saved balances
+     * The vault's eight moneys (spec-nations 5.2), in this order. THE ORDER IS LOAD-BEARING: the vault's saved balances
      * are keyed by it (WN4 slice C), so a ninth money goes at the end and none is moved.
      */
     public static final List<String> EIGHT = List.of("USD", "EUR", "JPY", "GBP", "CNY", "CAD", "AUD", "CHF");

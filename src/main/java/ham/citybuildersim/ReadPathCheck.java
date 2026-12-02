@@ -2349,10 +2349,11 @@ public class ReadPathCheck {
                 g.buildStack(template(g, "Convenience Store"), 2, true);
                 g.buildStack(template(g, "Water Treatment Plant"), 1, true);
                 g.simulateMonths(14);
-                // WN4: the vault in euros and pounds beside its dollars, on the world's mix, and a month under it, so the vault's readers read something.
+                // WN4: the vault in euros and pounds beside its dollars, on a synthetic chosen mix, and a month under it, so the vault's readers read something.
                 g.buyForeignCurrency(40_000, "EUR");
                 g.buyForeignCurrency(25_000, "GBP");
-                g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.WORLD_MIX);
+                g.getForeignAccounts().setChosenShares(new double[] {.4, .3, .1, .1, .05, .025, .015, .01, 0});
+                g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.CHOSEN);
                 g.buyForeignCurrency(10_000);
                 g.simulateMonths(1);
             } finally {

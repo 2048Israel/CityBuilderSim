@@ -34,15 +34,39 @@ CRL1-notes section 4. Decisions taken by the builder are marked ★.
 - Starting main: `./batch-check.sh --fast`, exit 0; compile OK, generated maps unchanged, Stale 0 firm.
   Kept local log: `target/CRL2-fast.txt`. No city was played for this credit finding (month 0).
 - JVM starts use main's Earth and world paths; no player save folder or slot was opened or written.
+- Main `62a04e49b`, with the new CreditsCheck only: 86 explicit failing assertions (historical 31,
+  currency/notices 14, modern 38, removed preset/save guard 3), compile OK (123s), Stale 0 firm;
+  batch exit 4. Logs copied to `target/main-red-suite.txt` and `target/main-red-run.txt`.
+  The fixture is the actual shipped Credits text and main's actual enum/vector/save guards, month 0;
+  no city or financial premise is changed to manufacture the missing-credit finding.
+
+## Implementation and trace
+
+`ForeignAccounts` loses only the prohibited vector, preset and switch arm. The eight-money order and
+all cash arithmetic are held. `TradeScreen` builds its chips from `Mix.values()`, so it drops the choice
+without a UI edit. `GameVersion` raises both format guards; VERSION is left to the publisher.
+The four reserve fixtures use explicitly synthetic chosen shares (.4/.3/.1/.1/.05/.025/.015/.01, no gold).
+The builder reviewed the slice: all dollar, share, missing-rate, edge, sale, cross, interest and audit
+assertions retain their tolerances; the vault check adds a share sum and missing-rate dollar total.
+Kept now visits all three remaining choices. No conversion or conservation check is weakened.
+
+The default trace does not select a reserve mix: LongPlaytest has no mix setter or WORLD_MIX reference,
+and ALL_USD's initialization, reset, ordinal zero and arithmetic are unchanged. The source comparison
+therefore leaves the default playtest bit-identical; no ensemble is due for this removed optional preset.
+Named vault checks still verify the default against the old single-dollar expressions to the bit.
 
 ## Work process
 
-The source/credit comparison was delegated to a read-only helper in its own detached worktree.
-MemWatch's sub-session start remained undelivered in its mailbox, so a stop was sent for that queued
-helper and a foreground source-audit helper was used instead. The builder keeps the licensing
-decisions, diff review, records and commits.
+The source comparison, the four-harness slice and baseline-log reading were delegated, each reporting
+in fifteen lines. A MemWatch start was delayed; its queued stop initially reported no session, and the
+audit later ran and ended cleanly (02:19). Its independent source inventory agreed with the foreground
+helper. No helper's JVM or job was left running. The builder keeps licensing decisions, diff review,
+records and commits. Checks and lookups wait above the 80% local start threshold used by this batch.
 
 ## For the manual
 
-The Credits page shows the attribution files in full. Final additions and any changed choice of
-reserve mix will be listed here once checked; the manual itself is outside this batch.
+The Credits page names the historical basket, arrivals, 1901 wages, mortality and hospital anchors,
+the modern calibration sources, and the ECB/Bank of Canada free-at-source notices. The same purchaser
+notice is in the public README; sales listings should retain it before payment. The world's-mix
+reserve preset is removed for lack of commercial data permission; all-US$, match-trade and chosen
+shares remain. Format 67 and older saves are refused. The manual itself is outside this batch.

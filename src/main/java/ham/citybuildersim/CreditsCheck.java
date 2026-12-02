@@ -65,6 +65,14 @@ import javax.xml.xpath.XPathFactory;
  *  12. THE ICONS' NOTICE AND LICENCES (CRL1). ui/Icons draws Lucide's outlines, so the page carries
  *      Lucide's LICENSE in full, its pinned release's: the ISC License and Feather's MIT License, each
  *      with its copyright line and its notice; the exe ships it too, and Icons points at it.
+ *  13. THE HISTORICAL TABLES. Each adapted government series has its own product, reference date,
+ *      licence and no-endorsement notice; the 1901 wage ladder is separate from today's ladder.
+ *  14. CURRENCY FIGURES. The ECB and Bank of Canada credits say what was calculated and that the
+ *      original information is free at the publisher; the public README gives the purchaser notice.
+ *  15. THE MODERN CALIBRATIONS. Every source CRL1's audit left open is named beside its use and
+ *      terms; isolated factual evidence is distinguished from permission to copy a publication.
+ *  16. THE UNLICENSED PRESET IS REMOVED. COFER's vector and menu choice are absent; the save
+ *      floor refuses the old ordinal layout rather than interpreting it as another reserve policy.
  */
 public class CreditsCheck {
 
@@ -366,6 +374,89 @@ public class CreditsCheck {
         }
     }
 
+    /** One data entry carries its own notice, not words borrowed from an unrelated source. */
+    static void dataCredit(List<Credits.Section> sections, String title, String... required) {
+        String entry = null;
+        for (Credits.Section s : sections) {
+            if (!Credits.NATIONS.equals(s.resource()) || s.missing()) continue;
+            for (String paragraph : Credits.paragraphs(s.text())) {
+                if (paragraph.startsWith(title + "\n")) entry = paragraph;
+            }
+        }
+        check(title + " has its own entry on the Credits page", entry != null, null);
+        for (String word : required) {
+            check(title + " carries " + word, entry != null && entry.contains(word), null);
+        }
+    }
+
+    /** The data terms and sources the CRL1 audit left open (CRL2). */
+    static void dataNotices(List<Credits.Section> sections, boolean inRepository) throws IOException {
+        System.out.println("--- the historical tables and the 1901 wage ladder ---");
+        dataCredit(sections, "Historical household consumption (Statistics Canada)",
+                "M428-445", "Q97-101", "A248-253", "T147-194", "1975", "Adapted from Statistics Canada",
+                "Statistics Canada Open Licence", "This does not constitute an endorsement by Statistics Canada of this product.");
+        dataCredit(sections, "Historical household fuel evidence (Canadian Department of Labour; US Census and USDA)",
+                "1915", "S108-119", "1947", "public domain", "Department of Labour", "USDA");
+        dataCredit(sections, "Historical arrivals (Statistics Canada)",
+                "A351-368", "1913", "Adapted from Statistics Canada", "Statistics Canada Open Licence",
+                "This does not constitute an endorsement by Statistics Canada of this product.");
+        dataCredit(sections, "The 1901 wage ladder (Statistics Canada)",
+                "1901", "1907", "WageLadder", "Adapted from Statistics Canada", "Statistics Canada Open Licence",
+                "This does not constitute an endorsement by Statistics Canada of this product.");
+        dataCredit(sections, "Historical mortality and hospital stays (Statistics Canada)",
+                "B35-50", "B51-58", "B285-297", "CausesOfDeath", "Sickness", "Adapted from Statistics Canada",
+                "Statistics Canada Open Licence", "This does not constitute an endorsement by Statistics Canada of this product.");
+
+        System.out.println("--- the currency sources and purchaser notices ---");
+        dataCredit(sections, "Euro reference rates (European Central Bank)",
+                "WorldMoneys", "Source: ECB", "game's calculations", "free of charge", "https://www.ecb.europa.eu/");
+        dataCredit(sections, "Credit-card rate (Bank of Canada)",
+                "Bank of Canada", "Bank.CARD_NEUTRAL_RATE", "21.35%", "free of charge", "https://www.bankofcanada.ca/");
+        if (inRepository) {
+            String readme = read(Path.of("README.md"));
+            check("the public README tells prospective buyers the ECB information is free at its source",
+                    readme.contains("European Central Bank") && readme.contains("free of charge")
+                    && readme.contains("https://www.ecb.europa.eu/"), null);
+            check("the public README tells prospective buyers the Bank of Canada information is free at its source",
+                    readme.contains("Bank of Canada") && readme.contains("free of charge")
+                    && readme.contains("https://www.bankofcanada.ca/"), null);
+        }
+
+        System.out.println("--- the modern calibration sources ---");
+        String[][] statistics = {
+            {"Crime", "2025", "5,585", "1.61", "180", "260722/dq260722a-eng.htm"},
+            {"CareType", "2025", "32%", "18.2%", "4210011801"},
+            {"WageBand", "2021", "98-10-0309-01", "7.5%", "9810030901"},
+            {"BridgeWorks", "1997-2025", "18-10-0005-01", "1.79", "1810000501"}
+        };
+        for (String[] source : statistics) {
+            String use = source[0];
+            dataCredit(sections, use + " calibration (Statistics Canada)",
+                    "Adapted from Statistics Canada", "Statistics Canada Open Licence",
+                    "This does not constitute an endorsement by Statistics Canada of this product.");
+            dataCredit(sections, use + " calibration (Statistics Canada)",
+                    java.util.Arrays.copyOfRange(source, 1, source.length));
+        }
+        dataCredit(sections, "Forest calibration (FAO)", "World", "Resource", "2020", "FAO", "Licence: CC-BY-4.0",
+                "31%", "13,700", "must not be used", "https://www.fao.org/");
+        dataCredit(sections, "Renewable power costs (IRENA)", "BuildingManager", "IRENA (2022)", "2021", "$2,135/kW",
+                "45%", "Copyright IRENA 2022", "https://www.irena.org/");
+        dataCredit(sections, "Hours worked (OECD)", "LabourMarket", "OECD", "MIN2AVE", "0.45",
+                "acknowledgement requirement", "https://www.oecd.org/");
+        dataCredit(sections, "Life expectancy (OSFI)", "AgeBand", "OSFI", "No. 22", "2019", "0.0290", "0.1277",
+                "no commercial permission", "No underlying mortality table", "https://www.osfi-bsif.gc.ca/");
+        dataCredit(sections, "Hospital stays (CIHI)", "Sickness", "CIHI", "2022-2023", "7.3-day",
+                "no commercial or software-reproduction licence", "No CIHI report", "https://www.cihi.ca/");
+
+        System.out.println("--- the unlicensed reserve preset cannot reach a month or an old save ---");
+        check("the reserve menu has no WORLD_MIX preset",
+                java.util.Arrays.stream(ForeignAccounts.Mix.values()).noneMatch(m -> m.name().equals("WORLD_MIX")), null);
+        check("the model exposes no COFER_SHARES vector",
+                java.util.Arrays.stream(ForeignAccounts.class.getFields()).noneMatch(f -> f.getName().equals("COFER_SHARES")), null);
+        check("the save format refuses the old reserve-policy ordinals",
+                GameVersion.SAVE_FORMAT > 67 && GameVersion.OLDEST_LOADABLE_FORMAT == GameVersion.SAVE_FORMAT, null);
+    }
+
     public static void main(String[] args) throws Exception {
         System.out.println("=== CreditsCheck: the Credits page carries the data, fonts, icons and libraries' notices and licences, in full (CR1, CR1-L, CRL1) ===");
 
@@ -492,6 +583,7 @@ public class CreditsCheck {
         }
 
         iconsNotice(sections, inRepository);
+        dataNotices(sections, inRepository);
         libraryNotices(sections, inRepository);
         runtimeNotices(sections);
         microsoftAndSource(sections, inRepository);
