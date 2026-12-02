@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19B mockup 12: Infrastructure, Ports (the big city, A ★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/b.css">
+<style>
+.pf { display: grid; grid-template-columns: 1fr 26px 1fr 26px 1fr; align-items: center; gap: 0; }
+.pf .b { background: var(--raised); border: 1px solid var(--edge); border-radius: 8px; padding: 7px 8px; text-align: center; font-size: 11px; color: var(--soft); }
+.pf .b b { display: block; font-family: PlexMono; font-size: 14px; color: var(--text); font-weight: 500; margin: 2px 0; }
+.pf .a { text-align: center; color: #9fb0c3; font-size: 15px; }
+.kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.kinds > div { border: 1px solid var(--edge); border-radius: 8px; padding: 7px 6px; text-align: center; font-size: 11px; }
+.kinds > div.have { border-color: #58bad6aa; background: #58bad612; }
+.kinds > div.none { border-style: dashed; color: var(--soft); }
+.kinds b { display: block; font-family: PlexMono; font-size: 12px; margin-top: 3px; font-weight: 500; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/b.js"></script></head>
+<body><script>
+frame({ figures: CITY19, on: 'infra', showNeeds: true, needsList: NEEDS_CITY19, alerts: MARKS_CITY19 });
+cityGround(120, 0);
+toneStrip([3]);
+const MODES_CITY = on => modes(on, [
+  ['roads', 'ROADS', 'Roads', '73%', 'flow · 80% served', 'bad'], ['transit', 'TRAM', 'Transit', '45%', 'of commuters ride', ''],
+  ['freight', 'LORRY', 'Freight', '152,651 t', 'a month, all by lorry', ''], ['ports', 'ANCHOR', 'Ports', '75%', 'of its berth · 22 calls', '']]);
+const EN = FAM.energy[1];
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  ${path(['Infrastructure', 'Ports'])}
+  <div class="body" style="gap:10px">
+    <div id="s1">${MODES_CITY('ports')}</div>
+
+    <div id="s2" class="card" style="padding:10px 12px">
+      <div class="row" style="gap:14px">${ring(.754, 86, '#58bad6', '75%', 8)}
+        <div style="flex:1"><div style="font-size:14px;font-weight:600">One general cargo berth</div>
+          <div class="small" style="font-size:11.5px;margin-top:3px">125,653 t put across it in June, of the 166,667 t a month it has room for</div>
+          <div class="small" style="font-size:11.5px;margin-top:3px">22 ships called, each of 5,500 t</div></div></div></div>
+
+    <div id="s3" class="card" style="padding:8px 12px">
+      <div class="h" style="margin-bottom:7px">The money a tonne brings <span>$3,819.95 a tonne, its dues in it</span></div>
+      <div class="pf"><div class="b">the shippers pay Freight<b>$480M</b>for handling</div><div class="a">›</div>
+        <div class="b">Freight pays the city<b>$445M</b>in dues, at 1.00×</div><div class="a">›</div>
+        <div class="b">the city keeps<b class="good">+$335M</b>after $110M upkeep</div></div>
+      <div class="row" style="margin-top:7px;gap:8px"><span class="small" style="flex:1">the dues are a tax: Policy sets them</span><span class="link">Port dues ›</span><span class="link">Freight\'s books ›</span></div></div>
+
+    <div id="s4" class="card" style="padding:8px 12px">
+      <div class="h" style="margin-bottom:7px">Its berths, by the ships they take <span>what the city has, and what it could build</span></div>
+      <div class="kinds">
+        <div class="have">${icon('VESSEL', 22, '#58bad6')}<div>General cargo</div><b>1 · 75%</b></div>
+        <div class="none">${icon('SHIPLOADER', 22, '#5f7189')}<div>Bulk</div><b>none</b></div>
+        <div class="none">${icon('CONTAINER', 22, '#5f7189')}<div>Container</div><b>none</b></div>
+        <div class="none">${icon('TANKER', 22, '#5f7189')}<div>Tanker</div><b>none</b></div></div>
+      <div class="small" style="margin-top:6px">every ship that calls is a general cargo ship: the bulk (aggregate, limestone, residues) comes in by lorry</div></div>
+
+    <div id="s5" style="display:flex;flex-direction:column;gap:6px">
+      <div class="h">Room for more <span>75% full</span></div>
+      ${choice('VESSEL', '#58bad6', 'A second general cargo berth', '166,667 t a month more room; at 75% the first is not yet full', go('Build', 'BUILD', BD))}
+      ${choice('SHIPLOADER', '#58bad6', 'A bulk berth', 'dry bulk by sea costs about 7% of a lorry\'s haul; today the city trucks its aggregate and limestone in', go('Build', 'BUILD', BD))}</div>
+  </div></div>
+
+<div id="s6" class="mapcard" style="left:1440px;top:170px;width:250px">
+  <div class="h2">${sq('VESSEL', '#58bad6', 24, 14)} General Cargo Terminal<span style="flex:1"></span></div>
+  <div class="kv" style="margin-top:6px"><span>June</span><span>22 calls, 125,653 t</span></div>
+  <div class="kv"><span>room</span><span>166,667 t a month</span></div></div>
+`);
+pins([['s1', 1], ['s2', 2], ['s3', 3], ['s4', 4], ['s5', 5], ['s6', 6]]);
+document.body.insertAdjacentHTML('beforeend',
+  note(1490, 470, '<b>1 · Ports, the fourth mode,</b> its figure how full its berths are.') +
+  note(1490, 520, '<b>2 · How full, at a glance:</b> the berth as a ring, the tonnes and the ships. Five tiles and the line under them become this card.') +
+  note(1490, 604, '<b>3 · The money as it flows:</b> the shippers to Freight, Freight to the city, what the city keeps. Today\'s Handling and dues table, and the Books tab\'s ports section, in one line, with the way to the dues (Policy\'s) and to Freight\'s books.') +
+  note(1490, 724, '<b>4 · The berth kinds the game has, the ones the city lacks dashed.</b> The ships that called (today a one-row table) are a line under it.') +
+  note(1490, 808, '<b>5 · New: room for more, as choices</b>, each with what it would take.') +
+  note(1490, 880, '<b>6 · The berth\'s card on the map</b>, opened from its building: its calls and its room. (Where it stands is the map\'s; this mockup does not place it.)') +
+  note(660, 1012, '<b>UX19B mockup 12 · Infrastructure, Ports (A ★).</b> The big city, June 2100, month 2,406; the young town has no sea terminal.', 'pick'));
+</script></body></html>

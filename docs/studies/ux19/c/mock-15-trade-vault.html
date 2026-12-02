@@ -1,0 +1,117 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 15: Trade, the vault and the $, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.trio .k { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: #9fb0c3; line-height: 1.2; height: 23px; }
+.trio .v { font-family: PlexMono; font-size: 18px; font-weight: 500; margin: 2px 0 4px; }
+.gb { height: 7px; border-radius: 4px; display: flex; overflow: visible; gap: 1px; position: relative; }
+.gb i { display: block; } .gb i:first-child { border-radius: 4px 0 0 4px; } .gb i:last-of-type { border-radius: 0 4px 4px 0; }
+.gb b { position: absolute; top: -3px; width: 3px; height: 13px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.6); }
+.gb em { position: absolute; top: 10px; transform: translateX(-50%); font-style: normal; font-size: 8.5px; font-family: PlexMono; color: #5f7189; }
+.trio small { display: block; font-size: 9.5px; color: #9fb0c3; margin-top: 4px; line-height: 1.2; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.step { display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--edge); background: var(--raised); font-size: 11px; color: var(--soft); }
+.step b { font-family: PlexMono; font-weight: 500; color: var(--text); font-size: 12px; }
+.btnm { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 7px; background: #1f4f8a; color: #fff; font-size: 11.5px; font-weight: 600; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'trade', showNeeds: true, needsList: NEEDS_CITY, alerts: MARKS_CITY, groundX: 600 });
+
+// A two-sided gauge against parity or the fair level: 75% stronger at the left, 75% weaker at the right (TradeScreen.PARITY_SCALE),
+// amber past PARITY_WATCH (25%), red past PARITY_FAR (50%); v is negative when stronger.
+const side = (v) => `<div class="gb" style="margin:6px 0 14px">
+  <i style="flex:1;background:#7a2c28"></i><i style="flex:1;background:#7a6220"></i><i style="flex:1;background:#24384f"></i><i style="flex:1;background:#24384f"></i><i style="flex:1;background:#7a6220"></i><i style="flex:1;background:#7a2c28"></i>
+  <b style="left:calc(${(v + 75) / 150 * 100}% - 1.5px)"></b>
+  <em style="left:0;transform:none">75% stronger</em><em style="left:50%">parity</em><em style="right:0;left:auto;transform:none">75% weaker</em></div>`;
+
+// The rate over ten years, 204 (wide): the path traced from the picture, the ends the model's ($ per US$, a higher figure a cheaper $).
+const YR = [2091, 2092, 2093, 2094, 2095, 2096, 2097, 2098, 2099, 2100];
+const RATE = [520, 610, 820, 950, 905, 790, 700, 615, 540, 468.7], PAR = [545, 660, 860, 950, 905, 845, 785, 745, 720, 709.0], FAIR = [560, 600, 680, 760, 800, 810, 765, 690, 615, 568.1];
+const W = 470, H = 92, y = v => H - (v - 400) / 600 * H, x = i => i / 9 * W;
+const path = a => a.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+const chart = `<svg width="${W + 56}" height="${H + 16}" style="display:block;flex:none;overflow:visible">
+  ${[400, 700, 1000].map(v => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#1b2a3c"/><text x="${W + 6}" y="${y(v) + 3}" font-size="9" fill="#4a5b70" font-family="PlexMono">${v}</text>`).join('')}
+  <path d="${path(FAIR)}" fill="none" stroke="#a78bfa" stroke-width="1.6"/>
+  <path d="${path(PAR)}" fill="none" stroke="#e3a86b" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <path d="${path(RATE)}" fill="none" stroke="#5aa9ff" stroke-width="2.2"/>
+  ${YR.filter((v, i) => i % 3 === 0).map(v => `<text x="${x(YR.indexOf(v))}" y="${H + 13}" font-size="9" fill="#4a5b70" font-family="PlexMono" text-anchor="middle">${v}</text>`).join('')}
+</svg>`;
+
+document.body.insertAdjacentHTML('beforeend', panel(['Trade & the world', 'The vault and the $'], `
+  <div id="s1" class="verdict bad" style="display:block;padding:10px 14px 11px">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><div class="vt">The vault would pay for 1.3 months of imports</div><span class="tag bad">1 of 3 red</span></div>
+    <div class="trio">
+      <div><div class="k" style="color:#ffb3ad">Import cover</div><div class="v bad">1.3 months</div><div class="gb"><i style="flex:3;background:#7a2c28"></i><i style="flex:3;background:#7a6220"></i><i style="flex:3;background:#2c6b39"></i><b style="left:14%"></b></div><small style="color:#ffb3ad">crisis pricing under 3 months</small></div>
+      <div><div class="k">Backing for the money that can leave</div><div class="v good">133%</div><div class="gb"><i style="flex:25;background:#7a2c28"></i><i style="flex:75;background:#7a6220"></i><i style="flex:50;background:#2c6b39"></i><b style="left:88%"></b></div><small>covered · a run likely under 25%</small></div>
+      <div><div class="k">From parity</div><div class="v warn">33.9%</div><div class="gb"><i style="flex:1;background:#24384f"></i><i style="flex:1;background:#7a6220"></i><i style="flex:1;background:#7a2c28"></i><b style="left:45%"></b></div><small>stronger · far past 25%</small></div></div>
+  </div>
+
+  <div id="s2">${head([
+    ['The vault', 'US$124M', '$57.9B · all US dollars', '', 'VAULT'],
+    ['Imports', '$44.6B', 'a month, the last 12', '', 'ARROW_IN'],
+    ['The $', '$468.6942', 'per US$ · 4.635% stronger', '', 'GLOBE'],
+    ['Can leave', '$43.4B', 'parked in the bank', '', 'ARROW_OUT']])}</div>
+
+  <div id="s3" class="card" style="padding:9px 12px 10px">
+    <div class="sec">How long it would last <span>US$124M against $44.6B a month</span></div>
+    <div class="gb" style="height:10px;margin:8px 0 16px"><i style="flex:3;background:#7a2c28"></i><i style="flex:3;background:#7a6220"></i><i style="flex:3;background:#2c6b39"></i>
+      <b style="left:14%;height:16px"></b><em style="left:33.3%">3 months</em><em style="left:66.7%">6 months</em><em style="left:14%;color:#f85149">1.3</em></div>
+    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="step">to 3 months <b>+$76.0B</b></span><span class="step">to 6 months <b>+$210B</b></span><span style="flex:1"></span>
+      <span class="btnm">${icon('EXCHANGE', 13, '#fff')} Buy reserves</span>
+      <span id="s3b" class="pchip">${icon('LAYERS', 13, SOFT)}Keep a floor <small>off</small></span></div>
+    <div class="mini" style="margin-top:6px">Bought with the treasury's cash, $4.28T; a step opens the exchange at that sum.</div>
+  </div>
+
+  <div id="s4" class="card" style="padding:9px 12px 4px">
+    <div class="sec">The rate <span>floating freely</span><span class="r">how it is set: The dials ›</span></div>
+    <div class="two">
+      <div><div class="mini">AGAINST PARITY, RENT HELD TO A THIRD</div><div class="mono warn" style="font-size:15px;margin-top:2px">33.9% stronger</div>${side(-33.9)}<div class="mini">parity $709.0005</div></div>
+      <div><div class="mini">AGAINST THE FAIR LEVEL</div><div class="mono" style="font-size:15px;margin-top:2px">17.5% stronger</div>${side(-17.5)}<div class="mini">the fair level $568.1</div></div></div>
+    <div class="mini" style="margin:8px 0 6px;line-height:1.45">The goods are struck at $591.9261, 26.3% weaker than the rate, closing 1/36 of the gap a month. The real effective rate 113.7 (100 at founding); it weighs Canada 98%.</div>
+  </div>
+
+  <div id="s5" class="card" style="padding:9px 12px 8px">
+    <div class="sec">Ten years <span>$ per US$, a higher figure a cheaper $</span><span class="r">Over the years ›</span></div>
+    <div class="row" style="gap:10px;align-items:flex-start">${chart}</div>
+    <div class="key" style="margin-top:4px"><span style="--c:#5aa9ff">the rate $468.69</span><span style="--c:#e3a86b">parity $709.00</span><span style="--c:#a78bfa">the fair level $568.1</span></div>
+  </div>
+
+  <div id="s6" class="card" style="padding:9px 12px 9px">
+    <div class="sec">Whose it is <span>June 2100</span><span class="r">the currency moved it -$2.81B</span></div>
+    <div class="wbar" style="height:9px;margin:2px 0 6px"><i style="flex:60.7;background:#5aa9ff"></i><i style="flex:43.4;background:#e3a86b"></i></div>
+    <div class="row" style="justify-content:space-between;font-size:11.5px"><span>owed abroad on paper <b class="mono">$60.7B</b></span><span>parked, free to leave <b class="mono">$43.4B</b></span><span>the city's own <b class="mono bad">-$46.2B</b></span></div>
+    <div class="mini" style="margin-top:5px">The vault, $57.9B, is all US dollars; none of the other seven moneys, nor gold. Walked away from since founding <span class="bad">$216M</span>; it earned US$25.7k this month.</div>
+  </div>
+`));
+
+// The new choice, docked: a floor under the vault, a standing order (a model change).
+document.body.insertAdjacentHTML('beforeend', `
+<div id="s7" class="dock" style="left:652px;top:118px;width:360px">
+  <div class="dh">${icon('LAYERS', 16, M)} A FLOOR UNDER THE VAULT <span class="tag warn" style="margin-left:6px">new</span><span style="flex:1"></span>${icon('CLOSE', 14, SOFT)}</div>
+  <div class="dbody">
+    <div class="mini" style="line-height:1.45">Each month the treasury buys reserves up to the floor, as Buy reserves does by hand, and stops there.</div>
+    <div><div class="sec" style="margin-bottom:5px">Keep at least</div>
+      <div class="seg"><div>off</div><div class="on">3 months</div><div>6 months</div></div></div>
+    <div><div class="sec" style="margin-bottom:5px">Spend at most, a month <span>of the treasury's cash</span></div>
+      <div class="seg"><div class="on">0.5% · $21.4B</div><div>1% · $42.8B</div><div>2% · $85.6B</div></div></div>
+    ${qrow('This month it would buy', '$21.4B', 'the cover to 1.8 months; 3 months within four, if imports hold', 'good')}
+    ${qrow('It buys into', 'the mix', 'all US dollars today, as the vault holds')}
+    <div class="row" style="gap:8px;margin-top:2px"><span class="btnm">Keep the floor</span><span class="pchip">Cancel</span></div>
+    <div class="mini" style="padding-top:6px;border-top:1px solid rgba(36,53,74,.7);line-height:1.4">A model change: a standing order, saved, run in the month; today a floor is bought by hand.</div>
+  </div></div>
+
+${note(1040, 120, '<b>1 · The verdict is the three gauges a shock is judged on</b>, as on the overview (mockup 14); here the cover is the red one.')}
+${note(1040, 196, '<b>2 · Four figures</b>: what it holds, what it must pay for, the $, what can leave.')}
+${note(1040, 262, '<b>3 · How long it would last</b>, on the model’s 3- and 6-month lines, with the exchange’s own steps to each and Buy reserves beside them.')}
+${note(1040, 356, '<b>4 · The rate against parity and the fair level</b>, on one two-sided scale with the model’s 25% and 50% lines. How it is set moved to the central bank’s dials (mockup 13); here a line and a door.')}
+${note(1040, 470, '<b>5 · Ten years</b>: the rate, parity and the fair level.')}
+${note(1040, 532, '<b>6 · Whose it is</b>, and what the vault is in, in two lines.')}
+${note(1040, 610, '<b>7 · New: a floor under the vault (a model change).</b> A standing order: keep N months of imports, spend at most a share of the treasury’s cash a month. Opened from the chip in card 3.')}
+${note(1040, 720, '<b>The Currency and The reserves, two tabs, are one page</b>: the vault, its cover and the rate are read together in a shock.')}
+${note(1040, 978, '<b>UX19C mockup 15 · Trade › The vault and the $ (★).</b> The big city, month 2,406, on 0.9.253: 204 and 205 (wide). Drawn on the city: its vault holds something, the town’s nothing (mockup 14). The ten years traced from 204, the ends the model’s.', 'pick')}
+`);
+rings([['#s1', 1], ['#s2', 2], ['#s3', 3], ['#s4', 4], ['#s5', 5], ['#s6', 6], ['#s7', 7, 4]]);
+</script></body></html>

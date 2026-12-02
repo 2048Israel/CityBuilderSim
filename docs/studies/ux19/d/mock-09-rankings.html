@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 9 - Rankings, where the city stands and who is beside it</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.body > * { flex-shrink: 0; }
+.rk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rt { background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 7px 10px 8px; }
+.rt.on { border-color: #3f7fc4; background: #13243a; }
+.rt .k { font-size: 11px; color: var(--soft); }
+.rt .v { font-family: PlexMono; font-size: 19px; margin-top: 1px; }
+.rt .v small { font-family: Plex; font-size: 10.5px; color: var(--spent); margin-left: 4px; }
+.rt .pos { position: relative; height: 5px; border-radius: 3px; margin-top: 6px; background: linear-gradient(90deg, #3fb950 0 25%, #33465f 25% 75%, #f85149 75%); opacity: .55; }
+.rt .pos b { position: absolute; top: -3px; width: 3px; height: 11px; background: #fff; border-radius: 1px; margin-left: -1.5px; }
+.ladder { display: grid; gap: 0; margin-top: 8px; border: 1px solid var(--edge); border-radius: 9px; overflow: hidden; }
+.rung { display: grid; grid-template-columns: 44px 1fr 96px 120px; gap: 8px; align-items: center; padding: 7px 10px; font-size: 12.5px; border-top: 1px solid #1c2a3b; }
+.rung:first-child { border-top: 0; }
+.rung .r { font-family: PlexMono; color: var(--spent); }
+.rung .v { font-family: PlexMono; text-align: right; }
+.rung .g { font-size: 10.5px; color: var(--soft); text-align: right; }
+.rung.you { background: #14263b; font-weight: 600; }
+.rung.you .r { color: #8fc5ff; }
+</style>
+</head><body>
+<script>
+frame({ ground: 'city', figures: CITY, on: 'rankings', showNeeds: true, needsList: NEEDS_CITY,
+  alerts: [['SCALES', 'bad', 1], ['ROADS', 'bad', 1], ['SECTOR', 'bad', 2], ['TRADE', 'warn', 1], ['POWER_POLE', 'warn', 1], ['FLASK', 'warn', 1], ['FOOD', 'bad', 1], ['CANE', 'bad', 1], '<div class="mark more">+9</div>'] });
+
+/** One pinned measure: its rank, out of how many, and where that sits from first (left) to last (right). */
+const rt = (k, r, of, on = false) => `<div class="rt ${on ? 'on' : ''}"><div class="k">${k}</div><div class="v">${r}<small>of ${of}</small></div><div class="pos"><b style="left:${(r - 1) / (of - 1) * 100}%"></b></div></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+${panelOpen(['Rankings'])}
+<div class="body" style="gap:10px">
+  <div class="row small" style="padding:0 2px">${icon('INFO', 13, C.soft)}<span>Danzik, June 2100, 48,409 people, in <b style="color:var(--text)">real US$ at 2015 prices</b>, at this month’s rate, against <b style="color:var(--text)">the real world in 2025</b></span><span class="link right">Change ›</span></div>
+
+  <div class="card" id="k1">
+    <div class="row"><div>${sq('TROPHY', C.warn, 38, 19)}</div><div><div class="h" style="margin:0">Danzik on GDP <span>US$ · higher is better</span></div>
+      <div style="font-family:PlexMono;font-size:26px;margin-top:2px">241<span style="font-family:Plex;font-size:13px;color:var(--soft);margin-left:6px">of 259 places · US$1.68B</span></div></div></div>
+    <div class="ladder">
+      <div class="rung"><div class="r">240</div><div>Antigua and Barbuda</div><div class="v">US$1.72B</div><div class="g">to pass: +US$40.4M</div></div>
+      <div class="rung you"><div class="r">241</div><div>Danzik, you</div><div class="v">US$1.68B</div><div class="g"></div></div>
+      <div class="rung"><div class="r">242</div><div>San Marino</div><div class="v">US$1.58B</div><div class="g">below by US$100M</div></div>
+    </div>
+    <div class="row small" style="margin-top:8px">${icon('UP', 13, '#6fdd8b')} <span>#259 in 1900, #242 at the last year’s reading: the climb is on History’s chart</span><span class="link right">Over the years ›</span></div>
+  </div>
+
+  <div id="k2">
+    <div class="h" style="margin-bottom:6px">Your ranks <span>pinned · first at the left, last at the right</span></div>
+    <div class="rk">
+      ${rt('GDP', 241, 259, true)}${rt('GDP per person', 43, 213)}${rt('Real growth', 207, 209)}
+      ${rt('People', 251, 259)}${rt('Unemployment', 142, 181)}${rt('Inflation', 157, 165)}
+    </div>
+    <div class="row small" style="margin-top:7px;padding:0 2px">${icon('PLUS', 13, C.money)} <span class="link">Pin a measure</span><span class="right">70 measures</span><span class="link">Browse ›</span></div>
+  </div>
+
+  <div id="k3">
+    <div class="h" style="margin-bottom:6px">Against <span>who the city is ranked among</span></div>
+    ${seg(['All 259', 'Nations 196', 'Cities 63', 'Your size 37', 'Your cities 1'], 'All 259')}
+  </div>
+  <div class="act go" style="justify-content:center;height:32px">${icon('REPORTS', 13, C.money)} The full list, all 259 places · opens wide</div>
+</div></div>`);
+
+ringAround('k1', 1); ringAround('k2', 2); ringAround('k3', 3);
+document.body.insertAdjacentHTML('beforeend',
+  note(660, 150, '<b>1 · Where you stand, and who is beside you,</b> first: the rank big, the place above with what it takes to pass it, the place below. Today this card was the third column, beside a list of the world’s largest that the city is nowhere near.') +
+  note(660, 420, '<b>2 · The six pinned measures as rank tiles,</b> each with its place from first to last: per person the city is 43rd; on real growth it is 207th of 209. A tile picks the measure the card shows. The 70 measures are one Browse away.') +
+  note(660, 600, '<b>3 · Who it is ranked among,</b> as one switch; the board, the money and the rate fold into the line on top, behind Change. The full list (US 22.7T down) opens wide when asked for.') +
+  `<div class="changed"><b>UX19D mockup 9 · Rankings.</b> What changed: three columns become a panel that opens on the rank card and the places either side, then the pinned measures as rank tiles; the settings fold into one line and the world’s list opens wide on request. The big city, month 2,406: two centuries of climbing; the young town is last or nearly on all but growth (1st of 209).</div>`);
+</script>
+</body></html>

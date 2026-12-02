@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 3 - Policy, Taxes and who pays</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script><script src="lib/figures.js"></script>
+</head><body>
+<script>
+frame({ ground: 'city', figures: CITY, on: 'policy', showNeeds: true, needsList: NEEDS_CITY, alertsLeft: 1125,
+  alerts: [['SCALES', 'bad', 1], ['ROADS', 'bad', 1], ['SECTOR', 'bad', 2], ['TRADE', 'warn', 1], ['POWER_POLE', 'warn', 1], ['FLASK', 'warn', 1], ['FOOD', 'bad', 1], ['CANE', 'bad', 1], '<div class="mark more">+9</div>'] });
+
+const T = ['#5aa9ff', '#7fbfff', '#a9d1ff', '#5f7189'];
+const duty = (ic, n, s, v, vs) => `<div class="duty">${sq(ic, C.money, 30, 15)}<div class="n">${n}<small>${s}</small></div><div class="fg">${v}<small>${vs}</small></div>
+  <span>${icon('BACK', 12, C.spent).replace('<svg', '<svg style="transform:rotate(180deg)"')}</span></div>`;
+/** One sector on the docked list: name and base, the bar, the net, its rate. */
+const who = (nm, base, share, net, rate = '15.00%', refund = null) => `<div class="li" style="grid-template-columns:1fr 88px 74px 58px">
+  <div class="nm">${nm}<div class="sm">${base}</div></div>
+  <div class="hbar"><i style="${refund ? 'right:0' : 'left:0'};width:${share * 100}%;background:${refund ? '#c0504a' : '#4f8fd6'}"></i></div>
+  <div class="fg" style="${refund ? 'color:#ff8a80' : ''}">${net}</div><div style="text-align:right">${refund ? '<span class="pill bad">refund</span>' : `<span class="pill">${rate}</span>`}</div></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+${panelOpen(['Policy', 'Taxes'])}
+<div class="body" style="gap:10px">
+  <div id="t1" style="display:grid;gap:8px">
+  <div class="figs f3">
+    <div><div class="k">The take</div><div class="v">$23.4B</div><div class="s">a month · 22.6% of a year’s GDP</div></div>
+    <div><div class="k">The budget</div><div class="v good">+$25.5B</div><div class="s">a month, after every promise</div></div>
+    <div><div class="k">Off a payslip</div><div class="v">15.00%</div><div class="s">the wage tax; no premium is set</div></div>
+  </div>
+  ${alarm({ sev: 'warn', ic: 'SHOPS', big: '$952M', t: 'refunded on sales tax', s: '6 sectors’ credit beat what they owe: Manufacturing −$580M, Real Estate −$327M',
+    act: `<span class="act go">Who pays ›</span>` })}
+  <div class="row small" style="padding:0 4px">${icon('INFO', 13, C.soft)} 12 sectors paid no profit tax: none made a pre-tax income this month <span class="link right">Profit ›</span></div>
+  </div>
+
+  <div class="card">
+    <div class="h" style="margin-bottom:7px">The take, last month <span>each part opens who pays it</span></div>
+    <div class="take">${FIG.tax.parts.map(([w, c]) => `<i style="width:${w * 100}%;background:${c}"></i>`).join('')}</div>
+    <div class="legend">
+      <div><b><i style="background:${T[0]}"></i>$11.1B</b><span>profit · 47%</span></div>
+      <div><b><i style="background:${T[1]}"></i>$5.6B</b><span>sales, net · 24%</span></div>
+      <div><b><i style="background:${T[2]}"></i>$3.67B</b><span>wage · 16%</span></div>
+      <div><b><i style="background:${T[3]}"></i>$3.06B</b><span>property · 13%</span></div>
+    </div>
+  </div>
+
+  <div class="h" style="margin-top:2px">The rates <span>struck on this month’s books; behaviour is not projected</span></div>
+  <div id="t2">${dial({ ic: 'FINANCES', name: 'Income taxes, together', sub: 'profit, sales and wage as one; a sector’s own rate stays', v: '15.00%',
+    pos: .25, ticks: [], ends: ['0.00%', '60.00%'],
+    would: [['Profit tax, a month', '$11.1B'], ['Sales tax, net', '$5.6B'], ['Wage tax', '$3.67B'], ['<b style="color:var(--text)">The budget, a month</b>', '<b>+$25.5B</b>']],
+    extra: `<div class="chain">${icon('LINKED', 14, '#8fc5ff')}<span class="pill on">Profit 15.00%</span><span class="pill on">Sales 15.00%</span><span class="pill on">Wage 15.00%</span>
+      <span class="link right">Unlink, set each ›</span></div>` })}</div>
+  ${dial({ ic: 'LAND', name: 'Property tax', sub: 'a year on assessed value, billed 0.1250% a month, earning or not', v: '1.50%', unit: 'a year',
+    pos: .15, ends: ['0.00%', '10.00%'], would: [['Property tax, a month', '$3.07B', 'on $2.35T assessed']] })}
+
+  <div class="h" style="margin-top:2px">Other duties <span>each opens its own page</span></div>
+  <div class="list" id="t3">
+    ${duty('FUEL_PUMP', 'Fuel duty', 'on every litre sold at the pump', 'none', 'up to $117.05 a litre · the pump $538.01')}
+    ${duty('ANCHOR', 'Port dues', 'on every tonne through the port', '×1.00', '$445M on 126k t a month')}
+    ${duty('COIN', 'Capital gains', 'the share of a gain taxed, when shares are sold', '50%', 'included · the default')}
+  </div>
+</div></div>
+
+${panelOpen(['Taxes', 'Who pays'], { wide: false, width: 470 }).replace('class="panel"', 'class="panel dock"')}
+<div class="body" style="gap:9px">
+  ${seg(['Profit', 'Sales', 'Wage', 'Property'], 'Sales')}
+  <div class="figs f3">
+    <div><div class="k">Paid</div><div class="v">$6.55B</div><div class="s">by 8 sectors</div></div>
+    <div><div class="k">Refunded</div><div class="v warn">$952M</div><div class="s">to 6 in credit</div></div>
+    <div><div class="k">Net</div><div class="v">$5.6B</div><div class="s">a month at 15.00%</div></div>
+  </div>
+  <div class="list" id="t4">
+    <div class="li head" style="grid-template-columns:1fr 88px 74px 58px"><div>Sector, on its sales</div><div></div><div style="text-align:right">net</div><div style="text-align:right">rate</div></div>
+    ${who('Construction', 'on $38.0B', 1, '$4.96B')}
+    ${who('Business Services', 'on $2.98B', .09, '$447M')}
+    ${who('Materials', 'on $3.83B', .086, '$427M')}
+    ${who('Retail', 'on $7.44B', .08, '$397M')}
+    ${who('Automotive', 'on $3.12B', .042, '$208M')}
+    ${who('Freight', 'on $554M', .017, '$83.0M')}
+    ${who('Industry', 'on $188M', .006, '$17.5M')}
+    ${who('Agriculture', 'on $57.9M', .004, '$8.52M')}
+    <div class="li head" style="grid-template-columns:1fr auto;color:#ff8a80">In refund · 6 <span style="text-align:right;text-transform:none;letter-spacing:0;font-weight:400">its credit, against what it owes</span></div>
+    ${who('Manufacturing', '$5.05B credit · $4.47B owed', .117, '−$580M', '', 1)}
+    ${who('Real Estate', '$344M credit · $17.1M owed', .066, '−$327M', '', 1)}
+    ${who('Food Processing', '$94.5M credit · $80.0M owed', .01, '−$14.5M', '', 1)}
+    ${who('Wood Products', '$56.5M credit · $42.5M owed', .01, '−$14.0M', '', 1)}
+    ${who('Restaurants', '$292M credit · $280M owed', .008, '−$12.0M', '', 1)}
+    ${who('Luxury Retail', '$488M credit · $484M owed', .004, '−$4.00M', '', 1)}
+  </div>
+  <div class="small" style="padding:0 4px">A row opens its own rate: a sector set apart keeps it when the dial moves. The bank is taxed at Retail’s rate, in arrears.</div>
+</div></div>`);
+
+ringAround('t1', 1); ringAround('t2', 2); ringAround('t3', 3); ringAround('t4', 4);
+document.body.insertAdjacentHTML('beforeend',
+  note(1130, 120, '<b>1 · What the taxes do, then what to look at.</b> The take, the budget and the payslip on top; the alarm is the refund, $952M paid back while Construction alone pays $4.96B. The twelve with no profit to tax are one line, not a list cut off at the frame’s edge.') +
+  note(1130, 290, '<b>2 · Three rates, one dial.</b> Everything and the three single-rate pages were the same dial four times. Here it is one dial with its three chips linked; unlink and each chip becomes its own dial, in place. Property stays apart, as today (it is not on the together dial).') +
+  note(1130, 450, '<b>3 · Fuel duty, port dues and capital gains</b> leave the tab row of seven: one row each with its figure, opening its page (the range, who pays).') +
+  note(1130, 580, '<b>4 · Who pays docks beside, over the map.</b> One list for the four taxes by the switch; the payers sorted, then the refunds apart in red with their credit against what they owe. Paid, refunded and net reconcile ($6.55B − $952M = $5.6B).') +
+  `<div class="changed far"><b>UX19D mockup 3 · Policy, Taxes.</b> What changed: the seven tax tabs become one page: the take, one linked dial for the three income rates, property apart, three other duties as rows, and who pays docked beside with the refunds apart. The big city, month 2,406: the young town has no refunds and nobody paying nothing.</div>`);
+</script>
+</body></html>

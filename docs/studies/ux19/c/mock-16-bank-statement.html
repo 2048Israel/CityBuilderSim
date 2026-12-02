@@ -1,0 +1,104 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX19C mockup 16: the Bank's books, the Statement view, the big city</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<style>
+#pnl { width: 1180px; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.stc { background: var(--raised); border: 1px solid var(--edge); border-radius: 10px; padding: 10px 14px 9px; }
+.nil { font-size: 10.5px; color: var(--soft); margin-top: 6px; display: flex; gap: 6px; align-items: center; }
+.rat { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.rat div { background: var(--raised); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 10px; font-size: 10.5px; color: var(--soft); }
+.rat b { display: block; font-family: PlexMono; font-size: 13.5px; font-weight: 500; color: var(--text); margin: 1px 0; }
+</style>
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'bank', showNeeds: true, needsList: NEEDS_CITY, alerts: MARKS_CITY, groundX: 600 });
+
+// SectorStatements.bankIncome(bank), the playtest's city at month 2,406 on 0.9.253, read row by row on scratch
+// (the same city and month as 186's picture: interest $680M, profit $408M, kept $220M). In $ millions: [kind, label, this month, last month].
+const PL = [
+  ['h', 'Interest income'],
+  ['l', 'From the businesses', 418.715, 402.965], ['n', 'On the businesses’ bonds it holds', 0, 0],
+  ['l', 'From the families', 261.722, 261.307], ['n', 'From the city, on its paper', 0, 0], ['n', 'The discount on the city’s paper, earned', 0, 0],
+  ['n', 'From the carry trade', 0, 0], ['n', 'On its reserves at the central bank', 0, 0],
+  ['g', 'Interest income', 680.436, 664.272],
+  ['h', 'Interest expense'],
+  ['l', 'Paid to savers', -241.995, -235.977], ['n', 'Borrowed overnight at the window', 0, 0], ['n', 'Wholesale borrowing abroad', 0, 0],
+  ['g', 'Interest expense', -241.995, -235.977],
+  ['s', 'NET INTEREST INCOME', 438.442, 428.295],
+  ['h', 'Fees and other income'],
+  ['l', 'On the families’ accounts', 34.5697, 34.1029], ['l', 'On the businesses’ new loans', 25.5214, 53.7041],
+  ['l', 'On the families’ new borrowing', 0.0866, 0.0886], ['l', 'Underwriting the businesses’ bonds', 35.3805, 36.0258],
+  ['g', 'Fees', 95.5583, 123.921],
+  ['l', 'The trading desk', -2.12006, 3.59485], ['n', 'Gains on the city’s paper', 0, 0], ['n', 'Gains on the businesses’ bonds', 0, 0],
+  ['s', 'TOTAL OPERATING INCOME', 531.880, 555.811],
+  ['l', 'Provisions for loans expected to go bad', 27.4111, 34.4707],
+  ['s', 'AFTER PROVISIONS', 559.291, 590.282],
+  ['l', 'Its staff', -69.7431, -69.7734], ['l', 'Its branches’ upkeep', -3.52676, -3.54235],
+  ['s', 'PROFIT BEFORE TAX', 486.021, 516.966],
+  ['l', 'Tax, a month in arrears', -77.8037, -78.1991],
+  ['t', 'PROFIT FOR THE MONTH', 408.217, 438.767],
+  ['l', 'Paid to its shareholders', -188.089, -198.399], ['n', 'Its own shares bought back', 0, 0],
+  ['t', 'KEPT IN THE BANK', 220.128, 240.368]];
+
+// SectorStatements.bankSheet(bank), the same run. In $ billions: [kind, label, this month, a year ago].
+const BS = [
+  ['h', 'Assets'],
+  ['n', 'Reserves at the central bank', 0, 0], ['n', 'The city’s paper', 0, 0], ['n', 'The businesses’ bonds it holds', 0, 0],
+  ['h', 'Loans and advances'],
+  ['l', 'To the businesses', 26.1072, 0], ['l', 'Interim financing', 8.80364, 9.32766],
+  ['l', 'The landlords’ insured mortgages', 47.4474, 25.6075], ['l', 'Lent to the families', 76.3490, 71.8168], ['n', 'Lent to the carry trade', 0, 0],
+  ['g', 'Loans and advances, gross', 158.707, 106.752],
+  ['l', 'Less the allowance for bad loans', -2.15137, -2.08966],
+  ['g', 'Loans and advances, net', 156.556, 104.662],
+  ['l', 'The trading desk’s shares, at their mark', 0.881087, 0.986288],
+  ['t', 'TOTAL ASSETS', 157.437, 105.649],
+  ['h', 'Liabilities'],
+  ['l', 'Net funding outside settled wholesale', 103.507, 21.9114], ['n', 'Borrowed overnight at the window', 0, 0],
+  ['n', 'Window interest accrued, still to pay', 0, 0], ['n', 'Wholesale borrowing abroad', 0, 0],
+  ['l', 'Deposits from abroad', 43.3950, 74.1623], ['n', 'Shares the desk has sold short', 0, 0], ['n', 'The discount on the city’s paper, unearned', 0, 0],
+  ['t', 'TOTAL LIABILITIES', 146.902, 96.0737],
+  ['h', 'Equity'],
+  ['l', 'Paid-in capital', 35.6336, 35.6336], ['l', 'Retained earnings', -25.0991, -26.0586], ['n', 'Preferred shares, the city’s', 0, 0],
+  ['g', 'TOTAL EQUITY', 10.5346, 9.57499],
+  ['t', 'TOTAL LIABILITIES AND EQUITY', 157.437, 105.649],
+  ['h', 'Memorandum: deposits it holds, not on its sheet'],
+  ['m', 'The families’ deposits', 9254.17, 8124.24], ['m', 'The businesses’ tills', 344.653, 430.944]];
+
+// The change, and on the sheet the share of assets: arithmetic of the two columns, as StatementView adds it today.
+const withChange = rows => rows.map(r => r.length < 4 ? r : [...r, r[2] - r[3]]);
+const ASSETS = 157.437;
+const withShare = rows => rows.map(r => r.length < 4 ? r : [...r, r[0] === 'm' ? '' : (r[2] / ASSETS * 100).toFixed(1) + '%']);
+const nil = (n, open) => `<div class="nil">${icon(open ? 'DOWN' : 'RIGHT', 12, SOFT)} ${n} lines at nothing ${open ? 'shown, dimmed' : 'left off'}</div>`;
+
+document.body.insertAdjacentHTML('beforeend', panel(['Bank', 'The commercial bank', 'Its books'], `
+  <div id="s1" class="row" style="gap:8px;align-items:center">
+    <div class="seg s" style="width:200px"><div>${icon('PIE', 13, SOFT)}&nbsp; Picture</div><div class="on">${icon('REPORTS', 13, M)}&nbsp; Statement</div></div>
+    ${pchip('Profit or loss', 'on')}${pchip('Financial position', 'on')}${pchip('Capital & owners')}<span style="flex:1"></span>
+    ${pchip('the change', 'on')}${pchip('% of assets', 'on')}${pchip('lines at nothing', '', null, '20')}${pchip('this month', 'on')}${pchip('12 months')}</div>
+
+  <div class="cols2">
+    <div id="s2" class="stc">${stmt({ who: 'The commercial bank', title: 'Statement of profit or loss', when: 'For the month of June 2100', unit: 'in $ millions, rounded',
+      cols: ['this month', 'last month', 'change'], rows: withChange(PL), widths: [70, 70, 58] })}${nil(10, false)}</div>
+    <div>
+      <div id="s3" class="stc">${stmt({ who: 'The commercial bank', title: 'Statement of financial position', when: 'As June 2100 closed', unit: 'in $ billions, rounded',
+        cols: ['this month', 'a year ago', 'change', 'of assets'], rows: withShare(withChange(BS)), widths: [62, 62, 52, 52] })}${nil(10, false)}</div>
+      <div id="s4" style="margin-top:12px"><div class="sec" style="margin-bottom:6px">Read as ratios <span>beside the statements today</span></div>
+        <div class="rat" style="grid-template-columns:repeat(3,1fr)">
+          <div>Interest margin<b>3.56%</b>net, 12 months</div><div>Costs<b>15.4%</b>of what it earns</div><div>Return on equity<b class="good">42.19%</b>its owners want 12.50%</div>
+          <div>Leverage<b class="good">6.7%</b>target 6.2%, it binds</div><div>Risk-weighted<b class="good">22.2%</b>target 16.5%</div><div>Beside the sheet<b>61.0x</b>the city’s deposits</div></div></div>
+    </div>
+  </div>
+`));
+document.querySelector('#pnl .btn').innerHTML = icon('EXPAND', 14) + ' Narrow';
+
+document.body.insertAdjacentHTML('beforeend', `
+${note(1272, 120, '<b>1 · Picture | Statement</b> on the page mockup 11 draws as a picture; Wide shows both statements side by side. Chips jump to each; the toggles add the change and the share, open the lines at nothing, and set the period.')}
+${note(1272, 230, '<b>2 · The statement of profit or loss</b>, SectorStatements.bankIncome as the bank’s own order: interest, fees, provisions, costs, tax, the profit, what was paid out and kept. Group totals over a rule, the profit and what was kept under a double rule, brackets for what goes out.')}
+${note(1272, 372, '<b>3 · The statement of financial position</b>, SectorStatements.bankSheet: assets = liabilities + equity, $157.4B a side, against a year ago, each line’s share of assets; the deposits it holds off its sheet as a memorandum.')}
+${note(1272, 500, '<b>4 · Read as ratios</b>, today beside the statements, under them.')}
+${note(1272, 560, '<b>Every line of today’s statements is here</b>; the twenty at nothing are left off, as today, and the chip shows them dimmed (mockup 17 draws them open). The brief’s harness asserts every line by its id.')}
+${note(1272, 990, '<b>UX19C mockup 16 · Bank › Its books, Statement (★).</b> The big city, month 2,406, on 0.9.253: each line read from the two statements on scratch, the same city as 186 and 187.', 'pick')}
+`);
+rings([['#s1', 1, 5], ['#s2', 2], ['#s3', 3], ['#s4', 4, 4]]);
+</script></body></html>

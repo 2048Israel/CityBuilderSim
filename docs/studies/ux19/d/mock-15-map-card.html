@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>UX19D mockup 15 - The map card: what it does, then the ways out (its page, light its kind, pull down)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/set.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/set.js"></script>
+<style>
+.mapcard.v2 { width: 376px; padding: 10px 12px 11px; }
+.mapcard.v2 .hd { display: flex; align-items: center; gap: 9px; }
+.mapcard.v2 .hd .nm { font-size: 14px; font-weight: 600; line-height: 1.2; }
+.mapcard.v2 .hd .nm small { display: block; font-weight: 400; font-size: 11px; color: var(--soft); }
+.own { font-size: 10.5px; padding: 2px 8px; border-radius: 10px; margin-left: auto; white-space: nowrap; }
+.own.city { background: rgba(241,124,176,.16); color: #f7a8cb; border: 1px solid rgba(241,124,176,.45); }
+.own.theirs { background: rgba(167,139,250,.14); color: #c4b5fd; border: 1px solid rgba(167,139,250,.45); }
+.does { font-family: PlexMono; font-size: 20px; margin-top: 8px; }
+.does small { font-family: Plex; font-size: 11.5px; color: var(--soft); margin-left: 6px; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; margin-top: 8px; font-size: 12px; }
+.kv .v { font-family: PlexMono; text-align: right; }
+.staff { height: 6px; border-radius: 3px; background: #243246; margin-top: 3px; overflow: hidden; }
+.staff i { display: block; height: 100%; background: #2ec4b6; }
+.outs { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.pinv2 { position: absolute; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 3px rgba(0,0,0,.45); z-index: 11; margin: -8px 0 0 -8px; }
+.alerts.v2 { gap: 6px; }
+.alerts.v2 .mk { width: 50px; height: 56px; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: var(--alert-ground); border: 1.5px solid var(--alert-edge); box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.alerts.v2 .mk b { font-family: PlexMono; font-size: 11px; font-weight: 500; color: #ffd2cc; white-space: nowrap; }
+.alerts.v2 .gap { width: 1px; align-self: stretch; background: rgba(159,176,195,.35); margin: 4px 3px; }
+.alerts.v2 .amb { height: 56px; padding: 0 11px; border-radius: 9px; display: flex; align-items: center; gap: 7px; background: #2c2614; border: 1.5px solid #8a6d1f; font-size: 12px; color: #f2d58a; }
+.alerts.v2 .amb b { font-family: PlexMono; font-size: 17px; font-weight: 500; color: var(--warn); }
+</style>
+</head><body>
+<script>
+frame({ ground: 'town', figures: TOWN, showNeeds: true, needsList: NEEDS_TOWN });
+const mk = (ic, f) => `<div class="mk">${icon(ic, 19, '#ff8a80')}<b>${f}</b></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="alerts v2" style="left:92px">
+  ${mk('POPULATION', '42.2%')}<div class="gap"></div>${mk('ROADS', '48%')}<div class="gap"></div>${mk('TRADE', '0 mo')}${mk('LEAVE', '−29%')}
+  <div class="amb">${icon('ALERT', 17, '#e3b341')}<div><b>3</b> to watch</div></div>
+</div>
+
+<div class="pinv2" style="left:690px;top:383px;background:#f17cb0"></div>
+<div class="mapcard v2" id="c1" style="left:661px;top:118px">
+  <div class="hd">${sq('SCHOOLHOUSE', C.people, 32, 16)}<div class="nm">Elementary School<small>Education · the basic ladder</small></div><span class="own city">The city’s</span><span>${icon('CLOSE', 13, C.soft)}</span></div>
+  <div class="does">308<small>seats for children · the city’s only school</small></div>
+  <div class="kv">
+    <div>Staff<div class="staff"><i style="width:${25 / 48 * 100}%"></i></div></div><div class="v">25 of 48<br><span class="sub">23 posts empty</span></div>
+    <div>Costs a month</div><div class="v">$2,630</div>
+    <div>Schools, the need</div><div class="v good">100%</div>
+  </div>
+  <div class="outs">
+    <span class="act go">${icon('EDUCATION', 13, C.money)} Education › Basic ladder ›</span>
+    <span class="act">${icon('PIN', 13, C.soft)} Light it</span>
+    <span class="act red">${icon('MINUS', 13, '#ffb4ad')} Pull down</span>
+  </div>
+</div>
+
+<div class="pinv2" style="left:1089px;top:430px;background:#a78bfa"></div>
+<div class="mapcard v2" id="c2" style="left:1060px;top:196px">
+  <div class="hd">${sq('CRANE', C.business, 32, 16)}<div class="nm">Builders’ Yard<small>one of 18 · Construction</small></div><span class="own theirs">Investors’</span><span>${icon('CLOSE', 13, C.soft)}</span></div>
+  <div class="does">42%<small>the sector runs at, cut most by roads (43%)</small></div>
+  <div class="kv">
+    <div>Construction kept, after tax</div><div class="v">$88.0k</div>
+    <div>In its account · owes</div><div class="v">$699k · $0</div>
+    <div>Work queued</div><div class="v">0.8 months</div>
+  </div>
+  <div class="outs">
+    <span class="act go">${icon('SECTOR', 13, C.money)} Construction ›</span>
+    <span class="act go">${icon('FILES', 13, C.money)} Its statement ›</span>
+    <span class="act">${icon('PIN', 13, C.soft)} Light all 18</span>
+  </div>
+  <div class="sub" style="margin-top:7px">Investors own it: the city cannot pull it down.</div>
+</div>`);
+
+ringAround('c1', 1, 4, 'tl'); ringAround('c2', 2, 4, 'tr');
+document.body.insertAdjacentHTML('beforeend',
+  note(150, 470, '<b>1 · The city’s own building:</b> what it does in one figure, then its staff, its cost and the need it serves; then the three ways on: its page, light it (every one of its kind, mockup 16), and Pull down, which moved here from Construction’s Demolish (mockup 10).') +
+  note(150, 640, '<b>2 · An investors’ building</b> says how its sector is running and links to the sector and to its statement: the accounting view stays, one click from the map. No Pull down: it is not the city’s.') +
+  note(1360, 560, '<b>Found:</b> the young town’s lit card counts 18 builders’ yards; Construction’s Demolish list says 17.') +
+  `<div class="changed"><b>UX19D mockup 15 · The map card.</b> What changed: the card leads with what the building does, then staff and cost against the need it serves, and ends on its ways on: its page, light its kind, and Pull down for the city’s own; an investors’ building links to its sector’s statement. The young town, month 115: its only school, and one of its 18 builders’ yards.</div>`);
+</script>
+</body></html>
