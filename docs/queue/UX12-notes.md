@@ -37,7 +37,7 @@ The account was checked first on main 0.9.244 with `ui.PagePictures`, on the big
 - **`ui/WalkRows`** (new): the profit's waterfall as rows with bars, at the page's top.
 - **`BankScreen.actionCards()`**: whole on the choice, the Overview and Capital & owners; one line with the door to it on the bank's other
   pages; none on the central bank's. BKH1's rule is kept as it shipped: the offer's card stands with the plan, its words are BKH1's.
-- **`MoneyPagesCheck`** (new, COUNT assertions) with **`ui/MoneyBench`**; **`KeptCheck`** 104-106 restated (section 5).
+- **`MoneyPagesCheck`** (new, 1,170 assertions) with **`ui/MoneyBench`**; **`KeptCheck`** 104-106 restated (section 5).
 
 ## 3. The dials: setter, step, bounds, and what is refused
 
@@ -104,6 +104,9 @@ alert's two reasons, and Trade's gauge's red: REV-UX12A 6), and the line says wh
   PolicyOpenCheck, MapHooksCheck, AlertsCheck, InboxCheck, OpeningPoliciesCheck, StepsCheck, TimingCheck, ChartFitCheck, BorrowScreenCheck,
   StaleCheck, CentralBankCheck, BankCheck, BankStanceCheck, YoungBankCheck, CurrencyCheck, PartnersCheck, KeptTimingCheck. Before the merge, on the
   laptop, also ReplayCheck, NeedsBarCheck and BuildMenuCheck OK. NewGameCheck 19 asked for `UserInterface.benchNarrow`, named as UX10 does.
+- **Named, with the mends on the merge with 0.9.248, on the gate box (1,534 s): the same 27 and FinancesPanelCheck and NeedsBarCheck
+  (UX11's) OK**; MoneyPagesCheck 1,170 assertions, none red. StaleCheck alone was red: CLAUDE.md's "eighty-six files" of the interface,
+  which this branch's six (`BankPanel`, `CentralDials`, `Danger`, `MoneyBench`, `TradePanel`, `WalkRows`) make ninety-two; said so, and OK.
 - **The merge with 0.9.246**: `Frame.NARROW` and `PagePictures.PANEL_PAGES` are the union, and the shared pieces are main's byte for byte (this
   branch adds nothing to them); `MoneyBench` opens wide by `Frame.widen(true)`.
 - **The merges with 0.9.247 and 0.9.248**: HO1's lines have their places (section 6); UX11's Finances joins `Frame.NARROW`, `PANEL_PAGES`
