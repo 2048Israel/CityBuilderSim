@@ -476,6 +476,7 @@ public class NeedsBarCheck {
             for (int i = 0; i < rows.size() && i < 11; i++) laid[i] = rows.get(i).ring()[1];
 
             f.rail("finances");
+            f.pathButton("Wide");   // UX11: Finances opens in the panel
             List<NeedsBench.Drawn> folded = b.drawn();
             double[] sheet = f.sheetBox();
             boolean heights = folded.size() == 11 && "wide".equals(f.mode()), gutter = true, words = true;
@@ -705,7 +706,10 @@ public class NeedsBarCheck {
     static void theStill(FrameBench f, NeedsBench b) throws Exception {
         out.println("--- 8. a redraw and a month move no circle ---");
         for (String page : new String[] {"ground", "finances"}) {
-            if (!"ground".equals(page)) f.rail(page);
+            if (!"ground".equals(page)) {
+                f.rail(page);
+                f.pathButton("Wide");   // UX11: Finances opens in the panel
+            }
             List<NeedsBench.Drawn> before = b.drawn();
             f.redraw();
             List<NeedsBench.Drawn> after = b.drawn();

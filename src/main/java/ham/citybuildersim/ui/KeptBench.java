@@ -3130,7 +3130,7 @@ public final class KeptBench {
      * a click on it opens the chart), "landRow" (an offer's row), "oreCard" (the land office's ore card), "doorCard"
      * (Services' card made a door), and since KP3 Build's "jobTile" (the wide Overview's tile for a city category) and "marketTile" (its row's tile for a market
      * category), since UX7 its "buildTile" (a building's tile), "buildRow" (its row in the catalogue), "buildCategory" (a category's button) and "buildFamily" (a family's header), and since KP4 the
-     * Sectors list's "sectorCard" (a business's card), since KP5 the money screens' "bankCard", "rungName", "financeCard", "bookRow" and "holdingRow",
+     * Sectors list's "sectorCard" (a business's card), since KP5 the money screens' "bankCard", "rungName", "financeCard", "bookRow" and "sheetRow" (UX11: a table's row that opens),
      * and since KP6 "ringKeyRow", "bridgeRow", "rankRow", "mirrorGround" and "policyRow".
      */
     public Node hoverTarget(String kind) {
@@ -3156,17 +3156,15 @@ public final class KeptBench {
                 case "sectorCard" -> n instanceof VBox && n.getOnMouseClicked() != null
                         && style.contains("-fx-padding: 12; -fx-cursor: hand; -fx-background-color: " + Palette.RAISED);
                 // KP5: the Bank's door cards (BankScreen.doorCard), a rung's name on the rate ladder (a door with " ›", in a row of the ladder),
-                // Finances' area and issuer cards and the book's rows, and the fund's holding, issuer and result rows.
+                // Finances' area cards and the hub's rows of the book, and since UX11 a row of a wide table that opens (the bond market's issues, the fund's holdings).
                 case "bankCard" -> n instanceof VBox && n.getOnMouseClicked() != null
                         && style.contains("-fx-padding: 12; -fx-background-color: " + Palette.RAISED) && style.contains("-fx-cursor: hand");
                 case "rungName" -> n instanceof Label l && l.getText() != null && l.getText().endsWith(" ›") && style.contains("-fx-cursor: hand")
                         && l.getParent() instanceof HBox named && named.getParent() instanceof HBox row && row.getMinHeight() == Pieces.RUNG_ROW;
-                case "financeCard" -> n instanceof VBox && n.getOnMouseClicked() != null
-                        && style.contains("-fx-padding: 10 12 12 12; -fx-background-color: " + Palette.RAISED) && style.contains("-fx-cursor: hand");
+                case "financeCard" -> n instanceof VBox && n.getOnMouseClicked() != null && n.getProperties().containsKey(FinancesScreen.DOOR);
                 case "bookRow" -> n instanceof HBox && n.getOnMouseClicked() != null
                         && style.contains("-fx-padding: 2 4 2 4; -fx-background-radius: 4; -fx-cursor: hand");
-                case "holdingRow" -> n instanceof HBox && n.getOnMouseClicked() != null
-                        && style.contains("-fx-background-radius: 6; -fx-cursor: hand");
+                case "sheetRow" -> n instanceof HBox && n.getOnMouseClicked() != null && n.getProperties().containsKey(SheetTable.DOOR);
                 // KP6: the key rows of the Government tab's split ring (Pieces.ringKey), its bridge's rows (Pieces.bridgeRow), the rows of its ranked bars
                 // (Pieces.rankBars, which carry their line's key), the grounds of Trade's mirror rows (Pieces.MirrorRows), and the tall rows of Policy that
                 // are clicked (a payer's, a course's, a zone's).
@@ -3389,6 +3387,7 @@ public final class KeptBench {
             s.closeMaxText = "";
             s.closeFaceField = null;
             s.closeMaxField = null;
+            s.bondAsked = "";
             financesOpen(area, page);
         });
     }
@@ -3403,9 +3402,9 @@ public final class KeptBench {
         return List.of(FinancesScreen.pagesOf(area));
     }
 
-    /** The keys of the "details" folds on the area's pages: the bond market's two (every bond as tables, a bond's bids and asks). */
+    /** What opens on the bond market's pages: every bond a row of the issues' table ("By due date"), and a bond's bids and asks as tables. */
     public static List<String> financeFolds() {
-        return List.of("bonds:grids", "bond:levels");
+        return List.of(FinancesScreen.EVERY_BOND, "bond:levels");
     }
 
     /**
@@ -3416,8 +3415,21 @@ public final class KeptBench {
         FinancesScreen s = ui.financesScreen;
         s.financeArea = area;
         s.financePage = page == null ? FinancesScreen.FINANCE_HOME : page;
+        s.bookYear = 0;
+        s.bookOn = false;
         s.fundScreen.security = null;
     }
+
+    /** The book opened on a calendar year's lines, or with `on` every line from it on, as a column of the ladder would (the next draw shows it). */
+    public void financesYear(int year, boolean on) {
+        FinancesScreen s = ui.financesScreen;
+        financesLine(null);
+        s.bookYear = year;
+        s.bookOn = on;
+    }
+
+    /** Words asked in the bonds' box, as typed (the next draw shows them). */
+    public void financesBondAsked(String words) { ui.financesScreen.bondAsked = words; }
 
     /** The pieces of paper on the city's books, as the book lists them (the desk sorts them by when they fall due). */
     public List<ham.citybuildersim.Debt> financesPieces() {
@@ -3884,18 +3896,24 @@ public final class KeptBench {
      * pressed (a chip strip's Button is fired, a step chip's Label is clicked). False when the page has none.
      */
     public boolean pressChip(String words) {
-        Labeled chip = find(column, Labeled.class, l -> words.equals(l.getText()) && (l instanceof ButtonBase || l.getOnMouseClicked() != null));
+        Labeled chip = find(column, Labeled.class, l -> words.equals(l.getText()) && (l instanceof ButtonBase || l.getOnMouseClicked() != null || tableRow(l) != null));
         if (chip == null) return false;
         if (chip instanceof ButtonBase b) b.fire();
-        else fireMouse(chip, javafx.scene.input.MouseEvent.MOUSE_CLICKED, 5, 5, javafx.scene.input.MouseButton.PRIMARY, 1);
+        else fireMouse(chip.getOnMouseClicked() != null ? chip : tableRow(chip), javafx.scene.input.MouseEvent.MOUSE_CLICKED, 5, 5, javafx.scene.input.MouseButton.PRIMARY, 1);
         return true;
     }
 
     /** The words of the first chip or step on the page that pass a test (its label), or null. */
     public String chipWith(java.util.function.Predicate<String> test) {
         Labeled chip = find(column, Labeled.class, l -> l.getText() != null && test.test(l.getText())
-                && (l instanceof ButtonBase || l.getOnMouseClicked() != null));
+                && (l instanceof ButtonBase || l.getOnMouseClicked() != null || tableRow(l) != null));
         return chip == null ? null : chip.getText();
+    }
+
+    /** The row of a table that opens something and holds this, whose press is the row's (UX11); null for none. */
+    private static javafx.scene.Node tableRow(javafx.scene.Node n) {
+        for (javafx.scene.Node at = n; at != null; at = at.getParent()) if (at.getProperties().containsKey(SheetTable.DOOR)) return at;
+        return null;
     }
 
     /**

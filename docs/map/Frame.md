@@ -1,4 +1,4 @@
-# Frame.java - 774 lines · 37 methods · 8 constants · interface
+# Frame.java - 778 lines · 37 methods · 8 constants · interface
 
 `ham/citybuildersim/ui/Frame.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -25,7 +25,7 @@
 > crumb lands on its level through the screens' own open methods, so no page changed; the page under a crumb keeps its
 > scroll when you come back to it.
 
-**Uses:** [Kept](Kept.md) (30), [Palette](Palette.md) (29), [MapView](MapView.md) (9), [Icons](Icons.md) (8), [Pieces](Pieces.md) (7), [AlertRow](AlertRow.md) (6), [BankScreen](BankScreen.md) (5), [AlertsScreen](AlertsScreen.md) (4), [BuildScreen](BuildScreen.md) (4), [UserInterface](UserInterface.md) (4), [SectorScreen](SectorScreen.md) (4), [ServicesScreen](ServicesScreen.md) (3), [TradeScreen](TradeScreen.md) (3), [NeedsBar](NeedsBar.md) (2), [BorrowTicket](BorrowTicket.md) (2), [MapCards](MapCards.md) (2), [BorrowScreen](BorrowScreen.md) (2), [ConstructionScreen](ConstructionScreen.md) (2), [InfrastructureScreen](InfrastructureScreen.md) (2), [GovernmentScreen](GovernmentScreen.md) (2), [FinancesScreen](FinancesScreen.md) (2), [PolicyScreen](PolicyScreen.md) (2), [Sector](Sector.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [Alerts](Alerts.md) (1)
+**Uses:** [Kept](Kept.md) (30), [Palette](Palette.md) (29), [MapView](MapView.md) (9), [Icons](Icons.md) (8), [Pieces](Pieces.md) (7), [AlertRow](AlertRow.md) (6), [BankScreen](BankScreen.md) (5), [AlertsScreen](AlertsScreen.md) (4), [BuildScreen](BuildScreen.md) (4), [UserInterface](UserInterface.md) (4), [SectorScreen](SectorScreen.md) (4), [FinancesScreen](FinancesScreen.md) (4), [ServicesScreen](ServicesScreen.md) (3), [TradeScreen](TradeScreen.md) (3), [NeedsBar](NeedsBar.md) (2), [BorrowTicket](BorrowTicket.md) (2), [MapCards](MapCards.md) (2), [BorrowScreen](BorrowScreen.md) (2), [ConstructionScreen](ConstructionScreen.md) (2), [InfrastructureScreen](InfrastructureScreen.md) (2), [GovernmentScreen](GovernmentScreen.md) (2), [PolicyScreen](PolicyScreen.md) (2), [Sector](Sector.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [Alerts](Alerts.md) (1)
 
 **Used by (20):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BorrowTicket](BorrowTicket.md), [FollowBench](FollowBench.md), [FrameBench](FrameBench.md), [HarbourRenders](HarbourRenders.md), [JavaScan](JavaScan.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [OpeningBench](OpeningBench.md), [PanelBench](PanelBench.md), [PanelPieces](PanelPieces.md), [PlaceBench](PlaceBench.md), [PlaceGhost](PlaceGhost.md), [ReplayMode](ReplayMode.md), [UserInterface](UserInterface.md)
 
@@ -36,8 +36,8 @@
 | 208 | · the layers |
 | 340 | · going places |
 | 511 | · the path |
-| 663 | · the path line, drawn kept |
-| 748 | · the zoom, made once |
+| 667 | · the path line, drawn kept |
+| 752 | · the zoom, made once |
 
 ## Constants
 
@@ -48,7 +48,7 @@
 | 59 | `Frame.GUTTER` | `44` | The map's own strip at the wide sheet's right, where the zoom stands: the construction tab's 44 px until UX2, so the sheet is today's page width. |
 | 62 | `Frame.PATH_HEIGHT` | `40` | The path line's height: the back arrow, the crumbs, Wide and close in one row. |
 | 65 | `Frame.ZOOM_BUTTON` | `32` | A zoom button's side: the gutter less 6 px either side. |
-| 68 | `Frame.NARROW` | `Set.of(AlertsScreen.SCREEN, BuildScreen.SCREEN, "showSectorMenu", "showGovern...` | The screens whose page has a narrow form for the panel: the alerts' page (UX3), Build's Overview and categories (UX7), Sectors and Government (UX10), People, Services, Infrastructure and the Land office (UX9); every o... |
+| 68 | `Frame.NARROW` | `Set.of(AlertsScreen.SCREEN, BuildScreen.SCREEN, "showSectorMenu", "showGovern...` | The screens whose page has a narrow form for the panel: the alerts' page (UX3), Build's Overview and categories (UX7), Sectors and Government (UX10), People, Services, Infrastructure and the Land office (UX9), and Fin... |
 | 124 | `Frame.ON_GROUND` | `0, WIDE = 1, PANEL = 2, MENU = 3` |  |
 | 144 | `Frame.LIGHTS_MARGIN` | `new Insets(0, 0, 0, 10)` | "On the map", clear of the path's last words. |
 
@@ -84,8 +84,8 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 725 | **type** `final class Frame` | The window's frame (UX2): the city's map as the ground of every screen, and the page laid over it - in the panel, {@link #PANEL_WIDTH} px beside the rail, or in the wide sheet from the rail to the map's gutter - with ... |
-| 109 | 1 | `boolean narrowPage()` | Whether the page on show has a narrow form: its screen is one of {@link #narrow}, or it is Finances on Borrow (UX15), the one page of that tab that has. |
+| 50 | 729 | **type** `final class Frame` | The window's frame (UX2): the city's map as the ground of every screen, and the page laid over it - in the panel, {@link #PANEL_WIDTH} px beside the rail, or in the wide sheet from the rail to the map's gutter - with ... |
+| 109 | 1 | `boolean narrowPage()` | Whether the page on show has a narrow form: its screen is one of {@link #narrow}, or it is Finances on Borrow (UX15). |
 | 112 | 3 | `boolean borrowing()` | Whether the page on show is the borrow screen. |
 | 117 | 1 | `boolean inPanel()` | Whether the page on show is drawn in the panel, so in its narrow form: the sheet is laid before the page is drawn. |
 | 149 | 58 | `Frame(UserInterface ui, ScrollPane page)` |  |
@@ -125,27 +125,27 @@
 | 496 | 4 | `static double scrollPx(ScrollPane page)` |  |
 | 501 | 9 | `private void restore(double px)` |  |
 
-### the path (lines 511-662)
+### the path (lines 511-666)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 517 | 1 | **type** `record Crumb(String words, String key, Runnable go)` | One level of the path: its words, its key (the state it lands on), and the hand that opens it, or null for the page's own last level where nothing else opens it. |
 | 520 | 9 | `static Crumb parent(List<Crumb> path)` | The parent of the page on show: the nearest level above it that lands somewhere else, or null at the top. |
 | 530 | 3 | `private static String key(List<Crumb> path)` |  |
-| 538 | 124 | `List<Crumb> path()` | The path to the page on show, read from the screens' fields: the rail's area, then its levels as the page's own chips name them. |
+| 538 | 128 | `List<Crumb> path()` | The path to the page on show, read from the screens' fields: the rail's area, then its levels as the page's own chips name them. |
 
-### the path line, drawn kept (lines 663-747)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 665 | 42 | `private void drawPath()` |  |
-| 709 | 22 | `private HBox crumb(Crumb c, boolean separated, boolean last, boolean link)` | One crumb: a separator before it but the first, its words as a link to its level, the page's own in the heading's colour. |
-| 733 | 14 | `private Label button(String svg, String words, String tip, Runnable go)` | A button of the path line: an outline icon, its words if any, its tip, and what it does. |
-
-### the zoom, made once (lines 748-774)
+### the path line, drawn kept (lines 667-751)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 750 | 16 | `private static Label zoomButton(String svg, String tip)` |  |
-| 768 | 6 | `private void lightLegendDoor(boolean out)` | The legend's door lit while the legend is out. |
+| 669 | 42 | `private void drawPath()` |  |
+| 713 | 22 | `private HBox crumb(Crumb c, boolean separated, boolean last, boolean link)` | One crumb: a separator before it but the first, its words as a link to its level, the page's own in the heading's colour. |
+| 737 | 14 | `private Label button(String svg, String words, String tip, Runnable go)` | A button of the path line: an outline icon, its words if any, its tip, and what it does. |
+
+### the zoom, made once (lines 752-778)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 754 | 16 | `private static Label zoomButton(String svg, String tip)` |  |
+| 772 | 6 | `private void lightLegendDoor(boolean out)` | The legend's door lit while the legend is out. |
 

@@ -2378,7 +2378,7 @@ public class UserInterface extends Application {
         double rate = fx.getRate();
         String here = game.getCurrency().symbol();
         String perDollar = game.getCurrency().write(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate));
-        out.add(new Headline("RATE · " + here, Palette.MONEY, pct2(market.getPolicyRate()), Palette.TEXT_HEAD,
+        out.add(new Headline("POLICY RATE · " + here, Palette.MONEY, pct2(market.getPolicyRate()), Palette.TEXT_HEAD,
                 words(perDollar + " per " + Currency.FOREIGN_SYMBOL, perDollar + "/" + Currency.FOREIGN_SYMBOL),
                 rateColour(fx),
                 String.format("The central bank's policy rate - your dial on the Policy tab - and what a"
