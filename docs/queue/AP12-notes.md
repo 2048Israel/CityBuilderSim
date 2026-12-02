@@ -41,15 +41,17 @@ scratch at m1204 (601,930 people), m2404 and m838 (50,062 people, the "50,000" c
 ## 3. Not one figure moves: how it was proved
 
 - **The saved city, both trees** (0.9.246): m1204 loaded by main's classes and by the branch's, stepped 4 months then 40, and saved:
-  the slot's JSON differs only in `savedAt`; its history, `.bak` and trace the same byte for byte. On 0.9.247 (the box's runs above, each
-  saving its city at its end): OWED, every file of m1204's and m838's saves compared, before against after and run against run.
+  the slot's JSON differs only in `savedAt`; its history, `.bak` and trace the same byte for byte. On 0.9.247 (main 3f045f47b's classes
+  against the branch's on it, the laptop): m2404 (4.8 million people) stepped 2 months then 24, and m838 4 then 60, each saved at its end;
+  of the five files of each save, the history, its `.bak`, the slot's `.bak` and the trace are the same byte for byte, and the slot's JSON,
+  read field by field, differs in `savedAt` alone.
 - **The 4,000-month playtest** (`LongPlaytest -Dplaytest.months=4000` with its trace, 4,005 months, main's 3f045f47b against the branch on
   it): the eight trace CSVs (bank, bonds, borrow, build, house, labour, month, pop; 17.1 MB) the same byte for byte, the printed report
   the same but for its clock times (both red on main's own known `LongPlaytest | industry stands farther out than the homes` at m4000, CL7's).
 - **The default city's trace**: the playtest above is the default founding; LongPlaytest's 2,400-month run is inside it.
 - **Every held figure against the bare one**: with `WorksValue.sameForTest` set every figure handed back held is found bare too and
   compared to the bit. `HeldQuotesCheck` section 5 (three cities of 24 months, one unfitted): 7,036,596 compared, 0 differed. The played
-  cities (m1204 24 months, m2404 8, m838 36), on the box: OWED (`AP12Same`).
+  cities (`AP12Same`, the laptop): m1204 24 months, 4,249,132 compared; m2404 8 months, 191,894; m838 36 months, 476,675; **0 differed**.
 
 ## 4. Its figure
 
@@ -92,8 +94,8 @@ AP10's harness (in `AllChecks`; 200 assertions, about 2.5 minutes on the laptop)
   business's mix on the road before and after, written out.
 
 **Mutations: 43** (`mut.py`'s list: each mutant a copy of one class compiled over the branch's classes, then sections 7 to 9 run).
-On the final classes, the laptop: the first 19, every one red (`mut-final.txt`; the run was stopped at its time limit). OWED: all 43 on the
-box (`mutbox.py`, `mut-box.txt`). All 43 ran on the classes before the last fixture mends (`mut1.txt`): 41 red, two green (the life's NaN
+On the final classes, on the laptop, all 43 red: the first 19 (`mut-final.txt`; that run stopped at its time limit) and the other 24
+(`mut-final2.txt`). All 43 ran on the classes before the last fixture mends (`mut1.txt`): 41 red, two green (the life's NaN
 not one, the gravel without what stood before) and one red only by a count (the firm supply without its share); the fixture was mended for
 each (a record too short, gravel on site before, the town's draw raised so the share decides) and all three are red (`mut2a.txt`). Two
 are red by an exception (one key for all reads, the works' in the plants' place: a figure of the wrong type). The mutants: each hold off (the city, its
