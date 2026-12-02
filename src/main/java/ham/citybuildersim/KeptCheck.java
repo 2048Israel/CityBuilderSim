@@ -739,8 +739,13 @@ public class KeptCheck {
      * `acts` for a choice that makes the model act (KP3: automatic building turned on orders what the Overview advises, so the next month
      * puts other buildings in its advice tiles and its status lines): the page it leaves is another page and not the same one redrawn, so
      * the share of its nodes handed back is printed and not asserted - the redraw after it is equal to a page built new all the same.
+     * An optional baseline closes the tested choice in this same month before its strict adds-to-page comparison.
      */
-    record Choice(String name, Hand hand, boolean opens, boolean acts) {
+    record Choice(String name, Hand hand, boolean opens, boolean acts, Hand baseline) {
+        Choice(String name, Hand hand, boolean opens, boolean acts) {
+            this(name, hand, opens, acts, null);
+        }
+
         Choice(String name, Hand hand, boolean opens) {
             this(name, hand, opens, false);
         }
@@ -1629,9 +1634,19 @@ public class KeptCheck {
             if (captureChoice) captureHealthcare = false;
             String directory = captureChoice ? System.getProperty("keptcheck.capture.healthcare") : null;
             HealthcareCapture capture = directory == null || directory.isBlank() ? null : new HealthcareCapture(directory);
+            final int previousSize = size;
             Object[] r = fx(() -> {
+                int closedSize = previousSize;
+                if (c.baseline() != null) {
+                    String premise = c.baseline().on(bench);
+                    if (premise != null) return new Object[]{"the choice could not be made: " + premise, 0, Double.NaN, 0, 0, false, false, closedSize};
+                    bench.drawKept(page);
+                    bench.passes();
+                    bench.settle();
+                    closedSize = bench.signature().size();
+                }
                 String premise = c.hand().on(bench);
-                if (premise != null) return new Object[]{"the choice could not be made: " + premise, 0, Double.NaN, 0, 0, false, false};
+                if (premise != null) return new Object[]{"the choice could not be made: " + premise, 0, Double.NaN, 0, 0, false, false, closedSize};
                 bench.drawKept(page);
                 int[] chosen = bench.counts(page);
                 String a = observedAgainstNewHeld(g, bench, page, pixels, capture, "primaryA");
@@ -1644,13 +1659,13 @@ public class KeptCheck {
                 double handedBack = counts[1] / (double) drawnAgain;
                 boolean block = !c.acts() && handedBack < HANDED_BACK, again = block && blockHeldStill(bench, page, nodesBefore, counts[0], drawnAgain);
                 String b = observedAgainstNewHeld(g, bench, page, pixels, capture, "primaryB");
-                return new Object[]{a != null ? a : b, grown, handedBack, counts[0], counts[1], again, block && !again};
+                return new Object[]{a != null ? a : b, grown, handedBack, counts[0], counts[1], again, block && !again, closedSize};
             });
             String d = (String) r[0];
             if (d != null) System.out.println("  " + c.name() + ": " + d);
             check(c.name() + ": the redraw and the next equal a page built new", d == null);
             if (c.opens()) {
-                check(c.name() + " adds to the page (" + size + " lines, then " + r[1] + ")", (int) r[1] > size);
+                check(c.name() + " adds to the page (" + r[7] + " lines, then " + r[1] + ")", (int) r[1] > (int) r[7]);
             }
             size = (int) r[1] == 0 ? size : (int) r[1];
             if ((boolean) r[5]) repeated++;
@@ -3429,13 +3444,16 @@ public class KeptCheck {
         folds.add(choice("...and closed", b -> { b.sectorsFold("book", Sectors.RETAIL, false); return null; }));
         folds.add(choice(possessive(plainName) + " Income page as a statement", on(plain, "Income", true)));
         folds.add(new Choice("a note with lines this month opened on it", b -> {
-            b.sectorsOpen(plain, "Income", true);
-            note[0] = b.sectorsNoteOf(plain);
-            System.out.println("  the income note that opens on lines now: " + note[0]);
-            if (note[0] == 0) return "the income statement has no expandable note this month";
             b.sectorsNote(plain, "income", note[0], true);
             return null;
-        }, true));
+        }, true, false, b -> {
+            b.sectorsOpen(plain, "Income", true);
+            note[0] = b.sectorsNoteOf(plain);
+            System.out.println("  the income note that opens on lines now: " + note[0] + " at m" + g.getMonth());
+            if (note[0] == 0) return "the income statement has no expandable note this month";
+            b.sectorsNote(plain, "income", note[0], false);
+            return null;
+        }));
         folds.add(choice("...and closed", b -> { b.sectorsNote(plain, "income", note[0], false); return null; }));
         folds.add(new Choice("every note opened", b -> { b.sectorsOpen(plain, "Income", true); b.sectorsNotes(plain, true); return null; }, true));
         folds.add(choice("...and every note closed", b -> { b.sectorsNotes(plain, false); return null; }));
@@ -4579,6 +4597,10 @@ public class KeptCheck {
             String said = "";
             for (int attempt = 0; attempt < 2; attempt++) {
                 boolean fill = attempt > 0;
+                Borrowing.Ask nativeAsk = new Borrowing.Ask(paper[0], null, term, face,
+                        fill ? Auction.Cap.FILL : Auction.Cap.DEFAULT, !paper[2].isEmpty(), false);
+                System.out.println("  native paper inputs at month " + g.getMonth() + ": " + nativeAsk
+                        + "; cash=" + g.getCash() + "; minimum=" + g.minimumIssueSize() + "; lot=" + g.issueLot(paper[0]));
                 said = quietly(() -> {
                     if (!fill) return bench.financesSell(paper[0], term, face, !paper[2].isEmpty());
                     double lot = g.issueLot(paper[0]);
@@ -4605,6 +4627,16 @@ public class KeptCheck {
                     System.out.println("  sold " + what + (fill ? " at Fill it" : "") + ": " + pieceWords(d));
                     return funded ? d : null;
                 }
+            }
+            // Only both refused attempts reach this diagnosis; successful native handler sequences stay unchanged.
+            for (Auction.Cap cap : List.of(Auction.Cap.DEFAULT, Auction.Cap.FILL)) {
+                Borrowing.Ask nativeAsk = new Borrowing.Ask(paper[0], null, term, face, cap, !paper[2].isEmpty(), false);
+                DebtQuote nativeQuote = Borrowing.quote(g, nativeAsk);
+                Auction.Result auction = nativeQuote == null ? null : nativeQuote.auction();
+                Auction.Bidders bidders = auction == null ? g.auctionBidders()
+                        : g.auctionBidders(auction.ask().months(), auction.ask().face());
+                System.out.println("  refused native paper quote at month " + g.getMonth() + ": " + nativeAsk
+                        + "; quote=" + nativeQuote + "; bidders(" + (auction == null ? "raw, no auction" : "quoted ask") + ")=" + bidders);
             }
             System.out.println("  no sale of " + what + " at the default cap or Fill it: " + said.split("\n")[0]);
             return null;
@@ -4737,6 +4769,21 @@ public class KeptCheck {
         out.add(new Choice("...and back in the panel", b -> { b.narrow(true); return null; }, false, acts));
     }
 
+    /** The two native panel sales must remain those same paid lines through the actual watched stretch. */
+    static void panelPaperLive(Game g, KeptBench bench, Debt term, Debt linked, String at, int months) throws Exception {
+        fx(() -> {
+            List<Debt> live = bench.financesPieces();
+            int through = g.getMonth() + months;
+            check("fixture: the panel's native Term and longest Linked remain live " + at + " through month " + through
+                            + " (" + (term == null ? "no Term sale" : pieceWords(term)) + ", "
+                            + (linked == null ? "no Linked sale" : pieceWords(linked)) + ")",
+                    term instanceof LongTermBond bond && !bond.isCallable() && linked instanceof InflationLinkedBond
+                            && live.stream().anyMatch(d -> d == term) && live.stream().anyMatch(d -> d == linked)
+                            && term.getMaturityMonth() > through && linked.getMaturityMonth() > through);
+            return null;
+        });
+    }
+
     /**
      * Sections 58 to 63 in the panel (UX11): the hub, every area's pages, the book on a year, a line and Close it now, the issues and a bond's
      * book, and the fund's pages with a security, drawn in their panel form month after month, reshaped, and drawn wide and back: each redraw
@@ -4751,9 +4798,28 @@ public class KeptCheck {
             return null;
         });
         try {
+            System.out.println("  panel entry: native PAPER and longest noncallable Term/Linked seeds at month " + g.getMonth());
+            sellPaper(g, bench);
+            int termYears = java.util.Arrays.stream(LongTermBond.MATURITIES).max().orElseThrow();
+            int linkedYears = java.util.Arrays.stream(InflationLinkedBond.MATURITIES).max().orElseThrow();
+            Debt panelTerm = sellPiece(g, bench, new String[] {"Term", Integer.toString(termYears), ""},
+                    fx(() -> g.minimumIssueSize() * 3));
+            Debt panelLinked = sellPiece(g, bench, new String[] {"Linked", Integer.toString(linkedYears), ""},
+                    fx(() -> g.minimumIssueSize() * 3));
+            fx(() -> {
+                month(g);
+                double termHeld = panelTerm == null ? 0 : java.util.Arrays.stream(Debt.Holder.values()).mapToDouble(panelTerm::heldBy).sum();
+                double linkedHeld = panelLinked == null ? 0 : java.util.Arrays.stream(Debt.Holder.values()).mapToDouble(panelLinked::heldBy).sum();
+                check("fixture: the panel's longest native noncallable Term and Linked have settled into paid holdings",
+                        panelTerm != null && panelTerm.getSettleDue() == 0 && panelTerm.unsettledFace() == 0 && termHeld > 0
+                                && panelLinked != null && panelLinked.getSettleDue() == 0 && panelLinked.unsettledFace() == 0 && linkedHeld > 0);
+                return null;
+            });
+            panelPaperLive(g, bench, panelTerm, panelLinked, "before the watches", MONTHS * 4);
             KeptBench.Page hub = fx(() -> bench.finances("the Finances hub in the panel", null, null));
             KeptBench.Page book = fx(() -> bench.finances("the book in the panel", "The book", null));
             for (KeptBench.Page p : List.of(hub, book)) {
+                if (p == book) panelPaperLive(g, bench, panelTerm, panelLinked, "before the book watch", MONTHS * 2);
                 pageKeptCaused(g, bench, p, 58);
                 arrive(bench, p);
                 pageShows(g, bench, p, 59);
@@ -4791,7 +4857,8 @@ public class KeptCheck {
             pageReshapedCaused(g, bench, hub, 60, market);
 
             // The book: a year of the ladder with lines, one with none and all from a year on; a line's page and Close it now.
-            if (fx(bench::financesPieces).isEmpty()) sellPaper(g, bench);
+            System.out.println("  panel line setup: native PAPER seeds at month " + g.getMonth());
+            sellPaper(g, bench);
             List<Debt> lasting = new ArrayList<>(fx(bench::financesPieces));
             lasting.sort(java.util.Comparator.comparingInt(Debt::getMaturityMonth).reversed());
             check("fixture: the city owes a line that lasts to open in the panel (" + lasting.size() + ")", !lasting.isEmpty());
@@ -4814,7 +4881,9 @@ public class KeptCheck {
                     lines.add(choice("...the box emptied, and the book again", b -> { b.financesTyped(1, ""); b.financesLine(null); return null; }));
                 }
             }
+            panelPaperLive(g, bench, panelTerm, panelLinked, "before the line choices", lines.size());
             pageReshapedCaused(g, bench, hub, 60, lines);
+            panelPaperLive(g, bench, panelTerm, panelLinked, "after the line choices", 0);
 
             // The fund, its rule held still as 63's (fundHeld).
             check("fixture: the fund holds something to draw in the panel", !fx(bench::fundHoldings).isEmpty());
@@ -5543,70 +5612,218 @@ public class KeptCheck {
     /** The Show more presses and then the months section 63 watches the longest issuer's expanded search over (RES3). */
     static final int SHOW_MORE_PRESSES = 2, SHOW_MORE_MONTHS = 3;
 
+    /** A normal minimum-size issue, paid by native bidders and credited once, as Game.sectorInvestor() credits its returned proceeds. */
+    static CorporateBond searchIssue(Game g, String key) {
+        BondMarket market = g.getBondMarket();
+        Sector issuer = g.getSectors().byKey(key);
+        double face = g.minimumIssueSize(), coupon = market.quoteCoupon(key, face, 0);
+        if (!Double.isFinite(coupon)) throw new IllegalStateException("Search fixture has no funded minimum-size quote for " + key + " at m" + g.getMonth());
+        double before = issuer.getCash(), bankCash = g.getBank().getCash(), fundCash = g.getFund().getCash();
+        double savings = g.getHouseholdBalance().totalSavings();
+        double householdBought = market.getHouseholdsBought(), worldBought = market.getWorldBought();
+        double issued = market.getIssuedFace(), costs = market.getIssuedCosts(), raised = market.getProceeds(key);
+        Map<String, Double> companyCash = new LinkedHashMap<>();
+        for (String sector : Sectors.KEYS) companyCash.put(sector, g.getEconomyManager().getSectorCash(sector));
+        int bonds = market.getBonds().size();
+        double proceeds = market.issue(new BusinessDebtManager.Plan(key, face, face, coupon, coupon, 0, coupon, coupon,
+                market.issueCost(face), coupon, 0, face, face), g.getMonth());
+        if (!(proceeds > 0) || market.getBonds().size() != bonds + 1)
+            throw new IllegalStateException("Search fixture's quoted minimum-size issue raised no new contract/proceeds at m" + g.getMonth());
+        issuer.addCash(proceeds);
+        CorporateBond bond = market.getBonds().get(bonds);
+        double cost = market.issueCost(bond.face());
+        check("fixture: Search's native issue funds a new normal-term contract and credits its actual proceeds once",
+                market.bond(bond.id()) == bond && bond.issuer().equals(key) && bond.face() > 0 && bond.issued() == bond.face()
+                && Math.abs(bond.face() - face) <= Math.max(MoneyAudit.tolerance(FundLedger.DUST, face), face * MoneyAudit.RELATIVE_TOLERANCE)
+                && bond.issueMonth() == g.getMonth() && bond.remainingMonths(g.getMonth()) == CorporateBond.TERM_MONTHS
+                && proceeds == bond.face() - cost && issuer.getCash() == before + proceeds
+                && market.getIssuedFace() == issued + bond.face() && market.getIssuedCosts() == costs + cost
+                && market.getProceeds(key) == raised + proceeds);
+        boolean companiesPaid = true;
+        for (var entry : companyCash.entrySet()) {
+            double expected = entry.getValue() - bond.company(entry.getKey());
+            if (entry.getKey().equals(key)) expected += proceeds;
+            companiesPaid &= g.getEconomyManager().getSectorCash(entry.getKey()) == expected;
+        }
+        check("fixture: Search's issued holder face has the households', bank's, companies' and world's actual cash counterparts",
+                bond.held() == bond.face() && bond.city() == 0 && g.getFund().getCash() == fundCash
+                && market.getHouseholdsBought() == householdBought + bond.households()
+                && Math.abs(g.getHouseholdBalance().bondFaceHeld(bond.id()) - bond.households()) <= MoneyAudit.tolerance(FundLedger.DUST, bond.households())
+                && Math.abs(g.getHouseholdBalance().totalSavings() - (savings - bond.households())) <= MoneyAudit.tolerance(FundLedger.DUST, savings)
+                && g.getBank().getCash() == bankCash - bond.bank() + cost && bond.bankCost() == bond.bank()
+                && market.getWorldBought() == worldBought + bond.world() && companiesPaid);
+        System.out.println("  Search native issue B:" + bond.id() + " at m" + g.getMonth() + ": requested " + face + ", sold " + bond.face()
+                + ", proceeds " + proceeds + ", costs " + cost + ", due m" + bond.maturityMonth() + "; holders HH/bank/companies/world "
+                + bond.households() + "/" + bond.bank() + "/" + bond.companiesTotal() + "/" + bond.world());
+        return bond;
+    }
+
+    /** This independent city's native month must not invoke the played city's afterMonth cash maintenance. */
+    static void searchFixtureMonth(Game g) {
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        try { g.toggleNextMonth(); } finally { System.setOut(real); }
+    }
+
+    /** Cause the long named query at the probe's fixed early month; funding every minimum issue remains a hard native premise. */
+    static Game searchFixture(int rows) {
+        Game town = LongPlaytest.probeTodayCity(GameFiles.scratch("kept-search-issue"), null);
+        town.getBusinessInvestment().holdSector(Sectors.RETAIL);
+        TreasuryFund fund = town.getFund();
+        fund.setWithdrawal((TreasuryFund.DEFAULT_WITHDRAWAL_STEPS + 1) * TreasuryFund.WITHDRAWAL_STEP);
+        double treasury = town.getCash(), cash = fund.getCash();
+        double paid = town.fundPayIn(Math.min(Math.max(0, treasury), 2 * town.minimumIssueSize()));
+        check("fixture: Search's fund is founded by the native treasury transfer, with both cash counterparts",
+                paid > 0 && town.getCash() == treasury - paid && fund.getCash() == cash + paid);
+        if (!(paid > 0)) throw new IllegalStateException("Search fixture's real treasury has no cash to found its fund");
+        int opening = town.getMonth(), shown = (SHOW_MORE_PRESSES + 1) * rows;
+        for (int issue = 0; issue <= shown; issue++) searchIssue(town, Sectors.RETAIL);
+        check("fixture: Search's normal minimum-size long-list issues leave the probe in its fixed opening month", town.getMonth() == opening);
+        System.out.println("  Search fixture: " + (shown + 1) + " native minimum-size issues at m" + opening
+                + ", query Retail includes Luxury Retail, watch through m" + (opening + SHOW_MORE_MONTHS));
+        return town;
+    }
+
+    /** Every query-matching live contract is followed by id, including Luxury Retail and any native shortfall issues. */
+    record SearchContract(String issuer, int maturity, double face, double writtenOff) { }
+
+    /** Inventory actual hits and matching live contracts; no maturity or lost hit may supply growth, and native face moves stay visible. */
+    static void searchInventory(Game g, String named, int through, Map<Integer, SearchContract> tracked, java.util.Set<String> previousHits) {
+        BondMarket market = g.getBondMarket();
+        List<FundView.Hit> hits = FundView.search(g, named, "Bonds");
+        java.util.Set<String> keys = new java.util.LinkedHashSet<>();
+        java.util.Set<Integer> actual = new java.util.LinkedHashSet<>(), expected = new java.util.LinkedHashSet<>();
+        boolean valid = true, notDue = true, survive = true;
+        System.out.println("  Search inventory at m" + g.getMonth() + ", query " + named + ", " + hits.size() + " actual hits, watch through m" + through);
+        for (FundView.Hit hit : hits) {
+            CorporateBond bond = market.bond(hit.bondId());
+            valid &= keys.add(hit.key());
+            System.out.println("    " + hit.key() + " " + hit.kind() + " | " + hit.issuer() + " | due m" + hit.maturity()
+                    + " | live face " + (bond == null ? 0 : bond.face()) + " | written off " + (bond == null ? 0 : bond.writtenOff()));
+            if (FundView.BOND.equals(hit.kind())) {
+                actual.add(hit.bondId());
+                valid &= bond != null && bond.face() > 0 && !bond.isMatured(g.getMonth())
+                        && bond.issuer().equals(hit.issuer()) && bond.maturityMonth() == hit.maturity();
+            } else {
+                FundLedger.Lot lot = g.getFund().getLedger().lot(hit.key());
+                valid &= FundView.CLOSED.equals(hit.kind()) && bond == null && lot != null && lot.isClosed();
+            }
+        }
+        // This native market inventory does not obtain its ids from the named-query getter under test.
+        for (FundView.Hit hit : FundView.market(g)) {
+            if (!FundView.BOND.equals(hit.kind()) || !FundView.matches(hit, named.toLowerCase(java.util.Locale.ROOT))) continue;
+            CorporateBond bond = market.bond(hit.bondId());
+            expected.add(bond.id());
+            notDue &= bond.maturityMonth() > through;
+            tracked.putIfAbsent(bond.id(), new SearchContract(bond.issuer(), bond.maturityMonth(), bond.face(), bond.writtenOff()));
+        }
+        for (var entry : tracked.entrySet()) {
+            CorporateBond bond = market.bond(entry.getKey());
+            SearchContract before = entry.getValue();
+            if (bond != null && (bond.face() != before.face() || bond.writtenOff() != before.writtenOff()))
+                System.out.println("    native face movement B:" + bond.id() + " at m" + g.getMonth() + ": face " + before.face() + " -> " + bond.face()
+                        + ", written off " + before.writtenOff() + " -> " + bond.writtenOff());
+            survive &= bond != null && bond.face() > 0
+                    && bond.issuer().equals(before.issuer()) && bond.maturityMonth() == before.maturity() && !bond.isMatured(g.getMonth());
+        }
+        check("fixture: Search inventories every actual query hit and every matching live contract, including Luxury Retail", valid && actual.equals(expected));
+        check("fixture: every query-matching live contract matures strictly after the fixed three-month watch", notDue);
+        check("fixture: no watched query hit disappears and every tracked native contract keeps its issuer and future maturity",
+                survive && keys.containsAll(previousHits));
+        previousHits.addAll(keys);
+    }
+
     /**
      * Section 63 (RES3): Show more on the longest issuer's search hands back every row on show and makes only the next SEARCH_ROWS,
-     * and over SHOW_MORE_MONTHS months the expanded rows stay the same nodes, as many as the presses showed, while the lots the fund
-     * closes on the issuer's matured bonds lengthen its search. WHY: refilled outside a draw, every press made every row on show new,
+     * and over SHOW_MORE_MONTHS months the expanded rows stay the same nodes, as many as the presses showed, while a native issue
+     * lengthens its search in an independent early city. WHY: refilled outside a draw, every press made every row on show new,
      * and pressing through RES3's longest issuer ran KeptCheck out of heap (RES3-notes.md).
      */
-    static void searchShowMoreBounded(Game g, KeptBench bench, KeptBench.Page tab, int rows) throws Exception {
+    static void searchShowMoreBounded(Game played, int rows) throws Exception {
         System.out.println("\n--- 63: Show more keeps the rows on show and makes only its own, month after month (RES3) ---");
         fx(() -> {
-            bench.fundPage("Search");
-            bench.fundSearch("", "Bonds");
-            bench.drawKept(tab);
-            String issuer = null;
-            int matches = 0;
-            for (String name : FundView.search(g, "", "Bonds").stream().map(FundView.Hit::issuer).filter(java.util.Objects::nonNull).distinct().toList()) {
-                int count = FundView.search(g, name, "Bonds").size();
-                if (count > matches) {
-                    issuer = name;
-                    matches = count;
-                }
-            }
-            int shown = (SHOW_MORE_PRESSES + 1) * rows;
-            check("fixture: the longest issuer's search runs past " + shown + " rows, SHOW_MORE_PRESSES + 1 Search pages (" + issuer + ", " + matches + " matches)",
-                    matches > shown);
-            if (matches <= shown) return null;
-            final String named = issuer;
-            bench.fundSearch(named, "Bonds");
-            bench.drawKept(tab);
-            boolean same = true, next = true;
-            StringBuilder said = new StringBuilder();
-            for (int press = 1; press <= SHOW_MORE_PRESSES; press++) {
-                List<javafx.scene.layout.HBox> before = fundResultRows(bench);
-                String more = bench.chipWith(s -> s.startsWith("Show more · "));
-                if (more == null || !bench.pressChip(more)) {
-                    same = next = false;
-                    said.append("press ").append(press).append(": Show more is absent");
-                    break;
-                }
-                List<javafx.scene.layout.HBox> after = fundResultRows(bench);
-                for (int i = 0; i < before.size(); i++) same &= i < after.size() && before.get(i) == after.get(i);
-                next &= before.size() == press * rows && after.size() == Math.min((press + 1) * rows, FundView.search(g, named, "Bonds").size());
-                said.append("press ").append(press).append(": ").append(before.size()).append(" rows, then ").append(after.size()).append("; ");
-            }
-            check("each Show more hands back every row on show, the same nodes (" + said + ")", same);
-            check("...and adds only the next SEARCH_ROWS rows", next);
-            List<javafx.scene.layout.HBox> expanded = fundResultRows(bench);
-            boolean kept = true, bounded = true;
-            StringBuilder months = new StringBuilder();
-            int start = FundView.search(g, named, "Bonds").size(), grown = start;
-            for (int m = 0; m < SHOW_MORE_MONTHS; m++) {
-                month(g);
+            Game g = searchFixture(rows);
+            KeptBench bench = new KeptBench(g);
+            KeptBench.Page tab = bench.finances("Search's caused native issue", "The city's fund", "Search");
+            try {
+                bench.home(tab);
+                bench.fundPage("Search");
+                bench.fundSearch("", "Bonds");
                 bench.drawKept(tab);
-                List<javafx.scene.layout.HBox> now = fundResultRows(bench);
-                int all = FundView.search(g, named, "Bonds").size();
-                grown = all;
-                bounded &= now.size() == Math.min(shown, all);
-                for (int i = 0; i < expanded.size(); i++) kept &= i < now.size() && expanded.get(i) == now.get(i);
-                months.append("m").append(g.getMonth()).append(" ").append(now.size()).append(" of ").append(all).append("; ");
+                // This explicit query also matches Luxury Retail; it is not an exact issuer-key lookup.
+                String issuer = Sectors.RETAIL;
+                int matches = FundView.search(g, issuer, "Bonds").size();
+                int longest = FundView.market(g).stream().map(FundView.Hit::issuer).filter(java.util.Objects::nonNull).distinct()
+                        .mapToInt(name -> FundView.search(g, name, "Bonds").size()).max().orElse(0);
+                check("fixture: the deliberately lengthened Retail query is a longest issuer search", matches >= longest);
+                int shown = (SHOW_MORE_PRESSES + 1) * rows;
+                check("fixture: the longest issuer's search runs past " + shown + " rows, SHOW_MORE_PRESSES + 1 Search pages (" + issuer + ", " + matches + " matches)",
+                        matches > shown);
+                if (matches <= shown) return null;
+                final String named = issuer;
+                bench.fundSearch(named, "Bonds");
+                bench.drawKept(tab);
+                boolean same = true, next = true;
+                StringBuilder said = new StringBuilder();
+                for (int press = 1; press <= SHOW_MORE_PRESSES; press++) {
+                    List<javafx.scene.layout.HBox> before = fundResultRows(bench);
+                    String more = bench.chipWith(s -> s.startsWith("Show more · "));
+                    if (more == null || !bench.pressChip(more)) {
+                        same = next = false;
+                        said.append("press ").append(press).append(": Show more is absent");
+                        break;
+                    }
+                    List<javafx.scene.layout.HBox> after = fundResultRows(bench);
+                    for (int i = 0; i < before.size(); i++) same &= i < after.size() && before.get(i) == after.get(i);
+                    next &= before.size() == press * rows && after.size() == Math.min((press + 1) * rows, FundView.search(g, named, "Bonds").size());
+                    said.append("press ").append(press).append(": ").append(before.size()).append(" rows, then ").append(after.size()).append("; ");
+                }
+                check("each Show more hands back every row on show, the same nodes (" + said + ")", same);
+                check("...and adds only the next SEARCH_ROWS rows", next);
+                List<javafx.scene.layout.HBox> expanded = fundResultRows(bench);
+                boolean kept = true, bounded = true;
+                StringBuilder months = new StringBuilder();
+                int start = FundView.search(g, named, "Bonds").size(), grown = start;
+                int through = g.getMonth() + SHOW_MORE_MONTHS;
+                Map<Integer, SearchContract> tracked = new LinkedHashMap<>();
+                java.util.Set<String> previousHits = new java.util.LinkedHashSet<>();
+                searchInventory(g, named, through, tracked, previousHits);
+                CorporateBond caused = null;
+                for (int m = 0; m < SHOW_MORE_MONTHS; m++) {
+                    if (m == 0) {
+                        caused = searchIssue(g, Sectors.RETAIL);
+                        searchInventory(g, named, through, tracked, previousHits);
+                    }
+                    searchFixtureMonth(g);
+                    searchInventory(g, named, through, tracked, previousHits);
+                    bench.drawKept(tab);
+                    List<javafx.scene.layout.HBox> now = fundResultRows(bench);
+                    int all = FundView.search(g, named, "Bonds").size();
+                    grown = all;
+                    bounded &= now.size() == Math.min(shown, all);
+                    for (int i = 0; i < expanded.size(); i++) kept &= i < now.size() && expanded.get(i) == now.get(i);
+                    months.append("m").append(g.getMonth()).append(" ").append(now.size()).append(" of ").append(all).append("; ");
+                }
+                final CorporateBond issuedInWatch = caused;
+                check("fixture: the caused native issue is still a live contract and visible by its own id in the watched issuer search",
+                        issuedInWatch != null && g.getBondMarket().bond(issuedInWatch.id()) == issuedInWatch
+                        && issuedInWatch.face() > 0 && issuedInWatch.issueMonth() == through - SHOW_MORE_MONTHS
+                        && FundView.search(g, named, "Bonds").stream().anyMatch(h -> FundView.BOND.equals(h.kind()) && h.bondId() == issuedInWatch.id()));
+                check("fixture: Search lands exactly its fixed early three-month watch", g.getMonth() == through);
+                // REV-RES3z: the bound below is only a bound if the list it holds back grew while it held.
+                check("fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (" + start + " to " + grown + ")", grown > start);
+                check("a month's redraw shows the rows the presses showed, however long the issuer's search grows (" + months + ")", bounded);
+                check("...the same row nodes month after month", kept);
+                check("...and the expanded search equals a page built new", againstNew(bench, tab, true) == null);
+                return null;
+            } finally {
+                g.awaitSaves();
+                bench.release();
             }
-            // REV-RES3z: the bound below is only a bound if the list it holds back grew while it held.
-            check("fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (" + start + " to " + grown + ")", grown > start);
-            check("a month's redraw shows the rows the presses showed, however long the issuer's search grows (" + months + ")", bounded);
-            check("...the same row nodes month after month", kept);
-            check("...and the expanded search equals a page built new", againstNew(bench, tab, true) == null);
+        });
+        // Preserve the played city's following sections at their original calendar phase.
+        fx(() -> {
+            for (int m = 0; m < SHOW_MORE_MONTHS; m++) month(played);
             return null;
         });
     }
@@ -5679,7 +5896,7 @@ public class KeptCheck {
             return null;
         }));
         pageReshapedCaused(g, bench, tab, 63, choices);
-        searchShowMoreBounded(g, bench, tab, rows);
+        searchShowMoreBounded(g, rows);
         fx(() -> {
             int month = g.getMonth();
             bench.fundPage("Search");
