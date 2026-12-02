@@ -64,7 +64,7 @@
 >      leaves out exactly what needs the land and the bands.
 > ... (24 more lines in the source)
 
-**Uses:** [Rankings](Rankings.md) (254), [SavedCities](SavedCities.md) (114), [CityMeasures](CityMeasures.md) (108), [Money](Money.md) (66), [WorldMeasures](WorldMeasures.md) (62), [Nations](Nations.md) (37), [HistorySave](HistorySave.md) (35), [GameFiles](GameFiles.md) (29), [AgeBand](AgeBand.md) (11), [Game](Game.md) (10), [WorldData](WorldData.md) (9), [RealDollar](RealDollar.md) (9), [CityCalendar](CityCalendar.md) (8), [WorldMeasuresCheck](WorldMeasuresCheck.md) (6), [LongPlaytest](LongPlaytest.md) (4), [GameVersion](GameVersion.md) (4), [WorldDataCheck](WorldDataCheck.md) (3), [YearBook](YearBook.md) (2), [LandManager](LandManager.md) (2), [ForeignAccounts](ForeignAccounts.md) (1)
+**Uses:** [Rankings](Rankings.md) (254), [SavedCities](SavedCities.md) (114), [CityMeasures](CityMeasures.md) (108), [Money](Money.md) (66), [WorldMeasures](WorldMeasures.md) (62), [Settings](Settings.md) (44), [Nations](Nations.md) (37), [HistorySave](HistorySave.md) (35), [GameFiles](GameFiles.md) (29), [AgeBand](AgeBand.md) (11), [Game](Game.md) (10), [WorldData](WorldData.md) (9), [RealDollar](RealDollar.md) (9), [CityCalendar](CityCalendar.md) (8), [WorldMeasuresCheck](WorldMeasuresCheck.md) (6), [LongPlaytest](LongPlaytest.md) (4), [GameVersion](GameVersion.md) (4), [WorldDataCheck](WorldDataCheck.md) (3), [YearBook](YearBook.md) (2), [LandManager](LandManager.md) (2), [ForeignAccounts](ForeignAccounts.md) (1)
 
 ## Sections
 

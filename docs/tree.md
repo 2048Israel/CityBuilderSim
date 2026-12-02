@@ -18,6 +18,7 @@ adds its line here, not in `CLAUDE.md`.
         Borrowing.java             the model behind the borrow screen (UX15): the ask, what is on offer and why not, the presets, the terms and moneys with their rates, the one quote (Game's), what it does to the city (its debt, debt to GDP, rate, rating and cash the moment after), and the one door that books the quote shown and nothing else
         BorrowCheck.java           that model: every option's quote Game's own, what it says the quote does what the books say after, every option issued to the cent, a stale quote booking nothing, each preset its getter's, what is not on offer saying why, the months after closing in the money audit
         BorrowScreenCheck.java     the borrow screen in the real window: every tile, term and money pressed on the page (panel and wide) and the ticket and quoted line for line as Game quotes it, the button booking what is shown, the doors between the two, a quote that moved refused, where each stands at three window sizes
+        FinancesPanelCheck.java    Finances' pages in the panel and the wide sheet (UX11), in the real window: every page's headline figures against the getter and the row each must equal, the tables' rows and totals, the fund's chart against the return over it, debt service's one measure, the rates' names, settings as settings, the doors first, a table not written for
         MapBuildings.java          what the map says of a building and which buildings a page lights (UX5): whose a kind is, a card's figures, the sets - a sector's works, a system's kinds, a need's, one kind's - off the model's getters, read-only
         MapHooksCheck.java         the map's hooks (UX5): whose each kind is, the card's figures against the getters, what stands where against the painter plot for plot, a click on every kind the window's map draws (ui.MapBench), the card's closing, a set lit and nothing else, the pages' and the needs' sets, the key's fold
         OpeningPoliciesCheck.java  the opening policies (FO2): the popup on a founding by Found and by Enter, its cards the PROMISES pages' word for word, promises set and started against the same set on the pages, a skip against newGame() save for save, nothing of the last city, a save before the first press, still at 1,536 and 1,920, in the real window (ui.OpeningBench)
@@ -1078,6 +1079,14 @@ adds its line here, not in `CLAUDE.md`.
                                    wide page's second column) with BorrowTicket.java (the same ask and quote as one strip
                                    over the map: what the console's Borrow opens, UserInterface.openBorrowTicket()) and
                                    BorrowBench.java (both in the real window, read and pressed, for BorrowScreenCheck),
+                                   and FinanceFigures.java (UX11: each Finances page's headline figures, once, with the getter
+                                   behind each, drawn by the panel and the wide sheet alike), FinancesPanel.java (a Finances
+                                   page's frame in the panel: the figures in a row, its pages, what is behind Wide),
+                                   SheetTable.java (the wide sheet's table: a first column that stays, columns in groups,
+                                   shaded rows, a totals row, rows that are doors), FinanceSheets.java (the tables of it
+                                   Finances has: the bonds, the fund's holdings and activity, a line's months),
+                                   Settings.java (a setting as a list of rows with a mark, never chips that look like tabs)
+                                   and FinancesBench.java (the pages in FrameBench's window, for FinancesPanelCheck),
                                    and
                                    CapChips.java (0.8.17, batch CD2: the highest yield a
                                    sale takes as three chips and a yield box - fair plus a point, a yield

@@ -36,9 +36,10 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — successor checkpoint, integrated 0.9.247, 2026-12-01
+### What is next — successor checkpoint, integrated 0.9.248, 2026-12-01
 
-Current integrated model main is `3f045f47b` (0.9.247, HO1); the earlier
+Current integrated main is `73ec4f53b` (0.9.248, UX11, interface only).
+The physical model/trace remains HO1 `3f045f47b` (0.9.247); the earlier
 successor integration `67858c6ca` was `0b0ed123e` (0.9.245).
 The first retirement checkpoint was pushed at `587005e56`; latest notes
 and retirement commits are in the branch log (Float pushed `dc137eb5f`).
@@ -124,12 +125,13 @@ The two current red diagnoses are recorded below. Focused current-HO1 Car
 validation is complete, native/wrapper 0/0, no source change. Next
 Monetary is also terminal: two actual asking-rent greens await the final
 pick's third; the paid-rent sign belongs to existing RTS1, no law change.
-Record full proof below. Next merge interface-only UX11 `73ec4f53b`
-(0.9.248, no trace move), regenerate/check indexes, then
+Full proof is below. Interface-only UX11 `73ec4f53b` is now merged with
+indexes regenerated and fast exit 0; own eight harnesses preserved exactly,
+registry still 69 keys. No helper/check is active. Next
 `price-current-baselines-brief.md`,
 `kept-current-baselines-brief.md` and `bank-current-baselines-brief.md`
 (all in `target/ht1-h/`). ★ Monetary/Kept/Bank/Central are in the mandatory
-59-check pick: use that final run as their third current green execution,
+pick: use that final run as their third current green execution,
 after two earlier greens, and retire none until all three actually pass.
 This saves an extra long run without reducing the proof count. Main HO1
 gate times are scheduling hints only: Monetary 122.1s, PriceLevel 195.7s,
@@ -149,8 +151,8 @@ provisional ship file are still owed; no final suite, ship, ensemble or dry
 run is claimed. Stop taking new work at December 2 noon, transferring any
 unfinished rows by a checked-unused HT1-H2 in the ship file before UI.
 No ensemble, no version, `--no-tag`; stranger's review at the mends handoff.
-All eight repaired harnesses still require final picked validation on the
-new trace-moving model; earlier native proofs are historical, not that verdict.
+All eight repaired harnesses still require final picked validation on merged
+current main; the focused Car pass is current, but is not that full verdict.
 
 ### Allowance checkpoint — 2026-11-30 20:20 (historical)
 
@@ -1059,6 +1061,33 @@ Archives: `target/ht1-h/resume-baselines/{BankCheck,CentralBankCheck,YoungBankCh
 All their former PIDs are ended; none is a process to stop.
 
 ## Checks and integration
+
+### UX11 interface main integration — 0.9.248
+
+After Monetary/PassThrough jobs ended, merged main `73ec4f53b` into
+`ba0ade8bd`. Starter mail `20261201-202019-746-orchestrator-8e41` reports
+interface-only 0.9.248, no trace move; it is read/done. Four conflicts are
+generated dials/harness indexes, DebtManager map and map README, taken from
+main then regenerated from resolved source. Static helper review confirms
+all eight owned harnesses are byte-identical to ba0ade8bd in index/worktree.
+Imports are 16 UI files, six checks/AllChecks, VERSION's string, and FundView's
+read-only RangeWalk display helper with no simulation caller. SAVE_FORMAT and
+OLDEST_LOADABLE_FORMAT remain 67. Registry keys/rows are exactly the same 69;
+the planned RTS1 disposition still leaves its main row untouched until ship.
+Evidence: `target/ht1-h/merge248-review.txt`. No owned model/UI/version change.
+
+Merged-source `--fast` is terminal exit 0: compile 136s, Maps regenerated,
+Stale 0 firm/220 soft. Its tree report lists the expected uncommitted main
+merge (780 changes, 737 generated); no unresolved entries or unstaged source
+changes. New strict below-80% guard admits Maven at 78.8912%, Maps at 78.5362%,
+Stale at 77.3957%, retaining the preceding refused 80.7884% reading. No new
+JVM above the new threshold in this call. Receipts are
+`target/ht1-h/merge248-fast.log`, `.exit`, `-commits.txt`, `-compile.txt`,
+`merge248-maps.txt` and `merge248-stale.txt`; source ba0ade8bd plus main73ec.
+Controller Bash 1107630, timeout 1107655, Maven 1107817, Maps 1109000 and
+Stale 1109210 are terminal historical IDs (tool session59600 ended 0).
+Commit resolved merge/indexes together, then recompute the committed pick;
+no precommit transient ALL is used. No ensemble, version or dry run.
 
 ### HO1 / interface main integration — 0.9.247
 
