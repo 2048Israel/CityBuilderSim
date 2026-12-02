@@ -167,6 +167,20 @@ housing graph traversal agrees in that default block. This establishes the
 owner/default boundary, but not yet the upstream cash first cause; HCT1-owner
 prepares the final-model boundary trace before any queued disposition.
 
+Final clearing timing (candidate `9e919e9a1`, merged main at `52f5faeb8`):
+the identical saved inputs, compiled probe and JVM limits take 138.048400 ms
+for 216 measured clears, median 24-clear round 11.730100 ms, **0.488754 ms per
+clear** (range 9.769200–30.418700 ms), against main's 0.853183 ms. The saved
+inputs remain unchanged and their SHA-256 agrees. Launcher PID 49752 admitted
+at 78.71% committed and exited 0. Logs are
+`hct1-trace/target/HCT1-perf-final.{out,err}.txt`; only clearing is timed.
+
+After merging main `73ec4f53b` (UX11, 0.9.248), `--fast` is green: compile
+132 seconds, regenerated maps, Stale zero firm findings (220 soft). Parent
+PowerShell PID 25920/Bash 1104053 admitted at 77.60% committed and finished;
+`target/HCT1-fast-final.txt`. The selected set remains 19/292, not ALL; there
+is no dry run owed for that pick. Ensemble awaits the required stranger's SHIP.
+
 ## For the manual
 
 A reform changes the money unit only. Households keep the same priority for
