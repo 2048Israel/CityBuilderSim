@@ -986,8 +986,8 @@ public class Inbox {
     private static List<String> crimeBody(Game game) {
         Crime crime = game.getCrime();
         List<String> lines = new ArrayList<>();
-        boolean high = crime.getRateVsCanada() >= 1.5;
-        boolean unheld = crime.getNotHeld() >= 1;
+        boolean high = crime.getRateVsCanada() >= CityNeeds.CRIME_RED;
+        boolean unheld = crime.getNotHeld() >= CityNeeds.CELLS_YELLOW;
         if (!high && !unheld) return lines;
 
         if (high) {

@@ -1,6 +1,7 @@
 package ham.citybuildersim;
 
 import com.google.gson.JsonElement;
+import ham.citybuildersim.ui.Money;
 import ham.citybuildersim.ui.OpeningBench;
 import ham.citybuildersim.ui.SteadyBench;
 import javafx.scene.input.KeyCode;
@@ -42,6 +43,11 @@ import java.util.concurrent.Callable;
  *
  *   6. A CITY STARTED WITH PROMISES SAVES BEFORE THE FIRST PRESS and plays on from the save to the bit (SaveFileCheck's
  *      two cities side by side, HBS1), as it does from the promises set any other way.
+ *
+ *   8. BEFORE THE FIRST MONTH (EIF1) nobody lives here and no wage is paid, and its cards say so: EI's insured maximum is
+ *      the one today's unskilled wage makes it, never "$0 a month"; a card whose figures come off the wages says there is no
+ *      payroll, the pension that there is no senior, EI that there is no claimant, and the cover is of no pension paid. The
+ *      same words on the Policy tab; from the first month struck each reads the month's own, as it did.
  *
  *   7. IT FITS AND HOLDS STILL at 1,536 x 864 and 1,920 x 1,080: the panel inside the window, the dials' pages whole and
  *      Subsidies scrolling in its place, an unchanged redraw moving and making nothing, the kept draw as one made new,
@@ -98,6 +104,7 @@ public final class OpeningPoliciesCheck {
         skip();
         lastCity();
         saved();
+        beforeTheFirstMonth();
         stillAndFits();
     }
 
@@ -305,6 +312,91 @@ public final class OpeningPoliciesCheck {
         b.press("Start the city");
         check("started untouched, the new city promises nothing", nothingPromised(g) && g.getDecisions().size() == 0);
         b.close();
+    }
+
+    /* ----- 8 ----- */
+
+    /** Whether a card's words hold one that starts with this. */
+    static boolean says(List<String> card, String starts) { return card.stream().anyMatch(w -> w.startsWith(starts)); }
+
+    /** The words of a founded city's card that stand on a figure no month may have struck, on the popup or on the Policy tab. */
+    static void standsOn(String where, OpeningBench b, Game g, String card) throws Exception {
+        EconomyManager em = g.getEconomyManager();
+        Unemployment u = g.getUnemployment();
+        List<String> w = b.card(card);
+        boolean paid = em.getWageBill() > 0;
+        switch (card) {
+            case "WHAT WORKERS PAY IN", "WHAT WORKERS PAY FOR EI" -> check(where + ", " + card + ": its figures stand against " + (paid ? "last month's payroll" : "no payroll, and it says so"),
+                    says(w, "Against last month's payroll.") == paid && says(w, OpeningBench.noPayroll()) == !paid, w.toString());
+            case "WHAT SENIORS RECEIVE" -> check(where + ", " + card + ": against " + (em.getSeniors() > 0 ? "today's seniors" : "no senior, and it says so"),
+                    says(w, "Against today's number of seniors.") == em.getSeniors() > 0 && says(w, "No senior lives here yet") == !(em.getSeniors() > 0), w.toString());
+            case "WHAT EI REPLACES" -> {
+                boolean struck = u.getInsuredCap() > 0;
+                double cap = struck ? u.getInsuredCap() : Unemployment.insuredCapAt(g.getUnskilledWage());
+                String line = "Of the wage a claimant lost, up to the insured maximum of " + Money.moneyFull(cap) + " a month" + (struck ? "." : " at today's unskilled wage.");
+                check(where + ", " + card + ": \"" + line + "\"", cap > 0 && w.contains(line), w.toString());
+                check(where + ", " + card + ": against " + (u.onEi() > 0 ? "today's claimants" : "no claimant, and it says so"),
+                        says(w, "Against today's claimants.") == u.onEi() > 0 && says(w, "Nobody is on EI") == !(u.onEi() > 0), w.toString());
+            }
+            default -> { }
+        }
+        if (card.equals("WHAT WORKERS PAY IN")) {
+            boolean drawn = em.pensionsPaidUnder(policy(g)) > 0;
+            check(where + ", " + card + ": \"Covered\" is " + (drawn ? "a share" : "of no pension paid, not 100%"), w.contains("no pension paid") == !drawn && (drawn || !w.contains("100%")), w.toString());
+            double[] bars = b.covered();
+            check(where + ", " + card + ": ...and its bars are " + (drawn ? "drawn to it" : "empty"), bars != null && (drawn ? bars[0] == PolicyPreview.pensionCoverageUnder(g, policy(g)) : bars[0] == 0 && bars[1] == 0),
+                    java.util.Arrays.toString(bars));
+        }
+    }
+
+    static void beforeTheFirstMonth() throws Exception {
+        out.println("--- 8. before the first month ---");
+        for (boolean unfitted : new boolean[] {false, true}) {
+            String city = unfitted ? "the 1900 city" : "the city";
+            Game g = game(unfitted ? "first1900" : "first");
+            OpeningBench b = bench(g, 1920, 1080);
+            found(b, Founding.defaults().withUnfitted(unfitted));
+            EconomyManager em = g.getEconomyManager();
+            Unemployment u = g.getUnemployment();
+            check("fixture: " + city + " has no month behind it, nobody in it, no wage paid and no insured maximum struck", g.getMonth() == Game.FOUNDING_MONTH && em.getWageBill() == 0
+                    && em.getSeniors() == 0 && u.onEi() == 0 && u.getInsuredCap() == 0 && g.getUnskilledWage() > 0);
+            for (Dial d : DIALS) {
+                b.press(d.page());
+                standsOn(city + " on the opening policies", b, g, d.card());
+            }
+            b.press("Skip");
+            for (Dial d : DIALS) {
+                b.promises(d.page());
+                standsOn(city + " on the Policy tab", b, g, d.card());
+            }
+            b.promises("Out of work");
+            check(city + " on the Policy tab: EI's cover card is insured to the same figure, at today's unskilled wage", b.says("Insured to, at today's unskilled wage")
+                    && b.says(Money.moneyFull(Unemployment.insuredCapAt(g.getUnskilledWage())) + " a month"));
+            b.promises("Health");
+            check(city + " on the Policy tab: the health premium's card says there is no payroll either", b.says(OpeningBench.noPayroll()) && !b.says("Against this month's payroll."));
+            // ...with a pension promised and a contribution, months on: each card turns to the month's own figure in the month that strikes it.
+            policy(g).setContributionRate(.0595);
+            policy(g).setPensionReplacement(.45);
+            policy(g).setEiBenefitRate(Unemployment.DEFAULT_BENEFIT_RATE);
+            boolean noWage = false, wage = false, pension = false;
+            for (int m = 0; m < 6; m++) {
+                quietly(() -> { b.month(); return null; });
+                check(city + ", month " + g.getMonth() + ": the month's insured maximum is the rule's at its unskilled wage", u.getInsuredCap() > 0
+                        && Math.abs(u.getInsuredCap() / Unemployment.insuredCapAt(g.getUnskilledWage()) - 1) < 1e-9, u.getInsuredCap() + " " + Unemployment.insuredCapAt(g.getUnskilledWage()));
+                noWage |= em.getWageBill() <= 0;
+                wage |= em.getWageBill() > 0;
+                pension |= em.pensionsPaidUnder(policy(g)) > 0;
+                for (Dial d : DIALS) {
+                    b.promises(d.page());
+                    standsOn(city + ", month " + g.getMonth(), b, g, d.card());
+                }
+                b.promises("Health");
+                check(city + ", month " + g.getMonth() + ": the health premium's card, against " + (em.getWageBill() > 0 ? "this month's payroll" : "none"),
+                        b.says(OpeningBench.noPayroll()) == !(em.getWageBill() > 0) && b.says("Against this month's payroll.") == em.getWageBill() > 0);
+            }
+            check("fixture: " + city + "'s months had one with no wage paid, one with a payroll and one with a pension to pay", noWage && wage && pension);
+            b.close();
+        }
     }
 
     /* ----- 6 ----- */

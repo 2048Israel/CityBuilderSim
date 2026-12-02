@@ -5630,6 +5630,33 @@ final class PolicyScreen {
                 Kept.scope("pension", () -> pensionDialCard(em, policy, bal))));
     }
 
+    /**
+     * What a card's figures off the wages stand against, as its caption (EIF1): last month's payroll, and while none has run
+     * that there is none - a city before its first month, on the opening policies (ui/OpeningPolicies) and here, counted
+     * them against a payroll of $0 and said nothing of it.
+     */
+    String payrollBasis(EconomyManager em, String payroll) {
+        return em.getWageBill() > 0 ? "Against " + payroll + " payroll." : NO_PAYROLL;
+    }
+
+    /** payrollBasis() with no wage paid. */
+    static final String NO_PAYROLL = "No wage is paid here yet, so there is no payroll to count these on.";
+
+    /** What the seniors' figures stand against (EIF1): those who live here, and with none that there are none. */
+    static String seniorsBasis(EconomyManager em) {
+        return em.getSeniors() > 0 ? "Against today's number of seniors." : "No senior lives here yet, so there is no pension to pay.";
+    }
+
+    /** What EI's figures stand against (EIF1): the claimants as they stand, and with none that there are none. */
+    static String claimantsBasis(Unemployment u) {
+        return u.onEi() > 0 ? "Against today's claimants." : "Nobody is on EI, so there is nothing to pay.";
+    }
+
+    /** The insured maximum (EIF1): the month's own, and before the first month has struck one what today's unskilled wage makes it. */
+    double insuredMaximum(Unemployment u) {
+        return u.getInsuredCap() > 0 ? u.getInsuredCap() : Unemployment.insuredCapAt(ui.game.getUnskilledWage());
+    }
+
     /** WHAT WORKERS PAY IN (P-4): the contribution, its own Apply; collected, covered, out of the treasury and a payslip before and after (M3: struck on the wage bill, so a dial at nothing previews something - B9). */
     VBox contributionCard(EconomyManager em, TaxPolicy policy) {
         double contribution = policy.getContributionRate();
@@ -5640,7 +5667,7 @@ final class PolicyScreen {
                 "Off every wage in the city, before the worker sees it - the pension contribution, charged on the same "
                 + "payroll as the wage tax and the two premiums.", pct2(contribution) + " of every wage",
                 "Off every wage in the city, before the worker sees it.", null, ladder, want, effects,
-                "Against last month's payroll.", "Against last month's payroll, which is the base it is charged on. " + CAVEAT,
+                payrollBasis(em, "last month's"), (em.getWageBill() > 0 ? "Against last month's payroll, which is the base it is charged on. " : NO_PAYROLL + " ") + CAVEAT,
                 applyFoot("contrib", "Set contributions to " + pct2(want), () -> policy.setContributionRate(want))), 380, true);
     }
 
@@ -5648,13 +5675,16 @@ final class PolicyScreen {
     DoubleFunction<List<Effect>> contributionEffects(TaxPolicy policy) {
         EconomyManager em = ui.game.getEconomyManager();
         double contribution = policy.getContributionRate();
+        // EIF1: with no pension paid there is nothing to cover, as the cover card beside it says; the model's share is a whole one then ("Covered 100%" of nothing),
+        // so its words say so and its bars stand empty.
+        boolean drawn = em.pensionsPaidUnder(policy) > 0;
         return v -> {
             TaxPolicy after = with("contrib", v);
             return List.of(
                     Effect.of("Collected a month", em.contributionsAt(contribution), em.contributionsAt(v), PolicyScreen::amount)
                             .delta(PolicyScreen::moneyMove),
-                    Effect.of("Covered", PolicyPreview.pensionCoverageUnder(ui.game, policy),
-                            PolicyPreview.pensionCoverageUnder(ui.game, after), PolicyScreen::pct0).scale(1),
+                    Effect.of("Covered", drawn ? PolicyPreview.pensionCoverageUnder(ui.game, policy) : 0,
+                            drawn ? PolicyPreview.pensionCoverageUnder(ui.game, after) : 0, drawn ? PolicyScreen::pct0 : x -> "no pension paid").scale(1),
                     Effect.of("Out of the treasury, a month", PolicyPreview.pensionGapUnder(ui.game, policy),
                             PolicyPreview.pensionGapUnder(ui.game, after), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
                     Effect.of("A payslip loses, at the wage rate", policy.payslipShare(null), after.payslipShare(null), Money::pct2)
@@ -5679,7 +5709,7 @@ final class PolicyScreen {
                 + " model has filed and not yet answered.",
                 pct0(replacement) + " of the founding unskilled wage",
                 "Of the founding unskilled wage, paid flat to every senior in the city.", null, ladder, want, effects,
-                "Against today's number of seniors.", "Against today's number of seniors. " + CAVEAT,
+                seniorsBasis(em), seniorsBasis(em) + " " + CAVEAT,
                 applyFoot("pension", "Set the pension to " + pct0(want), () -> policy.setPensionReplacement(want))), 380, true);
     }
 
@@ -5748,7 +5778,7 @@ final class PolicyScreen {
                 bulletBar(collected, paid, Palette.MONEY, 0, "premiums " + money(collected) + " against EI paid "
                         + money(paid) + " (the tick)"),
                 cardLine(people(u.onEi()) + " on EI", "12 months a claim", null),
-                cardLine("Insured to", moneyFull(u.getInsuredCap()) + " a month", null),
+                cardLine(u.getInsuredCap() > 0 ? "Insured to" : "Insured to, at today's unskilled wage", moneyFull(insuredMaximum(u)) + " a month", null),
                 cardLine("EI past its premiums, a month", money(p.eiPastPremiums()), null),
                 cardLine("Grants to " + people(students) + " students", money(p.grants()), null),
                 doorPill("A student is granted " + grantWords(policy.getGrantBasis(), policy.getGrantAmount(),
@@ -5884,7 +5914,7 @@ final class PolicyScreen {
         return dialCard(new DialCard(Icons.COIN, Palette.MONEY, "WHAT WORKERS PAY FOR EI",
                 "Off every wage in the city, beside the pension contribution.", pct2(premium) + " of every wage",
                 "Off every wage in the city, beside the pension contribution.", null, ladder, want, effects,
-                "Against last month's payroll.", "Against last month's payroll. " + CAVEAT,
+                payrollBasis(em, "last month's"), payrollBasis(em, "last month's") + " " + CAVEAT,
                 applyFoot("eiPremium", "Set the EI premium to " + pct2(want), () -> policy.setEiPremiumRate(want))), 380, true);
     }
 
@@ -5904,12 +5934,13 @@ final class PolicyScreen {
         Ladder ladder = ownLadder("eiBenefit", benefit, 0, TaxPolicy.MAX_EI_BENEFIT, .01, PolicyScreen::pct0);
         double want = staged("eiBenefit", benefit);
         DoubleFunction<List<Effect>> effects = eiBenefitEffects(policy);
-        String status = "Of the wage a claimant lost, up to the insured maximum of " + moneyFull(u.getInsuredCap()) + " a month.";
+        String status = "Of the wage a claimant lost, up to the insured maximum of " + moneyFull(insuredMaximum(u)) + " a month"
+                + (u.getInsuredCap() > 0 ? "." : " at today's unskilled wage.");
         return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "WHAT EI REPLACES",
                 status + " The bill is struck on the claimants as they stand - every cohort's insured wage, capped, at the "
                 + "rate - which is what the treasury pays at the top of next month.",
                 pct0(benefit) + " of the wage they lost, for twelve months", status, null, ladder, want, effects,
-                "Against today's claimants.", "Against today's claimants. " + CAVEAT,
+                claimantsBasis(u), claimantsBasis(u) + " " + CAVEAT,
                 applyFoot("eiBenefit", "Set EI to " + pct0(want), () -> policy.setEiBenefitRate(want))), 380, true);
     }
 
@@ -6106,9 +6137,9 @@ final class PolicyScreen {
                 + "nothing balances it: a shortfall is the treasury's and so is a surplus.";
         return dialCard(new DialCard(Icons.COIN, Palette.MONEY, "WHAT EVERY WAGE PAYS", status,
                 pct2(premium) + " of every wage", firstWords(status), null, ladder, want, effects,
-                "Against this month's payroll.", (gross > 0 && wages > 0
+                payrollBasis(em, "this month's"), (gross > 0 && wages > 0
                         ? String.format("Against this month's payroll. The whole cost is %.2f%% of it.", gross / wages * 100)
-                        : "Against this month's payroll.") + " " + CAVEAT,
+                        : payrollBasis(em, "this month's")) + " " + CAVEAT,
                 applyFoot("healthPremium", "Set the health premium to " + pct2(want), () -> policy.setHealthPremiumRate(want))),
                 380, true);
     }
