@@ -698,6 +698,8 @@ public class PanelPagesCheck {
         check("ladder: every stage is served, so it does not say it is held up", !b.says("held up by"));
         b.wide();
         check("ladder wide: nor does the wide page", !b.says("held up by") && !b.says("the narrowest stage"));
+        check("ladder wide: ...and its table marks no stage, the narrowest neither (amber whatever it served, until UX17)", ladderTone(ed.basicBottleneck()).contains(Palette.TEXT_BODY),
+                ladderTone(ed.basicBottleneck()));
         b.frame.key(KeyCode.ESCAPE);
 
         // A course where nobody would come: the sentence first, and no build button beside "teaches nobody".
@@ -756,6 +758,9 @@ public class PanelPagesCheck {
         check("ladder: ...and so does the page's heading", b.says(held), b.words().toString());
         b.wide();
         check("ladder wide: ...and the wide page", b.says(held));
+        CityNeeds.Served stageMet = CityNeeds.verdict(CityNeeds.Kind.BASIC_SCHOOLS, CareType.NONE, ed.getCoverage(ed.basicBottleneck()));
+        check("ladder wide: ...and its table has the narrowest stage in its verdict's colour, the schools' circle's (" + stageMet + ")", stageMet.level() == 2
+                && ladderTone(ed.basicBottleneck()).contains(toneOf(stageMet.level())) && rowOf(CityNeeds.Kind.BASIC_SCHOOLS).verdictLevel() == stageMet.level(), ladderTone(ed.basicBottleneck()));
         b.frame.key(KeyCode.ESCAPE);
     }
 
@@ -787,6 +792,24 @@ public class PanelPagesCheck {
         for (String w : b.words()) if (w.contains("Roads") || w.contains("The road") || w.contains("roads' upkeep") || w.equals("ROADS")) return false;
         return b.figureWords().stream().noneMatch(w -> w.equals("ROADS"));
     }
+
+    /** NEEDS YOU's row of a kind (null: none this month). */
+    static CityNeeds.Need rowOf(CityNeeds.Kind kind) throws Exception {
+        for (CityNeeds.Need n : needs()) if (n.kind() == kind) return n;
+        return null;
+    }
+
+    /** The style of a stage's name in the wide ladder page's table, which a fold holds: opened for the reading and shut again. */
+    static String ladderTone(EducationType stage) throws Exception {
+        String fold = "the ladder as a table, and the diplomas since the founding";
+        b.pressRow("details ▸  " + fold);
+        List<String> styles = b.stylesOf(stage.getLabel());
+        b.pressRow("details ▾  " + fold);
+        return styles.isEmpty() ? "none" : styles.get(styles.size() - 1);
+    }
+
+    /** The one verdict's colour on a page: Build's, the sidebar's and the alert's (UX17). */
+    static String toneOf(int level) { return level >= 2 ? Palette.BAD : level == 1 ? Palette.WARN : Palette.GOOD; }
 
     static void utilities() throws Exception {
         out.println("--- 7. Services > Utilities ---");
@@ -837,8 +860,14 @@ public class PanelPagesCheck {
         for (CityNeeds.Need n : needs()) if (n.kind() == CityNeeds.Kind.POWER) powerRow = n;
         check("fixture: the dispatch left load unserved, and the month delivered " + CityNeeds.servedPct(uh.getEnergyRatio()) + " of what was asked",
                 uh.getUnservedKwh() > 0 && uh.getEnergyRatio() < 1 && powerRow != null);
-        double peak = powerRow.met().share(), ring = Math.min(peak, uh.getEnergyRatio());
+        // UX17: the row's own verdict is that smaller share, which the sidebar's circle and the alert's mark read with the page; the peak is its pair's.
+        double peak = CityNeeds.servedShare(powerRow.a(), powerRow.b()), ring = Math.min(peak, uh.getEnergyRatio());
         PanelBench.Power p = b.power();
+        check("fixture: the peak hour's share is another than the month's", Math.abs(peak - uh.getEnergyRatio()) > .05, peak + " " + uh.getEnergyRatio());
+        check("the POWER row's verdict is the smaller of the two, red under half of it, and the Utilities page's ring, dot and the sidebar's circle are its colour (" + powerRow.met() + ")",
+                Math.abs(powerRow.met().share() - ring) < 1e-9 && powerRow.verdictLevel() == 2
+                        && p.tone().equals(Palette.BAD) && b.areaLevel("Utilities") == 2 && p.figure().equals(powerRow.met().figure())
+                        && CityNeeds.ring(CityNeeds.Circle.POWER, powerRow, CityNeeds.PLAIN).met().equals(powerRow.met()), p + " dot " + b.areaLevel("Utilities"));
         check("the ring is the smaller of the peak hour's share and the share delivered (" + CityNeeds.servedPct(ring) + ")", p.left() && p.figure().equals(CityNeeds.servedPct(ring)), p.toString());
         check("...its words never say \"enough\", and name the share delivered once", !p.words().contains("enough") && !p.note().contains("enough")
                 && p.words().contains(CityNeeds.servedPct(uh.getEnergyRatio()) + " of the month's load delivered") && !p.tone().equals(Palette.GOOD), p.toString());
@@ -885,6 +914,12 @@ public class PanelPagesCheck {
         check("fixture: somebody was caught and not held, to the whole person (" + crime.getNotHeld() + ")", held > 0);
         check("caught and not held is the warning tone, and the Safety dot is not green for it", prison.tone().equals(held >= 2 ? bad : warn)
                 && b.areaLevel("Safety") >= Math.max(held, CityNeeds.crimeLevel(vs)), prison.toString());
+        // UX17: the page's figures, its dot and the sidebar's circle are the rows' one verdict, between Canada's rate and the list's line too.
+        CityNeeds.Need crimeRow = rowOf(CityNeeds.Kind.CRIME), cellsRow = rowOf(CityNeeds.Kind.CELLS), safetyRow = CityNeeds.least(needs(), n -> n.go() == CityNeeds.Go.SAFETY);
+        check("the page's crime and cells are the rows' verdicts (" + crimeRow.verdictLevel() + ", " + cellsRow.verdictLevel() + "; listed at " + crimeRow.level() + ", " + cellsRow.level()
+                        + "), and the Safety dot and the sidebar's circle the worse of them", crimeFigure.tone().equals(toneOf(crimeRow.verdictLevel())) && prison.tone().equals(toneOf(cellsRow.verdictLevel()))
+                && b.areaLevel("Safety") == safetyRow.verdictLevel() && CityNeeds.ring(CityNeeds.Circle.SAFETY, safetyRow, CityNeeds.PLAIN).met().level() == b.areaLevel("Safety"),
+                crimeFigure + " " + prison + " dot " + b.areaLevel("Safety") + " circle " + safetyRow.met());
         b.open(S_OVERVIEW);
         PanelBench.Ring ours = b.buildRing(BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE)), drawn = b.ringOf("Police");
         check("overview: the Police ring is one reading, Build's own: its figure, its arc and its colour (" + ours + ")", drawn != null && drawn.figure().equals(ours.figure())
@@ -1180,6 +1215,17 @@ public class PanelPagesCheck {
         b.frame.redraw();
     }
 
+    /** A figure of the month's haulage, read (NaN) or set, as the month strikes it. */
+    static double haulField(String name, double to) throws Exception {
+        java.lang.reflect.Field f = ham.citybuildersim.sectors.Haulage.class.getDeclaredField(name);
+        f.setAccessible(true);
+        return FollowBench.fx(() -> {
+            ham.citybuildersim.sectors.Haulage h = g.getSectors().freight().haulage();
+            if (!Double.isNaN(to)) f.setDouble(h, to);
+            return f.getDouble(h);
+        });
+    }
+
     static void freightAndPorts() throws Exception {
         out.println("--- 10. Infrastructure > Freight, Ports ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
@@ -1238,6 +1284,31 @@ public class PanelPagesCheck {
                 if (wide) b.frame.key(KeyCode.ESCAPE);
             }
         }
+
+        // UX17: HAULAGE short is the Freight circle's verdict, amber at least; the chip and the share were amber beside a red circle.
+        ham.citybuildersim.sectors.Haulage haulier = rail.haulage();
+        double[] was = {haulField("need", Double.NaN), haulField("share", Double.NaN), haulField("horseShare", Double.NaN)};
+        haulField("need", Math.max(was[0], 50_000));
+        haulField("horseShare", 0);
+        java.util.Set<Integer> freightLevels = new java.util.HashSet<>();
+        for (double share : new double[] {.95, .7, .3, 0}) {
+            haulField("share", share);
+            b.frame.redraw();
+            CityNeeds.Need carried = CityNeeds.freight(g);
+            freightLevels.add(carried.verdictLevel());
+            b.openDivision("Haulage");
+            FreightView.HaulagePage page = FreightView.of(g).haulage();
+            String reach = "its trucks reach " + percent(page.share()) + " of the city leg", shortBy = String.format("%,.1f trucks short", page.shortBy());
+            check("fixture: the trucks reach " + percent(share) + " of the city leg, " + shortBy, Math.abs(haulier.getShare() - share) < 1e-9 && page.shortBy() > 0);
+            check("haulage at " + percent(share) + ": the share and the trucks short are the Freight circle's colour (level " + carried.verdictLevel() + ")",
+                    String.valueOf(b.styleOf(reach)).contains(toneOf(carried.verdictLevel())) && String.valueOf(b.styleOf(shortBy)).contains(toneOf(carried.verdictLevel())),
+                    b.styleOf(reach) + " / " + b.styleOf(shortBy));
+        }
+        check("fixture: the Freight circle was amber and red", freightLevels.equals(java.util.Set.of(1, 2)), freightLevels.toString());
+        haulField("need", was[0]);
+        haulField("share", was[1]);
+        haulField("horseShare", was[2]);
+        b.frame.redraw();
 
         // PORTS with no terminal: one line, no berth rows, no table, the build button.
         check("fixture: no sea terminal stands", FreightView.of(g).ports().berths() <= 0);
@@ -2207,9 +2278,25 @@ public class PanelPagesCheck {
         check("land: with no ground free the figure is bad and the alarm is a sentence", b.figureStyle(LandManager.areaWords(land.getAvailableSqFt())) != null
                 && b.figureStyle(LandManager.areaWords(land.getAvailableSqFt())).contains(bad) && b.says("No ground is free"), b.figureWords().toString());
         check("...and it stands above the pay toggle", b.downPage("No ground is free") >= 0 && b.downPage("No ground is free") < b.downPage("From the vault"));
+        check("land: the alarm is the ground's own verdict, red, as its circle and the Land alert are", landAlarm().contains(bad) && reading(Alerts.Kind.LAND).bad()
+                && CityNeeds.ground(g, CityNeeds.PLAIN).verdictLevel() == 2, landAlarm());
         List<String> waiting = b.waiting();
         for (String who : waiting) check("land: " + who + " waits for ground and the alarm names it", b.says(who));
         if (waiting.isEmpty()) check("land: nobody waits, and the alarm names nobody", !b.says("Waiting for room"));
+
+        // UX17: a sector waiting while ground is free and its circle green: the alarm, the figure, the row and the card are amber, as the Land alert is; they were red beside both.
+        land.release(10 * CityNeeds.GROUND_YELLOW);
+        String waiter = waits(true);
+        CityNeeds.Need clear = CityNeeds.ground(g, CityNeeds.PLAIN);
+        Alerts.Reading mark = reading(Alerts.Kind.LAND);
+        check("fixture: ground is free, the Land circle is green and " + waiter + " waits: the Land alert is open and amber", clear.verdictLevel() == 0 && b.waiting().contains(waiter)
+                && mark.holds() && !mark.bad(), clear.reading() + " " + mark);
+        b.open("land");
+        check("land: the alarm that it waits is amber, as its mark is", landAlarm().contains(Palette.WARN), landAlarm());
+        check("land: ...and the figure that counts it, its row and its card's mark", valueOf("WAITING ON GROUND").contains(Palette.WARN)
+                && String.valueOf(b.styleOf(waiter + "  ›")).contains(Palette.WARN), valueOf("WAITING ON GROUND") + " " + b.styleOf(waiter + "  ›"));
+        waits(false);
+        land.allocate(10 * CityNeeds.GROUND_YELLOW);
     }
 
     /** How many build buttons a page shows wide, in the head and in its cards; the page is left folded back to the panel. */
@@ -2220,6 +2307,38 @@ public class PanelPagesCheck {
         int n = b.buildButtons().size();
         b.frame.key(KeyCode.ESCAPE);
         return n;
+    }
+
+    /** The Alerts model's reading of a kind now, or null. */
+    static Alerts.Reading reading(Alerts.Kind kind) throws Exception {
+        return FollowBench.fx(() -> {
+            for (Alerts.Reading r : Alerts.measure(g)) if (r.kind() == kind) return r;
+            return null;
+        });
+    }
+
+    /** The style of the Land office's alarm sentence, or "none". */
+    static String landAlarm() throws Exception {
+        for (String w : b.words()) if (w.startsWith("No ground is free") || w.startsWith("Waiting for room")) return String.valueOf(b.styleOf(w));
+        return "none";
+    }
+
+    /** The style of a figures cell's figure, or "none". */
+    static String valueOf(String cell) throws Exception { return String.valueOf(b.valueStyle(cell)); }
+
+    /** The landlords are put on the month's list of who waits for ground (Game.getLandBlockedSectors(), which a month's plans fill), or the list is emptied, and the inbox takes the month: the name it is said by. */
+    static String waits(boolean on) throws Exception {
+        java.lang.reflect.Field f = Game.class.getDeclaredField("landBlockedSectors");
+        f.setAccessible(true);
+        FollowBench.fx(() -> {
+            @SuppressWarnings("unchecked") java.util.Set<String> blocked = (java.util.Set<String>) f.get(g);
+            blocked.clear();
+            if (on) blocked.add(Sectors.REAL_ESTATE);
+            g.getInbox().takeMonth(g);
+            return null;
+        });
+        b.frame.redraw();
+        return on ? b.waiting().get(0) : "";
     }
 
     /** Whether the Alerts model holds this kind of alert now. */

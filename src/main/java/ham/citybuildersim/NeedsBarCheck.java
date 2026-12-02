@@ -27,7 +27,9 @@ import java.util.Set;
  *      said only of a whole ring, "short" only of an open one, "tight" of neither green nor red; the colour the verdict's.
  *
  *   2. A CIRCLE SAYS ITS STATE: its figure carries the word while it is not enough, never reads 100% or more under an
- *      open ring nor under 100% inside a whole one, and its hover opens with the circle's word.
+ *      open ring nor under 100% inside a whole one, and its hover opens with the circle's word. Both with a building on
+ *      site, which eases the list to amber and changes neither the colour nor the figure; crime above Canada's and a caught
+ *      person not held are amber before the list names them; power that left load unserved reads the share delivered (UX17).
  *
  *   3. ONE NEED SPEAKS FOR A CIRCLE: the worst verdict, of equals the least met, of those the first in order.
  *
@@ -78,6 +80,7 @@ public class NeedsBarCheck {
         try {
             theVerdicts();
             theCircles();
+            theUnlisted();
             theLeast();
             String cannot = FrameBench.startJavaFx();
             if (cannot != null) out.println("NeedsBarCheck: the window's sections skipped, JavaFX cannot start here (" + cannot + ")");
@@ -166,6 +169,9 @@ public class NeedsBarCheck {
         return all;
     }
 
+    /** The same row with a building on site that eases the list one step, red to amber, as CityNeeds.onTheWay() does. */
+    static CityNeeds.Need onSite(CityNeeds.Need n) { return n.withOnSite(" · 1 on the way", 1, 3, Math.min(n.level(), 1)); }
+
     /* ----------------------------- 1. every kind's verdict ----------------------------- */
 
     /** What is wrong with a verdict, or null. */
@@ -181,9 +187,9 @@ public class NeedsBarCheck {
         if (m.words().contains(CityNeeds.SERVED) && m.arc() < 1) return "\"" + m.words() + "\" over an arc of " + m.arc();
         if (m.words().contains(CityNeeds.SHORT) != (m.level() > 0 && m.share() < 1)) return "\"" + m.words() + "\" at " + m.share();
         if (n.verdictLevel() != m.level()) return "the row's colour " + n.verdictLevel() + " over the ring's " + m.level();
-        // Listed by NEEDS YOU is never green, and off its list never red.
+        // Listed by NEEDS YOU is never green, and off its list never red - but for a month that left load unserved, which the list's load does not read (UX17).
         if (n.level() > 0 && m.level() == 0) return "green and listed";
-        if (n.level() == 0 && m.level() == 2) return "red and not listed";
+        if (n.level() == 0 && m.level() == 2 && !(n.delivered() < 1)) return "red and not listed";
         return null;
     }
 
@@ -198,11 +204,43 @@ public class NeedsBarCheck {
                 words.add(n.met().word());
             }
             check(s + ": its ring, colour and word agree at every share (" + words + ")", bad == null, bad == null ? "" : bad);
-            // Tight is a thin margin over the whole of it, which the networks and the road ask for; the rest are short or met.
-            boolean tight = switch (s.kind()) { case POWER, WATER, ROADS -> true; default -> false; };
+            // Tight is a thin margin over the whole of it, which the networks and the road ask for, and crime between Canada's rate and the list's line (UX17); the rest are short or met.
+            boolean tight = switch (s.kind()) { case POWER, WATER, ROADS, CRIME -> true; default -> false; };
             check("..." + s + ": the sweep reaches short and met" + (tight ? ", and tight between them" : ""),
                     words.contains(CityNeeds.SHORT) && words.contains(CityNeeds.ENOUGH) && (!tight || words.contains(CityNeeds.TIGHT)));
+            // A building on site eases the list, red to amber (CityNeeds.onTheWay()), and changes nothing the ring says (UX17).
+            String eased = null;
+            int reds = 0;
+            for (CityNeeds.Need n : sweep(s)) {
+                CityNeeds.Need site = onSite(n);
+                String w = wrong(site);
+                if (w == null && !site.met().equals(n.met())) w = n.met() + " and with one on site " + site.met();
+                CityNeeds.Circle c = circleOf(n);
+                if (w == null && c != null && !CityNeeds.ring(c, site, CityNeeds.PLAIN).figure().equals(CityNeeds.ring(c, n, CityNeeds.PLAIN).figure())) w = "another figure with one on site";
+                if (w != null && eased == null) eased = w + " (value " + n.value() + ")";
+                if (n.verdictLevel() == 2 && site.level() == 1) reds++;
+            }
+            check("..." + s + ": with a building on site its ring, colour, word and figure are the same at every share (" + reds + " reds the list eased)", eased == null, eased == null ? "" : eased);
         }
+        String unserved = null;
+        int least = 0, peak = 0;
+        for (int k = 0; k <= 600; k++) for (double sent : new double[] {1, .995, .96, .8, .4, 0}) {
+            CityNeeds.Need n = at(CityNeeds.Kind.POWER, CareType.NONE, k / 200.0), month = n.withDelivered(sent);
+            CityNeeds.Served m = month.met();
+            String w = wrong(month);
+            double share = Math.min(n.met().share(), sent < 1 ? sent : Double.MAX_VALUE);
+            if (w == null && Math.abs(m.share() - share) > 1e-9) w = "a share of " + m.share() + " for " + share;
+            if (w == null && sent < 1 && m.level() < n.met().level()) w = "a better colour than the peak hour's";
+            if (w == null && sent < 1 && m.enough()) w = "enough";
+            if (w == null && sent == 1 && !month.equals(n)) w = "another row with nothing unserved";
+            boolean said = month.reading().contains(CityNeeds.OF_THE_MONTH);
+            if (w == null && sent < 1 && said != (n.a() > 0 && sent <= n.met().share())) w = "its reading \"" + month.reading() + "\"";
+            if (w != null && unserved == null) unserved = w + " (peak " + k / 200.0 + ", delivered " + sent + ")";
+            if (sent < 1 && m.share() == sent && sent < n.met().share()) least++;
+            if (sent < 1 && n.met().share() < sent) peak++;
+        }
+        check("POWER: its ring is the smaller of the peak hour's share and the share of the month's load delivered, and its reading says which (" + least + " the month's, " + peak + " the peak's)",
+                unserved == null && least > 0 && peak > 0, unserved == null ? "" : unserved);
         String bad = null;
         boolean shortEnd = false, high = false, far = false, healthy = false;
         for (int k = 0; k <= 400; k++) {
@@ -282,6 +320,25 @@ public class NeedsBarCheck {
         check("a circle's ring at 99.6% is open, reads 99% and short",
                 CityNeeds.ring(CityNeeds.Circle.WATER, at(CityNeeds.Kind.WATER, CareType.NONE, .996), CityNeeds.PLAIN).figure().equals("99% · short")
                         && at(CityNeeds.Kind.WATER, CareType.NONE, .996).met().arc() <= CityNeeds.SHORT_ARC);
+    }
+
+    /* ----------------------------- 2b. amber before the list names it (UX17) ----------------------------- */
+
+    static void theUnlisted() {
+        out.println("--- 2b. amber before the list names it ---");
+        for (double vs : new double[] {.5, 1, 1.01, 1.1, 1.19, CityNeeds.CRIME_YELLOW, 1.49, CityNeeds.CRIME_RED, 3}) {
+            CityNeeds.Need n = row(CityNeeds.Kind.CRIME, CityNeeds.Go.SAFETY, CareType.NONE, EducationType.NONE, vs, CityNeeds.CRIME_YELLOW, CityNeeds.CRIME_RED, true, 0, 0);
+            CityNeeds.Ring r = CityNeeds.ring(CityNeeds.Circle.SAFETY, n, CityNeeds.PLAIN);
+            check("crime at " + vs + " times Canada's: the circle's colour is the page's level " + CityNeeds.crimeLevel(vs) + " (listed at " + n.level() + "), and it is \"in hand\" only at 0",
+                    r.met().level() == CityNeeds.crimeLevel(vs) && r.figure().equals("in hand") == (CityNeeds.crimeLevel(vs) == 0), r.figure() + " " + r.met());
+        }
+        for (double left : new double[] {0, .4, .5, .6, .9, 1, 1.4, 12, 24, 25, 60}) {
+            CityNeeds.Need n = row(CityNeeds.Kind.CELLS, CityNeeds.Go.SAFETY, CareType.NONE, EducationType.NONE, left, CityNeeds.CELLS_YELLOW, CityNeeds.CELLS_RED, true, 100 - left, 100);
+            CityNeeds.Ring r = CityNeeds.ring(CityNeeds.Circle.SAFETY, n, CityNeeds.PLAIN);
+            check(left + " caught and not held: the row's colour is the page's level " + CityNeeds.notHeldLevel(left) + " (listed at " + n.level() + "), and it is \"in hand\" only at 0",
+                    r.met().level() == CityNeeds.notHeldLevel(left) && r.figure().equals("in hand") == (CityNeeds.notHeldLevel(left) == 0)
+                            && !r.figure().startsWith("0 "), r.figure() + " " + r.met());
+        }
     }
 
     /* ----------------------------- 3. one need speaks for a circle ----------------------------- */

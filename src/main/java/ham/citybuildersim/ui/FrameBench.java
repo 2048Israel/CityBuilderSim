@@ -740,7 +740,7 @@ public final class FrameBench {
     }
 
     /** The window given the focus, or its focus taken, as its peer tells it. */
-    private void focus(boolean on) {
+    void focus(boolean on) {
         try {
             Class.forName("com.sun.javafx.stage.WindowHelper").getMethod("setFocused", javafx.stage.Window.class, boolean.class).invoke(null, stage, on);
         } catch (ReflectiveOperationException x) {
