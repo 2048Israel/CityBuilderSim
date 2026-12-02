@@ -31,10 +31,10 @@ import java.util.Set;
  *      alone is the scarcity price on the half-blocks the wires leave unserved, so 13% less load is 77% less price when it
  *      brings a block under the wires.
  *
- *   4. FINDING 16 - HOUSEHOLDS MERGE 8% WHEN A BOOM ENDS (the cause found; the mend is a queued batch, HF1: the families keep
- *      their out-of-work adults). The families are built from the adults who WORK, so a laid-off adult leaves the family the
- *      month the job goes and becomes a one-adult household looking for a door: the whole move comes in one month at full pace,
- *      and comes back in one when the jobs do.
+ *   4. FINDING 16 - HOUSEHOLDS MERGED 8% WHEN A BOOM ENDED, MENDED BY HF1 (2026-12-02): the families keep
+ *      their out-of-work adults. On main the families were built from the adults who WORK, so a laid-off adult left the family
+ *      the month the job went and became a one-adult household looking for a door, the whole move in one month at full pace and
+ *      back in one when the jobs came. Now the households and the doors sought move under the re-forming pace both months.
  *
  * Every fixture CAUSES its condition; every figure is read off the model's own getters and constants.
  */
@@ -671,7 +671,7 @@ public class AshbourneCheck {
         assertTrue("...so the price fell by a good deal more than the load did", priceFell > 3 * loadFell && after.energyPrice > 0);
     }
 
-    /* ============== 4. finding 16: households merge when a boom ends ============== */
+    /* ============== 4. finding 16: households merged when a boom ended, mended by HF1 ============== */
 
     static double[] jobs(double unskilled) {
         double[] jobs = new double[PayTier.values().length];
@@ -700,50 +700,72 @@ public class AshbourneCheck {
     /** Adults of the town out of work the months the boom is off: 400 unskilled jobs gone, 16% of the town's 2,500. */
     static final double LAID = 400;
 
+    /*
+     * HF1 (2026-12-02) restates this section to the real law. Main built the families from the adults who WORK, so the fixture's
+     * 16% of the jobs gone took the families -7.75% and the households seeking a door +4.3% in the one month, and +7.72% back when
+     * the jobs returned: a lost job was a household split. A real household whose earner loses work is the household it was:
+     * household formation moves with unemployment over years, through the young forming fewer households of their own (Cleveland
+     * Fed, Economic Commentary 2012-12; FRBSF Economic Letter 2016-05), not in the month a job goes. So the fixture is the game's
+     * month since HF1: the out of work are housed (Game passes them as housedOutOfWork), the families are built from every adult
+     * at home, and only those who live alone, or alone with their children, are a household of the out of work's own; they keep
+     * the door they had. The law: the households the city counts and the households seeking a door move under the re-forming
+     * pace in the month the jobs go and in the month they come back, and nobody is lost.
+     */
     static void section4() {
-        out.println("--- 4. finding 16: a lost job is a household split, at full pace ---");
+        out.println("--- 4. finding 16 mended (HF1): a lost job leaves the household standing ---");
         PopulationCohorts cohorts = HouseholdMemoryCheck.pyramid(600, 1100, 650, 4300, 1000);
         FamilyModel f = new FamilyModel();
         f.rememberHouseholds(true);
-        double[] families = new double[MONTHS + 1], seeking = new double[MONTHS + 1], jobCount = new double[MONTHS + 1];
-        double[] adultsIn = new double[MONTHS + 1], adultsOut = new double[MONTHS + 1];
+        double[] counted = new double[MONTHS + 1], seeking = new double[MONTHS + 1], jobCount = new double[MONTHS + 1];
+        double[] adultsIn = new double[MONTHS + 1], adultsOut = new double[MONTHS + 1], alone = new double[MONTHS + 1];
+        double[] atTable = new double[MONTHS + 1], matrix = new double[MONTHS + 1];
         double people = cohorts.get(AgeBand.ADULT);
         boolean samePeople = true;
         for (int m = 0; m <= MONTHS; m++) {
             double laid = m >= END && m < BACK ? LAID : 0;
             double[] jobs = jobs(1300 - laid);
-            double outside = 300 + laid;
-            f.rebuild(cohorts, jobs, 0, outside, 0);
-            f.setSeekers(outside, 0);
+            double outOfWork = 300 + laid;                           // every one of them housed, as Game's month has them
+            f.rebuild(cohorts, jobs, 0, 0, 0, outOfWork);
+            f.setSeekers(outOfWork, 0);
             samePeople &= cohorts.get(AgeBand.ADULT) == people;
-            families[m] = f.totalHouseholds();
+            counted[m] = f.countedHouseholds();
+            matrix[m] = f.totalHouseholds();
             seeking[m] = f.householdsSeekingDoors();
             jobCount[m] = sum(jobs);
             adultsIn[m] = familyAdults(f);
             adultsOut[m] = f.getOutsideAdults();
+            alone[m] = f.getAloneOutOfWork();
+            atTable[m] = f.getOutOfWorkAtTable();
         }
         for (int m : new int[] {END - 1, END, END + 1, BACK - 1, BACK}) {
-            out.printf("   month %2d: jobs %,.0f, families %,.1f (%+.2f%%), households seeking a door %,.1f%n",
-                    m, jobCount[m], families[m], 100 * (families[m] / families[m - 1] - 1), seeking[m]);
+            out.printf("   month %2d: jobs %,.0f, households %,.1f (%+.3f%%; the families' %,.1f), seeking a door %,.1f (%+.3f%%);"
+                            + " out of work alone %,.1f, at a family's table %,.1f%n",
+                    m, jobCount[m], counted[m], 100 * (counted[m] / counted[m - 1] - 1), matrix[m], seeking[m],
+                    100 * (seeking[m] / seeking[m - 1] - 1), alone[m], atTable[m]);
         }
 
         assertTrue("fixture: the same people every month", samePeople);
         assertTrue("...and the jobs fell 16% at month 12", Math.abs(1 - jobCount[END] / jobCount[END - 1] - .16) < 1e-9);
-        assertTrue("the condition: the households fall at least 5% in the month the jobs go", families[END] <= .95 * families[END - 1]);
+        assertTrue("...and came back at month 20", jobCount[BACK] == jobCount[END - 1]);
 
-        boolean still = true;
-        for (int m = END + 1; m < BACK; m++) still &= Math.abs(families[m] / families[m - 1] - 1) < .001;
-        assertTrue("the whole move came in the one month: months 13-19 move the households under 0.1% a month (no pace)", still);
-        assertTrue("...and when the jobs return the households rise at least 5% in the one month", families[BACK] >= 1.05 * families[BACK - 1]);
+        double pace = FamilyModel.REFORMING_EACH_MONTH;
+        assertTrue("the households the city counts move under the re-forming pace in the month the jobs go",
+                Math.abs(counted[END] / counted[END - 1] - 1) <= pace);
+        assertTrue("...and in the month they come back", Math.abs(counted[BACK] / counted[BACK - 1] - 1) <= pace);
+        assertTrue("the households seeking a door move under it in the month the jobs go: nobody looks for a door because a job went",
+                Math.abs(seeking[END] / seeking[END - 1] - 1) <= pace);
+        assertTrue("...and in the month they come back", Math.abs(seeking[BACK] / seeking[BACK - 1] - 1) <= pace);
 
-        assertTrue("the households looking for a door ROSE in month 12: a lost job is a household split, "
-                + "the defect HF1 mends, the opposite of real headship, which moves over years", seeking[END] > seeking[END - 1]);
+        assertTrue("most of the laid off stay at a family's table: the out of work at one rose by more than half of them",
+                atTable[END] - atTable[END - 1] > LAID / 2);
+        close("...and the adults outside the families rose by the laid off who live alone, no more",
+                adultsOut[END] - adultsOut[END - 1], alone[END] - alone[END - 1], 1e-9);
+        close("...and they live alone at the rate the out of work did before the jobs went, the city's own (the Census default)",
+                (alone[END] - alone[END - 1]) / LAID, alone[END - 1] / 300, .02);
 
         double worst = 0;
         for (int m = 0; m <= MONTHS; m++) worst = Math.max(worst, Math.abs(adultsIn[m] + adultsOut[m] - people) / people);
         close("nobody is lost in month 12: the families' adults and the outside adults are the cohorts'", adultsIn[END] + adultsOut[END], people, 1e-6);
         close("...in every month of the run (the worst, relative)", worst, 0, 1e-6);
-        assertTrue("...and the adults outside the families rose by the laid-off at month 12: they left the families the month the jobs went",
-                Math.abs((adultsOut[END] - adultsOut[END - 1]) - LAID) < 1e-6 && adultsIn[END] < adultsIn[END - 1]);
     }
 }

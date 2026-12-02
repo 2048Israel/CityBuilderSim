@@ -409,8 +409,64 @@ public class HouseholdMemoryCheck {
         }
         check("...and the month after, both cities hold the same households", worstNext, 0, 1e-6);
 
+        /* ============ 8. a lost job leaves the household standing (HF1, 2026-12-02) ============ */
+        System.out.println("\n--- a lost job: the households stand, and the pace is real formation's alone ---");
+        lostJob(city, jobs);
         System.out.println();
         System.out.println(fails == 0 ? "The households remember what still fits." : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /*
+     * 8. A LOST JOB (HF1). Main built the families from the adults who work, so a layoff took its adults out of
+     * the families in the month the job went: on this section's fixture the record lost the laid off's households
+     * as no longer fitting and the doors sought rose by them, in the one month, at full pace, past the 1% the
+     * record re-forms. A real household whose earner loses work is the household it was (Cleveland Fed, Economic
+     * Commentary 2012-12; FRBSF Economic Letter 2016-05: formation moves over years, through the young). So the
+     * game's month since HF1, the out of work housed, against a twin that never laid anybody off: a layoff spread
+     * over every tier (the tiers following the jobs is section 5's), then the jobs back. The record moves as the
+     * twin's, kept, re-formed, no longer fitting and new, and so do the households the city counts and the doors
+     * sought; only the laid off who live alone become a household of the out of work's own, and they keep theirs.
+     */
+    static void lostJob(PopulationCohorts city, double[] jobs) {
+        final double share = .15;
+        double[] fewer = new double[jobs.length];
+        double laid = 0;
+        for (int t = 0; t < jobs.length; t++) { fewer[t] = jobs[t] * (1 - share); laid += jobs[t] * share; }
+        FamilyModel twin = new FamilyModel(), lay = new FamilyModel();
+        twin.rememberHouseholds(true);
+        lay.rememberHouseholds(true);
+        double[][] rec = new double[4][];
+        double people = city.get(AgeBand.ADULT), worst = 0;
+        for (int m = 0; m < 4; m++) {
+            double out = m == 2 ? laid : 0;
+            twin.rebuild(city, jobs, 0, 0, 0, 0);
+            twin.setSeekers(0, 0);
+            lay.rebuild(city, m == 2 ? fewer : jobs, 0, 0, 0, out);
+            lay.setSeekers(out, 0);
+            worst = Math.max(worst, Math.abs(AshbourneCheck.familyAdults(lay) + lay.getOutsideAdults() - people));
+            rec[m] = new double[] {lay.getLastKept() - twin.getLastKept(), lay.getLastReformed() - twin.getLastReformed(),
+                    lay.getLastNoLongerFit() - twin.getLastNoLongerFit(), lay.getLastNew() - twin.getLastNew(),
+                    lay.countedHouseholds() - twin.countedHouseholds(), lay.householdsSeekingDoors() - twin.householdsSeekingDoors(),
+                    lay.getOrphansTotal() - twin.getOrphansTotal(), lay.getAloneOutOfWork(), lay.getOutOfWorkAtTable()};
+            System.out.printf("   month %d: against the twin, kept %+.6f, re-formed %+.6f, no longer fitting %+.6f, new %+.6f;"
+                            + " households %+.6f, doors sought %+.6f, orphans %+.6f; out of work alone %.2f, at a table %.2f%n",
+                    m, rec[m][0], rec[m][1], rec[m][2], rec[m][3], rec[m][4], rec[m][5], rec[m][6], rec[m][7], rec[m][8]);
+        }
+        double[] at = rec[2], back = rec[3];
+        assertTrue("fixture: the layoff month put " + String.format("%.0f", laid) + " adults out of work, in every tier alike, and they are housed",
+                laid > 0 && Math.abs(at[7] + at[8] - laid) < 1e-6);
+        check("in the layoff month the record keeps what its twin keeps", at[0], 0, 1e-6);
+        check("...re-forms the 1% its twin re-forms: the pace is real formation's", at[1], 0, 1e-6);
+        check("...finds nothing more that no longer fits: a lost job dissolves no household", at[2], 0, 1e-6);
+        check("...and builds nothing more new", at[3], 0, 1e-6);
+        check("the households the city counts are the twin's: those who live alone keep their own", at[4], 0, 1e-6);
+        check("...and the doors sought: nobody looks for a door because a job went", at[5], 0, 1e-6);
+        check("...and the orphans: the children stay where they were", at[6], 0, 1e-9);
+        assertTrue("...while most of the laid off stay at a family's table", at[8] > at[7]);
+        double moved = 0;
+        for (int i = 0; i < 7; i++) moved = Math.max(moved, Math.abs(back[i]));
+        check("the month the jobs come back moves the record, the households, the doors and the orphans as the twin's", moved, 0, 1e-6);
+        check("nobody is lost: in every month the families' adults and those outside them are the pyramid's", worst, 0, 1e-6);
     }
 }

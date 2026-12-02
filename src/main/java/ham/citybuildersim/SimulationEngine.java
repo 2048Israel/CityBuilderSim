@@ -191,7 +191,7 @@ public class SimulationEngine {
         // beside the other housing figures and mirrored in
         // Game.rebuildSimulationState(), or a reloaded city prices its rent off
         // a different shortage from the live one for a month.
-        economyManager.setHouseholdCount(game.getFamilies().totalHouseholds());
+        economyManager.setHouseholdCount(game.getFamilies().countedHouseholds());
         // ...and the same count split into the two segments the rent market
         // now prices separately. See FamilyModel's TWO SEGMENTS.
         economyManager.setHousingSeekers(game.getFamilies().studioSeekers(),

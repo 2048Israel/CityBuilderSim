@@ -1977,7 +1977,7 @@ final class PeopleScreen {
                         people(families.getLastNew()))
                 : "The households were built this month from scratch: there is no last month to keep them from.";
         HBox totals = infoLine(String.format("%s households · average %.2f people · %s adults unplaced",
-                        people(families.totalHouseholds()), families.averageHouseholdSize(),
+                        people(families.countedHouseholds()), families.averageHouseholdSize(),
                         people(families.getUnhousedAdults())),
                 kept, false, Palette.SIZE_LABEL, Palette.TEXT_LABEL, narrow ? PanelPieces.CARD_WIDE : 600);
         // The matrix is a table of many columns: Wide's, behind "details"; the panel says so in a line (UX9).

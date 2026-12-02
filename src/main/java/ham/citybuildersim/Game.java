@@ -22187,7 +22187,7 @@ public class Game {
     economyManager.setHouseholds(getHouseholdCapacity());
     economyManager.setOccupiedHomes(carriedOccupiedHomes >= 0
             ? carriedOccupiedHomes : families.homesNeeded());
-    economyManager.setHouseholdCount(families.totalHouseholds());
+    economyManager.setHouseholdCount(families.countedHouseholds());   // the alone out of work keep their door (HF1)
     economyManager.setHousingSeekers(families.studioSeekers(), families.familySeekers(),
             families.studioSeekerHeads(), families.familySeekerHeads());
     economyManager.setMarginalHousingCost(marginalHousingCost());
