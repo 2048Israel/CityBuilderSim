@@ -36,7 +36,57 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — final verification in progress, 2026-12-02 09:42
+### What is next — native control passed, 2026-12-02 10:00
+
+The merged254 native control completed: `normal254-176`, wrapper0,
+KeptCheck0/597.6s, gatebox Monocle, 6801 OK lines and no FAIL. All805
+Java/resource hashes before/after agree. Its14-line review, exact per-key
+occurrences and receipts are in `normal254-176-review`. Every one of the12
+registry keys is green in this *one* execution, as is Search growth124→125.
+Note343→363 is green. PAPER is6/6 at2384,2996,6138 and6296. Native Term50
+and Linked30 at6139 fund and settle; their four lifetime guards pass, with
+maturities6739/6499 beyond the required6322. No repeated assertion within
+this run counts as an additional retirement execution.
+
+★ Actual KP2b starts6041 and its first existing Term10 attempt at6042
+funds the book, due6162. The extra fourth minimum fallback was **unused**;
+it is deleted, not called a mend. Root's final candidate is again SHA256
+`d02f89af71386f9127b9255445afc5892abe3a242846e14dde235e11678bf2f1`,
+exactly176 minus those13 unexecuted lines. Note, Search and the late-panel
+fixture are unchanged. Get a further full native control on this source;
+the new70 row needs three eligible unchanged-law greens before retirement.
+
+The PAPER production mutant binds its debt-getter cutoff to the *observed*
+6041, not the obsolete5386 plan. Its first call `paper-fault254-1` is
+TERMINAL wrapper1 and **ZERO_NATIVE**: SW3 took the free box slot before
+handoff, and the target guard declined a local native suite. Root session
+18062 was reaped; no old assertion verdict is inferred. The private mutant
+now has finalD02f plus only DebtManager.getDebt's empty-from6041 fault.
+Root and that private checkout's explicit `--fast` calls both completed0
+(sessions45594/18871 reaped), compile81s, Maps and Stale0firm/223soft.
+With a slot free, mutant retry `paper-fault254-2` started on the box,
+session90024; driverD02f, debt getterSHA788d6cbd0bc5d12b9eaccab41d019d4ae
+48f8224778bd6d364281a98db58f5ca. Root's final normal call awaits room.
+The original control and incomplete call archives are immutable. Root's
+actual model files remain unchanged.
+
+The isolated picked suite71/293 (source176) remains active. Private Bank
+call2 completed0 at14:00:01Z: Bank54.9s/Central3923.2s/Young10.0s, all0;
+the pair gives each of four registered keys two actual per-line greens.
+Source805 entries are unchanged; runner/env7c94/12f0 unchanged. Root
+session35702 is reaped0 and all captured PIDs are gone. Its14-line report
+and receipts are in `bank-private-admission/current-call2-*`.
+The pick's detached checkout used the runner's `check` label;
+its raw exemption tally is therefore insufficient for HT1-H readiness.
+Rejudge an immutable full-suite copy under Root's HT1-H owner and the
+genuine canonical ship transfers. Check the pick's actual Kept output for
+the unused fallback before attributing its unchanged phase to finalD02f.
+No whole native verdict is claimed for the active pick or mutant. The
+provisional ship is being prepared locally with five H2 keys and the paid
+RTS1 key; it is not committed or pushed as a readiness claim. No ensemble
+or dry run is authorized.
+
+### Earlier verification checkpoint — 2026-12-02 09:42
 
 Main 0.9.254 (`026584c4f`, records tip `75302b9c3`) is merged at
 `ce2cafe77`. AP12 changes native build-advice reads through scoped cached
