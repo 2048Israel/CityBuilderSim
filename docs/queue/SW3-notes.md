@@ -1500,6 +1500,65 @@ Main advances during final validation to `77376cddf`, changing only
 source, fixture, resource, tool and build diff from the validated model
 is empty. ★ Retain the completed checks and byte proof without another
 JVM for an unrelated inherited brief. No new runtime verdict is claimed.
+## CRL2 integration: credits and format 68
+
+Main `2323f9252` (0.9.256) is merged as `54834b770`. Production
+merges automatically; five generated conflicts are retained and
+regenerated. The BuildingManager production hunk adds only the hydro
+attribution comment, preserving every signed preparation, prefix and
+floor change reviewed at `62bcd6ecc`.
+
+The delegated comparison finds an actual removal beyond attribution:
+ForeignAccounts.COFER_SHARES and Mix.WORLD_MIX are removed, with no
+replacement production reserve vector. ALL_USD (the default),
+MATCH_TRADE and CHOSEN retain their expressions, currency order, gold
+index, valuation and cash operations. The explicit synthetic CHOSEN
+vector in the changed reserve fixtures is test data, not a production
+replacement. The remaining Bank, BuildingManager, World, Resource,
+WorldMoneys, VaultView and TradeScreen hunks are credits/comments.
+Earth-2/world-1 and their paths are unchanged.
+
+Main sets SAVE_FORMAT and OLDEST_LOADABLE_FORMAT to 68: format 67 and
+earlier are refused. This is required before reading the saved mix
+ordinal at slot 121, because removal of old WORLD_MIX ordinal 2 shifts
+old CHOSEN ordinal 3. The genuine, hashed 0.9.249/format-67 save/history
+pair now owns that refusal in SaveFileCheck and its ReadPath borrower.
+SW3 introduces no saved field and makes no additional format bump or
+conversion. Its earlier old-save continuation evidence describes the
+pre-CRL2 floor; it is not a promise to admit those older saves now.
+Current-format continuation and the inherited refusal are both kept.
+
+★ Run the six checks at these boundaries: CreditsCheck,
+VaultMoneysCheck, InterestAbroadCheck, SaveFileCheck, ReadPathCheck and
+ConstructionControlCheck. All six pass, full call exit 0; compilation
+is ten seconds and Stale zero firm/223 soft. Native routing chooses
+the laptop at 66% committed while HCT1 reserves the box, one harness
+at a time. The parent counter is 65.2080%, with strict below-80 checks
+for each new JVM. `target/sw3/crl2-integration*` preserves the suite,
+individual logs, raw compile, source/head and owned PIDs. The preceding
+fast check also exits 0: compile 125 seconds, Stale zero firm/223 soft,
+parent counter 68.6179%, artifacts `target/sw3/crl2-merge-fast*`.
+No fixture, assertion, numerical tolerance, conservation or save law
+is weakened and no exemption is added.
+
+★ Retain the completed WM2 passive proof without another OFF/ON pair
+or full-17 rerun for CRL2 alone. The exact-ref review finds no change
+to Game's month phase, AutoBuilder, LongPlaytest, the ensemble observer,
+growth/warrant, clocks, queues, Wires or WorksValue. The default player
+and selected water/funding fixtures do not select the removed mix;
+ALL_USD reaches the same expressions. This is source-path reasoning,
+not a newly measured trace-equality claim. The six current checks
+exercise the changed load and explicit-mix fixtures and preserve the
+construction clock's signed-preparation assertion.
+
+The newest published ensemble baseline remains `docs/ensemble/0.9.255.md`
+(WM2); CRL2 publishes no new ensemble. The future 80 still requires
+literal months 1-24 and the same run's ZERO_HOT seeds 9/15 observations.
+No ensemble or dry run has started and the explicit box go remains
+pending. Ship validation, pick and scratch publication pass; pick is
+ALL 293, BuildingManager 141 readers, review line unchanged. SW5-SW7
+remain before UI, no own known-red row is added, and the provisional
+marker remains. The helper and all parent jobs have ended.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
