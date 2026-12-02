@@ -542,6 +542,33 @@ The new construction reader guards compare prospective first/last dates,
 old/new combined prefixes and legacy hand readers with actual openings
 for the catalogue and the school-ahead Wind queue.
 
+Main UX7 (`62a04e49b`, 0.9.249) is merged as `8f86880` at a clean boundary.
+Incoming simulation classes do not change; BuildCard adds read-only
+grouping, comparison and owner-label helpers. Four generated pages
+conflict and temporarily retain ours for the later regeneration. The
+orchestrator reserves the box for SFP1 until about 23:20 and reiterates
+the 80% laptop ceiling; new box calls wait until that reservation ends.
+
+The first new clock-owner run has eight reds in its added HAND fixtures,
+but their ownership premise is wrong: zero-value City contracts disappear
+on the first advance, after which the physical queues run in parallel
+(School 502, old Wind 179). These are fixture-plumbing failures, not model
+proof. Only the new fixtures' contract bookkeeping is corrected to positive
+owed amounts; their quantities, work points, output and order stay fixed.
+The separate oracle's copied queue likewise books the positive complete
+quote, with no real-city money action. All eight catalogue prospective
+FIRST/LAST checks already pass (Wind first 18.000000001, actual 19; last
+53, actual 53). The failed run and correction remain in
+`clock-reader-green2-*`.
+
+Source review also finds the new reader's likely empty-site HAND defect:
+handOn requires the key among live city sites, so a prospective empty Wind
+site routes as ordinary shares (207.731) instead of keeping School's full
+wait ahead (258). The old Wind site routes HAND. The corrected ownership
+fixture is rerun before that route is mended; no normative red is claimed
+from its invalid predecessor. ★ Reuse the existing quote's prospective
+HAND routing against projected keys, without mutating the actual queue.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
