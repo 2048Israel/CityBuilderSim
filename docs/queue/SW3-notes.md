@@ -431,6 +431,15 @@ owner fixtures against current main before any mend or law restatement;
 none is silently accepted or passed as a global known red. Telemetry
 remains paused for that diagnosis.
 
+The helper classifies nine new assertions (plus the harness's exit line),
+zero known: section 8 has three, 8b two frontier laws and a timing premise,
+9 and 9b a promise premise each, and 12 the cancellation comparison.
+PowerWiresCheck source is byte-unchanged from current main `73ec4f53b`.
+Its unchanged complete main control exits 0 on the box (22 s), retained as
+`SW3-verify/target/sw3-verify/power-wires-main73-*`. A bounded print-only
+probe of the existing failing SW3 fixtures follows; no load, date, count,
+model line or assertion is changed for that diagnosis.
+
 At 20:19 the orchestrator tightens admission: no new laptop JVM until
 committed memory reads strictly under 80%; an active run may finish.
 Future local check starts use that guard, and named harnesses use the box
