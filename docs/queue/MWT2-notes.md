@@ -114,6 +114,7 @@ Results:
   - **rows-never-redraw**: `rowsReady()` emptied. Exit 4, **9 reds**: the self-redraw, exact words and no-reading-left in all three cases.
   - Under the first mutant, the purchase's "no FX read" assertion stays green: the purchase's own recount has just warmed the tiles the row would read. Its two behavioural assertions catch the restored read instead. This is recorded as it is, not counted as a proof of the FX-read line.
 - My slice left a waiting `batch-check.sh MapWaitCheck` (pids 119114/119500, this worktree, on a stale compile). It was ended by those ids; nothing else was touched.
+- REV-MWT2B read the delta (`77acac8fc`, `6779f4fc6`) and returned **SHIP** at 15:57: the offer-row P1 is closed at its root, and MWT3 is rightly separate. No model arithmetic, draw or saved figure moves, so no ensemble is owed. The pick of 49 waits for the orchestrator's box go (about 18:00); the marker stays provisional until it is green.
 
 - The named harnesses that read LandScreen and MapView ran on the laptop, one at a time, in one call (`target/mwt2c2-named.txt`, exit 4). **MapHooksCheck, LandCheck, MapCheck, FrameCheck and UiSteadyCheck are green.** MapCheck's 11 timing assertions are soft on the laptop.
 - **KeptCheck**, with its land sections, is green but for 8 fixture lines: the native paper fixture (PAPER 0 of 6 at month 6126, and the Term/Linked watches through months 6228 and 6286). These are main's own laptop reds. KPZ1's laptop KeptCheck on main `77376cddf` (`cl-KPZ1/target/checks/KeptCheck.log`, 13:10) has the same 8 lines at the same months.
