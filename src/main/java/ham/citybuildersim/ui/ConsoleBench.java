@@ -256,6 +256,12 @@ public final class ConsoleBench {
         checks.that("B's lenses use the map's public lit set on the ground", bench.read(() -> bench.ui().prefs.getConsoleWing(true) == ConsoleWing.LENSES
                 && bench.ui().frame.cards.lit() != null && "Water".equals(bench.ui().frame.cards.lit().title())) && "ground".equals(bench.mode()));
         picture(bench, "-lenses");
+        click(bench, () -> nodes(bench.ui().frame.zoom).stream().filter(n -> n.getOnMouseClicked() != null
+                && Kept.tipOf(n) != null && "Quick build".equals(Kept.tipOf(n).getText())).findFirst().orElse(null));
+        checks.that("B's quick-build door opens its own titled palette beside zoom", bench.read(() -> console(bench).showingCard()
+                && words(console(bench).card).containsAll(List.of("QUICK BUILD", "More ›"))));
+        picture(bench, "-quick-popup");
+        press(bench, () -> console(bench).card, "×");
         press(bench, () -> console(bench).wings.getChildren().getFirst(), "⋯");
         press(bench, () -> console(bench).card, BottomConsole.title(ConsoleWing.QUICK_BUILD));
         press(bench, () -> console(bench).card, "×");
@@ -379,6 +385,15 @@ public final class ConsoleBench {
         press(bench, () -> console(bench).wings, "More ›");
         checks.that("More opens Build's Overview in the panel", BuildScreen.SCREEN.equals(bench.screen()) && "panel".equals(bench.mode())
                 && bench.read(() -> "Overview".equals(bench.ui().buildScreen.buildCategory)));
+        bench.read(() -> { bench.ui().frame.widen(true); return null; });
+        settle(bench);
+        checks.that("the shortcut fixture has a wide page and a hidden console", "wide".equals(bench.mode())
+                && !bench.read(() -> PagePictures.shown(console(bench).box)));
+        click(bench, () -> nodes(bench.ui().frame.zoom).stream().filter(n -> n.getOnMouseClicked() != null
+                && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Map lenses")).findFirst().orElse(null));
+        checks.that("the lens door on a wide page brings the map and list forward", "ground".equals(bench.mode())
+                && bench.read(() -> console(bench).showingCard() && words(console(bench).card).contains("MAP LENSES")));
+        press(bench, () -> console(bench).card, "×");
         bench.open("ground", null, null);
         Rollover.Mode originalMode = game.getRolloverMode();
         press(bench, () -> console(bench).wings, "Rollover");

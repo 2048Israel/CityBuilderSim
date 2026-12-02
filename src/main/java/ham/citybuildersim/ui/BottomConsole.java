@@ -27,6 +27,8 @@ final class BottomConsole {
     static final double CROWN = 110, END = 82, SHARE = .60, KNOB = 38;
     /** Space beside the panel and zoom, and between the shell and a card. */
     static final double SIDE = 16, ABOVE = 12;
+    /** Cards take their content's height, up to this much, leaving the map around a short list. */
+    static final double CARD_HEIGHT = 474;
     private final UserInterface ui;
     private final Frame frame;
     final Pane box = new Pane() { @Override protected void layoutChildren() { lay(); } };
@@ -76,7 +78,6 @@ final class BottomConsole {
         card.setMinSize(0, 0);
         scroll.setFitToWidth(true);
         scroll.setMinSize(0, 0);
-        scroll.setPrefViewportHeight(440);
         VBox.setVgrow(scroll, Priority.ALWAYS);
         card.getChildren().add(scroll);
         box.getChildren().addAll(shell, knob, card);
@@ -120,8 +121,10 @@ final class BottomConsole {
         if (Math.abs(lastWidth - width) > .5) { lastWidth = width; draw(); }
         if (surface != null) {
             double cw = Math.min(560, Math.max(220, free));
-            double ch = Math.min(card.prefHeight(cw), Math.max(100, y - KNOB / 2 - ABOVE - 68));
-            double cx = surface.endsWith("left") ? x : Math.min(x + width - cw, box.getWidth() - Frame.GUTTER - SIDE - cw);
+            double ch = Math.min(CARD_HEIGHT, Math.min(card.prefHeight(cw), Math.max(100, y - KNOB / 2 - ABOVE - 68)));
+            boolean byZoom = surface.equals("lenses") || surface.equals("quick");
+            double cx = byZoom ? box.getWidth() - Frame.GUTTER - construction - SIDE - cw
+                    : surface.endsWith("left") ? x : Math.min(x + width - cw, box.getWidth() - Frame.GUTTER - SIDE - cw);
             card.resizeRelocate(Math.max(left + SIDE, cx), Math.max(60, y - KNOB / 2 - ABOVE - ch), cw, ch);
         }
     }
@@ -146,7 +149,8 @@ final class BottomConsole {
             Debt d = ui.financesScreen.soonest();
             if (d != null) ui.financesScreen.prepareClose(d); else surface = "debt";
         }
-        if (next != null && Set.of("debt", "buyback", "close", "rollover").contains(next) && !"ground".equals(frame.modeName())) {
+        if (next != null && (!on || Set.of("debt", "buyback", "close", "rollover").contains(next) && !"ground".equals(frame.modeName()))) {
+            frame.leaveMapTools();
             frame.showGround();
             return;
         }
@@ -277,7 +281,8 @@ final class BottomConsole {
 
     private void drawCard() {
         VBox content = Kept.column(8);
-        HBox head = Kept.row(8, words(surface.startsWith("settings") ? "CHOOSE THIS WING" : surface.equals("lenses") ? "MAP LENSES" : "THE CITY'S PAPER", 12, Palette.TEXT_HEAD));
+        HBox head = Kept.row(8, words(surface.startsWith("settings") ? "CHOOSE THIS WING" : surface.equals("lenses") ? "MAP LENSES"
+                : surface.equals("quick") ? "QUICK BUILD" : "THE CITY'S PAPER", 12, Palette.TEXT_HEAD));
         Region push = Kept.region(); HBox.setHgrow(push, Priority.ALWAYS);
         head.getChildren().addAll(push, door("×", "Close onto the map", () -> open(null)));
         content.getChildren().add(head);
