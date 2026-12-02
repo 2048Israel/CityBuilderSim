@@ -1,8 +1,8 @@
-# gate of Merge batch/UX17: uI section: the alert row's red from the one verdict (UX4, left to UX3's batch): an alert is red by the list's own level, so a road at 104 to 111% served is a red mark beside an amber "tight" circle; what its steps and its return read is decided with it, 0.9.251
+# gate of Merge batch/AP12: a played city's pass, after AP10: at month 1204 (602,000 people) still a third of its month, `BuildAdvice.supplyDemand` 15%, `runningChange`'s roads 9% and the job fill rate 5%, none of it one repeated figure; measured by JFR in the notes, 0.9.254
 # date: 2026-12-02
 # earth-2.bin: named
 # nightly: 2026-12-02 04:07 0.9.250 222cb4ea1 4,000 months: RED, exit 1 in 682 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 1 SLOWER, 2 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-02-222cb4ea1-9Dx1dpfL; SaveSlotCheck | the median due month, 33.6 ms, holds the clock at most CLOCK_MS (25 ms) | previous 27.6, tonight 33.6, budget 25 ms | MKR2 0.9.242 189bfde04ee2fce5b1d78068fba0d3826d1308a6
-# suite: 280 harnesses run in 2390s: 265 passed, 15 failed
+# suite: 286 harnesses run in 2709s: 272 passed, 14 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -16,10 +16,6 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
-SectorFlowCheck | exit 1
-SectorFlowCheck | ...and its outputs, goods and work billed, to its revenue                                            FAIL
-SectorFlowCheck | ...and both are the SectorBooks month the Income page draws                                          FAIL
-SectorFlowCheck | 2 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | that higher-rate supply shortage raises the same class's actual paid rent per door later FAIL
 MonetaryCheck | 1 FAILED

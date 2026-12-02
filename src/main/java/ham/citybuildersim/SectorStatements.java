@@ -1027,7 +1027,7 @@ public final class SectorStatements {
         sheetLine(b, "To the businesses", Bank.Sheet.BUSINESS_LOANS, now, then);
         sheetLine(b, "Interim financing", Bank.Sheet.INTERIM, now, then);
         sheetLine(b, "The landlords' insured mortgages", Bank.Sheet.MORTGAGES, now, then);
-        sheetLine(b, "The families' credit lines", Bank.Sheet.FAMILIES, now, then);
+        sheetLine(b, "Lent to the families", Bank.Sheet.FAMILIES, now, then);   // UX12: their credit lines and, since HO1, their homes
         sheetLine(b, "Lent to the carry trade", Bank.Sheet.CARRY, now, then);
         b.groupTotal(BS_GROSS, "Loans and advances, gross");
         sheetLine(b, "Less the allowance for bad loans", Bank.Sheet.ALLOWANCE, now, then);

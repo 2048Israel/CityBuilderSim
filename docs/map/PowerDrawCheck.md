@@ -43,6 +43,8 @@
 
 **Uses:** [Good](Good.md) (82), [Game](Game.md) (70), [BuildingsTemplate](BuildingsTemplate.md) (45), [Sector](Sector.md) (36), [HeavyIndustry](HeavyIndustry.md) (28), [PowerDraw](PowerDraw.md) (21), [PublicLicenceCheck](PublicLicenceCheck.md) (19), [Mining](Mining.md) (15), [Sectors](Sectors.md) (14), [BuildAdvice](BuildAdvice.md) (14), [ElectrolyserCheck](ElectrolyserCheck.md) (13), [CopperRefining](CopperRefining.md) (12), [Resource](Resource.md) (10), [GameFiles](GameFiles.md) (8), [OldMetal](OldMetal.md) (8), [CoalMining](CoalMining.md) (7), [MaterialsCheck](MaterialsCheck.md) (7), [Deposit](Deposit.md) (6), [LandManager](LandManager.md) (4), [CopperBufferCheck](CopperBufferCheck.md) (4), [Refining](Refining.md) (4), [BuildingManager](BuildingManager.md) (4), [FittingCheck](FittingCheck.md) (4), [UtilitiesHandler](UtilitiesHandler.md) (3), [GroundInputCheck](GroundInputCheck.md) (3), [RefineryViewCheck](RefineryViewCheck.md) (3), [CopperMining](CopperMining.md) (3), [Quarrying](Quarrying.md) (3), [CoalMiningCheck](CoalMiningCheck.md) (2), [CopperMiningCheck](CopperMiningCheck.md) (2)... and 11 more
 
+**Used by (1):** [SectorFlowCheck](SectorFlowCheck.md)
+
 ## Sections
 
 | line | section |
