@@ -1,11 +1,11 @@
-# HousingChoiceCheck.java - 404 lines · 19 methods · 0 constants · harnesses
+# HousingChoiceCheck.java - 457 lines · 20 methods · 0 constants · harnesses
 
-`ham/citybuildersim/HousingChoiceCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingChoiceCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing.
 > WHY (RES3): neither a pooled price nor a catalogue table proves who obtains an actual home.
 
-**Uses:** [HousingChoice](HousingChoice.md) (135), [FamilyModel](FamilyModel.md) (12), [HousingMarket](HousingMarket.md) (10), [Game](Game.md) (7), [HousingInventory](HousingInventory.md) (5), [HouseholdBalance](HouseholdBalance.md) (2), [GameFiles](GameFiles.md) (2)
+**Uses:** [HousingChoice](HousingChoice.md) (144), [FamilyModel](FamilyModel.md) (17), [HousingMarket](HousingMarket.md) (10), [Game](Game.md) (7), [HousingInventory](HousingInventory.md) (5), [HouseholdBalance](HouseholdBalance.md) (2), [GameFiles](GameFiles.md) (2)
 
 ## Fields (state)
 
@@ -17,7 +17,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 9 | 396 | **type** `public final class HousingChoiceCheck` | Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing. |
+| 9 | 449 | **type** `public final class HousingChoiceCheck` | Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing. |
 | 11 | 1 | `static void check(String label, boolean yes)` |  |
 | 12 | 1 | `static void near(String label, double a, double b)` |  |
 | 13 | 1 | `static HousingChoice.Demand d(String key, double n, int size, int children, int tier, double budget)` |  |
@@ -36,5 +36,6 @@
 | 260 | 12 | `static void groupingBoundaries()` |  |
 | 273 | 11 | `static HousingChoice.Result hostBook(Game game, int key, double tiny, boolean unfitAlternative) throws ReflectiveOperationExcep...` |  |
 | 285 | 23 | `static void hostRoomRounding()` |  |
-| 309 | 95 | `public static void main(String[] args)` |  |
+| 309 | 50 | `static void normalResiduals()` |  |
+| 361 | 96 | `public static void main(String[] args)` |  |
 

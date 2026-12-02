@@ -355,8 +355,9 @@ public final class HousingChoice {
     }
     private record OfferSignature(int capacity,int bedrooms,double area,double quality,double garden,boolean stepFree,long rent,long recurring,int people,BitSet eligible) { }
     /** Only keys are rounded. Exact eligible edges preserve real budget boundaries; incompatible prices confer no priority. */
-    private record Grouping(double widest,double[] amounts,long[] bands,List<Demand> ds,List<Offer> os,double[] activeDemand,double[] activeSupply,boolean emergency) {
+    private record Grouping(double widest,double[] amounts,long[] bands,List<Demand> ds,List<Offer> os,double[] activeDemand,double[] activeSupply,boolean emergency,double demandRounding) {
         long money(double value){return widest==0?0:bands[Arrays.binarySearch(amounts,value)];}
+        boolean demandActive(int i){return activeDemand[i]>demandRounding;}
         DemandSignature demand(Demand d,boolean free){
             BitSet eligible=new BitSet();
             if(!free)for(int j=0;j<os.size();j++)if(activeSupply[j]>0&&suitable(d,os.get(j),emergency)&&affordable(d,os.get(j)))eligible.set(j);
@@ -364,20 +365,22 @@ public final class HousingChoice {
         }
         OfferSignature offer(Offer o){
             BitSet eligible=new BitSet();
-            for(int i=0;i<ds.size();i++)if(activeDemand[i]>0&&suitable(ds.get(i),o,emergency)&&affordable(ds.get(i),o))eligible.set(i);
+            for(int i=0;i<ds.size();i++)if(demandActive(i)&&suitable(ds.get(i),o,emergency)&&affordable(ds.get(i),o))eligible.set(i);
             return new OfferSignature(o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),money(o.rent()),money(o.recurring()),o.people(),eligible);
         }
     }
     /** The same scale in allocation and completion; only live opposite nodes supply the hard boundaries. */
     private static Grouping grouping(List<Demand> ds,List<Offer> os,double[] demand,double[] supply,boolean emergency){
         double widest=0;double[] amounts=new double[ds.size()+2*os.size()];int n=0;
-        for(var d:ds){widest=Math.max(widest,d.budget());amounts[n++]=d.budget();}
+        double rounding=FamilyModel.packingRounding(ds.stream().mapToDouble(Demand::count).sum());
+        // A census residue supplies neither a rotated representative nor a money scale or affordability boundary.
+        for(var d:ds)if(d.count()>rounding){widest=Math.max(widest,d.budget());amounts[n++]=d.budget();}
         for(var o:os){widest=Math.max(widest,Math.max(o.rent(),o.recurring()));amounts[n++]=o.rent();amounts[n++]=o.recurring();}
-        Arrays.sort(amounts);long[] bands=new long[amounts.length];
+        amounts=Arrays.copyOf(amounts,n);Arrays.sort(amounts);long[] bands=new long[amounts.length];
         double resolution=Math.max(widest/MONEY_GROUP_STEPS,FamilyModel.packingRounding(widest));
         // A fixed grid can split two last-bit neighbours at its origin. Adjacent-value bands cannot do that.
         for(int i=1;i<amounts.length;i++)bands[i]=bands[i-1]+(amounts[i]-amounts[i-1]>resolution?1:0);
-        return new Grouping(widest,amounts,bands,ds,os,demand,supply,emergency);
+        return new Grouping(widest,amounts,bands,ds,os,demand,supply,emergency,rounding);
     }
     /** A subtraction residue is measured against its original source, before it can create a graph node. */
     private static double residual(double left,double source){return left<=FamilyModel.packingRounding(source)?0:Math.max(0,left);}
@@ -385,7 +388,7 @@ public final class HousingChoice {
         Map<DemandSignature,List<Integer>> dg=new LinkedHashMap<>(); Map<OfferSignature,List<Integer>> og=new LinkedHashMap<>();
         var grouping=grouping(ds,os,need,free,emergency);
         boolean freeOffers=true;for(int j=0;j<os.size();j++)if(free[j]>0&&os.get(j).rent()+os.get(j).recurring()>0)freeOffers=false;
-        for(int i=0;i<ds.size();i++)if(need[i]>0){Demand d=ds.get(i);dg.computeIfAbsent(grouping.demand(d,freeOffers),k->new ArrayList<>()).add(i);}
+        for(int i=0;i<ds.size();i++)if(grouping.demandActive(i)){Demand d=ds.get(i);dg.computeIfAbsent(grouping.demand(d,freeOffers),k->new ArrayList<>()).add(i);}
         for(int j=0;j<os.size();j++)if(free[j]>0){Offer o=os.get(j);og.computeIfAbsent(grouping.offer(o),k->new ArrayList<>()).add(j);}
         List<List<Integer>> hs=new ArrayList<>(dg.values()),ts=new ArrayList<>(og.values());
         // Stable keys, rotated monthly, decide only incomparable residual ties.
@@ -434,7 +437,7 @@ public final class HousingChoice {
         }
         Map<DemandSignature,List<Integer>> dg=new LinkedHashMap<>();Map<OfferSignature,List<Integer>> og=new LinkedHashMap<>();
         var grouping=grouping(ds,os,originalH,originalT,true);
-        for(int i=0;i<ds.size();i++)if(originalH[i]>0){Demand d=ds.get(i);dg.computeIfAbsent(grouping.demand(d,freeOffers),k->new ArrayList<>()).add(i);}
+        for(int i=0;i<ds.size();i++)if(grouping.demandActive(i)){Demand d=ds.get(i);dg.computeIfAbsent(grouping.demand(d,freeOffers),k->new ArrayList<>()).add(i);}
         for(int j=0;j<os.size();j++)if(originalT[j]>0){Offer o=os.get(j);og.computeIfAbsent(grouping.offer(o),k->new ArrayList<>()).add(j);}
         List<List<Integer>> hs=new ArrayList<>(dg.values()),ts=new ArrayList<>(og.values());
         hs.sort(Comparator.comparingLong(g->rotatedKey(ds.get(g.getFirst()).key(),month)));

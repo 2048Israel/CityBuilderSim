@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**292 harness files, 35,487 labelled assertions.** AllChecks runs 292 of them.
+**292 harness files, 35,494 labelled assertions.** AllChecks runs 292 of them.
 
 ## Which harnesses read which class
 
@@ -21114,7 +21114,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L1124 an exact packing leaves nobody doubled up**
   - L1140 ...and the match places them all: nobody doubled up (
 
-## HousingChoiceCheck.java - 113 labelled assertions
+## HousingChoiceCheck.java - 120 labelled assertions
 
 > Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing.
 > WHY (RES3): neither a pooled price nor a catalogue table proves who obtains an actual home.
@@ -21200,52 +21200,60 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L303 the small host keeps its existing household and rent to the bit
   - L304 host dust cannot reorder the real alternatives
   - L305 an incompatible host cannot rename the real alternatives
-- **L319 suitable placements before preferences; studios cannot take children**
-  - L323 all compatible households placed
-  - L323 child family receives family door
-  - L325 compact surplus does not erase family shortage
-  - L325 children never assigned a studio
-- **L327 full recurring budgets and premium vacancy**
-  - L332 ordinary home reserved for affordable household
-  - L333 wealthy family chooses space, finish and garden
-  - L334 unoccupied premium homes generate no bill
-  - L335 unaffordable vacancy has a reason
-  - L337 all recurring obligations count before a preference
-- **L339 retired accessibility and retained incumbents**
-  - L342 known accessibility wins for retired household
-  - L344 valid affordable incumbent remains
-  - L344 soft preference does not force a move
-  - L347 unaffordable incumbent can move
-- **L349 rationed fractional demand and genuinely equivalent ties**
-  - L352 equivalent demand split pro rata
-  - L352 larger equivalent demand gets its share
-  - L353 equivalent offers split pro rata
-  - L355 reversing input order changes no lease
-  - L357 budgets give no priority on a genuinely free offer
-  - L358 otherwise equivalent free guests split pro rata
-  - L360 partial placement is conserved
-  - L360 remaining demand counted once
-  - L362 count scaling creates no additional assignment rows
-  - L363 scaled equivalent allocation is still pro rata
-  - L367 decimal pro-rata quantities never exceed four physical homes
-  - L369 decimal allocations and residual demand conserve the source
-  - L375 incomparable ties rotate across months without enum entitlement
-- **L377 emergency crowding is explicit, suitable placements happen first**
-  - L378 smaller family home is emergency crowding
-  - L378 crowding still occupies one real door
-  - L379 emergency never bypasses adults-only rule
-  - L382 fixture adult softly prefers the family space
-  - L384 residual emergency reassignment preserves one normal placement
-  - L385 residual emergency reassignment places the large family
-  - L386 soft adult preference cannot strand a compatible family
-  - L387 adult moves to the compact normal door
-  - L388 large family uses the undersized family door explicitly
-  - L390 emergency reassignment is independent of input order
-  - L393 emergency does not evict a valid incumbent
-  - L394 incumbent's family door stays occupied by that incumbent
-  - L395 blocked family is counted when an incumbent cannot move
-  - L400 an incumbent's one-ULP remainder creates no extra normal mover
-  - L401 rounding residual eligibility never invents an incumbent or a door
+- **L310 a normal residual is nobody in the clearing graph (HCT1)**
+  - L314 fixture: the extra is positive and below the full normal census packing bound
+  - L336 a normal residual key cannot change either real group's served household bits
+  - L337 an existing positive tiny claim keeps its household and rent bits
+  - L338 the normal clearing still accounts for the original census
+  - L345 fixture: the funded buyer shares equivalent paid offers before the ghost
+  - L356 a below-census budget ghost cannot partition the real buyer's equivalent paid offers
+  - L357 the paid-offer census still accounts for its positive ghost input
+- **L372 suitable placements before preferences; studios cannot take children**
+  - L376 all compatible households placed
+  - L376 child family receives family door
+  - L378 compact surplus does not erase family shortage
+  - L378 children never assigned a studio
+- **L380 full recurring budgets and premium vacancy**
+  - L385 ordinary home reserved for affordable household
+  - L386 wealthy family chooses space, finish and garden
+  - L387 unoccupied premium homes generate no bill
+  - L388 unaffordable vacancy has a reason
+  - L390 all recurring obligations count before a preference
+- **L392 retired accessibility and retained incumbents**
+  - L395 known accessibility wins for retired household
+  - L397 valid affordable incumbent remains
+  - L397 soft preference does not force a move
+  - L400 unaffordable incumbent can move
+- **L402 rationed fractional demand and genuinely equivalent ties**
+  - L405 equivalent demand split pro rata
+  - L405 larger equivalent demand gets its share
+  - L406 equivalent offers split pro rata
+  - L408 reversing input order changes no lease
+  - L410 budgets give no priority on a genuinely free offer
+  - L411 otherwise equivalent free guests split pro rata
+  - L413 partial placement is conserved
+  - L413 remaining demand counted once
+  - L415 count scaling creates no additional assignment rows
+  - L416 scaled equivalent allocation is still pro rata
+  - L420 decimal pro-rata quantities never exceed four physical homes
+  - L422 decimal allocations and residual demand conserve the source
+  - L428 incomparable ties rotate across months without enum entitlement
+- **L430 emergency crowding is explicit, suitable placements happen first**
+  - L431 smaller family home is emergency crowding
+  - L431 crowding still occupies one real door
+  - L432 emergency never bypasses adults-only rule
+  - L435 fixture adult softly prefers the family space
+  - L437 residual emergency reassignment preserves one normal placement
+  - L438 residual emergency reassignment places the large family
+  - L439 soft adult preference cannot strand a compatible family
+  - L440 adult moves to the compact normal door
+  - L441 large family uses the undersized family door explicitly
+  - L443 emergency reassignment is independent of input order
+  - L446 emergency does not evict a valid incumbent
+  - L447 incumbent's family door stays occupied by that incumbent
+  - L448 blocked family is counted when an incumbent cannot move
+  - L453 an incumbent's one-ULP remainder creates no extra normal mover
+  - L454 rounding residual eligibility never invents an incumbent or a door
 
 ## HousingDoorCheck.java - 20 labelled assertions
 

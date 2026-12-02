@@ -59,8 +59,8 @@ an entire group. The emergency doubling still includes a vacant paid half where
   and equal offered costs by 1 home. Actual rental bills pass. This is the old
   exact-key mutation; scratch launcher `target/Hct1Keys.java`, PID 27044.
 
-The baseline and final candidate sizes (main `3f045f47b` and candidate
-`9e919e9a1`, the harness's own fixtures):
+The baseline and measured candidate sizes (main `3f045f47b` and candidate
+`9e919e9a1`, before the later active-demand guard, the harness's own fixtures):
 
 | When | Relative gaps before | Relative gaps after |
 |---|---|---|
@@ -255,6 +255,23 @@ HousingChoice assertion pass. Kept box log:
 the normal and completion passes need the same original-census participation
 guard before grouping and exact-eligibility signatures. It is not evidence for
 an outside-batch cash exemption.
+
+★ The shared Grouping now defines active demand against
+`packingRounding(sum(original Demand.count))` in both matching passes. Only
+active demands enter groups or supply OfferSignature's exact eligibility bits;
+below-bound input census rows also supply no budget to the monetary catalog.
+Budgets of real original census rows still define its scale, including retained
+claims. No count, remaining-need array, bill or claim is zeroed by this guard.
+Original per-stock vacancy guards stay in place; no wider stock cutoff is added
+that could erase an independently resolved real door vacancy. The positive
+tiny incumbent fixture specifically protects the existing household/rent bits.
+
+This mend's `--fast` passes: compile 98 seconds, maps regenerated, Stale zero
+firm findings (220 soft), PID 30888/Bash 1151121 admitted at 79.76% committed.
+The post-mend sequential HousingChoiceCheck/DenominationCheck pair is pending
+on the box while UX7's gate runs; its exit-9 laptop fallback is declined.
+The old cash trace and timing numbers above remain evidence of their named
+earlier model, not attribution or timing of this changed model.
 
 ## For the manual
 
