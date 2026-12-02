@@ -10,15 +10,16 @@ Reality first: a currency reform changes the unit on the money axis. It changes
 neither the number of homes nor which household can obtain the last home. The
 reported difference is a numerical defect, not an economic response to a new price.
 
-The source still has exact nominal budgets in both allocation signatures and
+Main `3f045f47b` has exact nominal budgets in both allocation signatures and
 exact nominal rent/recurring costs in both offer signatures. A group's first
 rotated cell key determines its position. A final-bit split can therefore move
 an entire group. The emergency doubling still includes a vacant paid half where
 `n > 0`, even when the vacancy is a subtraction residue.
 
 - ★ Use one common money scale for both matching passes: the widest budget,
-  rent or recurring cost in that clearing. Group their ratios to a billionth,
-  so changing the currency unit cannot split an otherwise equivalent group.
+  rent or recurring cost in that clearing. Group adjacent catalog amounts within
+  its billionth, so changing the unit cannot split an equivalent amount at a
+  fixed grid's origin.
   These are grouping keys only: actual budgets, asks, bills and quantities stay
   as supplied. Preserve each member's exact hard affordability adjacency when
   grouping, so a rounded key cannot fund a home the household cannot pay for.
@@ -58,14 +59,21 @@ an entire group. The emergency doubling still includes a vacant paid half where
   and equal offered costs by 1 home. Actual rental bills pass. This is the old
   exact-key mutation; scratch launcher `target/Hct1Keys.java`, PID 27044.
 
-The baseline sizes (main `3f045f47b`, the harness's own fixtures):
+The baseline and final candidate sizes (main `3f045f47b` and candidate
+`9e919e9a1`, the harness's own fixtures):
 
-| When | Relative gaps before |
-|---|---|
-| World city, a year turned on | Card YTD money 5.4e-10; tonnes 1.1e-9; lanes money 5.4e-10 |
-| With its second year turned | Output 3.68e-7; annual output 8.88e-8; rent 3.89e-6; currency 4.25e-9; bank 1.27e-6 |
-| With prices moved | Card YTD money 5.2e-7; tonnes 7.6e-7; lanes money 6.2e-8; plain-times-scale cross-check 2.3e-5 |
-| A decade on | Output 5.89e-6; annual output 2.35e-6; rent 4.97e-6; price level 9.47e-6; currency 5.73e-6; treasury 2.20e-7; bank 1.38e-7 |
+| When | Relative gaps before | Relative gaps after |
+|---|---|---|
+| World city, a year turned on | Card YTD money 5.4e-10; tonnes 1.1e-9; lanes money 5.4e-10 | 1.4e-16; 0; 1.4e-16 |
+| With its second year turned | Output 3.68e-7; annual output 8.88e-8; rent 3.89e-6; currency 4.25e-9; bank 1.27e-6 | 6e-16; 2e-16; 1e-16; 0; 1e-16 |
+| With prices moved | Card YTD money 5.2e-7; tonnes 7.6e-7; lanes money 6.2e-8; plain-times-scale cross-check 2.3e-5 | 7.3e-16; 0; 5.6e-16; 1.8e-16 |
+| A decade on, output | 5.89e-6 | 1.35e-5 |
+| A decade on, annual output | 2.35e-6 | 4.96e-5 |
+| A decade on, rent | 4.97e-6 | 1.16e-7 |
+| A decade on, price level | 9.47e-6 | 2.70e-6 |
+| A decade on, currency | 5.73e-6 | 2.10e-5 |
+| A decade on, treasury | 2.20e-7 | 2.26e-6 |
+| A decade on, bank | 1.38e-7 | 2.72e-4 |
 
 Main HousingChoiceCheck is green (0.4 s harness time). Main has no monthly
 clearing timing hook; a separate read-only helper captures actual monthly
@@ -180,6 +188,38 @@ After merging main `73ec4f53b` (UX11, 0.9.248), `--fast` is green: compile
 PowerShell PID 25920/Bash 1104053 admitted at 77.60% committed and finished;
 `target/HCT1-fast-final.txt`. The selected set remains 19/292, not ALL; there
 is no dry run owed for that pick. Ensemble awaits the required stranger's SHIP.
+
+The final-model phase observation supersedes the intermediate default-path
+attribution. It observes 100 default-twin cycles, months 122–221 (700 paired
+phase rows), with no bus-fixture overlap. At m180 the maximum owner-position
+gap is 4.45031e-11 opening, 4.42970e-11 after live routing, 6.14898e-11 after
+payment (arrears), then 4.53714e-9 after HomeMarket. The affected working
+couple's owned-home counts are 13.360626871592929 and 13.360626867055785;
+its unfunded bills are both zero and arrears differ only 4.26e-16. A one-ninth
+default of the largest observed arrears gap cannot produce the new owner gap.
+At m204 another owned-home gap grows from 8.08363e-7 before HomeMarket to
+1.02110e-6 after it. Incoming rental demand is downstream of that boundary.
+Parent and observed runs reproduce all twelve green and seven red values
+exactly. The source/trace establishes the owner purchase boundary; the exact
+executed purchase branch is still being observed before any known-red transfer.
+
+Selected suite on the box (`1e6d186cb` model, local uncommitted notes only):
+compile 17 seconds, returned after 641 seconds; PowerShell PID 32692/Bash
+1116885. HousingChoiceCheck remains green; Denomination's nine bare keys and
+twelve world rows pass. The initial verdict is 4: the seven
+older denomination rows, three MonetaryCheck effect/timing bounds, PriceLevel's
+twin-town/real-import/retail-cash comparisons, and three Kept redraw/reuse/issuer
+fixture lines require disposition. Logs: `target/HCT1-pick-final.txt` and
+`target/checks/`. Eleven starts were held for box CPU, with no memory refusal;
+both selected display checks used Monocle and none skipped.
+
+★ The ordinary selected-run admission waits were ended before any JVM start
+(PIDs 12700 and 5044). The fast compile/maps/Stale had already passed, so the
+same 19 names from `tools/pick.sh` were dispatched through `tools/check-box.sh`,
+which invokes the normal `batch-check.sh` on the box. Exit 9 never ran a local
+fallback. This keeps the orchestrator's new 80% laptop limit while the standard
+runner still admits at 85%. The focused purchase diagnostic follows the same
+box-only route; optional scratch mutation replays separately wait below 80%.
 
 ## For the manual
 
