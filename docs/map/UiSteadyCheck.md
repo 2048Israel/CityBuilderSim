@@ -1,4 +1,4 @@
-# UiSteadyCheck.java - 221 lines · 7 methods · 2 constants · harnesses
+# UiSteadyCheck.java - 228 lines · 7 methods · 2 constants · harnesses
 
 `ham/citybuildersim/UiSteadyCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -37,7 +37,7 @@
 > 
 > Every page is named on its line, so a red is one page's and a known red is scoped to it.
 
-**Uses:** [SteadyBench](SteadyBench.md) (23), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1), [ConsoleBench](ConsoleBench.md) (1)
+**Uses:** [SteadyBench](SteadyBench.md) (23), [RendererBench](RendererBench.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1), [ConsoleBench](ConsoleBench.md) (1)
 
 ## Constants
 
@@ -57,12 +57,12 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 48 | 174 | **type** `public class UiSteadyCheck` | The window holds still: a redraw with nothing changed changes nothing on screen, and a month keeps the player's place. |
+| 48 | 181 | **type** `public class UiSteadyCheck` | The window holds still: a redraw with nothing changed changes nothing on screen, and a month keeps the player's place. |
 | 53 | 4 | `static void check(String label, boolean ok)` |  |
 | 58 | 4 | `static void report(String label, boolean ok, String detail)` |  |
-| 69 | 15 | `public static void main(String[] args) throws Exception` |  |
-| 85 | 115 | `static void run() throws Exception` |  |
-| 202 | 7 | `static String hooks(String page, double[] up, double[] redrawn)` | Section 5's lines for a page's redraw: what stood over the map before it, and after. |
-| 211 | 4 | `static boolean still(double[] a, double[] b)` | Whether two readings of hooks() are the same to a layout's rounding. |
-| 217 | 4 | `static String line(String label, boolean ok, String detail)` | One assertion's line, counted, for a section printed after the walk. |
+| 69 | 20 | `public static void main(String[] args) throws Exception` |  |
+| 90 | 117 | `static void run() throws Exception` |  |
+| 209 | 7 | `static String hooks(String page, double[] up, double[] redrawn)` | Section 5's lines for a page's redraw: what stood over the map before it, and after. |
+| 218 | 4 | `static boolean still(double[] a, double[] b)` | Whether two readings of hooks() are the same to a layout's rounding. |
+| 224 | 4 | `static String line(String label, boolean ok, String detail)` | One assertion's line, counted, for a section printed after the walk. |
 

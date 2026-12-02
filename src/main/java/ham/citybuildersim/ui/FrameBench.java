@@ -989,6 +989,7 @@ public final class FrameBench {
     public void shut() throws Exception {
         FollowBench.fx(() -> {
             Scene old = stage.getScene();
+            RendererBench.closed(this, ui, old);
             // Hiding a Stage keeps its Scene and every node on it. Detach the root as well so the map's idle guard sees it go.
             if (old != null) old.setRoot(new javafx.scene.Group());
             stage.setScene(null);

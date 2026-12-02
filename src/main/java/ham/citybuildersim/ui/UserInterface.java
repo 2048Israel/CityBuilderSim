@@ -6565,6 +6565,10 @@ public class UserInterface extends Application {
             @Override public void handle(long now) {
                 // A disposed window no longer owns this scene; a harness may close it while the toolkit serves another window.
                 if (stage == null || stage.getScene() != scene) {
+                    if (receiptPulse != null) {
+                        receiptPulse.stop(); // Disposal ends the window's receipt animation.
+                        receiptPulse = null;
+                    }
                     stop();
                     return;
                 }

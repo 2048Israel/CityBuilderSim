@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**293 harness files, 35,874 labelled assertions.** AllChecks runs 293 of them.
+**293 harness files, 35,878 labelled assertions.** AllChecks runs 293 of them.
 
 ## Which harnesses read which class
 
@@ -351,6 +351,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [RefineryView](map/RefineryView.md) | HistoricalRecipeCheck, IndustryViewCheck, KeptCheck, OilViewCheck, RefineryCheck, RefineryViewCheck |
 | [Refining](map/Refining.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, LongPlaytest, OilCheck, OilViewCheck, PortCheck, PowerDrawCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck |
 | [ReliefRenders](map/ReliefRenders.md) | **none** |
+| [RendererBench](map/RendererBench.md) | MoneyPagesCheck, UiSteadyCheck |
 | [ReplayCamera](map/ReplayCamera.md) | **none** |
 | [ReplayCity](map/ReplayCity.md) | ReplayCheck |
 | [ReplayGraphLayer](map/ReplayGraphLayer.md) | **none** |
@@ -29769,7 +29770,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L260 reading Money never mutates its saved rule or inherited rate
   - L261 every played month conserves money to MoneyAudit's tolerance, across both gold and floating months
 
-## MoneyPagesCheck.java - 133 labelled assertions
+## MoneyPagesCheck.java - 135 labelled assertions
 
 > The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other,
 > and what is in danger is coloured by the model's own lines (ui/BankPanel, ui/CentralDials, ui/Danger, ui/TradePanel).
@@ -29785,160 +29786,162 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      income of nothing one line, and neither Holdings nor History is a chip until it has something; a door to it still lands on it.
 > ...
 
-- **L172 1. what has nothing on it is one line**
-  - L174 fixture: the town is
-  - L178 Holdings is no chip with nothing held
-  - L179 History is no chip before there is a history
-  - L181 a door to Holdings lands on it all the same
-  - L183 Holdings with nothing held says so in one line, with the dial's door
-  - L185 ...and no line of it is $0
-  - L191 fixture: it has earned and paid nothing
-  - L192 an income of nothing is one line and no statement
-  - L195 ...and one with a month to it is the statement
-  - L196 ...and the dials are there all the same
-  - L229 fixture: there is a nation nothing was traded with, and one that was
-  - L232 the river in the panel with all eight of its bands, six of them a hair tall: no words over others
-  - L234 what the fit is worth: words held to a letter's width are seen as cut
-- **L236 2. ...and after a month**
-  - L258 fixture: the bank is under its minimum and the central bank owes more than it holds
-- **L307 3. the policy rate: staged, then applied**
-  - L308 fixture: the rate is the city's own
-  - L310 the policy rate
-  - L314 the policy rate: a step up is staged and moves nothing of the model's
-  - L316 ...its reading is the staged value, and the line under it the city's
-  - L320 ...Leave it as it is drops it
-  - L321 ...and nothing else that is staged
-  - L323 ...Apply sets it, by the player's hand
-  - L325 ...and nothing else that is staged goes
-  - L328 ...a drag says the step it will stage, and stages it
-  - L333 ...a rate off the step (the rule's) is read as the model holds it
-  - L334 the policy rate
-- **L336 3. who holds it**
-  - L340 \"
-- **L345 3. the target, the term paper and the advances: at once**
-  - L346 the target
-  - L348 its share of the term paper
-  - L350 how far it advances the treasury
-- **L353 3. how strictly**
-  - L354 no slider on it: a choice of five
-  - L359 \"
-- **L362 3. its holdings' rules**
-  - L375 fixture: the law allows direct purchases
-  - L382 the law forbidding direct purchases shuts the auction share, and says why
-- **L385 3. the commercial bank's rules**
-- **L392 3. the currency: staged, then applied**
-  - L394 no slider on it: a choice of five
-  - L395 the currency
-  - L397 another way pressed is staged and moves nothing of the model's
-  - L399 ...the one staged
-  - L401 ...Leave it as it is drops it, and not the rate that is staged
-  - L408 ...a money staged for a peg it is not entering goes with another way picked
-  - L409 ...the one in force pressed again leaves nothing staged
-  - L412 fixture: gold has a price
-  - L418 gold with no price this month is shut, and says so
-  - L421 ...a press on it stages nothing
-  - L426 a peg applied is in force, and lit
-  - L427 ...
-- **L429 3. a rate tied to another's**
-  - L430 fixture: the peg ties the rate
-  - L431 a tied rate has no slider and no step: it says whose rate it is tied to
-- **L440 3. in a band the figure is what the rule in force wants**
-  - L447 fixture: what each aim wants reads differently
-  - L448 in a band, aiming at
-  - L450 ...and the slider's mark of the rule is there, where the dial stops it
-  - L457 ...and has its slider again off it
-  - L466 fixture: the regime is
-  - L475 ...no slider, and no button that sets a rate
-  - L477 fixture: the one case gold does not tie
-  - L478 ...says the rule sets its rate, and that a hand would tie it
-  - L487 ...it is tied, with no figure of a rule's or of a dial's
-  - L488 ...the spread is said to be
-  - L518 ...and it stands at and reads what the model holds
-  - L527 ...
-  - L539 ...a step up is the model's, one step, and what it reads
-  - L544 ...and two down
-  - L548 ...a drag says the step it will set, and sets that
-  - L553 ...a value off the step is read as the model holds it
-- **L568 4. the doors land on the page, and on the dial they name**
-  - L575 a door to \"
+  - L108 Prism reports no renderer faults
+  - L136 closed money-page fixture windows release after their callers return
+- **L181 1. what has nothing on it is one line**
+  - L183 fixture: the town is
+  - L187 Holdings is no chip with nothing held
+  - L188 History is no chip before there is a history
+  - L190 a door to Holdings lands on it all the same
+  - L192 Holdings with nothing held says so in one line, with the dial's door
+  - L194 ...and no line of it is $0
+  - L200 fixture: it has earned and paid nothing
+  - L201 an income of nothing is one line and no statement
+  - L204 ...and one with a month to it is the statement
+  - L205 ...and the dials are there all the same
+  - L238 fixture: there is a nation nothing was traded with, and one that was
+  - L241 the river in the panel with all eight of its bands, six of them a hair tall: no words over others
+  - L243 what the fit is worth: words held to a letter's width are seen as cut
+- **L245 2. ...and after a month**
+  - L267 fixture: the bank is under its minimum and the central bank owes more than it holds
+- **L316 3. the policy rate: staged, then applied**
+  - L317 fixture: the rate is the city's own
+  - L319 the policy rate
+  - L323 the policy rate: a step up is staged and moves nothing of the model's
+  - L325 ...its reading is the staged value, and the line under it the city's
+  - L329 ...Leave it as it is drops it
+  - L330 ...and nothing else that is staged
+  - L332 ...Apply sets it, by the player's hand
+  - L334 ...and nothing else that is staged goes
+  - L337 ...a drag says the step it will stage, and stages it
+  - L342 ...a rate off the step (the rule's) is read as the model holds it
+  - L343 the policy rate
+- **L345 3. who holds it**
+  - L349 \"
+- **L354 3. the target, the term paper and the advances: at once**
+  - L355 the target
+  - L357 its share of the term paper
+  - L359 how far it advances the treasury
+- **L362 3. how strictly**
+  - L363 no slider on it: a choice of five
+  - L368 \"
+- **L371 3. its holdings' rules**
+  - L384 fixture: the law allows direct purchases
+  - L391 the law forbidding direct purchases shuts the auction share, and says why
+- **L394 3. the commercial bank's rules**
+- **L401 3. the currency: staged, then applied**
+  - L403 no slider on it: a choice of five
+  - L404 the currency
+  - L406 another way pressed is staged and moves nothing of the model's
+  - L408 ...the one staged
+  - L410 ...Leave it as it is drops it, and not the rate that is staged
+  - L417 ...a money staged for a peg it is not entering goes with another way picked
+  - L418 ...the one in force pressed again leaves nothing staged
+  - L421 fixture: gold has a price
+  - L427 gold with no price this month is shut, and says so
+  - L430 ...a press on it stages nothing
+  - L435 a peg applied is in force, and lit
+  - L436 ...
+- **L438 3. a rate tied to another's**
+  - L439 fixture: the peg ties the rate
+  - L440 a tied rate has no slider and no step: it says whose rate it is tied to
+- **L449 3. in a band the figure is what the rule in force wants**
+  - L456 fixture: what each aim wants reads differently
+  - L457 in a band, aiming at
+  - L459 ...and the slider's mark of the rule is there, where the dial stops it
+  - L466 ...and has its slider again off it
+  - L475 fixture: the regime is
+  - L484 ...no slider, and no button that sets a rate
+  - L486 fixture: the one case gold does not tie
+  - L487 ...says the rule sets its rate, and that a hand would tie it
+  - L496 ...it is tied, with no figure of a rule's or of a dial's
+  - L497 ...the spread is said to be
+  - L527 ...and it stands at and reads what the model holds
+  - L536 ...
+  - L548 ...a step up is the model's, one step, and what it reads
+  - L553 ...and two down
+  - L557 ...a drag says the step it will set, and sets that
+  - L562 ...a value off the step is read as the model holds it
+- **L577 4. the doors land on the page, and on the dial they name**
   - L584 a door to \"
-  - L590 the
-  - L595 the rate's figure opens its dial
-- **L621 5. what is in danger is coloured by the model's own lines**
-  - L637 fixture: the central bank owes more than it holds
-  - L638 an equity under nothing
-  - L639 ...and on every other page
-  - L642 fixture: ...and less
-  - L643 the central bank's equity is red under nothing and white over it
-  - L645 its month is red for a loss and never green
-  - L649 the smoothed inflation off its target turns amber past Expectations.TOLERANCE
-  - L650 ...and red past MISS_SCALE more
-  - L653 fixture: a year of prices is known
-  - L663 ...is
-  - L671 ...and no danger before a year of prices
-  - L695 fixture: the advances are at their ceiling, and were under it
-  - L696 the treasury's advances are red at their ceiling
-  - L699 a rule past the dial's least is past it, on it is not
-  - L700 ...and past its most
-  - L704 fixture: the town has a bank
-  - L712 ...and one of them is red
-  - L713 ...and neither is
-  - L715 ...a profit of it is
-  - L716 ...its profit this month
-  - L729 money from abroad is red once the vault holds less against it than PANIC_BACKING
-  - L732 money from abroad with no vault against it is red
-  - L736 ...and while it is leaving
-- **L760 6. the bank under its minimum: said once, where it is measured**
-  - L764 fixture: the bank is under its minimum
-  - L771 Capital & owners says it beside its gauge
-- **L772 6. the bank failed: its rescue is whole where a door lands, and one line everywhere else**
-  - L774 fixture: the bank has failed
-  - L783 ...and the line is the door to the page with the card
-  - L786 the funding's legend has the capital under nothing, in red, in the panel
-- **L805 7. a page in the panel is kept, and equal to one built new**
-  - L826 every page of the two tabs is here (
-  - L844 ...and it is equal to the page built new
-  - L869 fixture: a nation nothing was traded with
-  - L882 a nation's page,
-- **L898 9. the families' homes are on the pages of the bank**
-  - L901 fixture: the families owe the bank something
-  - L907 fixture: half their book is insured mortgages and a fifth is not
-  - L909 Lending says what is owed on credit lines
-  - L910 ...on homes
-  - L911 ...and what of it is insured
-  - L912 ...and the card is not of credit lines alone
-  - L918 with no home loan it is of credit lines alone, and has no line of them
-  - L933 the panel's statement names the families' line as its key does
-  - L941 the wide sheet's line of the families opens on
-  - L975 fixture: the month is counted, with something sold and bought
-  - L985 ...pressed, it opens
-  - L992 the chip \"
-  - L1001 ...and \"
-  - L1007 \"All the partners\" opens the table
-  - L1011 fixture: the vault would last less than
-  - L1021 fixture: the exchange is on selling
-  - L1022 \"Buy reserves\" lands on the exchange, on buying
-  - L1030 the
-- **L1035 8. every \"Open wide\" opens the table it names**
-  - L1052 ...it opens the page wide
-  - L1058 the lines there are to open:
-- **L1062 8. the map's door**
-  - L1065 the map's card of a nation: \"Its trade with us\" opens the nation's page
-- **L1067 8. a nation's figures**
-  - L1090 \"
-  - L1093 a nation the file has no figures for has none
-  - L1095 ...and one with no growth and a price has the price alone
-- **L1097 8. whose the vault is, and what is owed in a money it has none of**
-  - L1105 fixture: the vault holds something and money is parked against it
-  - L1106 the parked money has its line
-  - L1109 ...and none when there is none
-  - L1110 ...and the lines that stay are the nodes they were
-  - L1115 fixture: the city owes francs (
-  - L1117 the vault's card in the panel says what is owed in a money it has none of
-  - L1119 fixture: the vault is empty
-  - L1121 ...and has the door to the wide table with the vault empty
-  - L1123 fixture: the city owes dollars too (it said \"
-  - L1126 ...and the dollars owed are said once, with no bracket of themselves
+  - L593 a door to \"
+  - L599 the
+  - L604 the rate's figure opens its dial
+- **L630 5. what is in danger is coloured by the model's own lines**
+  - L646 fixture: the central bank owes more than it holds
+  - L647 an equity under nothing
+  - L648 ...and on every other page
+  - L651 fixture: ...and less
+  - L652 the central bank's equity is red under nothing and white over it
+  - L654 its month is red for a loss and never green
+  - L658 the smoothed inflation off its target turns amber past Expectations.TOLERANCE
+  - L659 ...and red past MISS_SCALE more
+  - L662 fixture: a year of prices is known
+  - L672 ...is
+  - L680 ...and no danger before a year of prices
+  - L704 fixture: the advances are at their ceiling, and were under it
+  - L705 the treasury's advances are red at their ceiling
+  - L708 a rule past the dial's least is past it, on it is not
+  - L709 ...and past its most
+  - L713 fixture: the town has a bank
+  - L721 ...and one of them is red
+  - L722 ...and neither is
+  - L724 ...a profit of it is
+  - L725 ...its profit this month
+  - L738 money from abroad is red once the vault holds less against it than PANIC_BACKING
+  - L741 money from abroad with no vault against it is red
+  - L745 ...and while it is leaving
+- **L769 6. the bank under its minimum: said once, where it is measured**
+  - L773 fixture: the bank is under its minimum
+  - L780 Capital & owners says it beside its gauge
+- **L781 6. the bank failed: its rescue is whole where a door lands, and one line everywhere else**
+  - L783 fixture: the bank has failed
+  - L792 ...and the line is the door to the page with the card
+  - L795 the funding's legend has the capital under nothing, in red, in the panel
+- **L814 7. a page in the panel is kept, and equal to one built new**
+  - L835 every page of the two tabs is here (
+  - L853 ...and it is equal to the page built new
+  - L878 fixture: a nation nothing was traded with
+  - L891 a nation's page,
+- **L907 9. the families' homes are on the pages of the bank**
+  - L910 fixture: the families owe the bank something
+  - L916 fixture: half their book is insured mortgages and a fifth is not
+  - L918 Lending says what is owed on credit lines
+  - L919 ...on homes
+  - L920 ...and what of it is insured
+  - L921 ...and the card is not of credit lines alone
+  - L927 with no home loan it is of credit lines alone, and has no line of them
+  - L942 the panel's statement names the families' line as its key does
+  - L950 the wide sheet's line of the families opens on
+  - L984 fixture: the month is counted, with something sold and bought
+  - L994 ...pressed, it opens
+  - L1001 the chip \"
+  - L1010 ...and \"
+  - L1016 \"All the partners\" opens the table
+  - L1020 fixture: the vault would last less than
+  - L1030 fixture: the exchange is on selling
+  - L1031 \"Buy reserves\" lands on the exchange, on buying
+  - L1039 the
+- **L1044 8. every \"Open wide\" opens the table it names**
+  - L1061 ...it opens the page wide
+  - L1067 the lines there are to open:
+- **L1071 8. the map's door**
+  - L1074 the map's card of a nation: \"Its trade with us\" opens the nation's page
+- **L1076 8. a nation's figures**
+  - L1099 \"
+  - L1102 a nation the file has no figures for has none
+  - L1104 ...and one with no growth and a price has the price alone
+- **L1106 8. whose the vault is, and what is owed in a money it has none of**
+  - L1114 fixture: the vault holds something and money is parked against it
+  - L1115 the parked money has its line
+  - L1118 ...and none when there is none
+  - L1119 ...and the lines that stay are the nodes they were
+  - L1124 fixture: the city owes francs (
+  - L1126 the vault's card in the panel says what is owed in a money it has none of
+  - L1128 fixture: the vault is empty
+  - L1130 ...and has the door to the wide table with the vault empty
+  - L1132 fixture: the city owes dollars too (it said \"
+  - L1135 ...and the dollars owed are said once, with no bracket of themselves
 
 ## MoneySignCheck.java - 70 labelled assertions
 
@@ -42135,7 +42138,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1973 a save from before them restores with none
   - L1987 no save class (the *Save files, SectorState) mentions a TruckSchedule
 
-## UiSteadyCheck.java - 5 labelled assertions
+## UiSteadyCheck.java - 7 labelled assertions
 
 > The window holds still: a redraw with nothing changed changes nothing on screen, and a month keeps the player's place.
 > 
@@ -42151,14 +42154,16 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   0. THE MEASURE SEES A FAULT. On a scene of its own, a still redraw shows nothing, and each fault caused once - a
 > ...
 
-- **L86 0. the measure sees a fault: a still redraw shows nothing, each fault caused is seen**
-  - L88 a still redraw: no node made, lost or moved, no scroller moved, nothing grew
-  - L89 a label put in another's place: as many nodes made as lost, and some
-  - L90 a box made taller moves the nodes under it
-  - L91 the scroller moved is seen
-  - L92 the page grew is seen
-- **L186 1. an unchanged redraw moves nothing: every node to half a pixel, every scroller**
-- **L192 4. a month keeps the place: the page's scroller a third down, a month played and redrawn**
+  - L85 Prism reports no renderer faults
+- **L91 0. the measure sees a fault: a still redraw shows nothing, each fault caused is seen**
+  - L93 a still redraw: no node made, lost or moved, no scroller moved, nothing grew
+  - L94 a label put in another's place: as many nodes made as lost, and some
+  - L95 a box made taller moves the nodes under it
+  - L96 the scroller moved is seen
+  - L97 the page grew is seen
+  - L117 closed console fixture windows release after their callers return
+- **L193 1. an unchanged redraw moves nothing: every node to half a pixel, every scroller**
+- **L199 4. a month keeps the place: the page's scroller a third down, a month played and redrawn**
 
 ## UndemandedFeedCheck.java - 33 labelled assertions
 

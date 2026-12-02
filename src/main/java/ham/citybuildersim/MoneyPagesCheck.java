@@ -95,12 +95,17 @@ public class MoneyPagesCheck {
             out.println("MoneyPagesCheck: skipped, JavaFX cannot start here (" + cannot + ")");
             System.exit(0);
         }
+        ham.citybuildersim.ui.RendererBench renderer = ham.citybuildersim.ui.RendererBench.watch();
         try {
             run();
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
+        } finally {
+            renderer.close();
         }
+        renderer.report(out);
+        check("Prism reports no renderer faults", renderer.faults() == 0);
         out.println(fails == 0 ? "MoneyPagesCheck: all OK" : "MoneyPagesCheck: " + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
@@ -126,6 +131,10 @@ public class MoneyPagesCheck {
             found(MONTHS);
         }
         b.frame.shut();
+        // This static fixture is finished: keeping it here pins its closed UI throughout the kept-page pixel comparisons.
+        b = null;
+        check("closed money-page fixture windows release after their callers return",
+                ham.citybuildersim.ui.RendererBench.closedFixtures(out));
         if (runs(7)) kept();
     }
 
