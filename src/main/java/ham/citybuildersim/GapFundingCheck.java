@@ -272,8 +272,11 @@ public final class GapFundingCheck {
         cent("it adds the invoice past the cash", q.gap(), invoice - g.getCash());
         cent("its room is the central bank's: discretionaryRoom() past the cash", q.room(), g.discretionaryRoom() - Math.max(0, g.getCash()));
         check("outside it, the order is refused as ever: buildStack() says NEEDS_FUNDING", quietly(() -> g.buildStack(h, ORDER, false)) == Game.BuildResult.NEEDS_FUNDING);
+        Books dear = Books.of(g);
+        check("an order dearer than the invoice it is let under for is refused: the cash goes no further under than its card says it adds",
+                !g.onTheOverdraft(invoice - q.gap() / 2, () -> place(g, order)) && Books.of(g).same(dear));
         Books before = Books.of(g);
-        boolean placed = g.onTheOverdraft(() -> place(g, order));
+        boolean placed = g.onTheOverdraft(invoice, () -> place(g, order));
         check("on the overdraft, the order is placed", placed);
         Books after = Books.of(g);
         cent("the cash is under by what the quote said it adds", after.cash(), -q.gap());
@@ -282,7 +285,7 @@ public final class GapFundingCheck {
         check("once placed, nothing else goes under: another short order is refused",
                 quietly(() -> g.buildStack(h, 1, false)) == Game.BuildResult.NEEDS_FUNDING);
         try {
-            g.onTheOverdraft(() -> { throw new IllegalStateException("an order that throws"); });
+            g.onTheOverdraft(invoice, () -> { throw new IllegalStateException("an order that throws"); });
         } catch (IllegalStateException expected) { }
         check("...and after an order that throws, nothing goes under either", quietly(() -> g.buildStack(h, 1, false)) == Game.BuildResult.NEEDS_FUNDING);
         double advanced = cb.getAdvancesToTreasury();
@@ -305,11 +308,11 @@ public final class GapFundingCheck {
         check("fixture: the overdraft has room, but less than the order adds", short2.room() > 0 && short2.room() < short2.gap());
         check("past the room, the quote does not cover", !short2.covers());
         Books b2 = Books.of(over);
-        check("past the room, nothing is placed", !over.onTheOverdraft(() -> place(over, order2)));
+        check("past the room, nothing is placed", !over.onTheOverdraft(invoice2, () -> place(over, order2)));
         check("...and nothing moved", Books.of(over).same(b2));
         cb2.setAdvancesCeilingMonths(0);
         check("the ceiling at nothing: no room, and the order refused", over.overdraftRoom() == 0 && !GapFunding.overdraft(over, invoice2).covers()
-                && !over.onTheOverdraft(() -> place(over, order2)) && Books.of(over).same(b2));
+                && !over.onTheOverdraft(invoice2, () -> place(over, order2)) && Books.of(over).same(b2));
 
         Game under = town("gap-overdraft-overdrawn");
         CentralBank cb3 = under.getCentralBank();
@@ -328,6 +331,26 @@ public final class GapFundingCheck {
                 cb4.getAdvancesToTreasury() > 0 && cb4.headroom() > 0 && !cb4.ceilingBound() && owing.getCash() > 0);
         cent("with advances outstanding, the room is the ceiling less them: the headroom", owing.overdraftRoom(), cb4.ceiling() - cb4.getAdvancesToTreasury());
         cent("...discretionaryRoom() past the cash", owing.overdraftRoom(), owing.discretionaryRoom() - owing.getCash());
+
+        // Arrears owed while the central bank has room: the treasury broke past the ceiling, a bill left unpaid (CentralBankCheck's
+        // fixture, section 9), then the ceiling raised, so there is headroom and the ceiling no longer binds, and cash again short.
+        Game late = town("gap-overdraft-arrears");
+        CentralBank cb5 = late.getCentralBank();
+        late.setCashForTest(-(1.5 * cb5.ceiling()));
+        month(late);
+        late.setCashForTest(0);
+        late.treasuryPays(TreasuryLine.CONSTRUCTION_SUBSIDY, 250 * PriceLevel.FACTOR);
+        cb5.setAdvancesCeilingMonths(CentralBank.MAX_ADVANCES_CEILING);
+        BuildingsTemplate h5 = house(late);
+        LinkedHashMap<BuildingsTemplate, Long> order5 = run(h5, ORDER);
+        double invoice5 = late.buildRunInvoice(order5);
+        shortOf(late, order5, .5);
+        check("fixture: arrears are owed, the central bank has headroom under a ceiling that no longer binds, and the order is short",
+                late.hasArrears() && cb5.headroom() > late.overdraftDrawn(invoice5) && !cb5.ceilingBound() && late.buildFundingGap(order5) > 0);
+        check("with arrears owed, the overdraft has no room, whatever the headroom", late.overdraftRoom() == 0);
+        check("...its quote does not cover", !GapFunding.overdraft(late, invoice5).covers());
+        Books b5 = Books.of(late);
+        check("...and the order on it is refused, nothing moved", !late.onTheOverdraft(invoice5, () -> place(late, order5)) && Books.of(late).same(b5));
     }
 
     /* ----- 5. only what the cash covers ----- */
@@ -386,7 +409,7 @@ public final class GapFundingCheck {
         GapFunding.Quote lq = GapFunding.overdraft(onLand, price);
         check("fixture: the plots are short, and the overdraft's room holds them", onLand.landCashGap(five) > 0 && lq.covers());
         double debt = onLand.getCityDebt();
-        check("on the overdraft, every plot is bought", onLand.onTheOverdraft(() -> quietly(() -> onLand.buyLandParcels(five))) == five.size());
+        check("on the overdraft, every plot is bought", onLand.onTheOverdraft(price, () -> quietly(() -> onLand.buyLandParcels(five))) == five.size());
         cent("the cash is under by what the quote said it adds", onLand.getCash(), -lq.gap());
         cent("the city's debt is up by that", onLand.getCityDebt() - debt, lq.gap());
         month(onLand);

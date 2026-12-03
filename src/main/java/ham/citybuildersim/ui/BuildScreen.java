@@ -6382,13 +6382,14 @@ public final class BuildScreen {
     }
 
     /**
-     * The run placed on the overdraft (UX16): only the placing goes inside the allowance (Game.onTheOverdraft()), and the page it then
+     * The run placed on the overdraft (UX16): only the placing goes inside the allowance (Game.onTheOverdraft(), as far under as the card's
+     * invoice takes the cash and no further), and the page it then
      * draws - the run's pages, the refusals and the fell-short card - outside it. Nothing is issued, so the overdraft is drawn at the
      * month's turn, as every overdraft is.
      */
     boolean placeOnOverdraft(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
         return goAhead(run, from, GapFunding.name(GapFunding.Way.OVERDRAFT, 0), () -> handleAllBuildingMenus(from.title(), from.categories()),
-                () -> ui.game.onTheOverdraft(() -> placeInTurn(run, from)));
+                () -> ui.game.onTheOverdraft(runWords(run).invoice(), () -> placeInTurn(run, from)));
     }
 
     /** What "Only what the cash covers" says (UX16): "Build 3 of 5 · $X, nothing borrowed" for one order, "Build 2 orders · $X, nothing borrowed" for several; null when the cash covers none of the run. */

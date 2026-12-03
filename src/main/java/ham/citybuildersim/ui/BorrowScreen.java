@@ -142,11 +142,21 @@ final class BorrowScreen {
         return ask.abroad() ? Currency.marked(FinancesScreen.markOf(ask.money()), own) : own;
     }
 
-    /** A whole ask taken from outside the screen (UX16: Build's funding page's "More ways to borrow"): its kind, term, amount, cap and the rest become the screen's, as take() takes them. */
-    void askFor(Borrowing.Ask a) { take(a); }
+    /**
+     * A whole ask taken from outside the screen (UX16: Build's funding page's "More ways to borrow"): its kind, term, amount, cap and the
+     * rest become the screen's, as take() takes them, but undrawn: the caller opens Borrow next, and that draws it (REV-UX16: take()'s
+     * redraw drew Finances' last page for nothing first).
+     */
+    void askFor(Borrowing.Ask a) { adopt(a); }
 
     /** The ask moved to `to`'s: what was typed and said is dropped, and the surface on show is drawn on it. */
     private void take(Borrowing.Ask to) {
+        adopt(to);
+        redraw();
+    }
+
+    /** The ask moved to `to`'s, what was typed and said dropped; nothing drawn. */
+    private void adopt(Borrowing.Ask to) {
         fin.borrowType = to.kind();
         fin.borrowTerm = to.term();
         fin.borrowAbroad = to.abroad();
@@ -158,7 +168,6 @@ final class BorrowScreen {
         // The page's own name follows, so a redraw of it, a crumb and a door stand where the ask does.
         if ("Borrow".equals(fin.financeArea)) fin.financePage = to.abroad() ? "Abroad" : "At home";
         unsay();
-        redraw();
     }
 
     private void change(UnaryOperator<Borrowing.Ask> how) { take(how.apply(ask())); }

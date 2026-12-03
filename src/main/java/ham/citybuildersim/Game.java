@@ -3619,10 +3619,15 @@ public class Game {
         return Math.max(0, invoice - Math.max(0, cash));
     }
 
-    /** Runs the player's order on the overdraft (UX16): `order` places as it always does, the cash let under by overdraftUnder() for it alone, then put back. */
-    public <T> T onTheOverdraft(java.util.function.Supplier<T> order) {
+    /**
+     * Runs the player's order on the overdraft (UX16): `order` places as it always does, the cash let under for it alone by what an order
+     * of `invoice` takes it under - so the overdraft grows by the figure its card shows (overdraftDrawn()), SHORTFALL_DUST's rounding
+     * aside, and never past overdraftUnder() - then put back. An order dearer than its invoice is refused, as any short order is
+     * (REV-UX16: the whole headroom let it go further under than its card said).
+     */
+    public <T> T onTheOverdraft(double invoice, java.util.function.Supplier<T> order) {
         double was = proceedsUnder;
-        proceedsUnder = overdraftUnder();
+        proceedsUnder = Math.min(overdraftUnder(), Math.max(0, invoice - cash) + SHORTFALL_DUST * Math.max(0, invoice));
         try {
             return order.get();
         } finally {

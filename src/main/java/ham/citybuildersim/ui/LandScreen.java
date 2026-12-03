@@ -3074,12 +3074,12 @@ final class LandScreen {
     }
 
     /**
-     * The plots bought on the overdraft (UX16): only the buying goes inside the allowance (Game.onTheOverdraft(), the cash let under by the
-     * central bank's room for these plots alone), and the page it then draws - the office, or the red card - outside it. Nothing is issued, so
+     * The plots bought on the overdraft (UX16): only the buying goes inside the allowance (Game.onTheOverdraft(), the cash let under by what
+     * the card says these plots add, within the central bank's room, for them alone), and the page it then draws - the office, or the red card - outside it. Nothing is issued, so
      * the overdraft is drawn at the month's turn, as every overdraft is.
      */
     private void buyOnTheOverdraft(List<Integer> ids) {
-        int bought = ui.game.onTheOverdraft(() -> buyTheLand(ids));
+        int bought = ui.game.onTheOverdraft(ui.game.landPriceLocal(ids), () -> buyTheLand(ids));
         drawAfterBuying(ids, GapFunding.name(GapFunding.Way.OVERDRAFT, 0), bought);
     }
 
