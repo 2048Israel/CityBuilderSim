@@ -1,64 +1,122 @@
 # PFR1 with PWF1 - the power plants' fuel pays its freight, and the order floors count power
 
-## Where it stands (WIP, 2026-12-02 16:20, laptop offline until 21:30)
+Two rows: PFR1 (`docs/queue/PW1-R-notes.md` section 4, the lows' item 4) and PWF1 (`docs/queue/PWF1.md`).
 
-No code changed yet. The trace so far (an Explore helper, then the source):
+## What was found (on main, before any change)
 
-- Month order (Game.startOfMonthUpdate): chargeFreight() ~15771 (Freight.haul: bills LAST month's cargo from the
-  sectors' BUYER rows, at the shares in force while it moved) -> payCoupons -> buyPowerFuel() ~15794 (draws the struck
-  book's fuel, Markets.draw(fuel, null, Trade.CITY, ...): no buyer row) -> strikeSectors (clears rows) ->
-  rowDrawsBeforeStrike (sellers' rows only, on purpose).
-- Freight.haul (sectors/Freight.java ~568-666) loops sectors.all(): rail bill (units x baseFreight x fx x rail x quote,
-  plus the railed home/quay part), Haulage.legTonnes(s, g, ...) (Haulage ~237: buyer rows only), tallyMoves,
-  ports' sea tonnes; then haulage().billMonth(legsOf) (~480: legs x shareOf(key) scaled to capacity, x getQuote(),
-  s.billForService(freight.key(), BILLED_AS, amount); freight.bookHaulage) and portDivision.billMonth(seaOf, ports).
-- The need: Haulage.closeMonth -> strikeTrade(sectors) (ex/im/home shares from buyer rows: the utility's coal is
-  missing from `home`, so the mine's output counts as EXPORTED in outWeight - a need nobody is billed for) ->
-  nameplateNeed(sectors, needBy) -> deal(needBy, capacity) keyed by sector key (sectorShare map).
-- The utility (UtilitiesHandler) has no cash: setFuelPaid(local, imported, upkeep, byGood) (~905); getFuelBill() is
-  taken off getElectricityIncome() (~451); the treasury pays it via servicesNet at month end. MoneyAudit: local fuel
-  is a pool paying a pool, unlisted (~1373); FuelImports/PlantUpkeep TRADE lines (~1376).
-- The planner: UtilitiesHandler.marginalOf (~1170) = fuelPrice(g) x perKwh + upkeep; fuelPrice from Game ~541-547
-  (import/export/local price, no leg). Works weigh tpu x Haulage.legPrice().in(g) (ProcessingSector ~383).
-- PWF1: Sector.flowCostPerUnit (~3938) = unitCost(g, none); read at ~3337 (bufferSalePrice), ~3400 (export order),
-  ~3914. Refining's run rule (THE RUN) not yet read.
+- **PFR1, as the brief said, and one thing more.** `Game.buyPowerFuel()` draws the struck book's fuel with
+  `Markets.draw(fuel, null, Trade.CITY, ...)`: no buyer, so no buyer's row, and `Freight.haul()` bills a month's cargo
+  from the buyers' rows alone. The plants' coal was neither billed nor carried. It was counted in the fleet's need
+  after a fashion: `Haulage.strikeTrade()` read the utility's coal as missing from `home`, so a mine's coal sold to
+  the plants counted as EXPORTED in `outWeight()`, a need nobody was billed for. A sector named as the buyer would not
+  have mended it: the draw ran after the haul and the strike clears the rows before the next one.
+- **Reproduced** (PlantFreightCheck section 1 on the unchanged model, red): month 9 of a city whose plants burn coal
+  from its own mine; the plants burned 4,106.010 t, all drawn at home. Haulage billed and carried 66,772.945 t,
+  exactly the sectors' own legs (the plants' 0); the need 100,005.250 t, the sectors' nameplates alone. After: billed
+  70,878.956 t = the sectors' 66,772.946 + the plants' 4,106.010; the need 98,300.156 t = the sectors' 94,194.146 +
+  the plants' 4,106.010 (the sectors' part falls because the mine's coal sold to the plants is no longer weighed as
+  shipped); the utility paid 0.180820 of freight, all Haulage's line; Freight's other revenue 3.121364 = the sectors'
+  2.940543 + the plants'.
+- **PWF1, as its brief said.** `flowCostPerUnit()` and Refining's `runPrices().perTonne` left the run's power out.
+  PowerFloorCheck on the unchanged model, red 8 of 20: the anode's floor 0.239776445 with and without power (the run's
+  power 0.000313881 a tonne at the founding tariff); at net export prices strictly between the two floors (0.239779584,
+  0.239933385, 0.240087187) the smelters ordered share 1.0 and bid 66,000 t of concentrate. The refinery's perTonne
+  6.47e-6 with or without power; at crude prices beating the crude and the vans but not the power the run went whole.
 
-## The plan (next step at 21:30)
+## What changed
 
-1. A small interface (a shipper's row: key, unitsBoughtLocal/Imported/Exported, billForService) that Sector
-   implements; Haulage.legTonnes, billMonth, strikeTrade and PortDivision.billMonth take it; Freight.haul loops the
-   sectors plus the utility's fuel row. The utility's row filled in buyPowerFuel.
-2. ★ Move buyPowerFuel() ahead of chargeFreight(): the plants' fuel of last month is billed in the same haul as the
-   works' cargo of last month, at the shares in force while it moved; no row crosses a save.
-3. The utility's freight paid: a line beside the fuel on its income; Freight's haulage revenue carries it; audit lines.
-4. The need: the fuelled plants' fuel at nameplate x tpu x inWeight under the utility's key in needBy.
-5. The planner: a freight price source on UtilitiesHandler, tpu x Haulage.legPrice().in(g), in marginalOf.
-6. Fixture: PowerPriceCheck's city (coal mine + coal plant) or HaulageCheck's (builds a Coal Power Plant ~176):
-   reproduce on main first (the month, the tonnes, the fleet's load with and without).
-7. PWF1: power's variable part in flowCostPerUnit and Refining's run rule; smelter and refinery fixtures.
+- **`Shipper`** (new, root package): what the freight bills read of a party (key, units bought at home, landed,
+  shipped, `billForService`). `Sector` implements it (its methods already had those signatures). `Freight.haul()`,
+  `Haulage.legTonnes()/billMonth()/strikeTrade()` and `PortDivision.billMonth()` take a Shipper; a sector's figures are
+  to the bit what they were.
+- **The plants' fuel row**, `UtilitiesHandler.FuelRow`, keyed `Trade.CITY` (the key the market already writes as the
+  draws' buyer): `buyPowerFuel()` resets it and adds each draw's units at home and abroad; `Freight.haul()` loops it
+  after the sectors (their order and sums unchanged), billing Haulage's leg, the railway's and the quay's. The freight
+  paid (`getFuelFreight()`, by line `getFuelFreightBy()`) is taken off `getElectricityIncome()` beside the fuel bill;
+  `getFuelBill()` is unchanged. Saved in `PowerState` beside the fuel paid, scaled by a reform.
+- **The month**: `buyPowerFuel()` moved from after `chargeFreight()` to just before it (no twin in SimulationEngine).
+- **The need**: `Haulage.nameplateNeed()` adds the plants' legs after the sectors', under `Trade.CITY` in the deal
+  (`plantsNeed()`, saved in Haulage's extras as `haul.plantsNeed`, written only when positive).
+- **The audit**: `MoneyAudit` notes `chk - utilities Freight` beside the utility's fuel lines: a pool paying a pool
+  (the treasury, through the utility's income, to Freight's till, banked at the strike), noted and not summed, as the
+  coal bought of the mines is not listed. PlantFreightCheck holds it to the cent and the audit closed in all 9 months.
+- **The planner**: `UtilitiesHandler.setFuelFreight()` (wired in Game beside `setFuelPrice()`): a unit's tonnes x
+  `Haulage.legPrice().in(g)`, as the works are weighed (ProcessingSector's legs); `marginalOf()` = (price + haul) x
+  fuel a kWh + upkeep. It feeds the merit order and the clearing price as well as the planner's year (`yearRunning`).
+- **FreightView** lists the plants as a shipper (`FreightView.PLANTS`, "Power plants") after the sectors, so its list
+  foots to the divisions' bills; a page shows a key with no sector as words with no door, so no screen changed.
+- **PWF1**: `Sector.runPowerCost(t)`, a month of one building's run in power past its standing draw:
+  `(powerBought(1) - powerBought(0)) x getElectricShare() x powerPriceFor(t) - (powerSold(1) - powerSold(0)) x
+  worksTariff()`, 0 for a building not billed. Added in `inputsLessCoProducts()` (so `flowCostPerUnit()`, the buffer
+  gate, the ship's line and `forecastOrder()` read it), and over nameplate crude in `Refining.runPrices().perTonne`
+  (every refinery building's draw follows the run; a credit kept, the whole clamped at 0 as the vans' was).
 
-## The design (decided 20:20, before the slices)
+## The calls (★ a design choice)
 
-- ★ `Shipper` (new, root package): key, unitsBoughtLocal/Imported/Exported, billForService. `Sector` implements it
-  (its methods already have those signatures). The freight bills (`Freight.haul`, `Haulage.legTonnes/billMonth/
-  strikeTrade`, `PortDivision.billMonth`) take a Shipper; a sector's figures are to the bit what they were.
-- ★ The utility's fuel row (`UtilitiesHandler`), keyed `Trade.CITY` (the key the market already writes as the draws'
-  buyer), filled by `buyPowerFuel()`, looped after the sectors in the haul (the sectors' order and sums unchanged).
-- ★ `buyPowerFuel()` moves ahead of `chargeFreight()`: last month's fuel is billed in the same haul as last month's
-  cargo, at the shares in force while it moved, and no row crosses a save. It now draws the mine's coal before the
-  railway's steam coal.
-- ★ The need: the plants' fuel burned in the month last struck (the book's fuel, the tonnes the haul bills) at
-  `inWeight`, under `Trade.CITY` in the deal; not at nameplate: a works is sized at nameplate because its run follows
-  the trucks dealt it (FR2's floor loop), while a plant's dispatch reads no truck, and a peaker's nameplate would buy
-  trucks for fuel it never burns. Plants on site are not in `needOnSite`.
-- ★ A short fleet bills the plants their carried part at the share dealt, as a works'; the dispatch does not read the
-  trucks (the plants are not curtailed by a short fleet: a later mechanic if wanted).
-- The freight paid: the utility's own line, off `getElectricityIncome()` beside the fuel, saved beside the fuel paid
-  (absent in an older save: 0, what that build paid; no format bump). The audit notes it, a pool paying a pool (the
-  treasury to Freight's till), as it does the coal bought of the mines; the harness holds it to the cent.
-- The planner: a freight source on the utility, a unit's `tonnesPerUnit x Haulage.legPrice().in(g)` (the works'
-  ProcessingSector ~383 weighing), added to the fuel price in `marginalOf()`: the delivered price.
-- PWF1: the run's power, per building, `(powerBought(1) - powerBought(0)) x electric share x powerPriceFor(t) -
-  (powerSold(1) - powerSold(0)) x worksTariff()` (the template's own methods: the bill's rule, a works making power
-  credited its surplus at the works' price as PW1-R's ownCosts), in `inputsLessCoProducts()` and over nameplate crude
-  in `Refining.runPrices().perTonne`. No cost is held today (grep: nothing caches flowCostPerUnit), so nothing to raise.
+1. ★ A `Shipper` interface rather than a fake sector: the bills read five things of a party; a sector in
+   `sectors.all()` would have touched KEYS' order, the audit's pools and every sector loop.
+2. ★ `Trade.CITY` as the row's key: the market already names the utility's draws so; nothing else ships under it
+   (the strategic reserve pays no freight).
+3. ★ `buyPowerFuel()` ahead of `chargeFreight()`: the plants' fuel of last month is billed in the same haul as last
+   month's cargo, at the shares in force while it moved, and no row crosses a save. It now draws the mine's coal
+   before the railway's steam coal (the railway draws after, in the haul).
+4. ★ The plants' need is the fuel burned in the month last struck at `inWeight`, not at nameplate: a works is sized at
+   nameplate because its run follows the trucks dealt it (FR2's floor loop); a plant's dispatch reads no truck, and a
+   peaker's nameplate would buy trucks for fuel it never burns. Plants on site are not in `needOnSite`.
+5. ★ A short fleet bills the plants their carried part at the share dealt them, as a works'; the dispatch does not read
+   the trucks (a plant is not curtailed by a short fleet). Recommended to stay so: a plant's fuel contract is firm.
+6. ★ The freight is its own line on the utility, not inside `getFuelBill()`: the fuel's lines on a page stay the
+   fuel's, and the net income takes both.
+7. ★ No `SAVE_FORMAT` bump: an older save reads the freight paid and the plants' need as 0, which is what its build
+   paid and counted (Gson leaves a missing key alone); the next haul strikes both.
+8. ★ PWF1's power is the bill's own rule through the template's methods, a works making power credited its surplus at
+   the works' price (PW1-R's `ownCosts` rule), not the brief's shorter `(1 - standing) x draw - gen` at one price:
+   identical for a works that makes none (PowerFloorCheck asserts the brief's form for the smelter to 1e-9), and right
+   for the Coke Ovens' 8,000 kW past a 2,200 kW draw (asserted as a credit).
+9. Nothing holds `flowCostPerUnit()` (grep: its three readers call it live), so the brief's "a held cost raises" has
+   nothing to raise.
+10. The plants' moves are tallied under `"city"` in Haulage's moves (the map's trucks carry them); nothing reads the key.
+
+## Check reality
+
+- A power plant's fuel cost is its delivered cost. EIA reports the cost of coal to the electric power sector
+  delivered, and measures its transportation cost as the delivered cost less the commodity's: in 2022, $18.69 of a
+  $45.78 delivered short ton, about 41%; in 2023, $18.77 a ton (2023 dollars)
+  (https://www.eia.gov/todayinenergy/detail.php?id=64564; https://www.eia.gov/todayinenergy/detail.php?id=43695).
+  More than three quarters of it moves by rail, all or part of the way. The planner now prices the plants' fuel
+  delivered.
+- A works' marginal cost includes the electricity a unit takes, and a refinery's run margin is net of its utilities
+  (PWF1). In CopperRefiningCheck's played fixture the run's power is 29% of the anode's floor (a struck industry price
+  of 0.0589 a kW-month, the short grid MaterialsCheck 23 also strikes, against anode at 0.2484 a tonne), far above a
+  real smelter's share at an industrial tariff. That is the town's short grid pricing its power (PW1's merit order),
+  not this batch's; at the founding tariff the share is 0.13%.
+
+## The checks
+
+- New: **PlantFreightCheck** (34): section 1 red on main (above); the haul to the cent, the income, the audit closing in
+  all 9 months; the need and the deal; a half-imported month hauled too; the planner's delivered price (the marginal
+  with the freight less without is a unit's tonnes x the leg price x the fuel a kWh, to 1e-12; `yearRunning` higher).
+- New: **PowerFloorCheck** (23): `runPowerCost` held to the brief's law for the smelter and as a credit for the Coke
+  Ovens; the anode's floor dearer by the smelters' run power over their anode; at three net export prices between the
+  two floors the smelters order none for export and no concentrate, and over both the whole spare; the refinery's
+  perTonne dearer by the units' run power over nameplate crude; at crude prices between, the run is none, and past
+  both it runs.
+- Restated to every shipper (the real law: a carrier bills a power plant for its coal), each with an assertion that
+  the plants' part is there: **HaulageCheck** (its 14 reds were all the plants: 0 with the row disabled for one run):
+  the sums over sectors in its helpers (`sum`, `tradeShares`, `nameplate`, `predict`, `compare`, the Town's
+  `standingTotal`), the deal's key counts (+1, the plants'), the plants' share a literal 1 among the smallest standing
+  demands, the reload compares the sectors' legs to the bit and asserts the plants' row is empty after a load while
+  their need and share are saved. **PowerPriceCheck** section 5: income less `getFuelFreight()`; section 4: the coal
+  row's marginal adds the haul of a unit, and the shock's term is SHOCK x the price at the mine. **FreightViewCheck**:
+  the strips' sums add the plants' moves and lines; the shippers' lines read the plants' row against the utility's
+  freight paid, and the plants are listed. **CopperRefiningCheck**: the anode's cost by hand adds the run's power
+  (`(1 - standing) x draw x electric share x industry price`).
+- Named run: (filled below)
+
+## For the manual
+
+- The power plants' coal and oil now pay their haul: Haulage's trucks carry the city leg, the railway its part, the
+  quay its handling, and the utility pays it out of the electricity income beside the fuel. The Freight page lists
+  "Power plants" among the shippers. The plants' fuel is priced delivered in the merit order and the planner.
+- A works ships a flow good abroad only while its price covers the inputs and the power its run takes past the
+  standing share; the refinery runs a barrel only while its products cover the crude, the vans and that power.
