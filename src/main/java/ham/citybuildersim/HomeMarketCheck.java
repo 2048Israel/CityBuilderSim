@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.CreditRules.Dial;
 import ham.citybuildersim.HomeLoan.Buyer;
 import ham.citybuildersim.HomeLoan.Carry;
 import ham.citybuildersim.HomeLoan.Offer;
@@ -128,6 +129,9 @@ import java.util.Map;
  *  43. A HOUSEHOLD LIVES IN ONE HOME: what a cell has over a home a household once its people have moved is sold for it, every kind in its share, and no
  *      cell the market or a save meets owns more; a flatshare is made of renters, so nobody's home moves with it or is sold for it, and a spare home
  *      sold for less than is owed is its sellers' to pay, then to owe. And the budget has what the owners pay: its lines are the journal's, each a month's cash and no other.
+ *  44. THE CITY'S LENDING RULES (HO4): the stress test, GDS, TDS, the minimum down payment and the amortization each move the underwriting by their own constant and
+ *      no other's, with every rule at its default the underwriting is what the constants gave to the bit, and a city played under them all moved keeps its books, makes
+ *      its loans over the amortization it was given and puts down no less than its minimum.
  *
  * Every fixture CAUSES its condition: a buyer is built so that its gross, take
  * home or savings sits a millionth under or over the line.
@@ -668,6 +672,7 @@ public class HomeMarketCheck {
         theCheapSearch();
         oneHomeAHousehold();
         flatshares();
+        theCitysLendingRules();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -6977,5 +6982,528 @@ public class HomeMarketCheck {
         p.behind = 1.2e-9 / its.households();
         List<HomeFlow> went = few.takeDefaults(.9);
         check("...and of more they default", went.size() == 1 && near(went.get(0).total().homes, .9 * 1.2e-9) && p.behind > 0 && p.homes < before.homes);
+    }
+
+    /* ======= 44: the city's lending rules (HO4) ======= */
+
+    /** Two arrays the same to the last bit. */
+    static boolean sameBits(double[] a, double[] b) {
+        if (a.length != b.length) return false;
+        for (int i = 0; i < a.length; i++) if (!sameBit(a[i], b[i])) return false;
+        return true;
+    }
+
+    static boolean sameBit(double a, double b) {
+        return Double.doubleToRawLongBits(a) == Double.doubleToRawLongBits(b);
+    }
+
+    /** Two terms the same to the last bit: every step's savings, contract payment and stress payment, and the GDS and TDS shares. */
+    static boolean sameTerms(HomeLoan.Terms a, HomeLoan.Terms b) {
+        return sameBits(a.savings, b.savings) && sameBits(a.contract, b.contract) && sameBits(a.stress, b.stress) && sameBit(a.gds, b.gds) && sameBit(a.tds, b.tds);
+    }
+
+    /** Two lists of regions the same to the last bit: their masses and their tiers, in order (Region.equals reads the tiers alone). */
+    static boolean sameRegionLists(List<Region> a, List<Region> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++)
+            if (!sameBit(a.get(i).mass, b.get(i).mass) || !java.util.Arrays.equals(a.get(i).tier, b.get(i).tier)) return false;
+        return true;
+    }
+
+    /** The default rules with one dial set. */
+    static CreditRules rules(Dial dial, double value) {
+        CreditRules r = new CreditRules();
+        r.set(dial, value);
+        return r;
+    }
+
+    static String percent(double share) {
+        return Math.round(100 * share) + "%";
+    }
+
+    /** The gross at which a cell's top thousandth just reaches an offer under the rules: found by halving between one that cannot and one that can. */
+    static double reachLine(Offer o, CreditRules r, double otherDebt) {
+        double lo = 1, hi = 1e9;
+        for (int i = 0; i < 200; i++) {
+            double mid = Math.sqrt(lo * hi);
+            if (HomeLoan.reachable(rich(mid, 1e12, 0, otherDebt), o, RATE, r)) hi = mid; else lo = mid;
+        }
+        return hi;
+    }
+
+    static void theCitysLendingRules() {
+        section("44. the city's lending rules (HO4): each moves the underwriting by its own constant, the defaults to the bit, and a played market under them all moved keeps its books");
+        Offer house = new Offer(500_000, new Carry(350, 0, 200, 180, 0));
+        Offer condo = new Offer(300_000, new Carry(250, 1_100, 120, 0, 0));
+        Offer flat = new Offer(180_000, new Carry(120, 400, 90, 0, 0));
+        List<Offer> offers = List.of(house, condo, flat);
+        Buyer thinCell = buyer(9_000, 6_000, 1_800, 400, 40_000);
+        Buyer[] cells = {CELL, thinCell, rich(15_000, 10_000, 2_000, 600)};
+        double[] rates = {0, .03, RATE, .09};
+        double[] prices = {120_000, 180_000, 350_000, 500_000, 1_250_000};
+        CreditRules defaults = new CreditRules();
+        double top = HomeLoan.DOWN_TIERS[TOP];
+        Carry hc = house.carry();
+        Tier ref = HomeLoan.tier(buyer(1, 1, 0, 0, 1), house, RATE, top);
+        double counted = ref.stressPayment() + hc.tax() + hc.heat() + HomeLoan.FEE_IN_GDS * hc.fee();
+
+        /* ---- a. the defaults, to the bit ---- */
+        System.out.println("   a. the defaults, to the bit");
+        check("a city's rules start at the constants the mechanics were built on: the stress test, GDS, TDS, the minimum down payment, the amortization and the card's two",
+                defaults.stressAdd() == HomeLoan.STRESS_ADD && defaults.gds() == HomeLoan.GDS && defaults.tds() == HomeLoan.TDS
+                && defaults.minDown() == HomeLoan.MIN_DOWN && defaults.amortizationMonths() == AM
+                && defaults.cardRateCap() == Bank.CARD_RATE_CAP && defaults.cardMinimum() == Bank.CARD_MINIMUM);
+        check("...and every step of the down payment is allowed under the default minimum", defaults.firstTier() == 0);
+        boolean sameTermsAll = true, sharesAre = true, termsAreTiers = true;
+        for (double p : prices) for (double r : rates) {
+            HomeLoan.Terms old = new HomeLoan.Terms(p, r), named = new HomeLoan.Terms(p, r, new CreditRules());
+            sameTermsAll &= sameTerms(old, named);
+            sharesAre &= sameBit(old.gds, HomeLoan.GDS) && sameBit(old.tds, HomeLoan.TDS);
+            Tier[] ts = HomeLoan.tiers(CELL, new Offer(p, hc), r);
+            for (int j = 0; j <= TOP; j++)
+                termsAreTiers &= sameBit(named.savings[j], ts[j].savings()) && sameBit(named.contract[j], ts[j].contractPayment()) && sameBit(named.stress[j], ts[j].stressPayment());
+        }
+        check("Terms struck with no rules and with the default rules are the same to the bit, at every price and rate", sameTermsAll);
+        check("...and carry the constants' GDS and TDS shares", sharesAre);
+        check("...and each step's savings, contract payment and stress payment are its tier's, to the bit", termsAreTiers);
+        boolean sameTier = true, sameTiers = true, sameReach = true, byConstants = true, sameRegions = true;
+        for (Buyer b : cells) for (Offer o : offers) for (double r : rates) {
+            Carry c = o.carry();
+            for (double down : HomeLoan.DOWN_TIERS) {
+                Tier old = HomeLoan.tier(b, o, r, down);
+                sameTier &= old.equals(HomeLoan.tier(b, o, r, down, new CreditRules()));
+                double base = o.price() * (1 - down);
+                double carried = old.stressPayment() + c.tax() + c.heat() + HomeLoan.FEE_IN_GDS * c.fee();
+                byConstants &= sameBit(old.premium(), HomeLoan.premiumRate(down, AM) * base)
+                        && sameBit(old.contractPayment(), HomeLoan.payment(old.loan(), r, AM))
+                        && sameBit(old.stressPayment(), HomeLoan.payment(old.loan(), r + HomeLoan.STRESS_ADD, AM))
+                        && sameBit(old.gdsIncome(), carried / (HomeLoan.GDS * b.gross()))
+                        && sameBit(old.tdsIncome(), (carried + b.otherDebt()) / (HomeLoan.TDS * b.gross()));
+            }
+            sameTiers &= java.util.Arrays.equals(HomeLoan.tiers(b, o, r), HomeLoan.tiers(b, o, r, new CreditRules()));
+            sameReach &= HomeLoan.reachable(b, o, r) == HomeLoan.reachable(b, o, r, new CreditRules());
+        }
+        for (Buyer b : cells) for (double r : rates)
+            sameRegions &= sameRegionLists(HomeLoan.regions(b, offers, r), HomeLoan.regions(b, offers, r, new CreditRules()));
+        check("tier() with no rules is tier() with the default rules, record for record, for every cell, offer, rate and step", sameTier);
+        check("...and each is what the constants' own formulas give (the premium, both payments, the GDS and TDS multiples), to the bit", byConstants);
+        check("tiers() with no rules is tiers() with the default rules, and reachable() the same", sameTiers && sameReach);
+        check("regions() with no rules is regions() with the default rules: the same regions, masses and tiers, to the bit", sameRegions);
+
+        /* ---- b. the stress test ---- */
+        System.out.println("   b. the stress test");
+        CreditRules stressMax = rules(Dial.STRESS_ADD, Dial.STRESS_ADD.max), stressMin = rules(Dial.STRESS_ADD, Dial.STRESS_ADD.min);
+        Tier atMax = HomeLoan.tier(CELL, house, RATE, top, stressMax), atMin = HomeLoan.tier(CELL, house, RATE, top, stressMin);
+        Tier atInitial = HomeLoan.tier(CELL, house, RATE, top, defaults);
+        close("under the most stress the dial allows the stress payment is the annuity at the contract rate and that many points",
+                atMax.stressPayment(), HomeLoan.payment(atMax.loan(), RATE + Dial.STRESS_ADD.max, AM), 1e-12);
+        close("...from a zero contract rate it is the annuity at the points alone", HomeLoan.tier(CELL, house, 0, top, stressMax).stressPayment(),
+                HomeLoan.payment(atMax.loan(), Dial.STRESS_ADD.max, AM), 1e-12);
+        check("the dial's minimum adds no point, and then the stress payment is the contract payment, to the bit",
+                Dial.STRESS_ADD.min == 0 && atMin.stressPayment() == atMin.contractPayment());
+        check("...the contract payment, the loan and the cash test are what they are at any setting of it",
+                atMin.contractPayment() == atMax.contractPayment() && atMin.contractPayment() == atInitial.contractPayment()
+                && atMin.loan() == atMax.loan() && atMin.cashIncome() == atMax.cashIncome() && atMin.savings() == atMax.savings());
+        check("the more the points, the more GDS and the more TDS ask, strictly: none, the default, the most",
+                atMin.gdsIncome() < atInitial.gdsIncome() && atInitial.gdsIncome() < atMax.gdsIncome()
+                && atMin.tdsIncome() < atInitial.tdsIncome() && atInitial.tdsIncome() < atMax.tdsIncome());
+        double gdsLine = counted / HomeLoan.GDS;
+        Buyer over = buyer(gdsLine * (1 + EPS), 1e12, 0, 0, 1), under = buyer(gdsLine * (1 - EPS), 1e12, 0, 0, 1);
+        check("a gross a hair over the default GDS line passes at the default stress and fails at the most stress",
+                HomeLoan.tier(over, house, RATE, top, defaults).income() <= 1 && HomeLoan.tier(over, house, RATE, top, stressMax).income() > 1);
+        check("...and one a hair under it fails at the default stress and passes with none",
+                HomeLoan.tier(under, house, RATE, top, defaults).income() > 1 && HomeLoan.tier(under, house, RATE, top, stressMin).income() <= 1);
+
+        /* ---- c. GDS and TDS ---- */
+        System.out.println("   c. GDS and TDS");
+        double gross = 7_000;
+        Buyer solo = buyer(gross, 1e12, 0, 0, 1);
+        double[] gdsAt = {Dial.GDS.min, Dial.GDS.initial, Dial.GDS.initial + Dial.GDS.step, Dial.GDS.max};
+        double[] products = new double[gdsAt.length];
+        boolean gdsAlone = true;
+        for (int i = 0; i < gdsAt.length; i++) {
+            CreditRules r = rules(Dial.GDS, gdsAt[i]);
+            Tier t = HomeLoan.tier(solo, house, RATE, top, r), same = HomeLoan.tier(solo, house, RATE, top, defaults);
+            products[i] = t.gdsIncome() * r.gds();
+            close("GDS at " + CreditRules.reading(Dial.GDS, r.gds()) + ": the multiple of income times the share is the counted carry over the gross",
+                    products[i], counted / gross, 1e-12);
+            gdsAlone &= t.stressPayment() == same.stressPayment() && t.contractPayment() == same.contractPayment() && t.savings() == same.savings()
+                    && t.tdsIncome() == same.tdsIncome() && t.cashIncome() == same.cashIncome();
+        }
+        close("...the same at the lowest and the highest GDS the dial allows", products[0], products[gdsAt.length - 1], 1e-12);
+        check("...and GDS moves nothing else of the tier: the payments, the savings, the TDS and the cash multiples", gdsAlone);
+        double debt = 3 * counted;
+        Buyer indebted = buyer(gross, 1e12, 0, debt, 1);
+        double[] tdsAt = {Dial.TDS.min, Dial.TDS.initial, Dial.TDS.initial + Dial.TDS.step, Dial.TDS.max};
+        double[] tdsProducts = new double[tdsAt.length];
+        boolean tdsAlone = true;
+        for (int i = 0; i < tdsAt.length; i++) {
+            CreditRules r = rules(Dial.TDS, tdsAt[i]);
+            Tier t = HomeLoan.tier(indebted, house, RATE, top, r), same = HomeLoan.tier(indebted, house, RATE, top, defaults);
+            tdsProducts[i] = t.tdsIncome() * r.tds();
+            close("TDS at " + CreditRules.reading(Dial.TDS, r.tds()) + ": the multiple of income times the share is the counted carry and the other debt over the gross",
+                    tdsProducts[i], (counted + debt) / gross, 1e-12);
+            tdsAlone &= t.stressPayment() == same.stressPayment() && t.contractPayment() == same.contractPayment() && t.savings() == same.savings()
+                    && t.gdsIncome() == same.gdsIncome() && t.cashIncome() == same.cashIncome();
+        }
+        close("...the same at the lowest and the highest TDS the dial allows", tdsProducts[0], tdsProducts[tdsAt.length - 1], 1e-12);
+        check("...and TDS moves nothing else of the tier: the payments, the savings, the GDS and the cash multiples", tdsAlone);
+        check("the debt did it: the same gross with no other debt asks less of TDS", HomeLoan.tier(solo, house, RATE, top, defaults).tdsIncome() < HomeLoan.tier(indebted, house, RATE, top, defaults).tdsIncome());
+        // the edge of the mean household, from both sides, at the line the default sets and the step either side of it
+        double gdsStep = Dial.GDS.step, tdsLine = (counted + debt) / HomeLoan.TDS;
+        for (int side = 0; side < 2; side++) {
+            boolean justOver = side == 0;
+            Buyer b = buyer(gdsLine * (justOver ? 1 + EPS : 1 - EPS), 1e12, 0, 0, 1);
+            Tier atDefault = HomeLoan.tier(b, house, RATE, top, defaults);
+            Tier oneUp = HomeLoan.tier(b, house, RATE, top, rules(Dial.GDS, Dial.GDS.initial + gdsStep));
+            Tier oneDown = HomeLoan.tier(b, house, RATE, top, rules(Dial.GDS, Dial.GDS.initial - gdsStep));
+            check("a gross a hair " + (justOver ? "over" : "under") + " the default GDS line " + (justOver ? "meets GDS" : "fails GDS") + " at the default, "
+                    + "passes one step above it and fails one step below it",
+                    justOver ? atDefault.income() <= 1 && oneUp.income() <= 1 && oneDown.income() > 1
+                            : atDefault.income() > 1 && oneUp.income() <= 1 && oneDown.income() > 1);
+            Buyer d = buyer(tdsLine * (justOver ? 1 + EPS : 1 - EPS), 1e12, 0, debt, 1);
+            Tier tdsDefault = HomeLoan.tier(d, house, RATE, top, defaults);
+            Tier tdsUp = HomeLoan.tier(d, house, RATE, top, rules(Dial.TDS, Dial.TDS.initial + Dial.TDS.step));
+            Tier tdsDown = HomeLoan.tier(d, house, RATE, top, rules(Dial.TDS, Dial.TDS.initial - Dial.TDS.step));
+            check("a gross a hair " + (justOver ? "over" : "under") + " the default TDS line, with other debt, " + (justOver ? "meets TDS" : "fails TDS") + " at the default, "
+                    + "passes one step above it and fails one step below it, GDS passing throughout",
+                    (justOver ? tdsDefault.income() <= 1 && tdsUp.income() <= 1 && tdsDown.income() > 1
+                            : tdsDefault.income() > 1 && tdsUp.income() <= 1 && tdsDown.income() > 1)
+                            && tdsDefault.gdsIncome() < 1 && tdsDown.gdsIncome() < 1 && tdsUp.gdsIncome() < 1);
+        }
+        // the edge of the cell's top thousandth (HomeLoan.reachable), found where it flips: a gross under it fails at the default and passes a step up
+        CreditRules gdsUp = rules(Dial.GDS, Dial.GDS.initial + gdsStep);
+        double lineDefault = reachLine(house, defaults, 0), lineUp = reachLine(house, gdsUp, 0);
+        check("fixture: the reach line is found, a gross of one cannot reach the home and a billion can, under both rules",
+                !HomeLoan.reachable(rich(1, 1e12, 0, 0), house, RATE, defaults) && HomeLoan.reachable(rich(1e9, 1e12, 0, 0), house, RATE, defaults)
+                && !HomeLoan.reachable(rich(1, 1e12, 0, 0), house, RATE, gdsUp) && HomeLoan.reachable(rich(1e9, 1e12, 0, 0), house, RATE, gdsUp));
+        check("a gross a millionth under the reach line fails at the default GDS and a millionth over it passes",
+                !HomeLoan.reachable(rich(lineDefault * (1 - EPS), 1e12, 0, 0), house, RATE, defaults)
+                && HomeLoan.reachable(rich(lineDefault * (1 + EPS), 1e12, 0, 0), house, RATE, defaults));
+        check("...the one under it passes at one step more of GDS, and that line sits at the ratio of the two shares, from both sides",
+                HomeLoan.reachable(rich(lineDefault * (1 - EPS), 1e12, 0, 0), house, RATE, gdsUp)
+                && Math.abs(lineUp / lineDefault - Dial.GDS.initial / (Dial.GDS.initial + gdsStep)) <= 1e-9
+                && !HomeLoan.reachable(rich(lineUp * (1 - EPS), 1e12, 0, 0), house, RATE, gdsUp)
+                && HomeLoan.reachable(rich(lineUp * (1 + EPS), 1e12, 0, 0), house, RATE, gdsUp));
+        // the share of a cell able to buy, with GDS (TDS at its widest, so GDS binds) and with TDS (the debt large, so TDS binds)
+        Buyer atLine = rich(gdsLine, 1e12, 0, 0);
+        double[] gdsMass = new double[gdsAt.length];
+        boolean gdsBinds = true, gdsClosed = true;
+        for (int i = 0; i < gdsAt.length; i++) {
+            CreditRules r = rules(Dial.TDS, Dial.TDS.max);
+            r.set(Dial.GDS, gdsAt[i]);
+            gdsMass[i] = total(HomeLoan.regions(atLine, List.of(house), RATE, r));
+            Tier t = HomeLoan.tier(atLine, house, RATE, top, r);
+            gdsBinds &= t.gdsIncome() > t.tdsIncome() && t.income() == t.gdsIncome();
+            gdsClosed &= Math.abs(gdsMass[i] - single(atLine, HomeLoan.tiers(atLine, house, RATE, r))) <= 1e-9 * gdsMass[i];
+        }
+        check("fixture: GDS is the test that binds the cell at the line, at every setting tried (TDS at its widest)", gdsBinds);
+        check("the share of the cell able to buy rises strictly with GDS (" + gdsMass[0] + ", " + gdsMass[1] + ", " + gdsMass[2] + ", " + gdsMass[3] + ")",
+                gdsMass[0] < gdsMass[1] && gdsMass[1] < gdsMass[2] && gdsMass[2] < gdsMass[3] && gdsMass[0] > 0);
+        check("...and each is the closed form of its tiers' savings bands and income lines", gdsClosed);
+        Buyer indebtedAtLine = rich(tdsLine, 1e12, 0, debt);
+        double[] tdsMass = new double[tdsAt.length];
+        boolean tdsBinds = true, tdsClosed = true;
+        for (int i = 0; i < tdsAt.length; i++) {
+            CreditRules r = rules(Dial.TDS, tdsAt[i]);
+            tdsMass[i] = total(HomeLoan.regions(indebtedAtLine, List.of(house), RATE, r));
+            Tier t = HomeLoan.tier(indebtedAtLine, house, RATE, top, r);
+            tdsBinds &= t.tdsIncome() > t.gdsIncome() && t.income() == t.tdsIncome();
+            tdsClosed &= Math.abs(tdsMass[i] - single(indebtedAtLine, HomeLoan.tiers(indebtedAtLine, house, RATE, r))) <= 1e-9 * tdsMass[i];
+        }
+        check("fixture: TDS is the test that binds the indebted cell at its line, at every setting tried", tdsBinds);
+        check("the share of the cell able to buy rises strictly with TDS (" + tdsMass[0] + ", " + tdsMass[1] + ", " + tdsMass[2] + ", " + tdsMass[3] + ")",
+                tdsMass[0] < tdsMass[1] && tdsMass[1] < tdsMass[2] && tdsMass[2] < tdsMass[3] && tdsMass[0] > 0);
+        check("...and each is the closed form of its tiers' savings bands and income lines", tdsClosed);
+
+        /* ---- d. the minimum down payment ---- */
+        System.out.println("   d. the minimum down payment");
+        boolean steps = true;
+        for (int j = 0; j <= TOP; j++) steps &= rules(Dial.MIN_DOWN, HomeLoan.DOWN_TIERS[j]).firstTier() == j;
+        check("a minimum down payment at each DOWN_TIERS step starts the steps at that step", steps);
+        for (int j = 0; j < TOP; j++) {
+            double low = HomeLoan.DOWN_TIERS[j], high = HomeLoan.DOWN_TIERS[j + 1];
+            check("a minimum a hair over the " + percent(low) + " step, a hair under the " + percent(high) + " step and midway between them all round up to the "
+                    + percent(high) + " step", rules(Dial.MIN_DOWN, low + EPS).firstTier() == j + 1 && rules(Dial.MIN_DOWN, high - EPS).firstTier() == j + 1
+                    && rules(Dial.MIN_DOWN, (low + high) / 2).firstTier() == j + 1);
+        }
+        check("a minimum under the loan's own or over the insured line is held to them: the dial keeps to its bounds",
+                rules(Dial.MIN_DOWN, HomeLoan.MIN_DOWN - EPS).minDown() == HomeLoan.MIN_DOWN && rules(Dial.MIN_DOWN, HomeLoan.MIN_DOWN - EPS).firstTier() == 0
+                && rules(Dial.MIN_DOWN, HomeLoan.INSURED_BELOW + EPS).minDown() == HomeLoan.INSURED_BELOW && rules(Dial.MIN_DOWN, HomeLoan.INSURED_BELOW + EPS).firstTier() == TOP);
+        CreditRules third = rules(Dial.MIN_DOWN, HomeLoan.DOWN_TIERS[2]);
+        HomeLoan.Terms dflt = new HomeLoan.Terms(house.price(), RATE), tm = new HomeLoan.Terms(house.price(), RATE, third);
+        check("under a minimum at the " + percent(HomeLoan.DOWN_TIERS[2]) + " step, steps 0 and 1 ask what step 2 asks: its savings, contract payment and stress payment, to the bit",
+                sameBit(tm.savings[0], tm.savings[2]) && sameBit(tm.savings[1], tm.savings[2]) && sameBit(tm.contract[0], tm.contract[2]) && sameBit(tm.contract[1], tm.contract[2])
+                && sameBit(tm.stress[0], tm.stress[2]) && sameBit(tm.stress[1], tm.stress[2]));
+        check("...steps 2 and 3 ask what they asked under the defaults, to the bit",
+                sameBit(tm.savings[2], dflt.savings[2]) && sameBit(tm.savings[3], dflt.savings[3]) && sameBit(tm.contract[2], dflt.contract[2]) && sameBit(tm.contract[3], dflt.contract[3])
+                && sameBit(tm.stress[2], dflt.stress[2]) && sameBit(tm.stress[3], dflt.stress[3]));
+        check("...and the minimum bit: the defaults' steps 0 and 1 asked less savings and more of the month", dflt.savings[0] < tm.savings[0] && dflt.savings[1] < tm.savings[1]
+                && dflt.contract[0] > tm.contract[0] && dflt.contract[1] > tm.contract[1] && dflt.stress[0] > tm.stress[0] && dflt.stress[1] > tm.stress[1]);
+        Tier[] third2 = HomeLoan.tiers(CELL, house, RATE, third);
+        boolean asTiers = true;
+        for (int j = 0; j <= TOP; j++)
+            asTiers &= Math.abs(tm.savings[j] - third2[j].savings()) <= 1e-12 * tm.savings[j] && Math.abs(tm.contract[j] - third2[j].contractPayment()) <= 1e-12 * tm.contract[j]
+                    && Math.abs(tm.stress[j] - third2[j].stressPayment()) <= 1e-12 * tm.stress[j];
+        check("...and each step's terms are those of tiers() under the same rules, to a trillionth", asTiers);
+        check("the gds and tds of the terms are the rules' (the third step's minimum leaves them at the defaults)", tm.gds == third.gds() && tm.tds == third.tds());
+        check("tier() keeps the down payment the caller names, under any minimum: only tiers() and the terms are held to it",
+                HomeLoan.tier(CELL, house, RATE, HomeLoan.DOWN_TIERS[0], third).down() == HomeLoan.DOWN_TIERS[0]
+                && HomeLoan.tier(CELL, house, RATE, HomeLoan.DOWN_TIERS[0], third).equals(HomeLoan.tier(CELL, house, RATE, HomeLoan.DOWN_TIERS[0])));
+        for (int j = 0; j <= TOP; j++) {
+            CreditRules r = rules(Dial.MIN_DOWN, HomeLoan.DOWN_TIERS[j]);
+            int first = r.firstTier();
+            boolean held = true, bought = false;
+            for (Region region : HomeLoan.regions(thinCell, offers, RATE, r))
+                for (int tier : region.tier) {
+                    held &= tier == -1 || tier >= first;
+                    bought |= tier == first;
+                }
+            check("under a minimum at the " + percent(HomeLoan.DOWN_TIERS[j]) + " step no region holds a step under it, and some region buys at it", held && bought);
+        }
+        Tier[] plain = HomeLoan.tiers(buyer(1, 1, 0, 0, 1), house, RATE);
+        double thinNeed0 = plain[0].savings(), thinNeed1 = plain[1].savings();
+        double needOf0 = plain[0].stressPayment() + hc.tax() + hc.heat() + HomeLoan.FEE_IN_GDS * hc.fee();
+        Buyer thin = buyer(2 * needOf0 / HomeLoan.GDS, 1e12, 0, 0, (thinNeed0 + thinNeed1) / 2);
+        CreditRules tenth = rules(Dial.MIN_DOWN, HomeLoan.DOWN_TIERS[1]);
+        double massDefault = total(HomeLoan.regions(thin, List.of(house), RATE)), massTenth = total(HomeLoan.regions(thin, List.of(house), RATE, tenth));
+        Tier[] tiersDefault = HomeLoan.tiers(thin, house, RATE), tiersTenth = HomeLoan.tiers(thin, house, RATE, tenth);
+        check("fixture: the thin cell's savings mean sits between the " + percent(HomeLoan.DOWN_TIERS[0]) + " and the " + percent(HomeLoan.DOWN_TIERS[1])
+                + " step's need, and the 5% step is within its income", thin.savingsMean() > thinNeed0 && thin.savingsMean() < thinNeed1 && tiersDefault[0].income() < 1);
+        check("a cell whose thin tail can afford only the " + percent(HomeLoan.DOWN_TIERS[0]) + " step is a smaller share able to buy under a minimum at the "
+                + percent(HomeLoan.DOWN_TIERS[1]) + " step (" + massTenth + " against " + massDefault + ")", massTenth < massDefault && massTenth > 0);
+        close("...by exactly the households whose savings lie between the two steps' needs and whose income meets the first's",
+                massDefault - massTenth, savingsShare(thin, tiersDefault[0].savings(), tiersDefault[1].savings()) * incomeShareAbove(thin, tiersDefault[0].income()), 1e-9);
+        check("...each total is the closed form of its tiers", Math.abs(massDefault - single(thin, tiersDefault)) <= 1e-9 * massDefault
+                && Math.abs(massTenth - single(thin, tiersTenth)) <= 1e-9 * massTenth);
+        check("tiers() under the minimum has its step 0 bought as the first allowed step, tier() record for record",
+                tiersTenth[0].equals(HomeLoan.tier(thin, house, RATE, HomeLoan.DOWN_TIERS[tenth.firstTier()], tenth)));
+        boolean everyStep = true;
+        for (int j = 0; j <= TOP; j++) {
+            CreditRules r = rules(Dial.MIN_DOWN, HomeLoan.DOWN_TIERS[j]);
+            Tier[] ts = HomeLoan.tiers(thin, house, RATE, r);
+            for (int i = 0; i <= TOP; i++)
+                everyStep &= ts[i].equals(HomeLoan.tier(thin, house, RATE, HomeLoan.DOWN_TIERS[Math.max(i, r.firstTier())], r)) && ts[i].down() >= HomeLoan.DOWN_TIERS[r.firstTier()];
+        }
+        check("...and so is every step under every minimum, none of them a down payment under it", everyStep);
+
+        /* ---- e. the amortization ---- */
+        System.out.println("   e. the amortization");
+        int months = HomeLoan.SURCHARGE_PAST_MONTHS;
+        CreditRules shortLoan = rules(Dial.AMORTIZATION, months), longest = rules(Dial.AMORTIZATION, Dial.AMORTIZATION.max), shortest = rules(Dial.AMORTIZATION, Dial.AMORTIZATION.min);
+        check("fixture: the surcharge line is a setting the dial allows, a whole number of its steps from its minimum",
+                months >= Dial.AMORTIZATION.min && months <= Dial.AMORTIZATION.max && shortLoan.amortizationMonths() == months
+                && (months - Dial.AMORTIZATION.min) % Dial.AMORTIZATION.step == 0 && Dial.AMORTIZATION.initial == AM);
+        boolean lowerAtLongest = true, higherAtShortest = true, loanLess = true;
+        for (int j = 0; j <= TOP; j++) {
+            double down = HomeLoan.DOWN_TIERS[j];
+            Tier t = HomeLoan.tier(CELL, house, RATE, down, shortLoan), def = HomeLoan.tier(CELL, house, RATE, down);
+            double base = house.price() * (1 - down);
+            close("the " + percent(down) + " step over " + months + " months: the contract payment is the annuity of its loan over them",
+                    t.contractPayment(), HomeLoan.payment(t.loan(), RATE, months), 1e-12);
+            close("...its premium is the share for that amortization times the base loan", t.premium(), HomeLoan.premiumRate(down, months) * base, 1e-12);
+            close("...which is the " + AM + " months' share less the surcharge when the loan is insured, and none when it is not",
+                    HomeLoan.premiumRate(down, months), HomeLoan.premiumRate(down, AM) - (t.insured() ? HomeLoan.AMORTIZATION_SURCHARGE : 0), 1e-12);
+            loanLess &= t.insured() ? t.loan() < def.loan() : t.loan() == def.loan();
+            lowerAtLongest &= HomeLoan.tier(CELL, house, RATE, down, longest).contractPayment() < def.contractPayment();
+            higherAtShortest &= HomeLoan.tier(CELL, house, RATE, down, shortest).contractPayment() > def.contractPayment();
+        }
+        check("...the loan is less for an insured step, its surcharge gone, and the same for the uninsured one", loanLess);
+        check("at the dial's longest amortization every step's contract payment is lower than at the default", lowerAtLongest);
+        check("...and at its shortest every step's is higher", higherAtShortest);
+        Tier gShort = HomeLoan.tier(CELL, house, RATE, top, shortest), gLong = HomeLoan.tier(CELL, house, RATE, top, longest);
+        check("...so the longer the amortization the less GDS and the less TDS ask, strictly: shortest, the default, longest",
+                gShort.gdsIncome() > atInitial.gdsIncome() && atInitial.gdsIncome() > gLong.gdsIncome()
+                && gShort.tdsIncome() > atInitial.tdsIncome() && atInitial.tdsIncome() > gLong.tdsIncome());
+        HomeLoan.Terms asShort = new HomeLoan.Terms(house.price(), RATE, shortLoan);
+        Tier[] shortTiers = HomeLoan.tiers(CELL, house, RATE, shortLoan);
+        boolean termsShort = true;
+        for (int j = 0; j <= TOP; j++)
+            termsShort &= Math.abs(asShort.contract[j] - shortTiers[j].contractPayment()) <= 1e-12 * asShort.contract[j]
+                    && Math.abs(asShort.stress[j] - shortTiers[j].stressPayment()) <= 1e-12 * asShort.stress[j] && asShort.savings[j] == shortTiers[j].savings();
+        check("the terms under " + months + " months are each step's tier's: the payments over them, the savings the same", termsShort);
+        check("...the amortization moves no share: the terms' GDS and TDS are the defaults", asShort.gds == HomeLoan.GDS && asShort.tds == HomeLoan.TDS);
+
+        /* ---- g. each moves its own terms and no other's ---- */
+        System.out.println("   g. each rule moves its own terms and no other's");
+        for (Dial card : new Dial[] {Dial.CARD_RATE_CAP, Dial.CARD_MINIMUM}) {
+            CreditRules r = rules(card, card.max);
+            boolean none = sameTerms(new HomeLoan.Terms(house.price(), RATE), new HomeLoan.Terms(house.price(), RATE, r));
+            for (Buyer b : cells) none &= java.util.Arrays.equals(HomeLoan.tiers(b, house, RATE), HomeLoan.tiers(b, house, RATE, r))
+                    && sameRegionLists(HomeLoan.regions(b, offers, RATE), HomeLoan.regions(b, offers, RATE, r))
+                    && HomeLoan.reachable(b, house, RATE) == HomeLoan.reachable(b, house, RATE, r);
+            check("the card's " + card.label.toLowerCase() + " at its most moves no home loan term, tier or region, to the bit", none);
+        }
+        HomeLoan.Terms home = new HomeLoan.Terms(house.price(), RATE);
+        HomeLoan.Terms byStress = new HomeLoan.Terms(house.price(), RATE, stressMax), byGds = new HomeLoan.Terms(house.price(), RATE, rules(Dial.GDS, Dial.GDS.max));
+        HomeLoan.Terms byTds = new HomeLoan.Terms(house.price(), RATE, rules(Dial.TDS, Dial.TDS.max)), byAmortization = new HomeLoan.Terms(house.price(), RATE, longest);
+        boolean stressOnly = sameBits(home.savings, byStress.savings) && sameBits(home.contract, byStress.contract) && sameBit(home.gds, byStress.gds) && sameBit(home.tds, byStress.tds);
+        boolean gdsOnlyTerms = sameBits(home.savings, byGds.savings) && sameBits(home.contract, byGds.contract) && sameBits(home.stress, byGds.stress) && home.gds != byGds.gds && sameBit(home.tds, byGds.tds);
+        boolean tdsOnlyTerms = sameBits(home.savings, byTds.savings) && sameBits(home.contract, byTds.contract) && sameBits(home.stress, byTds.stress) && sameBit(home.gds, byTds.gds) && home.tds != byTds.tds;
+        boolean amortizationOnly = sameBits(home.savings, byAmortization.savings) && sameBit(home.gds, byAmortization.gds) && sameBit(home.tds, byAmortization.tds);
+        for (int j = 0; j <= TOP; j++) {
+            stressOnly &= byStress.stress[j] > home.stress[j];
+            amortizationOnly &= byAmortization.contract[j] < home.contract[j] && byAmortization.stress[j] < home.stress[j];
+        }
+        check("the stress test at its most moves the stress payments and nothing else of the terms: the savings, the contract payments and the shares stand", stressOnly);
+        check("GDS at its widest moves the GDS share and nothing else of the terms", gdsOnlyTerms);
+        check("TDS at its widest moves the TDS share and nothing else of the terms", tdsOnlyTerms);
+        check("the amortization at its longest moves both payments, lower, and the savings and the shares not at all", amortizationOnly);
+
+        lendingRulesLive();
+    }
+
+    /** f: a played market under every rule moved, the books of section 26's live months kept, and what the rules say of the loans it made. */
+    static void lendingRulesLive() {
+        System.out.println("   f. a played market under every rule moved");
+        Game g = ParkingCheck.city("ho4-credit-live");
+        CreditRules rules = g.getBank().credit();
+        movedRules(rules, HomeLoan.DOWN_TIERS[1]);
+        boolean moved = true;
+        for (Dial dial : Dial.values()) moved &= rules.get(dial) != dial.initial;
+        check("fixture: every rule is off its default before the first month, TDS not under GDS, the minimum at the second step and the amortization at the surcharge line",
+                moved && rules.tds() >= rules.gds() && rules.firstTier() == 1 && rules.amortizationMonths() == HomeLoan.SURCHARGE_PAST_MONTHS
+                && rules.stressAdd() > HomeLoan.STRESS_ADD && rules.gds() < HomeLoan.GDS && rules.tds() < HomeLoan.TDS);
+        g.getCohorts().migrate(450);
+        HomeMarket hm = marketOf(g);
+        HouseholdBalance hb = g.getHouseholdBalance();
+        HousingInventory inv = invOf(g);
+        Bank bank = g.getBank();
+        var re = g.getSectors().realEstate();
+        HomeContracts contracts = hb.homeContracts();
+        int[] firstContract = {contracts.next(false), contracts.next(true)};
+        double gap0 = 0;
+        for (int w = 0; w < 2; w++) {
+            ParkingCheck.play(g, 0);
+            double off = 0;
+            for (HousingInventory.Stock st : inv.stock()) off = Math.max(off, Math.abs(inv.owned(st.key(), HH_OWNER) - positionHomes(g, st.key())));
+            gap0 = Math.max(gap0, off);
+        }
+        // the fixture CAUSES the condition that lists homes (the quote above the lender's value) and the one that lets a cell buy (its savings)
+        HomeMarket.Snapshot s = hm.snapshot();
+        double cheapest = Double.MAX_VALUE;
+        for (HomeMarket.ClassRow r : s.classes) if (r.quote > 0) { cheapest = Math.min(cheapest, r.quote); r.quote *= 1.3; }
+        check("fixture: the market has struck its quotes by the second month (" + s.classes.size() + " classes, cheapest " + cheapest + ")", s.classes.size() > 0 && cheapest < Double.MAX_VALUE);
+        hm.restore(s);
+        Household buyer = null;
+        for (Household c : hb.cells()) if (c instanceof WorkingHousehold && c.households() > (buyer == null ? 0 : buyer.households())) buyer = c;
+        check("fixture: a working cell has households to buy", buyer != null && buyer.households() > 0);
+        hb.receiveCash(buyer.key(), buyer.households() * 6 * cheapest);
+        double everOwned = 0, everBilled = 0, everPaid = 0, everLent = 0, everClosed = 0, everDown = 0, everGross = 0, thinnest = Double.MAX_VALUE, bookGap0 = bookGap(g), worstBook = 0;
+        int closingMonths = 0;
+        boolean titles = true, conservedBills = true, recipients = true, cells = true, accounts = true;
+        budgetGap = homeRevenue = homeClaimed = billsTax = forcedTax = closingTax = homePremiums = 0;
+        bridgeGap = earnedGap = 0;
+        homeLineOnBridge = false;
+        for (int m = 1; m <= 12; m++) {
+            ParkingCheck.play(g, 0);
+            String when = "month " + g.getMonth();
+            audited(g, when);
+            budgeted(g, hm);
+            double owned = positionHomes(g, null);
+            double billed = hb.homeBillsBilled(), paid = hb.homeBillsPaid(), unpaid = hb.homeBillsUnpaid();
+            double closed = hm.closedHomes(0) + hm.closedHomes(1) + hm.closedHomes(2) + hm.closedHomes(3) + hm.closedHomes(4);
+            everOwned = Math.max(everOwned, owned);
+            everBilled += billed; everPaid += paid; everLent += hm.flow(HomeMarket.LOANS_ADVANCED); everClosed += closed;
+            double worst = 0;
+            for (HousingInventory.Stock st : inv.stock()) worst = Math.max(worst, Math.abs(inv.owned(st.key(), HH_OWNER) - positionHomes(g, st.key())));
+            titles &= worst <= gap0 + 1e-9 * Math.max(1, owned);
+            conservedBills &= near(billed, paid + unpaid);
+            double fees = 0, accountPaid = 0;
+            for (HomeMarket.Account a : hm.accounts()) { fees += a.received; accountPaid += a.paid; }
+            recipients &= near(bank.getHomeRepaid(), hb.homeBillsPrincipal() + hm.flow(HomeMarket.CLAIM_PRINCIPAL))
+                    && near(bank.getHomeInterest(), hb.homeBillsInterest() + hm.flow(HomeMarket.CLAIM_INTEREST))
+                    && near(bank.getHomeLent(), hm.flow(HomeMarket.LOANS_ADVANCED));
+            double upkeep = re.pending().upkeepSold, expectUpkeep = hb.homeBillsCosts() + accountPaid + hm.flow(HomeMarket.CLAIM_COSTS);
+            accounts &= near(fees, hb.homeBillsFeesTotal()) && upkeep + 1e-9 >= expectUpkeep;
+            for (Household c : hb.cells()) cells &= c.owners() <= 1 + 1e-9 && c.households() >= 0 && Double.isFinite(c.savings());
+            worstBook = Math.max(worstBook, Math.abs(bookGap(g) - bookGap0));
+            // what the households put down this month, over what the homes they bought were worth: a loan, its down payment less its premium, is the home's whole price
+            double down = hm.flow(HomeMarket.DOWN_PAYMENTS), gross = hm.flow(HomeMarket.LOANS_ADVANCED) + down - hm.flow(HomeMarket.PREMIUMS);
+            if (gross > 0) { closingMonths++; thinnest = Math.min(thinnest, down / gross); everDown += down; everGross += gross; }
+            System.out.printf("   %s: owned %.4f homes, bought %.4f, put down %.4g of %.4g, billed %.4g paid %.4g unpaid %.4g, bank lent %.4g repaid %.4g%n",
+                    when, owned, closed, down, gross, billed, paid, unpaid, hm.flow(HomeMarket.LOANS_ADVANCED), bank.getHomeRepaid());
+        }
+        check("homes did close under the moved rules: households came to own homes (" + everOwned + ") with loans advanced (" + everLent + ") in " + closingMonths + " months", everOwned > 0 && everLent > 0 && everClosed > 0 && closingMonths > 0);
+        check("...the bills were billed and paid (" + everBilled + " billed, " + everPaid + " paid)", everBilled > 0 && everPaid > 0);
+        check("the titles households hold equal the cells' positions' homes times their households, in every class, every month, to the gap the village's own earlier months left (" + gap0 + " homes)", titles && gap0 < 1e-3);
+        check("every month the owners' bills were paid or unpaid, nothing else (billed = paid + unpaid)", conservedBills);
+        check("...the bank received exactly the principal and interest the households paid and a sale's claims, and lent what was advanced", recipients);
+        check("...the common accounts received exactly the fees paid, and Real Estate booked at least the costs (and the accounts' payments) as upkeep sold", accounts);
+        check("...no cell has more owners than households, or a saving that is not finite", cells);
+        check("...and the bank's book of home mortgages is what the households and the sellers owe, as it was (off by " + worstBook + " at most)", worstBook <= 1e-6 * Math.max(1, bank.getHomeMortgageBook()));
+        check("the budget has what the owners paid, every month of it: the property tax, the closing tax, the premiums and the claims (" + homeRevenue + " in, " + homeClaimed
+                + " out, off by " + budgetGap + " at most)", homeRevenue > 0 && budgetGap <= 1e-9 * Math.max(1, homeRevenue));
+        check("...and foots: nothing between the budget and the cash but the journal's other lines (" + bridgeGap + "), and nothing between EARNED and the budget (" + earnedGap
+                + ")", bridgeGap <= MoneyAudit.CENT && earnedGap <= MoneyAudit.CENT && !homeLineOnBridge);
+        check("no month's closings put down less than the city's minimum: the month's down payments over its homes' worth (the loans and the down payments, less the premiums) is at least "
+                + percent(rules.minDown()) + " in every month that closed (the thinnest " + thinnest + ", " + everDown + " of " + everGross + " in all; these buyers are rich, the thin cities below cause the minimum to bind)",
+                closingMonths > 0 && thinnest >= rules.minDown() - 1e-12 && everDown / everGross >= rules.minDown() - 1e-12);
+        boolean everyAmortization = true;
+        int opened = 0;
+        for (int kind = 0; kind < 2; kind++)
+            for (HomeContracts.Contract c : contracts.of(kind == 1)) if (c.id >= firstContract[kind]) {
+                opened++;
+                everyAmortization &= c.amortization == HomeLoan.SURCHARGE_PAST_MONTHS;
+            }
+        check("every home loan contract the city opened under the moved rules (" + opened + ") was struck over their amortization, " + HomeLoan.SURCHARGE_PAST_MONTHS + " months", opened > 0 && everyAmortization);
+        check("...and the rules stand as they were set: no month moved one", rules.amortizationMonths() == HomeLoan.SURCHARGE_PAST_MONTHS && rules.firstTier() == 1
+                && rules.stressAdd() == Dial.STRESS_ADD.initial + 2 * Dial.STRESS_ADD.step && rules.gds() == Dial.GDS.initial - 4 * Dial.GDS.step && rules.tds() == Dial.TDS.initial - 4 * Dial.TDS.step);
+        lendingMinimumBinds();
+    }
+
+    /** Every rule moved off its default by whole steps inside its range, the minimum down payment as given (the premise of f). */
+    static void movedRules(CreditRules rules, double minDown) {
+        rules.set(Dial.CARD_RATE_CAP, Dial.CARD_RATE_CAP.initial - Dial.CARD_RATE_CAP.step);
+        rules.set(Dial.CARD_MINIMUM, Dial.CARD_MINIMUM.initial + Dial.CARD_MINIMUM.step);
+        rules.set(Dial.STRESS_ADD, Dial.STRESS_ADD.initial + 2 * Dial.STRESS_ADD.step);
+        rules.set(Dial.GDS, Dial.GDS.initial - 4 * Dial.GDS.step);
+        rules.set(Dial.TDS, Dial.TDS.initial - 4 * Dial.TDS.step);
+        rules.set(Dial.MIN_DOWN, minDown);
+        rules.set(Dial.AMORTIZATION, HomeLoan.SURCHARGE_PAST_MONTHS);
+    }
+
+    /**
+     * Twelve months of section 26's live city under the moved rules and the minimum down payment given, every household with nothing saved at the start of each month
+     * (struck again before each month) so that what a household can put down is what the month saves, and the lowest steps are the ones it reaches: what was put down of what
+     * the homes were worth (the loans and the down payments, less the premiums), as {the thinnest month's share, the twelve months', the months
+     * that closed, the homes bought, the cheapest quote}.
+     */
+    static double[] thinCityDown(String label, double minDown) {
+        Game g = ParkingCheck.city(label);
+        movedRules(g.getBank().credit(), minDown);
+        g.getCohorts().migrate(450);
+        HomeMarket hm = marketOf(g);
+        HouseholdBalance hb = g.getHouseholdBalance();
+        for (int w = 0; w < 2; w++) ParkingCheck.play(g, 0);
+        HomeMarket.Snapshot s = hm.snapshot();
+        double cheapest = Double.MAX_VALUE;
+        for (HomeMarket.ClassRow r : s.classes) if (r.quote > 0) { cheapest = Math.min(cheapest, r.quote); r.quote *= 1.3; }
+        hm.restore(s);
+        double thinnest = Double.MAX_VALUE, down = 0, gross = 0, bought = 0;
+        int closing = 0;
+        for (int m = 1; m <= 12; m++) {
+            for (Household c : hb.cells()) c.savings = 0;
+            ParkingCheck.play(g, 0);
+            double monthDown = hm.flow(HomeMarket.DOWN_PAYMENTS), monthGross = hm.flow(HomeMarket.LOANS_ADVANCED) + monthDown - hm.flow(HomeMarket.PREMIUMS);
+            bought += hm.closedHomes(0) + hm.closedHomes(1) + hm.closedHomes(2) + hm.closedHomes(3) + hm.closedHomes(4);
+            if (monthGross > 0) { closing++; thinnest = Math.min(thinnest, monthDown / monthGross); down += monthDown; gross += monthGross; }
+            System.out.printf("   %s, month %d: put down %.4g of %.4g%n", label, g.getMonth(), monthDown, monthGross);
+        }
+        return new double[] {thinnest, gross > 0 ? down / gross : 0, closing, bought, cheapest};
+    }
+
+    /** f, the minimum down payment caused: in a city of households with nothing saved the households put down less than the minimum unless it is held, and held, they put down no less. */
+    static void lendingMinimumBinds() {
+        System.out.println("   f. ...and the minimum down payment, caused: a city of households with nothing saved under the moved rules, with and without the minimum");
+        double held = HomeLoan.DOWN_TIERS[1];
+        double[] without = thinCityDown("ho4-credit-thin-free", HomeLoan.MIN_DOWN), with = thinCityDown("ho4-credit-thin-held", held);
+        check("fixture: homes close in the city with nothing saved under the moved rules, with the minimum at the dial's lowest (" + without[2] + " months, " + without[3] + " homes) and at the "
+                + percent(held) + " step (" + with[2] + " months, " + with[3] + " homes)", without[2] > 0 && with[2] > 0 && without[3] > 0 && with[3] > 0
+                && without[4] < Double.MAX_VALUE && with[4] < Double.MAX_VALUE);
+        check("fixture: with the minimum at the dial's lowest a month's households put down under the " + percent(held) + " step's share (the thinnest month " + without[0]
+                + ", " + without[1] + " of all): the condition the minimum is for", without[0] < held);
+        check("no month's closings put down less than a minimum at the " + percent(held) + " step, in the same city (the thinnest month " + with[0] + ", " + with[1] + " of all)",
+                with[2] > 0 && with[0] >= held - 1e-12 && with[1] >= held - 1e-12);
     }
 }

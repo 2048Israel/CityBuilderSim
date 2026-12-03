@@ -45,7 +45,9 @@ public final class SectorFlow {
      * @param name        what it is called
      * @param wanted      what it asked the market for this month (Input.bid); NaN not counted, or for a service
      * @param fromCity    ...filled at home (Input.boughtLocal)
-     * @param imported    ...filled from the world (Input.imported)
+     * @param imported    ...filled from the world (Input.imported): the month's purchases. A builder draws a
+     *                    site's material on order, so a young town's whole book can come in one month; Materials' investors read that book
+     *                    as a rate over the months they plan on (BusinessInvestment.forecastTerms(), MTI1), and the two do not foot
      * @param onHand      what is in its pantry, for a good it keeps one of; NaN otherwise
      * @param moneyHome   the statement's money for it bought in the city; a service's whole bill
      * @param moneyAbroad ...and landed

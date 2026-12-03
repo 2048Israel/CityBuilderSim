@@ -13,6 +13,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -133,6 +135,123 @@ public class SectorStatementCheck {
 
     static Tally t(String name) { return tallies.computeIfAbsent(name, k -> new Tally()); }
 
+    /** What one side of a SalesFoot may be off by (CCB1): a cent, or a part in a million million of the largest of its terms (PartnersCheck.tolerance's rule). */
+    static double salesTolerance(SalesFoot.Side s) {
+        return Math.max(CENT, 1e-12 * (Math.abs(s.traded()) + Math.abs(s.offTheMarket()) + Math.abs(s.books()) + Math.abs(s.afterTheStrike())));
+    }
+
+    /**
+     * SalesFoot's law across months (CCB1), kept over months read one at a time, and what it counted: this file keeps one per city and LongPlaytest one per
+     * window, and both read the counts the same way (the shape of PartnersCheck.Bridge). A month is read once. The law is asked of a sector in a month when
+     * the month before was read too and had the sector: this month's lastMonthsLate against last month's afterTheStrike in this month's money (the unit it
+     * was struck in over this month's: a reform scales every figure, Game.reformCurrency()), on each side, to salesTolerance().
+     */
+    static final class SalesBridge {
+        /** Sector-months read; those the law was asked of; of those, ones with money in them (a side's afterTheStrike or lastMonthsLate over its tolerance); and those it failed in on either side. */
+        int read, across, busy, failed;
+        /** Of the sector-months it failed in: the sold side failed, the bought side failed. */
+        int soldFailed, boughtFailed;
+        /** ...and by sector, in the order they first failed. */
+        final Map<String, Integer> failedBy = new LinkedHashMap<>();
+        /** Sector-months whose sold side's trade record and books parted by more than the tolerance, the two as they stand; and those with sold trades over it and no sold books (a first trading month). */
+        int apart, firstMonths;
+        /** Sector-months whose sold side held goods sold off the market (Retail's resale to the households, SalesFoot.Side.offTheMarket). */
+        int offMarket;
+        /** The worst miss in any sector-month asked, either side, and its month (-1 none); the figures it was struck from; the month of the first failure (-1 none). */
+        double worst;
+        int worstMonth = -1, firstFailure = -1;
+        String worstText;
+        /** The first three failures: city month, sector, side, the two figures and the miss. */
+        final List<String> failures = new ArrayList<>();
+        /** The first first trading month: its sector, month, sold traded and sold beforeTheStrike; and, once the next month is read, its sold books, sold beforeTheStrike and the money's change across (last month's unit over this month's). */
+        String egSector;
+        int egMonth = -1;
+        double egTraded, egBefore, egAfter;
+        int egNextMonth = -1;
+        double egNextBooks, egNextBefore, egRate = 1;
+        private Map<String, SalesFoot> last = new HashMap<>();
+        private int lastMonth = Integer.MIN_VALUE;
+        private double lastUnit;
+
+        /** The month's every sector (empty with no markets: the chain of months is broken) and the money's unit it was struck in. */
+        void see(List<SalesFoot> now, double unit) {
+            if (now.isEmpty()) { last = new HashMap<>(); lastMonth = Integer.MIN_VALUE; return; }
+            int month = now.get(0).month();
+            if (month == lastMonth) return;
+            boolean next = lastMonth == month - 1 && lastUnit > 0 && unit > 0;
+            double r = next ? lastUnit / unit : 1;
+            Map<String, SalesFoot> here = new HashMap<>();
+            for (SalesFoot f : now) {
+                here.put(f.sector(), f);
+                read++;
+                SalesFoot.Side sold = f.sold();
+                double soldTol = salesTolerance(sold);
+                if (Math.abs(sold.traded() - sold.books()) > soldTol) apart++;
+                if (sold.offTheMarket() > soldTol) offMarket++;
+                if (sold.traded() > soldTol && sold.books() <= soldTol) {
+                    firstMonths++;
+                    if (egSector == null) { egSector = f.sector(); egMonth = month; egTraded = sold.traded(); egBefore = sold.beforeTheStrike(); egAfter = sold.afterTheStrike(); }
+                }
+                if (egSector != null && egNextMonth < 0 && month == egMonth + 1 && f.sector().equals(egSector)) {
+                    egNextMonth = month; egNextBooks = sold.books(); egNextBefore = sold.beforeTheStrike(); egRate = r;
+                }
+                SalesFoot was = next ? last.get(f.sector()) : null;
+                boolean money = false, soldOut = false, boughtOut = false;
+                for (int side = 0; side < 2; side++) {
+                    SalesFoot.Side s = side == 0 ? f.sold() : f.bought();
+                    double tol = salesTolerance(s);
+                    if (Math.abs(s.afterTheStrike()) > tol || Math.abs(s.lastMonthsLate()) > tol) money = true;
+                    if (was == null) continue;
+                    String name = side == 0 ? "sold" : "bought";
+                    SalesFoot.Side before = side == 0 ? was.sold() : was.bought();
+                    double miss = s.lastMonthsLate() - before.afterTheStrike() * r;
+                    double off = Double.isNaN(miss) ? Double.POSITIVE_INFINITY : Math.abs(miss);
+                    boolean missed = !(off <= tol), worse = off > worst || worstText == null;
+                    String text = !(worse || missed && failures.size() < 3) ? null
+                            : String.format("m%d %s %s: lastMonthsLate %,.5f against last month's afterTheStrike %,.5f times %.6g = %,.5f, off by %.3e (tolerance %.3e);"
+                            + " this month traded %,.5f, afterTheStrike %,.5f, books %,.5f", month, f.sector(), name, s.lastMonthsLate(), before.afterTheStrike(), r,
+                            before.afterTheStrike() * r, miss, tol, s.traded(), s.afterTheStrike(), s.books());
+                    if (worse) { worst = off; worstMonth = month; worstText = text; }
+                    if (missed) {
+                        if (side == 0) soldOut = true; else boughtOut = true;
+                        if (failures.size() < 3) failures.add(text);
+                    }
+                }
+                if (was != null) {
+                    across++;
+                    if (money) busy++;
+                    if (soldOut || boughtOut) { failed++; failedBy.merge(f.sector(), 1, Integer::sum); if (firstFailure < 0) firstFailure = month; }
+                    if (soldOut) soldFailed++;
+                    if (boughtOut) boughtFailed++;
+                }
+            }
+            last = here;
+            lastMonth = month;
+            lastUnit = unit;
+        }
+
+        /** The counts as one line. */
+        String counts() {
+            return String.format("%,d sector-month(s) read, the law asked of %,d (%,d with money in them), failed in %,d (sold %,d, bought %,d%s); the record and the books parted on the sold side in %,d;"
+                            + " a first trading month (sold trades, no sold books) in %,d; goods sold off the market in %,d; worst miss %.3e (month %d)",
+                    read, across, busy, failed, soldFailed, boughtFailed, failedBy.isEmpty() ? "" : ", by sector " + failedBy, apart, firstMonths, offMarket, worst, worstMonth);
+        }
+
+        /** The first first trading month as a sentence, and what the next month's books held of it (none when it is not read). */
+        String example() {
+            if (egSector == null) return "no sector had a first trading month";
+            String first = String.format("%s, month %d: sold %,.5f by the trade record, %,.5f of it booked before the statement's strike, no sold books", egSector, egMonth, egTraded, egBefore);
+            if (egNextMonth < 0) return first + "; the next month is not read";
+            return first + String.format("; month %d: sold books %,.5f, %,.5f of that booked before its strike", egNextMonth, egNextBooks, egNextBefore);
+        }
+    }
+
+    /** SalesBridge per city, fed by audit() every month it audits. */
+    static final Map<Game, SalesBridge> salesBridges = new IdentityHashMap<>();
+
+    /** The sector-months the law across months has to have been asked of, in a city, with money in them (the plain founding's 120 months reach far more), or the section has proved nothing. */
+    static final int SALES_MONTHS_ASKED = 100;
+
     /** What the cities caused: sector-months with each condition. */
     static int statements, outsideMonths, splitCounted, splitMissing, owedMissing, dueSoonMonths, residualShown, bankMonths,
             bondsRepaidMonths, bondsRepaidOver, equityStatements;
@@ -161,6 +280,7 @@ public class SectorStatementCheck {
         theFormats(player);
         theSchedule();
         everyGate(player, plain, young);
+        theSalesAgainstTheRecord(player, plain, young);
 
         BooksAudit.run(args);
         fails += BooksAudit.fails;
@@ -264,6 +384,8 @@ public class SectorStatementCheck {
 
     /** Every sector's four statements and the bank's two, held to the model. */
     static void audit(Game g) {
+        // ...and the sectors' goods against the trade record, kept over the months audited (CCB1): see theSalesAgainstTheRecord().
+        salesBridges.computeIfAbsent(g, k -> new SalesBridge()).see(SalesFoot.of(g), g.getDenomination().getUnit());
         SectorBooks books = g.getSectorBooks();
         for (Sector s : g.getSectors().all()) {
             SectorBooks.SectorMonth now = books.get(s), then = books.previous(s);
@@ -1011,6 +1133,56 @@ public class SectorStatementCheck {
                 + " say so (%s)", landFirst, both.size(), both.isEmpty() ? "none" : String.join(", ", both)),
                 landFirst > 0 && !both.isEmpty());
         assertTrue("...and the ground put back, each city is as it was", putBack);
+    }
+
+    /* ---------------------------------------------------------------- CCB1 */
+
+    /**
+     * SalesFoot's law across months, on every month audit() saw of each city (CCB1): per sector and side, this month's lastMonthsLate is last month's
+     * afterTheStrike in this month's money. And the finding it came from, caused: the trade record and the books on show are two months, so they part (a
+     * works' first trading month shows trades and no books), and the next statement books the month, to the cent. A city audit() did not see is not asked:
+     * youngCity plays its months with none, so its bridge reads nothing here, and the section says so rather than count it.
+     */
+    static void theSalesAgainstTheRecord(Game player, Game plain, Game young) {
+        out.println("\n--- the sectors' goods against the trade record (CCB1): the month just traded and the books struck before it, bridged to the cent, on every month of the three cities ---");
+        Game[] cities = { player, plain, young };
+        String[] names = { "the test player's city", "the plain founding", "the young founding" };
+        int seen = 0, apart = 0, firstMonths = 0, offMarket = 0;
+        SalesBridge example = null;
+        for (int i = 0; i < cities.length; i++) {
+            SalesBridge b = salesBridges.get(cities[i]);
+            if (b == null || b.read == 0) {
+                out.println("    " + names[i] + ": audit() did not see one of its months, so the law was not asked of it");
+                continue;
+            }
+            seen++;
+            apart += b.apart;
+            firstMonths += b.firstMonths;
+            offMarket += b.offMarket;
+            out.println("    " + names[i] + ": " + b.counts());
+            out.println("      the first first trading month: " + b.example());
+            if (example == null && b.egNextMonth >= 0) example = b;
+            assertTrue(String.format("%s: the law was asked of %,d sector-months (%,d with money in them), at least %d", names[i], b.across, b.busy, SALES_MONTHS_ASKED),
+                    b.busy >= SALES_MONTHS_ASKED);
+            assertTrue(names[i] + ": this month's lastMonthsLate was last month's afterTheStrike in every sector-month asked, both sides"
+                    + (b.failed == 0 ? " (worst miss " + String.format("%.3e", b.worst) + ")" : ": " + b.failed + " failed, the first: " + String.join(" | ", b.failures)),
+                    b.across > 0 && b.failed == 0);
+        }
+        assertTrue("audit() fed the bridge from at least two of the three cities (" + seen + ")", seen >= 2);
+        assertTrue(String.format("the trade record and the books on show parted in %,d sector-months (the sold side, the two as they stand): they are two months", apart), apart > 0);
+        assertTrue(String.format("a first trading month was found: sold trades and no books on show, in %,d sector-months", firstMonths), firstMonths > 0 && example != null);
+        assertTrue(String.format("Retail's resale to the households, booked with no fill in the record, was counted off the market in %,d sector-months (SalesFoot.Side.offTheMarket)", offMarket), offMarket > 0);
+        if (example != null) {
+            // ...the month's trades booked after the strike are what the next statement takes, so its books are the first month's afterTheStrike, plus what it booked before its own strike, in its money.
+            double expected = example.egAfter * example.egRate + example.egNextBefore;
+            double tol = Math.max(CENT, 1e-12 * (Math.abs(example.egTraded) + Math.abs(example.egNextBooks)));
+            boolean plain0 = Math.abs(example.egBefore) <= CENT && Math.abs(example.egNextBefore) <= CENT && example.egRate == 1;
+            assertTrue(String.format("...and its next statement books it: %s, month %d sold %,.5f traded, month %d books %,.5f%s", example.egSector, example.egMonth, example.egTraded,
+                            example.egNextMonth, example.egNextBooks, plain0 ? " (beforeTheStrike 0 in both: the books are the trades)"
+                                    : String.format(" (month %d booked %,.5f of its own before its strike, and month %d %,.5f, at a unit ratio of %.6g: expected %,.5f)",
+                                    example.egMonth, example.egBefore, example.egNextMonth, example.egNextBefore, example.egRate, expected)),
+                    Math.abs(example.egNextBooks - expected) <= tol && (!plain0 || Math.abs(example.egNextBooks - example.egTraded) <= tol));
+        }
     }
 
     /**

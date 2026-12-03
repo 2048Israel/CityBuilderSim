@@ -1742,6 +1742,9 @@ public class InvestCheck {
         // EVERY BUSINESS MAY BUILD AHEAD (BA1), below.
         buildAhead(root);
 
+        // THE INVESTORS' COUNT OF BUILDING MATERIALS (MTI1), below.
+        investorsCount(root);
+
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
@@ -2307,4 +2310,142 @@ public class InvestCheck {
                         && w.aheadBySector.values().stream().mapToInt(Integer::intValue).sum() == w.clearedAhead);
         assertTrue("...and no order is cleared for more than the business asked", w.overAsked == 0);
     }
+
+    /*
+     * THE INVESTORS' COUNT OF BUILDING MATERIALS AGAINST CONSTRUCTION'S IMPORTS (MTI1, 2026-12-02; UX19B's young town of 1,888 at
+     * month 115). The month's plan runs at the month's start, before the sites draw (Game.startOfMonthUpdate -> runPrivateInvestment;
+     * SimulationEngine's drawSiteMaterials later in the month). At the plan the builders' book owed 57.262 units and the repairs
+     * 10.427, and the Materials investors' word said "12 units/mo is not enough for a first Construction Materials Plant"
+     * (57.262 / 36 + 10.427 = 12.02); later that month Construction drew the same 57 units, all from the world (no plant, an
+     * empty yard), and the market's take that month counted them (GoodsMarket.closeMonth folds the larger of the ask and the
+     * fills, and a builder's draw reaches the ask at the strike). The read counts every unit bought abroad; the book, a stock
+     * spread over 36 months, is what held the figure, and the word now says so.
+     *
+     * THE TOWN IS CAUSED, NOT FOUND: a founded town with homes and builders stood by fiat, whose materials are drawn from the world
+     * (no plant, a yard its repairs take from), that has played months with orders drawn (the market's take is the draws'), and
+     * whose builders then owe material on a few houses on site. The figures asked are the model's: forecastTerms(), the first
+     * plant's gate (the template's make times Materials.FIRST_PLANT_UTILISATION), visibleDemandWords() and planningMonths().
+     */
+    /** The young town's shape: the homes and the builders' depots stood by fiat, the months played before the order, and the houses then on site (the book). */
+    static final int BOOK_HOUSES_STOOD = 100, BOOK_DEPOTS_STOOD = 2, BOOK_MONTHS_PLAYED = 3, BOOK_HOUSES_ON_SITE = 5;
+
+    /** What the town bought abroad of a good in the month just played: the Partners page's snapshot where there is one, the market's own import fills and draws where there is not. */
+    static double boughtAbroad(Game g, GoodsMarket m) {
+        PartnerTrade.Snapshot snap = g.getPartnerTrade();
+        if (snap != null) return snap.monthImportUnits(m.good());
+        double units = 0;
+        for (Trade t : m.getTrades()) if (t.isImport()) units += t.units();
+        return units;
+    }
+
+    /** What the sites' work drew on in the month just played, over every stack: the builders' purchase for the month (BuildingManager.takeMaterialsDue() takes the same sum). */
+    static double sitesDrew(BuildingManager bm) {
+        double units = 0;
+        for (BuildingsStacks s : bm.getStacksView()) units += s.getMaterialsDue();
+        return units;
+    }
+
+    static void investorsCount(Path root) {
+        System.out.println("\n--- 20. the investors' count of building materials against Construction's imports (MTI1): the book is a rate, the month's draw is the month's ---");
+        Game g = city(root, "materials-book");
+        BuildingManager bm = g.getBuildingManager();
+        EconomyManager em = g.getEconomyManager();
+        ham.citybuildersim.sectors.Materials mat = g.getSectors().materials();
+        GoodsMarket market = g.getMarkets().get(Good.MATERIALS);
+        BusinessInvestment plans = g.getBusinessInvestment();
+        BuildingsTemplate house = template(g, "House"), depot = template(g, "Construction Depot");
+        String words = "(" + mat.visibleDemandWords(Good.MATERIALS.planningMonths()) + ")";
+        String refusal = "not enough for a first";
+        // The first plant's gate, as planMaker() reads it: the first of the sector's buildings that makes the good, its own recipe's nameplate, over the share of it a city must be taking.
+        BuildingsTemplate plant = null;
+        for (BuildingsTemplate t : bm.getTemplatesBySector(mat.key())) {
+            if (plans.newUnit(t).makes(Good.MATERIALS) > 0) { plant = t; break; }
+        }
+        assertTrue("fixture: the materials sector has a plant to build", plant != null);
+        double gate = plans.newUnit(plant).makes(Good.MATERIALS) * ham.citybuildersim.sectors.Materials.FIRST_PLANT_UTILISATION;
+
+        // The town: homes and depots stood by fiat and months played, so the builders have hands; the yard emptied, so the sites' material comes from the world; then houses on site, the book.
+        System.setOut(quiet);
+        Game.BuildResult ordered;
+        try {
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            g.buildStack(house, BOOK_HOUSES_STOOD, true);
+            g.buildStack(depot, BOOK_DEPOTS_STOOD, true);
+            g.simulateMonths(BOOK_MONTHS_PLAYED);
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            bm.setConstructionMaterials(0);
+            ordered = g.buildStack(house, BOOK_HOUSES_ON_SITE, false);
+        } finally {
+            System.setOut(out);
+        }
+        System.out.printf("   month %d, %,d people; the builders' output %,d a month, the sites' %,d; the first plant's gate %,.1f a month (%s)%n", g.getMonth(),
+                g.getPopulationManager().getPopulation(), g.getConstructionOutputAtEveryPost(), g.getBuildingOutputAtEveryPost(), gate, plant.getName());
+        assertTrue("fixture: the houses are on site, the builders' book owed in material", ordered == Game.BuildResult.SUCCESS && bm.getMaterialsOwed() > 0);
+        assertTrue("fixture: no materials plant stands or is on site, and the makers hold no stock: the sites' material is the world's",
+                mat.getCapacity(Good.MATERIALS) + mat.getPipeline(Good.MATERIALS) == 0 && mat.getStock(Good.MATERIALS) == 0);
+
+        // (f) THE CONVERSE, before any draw: no month has drawn on the sites, so the market has no take and the book is not what holds the forecast.
+        BusinessInvestment.Forecast noTake = plans.forecastTerms(mat, market);
+        String noTakeWord = mat.plan(plans, g).reason;
+        System.out.printf("   before any draw: trend %,.3f, month %,.3f, book %,.3f -> %,.3f; the word: %s%n", noTake.trend(), noTake.month(), noTake.visible(), noTake.value(), noTakeWord);
+        assertTrue("fixture: the sites owe and nothing has been drawn: the market has no take, so the book does not hold the forecast",
+                bm.getMaterialsOwed() > 0 && noTake.trend() == 0 && noTake.month() == 0 && !noTake.book());
+        assertTrue("with no take for the book to hold down, the word is the plain first-plant refusal and names no book",
+                noTakeWord.contains(refusal) && !noTakeWord.contains(words));
+
+        // A month played: the sites draw, all from the world, and the market's take is the draws'.
+        month(g);
+        double abroad1 = boughtAbroad(g, market);
+        assertTrue("fixture: the first month's sites drew material abroad", abroad1 > 0 && sitesDrew(bm) > 0);
+        // (f) ...and with a take whose trend is a thirty-sixth of one month's draw, under the book's rate: the take holds the forecast, not the book.
+        BusinessInvestment.Forecast young = plans.forecastTerms(mat, market);
+        String youngWord = mat.plan(plans, g).reason;
+        System.out.printf("   one month's draw (%,.3f abroad): trend %,.3f, month %,.3f, book %,.3f -> %,.3f; the word: %s%n", abroad1, young.trend(), young.month(),
+                young.visible(), young.value(), youngWord);
+        assertTrue("fixture: the take's trend is under the book's rate, so the take and not the book holds the forecast", young.trend() > 0 && !young.book());
+        assertTrue("...and the word is the plain first-plant refusal again", youngWord.contains(refusal) && !youngWord.contains(words));
+
+        // THE TOWN THAT HAS BOUGHT THIS ABROAD ALL ALONG: the market's year is the month's draw, every month, by the door a load puts it back by.
+        double[] past = new double[GoodsMarket.TREND_MONTHS];
+        java.util.Arrays.fill(past, abroad1);
+        market.restoreTakenHistory(past);
+        double owed = bm.getMaterialsOwed(), repairs = em.getMaintenanceMaterialsTotal();
+        BusinessInvestment.Forecast terms = plans.forecastTerms(mat, market);
+        BusinessInvestment.Decision d = mat.plan(plans, g);
+        System.out.printf("   at the plan: trend %,.3f, month %,.3f, book %,.3f (%,.3f owed over %d months, and %,.3f of repairs) -> %,.3f against the gate %,.1f%n",
+                terms.trend(), terms.month(), terms.visible(), owed, Good.MATERIALS.planningMonths(), repairs, terms.value(), gate);
+        System.out.println("   the word: " + d.reason);
+
+        // (a) The fixture caused it.
+        assertTrue("fixture: still no plant stands or is on site, and the builders owe material on sites",
+                mat.getCapacity(Good.MATERIALS) + mat.getPipeline(Good.MATERIALS) == 0 && owed > 0);
+        assertTrue("fixture: the customers' book is what holds the forecast: below the take's trend and below this month's take", terms.book());
+        assertTrue("fixture: the forecast is under the first plant's gate (the plant's make times Materials.FIRST_PLANT_UTILISATION)", terms.value() < gate);
+
+        // (b) The word names the book. Red on main, which printed the figure and left the book out.
+        assertTrue("the plan's word is a first-plant refusal: " + d.reason, !d.build && d.reason.contains(refusal));
+        assertTrue("...its figure is the forecast, in units a month", d.reason.startsWith(String.format("%,.0f ", terms.value())));
+        assertTrue("...and it says the book held it: " + words, d.reason.contains(words));
+        assertTrue("...ending in the plant it refused: " + plant.getName(), d.reason.endsWith(refusal + " " + plant.getName()));
+
+        // (c) The book reading is the book.
+        check("the book's reading is the material owed over the months planned on, and the repairs",
+                terms.visible(), owed / Good.MATERIALS.planningMonths() + repairs, 1e-9);
+
+        // (d) The month's draw is the month's: the builders bought abroad, in the month, what the book's rate did not show.
+        month(g);
+        double abroad = boughtAbroad(g, market), drew = sitesDrew(bm), atHome = 0;
+        for (Trade t : market.getTrades()) if (t.isLocalSale()) atHome += t.units();
+        System.out.printf("   the month played: the sites drew %,.3f, %,.3f of it bought abroad and %,.3f at home; the word counted %,.3f a month (%,.1f times as many)%n",
+                drew, abroad, atHome, terms.value(), abroad / Math.max(1e-9, terms.value()));
+        assertTrue("the month's draw: the builders bought more material abroad than the word counted a month", abroad > terms.value());
+        check("...every unit the sites drew was bought abroad: nothing came from a plant", abroad, drew, 1.0);
+        check("...and none was bought at home", atHome, 0, 1e-9);
+
+        // (e) The read leaves nothing bought abroad out: the market's take that month is at least the month's imports.
+        double[] taken = market.getTakenHistory();
+        System.out.printf("   the market's take that month %,.3f against %,.3f bought abroad%n", taken[taken.length - 1], abroad);
+        assertTrue("the market's take that month counts every unit bought abroad: its newest entry is at least the month's imports", taken[taken.length - 1] >= abroad - 1e-9);
+    }
 }
+
