@@ -27,7 +27,7 @@
 
 **Uses:** [BuildCard](BuildCard.md) (31), [BuildAdvice](BuildAdvice.md) (6), [BuildingLook](BuildingLook.md) (5), [CityNeeds](CityNeeds.md) (3), [JobType](JobType.md) (2), [Game](Game.md) (2), [HousingMarket](HousingMarket.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (6):** [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [StepsCheck](StepsCheck.md)
+**Used by (7):** [BottomConsole](BottomConsole.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [StepsCheck](StepsCheck.md)
 
 ## Enum constants
 
