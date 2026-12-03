@@ -2158,8 +2158,7 @@ public final class WorldMarket {
             double[] slice = Arrays.copyOfRange(view, gi * n, (gi + 1) * n);
             heldMove[gi] = base.hold(gi, slice, view, ownLevelTarget(gi), legs);
             System.arraycopy(slice, 0, view, gi * n, n);
-            double[] p = new double[n];
-            Arrays.fill(p, Double.NaN);
+            double[] p = price[gi].clone();   // a nation that does not make the good keeps main's 0
             for (int i : t.makers) p[i] = t.v * slice[i];
             met[gi] = p;
         }
