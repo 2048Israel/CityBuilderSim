@@ -1,6 +1,6 @@
-# WalkRows.java - 125 lines · 6 methods · 2 constants · interface
+# WalkRows.java - 127 lines · 6 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/WalkRows.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/WalkRows.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > A waterfall of many steps in the panel's width (UX12): one row a step - its name, its bar standing where the running total was before
 > it and reaching where it is after, its figure - on one scale down the page, the totals from the zero line.
@@ -11,7 +11,7 @@
 
 **Uses:** [Kept](Kept.md) (16), [Pieces](Pieces.md) (9), [Palette](Palette.md) (9)
 
-**Used by (1):** [BankScreen](BankScreen.md)
+**Used by (2):** [BankScreen](BankScreen.md), [KeptBench](KeptBench.md)
 
 ## Constants
 
@@ -24,11 +24,11 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 103 | **type** `final class WalkRows` | A waterfall of many steps in the panel's width (UX12): one row a step - its name, its bar standing where the running total was before it and reaching where it is after, its figure - on one scale down the page, the tot... |
+| 23 | 105 | **type** `final class WalkRows` | A waterfall of many steps in the panel's width (UX12): one row a step - its name, its bar standing where the running total was before it and reaching where it is after, its figure - on one scale down the page, the tot... |
 | 30 | 1 | `private WalkRows()` |  |
-| 33 | 21 | `static VBox rows(List<Pieces.Step> steps, DoubleFunction<String> figure)` | The steps, one under the other; each a scope keyed by its name, so one that comes or goes shifts no other. |
-| 55 | 46 | `private static HBox row(Pieces.Step s, double left, double wide, double zero, DoubleFunction<String> figure)` |  |
-| 103 | 6 | `private static String tip(Pieces.Step s, boolean parted, DoubleFunction<String> figure)` | What the column's bars say on hover, said once for the row: the step's own words, or its name and figure, and the parts it is made of. |
-| 110 | 9 | `private static Region piece(double wide, String colour)` |  |
-| 120 | 5 | `private static void fixed(Region r, double wide)` |  |
+| 33 | 23 | `static VBox rows(List<Pieces.Step> steps, DoubleFunction<String> figure)` | The steps, one under the other; each a scope keyed by its name, so one that comes or goes shifts no other. |
+| 57 | 46 | `private static HBox row(Pieces.Step s, double left, double wide, double zero, DoubleFunction<String> figure)` |  |
+| 105 | 6 | `private static String tip(Pieces.Step s, boolean parted, DoubleFunction<String> figure)` | What the column's bars say on hover, said once for the row: the step's own words, or its name and figure, and the parts it is made of. |
+| 112 | 9 | `private static Region piece(double wide, String colour)` |  |
+| 122 | 5 | `private static void fixed(Region r, double wide)` |  |
 
