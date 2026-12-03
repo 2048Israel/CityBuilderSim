@@ -1,5 +1,13 @@
 # UX14 — the bottom console's wings
 
+## Stranger review mends — December 2, 22:05
+
+REV-UX14 (Claude, independently reviewing 5a91ba09f against fda9674de) found no P1 and judged the threading sound: FX work stays on FX, figures use getters, Kept and scroll retention hold. The orchestrator requested four mends before SHIP: refresh the strip after console buyback/call, isolate the console fixture from the original page-walk city, assign door styles once, and name gauge scales and width choices as dials. These are being mended with visible-Treasury and unchanged-walk-city assertions and targeted negative controls; the earlier verification below retains its exact source boundary.
+
+Main's KPZ1/KBQ1/FPA1 fixes merged cleanly in source through 15b1091e4 (origin/main 8b804ae18); only generated indexes conflicted. The earlier KPZ1 exceptions are historical results, not exceptions requested against that repaired main. New verification must cover those main panel fixes alongside the review mends.
+
+The reviewer also noted, without requiring a change, that ground redraws call CityNeeds.measure and BuildAdvice.suggest again. No isolated cost measurement of that quick-build advice path was made; the dated whole-harness and timing measurements below are not attributed to that method.
+
 ## Review evidence — December 2
 
 The final merge is MWT2, main fda9674de (0.9.257, save floor 68). UX14 adds no saved model field, monthly model change or ensemble obligation. Its crowned shell, independent preferences, direct Build 1, debt/getter surfaces, ticket/forms and lenses are complete. The clock and Treasury remain above; the right wing has no Cash. All five default debt figures fit at 1536 pixels. The manual is unchanged; its notes are below.

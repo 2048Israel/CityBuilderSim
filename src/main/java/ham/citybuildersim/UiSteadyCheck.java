@@ -113,7 +113,15 @@ public class UiSteadyCheck {
         List<String> pages = bench.pages();
         out.println("the window at " + bench.size() + ", the playtest's young town at month " + g.getMonth() + ", " + pages.size() + " pages");
 
-        fails += ConsoleBench.run(g, out);
+        int walkMonth = g.getMonth();
+        double walkCash = g.getCash(), walkDebt = g.getCityDebt();
+        try {
+            fails += ConsoleBench.run(g, out);
+        } finally {
+            check("the console leaves the page walk at its original month (" + walkMonth + ")", g.getMonth() == walkMonth);
+            check("the console leaves the page walk's cash unchanged", Double.compare(g.getCash(), walkCash) == 0);
+            check("the console leaves the page walk's debt unchanged", Double.compare(g.getCityDebt(), walkDebt) == 0);
+        }
         check("closed console fixture windows release after their callers return",
                 ham.citybuildersim.ui.RendererBench.closedFixtures(out));
         if (Boolean.getBoolean("cbs.consoleOnly")) {

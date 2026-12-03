@@ -33,8 +33,18 @@ public final class ConsoleBench {
     private ConsoleBench() { }
 
     /** The console's sections; the focused run uses the same fixture and assertions as the whole walk. */
-    public static int run(Game game, PrintStream out) throws Exception {
+    public static int run(Game walk, PrintStream out) throws Exception {
         Checks checks = new Checks(out);
+        int walkMonth = walk.getMonth();
+        Game game = FollowBench.fx(() -> {
+            Game city = LongPlaytest.probeTodayCity(GameFiles.scratch("console"), null);
+            LongPlaytest.probePlay(city, walkMonth);
+            return city;
+        });
+        checks.that("the console owns a separate scratch city at the page walk's starting month (" + walkMonth + ")",
+                game != walk && game.getMonth() == walkMonth);
+        GamePrefs prefs = GamePrefs.load(game.getGameFiles());
+        prefs.setFullScreen(false); prefs.save(game.getGameFiles());
         FrameBench bench = new FrameBench(game);
         boolean present;
         try {
@@ -330,6 +340,13 @@ public final class ConsoleBench {
                 };
                 checks.that("month " + game.getMonth() + ": " + key + " is its public getter (" + read.raw() + ")",
                         Double.compare(read.raw(), expected) == 0 && (key != ConsoleFigure.RATING || read.value().equals("" + game.getCreditRating())));
+                if (key == ConsoleFigure.INFLATION) checks.that("the inflation gauge follows the player's target and its span dial",
+                        read.low() == game.getDebtManager().getInflationTarget() - BottomConsole.INFLATION_SPAN
+                                && read.high() == game.getDebtManager().getInflationTarget() + BottomConsole.INFLATION_SPAN);
+                if (key == ConsoleFigure.UNEMPLOYMENT) checks.that("the unemployment gauge follows its maximum dial",
+                        read.low() == 0 && read.high() == BottomConsole.UNEMPLOYMENT_MAX);
+                if (key == ConsoleFigure.YOUR_RATE || key == ConsoleFigure.POLICY_RATE)
+                    checks.that(key + " gauge follows the rate maximum dial", read.low() == 0 && read.high() == BottomConsole.RATE_MAX);
             }
             List<String> words = words(console(bench).wings);
             checks.that("the default right wing has debt/GDP and no Cash or Treasury", words.contains("DEBT / GDP")
@@ -630,6 +647,13 @@ public final class ConsoleBench {
                     + ", refusal " + bench.read(() -> bench.ui().financesScreen.closeWhyNot(buyback, paper, city.buybackOfferable(paper), city.buybackOfferable(paper) / 4, Double.NaN)));
             checks.that(where + ": the buyback fixture takes paper and can afford it", buyback.takenFace() > 0 && buyback.paid() <= city.getCash());
             double before = city.getCash(), faceBefore = paper.getOustandingPrincipal();
+            int monthBefore = city.getMonth();
+            String treasuryBefore = Money.money(before);
+            if (console) {
+                checks.that("the real console buyback starts with the clock paused", !bench.clockRunning());
+                checks.that("before the real console buyback the visible strip Treasury is its public cash getter",
+                        treasuryBefore.equals(bench.treasury()));
+            }
             bench.read(() -> {
                 Button[] button = {null};
                 FrameBench.walk(root.get(), n -> { if (n instanceof Button b && b.getText() != null && b.getText().startsWith("Buy back ") && PagePictures.shown(n)) button[0] = b; });
@@ -637,6 +661,13 @@ public final class ConsoleBench {
                 button[0].fire();
                 return null;
             });
+            if (console) {
+                String treasuryAfter = Money.money(city.getCash());
+                checks.that("the real buyback changes the Treasury's rendered cash (" + treasuryBefore + " to " + treasuryAfter + ")",
+                        !treasuryBefore.equals(treasuryAfter));
+                checks.that("the paused real console buyback immediately refreshes the visible strip Treasury from its public cash getter",
+                        treasuryAfter.equals(bench.treasury()) && !bench.clockRunning() && city.getMonth() == monthBefore);
+            }
             settle(bench);
             checks.that(where + ": the real buyback button books its quote exactly to the cent",
                     cent(before - city.getCash(), buyback.paid()) && cent(faceBefore - paper.getOustandingPrincipal(), buyback.takenFace()));

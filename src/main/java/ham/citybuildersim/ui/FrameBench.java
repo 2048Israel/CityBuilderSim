@@ -259,6 +259,23 @@ public final class FrameBench {
         return has[0];
     }
 
+    /** The visible Treasury figure in the strip, read as drawn without refreshing the header. */
+    public String treasury() throws Exception {
+        return read(() -> {
+            String[] cash = {null};
+            walk(ui.header, n -> {
+                if (n instanceof Label l && "TREASURY".equals(l.getText()) && box(l) != null) {
+                    // moneyBlock(): the label row and then the cash row, whose first child is the figure.
+                    Parent words = l.getParent().getParent();
+                    if (words.getChildrenUnmodifiable().size() > 1 && words.getChildrenUnmodifiable().get(1) instanceof Parent row
+                            && !row.getChildrenUnmodifiable().isEmpty() && row.getChildrenUnmodifiable().getFirst() instanceof Label figure
+                            && box(figure) != null) cash[0] = figure.getText();
+                }
+            });
+            return cash[0];
+        });
+    }
+
     /** The strip's parts, left to right (the clock, the money block, the figures' row, the right block): each {x, y, width, height, least width, wanted width}. */
     public List<double[]> stripParts() throws Exception {
         return read(() -> {

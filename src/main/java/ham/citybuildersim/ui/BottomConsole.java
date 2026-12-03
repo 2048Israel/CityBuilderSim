@@ -15,6 +15,7 @@ import javafx.scene.shape.ArcType;
 import javafx.scene.shape.SVGPath;
 import static ham.citybuildersim.ui.Pieces.*;
 import static ham.citybuildersim.ui.FinancesScreen.words;
+import static ham.citybuildersim.ui.FinancesScreen.wordsStyled;
 import static ham.citybuildersim.ui.FinancesScreen.figure;
 
 /**
@@ -29,6 +30,20 @@ final class BottomConsole {
     static final double SIDE = 16, ABOVE = 12;
     /** Cards take their content's height, up to this much, leaving the map around a short list. */
     static final double CARD_HEIGHT = 474;
+    /** A quick-build tile or plain figure takes this much wing width before another is shown. */
+    static final double FIGURE_WIDTH = 72;
+    /** A gauge takes this much wing width before another is shown. */
+    static final double GAUGE_WIDTH = 100;
+    /** The buyback door appears when the money wing has this much width. */
+    static final double BUYBACK_MIN_WIDTH = 240;
+    /** The rollover door appears when the money wing has this much width. */
+    static final double ROLLOVER_MIN_WIDTH = 350;
+    /** The inflation gauge spans this many rate points on either side of the player's target. */
+    static final double INFLATION_SPAN = .10;
+    /** The unemployment gauge reaches its full arc at this share of the labour force. */
+    static final double UNEMPLOYMENT_MAX = .30;
+    /** The borrowing and policy-rate gauges reach their full arcs at this yearly rate. */
+    static final double RATE_MAX = .15;
     private final UserInterface ui;
     private final Frame frame;
     final Pane box = new Pane() { @Override protected void layoutChildren() { lay(); } };
@@ -198,8 +213,8 @@ final class BottomConsole {
         else column.getChildren().add(Kept.scope(kind, () -> figures(left, kind == ConsoleWing.GAUGES)));
         if (kind == ConsoleWing.DEBT) {
             HBox actions = Kept.row(6, door("Borrow", "Borrow over the map", () -> { open(null); ui.openBorrowTicket(); }));
-            if (available >= 240) actions.getChildren().add(door("Buy back", "Buy back a piece", () -> open("buyback")));
-            if (available >= 350) actions.getChildren().add(door("Rollover", "Choose how what falls due rolls", () -> open("rollover")));
+            if (available >= BUYBACK_MIN_WIDTH) actions.getChildren().add(door("Buy back", "Buy back a piece", () -> open("buyback")));
+            if (available >= ROLLOVER_MIN_WIDTH) actions.getChildren().add(door("Rollover", "Choose how what falls due rolls", () -> open("rollover")));
             column.getChildren().add(actions);
             Kept.give(column.onMouseClickedProperty(), e -> { open("debt"); e.consume(); });
         }
@@ -221,7 +236,7 @@ final class BottomConsole {
         readBuilds();
         HBox row = Kept.row(10);
         double room = "quick".equals(surface) ? Math.min(536, Math.max(0, box.getWidth() - Frame.GUTTER - SIDE * 2)) : available;
-        int limit = Math.max(1, (int) ((room - 40) / 72));
+        int limit = Math.max(1, (int) ((room - 40) / FIGURE_WIDTH));
         LinkedHashMap<String, String> picked = new LinkedHashMap<>();
         for (BuildAdvice.Suggestion s : advice) if (picked.size() < Math.min(3, limit)) picked.put(s.template().getName(), "Advice: ×" + s.count());
         // The session already keeps the last player orders. Before there are any, show the city's own sites.
@@ -247,7 +262,7 @@ final class BottomConsole {
 
     private HBox figures(boolean left, boolean gauges) {
         HBox row = Kept.row(8);
-        int limit = Math.max(1, (int) (available / (gauges ? 100 : 72)));
+        int limit = Math.max(1, (int) (available / (gauges ? GAUGE_WIDTH : FIGURE_WIDTH)));
         List<ConsoleFigure> chosen = ui.prefs.getConsoleFigures(left);
         for (ConsoleFigure key : chosen.stream().limit(limit).toList()) row.getChildren().add(Kept.scope(key, () -> {
             Reading r = reading(ui.game, key, ui.financesScreen.soonest());
@@ -274,11 +289,11 @@ final class BottomConsole {
             case OWED -> new Reading("OWED", g.getCityDebt(), Money.money(g.getCityDebt()), "at face", 0, g.getCityDebt());
             case RATING -> new Reading("RATED", Double.NaN, "" + g.getCreditRating(), "city credit", 0, 1);
             case NEXT_DUE -> new Reading("NEXT DUE", due == null ? 0 : due.getOustandingPrincipal(), due == null ? "nothing" : Money.money(due.getOustandingPrincipal()), due == null ? "no city debt" : CityCalendar.formatShort(due.getMaturityMonth()), 0, 1);
-            case YOUR_RATE -> new Reading(FinanceFigures.YOUR_RATE, g.getInterestRate(), Money.pct2(g.getInterestRate()), "rated " + g.getCreditRating(), 0, .15);
-            case INFLATION -> new Reading("INFLATION", g.getPriceIndex().hasRate() ? g.getPriceIndex().inflation() : Double.NaN, g.getPriceIndex().hasRate() ? Money.pct2(g.getPriceIndex().inflation()) : "—", "target " + Money.pct2(g.getDebtManager().getInflationTarget()), g.getDebtManager().getInflationTarget() - .10, g.getDebtManager().getInflationTarget() + .10);
-            case UNEMPLOYMENT -> new Reading("OUT OF WORK", g.getPopulationManager().getUnemploymentRate(), Money.pct2(g.getPopulationManager().getUnemploymentRate()), "of the labour force", 0, .30);
+            case YOUR_RATE -> new Reading(FinanceFigures.YOUR_RATE, g.getInterestRate(), Money.pct2(g.getInterestRate()), "rated " + g.getCreditRating(), 0, RATE_MAX);
+            case INFLATION -> new Reading("INFLATION", g.getPriceIndex().hasRate() ? g.getPriceIndex().inflation() : Double.NaN, g.getPriceIndex().hasRate() ? Money.pct2(g.getPriceIndex().inflation()) : "—", "target " + Money.pct2(g.getDebtManager().getInflationTarget()), g.getDebtManager().getInflationTarget() - INFLATION_SPAN, g.getDebtManager().getInflationTarget() + INFLATION_SPAN);
+            case UNEMPLOYMENT -> new Reading("OUT OF WORK", g.getPopulationManager().getUnemploymentRate(), Money.pct2(g.getPopulationManager().getUnemploymentRate()), "of the labour force", 0, UNEMPLOYMENT_MAX);
             case BUDGET -> new Reading("BUDGET", g.getEconomyManager().getNationalAccounts().getBalance(), Money.signed(g.getEconomyManager().getNationalAccounts().getBalance(), false), "last month's balance", -g.getEconomyManager().getNationalAccounts().getTotalRevenue(), g.getEconomyManager().getNationalAccounts().getTotalRevenue());
-            case POLICY_RATE -> new Reading(FinanceFigures.POLICY_RATE, g.getDebtManager().getPolicyRate(), Money.pct2(g.getDebtManager().getPolicyRate()), "the central bank's dial", 0, .15);
+            case POLICY_RATE -> new Reading(FinanceFigures.POLICY_RATE, g.getDebtManager().getPolicyRate(), Money.pct2(g.getDebtManager().getPolicyRate()), "the central bank's dial", 0, RATE_MAX);
         };
     }
 
@@ -293,7 +308,7 @@ final class BottomConsole {
         else if (surface.equals("lenses")) content.getChildren().add(lensButtons(true));
         else if (surface.equals("quick")) content.getChildren().add(quick());
         else if (surface.equals("rollover")) content.getChildren().add(ui.financesScreen.rolloverCard(rollover, ui::redraw, true));
-        else if (surface.equals("close") || surface.equals("buyback")) ui.financesScreen.closePage(content, ui::redraw, () -> open("debt"), true);
+        else if (surface.equals("close") || surface.equals("buyback")) ui.financesScreen.closePage(content, ui::redraw, () -> { open("debt"); ui.redraw(); }, true);
         else debt(content);
         if (!body.getChildren().equals(List.of(content))) body.getChildren().setAll(content);
     }
@@ -352,8 +367,7 @@ final class BottomConsole {
     }
 
     static Label door(String text, String tip, Runnable run) {
-        Label button = words(text, 10, Palette.TEXT_HEAD);
-        button.setStyle(button.getStyle() + " -fx-padding: 3 6; -fx-background-color: " + Palette.CONTROL + "; -fx-background-radius: 4; -fx-cursor: hand;");
+        Label button = wordsStyled(text, BuildScreen.wordsAt(10, Palette.TEXT_HEAD) + " -fx-padding: 3 6; -fx-background-color: " + Palette.CONTROL + "; -fx-background-radius: 4; -fx-cursor: hand;");
         Kept.tip(button, tip, 300);
         Kept.give(button.onMouseClickedProperty(), e -> { run.run(); e.consume(); });
         return button;
