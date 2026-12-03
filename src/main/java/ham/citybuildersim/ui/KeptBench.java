@@ -350,6 +350,9 @@ public final class KeptBench {
         ui.pausedBecause = pausedBecause;
     }
 
+    /** What runs at the moment a Finances draw reads its alert bands, null for nothing: the harness's look at the rate the bands are read on (KBQ1). */
+    public static void onBandsRead(Runnable r) { FinancesScreen.bandsRead = r; }
+
     /** Whether the pages are drawn in their panel form (UX10): the bench has no frame to lay the panel, so it is told (UserInterface.narrowNow()). */
     public void narrow(boolean panel) { ui.benchNarrow = panel; }
 
@@ -6546,6 +6549,156 @@ public final class KeptBench {
             out.add(signLines(page2));
         }
         return new RowsProbe(out, made, madeAgain);
+    }
+
+    /**
+     * KPZ1's probe of one move: a waterfall's rows kept from one walk and handed another, beside the other walk built new - where the
+     * axis stood after the first walk, the kept axis's translateX and the fresh one's, the first signature line that parts, the first node and
+     * property whose bits part and the first whose bounds part (null where none does), whether the pixels are one, and what an unchanged
+     * redraw made.
+     */
+    public record WalkAxisMove(double fromAxis, double keptAxis, double freshAxis, String signatureDifference, String bitsDifference,
+                               String boundsDifference, boolean samePixels, int madeAgain) { }
+
+    /** KPZ1's probe: a walk below zero kept and handed one that never is and a zero range, each beside the walk built new, and the two controls that do part. */
+    public record WalkAxisProbe(WalkAxisMove neverBelow, WalkAxisMove zeroRange, WalkAxisMove control, WalkAxisMove moved) { }
+
+    /** What one comparison of a kept waterfall page with one built new found: signature, bits, bounds, pixels. */
+    private record WalkSame(String signature, String bits, String bounds, boolean pixels) { }
+
+    /** The money the walks of walkAxisProbe() are made of, and the width a page gives a figure beside the name and the bar. */
+    private static final double WALK_UNIT = 100, WALK_FIGURE_ROOM = 100;
+
+    /** The names of what bitDifference() compares: a node's look, a region's size beyond it, a node's bounds in its parent. */
+    private static final String[] LOOK_PROPERTIES = {"translateX", "translateY", "translateZ", "layoutX", "layoutY", "scaleX", "scaleY", "scaleZ", "rotate", "opacity"},
+            SIZE_PROPERTIES = {"minWidth", "prefWidth", "maxWidth", "minHeight", "prefHeight", "maxHeight"},
+            BOUNDS_PROPERTIES = {"minX", "minY", "minZ", "width", "height", "depth"};
+
+    /**
+     * KPZ1: the Bank's Profit page draws a waterfall's rows (WalkRows) whose one-pixel axis stands at the walk's zero line. Three walks of
+     * one name each, in units of money: below zero (a gain, a larger loss, a negative total: its axis stands right of the bar's edge), one
+     * that never goes below zero (its zero line at the edge) and a zero range (every amount nothing); and a fourth, below zero by another
+     * low, the control. Each move draws the first walk kept, hands the second to the same pool, lays out, draws it again unchanged (made
+     * none), and compares the page with the second walk drawn once on a page of its own (signature, bits, bounds, pixels). A move is a
+     * pool of its own. The control hands the fourth walk and compares with the one that never goes below zero: an axis kept somewhere else.
+     * The moved control hands the one that never goes below zero, then sets its axis's translateX to a pixel (kept inside the bar, as WalkRows
+     * keeps its own) and nothing else, and compares with the same walk built new: only the axis moved; it is not drawn again (made
+     * -1).
+     */
+    public WalkAxisProbe walkAxisProbe() throws Exception {
+        List<Pieces.Step> below = walkOf(2, -5), deeper = walkOf(1, -5), never = walkOf(5, -2), none = walkOf(0, 0);
+        return new WalkAxisProbe(walkAxisMove(below, never, never, false), walkAxisMove(below, none, none, false),
+                walkAxisMove(below, deeper, never, false), walkAxisMove(below, never, never, true));
+    }
+
+    /** A walk of the names every month has - takings, costs, the profit as a total - the takings and the costs in units of WALK_UNIT. */
+    private static List<Pieces.Step> walkOf(double takings, double costs) {
+        return List.of(Pieces.Step.of("Takings", takings * WALK_UNIT, Palette.GOOD), Pieces.Step.of("Costs", costs * WALK_UNIT, Palette.BAD),
+                Pieces.Step.total("Profit", (takings + costs) * WALK_UNIT, Palette.TEXT_HEAD));
+    }
+
+    private static Node walkPage(List<Pieces.Step> steps) {
+        return Kept.scope("walk", () -> WalkRows.rows(steps, v -> String.format(Locale.ROOT, "%.0f", v)));
+    }
+
+    private WalkAxisMove walkAxisMove(List<Pieces.Step> from, List<Pieces.Step> to, List<Pieces.Step> built, boolean nudge) throws Exception {
+        double wide = WalkRows.NAME + WalkRows.BAR + WALK_FIGURE_ROOM;
+        Kept.Pool pool = new Kept.Pool();
+        VBox page = new VBox();
+        Pane host = probeHost(page, wide, 400);
+        Kept.draw(pool, () -> page.getChildren().setAll(walkPage(from)));
+        passes(host.getScene(), host);
+        double fromAxis = walkAxisOf(page).getTranslateX();
+        Kept.draw(pool, () -> page.getChildren().setAll(walkPage(to)));
+        passes(host.getScene(), host);
+        Kept.Pool pool2 = new Kept.Pool();
+        VBox page2 = new VBox();
+        Pane host2 = probeHost(page2, wide, 400);
+        Kept.draw(pool2, () -> page2.getChildren().setAll(walkPage(built)));
+        passes(host2.getScene(), host2);
+        if (nudge) {
+            walkAxisOf(page).setTranslateX(Math.min(1, WalkRows.BAR - 1));
+            passes(host.getScene(), host);
+        }
+        WalkSame drawn = walkAgainst(host, host2);
+        double keptAxis = walkAxisOf(page).getTranslateX(), freshAxis = walkAxisOf(page2).getTranslateX();
+        if (nudge) return new WalkAxisMove(fromAxis, keptAxis, freshAxis, drawn.signature(), drawn.bits(), drawn.bounds(), drawn.pixels(), -1);
+        Kept.draw(pool, () -> page.getChildren().setAll(walkPage(to)));
+        int made = pool.lastMade();
+        passes(host.getScene(), host);
+        WalkSame again = walkAgainst(host, host2);
+        return new WalkAxisMove(fromAxis, keptAxis, freshAxis, drawn.signature() != null ? drawn.signature() : again.signature(),
+                drawn.bits() != null ? drawn.bits() : again.bits(), drawn.bounds() != null ? drawn.bounds() : again.bounds(),
+                drawn.pixels() && again.pixels(), made);
+    }
+
+    private static WalkSame walkAgainst(Pane kept, Pane fresh) {
+        return new WalkSame(lineDifference(signLines(kept), signLines(fresh)), bitDifference(kept, fresh, "", 0, false),
+                bitDifference(kept, fresh, "", 0, true), java.util.Arrays.equals(pixelsOf(kept), pixelsOf(fresh)));
+    }
+
+    /** The first line of a signature that parts from the other's, both told, or how many lines each has; null where the two are one. */
+    private static String lineDifference(List<String> kept, List<String> fresh) {
+        for (int i = 0; i < Math.min(kept.size(), fresh.size()); i++) {
+            if (!kept.get(i).equals(fresh.get(i))) return "line " + i + " kept [" + kept.get(i) + "] against built new [" + fresh.get(i) + "]";
+        }
+        return kept.size() == fresh.size() ? null : kept.size() + " lines kept against " + fresh.size() + " built new";
+    }
+
+    /** The one-pixel axis of a waterfall's first row: the first region under the node that is styled in the axis's edge colour. */
+    private static Region walkAxisOf(Node n) {
+        Region axis = findWalkAxis(n);
+        if (axis == null) throw new IllegalStateException("no waterfall axis under " + n);
+        return axis;
+    }
+
+    private static Region findWalkAxis(Node n) {
+        if (n instanceof Region r && r.getStyle() != null && r.getStyle().contains(Palette.EDGE)) return r;
+        if (n instanceof javafx.scene.Parent p) {
+            for (Node k : p.getChildrenUnmodifiable()) {
+                Region found = findWalkAxis(k);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The first node, walked in one order through two trees, whose look and size (or, for bounds, its boundsInParent) parts from the
+     * other's by a bit of a double (-0.0 is not 0.0), as "path property kept against built new"; null where none does.
+     */
+    private static String bitDifference(Node kept, Node fresh, String path, int at, boolean bounds) {
+        String here = path + "/" + kept.getClass().getSimpleName() + "[" + at + "]";
+        if (kept.getClass() != fresh.getClass()) return here + " is a " + fresh.getClass().getSimpleName() + " in the page built new";
+        double[] a = bitsOf(kept, bounds), b = bitsOf(fresh, bounds);
+        for (int i = 0; i < a.length; i++) {
+            if (Double.doubleToRawLongBits(a[i]) == Double.doubleToRawLongBits(b[i])) continue;
+            String name = bounds ? BOUNDS_PROPERTIES[i] : i < LOOK_PROPERTIES.length ? LOOK_PROPERTIES[i] : SIZE_PROPERTIES[i - LOOK_PROPERTIES.length];
+            return here + " " + (bounds ? "bounds " : "") + name + " " + a[i] + " against " + b[i];
+        }
+        if (kept instanceof javafx.scene.Parent pk && fresh instanceof javafx.scene.Parent pf) {
+            List<Node> ka = pk.getChildrenUnmodifiable(), kb = pf.getChildrenUnmodifiable();
+            if (ka.size() != kb.size()) return here + " has " + ka.size() + " children, " + kb.size() + " in the page built new";
+            for (int i = 0; i < ka.size(); i++) {
+                String d = bitDifference(ka.get(i), kb.get(i), here, i, bounds);
+                if (d != null) return d;
+            }
+        }
+        return null;
+    }
+
+    private static double[] bitsOf(Node n, boolean bounds) {
+        if (bounds) {
+            Bounds at = n.getBoundsInParent();
+            return new double[]{at.getMinX(), at.getMinY(), at.getMinZ(), at.getWidth(), at.getHeight(), at.getDepth()};
+        }
+        double[] look = {n.getTranslateX(), n.getTranslateY(), n.getTranslateZ(), n.getLayoutX(), n.getLayoutY(), n.getScaleX(), n.getScaleY(),
+                n.getScaleZ(), n.getRotate(), n.getOpacity()};
+        if (!(n instanceof Region r)) return look;
+        double[] out = java.util.Arrays.copyOf(look, look.length + SIZE_PROPERTIES.length);
+        double[] size = {r.getMinWidth(), r.getPrefWidth(), r.getMaxWidth(), r.getMinHeight(), r.getPrefHeight(), r.getMaxHeight()};
+        System.arraycopy(size, 0, out, look.length, size.length);
+        return out;
     }
 
     private static Node governmentRows(String[] lines, String[] steps) {

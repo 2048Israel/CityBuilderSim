@@ -991,7 +991,11 @@ final class FinancesScreen {
        charged for abroad, the bank failed and waiting for the city.
        --------------------------------------------------------------------- */
 
+    /** Bench observation of the moment a draw reads its alert bands, null during ordinary play (KBQ1's receipt). */
+    static Runnable bandsRead;
+
     List<Node> alertBands() {
+        if (bandsRead != null) bandsRead.run();
         Game g = ui.game;
         DebtManager ledger = g.getDebtManager();
         List<Node> out = new ArrayList<>();
@@ -5669,6 +5673,10 @@ final class FinancesScreen {
         static final double H = 240, LEFT = 62, RIGHT = 16, TOP = 16, FOOT = 26, FIRST_W = 720, LEAST_W = 420;
         /** How many yields the bids are read at across the axis. */
         static final int SAMPLES = 60;
+        /** How many positions a pixel is divided into for a shape's path: 256, the horizontal subpixel positions Marlin, JavaFX's shape rasterizer, places an edge at (prism.marlin.subPixel_log2_X, 8). */
+        static final int PATH_GRID = 256;
+        /** The share of the face the chart's top stands at: the plot runs from nothing to this many faces. */
+        static final double FACE_AT_TOP = 1.4;
 
         private Auction.Result r;
         private Auction.Bidders bidders;
@@ -5719,8 +5727,15 @@ final class FinancesScreen {
             }
         }
 
-        /** JavaFX shape paths consume floats; store and draw that projection, without a pixel quantum or epsilon. Labels retain doubles. */
-        private static double path(double v) { return (double) (float) v; }
+        /**
+         * A shape's coordinate on the grid of 1/PATH_GRID pixel, the finest the rasterizer places an edge at: JavaFX's shape peers keep
+         * floats, finer than Marlin reads, so a float's own rounding is no picture's change and must not repaint it (a face that moved
+         * 9 in 4,313,910,641 from one month to the next moved a mid-height vertex 1e-7 pixel, across a float's rounding at some vertices
+         * and no pixel's coverage). On the grid such dust moves a vertex only where it straddles a step, once in tens of thousands. A
+         * multiple of 1/PATH_GRID is exactly a float below 2^16 pixels, so what is stored, compared and handed to the peer is one value
+         * (AU1). Labels retain doubles.
+         */
+        private static double path(double v) { return Math.rint(v * PATH_GRID) / PATH_GRID; }
 
         private static Stroke line(double x1, double y1, double x2, double y2, String colour, double width, Double... dash) {
             return new Stroke(path(x1), path(y1), path(x2), path(y2), colour, width, List.of(dash));
@@ -5761,19 +5776,29 @@ final class FinancesScreen {
             for (Ink ink : picture.ink()) ink.paint(this);
         }
 
+        /** The yields a sale's axis runs over, {from, to}: fair less a fifth of a point to the stop (Fill it) or the highest yield plus half a point, at least a hundredth wide. */
+        static double[] yieldRange(Auction.Result r) {
+            double lo = r.ask().fair() - .002;
+            double hi = (r.cap().fill() ? r.stop() : r.ceiling()) + .005;
+            if (hi - lo < .01) hi = lo + .01;
+            return new double[] { lo, hi };
+        }
+
+        /** The y, in pixels from the chart's top, an amount stands at against the face: divided by the face before the fixed scale, so 0, half and one have invariant positions, avoiding scale-induced dust in label layout's doubles. */
+        static double heightOf(double amount, double face) {
+            return TOP + (H - TOP - FOOT) * (1 - Math.min(Math.max(amount / face, 0), FACE_AT_TOP) / FACE_AT_TOP);
+        }
+
         private Reading prepare(double w) {
             List<Ink> ink = new ArrayList<>();
             Auction.Ask ask = r.ask();
             double face = ask.face(), fair = ask.fair();
             boolean fill = r.cap().fill();
-            double lo = fair - .002;
-            double hi = (fill ? r.stop() : r.ceiling()) + .005;
-            if (hi - lo < .01) hi = lo + .01;
-            final double from = lo, to = hi;
-            final double plotW = w - LEFT - RIGHT, plotH = H - TOP - FOOT;
+            double[] range = yieldRange(r);
+            final double from = range[0], to = range[1];
+            final double plotW = w - LEFT - RIGHT;
             java.util.function.DoubleUnaryOperator x = v -> LEFT + plotW * (v - from) / (to - from);
-            // Divide by face before the fixed 1.4 scale: 0, half and one have invariant positions, avoiding scale-induced dust in label layout's doubles.
-            java.util.function.DoubleUnaryOperator y = v -> TOP + plotH * (1 - Math.min(Math.max(v / face, 0), 1.4) / 1.4);
+            java.util.function.DoubleUnaryOperator y = v -> heightOf(v, face);
 
             // The grid: the foot, half the face and the face, labelled in money.
             for (double v : new double[] { 0, face / 2, face }) {
