@@ -740,14 +740,24 @@ final class LandScreen {
     /** ...while their words run to no more than this many characters together, else one: 17 - "8 · 136 Mt" and "1 · 179 kt" and "+1" measured 152.8 px in the column's 158 at 9 px Plex Mono with 20, and the row's type is 10 px now (UX9). */
     static final int ROW_DEPOSIT_CHARS = 17;
 
-    /** A side's six places, 1 to 6: its offers, and a place waiting for room as its one muted line. */
+    /**
+     * A side's six places, 1 to 6: its offers, and a place waiting for room as its one muted line. Their sites by type come
+     * from the map's worker (MapView.rowTypes(), MWT2): until they do, each typed deposit's tooltip says READING_TYPES, and the
+     * answer draws the office again. No row reads the Earth's file here.
+     */
     List<Row> sideRows(int side) {
         LandMarket market = ui.game.getLandManager().getMarket();
         LandParcel office = officeBest(), richest = market.richest(Resource.IRON);
-        List<Row> out = new ArrayList<>();
+        List<LandParcel> offers = new ArrayList<>();
         for (int at = 0; at < LandMarket.OFFERS_A_SIDE; at++) {
             LandParcel p = market.offerIn(side, at);
-            out.add(p != null ? row(p, office, richest) : emptyRow(side, at));
+            if (p != null) offers.add(p);
+        }
+        List<java.util.Map<Resource, long[]>> types = offers.isEmpty() ? List.of() : mapView().rowTypes(offers);
+        List<Row> out = new ArrayList<>();
+        for (int at = 0, i = 0; at < LandMarket.OFFERS_A_SIDE; at++) {
+            LandParcel p = market.offerIn(side, at);
+            out.add(p != null ? row(p, office, richest, types == null ? null : types.get(i++)) : emptyRow(side, at));
         }
         return out;
     }
@@ -803,8 +813,15 @@ final class LandScreen {
         return deposits;
     }
 
+    /** A row's sites by type while the map's worker reads them (MWT2): the one array typeWords() answers READING_TYPES for. */
+    static final long[] READING = new long[0];
+
+    /** What a typed deposit's tooltip says in place of its types until they are read: no count it has not read. */
+    static final String READING_TYPES = "types: reading the ground…";
+
     /** A typed resource's sites by type, each with any: "2 hematite, 1 magnetite", "4 limestone"; "" with none. */
     static String typeWords(Resource r, long[] byType) {
+        if (byType == READING) return READING_TYPES;
         List<String> out = new ArrayList<>();
         List<Deposit.FieldType> types = r.typesOf();
         for (int i = 0; byType != null && i < byType.length && i < types.size(); i++) {
@@ -813,23 +830,18 @@ final class LandScreen {
         return String.join(", ", out);
     }
 
-    /** The sites of each type of a resource several offers hold together (0.7.142): CityLand.sitesOnByType() summed. */
-    static long[] typesOn(CityLand land, List<LandParcel> parcels, Resource r) {
-        long[] sum = new long[r.typesOf().size()];
-        for (LandParcel p : parcels) {
-            long[] one = land.sitesOnByType(p, r);
-            for (int i = 0; i < sum.length; i++) sum[i] += one[i];
-        }
-        return sum;
-    }
-
-    Row row(LandParcel p, LandParcel office, LandParcel richest) {
+    /**
+     * One offer's row. Its sites by type are the map's worker's complete answer (MWT2), the office's (sideRows()) or the
+     * map card's (mapCard()), or null while that answer is read: then the tooltip says READING_TYPES. The row has no
+     * reading of its own, so no redraw can fall back to the Earth's file on the screen's thread.
+     */
+    private Row row(LandParcel p, LandParcel office, LandParcel richest, java.util.Map<Resource, long[]> fieldTypes) {
         Game g = ui.game;
         boolean vault = g.isLandPaidFromVault();
         double rate = g.getForeignAccounts().getRate();
         double km2 = p.getKm2();
-        CityLand land = g.getCityLand();
-        List<DepositWords> deposits = depositWords(p::getSites, p::getAmount, r -> land.sitesOnByType(p, r));
+        List<DepositWords> deposits = depositWords(p::getSites, p::getAmount,
+                r -> fieldTypes == null ? READING : fieldTypes.get(r));
         int shown = Math.min(deposits.size(), ROW_DEPOSITS);
         if (shown == 2 && deposits.get(0).words().length() + deposits.get(1).words().length() > ROW_DEPOSIT_CHARS) shown = 1;
         String more = deposits.size() > shown ? "+" + (deposits.size() - shown) : "";
@@ -3011,8 +3023,12 @@ final class LandScreen {
                    String priceTone, String other, String perKm2, String cash, String cashTone, boolean funding,
                    Pieces.Press buy, List<Offer> loans, String shut, int groundBlocks, List<Integer> groundIds, String ground) { }
 
-    /** The card for these picks, or null with none of them listed. */
-    MapCard mapCard(List<Integer> picks) {
+    /**
+     * The card for these picks, or null with none of them listed: with the worker's complete field-type counts, which it
+     * must have (MWT2: MapView shows mapReadingNode() until they come); the rest reads the current city's records.
+     */
+    MapCard mapCard(List<Integer> picks, java.util.Map<Resource, long[]> fieldTypes) {
+        java.util.Objects.requireNonNull(fieldTypes, "a map card's field types come from the map's worker");
         Game g = ui.game;
         LandMap.Card c = LandMap.card(g, picks);
         LandMarket market = g.getLandManager().getMarket();
@@ -3024,7 +3040,7 @@ final class LandScreen {
         for (LandParcel p : parcels) (p.getId() < 0 ? draftPicks : offerPicks).add(p);
         LandParcel first = offerPicks.isEmpty() ? parcels.get(0) : offerPicks.get(0);
         boolean one = parcels.size() == 1 && draftPicks.isEmpty(), vault = c.vault();
-        Row row = one ? row(first, officeBest(), market.richest(Resource.IRON)) : null;
+        Row row = one ? row(first, officeBest(), market.richest(Resource.IRON), fieldTypes) : null;
         String title = LandMap.pickTitle(parcels, market.getLevel());
         int blocks = 0;
         double dKm2 = 0, dDry = 0, dFresh = 0, dSea = 0, dUsd = 0;
@@ -3062,7 +3078,7 @@ final class LandScreen {
                 one ? row.sizeTip() : sizeWords(c) + (picksIsland.isEmpty() ? "" : "\n" + picksIsland),
                 km2 > 0 ? c.dryKm2() / km2 : 0, km2 > 0 ? c.freshKm2() / km2 : 0, km2 > 0 ? c.seaKm2() / km2 : 0,
                 room(unlinkedPick ? roomSqFt : c.drySqFt()),
-                depositWords(r -> c.sites()[r.ordinal()], r -> c.amounts()[r.ordinal()], r -> typesOn(g.getCityLand(), parcels, r)),
+                depositWords(r -> c.sites()[r.ordinal()], r -> c.amounts()[r.ordinal()], fieldTypes::get),
                 price, one ? row.priceTone() : g.canAffordLandParcels(c.ids()) ? Palette.TEXT_HEAD : Palette.BAD,
                 other, one ? (NO_DRY.equals(row.perKm2()) ? "—" : row.perKm2()) : c.dryKm2() > 0 ? priceInToggle(c.usd() / c.dryKm2()) : "—",
                 cash, c.funding() ? Palette.BAD : Palette.TEXT_BODY, c.funding(),
@@ -3271,6 +3287,12 @@ final class LandScreen {
         Label coming = Kept.label(LandMap.QUOTING);
         coming.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_BODY));
         box.getChildren().add(coming);
+        return box;
+    }
+
+    /** The offer's card while its fields are being read; no offer figures or action are shown half-read (MWT2). */
+    VBox mapReadingNode(MapView map) {
+        VBox box = mapCardFrame("Reading the ground…", map);
         return box;
     }
 
