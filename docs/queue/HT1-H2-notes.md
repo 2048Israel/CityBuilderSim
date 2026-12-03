@@ -231,3 +231,37 @@ next edited (not this batch's):
 - Easing the capital minimum on the bank rules pane gives the bank room to
   bid for the city's paper at auction. With no room, a sale the other
   bidders cannot fill to the smallest issue is refused.
+
+## KeptCheck: the panel's room, caused
+
+The panel (`financesInThePanel`) is the last section, and it sells PAPER
+twice: at its entry, with the longest noncallable Term and Linked, and
+again before its line choices. On the box at m6298 the bank had no room
+left under its capital minimum, so every sale too small for the other
+bidders was refused, as the model should refuse it.
+
+`KeptCheck.roomForThePanelsPaper` now causes the room the way a
+regulator would. Before each of the two sales the capital minimum is eased
+to its floor, `BankRules.Dial.CAPITAL_MINIMUM.min` (0.04), through
+`BankRules.set()`, the bank rules pane's own setter. The fixture then
+asserts that the bank's room covers every sale that follows at
+`sellPaper()`'s ask (eight at the entry, six before the line choices).
+Each time it prints the room before and after, the equity and the
+weighted book. The six-kind law and every sale, settle and holding
+assertion stay as they were.
+
+On the laptop (`./batch-check.sh --here KeptCheck HoldersCheck
+OrderDoorCheck`, 0.9.258):
+
+- **At the entry, m6127:** the room was 1.885e20 at 0.08 and 5.396e20 at
+  0.04; the eight sales need 4.764e17. 6 of 6 sold, and the Term and
+  Linked settled and stayed live.
+- **Before the line choices, m6285:** the room was 2.505e20 (still at
+  0.04); the six sales need 4.304e17. 6 of 6 sold, and 12 lasting lines
+  opened.
+- **The rest:** KeptCheck has no FAIL. HoldersCheck passed, its fourth
+  green. OrderDoorCheck is the one known red, under HT1-H3.
+
+The laptop's bank was never short, so the laptop proves only that the
+fixture holds where there is room. The box, where the bank stood at its
+minimum, is the proof that counts: see below.
