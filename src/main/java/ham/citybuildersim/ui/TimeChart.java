@@ -784,6 +784,15 @@ final class TimeChart extends VBox {
     /** Whether the picker is drawn open (ChartBench). */
     boolean pickerShown() { return pickerBox.isVisible(); }
 
+    /**
+     * Whether the player is typing in one of the chart's boxes - From, To or the picker's search - so a page's
+     * redraw leaves the focus where it is (City History's hands it to the page otherwise, which would end the
+     * typing and commit half a month).
+     */
+    boolean typing() {
+        return fromBox.isFocused() || toBox.isFocused() || filterBox.isFocused();
+    }
+
     /** The series the open picker shows a row for, in its order (ChartBench). */
     List<String> pickerRows() {
         List<String> out = new ArrayList<>();

@@ -2253,9 +2253,72 @@ public final class KeptBench {
         ui.policyScreen.stage("fare", value);
     }
 
-    /** The filter box of City History as it is now, or null when the page has none. */
+    /**
+     * The filter box of City History as it is now, or null when the page has none: the page's first text field
+     * outside its charts (since UX23-C the big chart has boxes of its own, From, To and its picker's search).
+     */
     private javafx.scene.control.TextField filter() {
-        return first(javafx.scene.control.TextField.class);
+        List<javafx.scene.control.TextField> found = new ArrayList<>();
+        each(column, n -> {
+            if (found.isEmpty() && n instanceof javafx.scene.control.TextField f && !inChart(f)) found.add(f);
+        });
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    /** Whether a node stands inside a TimeChart (UX23-C). */
+    private static boolean inChart(Node n) {
+        for (Node p = n.getParent(); p != null; p = p.getParent()) if (p instanceof TimeChart) return true;
+        return false;
+    }
+
+    /**
+     * Words typed into the big chart's From box and the box given the focus, as the player would (UX23-C): by
+     * requestFocus, or by reflection where the scene has no window. Returns what the box showed before.
+     */
+    public String historyFromFocus(String text) throws ReflectiveOperationException {
+        TimeChart big = ui.historyScreen.charts()[0];
+        if (big == null) return null;
+        javafx.scene.control.TextField box = big.fromBox;
+        String was = box.getText();
+        box.setText(text);
+        box.requestFocus();
+        if (!box.isFocused()) {
+            Method m = Node.class.getDeclaredMethod("setFocused", boolean.class);
+            m.setAccessible(true);
+            m.invoke(box, true);
+        }
+        box.positionCaret(text.length());
+        return was;
+    }
+
+    /** The big chart's From box: the node, its text and whether it has the focus (UX23-C). */
+    public Object[] historyFromState() {
+        TimeChart big = ui.historyScreen.charts()[0];
+        return big == null ? null : new Object[]{big.fromBox, big.fromBox.getText(), big.fromBox.isFocused()};
+    }
+
+    /**
+     * The From box given back the window's first month, as it shows now, and its focus taken off, so leaving it
+     * commits nothing (UX23-C).
+     */
+    public void historyFromBlur() throws ReflectiveOperationException {
+        TimeChart big = ui.historyScreen.charts()[0];
+        if (big == null) return;
+        big.fromBox.setText(historyFromShown());
+        Method m = Node.class.getDeclaredMethod("setFocused", boolean.class);
+        m.setAccessible(true);
+        m.invoke(big.fromBox, false);
+    }
+
+    /** The big chart's window's first month as its From box writes it, and whether the window is on its range (UX23-C). */
+    public String historyFromShown() {
+        TimeChart big = ui.historyScreen.charts()[0];
+        return big == null ? null : ham.citybuildersim.CityCalendar.formatShort(big.window().firstMonthShown());
+    }
+
+    public boolean historyWindowOnRange() {
+        TimeChart big = ui.historyScreen.charts()[0];
+        return big != null && big.window().onRange();
     }
 
     /**

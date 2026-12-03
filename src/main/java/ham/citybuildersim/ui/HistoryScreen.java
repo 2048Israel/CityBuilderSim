@@ -771,6 +771,9 @@ final class HistoryScreen implements TimeChart.Source {
         // the month rebuilds the page under them, and the new box takes the
         // focus back, or the next key they press is a shortcut.
         boolean typing = filterField != null && filterField.isFocused();
+        // ...or in a box of the big chart (UX23-C: its From, its To, its picker's search), which the redraw
+        // keeps and leaves the focus in.
+        boolean typingInChart = bigChart != null && bigChart.typing();
         // Whether the page is being redrawn where it stands - a month landing,
         // a click on it - rather than arrived at: only then do figures count on.
         boolean here = ui.isShowing("showHistoryMenu");
@@ -820,7 +823,7 @@ final class HistoryScreen implements TimeChart.Source {
         if (typing && filterField != null) {
             filterField.requestFocus();
             filterField.positionCaret(filterField.getText().length());
-        } else {
+        } else if (!typingInChart) {
             // ...and the focus is the page's (0.7.20), as the filter's Enter hands it
             // back, so a redraw never leaves it to be found by traversal.
             page.requestFocus();

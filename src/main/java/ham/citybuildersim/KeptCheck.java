@@ -868,6 +868,30 @@ public class KeptCheck {
             for (int i = 0; i < 2; i++) { bench.drawHistoryKept(); bench.passes(); }
             return null;
         });
+        // A month landing while the player types a month into the big chart's From box: History's real redraw (which
+        // hands the focus to its page unless someone is typing) leaves the box, what is typed and the focus as they were.
+        final String half = "Mar 19";
+        Object[] from = fx(() -> {
+            boolean onRange = bench.historyWindowOnRange();
+            bench.historyFromFocus(half);
+            Object[] was = bench.historyFromState();
+            month(g);
+            bench.showHistory();
+            bench.passes();
+            Object[] now = bench.historyFromState();
+            bench.historyFromBlur();
+            bench.showHistory();
+            bench.passes();
+            return new Object[]{was, now, bench.historyFromShown(), bench.historyFromState(), onRange, bench.historyWindowOnRange()};
+        });
+        Object[] fromWas = (Object[]) from[0], fromNow = (Object[]) from[1], fromAfter = (Object[]) from[3];
+        check("a month landing while the player types in the big chart's From box keeps the box, what is typed (\""
+                + (fromNow == null ? null : fromNow[1]) + "\") and the focus",
+                fromWas != null && fromNow != null && fromWas[0] == fromNow[0] && half.equals(fromNow[1]) && (boolean) fromNow[2]);
+        check("...and the box left as the window shows it commits nothing: it shows the window's first month (\""
+                + (fromAfter == null ? null : fromAfter[1]) + "\"), the window as it was on its range or not",
+                fromAfter != null && from[2] != null && from[2].equals(fromAfter[1]) && !(boolean) fromAfter[2]
+                        && from[4].equals(from[5]));
 
         System.out.println("\n--- 15 and 16: the kept page, month after month, against a page built new, and its pixels ---");
         List<Integer> shotAt = List.of(1, MONTHS / 2, MONTHS);
