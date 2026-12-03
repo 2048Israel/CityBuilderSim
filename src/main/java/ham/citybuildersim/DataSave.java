@@ -1794,6 +1794,10 @@ public class DataSave implements Cloneable {
     private java.util.Map<String, double[]> largeExposures;
     public void setLargeExposures(java.util.Map<String, double[]> state) { largeExposures = state; }
     public java.util.Map<String, double[]> getLargeExposures() { return largeExposures; }
+    /** The lending rules for households (HO4, CreditRules.toSave()), by the dials' order; absent in a save from before them. */
+    private double[] creditRules;
+    public void setCreditRules(double[] state) { creditRules = state; }
+    public double[] getCreditRules() { return creditRules; }
     public void setBankFunding(double[] state) { bankFunding = state; }
     public double[] getBankFunding() { return bankFunding; }
 
