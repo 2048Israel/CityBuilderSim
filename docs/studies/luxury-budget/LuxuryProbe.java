@@ -67,7 +67,7 @@ public final class LuxuryProbe {
             double want = Math.max(0, c.luxuryWant);
             double wealth = Math.min(want, sf * HouseholdBalance.WEALTH_SPENT_A_MONTH * netWorth);
             double surplus = want - wealth;
-            boolean gated = !c.canInvest() || c.lockout > 0 || c.isGoingShort();
+            boolean gated = !c.canInvest() || c.isLockedOut() || c.isGoingShort();
             luxWant += want * h; luxWealth += wealth * h; luxSurplus += surplus * h;
             if (!gated) luxGated += want * h;
             mealWant += Math.max(0, c.mealWant) * h;

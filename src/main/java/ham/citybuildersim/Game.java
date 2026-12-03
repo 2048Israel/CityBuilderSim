@@ -483,6 +483,8 @@ public class Game {
         economyManager.setOutwardInvestment(outward);
         economyManager.setEquity(equity);
         householdBalance.setMarket(exchange, equity, bank);
+        // ...and the card's cap and minimum are the bank's lending rules (HO4, CreditRules), read live.
+        householdBalance.setCreditRules(bank.credit());
         // ...and the exchange settles against the same city from the start,
         // before its first step (0.7.12 round 2): a cell short of money sells
         // into the book at the first month's waterfall.
@@ -602,6 +604,7 @@ public class Game {
         debtManager.recordTo(decisions);
         centralBank.recordTo(decisions);
         bank.rules().recordTo(decisions);
+        bank.credit().recordTo(decisions);
         /*
          * THE WORLD IS CHOSEN AT FOUNDING (0.7.10), and set BEFORE the reset
          * rather than after it: reset() back-casts a year of the world's
@@ -5824,7 +5827,7 @@ public class Game {
     }
     /** Its rescue book: the rescue shares, the preferred and the warrants. */
     public double fundRescueValue()       { return fundRescueSharesValue() + fundPreferredValue() + fundWarrantsValue(); }
-    /** Everything it holds, both books, and its cash: what its transfer is struck on. */
+    /** Everything it holds, both books, and its cash: gross value, before a withdrawal reserves last month's toRaise (RB2). */
     public double fundValue() {
         return fund.getCash() + fundSharesValue() + fundBondsValue() + fundPreferredValue() + fundWarrantsValue();
     }
@@ -5842,11 +5845,11 @@ public class Game {
     public double fundIdleCash() {
         return TreasuryFund.idleCash(fund.getCash() - Math.max(0, fund.getToRaise()), fund.handReserve(), exchange.fundShareRoom(), bondMarket.fundBondRoom(month));
     }
-    /** What this month's transfer is on the fund as it stands, at the withdrawal in force and the idle cash it holds: TreasuryFund.dueOn(fundValue(), fundIdleCash()) - transferOn() at the default with none idle (RB1). */
-    public double fundTransferDue()       { return fund.dueOn(fundValue(), fundIdleCash()); }
-    /** ...the part of it that is the idle cash's, withdrawn at the larger of the dial and IDLE_TRANSFER_SHARE: TreasuryFund.idlePartAt() on the fund as it stands, 0 with none idle (RB1). */
+    /** This month's transfer at the dial in force, on value after last month's toRaise and the idle cash it holds (RB1, RB2). */
+    public double fundTransferDue()       { return fund.dueOn(fund.valueAfterToRaise(fundValue()), fundIdleCash()); }
+    /** ...the idle cash's part, at the larger of the dial and IDLE_TRANSFER_SHARE, clamped to the same value after toRaise; 0 with none idle (RB1, RB2). */
     public double fundTransferFromIdleDue() {
-        return TreasuryFund.idlePartAt(fund.getWithdrawalSteps(), fundValue(), fundIdleCash());
+        return TreasuryFund.idlePartAt(fund.getWithdrawalSteps(), fund.valueAfterToRaise(fundValue()), fundIdleCash());
     }
 
     /** One company's shares in the fund, both books, at the city's mark: the Holdings page's line for it until 0.7.39 (FundView reads each book itself now). */
@@ -18793,6 +18796,7 @@ public class Game {
         dataSave.setBankCash(bank.getCash());
         dataSave.setBankFunding(bank.fundingToSave());
         dataSave.setBankRules(bank.rules().toSave());
+        dataSave.setCreditRules(bank.credit().toSave());
         // ...and its desk's inventory as it carries it, at the last step's mark (FL1): the quote can have moved since.
         dataSave.setBankSecurities(bank.getSecurities());
         // ...and its deposit book as the month last set it (FW2): the load re-reads the city's after the month.
@@ -22810,6 +22814,8 @@ public class Game {
             bank.setProfitLastMonth(loaded.getBankProfitLastMonth());
             bank.setDepositRate(loaded.getBankDepositRate());
             bank.rules().restore(loaded.getBankRules());
+            // HO4: a save from before the lending rules has none, and reads every rule at its default (CreditRules.restore()).
+            bank.credit().restore(loaded.getCreditRules());
             bank.restoreFunding(loaded.getBankFunding());
             bank.restoreSolvency(loaded.getBankSolvency());
             bank.restoreLastMonth(loaded.getBankLastMonth());

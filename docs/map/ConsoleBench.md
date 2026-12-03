@@ -1,4 +1,4 @@
-# ConsoleBench.java - 792 lines · 37 methods · 0 constants · interface
+# ConsoleBench.java - 790 lines · 37 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/ConsoleBench.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -20,7 +20,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 761 | **type** `public final class ConsoleBench` | The bottom console in the real window, read and pressed for UiSteadyCheck (UX14). |
+| 32 | 759 | **type** `public final class ConsoleBench` | The bottom console in the real window, read and pressed for UiSteadyCheck (UX14). |
 | 33 | 1 | `private ConsoleBench()` |  |
 | 36 | 40 | `public static int run(Game walk, PrintStream out) throws Exception` | The console's sections; the focused run uses the same fixture and assertions as the whole walk. |
 | 77 | 9 | **type** `private static final class Checks` |  |
@@ -50,16 +50,16 @@
 | 408 | 4 | `private static double[] scrollReading(BottomConsole console)` |  |
 | 413 | 10 | `private static List<String> snapshot(Node root)` |  |
 | 424 | 58 | `private static void actions(Game game, FrameBench bench, Checks checks) throws Exception` |  |
-| 484 | 66 | `private static void quickBuild(Checks checks) throws Exception` | The two real controls order one on identical played towns; no funded quote or building law is copied here. |
-| 551 | 1 | **type** `private record BuildOrder(double cash, long yours, long[] queue)` |  |
-| 553 | 3 | `private static BuildOrder buildOrder(Game city, BuildingsTemplate t)` |  |
-| 558 | 24 | `private static Game moneyFixture(String label) throws Exception` | Reuse BorrowCheck's bidders and town rather than copying how a bank is given room. |
-| 583 | 1 | **type** `private record Books(double cash, double debt, double face, double receipt, double buyFace, double buyPaid,...` |  |
-| 585 | 7 | `private static void money(Checks checks) throws Exception` |  |
-| 593 | 1 | `private static boolean cent(double a, double b)` |  |
-| 595 | 111 | `private static Books book(boolean console, Checks checks) throws Exception` |  |
-| 708 | 15 | `private static void nonzeroRatio(Game city, FrameBench bench, Checks checks, String at) throws Exception` | The real issue causes nonzero debt; the wing must follow its public ratio through the partial buyback too. |
-| 724 | 12 | `private static void picture(FrameBench bench, String suffix) throws Exception` |  |
-| 738 | 27 | `private static void discountBill(Checks checks) throws Exception` | A separate display fixture: a bill really sold at discount, with no coupon and a positive booked yield. |
-| 767 | 25 | `private static void beforePicture(FrameBench bench) throws Exception` | The same city's visual before: only UX14's added layers are temporarily put away, no earlier build claimed. |
+| 484 | 64 | `private static void quickBuild(Checks checks) throws Exception` | The two real controls order one on identical played towns; no funded quote or building law is copied here. |
+| 549 | 1 | **type** `private record BuildOrder(double cash, long yours, long[] queue)` |  |
+| 551 | 3 | `private static BuildOrder buildOrder(Game city, BuildingsTemplate t)` |  |
+| 556 | 24 | `private static Game moneyFixture(String label) throws Exception` | Reuse BorrowCheck's bidders and town rather than copying how a bank is given room. |
+| 581 | 1 | **type** `private record Books(double cash, double debt, double face, double receipt, double buyFace, double buyPaid,...` |  |
+| 583 | 7 | `private static void money(Checks checks) throws Exception` |  |
+| 591 | 1 | `private static boolean cent(double a, double b)` |  |
+| 593 | 111 | `private static Books book(boolean console, Checks checks) throws Exception` |  |
+| 706 | 15 | `private static void nonzeroRatio(Game city, FrameBench bench, Checks checks, String at) throws Exception` | The real issue causes nonzero debt; the wing must follow its public ratio through the partial buyback too. |
+| 722 | 12 | `private static void picture(FrameBench bench, String suffix) throws Exception` |  |
+| 736 | 27 | `private static void discountBill(Checks checks) throws Exception` | A separate display fixture: a bill really sold at discount, with no coupon and a positive booked yield. |
+| 765 | 25 | `private static void beforePicture(FrameBench bench) throws Exception` | The same city's visual before: only UX14's added layers are temporarily put away, no earlier build claimed. |
 

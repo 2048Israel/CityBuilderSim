@@ -45,7 +45,9 @@ public final class SectorFlow {
      * @param name        what it is called
      * @param wanted      what it asked the market for this month (Input.bid); NaN not counted, or for a service
      * @param fromCity    ...filled at home (Input.boughtLocal)
-     * @param imported    ...filled from the world (Input.imported)
+     * @param imported    ...filled from the world (Input.imported): the month's purchases. A builder draws a
+     *                    site's material on order, so a young town's whole book can come in one month; Materials' investors read that book
+     *                    as a rate over the months they plan on (BusinessInvestment.forecastTerms(), MTI1), and the two do not foot
      * @param onHand      what is in its pantry, for a good it keeps one of; NaN otherwise
      * @param moneyHome   the statement's money for it bought in the city; a service's whole bill
      * @param moneyAbroad ...and landed
@@ -257,6 +259,100 @@ public final class SectorFlow {
         }
         return new Plant(standing, sector.buildingsOnSite(), sector.getPostsOffered(), sector.getWorkers(),
                 ratios, cascade, standing > 0 ? sector.getOperatingRate() : Double.NaN, let);
+    }
+
+    /* ------------------------- the flow as a Sankey (UX24) ------------------------- */
+
+    /** The plant's key in the flow's Sankey. */
+    public static final String PLANT = "plant";
+
+    /** The heads over the Sankey's three columns. */
+    public static final List<String> SANKEY_HEADS = List.of("WHAT GOES IN", "THE PLANT", "WHAT COMES OUT");
+
+    /** The closing band's names: what the sales came to past the inputs (in, on the left), or the inputs past the sales (out, on the right). */
+    public static final String MARGIN = "Sales past its inputs", SHORTFALL = "Inputs past its sales";
+
+    /**
+     * The flow in money as a Sankey (UX24, docs/queue/UX24.md 4): each input by good or service, its moneyHome a band and its
+     * moneyAbroad an ABROAD band, into THE PLANT; each output by good or work out of it the same way; and the plant footed by
+     * one CLOSING band, revenueMoney() less inputsMoney(), in on the left when positive and out on the right when not (the
+     * one difference, worked out in the builder). A figure goes where its sign sends it: money that came back on an input is a
+     * band out to it on the right, money paid back on an output a band in from it on the left. The units are each node's note.
+     * Pure: the flow's own figures, nothing recomputed.
+     */
+    public static Sankey sankey(Flow f) {
+        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(SANKEY_HEADS));
+        b.node(PLANT, "The plant", 1, "BUSINESS_DARK", Sankey.Icon.PLANT, null, false, plantNote(f.plant()));
+        for (In i : f.inputs()) {
+            String id = i.service() ? i.name() : i.good().name();
+            String tone = i.service() ? "MONEY_LIGHT" : "BUSINESS";
+            Sankey.Icon icon = i.service() ? Sankey.Icon.WORK : Sankey.Icon.GOOD;
+            String note = inNote(i, f.counted());
+            Sankey.Node in = new Sankey.Node("in:" + id, i.name(), 0, tone, icon, null, false, note);
+            Sankey.Node back = new Sankey.Node("in-back:" + id, i.name() + ", back", 2, tone, icon, null, false, note);
+            signed(b, in, back, i.moneyHome(), Sankey.Kind.FLOW, true);
+            signed(b, in, back, i.moneyAbroad(), Sankey.Kind.ABROAD, true);
+        }
+        for (Out o : f.outputs()) {
+            String id = o.work() ? o.name() : o.good().name();
+            String tone = o.work() ? "MONEY" : "BUSINESS";
+            Sankey.Icon icon = o.work() ? Sankey.Icon.WORK : Sankey.Icon.GOOD;
+            String note = outNote(o, f.counted());
+            Sankey.Node out = new Sankey.Node("out:" + id, o.name(), 2, tone, icon, null, false, note);
+            Sankey.Node back = new Sankey.Node("out-back:" + id, o.name() + ", paid back", 0, tone, icon, null, false, note);
+            signed(b, out, back, o.moneyHome(), Sankey.Kind.FLOW, false);
+            signed(b, out, back, o.moneyAbroad(), Sankey.Kind.ABROAD, false);
+        }
+        b.close(PLANT,
+                new Sankey.Node("margin", MARGIN, 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true,
+                        "what its sales came to past what went in: its wages, its rent, its taxes and its profit are paid from it"),
+                new Sankey.Node("shortfall", SHORTFALL, 2, "TEXT_SPENT", Sankey.Icon.NONE, null, true,
+                        "what went in past what its sales came to"));
+        return b.build();
+    }
+
+    /** One figure of a row put where its sign sends it: an input's into the plant from its node (or out to its "back" node when negative), an output's the other way. */
+    private static void signed(Sankey.Builder b, Sankey.Node node, Sankey.Node back, double money, Sankey.Kind kind, boolean input) {
+        if (money == 0 || Double.isNaN(money)) {
+            if (Double.isNaN(money)) b.node(node).link(node.key(), PLANT, money, kind);
+            return;
+        }
+        boolean forward = money > 0;
+        Sankey.Node at = forward ? node : back;
+        b.node(at);
+        if (input == forward) b.link(at.key(), PLANT, Math.abs(money), kind);
+        else b.link(PLANT, at.key(), Math.abs(money), kind);
+    }
+
+    /** An input's units, as its node says them under the pointer. */
+    static String inNote(In i, boolean counted) {
+        if (i.service()) return "a service: its whole bill";
+        if (!counted) return "units not counted yet: a month has to run after a load";
+        Formats f = Formats.INSTANCE;
+        StringBuilder s = new StringBuilder("wanted " + f.units(i.wanted(), i.good()) + " · bought at home " + f.count(i.fromCity())
+                + " · landed " + f.count(i.imported()));
+        if (Double.isFinite(i.onHand())) s.append(" · on hand ").append(f.count(i.onHand()));
+        return s.toString();
+    }
+
+    /** An output's units, as its node says them under the pointer. */
+    static String outNote(Out o, boolean counted) {
+        if (o.work()) return POWER_SOLD.equals(o.name()) ? POWER_SOLD_WORDS : "billed: work, not a good";
+        if (!counted) return "units not counted yet: a month has to run after a load";
+        Formats f = Formats.INSTANCE;
+        StringBuilder s = new StringBuilder("made " + f.units(o.made(), o.good()));
+        if (Double.isFinite(o.capacity()) && o.capacity() > 0) s.append(" of ").append(f.count(o.capacity())).append(" it could make");
+        s.append(" · sold here ").append(f.count(o.soldHome())).append(" · shipped ").append(f.count(o.exported()))
+                .append(" · into stock ").append(f.count(o.intoStock())).append(" · idled ").append(f.count(o.idled()));
+        return s.toString();
+    }
+
+    /** The plant's rate and the throttle that cuts most, as its node says them under the pointer. */
+    static String plantNote(Plant p) {
+        if (p.none()) return "nothing standing";
+        int low = p.lowest();
+        return "running at " + Formats.INSTANCE.pct(p.rate()) + " · the throttle that cuts most: " + THROTTLES[low] + " "
+                + Formats.INSTANCE.pct(p.ratios()[low]);
     }
 
     /**

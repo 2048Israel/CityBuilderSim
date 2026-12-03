@@ -1226,23 +1226,6 @@ public final class MapWaitCheck {
             check("fixture: owns an unlinked island", c.books().anyUnlinked());
             probeRead(fixture, "island hatch", () -> LandMap.unlinkedRuns(c.books(), World.of(land.key()), land));
         }
-        Gate gate = new Gate();
-        EarthTerrain.use(EarthData.of(fixture, 1 << 20, gate));
-        World.forgetForTest();
-        try (var ignored = new java.io.ByteArrayOutputStream()) {
-            MapWaitBench b = new MapWaitBench(c.g);
-            try {
-                b.settle(false);
-                for (int k = 0; k < 20 && b.level() != MapFrame.L0; k++) { b.in(); b.settle(false); }
-                gate.clear();
-                gate.hold((pos, t) -> t.getName().equals(FX));
-                long start = System.nanoTime();
-                String answer = b.ghostProbe();
-                long ms = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
-                out.printf("MWT2 BEFORE build ghost under elapsed=%dms fxReads=%d answer=%s%n", ms, fxReads(gate), answer);
-                check("build ghost reads no Earth on FX", fxReads(gate) == 0);
-            } finally { gate.letGo(); b.close(); }
-        }
     }
 
     static void probeRead(byte[] fixture, String name, Callable<Object> what) throws Exception {

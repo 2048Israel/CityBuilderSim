@@ -3,23 +3,16 @@
 #
 #   docs/studies/luxury-budget/run.sh OUT NAME [LongPlaytest's arguments...]
 #
-# Plays LongPlaytest itself (the default playtest, or --earth <city>) with
-# LuxuryProbe called after every month, so the city measured is the one the
-# gate plays. The probe is one line added to a copy of LongPlaytest.java in
-# OUT, after g.simulateMonths(1) in run(); the tree is not touched. MONTHS
-# (default 4000) is -Dplaytest.months, SEED (default 0) -Dplaytest.seed;
-# CBS_EARTH and CBS_WORLD name the baked data files when the checkout has none.
-# PATCH names a unified diff of the game's sources (a prototype, proto-*.patch):
-# the files it touches are copied out, patched, compiled (a resource copied)
-# and put first on the class path, so the tree's own classes are never changed; JOPTS adds -D flags.
-# Writes OUT/NAME-city.csv,
-# OUT/NAME-cells.csv and OUT/NAME.log. Run from the checkout's root after
-# batch-check.sh (target/classes and target/classpath.txt).
-#
-# The city is founded in a TempDirs folder by LongPlaytest, never the save folder.
+# Observes advanced primary months just after simulation, as the original study;
+# an OUT-only harness copy adds the hook. The tree is untouched.
+# Defaults preserve the original study: MONTHS=4000, SEED=0, FOUNDED=today (all fitted).
+# CBS_EARTH/CBS_WORLD name the baked data; FOUNDED=1900 selects the later historical-mode diagnostic.
+# PATCH optionally prepends compiled prototype sources/resources; JOPTS adds flags.
+# After batch-check.sh, run from the root with a fresh OUT for each model.
+# Writes OUT/NAME-{city,cells}.csv and OUT/NAME.log; cities use TempDirs only.
 set -euo pipefail
 OUT=$1; NAME=$2; shift 2
-MONTHS=${MONTHS:-4000}; SEED=${SEED:-0}
+MONTHS=${MONTHS:-4000}; SEED=${SEED:-0}; FOUNDED=${FOUNDED:-today}
 SEP=":"; case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SEP=";"; mkdir -p "$OUT"; OUT=$(cygpath -m "$OUT");; esac
 HERE=docs/studies/luxury-budget
 mkdir -p "$OUT/classes" "$OUT/probe" "$OUT/src" "$OUT/tmp/$NAME"
@@ -39,17 +32,34 @@ if [ -n "${PATCH:-}" ]; then
     fi
     CP="$OUT/proto$SEP$CP"
 fi
-if [ ! -f "$OUT/probe/ham/citybuildersim/LuxuryProbe.class" ]; then
-    SRC=src/main/java/ham/citybuildersim/LongPlaytest.java
-    [ "$(grep -c '^            g.simulateMonths(1);$' "$SRC")" = 1 ] || { echo "the hook line moved"; exit 2; }
-    sed 's/^            g.simulateMonths(1);$/&\n            LuxuryProbe.month(g);/' "$SRC" > "$OUT/src/LongPlaytest.java"
-    javac -nowarn -d "$OUT/probe" -cp "$CP" "$OUT/src/LongPlaytest.java" "$HERE/LuxuryProbe.java"
+if [ ! -f "$OUT/probe/ham/citybuildersim/LuxuryRun.class" ]; then
+    SOURCE=src/main/java/ham/citybuildersim/LongPlaytest.java
+    [ "$(grep -c 'int completed = g.simulateMonths(1);' "$SOURCE")" = 1 ] || { echo 'Luxury probe anchor is not unique' >&2; exit 1; }
+    sed '/int completed = g.simulateMonths(1);/a\
+            if (g.getMonth() > before) LuxuryRun.observe(g);' "$SOURCE" > "$OUT/src/LongPlaytest.java"
+    cat > "$OUT/src/LuxuryRun.java" <<'JAVA'
+package ham.citybuildersim;
+public class LuxuryRun {
+    static Game primary; static int last = -1;
+    static void observe(Game g) {
+        if (g != primary || g.getMonth() <= last) return;
+        last = g.getMonth(); LuxuryProbe.month(g);
+    }
+    public static void main(String[] args) throws Exception {
+        LongPlaytest.primaryCreated = g -> { primary = g; if (last < 0) last = g.getMonth(); };
+        LongPlaytest.passiveObserver = (g, before) -> { if (!before) observe(g); };
+        LongPlaytest.main(args);
+    }
+}
+JAVA
+    javac -nowarn -d "$OUT/probe" -cp "$CP" "$OUT/src/LongPlaytest.java" "$OUT/src/LuxuryRun.java" "$HERE/LuxuryProbe.java"
 fi
 DATA=""
 [ -n "${CBS_EARTH:-}" ] && DATA="$DATA -Dcbs.earth=$CBS_EARTH"
 [ -n "${CBS_WORLD:-}" ] && DATA="$DATA -Dcbs.world=$CBS_WORLD"
 rc=0
-java -Xmx3g "-Djava.io.tmpdir=$OUT/tmp/$NAME" $DATA ${JOPTS:-} -Dplaytest.months="$MONTHS" -Dplaytest.seed="$SEED" \
-    -Dluxury.out="$OUT/$NAME" -cp "$OUT/probe$SEP$CP" ham.citybuildersim.LongPlaytest "$@" \
+java -Xmx3g "-Djava.io.tmpdir=$OUT/tmp/$NAME" -Dplaytest.founded="$FOUNDED" $DATA ${JOPTS:-} -Dplaytest.months="$MONTHS" -Dplaytest.seed="$SEED" \
+    -Dluxury.out="$OUT/$NAME" -cp "$OUT/probe$SEP$CP" ham.citybuildersim.LuxuryRun "$@" \
     > "$OUT/$NAME.log" 2>&1 || rc=$?
 echo "$NAME exit $rc"
+exit "$rc"

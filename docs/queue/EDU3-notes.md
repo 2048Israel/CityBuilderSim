@@ -2,7 +2,7 @@
 
 Briefs: EDU3 is `docs/queue/EDU2-notes.md`, Calls ("a stage that teaches a share of its age lets 1900 have its high school, so
 that one in ten gets the diploma"); TG1 is QUEUE.md's row (found by RES3 and REV-RES3; `docs/queue/RES3-notes.md`, grep TG1).
-Branch `batch/EDU3`, cut from 2323f9252 (0.9.256), merged with 0.9.258. One builder, no slices; an explorer read the own lines' causes and a
+Branch `batch/EDU3`, cut from 2323f9252 (0.9.256), merged with main to 0.9.266. One builder, no slices; an explorer read the own lines' causes and a
 helper traced Village1900Check's two played reds. REV-EDU3 (a stranger) gave SHIP on 9e214653a with three asks, all done here (below).
 
 ## What was found
@@ -178,4 +178,4 @@ Not this batch's to publish (the edition is a milestone's or Jerus's). What chan
 Moves 1900-founded runs only: their high school's diplomas and the attendance under the seats (the advice builds fewer basic
 places for them; their common school founds with about 5% more places). A city founded today's way is main's to the bit by
 construction. TG1 moves money only in the month after a college's first intake under a TUITION_SHARE grant; TG2 only in a
-month a tier's row is empty and paid, or the grant is owed with no student. Baseline: `docs/ensemble/0.9.255.md` (the orchestrator's).
+month a tier's row is empty and paid, or the grant is owed with no student. Baseline: `docs/ensemble/0.9.266.md`, the newest since LQ2 (merged, with its model; 0.9.255.md until then).
