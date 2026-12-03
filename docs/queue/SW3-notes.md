@@ -1596,6 +1596,17 @@ for the separate ALL dry-run go. Keep the marker until those stages
 are complete; after the dry run only notes/ship may change, gate-run
 on the first line, marker removal last in its own commit. Do not call
 this batch ready at this shutdown checkpoint.
+### Resume: 2026-12-02 20:05 Atlantic
+
+The orchestrator reports the laptop back earlier than planned. The
+shutdown checkpoint `4e4dd2234` is intact, pushed and clean, and a
+fresh fetch confirms Main remains `2323f9252`; no merge, harness or
+JVM is needed for this resume. All own runs and the helper remain ended.
+The earlier 21:30 shutdown timing is superseded by this instruction.
+The 80 still waits for the orchestrator's explicit go, after MWT2's
+pick, KPZ1's dry run and LQ2's 80. The specified comparison baseline is
+`docs/ensemble/0.9.255.md`. Keep the provisional marker and resume the
+remaining 80/ALL-dry-run steps above only on their respective go.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
