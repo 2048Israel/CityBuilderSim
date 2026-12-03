@@ -4898,6 +4898,18 @@ public class HomeMarketCheck {
         return best;
     }
 
+    /**
+     * ...of the cells that earn a wage, as the buyer is picked: the starved owner cell. MA2: on the held world prices the biggest owners were the
+     * unemployed off-EI cell (0.2107 homes to COUPLE_TEEN:SKILLED's 0.2056; on main the working cell, 0.2644), and a cell with no wages starved of
+     * its savings is evicted by Unemployment for its rent (m47: 94.6 to 0), so its households leave the cell the default's people law reads.
+     */
+    static Household biggestWorkingOwners(Game g) {
+        Household best = null;
+        for (Household c : g.getHouseholdBalance().cells())
+            if (c instanceof WorkingHousehold && (best == null || c.owners() * c.households() > best.owners() * best.households())) best = c;
+        return best;
+    }
+
     static void liveMonths() {
         section("26. the month, live: owners pay their bills, the books balance every month, and a starved cell defaults");
         Game g = ParkingCheck.city("ho1-live");
@@ -5017,8 +5029,8 @@ public class HomeMarketCheck {
         check("...and the bank's book is what the households and the sellers owe, as it was (" + worstBook + ")", worstBook <= 1e-6 * bank.getHomeMortgageBook());
 
         /* ---- the starved owner cell ---- */
-        Household owner = biggestOwners(g);
-        check("fixture: a cell owns homes to starve (" + owner.key() + " owns " + owner.owners() + " of its households)", owner.owners() > 0);
+        Household owner = biggestWorkingOwners(g);
+        check("fixture: a working cell owns homes to starve (" + owner.key() + " owns " + owner.owners() + " of its households)", owner.owners() > 0);
         final String ownerKey = owner.key();
         double households0 = owner.households();
         // the fixture CAUSES the condition: the owners' charges a hundred thousand times what they were (struck again before each month: the market strikes them anew at its end), and no cash

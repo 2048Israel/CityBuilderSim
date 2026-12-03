@@ -141,7 +141,7 @@ The pick (`sh tools/pick.sh origin/main HEAD`): 14 harnesses as first built,
 49 once SaveFileCheck's fixtures moved (its borrowers come in) and 50 after
 ParkingCheck's and the merge of 0.9.263; the review line "not needed". On the
 laptop, against main's tree on the same laptop as the control (a detached
-worktree, `--here`), five came back red:
+worktree, `--here`), six came back red:
 
 - **SaveFileCheck, three fixture premises (mended).** Each rested on main's
   play. "the tiers really were shopping" read row 0 alone, which the squeeze
@@ -191,6 +191,28 @@ worktree, `--here`), five came back red:
   toggling `holdChain` 200 times in 1900, 1950, 2000 and 2050,
   `target/ma2time`), and the market refills once a January (setBerth returns
   when nothing changes), about 1 s in 2,400 months.
+- **HomeMarketCheck (HO4's, in the pick with 0.9.263): section 26 mended,
+  section 29 a known-reds row naming a new HMD1.** Main's tree is green
+  (1,585 checks). Section 26 starved "the cell whose households own the
+  most homes": on MA2's path the unemployed off-EI cell, by a hair (0.2107
+  homes against COUPLE_TEEN:SKILLED's 0.2056; on main the working cell at
+  0.2644). A cell with no wages starved of its savings cannot pay its rent,
+  and Unemployment evicts the pool at m47 (94.6 to 0; 70.95 newly unhoused,
+  23.65 left broke, their positions with them), so the cell the people law
+  reads is empty; unstarved, the same cell keeps 82.9 at m57. Restated as
+  the buyer is picked: the biggest owners among the working cells
+  (`biggestWorkingOwners`), which on main is the same cell, so main's section
+  is unchanged; on MA2 it starves COUPLE_TEEN:SKILLED and passes. Section 29's
+  three "ledger.titles has 17 rows against 16" are main's closing dust: lots
+  12 and 16 (one title, 160/L, 132 tiny asks each) sell out on MA2's path;
+  the aggregate close sums the 264 quantities and transfers once, 3.8e-22
+  homes short (OUTBOUND keeps the row), the one-by-one close clips each sale
+  to what is left and ends at 0, and `HousingInventory.nothing()` prunes only
+  exact zeros while the twins' comparison counts rows strictly. Main's 160/L
+  keeps 1.83e-7 and main already carries such rows (158/D90 at 3.1e-23).
+  Not WorldMarket's and not a figure a player sees; HMD1, queued by the ship
+  file, snaps a summed transfer within DUST of its holding to the holding
+  (or prunes at a ulp-scale tolerance).
 
 ★ 5. **MonetaryCheck's eight pass by name, under RTS1 and a new MTR1.**
 Reality agrees with the direction (cheaper inputs, more building, rents that
