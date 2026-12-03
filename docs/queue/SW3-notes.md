@@ -1679,6 +1679,71 @@ dry run or gate has started. All parent calls and helper turn 9 have
 ended. Ship validator and scratch queue preview pass, pick remains
 ALL 293 (BuildingManager 141 readers), own known-red rows remain empty,
 and the provisional marker remains.
+## KPZ1 with KBQ1 and FPA1 integration
+
+Main `8b804ae18` (records after KPZ1 `f4f1073cc`, 0.9.258,
+format/floor 68) is merged as `b543151f9`. Production merges
+automatically; three generated conflicts are retained and regenerated.
+No SW3 saved field or clock/warrant/prefix change follows the reviewed
+SHIP source at `62bcd6ecc`.
+
+The delegated exact-ref review distinguishes SectorFlow from native
+flow: its only production caller is SectorScreen. The new POWER_SOLD
+constant substitutes the identical row text and still reads the same
+Statement.powerSold values; the added words explain the displayed row.
+No revenue, payment or native power arithmetic changes. FinancesPanel
+reads its figures once within the draw, before alert bands, and reuses
+them for the head. This fixes the real UI read order after page/head
+quotes reprice the displayed market; it adds no persistent native book
+or funding cache. Its band-read callback is bench-only in play.
+
+WalkRows normalizes a nonnegative zero axis to +0.0 and projects the
+auction picture on a 1/256-pixel grid. The cache retains the latest raw
+auction result/bidders/money before a picture-equality return, so a
+width redraw uses current raw values. This is drawing/tooltip retention,
+not changed ledger precision or a frozen auction decision. Exact
+KeptCheck.fx, startJavaFx and alike bodies are byte-identical; NewUnit
+and indirect KeptBench fixture borrowing remain valid. Added UI probes
+do not change those borrowed helpers.
+
+No Game month phase, AutoBuilder, BuildAdvice, WorksValue, BuildingManager,
+growth/warrant, queues, Wires, water, initial/water collector, saved
+field/schema/load floor, numeric data/bin/resource, runner, build or
+tool changes are found. ★ Take fast as sufficient at these boundaries;
+no core-17, NewUnit, Read/Save, whole KeptCheck or passive OFF/ON repeat
+is warranted for these inherited render changes. This preserves the
+scope of the prior native/passive evidence by source-path reasoning;
+it is not newly measured merged trace equality. Changed UI owners
+remain covered by their shipped checks and the forthcoming ALL run.
+
+The fast call exits 0, reported compile 236 seconds including the
+resource-admission wait, maps regenerated, Stale zero firm/224 soft.
+Parent counter is 81.9227%, so its launcher waits rather than starting a
+JVM. Maven then admits at 79.4831%, its Java startup at 79.4756%, and
+Maps at 79.3551%; Stale also waits above 80 before starting below the
+ceiling. No JVM is started above 80 and no companion JVM is run.
+The static helper request is sent at 78.3094%; its turn 10 ends normally
+without a JVM or edit. Raw compile, Stale, source/head and own PID records
+are preserved under `target/sw3/kpz1-merge-fast*`, with per-JVM counters
+in `target/sw3/admission-memory.txt`.
+
+As in MWT2, strict whole-diff filtering restores 747 generated pages
+whose only difference is the UTC/local generation date, retaining the
+three meaningful dials, harnesses and index changes. The complete
+pre-filter diff and exact restored paths are archived as
+`target/sw3/kpz1-generated-before-date-filter.patch` and
+`target/sw3/kpz1-final-date-paths.txt`. No generator, source, fixture,
+assertion, numerical tolerance, conservation/save law or exemption is
+changed. No additional test is needed for this metadata restoration.
+
+The newest published and explicitly requested ensemble baseline remains
+`docs/ensemble/0.9.255.md` (WM2), with unchanged earth-2/world-1 paths.
+No 80, ensemble, dry run or gate has started. The explicit box go is
+still pending; all literal months 1-24 and the same run's ZERO_HOT
+seeds 9/15 remain required. All parent jobs and helper turn 10 have
+ended. Ship validator, pick and scratch publication pass: ALL 293,
+BuildingManager 141 readers, own known-red rows empty, SW5-SW7 before
+UI. The provisional marker remains.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
