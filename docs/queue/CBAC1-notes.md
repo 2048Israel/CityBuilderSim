@@ -93,6 +93,10 @@ Restated to the real law: RateRuleCheck 1 and 3's bare rules prove the smoothing
 neutral is put back at NEUTRAL_RATE after each rule's month (`heldNeutral()`: 12 lines read the moving estimate's rule against the
 fixed one's closed form); 4's town snapshot carries the town's estimate, and the bare manager's month gives the town's estimate
 to the bit too.
+CentralBankCheck 21 (how strict): its very loose tally read the rule's aim before the month and Standard's rate (`holdingRate()`)
+after it, and the month now revises the neutral, so the two parted by that revision: 95 of 325 months under the target to the bit
+(laptop, 0.9.260). The law is the same rule at one reading and one neutral, so `LooseMonths.take()` takes Standard's rate read
+before the month beside the aim; under the target very loose's answered miss is Standard's by construction (`answeredMiss()`).
 
 ## 5. ASH2-N: the rule's own neutral (★)
 
