@@ -6,6 +6,70 @@ MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
 ## Authorized dry run, December3 evening
 
+**STOPPED, then reopened for an owning-harness mend.** The full dry run
+ends17:51 local, caller/gate1, batch-check4. It runs284 harnesses in2659s
+(268 pass,16 fail); compile10s, maps regenerated, Stale0 firm/227 soft.
+Both exact commits are source `875d983fe413e04fc22a752f28a06c7323d783ee`
+and main `9af2fa2ff0296f24fb9aeeaca4f6e747567b7474`. The kept run is
+`/home/jerus/cbs/runs/cbs-gate-HCT1-YpSBgsT5`, complete local copy
+`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-HCT1-YpSBgsT5`.
+`checks.complete` is present. Client PID31232/Bash526344 finish and are
+reaped (exec43805); caller log `target/HCT1-dry.txt`, owners
+`target/HCT1-dry-owner.txt`. A new native reading is76.28%, with no new JVM.
+
+The saved suite is copied into this worktree's
+`target/checks/HCT1-dry-judge/suite.txt`; the kept folder is never edited.
+With all dispositions below, `CBS_REJUDGE=1` and the validated combined
+registry, saved-log judging still exits4 with **only HousingChoiceCheck's
+three assertions**, plus its exit/summary lines, NEW. Evidence:
+`target/HCT1-dry-judge.txt`. Nothing in that judge starts a JVM.
+This is not a green run or a reusable successful gate; no gate-run comment
+is put in the ship file and the provisional marker remains.
+
+Mandatory owner results from `checks/times.tsv`: HousingMarket0,
+HomeMarket0 (1599 checks), SaveFile0, Parking0, Denomination1 (eight
+inherited decade lines), HousingChoice1. HousingChoice's exact phase controls
+pass16/16 and35/35. Native controls pass1940/1943, failing:
+
+- the month-four twelve-completed-house/twenty-eight-site count;
+- current recorded five-person sharing;
+- new shared-target acceptance, with **groups0**.
+
+The failed boolean does not print actual stock counts. Native book figures
+are census19.66315671969283, sponsored4.6422448977999125 and landlord
+receipts.8367872853724513; its current sharing list is empty. Native
+save/load/next-month parity and audits pass, but cannot stand in for that
+missing acceptance cause. With no new target cells, fewer dependent native
+assertions run than the earlier2023-control fixture; this is an owning
+proof failure, not an exemption. The source-only helper reports the actual
+figures and limits rather than inferring unlogged construction counts.
+
+The twelve required denomination controls are all green in
+`DenominationCheck.log:1216–1246`:
+
+| Controls, in listed order | Actual gaps | Unchanged bound |
+|---|---|---|
+| Second-year output, annual output, rent, FX, bank | 3e-16, 2e-16, 1e-16, 6e-16, 4e-16 | 1e-9 each |
+| Year-turned card money, tonnes, lanes | 7.2e-16, 0, 7.2e-16 | 1e-12 each |
+| Moved-price card money, tonnes, lanes, floor | 1.5e-15, 0, 1.1e-15, 0 | 1e-12 each |
+
+RTS1's current original floor effect is.602280pp against unchanged1pp;
+pooled16 floor effect1.256716pp passes, observed pooled effect−1.285256pp
+(`MonetaryCheck.log:223,1698`). The earlier.568497/1.213 figures below
+remain historical, not current-run readings.
+
+At17:53 the orchestrator explicitly **reopens HCT1** in mail
+`20261203-175321-732-orchestrator-4257`, overriding the post-dry notes/ship
+restriction for a native-fixture mend. Cause real sharing through the
+current game's construction paths; log actual stock counts and current
+sharing; keep native stock/funding/census/bills, scratch save/load/next
+month, exact phase controls and old-model mutation hard. No native failure
+may be filed as known. Named checks use a reserved box check slot while
+MED2's80 takes the heavy slot. Push the dispositions with the mend, then
+mail **mends**, obtain the delta review, and take a new authorized dry run.
+The completed80's production model remains unchanged so far. No source edit
+has been made as of this failed-run checkpoint.
+
 At17:02 the orchestrator gives the box go and requires the dry run before
 ready, retaining the explicit scheduling exception for the non-ALL pick.
 UX16 main0.9.269 `9af2fa2ff` is merged at `648cdc3a1`. The four HCT1
@@ -19,6 +83,172 @@ on this return, and no local JVM starts. The private dry launcher refuses a
 local Java, javac or Maven fallback and gives the box call a7200-second
 timeout. Its owner, exact two commits, retained directory and final verdict
 will be recorded after it ends. The provisional marker remains in place.
+
+### KFS1: the dry run's three Kept findings
+
+At17:27 the orchestrator assigns **KFS1** in mail
+`20261203-172710-200-orchestrator-8a1e`: these are main's latent faults exposed
+by this batch's moved played city, and UX16's gate on `9af2fa2ff` passes the
+same Kept assertions. ★ Carry exactly these named findings under the new
+queued owner, with every assertion hard; change no model or harness after
+the dry run. FS4/FS5 and KBQ1/KPZ1 have shipped and are not used as owners.
+The current study's Kept mapping to FS4/FS5 is historical, not an exemption.
+
+The read-only helper traces run `cbs-gate-HCT1-YpSBgsT5`:
+
+- `KeptCheck.log:2076`, **bond3505's book, its levels opened adds to the
+  page**, fails344 lines to317. Both adjacent fresh-page equalities pass.
+  `KeptCheck:4861` supplies `Choice(...,true)` without a baseline;
+  `pageReshapedCaused:1773–1809` then borrows a prior month's size for the
+  next month's opened book. This played city changes that book's line
+  count (the next bond3506 comparison is289 to317). The current month's
+  closed size is unlogged, so this is no proof that opening itself shrinks
+  the page. KFS1 must cause the same-month premise, not lower the growth law.
+- `KeptCheck.log:5622`, **a door to the debt card: the redraw and the next
+  equal a page built new**, and `:5644`, the same **forces card** assertion,
+  fail signature lines168/170: kept lights **own**, fresh lights **left**.
+  These are automatic pane-history chips: their rule uses CONTROL
+  `#1a2839`, not explicit-selection ACCENT_FILL `#2f6fa8`. `TimeChart:1563–1587`
+  retains `apartKeys`, while initialization at1595–1596 starts empty;
+  `ChartModel:73–76,887–895` deliberately splits at1/3 and rejoins at.4.
+  `KeptBench.showFresh:1663–1675` constructs an empty pool without replaying
+  that history. The moved city changes the chart series seen by this path;
+  a retained pane can differ from a new pool within that hysteresis band.
+  The actual ratio is unlogged, so no numeric crossing is claimed. KFS1
+  must make fresh reproduce the choice or state the correct retained law,
+  preserving its strict assertions.
+
+The helper verifies exact main/source blob equality for KeptCheck
+`b01c9bd6`, TimeChart `4f8b1950`, ChartModel `4c6e79cd`, TradeScreen
+`fe461d8d` and KeptBench `65f3d5a`; HCT1's diff has no UI code. These are
+findings of the kept run, not results of a new main rerun. All new source
+diagnosis and log reading are delegated; the builder retains the named
+disposition, notes, diff and commits.
+
+### UX22: the four Partners clipping findings
+
+At17:28 the orchestrator assigns the four new MoneyPages findings to
+**UX22**, already queued/in flight, in mail
+`20261203-172805-170-orchestrator-94b6`. ★ Name the exact four lines in
+the ship file; keep the clipping assertions hard and make no UI change in
+HCT1. KNC1's unchanged-node finding is a different class and is not used.
+
+`MoneyPagesCheck.log:500,514,516` fail **...its currency on a peg, a month
+on, trade/Partners wide**, **trade/Partners/year wide** and
+**trade/Partners/all wide**, each **nothing past its side, cut short or over
+other words**. Each observes one `$376,361,067,238` rendered as
+`$376,361,...`. Line581, **...and in a band, trade/Partners/year wide**,
+with the same law, observes one `$601,602,999,970` as `$601,602,...`.
+The harness finishes with exactly four failures at line1255.
+
+These are real layout findings of a caused large-figure fixture:
+`MoneyPagesCheck:253–275` scales existing stacks10,000x, plays every page
+and month, then pegs and plays a month. HCT1's moved city presents these
+larger trade figures to `PartnersPage:198–225`, whose sold/bought columns
+are fixed84px by `Pieces.grid:329–337`. Its nonwrapping `gridCell:374–381`
+has no fitting/width protection. The log proves the truncation but does
+not identify the exact nation or figure cell, so none is invented here.
+The helper verifies main/source-identical PartnersPage `c89a1a9d`,
+MoneyPagesCheck `dc70ebe1` and TradeScreen `fe461d8d`. The orchestrator
+classifies these as main's latent layout fault within UX22's Partners
+redraw scope. There is no new main run, source repair, fixture movement
+or weakened layout law in this batch.
+
+### KFS1(c): cause both Sankey balance signs
+
+At17:47 the orchestrator assigns the one new Sankey fixture line to
+**KFS1**, widening that queued row rather than UX22's trailer-page work
+(mail `20261203-174713-425-orchestrator-a89c`). The stable key is
+**the young town ran months with a deficit and months with a surplus,
+each its side's closing band (**; the current count suffix is6 and0.
+★ Carry that exact premise with the explicit owner, retaining every closing
+band, width and conservation law. A young town's surplus within24 months
+is not made a model duty; KFS1 must cause each sign with a fixture.
+
+The source-only helper verifies main/source-identical SankeyCheck blob
+`aedb909c`. Source283–309 takes `LongPlaytest.probeTodayCity`, plays24
+more months and counts `ForeignAccounts.balance()` below−CENT or aboveCENT;
+it never causes a surplus. `SankeyCheck.log:29–39` records months20–44,
+6 deficit/0 surplus,156 Sankeys and150 sector-months. The refused, foot,
+getter, band, scale and tone assertions pass. Later model/UI closure checks
+also pass, including the millions city of2,530,915 people at month47.
+Exactly one assertion fails. Actual monthly balances are unlogged, so no
+mechanism or specific missing-surplus month is inferred. There is no
+new run, check weakening or model change.
+
+### HCT2: current-main comparison, eight inherited decade lines
+
+The new dry run completes DenominationCheck with all twelve required
+world-city lines green, but eight decade lines red. These are materially
+different from the older main256 magnitudes below. The source-only helper
+reads the actual main269 evidence rather than rerunning main: UX16 publishes
+`9af2fa2ff` by reusing `/home/jerus/cbs/runs/cbs-gate-UX16-hBmf1Qzo`
+(publish wrapper ending `452iosgC`, `ship.log` confirms reuse and publication).
+Its `DenominationCheck.log:216–227` already fails population and the same
+seven money lines. HCT1's is the new `cbs-gate-HCT1-YpSBgsT5` log.
+
+| Decade line | Actual main269 saved run | HCT1 on main269 | Unchanged law |
+|---|---:|---:|---|
+| People, plain / redenominated | 8,451 / 8,452 | 8,892 / 8,889 | equal to the person |
+| Output gap | .0151 | .00609 | 1e-9 |
+| Annual output gap | .00200 | .0188 | 1e-9 |
+| Rent gap | .00504 | 5.79e-5 | 1e-9 |
+| Price-level gap | .0329 | .000114 | 1e-9 |
+| Currency gap | .000432 | .00143 | 1e-9 |
+| Treasury gap | .000267 | .00155 | 1e-9 |
+| Bank gap | .00355 | .0136 | 1e-9 |
+
+None is green to retire. Four money gaps are smaller and three larger;
+neither that comparison nor the population's one-versus-three difference
+locates a mechanism. `sameCity:117–119` uses exact integer population
+equality. Current month/year population checkpoints pass, then the fixture
+steps88 further native months before its failed endpoint; it plays120 months
+before reform and1+11+88 afterwards (`DenominationCheck:197–264,543–596`).
+`denom.trace` is off. There is no current first-divergence month/state in this
+run; the older MKR2/emergency split traces later in these notes are historical
+and cannot establish this source's cause. **HCT2's residual cause remains
+unlocated.** No same-cause proof or changed money/population law is claimed.
+
+At17:43 the orchestrator explicitly assigns **all eight** to HCT2 in mail
+`20261203-174344-467-orchestrator-d3d0`, confirming the people failure is
+inherited on actual main. ★ Extend the queued row's original seven-line
+brief to include the exact people line, retain that unlocated-cause caveat,
+and re-file all eight with today's date and the two sets of figures. This
+is ownership for tracing the remaining equality law, not a waiver of any
+HCT1-caused new defect. The ship file has no row owned by HCT1. Its twelve
+green world-city findings are to retire through the gate's green-line veto;
+they are not carried as exemptions. Only notes and the ship file change.
+
+### FS11: the recovery fixture, with orphan laws still hard
+
+At17:38 report the next new line to the orchestrator, mail
+`20261203-173802-007-HCT1-40e5`: **DeathRecordCheck, fixture: the wave is
+over within the two years: after its widest, a month with no more out of
+work than its twin has**. The queued sweep **FS11** owns this harness
+(`docs/studies/flaky-suite/by-harness.md:146`, current queue row60).
+★ Apply the brief's moved-played-city fixture rule with that live owner,
+not a shipped batch; preserve every orphan/placement and recovery assertion.
+
+The helper verifies main/source-identical DeathRecordCheck blob `df23a4a6`.
+`layoffsBesideTwin:69–155` starts identical independently played60-month
+towns, permanently retires all six Industrial Bakeries in only one twin,
+funds both unemployed cohorts with `keepHoused`, and observes24 months.
+It neither reopens those mills nor causes replacement jobs. The search at
+135–153 requires a nonpositive unemployment excess *after* the widest
+observed excess. Actual closed/open unemployment crosses earlier (month10
+254/301, month12 274/377), then reaches its widest at month13,375/223
+(+152), and ends month24 at385/350 (+35), without a later crossing.
+The printed **over month25** is search exhaustion, not a measured recovery.
+This demonstrates the missing caused-recovery premise; it does not prove
+why HCT1 changes that hiring path or that a real permanent closure must
+recover after its global maximum within an arbitrary two-year window.
+No real-world law is replaced, no gap is dismissed as noise, and no fixture
+is moved to make it green. FS11 must cause and state the recovery premise.
+
+The strict orphan controls pass: nobody evicted0, greatest same-month orphan
+excess.378 (<1), and all returned/arrived children placed386.5/246.3.
+Evidence is the kept `DeathRecordCheck.log:41–54`, failed line48, and the
+bounded source windows above. No new run or model change is made.
 
 ## Completed ensemble, December3 afternoon
 
