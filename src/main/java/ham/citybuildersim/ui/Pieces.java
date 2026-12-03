@@ -1898,8 +1898,24 @@ public final class Pieces {
         return offerCard(name, info, quote, rate, tone, ending, actionButton(svg, accent, ACTION_TALL, press, issue), written);
     }
 
+    /**
+     * ...with `under` drawn beneath the card's name (UX16): Build's paper cards carry the term's dropdown there (termDropdown()), the
+     * card's own piece so that it is the card's nodes' to keep. Null draws the card as the overload above does.
+     */
+    public static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+                                 String ending, Press press, String svg, String accent, Runnable issue,
+                                 java.util.function.DoubleFunction<String> written, javafx.scene.Node under) {
+        return offerCard(name, info, quote, rate, tone, ending, actionButton(svg, accent, ACTION_TALL, press, issue), written, under);
+    }
+
     static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
                           String ending, javafx.scene.Node go, java.util.function.DoubleFunction<String> written) {
+        return offerCard(name, info, quote, rate, tone, ending, go, written, null);
+    }
+
+    static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+                          String ending, javafx.scene.Node go, java.util.function.DoubleFunction<String> written,
+                          javafx.scene.Node under) {
         return Kept.scope("offerCard", () -> {
             Label title = Kept.label(name);
             title.setWrapText(true);
@@ -1930,12 +1946,84 @@ public final class Pieces {
             Region push = Kept.region();
             VBox.setVgrow(push, Priority.ALWAYS);
 
-            VBox card = Kept.column(6, head, rateLine, figures, end, impact, push, go);
+            VBox card = Kept.column(6, head);
+            if (under != null) card.getChildren().add(under);
+            card.getChildren().addAll(rateLine, figures, end, impact, push, go);
             card.setMaxWidth(Double.MAX_VALUE);
             card.setMaxHeight(Double.MAX_VALUE);
             card.setStyle("-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";"
                     + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
             return card;
+        });
+    }
+
+    /**
+     * A card in offerCard()'s look for a way to pay that is not a quote of paper (UX16: the overdraft): its name with its (i) when `info` is
+     * not null, the rate in `tone`, a line for each of `lines` ({what, figure, the figure's colour}), what happens at the end, and the button
+     * across its foot - the card's own, as offerCard()'s is.
+     */
+    public static VBox figuresCard(String name, String info, String rate, String tone, java.util.List<String[]> lines,
+                                   String ending, javafx.scene.Node go) {
+        return Kept.scope("figuresCard", () -> {
+            Label title = Kept.label(name);
+            title.setWrapText(true);
+            title.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
+            HBox head = Kept.row(Palette.GAP_TIGHT, title);
+            if (info != null) head.getChildren().add(Kept.scope("info", () -> infoButton(info, false)));
+            head.setAlignment(Pos.CENTER_LEFT);
+
+            Label rateLine = Kept.label(rate);
+            rateLine.setWrapText(true);
+            rateLine.setStyle(Palette.figure(Palette.SIZE_BODY, tone));
+
+            VBox figures = Kept.column(3);
+            for (String[] line : lines) figures.getChildren().add(offerLine(line[0], line[1], line[2]));
+
+            Label end = Kept.label(ending);
+            end.setWrapText(true);
+            end.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+
+            Region push = Kept.region();
+            VBox.setVgrow(push, Priority.ALWAYS);
+
+            VBox card = Kept.column(6, head, rateLine, figures, end, push, go);
+            card.setMaxWidth(Double.MAX_VALUE);
+            card.setMaxHeight(Double.MAX_VALUE);
+            card.setStyle("-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";"
+                    + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
+            return card;
+        });
+    }
+
+    /**
+     * A term's quick dropdown on a paper card (UX16; Jerus, 2026-11-27: "a quick (change duration) dropdown"): a chip showing the term
+     * picked, `names[picked]`, with a "▾" (a "▴" while it is unfolded); pressing it calls `toggle`, and while `open` an inline row of a chip
+     * for every name lies beneath it, the picked one lit, each calling `pick` with its index. Ordinary nodes in the card, not a popup, drawn
+     * through Kept, so a redraw with nothing changed makes no new node; whether it is open and which is picked are the caller's to keep.
+     */
+    public static VBox termDropdown(String[] names, int picked, boolean open, Runnable toggle, java.util.function.IntConsumer pick) {
+        return Kept.scope("termDropdown", () -> {
+            Label caption = Kept.label("Term");
+            caption.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+            Button chip = Kept.of(Button.class, Button::new);
+            chip.setText(names[picked] + (open ? " ▴" : " ▾"));
+            chip.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_HEAD)
+                    + " -fx-background-color: " + Palette.CONTROL + ";"
+                    + " -fx-background-radius: " + Palette.RADIUS_TIGHT + ";"
+                    + " -fx-border-radius: " + Palette.RADIUS_TIGHT + ";"
+                    + " -fx-border-color: " + (open ? Palette.ACCENT : Palette.CONTROL_EDGE) + "; -fx-border-width: 1;"
+                    + " -fx-cursor: hand;");
+            Kept.give(chip.onActionProperty(), e -> toggle.run());
+            HBox top = Kept.row(Palette.GAP, caption, chip);
+            top.setAlignment(Pos.CENTER_LEFT);
+            VBox box = Kept.column(4, top);
+            if (open) {
+                // The icons form of chipStrip(), with no icons: it is the one that sets its chips at the left, under the chip that opened them.
+                box.getChildren().add(Kept.scope("terms", () -> chipStrip(names, (String[]) null, names[picked], Palette.SIZE_LABEL, name -> {
+                    for (int i = 0; i < names.length; i++) if (names[i].equals(name)) pick.accept(i);
+                })));
+            }
+            return box;
         });
     }
 
