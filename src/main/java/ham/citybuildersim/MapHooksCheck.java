@@ -908,12 +908,13 @@ public class MapHooksCheck {
         check("THE CARD HAS ONE WAY TO ORDER: its Build says the order in the page's own words (\"" + said[0] + "\") and no plot to tell it from",
                 said[1] == null && presses.stream().filter(p -> said[0].equals(p[0]) && p[1] == null).count() == 1, shown);
         check("...and no button on the page places on the map", presses.stream().noneMatch(p -> p[0] != null && p[0].startsWith("Plac")), shown);
-        double[] bare = b.bareGround();
+        double past = b.pageRight();
+        double[] bare = b.bareGround(past + 20);
         long before = onSite(g);
         double cash = g.getCash();
         if (bare != null) b.click(bare[0], bare[1]);
-        check("A CLICK ON THE BARE GROUND BESIDE THE PAGE ORDERS NOTHING and opens no card, the page still up", bare != null && onSite(g) == before
-                && g.getCash() == cash && b.opened() == null && "panel".equals(b.frame.mode()), before + " on site, now " + onSite(g) + " " + b.frame.mode());
+        check("A CLICK ON THE BARE GROUND BESIDE THE PAGE ORDERS NOTHING and opens no card, the page still up", bare != null && bare[0] > past && onSite(g) == before
+                && g.getCash() == cash && b.opened() == null && "panel".equals(b.frame.mode()), before + " on site, now " + onSite(g) + " " + b.frame.mode() + (bare == null ? " no bare ground past " + past : " at x " + Math.round(bare[0]) + ", the page to " + Math.round(past)));
 
         // Buying from the map stays: the land office's tools, and a real click on an offer's free ground.
         LandParcel offer = null;

@@ -181,11 +181,14 @@ public final class MapBench {
     }
 
     /** A point of the canvas in view where the map draws no building, or null. */
-    public double[] bareGround() throws Exception {
+    public double[] bareGround() throws Exception { return bareGround(40); }
+
+    /** The same from the canvas x given rightwards: past the panel's page (pageRight()), where a player's click beside it lands (UX18). */
+    public double[] bareGround(double fromX) throws Exception {
         return fx(() -> {
             MapFrame f = map().planeFrame();
             for (double sy = 40; sy < f.height() - 40; sy += 17) {
-                for (double sx = 40; sx < f.width() - 200; sx += 17) if (map().buildingAt(sx, sy) == null) return new double[] { sx, sy };
+                for (double sx = fromX; sx < f.width() - 200; sx += 17) if (map().buildingAt(sx, sy) == null) return new double[] { sx, sy };
             }
             return null;
         });
@@ -549,6 +552,11 @@ public final class MapBench {
     public void pickOnBuild(BuildingsTemplate t) throws Exception {
         act(() -> ui.buildScreen.openOnBuilding(ham.citybuildersim.BuildAdvice.categoryOf(t).name(), t.getName()));
         frame.redraw();
+    }
+
+    /** The canvas x of the page's right edge, the panel or the wide sheet over the map (UX18: a click beside the page is past it). */
+    public double pageRight() throws Exception {
+        return fx(() -> canvas().sceneToLocal(ui.frame.sheet.localToScene(ui.frame.sheet.getBoundsInLocal())).getMaxX());
     }
 
     /** Every action button on the page over the map, {main line, second line}: the card's order line among them. */

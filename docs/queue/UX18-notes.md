@@ -231,8 +231,19 @@ before picture: two buttons, and "on the best plot").
 
 `sh tools/pick.sh`: "review needed - threading: ui/UserInterface.java
 (UI-wide)"; MapView's input handlers lose the ghost's branches in the
-release, click, hover and exit handlers. A stranger's review comes at "mends
-at"; its findings and the mends go here.
+release, click, hover and exit handlers. 
+**REV-UX18 (Claude, a stranger), SHIP on 8a5948f05.** It confirmed nothing
+reads ghost state; a release is a click again, the pre-UX7 line, and a drag
+is never one; no cursor is left set and every handler is on FX; the two lines
+gone from UserInterface were `placing.stop()`, and Esc's chain stays asserted;
+land is whole, the new 14 asserting it with real events, red by mutation;
+`placeRun()` is the one path, and nothing is weakened.
+
+Its one note, not P1, mended: 14's "BESIDE THE PAGE" clicked a point found
+from x = 40, under Build's page in panel mode. `MapBench.bareGround(fromX)`
+now scans from 20 px past `pageRight()`, the canvas x of the page's right
+edge, and the assertion also holds that the point is past it (its detail
+says both). MapHooksCheck all OK on it, 0 FAIL; `--fast` exit 0.
 
 ## Ensemble
 
