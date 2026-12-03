@@ -163,6 +163,7 @@ public class SaveFileCheck {
         hungerMeasuredChecks();
         parkingCrossesASave();
         homesCrossASave();
+        cityWeightCrossesASave();
         assertTrue("CBK3 rules, funding and the stable desk count survive both save paths; old prefixes read defaults", BankRulesCheck.saveChecks());
         assertTrue("CBK3 unpaid window interest and its current/last flows survive the real save; compatible old fields default", BankRulesCheck.windowInterestSaveChecks());
         assertTrue("HT1 basis, loss, policy and tax flows cross both loaders", CapitalGainsCheck.saveChecks());
@@ -5612,6 +5613,107 @@ public class SaveFileCheck {
         while (i < n && a.charAt(i) == b.charAt(i)) i++;
         System.out.println("      first difference at " + i + ": saved city ..." + a.substring(Math.max(0, i - 90), Math.min(a.length(), i + 50))
                 + "  | loaded city ..." + b.substring(Math.max(0, i - 90), Math.min(b.length(), i + 50)));
+    }
+
+    /* ==================== LE1: the city book's weight crosses a save ==================== */
+
+    /** The seed of the city the weight is caused in (WholesaleFundingCheck's), on the Random path. */
+    static final int CITY_WEIGHT_SEED = 22;
+    /** ...the par of each of its three Term bonds, in thousands... */
+    static final double CITY_WEIGHT_BORROW = 400;
+    /** ...their terms in years, and the month each is sold in: pieces of three maturities in the bank's book. */
+    static final int[] CITY_WEIGHT_YEARS = {30, 10, 5}, CITY_WEIGHT_MONTHS = {12, 20, 28};
+    /** ...and the last month the city plays looking for a month the desk bought onto that book. */
+    static final int CITY_WEIGHT_LAST_MONTH = 120;
+
+    /** The bank's city book as its weight table shows it. */
+    static Bank.WeightRow cityRow(Bank b) {
+        for (Bank.WeightRow r : b.weightTable()) if (r.book() == Bank.Book.CITY) return r;
+        return null;
+    }
+
+    /** The city book weighed paper by paper at each piece's months left, as Game.refreshBank() weighs it. */
+    static double cityWeightRederived(Game g) {
+        double w = 0;
+        for (Debt paper : g.getDebtManager().getDebt()) if (!paper.isForeign()) w += Bank.cityPaperWeight(paper.bankPrincipalPaid(), paper.getRemainingMonths());
+        return w;
+    }
+
+    /**
+     * LE1 (the orchestrator's, from LQ2's ReloadCheck): the desk's trades after the month's last refreshBank() reweigh the
+     * city book in proportion (Bank.addToCityBook()), the load's refresh re-derived it paper by paper at each piece's months
+     * left, and the held books carried the face but not the weight; so a loaded city's capital rule at the top of its first
+     * month (Game.startOfMonthUpdate()) read a different book from the running city's. Caused in a played city whose bank
+     * holds three maturities of the city's paper and whose desk bought onto that book in the month saved.
+     */
+    static void cityWeightCrossesASave() {
+        System.out.println("--- LE1: the city book's weight crosses a save to the bit, and a save from before it reads the re-derived one ---");
+        Game g = new Game(GameFiles.scratch("savefile-city-weight"));
+        quietly(() -> g.newGame(Founding.defaults().withPath(Nations.Path.RANDOM, CITY_WEIGHT_SEED)));
+        g.setRescueMode(TreasuryFund.RescueMode.BUTTON);
+        for (int i = 0; i < CITY_WEIGHT_YEARS.length; i++) {
+            while (g.getMonth() < CITY_WEIGHT_MONTHS[i]) quietly(g::toggleNextMonth);
+            int years = CITY_WEIGHT_YEARS[i];
+            quietly(() -> g.handleLongBondLogic(CITY_WEIGHT_BORROW, years, g.issueLot("Term"), Auction.Cap.FILL, false));
+        }
+        Bank b = g.getBank();
+        double rederived = 0;
+        boolean caused = false;
+        while (!caused && g.getMonth() < CITY_WEIGHT_LAST_MONTH) {
+            quietly(g::toggleNextMonth);
+            rederived = cityWeightRederived(g);
+            caused = b.getPaperBoughtFromHouseholds() + b.getPaperBoughtFromFirms() > 0 && Math.abs(cityRow(b).weighted() - rederived) > 1e-3;
+        }
+        java.util.Set<Integer> terms = new java.util.TreeSet<>();
+        for (Debt paper : g.getDebtManager().getDebt()) if (!paper.isForeign() && paper.bankPrincipalPaid() > 0) terms.add(paper.getRemainingMonths());
+        double liveCity = cityRow(b).weighted(), liveBook = b.getWeightedBook(), liveRatio = b.capitalRatio(), liveGrowth = b.lendingGrowthLimit();
+        System.out.printf("   LE1 m%d: the bank holds the city's paper at %s months left, the desk bought %.2f from the households and %.2f from the firms;"
+                        + " the city book weighs %.6f, paper by paper %.6f; the weighted book %.6f, capital ratio %.8f (target %.4f)%n",
+                g.getMonth(), terms, b.getPaperBoughtFromHouseholds(), b.getPaperBoughtFromFirms(), liveCity, rederived, liveBook, liveRatio, b.capitalTarget());
+        assertTrue("LE1 fixture: the bank holds three maturities of the city's paper, and the desk bought onto that book in the month saved, so its weight is the proportional one and not the paper-by-paper one",
+                caused && terms.size() >= CITY_WEIGHT_YEARS.length);
+
+        assertTrue("LE1: the city saves", quietlyGet(() -> g.saveGame(10, "LE1 city weight")).ok);
+        g.awaitSaves();
+        Game back = new Game(g.getGameFiles());
+        quietly(() -> back.loadGameSave(10));
+        Bank l = back.getBank();
+        System.out.printf("   loaded: the city book weighs %.6f, the weighted book %.6f, capital ratio %.8f%n", cityRow(l).weighted(), l.getWeightedBook(), l.capitalRatio());
+        assertTrue("LE1: the loaded bank's city book weighs what the running city's does, to the bit, and so its weighted book, its capital ratio and the growth its rule allows",
+                back.getLoadFailure() == null && Double.compare(cityRow(l).weighted(), liveCity) == 0 && Double.compare(l.getWeightedBook(), liveBook) == 0
+                        && Double.compare(l.capitalRatio(), liveRatio) == 0 && Double.compare(l.lendingGrowthLimit(), liveGrowth) == 0);
+
+        // A save from before LE1: its held books without the weight.
+        Game old = new Game(g.getGameFiles());
+        boolean edited = false;
+        try {
+            com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(10))).getAsJsonObject();
+            edited = json.getAsJsonObject("bankHeldBooks").remove("cityWeighted") != null;
+            Files.writeString(g.getGameFiles().saveFile(10), json.toString());
+        } catch (IOException | RuntimeException e) {
+            System.out.println("   the save could not be edited: " + e);
+        }
+        quietly(() -> old.loadGameSave(10));
+        Bank o = old.getBank();
+        System.out.printf("   a save from before LE1: the city book weighs %.6f%n", cityRow(o).weighted());
+        assertTrue("LE1: a save from before LE1 (its held books without the weight) loads with the book weighed paper by paper, the figure every load struck before, and the rest of its held books as saved",
+                edited && old.getLoadFailure() == null && Double.compare(cityRow(o).weighted(), cityWeightRederived(old)) == 0
+                        && Double.compare(cityRow(o).weighted(), rederived) == 0 && Double.compare(o.getCityBook(), b.getCityBook()) == 0);
+
+        // A month on: the running city, its reload and the old save's.
+        quietly(g::toggleNextMonth);
+        quietly(back::toggleNextMonth);
+        quietly(old::toggleNextMonth);
+        Bank gn = g.getBank(), bn = back.getBank(), on = old.getBank();
+        assertTrue("LE1: a month on, the reloaded city's bank lines, funding and weighted book are the running city's, to the bit",
+                java.util.Arrays.equals(gn.monthLinesToSave(), bn.monthLinesToSave()) && java.util.Arrays.equals(gn.fundingToSave(), bn.fundingToSave())
+                        && Double.compare(gn.getWeightedBook(), bn.getWeightedBook()) == 0);
+        assertTrue("LE1: ...and the old save's too: its bank stood over its capital target, so the rule its first month read at the top was free on either weight, and the month's first refresh struck the running city's book",
+                liveRatio > b.capitalTarget() && java.util.Arrays.equals(gn.monthLinesToSave(), on.monthLinesToSave())
+                        && Double.compare(gn.getWeightedBook(), on.getWeightedBook()) == 0);
+        g.awaitSaves();
+        back.awaitSaves();
+        old.awaitSaves();
     }
 
     /** Runs a piece of the city with the game's narration off. */
