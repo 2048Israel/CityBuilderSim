@@ -110,6 +110,27 @@ finding 16), **DRC1** (docs/queue/HO1-notes.md, "The merge of bundle C", 3) and 
 - The brief's second bullet, formation reading unemployment over years, is not built: the formation pace stays the
   memory's 1% a month. Queued as HF2 (the ship file's queued row).
 
+## The 80 against docs/ensemble/0.9.255.md: the direction expected, written before it runs (12-03)
+The 80 reads the whole batch, the families and the bid together. What I expect, and why:
+- **M1 and F1 unchanged (0 and 0).** Nothing here makes or loses money: the bid is a budget, the table's EI was
+  already paid, and the children who leave with the broke leave the cohorts and the books together.
+- **The people (T1, T2) at or above the baseline, most where a city goes through a slump.** On main a layoff split
+  the families: more households, more doors sought, rents bid up in the slump. Here the household stands, and since
+  P1 its bid falls with its income, so rents fall in a slump and the families keep more to spend in the shops.
+  DeathRecordCheck's played town shows the size it can take on one town: past its first slump it recovers and stands
+  at 2,691 people at month 60 against 1,249 on the old bid. In a large city, where a slump is a smaller share, I expect
+  a smaller move: T2's medians within a few percent, T1's month reached no later.
+- **Rent against the twin lower in the shocks** (SHOCK's and HIGH's rent at the peak and at m720): the out of work
+  bid what they are paid.
+- **Unemployment the same or lower in the slumps** (ZERO_SLACK's window, ZERO_HOT's and HIGH's points over the twin):
+  the faster recovery above. HIGH's R2 (median at least +0.50 points over the twin, FAIL on the baseline at +0.35) may
+  move further from its threshold, since a city at 15% now cuts its rents as its out of work rise.
+- **Inflation (A1, K2, S1, R1, R3) within a few tenths of the baseline.** Rent is in the basket (`PriceIndex`), so a slump's lower
+  rents pull it down a little in the shock windows; the steady city's months are the same.
+- **Not predicted:** the bank failures and the card's figures. The card's rate and minimum read the same income
+  (`Household.cardMinimumAt`, `cardRate`), so they move for a family with the out of work at its table; which way
+  that moves a failure I cannot say before it runs.
+
 ## On main, and here
 
 | check | main | HF1 |
