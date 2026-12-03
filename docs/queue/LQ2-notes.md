@@ -2174,6 +2174,26 @@ assertions, calculations and fixture sequence intact and remain off the
 shipping branch. KNC1 validates unused for the Money page's new queued
 fix, but no row is written before its actual remade node is identified.
 
+### Orchestrator assigns the moved-fixture successors
+
+Question mail `20261203-013551-599-LQ2-423f` gives the four readings and
+asks for current owners. Reply `20261203-013641-595-orchestrator-c2b2`
+settles row ownership/order under contract section 6: Village1900's
+played housing comparisons belong to FS11, which runs after LQ2. The
+other three belong to one **new HT1-H successor after LQ2**, not HT1-H2,
+whose main fixtures are green and which is already in flight. This is
+the class's successor, expressly permitted rather than a new moved-city
+row. Validate unused HT1-H3 with tools/batch-id.sh and put its exact
+requested scope in the ship file, with three named reds. Its brief is
+HT1-H-notes plus the evidence above. The Queued row uses the publisher's
+normal insertion before `### UI`; QUEUE.md is not edited here.
+
+FS11 also names the three already accepted Health fixture lines. These
+records alter no test. Money's node and Map's actual street cause still
+need their probes and separate queued ids if main faults; Reload still
+comes first and cannot pass by name before its cause is found. UX14's
+gate currently reserves the box, so no local fallback is used.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

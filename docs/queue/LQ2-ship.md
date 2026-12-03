@@ -102,6 +102,18 @@ Student loans keep their founding availability as the dead opening flag
 retires. Notes retain the study readings, first-decade wages and profit,
 save roundtrips and continuation, mutation proofs and OP2's identical traces.
 
+## queued
+
+| HT1-H3 | (under HT1-H, after LQ2) Cause the premises LQ2's moved city leaves uncaused: ForeignDebtCheck's history separation, IssueCapCheck's cap binding, KeptCheck's Profit policyRow; reproduce on main after LQ2, mend each with a fixture that causes its condition, no law weakened | docs/queue/HT1-H-notes.md; docs/queue/LQ2-notes.md |
+
 ## known-reds
 
 LongPlaytest | industry stands farther out than the homes | CL7 | 2026-12-01 | The retained 1900-mode seed-0 study's month-4000 ring has industry at 74.72 km and homes at 73.58 km; the full unchanged run judges known-only. The queued ring sweep owns this finding.
+ForeignDebtCheck | the history since founding is more than twice the twin's month, so booking it shows | HT1-H3 | 2026-12-03 | History 81.18 misses the fixture's greater-than-101.04 separation; live and reloaded twins both book 50.52. The actual reload law passes; cause the separation after LQ2 on main.
+IssueCapCheck | some such sale has the households' bid read in face cost more than the share | HT1-H3 | 2026-12-03 | 402 over-par sales cause zero bids whose face cost exceeds the share; demand also depends on the yield/deposit spread. All actual cap, settlement, price, stop and monotonicity laws pass.
+KeptCheck | a policyRow was found on the page of this city, to put the pointer on | HT1-H3 | 2026-12-03 | Profit gets no setup before requiring a clickable row. The row is absent; zero sector payers may legitimately be folded and the bank has no zero-payer toggle. Exact payer amounts were not logged; cause the hover premise after LQ2 on main.
+Village1900Check | its homes ask a household alone under 1.5 times TARGET_RENT_BURDEN | FS11 | 2026-12-03 | The independently played schoolless twin asks .511 against .45. The orchestrator assigns this played-home comparison to the existing homes sweep after LQ2.
+Village1900Check | and today's twin's, with its students counted, ask more of theirs | FS11 | 2026-12-03 | Today's burden .423 with 34 students is below the schoolless twin's .511, versus .810 in the 1900 village; pay, stock and population are not held fixed. The orchestrator assigns the comparison to FS11.
+HealthCheck | in the fee-funded city every cell of half a household or more pays its whole care bill | FS11 | 2026-12-03 | The played fee-funded fixture supplies 66 paying cells against 67; the existing health sweep owns causing its premise, as the orchestrator accepts.
+HealthCheck | childcare: the fee prices out | FS11 | 2026-12-03 | The fee excludes .113225 of 208.767 offered against the fixture's 1e-4 fraction; the moved fee-funded fixture is assigned to the existing health sweep.
+HealthCheck | general care: the fee prices out | FS11 | 2026-12-03 | The fee excludes 1.650015 of 3495.430 offered against the fixture's 1e-4 fraction; the moved fee-funded fixture is assigned to the existing health sweep.
