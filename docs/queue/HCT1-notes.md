@@ -28,6 +28,11 @@ The changed bound is private to HousingChoiceCheck: its nine call sites
 cover contract bills, landlord receipts, post-audit drift, per-cell owner
 bills and billed/paid/unpaid closure. The full owning run exercises them.
 MoneyAudit's shared implementation and its other harness users are unchanged.
+The independent fresh-log read confirms16/16 phase,35/35 additional and
+2023/2023 native assertions. All451 actual money-helper evaluations fit
+the model's64ULP floor alone: the largest mismatch is5.551115123125783e-17
+at compared magnitude.07609003714134804, whose64ULP allowance is
+8.881784197001252e-16. No guessed price factor or unscaled cent is needed.
 Fresh frozen evidence is `target/HCT1-native-cent-HCC-kept`, with source,
 admission/PID/actual-exit metadata in `run.json`; the HCC log SHA256 is
 `945c7018fe388ffc14a91359d07cfdad8b00ba080f49d1d727734d57196ecf6d`.
