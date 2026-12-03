@@ -188,7 +188,11 @@ The review's mends, the same way (the drivers of ChartCheck 10, 12, 14 and 15 on
 - **Before that**: ChartCheck, HistoryCheck and ChartFitCheck on the box; the UI group (KeptCheck, UiSteadyCheck,
   ChartCheck, ChartFitCheck, HistoryCheck, KeptTimingCheck, FrameCheck, ToastCheck) green on the merge with UX14.
   KeptTimingCheck raises no budget.
-- **Every new section red by mutation**: the table above.
+- **On the review's mends**, merged with 0.9.266 and HT1-H2 (9602eeb41): ChartCheck, ChartFitCheck and HistoryCheck
+  on the laptop before the merge, then KeptCheck, UiSteadyCheck, KeptTimingCheck, FrameCheck, ToastCheck, ChartCheck,
+  ChartFitCheck and HistoryCheck on the gate box: "suite OK - 8 harnesses"; `--fast` green (Stale 0 firm).
+  KeptTimingCheck raises no budget. REV-UX23-C: SHIP on 36d53ec1c.
+- **Every new section red by mutation**: the tables above.
 - **Pictures**: `docs/studies/ux23c/`, History, Trade's currency and the central bank's history, both cities,
   before and after.
 - **The review line**: "needed - money: ui/BankScreen.java, ui/CentralBankScreen.java, ui/FundScreen.java;
