@@ -2706,6 +2706,112 @@ QUEUE.md is not edited. The known-reds validator exits 0. Preview and
 validator receipts are target/LQ2-queue-preview.md and
 target/LQ2-known-reds-current.txt.
 
+### Annual section red by an observation mutation
+
+The private negative-evidence control finishes at **11:00:50 UTC**,
+December 3, wrapper exit **4**, after a 97-second compile. Its base is
+exactly **2b3680473**, in privatecheck/LQ2-annual-proof. Its sole source
+diff replaces the retained handover observation in GrocerySale.read with
+NaN; no production operation, native CPI/years expression or other
+observation changes. This deliberately tests the **evidence prerequisite**,
+not a production economic mechanic. The shipping tree contains no mutation.
+
+Exactly three new annual assertions turn red: the positive physical
+fixture, the 2pp bound with only verified premia removed, and directional
+excess carriage. The other six annual assertions remain green, including
+coverage, reconstruction, fixed own quantities, retained endpoint prices/
+floors, consecutive paid chains and the all-floor bound. Thus a shortage
+claim without the retained handover proof cannot make the excess pass.
+
+All twelve observed and all-floor cells agree with the native report at
+its printed precision. The raw annual maximum remains **2.435228047192pp**,
+whole-window **.666066pp**, and all-floor maximum **.710832414pp**. With
+no qualifying evidence, verified-only now equals observed: **2.435228047pp
+> 2pp**, rather than .635777117pp. Removed premia fall **82 to 0**;
+unsupported positive premia rise **43 to 125**; all **643 at/below-floor**
+prices stay untouched. Witness transitions fall **126 to 0** while the
+ordinary monthly paid-price chain still passes.
+
+Two existing originalHeadlineLaw physical predicates also fail as
+expected when that same observation is unavailable. The existing RTS1
+rent line remains separately known: six failing assertions total, five
+intentional evidence failures and that known rent assertion. The wrapper's
+seven NEW lines include its exit/summary rows, not seven annual failures.
+**All 356 comparable native economic-report lines are identical** between
+the two runs; there is no unexpected economic or matrix difference.
+Receipts are target/LQ2-annual-mutation/. The control proves the new
+owning section red without inventing a different city or moving a bound.
+
+### Fresh merged save proof
+
+The post-HO4 **SaveFileCheck passes 0**, finishing **11:07:50 UTC**,
+December 3, on source 567daa3e8/model 2b3680473/main 0.9.262. This
+explicitly verifies the joined LE1 and HO4 sections after resolving their
+source conflict. Compile takes 13 seconds; the suite has one passed and
+zero failed harnesses, with every native assertion green.
+
+LE1 again causes m49's three maturities [39, 91, 323] and desk purchases
+6.61 from households/.01 from firms. Live proportional city weight is
+214.349204 against re-derived 214.213686; weighted book 636.878504,
+capital ratio 1.26675251 against target .1050. Current save/load retains
+city weight, weighted book, ratio and allowed growth exactly. Removing
+cityWeighted gives the old reconstruction and passes its named following-
+month bank/funding/weight comparisons. Its missing-key "rest held books"
+predicate checks city face only, and LE1 still has no independent
+MoneyAudit assertion; those limits remain unchanged.
+
+HO4's four rule cases pass: moved rules round-trip, including household
+reads; partial one-dial-short defaults; absent-key full defaults; and a
+new city founded over moved rules returning to defaults. The genuine
+shipped format-67 pair is refused with both files and the running city
+intact. Compatible format-68 saves and loads pass. Native post-load
+outgoings and FRW1's two audits at +1/+2 pass under their unchanged laws,
+as do housing/market next-month books (logged residual -9.373479770147242e-11)
+and audit-pool/person equality. These broad native assertions are distinct
+from LE1's narrower predicates. Logs: target/LQ2-save-postHO4/.
+
+### Final merged reload, preflight and re-dry request
+
+Fresh **ReloadCheck passes 0** on source 567daa3e8/model 2b3680473,
+finishing **11:15:20 UTC**, December 3: compile 9 seconds, harness 286
+seconds. All **134** OK-labelled assertions pass, with no original five
+failures and no new failure. Danzik checkpoints 35/125/362/1202, caused
+1209, all-homes-closed 1228 and Rotterdam 124 all continue correctly.
+All 15 history and 15 full-save comparisons pass. Autosave 1227 also
+continues with 830026 history numbers in 350 series and 156689 save
+numbers matching. The retained revaluation, construction/market draws,
+investment/share/timing state, hot-money peaks and other native retained-
+state sections pass. This receipt contains no standalone MoneyAudit/pool
+assertion or direct bondWeighted output; the earlier seven-checkpoint
+raw bond proof remains a separate receipt. Logs: target/LQ2-reload-postHO4/.
+This repeat verifies the repaired continuation on the actual HO4 merge.
+
+Final **--fast passes 0** at **11:20:50 UTC**: compile 81 seconds,
+regenerated maps, zero firm/225 soft Stale findings. Maps finishes at
+07:19:47 local and Stale at 07:20:45. The final owned Java receipt passed
+the conservative 80% guard at 79.922224%; no threshold change or process
+termination was needed. Only the notes and ship file remain changed.
+Logs: target/LQ2-final-fast/. All owned runs have ended naturally.
+
+The selector on main **49d6b1684/0.9.262** is **ALL, 294 harnesses**,
+Bank's 58 readers exceeding 50. Its review line names money changes in
+Bank.java and TreasuryFund.java. The LE1 held-weight addition also changes
+saved state semantically, even though the selector's filename heuristic
+does not label it as a save class. There is no threading change. The
+core review SHIP and the orchestrator's acceptance of the isolated LE1
+carry are recorded above. The new annual section changes the harness
+only; it introduces no continuous model-flow change or new ensemble run.
+
+The provisional marker remains. The next required action is the
+orchestrator's **LQ2 re-dry** go, then the fresh ALL on its reserved box;
+the failed earlier run cannot be reused. No --pick/ALL run is launched
+locally. The bundle consumes **LQ2, RB2 and OP2**, so the publisher must
+retire all three existing queue rows; the three new follow-up rows still
+land before UI. QUEUE.md and the publisher's version/changelog/gate
+records remain untouched by this branch. The eventual fresh gate-run
+comment belongs on the ship file's first line, and the provisional marker
+is dropped only after that run, in its own final commit.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

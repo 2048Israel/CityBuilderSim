@@ -1,4 +1,5 @@
 <!-- readiness: provisional -->
+Publisher: this bundle consumes LQ2, RB2 and OP2; retire all three queue rows.
 Acceptance restated by the orchestrator on 2026-12-02, cbs-bus
 081331-805: the three-pair seed range was a screen, not a law; the 80 is
 the judge. Fixed 2.5 / 13 / 149 / 39 / 447, every conservation/save law and
@@ -9,7 +10,10 @@ The authorized 80 against WM2's assigned 0.9.255 baseline is complete:
 first ALL dry run completed with NEW reds and exit 1. ReloadCheck's five
 save/continuation identity failures are now repaired and pass natively;
 the cityWeighted-only carrier proves their whole cause. Annual Monetary
-timing remains under investigation. The provisional marker stays.
+timing now retains its observed miss and tests both unchanged 2pp bounds
+with measured grocery scarcity accounting, proved below. All local mends
+checks are green or known-only; a fresh ALL dry still needs the box go.
+The provisional marker stays.
 
 The completed common-window three-case median is VA/GDP 2.721931% and
 jobs/staffed 3.475393%, within 25% of BEA other retail's 3.29% and BLS's
@@ -67,7 +71,8 @@ WM2's docs/ensemble/0.9.255.md.
 Main 0.9.258/KPZ1 plus records at 8b804ae18 is integrated; `--fast` passes,
 with no LQ2 model interaction. The orchestrator's 22:04 go authorizes the
 80 on the box against that WM2 baseline; it finished on bfc9e37da in
-34.2 minutes, hard PASS. The ALL dry run still needs its separate go.
+34.2 minutes, hard PASS. The first ALL dry received its separate go;
+its failed result and the subsequent mends are recorded below.
 Scores are 22/26 against 23/25: A1 PASS→FAIL, H2 VACUOUS→PASS and K2
 PASS→FAIL are informational; the hard batch verdict stays PASS. Full
 baseline/provenance is docs/ensemble/LQ2.md, kept data/logs at
@@ -75,9 +80,9 @@ target/ensemble/LQ2-main258/. The lag assessment peaks at 1.474× over
 m480–1200, below the README's 1.5× band. Notes retain all readings;
 no score, conservation/save law or M1/F1 stop was weakened.
 Main 0.9.259/MSB1 at 621594042 is integrated. Its map geometry/cache
-changes have no LQ2 economic/save interaction. The authorized ALL dry run
-will perform compile/maps/Stale and all 293 harnesses on the reserved box;
-the laptop's guarded preflight was stopped before any JVM for high memory.
+changes have no LQ2 economic/save interaction. The first authorized ALL
+dry performed compile/maps/Stale on the reserved box; the laptop's
+guarded preflight had stopped before any JVM for high memory.
 That dry completed 291 gate-selected checks (272 pass/19 fail), with
 33 unnamed judge rows across nine harnesses; the two unpicked nightly
 checks explain the registry count 293. The failed remote run is
@@ -85,20 +90,19 @@ checks explain the registry count 293. The failed remote run is
 The orchestrator directs attribution/mends and a new dry-run request.
 The isolated Reload controls pass with Luxury Retail rolled back and
 retain the same five failures with RB2 or OP2 rolled back. This identifies
-the exposing change, not yet the unsaved/re-derived input or its owner.
+the exposing change; the later cityWeighted-only carrier settles the
+unsaved/re-derived input and LE1's repair below.
 All old mortgage principal bits match; the first mismatches are in new
-originations. No identity law is waived. The main-plus-Luxury Monetary
-control remains pending behind the box's heavy job; no partial or fallback
-result is called a verdict.
+originations. No identity law is waived. The complete main-plus-Luxury
+Monetary control reproduces the annual miss on the laptop; the fresh
+post-HO4 native proof and its negative-evidence control are recorded below.
 
 Main 0.9.260/UX14 at 56ac9503d is integrated: console/UI/preferences only,
 no monthly model or city-save change; format/floor remain 68. The accepted
-80 is retained. Raw tracing identifies a cityWeighted mismatch across
-load, with causal intervention and a native main fixture prepared but
-not yet run. The orchestrator grants a 15-minute diagnostic window after
-UX24; explicit window go is still required. LE1 owns concurrent Bank
-work, so any Bank mend waits for the orchestrator's assignment. No
-production fix or save-identity exemption is claimed.
+80 is retained. Raw tracing identified a cityWeighted mismatch across
+load. The authorized 15-minute window after UX24 completed the causal
+intervention and native save/load proofs. LE1's isolated assigned repair
+follows; no save-identity exemption is used.
 
 LE1's isolated held-weight save repair 9ac10823f is imported as 6d9d873,
 at the orchestrator's word, without its exposure/connected-group changes.
@@ -113,13 +117,44 @@ arithmetic is introduced by its UI work or this save repair.
 
 The orchestrator's 04:58 disposition assigns MoneyPages and MapCheck to
 their queued fixes, KNC1 and MSNC1. Their exact node/plot localization
-remains explicitly open in those briefs. The next required finding is
-Monetary's annual phase, being traced on the laptop. The four moved
-fixture NEWs remain assigned to HT1-H3/FS11 as ordered.
+remains explicitly open in those briefs. The four moved fixture NEWs
+remain assigned to HT1-H3/FS11 as ordered.
+
+Main 0.9.262/HO4 at 49d6b1684 is merged at 25d7b00c2. The save-check
+conflict preserves both complete LE1 and HO4 sections. Fresh native
+SaveFileCheck and ReloadCheck both pass 0 on the merged source, including
+the old-key continuation and all original reload checkpoints. No original
+Reload failure remains. Final --fast passes 0: compile/maps/Stale, zero
+firm/225 soft findings. The selector is ALL, 294 harnesses; no local ALL
+or --pick run is substituted for the required authorized re-dry.
+
+MonetaryCheck's fresh native run on model 2b3680473/main 0.9.262 is
+known-only exit 3 for the existing RTS1 paid-rent line. All nine new
+annual-section assertions pass. Its raw whole-window .666066pp stays
+inside the unchanged .75pp bound; the observed annual maximum remains
+2.435228047pp. Both unchanged 2pp bounds now test accounting on each
+arm's own native basket: maximum .710832414pp at grocery floors and
+.635777117pp removing only verified positive premia. The worst cell's
+unremoved .075055297pp is retained. A removed premium needs actual
+handover-bound pressure and an above-floor posting that persists through
+every exact subsequent posted-to-paid transition. Unsupported premia and
+below-floor catch-up remain at native prices. These are closing reprice
+floors and an accounting decomposition, not a causal replay or an imposed
+common basket. Federal Reserve capacity research and the measured native
+retirement/road/staff chain support the restatement; no model operation,
+seed, date, timing constant, conservation/save law or M1/F1 stop changes.
+
+The private observation mutation replaces only the retained handover
+reading with NaN. All 356 comparable economic-report lines stay identical;
+the three new annual evidence/bound/carriage assertions turn red, while
+the other six pass. With zero verified premia removed, the estimate is
+again 2.435228047pp and fails 2pp. This proves an unsupported shortage
+cannot waive the excess. It is an observation mutation, not a production
+economic-mechanic mutation. All receipts and scope limits are in the notes.
 
 ## changelog
 
-### {next} — LQ2 with RB2 and OP2, luxury retail's margin, the fund's withdrawal and the student-loan flag — 2026-12-02, ready, see docs/queue/LQ2-notes.md
+### {next} — LQ2 with RB2 and OP2, luxury retail's margin, the fund's withdrawal and the student-loan flag — 2026-12-03, ready, see docs/queue/LQ2-notes.md
 
 Luxury Retail's ceiling is 2.5 times landed cost, settling near the Census's
 specialty stores. The Boutique serves 13 pieces a month and the Department
@@ -128,8 +163,9 @@ smaller margin to preserve the planned payroll share; the ceiling displays
 its decimal. The fund reserves last month's carried withdrawal before
 striking the new due, through one calculation in settlement and preview.
 Student loans keep their founding availability as the dead opening flag
-retires. Notes retain the study readings, first-decade wages and profit,
-save roundtrips and continuation, mutation proofs and OP2's identical traces.
+retires. Saves now retain the bank's city-paper capital weight, preserving
+its lending headroom across a reload. Notes retain the study readings,
+first-decade wages and profit, save continuation and mutation proofs.
 
 ## queued
 
