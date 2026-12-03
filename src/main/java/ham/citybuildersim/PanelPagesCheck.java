@@ -458,6 +458,10 @@ public class PanelPagesCheck {
         for (CausesOfDeath.Cause c : CausesOfDeath.Cause.values()) {
             check("wide: the table " + (era.contains(c) ? "lists " : "leaves out ") + c.label(), b.words().contains(c.label()) == era.contains(c));
         }
+        // MED2 review, P2: the notes follow the model - TB's sick while its 1900 excess can kill, and no "down" note in 1909
+        check("wide: the TB sick show while TB kills above today's level, and the diseases of 1900 are not down",
+                CausesOfDeath.killsAboveToday(CausesOfDeath.Cause.TB, month) && b.says("Sick of TB a year or more")
+                        && !causes.diseasesOf1900Down(month) && !b.says(PanelBench.diseasesGone()));
         b.frame.key(KeyCode.ESCAPE);
         int late = month + 12 * (2100 - CityCalendar.yearOf(month));
         // MED2: today's causes, and the pneumonia, TB and children's diarrhoea of today, are named in the base in every year, so they always belong.
