@@ -848,11 +848,10 @@ final class BuildPanel {
         return t.citys() || site.citys() == 0 ? n : site.markets() == 0 ? n + ", yours" : n + ", " + formatter.format(site.citys()) + " yours";
     }
 
-    /** A tile clicked: its building's card at the foot, its group's measure the order bar's, and - while one is being placed - the ghost its. */
+    /** A tile clicked: its building's card at the foot, and its group's measure the order bar's. */
     void pick(BuildAdvice.Category c, BuildTiles.Cluster k, BuildTiles.Tile t) {
         picked = t.name();
         if (k.measure() != null) build.measurePicked.put(c.name(), k.measure());
-        build.repick(t.template());
         build.again();
     }
 }
