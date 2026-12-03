@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX14 mockup 5: B, the lenses in the left wing, quick build by the zoom</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/console.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/console.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, needsList: NEEDS_CITY, alertsLeft: 92,
+  alerts: [['FOOD', 'bad', 1], ['EDUCATION', 'bad', 1], ['HEALTH', 'bad', 2], ['LAND', 'warn', 1]] });
+document.querySelector('.strip .chip').innerHTML = `${icon('CRANE', 15, '#9fb0c3')} 4 building`;
+
+// Quick build moves to a button in the zoom column; its pop-up holds the same tiles.
+const qbBtn = `<div class="lensbtn on" style="border-color:#f17cb0">${icon('BUILD', 17, '#f9bcd7')}</div>`;
+const qbPop = `<div class="pop" style="right:56px;bottom:132px;width:252px"><div class="t">Quick build</div>
+  <div class="cap" style="color:#f9bcd7;padding-left:4px">The advice <span>· all three ≈ $3.4T</span></div>
+  <div class="tiles">${PICKS.map(p => pickTile(p)).join('')}</div>
+  <div class="cap" style="padding-left:4px;margin-top:4px">Your last <span>· on site</span></div>
+  <div class="tiles">${LAST.map(lastTile).join('')}${moreTile}</div></div>`;
+
+const X = 399;
+document.body.insertAdjacentHTML('beforeend', consoleAt(X, lensWing(), moneyWing()) + qbBtn + qbPop + `
+
+${num(X + 26, 1046, 1)}
+${note(92, 600, '<b>1 · The lenses in the left wing.</b> Six, one click each and always in view: power and wires, water, each need’s coverage (a click opens the needs’ chips), land and zoning, freight, the districts. Lit while on; a second click or another lens turns it off. They tint the map by UX5’s hooks.')}
+${num(1846, 905, 2)}
+${note(1440, 470, '<b>2 · Quick build by the zoom.</b> A button above the zoom opens the same tiles: the advice’s three picks, the city’s own last orders on site, <i>More ›</i>. One click more than ★ to reach them, and the pop-up covers the map’s corner while it is open.')}
+${note(92, 760, '<b>UX14 mockup 5 · B, alternative.</b> The playtest’s city at month 2,406. The lenses are the console’s; building moves to the corner. The trade: the map’s lenses become one click, building, the act a player does most, two.', 'pick')}
+`);
+</script></body></html>
