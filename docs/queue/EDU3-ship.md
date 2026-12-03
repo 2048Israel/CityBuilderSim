@@ -9,3 +9,6 @@ apprentices' quota, and the build advice sizes a school for who would go; a city
 (SchoolAttendanceCheck). TG1 and TG2: no money is handed to a households' row with nobody in it. A grant on TUITION_SHARE pays
 nothing with no student counted (LongPlaytest's industrial city, m137, 0.48), its back pay waits for a student, and wages on a
 post filled after the census go to the tiers the census counts (the 1900 city, m414, 0.35; EducationCheck 13b and 13c).
+
+## queued
+| CEN1 | After HF1: the census follows the fill. TG2's `HouseholdAccounts.strayWages()` mends the money, not the people: a tier's wages struck on a row the census left empty go to the rows with households, by their people. But m414's earner (EDU3's 1900 city, PROFESSIONAL, 0.35) was a graduate counted in STUDENTS at m413's census, who took a post when step 101's graduates re-cleared the labour market (`fillByBand`), after that census. The true door is the census following the fill, in HF1's family builder. Until then the filler's own row (STUDENTS, or UNEMPLOYED for a hire from the pool) is the nearer one for the stray wages. HF1 edits `updateByTier` beside `strayWages()`'s call (no source conflict) | docs/queue/EDU3-notes.md |

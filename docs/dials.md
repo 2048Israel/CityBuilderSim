@@ -8054,11 +8054,11 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 306 | `EducationCheck.FIRST_INTAKE_MONTHS` | `36` | The months TG1's town is played for its college's first intake: its first student is counted within two years of the college's opening. |
 | 309 | `EducationCheck.FIRST_INTAKE_SHARE` | `TaxPolicy.MAX_TUITION_GRANT_SHARE` | TG1's grant on tuition: the ceiling, twice what the student body is charged, so the first intake's few cents paid to nobody stand clear of a cent. |
 | 427 | `EducationCheck.BACK_PAY` | `100` | 13d's grant owed in arrears: a whole number of dollars, clear of a cent and of the town's cash. |
-| 1879 | `EducationCheck.QUEUE_WORKFORCE` | `4_000` | The workforce of the qualification-queue markets (HT1-H), held fixed while surplus unskilled workers become university graduates. |
-| 1882 | `EducationCheck.QUEUE_COLLEGE_HEADS` | `500` | The college holders in both qualification-queue markets (HT1-H), fewer than the college posts so their own-band reading is open. |
-| 1885 | `EducationCheck.QUEUE_COLLEGE_POSTS` | `1_000` | The ungated college posts in both qualification-queue markets (HT1-H), well below the queue once surplus graduates compete for them. |
-| 1888 | `EducationCheck.QUEUE_UNIVERSITY_POSTS` | `100` | The ungated university posts in both qualification-queue markets (HT1-H), few enough to leave most of the surplus graduates competing below. |
-| 1891 | `EducationCheck.QUEUE_UNIVERSITY_HEADS` | `2_000` | The university graduates in the surplus qualification market (HT1-H), leaving enough below their level to separate the two readings by over .15. |
+| 1931 | `EducationCheck.QUEUE_WORKFORCE` | `4_000` | The workforce of the qualification-queue markets (HT1-H), held fixed while surplus unskilled workers become university graduates. |
+| 1934 | `EducationCheck.QUEUE_COLLEGE_HEADS` | `500` | The college holders in both qualification-queue markets (HT1-H), fewer than the college posts so their own-band reading is open. |
+| 1937 | `EducationCheck.QUEUE_COLLEGE_POSTS` | `1_000` | The ungated college posts in both qualification-queue markets (HT1-H), well below the queue once surplus graduates compete for them. |
+| 1940 | `EducationCheck.QUEUE_UNIVERSITY_POSTS` | `100` | The ungated university posts in both qualification-queue markets (HT1-H), few enough to leave most of the surplus graduates competing below. |
+| 1943 | `EducationCheck.QUEUE_UNIVERSITY_HEADS` | `2_000` | The university graduates in the surplus qualification market (HT1-H), leaving enough below their level to separate the two readings by over .15. |
 
 ### ElectrolyserCheck.java ([map](map/ElectrolyserCheck.md))
 

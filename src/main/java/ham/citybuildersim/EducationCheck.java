@@ -430,12 +430,14 @@ public class EducationCheck {
      * 13d. THE GRANT'S BACK PAY WAITS FOR A STUDENT THE CENSUS COUNTS (TG2, EDU3, 2026-12-02). The grant a short treasury refused is owed
      * as arrears and paid first in a later month (Game.payStudentGrants()), to the students' row; with no student counted that row has
      * no cell, and what it was handed went unsettled, as TG1's bill did. Since TG2 the back pay waits, owed, as the bill does. The town
-     * is 13b's with no college, so no student is ever counted; the arrears are made through the treasury's own door
-     * (Game.treasuryPays(), the room paid and BACK_PAY refused), the cash then put back.
+     * is 13b's with no college yet, so no student is counted; the arrears are made through the treasury's own door
+     * (Game.treasuryPays(), the room paid and BACK_PAY refused), the cash then put back. Then (REV-EDU3) it builds the college, is
+     * saved and loaded in a month still owing, and plays to its first counted student: the month the back pay is paid, all of it.
      */
     static void backPayWithNobody() {
         System.out.println("\n--- the grant's back pay waits for a student the census counts (TG2) ---");
-        Game g = city(null);
+        GameFiles files = GameFiles.scratch("educheck-backpay");
+        Game g = city(files);
         held(g);
         g.getEconomyManager().getTaxPolicy().setGrant(TaxPolicy.GrantBasis.TUITION_SHARE, FIRST_INTAKE_SHARE);
         quietly(() -> g.simulateMonths(1));
@@ -458,6 +460,56 @@ public class EducationCheck {
         assertTrue("...so no income goes unsettled (HouseholdBalance's UnsettledIncome under a cent)", Math.abs(unsettled) <= MoneyAudit.CENT);
         assertTrue("...and the month's money audit closes",
                 audit != null && audit != MoneyAudit.Result.NONE && Math.abs(audit.residual) <= MoneyAudit.tolerance(audit.inflows + audit.outflows));
+
+        // ...AND IS PAID, ALL OF IT, ONCE A STUDENT IS COUNTED - ACROSS A SAVE AND A LOAD.
+        build(g, "Community College", 1);
+        quietly(() -> g.simulateMonths(1));
+        double owedSaved = g.getArrearsByLine().getOrDefault(TreasuryLine.STUDENT_GRANTS, 0.0);
+        double countedSaved = g.getFamilies().getSeekers(FamilyModel.Seeker.STUDENT);
+        boolean saved = g.saveGame(4, "back pay").ok;
+        Game back = new Game(files);
+        quietly(() -> back.loadGameSave(4));
+        boolean loaded = back.getLoadFailure() == null;
+        double owedLoaded = back.getArrearsByLine().getOrDefault(TreasuryLine.STUDENT_GRANTS, 0.0);
+        assertTrue("fixture: the town with its college saved, still owing the grant with no student counted, and loaded",
+                saved && loaded && countedSaved == 0 && Math.abs(owedSaved - BACK_PAY) <= MoneyAudit.CENT);
+        assertTrue("the arrears come back from the save, every cent", Math.abs(owedLoaded - owedSaved) <= MoneyAudit.CENT);
+        int payMonth = -1, waitMonths = 0, keptMonths = 0, unsettledMonths = 0;
+        double backPaid = Double.NaN, arrearsPaid = Double.NaN, owedAfterPay = Double.NaN, payPaid = Double.NaN, payReceived = Double.NaN;
+        MoneyAudit.Result payAudit = null;
+        for (int m = 0; m < FIRST_INTAKE_MONTHS && payMonth < 0 && loaded; m++) {
+            double countedAtOpen = back.getFamilies().getSeekers(FamilyModel.Seeker.STUDENT);
+            double owedAtOpen = back.getArrearsByLine().getOrDefault(TreasuryLine.STUDENT_GRANTS, 0.0);
+            quietly(() -> back.simulateMonths(1));
+            double owedNow = back.getArrearsByLine().getOrDefault(TreasuryLine.STUDENT_GRANTS, 0.0);
+            if (Math.abs(back.getHouseholdBalance().getUnsettledIncome()) > MoneyAudit.CENT) unsettledMonths++;
+            if (countedAtOpen > 0) {
+                payMonth = back.getMonth();
+                backPaid = owedAtOpen - owedNow;
+                arrearsPaid = back.getArrearsPaidThisMonth();
+                owedAfterPay = owedNow;
+                payPaid = back.getEconomyManager().getStudentGrants();
+                payReceived = back.getHouseholds().getStudentGrants();
+                payAudit = back.getLastMoneyAudit();
+            } else {
+                waitMonths++;
+                if (Math.abs(owedNow - owedAtOpen) <= MoneyAudit.CENT) keptMonths++;
+            }
+        }
+        System.out.printf("   saved at month %d owing $%,.2f, loaded owing $%,.2f; %d month(s) waited with no student counted (%d kept every cent);"
+                        + " month %d, the first with a student counted: back pay $%,.2f (arrears paid that month $%,.2f), still owed $%,.2f,"
+                        + " the grant paid $%,.2f and received $%,.2f; %d month(s) with income unsettled%n",
+                g.getMonth(), owedSaved, owedLoaded, waitMonths, keptMonths, payMonth, backPaid, arrearsPaid, owedAfterPay, payPaid,
+                payReceived, unsettledMonths);
+        assertTrue("fixture: the college's first student is counted within " + FIRST_INTAKE_MONTHS + " months of the load", payMonth > 0);
+        assertTrue("until then the back pay waits: every month before keeps the arrears, every cent", keptMonths == waitMonths);
+        assertTrue("that month the back pay is paid, all of it: BACK_PAY off the arrears, and nothing still owed",
+                Math.abs(backPaid - BACK_PAY) <= MoneyAudit.CENT && owedAfterPay == 0 && Math.abs(arrearsPaid - BACK_PAY) <= MoneyAudit.CENT);
+        assertTrue("...to the students: the month's grant, the back pay and the bill, is what the households received",
+                payPaid >= BACK_PAY - MoneyAudit.CENT && Math.abs(payPaid - payReceived) <= MoneyAudit.CENT);
+        assertTrue("...no month after the load handed income to nobody (UnsettledIncome under a cent)", unsettledMonths == 0);
+        assertTrue("...and that month's money audit closes", payAudit != null && payAudit != MoneyAudit.Result.NONE
+                && Math.abs(payAudit.residual) <= MoneyAudit.tolerance(payAudit.inflows + payAudit.outflows));
     }
 
     public static void main(String[] args) throws Exception {

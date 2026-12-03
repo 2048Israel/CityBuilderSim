@@ -2,7 +2,7 @@
 
 Generated 2026-12-03 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**294 harness files, 36,157 labelled assertions.** AllChecks runs 294 of them.
+**294 harness files, 36,165 labelled assertions.** AllChecks runs 294 of them.
 
 ## Which harnesses read which class
 
@@ -11271,7 +11271,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2492 the picture's camera (a band of 10 degrees at 4'): the cover is the same byte for byte, the relief is none on water, and the band's relief costs a first sigh...
   - L2632 ...its edge frayed both ways about the bit's half-contour, and never past the cells that agree
 
-## EducationCheck.java - 217 labelled assertions
+## EducationCheck.java - 225 labelled assertions
 
 > Verifies the schools: who gets taught, who is allowed to practise, and what
 > it costs. Not part of the game.
@@ -11302,248 +11302,256 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L419 ...the tiers' wages go to the rows that hold households, every cent of what the tiers were owed
   - L420 ...so no income goes unsettled (HouseholdBalance's UnsettledIncome under a cent)
   - L421 ...and the month's money audit and the households' books close
-- **L437 the grant's back pay waits for a student the census counts (TG2)**
-  - L454 fixture: the grant is owed in arrears with no student counted
-  - L456 that month the back pay waits: nothing is paid to the students' row
-  - L457 ...the arrears stay owed, every cent
-  - L458 ...so no income goes unsettled (HouseholdBalance's UnsettledIncome under a cent)
-  - L459 ...and the month's money audit closes
-- **L472 1. THE PROFESSION IS GATED**
-- **L479 without a medical school, a city cannot make a doctor**
-  - L498 the fixture built hospitals, or this proves nothing
-  - L499 there ARE graduates - they simply cannot practise medicine
-  - L501 so doctor posts stand empty
-  - L508 ...but some doctors moved in anyway
-  - L509 ...and never more than the graduates who contain them
-- **L512 2. AND WITH ONE, IT CAN**
-  - L534 fixture: the students are part way through their courses
-  - L552 fixture: the school's graduates are over the hospitals' doctor posts
-  - L553 fixture: the short town's graduates are under its doctor posts
-  - L554 the school produced doctors
-  - L555 ...enough to staff the hospitals
-  - L556 ...and short of the posts, the shortfall is what stands empty
-- **L559 3. NO SCHOOL TEACHES NOBODY**
-- **L565 every school actually enrols somebody**
-  - L579 fixture: every school has children, teens or adults to draw on
-  - L586 
-  - L591 
-- **L596 4. AND DOES NOT EMPTY THE BAND IT DRAWS FROM**
-- **L603 and does not drain the band beneath it**
-  - L619 the diploma band survives having colleges above it
-  - L621 ...and the city is genuinely better educated than the bare one
-- **L626 5. A DEGREE IS A MOVE, NOT AN APPEARANCE**
-- **L633 a graduate stops being a diploma-holder**
-  - L639 fixture: the month moved people between the bands
-  - L641 the month's schooling moves people rather than making them
-  - L655 the bands plus the students, the prisoners and the owner families still add up to the workforce
-  - L657 fixture: somebody is actually studying
-- **L659 6. LICENCES CANNOT OUTNUMBER GRADUATES**
-- **L666 and a licence belongs to a person**
-  - L688 no more
-- **L692 6b. THE MONTH'S GRADUATES ARE THE GAINS (A6, 0.7.46)**
-- **L701 the month's graduates, gross**
-  - L710 fixture: somebody gained a qualification this month
-  - L711 the month's graduates are what everGraduated gained
-- **L715 7. THE PIPELINE IS ITS NARROWEST STAGE**
-  - L743 plenty of primary places
-  - L744 ...and no high school at all
-  - L745 the pipeline reports the SMALLEST, not the average
-  - L747 ...and names the building to fix
-  - L749 so the city produces no diplomas of its own at all
-  - L766 fixture: the town has children to seat
-  - L767 seats for just over the plenty line of the children are plenty of primary places
-  - L769 ...and seats for just under it are not
-- **L781 the school leavers' diplomas, gross**
-  - L782 no high school: no school leaver takes a diploma
-  - L790 fixture: a high school, and its leavers take diplomas
-  - L791 with no college to leave for, the net movement is the leavers' diplomas
-  - L795 not saved: a city read back from its state has no month's diplomas yet
-  - L805 the leavers off saved state, schoolLeavers(), are the month's diplomas, getNewDiplomas(), to the bit
-- **L808 8. THE SUBSIDY IS A REAL DIAL**
-- **L815 and tuition decides who can actually go**
-  - L852 fixture: seats stand for the whole pool, so they cannot bind the intake, and the pool is there
-  - L854 fixture: the free place is worth going for and is affordable, and the paid one is dearer
-  - L856 paying for it yourself keeps people out
-  - L857 ...and free education costs the city more
-- **L860 9. IT SURVIVES A SAVE**
-- **L865 through a save**
-  - L882 the city saved
-  - L903 the fixture actually licensed somebody
-  - L905 every licence came back
-  - L906 ...and the running totals with them
-  - L907 ...and the tuition policy the player chose
-  - L920 fixture: somebody is part way through a course
-  - L921 ...and every student came back
-  - L922 ...and they are out of the supply on both sides
-- **L927 9b. THE WAIT IS REAL**
-- **L934 the wait is real**
-  - L968 fixture: people enrolled
-  - L969 nobody graduates before the course is over
-  - L971 ...and somebody graduates once it is
-  - L973 ...while the students were out of the supply
-- **L976 10. AND THE TREASURY PAYS FOR IT**
-  - L986 the schools cost something
-  - L987 ...charged to the treasury
-  - L989 ...and on the national accounts' expenditure
-  - L992 it never pays for itself, which is the point
-  - L1006 the bill is wages and buildings, and nothing else
-  - L1008 ...so net cost is that, less the fees households paid
-  - L1024 a generous dial collects less at the door
-  - L1026 ...and the subsidy it forgave is the larger one
-- **L1029 11. THE UNSKILLED BAND IS A REPORT CARD**
-- **L1053 the unskilled band is a report card on the schools**
-  - L1085 fixture: the unschooled city really has no basic coverage
-  - L1087 fixture: the schooled one really has some
-  - L1089 fixture: both towns have school leavers to teach or not
-  - L1090 a city with no schools makes its own unskilled adults
-  - L1092 ...and against a city with them it is a factor, not a margin
-  - L1094 ...and schools are what stop it
-  - L1096 nobody arrived unskilled - not one, in either city
-  - L1133 fixture: the first town pays its labourers no more than the going rate, and the second over it
-  - L1136 fixture: the open pair spent months at the going rate and months over it, with somebody arriving in both
-  - L1138 nobody arrives unskilled into a city paying the going rate
-  - L1139 ...and a city paying over it for them buys some
-- **L1141 12. THE QUEUE FOR A JOB INCLUDES THE OVERQUALIFIED**
-- **L1156 13. THE GRANT IS A MENU**
-- **L1180 the grant, on four bases**
-  - L1198 fixture: the students are in the books, the basket is based and the level is the one set
-  - L1210 fixture: somebody is studying, and the wage is a wage
-  - L1216 a new city grants a fixed real amount, the grant that follows prices (0.7.19)
-  - L1220 ...and the bill is the students, the amount and the expected price level, bit for bit
-  - L1222 fixture: prices here are expected off founding, so the level is a factor and not a one
-  - L1233 fixture: a young city with students, its prices still at founding (an index of one)
-  - L1239 ...where the fixed grant's bill is the old wage-share default's at the founding wage, to a part in a billion
-  - L1241 ...which is the bill the month struck and the treasury carries
-  - L1243 ...and what the students' row was handed, the same month (0.7.1: it was the
-  - L1255 a fixed grant pays the amount at the expected price level per student
-  - L1260 ...and it reaches the students as their income
-  - L1269 ...and a currency reform scales it, because it is money
-  - L1271 ...while the loan rate and the tuition scale, being ratios, stay
-  - L1276 ...and a share of tuition does not move either
-  - L1278 the fixed ceiling is an unskilled wage at founding prices
-  - L1302 fixture: last month ran a surplus, on the bridge
-  - L1308 a surplus share pays a tenth of the surplus the bridge showed, as one pool
-  - L1310 ...split evenly over this month's students
-  - L1313 a deficit month pays nothing
-  - L1315 ...and so does a surplus with nobody to split it over
-  - L1323 a tuition share is half of what the student body is charged
-  - L1329 ...each student at their own course's fee
-  - L1336 ...and it follows the tuition scale: at x2 the body's tuition is double
-  - L1349 fixture: the expected level stood a step past the table's, so the press re-struck it
-  - L1352 ...so the bill the month struck was half of the scaled tuition, re-struck at the month's level
-  - L1356 the wage share puts the old founding basis back
-- **L1364 14. THE LOAN'S RATE**
-- **L1374 the loan, at a rate**
-  - L1402 fixture: the students borrowed, and were charged nothing for it while they studied - at any rate
-  - L1404 a balance never told a rate is interest free, as it always was
-  - L1407 at 0% the repayment, the balance and the month are bit for bit what they were
-  - L1413 at 5% a graduate is charged the month's interest on the balance
-  - L1415 ...on top of the same principal as before
-  - L1417 ...so the balance falls exactly as it did
-  - L1419 ...and the month is poorer by exactly the interest
-  - L1421 the city's interest is every graduate's, summed
-  - L1424 ...and the principal repaid is what it was
-  - L1426 a screen asking what 5% would bring in gets the graduates' balances at the rate over twelve
-  - L1443 fixture: five graduates went to prison and their loans went with them
-  - L1445 a prisoner's student loan is frozen: nothing comes off it inside
-  - L1447 ...and nothing is charged on it, whatever the rate
-  - L1451 ...so a month later they owe exactly what they came in with
-  - L1453 ...while the graduates still outside kept paying, interest and all
-  - L1485 fixture: at a $50 grant the students borrowed, and the graduates owe the treasury
-  - L1495 the graduates paid interest this month
-  - L1496 ...which is the treasury's, to the penny
-  - L1498 ...as its own revenue line on the national accounts
-  - L1499 ...counted in the revenue total
-  - L1516 ...while the journal's line is principal, net of what was lent
-  - L1520 ...and the month passed the audit with the interest in it
-  - L1523 ...and the ledger was told the city's rate
-- **L1525 15. THE PRICE OF A PLACE**
-- **L1535 the price of a place**
-  - L1546 at x3 every fee is three times the founding table, and the table itself has not moved
-  - L1547 ...and so is what a household pays out of pocket
-  - L1548 at x1 the fee is the founding fee, bit for bit
-  - L1551 the schools clamp the scale to the policy's ceiling
-  - L1612 fixture: the same pool of diploma-holders stands in all three, and it is somebody
-  - L1614 the schools charge at the city's scale
-  - L1615 fixture: the price is what decides here - x3 cuts the willing share, not the seats
-  - L1617 fixture: at x1 and x3 no university filled in the month, so the willing, not the seats, set every intake
-  - L1619 fixture: the month's intake at x1 is somebody
-  - L1620 a poor city at x3 enrols fewer than at x1: the trap is back
-  - L1625 at x0 everybody who would go can afford to
-  - L1626 ...so everybody the cap lets go, goes
-  - L1628 ...and more than at x3
-  - L1629 a free place bills nothing and forgoes nothing
-  - L1665 fixture: the same pool stands in all three towns of the game, and the month enrolled somebody in each
-  - L1669 ...and the town's schools charge at its policy's scale
-  - L1671 ...so a free place in the game bills nothing and forgoes nothing
-  - L1672 the treasury's fee revenue is the scaled fees households paid
-  - L1684 ...and it collects more at the door at x3, from the students it kept
-- **L1687 16. ALL THREE SURVIVE A SAVE**
-  - L1700 fixture: a tuition-share grant was struck and interest was charged
-  - L1702 the city saved
-  - L1705 ...and loaded
-  - L1707 the grant's basis and amount came back
-  - L1709 ...and the loan rate
-  - L1710 ...and the tuition scale
-  - L1711 ...and the schools charge at it from the first read
-  - L1713 ...and the ledger knows the rate
-  - L1714 fixture: the rule re-struck from the reloaded city would not reproduce it - the body moved on
-  - L1716 the bill the month struck came back as the save struck it, not re-derived
-  - L1718 ...and so did the interest line
-  - L1722 a policy array from before the dials is still read
-  - L1723 ...as the old founding basis at the share its own slot carried, no interest, the founding price
-  - L1733 ...and an old save's own wage share is the grant it had
-  - L1735 a wrong shape is still refused whole
-  - L1744 an array from before the real grant is still read
-  - L1746 ...and its fixed grant, nominal then, pays at the load month's index what it paid
-  - L1750 ...once
-  - L1754 ...while a save from 0.7.19 on carries a real amount, and it is left alone
-- **L1757 17. A PRICE PER SCHOOL (0.7.6)**
-- **L1766 a price per school**
-  - L1779 raising the university's price moves its fee and no other kind's
-  - L1780 ...so the nine have parted
-  - L1781 ...and the every-school reading is the first kind's, unmoved
-  - L1785 one kind is held to the policy's ceiling
-  - L1792 the every-school setter moves all nine
-  - L1800 the array carries the nine on the end
-  - L1806 ...and each kind's scale comes back as it went
-  - L1809 an array of the old length is still read
-  - L1815 ...as nine equal scales, the one its slot carried
-  - L1831 fixture: the schools cost something and collected something
-  - L1832 the kinds' costs add up to the staff and buildings the page shows, to the cent
-  - L1834 ...and their fees to the tuition households paid, to the cent
-  - L1836 a kind with no school costs nothing and collects nothing
-  - L1838 ...and the university, standing, costs something
-  - L1840 the month re-struck at today's scales is what was billed
-  - L1852 the month charges the university at its own price and the college at the city's
-  - L1856 the city saved again
-  - L1859 ...and loaded
-  - L1861 the nine came back parted
-  - L1864 ...and the load path told the schools the nine, not the one
-  - L1869 ...and the month by kind came back with the save, not zero
-- **L1895 the queue for a job includes the overqualified**
-  - L1918 a surplus below college does not join its qualification queue
-  - L1921 fixture: graduates really have come down into college work
-  - L1923 fixture: the two readings of this market really do differ
-  - L1927 ...and it is not: the queue is what counts
-  - L1932 the opportunity read is the queue's, not the band's own
-  - L1934 nobody is ever written off entirely - the floor holds
-- **L1940 after-cost returns cause adult intake, high school unchanged**
-  - L1954 each stage uses after-cost(next)/after-cost(current)-1 through the original curve
-  - L1957 fixture: both adult stages want this course, with less return when established
-  - L1959 the mixed pool averages stage decisions through the same curve
-  - L1963 no young adults means the established decision alone
-  - L1966 no eligible adult stage means no willingness
-  - L1988 fixture: fees alone cross after-cost parity at this gross wage
-  - L1997 the costly course actually admits nobody
-  - L2001 the subsidized course actually admits the curve's flow
-  - L2008 live policy and loan changes each lower the return
-  - L2011 gross parity is now a loss after time out of work
-  - L2013 the original curve still caps at one
-  - L2024 high school still graduates from coverage and affordability, at either rate
-- **L2030 live school finance and stages survive the Game paths**
-  - L2045 the binding fixture saves only to its scratch folder
-  - L2048 the binding fixture loads
+- **L438 the grant's back pay waits for a student the census counts (TG2)**
+  - L456 fixture: the grant is owed in arrears with no student counted
+  - L458 that month the back pay waits: nothing is paid to the students' row
+  - L459 ...the arrears stay owed, every cent
+  - L460 ...so no income goes unsettled (HouseholdBalance's UnsettledIncome under a cent)
+  - L461 ...and the month's money audit closes
+  - L474 fixture: the town with its college saved, still owing the grant with no student counted, and loaded
+  - L476 the arrears come back from the save, every cent
+  - L504 fixture: the college's first student is counted within
+  - L505 until then the back pay waits: every month before keeps the arrears, every cent
+  - L506 that month the back pay is paid, all of it: BACK_PAY off the arrears, and nothing still owed
+  - L508 ...to the students: the month's grant, the back pay and the bill, is what the households received
+  - L510 ...no month after the load handed income to nobody (UnsettledIncome under a cent)
+  - L511 ...and that month's money audit closes
+- **L524 1. THE PROFESSION IS GATED**
+- **L531 without a medical school, a city cannot make a doctor**
+  - L550 the fixture built hospitals, or this proves nothing
+  - L551 there ARE graduates - they simply cannot practise medicine
+  - L553 so doctor posts stand empty
+  - L560 ...but some doctors moved in anyway
+  - L561 ...and never more than the graduates who contain them
+- **L564 2. AND WITH ONE, IT CAN**
+  - L586 fixture: the students are part way through their courses
+  - L604 fixture: the school's graduates are over the hospitals' doctor posts
+  - L605 fixture: the short town's graduates are under its doctor posts
+  - L606 the school produced doctors
+  - L607 ...enough to staff the hospitals
+  - L608 ...and short of the posts, the shortfall is what stands empty
+- **L611 3. NO SCHOOL TEACHES NOBODY**
+- **L617 every school actually enrols somebody**
+  - L631 fixture: every school has children, teens or adults to draw on
+  - L638 
+  - L643 
+- **L648 4. AND DOES NOT EMPTY THE BAND IT DRAWS FROM**
+- **L655 and does not drain the band beneath it**
+  - L671 the diploma band survives having colleges above it
+  - L673 ...and the city is genuinely better educated than the bare one
+- **L678 5. A DEGREE IS A MOVE, NOT AN APPEARANCE**
+- **L685 a graduate stops being a diploma-holder**
+  - L691 fixture: the month moved people between the bands
+  - L693 the month's schooling moves people rather than making them
+  - L707 the bands plus the students, the prisoners and the owner families still add up to the workforce
+  - L709 fixture: somebody is actually studying
+- **L711 6. LICENCES CANNOT OUTNUMBER GRADUATES**
+- **L718 and a licence belongs to a person**
+  - L740 no more
+- **L744 6b. THE MONTH'S GRADUATES ARE THE GAINS (A6, 0.7.46)**
+- **L753 the month's graduates, gross**
+  - L762 fixture: somebody gained a qualification this month
+  - L763 the month's graduates are what everGraduated gained
+- **L767 7. THE PIPELINE IS ITS NARROWEST STAGE**
+  - L795 plenty of primary places
+  - L796 ...and no high school at all
+  - L797 the pipeline reports the SMALLEST, not the average
+  - L799 ...and names the building to fix
+  - L801 so the city produces no diplomas of its own at all
+  - L818 fixture: the town has children to seat
+  - L819 seats for just over the plenty line of the children are plenty of primary places
+  - L821 ...and seats for just under it are not
+- **L833 the school leavers' diplomas, gross**
+  - L834 no high school: no school leaver takes a diploma
+  - L842 fixture: a high school, and its leavers take diplomas
+  - L843 with no college to leave for, the net movement is the leavers' diplomas
+  - L847 not saved: a city read back from its state has no month's diplomas yet
+  - L857 the leavers off saved state, schoolLeavers(), are the month's diplomas, getNewDiplomas(), to the bit
+- **L860 8. THE SUBSIDY IS A REAL DIAL**
+- **L867 and tuition decides who can actually go**
+  - L904 fixture: seats stand for the whole pool, so they cannot bind the intake, and the pool is there
+  - L906 fixture: the free place is worth going for and is affordable, and the paid one is dearer
+  - L908 paying for it yourself keeps people out
+  - L909 ...and free education costs the city more
+- **L912 9. IT SURVIVES A SAVE**
+- **L917 through a save**
+  - L934 the city saved
+  - L955 the fixture actually licensed somebody
+  - L957 every licence came back
+  - L958 ...and the running totals with them
+  - L959 ...and the tuition policy the player chose
+  - L972 fixture: somebody is part way through a course
+  - L973 ...and every student came back
+  - L974 ...and they are out of the supply on both sides
+- **L979 9b. THE WAIT IS REAL**
+- **L986 the wait is real**
+  - L1020 fixture: people enrolled
+  - L1021 nobody graduates before the course is over
+  - L1023 ...and somebody graduates once it is
+  - L1025 ...while the students were out of the supply
+- **L1028 10. AND THE TREASURY PAYS FOR IT**
+  - L1038 the schools cost something
+  - L1039 ...charged to the treasury
+  - L1041 ...and on the national accounts' expenditure
+  - L1044 it never pays for itself, which is the point
+  - L1058 the bill is wages and buildings, and nothing else
+  - L1060 ...so net cost is that, less the fees households paid
+  - L1076 a generous dial collects less at the door
+  - L1078 ...and the subsidy it forgave is the larger one
+- **L1081 11. THE UNSKILLED BAND IS A REPORT CARD**
+- **L1105 the unskilled band is a report card on the schools**
+  - L1137 fixture: the unschooled city really has no basic coverage
+  - L1139 fixture: the schooled one really has some
+  - L1141 fixture: both towns have school leavers to teach or not
+  - L1142 a city with no schools makes its own unskilled adults
+  - L1144 ...and against a city with them it is a factor, not a margin
+  - L1146 ...and schools are what stop it
+  - L1148 nobody arrived unskilled - not one, in either city
+  - L1185 fixture: the first town pays its labourers no more than the going rate, and the second over it
+  - L1188 fixture: the open pair spent months at the going rate and months over it, with somebody arriving in both
+  - L1190 nobody arrives unskilled into a city paying the going rate
+  - L1191 ...and a city paying over it for them buys some
+- **L1193 12. THE QUEUE FOR A JOB INCLUDES THE OVERQUALIFIED**
+- **L1208 13. THE GRANT IS A MENU**
+- **L1232 the grant, on four bases**
+  - L1250 fixture: the students are in the books, the basket is based and the level is the one set
+  - L1262 fixture: somebody is studying, and the wage is a wage
+  - L1268 a new city grants a fixed real amount, the grant that follows prices (0.7.19)
+  - L1272 ...and the bill is the students, the amount and the expected price level, bit for bit
+  - L1274 fixture: prices here are expected off founding, so the level is a factor and not a one
+  - L1285 fixture: a young city with students, its prices still at founding (an index of one)
+  - L1291 ...where the fixed grant's bill is the old wage-share default's at the founding wage, to a part in a billion
+  - L1293 ...which is the bill the month struck and the treasury carries
+  - L1295 ...and what the students' row was handed, the same month (0.7.1: it was the
+  - L1307 a fixed grant pays the amount at the expected price level per student
+  - L1312 ...and it reaches the students as their income
+  - L1321 ...and a currency reform scales it, because it is money
+  - L1323 ...while the loan rate and the tuition scale, being ratios, stay
+  - L1328 ...and a share of tuition does not move either
+  - L1330 the fixed ceiling is an unskilled wage at founding prices
+  - L1354 fixture: last month ran a surplus, on the bridge
+  - L1360 a surplus share pays a tenth of the surplus the bridge showed, as one pool
+  - L1362 ...split evenly over this month's students
+  - L1365 a deficit month pays nothing
+  - L1367 ...and so does a surplus with nobody to split it over
+  - L1375 a tuition share is half of what the student body is charged
+  - L1381 ...each student at their own course's fee
+  - L1388 ...and it follows the tuition scale: at x2 the body's tuition is double
+  - L1401 fixture: the expected level stood a step past the table's, so the press re-struck it
+  - L1404 ...so the bill the month struck was half of the scaled tuition, re-struck at the month's level
+  - L1408 the wage share puts the old founding basis back
+- **L1416 14. THE LOAN'S RATE**
+- **L1426 the loan, at a rate**
+  - L1454 fixture: the students borrowed, and were charged nothing for it while they studied - at any rate
+  - L1456 a balance never told a rate is interest free, as it always was
+  - L1459 at 0% the repayment, the balance and the month are bit for bit what they were
+  - L1465 at 5% a graduate is charged the month's interest on the balance
+  - L1467 ...on top of the same principal as before
+  - L1469 ...so the balance falls exactly as it did
+  - L1471 ...and the month is poorer by exactly the interest
+  - L1473 the city's interest is every graduate's, summed
+  - L1476 ...and the principal repaid is what it was
+  - L1478 a screen asking what 5% would bring in gets the graduates' balances at the rate over twelve
+  - L1495 fixture: five graduates went to prison and their loans went with them
+  - L1497 a prisoner's student loan is frozen: nothing comes off it inside
+  - L1499 ...and nothing is charged on it, whatever the rate
+  - L1503 ...so a month later they owe exactly what they came in with
+  - L1505 ...while the graduates still outside kept paying, interest and all
+  - L1537 fixture: at a $50 grant the students borrowed, and the graduates owe the treasury
+  - L1547 the graduates paid interest this month
+  - L1548 ...which is the treasury's, to the penny
+  - L1550 ...as its own revenue line on the national accounts
+  - L1551 ...counted in the revenue total
+  - L1568 ...while the journal's line is principal, net of what was lent
+  - L1572 ...and the month passed the audit with the interest in it
+  - L1575 ...and the ledger was told the city's rate
+- **L1577 15. THE PRICE OF A PLACE**
+- **L1587 the price of a place**
+  - L1598 at x3 every fee is three times the founding table, and the table itself has not moved
+  - L1599 ...and so is what a household pays out of pocket
+  - L1600 at x1 the fee is the founding fee, bit for bit
+  - L1603 the schools clamp the scale to the policy's ceiling
+  - L1664 fixture: the same pool of diploma-holders stands in all three, and it is somebody
+  - L1666 the schools charge at the city's scale
+  - L1667 fixture: the price is what decides here - x3 cuts the willing share, not the seats
+  - L1669 fixture: at x1 and x3 no university filled in the month, so the willing, not the seats, set every intake
+  - L1671 fixture: the month's intake at x1 is somebody
+  - L1672 a poor city at x3 enrols fewer than at x1: the trap is back
+  - L1677 at x0 everybody who would go can afford to
+  - L1678 ...so everybody the cap lets go, goes
+  - L1680 ...and more than at x3
+  - L1681 a free place bills nothing and forgoes nothing
+  - L1717 fixture: the same pool stands in all three towns of the game, and the month enrolled somebody in each
+  - L1721 ...and the town's schools charge at its policy's scale
+  - L1723 ...so a free place in the game bills nothing and forgoes nothing
+  - L1724 the treasury's fee revenue is the scaled fees households paid
+  - L1736 ...and it collects more at the door at x3, from the students it kept
+- **L1739 16. ALL THREE SURVIVE A SAVE**
+  - L1752 fixture: a tuition-share grant was struck and interest was charged
+  - L1754 the city saved
+  - L1757 ...and loaded
+  - L1759 the grant's basis and amount came back
+  - L1761 ...and the loan rate
+  - L1762 ...and the tuition scale
+  - L1763 ...and the schools charge at it from the first read
+  - L1765 ...and the ledger knows the rate
+  - L1766 fixture: the rule re-struck from the reloaded city would not reproduce it - the body moved on
+  - L1768 the bill the month struck came back as the save struck it, not re-derived
+  - L1770 ...and so did the interest line
+  - L1774 a policy array from before the dials is still read
+  - L1775 ...as the old founding basis at the share its own slot carried, no interest, the founding price
+  - L1785 ...and an old save's own wage share is the grant it had
+  - L1787 a wrong shape is still refused whole
+  - L1796 an array from before the real grant is still read
+  - L1798 ...and its fixed grant, nominal then, pays at the load month's index what it paid
+  - L1802 ...once
+  - L1806 ...while a save from 0.7.19 on carries a real amount, and it is left alone
+- **L1809 17. A PRICE PER SCHOOL (0.7.6)**
+- **L1818 a price per school**
+  - L1831 raising the university's price moves its fee and no other kind's
+  - L1832 ...so the nine have parted
+  - L1833 ...and the every-school reading is the first kind's, unmoved
+  - L1837 one kind is held to the policy's ceiling
+  - L1844 the every-school setter moves all nine
+  - L1852 the array carries the nine on the end
+  - L1858 ...and each kind's scale comes back as it went
+  - L1861 an array of the old length is still read
+  - L1867 ...as nine equal scales, the one its slot carried
+  - L1883 fixture: the schools cost something and collected something
+  - L1884 the kinds' costs add up to the staff and buildings the page shows, to the cent
+  - L1886 ...and their fees to the tuition households paid, to the cent
+  - L1888 a kind with no school costs nothing and collects nothing
+  - L1890 ...and the university, standing, costs something
+  - L1892 the month re-struck at today's scales is what was billed
+  - L1904 the month charges the university at its own price and the college at the city's
+  - L1908 the city saved again
+  - L1911 ...and loaded
+  - L1913 the nine came back parted
+  - L1916 ...and the load path told the schools the nine, not the one
+  - L1921 ...and the month by kind came back with the save, not zero
+- **L1947 the queue for a job includes the overqualified**
+  - L1970 a surplus below college does not join its qualification queue
+  - L1973 fixture: graduates really have come down into college work
+  - L1975 fixture: the two readings of this market really do differ
+  - L1979 ...and it is not: the queue is what counts
+  - L1984 the opportunity read is the queue's, not the band's own
+  - L1986 nobody is ever written off entirely - the floor holds
+- **L1992 after-cost returns cause adult intake, high school unchanged**
+  - L2006 each stage uses after-cost(next)/after-cost(current)-1 through the original curve
+  - L2009 fixture: both adult stages want this course, with less return when established
+  - L2011 the mixed pool averages stage decisions through the same curve
+  - L2015 no young adults means the established decision alone
+  - L2018 no eligible adult stage means no willingness
+  - L2040 fixture: fees alone cross after-cost parity at this gross wage
+  - L2049 the costly course actually admits nobody
+  - L2053 the subsidized course actually admits the curve's flow
+  - L2060 live policy and loan changes each lower the return
+  - L2063 gross parity is now a loss after time out of work
+  - L2065 the original curve still caps at one
+  - L2076 high school still graduates from coverage and affordability, at either rate
+- **L2082 live school finance and stages survive the Game paths**
+  - L2097 the binding fixture saves only to its scratch folder
+  - L2100 the binding fixture loads
 
 ## ElectrolyserCheck.java - 73 labelled assertions
 
