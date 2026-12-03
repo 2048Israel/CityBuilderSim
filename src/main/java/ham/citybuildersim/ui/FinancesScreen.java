@@ -1372,7 +1372,7 @@ final class FinancesScreen {
         page.getChildren().add(ladder);
         VBox rescue = Kept.scope("rescue", this::rescueCard);
         targets.put(RESCUE, rescue);
-        page.getChildren().add(two(Kept.scope("rollover", this::rolloverCard), rescue));
+        page.getChildren().add(two(Kept.scope("rollover", () -> rolloverCard()), rescue));
     }
 
     /* ------------------------------ when it falls due ------------------------------ */
@@ -1739,6 +1739,11 @@ final class FinancesScreen {
     }
 
     VBox rolloverCard() {
+        return rolloverCard(rolloverChips, this::showFinanceMenu, narrow());
+    }
+
+    /** The same rollover choice over the map (UX14), with its surface's own cap controls and redraw. */
+    VBox rolloverCard(CapChips chips, Runnable redraw, boolean narrow) {
         Game g = ui.game;
         Rollover.Mode mode = g.getRolloverMode();
         Rollover.Plan plan = g.rolloverPlan();
@@ -1747,10 +1752,10 @@ final class FinancesScreen {
                     for (int i = 0; i < ROLLOVER_CHIPS.length; i++) {
                         if (ROLLOVER_CHIPS[i].equals(picked)) g.setRolloverMode(Rollover.Mode.values()[i]);
                     }
-                    showFinanceMenu();
+                    redraw.run();
                 }));
         // THE CAP (CD2, D28): the same three chips as Borrow, on the rollover's own cap, and what a short sale does (D29).
-        card.getChildren().addAll(rolloverChips.setting(ROLLOVER_CAP_TITLE, ROLLOVER_CAP_INFO, rolloverFair(), false));
+        card.getChildren().addAll(chips.setting(ROLLOVER_CAP_TITLE, ROLLOVER_CAP_INFO, rolloverFair(), false));
         card.getChildren().add(muted(rolloverCapWords(mode)));
         // Kept (KP5): what comes and goes is a scope each.
         if (!(plan.due() > 0)) {
@@ -1769,7 +1774,7 @@ final class FinancesScreen {
             if (plan.fromCash() > 0) parts.add(seg(plan.fromCash(), Palette.MONEY_DARK,
                     "paid from the treasury's cash " + d(plan.fromCash())));
             card.getChildren().add(Kept.scope("bar", () -> segmentBar(parts, plan.due(), null, 0, 12)));
-            card.getChildren().add(Kept.scope("plan", () -> noteLine(planWords(plan), surplusWords(plan), narrow() ? PanelPieces.CARD_WIDE - 30 : 560)));
+            card.getChildren().add(Kept.scope("plan", () -> noteLine(planWords(plan), surplusWords(plan), narrow ? PanelPieces.CARD_WIDE - 30 : 560)));
         }
         String last = lastRollWords();
         if (last != null) card.getChildren().add(Kept.scope("last", () -> muted(last)));
@@ -4595,14 +4600,23 @@ final class FinancesScreen {
     void openClose(Debt debt) {
         // From a line's page the back door returns there (CD6); from anywhere else, to the book.
         closeFromLine = lineOpenNow() && lineOpen == debt;
+        prepareClose(debt);
+        open("The book", CLOSE_PAGE, null);
+    }
+
+    /** Selects the same buyback ticket without opening a page: the console's other door (UX14). */
+    void prepareClose(Debt debt) {
         closing = debt;
         closeFaceText = "";
         closeMaxText = "";
-        open("The book", CLOSE_PAGE, null);
     }
 
     /** One of the two boxes set to this, or emptied, and the page drawn on it. */
     private void setCloseBox(int which, String text) {
+        setCloseBox(which, text, this::showFinanceMenu);
+    }
+
+    private void setCloseBox(int which, String text, Runnable redraw) {
         javafx.scene.control.TextField box = which == 1 ? closeFaceField : closeMaxField;
         if (which == 1) closeFaceText = text;
         else            closeMaxText = text;
@@ -4614,7 +4628,7 @@ final class FinancesScreen {
         }
         closeFaceField = null;
         closeMaxField = null;
-        showFinanceMenu();
+        redraw.run();
     }
 
     /**
@@ -4625,12 +4639,16 @@ final class FinancesScreen {
      * over (UserInterface.redrawSoon()), if the text changed.
      */
     private javafx.scene.control.TextField closeBox(int which, String prompt) {
+        return closeBox(which, prompt, this::showFinanceMenu);
+    }
+
+    private javafx.scene.control.TextField closeBox(int which, String prompt, Runnable redraw) {
         String shown = which == 1 ? closeFaceText : closeMaxText;
         javafx.scene.control.TextField box = searchBox(shown, prompt, 260, typed -> {
             if (which == 1) closeFaceText = typed;
             else            closeMaxText = typed;
         }, null);
-        Kept.give(box.onActionProperty(), e -> showFinanceMenu());
+        Kept.give(box.onActionProperty(), e -> redraw.run());
         // Kept (KP5): the box is the one the last draw made, so the focus listener is added once and reads at its firing what the
         // page was last drawn on, which each draw puts in the box's properties.
         box.getProperties().put(CLOSE_SHOWN, shown);
@@ -4723,6 +4741,15 @@ final class FinancesScreen {
 
     /** The Close it now page (CD4): one piece's ticket, its offers, the three comparisons and the journal, the honest line and, on a callable line, the call. */
     void closePage(VBox page) {
+        closePage(page, this::showFinanceMenu, debt -> open("The book", null, debt), narrow(), 560);
+    }
+
+    /** The existing buyback form drawn over the map (UX14): choices and bookings redraw that surface. */
+    void closePage(VBox page, Runnable redraw, Runnable booked, boolean narrow) {
+        closePage(page, redraw, debt -> booked.run(), narrow, narrow ? PanelPieces.CARD_WIDE - 30 : 560);
+    }
+
+    private void closePage(VBox page, Runnable redraw, java.util.function.Consumer<Debt> booked, boolean narrow, double callWidth) {
         Game g = ui.game;
         DebtManager ledger = g.getDebtManager();
         Debt debt = closing;
@@ -4806,13 +4833,13 @@ final class FinancesScreen {
         // The quick picks (BB1, CD6-C ★1): a quarter, a half, all on offer; the one the box holds is underlined.
         String typedBox = closeFaceText.trim();
         javafx.scene.layout.FlowPane faceRow = Kept.flow(Palette.GAP, 6);
-        HBox faceBox = Kept.row(Palette.GAP, closeBox(1, "everything on offer: " + d(offerable)),
+        HBox faceBox = Kept.row(Palette.GAP, closeBox(1, "everything on offer: " + d(offerable), redraw),
                 words("Enter sets it", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         faceBox.setAlignment(Pos.CENTER_LEFT);
         faceRow.getChildren().addAll(faceBox,
-                stepChip("a quarter", () -> setCloseBox(1, boxAmount(offerable / 4)), false, typedBox.equals(boxAmount(offerable / 4))),
-                stepChip("a half", () -> setCloseBox(1, boxAmount(offerable / 2)), false, typedBox.equals(boxAmount(offerable / 2))),
-                stepChip("all on offer", () -> setCloseBox(1, ""), true, closeFaceText.isBlank()));
+                stepChip("a quarter", () -> setCloseBox(1, boxAmount(offerable / 4), redraw), false, typedBox.equals(boxAmount(offerable / 4))),
+                stepChip("a half", () -> setCloseBox(1, boxAmount(offerable / 2), redraw), false, typedBox.equals(boxAmount(offerable / 2))),
+                stepChip("all on offer", () -> setCloseBox(1, "", redraw), true, closeFaceText.isBlank()));
         ticket.getChildren().add(faceRow);
         ticket.getChildren().add(muted("The cheapest offers are taken first, so the less of the line you ask for, the less each 100 costs; "
                 + "the figures below follow the face."));
@@ -4828,8 +4855,8 @@ final class FinancesScreen {
         }
         ticket.getChildren().add(caption("THE MOST TO PAY, FOR EACH 100 OF FACE", null));
         javafx.scene.layout.FlowPane maxChips = Kept.flow(6, 6);
-        maxChips.getChildren().add(stepChip("no limit", () -> setCloseBox(2, ""), true));
-        HBox maxRow = Kept.row(Palette.GAP, closeBox(2, "no limit · type 98.5"),
+        maxChips.getChildren().add(stepChip("no limit", () -> setCloseBox(2, "", redraw), true));
+        HBox maxRow = Kept.row(Palette.GAP, closeBox(2, "no limit · type 98.5", redraw),
                 words("Enter sets it", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         maxRow.setAlignment(Pos.CENTER_LEFT);
         ticket.getChildren().addAll(maxRow, maxChips);
@@ -4878,7 +4905,7 @@ final class FinancesScreen {
         Kept.give(buy.onActionProperty(), e -> {
             ui.game.buyBack(debt, face, typedMax);
             // A freshly built page: retiring paper moves the rate, so every other card's price is now stale.
-            open("The book", null, debt);
+            booked.accept(debt);
         });
         ticket.getChildren().add(result);
         if (why != null) {
@@ -4926,7 +4953,7 @@ final class FinancesScreen {
                     cardLine("Cr  Cash", d(q.paid()), null),
                     gain >= 0 ? cardLine("Cr  Gain on debt retired", d(gain), null)
                               : cardLine("Dr  Loss on debt retired", d(-gain), null)));
-            page.getChildren().add(two(compare, journal));
+            page.getChildren().add(narrow ? PanelPieces.cards(true, 2, List.of(compare, journal)) : pair(compare, journal));
 
             // ----- the honest line -----
             String honest = honestSentence(debt, q);
@@ -4937,7 +4964,7 @@ final class FinancesScreen {
         }
 
         // ----- the call -----
-        if (debt instanceof LongTermBond bond && bond.isCallable()) page.getChildren().add(Kept.scope("call", () -> callCard(bond)));
+        if (debt instanceof LongTermBond bond && bond.isCallable()) page.getChildren().add(Kept.scope("call", () -> callCard(bond, () -> booked.accept(null), callWidth)));
     }
 
     /** One holder's line on the ticket: its swatch and name, what was taken from it, and what it is paid. */
@@ -4957,6 +4984,10 @@ final class FinancesScreen {
      * present value and whether that passes the rule, and Call it.
      */
     VBox callCard(LongTermBond bond) {
+        return callCard(bond, () -> open("The book", null, null), 560);
+    }
+
+    private VBox callCard(LongTermBond bond, Runnable booked, double infoWidth) {
         Game g = ui.game;
         int month = g.getMonth();
         int first = bond.getFirstCallMonth();
@@ -4977,9 +5008,9 @@ final class FinancesScreen {
         card.getChildren().add(cardLine("What calling saves, in present value", signedD(saving), null));
         card.getChildren().add(worth
                 ? infoLine("Worth calling: it saves " + d(saving) + ", over " + pc(CallTree.WORTH_CALLING) + " of the face.",
-                        WORTH_CALLING_INFO, true, Palette.SIZE_BODY + 1, Palette.TEXT_BODY, 560)
+                        WORTH_CALLING_INFO, true, Palette.SIZE_BODY + 1, Palette.TEXT_BODY, infoWidth)
                 : infoLine("Not worth calling yet: the saving is under " + pc(CallTree.WORTH_CALLING) + " of the face.",
-                        WORTH_CALLING_INFO, true, Palette.SIZE_LABEL, Palette.TEXT_MUTED, 560));
+                        WORTH_CALLING_INFO, true, Palette.SIZE_LABEL, Palette.TEXT_MUTED, infoWidth));
 
         boolean can = g.canCall(bond);
         boolean afford = cost <= cash;
@@ -4990,7 +5021,7 @@ final class FinancesScreen {
         call.setStyle(can && afford ? "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;" : "");
         Kept.give(call.onActionProperty(), e -> {
             ui.game.callLine(bond);
-            open("The book", null, null);
+            booked.run();
         });
         String why = !now ? "It cannot be called until " + CityCalendar.format(first) + "."
                 : bond.unsettledFace() > 0 || bond.getSettleDue() > 0
