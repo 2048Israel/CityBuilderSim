@@ -75,10 +75,8 @@ final class BottomConsole {
     /** ...and a gauge's: the caption, the gauge's foot, the figure, its note. */
     static final double GAUGE_TALL = 56;
     static final double[] GAUGE_LINES = {7, 31, 43.5, 54};
-    /** A plain figure takes this much wing width before another is shown. */
-    static final double FIGURE_WIDTH = 72;
-    /** A gauge takes this much wing width before another is shown. */
-    static final double GAUGE_WIDTH = 100;
+    /** A figure's cell: its words' width and this much padding and hairline beside them, the first only its right padding. */
+    static final double CELL_PAD = 18, FIRST_PAD = 8;
     /** The buyback door appears when the money wing has this much width. */
     static final double BUYBACK_MIN_WIDTH = 240;
     /** The rollover door appears when the money wing has this much width. */
@@ -179,6 +177,9 @@ final class BottomConsole {
         scroll.setMinSize(0, 0);
         VBox.setVgrow(scroll, Priority.ALWAYS);
         card.getChildren().add(scroll);
+        // The card is unmanaged: a body grown after the card opens (its words' CSS lands a pulse later) asks lay() again, else the
+        // card stood 3.2 px short until the next month's redraw (UX27, UiSteadyCheck's console-debt page).
+        body.heightProperty().addListener((o, was, is) -> { if (Math.abs(was.doubleValue() - is.doubleValue()) > .1) box.requestLayout(); });
         box.getChildren().addAll(shell, knob, card);
         for (Node node : List.of(shell, card)) {
             node.setOnMousePressed(javafx.event.Event::consume);
@@ -616,9 +617,10 @@ final class BottomConsole {
 
     /**
      * A tile's name on two lines at most, broken between words, measured at the pointer's semibold so it keeps its lines under the
-     * pointer. A name too long for them is shortened on purpose, its last generic word dropped ("Small Childcare Centre" is "Small
-     * Childcare"), and cut with an ellipsis only if none is left to drop; the tile's tip says the whole name. WHY: a wrapped label with
-     * the tight line spacing let a third line show half cut, and an ellipsis read as a name the edge had cut (Jerus, 2026-12-03).
+     * pointer. A name too long for them is shortened on purpose: its last generic word dropped ("Small Childcare Centre" is "Small
+     * Childcare"), then its last words with a dangling "&" ("Magnetite Mine & Concentrator" is "Magnetite Mine"); only a single
+     * word wider than the tile is cut with an ellipsis. The tile's tip says the whole name. WHY: a wrapped label with the tight line
+     * spacing let a third line show half cut, and an ellipsis read as a name the edge had cut (Jerus, 2026-12-03).
      */
     static String twoLines(String name, double room) {
         javafx.scene.text.Font f = Palette.Fonts.sansStrongFont(9.5);
@@ -626,17 +628,17 @@ final class BottomConsole {
         while (true) {
             String[] lines = lines(words, room, f);
             if (lines != null) return lines[1].isEmpty() ? lines[0] : lines[0] + "\n" + lines[1];
-            int drop = -1;
-            for (int i = words.size() - 1; i > 0 && drop < 0; i--) if (GENERIC.contains(words.get(i))) drop = i;
-            if (drop < 0) break;
+            if (words.size() == 1) break;
+            int drop = words.size() - 1;
+            for (int i = words.size() - 1; i > 0; i--) if (GENERIC.contains(words.get(i))) { drop = i; break; }
             words.remove(drop);
+            while (words.size() > 1 && JOINS.contains(words.getLast())) words.removeLast();
         }
-        String first = words.getFirst();
-        int i = 1;
-        while (i < words.size() && TimeChart.textWidth(first + " " + words.get(i), f) <= room) first += " " + words.get(i++);
-        String head = TimeChart.fit(first, room, f);
-        return i == words.size() ? head : head + "\n" + TimeChart.fit(String.join(" ", words.subList(i, words.size())), room, f);
+        return TimeChart.fit(words.getFirst(), room, f);
     }
+
+    /** The words a shortened name does not end on. */
+    static final Set<String> JOINS = Set.of("&", "and", "of", "for", "with", "-", "+", "/");
 
     /** The words in at most two lines within room, or null when they need more or a word is wider than room. */
     private static String[] lines(List<String> words, double room, javafx.scene.text.Font f) {
@@ -656,7 +658,7 @@ final class BottomConsole {
     static final Set<String> GENERIC = Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office", "Facility",
             "Network", "Terminal", "Building", "Complex", "Depot", "Works", "Hall", "Site", "Yard");
 
-    /** Whether twoLines keeps the whole name, or drops a generic word: never cut with an ellipsis. */
+    /** Whether twoLines keeps the whole name, or shortens it by whole words: never cut with an ellipsis. */
     static boolean nameWhole(String name, double room) {
         return !twoLines(name, room).contains("…");
     }
@@ -676,8 +678,15 @@ final class BottomConsole {
 
     private HBox figures(boolean left, boolean gauges, double room) {
         HBox row = Kept.row(0);
-        int limit = Math.max(1, (int) (room / (gauges ? GAUGE_WIDTH : FIGURE_WIDTH)));
-        List<ConsoleFigure> chosen = ui.prefs.getConsoleFigures(left).stream().limit(limit).toList();
+        // As many of the player's figures as stand whole in the wing, in their order, by their words' widths (all five at 1536).
+        List<ConsoleFigure> chosen = new ArrayList<>();
+        double used = 0;
+        for (ConsoleFigure key : ui.prefs.getConsoleFigures(left)) {
+            double w = cellWidth(reading(ui.game, key, ui.financesScreen.soonest()), key == ConsoleFigure.RATING, gauges) + (chosen.isEmpty() ? FIRST_PAD : CELL_PAD);
+            if (used + w > room && !chosen.isEmpty()) break;
+            chosen.add(key);
+            used += w;
+        }
         for (int i = 0; i < chosen.size(); i++) {
             ConsoleFigure key = chosen.get(i);
             boolean first = i == 0;
@@ -704,6 +713,16 @@ final class BottomConsole {
             }));
         }
         return row;
+    }
+
+    /**
+     * A figure cell's width before its padding, as its words measure: the widest of its caption (9 px semibold), its figure (15 px
+     * mono semibold, or the rating's 12 px chip) and its note (9.5 px), and a gauge's 64.
+     */
+    static double cellWidth(Reading r, boolean rating, boolean gauges) {
+        double w = Math.max(TimeChart.textWidth(r.label(), Palette.Fonts.sansStrongFont(9)), TimeChart.textWidth(r.note(), Palette.Fonts.sansFont(9.5)));
+        w = Math.max(w, rating ? TimeChart.textWidth(r.value(), Palette.Fonts.monoStrongFont(12)) + 12 : TimeChart.textWidth(r.value(), Palette.Fonts.monoStrongFont(15)));
+        return gauges ? Math.max(w, 64) : w;
     }
 
     /** The rating as the strip's chip says it, in its colour. */

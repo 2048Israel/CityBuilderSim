@@ -9,6 +9,7 @@ import java.io.PrintStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -555,6 +556,14 @@ public final class ConsoleBench {
         }
     }
 
+    /** Whether a piece of the debt card headed {@code head} reads {@code lines} in this order after its head, as its cells
+     *  read them (each a caption, its figure and its note), within the piece's own dozen and a half texts. */
+    private static boolean pieceReads(List<String> shown, String head, List<String> lines) {
+        for (int i = 0; i < shown.size(); i++)
+            if (shown.get(i).equals(head) && Collections.indexOfSubList(shown.subList(i, Math.min(shown.size(), i + 18)), lines) >= 0) return true;
+        return false;
+    }
+
     private static List<String> words(Node root) {
         List<String> words = new ArrayList<>();
         FrameBench.walk(root, n -> { if (n instanceof Labeled l && PagePictures.shown(n) && l.getText() != null) words.add(l.getText()); });
@@ -597,7 +606,7 @@ public final class ConsoleBench {
         click(bench, () -> nodes(bench.ui().frame.zoom).stream().filter(n -> n.getOnMouseClicked() != null
                 && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Map lenses")).findFirst().orElse(null));
         checks.that("the lens door on a wide page brings the map and list forward", "ground".equals(bench.mode())
-                && bench.read(() -> console(bench).showingCard() && words(console(bench).card).contains("MAP LENSES")));
+                && bench.read(() -> console(bench).showingCard() && words(console(bench).card).contains("Map lenses")));
         pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
         bench.open("ground", null, null);
         Rollover.Mode originalMode = game.getRolloverMode();
@@ -832,14 +841,15 @@ public final class ConsoleBench {
                 checks.that("the populated debt card shows this piece's coupon, issue yield, face and due date from the book", bench.read(() -> {
                     BookDesk.Line line = BookDesk.line(city.getDebtManager(), paper);
                     List<String> shown = words(console(bench).card);
-                    return shown.contains(FinancesScreen.kindNoun(line.debt()) + " · " + CityCalendar.formatShort(line.debt().getMaturityMonth()))
-                            && shown.contains("Coupon " + FinanceSheets.coupon(line) + " · issue yield " + Money.pct2(line.bookedRate())
-                                    + (line.debt() instanceof InflationLinkedBond ? " real" : "") + " · left " + Money.money(line.face())
-                                    + " · " + CityCalendar.until(city.getMonth(), line.debt().getMaturityMonth()));
+                    return pieceReads(shown, FinancesScreen.kindNoun(line.debt()) + " · " + CityCalendar.formatShort(line.debt().getMaturityMonth()),
+                            List.of("COUPON", FinanceSheets.coupon(line), "issue yield " + Money.pct2(line.bookedRate())
+                                    + (line.debt() instanceof InflationLinkedBond ? " real" : ""), "LEFT", Money.money(line.face()),
+                                    CityCalendar.until(city.getMonth(), line.debt().getMaturityMonth())));
                 }));
                 checks.that("the populated debt card shows the book's monthly coupon and gain if closed now", bench.read(() -> {
                     BookDesk.Line line = BookDesk.line(city.getDebtManager(), paper);
-                    return words(console(bench).card).contains("Coupon " + Money.money(line.coupon()) + " / month · if closed now " + Money.signed(line.ifClosedNow(), false));
+                    return pieceReads(words(console(bench).card), FinancesScreen.kindNoun(line.debt()) + " · " + CityCalendar.formatShort(line.debt().getMaturityMonth()),
+                            List.of("A MONTH", Money.money(line.coupon()), "its coupon", "IF CLOSED NOW", Money.signed(line.ifClosedNow(), false), "booked against the cash"));
                 }));
                 fresh(bench, checks, "the populated debt card after a real partial buyback");
                 picture(bench, "-debt-card");
@@ -905,11 +915,12 @@ public final class ConsoleBench {
             checks.that("the display fixture has a bill with no coupon and a positive effective issue yield", bill != null
                     && bill.getMonthlyCoupon() == 0 && bill.getEffectiveRate() > 0);
             click(bench, () -> console(bench).wings.getChildren().get(1));
-            checks.that("the bill reads Coupon discount and its issue yield, never a generic Rate 0%", bench.read(() -> {
+            checks.that("the bill's COUPON reads discount over its issue yield, never a generic Rate 0%", bench.read(() -> {
                 BookDesk.Line line = BookDesk.line(city.getDebtManager(), bill);
                 List<String> shown = words(console(bench).card);
-                return line.couponRate() == 0 && line.bookedRate() == bill.getEffectiveRate()
-                        && shown.stream().anyMatch(text -> text.startsWith("Coupon discount · issue yield " + Money.pct2(line.bookedRate())))
+                return line.couponRate() == 0 && line.bookedRate() == bill.getEffectiveRate() && "discount".equals(FinanceSheets.coupon(line))
+                        && pieceReads(shown, FinancesScreen.kindNoun(bill) + " · " + CityCalendar.formatShort(bill.getMaturityMonth()),
+                                List.of("COUPON", "discount", "issue yield " + Money.pct2(line.bookedRate())))
                         && shown.stream().noneMatch(text -> text.startsWith("Rate "));
             }));
             fresh(bench, checks, "the zero-coupon bill's debt card");
